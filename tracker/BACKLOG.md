@@ -71,7 +71,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-467](issues/plato-467.md) | plato_laws does not run the Linter, so a missing interface function (LINT001) passes the warm server and fails the CLI lint | bug | p3 | S | low | plato | ready |  |
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
-| [compiler-547](issues/compiler-547.md) | Navigation facts export, Finding record, detector registry, budgeted report, facts and find verbs (plato-brep TKT-1262 stage B) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-549](issues/compiler-549.md) | Detector GRP: parameter groups (TKT-1262 C2) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-550](issues/compiler-550.md) | Detectors TWIN and FAM: structural twins and name families (TKT-1262 C3) | feature | ? | ? | ? | compiler | ready |  |
