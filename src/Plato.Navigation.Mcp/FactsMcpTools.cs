@@ -34,7 +34,7 @@ public static class FactsMcpTools
             "plato_find",
             "Runs reuse-candidate detectors over a facts directory and returns a budgeted report as JSON: "
             + "total, counts by code, root and file, and the top entries with their sites (the CLI `find` verb). "
-            + "Detector codes: EX, MOV, TWIN, FAM, GRP, DUP, SHD; with no 'detectors' the registry is listed.",
+            + $"Detector codes: {string.Join(", ", DetectorRegistry.All.Select(d => d.Code))}; with no 'detectors' the registry is listed.",
             McpSchema.Object()
                 .String("facts", "Facts directory made by plato_facts.", required: true)
                 .String("detectors", "Comma-separated detector codes. Empty lists the registry.")
