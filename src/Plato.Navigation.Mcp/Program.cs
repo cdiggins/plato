@@ -38,6 +38,7 @@ IndexMcpTools.Register(mcp, context);
 LookupMcpTools.Register(mcp, context);
 CheckMcpTools.Register(mcp, context, ReadTypecheckCeiling(roots));
 SimplifyMcpTools.Register(mcp, context);
+FactsMcpTools.Register(mcp, context);
 LawMcpTools.Register(mcp, context, args);
 mcp.Start();
 

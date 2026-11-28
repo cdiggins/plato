@@ -100,24 +100,16 @@ public static class Program
         var codes = List(args, "--detector");
         if (codes.Count == 0)
         {
-            foreach (var d in DetectorRegistry.All)
-                Console.WriteLine($"{d.Code,-6} {d.Description}");
+            foreach (var line in FindVerb.ListDetectors())
+                Console.WriteLine(line);
             return 0;
         }
 
-        var facts = Ara3D.Geometry.Navigation.Facts.Load(directory);
-        var settings = Options(args, "--opt").Select(o => o.Split('=', 2)).Where(p => p.Length == 2)
-            .ToDictionary(p => p[0], p => p[1]);
-        var options = DetectorOptions.For(facts.Header, List(args, "--consumer"), List(args, "--stdlib"), settings);
-
-        var findings = DetectorRegistry.Run(facts, options, codes);
-        if (Option(args, "--out") is { } path)
-            FindingFiles.Write(path, findings);
-
-        var report = BudgetedReport.Build(findings, new ReportOptions(
-            ReportOptions.ParseDetail(Option(args, "--detail")),
-            int.Parse(Option(args, "--budget") ?? "12000"),
-            int.Parse(Option(args, "--top") ?? "50")));
+        var report = FindVerb.Run(directory, codes, List(args, "--consumer"), List(args, "--stdlib"),
+            FindVerb.ParseSettings(Options(args, "--opt")), new ReportOptions(
+                ReportOptions.ParseDetail(Option(args, "--detail")),
+                int.Parse(Option(args, "--budget") ?? "12000"),
+                int.Parse(Option(args, "--top") ?? "50")), Option(args, "--out"));
         Console.WriteLine(report.ToText());
         return 0;
     }

@@ -42,8 +42,13 @@ public static class FactsExport
         }
     }
 
-    public static int Run(IReadOnlyList<string> rootArguments, string outDirectory, string? platoCommit,
-        string? consumerCommit, TextWriter output, IReadOnlyList<IFactContributor>? contributors = null)
+    /// <summary>What a facts build produced, for a caller that formats its own answer.</summary>
+    public sealed record FactsBuild(Facts Facts, string Commit, double Seconds, double ParseSeconds, double BindSeconds);
+
+    /// <summary>Indexes the roots, computes the facts and writes the directory. The one build behind both the
+    /// CLI verb and the MCP tool.</summary>
+    public static FactsBuild Build(IReadOnlyList<string> rootArguments, string outDirectory, string? platoCommit,
+        string? consumerCommit, IReadOnlyList<IFactContributor>? contributors = null)
     {
         var timer = Stopwatch.StartNew();
         var roots = rootArguments.Select(ParseRoot).ToList();
@@ -55,7 +60,15 @@ public static class FactsExport
         var index = NavigationIndex.Build(bound);
         var facts = FactsBuilder.Build(bound, index, roots, new FactsBuildInfo(commit, consumerCommit ?? ""), contributors);
         facts.Save(outDirectory);
+        return new FactsBuild(facts, commit, timer.Elapsed.TotalSeconds, bound.ParseTime.TotalSeconds, bound.BindTime.TotalSeconds);
+    }
 
+    public static int Run(IReadOnlyList<string> rootArguments, string outDirectory, string? platoCommit,
+        string? consumerCommit, TextWriter output, IReadOnlyList<IFactContributor>? contributors = null)
+    {
+        var build = Build(rootArguments, outDirectory, platoCommit, consumerCommit, contributors);
+        var facts = build.Facts;
+        var commit = build.Commit;
         var notBound = facts.Files.Where(f => !f.IsBound).ToList();
         output.WriteLine($"files          : {facts.Files.Count} ({facts.Files.Count - notBound.Count} bound, {notBound.Count} not bound)");
         foreach (var (name, count) in facts.Header.Counts)
@@ -65,7 +78,7 @@ public static class FactsExport
         if (notBound.Count > 10)
             output.WriteLine($"  ... and {notBound.Count - 10} more (see files.jsonl)");
         output.WriteLine($"plato commit   : {(commit == "" ? "(unknown)" : commit[..Math.Min(12, commit.Length)])}");
-        output.WriteLine($"seconds        : {timer.Elapsed.TotalSeconds:F1} (parse {bound.ParseTime.TotalSeconds:F1}, bind {bound.BindTime.TotalSeconds:F1})");
+        output.WriteLine($"seconds        : {build.Seconds:F1} (parse {build.ParseSeconds:F1}, bind {build.BindSeconds:F1})");
         output.WriteLine($"written to     : {outDirectory}");
         return 0;
     }
