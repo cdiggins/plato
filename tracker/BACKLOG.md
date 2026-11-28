@@ -126,6 +126,16 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
 | [compiler-505](issues/compiler-505.md) | Create the output directory before writing C# docs | bug | ? | ? | ? | compiler | idea |  |
 | [compiler-533](issues/compiler-533.md) | Typed tables, scoped construction, and acyclic folds | idea | ? | ? | ? | compiler | idea |  |
+| [compiler-565](issues/compiler-565.md) | find and facts verbs: machine-readable registry listing (find --list --json), JSON report mode, facts --quiet (plato-brep run.py parses text today) | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-566](issues/compiler-566.md) | stdlib/types-and-concepts.txt is stale by one line (Bytes): export-types-context.ps1 -Check fails at 61210af2 | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-567](issues/compiler-567.md) | tools/propose-merged-types-index.py matches the keyword concept, which the index no longer writes: stale, retire or repair | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-568](issues/compiler-568.md) | GRP detector: slices of the leading context still reported separately (7 of 20 real on plato-brep after two fix passes); fold by member union or cap one finding per context | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-569](issues/compiler-569.md) | DUP/FAM: near-duplicates that add an argument or share no large subtree (plato-brep seed S04, coincidence-cell scan); call arity is not in the facts | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-570](issues/compiler-570.md) | Ara3D.MCP is copied as source in src/Ara3D.MCP because the package restores from no configured source: owner chooses copy or published package | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-571](issues/compiler-571.md) | PlatoNavigationMcp: list arguments are comma or semicolon strings because McpToolArgs has no array accessor | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-572](issues/compiler-572.md) | tools/reference/build.py re-scans definitions by regex: make it a consumer of the navigation facts file | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-573](issues/compiler-573.md) | MOV detector: stdlib types the consumer owns in practice (HomogeneousPoint3D) push real groups down (BsplineEvaluation rank 12 to 58) | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-574](issues/compiler-574.md) | Navigation analyses on three surfaces (CLI, serve, MCP) still differ: no CLI check or laws verb, no MCP export or hover; one command table for all three | debt | ? | ? | ? | compiler | idea |  |
 | [plato-076](issues/plato-076.md) | Port Gratify to Plato (feasibility: kernel vs framework) | idea | ? | ? | ? | plato | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
