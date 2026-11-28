@@ -1,4 +1,4 @@
-// Coordinates symbol binding, declaration analysis, and shared compilation state for syntax trees.
+﻿// Coordinates symbol binding, declaration analysis, and shared compilation state for syntax trees.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,11 +38,12 @@ namespace Ara3D.Geometry.Compiler
 
             Log("Gathering type declarations");
             TypeDeclarations = Trees.SelectMany(tree => tree.GetAllTypes()).ToList();
+            Phases.Mark("gather type declarations (walk of every syntax tree)");
             
             try
             {
                 Log("Creating symbol resolver");
-                SymbolFactory = new SymbolFactory(Logger);
+                SymbolFactory = new SymbolFactory(Logger) { Phases = Phases };
 
                 try
                 {
@@ -84,28 +85,34 @@ namespace Ara3D.Geometry.Compiler
                     return;
                 }
 
+                Phases.Mark("store type definitions by name");
                 Log("Gathering function definitions");
                 FunctionDefinitions = TypeDefinitions.SelectMany(td => td.Functions)
                     .Concat(LibraryDefinitionsByName.Values.SelectMany(ld => ld.Functions))
                     .ToList();
                 Log($"Found {FunctionDefinitions.Count} functions");
 
+                Phases.Mark("gather function definitions");
                 Log("Checking semantics");
                 CheckSemantics();
+                Phases.Mark("check semantics (unresolved references, unused parameters)");
 
                 Log("Creating Reified Types");
                 ReifiedTypes = TypeDefinitions.Where(td => td.IsConcrete())
                     .ToDictionary(td => td.Name, td => new ReifiedType(td));
 
+                Phases.Mark("reified types (functions of each concrete type's interfaces)");
                 Log($"Found {ReifiedTypes.Count} types");
                 Log($"Created a total of {ReifiedTypes.Values.Sum(rt => rt.Functions.Count)} reified functions");
 
                 Log("Adding library functions to reified types");
                 AddLibraryFunctionsToReifiedTypes();
+                Phases.Mark("library functions onto reified types");
 
                 Log("Grouping Reified functions by name for faster type resolution");
                 ReifiedFunctionsByName = ReifiedTypes.Values.SelectMany(rt => rt.Functions)
                     .ToDictionaryOfLists(rf => rf.Name);
+                Phases.Mark("group reified functions by name");
 
                 // Libraries and ConcreteTypes are the code writers' and the linter's tables, built
                 // on first use (see their properties): the interpreter and the type checker never
@@ -115,6 +122,7 @@ namespace Ara3D.Geometry.Compiler
 
                 Log("Computing the type relations");
                 TypeRelations = new TypeRelations(this);                    
+                Phases.Mark("type relations (conversions and casts)");
 
                 //Log("Generating Visual Syntax Graphs");
                 //Graphs.Clear();
@@ -136,6 +144,7 @@ namespace Ara3D.Geometry.Compiler
                 var sb = new StringBuilder();
                 foreach (var fd in FunctionDefinitions)
                     GetOrComputeFunctionAnalysis(fd);
+                Phases.Mark("function analyses");
 
                 Logger.Log(sb.ToString());
 
@@ -163,6 +172,9 @@ namespace Ara3D.Geometry.Compiler
             InternalErrors.Add(message);
             Logger.LogError(message);
         }
+
+        /// <summary>Elapsed time of each constructor phase, in order (profiling; TKT-1261).</summary>
+        public Utilities.PhaseLog Phases { get; } = new Utilities.PhaseLog();
 
         public readonly bool DisplayWarnings = false;
         public ILogger Logger { get; }
@@ -274,11 +286,19 @@ namespace Ara3D.Geometry.Compiler
             // The reified types implementing each receiver, by the receiver's text: IsImplementing reads names and
             // treats every type variable alike, so equal text gives equal answers, and most functions share a receiver.
             var implementers = new Dictionary<string, List<ReifiedType>>();
+            // Experiment for TKT-1261 (off unless the variable is set): the checker and the interpreter read these
+            // tables only through TypeRelations.ComputeCasts, which keeps one-parameter functions named after their
+            // return type. With PLATO_PROFILE_CASTS_ONLY=1 only functions of that shape are stamped, to measure what
+            // the rest of the cross product costs a law run. The code writers need all of it, so this is not a fix.
+            var castsOnly = Environment.GetEnvironmentVariable("PLATO_PROFILE_CASTS_ONLY") == "1";
             foreach (var library in LibraryDefinitionsByName.Values)
             {
                 foreach (var f in library.Functions)
                 {
                     if (f.Parameters.Count == 0)
+                        continue;
+                    if (castsOnly && !(f.Parameters.Count == 1
+                            && (f.Name == f.ReturnType?.Name || Equals(f.ReturnType, f.Parameters[0].Type))))
                         continue;
 
                     var firstParamType = f.Parameters[0].Type;

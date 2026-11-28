@@ -507,6 +507,13 @@ namespace Ara3D.Geometry.Compiler.Symbols
         // Unique also when several compilations resolve at once (the warm law server).
         public static int NextLambdaId = 0;
 
+        /// <summary>Phase times of <see cref="CreateTypeDefs"/> (profiling; TKT-1261). The owner may share its own log.</summary>
+        public Utilities.PhaseLog Phases { get; set; } = new Utilities.PhaseLog();
+
+        /// <summary>Time spent resolving the parameters and bodies of each type's or library's methods, in
+        /// declaration order (profiling; TKT-1261).</summary>
+        public List<(TypeDef Type, double Ms)> BodyResolveTimes { get; } = new List<(TypeDef Type, double Ms)>();
+
         public IEnumerable<TypeDef> CreateTypeDefs(IEnumerable<AstTypeDeclaration> types)
         {
             // First, we bind the libraries 
@@ -566,6 +573,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
             }
 
             BindType(SelfType.Instance);
+            Phases.Mark("resolve: declare type and library names");
 
             foreach (var typeDef in TypeDefs)
             {
@@ -670,9 +678,12 @@ namespace Ara3D.Geometry.Compiler.Symbols
                 TypeBindingsScope = TypeBindingsScope.Pop();
             }
 
+            Phases.Mark("resolve: type parameters, fields, method signatures, sum cases");
+
             // For each type 
             foreach (var typeDef in TypeDefs)
             {
+                var bodyStart = System.Diagnostics.Stopwatch.GetTimestamp();
                 ValueBindingsScope = ValueBindingsScope.Push();
                 TypeBindingsScope = TypeBindingsScope.Push();
 
@@ -803,9 +814,12 @@ namespace Ara3D.Geometry.Compiler.Symbols
 
                 ValueBindingsScope = ValueBindingsScope.Pop();
                 TypeBindingsScope = TypeBindingsScope.Pop();
+                BodyResolveTimes.Add((typeDef, (System.Diagnostics.Stopwatch.GetTimestamp() - bodyStart) * 1000.0 / System.Diagnostics.Stopwatch.Frequency));
             }
+            Phases.Mark("resolve: inherits, parameters, bodies, function groups");
 
             CheckSealedBy();
+            Phases.Mark("resolve: sealed-by check");
             return TypeDefs;
         }
 
