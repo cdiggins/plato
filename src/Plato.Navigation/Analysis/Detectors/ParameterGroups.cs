@@ -20,7 +20,12 @@ namespace Ara3D.Geometry.Navigation;
 /// weighs 1, or 2 when its type is not a primitive, halved when its name is a placeholder such as <c>a</c> or <c>x</c>),
 /// <c>grp.receiver</c> (<c>exclude</c> default: the first parameter of a method is its receiver and is not part of any group;
 /// <c>include</c> keeps it), <c>grp.laws</c> (0: <c>Law_*</c> functions and <c>.laws.plato</c> files are skipped; 1 includes them),
-/// <c>grp.dominance</c> (0.5: a group contained in, or containing, a better-ranked one whose support differs by less than this ratio is folded into it, counted in <c>folded</c>), <c>grp.maxItems</c> (14, frequent parameters considered per signature), <c>grp.tuples</c> (1; 0 turns tuple findings off).</summary>
+/// <c>grp.dominance</c> (0.25: family folding. A group whose members are nested in, or at least half shared with, a better-ranked group, and whose methods overlap that group's by at least this share of the larger method set, is a slice of the same context: it is folded into the leader, counted in <c>folded</c>, and the finding names the leader's members plus the optional members with their method counts),
+/// <c>grp.ambientShare</c> (0.05) and <c>grp.ambientLayerShare</c> (0.2, in layers of at least <c>grp.ambientMinLayer</c> = 100 methods): a non-primitive type that is a parameter of that share of all methods, or of a layer, is ambient configuration or a shared context; a pair with one ambient member, or with two and nothing folded into it, is dropped unless it matches an existing record; a type that is a field-rich record (<c>grp.ambientFields</c> 4 fields) passed by <c>grp.ambientUse</c> (20) methods is ambient too, and the finding reports <c>ambient</c> members (a message starting <c>context</c> has only ambient members),
+/// <c>grp.weakRecords</c> (0: a record whose field types match is mentioned only when each parameter name is a prefix of, or equal to, a field name; 1 mentions any type match), <c>grp.maxItems</c> (14, frequent parameters considered per signature), <c>grp.tuples</c> (1; 0 turns tuple findings off),
+/// <c>grp.singles</c> (1; 0 turns the second kind off) with <c>grp.singleMin</c> (20).
+/// <b>Single loose parameters</b> (message starts with <c>single</c>, evidence <c>single</c> 1): primitive parameters whose name is a prefix of the name of a consumer record that is itself a parameter type of at least <c>grp.singleMin</c> methods
+/// (<c>tol</c> and <c>tolerance</c> against <c>Tolerances</c>) and has a field whose name or type contains that name, reported once per record with both counts.</summary>
 public sealed class ParameterGroups : IDetector
 {
     private static readonly HashSet<string> Primitive = new(StringComparer.Ordinal)
@@ -44,6 +49,8 @@ public sealed class ParameterGroups : IDetector
 
     private sealed record Group(int[] Ids, int Support, IReadOnlyList<Method> Methods);
 
+    private sealed record Family(Group Leader, Group Union, int Folded, List<(int Id, int Count)> Optional);
+
     public IEnumerable<Finding> Run(Facts facts, DetectorOptions options)
     {
         var minSupport = Math.Max(2, options.Int("grp.minSupport", 4));
@@ -55,7 +62,9 @@ public sealed class ParameterGroups : IDetector
         var maxItems = Math.Max(2, options.Int("grp.maxItems", 14));
 
         var scope = Scope(facts, options, withLaws);
-        var findings = ParameterFindings(facts, options, scope, minSupport, minFiles, minMembers, minStrength, withReceiver, maxItems, options.Number("grp.dominance", 0.5)).ToList();
+        var findings = ParameterFindings(facts, options, scope, minSupport, minFiles, minMembers, minStrength, withReceiver, maxItems, options.Number("grp.dominance", 0.25)).ToList();
+        if (options.Int("grp.singles", 1) != 0)
+            findings.AddRange(SingleFindings(facts, options, scope, Math.Max(2, options.Int("grp.singleMin", 20))));
         if (options.Int("grp.tuples", 1) != 0)
             findings.AddRange(TupleFindings(facts, options, withLaws, options.Int("grp.tupleMin", 1)));
         return findings.OrderByDescending(f => f.Score).ThenBy(f => f.Key, StringComparer.Ordinal);
@@ -143,25 +152,100 @@ public sealed class ParameterGroups : IDetector
             .Where(g => g.Methods.Select(m => m.FileId).Distinct().Count() >= minFiles)
             .ToList();
 
-        var ranked = groups.Select(g => (Group: g, Score: Score(g, items, records.Match(g.Ids.Select(i => items[i]).ToList()))))
+        var ambient = AmbientTypes(facts, scope, options);
+        var weakRecords = options.Int("grp.weakRecords", 0) != 0;
+        var scored = groups
+            .Select(g => (Group: g, Match: records.Match(g.Ids.Select(i => items[i]).ToList(), weakRecords)))
+            .Where(x => !SameTypeRoles(x.Group, items))
+            .Select(x => (x.Group, x.Match, Score: Score(x.Group, items, x.Match, ambient)))
             .OrderByDescending(x => x.Score).ThenBy(x => KeyOf(x.Group.Ids), StringComparer.Ordinal).ToList();
-        var kept = new List<(Group Group, int Folded)>();
-        foreach (var (g, _) in ranked)
+        var kept = new List<(Group Leader, RecordMatch Match, List<Group> Members)>();
+        foreach (var (g, match, _) in scored)
         {
-            var at = kept.FindIndex(k => Related(k.Group, g, dominance));
-            if (at >= 0) kept[at] = (kept[at].Group, kept[at].Folded + 1);
-            else kept.Add((g, 0));
+            var at = match.Strength == 2 ? -1 : kept.FindIndex(k => k.Match.Strength != 2 && Related(k.Leader, g, dominance));
+            if (at >= 0) kept[at].Members.Add(g);
+            else kept.Add((g, match, new List<Group>()));
         }
-        return kept.Take(400).Select(k => ToFinding(facts, items, k.Group, records, k.Folded));
+        return kept.Select(k => (Family: FamilyOf(k.Leader, k.Members), k.Match))
+            .Where(x => x.Match.Strength > 0 || x.Family.Leader.Ids.Length > 2 || KeepsPair(x.Family, items, ambient, itemSupport, options.Number("grp.operandShare", 0.7)))
+            .OrderByDescending(x => Score(x.Family.Union with { Ids = x.Family.Leader.Ids }, items, x.Match, ambient))
+            .ThenBy(x => KeyOf(x.Family.Leader.Ids), StringComparer.Ordinal).Take(400)
+            .Select(x => ToFinding(facts, items, x.Family, x.Match, ambient));
     }
 
-    /// <summary>One group is folded into a better-ranked one when either contains the other and the smaller support
-    /// is at least <paramref name="dominance"/> of the larger: they are the same finding at two sizes.</summary>
+    /// <summary>The same type under placeholder names, repeated in one group (two points), is one type in different roles, not a record.</summary>
+    private static bool SameTypeRoles(Group g, List<Item> items)
+    {
+        var repeated = g.Ids.Select(i => items[i]).GroupBy(m => m.Type).Where(x => x.Count() > 1).SelectMany(x => x).ToList();
+        return repeated.Count > 0 && repeated.Count(m => Placeholder.Contains(m.Name)) * 2 >= repeated.Count;
+    }
+
+    /// <summary>Non-primitive parameter types that appear in a large share of all methods, or of one layer: configuration and shared contexts.</summary>
+    private static HashSet<string> AmbientTypes(Facts facts, List<(SignatureFact Sig, DefinitionFact Def)> scope, DetectorOptions options)
+    {
+        var share = options.Number("grp.ambientShare", 0.05);
+        var layerShare = options.Number("grp.ambientLayerShare", 0.1);
+        var wideFields = options.Int("grp.ambientFields", 4);
+        var wideUse = options.Int("grp.ambientUse", 20);
+        var minLayer = options.Int("grp.ambientMinLayer", 100);
+        var overall = new Dictionary<string, int>(StringComparer.Ordinal);
+        var byLayer = new Dictionary<(string, string), int>();
+        var layerSize = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (sig, def) in scope)
+        {
+            var layer = LayerOf(facts, def.FileId);
+            layerSize[layer] = layerSize.GetValueOrDefault(layer) + 1;
+            foreach (var t in sig.Parameters.Select(p => p.Type.Text).Where(t => !Primitive.Contains(t) && !t.StartsWith('$')).Distinct())
+            {
+                overall[t] = overall.GetValueOrDefault(t) + 1;
+                byLayer[(layer, t)] = byLayer.GetValueOrDefault((layer, t)) + 1;
+            }
+        }
+        var result = new HashSet<string>(overall.Where(kv => kv.Value >= share * scope.Count).Select(kv => kv.Key), StringComparer.Ordinal);
+        var wide = facts.DefinitionsOfKind(DefKind.Type).Where(t => options.IsConsumer(t.Root) && facts.TypeHeaderOf(t.Id) is { IsSum: false })
+            .GroupBy(t => t.Name).Where(x => x.Count() == 1).Select(x => x.First())
+            .Where(t => facts.FieldsOf(t.Id).Count() >= wideFields).Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var (t, n) in overall)
+            if (n >= wideUse && wide.Contains(t)) result.Add(t);
+        foreach (var ((layer, t), n) in byLayer)
+            if (layerSize[layer] >= minLayer && n >= layerShare * layerSize[layer]) result.Add(t);
+        return result;
+    }
+
+    /// <summary>A pair is a finding when neither member is ambient, or when both are and larger sets were folded into it (a shared context);
+    /// an ambient member next to an ordinary one is a configuration plus its operand, unless the operand almost always (<c>grp.operandShare</c>, 0.7 of its uses) travels with it, as a derived table does.</summary>
+    private static bool KeepsPair(Family f, List<Item> items, HashSet<string> ambient, int[] itemSupport, double operandShare)
+    {
+        var count = f.Leader.Ids.Count(i => ambient.Contains(items[i].Type));
+        if (count == 0) return true;
+        if (count == f.Leader.Ids.Length) return f.Optional.Count > 0;
+        return f.Leader.Ids.Where(i => !ambient.Contains(items[i].Type)).All(i => f.Union.Support >= operandShare * itemSupport[i]);
+    }
+
+    private static bool SharesStem(Facts facts, DefinitionFact record, string stem)
+        => facts.FieldsOf(record.Id).Any(f => f.Name.Contains(stem, StringComparison.OrdinalIgnoreCase) || f.Type.Text.Contains(stem, StringComparison.OrdinalIgnoreCase));
+
+    private static Family FamilyOf(Group leader, List<Group> folded)
+    {
+        if (folded.Count == 0) return new Family(leader, leader, 0, new());
+        var methods = leader.Methods.Concat(folded.SelectMany(f => f.Methods)).DistinctBy(m => m.Id).ToList();
+        var core = leader.Ids.ToHashSet();
+        var optional = folded.SelectMany(f => f.Ids).Where(i => !core.Contains(i)).Distinct()
+            .Select(i => (Id: i, Count: methods.Count(m => m.Items.Contains(i))))
+            .OrderByDescending(x => x.Count).ThenBy(x => x.Id).ToList();
+        return new Family(leader, new Group(leader.Ids, methods.Count, methods), folded.Count, optional);
+    }
+
+    /// <summary>One group is a slice of a better-ranked one when their members are nested (or at least half shared) and
+    /// their methods overlap by at least <paramref name="dominance"/> of the larger method set: one context seen at two sizes.</summary>
     private static bool Related(Group kept, Group other, double dominance)
     {
-        var (small, large) = kept.Ids.Length <= other.Ids.Length ? (kept, other) : (other, kept);
-        if (!small.Ids.All(large.Ids.Contains)) return false;
-        return Math.Min(kept.Support, other.Support) >= dominance * Math.Max(kept.Support, other.Support);
+        var common = kept.Ids.Count(other.Ids.Contains);
+        var nested = common == Math.Min(kept.Ids.Length, other.Ids.Length);
+        if (!nested && common * 2 < kept.Ids.Length + other.Ids.Length - common) return false;
+        var mine = kept.Methods.Select(m => m.Id).ToHashSet();
+        var overlap = other.Methods.Count(m => mine.Contains(m.Id));
+        return overlap >= dominance * Math.Max(kept.Methods.Count, other.Methods.Count);
     }
 
     private static long Pair(int a, int b) => a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
@@ -186,19 +270,20 @@ public sealed class ParameterGroups : IDetector
         }
     }
 
-    private static double Score(Group g, List<Item> items, RecordMatch match)
+    private static double Score(Group g, List<Item> items, RecordMatch match, HashSet<string> ambient)
     {
         var strength = g.Ids.Sum(i => items[i].Weight);
         var files = g.Methods.Select(m => m.FileId).Distinct().Count();
         var layers = g.Methods.Select(m => m.Layer).Distinct().Count();
-        var score = strength * Math.Pow(g.Support, 0.8) * (1 + Math.Log(files)) * (1 + 0.3 * (layers - 1));
+        var score = strength * Math.Pow(g.Support, 0.3) * Math.Pow(files, 0.8) * (1 + 0.3 * (layers - 1));
+        if (g.Ids.Length >= 3) score *= 1.5;
         return match.Strength switch { 2 => score * 3, 1 => score * 1.5, _ => score };
     }
 
-    private Finding ToFinding(Facts facts, List<Item> items, Group g, RecordIndex records, int folded)
+    private Finding ToFinding(Facts facts, List<Item> items, Family family, RecordMatch match, HashSet<string> ambient)
     {
-        var members = g.Ids.Select(i => items[i]).ToList();
-        var match = records.Match(members);
+        var g = family.Union;
+        var members = family.Leader.Ids.Select(i => items[i]).ToList();
         var files = g.Methods.Select(m => m.FileId).Distinct().Count();
         var layers = g.Methods.Select(m => m.Layer).Distinct().Count();
         var sample = g.Methods
@@ -206,20 +291,65 @@ public sealed class ParameterGroups : IDetector
             .GroupBy(m => m.FileId).Select(x => x.First()).Take(10).ToList();
         var typeOnly = TypeOnlySupport(facts, members);
         var text = string.Join(", ", members.Select(m => m.Text));
+        if (family.Optional.Count > 0)
+            text += " [+ " + string.Join(", ", family.Optional.Take(6).Select(o => $"{items[o.Id].Text} in {o.Count}")) + "]";
         var recordNote = match.Strength switch
         {
             2 => $"; record {facts.QualifiedName(match.TypeId)} already has these fields and is not used",
             1 => $"; record {facts.QualifiedName(match.TypeId)} has the same field types",
             _ => ""
         };
-        var message = $"group ({text}) in {g.Support} methods, {files} files, {layers} layers{recordNote}";
+        var ambientCount = members.Count(m => ambient.Contains(m.Type));
+        var kind = ambientCount == members.Count && match.Strength == 0 ? "context" : "group";
+        var message = $"{kind} ({text}) in {g.Support} methods, {files} files, {layers} layers{recordNote}";
         var subjects = sample.Select(m => m.Id).ToList();
         if (match.Strength > 0) subjects.Insert(0, match.TypeId);
-        var finding = Finding.Create(facts, Code, subjects, Score(g, items, match), message,
+        var finding = Finding.Create(facts, Code, subjects, Score(g with { Ids = family.Leader.Ids }, items, match, ambient), message,
             Finding.Counts(("support", g.Support), ("files", files), ("layers", layers), ("members", members.Count),
-                ("record", match.Strength), ("typeOnly", typeOnly), ("folded", folded)),
+                ("record", match.Strength), ("typeOnly", typeOnly), ("folded", family.Folded), ("ambient", ambientCount),
+                ("optional", family.Optional.Count)),
             sample.Select(m => facts.SiteOf(m.Id)).OfType<FindingSite>());
         return finding with { Key = Finding.KeyOf(Code, members.Select(m => "group:" + m.Text)) };
+    }
+
+    /// <summary>Primitive parameters whose name is a prefix of a consumer record's name (<c>tol</c> of <c>Tolerances</c>) while the record
+    /// is itself passed in many signatures: reported once per record with both counts.</summary>
+    private IEnumerable<Finding> SingleFindings(Facts facts, DetectorOptions options,
+        List<(SignatureFact Sig, DefinitionFact Def)> scope, int minUse)
+    {
+        var records = facts.DefinitionsOfKind(DefKind.Type)
+            .Where(t => options.IsConsumer(t.Root) && facts.TypeHeaderOf(t.Id) is { IsSum: false } && facts.FieldsOf(t.Id).Count() >= 2)
+            .GroupBy(t => t.Name).Where(x => x.Count() == 1).ToDictionary(x => x.Key, x => x.First(), StringComparer.Ordinal);
+        var passed = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+        var loose = new Dictionary<(string Name, string Type), HashSet<int>>();
+        foreach (var (sig, def) in scope)
+            foreach (var p in sig.Parameters)
+            {
+                if (records.ContainsKey(p.Type.Text)) (passed.TryGetValue(p.Type.Text, out var set) ? set : passed[p.Type.Text] = new()).Add(def.Id);
+                else if (Primitive.Contains(p.Type.Text) && p.Name.Length >= 3)
+                    (loose.TryGetValue((p.Name, p.Type.Text), out var l) ? l : loose[(p.Name, p.Type.Text)] = new()).Add(def.Id);
+            }
+        var byRecord = new Dictionary<string, List<(string Name, string Type, HashSet<int> Methods)>>(StringComparer.Ordinal);
+        foreach (var ((name, type), methods) in loose.Where(kv => kv.Value.Count >= minUse))
+        {
+            var best = passed.Where(kv => kv.Value.Count >= minUse && kv.Key.StartsWith(name, StringComparison.OrdinalIgnoreCase) && SharesStem(facts, records[kv.Key], name))
+                .OrderByDescending(kv => kv.Value.Count).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault();
+            if (best is null) continue;
+            (byRecord.TryGetValue(best, out var list) ? list : byRecord[best] = new()).Add((name, type, methods));
+        }
+        foreach (var (record, list) in byRecord)
+        {
+            var all = list.SelectMany(l => l.Methods).Distinct().OrderBy(id => facts.QualifiedName(id), StringComparer.Ordinal).ToList();
+            var files = all.Select(id => facts.Definition(id)!.FileId).Distinct().Count();
+            var parts = string.Join(", ", list.OrderByDescending(l => l.Methods.Count).ThenBy(l => l.Name, StringComparer.Ordinal).Select(l => $"{l.Name}: {l.Type} in {l.Methods.Count}"));
+            var message = $"single loose parameters ({parts}) while record {record} exists and is passed in {passed[record].Count} methods";
+            var subjects = all.Take(10).ToList();
+            subjects.Insert(0, records[record].Id);
+            var finding = Finding.Create(facts, Code, subjects, Math.Pow(all.Count, 0.5) * Math.Pow(passed[record].Count, 0.3) * (1 + Math.Log(files)),
+                message, Finding.Counts(("single", 1), ("support", all.Count), ("files", files), ("members", list.Count), ("recordUse", passed[record].Count)),
+                all.Take(10).Select(id => facts.SiteOf(id)).OfType<FindingSite>());
+            yield return finding with { Key = Finding.KeyOf(Code, new[] { "single:" + record + ":" + string.Join(",", list.Select(l => l.Name).Order(StringComparer.Ordinal)) }) };
+        }
     }
 
     private static int TypeOnlySupport(Facts facts, List<Item> members)
@@ -231,9 +361,22 @@ public sealed class ParameterGroups : IDetector
 
     private sealed record RecordMatch(int Strength, int TypeId);
 
+    private static bool NamesAgree(List<Item> members, List<(string Name, string Type)> fields)
+    {
+        var free = fields.ToList();
+        foreach (var m in members)
+        {
+            var at = free.FindIndex(f => f.Type == m.Type && (f.Name.StartsWith(m.Name, StringComparison.OrdinalIgnoreCase)
+                || m.Name.StartsWith(f.Name, StringComparison.OrdinalIgnoreCase)));
+            if (at < 0) return false;
+            free.RemoveAt(at);
+        }
+        return true;
+    }
+
     private sealed class RecordIndex(List<(int TypeId, List<(string Name, string Type)> Fields)> records)
     {
-        public RecordMatch Match(List<Item> members)
+        public RecordMatch Match(List<Item> members, bool weakRecords)
         {
                         RecordMatch best = new(0, -1);
             var bestSize = int.MaxValue;
@@ -245,9 +388,10 @@ public sealed class ParameterGroups : IDetector
                 var sharedItems = members.Where(m => have.Contains((m.Name.ToLowerInvariant(), m.Type))).ToList();
                 var shared = sharedItems.Count;
                 var distinctive = sharedItems.Any(m => !Primitive.Contains(m.Type) || !Placeholder.Contains(m.Name));
-                var strong = shared >= 2 && distinctive && shared == have.Count;
+                var strong = shared >= 2 && distinctive && shared == have.Count && have.Count == members.Count;
                 var weak = !strong && informative && fields.Count == members.Count
-                    && fields.Select(f => f.Type).Order(StringComparer.Ordinal).SequenceEqual(multiset);
+                    && fields.Select(f => f.Type).Order(StringComparer.Ordinal).SequenceEqual(multiset)
+                    && (weakRecords || NamesAgree(members, fields));
                 var strength = strong ? 2 : weak ? 1 : 0;
                 if (strength > best.Strength || (strength == best.Strength && strength > 0 && fields.Count < bestSize))
                 {

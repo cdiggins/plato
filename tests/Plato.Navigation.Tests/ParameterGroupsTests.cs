@@ -10,6 +10,9 @@ public class ParameterGroupsTests
     private const string Types = """
         type Surface { U: Number; }
         type Tolerances { Distance: Number; Angle: Number; Chord: Number; }
+        type Wedge { P: Number; Q: Number; }
+        type Box { Lo: Number; Hi: Number; Mid: Number; }
+        type ToleranceSet { Tolerance: Number; Slack: Number; }
         """;
 
     private static string Library(string name, int count, string signature)
@@ -23,7 +26,7 @@ public class ParameterGroupsTests
         => FactsTestKit.Options("lib") with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) };
 
     private static List<Finding> Groups(Facts facts, DetectorOptions? o = null)
-        => new ParameterGroups().Run(facts, o ?? FactsTestKit.Options("lib")).Where(f => f.Message.StartsWith("group")).ToList();
+        => new ParameterGroups().Run(facts, o ?? FactsTestKit.Options("lib")).Where(f => f.Message.StartsWith("group") || f.Message.StartsWith("context")).ToList();
 
     [Test]
     public void ReportsOnlyTheMaximalSetOfSameSupportAcrossFilesAndFindsTheUnusedRecord()
@@ -43,17 +46,76 @@ public class ParameterGroupsTests
     }
 
     [Test]
-    public void ASubsetWithLargerSupportIsReportedOnItsOwn()
+    public void SlicesOfOneContextAreFoldedIntoOneFinding()
     {
         var facts = Build(
-            ("lib/00-a/one.plato", Library("One", 4, "s: Surface, distance: Number, angle: Number")),
-            ("lib/00-a/two.plato", Library("Two", 4, "s: Surface, distance: Number, angle: Number, chord: Number")),
-            ("lib/00-a/two2.plato", Library("TwoToo", 4, "s: Surface, distance: Number, angle: Number, chord: Number")),
-            ("lib/00-a/three.plato", Library("Three", 4, "s: Surface, distance: Number, angle: Number, budget: Number")),
-            ("lib/00-a/three2.plato", Library("ThreeToo", 4, "s: Surface, distance: Number, angle: Number, budget: Number")));
-        var sizes = Groups(facts, Opts(("grp.receiver", "include"))).Select(f => f.Evidence["members"]).Order().ToList();
-        Assert.That(sizes, Is.EqualTo(new[] { 3, 4, 4 }), "the shared subset is listed beside the two larger sets");
-        Assert.That(Groups(facts, Opts(("grp.receiver", "include"))).Select(f => f.Evidence["support"]), Does.Contain(20));
+            ("lib/00-a/one.plato", Library("One", 6, "s: Surface, distance: Number, angle: Number")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, distance: Number, angle: Number, budget: Number")),
+            ("lib/01-b/two2.plato", Library("TwoToo", 3, "s: Surface, distance: Number, angle: Number, budget: Number")));
+        var found = Groups(facts);
+        Assert.That(found, Has.Count.EqualTo(1), "the pair and the triple are one context seen at two sizes");
+        Assert.That(found.Single().Evidence["folded"], Is.EqualTo(1));
+        Assert.That(found.Single().Evidence["support"], Is.EqualTo(12), "ranked by the union of the methods");
+    }
+
+    [Test]
+    public void OptionalMembersOfAFamilyAreNamedWithTheirCounts()
+    {
+        var facts = Build(
+            ("lib/00-a/one.plato", Library("One", 6, "s: Surface, distance: Number, angle: Number")),
+            ("lib/01-b/two.plato", Library("Two", 2, "s: Surface, distance: Number, angle: Number, budget: Number")),
+            ("lib/01-b/two2.plato", Library("TwoToo", 2, "s: Surface, distance: Number, angle: Number, budget: Number")));
+        var f = Groups(facts, Opts(("grp.dominance", "0.1"))).Single();
+        Assert.That(f.Message, Does.Contain("[+ budget: Number in 4]"));
+    }
+
+    [Test]
+    public void AmbientTypeNextToAnOperandIsNotARecord()
+    {
+        var pair = "s: Surface, wedge: Wedge, tol: Tolerances";
+        var alone = Build(("lib/00-a/one.plato", Library("One", 4, pair)), ("lib/01-b/two.plato", Library("Two", 4, pair)),
+            ("lib/02-c/plain.plato", Library("Plain", 200, "s: Surface, n: Number")));
+        Assert.That(Groups(alone), Has.Count.EqualTo(1), "without the configuration being everywhere the pair is a group");
+
+        var busy = Build(("lib/00-a/one.plato", Library("One", 4, pair)), ("lib/01-b/two.plato", Library("Two", 4, pair)),
+            ("lib/02-c/cfg.plato", Library("Cfg", 40, "s: Surface, tol: Tolerances")),
+            ("lib/02-c/wedge.plato", Library("Wed", 12, "s: Surface, wedge: Wedge, n: Number")),
+            ("lib/02-c/plain.plato", Library("Plain", 10, "s: Surface, n: Number")));
+        Assert.That(Groups(busy, Opts(("grp.ambientShare", "0.5"))), Is.Empty,
+            "Tolerances is in most methods and Wedge mostly travels without it");
+    }
+
+    [Test]
+    public void RecordIsMentionedOnlyWhenNamesAgreeWithItsFields()
+    {
+        var agree = Build(("lib/00-a/one.plato", Library("One", 3, "s: Surface, low: Number, high: Number, middle: Number")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, low: Number, high: Number, middle: Number")));
+        Assert.That(Groups(agree).Single().Message, Does.Contain("record").And.Contain("Box"));
+
+        var differ = Build(("lib/00-a/one.plato", Library("One", 3, "s: Surface, start: Number, stop: Number, centre: Number")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, start: Number, stop: Number, centre: Number")));
+        Assert.That(Groups(differ).Single().Message, Does.Not.Contain("record"));
+    }
+
+    [Test]
+    public void TheSameTypeUnderPlaceholderNamesIsOneTypeInTwoRoles()
+    {
+        var facts = Build(("lib/00-a/one.plato", Library("One", 3, "s: Surface, a: Wedge, b: Wedge")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, a: Wedge, b: Wedge")));
+        Assert.That(Groups(facts), Is.Empty);
+    }
+
+    [Test]
+    public void LooseParametersAreReportedAgainstARecordSharingTheirStem()
+    {
+        var facts = Build(("lib/00-a/one.plato", Library("One", 4, "s: Surface, tol: Number")),
+            ("lib/01-b/two.plato", Library("Two", 4, "s: Surface, set: ToleranceSet")),
+            ("lib/01-b/three.plato", Library("Three", 4, "s: Surface, wed: Number")),
+            ("lib/01-b/four.plato", Library("Four", 4, "s: Surface, w: Wedge")));
+        var found = new ParameterGroups().Run(facts, Opts(("grp.singleMin", "3"))).Where(f => f.Message.StartsWith("single")).ToList();
+        Assert.That(found, Has.Count.EqualTo(1), "wed is a prefix of Wedge but no field of Wedge shares the stem");
+        Assert.That(found.Single().Message, Does.Contain("tol: Number in 4").And.Contain("ToleranceSet"));
+        Assert.That(found.Single().Evidence["single"], Is.EqualTo(1));
     }
 
     [Test]
