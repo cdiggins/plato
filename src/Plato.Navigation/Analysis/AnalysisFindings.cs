@@ -86,7 +86,9 @@ public static class AnalysisFindings
     private static Finding Make(string code, string[] keyParts, int ordinal, string file, double score,
         IEnumerable<KeyValuePair<string, int>> evidence, IReadOnlyList<FindingSite> sites, string message)
     {
-        var parts = ordinal == 0 ? keyParts : keyParts.Append("#" + ordinal);
+        // Line endings are not part of the identity: a checkout with autocrlf keeps the key of an LF one.
+        var text = keyParts.Select(part => part.Replace("\r\n", "\n"));
+        var parts = ordinal == 0 ? text : text.Append("#" + ordinal);
         return new Finding(code, Finding.KeyOf(code, parts), Array.Empty<int>(), new[] { file }, score,
             new Dictionary<string, int>(evidence), sites, message.Replace('\r', ' ').Replace('\n', ' '));
     }

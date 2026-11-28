@@ -49,6 +49,13 @@ public class AnalysisFindingsTests
     }
 
     [Test]
+    public void TheKeyIgnoresLineEndingsOfTheBeforeText()
+    {
+        var lf = Edit(before: "f(a,\n  b)").ToFinding(Roots).Key;
+        Assert.That(Edit(before: "f(a,\r\n  b)").ToFinding(Roots).Key, Is.EqualTo(lf));
+    }
+
+    [Test]
     public void ARepeatedTextInOneFileGetsDistinctKeysInAList()
     {
         var keys = new[] { Edit(line: 1), Edit(line: 2), Edit(line: 3) }.ToFindings(Roots).Select(f => f.Key).ToList();
