@@ -73,6 +73,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
 | [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-562](issues/compiler-562.md) | TINY: small duplicated helpers below the DUP floor (TKT-1262 extensibility proof) | feature | ? | ? | ? | compiler | ready |  |
+| [compiler-563](issues/compiler-563.md) | Navigation detectors: walkthrough and test kit repaired after the newcomer test (TKT-1262) | feature | ? | ? | ? | compiler | ready |  |
 | [plato-364](issues/plato-364.md) | Navigation index does not model sum types (match arms, case constructors) | bug | 2 | M | low | plato | ready |  |
 | [plato-454](issues/plato-454.md) | C# writer drops the parentheses of a conditional used as a condition | bug | ? | ? | ? | plato | ready |  |
 | [plato-455](issues/plato-455.md) | C# writer emits a raw indexer for a typed-index subscript (m.Faces[f]) | bug | ? | ? | ? | plato | ready |  |

@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-564](issues/compiler-564.md) — GRP: fold every slice of a reported family (TKT-1262 stage D, second pass) — done
 - 2026-11-28 — [compiler-561](issues/compiler-561.md) — FAM: families judged by body shape; affix variants with parallel callees (TKT-1262 stage D) — done on analysis-tools
 - 2026-11-28 — [compiler-560](issues/compiler-560.md) — TWIN and SHD: precision after triage (TKT-1262 stage D) — done on analysis-tools
 - 2026-11-28 — [compiler-559](issues/compiler-559.md) — MOV: per-member generality, stdlib-equivalent check, MOV-LAYER resolution (TKT-1262 stage D) — done on analysis-tools
