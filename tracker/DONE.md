@@ -3,6 +3,8 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-563](issues/compiler-563.md) — Navigation detectors: walkthrough and test kit repaired after the newcomer test (TKT-1262) — done (e67f003f)
+- 2026-11-28 — [compiler-562](issues/compiler-562.md) — TINY: small duplicated helpers below the DUP floor (TKT-1262 extensibility proof) — done (91d2b6b4)
 - 2026-11-28 — [compiler-564](issues/compiler-564.md) — GRP: fold every slice of a reported family (TKT-1262 stage D, second pass) — done
 - 2026-11-28 — [compiler-561](issues/compiler-561.md) — FAM: families judged by body shape; affix variants with parallel callees (TKT-1262 stage D) — done on analysis-tools
 - 2026-11-28 — [compiler-560](issues/compiler-560.md) — TWIN and SHD: precision after triage (TKT-1262 stage D) — done on analysis-tools
