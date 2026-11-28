@@ -18,6 +18,11 @@ public static class Program
           refs <file> <line> <col>       references to the symbol at a position (0-based)
           export <out.json>              write the whole index, sources included, as JSON
           simplify [--code C] [--write]  propose (or apply) redundancy-removing rewrites
+          facts --root [label=]dir ... --out <dir> [--plato-commit H] [--consumer-commit H]
+                                         export the index as flat JSON-lines fact tables (no --root = error)
+          find --facts <dir> [--detector CODE,...] [--detail summary|auto|full] [--top N] [--budget CHARS]
+               [--out findings.jsonl] [--consumer LABEL,...] [--stdlib LABEL,...] [--opt key=value ...]
+                                         run detectors over a facts directory (no --detector lists them)
           lawbench --touch <file> [--recursive] [--exclude F] [--filter L] [--profile P] [--types|--all-types] [--phases]
                                          time warm law runs: cold, unchanged, after an edit to
                                          <file> (three times, one appended line each, then restored);
@@ -33,6 +38,11 @@ public static class Program
             Console.Error.WriteLine(Usage);
             return 1;
         }
+
+        if (args[0] == "find")
+            return Find(args);
+        if (args[0] == "facts")
+            return Facts(args);
 
         var roots = Options(args, "--root").Select(r => new DirectoryPath(r)).ToList();
         if (roots.Count == 0)
@@ -65,6 +75,49 @@ public static class Program
             _ => Fail($"Unknown verb: {verb}")
         };
     }
+
+    private static int Facts(IReadOnlyList<string> args)
+    {
+        var roots = Options(args, "--root");
+        var output = Option(args, "--out");
+        if (roots.Count == 0 || output == null)
+            return Fail("facts needs --root [label=]dir (repeatable) and --out <dir>.");
+        return FactsExport.Run(roots, output, Option(args, "--plato-commit"), Option(args, "--consumer-commit"), Console.Out);
+    }
+
+    private static int Find(IReadOnlyList<string> args)
+    {
+        var directory = Option(args, "--facts");
+        if (directory == null)
+            return Fail("find needs --facts <dir> (made by the facts verb).");
+
+        var codes = List(args, "--detector");
+        if (codes.Count == 0)
+        {
+            foreach (var d in DetectorRegistry.All)
+                Console.WriteLine($"{d.Code,-6} {d.Description}");
+            return 0;
+        }
+
+        var facts = Ara3D.Geometry.Navigation.Facts.Load(directory);
+        var settings = Options(args, "--opt").Select(o => o.Split('=', 2)).Where(p => p.Length == 2)
+            .ToDictionary(p => p[0], p => p[1]);
+        var options = DetectorOptions.For(facts.Header, List(args, "--consumer"), List(args, "--stdlib"), settings);
+
+        var findings = DetectorRegistry.Run(facts, options, codes);
+        if (Option(args, "--out") is { } path)
+            FindingFiles.Write(path, findings);
+
+        var report = BudgetedReport.Build(findings, new ReportOptions(
+            ReportOptions.ParseDetail(Option(args, "--detail")),
+            int.Parse(Option(args, "--budget") ?? "12000"),
+            int.Parse(Option(args, "--top") ?? "50")));
+        Console.WriteLine(report.ToText());
+        return 0;
+    }
+
+    private static IReadOnlyList<string> List(IReadOnlyList<string> args, string name)
+        => Options(args, name).SelectMany(v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToList();
 
     private static int Stats(IReadOnlyList<DirectoryPath> roots)
     {

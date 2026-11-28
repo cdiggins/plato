@@ -136,3 +136,81 @@ is the worked example. A file watcher belongs in the consumer or the CLI, not in
 - [Indexing](Indexing/README.md) documents its responsibility and entry files.
 - [Analysis](Analysis/README.md) documents its responsibility and entry files.
 - [Execution](Execution/README.md) documents its responsibility and entry files.
+
+## Facts, detectors and findings (reuse-opportunity tooling)
+
+Three layers, built for plato-brep TKT-1262 (tracker `compiler-547`):
+
+1. **Facts** (`Facts/`): the bound navigation index flattened once into JSON-lines tables, one file per record kind.
+2. **Detectors** (`Analysis/Detectors/`): small independent analyses. Each reads `Facts` and returns `Finding` rows. They are registered in one list, `Analysis/DetectorRegistry.cs`.
+3. **Reports** (`Analysis/BudgetedReport.cs`): one budgeted output shape (`summary`, `auto`, `full`) for any list of findings.
+
+```bash
+CLI="dotnet src/Plato.Navigation.CLI/bin/Release/net8.0/Plato.Navigation.CLI.dll"
+$CLI facts --root stdlib=<plato>/stdlib --root lib=<consumer>/library --out <dir> [--plato-commit H] [--consumer-commit H]
+$CLI find --facts <dir>                                    # lists the registered detectors
+$CLI find --facts <dir> --detector EX --detail summary --top 20 --budget 12000 --out findings.jsonl \
+    --consumer lib --stdlib stdlib --opt ex.minRefs=1
+```
+
+`facts` takes about 15 s for 1,009 files (parse 9 s, bind 1.3 s). A root is `label=path` (label defaults to the last path segment); a file belongs to the root with the longest matching path prefix. Files that do not parse or bind are listed in `files.jsonl` and in the printed summary, never fatal. Without `--plato-commit` the commit of the git checkout holding the `stdlib` root (else the first root) is recorded. Without `--consumer`/`--stdlib`, roots labelled `stdlib` are the standard library and every other root is the consumer's.
+
+### The facts directory
+
+`header.json` holds `schemaVersion` (now 1; a reader refuses a newer one with `FactsVersionException`), `platoCommit`, `consumerCommit`, `roots` (label, path), `generation` (the index's source hash), `counts` per table, `buildSeconds`, `builtAtUtc`. The reader ignores unknown properties and unknown files, so adding a property or a table does not raise the version. Names are camelCase, enums are strings, lines are 1-based, ids are indexes valid inside one directory only (re-indexing renumbers them; findings therefore carry qualified names and a key).
+
+| File | One row per | Fields |
+|---|---|---|
+| `files.jsonl` | source file | `id`, `root`, `path` (relative, `/`), `state` (`Bound`, `Parsed` = parsed but the bind aborted, `ParseFailed`), `diagnostic` (first line of the first diagnostic; absent when bound), `lines` |
+| `definitions.jsonl` | index definition, every kind | `id`, `kind` (`DefKind`), `name`, `owner` (definition id or -1), `fileId`, `beginLine`, `endLine` (trailing blank and comment lines trimmed), `bodyLines`, `root`, `signature` (index text), `synthetic` |
+| `signatures.jsonl` | Method | `definitionId`, `parameters[]` (`name`, `definitionId` of the Parameter, `type`), `returns`, `constraints[]` (`$T: IFoo`) |
+| `fields.jsonl` | Field of a type | `ownerId`, `definitionId`, `name`, `ordinal`, `type` |
+| `sumcases.jsonl` | case of a sum type | `sumTypeId`, `caseId`, `name`, `ordinal`, `fields[]` (`name`, `definitionId`, `type`) |
+| `types.jsonl` | Type, Interface, Library, Primitive definition | `definitionId`, `typeParameters[]`, `constraints[]`, `inherits[]`, `implements[]` (each a `type`), `isSum`, `isUnique` |
+| `references.jsonl` | name occurrence | `id`, `kind` (`Value`, `Type`, `Operator`), `name`, `targets[]` (definition ids), `enclosing` (definition id or -1), `site` (`Signature` or `Body`), `fileId`, `line` |
+
+A `type` is `{text, id, argIds[]}`: the type as written (`Array<Vector3>`), the definition id its outer name resolved to, and the resolved id of each direct argument. A later chunk adds further tables (the first is `bodyshapes.jsonl`) through `IFactContributor`; read one with `facts.Table<T>("bodyshapes")`.
+
+Things a detector must know:
+
+- `targets` holds **every overload** of a function group: a call to `Min` lists all 20 or so `Min` definitions, so a reference does not identify one overload. Count references per overload with care.
+- 2,885 of 381,279 references have **empty `targets`** (`Self`, `Any`, `default`, names the binder could not resolve). `type.id` is -1 for the same reason and for every **type variable** (`$T` has `id` -1 and text beginning with `$`).
+- `definitions.jsonl` includes lambda parameters and local variables (kind `Parameter` or `Variable`, `owner` -1). Filter by `kind` before counting "methods" or "parameters". `primitive Number { }` is kind `Type`.
+- A `Method`'s `owner` is its type or library. A `Parameter`'s owner is its method, and so is a `TypeParameter`'s owner its type. `Field` and `SumCase` owners are the type.
+- `enclosing` is the innermost Type/Interface/Library/Primitive/Method/Field/SumCase definition whose declaration contains the occurrence. A reference in a method's parameter list or return type has `site` `Signature`; in its body expression `Body`. A reference inside a lambda's parameter is attributed to the method.
+- `bodyLines` of a Method or Field is the number of lines after the last line of its signature through the end of the declaration, at least 1; a one-line method is 1.
+- Unbound files (`*.spec.plato` in the brep library, a different DSL) have no rows in any table except `files.jsonl`.
+- Operator references (`a + b`) have `kind` `Operator`, `name` of the function (`Add`) and targets of all its overloads.
+
+### Adding a detector
+
+You create two files and edit one line.
+
+1. **`src/Plato.Navigation/Analysis/Detectors/<Name>Detector.cs`**: copy `ExampleDetector.cs`. Implement `IDetector`: `Code` (short upper-case, unique, it starts every finding key), `Description` (one line), and `Run(Facts facts, DetectorOptions options)` returning `IEnumerable<Finding>`. Read facts only; do not read source text or the AST. If the detector needs something the facts lack, say so instead of reading source: a new table is a separate chunk (`IFactContributor`).
+2. **`tests/Plato.Navigation.Tests/<Name>DetectorTests.cs`**: copy the first test of `DetectorTests.cs`. Build a facts set from a small source tree with the test kit and run the detector on it.
+3. **One line in `src/Plato.Navigation/Analysis/DetectorRegistry.cs`**: add `new <Name>Detector(),` to `All`.
+
+Build a `Finding` with `Finding.Create(facts, Code, subjectIds, score, message, evidence, sites)`. Subjects are definition ids; their names come from `facts.QualifiedName` (`Owner.Name`, and for a method `Owner.Name(T1,T2)`), and the key is a hash of the code and the sorted names, so it survives re-indexing. `score` is higher for more worth a person's time. `evidence` is ordered named integers: `Finding.Counts(("uses", 3), ("files", 2))`. `sites` default to the subjects' declarations; pass your own (`facts.SiteOf(reference)`) to point at uses. `message` is one line and the only prose.
+
+Lookups on `Facts` (all return empty or null for an unknown id):
+
+| Call | Returns |
+|---|---|
+| `Definition(id)`, `DefinitionsNamed(name)`, `DefinitionsOfKind(kind)`, `DefinitionsOwnedBy(ownerId)` | `DefinitionFact` or lists |
+| `QualifiedName(id)`, `SiteOf(definitionId)`, `SiteOf(reference)` | name, `FindingSite(root, file, line)` |
+| `SignatureOf(methodId)`, `TypeHeaderOf(typeId)`, `FieldsOf(typeId)`, `CasesOf(sumTypeId)` | `SignatureFact`, `TypeFact`, ordered lists |
+| `ReferencesTo(definitionId)`, `ReferencesIn(enclosingId)` | `ReferenceFact` lists |
+| `FileOf(fileId)`, `RootOf(fileId)` | `FileFact`, root label |
+| `Table<T>(name)`, `Files`, `Definitions`, `Signatures`, `Fields`, `SumCases`, `Types`, `References`, `Header` | extra tables and the whole tables |
+
+`DetectorOptions` carries `ConsumerRoots` and `StdlibRoots` (root labels; `IsConsumer(label)`, `IsStdlib(label)`) and `Settings`, a string bag filled by `--opt key=value` (`Int(key, default)`, `Number(key, default)`, `Text(key, default)`). Prefix keys with the detector code in lower case (`ex.minRefs`) and document them on the detector class.
+
+**Testing.** `FactsTestKit.FromSources(("std/prims.plato", FactsTestKit.Primitives), ("lib/a.plato", "type Marker { }"))` parses, binds and builds facts in memory; the first path segment is the root label (`FactsTestKit.Options("lib")` makes `lib` the consumer and `std` the standard library). `facts.Def("Name", DefKind.Method)` fetches the one definition of that name. Give the sources the primitives they name (`FactsTestKit.Primitives` declares `Number` and `Boolean`); an unresolved name does not fail the bind but resolves to id -1.
+
+```bash
+dotnet build src/Plato.Navigation.CLI -c Release -v q
+dotnet test tests/Plato.Navigation.Tests -c Release --filter "FullyQualifiedName~<Name>DetectorTests"
+dotnet src/Plato.Navigation.CLI/bin/Release/net8.0/Plato.Navigation.CLI.dll find --facts <dir> --detector <CODE> --detail summary
+```
+
+The records (`Facts/FactRecords.cs`, `Analysis/Finding.cs`, `Analysis/IDetector.cs`) change only with the orchestrator's agreement: several detectors are written in parallel against them.
