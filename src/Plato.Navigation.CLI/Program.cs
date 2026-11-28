@@ -25,6 +25,8 @@ public static class Program
           find --facts <dir> [--detector CODE,...] [--detail summary|auto|full] [--top N] [--budget CHARS]
                [--out findings.jsonl] [--consumer LABEL,...] [--stdlib LABEL,...] [--opt key=value ...]
                                          run detectors over a facts directory (no --detector lists them)
+          digest --facts <dir> [--root-label L] [--folder P] [--kinds types,libraries,interfaces] [--ids 1,2] [--names A,B] [--where] [--laws] [--no-cases] [--per-function] [--out f]
+                                         one compressed line per declaration (stderr: lines, characters, ~tokens)
           lawbench --touch <file> [--recursive] [--exclude F] [--filter L] [--profile P] [--types|--all-types] [--phases]
                                          time warm law runs: cold, unchanged, after an edit to
                                          <file> (three times, one appended line each, then restored);
@@ -45,6 +47,7 @@ public static class Program
             return Find(args);
         if (args[0] == "facts")
             return Facts(args);
+        if (args[0] == "digest") return DigestVerb.Run(args, Console.Out, Console.Error);
 
         var roots = Options(args, "--root").Select(r => new DirectoryPath(r)).ToList();
         if (roots.Count == 0)

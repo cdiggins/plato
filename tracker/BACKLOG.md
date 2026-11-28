@@ -72,12 +72,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
 | [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-550](issues/compiler-550.md) | Detectors TWIN and FAM: structural twins and name families (TKT-1262 C3) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-551](issues/compiler-551.md) | Detector MOV: movable definitions (TKT-1262 C4) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-552](issues/compiler-552.md) | Detector DUP: duplicate body shapes (TKT-1262 C5) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-553](issues/compiler-553.md) | Detector SHD: shadows; Simplifier, StyleChecker, TypeFindings on the Finding record (TKT-1262 C6) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-554](issues/compiler-554.md) | Navigation digest verb; ContextExport on the shared formatter (TKT-1262 C7) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-555](issues/compiler-555.md) | Move the Plato navigation MCP host into the Plato repository as src/Plato.Navigation.Mcp (TKT-1262 C8a) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-556](issues/compiler-556.md) | MCP tools plato_facts, plato_find, plato_digest (TKT-1262 C8b) | feature | ? | ? | ? | compiler | ready |  |
 | [plato-364](issues/plato-364.md) | Navigation index does not model sum types (match arms, case constructors) | bug | 2 | M | low | plato | ready |  |
 | [plato-454](issues/plato-454.md) | C# writer drops the parentheses of a conditional used as a condition | bug | ? | ? | ? | plato | ready |  |

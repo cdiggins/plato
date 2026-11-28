@@ -7,6 +7,12 @@ public static class DetectorRegistry
     public static IReadOnlyList<IDetector> All { get; } = new IDetector[]
     {
         new ExampleDetector(),
+        new MovableDetector(),
+        new TwinsDetector(),
+        new FamiliesDetector(),
+        new ParameterGroups(),
+        new DuplicatesDetector(),
+        new ShadowsDetector(),
     };
 
     public static IDetector? Find(string code)

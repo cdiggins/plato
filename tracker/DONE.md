@@ -3,6 +3,12 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-555](issues/compiler-555.md) — Move the Plato navigation MCP host into the Plato repository as src/Plato.Navigation.Mcp (TKT-1262 C8a) — done on analysis-tools
+- 2026-11-28 — [compiler-554](issues/compiler-554.md) — Navigation digest verb; ContextExport on the shared formatter (TKT-1262 C7) — done on analysis-tools
+- 2026-11-28 — [compiler-553](issues/compiler-553.md) — Detector SHD: shadows; Simplifier, StyleChecker, TypeFindings on the Finding record (TKT-1262 C6) — done on analysis-tools
+- 2026-11-28 — [compiler-552](issues/compiler-552.md) — Detector DUP: duplicate body shapes (TKT-1262 C5) — done on analysis-tools
+- 2026-11-28 — [compiler-551](issues/compiler-551.md) — Detector MOV: movable definitions (TKT-1262 C4) — done on analysis-tools
+- 2026-11-28 — [compiler-550](issues/compiler-550.md) — Detectors TWIN and FAM: structural twins and name families (TKT-1262 C3) — done
 - 2026-11-28 — [compiler-549](issues/compiler-549.md) — Detector GRP: parameter groups (TKT-1262 C2) — done (02d8c63e)
 - 2026-11-28 — [compiler-547](issues/compiler-547.md) — Navigation facts export, Finding record, detector registry, budgeted report, facts and find verbs (plato-brep TKT-1262 stage B) — done (84069143)
 - 2026-11-01 — [compiler-545](issues/compiler-545.md) — Avoid large array element copies at borrowed calls — done (1e1e41e8, 2361ccb9): parity verified; mixed timing keeps independent borrowing policies opt-in
