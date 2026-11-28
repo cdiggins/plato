@@ -193,6 +193,28 @@ Things a detector must know:
 - Unbound files (`*.spec.plato` in the brep library, a different DSL) have no rows in any table except `files.jsonl`.
 - Operator references (`a + b`) have `kind` `Operator`, `name` of the function (`Add`) and targets of all its overloads.
 
+### Digest
+
+`digest` prints one compressed line per declaration from a facts directory, so that a model (or a person) can read a large library cheaply; the triage of a finding reads the digest lines of its subjects instead of source files. The lines follow `Plato.ContextExport`'s style (single spaces only where two names meet, `$` dropped from type variables), written by `Facts/DigestFormatter.cs` from the fact records and `PlatoTextCompaction`:
+
+```
+interface IArea{Area(x:Self):Number;Perimeter(x:Self):Number;}
+type AngleFactor implements IValue{RadiansPerUnit:Number;Snapped:Boolean;}
+type AggregateForm=ListOf|SetOf|BagOf|ArrayOf                 (a sum type lists its cases; --no-cases writes {})
+library Angles{Add(a:Angle,b:Angle):Angle;Subtract(a:Angle,b:Angle):Angle;}   (one line per library)
+Angles.Add(a:Angle,b:Angle):Angle @library/00-foundation/angles.library.plato:233   (--per-function, or --where)
+```
+
+```bash
+$CLI digest --facts <dir> --root-label library --kinds types,interfaces --out types.txt   # bulk listing
+$CLI digest --facts <dir> --root-label library --folder 05-face-meshing                   # one layer
+$CLI digest --facts <dir> --names Vec3,Geo.Dot --ids 1234                                 # a definition, with @file:line
+```
+
+Options: `--root-label L,..`, `--folder PREFIX` (a path prefix relative to the root, or led by the root label), `--kinds types,libraries,interfaces`, `--ids`, `--names` (a name prints its type with fields, or every overload of a function; `Owner.Name` narrows to one library), `--where` / `--no-where` (` @root/path:line`; off for a bulk listing, on for `--ids` and `--names`), `--laws` (default: `Law_*` functions and `*.laws.plato` files are dropped), `--no-cases`, `--per-function`, `--out file`. Standard error gets `digest: N lines, M characters, ~T tokens` (characters / 4). Order: interfaces, types, libraries, each by name. A library is one line unless `--per-function` or `--where` asks for the per-function form, which repeats the library name on every line and costs about 20 % more tokens on the brep library (136k against 111k); `--ids` and `--names` ignore `--kinds` and the laws filter.
+
+`stdlib/types-and-concepts.txt` is reproduced exactly by `digest --kinds types,interfaces --laws --no-cases` over the stdlib tiers as separate roots, but `Plato.ContextExport` keeps its own writer (it needs no binding and supports `--pretty` and `--arrows`).
+
 ### Adding a detector
 
 You create two files and edit one line.
