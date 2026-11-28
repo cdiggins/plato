@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-556](issues/compiler-556.md) — MCP tools plato_facts, plato_find, plato_digest (TKT-1262 C8b) — done (90d02d2b)
 - 2026-11-28 — [compiler-555](issues/compiler-555.md) — Move the Plato navigation MCP host into the Plato repository as src/Plato.Navigation.Mcp (TKT-1262 C8a) — done on analysis-tools
 - 2026-11-28 — [compiler-554](issues/compiler-554.md) — Navigation digest verb; ContextExport on the shared formatter (TKT-1262 C7) — done on analysis-tools
 - 2026-11-28 — [compiler-553](issues/compiler-553.md) — Detector SHD: shadows; Simplifier, StyleChecker, TypeFindings on the Finding record (TKT-1262 C6) — done on analysis-tools
