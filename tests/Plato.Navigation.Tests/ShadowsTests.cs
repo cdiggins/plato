@@ -96,6 +96,7 @@ public class ShadowsTests
         var one = Of(Run(arity), "IsEar");
         Assert.That(one.Evidence["grade"], Is.EqualTo(1));
         Assert.That(one.Score, Is.LessThan(Of(found, "TwiceSignedArea").Score));
+        Assert.That(Run(arity, ("shd.minGrade", "2")).Select(f => f.Subjects[0]), Has.None.StartsWith("Mine.IsEar("));
     }
 
     [Test]
@@ -103,7 +104,7 @@ public class ShadowsTests
     {
         var found = Run(Build());
         Assert.That(found.Select(f => f.Subjects[0]), Has.None.StartsWith("Mine.Min(").And.None.StartsWith("Mine.Hash("));
-        var all = Run(Build(), ("shd.extensions", "1"));
+        var all = Run(Build(), ("shd.extensions", "1"), ("shd.minGrade", "1"));
         Assert.That(Of(all, "Hash").Evidence["extension"], Is.EqualTo(1));
         Assert.That(Of(all, "Hash").Score, Is.LessThan(Of(all, "TwiceSignedArea").Score / 10));
     }
@@ -131,11 +132,11 @@ public class ShadowsTests
     [Test]
     public void ATypeWithTheFieldsOfAStdlibTypeUnderAnotherNameIsReportedOnlyWhenNamesAgree()
     {
-        var found = Run(Build()).Where(f => f.Evidence["grade"] == 5).ToList();
+        var found = Run(Build(), ("shd.types", "1")).Where(f => f.Evidence["grade"] == 5).ToList();
         var span = found.Single();
         Assert.That(span.Subjects, Is.EqualTo(new[] { "Span", "Interval" }));
         Assert.That(span.Message, Does.Contain("Start: Number"));
-        Assert.That(Run(Build(), ("shd.types", "0")).Where(f => f.Evidence["grade"] == 5), Is.Empty);
+        Assert.That(Run(Build()).Where(f => f.Evidence["grade"] == 5), Is.Empty, "type shadows are off by default");
     }
 
     [Test]
@@ -149,6 +150,45 @@ public class ShadowsTests
         var withExt = Run(Build(lib, std), ("shd.extensions", "1"));
         Assert.That(Of(withExt, "Lerp").Evidence["extension"], Is.EqualTo(1));
         Assert.That(Run(Build(lib, std), ("shd.family", "9")).Select(f => f.Subjects[0]), Has.Some.StartsWith("Mine.Lerp("));
+    }
+
+    [Test]
+    public void ABodyThatOnlyReordersACommutativeProductIsStillAReimplementation()
+    {
+        var swapped = Build(lib: Lib.Replace("(b.X - a.X) * (c.Y - a.Y) -", "(c.Y - a.Y) * (b.X - a.X) -"));
+        var found = Of(Run(swapped), "TwiceSignedArea");
+        Assert.That(found.Evidence["sameBody"], Is.EqualTo(0));
+        Assert.That(found.Evidence["sameShape"], Is.EqualTo(1));
+        Assert.That(found.Message, Does.Contain("operand order").And.Contain("replace"));
+    }
+
+    [Test]
+    public void AnExactSignatureWithADifferentBodyRanksBelowTheSameBodyAndSaysSo()
+    {
+        var found = Run(Build(lib: Lib.Replace("=> ring < points;", "=> ring > points || points > 1.0;")));
+        var ear = Of(found, "IsEar");
+        Assert.That(ear.Evidence["grade"], Is.EqualTo(3));
+        Assert.That(ear.Evidence["sameBody"], Is.EqualTo(0));
+        Assert.That(ear.Message, Does.Contain("different body").And.Contain("compare semantics"));
+        Assert.That(ear.Score, Is.LessThan(Of(found, "TwiceSignedArea").Score));
+    }
+
+    [Test]
+    public void AShadowOverTheSameDataUnderOtherParameterTypesOutranksOneThatOnlySharesTheName()
+    {
+        var std = Std.Replace("    Hash(self: Number)", "    Wrap(a: Angle, b: Angle): Number => a.Radians - b.Radians * 2.0;\n    Hash(self: Number)") + "\ntype Angle { Radians: Number; }";
+        var lib = Lib.Replace("    Unrelated", "    Wrap(a: Number, b: Number): Number => a - b * 2.0 - 1.0;\n    Unrelated");
+        var found = Run(Build(lib, std));
+        var wrap = Of(found, "Wrap");
+        Assert.That(wrap.Evidence["grade"], Is.EqualTo(1));
+        Assert.That(wrap.Evidence["similar"], Is.EqualTo(1));
+        Assert.That(wrap.Message, Does.Contain("similar body"));
+        var ear = Of(found, "IsEar");
+        Assert.That(ear.Evidence["similar"], Is.EqualTo(1), "same tiny body counts as the same");
+        var unrelated = Of(Run(Build(Lib.Replace("=> ring < points;", "=> ring < points && (points + ring) * 2.0 > ring - points * 3.0;").Replace("IsEar(ring: Number,", "IsEar(ring: Boolean,").Replace("points: Number, i: Number)", "points: Boolean, i: Number)"))), "IsEar");
+        Assert.That(unrelated.Evidence["similar"], Is.EqualTo(0));
+        Assert.That(unrelated.Message, Does.Contain("probably unrelated"));
+        Assert.That(unrelated.Score, Is.LessThan(wrap.Score / 5));
     }
 
     [Test]
