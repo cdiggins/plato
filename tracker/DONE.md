@@ -3,6 +3,11 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-561](issues/compiler-561.md) — FAM: families judged by body shape; affix variants with parallel callees (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-560](issues/compiler-560.md) — TWIN and SHD: precision after triage (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-559](issues/compiler-559.md) — MOV: per-member generality, stdlib-equivalent check, MOV-LAYER resolution (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-558](issues/compiler-558.md) — DUP: near-duplicate bodies (loose shape hash), boolean literals kept (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-557](issues/compiler-557.md) — GRP: fold nested groups, ambient parameters, single parameters against an existing record (TKT-1262 stage D) — done on analysis-tools
 - 2026-11-28 — [compiler-556](issues/compiler-556.md) — MCP tools plato_facts, plato_find, plato_digest (TKT-1262 C8b) — done (90d02d2b)
 - 2026-11-28 — [compiler-555](issues/compiler-555.md) — Move the Plato navigation MCP host into the Plato repository as src/Plato.Navigation.Mcp (TKT-1262 C8a) — done on analysis-tools
 - 2026-11-28 — [compiler-554](issues/compiler-554.md) — Navigation digest verb; ContextExport on the shared formatter (TKT-1262 C7) — done on analysis-tools
