@@ -112,10 +112,57 @@ public class ParameterGroupsTests
             ("lib/01-b/two.plato", Library("Two", 4, "s: Surface, set: ToleranceSet")),
             ("lib/01-b/three.plato", Library("Three", 4, "s: Surface, wed: Number")),
             ("lib/01-b/four.plato", Library("Four", 4, "s: Surface, w: Wedge")));
-        var found = new ParameterGroups().Run(facts, Opts(("grp.singleMin", "3"))).Where(f => f.Message.StartsWith("single")).ToList();
+        var found = new ParameterGroups().Run(facts, Opts(("grp.singleMin", "3"), ("grp.singles", "1"))).Where(f => f.Message.StartsWith("single")).ToList();
         Assert.That(found, Has.Count.EqualTo(1), "wed is a prefix of Wedge but no field of Wedge shares the stem");
         Assert.That(found.Single().Message, Does.Contain("tol: Number in 4").And.Contain("ToleranceSet"));
         Assert.That(found.Single().Evidence["single"], Is.EqualTo(1));
+    }
+
+    [Test]
+    public void SlicesInOtherMethodsAreFoldedWhenAllButOneMemberIsShared()
+    {
+        var facts = Build(
+            ("lib/00-a/one.plato", Library("One", 3, "s: Surface, distance: Number, angle: Number, budget: Number")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, distance: Number, angle: Number, budget: Number")),
+            ("lib/02-c/three.plato", Library("Three", 3, "s: Surface, distance: Number, angle: Number, hold: Number")),
+            ("lib/03-d/four.plato", Library("Four", 3, "s: Surface, distance: Number, angle: Number, hold: Number")));
+        var found = Groups(facts, Opts(("grp.dominance", "1.5")));
+        Assert.That(found, Has.Count.EqualTo(1), "the second set shares two of three members with the first, in other methods: " + string.Join(" | ", found.Select(f => f.Message)));
+        Assert.That(found.Single().Evidence["support"], Is.EqualTo(12));
+        Assert.That(found.Single().Message, Does.Contain("budget: Number").And.Contain("hold: Number in 6"));
+
+        Assert.That(Groups(facts, Opts(("grp.dominance", "1.5"), ("grp.sliceLack", "0"))), Has.Count.EqualTo(2), "a lacking member keeps the family apart when asked");
+    }
+
+    [Test]
+    public void FamiliesWithTwoMembersTheOtherLacksStaySeparate()
+    {
+        var facts = Build(
+            ("lib/00-a/one.plato", Library("One", 3, "s: Surface, distance: Number, angle: Number, budget: Number")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, distance: Number, angle: Number, budget: Number")),
+            ("lib/02-c/three.plato", Library("Three", 3, "s: Surface, wedge: Wedge, hold: Number")),
+            ("lib/03-d/four.plato", Library("Four", 3, "s: Surface, wedge: Wedge, hold: Number")));
+        Assert.That(Groups(facts).Count(f => !f.Message.Contains("distance")), Is.GreaterThanOrEqualTo(1));
+        Assert.That(Groups(facts).Count(f => f.Message.Contains("wedge: Wedge") && f.Message.Contains("distance")), Is.Zero);
+    }
+
+    [Test]
+    public void ClosuresSharingAFunctionTypeAreNotARecord()
+    {
+        var facts = Build(
+            ("lib/00-a/one.plato", Library("One", 3, "s: Surface, step: Function1<Number, Number>, halt: Function1<Number, Boolean>")),
+            ("lib/01-b/two.plato", Library("Two", 3, "s: Surface, step: Function1<Number, Number>, halt: Function1<Number, Boolean>")),
+            ("lib/02-c/plain.plato", Library("Plain", 200, "s: Surface, n: Number")));
+        Assert.That(Groups(facts), Is.Empty);
+        Assert.That(new ParameterGroups().Run(facts, Opts(("grp.functionShare", "0"))), Is.Not.Empty);
+    }
+
+    [Test]
+    public void SingleLooseParametersAreOffByDefault()
+    {
+        var facts = Build(("lib/00-a/one.plato", Library("One", 4, "s: Surface, tol: Number")),
+            ("lib/01-b/two.plato", Library("Two", 4, "s: Surface, set: ToleranceSet")));
+        Assert.That(new ParameterGroups().Run(facts, Opts(("grp.singleMin", "3"))).Where(f => f.Message.StartsWith("single")), Is.Empty);
     }
 
     [Test]

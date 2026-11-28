@@ -23,7 +23,9 @@ namespace Ara3D.Geometry.Navigation;
 /// <c>grp.dominance</c> (0.25: family folding. A group whose members are nested in, or at least half shared with, a better-ranked group, and whose methods overlap that group's by at least this share of the larger method set, is a slice of the same context: it is folded into the leader, counted in <c>folded</c>, and the finding names the leader's members plus the optional members with their method counts),
 /// <c>grp.ambientShare</c> (0.05) and <c>grp.ambientLayerShare</c> (0.2, in layers of at least <c>grp.ambientMinLayer</c> = 100 methods): a non-primitive type that is a parameter of that share of all methods, or of a layer, is ambient configuration or a shared context; a pair with one ambient member, or with two and nothing folded into it, is dropped unless it matches an existing record; a type that is a field-rich record (<c>grp.ambientFields</c> 4 fields) passed by <c>grp.ambientUse</c> (20) methods is ambient too, and the finding reports <c>ambient</c> members (a message starting <c>context</c> has only ambient members),
 /// <c>grp.weakRecords</c> (0: a record whose field types match is mentioned only when each parameter name is a prefix of, or equal to, a field name; 1 mentions any type match), <c>grp.maxItems</c> (14, frequent parameters considered per signature), <c>grp.tuples</c> (1; 0 turns tuple findings off),
-/// <c>grp.singles</c> (1; 0 turns the second kind off) with <c>grp.singleMin</c> (20).
+/// <c>grp.singles</c> (0; 1 turns the second kind on) with <c>grp.singleMin</c> (20),
+/// <c>grp.functionShare</c> (0.5: a group at least this share of whose members are function-typed is a set of callbacks, not a record; 0 keeps them),
+/// <c>grp.sliceShared</c> (2), <c>grp.sliceLack</c> (1) and <c>grp.sliceJaccard</c> (0.5): after family folding, a reported family B is a slice of another family A, and is folded into it whatever methods they occur in, when A's core is larger than B's (or equal and A ranks better), B's core shares at least <c>sliceShared</c> members with A's members (core plus optional) and lacks at most <c>sliceLack</c> of them (or the member sets overlap by <c>sliceJaccard</c> and B's core lacks at most twice that); a family that has a record of its own with all its fields, and (with <c>grp.sliceDistinctive</c> = 1, the default) a family whose core holds a member of a non-ambient, non-primitive type (it names a context of its own, as <c>l: UvLoop</c> does), is never folded; the target is the one B lacks fewest members of, then the best ranked, and A's methods, optional members and <c>folded</c> count absorb B's.
 /// <b>Single loose parameters</b> (message starts with <c>single</c>, evidence <c>single</c> 1): primitive parameters whose name is a prefix of the name of a consumer record that is itself a parameter type of at least <c>grp.singleMin</c> methods
 /// (<c>tol</c> and <c>tolerance</c> against <c>Tolerances</c>) and has a field whose name or type contains that name, reported once per record with both counts.</summary>
 public sealed class ParameterGroups : IDetector
@@ -63,7 +65,7 @@ public sealed class ParameterGroups : IDetector
 
         var scope = Scope(facts, options, withLaws);
         var findings = ParameterFindings(facts, options, scope, minSupport, minFiles, minMembers, minStrength, withReceiver, maxItems, options.Number("grp.dominance", 0.25)).ToList();
-        if (options.Int("grp.singles", 1) != 0)
+        if (options.Int("grp.singles", 0) != 0)
             findings.AddRange(SingleFindings(facts, options, scope, Math.Max(2, options.Int("grp.singleMin", 20))));
         if (options.Int("grp.tuples", 1) != 0)
             findings.AddRange(TupleFindings(facts, options, withLaws, options.Int("grp.tupleMin", 1)));
@@ -156,7 +158,7 @@ public sealed class ParameterGroups : IDetector
         var weakRecords = options.Int("grp.weakRecords", 0) != 0;
         var scored = groups
             .Select(g => (Group: g, Match: records.Match(g.Ids.Select(i => items[i]).ToList(), weakRecords)))
-            .Where(x => !SameTypeRoles(x.Group, items))
+            .Where(x => !SameTypeRoles(x.Group, items) && !IsCallbackSet(x.Group, items, options.Number("grp.functionShare", 0.5)))
             .Select(x => (x.Group, x.Match, Score: Score(x.Group, items, x.Match, ambient)))
             .OrderByDescending(x => x.Score).ThenBy(x => KeyOf(x.Group.Ids), StringComparer.Ordinal).ToList();
         var kept = new List<(Group Leader, RecordMatch Match, List<Group> Members)>();
@@ -166,8 +168,10 @@ public sealed class ParameterGroups : IDetector
             if (at >= 0) kept[at].Members.Add(g);
             else kept.Add((g, match, new List<Group>()));
         }
-        return kept.Select(k => (Family: FamilyOf(k.Leader, k.Members), k.Match))
+        var shown = kept.Select(k => (Family: FamilyOf(k.Leader, k.Members), k.Match))
             .Where(x => x.Match.Strength > 0 || x.Family.Leader.Ids.Length > 2 || KeepsPair(x.Family, items, ambient, itemSupport, options.Number("grp.operandShare", 0.7)))
+            .ToList();
+        return FoldSlices(shown, items, ambient, options.Int("grp.sliceShared", 2), options.Int("grp.sliceLack", 1), options.Number("grp.sliceJaccard", 0.5), options.Int("grp.sliceDistinctive", 1) != 0)
             .OrderByDescending(x => Score(x.Family.Union with { Ids = x.Family.Leader.Ids }, items, x.Match, ambient))
             .ThenBy(x => KeyOf(x.Family.Leader.Ids), StringComparer.Ordinal).Take(400)
             .Select(x => ToFinding(facts, items, x.Family, x.Match, ambient));
@@ -178,6 +182,63 @@ public sealed class ParameterGroups : IDetector
     {
         var repeated = g.Ids.Select(i => items[i]).GroupBy(m => m.Type).Where(x => x.Count() > 1).SelectMany(x => x).ToList();
         return repeated.Count > 0 && repeated.Count(m => Placeholder.Contains(m.Name)) * 2 >= repeated.Count;
+    }
+
+    private static readonly Regex FunctionText = new(@"^Function\d*<", RegexOptions.Compiled);
+
+    /// <summary>Closures sharing a function type with an operand are callbacks that happen to travel together, not a record.</summary>
+    private static bool IsCallbackSet(Group g, List<Item> items, double share)
+        => share > 0 && g.Ids.Count(i => FunctionText.IsMatch(items[i].Type)) >= share * g.Ids.Length;
+
+    /// <summary>Folds a family into a larger one when it is a slice of it: the members of its core are (all but at most <paramref name="maxLack"/>)
+    /// members of the other's core or optional members, whichever methods carry them. Chains resolve to the root.</summary>
+    private static List<(Family Family, RecordMatch Match)> FoldSlices(List<(Family Family, RecordMatch Match)> all, List<Item> items,
+        HashSet<string> ambient, int minShared, int maxLack, double jaccard, bool distinctive)
+    {
+        if (all.Count < 2) return all;
+        HashSet<int> Union(Family f) => f.Leader.Ids.Concat(f.Optional.Select(o => o.Id)).ToHashSet();
+        var unions = all.Select(x => Union(x.Family)).ToList();
+        var order = all.Select((x, i) => (I: i, Score: Score(x.Family.Union with { Ids = x.Family.Leader.Ids }, items, x.Match, ambient)))
+            .OrderByDescending(x => x.Score).Select((x, rank) => (x.I, rank)).ToDictionary(x => x.I, x => x.rank);
+        var parent = new int[all.Count];
+        for (var b = 0; b < all.Count; b++)
+        {
+            parent[b] = b;
+            if (all[b].Match.Strength == 2) continue;
+            var core = all[b].Family.Leader.Ids;
+            if (distinctive && core.Any(i => !Primitive.Contains(items[i].Type) && !items[i].Type.StartsWith('$') && !ambient.Contains(items[i].Type))) continue;
+            var best = (A: -1, Lack: int.MaxValue);
+            for (var a = 0; a < all.Count; a++)
+            {
+                if (a == b) continue;
+                var coreA = all[a].Family.Leader.Ids.Length;
+                if (coreA < core.Length || (coreA == core.Length && order[a] > order[b])) continue;
+                var shared = core.Count(unions[a].Contains);
+                var lack = core.Length - shared;
+                var jac = (double)unions[a].Intersect(unions[b]).Count() / unions[a].Union(unions[b]).Count();
+                var slice = shared >= minShared && (lack <= maxLack || (jaccard > 0 && jac >= jaccard && lack <= 2 * maxLack));
+                if (!slice) continue;
+                if (lack < best.Lack || (lack == best.Lack && best.A >= 0 && order[a] < order[best.A])) best = (a, lack);
+            }
+            if (best.A >= 0) parent[b] = best.A;
+        }
+        int Root(int i) { while (parent[i] != i) i = parent[i]; return i; }
+        var result = new List<(Family, RecordMatch)>();
+        for (var a = 0; a < all.Count; a++)
+        {
+            if (parent[a] != a) continue;
+            var slices = Enumerable.Range(0, all.Count).Where(b => b != a && Root(b) == a).ToList();
+            if (slices.Count == 0) { result.Add(all[a]); continue; }
+            var fa = all[a].Family;
+            var methods = fa.Union.Methods.Concat(slices.SelectMany(b => all[b].Family.Union.Methods)).DistinctBy(m => m.Id).ToList();
+            var core = fa.Leader.Ids.ToHashSet();
+            var extra = slices.SelectMany(b => unions[b]).Concat(fa.Optional.Select(o => o.Id)).Where(i => !core.Contains(i)).Distinct()
+                .Select(i => (Id: i, Count: methods.Count(m => m.Items.Contains(i))))
+                .OrderByDescending(x => x.Count).ThenBy(x => x.Id).ToList();
+            var folded = fa.Folded + slices.Sum(b => 1 + all[b].Family.Folded);
+            result.Add((new Family(fa.Leader, new Group(fa.Leader.Ids, methods.Count, methods), folded, extra), all[a].Match));
+        }
+        return result;
     }
 
     /// <summary>Non-primitive parameter types that appear in a large share of all methods, or of one layer: configuration and shared contexts.</summary>
