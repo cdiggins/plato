@@ -18,7 +18,7 @@ public static class Program
           refs <file> <line> <col>       references to the symbol at a position (0-based)
           export <out.json>              write the whole index, sources included, as JSON
           simplify [--code C] [--write]  propose (or apply) redundancy-removing rewrites
-          facts --root [label=]dir ... --out <dir> [--plato-commit H] [--consumer-commit H]
+          facts --root [label=]dir ... --out <dir> [--plato-commit H] [--consumer-commit H] [--shape-floor N] [--shape-repeated]
                                          export the index as flat JSON-lines fact tables (no --root = error)
           find --facts <dir> [--detector CODE,...] [--detail summary|auto|full] [--top N] [--budget CHARS]
                [--out findings.jsonl] [--consumer LABEL,...] [--stdlib LABEL,...] [--opt key=value ...]
@@ -82,7 +82,8 @@ public static class Program
         var output = Option(args, "--out");
         if (roots.Count == 0 || output == null)
             return Fail("facts needs --root [label=]dir (repeatable) and --out <dir>.");
-        return FactsExport.Run(roots, output, Option(args, "--plato-commit"), Option(args, "--consumer-commit"), Console.Out);
+        var shapes = BodyShapes.Contributors(new BodyShapeOptions(int.Parse(Option(args, "--shape-floor") ?? "12"), args.Contains("--shape-repeated")));
+        return FactsExport.Run(roots, output, Option(args, "--plato-commit"), Option(args, "--consumer-commit"), Console.Out, shapes);
     }
 
     private static int Find(IReadOnlyList<string> args)

@@ -171,6 +171,17 @@ $CLI find --facts <dir> --detector EX --detail summary --top 20 --budget 12000 -
 
 A `type` is `{text, id, argIds[]}`: the type as written (`Array<Vector3>`), the definition id its outer name resolved to, and the resolved id of each direct argument. A later chunk adds further tables (the first is `bodyshapes.jsonl`) through `IFactContributor`; read one with `facts.Table<T>("bodyshapes")`.
 
+### BodyShape tables
+
+`facts` always adds two tables from the parsed bodies (`Facts/BodyShape.cs`; `--shape-floor N` sets the subtree floor, default 12, and `--shape-repeated` keeps only subtrees whose hash occurs at least twice). Each Method with a body gets one `bodyshapes` row; the hash normalises local names (parameters, lambda parameters, variables, match binders) to their binding order and literals to their kind, and keeps called names, operators, field names and type names (type variables count as one name). Comments, whitespace and parentheses do not change it.
+
+| Table (`Facts.Table<T>`) | One row per | Fields |
+|---|---|---|
+| `bodyshapes` (`BodyShape`) | Method with a body | `definitionId`, `hash` (16 hex digits), `nodes`, `distinctCalls` (distinct called function and operator names), `beginLine`, `endLine` |
+| `bodysubtrees` (`BodySubtree`) | proper subtree of a body with at least `floor` nodes (wrapper nodes skipped) | `definitionId`, `ordinal` (source order), `beginLine`, `endLine`, `nodes`, `hash` |
+
+A subtree hash renames locals by first occurrence inside the subtree, so the same fragment hashes alike in two functions whatever they call their variables; it is therefore not comparable with a `bodyshapes` hash (which renames by binding order, so swapped parameters differ). Lines come from the begin positions of the nodes inside the subtree, since node ends swallow trailing comments.
+
 Things a detector must know:
 
 - `targets` holds **every overload** of a function group: a call to `Min` lists all 20 or so `Min` definitions, so a reference does not identify one overload. Count references per overload with care.
