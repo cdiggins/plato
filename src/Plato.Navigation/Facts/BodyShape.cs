@@ -22,7 +22,8 @@ public sealed record BodyShape(int DefinitionId, string Hash, int Nodes, int Dis
 
 /// <summary>A proper subtree of a method body with at least the floor's node count. The hash renames locals
 /// by first occurrence inside the subtree, so the same fragment hashes alike in different functions.
-/// <see cref="Ordinal"/> numbers the subtrees of one definition in source order from 0. <see cref="LooseHash"/>,
+/// <see cref="Ordinal"/> numbers the subtrees of one definition in pre-order from 0: a subtree comes
+/// before every subtree inside it, and otherwise in source order. <see cref="LooseHash"/>,
 /// <see cref="Callees"/> and <see cref="Types"/> are as in <see cref="BodyShape"/>, numbered inside the subtree
 /// (at most 6 names each).</summary>
 public sealed record BodySubtree(int DefinitionId, int Ordinal, int BeginLine, int EndLine, int Nodes, string Hash,
@@ -143,7 +144,12 @@ internal sealed class Flattened
     public IEnumerable<BodySubtree> Subtrees(int definitionId, int floor)
     {
         var ordinal = 0;
-        foreach (var node in _nodes.Where(n => n.Reported && n.End - n.Start >= floor && n.End - n.Start < _tokens.Count))
+        // _nodes is in post-order (a node follows its children); outer first among equal starts gives pre-order.
+        var preorder = _nodes.Select((n, i) => (n, i))
+            .Where(t => t.n.Reported && t.n.End - t.n.Start >= floor && t.n.End - t.n.Start < _tokens.Count)
+            .OrderBy(t => t.n.Start).ThenByDescending(t => t.n.End).ThenByDescending(t => t.i)
+            .Select(t => t.n);
+        foreach (var node in preorder)
         {
             var (begin, end) = Lines(node.Start, node.End);
             yield return new BodySubtree(definitionId, ordinal++, begin, end, node.End - node.Start,

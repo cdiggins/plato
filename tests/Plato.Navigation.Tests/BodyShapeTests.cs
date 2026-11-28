@@ -157,6 +157,24 @@ public class BodyShapeTests
     }
 
     [Test]
+    public void SubtreeOrdinalsAreInPreOrderSoAParentComesBeforeItsInnerSubtrees()
+    {
+        var facts = Build(Library(
+            "F(p: Number, q: Number): Number =>\n    Helper(p) * Helper(q)\n    + Helper(q) * Helper(p)\n    - Helper(p);",
+            "Helper(x: Number): Number => x;"), new BodyShapeOptions(Floor: 3));
+        var trees = facts.Table<BodySubtree>(BodyShapes.SubtreeTable).Where(t => t.DefinitionId == facts.Def("F", DefKind.Method).Id).ToList();
+        Assert.That(trees.Select(t => t.Ordinal), Is.EqualTo(Enumerable.Range(0, trees.Count)));
+        var nested = 0;
+        foreach (var outer in trees)
+            foreach (var inner in trees.Where(i => i.Nodes < outer.Nodes && outer.BeginLine <= i.BeginLine && i.EndLine <= outer.EndLine && (outer.BeginLine < i.BeginLine || i.EndLine < outer.EndLine)))
+            {
+                nested++;
+                Assert.That(outer.Ordinal, Is.LessThan(inner.Ordinal));
+            }
+        Assert.That(nested, Is.GreaterThan(0));
+    }
+
+    [Test]
     public void TheFloorHidesSmallSubtreesAndRepeatsCanBeKept()
     {
         var source = Library(
