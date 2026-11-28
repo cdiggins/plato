@@ -113,11 +113,13 @@ public class DuplicatesTests
         var facts = Build(
             ("lib/a.plato", Kinds + Library("A",
                 "IsBall(k: Kind): Boolean => match (k) { Ball(r) => true; Cube(s) => false; Cone(h) => false; };",
+                "IsBallToo(k: Kind): Boolean => match (k) { Ball(r) => true; Cube(s) => false; Cone(h) => false; };",
                 "IsCube(k: Kind): Boolean => match (k) { Ball(r) => false; Cube(s) => true; Cone(h) => false; };")),
             ("lib/b.plato", Library("B", "Near" + Sum3, "Far" + Sum3)));
         var findings = Run(facts, ("dup.minNodes", "10"));
         var tests = findings.Single(f => f.Subjects.Any(s => Simple(s) == "IsBall"));
         var copies = findings.Single(f => f.Subjects.Any(s => Simple(s) == "Near"));
+        Assert.That(tests.Subjects.Select(Simple), Is.EquivalentTo(new[] { "IsBall", "IsBallToo" }), "IsCube answers true in another arm, so it is no copy");
         Assert.That(tests.Evidence["kindTests"], Is.EqualTo(1));
         Assert.That(copies.Evidence["kindTests"], Is.EqualTo(0));
         Assert.That(tests.Score, Is.LessThan(copies.Score));

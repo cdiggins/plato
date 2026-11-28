@@ -177,8 +177,12 @@ A `type` is `{text, id, argIds[]}`: the type as written (`Array<Vector3>`), the 
 
 | Table (`Facts.Table<T>`) | One row per | Fields |
 |---|---|---|
-| `bodyshapes` (`BodyShape`) | Method with a body | `definitionId`, `hash` (16 hex digits), `nodes`, `distinctCalls` (distinct called function and operator names), `beginLine`, `endLine` |
-| `bodysubtrees` (`BodySubtree`) | proper subtree of a body with at least `floor` nodes (wrapper nodes skipped) | `definitionId`, `ordinal` (source order), `beginLine`, `endLine`, `nodes`, `hash` |
+| `bodyshapes` (`BodyShape`) | Method with a body | `definitionId`, `hash` (16 hex digits), `nodes`, `distinctCalls` (distinct called function and operator names), `beginLine`, `endLine`, `looseHash`, `callees`, `types` |
+| `bodysubtrees` (`BodySubtree`) | proper subtree of a body with at least `floor` nodes (wrapper nodes skipped) | `definitionId`, `ordinal` (source order), `beginLine`, `endLine`, `nodes`, `hash`, `looseHash`, `callees`, `types` |
+
+**Loose hash.** `looseHash` is a second hash family beside `hash` (which is unchanged except for the two rules below). It differs in three kinds of token: a called function name (the head of a call written with an argument list; an access without one, such as `a.IsNaN`, is a field and stays) becomes the number of its first occurrence among the called names, a type name (not a type variable) becomes its first-occurrence number among type names, and a match case name its number among case names. So two bodies that call `FixedBy` where the other calls `FixedByIndexedCounted`, or that use `P` where the other uses `Q`, share a loose hash; a body that calls one helper twice differs from one that calls two helpers. Operators, field names, match structure, locals and literal kinds stay. Equal `hash` implies equal `looseHash`. `callees` and `types` list the distinct called function names and type names in first-occurrence order (at most 16 per function, 6 per subtree), so a reader can say what differs between two members of a loose cluster. A subtree's numbers start inside the subtree.
+
+Two normalisations apply to both families: Boolean literals keep their value (`true` and `false` are different tokens; other literals still hash by kind), and a conditional with a literal Boolean arm hashes as the operator it spells (`c ? true : e` as `c || e`, `c ? e : false` as `c && e`). Rows written before the loose family existed have an empty `looseHash` and no names.
 
 A subtree hash renames locals by first occurrence inside the subtree, so the same fragment hashes alike in two functions whatever they call their variables; it is therefore not comparable with a `bodyshapes` hash (which renames by binding order, so swapped parameters differ). Lines come from the begin positions of the nodes inside the subtree, since node ends swallow trailing comments.
 

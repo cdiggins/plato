@@ -59,6 +59,75 @@ public class BodyShapeTests
         Assert.That(hashes, Is.Unique);
     }
 
+    private static BodyShape ShapeOf(Facts facts, string method)
+        => facts.Table<BodyShape>(BodyShapes.ShapeTable).Single(s => s.DefinitionId == facts.Def(method, DefKind.Method).Id);
+
+    [Test]
+    public void LooseHashIgnoresWhichHelperIsCalledButNotHowTheyRepeat()
+    {
+        var facts = Build(Library(
+            "F(x: Number, y: Number): Number => Helper(x) + Helper(y) * Other(x);\nG(x: Number, y: Number): Number => Alt(x) + Alt(y) * Third(x);",
+            "H(x: Number, y: Number): Number => Helper(x) + Other(y) * Third(x);\nK(x: Number, y: Number): Number => Helper(x) - Helper(y) * Other(x);\n"
+            + "Helper(x: Number): Number => x;\nOther(x: Number): Number => x;\nAlt(x: Number): Number => x;\nThird(x: Number): Number => x;"));
+        Assert.That(HashOf(facts, "F"), Is.Not.EqualTo(HashOf(facts, "G")), "the strict hash keeps called names");
+        Assert.That(ShapeOf(facts, "F").LooseHash, Is.EqualTo(ShapeOf(facts, "G").LooseHash));
+        Assert.That(ShapeOf(facts, "F").LooseHash, Is.Not.EqualTo(ShapeOf(facts, "H").LooseHash), "one helper twice differs from three distinct helpers");
+        Assert.That(ShapeOf(facts, "F").LooseHash, Is.Not.EqualTo(ShapeOf(facts, "K").LooseHash), "operators stay");
+        Assert.That(ShapeOf(facts, "F").Callees, Is.EqualTo(new[] { "Helper", "Other" }));
+        Assert.That(ShapeOf(facts, "G").Callees, Is.EqualTo(new[] { "Alt", "Third" }));
+    }
+
+    [Test]
+    public void LooseHashAbstractsTypeNamesAndKeepsFieldAccesses()
+    {
+        var facts = Build(
+            "type P { X: Number; Y: Number; }\ntype Q { X: Number; Y: Number; }\n"
+            + Library("T(a: P): Number => Run(new Box<P>(a), a.X + a.Y);\nRun(a: P, f: Number): Number => 0;",
+                "U(a: Q): Number => Run(new Box<Q>(a), a.X + a.Y);\nV(a: Q): Number => Run(new Box<Q>(a), a.X - a.Y);\nW(a: Q): Number => Run(new Box<Q>(a), a.Y + a.X);"));
+        Assert.That(HashOf(facts, "T"), Is.Not.EqualTo(HashOf(facts, "U")));
+        Assert.That(ShapeOf(facts, "T").LooseHash, Is.EqualTo(ShapeOf(facts, "U").LooseHash));
+        Assert.That(ShapeOf(facts, "T").LooseHash, Is.Not.EqualTo(ShapeOf(facts, "V").LooseHash));
+        Assert.That(ShapeOf(facts, "T").LooseHash, Is.Not.EqualTo(ShapeOf(facts, "W").LooseHash), "field names stay");
+        Assert.That(ShapeOf(facts, "T").Types, Is.EqualTo(new[] { "Box", "P" }));
+    }
+
+    [Test]
+    public void BooleanLiteralsKeepTheirValue()
+    {
+        var facts = Build(Library(
+            "F(x: Number): Boolean => x > 0 ? true : false;\nG(x: Number): Boolean => x > 0 ? false : true;",
+            "H(x: Number): Boolean => x > 0 ? 1 : 2;\nI(x: Number): Boolean => x > 0 ? 3 : 4;"));
+        Assert.That(HashOf(facts, "F"), Is.Not.EqualTo(HashOf(facts, "G")));
+        Assert.That(ShapeOf(facts, "F").LooseHash, Is.Not.EqualTo(ShapeOf(facts, "G").LooseHash));
+        Assert.That(HashOf(facts, "H"), Is.EqualTo(HashOf(facts, "I")), "other literals still hash by kind");
+    }
+
+    [Test]
+    public void AConditionalWithABooleanArmHashesAsTheOperatorItSpells()
+    {
+        var facts = Build(Library(
+            "Or1(a: Number, b: Number): Boolean => a == b || (a > 0 && b > 0);\nOr2(x: Number, y: Number): Boolean => x == y ? true : (x > 0 && y > 0);",
+            "And1(a: Number, b: Number): Boolean => a == b && (a > 0 || b > 0);\nAnd2(x: Number, y: Number): Boolean => x == y ? (x > 0 || y > 0) : false;\n"
+            + "Plain(x: Number, y: Number): Boolean => x == y ? (x > 0 || y > 0) : (x < 0);"));
+        Assert.That(HashOf(facts, "Or1"), Is.EqualTo(HashOf(facts, "Or2")));
+        Assert.That(HashOf(facts, "And1"), Is.EqualTo(HashOf(facts, "And2")));
+        Assert.That(HashOf(facts, "Or1"), Is.Not.EqualTo(HashOf(facts, "And1")));
+        Assert.That(HashOf(facts, "And1"), Is.Not.EqualTo(HashOf(facts, "Plain")));
+    }
+
+    [Test]
+    public void EqualStrictHashesHaveEqualLooseHashesAndSubtreesCarryTheLooseForm()
+    {
+        var facts = Build(Library(
+            "F(p: Number, q: Number): Number => Fn(p) * Fn(q) + Fn(q) * Fn(p) - Fn(p) * Fn(p) + Fn(q);",
+            "G(u: Number, v: Number): Number => Fn(u) * Fn(v) + Fn(v) * Fn(u) - Fn(u) * Fn(u) + Fn(v);\nFn(x: Number): Number => x;"));
+        Assert.That(ShapeOf(facts, "F").LooseHash, Is.EqualTo(ShapeOf(facts, "G").LooseHash));
+        var trees = facts.Table<BodySubtree>(BodyShapes.SubtreeTable);
+        Assert.That(trees, Is.Not.Empty);
+        Assert.That(trees.All(t => t.LooseHash.Length == 16 && t.Callees!.Count <= 6));
+        Assert.That(trees.GroupBy(t => t.Hash).All(g => g.Select(t => t.LooseHash).Distinct().Count() == 1));
+    }
+
     [Test]
     public void NodeAndDistinctCallCountsAreRecorded()
     {

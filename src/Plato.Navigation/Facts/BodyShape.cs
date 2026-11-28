@@ -7,13 +7,26 @@ namespace Ara3D.Geometry.Navigation;
 /// names (parameters, lambda parameters, variables, match binders) replaced by their binding order and
 /// literals by their kind; called names, operators, field names and type names stay. Comments,
 /// whitespace and parentheses do not matter. <see cref="Nodes"/> counts syntax nodes,
-/// <see cref="DistinctCalls"/> the distinct names called (functions and operators). Lines are 1-based.</summary>
-public sealed record BodyShape(int DefinitionId, string Hash, int Nodes, int DistinctCalls, int BeginLine, int EndLine);
+/// <see cref="DistinctCalls"/> the distinct names called (functions and operators). Lines are 1-based.
+/// <see cref="LooseHash"/> is the second, looser family: the same normalisation, but every called function name
+/// (a call written with an argument list) is replaced by the number of its first occurrence among the called
+/// names of the body, and likewise every type name and every match case name, so two bodies that differ only
+/// in which helpers or types they use (a consistent renaming) share it; operators, field names (accesses
+/// without an argument list), match structure and literals stay. <see cref="Callees"/> and <see cref="Types"/>
+/// list those names in first-occurrence order (at most 16 each), which is
+/// what a reader needs to say "identical except F becomes G". Two functions with equal <see cref="Hash"/> have
+/// equal <see cref="LooseHash"/>. Boolean literals keep their value in both hashes, and <c>c ? true : e</c> and
+/// <c>c ? e : false</c> hash as <c>c || e</c> and <c>c &amp;&amp; e</c>.</summary>
+public sealed record BodyShape(int DefinitionId, string Hash, int Nodes, int DistinctCalls, int BeginLine, int EndLine,
+    string LooseHash = "", IReadOnlyList<string>? Callees = null, IReadOnlyList<string>? Types = null);
 
 /// <summary>A proper subtree of a method body with at least the floor's node count. The hash renames locals
 /// by first occurrence inside the subtree, so the same fragment hashes alike in different functions.
-/// <see cref="Ordinal"/> numbers the subtrees of one definition in source order from 0.</summary>
-public sealed record BodySubtree(int DefinitionId, int Ordinal, int BeginLine, int EndLine, int Nodes, string Hash);
+/// <see cref="Ordinal"/> numbers the subtrees of one definition in source order from 0. <see cref="LooseHash"/>,
+/// <see cref="Callees"/> and <see cref="Types"/> are as in <see cref="BodyShape"/>, numbered inside the subtree
+/// (at most 6 names each).</summary>
+public sealed record BodySubtree(int DefinitionId, int Ordinal, int BeginLine, int EndLine, int Nodes, string Hash,
+    string LooseHash = "", IReadOnlyList<string>? Callees = null, IReadOnlyList<string>? Types = null);
 
 /// <summary>Settings of the body-shape build. <see cref="Floor"/> is the smallest subtree (in nodes) that
 /// gets a row; with <see cref="OnlyRepeated"/> a subtree row is kept only when its hash occurs at least twice
@@ -89,11 +102,20 @@ internal sealed class Flattened
     private const ulong Prime = 1099511628211UL;
     private static readonly ulong LocalTag = Fnv("$local");
 
+    public const int ShapeNameLimit = 16;
+    public const int SubtreeNameLimit = 6;
+
     private sealed record Node(int Start, int End, bool Reported);
+
+    /// <summary>A token that has a loose form: Kind is 'c' (called function), 't' (type) or 'a' (match case);
+    /// Pattern is the token text with {0} where the number goes.</summary>
+    private sealed record Named(char Kind, string Name, string Pattern);
 
     private readonly List<ulong> _tokens = new();
     private readonly List<int> _locals = new();
     private readonly List<int> _lines = new();
+    private readonly List<Named?> _named = new();
+    private string? _pendingCallee;
     private readonly List<Node> _nodes = new();
     private readonly Dictionary<string, int> _localIds = new();
     private readonly HashSet<string> _called = new();
@@ -113,7 +135,9 @@ internal sealed class Flattened
     public BodyShape Shape(int definitionId)
     {
         var (begin, end) = Lines(0, _tokens.Count);
-        return new BodyShape(definitionId, Hex(Hash(0, _tokens.Count, firstOccurrence: false)), _tokens.Count, _called.Count, begin, end);
+        return new BodyShape(definitionId, Hex(Hash(0, _tokens.Count, firstOccurrence: false, loose: false)), _tokens.Count, _called.Count, begin, end,
+            Hex(Hash(0, _tokens.Count, firstOccurrence: false, loose: true)),
+            NamesIn(0, _tokens.Count, 'c', ShapeNameLimit), NamesIn(0, _tokens.Count, 't', ShapeNameLimit));
     }
 
     public IEnumerable<BodySubtree> Subtrees(int definitionId, int floor)
@@ -123,7 +147,9 @@ internal sealed class Flattened
         {
             var (begin, end) = Lines(node.Start, node.End);
             yield return new BodySubtree(definitionId, ordinal++, begin, end, node.End - node.Start,
-                Hex(Hash(node.Start, node.End, firstOccurrence: true)));
+                Hex(Hash(node.Start, node.End, firstOccurrence: true, loose: false)),
+                Hex(Hash(node.Start, node.End, firstOccurrence: true, loose: true)),
+                NamesIn(node.Start, node.End, 'c', SubtreeNameLimit), NamesIn(node.Start, node.End, 't', SubtreeNameLimit));
         }
     }
 
@@ -154,29 +180,82 @@ internal sealed class Flattened
         }
 
         var start = _tokens.Count;
-        var kids = Kids(node).Where(k => k != null).ToList();
+        var (tag, kids) = Canonical(node);
         var local = node is AstIdentifier id && _localIds.TryGetValue(id.Text, out var n) ? n : -1;
-        Add(local >= 0 ? LocalTag : Fnv(Tag(node, kids.Count)), local, node);
-        NoteCall(node);
+        Add(local >= 0 ? LocalTag : Fnv(tag ?? Tag(node, kids.Count)), local, node, local >= 0 ? null : NamedOf(node, kids.Count));
+        NoteCall(node, tag);
         foreach (var kid in kids)
             Emit(kid);
         _nodes.Add(new Node(start, _tokens.Count, node is not (AstIdentifier or AstExpressionStatement) && !(node is AstBlock { Statements.Count: 1 })));
     }
 
-    private void Add(ulong token, int local, AstNode node)
+    /// <summary>The tag and children a node hashes as. A conditional with a literal arm is the Boolean operator
+    /// it spells (<c>c ? true : e</c> is <c>c || e</c>, <c>c ? e : false</c> is <c>c &amp;&amp; e</c>); every other
+    /// node keeps its own tag (null here) and children.</summary>
+    private static (string? Tag, List<AstNode> Kids) Canonical(AstNode node)
+    {
+        if (node is AstConditional { Condition: { } c, IfTrue: { } t, IfFalse: { } f })
+        {
+            if (IsBoolean(t, true))
+                return ("op:||/2", new List<AstNode> { c, f });
+            if (IsBoolean(f, false))
+                return ("op:&&/2", new List<AstNode> { c, t });
+        }
+        return (null, Kids(node).Where(k => k != null).Select(k => k!).ToList());
+    }
+
+    private static bool IsBoolean(AstNode node, bool value)
+    {
+        while (node is AstParenthesized p)
+            node = p.Inner;
+        return node is AstConstant { TypeEnum: LiteralTypesEnum.Boolean, Value: bool b } && b == value;
+    }
+
+    /// <summary>The loose form of a node's token, when it has one: a called function name (the head of a call
+    /// with an argument list), a type name other than a type variable's, or a match case name.</summary>
+    private Named? NamedOf(AstNode node, int arity)
+    {
+        if (node is AstIdentifier && _pendingCallee != null)
+        {
+            var name = _pendingCallee;
+            _pendingCallee = null;
+            return new Named('c', name, "callee#{0}");
+        }
+        return node switch
+        {
+            AstTypeNode t when !t.Name.Text.StartsWith('$') => new Named('t', t.Name.Text, $"type#{{0}}/{arity}"),
+            AstMatchArm arm => new Named('a', arm.CaseName.Text, $"arm#{{0}}/{arity}"),
+            _ => null
+        };
+    }
+
+    private void Add(ulong token, int local, AstNode node, Named? named)
     {
         _tokens.Add(token);
         _locals.Add(local);
+        _named.Add(named);
         var line = Span.From(node).BeginLine;
         _lines.Add(line < 0 ? -1 : line + 1);
     }
 
-    private void NoteCall(AstNode node)
+    /// <summary>The distinct names of one kind inside [start, end), in first-occurrence order, at most
+    /// <paramref name="limit"/> of them.</summary>
+    private IReadOnlyList<string> NamesIn(int start, int end, char kind, int limit)
+        => Enumerable.Range(start, end - start).Select(i => _named[i]).Where(x => x != null && x.Kind == kind)
+            .Select(x => x!.Name).Distinct().Take(limit).ToList();
+
+    private void NoteCall(AstNode node, string? canonicalTag)
     {
-        if (node is AstBinaryOp op)
+        if (canonicalTag != null)
+            _called.Add(canonicalTag.Substring(3, 2));
+        else if (node is AstBinaryOp op)
             _called.Add(op.Op);
-        else if (node is AstInvoke { Function: AstIdentifier f } && !_localIds.ContainsKey(f.Text))
+        else if (node is AstInvoke { Function: AstIdentifier f } inv && !_localIds.ContainsKey(f.Text))
+        {
             _called.Add(f.Text);
+            if (inv.HasArgList)
+                _pendingCallee = f.Text;
+        }
     }
 
     private (int Begin, int End) Lines(int start, int end)
@@ -185,13 +264,20 @@ internal sealed class Flattened
         return lines.Count == 0 ? (0, 0) : (lines.Min(), lines.Max());
     }
 
-    private ulong Hash(int start, int end, bool firstOccurrence)
+    private ulong Hash(int start, int end, bool firstOccurrence, bool loose)
     {
         var rename = new Dictionary<int, int>();
+        var numbers = new Dictionary<(char Kind, string Name), int>();
         var h = 14695981039346656037UL;
         for (var i = start; i < end; i++)
         {
             var t = _tokens[i];
+            if (loose && _named[i] is { } named)
+            {
+                if (!numbers.TryGetValue((named.Kind, named.Name), out var number))
+                    numbers[(named.Kind, named.Name)] = number = numbers.Count(x => x.Key.Kind == named.Kind);
+                t = Fnv(named.Pattern.Replace("{0}", number.ToString()));
+            }
             if (_locals[i] >= 0)
             {
                 var local = _locals[i];
@@ -221,6 +307,7 @@ internal sealed class Flattened
     {
         AstIdentifier i => "id:" + i.Text,
         AstNoop => "noop",
+        AstConstant { TypeEnum: LiteralTypesEnum.Boolean } c => "lit:Boolean:" + c.Value,
         AstConstant c => "lit:" + c.TypeEnum,
         AstLeaf l => "leaf:" + l.Text,
         AstBinaryOp op => $"op:{op.Op}/{arity}",
