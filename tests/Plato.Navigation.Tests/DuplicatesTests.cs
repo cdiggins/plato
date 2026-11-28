@@ -124,4 +124,70 @@ public class DuplicatesTests
         Assert.That(copies.Evidence["kindTests"], Is.EqualTo(0));
         Assert.That(tests.Score, Is.LessThan(copies.Score));
     }
+
+    private static string Helpers => "Alpha1(x: Number): Number => x;\nBeta1(x: Number): Number => x;\nGamma1(x: Number): Number => x;";
+
+    private static string Wide(string name, string helper)
+        => $"{name}(x: Number, y: Number, z: Number): Number => {helper}(x * 2 + y * 3 + z * 4) * ({helper}(x) - y) + ({helper}(y) - z) * (z - x);";
+
+    [Test]
+    public void FunctionsThatDifferOnlyInTheCalledHelperAreOneNearFindingNamingTheSubstitution()
+    {
+        var facts = Build(
+            ("lib/00-a/one.plato", Library("One", Helpers, Wide("First", "Alpha1"))),
+            ("lib/01-b/two.plato", Library("Two", Wide("Second", "Beta1"))));
+        var findings = Run(facts, ("dup.minNodes", "10"), ("dup.nearMinNodes", "20"));
+        var near = findings.Single();
+        Assert.That(near.Evidence["near"], Is.EqualTo(1));
+        Assert.That(near.Evidence["variants"], Is.EqualTo(2));
+        Assert.That(near.Evidence["fragment"], Is.EqualTo(0));
+        Assert.That(near.Subjects.Select(Simple), Is.EquivalentTo(new[] { "First", "Second" }));
+        Assert.That(near.Message, Does.Contain("Alpha1->Beta1"));
+        Assert.That(Run(facts, ("dup.minNodes", "10"), ("dup.nearMinNodes", "500")), Is.Empty, "below the near floor");
+        Assert.That(Run(facts, ("dup.minNodes", "10"), ("dup.nearMinNodes", "20"), ("dup.near", "0")), Is.Empty, "switched off");
+    }
+
+    [Test]
+    public void ANearMemberOfAnExactClusterIsReportedBesideItWithOnlyTheExtraSavings()
+    {
+        var facts = Build(
+            ("lib/00-a/one.plato", Library("One", Helpers, Wide("First", "Alpha1"), Wide("Again", "Alpha1"))),
+            ("lib/01-b/two.plato", Library("Two", Wide("Second", "Beta1"))));
+        var findings = Run(facts, ("dup.minNodes", "10"), ("dup.nearMinNodes", "20"));
+        var exact = findings.Single(f => f.Evidence["near"] == 0);
+        var near = findings.Single(f => f.Evidence["near"] == 1);
+        Assert.That(exact.Subjects.Select(Simple), Is.EquivalentTo(new[] { "First", "Again" }));
+        Assert.That(near.Subjects.Select(Simple), Is.EquivalentTo(new[] { "First", "Again", "Second" }));
+        Assert.That(near.Evidence["saved"], Is.EqualTo(near.Evidence["nodes"]), "one distinct variant beyond the exact cluster");
+        Assert.That(near.Message, Does.Contain("2 of them exact copies"));
+        Assert.That(near.Key, Is.Not.EqualTo(exact.Key));
+    }
+
+    [Test]
+    public void ARenamingThatIsNotConsistentIsNotANearDuplicate()
+    {
+        var facts = Build(("lib/a.plato", Library("A", Helpers,
+            Wide("First", "Alpha1"),
+            Wide("Second", "Alpha1").Replace("(y) - z", "(y) - z").Replace("Alpha1(x) - y", "Beta1(x) - y"))));
+        Assert.That(Run(facts, ("dup.minNodes", "10"), ("dup.nearMinNodes", "20")).Where(f => f.Evidence["near"] == 1), Is.Empty);
+    }
+
+    [Test]
+    public void SmallSameNamedOverloadsOverDifferentTypesAreScaledDown()
+    {
+        const string Types = "type P { X: Number; }\ntype Q { X: Number; }\n";
+        var facts = Build(
+            ("lib/00-a/one.plato", Types + Library("One",
+                "Same(a: P, b: P): Number => (a.X * 2 + b.X * 3) * (a.X - b.X) + a.X * b.X;")),
+            ("lib/01-b/two.plato", Library("Two",
+                "Same(a: Q, b: Q): Number => (a.X * 2 + b.X * 3) * (a.X - b.X) + a.X * b.X;")),
+            ("lib/02-c/three.plato", Library("Three", "Other" + Sum3, "Another" + Sum3)),
+            ("lib/03-d/four.plato", Library("Four", "Third" + Sum3)));
+        var findings = Run(facts, ("dup.minNodes", "10"));
+        var pair = findings.Single(f => f.Subjects.All(s => Simple(s) == "Same"));
+        var copies = findings.Single(f => f.Subjects.Any(s => Simple(s) == "Other"));
+        Assert.That(pair.Evidence["overloads"], Is.EqualTo(1));
+        Assert.That(copies.Evidence["overloads"], Is.EqualTo(0));
+        Assert.That(pair.Score, Is.LessThan(copies.Score));
+    }
 }

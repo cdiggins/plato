@@ -14,7 +14,16 @@ namespace Ara3D.Geometry.Navigation;
 /// functions); <c>sameFile</c> is 1 when every copy is in one file; <c>kindTests</c> is 1 for a cluster of one-parameter Boolean tests over a sum type, scaled to a tenth.
 /// Options: <c>dup.minNodes</c> (default 20), <c>dup.fragments</c> (1; 0 reports whole functions only),
 /// <c>dup.fragmentNodes</c> (30), <c>dup.laws</c> (0: methods named <c>Law_*</c> are skipped),
-/// <c>dup.sameFileWeight</c> (percent, 30), <c>dup.fragmentWeight</c> (percent, 40).</summary>
+/// <c>dup.sameFileWeight</c> (percent, 30), <c>dup.fragmentWeight</c> (percent, 40).
+/// Near duplicates (evidence <c>near</c> = 1, <c>dup.near</c> default 1): whole functions with the same loose
+/// shape (equal up to a consistent renaming of called functions, types and match cases; see
+/// <see cref="BodyShape.LooseHash"/>) but at least two different strict hashes, with at least <c>dup.nearMinNodes</c>
+/// nodes (default 40: small near-duplicates are mostly forwarding calls). The score counts the nodes saved
+/// beyond the exact clusters (one copy per distinct variant gone), scaled by <c>dup.nearWeight</c> (percent, 60);
+/// the message names the substitution (<c>FixedBy->FixedByIndexedCounted</c>) read from the rows' name lists.
+/// A cluster of same-named overloads over different parameter types whose bodies are under
+/// <c>dup.overloadNodes</c> (default 40) nodes is scaled to a tenth (evidence
+/// <c>overloads</c> = 1): the pair exists for its types.</summary>
 public sealed class DuplicatesDetector : IDetector
 {
     public string Code => "DUP";
@@ -22,6 +31,8 @@ public sealed class DuplicatesDetector : IDetector
     public string Description => "Clusters of functions and of fragments inside functions with equal normalised body shape (candidates to unify)";
 
     private sealed record Member(DefinitionFact Def, string File, string Layer, int Line, int Nodes, bool Consumer, bool Constant, bool KindTest);
+
+    private sealed record Candidate(BodyShape Shape, Member Member);
 
     private sealed record Fragment(BodySubtree Row, Member Owner);
 
@@ -33,6 +44,7 @@ public sealed class DuplicatesDetector : IDetector
         var skip = SkippedPrefixes(options);
         var sameFile = options.Int("dup.sameFileWeight", 30) / 100.0;
         var fragmentWeight = options.Int("dup.fragmentWeight", 40) / 100.0;
+        var overloadNodes = options.Int("dup.overloadNodes", 40);
 
         var shapes = facts.Table<BodyShape>(BodyShapes.ShapeTable);
         if (shapes.Count == 0)
@@ -52,16 +64,22 @@ public sealed class DuplicatesDetector : IDetector
                 facts.SignatureOf(def.Id) is { Parameters.Count: 0 }, IsKindTest(facts, def.Id));
         }
 
-        var whole = shapes
+        var candidates = shapes
             .Where(s => s.Nodes >= minNodes)
             .Select(s => (Shape: s, Member: OwnerOf(s.DefinitionId, s.BeginLine, s.Nodes)))
             .Where(x => x.Member != null)
+            .Select(x => new Candidate(x.Shape, x.Member!))
+            .ToList();
+        var whole = candidates
             .GroupBy(x => x.Shape.Hash)
-            .Where(g => g.Count() >= 2 && g.Any(x => x.Member!.Consumer))
-            .Select(g => g.Select(x => x.Member!).ToList())
+            .Where(g => g.Count() >= 2 && g.Any(x => x.Member.Consumer))
+            .Select(g => g.Select(x => x.Member).ToList())
             .ToList();
 
-        var findings = whole.Select(c => WholeFinding(facts, c, sameFile)).ToList();
+        var findings = whole.Select(c => WholeFinding(facts, c, sameFile, overloadNodes)).ToList();
+        if (options.Int("dup.near", 1) != 0)
+            findings.AddRange(NearFindings(facts, candidates, Math.Max(minNodes, options.Int("dup.nearMinNodes", 40)),
+                options.Int("dup.nearWeight", 60) / 100.0, sameFile, overloadNodes));
         if (withFragments)
         {
             var clustered = whole.SelectMany(c => c.Select(m => m.Def.Id)).ToHashSet();
@@ -70,24 +88,87 @@ public sealed class DuplicatesDetector : IDetector
         return findings.OrderByDescending(f => f.Score).ThenBy(f => f.Key, StringComparer.Ordinal).ToList();
     }
 
-    private static Finding WholeFinding(Facts facts, List<Member> group, double sameFileWeight)
+    private static Finding WholeFinding(Facts facts, List<Member> group, double sameFileWeight, int overloadNodes)
     {
         var ordered = group.OrderBy(m => m.File, StringComparer.Ordinal).ThenBy(m => m.Line).ToList();
         var nodes = ordered.Max(m => m.Nodes);
         var lines = ordered.Max(m => Math.Max(1, (facts.Definition(m.Def.Id)?.EndLine ?? m.Line) - m.Line + 1));
         var (files, layers) = Spread(ordered);
         var kindTests = ordered.All(m => m.KindTest);
+        var overloads = IsTypeOverloadPair(facts, ordered, overloadNodes);
         var score = Score((ordered.Count - 1) * nodes, files, layers, ordered.Any(m => !m.Consumer), sameFileWeight)
-            * (ordered.All(m => m.Constant) ? 0.3 : 1) * (kindTests ? 0.1 : 1);
+            * (ordered.All(m => m.Constant) ? 0.3 : 1) * (kindTests ? 0.1 : 1) * (overloads ? 0.1 : 1);
         var names = Names(ordered);
         var where = files == 1 ? "all in one file" : $"{files} files, {layers} layer{(layers == 1 ? "" : "s")}";
         var std = ordered.Count(m => !m.Consumer);
         var message = $"{ordered.Count} functions have the same body ({nodes} nodes, ~{lines} lines; {where}): {names}"
             + (std > 0 ? $"; {std} in stdlib" : "");
         return Finding.Create(facts, "DUP", ordered.Select(m => m.Def.Id).ToList(), score, message,
-            Finding.Counts(("fragment", 0), ("members", ordered.Count), ("nodes", nodes), ("saved", (ordered.Count - 1) * nodes),
-                ("files", files), ("layers", layers), ("sameFile", files == 1 ? 1 : 0), ("stdlibMembers", std), ("kindTests", kindTests ? 1 : 0)),
+            Finding.Counts(("fragment", 0), ("near", 0), ("members", ordered.Count), ("nodes", nodes), ("saved", (ordered.Count - 1) * nodes),
+                ("files", files), ("layers", layers), ("sameFile", files == 1 ? 1 : 0), ("stdlibMembers", std), ("kindTests", kindTests ? 1 : 0), ("overloads", overloads ? 1 : 0)),
             ordered.Take(10).Select(m => Site(facts, m, m.Line)).OfType<FindingSite>());
+    }
+
+    /// <summary>Same-named overloads, each over its own parameter types, with a small body (a stdlib member with the
+    /// same parameter types would not be an overload pair: it can simply be called).</summary>
+    private static bool IsTypeOverloadPair(Facts facts, List<Member> members, int smallNodes)
+    {
+        if (members.Max(m => m.Nodes) >= smallNodes
+            || members.Select(m => m.Def.Name).Distinct().Count() != 1)
+            return false;
+        var types = members.Select(m => facts.SignatureOf(m.Def.Id) is { } sig ? string.Join(",", sig.Parameters.Select(p => p.Type.Text)) : "?")
+            .ToList();
+        return types.Distinct().Count() == types.Count;
+    }
+
+    /// <summary>Clusters of functions with equal loose hash and more than one strict hash.</summary>
+    private static IEnumerable<Finding> NearFindings(Facts facts, List<Candidate> candidates, int floor, double weight, double sameFileWeight, int overloadNodes)
+    {
+        foreach (var group in candidates.Where(c => c.Shape.Nodes >= floor && c.Shape.LooseHash.Length > 0)
+                     .GroupBy(c => c.Shape.LooseHash))
+        {
+            var variants = group.GroupBy(c => c.Shape.Hash).ToList();
+            if (variants.Count < 2 || group.Count() < 2 || group.All(c => !c.Member.Consumer))
+                continue;
+            var ordered = group.OrderBy(c => c.Member.File, StringComparer.Ordinal).ThenBy(c => c.Member.Line).ToList();
+            var members = ordered.Select(c => c.Member).ToList();
+            var nodes = ordered[0].Shape.Nodes;
+            var lines = members.Max(m => Math.Max(1, (facts.Definition(m.Def.Id)?.EndLine ?? m.Line) - m.Line + 1));
+            var (files, layers) = Spread(members);
+            var saved = (variants.Count - 1) * nodes;
+            var std = members.Count(m => !m.Consumer);
+            var overloads = IsTypeOverloadPair(facts, members, overloadNodes);
+            var score = Score(saved, files, layers, std > 0, sameFileWeight) * weight
+                * (members.All(m => m.Constant) ? 0.3 : 1) * (overloads ? 0.1 : 1);
+            var where = files == 1 ? "all in one file" : $"{files} files, {layers} layer{(layers == 1 ? "" : "s")}";
+            var exact = variants.Where(v => v.Count() >= 2).Sum(v => v.Count());
+            var message = $"{members.Count} functions have the same shape up to renamed {Differing(ordered)} ({nodes} nodes, ~{lines} lines; {where}): {Names(members)}"
+                + (exact > 0 ? $"; {exact} of them exact copies" : "") + (std > 0 ? $"; {std} in stdlib" : "");
+            var names = members.Select(m => facts.QualifiedName(m.Def.Id)).ToList();
+            yield return new Finding("DUP", Finding.KeyOf("DUP", names.Append("near")), members.Select(m => m.Def.Id).ToList(), names, score,
+                Finding.Counts(("fragment", 0), ("near", 1), ("members", members.Count), ("variants", variants.Count), ("nodes", nodes),
+                    ("saved", saved), ("files", files), ("layers", layers), ("sameFile", files == 1 ? 1 : 0), ("stdlibMembers", std),
+                    ("kindTests", 0), ("overloads", overloads ? 1 : 0)).ToDictionary(p => p.Key, p => p.Value),
+                members.Take(10).Select(m => Site(facts, m, m.Line)).OfType<FindingSite>().ToList(), message);
+        }
+    }
+
+    /// <summary>What differs between the variants of a loose cluster, read position by position from the
+    /// first-occurrence name lists (equal loose hashes number the names alike): <c>FixedBy->FixedByIndexedCounted</c>.</summary>
+    private static string Differing(List<Candidate> ordered)
+    {
+        var parts = new List<string>();
+        foreach (var (label, pick) in new (string, Func<BodyShape, IReadOnlyList<string>?>)[]
+                 { ("calls", s => s.Callees), ("types", s => s.Types) })
+        {
+            var lists = ordered.Select(c => pick(c.Shape) ?? Array.Empty<string>()).ToList();
+            var width = lists.Min(l => l.Count);
+            var diffs = Enumerable.Range(0, width).Select(i => lists.Select(l => l[i]).Distinct().ToList())
+                .Where(d => d.Count > 1).Select(d => string.Join("->", d.Take(3)) + (d.Count > 3 ? "->..." : "")).ToList();
+            if (diffs.Count > 0)
+                parts.Add($"{label} {string.Join(", ", diffs.Take(4))}" + (diffs.Count > 4 ? $" (+{diffs.Count - 4})" : ""));
+        }
+        return parts.Count > 0 ? string.Join("; ", parts) : "case names";
     }
 
     private static IEnumerable<Finding> FragmentFindings(Facts facts, DetectorOptions options, string[] skip, HashSet<int> clustered,
@@ -163,7 +244,7 @@ public sealed class DuplicatesDetector : IDetector
             var subjects = defs.Select(m => m.Def.Id).ToList();
             var names = subjects.Select(facts.QualifiedName).ToList();
             yield return new Finding("DUP", Finding.KeyOf("DUP", names.Append("fragment:" + hash)), subjects, names, score,
-                Finding.Counts(("fragment", 1), ("members", defs.Count), ("occurrences", ordered.Count), ("nodes", nodes),
+                Finding.Counts(("fragment", 1), ("near", 0), ("members", defs.Count), ("occurrences", ordered.Count), ("nodes", nodes),
                     ("saved", saved), ("files", files), ("layers", layers), ("sameFile", files == 1 ? 1 : 0), ("stdlibMembers", 0), ("kindTests", 0))
                     .ToDictionary(p => p.Key, p => p.Value),
                 ordered.Take(10).Select(r => Site(facts, r.Owner, r.Row.BeginLine)).OfType<FindingSite>().ToList(),
