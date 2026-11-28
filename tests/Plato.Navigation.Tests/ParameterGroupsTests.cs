@@ -46,6 +46,19 @@ public class ParameterGroupsTests
     }
 
     [Test]
+    public void TypeOnlySupportCountsTheScopeAndTheReceiverOnlyWhenAsked()
+    {
+        var sig = "s: Surface, distance: Number, angle: Number, chord: Number";
+        var law = "library Laws\n{\n    Law_Same(" + sig + "): Boolean => true;\n}\n";
+        var facts = Build(("lib/00-a/one.plato", Library("One", 3, sig)), ("lib/01-b/two.plato", Library("Two", 3, sig)), ("lib/01-b/laws.plato", law));
+        Assert.That(Groups(facts).Single().Evidence["typeOnly"], Is.EqualTo(6), "a law is outside the scope");
+
+        var withReceiver = Groups(facts, Opts(("grp.receiver", "include"))).Single();
+        Assert.That(withReceiver.Evidence["members"], Is.EqualTo(4));
+        Assert.That(withReceiver.Evidence["typeOnly"], Is.EqualTo(6), "the receiver counts when it is a member");
+    }
+
+    [Test]
     public void SlicesOfOneContextAreFoldedIntoOneFinding()
     {
         var facts = Build(

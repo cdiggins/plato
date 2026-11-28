@@ -174,7 +174,7 @@ public sealed class ParameterGroups : IDetector
         return FoldSlices(shown, items, ambient, options.Int("grp.sliceShared", 2), options.Int("grp.sliceLack", 1), options.Number("grp.sliceJaccard", 0.5), options.Int("grp.sliceDistinctive", 1) != 0)
             .OrderByDescending(x => Score(x.Family.Union with { Ids = x.Family.Leader.Ids }, items, x.Match, ambient))
             .ThenBy(x => KeyOf(x.Family.Leader.Ids), StringComparer.Ordinal).Take(400)
-            .Select(x => ToFinding(facts, items, x.Family, x.Match, ambient));
+            .Select(x => ToFinding(facts, items, x.Family, x.Match, ambient, scope, withReceiver));
     }
 
     /// <summary>The same type under placeholder names, repeated in one group (two points), is one type in different roles, not a record.</summary>
@@ -341,7 +341,8 @@ public sealed class ParameterGroups : IDetector
         return match.Strength switch { 2 => score * 3, 1 => score * 1.5, _ => score };
     }
 
-    private Finding ToFinding(Facts facts, List<Item> items, Family family, RecordMatch match, HashSet<string> ambient)
+    private Finding ToFinding(Facts facts, List<Item> items, Family family, RecordMatch match, HashSet<string> ambient,
+        List<(SignatureFact Sig, DefinitionFact Def)> scope, bool withReceiver)
     {
         var g = family.Union;
         var members = family.Leader.Ids.Select(i => items[i]).ToList();
@@ -350,7 +351,7 @@ public sealed class ParameterGroups : IDetector
         var sample = g.Methods
             .OrderBy(m => facts.FileOf(m.FileId)?.Path, StringComparer.Ordinal).ThenBy(m => m.Id)
             .GroupBy(m => m.FileId).Select(x => x.First()).Take(10).ToList();
-        var typeOnly = TypeOnlySupport(facts, members);
+        var typeOnly = TypeOnlySupport(scope, members, withReceiver);
         var text = string.Join(", ", members.Select(m => m.Text));
         if (family.Optional.Count > 0)
             text += " [+ " + string.Join(", ", family.Optional.Take(6).Select(o => $"{items[o.Id].Text} in {o.Count}")) + "]";
@@ -413,11 +414,12 @@ public sealed class ParameterGroups : IDetector
         }
     }
 
-    private static int TypeOnlySupport(Facts facts, List<Item> members)
+    /// <summary>The methods of the detector's scope whose parameters (the receiver too under <c>grp.receiver=include</c>)
+    /// hold all the group's types as a multiset.</summary>
+    private static int TypeOnlySupport(List<(SignatureFact Sig, DefinitionFact Def)> scope, List<Item> members, bool withReceiver)
     {
         var need = members.GroupBy(m => m.Type).ToDictionary(x => x.Key, x => x.Count());
-        return facts.Signatures.Count(s => facts.Definition(s.DefinitionId) is { Kind: DefKind.Method } d && d.Root != "stdlib"
-            && need.All(n => s.Parameters.Skip(1).Count(p => p.Type.Text == n.Key) >= n.Value));
+        return scope.Count(x => need.All(n => x.Sig.Parameters.Skip(withReceiver ? 0 : 1).Count(p => p.Type.Text == n.Key) >= n.Value));
     }
 
     private sealed record RecordMatch(int Strength, int TypeId);
