@@ -18,6 +18,8 @@ public static class Program
           refs <file> <line> <col>       references to the symbol at a position (0-based)
           export <out.json>              write the whole index, sources included, as JSON
           simplify [--code C] [--write]  propose (or apply) redundancy-removing rewrites
+          simplify [--code C] --detail summary|auto|full [--top N] [--budget CHARS] [--style]
+                                         the same proposals as a budgeted findings report (--style adds the STY checks)
           facts --root [label=]dir ... --out <dir> [--plato-commit H] [--consumer-commit H] [--shape-floor N] [--shape-repeated]
                                          export the index as flat JSON-lines fact tables (no --root = error)
           find --facts <dir> [--detector CODE,...] [--detail summary|auto|full] [--top N] [--budget CHARS]
@@ -62,7 +64,7 @@ public static class Program
         if (verb == "lawbench")
             return LawBench(args, roots);
         if (verb == "simplify")
-            return Simplify(roots, Option(args, "--code"), args.Contains("--write"));
+            return Simplify(roots, Option(args, "--code"), args.Contains("--write"), SimplifyReport(args), args.Contains("--style"));
 
         var index = NavigationIndex.Build(SourceSnapshot.FromDirectories(roots));
         return verb switch
@@ -305,14 +307,25 @@ public static class Program
     /// <summary>Preview by default; <c>--write</c> rewrites the files in place. Every edit is
     /// re-validated against the text read back from disk, so a stale offset throws rather than
     /// corrupting a file. Verify with the check gates afterwards.</summary>
-    private static int Simplify(IReadOnlyList<DirectoryPath> roots, string? code, bool write)
+    private static int Simplify(IReadOnlyList<DirectoryPath> roots, string? code, bool write, ReportOptions? report, bool style)
     {
         var parsed = CheckSupport.Parse(SourceSnapshot.FromDirectories(roots), new ParseCache());
         var edits = Simplifier.Check(parsed)
             .Where(e => code == null || string.Equals(e.Code, code, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        foreach (var e in edits)
+        if (report != null)
+        {
+            var labelled = AnalysisFindings.RootsOf(roots.Select(r => r.Value));
+            var findings = edits.ToFindings(labelled).ToList();
+            if (style)
+                findings.AddRange(StyleChecker.Check(parsed)
+                    .Where(f => code == null || string.Equals(f.Code, code, StringComparison.OrdinalIgnoreCase))
+                    .ToFindings(labelled));
+            Console.WriteLine(BudgetedReport.Build(findings, report).ToText());
+        }
+
+        foreach (var e in report == null ? edits : new List<SimplifyEdit>())
             Console.WriteLine(e.Applicable
                 ? $"{e.File}:{e.Line}:{e.Column}\t{e.Code}\t{OneLine(e.Before)}\t=>\t{OneLine(e.After)}"
                 : $"{e.File}:{e.Line}:{e.Column}\t{e.Code}\t{OneLine(e.Before)}\treport\t{e.Message}");
@@ -331,6 +344,13 @@ public static class Program
                           + (write ? ", edits written" : ", preview only (--write applies the edits; reports are never applied)"));
         return 0;
     }
+
+    /// <summary>A budgeted report is asked for by any of --detail, --top or --budget; otherwise null.</summary>
+    private static ReportOptions? SimplifyReport(IReadOnlyList<string> args)
+        => new[] { "--detail", "--top", "--budget" }.Any(args.Contains)
+            ? new ReportOptions(ReportOptions.ParseDetail(Option(args, "--detail")),
+                int.Parse(Option(args, "--budget") ?? "12000"), int.Parse(Option(args, "--top") ?? "50"))
+            : null;
 
     private static string OneLine(string text)
         => string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
