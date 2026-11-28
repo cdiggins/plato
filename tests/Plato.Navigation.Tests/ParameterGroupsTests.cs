@@ -230,4 +230,18 @@ public class ParameterGroupsTests
         Assert.That(found.Select(f => f.Evidence["sites"]).Order().ToList(), Is.EqualTo(new[] { 1, 2 }), string.Join("|", new ParameterGroups().Run(facts, FactsTestKit.Options("lib")).Select(f => f.Message)));
         Assert.That(found.Select(f => f.Key), Is.Unique);
     }
+
+    [Test]
+    public void ATupleOfANestedGenericHasTwoMembersNotThree()
+    {
+        const string tuples = """
+            library One
+            {
+                Split(s: Surface): Tuple2<Tuple2<Number, Number>, Number> => default;
+            }
+            """;
+        var facts = Build(("lib/00-a/t.plato", tuples));
+        var found = new ParameterGroups().Run(facts, FactsTestKit.Options("lib")).Where(f => f.Message.StartsWith("tuple")).ToList();
+        Assert.That(found.Single().Evidence["members"], Is.EqualTo(2));
+    }
 }

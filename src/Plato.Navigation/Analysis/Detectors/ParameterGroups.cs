@@ -414,6 +414,26 @@ public sealed class ParameterGroups : IDetector
         }
     }
 
+    /// <summary>The comma-separated parts of a type argument list, split outside nested angle brackets.</summary>
+    private static string[] TopLevelElements(string arguments)
+    {
+        var parts = new List<string>();
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            if (arguments[i] == '<') depth++;
+            else if (arguments[i] == '>') depth--;
+            else if (arguments[i] == ',' && depth == 0)
+            {
+                parts.Add(arguments[start..i].Trim());
+                start = i + 1;
+            }
+        }
+        parts.Add(arguments[start..].Trim());
+        return parts.ToArray();
+    }
+
     /// <summary>The methods of the detector's scope whose parameters (the receiver too under <c>grp.receiver=include</c>)
     /// hold all the group's types as a multiset.</summary>
     private static int TypeOnlySupport(List<(SignatureFact Sig, DefinitionFact Def)> scope, List<Item> members, bool withReceiver)
@@ -495,7 +515,7 @@ public sealed class ParameterGroups : IDetector
             var sites = g.Select(u => u.Id).Distinct().OrderBy(id => facts.QualifiedName(id), StringComparer.Ordinal).ToList();
             var fileCount = sites.Select(id => facts.Definition(id)!.FileId).Distinct().Count();
             var roles = g.GroupBy(u => u.Role).ToDictionary(x => x.Key, x => x.Count());
-            var elements = g.Key[(g.Key.IndexOf('<') + 1)..^1].Split(',', StringSplitOptions.TrimEntries);
+            var elements = TopLevelElements(g.Key[(g.Key.IndexOf('<') + 1)..^1]);
             var weight = elements.Sum(e => Primitive.Contains(e) ? 1.0 : 2.0);
             var message = $"tuple {g.Key} used by {sites.Count} declarations in {fileCount} files " +
                 $"({roles.GetValueOrDefault("returned")} returned, {roles.GetValueOrDefault("taken")} taken, {roles.GetValueOrDefault("held")} fields)";
