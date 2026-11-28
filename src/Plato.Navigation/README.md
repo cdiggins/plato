@@ -219,12 +219,27 @@ Options: `--root-label L,..`, `--folder PREFIX` (a path prefix relative to the r
 
 `stdlib/types-and-concepts.txt` is reproduced exactly by `digest --kinds types,interfaces --laws --no-cases` over the stdlib tiers as separate roots, but `Plato.ContextExport` keeps its own writer (it needs no binding and supports `--pretty` and `--arrows`).
 
+### Detectors
+
+`find --facts <dir>` lists them; `--opt key=value` sets a setting (repeatable). The class comment of each detector in `Analysis/Detectors/` has the full list of settings and the scoring; this table has what a user needs. Laws (`Law_*` functions, `*.laws.plato`) are skipped by default in every detector that has a `laws` setting.
+
+| Code | Finds | Main settings (default) |
+|---|---|---|
+| `DUP` | Methods with the same normalised body (whole functions), repeated subtrees across methods (fragments), and near duplicates that differ only in renamed callees or types. Ranked by nodes saved, widened by files and layers. | `dup.minNodes` (20), `dup.fragments` (1), `dup.fragmentNodes` (30), `dup.near` (1), `dup.nearMinNodes` (40), `dup.laws` (0) |
+| `FAM` | Families of near-identical consumer functions: a type family (`IsDecidedNumber`, `IsDecidedAngle`) or an affix pair (`X` and `XIn`/`XGiven`) that is a parallel copy rather than a wrapper. | `fam.minMembers` (3), `fam.minMembersLarge` (2), `fam.minNodes` (20), `fam.ladders` (0), `fam.includeDup` (0) |
+| `MOV` | General-purpose consumer functions and types (no consumer type in the signature or its closure) used across layers and files: candidates for the stdlib or a shared library. `MOV-LAYER` (off by default) finds definitions used mostly from lower layers. | `mov.minUses` (2), `mov.minFiles` (2), `mov.maxClosure` (3), `mov.stdlib` (1), `mov.layer` (0), `mov.skip` (Witness,Fixture,Corpus,Generator) |
+| `GRP` | Parameter groups: a set of `name: type` pairs that travels together through many signatures (a record waiting to be named), `TupleN` uses, and single loose primitive parameters such as `tol` beside a `Tolerances` record. | `grp.minSupport` (4), `grp.minFiles` (2), `grp.minStrength` (2), `grp.receiver` (exclude), `grp.tuples` (1), `grp.singles` (1), `grp.singleMin` (20) |
+| `SHD` | Consumer methods that shadow a stdlib method (same name and signature, or the same body under another name); with `shd.types=1` also consumer types that repeat a stdlib type's fields. | `shd.minGrade` (1), `shd.extensions` (0), `shd.family` (4), `shd.types` (0), `shd.near` (1) |
+| `TWIN` | Plain types that share fields (names and types) with each other or with a stdlib type, ranked by parallel functions over the members. It judged poorly on the plato-brep library, where same-shaped types are deliberate newtypes, so that project leaves it out of its default run. | `twin.minFields` (2), `twin.minMembers` (2), `twin.sameNames` (1), `twin.requireParallel` (0), `twin.wrappers` (0) |
+| `TINY` | Small equal bodies (6 to 19 nodes, at least 2 calls and 2 parameters) under different names in several files: helpers written again and again. | `tiny.minNodes` (6), `tiny.maxNodes` (19), `tiny.minCalls` (2), `tiny.minParams` (2), `tiny.minNames` (2) |
+| `EX` | Fieldless plain types of the consumer, by reference count. The template for a new detector. | `ex.minRefs` (0) |
+
 ### Adding a detector
 
-You create two files and edit one line.
+You create one source file and one test file, and edit one line.
 
 1. **`src/Plato.Navigation/Analysis/Detectors/<Name>Detector.cs`**: copy `ExampleDetector.cs`. Implement `IDetector`: `Code` (short upper-case, unique, it starts every finding key), `Description` (one line), and `Run(Facts facts, DetectorOptions options)` returning `IEnumerable<Finding>`. Read facts only; do not read source text or the AST. If the detector needs something the facts lack, say so instead of reading source: a new table is a separate chunk (`IFactContributor`).
-2. **`tests/Plato.Navigation.Tests/<Name>DetectorTests.cs`**: copy the first test of `DetectorTests.cs`. Build a facts set from a small source tree with the test kit and run the detector on it.
+2. **`tests/Plato.Navigation.Tests/<Name>DetectorTests.cs`**: one of the two complete tests under "Testing" below, with your sources: build a facts set from a small source tree with the test kit and run the detector on it.
 3. **One line in `src/Plato.Navigation/Analysis/DetectorRegistry.cs`**: add `new <Name>Detector(),` to `All`.
 
 Build a `Finding` with `Finding.Create(facts, Code, subjectIds, score, message, evidence, sites)`. Subjects are definition ids; their names come from `facts.QualifiedName` (`Owner.Name`, and for a method `Owner.Name(T1,T2)`), and the key is a hash of the code and the sorted names, so it survives re-indexing. `score` is higher for more worth a person's time. `evidence` is ordered named integers: `Finding.Counts(("uses", 3), ("files", 2))`. `sites` default to the subjects' declarations; pass your own (`facts.SiteOf(reference)`) to point at uses. `message` is one line and the only prose.
@@ -242,10 +257,70 @@ Lookups on `Facts` (all return empty or null for an unknown id):
 
 `DetectorOptions` carries `ConsumerRoots` and `StdlibRoots` (root labels; `IsConsumer(label)`, `IsStdlib(label)`) and `Settings`, a string bag filled by `--opt key=value` (`Int(key, default)`, `Number(key, default)`, `Text(key, default)`). Prefix keys with the detector code in lower case (`ex.minRefs`) and document them on the detector class.
 
-**Testing.** `FactsTestKit.FromSources(("std/prims.plato", FactsTestKit.Primitives), ("lib/a.plato", "type Marker { }"))` parses, binds and builds facts in memory; the first path segment is the root label (`FactsTestKit.Options("lib")` makes `lib` the consumer and `std` the standard library). `facts.Def("Name", DefKind.Method)` fetches the one definition of that name. Give the sources the primitives they name (`FactsTestKit.Primitives` declares `Number` and `Boolean`); an unresolved name does not fail the bind but resolves to id -1.
+**Where to find what.** Read the body-shape tables through their name constants, never string literals: `facts.Table<BodyShape>(BodyShapes.ShapeTable)` and `facts.Table<BodySubtree>(BodyShapes.SubtreeTable)`. A `BodyShape` row knows its node count, hashes and called names, not its parameters.
+
+| A detector needs | Lookup |
+|---|---|
+| a function's parameters (count, names, types) and return type | `facts.SignatureOf(id).Parameters` (each `ParameterFact` has `Name`, `Type`) and `.Returns`; not `BodyShape` |
+| its body size and hashes | the `BodyShape` row with `DefinitionId == id`: `Nodes`, `Hash`, `LooseHash`, `DistinctCalls`; `Definition(id).BodyLines` for lines |
+| the names it calls | `BodyShape.Callees` (distinct names, first-occurrence order); resolved definitions: `facts.ReferencesIn(id)`, each reference's `Targets` (every overload) |
+| who uses it | `facts.ReferencesTo(id)`; the caller is `reference.Enclosing`, its file `reference.FileId` |
+| its root and layer folder | `facts.RootOf(def.FileId)`; the layer is the first segment of `facts.FileOf(def.FileId).Path` (`00-foundation/x.plato`) |
+| the type or library that owns it | `def.Owner`, then `facts.Definition(def.Owner)` |
+| a type's fields | `facts.FieldsOf(typeId)` (`Name`, `Type`, `Ordinal`) |
+| a sum type's cases | `facts.CasesOf(sumTypeId)` (each case lists its own fields) |
+| the interfaces a type implements, its type parameters | `facts.TypeHeaderOf(typeId).Implements`, `.TypeParameters` |
+| all methods, all types | `facts.DefinitionsOfKind(DefKind.Method)`, `DefKind.Type`; lambda parameters and locals are definitions too, so filter by kind |
+
+**Testing.** `FactsTestKit.FromSources(("std/prims.plato", FactsTestKit.Primitives), ("lib/a.plato", "type Marker { }"))` parses, binds and builds facts in memory, body-shape tables included (so `BodyShapes.ShapeTable` is filled). The first path segment is the root label. `FactsTestKit.Options("lib")` makes `lib` the consumer and `std` the standard library; `FactsTestKit.Options(new[] { "app" }, new[] { "stdlib", "core" })` names both sets of labels when the sources use other roots. `facts.Def("Name", DefKind.Method)` fetches the one definition of that name. Give the sources the primitives they name (`FactsTestKit.Primitives` declares `Number` and `Boolean`); an unresolved name does not fail the bind but resolves to id -1. A test that calls `FactsBuilder.Build` itself needs `using Ara3D.Utils;` for `FilePath`; with the kit it does not.
+
+A detector that reads the definitions table (what `ExampleDetector` does):
+
+```csharp
+using Ara3D.Geometry.Navigation;
+using NUnit.Framework;
+
+namespace Plato.Navigation.Tests;
+
+[TestFixture]
+public class MarkerDetectorTests
+{
+    [Test]
+    public void ReportsFieldlessTypesOfTheConsumerOnly()
+    {
+        var facts = FactsTestKit.FromSources(
+            ("std/prims.plato", FactsTestKit.Primitives),
+            ("std/more.plato", "type StdEmpty { }"),
+            ("lib/a.plato", "type Marker { }\ntype Vec { X: Number; }"));
+        var found = new ExampleDetector().Run(facts, FactsTestKit.Options("lib")).ToList();
+        Assert.That(found.Single().Subjects, Is.EqualTo(new[] { "Marker" }));
+    }
+}
+```
+
+A detector that reads body shapes (what `TinyDetector` does): the same usings and class shell, and this test:
+
+```csharp
+    [Test]
+    public void ReportsEqualBodiesUnderTwoNames()
+    {
+        const string body = "(a == b) || (a.IsNaN && b.IsNaN)";
+        var facts = FactsTestKit.FromSources(
+            ("std/prims.plato", FactsTestKit.Primitives),
+            ("lib/a.plato", $"library A {{ Same(a: Number, b: Number): Boolean => {body}; }}"),
+            ("lib/b.plato", $"library B {{ Identical(a: Number, b: Number): Boolean => {body}; }}"));
+        Assert.That(facts.Table<BodyShape>(BodyShapes.ShapeTable), Has.Count.EqualTo(2));
+        var found = new TinyDetector().Run(facts, FactsTestKit.Options("lib")).ToList();
+        Assert.That(found.Single().Evidence["copies"], Is.EqualTo(2));
+    }
+```
+
+Settings in a test: `FactsTestKit.Options("lib") with { Settings = new Dictionary<string, string> { ["tiny.minNodes"] = "40" } }`.
+
+The tests do not rebuild the CLI: run the build before `find` can see a new detector.
 
 ```bash
-dotnet build src/Plato.Navigation.CLI -c Release -v q
+dotnet build src/Plato.Navigation.CLI -c Release -v q      # needed before `find` runs a new detector
 dotnet test tests/Plato.Navigation.Tests -c Release --filter "FullyQualifiedName~<Name>DetectorTests"
 dotnet src/Plato.Navigation.CLI/bin/Release/net8.0/Plato.Navigation.CLI.dll find --facts <dir> --detector <CODE> --detail summary
 ```

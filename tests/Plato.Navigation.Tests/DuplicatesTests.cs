@@ -1,6 +1,5 @@
 // Checks the duplicate detector on a small synthetic tree: what it must and must not report.
 using Ara3D.Geometry.Navigation;
-using Ara3D.Utils;
 using NUnit.Framework;
 
 namespace Plato.Navigation.Tests;
@@ -9,12 +8,7 @@ namespace Plato.Navigation.Tests;
 public class DuplicatesTests
 {
     private static Facts Build(params (string Path, string Text)[] files)
-    {
-        var all = files.Prepend(("std/prims.plato", FactsTestKit.Primitives)).ToList();
-        var roots = new[] { new FactsRoot("std", "std"), new FactsRoot("lib", "lib") };
-        var texts = all.ToDictionary(f => new FilePath(f.Item1), f => f.Item2);
-        return FactsBuilder.Build(BoundSnapshot.Create(SourceSnapshot.FromTexts(texts)), roots, null, BodyShapes.Contributors());
-    }
+        => FactsTestKit.FromSources(files.Prepend(("std/prims.plato", FactsTestKit.Primitives)).ToArray());
 
     private static IReadOnlyList<Finding> Run(Facts facts, params (string, string)[] settings)
         => new DuplicatesDetector().Run(facts, FactsTestKit.Options("lib") with

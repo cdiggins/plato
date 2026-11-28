@@ -1,6 +1,5 @@
 // Checks the TINY detector: small equal bodies under different names across files.
 using Ara3D.Geometry.Navigation;
-using Ara3D.Utils;
 using NUnit.Framework;
 
 namespace Plato.Navigation.Tests;
@@ -25,13 +24,7 @@ public class TinyDetectorTests
         }
         """;
 
-    // FactsTestKit.FromSources builds no body-shape table, so build with the contributors.
-    private static Facts Shaped(params (string, string)[] files)
-    {
-        var roots = new[] { new FactsRoot("std", "std"), new FactsRoot("lib", "lib") };
-        var texts = files.ToDictionary(f => new FilePath(f.Item1), f => f.Item2);
-        return FactsBuilder.Build(BoundSnapshot.Create(SourceSnapshot.FromTexts(texts)), roots, null, BodyShapes.Contributors());
-    }
+    private static Facts Shaped(params (string, string)[] files) => FactsTestKit.FromSources(files);
 
     private static Facts Build(params (string, string)[] extra)
         => Shaped(new[] { ("std/prims.plato", FactsTestKit.Primitives), ("lib/a.plato", A), ("lib/b.plato", B) }
