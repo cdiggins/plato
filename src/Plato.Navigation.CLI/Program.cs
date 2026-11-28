@@ -37,6 +37,18 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        try
+        {
+            return Run(args);
+        }
+        catch (Exception e) when (e is ArgumentException or FormatException or OverflowException or IOException)
+        {
+            return Fail(e.Message);
+        }
+    }
+
+    private static int Run(string[] args)
+    {
         if (args.Length == 0 || args[0] is "-h" or "--help")
         {
             Console.Error.WriteLine(Usage);
@@ -83,6 +95,7 @@ public static class Program
 
     private static int Facts(IReadOnlyList<string> args)
     {
+        CommandFlags.Check("facts", args, new[] { "--root", "--out", "--plato-commit", "--consumer-commit", "--shape-floor" }, new[] { "--shape-repeated" });
         var roots = Options(args, "--root");
         var output = Option(args, "--out");
         if (roots.Count == 0 || output == null)
@@ -93,6 +106,7 @@ public static class Program
 
     private static int Find(IReadOnlyList<string> args)
     {
+        CommandFlags.Check("find", args, new[] { "--facts", "--detector", "--detail", "--top", "--budget", "--out", "--consumer", "--stdlib", "--opt" }, Array.Empty<string>());
         var directory = Option(args, "--facts");
         if (directory == null)
             return Fail("find needs --facts <dir> (made by the facts verb).");
@@ -340,9 +354,9 @@ public static class Program
         return 0;
     }
 
-    /// <summary>A budgeted report is asked for by any of --detail, --top or --budget; otherwise null.</summary>
+    /// <summary>A budgeted report is asked for by any of --detail, --top, --budget or --style; otherwise null.</summary>
     private static ReportOptions? SimplifyReport(IReadOnlyList<string> args)
-        => new[] { "--detail", "--top", "--budget" }.Any(args.Contains)
+        => new[] { "--detail", "--top", "--budget", "--style" }.Any(args.Contains)
             ? new ReportOptions(ReportOptions.ParseDetail(Option(args, "--detail")),
                 int.Parse(Option(args, "--budget") ?? "12000"), int.Parse(Option(args, "--top") ?? "50"))
             : null;

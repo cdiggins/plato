@@ -23,6 +23,33 @@ public class DetectorTests
             .Concat(extra).ToArray());
 
     [Test]
+    public void SettingsWithoutAnEqualsSignOrWithARepeatedKeyAreRejected()
+    {
+        Assert.That(FindVerb.ParseSettings(new[] { "a=1", "b=x=y" }), Is.EqualTo(new Dictionary<string, string> { ["a"] = "1", ["b"] = "x=y" }));
+        Assert.Throws<ArgumentException>(() => FindVerb.ParseSettings(new[] { "dup.minNodes" }));
+        Assert.Throws<ArgumentException>(() => FindVerb.ParseSettings(new[] { "k=1", "k=2" }));
+    }
+
+    [Test]
+    public void ARootLabelNotInTheFactsHeaderIsRejectedNamingTheKnownOnes()
+    {
+        var header = Build().Header;
+        var e = Assert.Throws<ArgumentException>(() => DetectorOptions.For(header, new[] { "librar" }, null));
+        Assert.That(e!.Message, Does.Contain("librar").And.Contain("lib"));
+        Assert.Throws<ArgumentException>(() => DetectorOptions.For(header, null, new[] { "nope" }));
+        Assert.That(DetectorOptions.For(header, new[] { "lib" }, null).ConsumerRoots, Is.EqualTo(new[] { "lib" }));
+    }
+
+    [Test]
+    public void ACommandLineWithAnUnknownFlagOrAMissingValueIsRejected()
+    {
+        var valued = new[] { "--facts", "--detector" };
+        CommandFlags.Check("find", new[] { "find", "--facts", "d", "--detector", "DUP" }, valued, Array.Empty<string>());
+        Assert.Throws<ArgumentException>(() => CommandFlags.Check("find", new[] { "find", "--facts", "d", "--detectors", "DUP" }, valued, Array.Empty<string>()));
+        Assert.Throws<ArgumentException>(() => CommandFlags.Check("find", new[] { "find", "--facts" }, valued, Array.Empty<string>()));
+    }
+
+    [Test]
     public void ExampleDetectorReportsFieldlessPlainTypesInConsumerRootsOnly()
     {
         var facts = Build(("std/more.plato", "type StdEmpty { }"));

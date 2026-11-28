@@ -19,6 +19,9 @@ public sealed record DetectorOptions(
         IReadOnlyCollection<string>? stdlib, IReadOnlyDictionary<string, string>? settings = null)
     {
         var labels = header.Roots.Select(r => r.Label).ToList();
+        foreach (var label in (consumer ?? Array.Empty<string>()).Concat(stdlib ?? Array.Empty<string>()))
+            if (!labels.Contains(label))
+                throw new ArgumentException($"Unknown root label '{label}'. Known: {string.Join(", ", labels)}");
         var std = stdlib is { Count: > 0 } ? stdlib : labels.Where(l => l == "stdlib").ToList();
         var own = consumer is { Count: > 0 } ? consumer : labels.Where(l => !std.Contains(l)).ToList();
         return new DetectorOptions(own, std, settings ?? new Dictionary<string, string>());

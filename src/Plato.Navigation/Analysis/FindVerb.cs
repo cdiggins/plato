@@ -19,7 +19,19 @@ public static class FindVerb
         return BudgetedReport.Build(findings, report);
     }
 
-    /// <summary>Settings from <c>key=value</c> strings; entries without '=' are ignored.</summary>
+    /// <summary>Settings from <c>key=value</c> strings. An entry without '=' or a repeated key throws
+    /// <see cref="ArgumentException"/>.</summary>
     public static Dictionary<string, string> ParseSettings(IEnumerable<string> pairs)
-        => pairs.Select(o => o.Split('=', 2)).Where(p => p.Length == 2).ToDictionary(p => p[0], p => p[1]);
+    {
+        var settings = new Dictionary<string, string>();
+        foreach (var pair in pairs)
+        {
+            var parts = pair.Split('=', 2);
+            if (parts.Length != 2)
+                throw new ArgumentException($"Option '{pair}' is not key=value.");
+            if (!settings.TryAdd(parts[0], parts[1]))
+                throw new ArgumentException($"Option '{parts[0]}' is given twice.");
+        }
+        return settings;
+    }
 }
