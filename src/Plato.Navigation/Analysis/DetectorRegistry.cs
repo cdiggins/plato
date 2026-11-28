@@ -13,6 +13,7 @@ public static class DetectorRegistry
         new ParameterGroups(),
         new DuplicatesDetector(),
         new ShadowsDetector(),
+        new TinyDetector(),
     };
 
     public static IDetector? Find(string code)
