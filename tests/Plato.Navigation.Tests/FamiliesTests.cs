@@ -149,6 +149,16 @@ public class FamiliesTests
     }
 
     [Test]
+    public void FactsWithoutCalleesDoNotMakeTheDetectorThrow()
+    {
+        var facts = Build(Affix);
+        var old = facts.Table<BodyShape>(BodyShapes.ShapeTable).Select(s => s with { Callees = null, Types = null }).ToList();
+        var detector = new FamiliesDetector();
+        var options = FactsTestKit.Options("lib") with { Settings = Small.ToDictionary(s => s.Item1, s => s.Item2) };
+        Assert.DoesNotThrow(() => detector.Run(facts.WithTable(BodyShapes.ShapeTable, old), options).ToList());
+    }
+
+    [Test]
     public void LaddersAreReportedOnlyWhenAskedAndRankLow()
     {
         var all = Run(Affix, Small.Append(("fam.ladders", "1")).ToArray());

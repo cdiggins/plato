@@ -168,18 +168,21 @@ public sealed class FamiliesDetector : IDetector
         }
     }
 
+    /// <summary>The callee names of a shape; facts written before callees were recorded have none.</summary>
+    private static IReadOnlyList<string> CalleesOf(M m) => m.Shape.Callees ?? Array.Empty<string>();
+
     /// <summary>Classifies one base and variant: null when they are a different algorithm (or too small to matter),
     /// a ladder when one delegates to the other, a parallel copy otherwise.</summary>
     private static Pair? Judge(M b, M v, string label, string family, AffixSettings s)
     {
         var (small, large) = b.Shape.Nodes <= v.Shape.Nodes ? (b, v) : (v, b);
-        var calls = b.Shape.Callees.Contains(v.Def.Name) || v.Shape.Callees.Contains(b.Def.Name);
-        if (calls || small.Shape.Nodes <= s.WrapperNodes && small.Shape.Callees.Contains(large.Def.Name))
+        var calls = CalleesOf(b).Contains(v.Def.Name) || CalleesOf(v).Contains(b.Def.Name);
+        if (calls || small.Shape.Nodes <= s.WrapperNodes && CalleesOf(small).Contains(large.Def.Name))
             return s.Ladders ? new Pair(b, v, label, family, 0, 0, false, 0, true) : null;
         if (small.Shape.Nodes < s.MinNodes || (double)small.Shape.Nodes / large.Shape.Nodes < s.SizeRatio) return null;
 
-        var bc = b.Shape.Callees.Where(c => c != b.Def.Name).ToList();
-        var vc = v.Shape.Callees.Where(c => c != v.Def.Name).ToList();
+        var bc = CalleesOf(b).Where(c => c != b.Def.Name).ToList();
+        var vc = CalleesOf(v).Where(c => c != v.Def.Name).ToList();
         var shared = vc.Count(bc.Contains);
         var parallelV = vc.Count(c => !bc.Contains(c) && bc.Any(x => Related(x, c)));
         var parallelB = bc.Count(c => !vc.Contains(c) && vc.Any(x => Related(x, c)));
