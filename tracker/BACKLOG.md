@@ -136,6 +136,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-572](issues/compiler-572.md) | tools/reference/build.py re-scans definitions by regex: make it a consumer of the navigation facts file | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-573](issues/compiler-573.md) | MOV detector: stdlib types the consumer owns in practice (HomogeneousPoint3D) push real groups down (BsplineEvaluation rank 12 to 58) | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-574](issues/compiler-574.md) | Navigation analyses on three surfaces (CLI, serve, MCP) still differ: no CLI check or laws verb, no MCP export or hover; one command table for all three | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-577](issues/compiler-577.md) | Generic sums: AGENTS.md says sums are non-generic (CHK306) while stdlib/CONVENTIONS.md says they compile since TKT-443; no shipped generic sum exists to prove the C# flags and the C++ route (plato-brep wants Decided<T>) | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-578](issues/compiler-578.md) | Reuse detectors: MOV key is the top 20 members by score, so a use-count change elsewhere changes the key and loses a stored decision; key MOV groups by their head as GRP does | debt | ? | ? | ? | compiler | idea |  |
 | [plato-076](issues/plato-076.md) | Port Gratify to Plato (feasibility: kernel vs framework) | idea | ? | ? | ? | plato | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
@@ -222,3 +224,5 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-452](issues/plato-452.md) | TypeScript writer: emit standalone exported functions a bundler can trim, without patching Number.prototype | feature | ? | ? | ? | plato | idea |  |
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
+| [stdlib-575](issues/stdlib-575.md) | stdlib Angle.Wrap (and Normalize) can return the period itself: add a guarded Wrap(t: Number, period: Number) and route the Angle form through it | bug | ? | ? | ? | stdlib | idea |  |
+| [stdlib-576](issues/stdlib-576.md) | stdlib foundation candidates from plato-brep: overflow-checked Integer sum and product, LowerBound and sorted membership, sorted intersection, distinct of a sorted array | idea | ? | ? | ? | stdlib | idea |  |
