@@ -8,6 +8,18 @@ namespace Plato.Navigation.Tests;
 [TestFixture]
 public class FactsTests
 {
+    [Test]
+    public void ARootArgumentIsLabelledWhenTheTextBeforeTheEqualsSignIsAName()
+    {
+        var bare = FactsExport.ParseRoot("stdlib=stdlib");
+        Assert.That(bare.Label, Is.EqualTo("stdlib"));
+        Assert.That(bare.Path, Is.EqualTo(Path.GetFullPath("stdlib")));
+        Assert.That(FactsExport.ParseRoot("lib=C:/a/b").Label, Is.EqualTo("lib"));
+        var plain = FactsExport.ParseRoot("C:/a=b");
+        Assert.That(plain.Label, Is.EqualTo("a=b"));
+        Assert.That(plain.Path, Is.EqualTo(Path.GetFullPath("C:/a=b")));
+    }
+
     private const string Shapes = """
         type Vec
         {

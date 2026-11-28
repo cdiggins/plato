@@ -13,7 +13,7 @@ public static class FactsExport
     public static FactsRoot ParseRoot(string argument)
     {
         var eq = argument.IndexOf('=');
-        var labelled = eq > 0 && argument.IndexOfAny(new[] { '/', '\\', ':' }) > eq;
+        var labelled = eq > 0 && argument[..eq].IndexOfAny(new[] { '/', '\\', ':' }) < 0;
         var path = Path.GetFullPath(labelled ? argument[(eq + 1)..] : argument);
         var label = labelled ? argument[..eq] : Path.GetFileName(path.TrimEnd('/', '\\'));
         return new FactsRoot(label, path);
