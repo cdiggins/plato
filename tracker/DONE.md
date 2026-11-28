@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-566](issues/compiler-566.md) — stdlib/types-and-concepts.txt is stale by one line (Bytes): export-types-context.ps1 -Check fails at 61210af2 — done (071d2349)
 - 2026-11-28 — [compiler-563](issues/compiler-563.md) — Navigation detectors: walkthrough and test kit repaired after the newcomer test (TKT-1262) — done (e67f003f)
 - 2026-11-28 — [compiler-562](issues/compiler-562.md) — TINY: small duplicated helpers below the DUP floor (TKT-1262 extensibility proof) — done (91d2b6b4)
 - 2026-11-28 — [compiler-564](issues/compiler-564.md) — GRP: fold every slice of a reported family (TKT-1262 stage D, second pass) — done

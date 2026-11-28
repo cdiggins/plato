@@ -127,7 +127,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-505](issues/compiler-505.md) | Create the output directory before writing C# docs | bug | ? | ? | ? | compiler | idea |  |
 | [compiler-533](issues/compiler-533.md) | Typed tables, scoped construction, and acyclic folds | idea | ? | ? | ? | compiler | idea |  |
 | [compiler-565](issues/compiler-565.md) | find and facts verbs: machine-readable registry listing (find --list --json), JSON report mode, facts --quiet (plato-brep run.py parses text today) | debt | ? | ? | ? | compiler | idea |  |
-| [compiler-566](issues/compiler-566.md) | stdlib/types-and-concepts.txt is stale by one line (Bytes): export-types-context.ps1 -Check fails at 61210af2 | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-567](issues/compiler-567.md) | tools/propose-merged-types-index.py matches the keyword concept, which the index no longer writes: stale, retire or repair | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-568](issues/compiler-568.md) | GRP detector: slices of the leading context still reported separately (7 of 20 real on plato-brep after two fix passes); fold by member union or cap one finding per context | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-569](issues/compiler-569.md) | DUP/FAM: near-duplicates that add an argument or share no large subtree (plato-brep seed S04, coincidence-cell scan); call arity is not in the facts | debt | ? | ? | ? | compiler | idea |  |
