@@ -222,7 +222,7 @@ public sealed class MovableDetector : IDetector
             var lower = byIndex.Where(x => x.Index < declared).ToList();
             var lowerFiles = lower.Select(x => x.Ref.FileId).Distinct().Count();
             var allFiles = byIndex.Select(x => x.Ref.FileId).Distinct().Count();
-            if (lower.Count < s.LayerMinUses || lowerFiles < s.LayerMinFiles || lowerFiles * 2 < allFiles)
+            if (lower.Count == 0 || lower.Count < s.LayerMinUses || lowerFiles < s.LayerMinFiles || lowerFiles * 2 < allFiles)
                 continue;
             var lowest = lower.Min(x => x.Index);
             var raw = declared - lowest + Math.Log2(1 + lowerFiles);

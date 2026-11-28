@@ -167,6 +167,16 @@ public class MovableTests
     }
 
     [Test]
+    public void ZeroLayerThresholdsDoNotCrashOnADefinitionWithNoLowerUses()
+    {
+        // Declared in a numbered layer and used only from a folder with no layer number: no use has a layer index.
+        var lonely = "type Lonely { V: Number; W: Number; }";
+        var tool = "library Tool\n{\n    Use(l: Lonely): Number => l.V;\n}\n";
+        Assert.DoesNotThrow(() => Run(new() { ["mov.layer"] = "1", ["mov.layerMinUses"] = "0", ["mov.layerMinFiles"] = "0" },
+            ("lib/05-meshing/lonely.plato", lonely), ("lib/tools/use.plato", tool)));
+    }
+
+    [Test]
     public void AMixedOverloadGroupIsNarrowedByTheCallersTypesAndCounted()
     {
         const string stdMore = "library StdMore { Keep(x: Number, y: Number): Number => x; }";
