@@ -72,7 +72,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
 | [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |
-| [compiler-549](issues/compiler-549.md) | Detector GRP: parameter groups (TKT-1262 C2) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-550](issues/compiler-550.md) | Detectors TWIN and FAM: structural twins and name families (TKT-1262 C3) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-551](issues/compiler-551.md) | Detector MOV: movable definitions (TKT-1262 C4) | feature | ? | ? | ? | compiler | ready |  |
 | [compiler-552](issues/compiler-552.md) | Detector DUP: duplicate body shapes (TKT-1262 C5) | feature | ? | ? | ? | compiler | ready |  |

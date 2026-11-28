@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-11-28 — [compiler-549](issues/compiler-549.md) — Detector GRP: parameter groups (TKT-1262 C2) — done (02d8c63e)
 - 2026-11-28 — [compiler-547](issues/compiler-547.md) — Navigation facts export, Finding record, detector registry, budgeted report, facts and find verbs (plato-brep TKT-1262 stage B) — done (84069143)
 - 2026-11-01 — [compiler-545](issues/compiler-545.md) — Avoid large array element copies at borrowed calls — done (1e1e41e8, 2361ccb9): parity verified; mixed timing keeps independent borrowing policies opt-in
 - 2026-11-01 — [compiler-544](issues/compiler-544.md) — Borrow large readonly native record parameters — done (1fbae01c; aligned gates and mixed two-model A/B recorded, no shipping pin promotion)
