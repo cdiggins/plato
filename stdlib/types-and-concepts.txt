@@ -273,6 +273,7 @@ type Bvh2D implements IValue,ISpatialIndex2D{Nodes:Array<BvhNode2D>;PrimitiveInd
 type Bvh3D implements IValue,ISpatialIndex3D,IRaycast3D{Nodes:Array<BvhNode3D>;PrimitiveIndices:Array<ItemIndex>;}
 type BvhNode2D implements IValue{Bounds:Bounds2D;LeftChild:SpatialNodeIndex;RightChild:SpatialNodeIndex;Primitives:IntegerInterval;}
 type BvhNode3D implements IValue{Bounds:Bounds3D;LeftChild:SpatialNodeIndex;RightChild:SpatialNodeIndex;Primitives:IntegerInterval;}
+type Bytes implements IValue,IOrderable,ICountable{}
 type CameraBindingIndex implements IValue,IHashable,IComparable,IIndex{Value:Integer;}
 type CameraProjection{}
 type CameraShake implements IValue{Amplitude:Number;Frequency:Frequency;Seed:Integer;Damping:Number;}
