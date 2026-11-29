@@ -27,7 +27,7 @@ namespace Ara3D.Geometry.Compiler
 
             Log("Creating compiler");
             CompletedCompilation = false;
-            Trees = trees.ToList();
+            _trees = trees.ToList();
 
             if (Trees.Count == 0)
             {
@@ -37,7 +37,7 @@ namespace Ara3D.Geometry.Compiler
             }
 
             Log("Gathering type declarations");
-            TypeDeclarations = Trees.SelectMany(tree => tree.GetAllTypes()).ToList();
+            _typeDeclarations.AddRange(Trees.SelectMany(tree => tree.GetAllTypes()));
             Phases.Mark("gather type declarations (walk of every syntax tree)");
             
             try
@@ -179,9 +179,11 @@ namespace Ara3D.Geometry.Compiler
         public readonly bool DisplayWarnings = false;
         public ILogger Logger { get; }
         public bool CompletedCompilation { get; }
-        public IReadOnlyList<AstNode> Trees { get; }
+        public IReadOnlyList<AstNode> Trees => _trees;
+        private readonly List<AstNode> _trees;
         public SymbolFactory SymbolFactory { get; }
-        public IReadOnlyList<AstTypeDeclaration> TypeDeclarations { get; }
+        public IReadOnlyList<AstTypeDeclaration> TypeDeclarations => _typeDeclarations;
+        private readonly List<AstTypeDeclaration> _typeDeclarations = new List<AstTypeDeclaration>();
         public TypeRelations TypeRelations { get; }
 
         public IDictionary<FunctionDef, FunctionAnalysis> FunctionAnalyses { get; } = new Dictionary<FunctionDef, FunctionAnalysis>();
@@ -352,20 +354,36 @@ namespace Ara3D.Geometry.Compiler
             return node.Children.Select(GetParserTreeNode).FirstOrDefault();
         }
 
+        // How many entries of SemanticWarnings and SemanticErrors each function contributed, by its index in
+        // FunctionDefinitions; the functions' entries come first in both lists, in that order, so a function
+        // whose body is replaced can have exactly its own entries replaced (TryReplaceBodies).
+        private int[] _warningCounts;
+        private int[] _errorCounts;
+
+        private static void FunctionSemantics(FunctionDef f, List<string> warnings, List<string> errors)
+        {
+            foreach (var p in f.Parameters)
+                if (!p.GetParameterReferences(f).Any())
+                    warnings.Add($"No references found to {p}");
+
+            foreach (var r in f.Body.GetSymbolTree().OfType<RefSymbol>())
+                if (r.Def == null)
+                    errors.Add($"Could not resolve reference for {r}");
+
+            if (f.IsPartiallyTyped())
+                warnings.Add($"{f} is partially typed");
+        }
+
         public void CheckSemantics()
         {
-            foreach (var f in FunctionDefinitions)
+            _warningCounts = new int[FunctionDefinitions.Count];
+            _errorCounts = new int[FunctionDefinitions.Count];
+            for (var i = 0; i < FunctionDefinitions.Count; i++)
             {
-                foreach (var p in f.Parameters)
-                    if (!p.GetParameterReferences(f).Any())
-                        SemanticWarnings.Add($"No references found to {p}");
-
-                foreach (var r in f.Body.GetSymbolTree().OfType<RefSymbol>())
-                    if (r.Def == null)
-                        SemanticErrors.Add($"Could not resolve reference for {r}");
-
-                if (f.IsPartiallyTyped())
-                    SemanticWarnings.Add($"{f} is partially typed");
+                var (warnings, errors) = (SemanticWarnings.Count, SemanticErrors.Count);
+                FunctionSemantics(FunctionDefinitions[i], SemanticWarnings, SemanticErrors);
+                _warningCounts[i] = SemanticWarnings.Count - warnings;
+                _errorCounts[i] = SemanticErrors.Count - errors;
             }
 
             foreach (var t in TypeDefinitions)
@@ -415,6 +433,117 @@ namespace Ara3D.Geometry.Compiler
         public TypeDef GetTypeDefinition(string name) 
             => TypeDefinitionsByName[name];
         
+        /// <summary>Why the edit that turned one syntax tree of this compilation into another is more than a
+        /// change of function bodies, comments and layout; null when it is no more than that, so
+        /// <see cref="ReplaceBodies"/> applies (TKT-1273). Reads only; when in doubt it names a reason.</summary>
+        public string BodyOnlyObstacle(AstNode oldTree, AstNode newTree)
+        {
+            if (!CompletedCompilation)
+                return "the compilation did not complete";
+            if (!_trees.Any(t => ReferenceEquals(t, oldTree)))
+                return "the old tree is not part of this compilation";
+            var before = DeclarationShape.OfTree(oldTree);
+            var after = DeclarationShape.OfTree(newTree);
+            if (before == null || after == null)
+                return "a declaration has no source range to compare";
+            if (before.Count != after.Count)
+                return $"the file declared {before.Count} types and libraries and now declares {after.Count}";
+            for (var i = 0; i < before.Count; i++)
+                if (before[i] != after[i])
+                    return $"declaration {i + 1} of the file changed outside its function bodies";
+            return null;
+        }
+
+        /// <summary>Replaces one syntax tree by an edited one that <see cref="BodyOnlyObstacle"/> accepted: the
+        /// file's types, libraries, functions and parameters keep their symbols, every bodied function of the file
+        /// takes the body resolved from the new tree, and what this compilation derived from the old bodies is
+        /// recomputed or dropped (semantic warnings and errors, function analyses, normalized bodies, the
+        /// writers' lazy tables). Signature tables are untouched: the reified types, the library functions
+        /// stamped onto them and the type relations read no body. Returns the functions whose bodies were
+        /// replaced, for the holder of elaborated bodies and remembered calls to drop theirs; or null when the new
+        /// bodies did not resolve, after which this compilation must not be used again.</summary>
+        public IReadOnlyList<FunctionDef> ReplaceBodies(AstNode oldTree, AstNode newTree)
+        {
+            var oldDeclarations = oldTree.GetAllTypes().ToList();
+            var newDeclarations = newTree.GetAllTypes().ToList();
+            var treeIndex = _trees.FindIndex(t => ReferenceEquals(t, oldTree));
+            var firstDeclaration = oldDeclarations.Count == 0 ? 0 : _typeDeclarations.FindIndex(d => ReferenceEquals(d, oldDeclarations[0]));
+            if (treeIndex < 0 || firstDeclaration < 0 || oldDeclarations.Count != newDeclarations.Count)
+                return null;
+
+            var defsByDeclaration = new Dictionary<AstNode, TypeDef>(ReferenceEqualityComparer.Instance);
+            foreach (var td in SymbolFactory.TypeDefs)
+                if (SymbolFactory.SymbolsToNodes.TryGetValue(td, out var node))
+                    defsByDeclaration[node] = td;
+
+            var staleCalls = FunctionGroupCallAnalyses.Count == 0
+                ? new List<FunctionCall>()
+                : oldDeclarations.SelectMany(d => defsByDeclaration.TryGetValue(d, out var td) ? td.Methods : Enumerable.Empty<MethodDef>())
+                    .SelectMany(m => m.Function?.Body.GetSymbolTree().OfType<FunctionCall>() ?? Enumerable.Empty<FunctionCall>())
+                    .ToList();
+
+            var replaced = new List<FunctionDef>();
+            for (var i = 0; i < oldDeclarations.Count; i++)
+            {
+                if (!defsByDeclaration.TryGetValue(oldDeclarations[i], out var typeDef))
+                    return null;
+                var functions = SymbolFactory.ReplaceBodies(typeDef, newDeclarations[i]);
+                if (functions == null)
+                    return null;
+                replaced.AddRange(functions);
+            }
+
+            _trees[treeIndex] = newTree;
+            for (var i = 0; i < newDeclarations.Count; i++)
+                _typeDeclarations[firstDeclaration + i] = newDeclarations[i];
+
+            foreach (var call in staleCalls)
+                FunctionGroupCallAnalyses.Remove(call);
+            ReplaceSemantics(replaced);
+            var normalized = System.Threading.Volatile.Read(ref _normalizedFunctions);
+            var normalizer = new Checking.Normalizer();
+            foreach (var f in replaced)
+            {
+                FunctionAnalyses[f] = new FunctionAnalysis(this, f);
+                if (normalized != null)
+                    normalized[f] = normalizer.NormalizeFunction(f);
+            }
+            _libraries = new Lazy<LibraryFunctions>(() => new LibraryFunctions(this));
+            _concreteTypes = new Lazy<IReadOnlyList<ConcreteType>>(ComputeConcreteTypes);
+            BodyReplacements++;
+            return replaced;
+        }
+
+        /// <summary>How many times <see cref="ReplaceBodies"/> has succeeded on this compilation; zero for one
+        /// that is exactly what its constructor built.</summary>
+        public int BodyReplacements { get; private set; }
+
+        private void ReplaceSemantics(IReadOnlyList<FunctionDef> functions)
+        {
+            var indexOf = new Dictionary<FunctionDef, int>(ReferenceEqualityComparer.Instance);
+            for (var i = 0; i < FunctionDefinitions.Count; i++)
+                indexOf[FunctionDefinitions[i]] = i;
+            foreach (var f in functions)
+            {
+                var index = indexOf[f];
+                var warnings = new List<string>();
+                var errors = new List<string>();
+                FunctionSemantics(f, warnings, errors);
+                Splice(SemanticWarnings, _warningCounts, index, warnings);
+                Splice(SemanticErrors, _errorCounts, index, errors);
+            }
+        }
+
+        private static void Splice(List<string> all, int[] counts, int index, List<string> own)
+        {
+            var offset = 0;
+            for (var i = 0; i < index; i++)
+                offset += counts[i];
+            all.RemoveRange(offset, counts[index]);
+            all.InsertRange(offset, own);
+            counts[index] = own.Count;
+        }
+
         public IEnumerable<TypeDef> GetConcreteTypes()
             => AllTypeAndLibraryDefinitions.Where(t => t.IsConcrete());
 

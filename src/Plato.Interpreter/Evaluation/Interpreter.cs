@@ -104,6 +104,27 @@ public sealed partial class Interpreter
         return tir;
     }
 
+    /// <summary>Forgets what this interpreter derived from the bodies of these functions, after
+    /// <see cref="Compilation.ReplaceBodies"/> replaced them (TKT-1273): their elaborated TIR with its
+    /// layouts, and every remembered call, since a result remembered for any function may have been
+    /// computed through one of these. Elaborated bodies of other functions stay: elaboration reads
+    /// the signatures of the functions a body calls, never their bodies, and a replaced function
+    /// keeps its symbol and signature.</summary>
+    public void InvalidateBodies(IEnumerable<FunctionDef> functions)
+    {
+        foreach (var f in functions)
+        {
+            if (!_tir.Remove(f, out var tir) || tir == null)
+                continue;
+            _layouts.Remove(tir);
+            foreach (var node in tir.AllNodes)
+                if (node is TirLambda lam)
+                    _lambdaLayouts.Remove(lam);
+        }
+        if (Memo != null)
+            Memo = new CallMemo { ThresholdMicroseconds = Memo.ThresholdMicroseconds, MaxEntriesPerFunction = Memo.MaxEntriesPerFunction };
+    }
+
     public TypeExpression PrimitiveType(string name)
     {
         if (!_primitiveTypes.TryGetValue(name, out var t))
