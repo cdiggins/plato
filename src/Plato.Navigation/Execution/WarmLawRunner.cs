@@ -93,8 +93,15 @@ public sealed record LawRunOutcome
     /// <summary>Files parsed this run; the rest came from the parse cache.</summary>
     public int FilesParsed { get; init; }
     /// <summary>False when no file changed since the last run, so the compilation and the
-    /// interpreter, with the bodies it already elaborated, were reused.</summary>
+    /// interpreter, with the bodies it already elaborated, were reused; false too when the only
+    /// changes were to function bodies and the compilation took them (<see cref="BodiesReplaced"/>).</summary>
     public bool Recompiled { get; init; }
+    /// <summary>Bodies resolved again by a body-only update of the kept compilation
+    /// (<see cref="WarmLawRunner.IncrementalBodies"/>); zero when the run compiled whole or nothing changed.</summary>
+    public int BodiesReplaced { get; init; }
+    /// <summary>With <see cref="WarmLawRunner.IncrementalBodies"/> on: why a changed program was
+    /// compiled whole all the same; null otherwise.</summary>
+    public string? RebuildReason { get; init; }
     public TimeSpan ReadTime { get; init; }
     public TimeSpan ParseTime { get; init; }
     public TimeSpan CompileTime { get; init; }
@@ -177,6 +184,23 @@ public sealed class WarmLawRunner
 
     public static readonly TimeSpan DefaultBusyWait = TimeSpan.FromSeconds(60);
 
+    /// <summary>The name of the environment variable that turns <see cref="IncrementalBodies"/> on ("1").</summary>
+    public const string IncrementalBodiesVariable = "PLATO_INCREMENTAL_BODIES";
+
+    /// <summary>Off by default. When on, a run after an edit that changed only function bodies (and
+    /// comments and layout) of files <see cref="KeepsSymbols"/> accepts keeps the compilation, its
+    /// symbols and every interpreter, replaces the bodies of the edited files and drops what was
+    /// derived from them, instead of compiling the program whole (TKT-1273). Every other edit
+    /// compiles whole as before, and <see cref="LawRunOutcome.RebuildReason"/> says why.</summary>
+    public bool IncrementalBodies { get; init; } = System.Environment.GetEnvironmentVariable(IncrementalBodiesVariable) == "1";
+
+    /// <summary>The files whose body-only edits <see cref="IncrementalBodies"/> applies to, by path:
+    /// by default every file with no folder named <c>stdlib</c> above it. A stdlib edit compiles whole.</summary>
+    public Func<string, bool> KeepsSymbols { get; init; } = OutsideStdlib;
+
+    public static bool OutsideStdlib(string path)
+        => !path.Replace('\\', '/').Split('/').SkipLast(1).Any(part => part.Equals("stdlib", StringComparison.OrdinalIgnoreCase));
+
     public int ProgramCount
     {
         get { lock (_lock) return _programs.Count; }
@@ -208,7 +232,7 @@ public sealed class WarmLawRunner
             program.Activity = request.Describe();
             program.ActivitySince = DateTime.UtcNow;
             program.Phase = "read";
-            return OnLargeStack(() => program.Run(request, Parse, CompileLogger, RunLimit)) with { ProgramsKept = ProgramCount, WaitTime = wait };
+            return OnLargeStack(() => program.Run(request, Parse, CompileLogger, RunLimit, IncrementalBodies ? KeepsSymbols : null)) with { ProgramsKept = ProgramCount, WaitTime = wait };
         }
         finally
         {
@@ -217,6 +241,17 @@ public sealed class WarmLawRunner
             program.ActivitySince = null;
             Monitor.Exit(program.Lock);
         }
+    }
+
+    /// <summary>The state a law run reads from the program this request names, as text that does not
+    /// depend on symbol identity (<see cref="ProgramText"/>), every bodied function elaborated first; null
+    /// when the program has not run under the request's profile. Two runners over the same files give
+    /// equal text, however each reached its compilation.</summary>
+    public IReadOnlyList<string>? StateText(LawRunRequest request)
+    {
+        var program = Acquire(WarmProgram.KeyOf(request));
+        lock (program.Lock)
+            return OnLargeStack(() => program.State(request.Profile) is var (compilation, interp) ? ProgramText.Of(compilation, interp) : null);
     }
 
     /// <summary>Every kept program, most recently used first, with the request running on it.</summary>
