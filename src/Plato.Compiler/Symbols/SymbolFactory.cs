@@ -72,7 +72,17 @@ namespace Ara3D.Geometry.Compiler.Symbols
         }
 
         public void AddToGroupDefinitionAndCreateIfNeeded(FunctionDef function)
-            => CreateOrLookupGroupDefinition(function.Name).Add(function);
+        {
+            CreateOrLookupGroupDefinition(function.Name).Add(function);
+            function.GroupJoinOrder = _groupJoins++;
+        }
+
+        // How many functions have joined a group so far; see FunctionDef.GroupJoinOrder.
+        private int _groupJoins;
+
+        // While ReplaceBodies resolves a body again: the join order of that body's own function, so a group
+        // shows only the functions it held when the body was first resolved. int.MaxValue otherwise.
+        private int _groupHorizon = int.MaxValue;
 
         public FunctionGroupDef AddToGroupDefinition(FunctionDef function)
         {
@@ -85,6 +95,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
                 group.Add(function);
             else
                 throw new Exception($"Expected a group definition but got a {val}");
+            function.GroupJoinOrder = _groupJoins++;
             return group;
         }
 
@@ -317,7 +328,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
                 ? returns
                 : Enumerable.Empty<TypeExpression>();
             var sums = fg.Def.Functions
-                .Where(f => f.NumParameters == call.Args.Count)
+                .Where(f => f.NumParameters == call.Args.Count && f.GroupJoinOrder < _groupHorizon)
                 .Select(f => f.ReturnType)
                 .Concat(declared)
                 .Select(t => t?.Def)
@@ -507,8 +518,18 @@ namespace Ara3D.Geometry.Compiler.Symbols
         // Unique also when several compilations resolve at once (the warm law server).
         public static int NextLambdaId = 0;
 
+        /// <summary>Phase times of <see cref="CreateTypeDefs"/> (profiling; TKT-1261). The owner may share its own log.</summary>
+        public Utilities.PhaseLog Phases { get; set; } = new Utilities.PhaseLog();
+
+        /// <summary>Time spent resolving the parameters and bodies of each type's or library's methods, in
+        /// declaration order (profiling; TKT-1261).</summary>
+        public List<(TypeDef Type, double Ms)> BodyResolveTimes { get; } = new List<(TypeDef Type, double Ms)>();
+
         public IEnumerable<TypeDef> CreateTypeDefs(IEnumerable<AstTypeDeclaration> types)
         {
+            _rootValueScope = ValueBindingsScope;
+            _rootTypeScope = TypeBindingsScope;
+
             // First, we bind the libraries 
             foreach (var astTypeDeclaration in types)
             {
@@ -566,6 +587,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
             }
 
             BindType(SelfType.Instance);
+            Phases.Mark("resolve: declare type and library names");
 
             foreach (var typeDef in TypeDefs)
             {
@@ -670,9 +692,12 @@ namespace Ara3D.Geometry.Compiler.Symbols
                 TypeBindingsScope = TypeBindingsScope.Pop();
             }
 
+            Phases.Mark("resolve: type parameters, fields, method signatures, sum cases");
+
             // For each type 
             foreach (var typeDef in TypeDefs)
             {
+                var bodyStart = System.Diagnostics.Stopwatch.GetTimestamp();
                 ValueBindingsScope = ValueBindingsScope.Push();
                 TypeBindingsScope = TypeBindingsScope.Push();
 
@@ -803,10 +828,109 @@ namespace Ara3D.Geometry.Compiler.Symbols
 
                 ValueBindingsScope = ValueBindingsScope.Pop();
                 TypeBindingsScope = TypeBindingsScope.Pop();
+                BodyResolveTimes.Add((typeDef, (System.Diagnostics.Stopwatch.GetTimestamp() - bodyStart) * 1000.0 / System.Diagnostics.Stopwatch.Frequency));
             }
+            Phases.Mark("resolve: inherits, parameters, bodies, function groups");
 
             CheckSealedBy();
+            Phases.Mark("resolve: sealed-by check");
             return TypeDefs;
+        }
+
+        // The scopes CreateTypeDefs started from: every type and library name, and every function group that
+        // exists before the first body is resolved. Bodies bind nothing in them.
+        private Scope _rootValueScope;
+        private Scope _rootTypeScope;
+
+        /// <summary>Resolves again the bodies of one type or library from an edited declaration whose signatures
+        /// are those of the declaration it replaces (the caller has compared them: <see cref="DeclarationShape"/>),
+        /// and swaps each into its existing function (TKT-1273). The declaration's symbols keep their identity and
+        /// take the new syntax nodes and doc comments. Each body is resolved in the scopes CreateTypeDefs gave it:
+        /// the root names, the type's parameters, the function's own parameters, and function groups as they
+        /// stood when the function joined its group. Returns the bodied functions, or null when a resolution
+        /// error was logged or a count did not match; the factory is then in an unknown state and its
+        /// compilation must be discarded.</summary>
+        public IReadOnlyList<FunctionDef> ReplaceBodies(TypeDef typeDef, AstTypeDeclaration declaration)
+        {
+            var errors = Errors.Count;
+            if (declaration.TypeParameters.Count != typeDef.TypeParameters.Count)
+                return null;
+            var fields = declaration.Members.OfType<AstFieldDeclaration>().ToList();
+            var methods = declaration.Members.OfType<AstMethodDeclaration>().ToList();
+            if (fields.Count != typeDef.Fields.Count || methods.Count != typeDef.Methods.Count)
+                return null;
+
+            ForgetNodesOfBodies(typeDef);
+            SymbolsToNodes[typeDef] = declaration;
+            typeDef.Doc = DocComment.Extract(declaration);
+            for (var i = 0; i < fields.Count; i++)
+            {
+                SymbolsToNodes[typeDef.Fields[i]] = fields[i];
+                typeDef.Fields[i].Doc = DocComment.Extract(fields[i]);
+            }
+
+            var outerValues = ValueBindingsScope;
+            var outerTypes = TypeBindingsScope;
+            var replaced = new List<FunctionDef>();
+            try
+            {
+                ValueBindingsScope = _rootValueScope.Push();
+                TypeBindingsScope = _rootTypeScope.Push();
+                for (var i = 0; i < typeDef.TypeParameters.Count; i++)
+                {
+                    var tpd = typeDef.TypeParameters[i];
+                    SymbolsToNodes[tpd] = declaration.TypeParameters[i];
+                    BindType(tpd.Name, tpd);
+                }
+
+                for (var i = 0; i < methods.Count; i++)
+                {
+                    var m = typeDef.Methods[i];
+                    var f = m.Function;
+                    var location = methods[i];
+                    if (f == null || location.Parameters.Count != f.Parameters.Count || (location.Body == null) != (f.Body == null))
+                        return null;
+                    SymbolsToNodes[m] = location;
+                    m.Doc = DocComment.Extract(location);
+
+                    ValueBindingsScope = ValueBindingsScope.Push();
+                    for (var j = 0; j < f.Parameters.Count; j++)
+                    {
+                        BindValue(f.Parameters[j].Name, f.Parameters[j]);
+                        SymbolsToNodes[f.Parameters[j]] = location.Parameters[j];
+                    }
+                    _groupHorizon = f.GroupJoinOrder;
+                    var body = Resolve(location.Body);
+                    _groupHorizon = int.MaxValue;
+                    ValueBindingsScope = ValueBindingsScope.Pop();
+
+                    if (Errors.Count != errors || (body == null && location.Body != null))
+                        return null;
+                    if (body != null)
+                    {
+                        f.ReplaceBody(body);
+                        replaced.Add(f);
+                    }
+                }
+                return replaced;
+            }
+            finally
+            {
+                _groupHorizon = int.MaxValue;
+                ValueBindingsScope = outerValues;
+                TypeBindingsScope = outerTypes;
+            }
+        }
+
+        // Type expressions compare by value, so one key serves every occurrence of a type in the program and
+        // stays; every other symbol of a body is its own key.
+        private void ForgetNodesOfBodies(TypeDef typeDef)
+        {
+            foreach (var m in typeDef.Methods)
+                if (m.Function?.Body != null)
+                    foreach (var s in m.Function.Body.GetSymbolTree())
+                        if (!(s is TypeExpression))
+                            SymbolsToNodes.Remove(s);
         }
 
         /// <summary>Every name in a "sealed by" clause must be a function that returns the sealed type
