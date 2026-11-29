@@ -179,6 +179,7 @@ internal sealed class WarmProgram
         var runner = new LawRunner(backend, interp, request.Options);
         Phase = "laws";
         var lawTimer = Stopwatch.StartNew();
+        var elaborated = interp.ElaborationTime;
         // The run limit bounds the whole run in the interpreter, laws and witnesses alike, even
         // with budget=0, so one request cannot hold this program's lock without limit. Compiled
         // laws cannot be interrupted: the runner abandons one past AbandonSeconds (TKT-479).
@@ -210,6 +211,7 @@ internal sealed class WarmProgram
             ParseTime = parseTime,
             CompileTime = compileTime,
             LawTime = lawTimer.Elapsed,
+            ElaborationTime = interp.ElaborationTime - elaborated,
         };
     }
 

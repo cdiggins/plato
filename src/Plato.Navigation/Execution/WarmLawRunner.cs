@@ -108,6 +108,8 @@ public sealed record LawRunOutcome
     /// <summary>Zero when no file needed checking.</summary>
     public TimeSpan TypeCheckTime { get; init; }
     public TimeSpan LawTime { get; init; }
+    /// <summary>The part of <see cref="LawTime"/> spent checking and elaborating bodies reached for the first time.</summary>
+    public TimeSpan ElaborationTime { get; init; }
     /// <summary>The backend the laws ran on.</summary>
     public string Backend { get; init; } = LawBackends.InterpreterName;
     /// <summary>C# backend: true when the compiled program of the last run served again; false
@@ -139,8 +141,9 @@ public sealed record LawRunOutcome
 /// unchanged keeps its parsed tree (one <see cref="ParseCache"/> shared by all programs, so the
 /// library files common to every track are parsed once, and a run never holds the index's lock),
 /// and when no file changed at all the compilation and the interpreter are reused, elaborated
-/// bodies included, as is the compiled C# program of each profile the csharp backend has run under. A changed file costs one parse plus one whole-program compilation, because
-/// the compiler has no incremental mode, and, when asked, a type check of the functions it
+/// bodies included, as is the compiled C# program of each profile the csharp backend has run under. A changed file costs one parse plus one whole-program compilation
+/// (or, with <see cref="IncrementalBodies"/> on and nothing but function bodies changed, one parse and the
+/// resolution of that file's bodies into the kept compilation) and, when asked, a type check of the functions it
 /// declares (<see cref="TypeCheckScope"/>). Runs of one program are serialized; runs of different
 /// programs proceed at the same time. Each evaluates on a thread with the large stack deep Plato
 /// recursion needs.

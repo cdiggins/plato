@@ -24,6 +24,12 @@ public static class Program
                                          --types checks the changed files' functions,
                                          --all-types every function; --phases prints the
                                          compiler's timed phase log
+          bodybench --edits <script> --filter L [--incremental] [--compare] [--recursive] [--exclude F] [--profile P] [--types]
+                                         time warm law runs cold, unchanged and after each step of
+                                         an edit script (lines of label<TAB>file<TAB>old<TAB>new, or
+                                         label<TAB>@restore), with the stage split; --incremental
+                                         turns on body-only updates (TKT-1273); --compare checks
+                                         every step against a runner that compiles whole
         """;
 
     public static int Main(string[] args)
@@ -51,6 +57,8 @@ public static class Program
             return Bench(roots);
         if (verb == "lawbench")
             return LawBench(args, roots);
+        if (verb == "bodybench")
+            return BodyBench.Run(args, roots, name => Option(args, name), name => Options(args, name));
         if (verb == "simplify")
             return Simplify(roots, Option(args, "--code"), args.Contains("--write"));
 
