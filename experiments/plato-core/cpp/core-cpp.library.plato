@@ -26,6 +26,8 @@ library CoreCpp
             CoreRecords(id) => CoreCppJoin(["std::vector<", CoreCppRecordType(id), ">"]);
             CoreIntegers => "std::vector<std::int32_t>";
             CoreString => "std::u16string";
+            CoreCharacter => "char16_t";
+            CoreCharacters => "std::vector<std::int32_t>";
             CoreAbsent => "";
         };
 
@@ -92,6 +94,12 @@ library CoreCpp
             CoreArrayOf(inputs) => CoreCppValue(index, CoreCppJoin(
                 ["std::vector<std::int32_t>{", CoreCppInputs(inputs), "}"]));
             CoreText(units) => CoreCppValue(index, CoreCppText(units));
+            CoreChar(unit) => CoreCppValue(index, CoreCppJoin(["char16_t(", unit.DecimalText, ")"]));
+            CoreAsChar(input) => CoreCppValue(index, CoreCppJoin(["char16_t(", input.CoreCppUse, ")"]));
+            CoreAsInt(input) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", input.CoreCppUse, ")"]));
+            CoreCharsToString(input) => CoreCppValue(index, CoreCppJoin(["CoreFromChars(", input.CoreCppUse, ")"]));
+            CoreTextSlice(baseId, start, length) => CoreCppValue(index, CoreCppJoin(
+                ["CoreSubstring(", baseId.CoreCppUse, ", ", start.CoreCppUse, ", ", length.CoreCppUse, ")"]));
             CoreCount(baseId) => CoreCppSize(index, baseId);
             CoreAt(baseId, offset) => CoreCppElement(index, baseId, offset);
             CoreAdd(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "+", b));
@@ -118,6 +126,7 @@ library CoreCpp
         var parts = new List<String>().Add("#include <cstdint>").Add(nl);
         parts = parts.Add("#include <vector>").Add(nl).Add("#include <string>").Add(nl);
         parts = parts.Add(CoreCppProductRuntime(nl));
+        parts = parts.Add(CoreCppTextRuntime(nl));
         parts = parts.Add("inline std::int32_t CoreWrap(std::uint32_t u) {").Add(nl);
         parts = parts.Add("    return u <= 2147483647 ? u : std::int64_t(u) - 4294967296LL;").Add(nl);
         parts = parts.Add("}").Add(nl);

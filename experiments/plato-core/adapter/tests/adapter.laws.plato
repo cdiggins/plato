@@ -16,7 +16,7 @@ library CoreAdapterLaws
 
     Law_CoreAdapterExpressions(): Boolean
         => CoreAdapterRejects("library A { F(): Integer => 5 / 3; }")
-            && CoreAdapterRejects("library A { F(): Integer => F(1).X(); }")
+            && CoreAdapterRejects("library A { F(): Integer => (F)(1); }")
             && CoreAdapterRejects("library A { F(): Integer => F()(); }")
             && CoreAdapterRejects("library A { F(): Integer => (1, 2); }")
             && CoreAdapterRejects("library A { F(): Integer => 0x1; }")

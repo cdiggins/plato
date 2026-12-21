@@ -6,6 +6,7 @@ type CoreTerm =
     | TermArray(Inputs: Array<Integer>)
     | TermIndex(Base: Integer, Offset: Integer)
     | TermText(Units: Array<Integer>)
+    | TermCharacter(Unit: Integer)
     | TermName(Spelling: String)
     | TermAdd(Left: Integer, Right: Integer)
     | TermSubtract(Left: Integer, Right: Integer)

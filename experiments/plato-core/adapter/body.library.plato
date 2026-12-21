@@ -96,7 +96,7 @@ library CoreBodies
                 if (error.Expected != "") return Result.Err(error);
                 ids = ids.Set(i - begin, terms.Count);
                 terms = terms.Add(term.ValueOr(CoreTerm.TermLiteral(0)));
-                var anchor = node.Kind == "Call" ? ns.At(node.First).Anchor
+                var anchor = node.Kind == "Call" ? node.Anchor - 1
                     : (node.Kind == "Member" ? node.Anchor + 1 : node.Anchor);
                 spans = spans.Add(ts.At(anchor).CoreTokenSpan);
             }

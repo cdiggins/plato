@@ -27,6 +27,19 @@ library CoreCppAggregates
     CoreCppRecordType(id: Integer): String
         => CoreCppJoin(["CoreProduct<", id.DecimalText, ">"]);
 
+    // Clip both ends of the original interval, widening before adding the count.
+    CoreCppTextRuntime(nl: String): String
+        => CoreCppJoin([
+            "inline std::u16string CoreFromChars(const CoreSlots& units) {", nl,
+            "    return std::u16string(units.begin(), units.end());", nl,
+            "}", nl,
+            "inline std::u16string CoreSubstring(const std::u16string& s, std::int32_t start, std::int32_t count) {", nl,
+            "    const std::int64_t end = std::int64_t(start) + count;", nl,
+            "    const std::int64_t first = start < 0 ? 0 : start;", nl,
+            "    if (end <= first || first >= std::int64_t(s.size())) return {};", nl,
+            "    return s.substr(first, end - first);", nl,
+            "}", nl]);
+
     // Numeric units preserve embedded NULs and avoid C++ escape rules.
     CoreCppText(units: Array<Integer>): String
     {

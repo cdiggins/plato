@@ -53,7 +53,7 @@ library CoreAdapterValues
             && CoreAdapterRejects("library L { F(): Array<Boolean> => [true]; }")
             && CoreAdapterRejects("library L { F(): Array<Missing> => []; }")
             && CoreAdapterRejects("library L { F(): Array<Array<Integer>> => []; }")
-            && CoreAdapterRejects("library L { F(): Integer => 'x'; }");
+            && CoreAdapterRejects("type Character { X: Integer; } library L {}");
 
     Law_CoreAdapterArrays(): Boolean
     {

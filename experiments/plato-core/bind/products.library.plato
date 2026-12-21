@@ -25,15 +25,17 @@ library CoreProductBinding
         return CoreValueStep(node, CoreType.CoreRecord(product), scope.End);
     }
 
-    CoreBindMember(receiver: Integer, name: String, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    CoreBindMember(receiver: Integer, name: String, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
     {
         if (!CoreVisible(receiver, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        if ((name == "ToCharacter" || name == "ToInteger") && CoreLayoutChild(facts.At(receiver).Kind) < 0)
+            return CoreBindCall(name, [receiver], scope, facts, source);
         return CoreResolveMember(facts.At(receiver).Kind, receiver, name, scope);
     }
 
     CoreResolveMember(kind: CoreType, receiver: Integer, name: String, scope: CoreBindScope): Result<CoreBindStep, CoreProblem>
     {
-        if ((kind == CoreType.CoreIntegers || kind == CoreType.CoreString) && name == "Count")
+        if ((kind == CoreType.CoreIntegers || kind == CoreType.CoreString || kind == CoreType.CoreCharacters) && name == "Count")
             return CoreValueStep(CoreExpr.CoreCount(CoreExprId(receiver)), CoreType.CoreInteger, scope.End);
         return match (kind) {
             CoreRecord(index) => CoreBindField(scope.Products[index].Fields, scope.Layouts[index], receiver, name, scope.End);
@@ -44,6 +46,8 @@ library CoreProductBinding
             CoreBoolean => Result.Err(CoreProblem.UnknownMember);
             CoreIntegers => Result.Err(CoreProblem.UnknownMember);
             CoreString => Result.Err(CoreProblem.UnknownMember);
+            CoreCharacter => Result.Err(CoreProblem.UnknownMember);
+            CoreCharacters => Result.Err(CoreProblem.UnknownMember);
             CoreAbsent => Result.Err(CoreProblem.UnknownMember);
         };
     }

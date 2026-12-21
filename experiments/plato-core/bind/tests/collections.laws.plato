@@ -37,7 +37,7 @@ library CoreCollectionBindingLaws
     Law_CoreBindCollectionTypes(): Boolean
         => CoreCollectionRejects(CoreTerm.TermArray([0, 1]), CoreProblem.WrongOperandType)
             && CoreCollectionRejects(CoreTerm.TermIndex(2, 1), CoreProblem.WrongOperandType)
-            && CoreCollectionRejects(CoreTerm.TermIndex(3, 0), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermIndex(1, 0), CoreProblem.WrongOperandType)
             && CoreCollectionRejects(CoreTerm.TermText([-1]), CoreProblem.WrongOperandType)
             && CoreCollectionRejects(CoreTerm.TermText([65536]), CoreProblem.WrongOperandType);
 }

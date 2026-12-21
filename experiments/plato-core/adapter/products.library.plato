@@ -21,7 +21,7 @@ library CoreProducts
                 return Result.Err(SyntaxProblem("product type", start.Text, start.Start, start.End));
             var name = ts.At(i + 1);
             if (names.Contains(name.Text) || CoreScalarKind(name.Text) != CoreType.CoreAbsent
-                || name.Text == "String" || name.Text == "Array")
+                || name.Text == "String" || name.Text == "Character" || name.Text == "Array")
                 return Result.Err(SyntaxProblem("unique product name", name.Text, name.Start, name.End));
             var open = ts.At(i + 2);
             if (open.Text != "{")

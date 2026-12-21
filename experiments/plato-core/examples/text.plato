@@ -1,0 +1,8 @@
+library TextExample
+{
+    Middle(text: String): String => text.Substring(1, 2);
+    CodeAt(text: String, index: Integer): Integer => text.At(index).ToInteger;
+    Build(n: Integer): String => FromCharacters([65.ToCharacter, n.ToCharacter, 66.ToCharacter]);
+    Clip(text: String, start: Integer, length: Integer): String => Substring(text, start, length);
+    CheckText(): Integer => CodeAt(Middle("A😀B"), 1) + Build(0).Count;
+}

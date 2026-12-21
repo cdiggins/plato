@@ -8,24 +8,41 @@ library CoreSyntaxTerms
         var node = tree.Nodes.At(i);
         if (node.Kind == "Name")
             return tree.Tokens.At(node.Anchor + 1).Text == "(" || tree.Tokens.At(node.Anchor + 1).Text == "=";
+        if (node.Kind == "Member")
+            return tree.Tokens.At(node.Anchor + 2).Text == "(";
         if (node.Kind != "Literal" || i + 1 == tree.Nodes.Count) return false;
         var next = tree.Nodes.At(i + 1);
         return next.Kind == "Prefix" && tree.Tokens.At(next.Anchor).Text == "-";
     }
 
-    // Jump over complete argument subtrees, then fill slots from right to left.
+    // In a call the leftmost child is the target. Its subtree can include
+    // a receiver, which supplies the first argument without a member read.
     CoreReadInputs(tree: SyntaxTree, i: Integer, ids: Buffer<Integer>, begin: Integer): Result<CoreTerm, SyntaxProblem>
     {
         var node = tree.Nodes.At(i);
-        var first = node.Kind == "Call" ? node.First + 1 : node.First;
+        var array = node.Kind == "Array";
         var count = 0;
         var j = i - 1;
-        while (j >= first)
+        while (j >= node.First && (array || tree.Nodes.At(j).First > node.First))
         {
             count = count + 1;
             j = tree.Nodes.At(j).First - 1;
         }
+        var first = j + 1;
+        var receiver = -1;
+        if (!array)
+        {
+            var target = tree.Nodes.At(j);
+            if (target.Kind == "Member" && target.Anchor + 2 == node.Anchor)
+            {
+                receiver = ids.At(j - 1 - begin);
+                count = count + 1;
+            }
+            else if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
+                return Result.Err(SyntaxProblem("direct or receiver call", "call", node.Start, node.End));
+        }
         var inputs = new Buffer<Integer>(count);
+        if (receiver >= 0) inputs = inputs.Set(0, receiver);
         j = i - 1;
         while (j >= first)
         {
@@ -34,11 +51,8 @@ library CoreSyntaxTerms
             j = tree.Nodes.At(j).First - 1;
         }
         var values = inputs.Freeze();
-        if (node.Kind == "Array") return Result.Ok(CoreTerm.TermArray(values));
-        var target = tree.Nodes.At(node.First);
-        if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
-            return Result.Err(SyntaxProblem("direct call", "call", node.Start, node.End));
-        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(target.Anchor).Text, values));
+        if (array) return Result.Ok(CoreTerm.TermArray(values));
+        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(node.Anchor - 1).Text, values));
     }
 
     // Child IDs are supplied rightmost first, in reverse postorder.
@@ -55,8 +69,7 @@ library CoreSyntaxTerms
         {
             if (text == "true" || text == "false") return Result.Ok(CoreTerm.TermBoolean(text == "true"));
             if (token.Kind == "number") return CoreDecimal(tree.Source, token, false);
-            if (token.Kind == "quoted" && tree.Source.At(token.Start) == 34)
-                return CoreStringLiteral(tree.Source, token);
+            if (token.Kind == "quoted") return CoreQuotedLiteral(tree.Source, token);
         }
         if (node.Kind == "Prefix" && text == "-" && tree.Tokens.At(node.Anchor + 1).Kind == "number"
             && tree.Nodes.At(i - 1).Kind == "Literal")

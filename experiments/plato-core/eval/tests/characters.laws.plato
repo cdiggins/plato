@@ -1,0 +1,85 @@
+library CoreCharacterLaws
+{
+    // The public scalar entry accepts exactly one UTF-16 code unit.
+    Law_CoreEvalCharacterEntry(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreCharacter], CoreType.CoreCharacter, [
+            CoreExpr.CoreArg(0)
+        ], CoreExprId(0));
+        var program = CoreProgram([fn]);
+        var entry = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        return CoreEvaluate(program, entry, 0, 1).ValueOr(-1) == 0
+            && CoreEvaluate(program, entry, 65535, 1).ValueOr(-1) == 65535
+            && CoreEvaluate(program, entry, -1, 1).ErrorOr(fallback) == CoreEvalError.CoreInvalidCharacter(entry)
+            && CoreEvaluate(program, entry, 65536, 1).ErrorOr(fallback) == CoreEvalError.CoreInvalidCharacter(entry);
+    }
+
+    // Conversion truncates to 16 bits. Character arrays can cross a call
+    // boundary and preserve both zero and isolated surrogate code units.
+    Law_CoreEvalCharacterConversion(): Boolean
+    {
+        var convert = CoreFunction([CoreType.CoreCharacters], CoreType.CoreString, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreCharsToString(CoreExprId(0))
+        ], CoreExprId(1));
+        var caller = CoreFunction([CoreType.CoreInteger, CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreAsChar(CoreExprId(0)),
+            CoreExpr.CoreChar(55357),
+            CoreExpr.CoreArrayOf([CoreExprId(1), CoreExprId(2)]),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(3)]),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreAt(CoreExprId(4), CoreExprId(5)),
+            CoreExpr.CoreAsInt(CoreExprId(6))
+        ], CoreExprId(7));
+        var program = CoreProgram([convert, caller]);
+        var entry = CoreFunctionId(1);
+        return CoreEvaluateArgs(program, entry, [-1, 0], 2).ValueOr(-1) == 65535
+            && CoreEvaluateArgs(program, entry, [65536, 0], 2).ValueOr(-1) == 0
+            && CoreEvaluateArgs(program, entry, [65537, 0], 2).ValueOr(-1) == 1
+            && CoreEvaluateArgs(program, entry, [0, 1], 2).ValueOr(-1) == 55357
+            && CoreEvaluateArgs(program, entry, [0, 2], 2).ErrorOr(CoreEvalError.CoreExpectedValue(entry))
+                == CoreEvalError.CoreBounds(entry, 2);
+    }
+
+    // A slice can split a surrogate pair. Return length or first code unit.
+    CoreEvalSliceProgram(): CoreProgram
+    {
+        var fn = CoreFunction([CoreType.CoreInteger, CoreType.CoreInteger, CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreText([97, 55357, 56832, 0]),
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreTextSlice(CoreExprId(0), CoreExprId(1), CoreExprId(2)),
+            CoreExpr.CoreCount(CoreExprId(3)),
+            CoreExpr.CoreInt(0),
+            CoreExpr.CoreAt(CoreExprId(3), CoreExprId(5)),
+            CoreExpr.CoreAsInt(CoreExprId(6)),
+            CoreExpr.CoreArg(2),
+            CoreExpr.CoreChoose(CoreExprId(8), CoreExprId(7), CoreExprId(4))
+        ], CoreExprId(9));
+        return CoreProgram([fn]);
+    }
+
+    Law_CoreEvalTextSlice(): Boolean
+    {
+        var program = CoreEvalSliceProgram();
+        var entry = CoreFunctionId(0);
+        return CoreEvaluateArgs(program, entry, [-1, 3, 0], 1).ValueOr(-1) == 2
+            && CoreEvaluateArgs(program, entry, [1, 0, 0], 1).ValueOr(-1) == 0
+            && CoreEvaluateArgs(program, entry, [2, 1, 1], 1).ValueOr(-1) == 56832
+            && CoreEvaluateArgs(program, entry, [3, 9, 1], 1).ValueOr(-1) == 0;
+    }
+
+    Law_CoreEvalTextSliceOverflow(): Boolean
+    {
+        var program = CoreEvalSliceProgram();
+        var entry = CoreFunctionId(0);
+        var hi = 2147483647;
+        var lo = -2147483647 - 1;
+        return CoreEvaluateArgs(program, entry, [lo, lo, 0], 1).ValueOr(-1) == 0
+            && CoreEvaluateArgs(program, entry, [lo, hi, 0], 1).ValueOr(-1) == 0
+            && CoreEvaluateArgs(program, entry, [hi, hi, 0], 1).ValueOr(-1) == 0
+            && CoreEvaluateArgs(program, entry, [1, hi, 0], 1).ValueOr(-1) == 3;
+    }
+}

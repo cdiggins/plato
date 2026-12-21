@@ -8,6 +8,8 @@ library CoreProductLayouts
             CoreRecords(index) => -2;
             CoreIntegers => -2;
             CoreString => -2;
+            CoreCharacter => -2;
+            CoreCharacters => -2;
             CoreAbsent => -2;
         };
 

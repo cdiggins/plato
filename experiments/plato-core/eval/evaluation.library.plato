@@ -33,6 +33,8 @@ library CoreInterpreter
             var value = arguments.At(i);
             if (kind == CoreType.CoreBoolean && value != 0 && value != 1)
                 return Result.Err(CoreEvalError.CoreInvalidBoolean(entry));
+            if (kind == CoreType.CoreCharacter && (value < 0 || value > 65535))
+                return Result.Err(CoreEvalError.CoreInvalidCharacter(entry));
             values = values.Set(i, CoreValue.CoreScalar(value));
             i = i + 1;
         }
@@ -40,7 +42,7 @@ library CoreInterpreter
     }
 
     CoreIsScalar(kind: CoreType): Boolean
-        => kind == CoreType.CoreInteger || kind == CoreType.CoreBoolean;
+        => kind == CoreType.CoreInteger || kind == CoreType.CoreBoolean || kind == CoreType.CoreCharacter;
 
     // Internal calls have already been type checked. Share immutable aggregate payloads.
     CoreInvoke(program: CoreProgram, entry: CoreFunctionId, arguments: Array<CoreValue>, depth: Integer, loopLimit: Integer): Result<CoreValue, CoreEvalError>
@@ -108,6 +110,11 @@ library CoreInterpreter
             CoreRecordAt(baseId, offset, width) => Result.Ok(skip);
             CoreArrayOf(inputs) => Result.Ok(skip);
             CoreText(units) => Result.Ok(skip);
+            CoreChar(unit) => Result.Ok(skip);
+            CoreAsChar(input) => Result.Ok(skip);
+            CoreAsInt(input) => Result.Ok(skip);
+            CoreCharsToString(input) => Result.Ok(skip);
+            CoreTextSlice(baseId, start, length) => Result.Ok(skip);
             CoreField(baseId, index) => Result.Ok(skip);
             CoreCount(baseId) => Result.Ok(skip);
             CoreAt(baseId, offset) => Result.Ok(skip);
@@ -161,6 +168,22 @@ library CoreInterpreter
             CoreRecordAt(baseId, offset, width) => CoreEvalRecordAt(frame, locals, baseId, offset, width);
             CoreArrayOf(inputs) => CoreEvalPack(frame, locals, inputs);
             CoreText(units) => Result.Ok(CoreValue.CorePayload(units));
+            CoreChar(unit) => Result.Ok(CoreValue.CoreScalar(unit));
+            CoreAsChar(input) => match (CoreScalarAt(frame, locals, input)) {
+                Err(error) => Result.Err(error);
+                Ok(number) => Result.Ok(CoreValue.CoreScalar(number.ToCharacter.ToInteger));
+            };
+            // Characters already hold the unsigned code unit. Strings and
+            // frozen character arrays share the same immutable sequence.
+            CoreAsInt(input) => CoreEvalAt(frame, locals, input);
+            CoreCharsToString(input) => CoreEvalAt(frame, locals, input);
+            CoreTextSlice(baseId, start, length) => match (CoreItemsAt(frame, locals, baseId)) {
+                Err(error) => Result.Err(error);
+                Ok(units) => match (CoreEvalBoth(frame, locals, start, length)) {
+                    Err(problem) => Result.Err(problem);
+                    Ok(pair) => Result.Ok(CoreValue.CorePayload(CoreSliceUnits(units, pair.Left, pair.Right)));
+                };
+            };
             CoreField(baseId, index) => match (CoreItemsAt(frame, locals, baseId)) {
                 Err(error) => Result.Err(error);
                 Ok(items) => CoreReadItem(items, index, frame.Entry);

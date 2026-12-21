@@ -64,8 +64,9 @@ def build_hosts(cli, folder):
 
 
 def check_files(compiler, folder):
-    for example, name in [("factorial", "parsed"), ("aggregates", "aggregates"), ("edges", "edges")]:
-        output = subprocess.check_output([compiler, HERE / "examples" / f"{example}.plato"], timeout=15)
+    for example_path in sorted((HERE / "examples").glob("*.plato")):
+        name = "parsed" if example_path.stem == "factorial" else example_path.stem
+        output = subprocess.check_output([compiler, example_path], timeout=15)
         (folder / f"{name}.cpp").write_bytes(output)
         exe = compile_cpp(folder, name, [HERE / "integration" / f"{name}-check.cpp"])
         subprocess.run([exe], cwd=folder, check=True, timeout=10)
@@ -90,6 +91,8 @@ def check_files(compiler, folder):
         ("F(xs: Array<Integer>): Integer => xs.Missing;", b"field or collection member"),
         ("F(xs: Array<Integer>): Integer => xs[true];", b"operand of the required type"),
         ("F(): Integer => [1, true].Count;", b"operand of the required type"),
+        ("F(): String => FromCharacters([42]);", b"argument matching the parameter type"),
+        ("F(s: String): Character => s.At(false);", b"operand of the required type"),
     ]:
         path.write_text("library Bad { " + body + " }", encoding="utf8")
         run = subprocess.run([compiler, path], capture_output=True, timeout=10)

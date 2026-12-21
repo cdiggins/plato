@@ -20,6 +20,8 @@ library CoreTyping
             CoreBoolean => true;
             CoreIntegers => true;
             CoreString => true;
+            CoreCharacter => true;
+            CoreCharacters => true;
         };
 
     CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>): CoreProblem
@@ -120,6 +122,9 @@ library CoreTyping
             }
             i = i + 1;
         }
+        // A declared name owns its overload set, even when no signature matches.
+        if (problem == CoreProblem.UnknownFunction)
+            return CoreBindBuiltin(name, ids, scope, facts);
         return Result.Err(problem);
     }
 }

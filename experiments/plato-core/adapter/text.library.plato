@@ -2,7 +2,7 @@ library CoreStringLiterals
 {
     CoreEscape(c: Integer): Integer
     {
-        if (c == 34 || c == 92) return c;
+        if (c == 34 || c == 39 || c == 92) return c;
         if (c == 110) return 10;
         if (c == 114) return 13;
         if (c == 116) return 9;
@@ -12,7 +12,7 @@ library CoreStringLiterals
 
     // ScanSource has validated UTF-8 and found both quotes. Decode scalars
     // without widening individual bytes or normalizing the spelling.
-    CoreStringLiteral(source: Bytes, token: SyntaxToken): Result<CoreTerm, SyntaxProblem>
+    CoreQuotedLiteral(source: Bytes, token: SyntaxToken): Result<CoreTerm, SyntaxProblem>
     {
         var units = new List<Integer>();
         var i = token.Start + 1;
@@ -47,6 +47,12 @@ library CoreStringLiterals
                 units = units.Add(55296 + pair / 1024);
                 units = units.Add(56320 + pair % 1024);
             }
+        }
+        if (source.At(token.Start) == 39)
+        {
+            if (units.Count != 1)
+                return Result.Err(SyntaxProblem("one UTF-16 code unit", "character literal", token.Start, token.End));
+            return Result.Ok(CoreTerm.TermCharacter(units.At(0)));
         }
         return Result.Ok(CoreTerm.TermText(units.Freeze()));
     }

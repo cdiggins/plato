@@ -4,6 +4,7 @@ library CoreSignatures
     {
         var name = ts.At(i).Text;
         if (name == "String") return CoreType.CoreString;
+        if (name == "Character") return CoreType.CoreCharacter;
         var array = name == "Array";
         if (array)
         {
@@ -11,6 +12,7 @@ library CoreSignatures
                 return CoreType.CoreAbsent;
             name = ts.At(i + 2).Text;
             if (name == "Integer") return CoreType.CoreIntegers;
+            if (name == "Character") return CoreType.CoreCharacters;
         }
         var j = 0;
         while (j < products.Count)

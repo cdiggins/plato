@@ -78,10 +78,11 @@ library CoreBinding
             TermLessEqual(a, b) => CoreBindBinary(CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreBoolean, scope, facts);
             TermChoose(c, yes, no) => CoreBindChoice(c, yes, no, scope, facts);
             TermCall(name, inputs) => CoreBindCall(name, inputs, scope, facts, source);
-            TermMember(receiver, name) => CoreBindMember(receiver, name, scope, facts);
+            TermMember(receiver, name) => CoreBindMember(receiver, name, scope, facts, source);
             TermArray(inputs) => CoreBindArray(inputs, scope, facts);
             TermIndex(receiver, offset) => CoreBindIndex(receiver, offset, scope, facts);
             TermText(units) => CoreBindText(units, scope.End);
+            TermCharacter(unit) => CoreBindCharacter(unit, scope.End);
             TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
             TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
             TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, terms);

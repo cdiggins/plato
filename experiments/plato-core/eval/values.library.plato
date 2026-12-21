@@ -1,5 +1,16 @@
 library CoreValueReads
 {
+    // Intersect the requested range with the text. Only add opposite signs
+    // until the remaining count is known to fit after the starting offset.
+    CoreSliceUnits(units: Array<Integer>, start: Integer, length: Integer): Array<Integer>
+    {
+        if (length <= 0 || start >= units.Count) return units.Take(0);
+        var first = start < 0 ? 0 : start;
+        var size = start < 0 ? length + start : length;
+        if (size <= 0) return units.Take(0);
+        return units.Slice(first, size > units.Count - first ? units.Count : first + size);
+    }
+
     CoreReadScalar(result: Result<CoreValue, CoreEvalError>, entry: CoreFunctionId): Result<Integer, CoreEvalError>
         => match (result) {
             Err(error) => Result.Err(error);

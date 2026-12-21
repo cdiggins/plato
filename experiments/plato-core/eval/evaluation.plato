@@ -8,6 +8,7 @@ type CoreEvalError =
     | CoreExpectedScalar(Target: CoreFunctionId)
     | CoreBounds(Target: CoreFunctionId, Index: Integer)
     | CoreInvalidBoolean(Target: CoreFunctionId)
+    | CoreInvalidCharacter(Target: CoreFunctionId)
     | CoreDepthLimit(Target: CoreFunctionId)
     | CoreLoopLimit(Target: CoreFunctionId)
     | CoreExpectedValue(Target: CoreFunctionId);

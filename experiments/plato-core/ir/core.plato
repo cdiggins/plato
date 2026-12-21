@@ -4,7 +4,7 @@ type CoreExprId { Index: Integer; }
 
 // Statements have no value. Parameters and results require concrete types.
 type CoreType = CoreAbsent | CoreInteger | CoreBoolean | CoreRecord(Index: Integer)
-    | CoreIntegers | CoreString | CoreRecords(Index: Integer);
+    | CoreIntegers | CoreString | CoreRecords(Index: Integer) | CoreCharacter | CoreCharacters;
 
 // Expression children precede parents. Stores and paired loop markers run in order.
 // Each local's slot is its initial store's node index.
@@ -20,6 +20,11 @@ type CoreExpr =
     | CoreField(Base: CoreExprId, Index: Integer)
     | CoreArrayOf(Inputs: Array<CoreExprId>)
     | CoreText(Units: Array<Integer>)
+    | CoreChar(Unit: Integer)
+    | CoreAsChar(Input: CoreExprId)
+    | CoreAsInt(Input: CoreExprId)
+    | CoreCharsToString(Input: CoreExprId)
+    | CoreTextSlice(Base: CoreExprId, Start: CoreExprId, Length: CoreExprId)
     | CoreCount(Base: CoreExprId)
     | CoreAt(Base: CoreExprId, Offset: CoreExprId)
     | CoreArg(Index: Integer)

@@ -14,6 +14,8 @@ library CoreCollectionBinding
         var inputs = ids.Map(id => CoreExprId(id));
         if (element == CoreType.CoreInteger)
             return CoreValueStep(CoreExpr.CoreArrayOf(inputs), CoreType.CoreIntegers, scope.End);
+        if (element == CoreType.CoreCharacter)
+            return CoreValueStep(CoreExpr.CoreArrayOf(inputs), CoreType.CoreCharacters, scope.End);
         var product = CoreLayoutChild(element);
         if (product < 0 || ids.Count > 2147483647 / scope.Layouts[product].Size)
             return Result.Err(CoreProblem.WrongOperandType);
@@ -28,6 +30,8 @@ library CoreCollectionBinding
             CoreBoolean => -1;
             CoreIntegers => -1;
             CoreString => -1;
+            CoreCharacter => -1;
+            CoreCharacters => -1;
             CoreAbsent => -1;
         };
 
@@ -40,6 +44,8 @@ library CoreCollectionBinding
         var kind = facts.At(receiver).Kind;
         if (kind == CoreType.CoreIntegers)
             return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), CoreType.CoreInteger, scope.End);
+        if (kind == CoreType.CoreString || kind == CoreType.CoreCharacters)
+            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), CoreType.CoreCharacter, scope.End);
         var product = CoreArrayProduct(kind);
         if (product < 0) return Result.Err(CoreProblem.WrongOperandType);
         var node = CoreExpr.CoreRecordAt(CoreExprId(receiver), CoreExprId(offset), scope.Layouts[product].Size);

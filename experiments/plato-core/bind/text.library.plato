@@ -1,0 +1,39 @@
+library CoreTextBinding
+{
+    CoreBindCharacter(unit: Integer, end: Integer): Result<CoreBindStep, CoreProblem>
+    {
+        if (unit < 0 || unit > 65535) return Result.Err(CoreProblem.WrongOperandType);
+        return CoreValueStep(CoreExpr.CoreChar(unit), CoreType.CoreCharacter, end);
+    }
+
+    // Called only after ordinary call resolution has checked visibility and names.
+    CoreBindBuiltin(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (name == "At")
+        {
+            if (ids.Count != 2) return Result.Err(CoreProblem.WrongArity);
+            return CoreBindIndex(ids[0], ids[1], scope, facts);
+        }
+        if (name == "Substring")
+        {
+            if (ids.Count != 3) return Result.Err(CoreProblem.WrongArity);
+            if (facts.At(ids[0]).Kind != CoreType.CoreString || facts.At(ids[1]).Kind != CoreType.CoreInteger
+                || facts.At(ids[2]).Kind != CoreType.CoreInteger)
+                return Result.Err(CoreProblem.WrongArgumentType);
+            var node = CoreExpr.CoreTextSlice(CoreExprId(ids[0]), CoreExprId(ids[1]), CoreExprId(ids[2]));
+            return CoreValueStep(node, CoreType.CoreString, scope.End);
+        }
+        if (name != "ToCharacter" && name != "ToInteger" && name != "FromCharacters")
+            return Result.Err(CoreProblem.UnknownFunction);
+        if (ids.Count != 1) return Result.Err(CoreProblem.WrongArity);
+        var input = CoreExprId(ids[0]);
+        var kind = facts.At(ids[0]).Kind;
+        if (name == "ToCharacter" && kind == CoreType.CoreInteger)
+            return CoreValueStep(CoreExpr.CoreAsChar(input), CoreType.CoreCharacter, scope.End);
+        if (name == "ToInteger" && kind == CoreType.CoreCharacter)
+            return CoreValueStep(CoreExpr.CoreAsInt(input), CoreType.CoreInteger, scope.End);
+        if (name == "FromCharacters" && kind == CoreType.CoreCharacters)
+            return CoreValueStep(CoreExpr.CoreCharsToString(input), CoreType.CoreString, scope.End);
+        return Result.Err(CoreProblem.WrongArgumentType);
+    }
+}

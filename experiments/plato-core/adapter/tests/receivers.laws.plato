@@ -1,0 +1,58 @@
+library CoreAdapterReceivers
+{
+    Law_CoreAdapterCharacterTypes(): Boolean
+    {
+        var source = "library F { Make(c: Character): Array<Character> => [c, 'A']; Read(cs: Array<Character>): Character => cs.At(0); }";
+        return match (CoreAdapt(source.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreCharacter
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreCharacters
+                && input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermCharacter(65)
+                && input.Source.Functions.At(1).ResultType == CoreType.CoreCharacter
+                && input.Source.Functions.At(1).Parameters.At(0).Kind == CoreType.CoreCharacters
+                && input.Source.Functions.At(1).Nodes.At(2) == CoreTerm.TermCall("At", [0, 1]);
+        };
+    }
+
+    Law_CoreAdapterCharacterUnits(): Boolean
+    {
+        var accent = FromIntegers([39, 195, 169, 39]).ParseFormula;
+        var quote = FromIntegers([39, 92, 39, 39]).ParseFormula;
+        var emoji = FromIntegers([39, 240, 159, 152, 128, 39]).ParseFormula;
+        var fallback = CoreBody(new List<CoreTerm>().Freeze(), new List<CoreSpan>().Freeze(), -1);
+        var a = CoreAdaptBody(accent, 0).ValueOr(fallback);
+        var q = CoreAdaptBody(quote, 0).ValueOr(fallback);
+        var error = CoreAdaptBody(emoji, 0).ErrorOr(SyntaxProblem("", "", 0, 0));
+        return a.Root == 0 && a.Terms.At(0) == CoreTerm.TermCharacter(233)
+            && q.Root == 0 && q.Terms.At(0) == CoreTerm.TermCharacter(39)
+            && error.Start == 0 && error.End == 6 && error.Expected == "one UTF-16 code unit"
+            && CoreAdapterRejects("library F { X(): Character => ''; }")
+            && CoreAdapterRejects("library F { X(): Character => 'ab'; }");
+    }
+
+    Law_CoreAdapterReceiverChain(): Boolean
+    {
+        var bytes = "library F { X(s: String): Integer => s.Substring(1, 3).At(0).ToInteger; }".ToBytes;
+        return match (CoreAdapt(bytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.Count == 7
+                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermCall("Substring", [0, 1, 2])
+                && input.Source.Functions.At(0).Nodes.At(5) == CoreTerm.TermCall("At", [3, 4])
+                && input.Source.Functions.At(0).Nodes.At(6) == CoreTerm.TermMember(5, "ToInteger")
+                && input.Locations.At(0).Terms.At(3).Start == 39
+                && input.Locations.At(0).Terms.At(5).Start == 55;
+        };
+    }
+
+    Law_CoreAdapterComplexReceiver(): Boolean
+    {
+        var source = "library F { X(i: Integer): Integer => (i + 1).Foo(Bar(), i.ToCharacter).Next().Count; }";
+        return match (CoreAdapt(source.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(5) == CoreTerm.TermMember(4, "ToCharacter")
+                && input.Source.Functions.At(0).Nodes.At(6) == CoreTerm.TermCall("Foo", [2, 3, 5])
+                && input.Source.Functions.At(0).Nodes.At(7) == CoreTerm.TermCall("Next", [6])
+                && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermMember(7, "Count");
+        };
+    }
+}
