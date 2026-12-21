@@ -2,14 +2,14 @@
 id: plato-606
 title: Parallelize CUDA STEP scanning, mesh cylinders and spheres and compare with native C++
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-605, experiments/step-cuda/README.md]
 ---
 
