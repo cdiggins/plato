@@ -27,7 +27,7 @@
       "test": "ForwardStdLibCheckerTests.ForwardStdLibDiagnosticCountDoesNotRegress"
     },
     "lint": {
-      "ceiling": 32,
+      "ceiling": 27,
       "unit": "lint findings of severity Error or Warning (Info excluded)",
       "test": "ForwardStdLibLintTests.ForwardStdLibLintRatchetDoesNotRegress"
     },

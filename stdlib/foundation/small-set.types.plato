@@ -1,0 +1,6 @@
+// A small immutable set in insertion order. Items must be distinct.
+type SmallSet<T> where T: IEquatable
+    implements ISet<T>, ICountable
+{
+    Items: Array<T>;
+}

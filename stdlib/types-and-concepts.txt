@@ -936,6 +936,8 @@ type Size3D implements IValue{Width:Number;Height:Number;Depth:Number;}
 type Slab2D implements IGeometry2D,IConvexShape,IConnected,IContainsPoint2D{Normal:Direction2D;Interval:NumberInterval;}
 type Slab3D implements IGeometry3D,IConvexShape,IConnected,IContainsPoint3D{Normal:Direction3D;Interval:NumberInterval;}
 type SlotIndex implements IValue,IHashable,IComparable,IIndex{Value:Integer;}
+type SmallMap<K,V>where K:IEquatable implements IMap<K,V>{Keys:SmallSet<K>;Values:Array<V>;}
+type SmallSet<T>where T:IEquatable implements ISet<T>,ICountable{Items:Array<T>;}
 type SmoothstepEasing implements IValue,IEasingFunction{Order:Integer;}
 type SobolPattern2D implements IValue{Region:Bounds2D;Count:Integer;SkipCount:Integer;}
 type SolidAngle implements IQuantity{Steradians:Number;}

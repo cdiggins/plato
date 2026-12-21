@@ -1,0 +1,40 @@
+// Linear search and immutable updates for small maps.
+library SmallMaps
+{
+    // Number of entries.
+    Count(m: SmallMap<$K, $V>): Integer
+        => m.Values.Count;
+
+    // True when key is present, regardless of its value.
+    ContainsKey(m: SmallMap<$K, $V>, key: $K): Boolean
+        => m.Keys.Contains(key);
+
+    // Requires a present key. Use ValueAtOr for keys that can be absent.
+    ValueAt(m: SmallMap<$K, $V>, key: $K): $V
+        => m.Values[m.Keys.CountBefore(key)];
+
+    // Use the supplied default only when there is no such key.
+    ValueAtOr(m: SmallMap<$K, $V>, key: $K, fallback: $V): $V
+    {
+        var i = m.Keys.CountBefore(key);
+        return i < m.Values.Count ? m.Values[i] : fallback;
+    }
+
+    // Append a new key or replace its value without changing key order.
+    Put(m: SmallMap<$K, $V>, key: $K, value: $V): SmallMap<$K, $V>
+    {
+        var i = m.Keys.CountBefore(key);
+        if (i < m.Values.Count)
+            return (m.Keys, m.Values.SetAt(i, value));
+        return (m.Keys.Add(key), m.Values.Append(value));
+    }
+
+    // Remove the key and its value, preserving the order of remaining entries.
+    Remove(m: SmallMap<$K, $V>, key: $K): SmallMap<$K, $V>
+    {
+        var i = m.Keys.CountBefore(key);
+        if (i == m.Values.Count)
+            return m;
+        return (m.Keys.Remove(key), MapRange(m.Values.Count - 1, j => m.Values[j < i ? j : j + 1]));
+    }
+}

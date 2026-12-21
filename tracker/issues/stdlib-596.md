@@ -14,5 +14,5 @@ links: [plato-381, plato-590]
 ---
 
 ## Done means
-- [ ] Implement generic lookup, insertion, overwrite, removal and duplicate-safe set membership.
-- [ ] Verify missing keys and independent value types on interpreter, C# and C++ CPU. Refresh the type index.
+- [x] Implement generic lookup, insertion, overwrite, removal and duplicate-safe set membership.
+- [x] Verify missing keys and independent value types on interpreter, C# and C++ CPU. Refresh the type index.

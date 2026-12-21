@@ -1,0 +1,32 @@
+// Linear search and immutable updates for small sets.
+library SmallSets
+{
+    // Number of distinct members.
+    Count(s: SmallSet<$T>): Integer
+        => s.Items.Count;
+
+    // Length of the prefix preceding item, or the whole length if absent.
+    CountBefore(s: SmallSet<$T>, item: $T): Integer
+    {
+        var i = 0;
+        while (i < s.Items.Count && s.Items[i] != item)
+            i = i + 1;
+        return i;
+    }
+
+    // True when an equal item is present.
+    Contains(s: SmallSet<$T>, item: $T): Boolean
+        => s.CountBefore(item) < s.Items.Count;
+
+    // Preserve insertion order. Repeated additions have no effect.
+    Add(s: SmallSet<$T>, item: $T): SmallSet<$T>
+    {
+        if (s.Contains(item))
+            return s;
+        return SmallSet(s.Items.Append(item));
+    }
+
+    // Remove a member, retaining the order of all others.
+    Remove(s: SmallSet<$T>, item: $T): SmallSet<$T>
+        => SmallSet(s.Items.Filter(x => x != item));
+}

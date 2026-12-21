@@ -1,0 +1,7 @@
+// A small immutable map. Keys are distinct and Values has one entry per key in the same order.
+type SmallMap<K, V> where K: IEquatable
+    implements IMap<K, V>
+{
+    Keys: SmallSet<K>;
+    Values: Array<V>;
+}

@@ -76,6 +76,20 @@ each remainder keeps the minimum integer representable. For floating point,
 use the existing `NumberToShortestString` and check target-specific rules for
 nonfinite values.
 
+## Small collections
+
+Use [SmallSet](../../stdlib/foundation/small-set.library.plato) for distinct
+members and [SmallMap](../../stdlib/foundation/small-map.library.plato) for
+keyed values. Keys support equality. Lookup scans in insertion order and updates
+return new collections. Replacing a value preserves its key's position.
+Raw construction requires distinct keys and one value per key in the same order.
+See the [empty map example](../../stdlib/tests/small-map.laws.plato).
+
+Use `ContainsKey` when a stored value could equal the fallback.
+`ValueAtOr` accepts a caller-supplied default. `ValueAt` requires a present key.
+For a large symbol table, measure copying and lookup costs before choosing a
+[general dictionary](../../tracker/issues/plato-381.md).
+
 ## Source spellings
 
 [InternBytes](../../stdlib/foundation/interning.library.plato) assigns a
@@ -96,7 +110,6 @@ the interpreter, generated C# and generated C++ CPU.
 
 | Work | Existing support and dependency | Acceptance |
 | --- | --- | --- |
-| Collections | [IMap and ISet](../../stdlib/foundation/collections.concepts.plato) describe operations. Resolve [concrete dictionary semantics](../../tracker/issues/plato-381.md) using an explicit missing-key result. | Compare insert, overwrite, remove and lookup against a linear reference. Force hash collisions and growth. Verify set membership and duplicate handling independently of iteration order. |
 | Indexed syntax | Use distinct node and symbol indices, arrays of sum values and [packed child rows](../../stdlib/foundation/collections-jagged.types.plato). Construct a fixture independently of parsing. | Reject invalid indices and cycles. Traverse a deep expression without host recursion. Compare interpretation with emitted C++ on a conditional whose unchosen branch would fail. |
 | CPU lifetime | Host storage backs wrapped bytes. Static literals survive resets. Arena storage expires on reset, rollback past allocation or thread exit. Views inherit their backing lifetime. | Copy retained text, byte buffers and nested array contents into owned storage before reset or thread transfer. Verify the copies afterwards and repeat with a second compilation. Never probe freed views. |
 
@@ -123,7 +136,7 @@ folder also contains geometry and graphics clients.
 
 ```powershell
 dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_SourceAscii,Law_SourceUtf8,Law_SourceEncoding --profile=cpu64i32 --differential
-dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_CoreResult,Law_CoreJson,Law_CoreDecimal,Law_Intern --profile=cpu64i32 --differential
+dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_CoreResult,Law_CoreJson,Law_CoreDecimal,Law_Intern,Law_CoreMap,Law_CoreSet --profile=cpu64i32 --differential
 dotnet test tests/PlatoTests -c Release --filter "FullyQualifiedName~LocalMatchTests|FullyQualifiedName~NestedResultTests|FullyQualifiedName~DuplicateSumCaseTests|FullyQualifiedName~SumTypeCheckingTests"
 ```
 
@@ -140,6 +153,7 @@ Copy-Item stdlib/tests/ascii.laws.plato,stdlib/tests/utf8.laws.plato,stdlib/test
 Copy-Item stdlib/tests/result-test.types.plato,stdlib/tests/result.laws.plato $inputs
 Copy-Item stdlib/tests/json-string.laws.plato,stdlib/tests/decimal-text.laws.plato $inputs
 Copy-Item stdlib/tests/interning.laws.plato $inputs
+Copy-Item stdlib/tests/small-map.laws.plato,stdlib/tests/small-set.laws.plato $inputs
 $roots = Get-ChildItem "$inputs/*.plato" | Select-String ' (Law_(?:Source|Core|Intern)\w+)\(' |
     ForEach-Object { $_.Matches[0].Groups[1].Value }
 if (!$roots) { throw "No source laws found" }

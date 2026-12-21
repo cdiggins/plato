@@ -1,0 +1,33 @@
+// Map updates preserve earlier versions.
+library SmallMapLaws
+{
+    // Overwrite keeps the key once. Removal restores the fallback.
+    Law_CoreMapUpdates(): Boolean
+    {
+        var a = SmallMap(SmallSet(["a"]), [1]);
+        var b = a.Put("b", 2).Put("a", 3);
+        var c = b.Remove("a");
+        return a.ValueAt("a") == 1 && !a.ContainsKey("b") && b.Count == 2
+            && b.ValueAt("a") == 3 && c.ValueAtOr("a", 7) == 7 && c.ValueAt("b") == 2;
+    }
+
+    // An empty map can distinguish absence from a stored default.
+    Law_CoreMapEmpty(): Boolean
+    {
+        var a = SmallMap(SmallSet([0].Take(0)), ["x"].Take(0));
+        var b = a.Put(7, "");
+        var c = b.Remove(7);
+        return !a.ContainsKey(7) && a.ValueAtOr(7, "missing") == "missing"
+            && b.ContainsKey(7) && b.ValueAtOr(7, "missing") == ""
+            && c.Count == 0 && !c.ContainsKey(7);
+    }
+
+    // Removing a middle key or a missing key keeps the other entries aligned.
+    Law_CoreMapOrder(): Boolean
+    {
+        var a = SmallMap(SmallSet([1, 2, 3]), ["a", "b", "c"]);
+        var b = a.Remove(2).Remove(4).Put(1, "d");
+        return b.Count == 2 && b.Keys.Items[0] == 1 && b.Keys.Items[1] == 3
+            && b.ValueAt(1) == "d" && b.ValueAt(3) == "c" && !b.ContainsKey(2);
+    }
+}
