@@ -19,6 +19,6 @@ The general CUDA prototype rejects some industrial models and some exports have 
 
 ## Done means
 
-- [ ] Reduce examples covering oversized trims, degenerate loops, unsupported geometry and mixed units. Handle valid cases and document invalid inputs.
-- [ ] Isolate missing or duplicate directed edges by engine and distinguish intentional open surfaces from cracks.
-- [ ] Determine where the native c211 run stalls and repeat the full comparison with matching settings and per-file outcomes.
+- [x] Reduce examples covering oversized trims, degenerate loops, unsupported geometry and mixed units. Handle valid cases and document invalid inputs.
+- [x] Isolate missing or duplicate directed edges by engine and distinguish intentional open surfaces from cracks.
+- [x] Determine where the native c211 run stalls and repeat the full comparison with matching settings and per-file outcomes.

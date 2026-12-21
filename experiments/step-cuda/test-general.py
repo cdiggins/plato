@@ -124,7 +124,7 @@ def patch(obj, rings, area):
 def main(fixtures):
     if not __debug__:
         raise RuntimeError("Run without -O so all assertions execute")
-    args = (4096, 1, 0.05, "general")
+    args = (8192, 1, 0.05, "general")
     pair = fixtures / "two-cubes-assembly.stp"
     cubes(gpu.run(pair, *args), [(0,0,0), (2,0,0)])
     text = pair.read_text(encoding="ascii")
@@ -135,6 +135,20 @@ def main(fixtures):
             return gpu.run(path, *args, error=error)
 
         cubes(run("nested", nested(text)), [(4,6,7), (4,8,7)])
+        placeholder = """#163=SHAPE_REPRESENTATION('unpopulated',(#127),#143);
+#164=PRODUCT('empty','empty','',(#135));
+#165=PRODUCT_DEFINITION_FORMATION('','',#164);
+#166=PRODUCT_DEFINITION('design','',#165,#138);
+#167=PRODUCT_DEFINITION_SHAPE('','',#166);
+#168=SHAPE_DEFINITION_REPRESENTATION(#167,#163);
+#169=NEXT_ASSEMBLY_USAGE_OCCURRENCE('3','empty','',#150,#166,$);
+#170=PRODUCT_DEFINITION_SHAPE('','',#169);
+#171=(REPRESENTATION_RELATIONSHIP('','',#163,#147)REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION(#157)SHAPE_REPRESENTATION_RELATIONSHIP());
+#172=CONTEXT_DEPENDENT_SHAPE_REPRESENTATION(#171,#170);
+"""
+        assembly = text.replace("ENDSEC;\nEND-ISO", placeholder+"ENDSEC;\nEND-ISO")
+        cubes(run("placeholder", assembly), [(0,0,0), (2,0,0)])
+        run("unknown-component", assembly.replace("'unpopulated',(#127)", "'unpopulated',(#144)"), "topology")
         cubes(run("touch", text.replace("#144=CARTESIAN_POINT('',(2.", "#144=CARTESIAN_POINT('',(1.")),
               [(0,0,0), (1,0,0)])
         concave = [[(0,0), (5,0), (5,2), (2,2), (2,4), (0,4)]]
@@ -146,6 +160,26 @@ def main(fixtures):
         several = [[(0,0),(12,0),(12,12),(0,12)]] + [
             [(x,y),(x,y+1),(x+1,y+1),(x+1,y)] for x in (1,4,8) for y in (1,5,9)]
         patch(run("grid", planar(several)), several, 135)
+        large = [[(0,0),(42,0),(42,42),(0,42)]] + [
+            [(x,y),(x,y+1),(x+1,y+1),(x+1,y)]
+            for x in range(1,41,4) for y in range(1,41,3)]
+        patch(run("large", planar(large)), large, 42*42-len(large)+1)
+        box = (fixtures / "unit-cube.stp").read_text(encoding="ascii")
+        cubes(run("face-surface", box.replace("ADVANCED_FACE(", "FACE_SURFACE(")), [(0,0,0)])
+        run("missing-face", box.replace("#123,#124)", "#123)"), "topology")
+        run("repeated-face", box.replace("#123,#124)", "#123,#124,#124)"), "topology")
+        extra = box.replace("DATA;", """DATA;
+#201=EDGE_CURVE('',#45,#46,#33,.T.);
+#202=ORIENTED_EDGE('',*,*,#53,.T.);
+#203=ORIENTED_EDGE('',*,*,#201,.F.);
+#204=EDGE_LOOP('',(#202,#203));
+#205=FACE_BOUND('',#204,.T.);
+#206=ADVANCED_FACE('',(#205),#113,.T.);""").replace("#123,#124)", "#123,#124,#206)")
+        cubes(run("zero-width", extra), [(0,0,0)])
+        run("broken-lens", extra.replace("*,*,#201,.F.", "*,*,#201,.T."), "topology")
+        units = box.replace("DATA;", "DATA;\n#207=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT($,.METRE.));")
+        cubes(run("unused-unit", units), [(0,0,0)])
+        run("conflicting-units", units.replace("#128,#129", "#128,#207,#129"), "unsupported")
         ball = (fixtures / "unit-sphere.stp").read_text(encoding="ascii")
         whole = ball.replace("EDGE_LOOP('',(#13,#14))", "VERTEX_LOOP('',#10)")
         gpu.analytic(run("vertex-sphere", whole), "sphere", .05)

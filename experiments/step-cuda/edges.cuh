@@ -50,7 +50,7 @@ __device__ inline int segments(General g, int edge) {
     int curve=g.ref(edge,2);
     switch (g.at(curve).kind) {
         case Line: return 1;
-        case SplineCurve: return splineSegments(g,edge);
+        case SplineCurve: return max(g.d.active[edge]?2:1,splineSegments(g,edge));
         case Circle: case Ellipse: {
             edge_detail::Arc arc;
             if (!arc.load(g,edge,curve)) { fail(g.d,Geometry); return 0; }
@@ -58,7 +58,7 @@ __device__ inline int segments(General g, int edge) {
             double step=fmin(CUDART_PI/3, sqrt(8*g.d.chord/arc.r));
             double n=ceil(fabs(arc.angle)/step);
             if (!(n>=1 && n<=65536)) { fail(g.d,Capacity); return 0; }
-            return int(n);
+            return max(g.d.active[edge]?2:1,int(n));
         }
         default: fail(g.d,Unsupported); return 0;
     }

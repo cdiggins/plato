@@ -52,4 +52,38 @@ __global__ void finish(Device d, const int* mapping) {
     if (v[0]==v[1] || v[1]==v[2] || v[2]==v[0]) return fail(d,Geometry);
     d.indices[i] = {v[0],v[1],v[2]};
 }
+
+// Reuse the vertex hash allocation after indexing. Slots point into
+// immutable triangle indices, so no separate key publication is needed.
+__device__ inline int2 edge(Device d,int i) {
+    int3 t=d.indices[i/3];
+    return i%3==0 ? make_int2(t.x,t.y) : i%3==1 ? make_int2(t.y,t.z) : make_int2(t.z,t.x);
+}
+
+template<bool Verify> __global__ void incidence(Device d,int* table) {
+    if (atomicAdd(&d.result->error,0)) return;
+    for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<3*d.result->triangles;i+=blockDim.x*gridDim.x) {
+        if (!d.indices[d.meshCapacity+i/3].x) continue;
+        int2 e=edge(d,i);
+        int a=Verify?e.y:e.x, b=Verify?e.x:e.y;
+        unsigned slot=(unsigned(a)*2654435761u ^ unsigned(b)*2246822519u)%(2*d.meshCapacity);
+        bool found=false;
+        for (int probe=0;probe<1024;++probe) {
+            int owner=Verify ? table[slot] : atomicCAS(table+slot,0,i+1);
+            if (!owner) {
+                if (Verify) return fail(d,Topology);
+                found=true;
+                break;
+            }
+            int2 other=edge(d,owner-1);
+            if (other.x==a && other.y==b) {
+                if (!Verify) return fail(d,Topology);
+                found=true;
+                break;
+            }
+            if (++slot==2*d.meshCapacity) slot=0;
+        }
+        if (!found) return fail(d,Capacity);
+    }
+}
 }

@@ -52,12 +52,17 @@ struct Workspace {
         check(cudaMemsetAsync(table.data,0,2*d.meshCapacity*sizeof(int)));
         int blocks = (d.capacity+127)/128;
         decode::records<<<blocks,128>>>(g);
+        decode::units<<<blocks,128>>>(g);
         decode::resolve<<<blocks,128>>>(g);
+        decode::lenses<<<blocks,128>>>(g);
         launchSplineCache(g);
         launchTrim(g);
         launchAssembly(g);
         weld::assign<<<(d.meshCapacity+127)/128,128>>>(d,table.data,mapping.data,output.data);
         weld::finish<<<(d.meshCapacity/3+127)/128,128>>>(d,mapping.data);
+        check(cudaMemsetAsync(table.data,0,2*d.meshCapacity*sizeof(int)));
+        weld::incidence<false><<<256,128>>>(d,table.data);
+        weld::incidence<true><<<256,128>>>(d,table.data);
     }
 };
 

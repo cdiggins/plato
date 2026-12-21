@@ -23,7 +23,7 @@ def shell_audit(data):
     entities = {}
     for match in re.finditer(rb"#(\d+)\s*=\s*([A-Z_]+)\s*\(([^;]*)\)\s*;", data):
         number, kind, body = match.groups()
-        if kind in {b"OPEN_SHELL", b"CLOSED_SHELL", b"ADVANCED_FACE", b"FACE_BOUND",
+        if kind in {b"OPEN_SHELL", b"CLOSED_SHELL", b"ADVANCED_FACE", b"FACE_SURFACE", b"VERTEX_LOOP", b"FACE_BOUND",
                     b"FACE_OUTER_BOUND", b"EDGE_LOOP", b"ORIENTED_EDGE", b"EDGE_CURVE"}:
             entities[int(number)] = kind, list(map(int, re.findall(rb"#(\d+)", body)))
 
@@ -43,8 +43,10 @@ def shell_audit(data):
             count += 1
             uses = Counter()
             for face in faces:
-                for bound in refs(face, b"ADVANCED_FACE")[:-1]:
+                for bound in refs(face, b"ADVANCED_FACE", b"FACE_SURFACE")[:-1]:
                     loop, = refs(bound, b"FACE_BOUND", b"FACE_OUTER_BOUND")
+                    if entities[loop][0] == b"VERTEX_LOOP":
+                        continue
                     for use in refs(loop, b"EDGE_LOOP"):
                         edge, = refs(use, b"ORIENTED_EDGE")
                         refs(edge, b"EDGE_CURVE")
@@ -135,6 +137,9 @@ def main():
             params = [capacity, *common, "general"] if key == "cuda" else [*common, 4]
             proc = subprocess.run([exe, path, *map(str, params)], capture_output=True, timeout=180)
             if proc.returncode:
+                if args.candidate and key=="cuda" and proc.returncode==2:
+                    result[key] = {"rejected": proc.stderr.decode(errors="replace").strip()}
+                    continue
                 raise ValueError(f"{name} {key} failed: {proc.stderr.decode(errors='replace')}")
             result[key] = geom = audit_obj(proc.stdout)
             if hashes[key] == meta["binary"]:

@@ -236,9 +236,10 @@ __device__ inline bool cavity(General g, int id, int& shell, bool& reverse) {
     return r.p == r.end && g.at(shell).kind == Shell;
 }
 
-__device__ inline void emitFace(General g, int face, const Frame& frame, int instance, bool reverse) {
+__device__ inline void emitFace(General g, int face, const Frame& frame, int instance, bool reverse, bool closed) {
     if (g.at(face).kind != Face) return fail(g.d, Unsupported);
     FaceRange r = g.ranges[face];
+    if (closed && r.start==-1 && !r.count) return; // proven zero-width trim
     if (r.count <= 0 || r.start < 0 || r.start > g.soupCapacity - r.count ||
         r.start > *g.used - r.count) return fail(g.d, Geometry);
     int start = atomicAdd(&g.d.result->triangles, r.count);
@@ -252,6 +253,7 @@ __device__ inline void emitFace(General g, int face, const Frame& frame, int ins
             g.d.positions[v+k] = p;
         }
         g.d.indices[start+j] = {instance,0,0};
+        g.d.indices[g.d.meshCapacity+start+j].x = closed;
     }
 }
 
@@ -269,7 +271,11 @@ __global__ void expand(General g, Node* nodes) {
         for (;;) {
             if (!threadIdx.x) {
                 more = !atomicAdd(&g.d.result->error, 0) && paths.next(g, nodes, nodes[i].owner);
-                if (more) instance = atomicAdd(&g.d.result->solids, 1);
+                // Disconnected shells may touch at identical positions.
+                if (more) {
+                    atomicAdd(&g.d.result->solids,1);
+                    instance = atomicAdd(&g.d.result->shell, g.at(id).count);
+                }
             }
             __syncthreads();
             if (!more) break;
@@ -285,12 +291,25 @@ __global__ void expand(General g, Node* nodes) {
                 if ((k != Shell && k != OpenShell) || !g.at(shell).count)
                     return fail(g.d, Unsupported);
                 for (int f = threadIdx.x; f < g.at(shell).count; f += blockDim.x)
-                    emitFace(g, g.ref(shell, f), paths.frame, instance, reverse);
+                    emitFace(g, g.ref(shell, f), paths.frame, instance+j, reverse, k==Shell);
             }
             __syncthreads();
         }
         __syncthreads();
     }
+}
+
+// An assembly can include a placement-only leaf. Such a component has
+// no triangle producer, but its placement and ancestry still need validation.
+__global__ void emptyParts(General g, Node* nodes) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if (i>=g.d.result->records || atomicAdd(&g.d.result->error,0)) return;
+    int id=g.ids[i];
+    if (g.at(id).kind!=ShapeRep || g.at(id).count!=2 || !nodes[id].head ||
+        g.at(g.ref(id,0)).kind!=Placement || g.d.active[g.ref(id,1)]!=-1) return;
+    Paths paths;
+    paths.depth=-1;
+    while (paths.next(g,nodes,id)) {}
 }
 
 __global__ void check(General g, const Node* nodes) {
@@ -311,6 +330,7 @@ inline void launchAssembly(General g) {
     assembly_detail::index<<<blocks,128>>>(g, nodes);
     assembly_detail::occurrences<<<blocks,128>>>(g, nodes);
     assembly_detail::expand<<<256,128>>>(g, nodes);
+    assembly_detail::emptyParts<<<blocks,128>>>(g,nodes);
     assembly_detail::check<<<blocks,128>>>(g, nodes);
 }
 } // namespace step

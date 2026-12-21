@@ -77,6 +77,7 @@ The [corpus runner](corpus.py) requires Python with NumPy and reads the sibling
 python -B experiments/step-cuda/test-general.py
 python -B experiments/step-cuda/test-spline.py
 python -B experiments/step-cuda/test-spline.py --lift 1
+python -B experiments/step-cuda/test-revolution.py
 python -B experiments/step-cuda/corpus.py native
 python -B experiments/step-cuda/corpus.py cuda
 python -B experiments/step-cuda/compare-corpus.py
@@ -86,11 +87,13 @@ Both runs preserve errors and samples under `.temp/step-cuda`. Use `--resume`
 to continue an interrupted run or add `--retry-errors` to revisit failures.
 The [comparison](compare-corpus.py) checks matching input hashes and settings.
 See the [dated report](../../docs/reports/step-cuda-ublox-2026-12-21.md)
-for the quality criteria, measured coverage and archived data.
+for the original quality criteria and the [reliability report](../../docs/reports/step-cuda-reliability-2026-12-21.md)
+for updated coverage, timing, boundary audits and performance experiments.
 
 * [Decode](decode.cuh) stores variable-length reference lists and resolves forward
-  references on device. A uniform SI metre declaration scales positions and radii.
-  Mixed SI length scales fail. With no recognized length scale the input is assumed
+  references on device. Assigned SI length units take precedence over unused
+  declarations. A uniform metre scale converts positions and radii to millimetres.
+  Conflicting assigned SI length scales fail. With no recognized scale the input is assumed
   to use millimetres. Metadata is scanned for references without schema validation.
 * [Edges](edges.cuh) evaluate lines, circles, ellipses and [B-splines](spline.cuh).
   Adjacent faces sample the same edge in canonical order or its reverse. The
@@ -98,23 +101,35 @@ for the quality criteria, measured coverage and archived data.
   positive rational weights. Projection onto a spline surface uses numerical
   inversion. It can miss solutions on folded or periodic patches.
 * [Trimming](trim.cuh) projects sampled loops to surface coordinates on planes,
-  cylinders, cones, tori, [spheres](sphere-trim.cuh) or spline patches. Each
+  cylinders, cones, tori, [spheres](sphere-trim.cuh), spline patches and
+  [revolved or extruded B-spline profiles](revolution.cuh). Each
   block assigns a worker to a face with shared scratch bounded by `Limit` and
-  `Rings`. Winding identifies holes, bridges connect them to the outer ring and
+  `Rings`. Oversized contours retry with `Large` storage borrowed from the
+  position buffer before assembly. Winding identifies holes, bridges connect them to the outer ring and
   ear clipping triangulates the result. Interior refinement samples deviations
   from the surface. This is an error estimate with no global tolerance guarantee.
-  [Periodic bands](bands.cuh) handle paired cylinder rims. Projection singularities,
+  [Periodic bands](bands.cuh) handle paired circular cylinder and cone rims. Projection singularities,
   degenerate loops and trims crossing seams can still fail.
 * [Assembly](assembly.cuh) walks representation relationships and composes rigid
   placements for each occurrence. Solid and shell models can share a representation.
-  [Indexing](pipeline.cuh) welds exact positions within an occurrence, preserving
-  separate indices where two placed parts touch. The general path reserves
+  [Indexing](pipeline.cuh) welds exact positions within each placed shell, preserving
+  separate indices where shells touch. For closed shells the GPU requires unique
+  directed triangle edges with matching reverse edges. A planar loop formed by
+  two straight edges retracing the same vertices contributes no triangles and
+  is accepted only in a closed shell subject to this check. Open shells may have
+  boundaries. The general path reserves
   `meshCap / 3` triangles for source geometry and again for placed geometry.
   A capacity error can also come from face scratch or bounded graph traversal.
 
 The host never parses a rejected file to fill gaps. A recorded device error
 invalidates the whole conversion. A successful export alone does not certify
 that all STEP semantics were recognized or that the result is watertight.
+
+For a closer look at the original unpaired meshes, run
+`python -B experiments/step-cuda/audit-edges.py --bin-dir <folder>` with
+`step-cuda.exe` and `native.exe` together in that folder. The audit verifies
+archived hashes by default. Pass `--candidate` for a replacement CUDA build.
+The audit inspects exported meshes independently of the timed conversion.
 
 ## Specialized parallel and serial modes
 

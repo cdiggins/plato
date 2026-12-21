@@ -20,6 +20,7 @@ __device__ inline Kind classify(Reader& r) {
     if (r.literal("CONICAL_SURFACE")) return Cone;
     if (r.literal("TOROIDAL_SURFACE")) return Torus;
     if (r.literal("FACE_BOUND")) return Bound;
+    if (r.literal("FACE_SURFACE")) return Face;
     if (r.literal("ADVANCED_BREP_SHAPE_REPRESENTATION") ||
         r.literal("MANIFOLD_SURFACE_SHAPE_REPRESENTATION")) return Representation;
     if (r.literal("SHAPE_REPRESENTATION_RELATIONSHIP")) return RepLink;
@@ -64,12 +65,16 @@ __device__ inline bool extract(General g, int id, Reader& r) {
     while (r.p < r.end) {
         r.skip();
         if (r.p == r.end) break;
-        if (*r.p == 'S' && e.kind == Other && r.literal("SI_UNIT")) {
+        if (*r.p == 'G' && e.kind == Other && r.literal("GLOBAL_UNIT_ASSIGNED_CONTEXT")) {
+            g.d.active[id]=-1;
+        } else if (*r.p == 'S' && e.kind == Other && r.literal("SI_UNIT")) {
             Reader unit = r;
             if (unit.take('(')) {
                 int scale = unit.take('$') ? 2 : unit.literal(".MILLI.") ? 1 : 4;
-                if (unit.take(',') && unit.literal(".METRE."))
+                if (unit.take(',') && unit.literal(".METRE.")) {
                     atomicOr(g.d.vertexIndex,scale);
+                    g.d.active[id]=scale;
+                }
             }
         } else if (*r.p == '#') {
             int ref;
@@ -104,6 +109,32 @@ __global__ void records(General g) {
     if (!extract(g, id, r) || r.error != Ok) fail(d, r.error == Ok ? Syntax : r.error);
 }
 
+// A two-edge lens needs an interior curve sample even when its sagitta
+// is below tolerance. Mark both uses globally to keep neighbours paired.
+__global__ void lenses(General g) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if (i>=g.d.result->records || atomicAdd(&g.d.result->error,0)) return;
+    int id=g.ids[i];
+    if (g.at(id).kind!=Loop || g.at(id).count!=2) return;
+    for (int k=0;k<2;++k) {
+        int edge=g.ref(g.ref(id,k),0);
+        if (g.at(edge).kind==Edge) atomicExch(g.d.active+edge,1);
+    }
+}
+
+// Exporters can include unused unit definitions. Only assigned length
+// scales govern geometry when the file provides unit contexts.
+__global__ void units(General g) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if (i>=g.d.result->records || atomicAdd(&g.d.result->error,0)) return;
+    int id=g.ids[i];
+    if (g.d.active[id]!=-1) return;
+    for (int j=0;j<g.at(id).count;++j) {
+        int scale=g.d.active[g.ref(id,j)];
+        if (scale>0) atomicOr(g.d.vertexIndex+1,scale);
+    }
+}
+
 __global__ void resolve(General g) {
     auto d = g.d;
     int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -112,7 +143,7 @@ __global__ void resolve(General g) {
     auto& e = d.entities[id];
     // Normalize uniform metre models to the native mesher's millimetre output.
     // A mixed-context file needs a separate scale for each representation.
-    int scale = d.vertexIndex[0];
+    int scale = d.vertexIndex[1] ? d.vertexIndex[1] : d.vertexIndex[0];
     if (scale > 2) return fail(d, Unsupported);
     if (scale == 2) {
         if (e.kind == Point) {

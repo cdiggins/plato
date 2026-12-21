@@ -1,0 +1,391 @@
+{
+  "binaries": {
+    "cuda": "60d934801e89f26bdc7834533b5e81172e154f0faf7f840371994b25034f5805",
+    "native": "0efc5465de0cde520fb6e835ad108e54b30ae013d7c8a5b3fc9472e85b4bda81"
+  },
+  "files": {
+    "BMD-301.STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 0,
+          "edge_uses": {}
+        },
+        "CLOSED_SHELL": {
+          "shells": 66,
+          "edge_uses": {
+            "2": 1862
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 4144,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      },
+      "native": {
+        "triangles": 8072,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      }
+    },
+    "JODY-W1-W2.STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 790,
+          "edge_uses": {
+            "1": 3451,
+            "2": 4
+          }
+        },
+        "CLOSED_SHELL": {
+          "shells": 2,
+          "edge_uses": {
+            "2": 352
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 4530,
+        "edges": {
+          "0+1": 5624
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              3.432938182720963,
+              -10.738679245283024,
+              -0.35899999999999993
+            ],
+            [
+              3.432938182720963,
+              9.061320754716977,
+              -0.35899999999999993
+            ]
+          ]
+        }
+      },
+      "native": {
+        "triangles": 8422,
+        "edges": {
+          "0+1": 9384
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              3.4329381827209624,
+              -10.738679245283025,
+              -0.35899999999999993
+            ],
+            [
+              3.4329381827209624,
+              9.061320754716975,
+              -0.35899999999999993
+            ]
+          ]
+        }
+      }
+    },
+    "JODY-W3.STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 16,
+          "edge_uses": {
+            "1": 86
+          }
+        },
+        "CLOSED_SHELL": {
+          "shells": 20,
+          "edge_uses": {
+            "2": 1781
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 22356,
+        "edges": {
+          "0+1": 3720
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              -7.61081033503288,
+              -3.2421080095367634,
+              21.508350000000004
+            ],
+            [
+              -7.610810334235946,
+              -3.0201080095367634,
+              21.508350000000004
+            ]
+          ]
+        }
+      },
+      "native": {
+        "triangles": 37632,
+        "edges": {
+          "0+1": 7460
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              -7.61081033503288,
+              -3.2421080095367634,
+              21.508350000000004
+            ],
+            [
+              -7.610810334235946,
+              -3.0201080095367634,
+              21.508350000000004
+            ]
+          ]
+        }
+      }
+    },
+    "M2-JODY-W377-00C_PCIE-UART.step": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 1071,
+          "edge_uses": {
+            "1": 5536
+          }
+        },
+        "CLOSED_SHELL": {
+          "shells": 21,
+          "edge_uses": {
+            "2": 563
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 6794,
+        "edges": {
+          "0+1": 5792
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              -0.7500000000000001,
+              10.025,
+              -0.7853499999999999
+            ],
+            [
+              -0.75,
+              9.725,
+              -0.7853499999999999
+            ]
+          ]
+        }
+      },
+      "native": {
+        "triangles": 7502,
+        "edges": {
+          "0+1": 7856
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              -0.75,
+              9.725,
+              -0.78535
+            ],
+            [
+              -0.75,
+              10.025,
+              -0.78535
+            ]
+          ]
+        }
+      }
+    },
+    "M2-JODY-W377-01C_SDIO-UART.step": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 1071,
+          "edge_uses": {
+            "1": 5536
+          }
+        },
+        "CLOSED_SHELL": {
+          "shells": 21,
+          "edge_uses": {
+            "2": 563
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 6794,
+        "edges": {
+          "0+1": 5792
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              -0.7500000000000001,
+              10.025,
+              -0.7853499999999999
+            ],
+            [
+              -0.75,
+              9.725,
+              -0.7853499999999999
+            ]
+          ]
+        }
+      },
+      "native": {
+        "triangles": 7502,
+        "edges": {
+          "0+1": 7856
+        },
+        "duplicate_triangle_groups": {},
+        "examples": {
+          "0+1": [
+            [
+              -0.75,
+              9.725,
+              -0.78535
+            ],
+            [
+              -0.75,
+              10.025,
+              -0.78535
+            ]
+          ]
+        }
+      }
+    },
+    "MAX (STEP-AP203).STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 0,
+          "edge_uses": {}
+        },
+        "CLOSED_SHELL": {
+          "shells": 32,
+          "edge_uses": {
+            "2": 1393
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 2508,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      },
+      "native": {
+        "triangles": 5012,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      }
+    },
+    "MAX (STEP-AP214).STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 0,
+          "edge_uses": {}
+        },
+        "CLOSED_SHELL": {
+          "shells": 32,
+          "edge_uses": {
+            "2": 1393
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 2508,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      },
+      "native": {
+        "triangles": 5012,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      }
+    },
+    "SAM_AP203.STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 0,
+          "edge_uses": {}
+        },
+        "CLOSED_SHELL": {
+          "shells": 3,
+          "edge_uses": {
+            "2": 298
+          }
+        }
+      },
+      "cuda": {
+        "rejected": "STEP rejected: topology"
+      },
+      "native": {
+        "triangles": 1064,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      }
+    },
+    "SAM_AP214.STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 0,
+          "edge_uses": {}
+        },
+        "CLOSED_SHELL": {
+          "shells": 3,
+          "edge_uses": {
+            "2": 298
+          }
+        }
+      },
+      "cuda": {
+        "rejected": "STEP rejected: topology"
+      },
+      "native": {
+        "triangles": 1064,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      }
+    },
+    "ZED_PCB_TABS.STEP": {
+      "source": {
+        "OPEN_SHELL": {
+          "shells": 0,
+          "edge_uses": {}
+        },
+        "CLOSED_SHELL": {
+          "shells": 120,
+          "edge_uses": {
+            "2": 6055
+          }
+        }
+      },
+      "cuda": {
+        "triangles": 12992,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      },
+      "native": {
+        "triangles": 15320,
+        "edges": {},
+        "duplicate_triangle_groups": {},
+        "examples": {}
+      }
+    }
+  }
+}
