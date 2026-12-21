@@ -2,14 +2,14 @@
 id: repo-582
 title: Restore HTML status refresh when the tracker contains non-UTF8 plato-239
 type: bug
-status: in-progress
+status: done
 priority: p2
 effort: "?"
 risk: "?"
 area: repo
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 
