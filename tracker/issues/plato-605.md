@@ -2,14 +2,14 @@
 id: plato-605
 title: Bind, interpret and emit integer programs in Plato independently of the parser
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-590, experiments/plato-core]
 ---
 
