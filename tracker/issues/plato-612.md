@@ -2,14 +2,14 @@
 id: plato-612
 title: Compile overloaded functions and mutable loop bodies in Plato core
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-21
 links: [plato-610, experiments/plato-core]
 ---
 
