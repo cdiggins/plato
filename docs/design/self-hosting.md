@@ -48,16 +48,40 @@ diagnostics before calling a partial conversion.
   inputs before selecting a versioning and migration policy. UTF-8 storage
   alone does not specify any of these semantics.
 
+## Results and output in foundation
+
+[Result](../../stdlib/foundation/result.types.plato) carries either a value or
+a diagnostic. The [digit reader](../../stdlib/tests/result.laws.plato) passes the
+first result to a function with a typed parameter. Its error arm returns that
+result unchanged. Only the success arm reads the second byte. This matters for
+an input ending with a malformed first digit. A fallback passed to
+[ValueOr or ErrorOr](../../stdlib/foundation/result.library.plato) is evaluated
+as an ordinary argument, so it cannot guard a partial read.
+
+Use typed parameters for this pattern while [matching inferred locals](../../tracker/issues/compiler-595.md)
+and [rebuilding results inside matches](../../tracker/issues/compiler-594.md)
+remain open. The CPU writer uses the instantiated result type for case construction
+because the payload alone cannot determine the other case's type.
+
+[QuoteJsonString](../../stdlib/foundation/json-string.library.plato) returns a
+complete ASCII JSON string literal, including the surrounding quotes. It escapes
+non-ASCII UTF-16 code units separately. A lone surrogate is preserved as an escape,
+which some readers may reject. Validate input separately when a protocol requires
+Unicode scalar values. The function appends to one list and freezes it once.
+
+[DecimalText](../../stdlib/foundation/decimal-text.library.plato) writes signed
+integers into an exact-sized character buffer. Taking the absolute value of
+each remainder keeps the minimum integer representable. For floating point,
+use the existing `NumberToShortestString` and check target-specific rules for
+nonfinite values.
+
 ## Proposed independent experiments
 
-Start with explicit result values and output construction in parallel.
-Use the same fixtures on the interpreter, generated C# and generated C++ CPU.
-Each row names the evidence needed before a dependent change.
+The remaining experiments can use these operations. Run the same fixtures on
+the interpreter, generated C# and generated C++ CPU.
 
 | Work | Existing support and dependency | Acceptance |
 | --- | --- | --- |
-| Library error handling | [Generic sums](../../tracker/decisions/2026-10-23-generic-sums-monomorphize-per-use.md) and exhaustive match already exist. Extend the [generic sum experiment](../../tracker/issues/compiler-577.md) with a result carrying a value or a diagnostic. | Instantiate different success and error types together. Chain two reads, retain the first failure and its offset, and show the second read never runs on failure. |
-| Library output | Start with a local affine list, freeze once and use `FromCharacters` or `FromIntegers`. Reuse number parsing and shortest formatting. | Escape quotes, backslashes, controls and non-ASCII text for a named target. Round-trip output through its reader. Check integer limits and growth in copied bytes as input doubles. |
 | Collections | [IMap and ISet](../../stdlib/foundation/collections.concepts.plato) describe operations. Resolve [concrete dictionary semantics](../../tracker/issues/plato-381.md) using an explicit missing-key result. | Compare insert, overwrite, remove and lookup against a linear reference. Force hash collisions and growth. Verify set membership and duplicate handling independently of iteration order. |
 | Interning | Use byte equality after a hash match, with a table of stable typed symbol indices. Start after keyed lookup works. | Equal slices from different buffers share an ID. Distinct colliding spellings survive growth. Specify who retains the bytes before discarding a file. |
 | Indexed syntax | Use distinct node and symbol indices, arrays of sum values and [packed child rows](../../stdlib/foundation/collections-jagged.types.plato). Construct a fixture independently of parsing. | Reject invalid indices and cycles. Traverse a deep expression without host recursion. Compare interpretation with emitted C++ on a conditional whose unchosen branch would fail. |
@@ -86,27 +110,36 @@ folder also contains geometry and graphics clients.
 
 ```powershell
 dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_SourceAscii,Law_SourceUtf8,Law_SourceEncoding --profile=cpu64i32 --differential
+dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_CoreResult,Law_CoreJson,Law_CoreDecimal --profile=cpu64i32 --differential
 dotnet test tests/PlatoTests -c Release --filter "FullyQualifiedName~DuplicateSumCaseTests|FullyQualifiedName~SumTypeCheckingTests"
 ```
 
 The differential runner compares the interpreter and C#. For native execution,
 run this in a Visual Studio x64 developer shell from the repository root.
-Each witness is a parameterless Boolean function. A missing root, a link
-failure or a false return must fail the check.
+The decimal round-trip law takes an integer. Exercise both limits as well
+as zero. A missing root, a link failure or a false return fails the check.
 
 ```powershell
 $work = New-Item -Type Directory (Join-Path .temp ([guid]::NewGuid()))
 $inputs = New-Item -Type Directory (Join-Path $work laws)
 $output = New-Item -Type Directory (Join-Path $work cpu)
 Copy-Item stdlib/tests/ascii.laws.plato,stdlib/tests/utf8.laws.plato,stdlib/tests/text.laws.plato $inputs
-$roots = Get-ChildItem "$inputs/*.plato" | Select-String ' (Law_Source\w+)\(' |
+Copy-Item stdlib/tests/result-test.types.plato,stdlib/tests/result.laws.plato $inputs
+Copy-Item stdlib/tests/json-string.laws.plato,stdlib/tests/decimal-text.laws.plato $inputs
+$roots = Get-ChildItem "$inputs/*.plato" | Select-String ' (Law_(?:Source|Core)\w+)\(' |
     ForEach-Object { $_.Matches[0].Groups[1].Value }
 if (!$roots) { throw "No source laws found" }
 dotnet run --project src/Plato.CLI -c Release -- stdlib/foundation $inputs --cpp --profile=cpu64i32 "--cpp-roots=$($roots -join ',')" "--out=$output"
 if ($LASTEXITCODE) { throw "Generation failed" }
 Push-Location $output
 try {
-    $calls = ($roots | ForEach-Object { "plato::$_()" }) -join ' && '
+    $calls = ($roots | ForEach-Object {
+        if ($_ -eq 'Law_CoreDecimalRoundTrip') {
+            "plato::${_}(INT32_MIN) && plato::${_}(0) && plato::${_}(INT32_MAX)"
+        } else {
+            "plato::${_}()"
+        }
+    }) -join ' && '
     '#include "plato_types.hpp"', '#include "plato_functions.hpp"', "int main(){return $calls ? 0 : 1;}" |
         Set-Content check.cpp -Encoding ascii
     cl /EHsc /bigobj /std:c++17 /Gy check.cpp plato_functions_*.cpp plato_strings.cpp /link /OPT:REF

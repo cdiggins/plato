@@ -1,0 +1,26 @@
+// Decimal formatting through the public text parser and the profile limits.
+library DecimalTextLaws
+{
+    // The parser accepts the spelling and recovers the exact input.
+    Law_CoreDecimalRoundTrip(x: Integer): Boolean
+    {
+        var parsed = ParseInteger(x.DecimalText);
+        return parsed.Ok && parsed.Value == x;
+    }
+
+    // Zero, the transition to two digits, internal zeros and trailing zeros.
+    Law_CoreDecimalSpelling(): Boolean
+        => DecimalText(0) == "0" && DecimalText(9) == "9" && DecimalText(10) == "10"
+        && DecimalText(-1) == "-1" && DecimalText(-10020) == "-10020";
+
+    // The 64-bit endpoints also expose any conversion through floating point.
+    Law_CoreDecimalLimits(): Boolean
+    {
+        var minText = Integer.MaxValue == 2147483647 ? "-2147483648" : "-9223372036854775808";
+        var maxText = Integer.MaxValue == 2147483647 ? "2147483647" : "9223372036854775807";
+        var lo = ParseInteger(minText);
+        var hi = ParseInteger(maxText);
+        return lo.Ok && lo.Value == Integer.MinValue && lo.Value.DecimalText == minText
+            && hi.Ok && hi.Value == Integer.MaxValue && hi.Value.DecimalText == maxText;
+    }
+}

@@ -14,6 +14,6 @@ links: [plato-590, docs/design/self-hosting.md]
 ---
 
 ## Done means
-- [ ] Escape controls, quotes, backslashes and non-ASCII units, then round-trip with a JSON reader.
-- [ ] Format signed decimal integers including the minimum value without floating-point conversion.
-- [ ] Check linear output construction and run laws on the interpreter, generated C# and C++ CPU.
+- [x] Escape controls, quotes, backslashes and non-ASCII units, then round-trip with a JSON reader.
+- [x] Format signed decimal integers including the minimum value without floating-point conversion.
+- [x] Check linear output construction and run laws on the interpreter, generated C# and C++ CPU.
