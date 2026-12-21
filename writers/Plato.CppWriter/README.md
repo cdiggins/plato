@@ -1,9 +1,45 @@
 # Plato.CppWriter
 
-Proof-of-interface C++ / CUDA backend. Like `Plato.GlslWriter` it is TIR-only: every body
-renders from the monomorphized Typed IR, there is no legacy symbol-graph fallback.
+The experimental C++ writer generates native library code from Plato's typed intermediate
+representation. Choose a target before relying on its numeric precision or storage limits.
 
-## Usage
+| Command options | Output | Runtime |
+|---|---|---|
+| `--cpp` | `plato.hpp` | C++17 with fixed-capacity strings and arrays |
+| `--cuda` | `plato.cu` | CUDA with the same function bodies as default C++ |
+| `--cpp --profile=cpu64i32` | Headers and C++ source files | Host CPU with dynamic arrays and builders |
+
+## Host CPU
+
+From the repository root, generate into a fresh directory. Replace `MyFunction` with
+an entry point in your source.
+
+```sh
+dotnet run --project src/Plato.CLI -c Release -- <inputFolder> --out=<outputFolder> --cpp --profile=cpu64i32 --cpp-roots=MyFunction
+```
+
+The [CLI](../../src/Plato.CLI/GenerateCommand.cs) enables inlining for this profile.
+The optional `--cpp-roots=A,B` checks named functions and the calls the writer recorded
+from them. It can return an error **after writing files** for an unknown root or a
+missing reachable function. Without roots, check the skipped count yourself.
+Compile the generated `plato_functions_*.cpp` and `plato_json.cpp` and link them with a
+host that includes `plato_functions.hpp`. Test the calls your application needs.
+
+The [CPU writer](CppWriter.Cpu.cs) uses `double` for `Number`, `int32_t` for `Integer`,
+ordinary structs for vectors and a case tag plus payload fields for closed sums.
+The [runtime on main at f30581a5](https://github.com/cdiggins/plato/blob/f30581a5b8fd5600e2204a1b35877ef33b487438/writers/Plato.CppWriter/cpu-prelude-check/plato_cpu.hpp) provides dynamic
+arrays, `List` and `Buffer` builders in a thread-local arena. Reset the arena only
+after all its views are dead. Reset skips destructors, so heap storage owned by
+strings inside arena elements can leak. Text uses `char` and `std::string`.
+Use ASCII when comparing character indices with the C# runtime's UTF-16 indices.
+
+The [published CPU runtime on cpp-opt](https://github.com/cdiggins/plato/tree/298631f56dd710c574ad1a8c5fc996a8f46a5afd/writers/Plato.CppWriter/prelude)
+uses UTF-16 string views and runs destructors on arena reset. A host that keeps text
+beyond reset must copy it first. Compile every generated `plato_json*.cpp` file on
+that revision. The [integration rehearsal](../../docs/reports/plato-integration-rehearsal-2026-12-20.md)
+tested the CLI and interpreter against C# on a later local revision. It did not test native output.
+
+## Default C++ and CUDA
 
 ```
 Plato.CLI [inputFolder] [outputFolder] --cpp
@@ -20,11 +56,10 @@ and why. Prototypes come first, so definition order never matters.
 `Map`/`Reduce`/`Sum` and friends can specialize function values away. Off by default; the
 compile-gate tests turn it on.
 
-## One emitter, two dialects
+### Shared function bodies
 
-**The generated code is identical for both dialects — only the preamble differs.** That is the
-central design decision, and `Dialects_Differ_Only_In_The_Preamble` in the test project enforces
-it. The body writer always emits `float2/float3/float4`, `make_floatN(...)`, native operators and
+The test `Dialects_Differ_Only_In_The_Preamble` compares default C++ with CUDA.
+The body writer emits `float2/float3/float4`, `make_floatN(...)`, native operators and
 `plato::` math helpers; the preamble is what makes those mean the right thing:
 
 | | C++ | CUDA |
@@ -33,7 +68,7 @@ it. The body writer always emits `float2/float3/float4`, `make_floatN(...)`, nat
 | `PLATO_FN` | `inline` | `__host__ __device__ inline` |
 | vector operators | preamble | preamble (CUDA deliberately ships none; `helper_math.h` is sample-only) |
 
-## Output model
+### Output model
 
 | Plato | C++ / CUDA |
 |---|---|
@@ -68,13 +103,13 @@ plus `make_array` / `make_array_empty`.
   `Matrix4x4`, after which the type could not be named in a later signature. Those emit as
   `ToMatrix4x4`, and call sites follow. A type-named call is only treated as *construction* when
   its arguments are scalar components.
-- **Conversions are explicit.** C++ has no implicit user-defined conversion, so a `TirCoerce`
+- **Conversions are explicit.** The generated structs have no implicit conversion operators, so a `TirCoerce`
   between struct types — and a returned value whose type differs from the declared return type —
   becomes a real call to the library's own conversion function (or a field swizzle when the
   types are matching-arity float aggregates ↔ `floatN`). `Angle` ↔ `float` uses `.Radians` /
   `Angle{ … }`.
 
-## Only-what-compiles: the prune pass
+### How the writer skips functions
 
 Every emitted body records the free functions it calls, with argument types. After collection the
 writer drops, to a fixpoint, any function that calls a signature nothing emitted (allowing the
@@ -82,7 +117,7 @@ int→float promotion C++ would apply on its own). A skipped function therefore 
 callers down with it — which is what makes "the whole standard library compiles" achievable rather
 than aspirational.
 
-## Not representable (functions using these are skipped)
+### Limits of default C++ and CUDA
 
 - **`Array2D` / `Array3D` / `MakeArray2D`** — still no multi-dimensional POD.
 - **`FieldNames` / `FieldValues` / `GetType`** — need `Type` (ignored) and/or richer reflection.
@@ -92,23 +127,25 @@ than aspirational.
 - **`CreateFromComponents` / `CreateFromComponent` on fully dynamic inputs** — fixed-size and
   `Array<T>` overloads are generated for IArrayLike; remaining dynamic cases may still skip.
 
-## Status
+## Verification
 
-| Input | Emitted | Skipped | Notes |
-|---|---|---|---|
-| `demos/stdlib-legacy` | **153** | 0 | with `--inline` + Array + rich ToString |
-| `stdlib-legacy` (full standard library) | **1716** | 1364 | with `--inline` + Array + rich ToString (compile-gate) |
-| same, post M3/M4 (plato-239) | 1638 | 1367 | fixed String + IArrayLike only |
-| same, post-functor (pre M3/M4) | 1090 | 1507 | |
-| same, M5 only (pre-functor) | 865 | 1660 | |
+The [writer tests](../../tests/Plato.CppWriter.Tests/README.md) check compilation of
+default C++ and CUDA. They log emitted and skipped functions for each input.
 
-Skip delta vs post M3/M4: **+78 emitted / −3 skipped** (stdlib). Demos: **147 → 153**.
-(Emitted rises more than skipped falls because newly representable `Array` fields unlock many
-struct members that still prune on `WithNext` / tuples / oversized builders.)
+For the CPU runtime, run these commands from the repository root in a Visual Studio
+developer PowerShell with the Windows SDK installed.
 
-Verification lives in `../Plato.CppWriter.Tests` (gates run with `inlineCalls: true`).
+```powershell
+.\writers\Plato.CppWriter\cpu-prelude-check\sync.ps1
+cl /nologo /EHsc /std:c++17 /Fo$env:TEMP\plato-check.obj /Fe$env:TEMP\plato-check.exe writers\Plato.CppWriter\cpu-prelude-check\check.cpp
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\plato-check.exe" }
+```
+
+The script checks that the runtime header matches the embedded copy. The
+[standalone test](cpu-prelude-check/check.cpp) checks runtime values and prints
+`OK` on success. Generated CPU functions still need a separate compile and execution test.
 
 ## Source navigation
 
 `CppWriter.cs` coordinates declarations and output. `TirCppBodyWriter.cs` renders typed intermediate representation (typed IR) function bodies, and `PlatoAnalyzer.cs` selects function implementations. `CppWriterExtensions.cs` provides the compilation entry point.
-`CppPrelude.cs` supplies target math and vector helpers; `CppDialect.cs` selects portable C++ or CUDA.
+`CppPrelude.cs` supplies target math and vector helpers; `CppDialect.cs` selects the dialect.

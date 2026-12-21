@@ -1,13 +1,14 @@
 # Plato.CppWriter.Tests
 
-The V1 gate for the C++ / CUDA backend: generate from real Plato source, then prove the generated
-code **compiles**. No runtime values are checked yet.
+Run the default C++ and CUDA compilation tests from the repository root.
 
-```
-dotnet test submodules\Plato\Plato.CppWriter.Tests -c Release
+```sh
+dotnet test tests/Plato.CppWriter.Tests -c Release
 ```
 
-Expected: **8 passed / 0 failed** (~45 s, most of it MSVC compiling the standard library).
+Check the test log for skipped functions and ignored tests. The suite enables
+inlining and checks the emitted subset. It neither executes generated functions
+nor selects the [host CPU profile](../../writers/Plato.CppWriter/README.md#host-cpu).
 
 | Test | What it gates |
 |---|---|
@@ -16,7 +17,7 @@ Expected: **8 passed / 0 failed** (~45 s, most of it MSVC compiling the standard
 | `Dialects_Differ_Only_In_The_Preamble` | the code section of the two outputs is byte-identical |
 | `Every_Emitted_Function_Has_A_Prototype` | one prototype per emitted function |
 
-Sources are found by walking up from the test binaries to `demos/stdlib-legacy` and `stdlib-legacy`, so
+Sources are found by walking up from the test binaries to `demos/plato-src` and `legacy/stdlib-legacy`, so
 the tests follow the repo rather than a configured path. Generated output goes to
 `%TEMP%\plato-cpp-tests\<library>-<dialect>`.
 
@@ -31,7 +32,5 @@ the tests follow the repo rather than a configured path. Generated output goes t
   `float2/3/4` + `make_floatN`. This still gates everything the writer decides — types, overload
   resolution, name collisions, unresolved calls — but not CUDA-specific semantics.
 
-No toolkit is installed on the current development machine, so the CUDA tests run in shim mode.
-They upgrade themselves the day one is installed; nothing needs changing here.
-
-Both tests `Assert.Ignore` rather than fail when no compiler at all can be found.
+The C++ compilation test skips when MSVC is missing. The CUDA compilation test
+skips when neither nvcc nor MSVC is available.

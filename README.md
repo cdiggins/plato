@@ -96,8 +96,10 @@ body becomes a throwing stub, even when the process exits successfully. Generati
 compiling them are separate checks. See the [agent guide](docs/plato-for-agents.md) for the
 foundation build and the [optimizer guide](docs/csharp-optimizer-pipeline.md) for optional passes.
 
-The TypeScript, Rust, GLSL and C++/CUDA writers are experimental. Check the target's supported
-subset before porting a library. The [library map](docs/plato-library-map.md) distinguishes
+The TypeScript, Rust, GLSL and [C++/CUDA](writers/Plato.CppWriter/README.md) writers are experimental.
+For C++ with dynamic arrays and builders, select `--cpp --profile=cpu64i32`. Default
+`--cpp` shares CUDA's fixed-capacity containers. Check the target's supported subset before
+porting a library. The [library map](docs/plato-library-map.md) distinguishes
 the forward [standard library](stdlib/) from the older [legacy sources](legacy/stdlib-legacy/)
 and the generated code maintained in the Ara 3D SDK.
 

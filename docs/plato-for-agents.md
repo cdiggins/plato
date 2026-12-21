@@ -72,7 +72,7 @@ In `stdlib/`, one file holds exactly one **kind** of declaration, with no cap on
 | `writers/Plato.TypeScriptWriter/` | TypeScript backend (POC). |
 | `writers/Plato.RustWriter/` | Rust backend (POC). |
 | `writers/Plato.GlslWriter/` | GLSL ES 3.00 / WebGL2 backend (POC). |
-| `writers/Plato.CppWriter/` | C++17 / CUDA backend (POC; one emitter, two dialects). |
+| `writers/Plato.CppWriter/` | Experimental C++17, CUDA and host CPU targets. |
 | `src/Plato.Intrinsics/` | The **live** handwritten C# runtime that discharges the intrinsic contract. |
 
 ---
@@ -91,7 +91,7 @@ stdlib/<tier>/*.plato  →  Plato.CLI  →  Plato.CSharpWriter     →  one .g.c
                                      →  Plato.TypeScriptWriter →  plato.g.ts
                                      →  Plato.RustWriter       →  plato.rs
                                      →  Plato.GlslWriter       →  plato.glsl
-                                     →  Plato.CppWriter        →  plato.hpp / plato.cu
+                                     →  Plato.CppWriter        →  plato.hpp / plato.cu / CPU headers and sources
 ```
 
 ### C# (the live recipe)
@@ -162,19 +162,16 @@ dotnet run --project src\Plato.CLI -c Release -- ^
 
 - **Output:** single `plato.glsl` (GLSL ES 3.00). Free functions only; `Number`→`float`; vectors→`vecN`. No lambdas, no dynamic arrays, no strings. Details: [`writers/Plato.GlslWriter/README.md`](../writers/Plato.GlslWriter/README.md).
 
-### C++ / CUDA (proof of concept)
+### C++ and CUDA (experimental)
 
-- **Tests:** `tests/Plato.CppWriter.Tests` — generate then compile-gate with MSVC (`/std:c++17`); CUDA uses nvcc when present, else an MSVC + `cuda_runtime.h` shim.
-- **Command:**
+Choose the [C++ runtime](../writers/Plato.CppWriter/README.md) explicitly.
+Default `--cpp` and `--cuda` share float-based bodies and fixed-capacity arrays and strings.
+Use `--cpp --profile=cpu64i32` for double precision, dynamic arrays and builders.
+Add `--cpp-roots=MyFunction` to check for missing functions reachable from a CPU entry point.
 
-```bat
-dotnet run --project src\Plato.CLI -c Release -- ^
-  <inputFolder> <outputFolder> --cpp
-dotnet run --project src\Plato.CLI -c Release -- ^
-  <inputFolder> <outputFolder> --cuda
-```
-
-- **Output:** `plato.hpp` (C++17) or `plato.cu` (nvcc). **Bodies are identical; only the preamble differs** (`Dialects_Differ_Only_In_The_Preamble`). Free functions; `Number`→`float`; vectors→`float2/3/4`. Same representability gaps as GLSL for lambdas / dynamic arrays / strings in V1. Details: [`writers/Plato.CppWriter/README.md`](../writers/Plato.CppWriter/README.md). Not in `Ara3D.Studio.sln` yet.
+The [C++ writer tests](../tests/Plato.CppWriter.Tests/README.md) compile default C++ and
+CUDA output. Check [CPU runtime behavior](../writers/Plato.CppWriter/README.md#verification)
+separately and run a native test of your generated library.
 
 The [browser demos](../demos/README.md) use curated sources. Test the chosen target
 with your own types and operations before relying on its output. Inspect both diagnostics
