@@ -76,6 +76,19 @@ each remainder keeps the minimum integer representable. For floating point,
 use the existing `NumberToShortestString` and check target-specific rules for
 nonfinite values.
 
+## Source spellings
+
+[InternBytes](../../stdlib/foundation/interning.library.plato) assigns a
+[SpellingIndex](../../stdlib/foundation/interning.types.plato) to each input
+in a batch. To recover input position `i`, use `table.Spelling(table.Indices.At(i))`.
+Indices are local to one table. The first occurrence supplies the representative
+view. Keep its storage alive and immutable for as long as the table is used.
+Copy any retained bytes before resetting the CPU arena or releasing a host buffer.
+
+The table uses a hash to select a chain and compares the bytes in that chain.
+Distinct byte sequences stay distinct even when they decode to equivalent text.
+Validation and normalization are separate scanner decisions.
+
 ## Proposed independent experiments
 
 The remaining experiments can use these operations. Run the same fixtures on
@@ -84,7 +97,6 @@ the interpreter, generated C# and generated C++ CPU.
 | Work | Existing support and dependency | Acceptance |
 | --- | --- | --- |
 | Collections | [IMap and ISet](../../stdlib/foundation/collections.concepts.plato) describe operations. Resolve [concrete dictionary semantics](../../tracker/issues/plato-381.md) using an explicit missing-key result. | Compare insert, overwrite, remove and lookup against a linear reference. Force hash collisions and growth. Verify set membership and duplicate handling independently of iteration order. |
-| Interning | Use byte equality after a hash match, with a table of stable typed symbol indices. Start after keyed lookup works. | Equal slices from different buffers share an ID. Distinct colliding spellings survive growth. Specify who retains the bytes before discarding a file. |
 | Indexed syntax | Use distinct node and symbol indices, arrays of sum values and [packed child rows](../../stdlib/foundation/collections-jagged.types.plato). Construct a fixture independently of parsing. | Reject invalid indices and cycles. Traverse a deep expression without host recursion. Compare interpretation with emitted C++ on a conditional whose unchosen branch would fail. |
 | CPU lifetime | Host storage backs wrapped bytes. Static literals survive resets. Arena storage expires on reset, rollback past allocation or thread exit. Views inherit their backing lifetime. | Copy retained text, byte buffers and nested array contents into owned storage before reset or thread transfer. Verify the copies afterwards and repeat with a second compilation. Never probe freed views. |
 
@@ -111,7 +123,7 @@ folder also contains geometry and graphics clients.
 
 ```powershell
 dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_SourceAscii,Law_SourceUtf8,Law_SourceEncoding --profile=cpu64i32 --differential
-dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_CoreResult,Law_CoreJson,Law_CoreDecimal --profile=cpu64i32 --differential
+dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_CoreResult,Law_CoreJson,Law_CoreDecimal,Law_Intern --profile=cpu64i32 --differential
 dotnet test tests/PlatoTests -c Release --filter "FullyQualifiedName~LocalMatchTests|FullyQualifiedName~NestedResultTests|FullyQualifiedName~DuplicateSumCaseTests|FullyQualifiedName~SumTypeCheckingTests"
 ```
 
@@ -127,7 +139,8 @@ $output = New-Item -Type Directory (Join-Path $work cpu)
 Copy-Item stdlib/tests/ascii.laws.plato,stdlib/tests/utf8.laws.plato,stdlib/tests/text.laws.plato $inputs
 Copy-Item stdlib/tests/result-test.types.plato,stdlib/tests/result.laws.plato $inputs
 Copy-Item stdlib/tests/json-string.laws.plato,stdlib/tests/decimal-text.laws.plato $inputs
-$roots = Get-ChildItem "$inputs/*.plato" | Select-String ' (Law_(?:Source|Core)\w+)\(' |
+Copy-Item stdlib/tests/interning.laws.plato $inputs
+$roots = Get-ChildItem "$inputs/*.plato" | Select-String ' (Law_(?:Source|Core|Intern)\w+)\(' |
     ForEach-Object { $_.Matches[0].Groups[1].Value }
 if (!$roots) { throw "No source laws found" }
 dotnet run --project src/Plato.CLI -c Release -- stdlib/foundation $inputs --cpp --profile=cpu64i32 "--cpp-roots=$($roots -join ',')" "--out=$output"

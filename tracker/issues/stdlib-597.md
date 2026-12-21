@@ -14,5 +14,5 @@ links: [plato-590]
 ---
 
 ## Done means
-- [ ] Assign deterministic first-occurrence IDs, preserving exact bytes and distinguishing collisions. Document view ownership.
-- [ ] Verify slices, empty strings, duplicates, non-ASCII, growth and reconstruction on interpreter, C# and C++ CPU. Refresh the declaration index.
+- [x] Assign deterministic first-occurrence IDs, preserving exact bytes and distinguishing collisions. Document view ownership.
+- [x] Verify slices, empty strings, duplicates, non-ASCII, growth and reconstruction on interpreter, C# and C++ CPU. Refresh the declaration index.

@@ -1,0 +1,15 @@
+// A zero-based identifier in one intern table. IDs follow first occurrence.
+type SpellingIndex
+    implements IValue, IHashable, IComparable, IIndex
+{
+    Value: Integer;
+}
+
+// Spellings holds one view per distinct byte sequence. Indices maps each input
+// position to its spelling. Keep the underlying input buffers alive and immutable.
+type InternedBytes
+    implements IValue
+{
+    Spellings: Array<Bytes>;
+    Indices: Array<SpellingIndex>;
+}
