@@ -9,7 +9,9 @@ constexpr int MaxRefs = 32;
 enum Error : int { Ok, Syntax, Capacity, Duplicate, Missing, Unsupported, Topology, Geometry };
 enum Kind : int { Empty, Other, Point, Direction, Vector, Line, Placement, Plane,
                   Vertex, Edge, Oriented, Loop, Bound, Face, Shell, Solid,
-                  Circle, Cylinder, Sphere };
+                  Circle, Cylinder, Sphere, SplineCurve, SplineSurface,
+                  Cone, Torus, Ellipse, Outer, Representation, ShapeRep,
+                  RepLink, Relationship, Transform, Occurrence, Usage, OpenShell, VertexLoop };
 struct Span { int begin, end; }; // # through last character before ; (exclusive end)
 struct Entity {
     Kind kind;
@@ -17,7 +19,7 @@ struct Entity {
     double3 xyz; // Point and Direction. Circle, Cylinder, Sphere store radius in x.
     int sense; // .T. = 1, .F. = 0 for Edge, Oriented, Bound, Face
 };
-struct Result { int error, records, vertices, triangles, solids, faces, shell; Kind shape; };
+struct Result { int error, records, vertices, triangles, solids, faces, shell; Kind shape; int faultFace; };
 struct Device {
     const char* bytes;
     int length, capacity; // array slots, valid IDs [1, capacity)

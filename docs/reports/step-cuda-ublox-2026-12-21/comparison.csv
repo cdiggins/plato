@@ -1,0 +1,89 @@
+file,bytes,status,native_ms,cuda_ms,native_triangles,cuda_triangles,native_error,cuda_error
+ANN-MB2.step,6491221,STEP rejected: topology,459.3729,,36626,,,STEP rejected: topology face #43470
+ANNA-B112.STEP,2808584,STEP rejected: capacity,157.4323,,4352,,,STEP rejected: capacity face #2942
+ANNA-B4.step,2695399,STEP rejected: topology,152.5361,,4188,,,STEP rejected: topology face #3868
+BMD-300-330-360.STEP,2065348,screened,117.232,7.5937,7286,3506,,
+BMD-301.STEP,2283231,edge or degeneracy check,126.681,11.3957,8072,3894,,
+BMD-340.STEP,2831521,screened,164.1808,7.9715,9868,4918,,
+BMD-341.STEP,3043392,screened,172.0511,10.3082,10734,5322,,
+BMD-345.STEP,3321331,screened,182.856,10.1044,11824,5910,,
+BMD-350.STEP,2206900,screened,115.35,9.4349,7712,3750,,
+BMD-380.STEP,2557030,screened,135.8147,5.5836,6148,4544,,
+CAM.STEP,3444667,screened,160.9128,162.8671,11402,5438,,
+ELLA-W1.STEP,6519157,STEP rejected: geometry,850.9539,,25860,,,STEP rejected: geometry face #23685
+EMMY-W1.STEP,242333,screened,20.7084,1.8012,1228,1004,,
+IRIS-W1x1.step,1565225,screened,160.709,11.5045,13788,7980,,
+IRIS-W1x6.step,1597533,screened,167.0377,10.5515,14112,8304,,
+JODY-W1-W2.STEP,4689554,edge or degeneracy check,245.5472,158.9542,8422,4530,,
+JODY-W3.STEP,2951093,edge or degeneracy check,466.0331,21.8844,37632,22356,,
+JODY-W4.step,1043994,screened,133.3227,7.7584,6898,5650,,
+LARA.STEP,13196521,edge or degeneracy check,884.3045,457.5347,13448,11400,,
+LEA-M8F(AP203).STEP,4747509,STEP rejected: geometry,273.083,,11364,,,STEP rejected: geometry face #41530
+LEA-M8F(AP214).STEP,6019468,STEP rejected: geometry,403.0458,,11364,,,STEP rejected: geometry face #34025
+LEA.STEP,6038140,STEP rejected: geometry,272.3925,,11140,,,STEP rejected: geometry face #62659
+LENA-R8.STEP,22219458,STEP rejected: unsupported,1093.4422,,20102,,,STEP rejected: unsupported face #350612
+LEXI.STEP,4002223,STEP rejected: geometry,241.7273,,9480,,,STEP rejected: geometry face #22171
+LILY-W131.STEP,852667,screened,64.485,46.8869,6448,3048,,
+LILY-W132.STEP,1094717,edge or degeneracy check,78.7443,46.7353,7484,3556,,
+LISA.STEP,14015860,screened,638.0042,89.8414,18416,14320,,
+M2-JODY-W377-00C_PCIE-UART.step,5598818,edge or degeneracy check,325.5144,6.8165,7502,4674,,
+M2-JODY-W377-01C_SDIO-UART.step,5598818,edge or degeneracy check,331.2804,5.4562,7502,4674,,
+M2-MAYA-W271.step,2173388,STEP rejected: unsupported,314.7815,,28970,,,STEP rejected: unsupported face #19674
+M2-ZED-F9T-20B-00.STEP,22919108,STEP rejected: geometry,1515.9391,,23100,,,STEP rejected: geometry face #231390
+M2-ZED-F9T-25B-00.STEP,20725141,STEP rejected: geometry,1296.8445,,24192,,,STEP rejected: geometry face #197702
+M2_JODY-W5 and W6 CARD.STEP,4952535,STEP rejected: topology,289.6149,,6842,,,STEP rejected: topology face #38981
+MAX (STEP-AP203).STEP,1320439,edge or degeneracy check,54.1664,7.0105,5012,2490,,
+MAX (STEP-AP214).STEP,1736399,edge or degeneracy check,79.9856,7.7938,5012,2490,,
+MAYA-W160.step,1970595,STEP rejected: topology,281.0376,,16960,,,STEP rejected: topology face #31954
+MAYA-W161.step,1407614,screened,186.6036,12.4593,13424,11716,,
+MAYA-W166.step,1456788,screened,196.1687,17.3124,13672,11892,,
+MAYA-W260_REVC.step,2752255,STEP rejected: topology,192.1176,,8484,,,STEP rejected: topology face #36882
+MAYA-W261_W271_REVC.step,2239954,STEP rejected: topology,144.614,,5822,,,STEP rejected: topology face #34887
+MAYA-W266_W276_REVC.step,2541224,STEP rejected: topology,143.6438,,6498,,,STEP rejected: topology face #49253
+MIA-M10Q.STEP,2605001,STEP rejected: geometry,134.066,,22920,,,STEP rejected: geometry face #13012
+MPCI.STEP,15516416,STEP rejected: topology,774.477,,30930,,,STEP rejected: topology face #8359
+NEO.STEP,3595885,edge or degeneracy check,188.7803,67.0576,8336,4358,,
+NINA-B111.STEP,645163,screened,45.1267,2.0037,2796,1692,,
+NINA-B112.STEP,783650,screened,46.6045,2.33,3362,1980,,
+NINA-B221-W1x1.STEP,1104314,screened,61.6423,2.992,2848,2232,,
+NINA-B222-W1x2.STEP,1399904,edge or degeneracy check,118.8169,2.3795,3128,2496,,
+NINA-B3x1-B4x1.STEP,862300,screened,54.9058,2.4335,3288,2162,,
+NINA-B3x2.STEP,1083829,screened,67.9134,3.2381,3926,2522,,
+NINA-B3x6-B4x6.STEP,1050884,screened,62.131,3.3653,3360,2298,,
+NINA-B400.STEP,752190,screened,54.8045,2.3952,3036,2146,,
+NINA-B501.step,497862,screened,38.6864,4.4708,1748,1284,,
+NINA-B506.step,769062,screened,64.8645,6.3504,2612,2148,,
+NINA-W1x6.STEP,474141,screened,44.5376,2.0423,2984,2304,,
+NORA-B100.step,1143990,STEP rejected: topology,208.313,,22682,,,STEP rejected: topology face #2070
+NORA-B101.step,1042143,STEP rejected: capacity,158.0562,,21482,,,STEP rejected: capacity face #12380
+NORA-B106.step,1071042,STEP rejected: capacity,167.5679,,21770,,,STEP rejected: capacity face #12921
+NORA-B120.step,1033123,STEP rejected: unsupported,266.8777,,17460,,,STEP rejected: unsupported face #2112
+NORA-B121.step,927408,STEP rejected: topology,188.1397,,16188,,,STEP rejected: topology face #16517
+NORA-B126.step,941355,STEP rejected: topology,194.0781,,16337,,,STEP rejected: topology face #16744
+NORA-B2x1.step,518511,screened,42.0188,4.5592,2088,1592,,
+NORA-B2x6.step,632541,screened,118.7808,7.9604,9812,9316,,
+NORA-W101-W251-W401.STEP,6477563,screened,441.0548,84.6186,20904,9280,,
+NORA-W106-W256-W406.STEP,7464267,screened,460.5521,103.0462,21074,9466,,
+NORA-W3x1.step,959778,screened,146.62,8.3013,11256,10178,,
+NORA-W3x6.step,873688,screened,151.4281,8.6757,10700,10060,,
+ODIN-W160.STEP,7326858,STEP rejected: geometry,360.488,,18216,,,STEP rejected: geometry face #15352
+ODIN-W161.STEP,7257853,edge or degeneracy check,394.6101,28.3383,17534,10550,,
+ODIN-W260.STEP,2487785,STEP rejected: topology,180.6988,,19796,,,STEP rejected: topology face #12274
+ODIN-W262.STEP,3558479,screened,226.503,78.5884,19756,9676,,
+PAM.STEP,7015137,STEP rejected: geometry,309.0238,,11874,,,STEP rejected: geometry face #66581
+R41Z.STEP,2360234,screened,131.287,8.6997,7658,3896,,
+RCB-F9T(AP214).STEP,21211440,STEP rejected: topology,1830.3482,,50466,,,STEP rejected: topology face #210603
+SAM_AP203.STEP,359113,edge or degeneracy check,25.3522,35.133,1064,842,,
+SAM_AP214.STEP,416065,edge or degeneracy check,28.7587,25.4792,1064,842,,
+SARA-G3xx-02.STEP,12055978,STEP rejected: geometry,780.1927,,11644,,,STEP rejected: geometry face #99990
+SARA-N2.STEP,12055943,STEP rejected: geometry,716.4609,,11644,,,STEP rejected: geometry face #99990
+SARA-R4-N4.STEP,12068686,STEP rejected: geometry,777.6403,,11644,,,STEP rejected: geometry face #89021
+SARA-R5xx.STEP,12214660,screened,753.6716,478.2548,11644,9936,,
+SARA.STEP,12217513,STEP rejected: geometry,562.2214,,11644,,,STEP rejected: geometry face #111742
+THEO-P173.STEP,4008112,STEP rejected: geometry,246.1774,,25560,,,STEP rejected: geometry face #13877
+TOBY-L4.STEP,15112544,STEP rejected: capacity,984.8443,,14996,,,STEP rejected: capacity face #146207
+TOBY.STEP,13690623,STEP rejected: capacity,632.9827,,13460,,,STEP rejected: capacity face #42500
+ZED_PCB_TABS.STEP,11504281,edge or degeneracy check,695.7228,72.7598,15320,12858,,
+ZOE_S-LGA51 (STEP-AP203).STEP,2370928,STEP rejected: unsupported,167.2108,,13258,,,STEP rejected: unsupported face #4266
+ZOE_S-LGA51 (STEP-AP214).STEP,2339740,STEP rejected: unsupported,158.7099,,13258,,,STEP rejected: unsupported face #14655
+c211_case_with_odin_v1.step,2132885,STEP rejected: unsupported,,,,,timeout,STEP rejected: unsupported

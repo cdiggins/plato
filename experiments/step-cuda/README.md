@@ -3,9 +3,10 @@
 [plato-605](../../tracker/issues/plato-605.md) starts with an unmodified Part 21 file
 containing a single solid bounded by planar convex faces with one straight-edged loop
 each. [plato-606](../../tracker/issues/plato-606.md) adds parallel scanning, capped
-right circular cylinders and full spheres. The host supplies bytes and bounded storage. Only CUDA kernels interpret the file,
+right circular cylinders and full spheres. [plato-608](../../tracker/issues/plato-608.md)
+adds the general path for trimmed faces, splines and assemblies. The host supplies bytes and bounded storage. Only CUDA kernels interpret the file,
 resolve references, choose the faces and produce indexed triangles. Read the final result
-only for validation or export. Keep coordinates in the file's units.
+only for validation or export. The specialized modes keep file units. General mode uses millimetres.
 
 ## Build and run
 
@@ -26,7 +27,7 @@ also reads `unit-cube.stp`, `unit-cylinder.stp` and `unit-sphere.stp` from the s
 fixture directory as the first argument to the test. It checks geometry by position
 and directed edge incidence since parallel allocation can change index order.
 
-The CLI accepts `input.stp [capacity [iterations [chord [parallel|serial]]]]`.
+The CLI accepts `input.stp [capacity [iterations [chord [parallel|serial|general]]]]`.
 The default chord tolerance is 0.01 in file units. The scanner defaults to parallel.
 Standard output carries OBJ positions and faces. Standard error carries counts
 and elapsed milliseconds per conversion. Exit 2
@@ -64,7 +65,58 @@ hashes and geometry checks in `.temp/step-cuda/benchmark.json`. Compare the
 `within_bound` fields before interpreting ratios. See the
 [measurement report](../../docs/reports/step-cuda-2026-12-20.md) for results.
 
-## Device pipeline and limitations
+## General conversion and u-blox benchmark
+
+Pass `general` to use the parallel scanner with the [extended contract](general.cuh).
+Run the [assembly and trim tests](test-general.py) and [spline tests](test-spline.py)
+after the CUDA build. Build the native driver as above before timing both engines.
+The [corpus runner](corpus.py) requires Python with NumPy and reads the sibling
+`../plato-brep/data/ublox-benchmark` recursively. Supply `--root` for another copy.
+
+```powershell
+python -B experiments/step-cuda/test-general.py
+python -B experiments/step-cuda/test-spline.py
+python -B experiments/step-cuda/test-spline.py --lift 1
+python -B experiments/step-cuda/corpus.py native
+python -B experiments/step-cuda/corpus.py cuda
+python -B experiments/step-cuda/compare-corpus.py
+```
+
+Both runs preserve errors and samples under `.temp/step-cuda`. Use `--resume`
+to continue an interrupted run or add `--retry-errors` to revisit failures.
+The [comparison](compare-corpus.py) checks matching input hashes and settings.
+See the [dated report](../../docs/reports/step-cuda-ublox-2026-12-21.md)
+for the quality criteria, measured coverage and archived data.
+
+* [Decode](decode.cuh) stores variable-length reference lists and resolves forward
+  references on device. A uniform SI metre declaration scales positions and radii.
+  Mixed SI length scales fail. With no recognized length scale the input is assumed
+  to use millimetres. Metadata is scanned for references without schema validation.
+* [Edges](edges.cuh) evaluate lines, circles, ellipses and [B-splines](spline.cuh).
+  Adjacent faces sample the same edge in canonical order or its reverse. The
+  spline evaluator handles explicit knots through degree `MaxDegree`, including
+  positive rational weights. Projection onto a spline surface uses numerical
+  inversion. It can miss solutions on folded or periodic patches.
+* [Trimming](trim.cuh) projects sampled loops to surface coordinates on planes,
+  cylinders, cones, tori, [spheres](sphere-trim.cuh) or spline patches. Each
+  block assigns a worker to a face with shared scratch bounded by `Limit` and
+  `Rings`. Winding identifies holes, bridges connect them to the outer ring and
+  ear clipping triangulates the result. Interior refinement samples deviations
+  from the surface. This is an error estimate with no global tolerance guarantee.
+  [Periodic bands](bands.cuh) handle paired cylinder rims. Projection singularities,
+  degenerate loops and trims crossing seams can still fail.
+* [Assembly](assembly.cuh) walks representation relationships and composes rigid
+  placements for each occurrence. Solid and shell models can share a representation.
+  [Indexing](pipeline.cuh) welds exact positions within an occurrence, preserving
+  separate indices where two placed parts touch. The general path reserves
+  `meshCap / 3` triangles for source geometry and again for placed geometry.
+  A capacity error can also come from face scratch or bounded graph traversal.
+
+The host never parses a rejected file to fill gaps. A recorded device error
+invalidates the whole conversion. A successful export alone does not certify
+that all STEP semantics were recognized or that the result is watertight.
+
+## Specialized parallel and serial modes
 
 The [host](main.cu) uploads the exact file each pass. It bounds allocation by file
 length or an explicit slot capacity. Capacity must exceed the greatest entity ID
@@ -111,7 +163,7 @@ The fixed reference limit in [contract.cuh](contract.cuh) bounds shell and loop
 sizes. Partial surfaces, holes, splines, mixed solids and assemblies remain outside
 the subset. Unsupported shapes are rejected. No CPU tessellation fallback is used.
 
-## Parallel implementation
+## Specialized mode ownership
 
 [Contract v2](contract.cuh) defines the buffers and error codes. All launches share
 the default stream. No stage reads counts back to size the next launch. Agents may
@@ -135,23 +187,3 @@ Acceptance requires eight shared positions, twelve triangles, opposite incidence
 on every shared edge and outward unit volume for the original cube. Change coordinates
 and IDs to detect accidental dependence on that file. Reject missing references,
 unsupported geometry and exhausted capacity without returning partial meshes.
-
-## Follow-on work for parallel agents
-
-These assignments describe subsequent experiments. Open linked implementation work
-before starting them. Preserve the raw-byte entry point and compare against the
-existing Plato B-rep library on the same files and tolerances.
-
-| Owner and proposed directory | Independent test | Integration dependency |
-|---|---|---|
-| Scanner · `scanner-tests/` | Compare exact record spans to the serial scanner on randomized inputs and malformed files. | Preserve the Span interface. |
-| Storage · `tables/` | Count references, scan offsets and compact sparse IDs. Compare decoded references after random renumbering. | Freeze the next buffer contract before replacing direct indexing. |
-| Curves · `curves/` | Sample partial arcs once and reverse shared samples for opposite edge uses. | Provide endpoint ownership, sample ranges and seam rules to surfaces. |
-| Surfaces · `surfaces/` | Mesh trimmed cylindrical patches from shared arcs. | Verify shared indices and chordal error with the curve producer. |
-| Validation · `bench/` | Extend the full pipeline benchmark to industrial files. | Record unsupported geometry and isolate upload, kernel and export costs. |
-
-For larger outputs replace atomic reservations with count, exclusive scan and
-emit passes over a bounded arena. Write overflow status on device. Keep parsing,
-reference resolution, edge sampling and triangle decisions on the GPU. Defer
-trimmed spline surfaces until curve and surface agents agree on parameter ranges
-and shared boundaries. Keep unsupported cases visible in benchmark coverage.

@@ -1,10 +1,12 @@
 #pragma once
 #include "general.cuh"
+#include "bands.cuh"
+#include "sphere-trim.cuh"
 
 namespace step::trim_detail {
 constexpr double Pi = 3.141592653589793;
 constexpr int Limit = 640;
-constexpr int Rings = 64;
+constexpr int Rings = 256;
 struct Scratch {
     double3 p[Limit];
     double2 uv[Limit];
@@ -39,17 +41,19 @@ __device__ inline bool is(General g, int id, Kind k) {
 }
 
 struct Chart {
+    SphereChart spherical;
     int id;
     Kind kind;
     double3 origin, x, y, z;
     double r, second;
-    __device__ bool init(General g, int surface) {
+    __device__ bool init(General g, int face, int surface) {
         id = surface;
         if (id <= 0 || id >= g.d.capacity) return false;
         kind = g.at(id).kind;
+        if (kind == Sphere) return spherical.init(g,face,id);
         if (kind == SplineSurface) return true;
         if (kind != Plane && kind != Cylinder && kind != Cone &&
-            kind != Sphere && kind != Torus) return false;
+            kind != Torus) return false;
         int frame = g.ref(id,0);
         int o = g.ref(frame,0), axis = g.ref(frame,1), u = g.ref(frame,2);
         if (!is(g,frame,Placement) || !is(g,o,Point) ||
@@ -63,22 +67,22 @@ struct Chart {
         return valid(x) && valid(origin) && (kind == Plane || r > 0 || kind == Cone);
     }
     __device__ double2 project(General g, double3 p) const {
+        if (kind == Sphere) return spherical.project(p);
         if (kind == SplineSurface) return splineUV(g,id,p);
         double3 v = sub(p,origin);
         double a = dot(v,x), b = dot(v,y), c = dot(v,z);
         if (kind == Plane) return make_double2(a,b);
         double rho = sqrt(a*a + b*b);
-        return make_double2(atan2(b,a), kind == Sphere ? atan2(c,rho) :
-            kind == Torus ? atan2(c,rho-r) : c);
+        return make_double2(atan2(b,a), kind == Torus ? atan2(c,rho-r) : c);
     }
     __device__ double3 evaluate(General g, double2 uv) const {
+        if (kind == Sphere) return spherical.evaluate(uv);
         if (kind == SplineSurface) return splineSurface(g,id,uv);
         double radius = r, h = uv.y;
         if (kind == Cone) radius += h*tan(second);
-        if (kind == Torus || kind == Sphere) {
-            double tube = kind == Torus ? second : r;
-            radius = (kind == Torus ? r : 0) + tube*cos(uv.y);
-            h = tube*sin(uv.y);
+        if (kind == Torus) {
+            radius += second*cos(uv.y);
+            h = second*sin(uv.y);
         }
         double3 radial = add(mul(x,cos(uv.x)),mul(y,sin(uv.x)));
         return add(origin, add(mul(radial,radius), mul(z,h)));
@@ -97,7 +101,7 @@ __device__ inline double2 midpoint(double2 a,double2 b) {
 __device__ inline bool equal(double2 a,double2 b) { return a.x == b.x && a.y == b.y; }
 
 __device__ inline Error appendRing(General g, const Chart& chart, Scratch& s, int bound,
-                                    bool outer, bool sense) {
+                                    bool& outer, bool sense) {
     int loop = g.ref(bound,0);
     if (!is(g,loop,Loop)) return Unsupported;
     int begin = s.n, first = 0, last = 0;
@@ -119,7 +123,7 @@ __device__ inline Error appendRing(General g, const Chart& chart, Scratch& s, in
             if (!valid(p)) return Geometry;
             double2 uv = chart.project(g,p);
             if (!isfinite(uv.x) || !isfinite(uv.y)) return Geometry;
-            if (s.n && chart.kind != Plane && chart.kind != SplineSurface) {
+            if (s.n && chart.kind != Plane && chart.kind != Sphere && chart.kind != SplineSurface) {
                 double2 ref = s.uv[s.n > begin ? s.n-1 : 0];
                 uv.x = nearAngle(uv.x,ref.x);
                 if (chart.kind == Torus) uv.y = nearAngle(uv.y,ref.y);
@@ -139,7 +143,8 @@ __device__ inline Error appendRing(General g, const Chart& chart, Scratch& s, in
     // STEP edge-loop winding is relative to the face. In UV all outer rings
     // are kept counterclockwise until the final orientation step.
     bool ccw = area > 0;
-    if ((ccw == bool(g.at(bound).sense)) != (sense == outer)) return Topology;
+    outer = (ccw == bool(g.at(bound).sense)) == sense;
+    if (!outer && is(g,bound,Outer)) return Topology;
     for (int i=begin;i<s.n;++i)
         s.next[i] = (ccw == outer) ? (i+1 == s.n ? begin : i+1) : (i == begin ? s.n-1 : i-1);
     return Ok;
@@ -165,11 +170,19 @@ __device__ inline Error bridge(Scratch& s, int hole) {
     int left = hole;
     for (int j=s.next[hole]; j!=hole; j=s.next[j])
         if (s.uv[j].x < s.uv[left].x) left = j;
+    // A previous bridge duplicates its endpoints. Attach to the copy
+    // whose incident edges contain the new segment in their interior angle.
+    int prevOuter = 0;
+    while (s.next[prevOuter]) prevOuter = s.next[prevOuter];
     int best = -1, i = 0;
     double shortest = 0;
     do {
         double dist = dist2(s.uv[i],s.uv[left]);
-        if (dist>0 && (best<0 || dist < shortest) && visible(s,s.uv[i],s.uv[left])) {
+        double2 a=s.uv[prevOuter], b=s.uv[i], c=s.uv[s.next[i]];
+        bool incoming=turn(a,b,s.uv[left])>0, outgoing=turn(b,c,s.uv[left])>0;
+        bool local=turn(a,b,c)>=0 ? incoming && outgoing : incoming || outgoing;
+        prevOuter = i;
+        if (local && dist>0 && (best<0 || dist < shortest) && visible(s,s.uv[i],s.uv[left])) {
             shortest = dist;
             best = i;
         }
@@ -190,7 +203,9 @@ __device__ inline Error bridge(Scratch& s, int hole) {
 
 __device__ inline bool ear(const Scratch& s,int a,int b,int c) {
     double2 x=s.uv[a], y=s.uv[b], z=s.uv[c];
-    if (!(turn(x,y,z) > 0)) return false;
+    // Roundoff in the surface projection must not turn a collinear run
+    // into a zero-area ear. Keep boundary samples for the adjacent faces.
+    if (!(turn(x,y,z) > 1e-12 * sqrt(dist2(x,y)*dist2(y,z)))) return false;
     for (int i=s.next[c];i!=a;i=s.next[i]) {
         double2 p=s.uv[i];
         if (equal(p,x) || equal(p,y) || equal(p,z)) continue;
@@ -230,6 +245,12 @@ __device__ inline Error refine(General g, const Chart& chart, Scratch& s) {
     double tol2 = g.d.chord*g.d.chord;
     for (int i=0; i<s.count; ++i) {
         int3 t = s.tri[i];
+        // Prefer splitting long diagonals over successively bisecting
+        // a short edge of a skinny triangle.
+        double lengths[3] = {dist2(s.uv[t.x],s.uv[t.y]),dist2(s.uv[t.y],s.uv[t.z]),
+                             dist2(s.uv[t.z],s.uv[t.x])};
+        if (lengths[1]>lengths[0] && lengths[1]>=lengths[2]) t=rotate(t);
+        else if (lengths[2]>lengths[0]) t=rotate(rotate(t));
         bool split = false;
         for (int e=0; e<3 && !split; ++e, t=rotate(t)) {
             double2 uv = midpoint(s.uv[t.x],s.uv[t.y]);
@@ -278,35 +299,109 @@ __device__ inline Error refine(General g, const Chart& chart, Scratch& s) {
     return Ok;
 }
 
+__device__ inline double3 globe(double3 o,double r,int i,int j,int n) {
+    if (i==0 || i==n) return add(o,make_double3(0,0,i ? r : -r));
+    double u=Pi*(j%(2*n))/n, v=Pi*(double(i)/n-0.5);
+    return add(o,make_double3(r*cos(v)*cos(u),r*cos(v)*sin(u),r*sin(v)));
+}
+
+// Some exporters use a single isolated vertex to bound an entire sphere.
+__device__ inline Error wholeSphere(General g,int id,int surface) {
+    int bound=g.ref(id,0), loop=g.ref(bound,0), vertex=g.ref(loop,0), p=g.ref(vertex,0);
+    int frame=g.ref(surface,0), origin=g.ref(frame,0);
+    if ((!is(g,bound,Outer) && !is(g,bound,Bound)) || !is(g,vertex,Vertex) ||
+        !is(g,p,Point) || !is(g,frame,Placement) || !is(g,origin,Point)) return Topology;
+    double3 o=g.at(origin).xyz, v=sub(g.at(p).xyz,o);
+    double r=g.at(surface).xyz.x;
+    if (!(fabs(sqrt(dot(v,v))-r)<=g.d.chord)) return Geometry;
+    double steps=ceil(Pi*0.5*sqrt(r/g.d.chord));
+    if (!(steps<=sqrt(double(g.soupCapacity))+1)) return Capacity;
+    int n=max(2,int(steps));
+    if (4LL*n*(n-1)>g.soupCapacity) return Capacity;
+    int count=4*n*(n-1), offset=atomicAdd(g.used,count);
+    if (offset<0 || offset>g.soupCapacity-count) return Capacity;
+    auto out=g.soup+3LL*offset;
+    bool forward=g.at(id).sense;
+    for (int i=0;i<n;++i) for (int j=0;j<2*n;++j) {
+        double3 a=globe(o,r,i,j,n), b=globe(o,r,i,j+1,n);
+        double3 c=globe(o,r,i+1,j+1,n), d=globe(o,r,i+1,j,n);
+        if (i) { *out++=a; *out++=forward?b:c; *out++=forward?c:b; }
+        if (i+1<n) { *out++=a; *out++=forward?c:d; *out++=forward?d:c; }
+    }
+    g.ranges[id]={offset,count};
+    return Ok;
+}
+
 __device__ inline Error face(General g, int id, Scratch& s) {
     int rings = g.at(id).count-1;
     if (rings < 1) return Topology;
     if (rings > Rings) return Capacity;
+    int surface=g.ref(id,rings);
+    if (rings==1 && is(g,surface,Sphere) && is(g,g.ref(g.ref(id,0),0),VertexLoop))
+        return wholeSphere(g,id,surface);
     Chart chart;
-    if (!chart.init(g,g.ref(id,rings))) return Unsupported;
+    if (!chart.init(g,id,surface)) return Unsupported;
+    if (chart.kind == Cylinder && rings == 2 && is(g,g.ref(id,0),Outer)
+        && is(g,g.ref(id,1),Outer)) return band(g,id,chart.id);
     int outer = -1;
-    for (int j=0; j<rings; ++j) {
-        int bound = g.ref(id,j);
-        if (is(g,bound,Outer)) {
-            if (outer >= 0) return Topology;
-            outer = j;
-        } else if (!is(g,bound,Bound)) return Unsupported;
-    }
-    if (outer < 0) outer = 0;
     bool sense = g.at(id).sense;
     s.n = s.count = 0;
     for (int j=0; j<rings; ++j) {
-        int bound = g.ref(id, j==0 ? outer : (j==outer ? 0 : j));
+        int bound = g.ref(id,j);
+        if (!is(g,bound,Outer) && !is(g,bound,Bound)) return Unsupported;
         s.ring[j] = s.n;
-        Error err = appendRing(g,chart,s,bound,j==0,sense);
+        bool outside = false;
+        Error err = appendRing(g,chart,s,bound,outside,sense);
         if (err != Ok) return err;
+        if (outside) {
+            if (outer >= 0) return Topology;
+            outer = j;
+        }
+    }
+    if (outer < 0) return Topology;
+    // FACE_BOUND lists are sets. Swap the outer ring's first vertex with
+    // slot zero so clipping can start there regardless of the record order.
+    if (outer != 0) {
+        int k=s.ring[outer];
+        double3 p=s.p[k]; s.p[k]=s.p[0]; s.p[0]=p;
+        double2 uv=s.uv[k]; s.uv[k]=s.uv[0]; s.uv[0]=uv;
+        int next=s.next[k]; s.next[k]=s.next[0]; s.next[0]=next;
+        for (int j=0;j<s.n;++j)
+            if (s.next[j]==k) s.next[j]=0;
+            else if (s.next[j]==0) s.next[j]=k;
+    }
+    // Bridge leftmost holes first so the segment to the outer boundary
+    // cannot be blocked by a still disconnected hole to the left.
+    for (int j=1;j<rings;++j) {
+        int a=s.ring[j];
+        for (int k=s.next[a]; k!=s.ring[j]; k=s.next[k])
+            if (s.uv[k].x<s.uv[a].x) a=k;
+        int pos=j;
+        while (pos>1 && s.uv[s.ring[pos-1]].x>s.uv[a].x) {
+            s.ring[pos]=s.ring[pos-1]; --pos;
+        }
+        s.ring[pos]=a;
     }
     for (int j=1;j<rings;++j) {
         Error err = bridge(s,s.ring[j]);
         if (err != Ok) return err;
     }
-    Error err = clip(s);
-    if (err != Ok) return err;
+    Error err = Ok;
+    // A circular cap's rim is coplanar. Ears between rim points can
+    // fold across a great circle when lifted back onto the sphere.
+    int loop=g.ref(g.ref(id,0),0);
+    if (chart.kind==Sphere && rings==1 && g.at(loop).count==1 &&
+        is(g,g.ref(g.ref(g.ref(loop,0),0),2),Circle)) {
+        if (s.n==Limit) return Capacity;
+        int center=s.n++;
+        s.uv[center]=make_double2(0,0);
+        s.p[center]=chart.evaluate(g,s.uv[center]);
+        for (int j=0;j<center;++j)
+            s.tri[s.count++]=make_int3(center,j,s.next[j]);
+    } else {
+        err = clip(s);
+        if (err != Ok) return err;
+    }
     if (chart.kind != Plane) {
         err = refine(g,chart,s);
         if (err != Ok) return err;
@@ -336,7 +431,10 @@ __global__ void run(General g) {
         int id = g.ids[i];
         if (!is(g,id,Face)) continue;
         Error error = face(g,id,s);
-        if (error != Ok) return fail(g.d,error);
+        if (error != Ok) {
+            if (atomicCAS(&g.d.result->error,0,int(error)) == 0) g.d.result->faultFace=id;
+            return;
+        }
     }
 }
 }

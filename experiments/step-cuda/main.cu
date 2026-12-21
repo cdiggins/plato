@@ -4,11 +4,13 @@
 #include "mesh.cuh"
 #include "cylinder.cuh"
 #include "sphere.cuh"
+#include "pipeline.cuh"
 #include <chrono>
 #include <cmath>
 #include <algorithm>
 #include <fstream>
 #include <iomanip>
+#include <memory>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -31,7 +33,35 @@ template<class T> struct Buffer {
     Buffer& operator=(const Buffer&) = delete;
 };
 
-void enqueue(step::Device d, bool serial) {
+struct Workspace {
+    Buffer<step::Span> raw;
+    Buffer<int> refs, ids, used, assembly, table, mapping;
+    Buffer<double3> soup, output;
+    Buffer<step::FaceRange> ranges;
+    Workspace(int cap, int bytes, int mesh)
+        : raw(cap), refs(bytes), ids(cap), used(1), assembly(12*cap), table(2*mesh),
+          mapping(mesh), soup(mesh), output(mesh), ranges(cap) {}
+
+    void run(step::Device d) {
+        using namespace step;
+        General g{d,raw.data,refs.data,ids.data,soup.data,used.data,ranges.data,
+                  d.meshCapacity/3,assembly.data};
+        check(cudaMemsetAsync(used.data,0,sizeof(int)));
+        check(cudaMemsetAsync(assembly.data,0,12*d.capacity*sizeof(int)));
+        check(cudaMemsetAsync(ranges.data,0,d.capacity*sizeof(FaceRange)));
+        check(cudaMemsetAsync(table.data,0,2*d.meshCapacity*sizeof(int)));
+        int blocks = (d.capacity+127)/128;
+        decode::records<<<blocks,128>>>(g);
+        decode::resolve<<<blocks,128>>>(g);
+        launchSplineCache(g);
+        launchTrim(g);
+        launchAssembly(g);
+        weld::assign<<<(d.meshCapacity+127)/128,128>>>(d,table.data,mapping.data,output.data);
+        weld::finish<<<(d.meshCapacity/3+127)/128,128>>>(d,mapping.data);
+    }
+};
+
+void enqueue(step::Device d, bool serial, Workspace* general) {
     check(cudaMemsetAsync(d.result, 0, sizeof(step::Result)));
     check(cudaMemsetAsync(d.entities, 0, d.capacity * sizeof(step::Entity)));
     for (auto p : {d.claimed, d.active, d.vertexIndex})
@@ -39,6 +69,11 @@ void enqueue(step::Device d, bool serial) {
     if (serial) step::launchSerialScan(d);
     else step::launchScan(d);
     check(cudaPeekAtLastError());
+    if (general) {
+        general->run(d);
+        check(cudaPeekAtLastError());
+        return;
+    }
     step::launchParse(d);
     check(cudaPeekAtLastError());
     step::launchMesh(d);
@@ -57,7 +92,7 @@ int positive(const char* arg, int maximum) {
 
 int main(int argc, char** argv) try {
     if (argc < 2 || argc > 6) {
-        std::cerr << "usage: step-cuda input.stp [capacity [iterations [chord [parallel|serial]]]] > mesh.obj\n";
+        std::cerr << "usage: step-cuda input.stp [capacity [iterations [chord [parallel|serial|general]]]] > mesh.obj\n";
         return 1;
     }
     std::ifstream input(argv[1], std::ios::binary | std::ios::ate);
@@ -77,8 +112,11 @@ int main(int argc, char** argv) try {
             throw std::runtime_error("expected a finite positive chord tolerance");
     }
     std::string scanner = argc > 5 ? argv[5] : "parallel";
-    if (scanner != "serial" && scanner != "parallel") throw std::runtime_error("invalid scanner");
-    int meshCap = std::max(cap, 65536);
+    bool general = scanner == "general";
+    if (!general && scanner != "serial" && scanner != "parallel") throw std::runtime_error("invalid mode");
+    int meshCap = general ? std::max(196608, 6*cap) : std::max(cap, 65536);
+    std::unique_ptr<Workspace> work;
+    if (general) work = std::make_unique<Workspace>(cap,n,meshCap);
     Buffer<int> scratch(64 * ((n + 127) / 128));
     Buffer<char> text(n);
     Buffer<step::Span> spans(cap);
@@ -98,20 +136,23 @@ int main(int argc, char** argv) try {
     for (int i = iterations > 1 ? 0 : 1; i <= iterations; ++i) {
         auto start = Clock::now();
         check(cudaMemcpy(text.data, bytes.data(), n, cudaMemcpyHostToDevice));
-        enqueue(d, scanner == "serial");
+        enqueue(d, scanner == "serial", work.get());
         check(cudaMemcpy(&r, result.data, sizeof(r), cudaMemcpyDeviceToHost));
         if (r.error) {
             const char* names[] = {"ok", "syntax", "capacity", "duplicate", "missing",
                                    "unsupported", "topology", "geometry"};
             std::cerr << "STEP rejected: " << (r.error > 0 && r.error <= step::Geometry
-                ? names[r.error] : "unknown") << '\n';
+                ? names[r.error] : "unknown");
+            if (r.faultFace) std::cerr << " face #" << r.faultFace;
+            std::cerr << '\n';
             return 2;
         }
         if (r.vertices <= 0 || r.vertices > meshCap || r.triangles <= 0 || r.triangles > 2*meshCap)
             throw std::runtime_error("invalid GPU output counts");
         points.resize(r.vertices);
         triangles.resize(r.triangles);
-        check(cudaMemcpy(points.data(), positions.data, r.vertices * sizeof(double3), cudaMemcpyDeviceToHost));
+        check(cudaMemcpy(points.data(), general ? work->output.data : positions.data,
+                         r.vertices * sizeof(double3), cudaMemcpyDeviceToHost));
         check(cudaMemcpy(triangles.data(), indices.data, r.triangles * sizeof(int3), cudaMemcpyDeviceToHost));
         auto ms = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
         if (i) std::cerr << "pipeline_ms=" << std::setprecision(9) << ms << '\n';

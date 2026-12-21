@@ -141,6 +141,30 @@ def main(fixtures):
         hole = [[(0,0), (6,0), (6,5), (0,5)], [(2,1), (2,3), (4,3), (4,1)]]
         patch(run("concave", planar(concave)), concave, 14)
         patch(run("hole", planar(hole)), hole, 26)
+        implicit = planar(hole[::-1]).replace("FACE_OUTER_BOUND(", "FACE_BOUND(")
+        patch(run("hole-first", implicit), hole, 26)
+        several = [[(0,0),(12,0),(12,12),(0,12)]] + [
+            [(x,y),(x,y+1),(x+1,y+1),(x+1,y)] for x in (1,4,8) for y in (1,5,9)]
+        patch(run("grid", planar(several)), several, 135)
+        ball = (fixtures / "unit-sphere.stp").read_text(encoding="ascii")
+        whole = ball.replace("EDGE_LOOP('',(#13,#14))", "VERTEX_LOOP('',#10)")
+        gpu.analytic(run("vertex-sphere", whole), "sphere", .05)
+        cap = ball.replace("(0.,0.,-1.)", "(1.,0.,0.)").replace("CIRCLE('',#8", "CIRCLE('',#7")
+        cap = cap.replace("#10,#11,#9", "#10,#10,#9").replace("(#13,#14)", "(#13)")
+        cap = cap.replace("CLOSED_SHELL", "OPEN_SHELL").replace(
+            "MANIFOLD_SOLID_BREP('sphere',#19)", "SHELL_BASED_SURFACE_MODEL('',(#19))")
+        points, faces = gpu.unpack(run("hemisphere", cap))
+        assert max(p[2] for p in points) > .94
+        assert all(p[2] >= -1e-10 and abs(gpu.dot(p,p)-1)<1e-9 for p in points)
+        assert all(gpu.dot(points[a],gpu.cross(points[b],points[c]))>0 for a,b,c in faces)
+        band = (fixtures / "unit-cylinder.stp").read_text(encoding="ascii")
+        band = band.replace("#35=EDGE_LOOP('',(#31,#32,#33,#34));",
+                            "#35=EDGE_LOOP('',(#31));\n#40=EDGE_LOOP('',(#33));\n"
+                            "#41=FACE_OUTER_BOUND('',#40,.T.);").replace("(#36),#30", "(#36,#41),#30")
+        gpu.analytic(run("cylinder-band", band), "cylinder", .05)
+        meters = band.replace("SI_UNIT(.MILLI.,.METRE.)", "SI_UNIT($,.METRE.)")
+        gpu.analytic(run("meter-band", meters), "cylinder", .00005,
+                     lambda p: tuple(x/1000 for x in p))
         run("bad-placement", text.replace("#144,#105,#101", "#144,#105,#105"), "geometry")
         run("missing-placement", text.replace("#127,#146", "#127,#999"), "missing")
         run("bad-usage", text.replace("#150,#139,$", "#139,#139,$"), "topology")

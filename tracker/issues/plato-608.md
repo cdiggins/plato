@@ -20,6 +20,6 @@ Measure actual coverage on the complete u-blox corpus, including every failure.
 
 ## Done means
 
-- [ ] Support trimmed faces and B-spline curves and surfaces with GPU tests.
-- [ ] Expand placed assemblies and verify transformed geometry on hardware.
-- [ ] Attempt all 88 inputs on CUDA and native C++ and record timing, supported scope, quality and failures.
+- [x] Support trimmed faces and B-spline curves and surfaces with GPU tests.
+- [x] Expand placed assemblies and verify transformed geometry on hardware.
+- [x] Attempt all 88 inputs on CUDA and native C++ and record timing, supported scope, quality and failures.

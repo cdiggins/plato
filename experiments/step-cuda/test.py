@@ -16,7 +16,7 @@ FIXTURES = ROOT.parent / "plato-brep/tests/Ara3D.Step.Mesher.Tests/fixtures"
 def run(path, *args, error=None):
     r = subprocess.run([EXE, path, *map(str, args)], capture_output=True, text=True, timeout=30)
     if error:
-        if r.returncode != 2 or r.stdout or r.stderr.strip() != "STEP rejected: " + error:
+        if r.returncode != 2 or r.stdout or r.stderr.strip().split(" face #")[0] != "STEP rejected: " + error:
             raise AssertionError((path, error, r.returncode, r.stderr, r.stdout))
     elif r.returncode:
         raise AssertionError((path, r.returncode, r.stderr))
