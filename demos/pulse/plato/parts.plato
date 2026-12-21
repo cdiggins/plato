@@ -1,0 +1,98 @@
+// A modifier is an endomorphism of Part. Painters only see the final look.
+// The stable input region is separate from the animated drawing bounds.
+type LookUI {
+    Box: Region; Theme: PulseTheme; Local: Channel; Time: Number;
+    Caption: String; Radius: Number; Emphasis: Number;
+}
+type Part {
+    Hit: Region; Input: BindingUI; Look: LookUI;
+    Paint: Function1<LookUI, Layer>;
+}
+type Modifier { Apply: Function1<Part, Part>; }
+
+library PulsePartsAlgebra
+{
+    DressUI(p: Part, m: Modifier): Part => m.Apply(p);
+    PlainUI(_: PulseTheme): Modifier => Modifier(p => p);
+    ThenStyleUI(a: Modifier, b: Modifier): Modifier => Modifier(p => b.Apply(a.Apply(p)));
+
+    // Replace the painter or wrap it. Adornments receive the same final
+    // theme, bounds and channels as the face, even if attached before styling.
+    PaintWithUI(p: Part, draw: Function1<LookUI, Layer>): Part
+        => Part(p.Hit, p.Input, p.Look, draw);
+    AdornUI(p: Part, draw: Function1<LookUI, Layer>): Part
+        => p.PaintWithUI(l => p.Paint(l).Over(draw(l)));
+    BehindUI(p: Part, draw: Function1<LookUI, Layer>): Part
+        => p.PaintWithUI(l => draw(l).Over(p.Paint(l)));
+    StyledUI(p: Part, look: LookUI): Part => Part(p.Hit, p.Input, look, p.Paint);
+    BoundUI(p: Part, input: BindingUI): Part => Part(p.Hit, input, p.Look, p.Paint);
+    OnClickUI(p: Part, b: BehaviorUI): Part
+        => p.BoundUI(BindingUI(p.Input.Key, p.Input.Click.ThenUI(b), p.Input.Drag));
+    OnDragUI(p: Part, b: BehaviorUI): Part
+        => p.BoundUI(BindingUI(p.Input.Key, p.Input.Click, p.Input.Drag.ThenUI(b)));
+
+    // Lift independent contributions into the same modifier algebra.
+    ClickingUI(b: BehaviorUI): Modifier => Modifier(p => p.OnClickUI(b));
+    DraggingUI(b: BehaviorUI): Modifier => Modifier(p => p.OnDragUI(b));
+    AdornmentUI(_: PulseTheme, draw: Function1<LookUI, Layer>): Modifier
+        => Modifier(p => p.AdornUI(draw));
+    EffectUI(_: PulseTheme, effect: Function1<Layer, Layer>): Modifier
+        => Modifier(p => p.PaintWithUI(l => effect(p.Paint(l))));
+
+    RenderUI(p: Part): Layer
+        => p.Paint(p.Look).Over(p.Hit.Surface(0.0, 0, 0.0, p.Input));
+
+    FaceUI(l: LookUI): Layer
+    {
+        var t = l.Theme;
+        var fill = t.Button.BlendRGBUI(t.Accent, l.Emphasis);
+        var ink = t.Text.BlendRGBUI(t.OnAccent, l.Emphasis);
+        return l.Box.BoxUI(l.Radius, fill)
+            .Over(l.Box.Surface(l.Radius, t.White, l.Local.Hover * 0.12, l.Box.InertUI))
+            .Over(l.Box.CenterUI(16.0, ink, l.Caption));
+    }
+
+    // A caller can supply its own clock and channel storage.
+    PartFromUI(r: Region, key: Integer, caption: String, t: PulseTheme, local: Channel, time: Number): Part
+        => Part(r, key.ListenUI(key.NoActionUI),
+            LookUI(r, t, local, time, caption, 10.0, 0.0), l => l.FaceUI);
+
+    PartUI(s: PanelState, r: Region, key: Integer, caption: String): Part
+        => r.PartFromUI(key, caption, s.ThemeUI, s.Slots[key], s.Clock);
+
+    // Style operations are independent. Later writes to the same property win.
+    RestyleUI(l: LookUI, radius: Number, emphasis: Number): LookUI
+        => LookUI(l.Box, l.Theme, l.Local, l.Time, l.Caption, radius, emphasis);
+    RoundedUI(_: PulseTheme, radius: Number): Modifier
+        => Modifier(p => p.StyledUI(p.Look.RestyleUI(radius, p.Look.Emphasis)));
+    AccentUI(_: PulseTheme): Modifier
+        => Modifier(p => p.StyledUI(p.Look.RestyleUI(p.Look.Radius, 1.0)));
+    ActiveUI(_: PulseTheme): Modifier
+        => Modifier(p => p.StyledUI(p.Look.RestyleUI(p.Look.Radius, p.Look.Local.Level)));
+    RethemeUI(l: LookUI, t: PulseTheme): LookUI
+        => LookUI(l.Box, t, l.Local, l.Time, l.Caption, l.Radius, l.Emphasis);
+    LocalThemeUI(_: PulseTheme, t: PulseTheme): Modifier
+        => Modifier(p => p.StyledUI(p.Look.RethemeUI(t)));
+
+    // Animation is a sampled function of the local channels and clock.
+    MoveUI(l: LookUI, dy: Number): LookUI
+        => LookUI(Region(l.Box.X, l.Box.Y + dy, l.Box.W, l.Box.H),
+            l.Theme, l.Local, l.Time, l.Caption, l.Radius, l.Emphasis);
+    MotionUI(_: PulseTheme, sample: Function1<LookUI, Number>): Modifier
+        => Modifier(p => p.StyledUI(p.Look.MoveUI(sample(p.Look))));
+    LiftUI(t: PulseTheme, amount: Number): Modifier
+        => t.MotionUI(l => l.Local.Press * 3.0 - l.Local.Hover * amount);
+    PulseUI(t: PulseTheme): Modifier
+        => t.MotionUI(l => (l.Time * 4.0).Sin * (1.0 + l.Local.Level * 3.0));
+
+    GlowUI(l: LookUI, d: Number): Layer
+        => Region(l.Box.X - d, l.Box.Y - d, l.Box.W + d * 2.0, l.Box.H + d * 2.0)
+            .Surface(l.Radius + d, l.Theme.Accent,
+                0.035 + 0.06 * l.Local.Hover + 0.09 * l.Local.Level, l.Box.InertUI);
+    HaloUI(_: PulseTheme): Modifier
+        => Modifier(p => p.BehindUI(l => l.GlowUI(9.0).Over(l.GlowUI(5.0)).Over(l.GlowUI(2.0))));
+    BadgeUI(_: PulseTheme): Modifier
+        => Modifier(p => p.AdornUI(l => DotUI(l.Box.X + l.Box.W - 5.0, l.Box.Y + 2.0, 9.0, l.Theme.Stage)
+            .Over(DotUI(l.Box.X + l.Box.W - 5.0, l.Box.Y + 2.0, 6.0,
+                l.Theme.Muted.BlendRGBUI(l.Theme.Mint, l.Local.Level)))));
+}

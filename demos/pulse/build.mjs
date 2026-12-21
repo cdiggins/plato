@@ -14,6 +14,5 @@ writeFileSync('index.html',`<!doctype html>
 body{margin:0;background:#0e101a;display:grid;place-items:center;min-height:100dvh}
 canvas{width:min(100vw,162.16dvh,1500px);aspect-ratio:1200/740;touch-action:none}
 </style>
-<canvas aria-label="Pulse. Six interactive Plato motion studies."></canvas>
+<canvas aria-label="Pulse. Seven interactive Plato motion studies."></canvas>
 <script>${result.outputFiles[0].text}</script></html>`);
-
