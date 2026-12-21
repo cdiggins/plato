@@ -28,20 +28,33 @@ __global__ void selectShell(Device d) {
     if (!solid) return;
     const auto* shell = get(d, solid->refs[0], Shell, -1);
     if (!shell) return;
-    if (shell->count < 4) return fail(d, Topology);
+    Kind shape = Plane;
     for (int i = 0; i < shell->count; ++i) {
         int face = shell->refs[i];
-        if (!get(d, face, Face, 2)) return;
+        auto f = get(d, face, Face, 2);
+        if (!f) return;
+        // The reference pass already verified the ID range and presence.
+        Kind surface = d.entities[f->refs[1]].kind;
+        if (surface == Sphere || surface == Cylinder) {
+            if (shape != Plane) return fail(d, Unsupported);
+            shape = surface;
+        } else if (surface != Plane) return fail(d, Unsupported);
         if (d.active[face]) return fail(d, Topology);
         d.active[face] = 1;
     }
+    if (shape == Plane && shell->count < 4) return fail(d, Topology);
+    if ((shape == Sphere && shell->count != 1) ||
+        (shape == Cylinder && shell->count != 3)) return fail(d, Unsupported);
     d.result->faces = shell->count;
+    d.result->shape = shape;
+    d.result->shell = solid->refs[0];
 }
 
 __global__ void markVertices(Device d) {
     const int id = blockIdx.x * blockDim.x + threadIdx.x;
     if (id >= d.capacity || stopped(d)) return;
     if (!d.result->solids) return fail(d, Unsupported);
+    if (d.result->shape != Plane) return;
     const auto& face = d.entities[id];
     if (face.kind != Face || !d.active[id]) return;
     const auto* bound = get(d, face.refs[0], Bound, 1);
@@ -72,7 +85,7 @@ __global__ void markVertices(Device d) {
 
 __global__ void compactVertices(Device d) {
     const int id = blockIdx.x * blockDim.x + threadIdx.x;
-    if (id >= d.capacity || stopped(d) || d.entities[id].kind != Vertex || !d.active[id]) return;
+    if (id >= d.capacity || d.result->shape != Plane || d.entities[id].kind != Vertex || !d.active[id] || stopped(d)) return;
     const auto* point = get(d, d.entities[id].refs[0], Point, 0);
     if (!point) return;
     int index = atomicAdd(&d.result->vertices, 1);
@@ -96,7 +109,7 @@ constexpr int Reverse = 1 << 16;
 
 __global__ void triangulate(Device d) {
     const int id = blockIdx.x * blockDim.x + threadIdx.x;
-    if (id >= d.capacity || stopped(d) || d.entities[id].kind != Face || !d.active[id]) return;
+    if (id >= d.capacity || d.result->shape != Plane || d.entities[id].kind != Face || !d.active[id] || stopped(d)) return;
     const auto& face = d.entities[id];
     const auto* plane = get(d, face.refs[1], Plane, 1);
     if (!plane) return;
@@ -142,7 +155,7 @@ __global__ void triangulate(Device d) {
 
 __global__ void checkEdges(Device d) {
     const int id = blockIdx.x * blockDim.x + threadIdx.x;
-    if (id >= d.capacity || stopped(d) || d.entities[id].kind != Edge) return;
+    if (id >= d.capacity || d.result->shape != Plane || d.entities[id].kind != Edge || stopped(d)) return;
     if (d.active[id] && d.active[id] != 1 + Reverse) fail(d, Topology);
 }
 }

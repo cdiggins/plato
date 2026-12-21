@@ -10,7 +10,7 @@ if not exist "%OUT%" mkdir "%OUT%" || exit /b 1
 pushd "%OUT%" || exit /b 1
 set "TEMP=%CD%"
 set "TMP=%CD%"
-"%CUDA_PATH%\bin\nvcc.exe" -std=c++17 -arch=%CUDA_ARCH% -O3 -lineinfo "%~dp0main.cu" -o step-cuda.exe
+"%CUDA_PATH%\bin\nvcc.exe" -std=c++17 -arch=%CUDA_ARCH% -Xcompiler=/Zc:preprocessor -O3 -lineinfo "%~dp0main.cu" -o step-cuda.exe
 set "RC=%ERRORLEVEL%"
 popd
 exit /b %RC%

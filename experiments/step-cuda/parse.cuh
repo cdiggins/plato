@@ -111,6 +111,9 @@ struct Reader {
     }
 
     __device__ Kind kind() {
+        if (literal("CYLINDRICAL_SURFACE")) return Cylinder;
+        if (literal("SPHERICAL_SURFACE")) return Sphere;
+        if (literal("CIRCLE")) return Circle;
         if (literal("CARTESIAN_POINT")) return Point;
         if (literal("DIRECTION")) return Direction;
         if (literal("VECTOR")) return Vector;
@@ -166,6 +169,8 @@ struct Reader {
     __device__ bool args(Entity& e) {
         double magnitude;
         switch (e.kind) {
+        case Cylinder: case Sphere: case Circle:
+            return ref(e) && take(',') && number(e.xyz.x) && e.xyz.x > 0;
         case Point: case Direction:
             return take('(') && number(e.xyz.x) && take(',') && number(e.xyz.y)
                 && take(',') && number(e.xyz.z) && take(')');

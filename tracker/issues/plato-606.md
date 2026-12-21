@@ -20,6 +20,6 @@ to usable triangles, accounting for transfers, quality and scope differences.
 
 ## Done means
 
-- [ ] Scan records in parallel with lexical state propagated across chunk boundaries.
-- [ ] Mesh closed cylinders and full spheres, verifying seams, orientation and chord bounds.
-- [ ] Compare the complete pipeline with the native Plato C++ mesher and publish reproducible results.
+- [x] Scan records in parallel with lexical state propagated across chunk boundaries.
+- [x] Mesh closed cylinders and full spheres, verifying seams, orientation and chord bounds.
+- [x] Compare the complete pipeline with the native Plato C++ mesher and publish reproducible results.
