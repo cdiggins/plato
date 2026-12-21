@@ -2,7 +2,7 @@
 id: plato-609
 title: Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark
 type: problem
-status: idea
+status: in-progress
 priority: "?"
 effort: "?"
 risk: "?"

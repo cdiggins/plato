@@ -29,6 +29,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
+| [plato-609](issues/plato-609.md) | Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
@@ -212,4 +213,3 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
 | [plato-604](issues/plato-604.md) | Run a Plato bytecode interpreter as a WebGPU compute shader | idea | ? | ? | ? | plato | idea |  |
 | [plato-607](issues/plato-607.md) | Investigate the native STEP sphere radial error above the requested chord tolerance | problem | ? | ? | ? | plato | idea |  |
-| [plato-609](issues/plato-609.md) | Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark | problem | ? | ? | ? | plato | idea |  |
