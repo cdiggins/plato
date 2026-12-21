@@ -31,6 +31,8 @@ defines scheduling and runtime contracts.
 
 Maintained, descriptive, superseded by editing rather than by writing a successor.
 
+- [Pulse UI design and composition](reference/pulse.md) — how Plato combines drawing, input, animation and local state on a WebGPU canvas.
+
 - [`repository-organization.md`](repository-organization.md) — responsibility groups, file and folder documentation, and safe relocation checks.
 
 - [`plato-for-agents.md`](plato-for-agents.md) — operations and codegen; the orientation doc.

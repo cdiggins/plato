@@ -15,4 +15,4 @@ links: [docs/reference/pulse.md]
 
 ## Done means
 
-- [ ] Publish a linked guide explaining the implementation, algebra, tradeoffs and proposed extensions with checked examples.
+- [x] Publish a linked guide explaining the implementation, algebra, tradeoffs and proposed extensions with checked examples.
