@@ -2,14 +2,16 @@ library PulseGallery
 {
     TabName(i: Integer): String
         => i == 1 ? "Waves" : i == 2 ? "Sequencer" : i == 3 ? "Levels"
-         : i == 4 ? "Orbits" : i == 5 ? "Ripple" : i == 6 ? "Pendulums" : "Parts";
+         : i == 4 ? "Orbits" : i == 5 ? "Ripple" : i == 6 ? "Swings" : i == 7 ? "Parts" : i == 8 ? "Effects" : "Tracks";
 
     HeadingUI(i: Integer): String
         => i == 1 ? "Wave interference" : i == 2 ? "Step sequencer" : i == 3 ? "Level meters"
-         : i == 4 ? "Orbital trails" : i == 5 ? "Ripple field" : i == 6 ? "Pendulum array" : "Composition lab";
+         : i == 4 ? "Orbital trails" : i == 5 ? "Ripple field" : i == 6 ? "Pendulum array" : i == 7 ? "Composition lab"
+         : i == 8 ? "Modifier playground" : "Typed tracks";
 
     ParamUI(page: Integer, i: Integer): String
-        => page == 2 ? (i == 0 ? "Kick" : i == 1 ? "Snare" : i == 2 ? "Hi-hat" : "Clap")
+        => page == 8 ? (i == 0 ? "Tint strength" : i == 1 ? "Spring lift" : i == 2 ? "Speed" : "Growth")
+         : page == 2 ? (i == 0 ? "Kick" : i == 1 ? "Snare" : i == 2 ? "Hi-hat" : "Clap")
          : i == 2 ? "Speed"
          : page == 4 ? (i == 0 ? "Radius" : i == 1 ? "Trail length" : "Spread")
          : page == 5 ? (i == 0 ? "Dot size" : i == 1 ? "Frequency" : "Skew")
@@ -23,14 +25,18 @@ library PulseGallery
     TopUI(s: PanelState): Layer
     {
         var t = s.ThemeUI;
-        var tabs = Region(40.0, 38.0, 1120.0, 44.0).AlignUI(UISize(826.0, 44.0), 1.0, 0.5);
+        var tabs = Region(40.0, 38.0, 1120.0, 44.0).AlignUI(UISize(896.0, 44.0), 1.0, 0.5);
         return StackUI(MapRange(5, i => Region(42.0 + i.ToNumber * 8.0, 55.0 - (i.ToNumber * 1.4).Sin.Abs * 12.0,
             5.0, 10.0 + (i.ToNumber * 1.4).Sin.Abs * 24.0).BoxUI(3.0, t.Accent)))
             .Over(LabelUI(94.0, 58.0, 31.0, t.White, "Pulse"))
             .Over(LabelUI(196.0, 61.0, 14.0, t.Muted, "PLATO UI"))
-            .Over(StackUI(MapRange(7, i => s.Choice(tabs.Cell(i, 7, 8.0),
+            .Over(StackUI(MapRange(9, i => s.Choice(tabs.Cell(i, 9, 5.0),
                 s.Keys.NavigateUI(i + 1), (i + 1).TabName, s.Page == i + 1))));
     }
+
+    PaletteButtonUI(s: PanelState, palette: Region): Layer
+        => s.Choice(palette, s.Keys.Palette.ToggleUI,
+            s.Slots[s.Keys.Palette].Target > 0.5 ? "◉  Reef" : "◉  Dusk", false);
 
     InspectorUI(s: PanelState, panel: Region): Layer
     {
@@ -42,12 +48,12 @@ library PulseGallery
             i == 0 ? 46.0 : i == 2 ? faders.Size.H + 34.0 : i == 4 ? 70.0 : 1.0)), 0.0, 0.0);
         var frame = inner.AlignUI(rows.Size, 0.5, 0.0);
         var palette = frame.ChildUI(rows, 0).AlignUI(UISize(100.0, 34.0), 1.0, 0.0);
-        var reef = s.Slots[s.Keys.Palette].Target > 0.5;
+
         var body = frame.ChildUI(rows, 2).InsetUI(0.0, 4.0).AlignUI(faders.Size, 0.5, 1.0);
         var toggle = frame.ChildUI(rows, 4).InsetUI(0.0, 6.0).AlignUI(UISize(56.0, 30.0), 1.0, 1.0);
         return panel.BoxUI(21.0, t.Panel)
             .Over(LabelUI(frame.X, frame.Y + 14.0, 22.0, t.White, "Parameters"))
-            .Over(s.Choice(palette, s.Keys.Palette.ToggleUI, reef ? "◉  Reef" : "◉  Dusk", false))
+            .Over(s.PaletteButtonUI(palette))
             .Over(frame.ChildUI(rows, 1).BoxUI(0.0, t.Track))
             .Over(StackUI(MapRange(4, i => s.FaderPartUI(body.ChildUI(faders, i),
                 s.Keys.ParameterKey(i), s.Page.ParamUI(i), i).RenderUI)))
@@ -62,9 +68,9 @@ library PulseGallery
         var parts = HStackUI(MapRange(3, i => UISize(i == 1 ? 52.0 : 38.0, 36.0)), 2.0, 0.5);
         var row = header.AlignUI(parts.Size, 0.0, 0.5);
         return LabelUI(row.X - 47.0, row.Y + row.H * 0.5, 14.0, t.Muted, "BPM")
-            .Over(s.Choice(row.ChildUI(parts, 0), s.Keys.Slower.NudgeUI(s.Keys.Tempo, -0.05), "−", false))
+            .Over(s.Choice(row.ChildUI(parts, 0), s.Keys.Slower.NudgeUI(s.Keys.Tempo, -0.05).RepeatingUI, "−", false))
             .Over(row.ChildUI(parts, 1).Readout((60.5 + s.Slots[s.Keys.Tempo].Target * 120.0).ToInteger, t.White))
-            .Over(s.Choice(row.ChildUI(parts, 2), s.Keys.Faster.NudgeUI(s.Keys.Tempo, 0.05), "+", false));
+            .Over(s.Choice(row.ChildUI(parts, 2), s.Keys.Faster.NudgeUI(s.Keys.Tempo, 0.05).RepeatingUI, "+", false));
     }
 
     TransportUI(s: PanelState, bar: Region, paused: Boolean): Layer
@@ -87,10 +93,14 @@ library PulseGallery
         var panels = HStackUI(MapRange(2, i => UISize(i == 0 ? 780.0 : 320.0, 552.0)), 20.0, 0.0);
         var main = Region(0.0, 118.0, 1200.0, 552.0).AlignUI(panels.Size, 0.5, 0.0);
         var stage = main.ChildUI(panels, 0);
+        if (s.Page == 9)
+        {
+            return s.TopUI.Over(s.TracksUI(stage, main.ChildUI(panels, 1)));
+        }
         var inner = stage.InsetUI(38.0, 34.0);
         var bar = inner.AlignUI(UISize(inner.W, 44.0), 0.0, 1.0);
         var header = stage.AlignUI(UISize(stage.W * 0.5, 88.0), 1.0, 0.0);
-        var scene = s.Page == 7 ? s.LabUI : s.Page == 2 ? s.Exhibit.Over(s.TempoUI(header)) : s.Exhibit;
+        var scene = s.Page == 8 ? s.PlaygroundUI : s.Page == 7 ? s.LabUI : s.Page == 2 ? s.Exhibit.Over(s.TempoUI(header)) : s.Exhibit;
         return s.TopUI
             .Over(stage.BoxUI(21.0, t.Stage))
             .Over(LabelUI(inner.X, 162.0, 23.0, t.White, s.Page.HeadingUI))
@@ -100,7 +110,7 @@ library PulseGallery
             .Over(scene)
             .Over(s.TransportUI(bar, paused))
             .Over(s.InspectorUI(main.ChildUI(panels, 1)))
-            .Over(LabelUI(42.0, 710.0, 15.0, t.Muted, s.Page == 7
+            .Over(LabelUI(42.0, 710.0, 15.0, t.Muted, s.Page == 8 ? s.PlayHintUI : s.Page == 7
                 ? "Click each button to toggle its own state. The Reef button also charges the meter."
                 : s.Page == 2
                 ? "Tap pads to edit the visual rhythm. Each row has its own intensity."

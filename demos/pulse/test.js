@@ -1,3 +1,7 @@
+import './tracks-test.js';
+import './playground-test.js';
+import './typed-test.js';
+import './motion-test.js';
 import { Region, UISize, UIEvent, Channel, InteractionUI } from '../../.temp/pulse/plato.g.ts';
 import assert from 'node:assert/strict';
 
@@ -38,7 +42,7 @@ assert.equal(slot(keys.ParameterKey(0)).Target,0.68);
 assert.equal(slot(keys.Grid).Target,1);
 
 for (let page=1; page<=7; page++) {
-    click(389+(page-1)*119,60);
+    click(314+(page-1)*100,60);
     assert.equal(state.Page,page);
     if (page === 2) {
         click(540,160);
@@ -63,7 +67,7 @@ for (let page=1; page<=7; page++) {
             const bottom = m.Kind === 3 ? H : Y+H;
             assert.ok(X >= 0 && Y >= 0 && right <= 1200 && bottom <= 740);
         }
-        assert.equal(seen.size,page === 2 ? 84 : page === 7 ? 21 : 18);
+        assert.equal(seen.size,page === 2 ? 86 : page === 7 ? 23 : 20);
     }
 }
 assert.equal(slot(keys.PadKey(0)).Target,1,'pad pattern survives navigation');
@@ -169,8 +173,8 @@ assert.equal(draw(dusk.EffectUI(layer=>layer.Over(empty))),draw(dusk.PlainUI()))
 assert.equal(marks(part.DressUI(dusk.BadgeUI()).RenderUI()).at(-1).Bounds,box);
 
 // A minimal caller supplies a clock and three slots. No gallery model is used.
-const bank = (3).MapRange(()=>new Channel(0,0,0,0));
-let frame = new InteractionUI(1,5,0,0,-1,-1,bank);
+const bank = (3).MapRange(()=>new Channel(0,0,0,0,(0).IdleMotionUI()));
+let frame = new InteractionUI(1,5,0,0,-1,-1,bank,0);
 function bare(id) {
     return box.PartFromUI(id,'Independent',dusk,bank.At(id),5)
         .DressUI(dusk.AdornmentUI(l=>l.Box.BoxUI(4,dusk.Mint)))
@@ -181,4 +185,4 @@ frame = frame.RouteUI(overlapping,40,35,1,0).RouteUI(overlapping,40,35,2,0.02);
 assert.equal(frame.Slots.At(1).Target,0);
 assert.equal(frame.Slots.At(2).Target,1);
 assert.equal(frame.Time,5);
-console.log('Seven views, input, layout, local state, palette and composition checks passed.');
+console.log('Nine views, input, layout, local state, palette and composition checks passed.');

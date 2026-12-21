@@ -1,0 +1,54 @@
+// The order is a view concern. Each identity travels with its typed state.
+// Supplying an unknown key, duplicate key or invalid position is a no-op.
+type EntryUI<T> { Id: Integer; State: T; }
+type KeyedUI<T> { Entries: Array<EntryUI<T>>; }
+
+library KeyedCollections
+{
+    PositionUI(xs: KeyedUI<$T>, id: Integer): Integer
+        => MapRange(xs.Entries.Count, i => i)
+            .Reduce(-1, (found, i) => xs.Entries[i].Id == id ? i : found);
+
+    InsertEntryUI(xs: KeyedUI<$T>, pos: Integer, item: EntryUI<$T>): KeyedUI<$T>
+    {
+        var n = xs.Entries.Count;
+        return pos < 0 || pos > n || xs.PositionUI(item.Id) >= 0 ? xs
+            : KeyedUI(MapRange(n + 1, i => i == pos ? item : xs.Entries[i < pos ? i : i - 1]));
+    }
+
+    RemoveEntryUI(xs: KeyedUI<$T>, id: Integer): KeyedUI<$T>
+    {
+        var pos = xs.PositionUI(id);
+        return pos < 0 ? xs : KeyedUI(MapRange(xs.Entries.Count - 1,
+            i => xs.Entries[i < pos ? i : i + 1]));
+    }
+
+    // Inverse permutation of a move, shared by typed rows and modifier stacks.
+    SourceIndexUI(i: Integer, src: Integer, dst: Integer): Integer
+        => i == dst ? src
+         : src <= i && i < dst ? i + 1
+         : dst < i && i <= src ? i - 1 : i;
+
+    MoveEntryUI(xs: KeyedUI<$T>, id: Integer, dst: Integer): KeyedUI<$T>
+    {
+        var src = xs.PositionUI(id);
+        var n = xs.Entries.Count;
+        return src < 0 || dst < 0 || dst >= n || src == dst ? xs
+            : KeyedUI(MapRange(n, i => xs.Entries[i.SourceIndexUI(src, dst)]));
+    }
+
+    // Evaluate the resulting entries now, so a retained frame never captures
+    // an unbounded chain of earlier states through a lazy indexing function.
+    MapStateUI(xs: KeyedUI<$T>, f: Function2<Integer, $T, $T>): KeyedUI<$T>
+        => KeyedUI(xs.Entries.FlatMap(item => MapRange(1,
+            i => EntryUI(item.Id, f(item.Id, item.State)))));
+
+    Law_KeyedOrderUI(seed: Integer): Boolean
+    {
+        var a = KeyedUI(MapRange(3, i => EntryUI(i, seed)));
+        var b = a.InsertEntryUI(1, EntryUI(9, 12)).MoveEntryUI(9, 3);
+        var c = b.InsertEntryUI(0, EntryUI(9, 17)).RemoveEntryUI(1);
+        return c.Entries.Count == 3 && c.Entries[0].Id == 0 && c.Entries[1].Id == 2
+            && c.Entries[1].State == seed && c.Entries[2].State == 12 && c.PositionUI(1) == -1;
+    }
+}

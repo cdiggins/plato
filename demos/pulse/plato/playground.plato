@@ -1,0 +1,114 @@
+// The stack stores identities, not closures. Each frame rebuilds the selected
+// modifiers with live parameter values, then composes them in display order.
+library PulsePlayground
+{
+    PlayHintUI(s: PanelState): String
+        => "Toggle effects and move Tint above Halo or below Badge to change which layers it colors.";
+
+    PlayNameUI(id: Integer): String
+        => id == 0 ? "Halo" : id == 1 ? "Tint" : id == 2 ? "Badge"
+         : id == 3 ? "Spring" : id == 4 ? "Grow" : "Tooltip";
+
+    // Tint only the colored surfaces already painted. A badge added later
+    // keeps its original ink. Text, backing plates and white knobs stay crisp.
+    PlayTintUI(m: Mark, t: PulseTheme, strength: Number): Mark
+        => m.Kind == 0 && m.Ink != t.White && m.Ink != t.Stage && m.Ink != t.Badge
+            ? Mark(m.Bounds, m.Kind, m.Ink.BlendRGBUI(t.Peach, strength),
+                m.Alpha, m.Size, m.Caption, m.Digit, m.Binding) : m;
+
+    PlayEffectUI(s: PanelState, id: Integer): Modifier
+    {
+        var t = s.ThemeUI;
+        var tint = s.Slots[s.Keys.ParameterKey(0)].Level;
+        var lift = s.Slots[s.Keys.ParameterKey(1)].Level * 12.0;
+        var grow = s.Slots[s.Keys.ParameterKey(3)].Level * 8.0;
+        return id == 0 ? t.HaloUI
+             : id == 1 ? t.EffectUI(a => Layer(a.Items.Map(m => m.PlayTintUI(t, tint))))
+             : id == 2 ? t.BadgeUI
+             : id == 3 ? t.SpringUI(lift)
+             : id == 4 ? t.GrowUI(grow)
+             : t.TooltipUI("I follow this part");
+    }
+
+    PlayStyleUI(s: PanelState, order: Array<Integer>): Modifier
+        => order.Reduce(s.ThemeUI.PlainUI, (style, id) =>
+            s.Slots[s.Keys.PlayKey(id)].Target > 0.5
+                ? style.ThenStyleUI(s.PlayEffectUI(id)) : style);
+
+    PlayMoveUI(s: PanelState, r: Region, id: Integer, pos: Integer, delta: Integer): Layer
+    {
+        var key = s.Keys.PlayKey((delta < 0 ? 6 : 12) + id);
+        var arrow = delta < 0 ? "↑" : "↓";
+        return pos + delta < 0 || pos + delta >= 6 ? r.CenterUI(16.0, s.ThemeUI.Track, arrow)
+            : s.Choice(r, key.ListenUI(s.Keys.MovePlayUI(pos, delta)), arrow, false);
+    }
+
+    PlayRowUI(s: PanelState, r: Region, id: Integer, pos: Integer): Layer
+    {
+        var t = s.ThemeUI;
+        var key = s.Keys.PlayKey(id);
+        var c = s.Slots[key];
+        var title = Region(r.X, r.Y, r.W - 84.0, r.H);
+        var mid = r.Y + r.H * 0.5;
+        var track = Region(r.X + 12.0, mid - 10.0, 36.0, 20.0);
+        var arrows = r.AlignUI(UISize(78.0, r.H), 1.0, 0.5);
+        return title.Surface(10.0, t.Badge.BlendRGBUI(t.Track, c.Hover * 0.6), 1.0, key.ToggleUI)
+            .Over(track.BoxUI(10.0, t.Track.BlendRGBUI(t.Accent, c.Level)))
+            .Over(DotUI(track.X + 10.0 + 16.0 * c.Level, mid, 7.0, t.White))
+            .Over(LabelUI(r.X + 60.0, mid, 16.0, t.Muted.BlendRGBUI(t.White, c.Level), id.PlayNameUI))
+            .Over(s.PlayMoveUI(arrows.Cell(0, 2, 6.0), id, pos, -1))
+            .Over(s.PlayMoveUI(arrows.Cell(1, 2, 6.0), id, pos, 1));
+    }
+
+    PlayTabUI(s: PanelState, r: Region, i: Integer, selected: Integer): Layer
+    {
+        var set = s.Keys.PlayKey(24).ChangeUI(v => i.ToNumber);
+        return s.Choice(r, s.Keys.PlayKey(18 + i).ListenUI(set),
+            i == 0 ? "Button" : i == 1 ? "Switch" : "Slider", selected == i);
+    }
+
+    PlayTargetUI(s: PanelState, r: Region, kind: Integer): Part
+    {
+        var key = s.Keys.PlayKey(21 + kind);
+        var on = s.Slots[key].Target > 0.5;
+        return kind == 0 ? s.PartUI(r.AlignUI(UISize(164.0, 52.0), 0.5, 0.5),
+                key, on ? "Turn off" : "Turn on").DressUI(s.ThemeUI.AccentUI).OnClickUI(key.FlipUI)
+            : kind == 1 ? s.SwitchPartUI(r.AlignUI(UISize(98.0, 48.0), 0.5, 0.5), key)
+            : s.FaderPartUI(r.AlignUI(UISize(218.0, 90.0), 0.5, 0.5), key, "Volume", 0)
+                .DressUI(s.ThemeUI.MomentumUI);
+    }
+
+    // The preview mirrors the value of the selected part. The global clock
+    // drives travelling bars, so Pause and Speed still work in this scene.
+    PlayMeterUI(s: PanelState, r: Region, value: Number): Layer
+        => StackUI(MapRange(12, i => r.Cell(i, 12, 3.0)
+            .AlignUI(UISize(4.0, 4.0 + value * (11.0 + 8.0 * (i.ToNumber * 0.7 - s.Clock * 4.0).Sin)), 0.5, 0.5)
+            .BoxUI(2.0, s.ThemeUI.Track.BlendRGBUI(s.ThemeUI.Mint, value))));
+
+    PlaygroundUI(s: PanelState): Layer
+    {
+        var t = s.ThemeUI;
+        var order = s.PlayOrderUI;
+        var kind = s.Slots[s.Keys.PlayKey(24)].Target.ToInteger;
+        var list = Region(94.0, 257.0, 272.0, 280.0);
+        var tabs = Region(414.0, 249.0, 352.0, 38.0);
+        var stage = Region(414.0, 353.0, 352.0, 140.0);
+        var target = s.PlayTargetUI(stage, kind).DressUI(s.PlayStyleUI(order));
+        var local = s.Slots[s.Keys.PlayKey(21 + kind)];
+        var active = order.Reduce(0, (n, id) => n + (s.Slots[s.Keys.PlayKey(id)].Target > 0.5 ? 1 : 0));
+        return Region(78.0, 205.0, 304.0, 350.0).BoxUI(18.0, t.Panel)
+            .Over(LabelUI(98.0, 232.0, 18.0, t.White, "Effects"))
+            .Over(LabelUI(301.0, 232.0, 14.0, t.Muted, "Order"))
+            .Over(StackUI(MapRange(order.Count, i => s.PlayRowUI(list.RowAt(i, order.Count, 8.0), order[i], i))))
+            .Over(Region(398.0, 205.0, 384.0, 350.0).BoxUI(18.0, t.Panel))
+            .Over(LabelUI(418.0, 228.0, 18.0, t.White, "Preview"))
+            .Over(Region(670.0, 215.0, 32.0, 26.0).Readout(active, t.Accent))
+            .Over(LabelUI(704.0, 228.0, 14.0, t.Muted, "enabled"))
+            .Over(StackUI(MapRange(3, i => s.PlayTabUI(tabs.Cell(i, 3, 6.0), i, kind))))
+            .Over(target.RenderUI)
+            .Over(s.PlayMeterUI(Region(440.0, 505.0, 84.0, 28.0), local.Level))
+            .Over(s.PlayMeterUI(Region(656.0, 505.0, 84.0, 28.0), local.Level))
+            .Over(Region(stage.X, 505.0, stage.W, 28.0).CenterUI(15.0, t.Muted,
+                kind == 2 ? "Drag to adjust" : local.Target > 0.5 ? "On" : "Off"));
+    }
+}

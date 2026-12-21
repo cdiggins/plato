@@ -1,0 +1,53 @@
+// Observational laws. Compare the results of applying functions, never
+// closure identity. Keep the domains small enough for exhaustive runs.
+library PulseCompositionLaws
+{
+    Law_PulseBehaviorUI(on: Boolean): Boolean
+    {
+        var initial = on ? 1.0 : 0.0;
+        var e = UIEvent(1, 0.0, 0.0, MapRange(3, i => initial));
+        var a = FlipUI(1);
+        var b = AddUI(1, 0.25);
+        var c = FlipUI(2);
+        var unit = NoActionUI(0);
+        var left = a.ThenUI(b).ThenUI(c).Run(e);
+        var right = a.ThenUI(b.ThenUI(c)).Run(e);
+        return left.Values[1] == right.Values[1] && left.Values[2] == right.Values[2]
+            && a.ThenUI(unit).Run(e).Values[1] == a.Run(e).Values[1]
+            && unit.ThenUI(a).Run(e).Values[1] == a.Run(e).Values[1]
+            && left.Values[2] == 1.0 - initial && e.Values[1] == initial;
+    }
+
+    Law_PulseStyleUI(on: Boolean): Boolean
+    {
+        var v = on ? 1.0 : 0.0;
+        var theme = PaletteUI(v);
+        var r = Region(3.0, 4.0, 96.0, 32.0);
+        var p = r.PartFromUI(1, "Test", theme, Channel(v, v, v, 0.0, v.IdleMotionUI), 0.0);
+        var a = theme.RoundedUI(9.0);
+        var b = theme.LiftUI(2.0);
+        var c = theme.ActiveUI;
+        var left = p.DressUI(a.ThenStyleUI(b).ThenStyleUI(c));
+        var right = p.DressUI(a.ThenStyleUI(b.ThenStyleUI(c)));
+        return left.Look.Box.Y == right.Look.Box.Y && left.Look.Box.Y == 4.0 - v * 2.0
+            && left.Look.Emphasis == right.Look.Emphasis && right.Look.Emphasis == v
+            && left.Look.Radius == right.Look.Radius && p.Look.Radius == 10.0
+            && p.DressUI(theme.PlainUI.ThenStyleUI(a)).Look.Radius == 9.0
+            && p.DressUI(a.ThenStyleUI(theme.PlainUI)).Look.Radius == 9.0
+            && left.Hit.Y == r.Y && right.Input.Key == 1;
+    }
+
+    Law_PulseLayersUI(seed: Integer): Boolean
+    {
+        var r = Region(0.0, 0.0, 40.0, 20.0);
+        var a = r.BoxUI(5.0, 1);
+        var b = r.CenterUI(12.0, 2, "B");
+        var c = r.Readout(seed, 3);
+        var left = a.Over(b).Over(c).Items;
+        var right = a.Over(b.Over(c)).Items;
+        return left.Count == 3 && right.Count == 3
+            && left[0].Ink == right[0].Ink && left[1].Caption == right[1].Caption
+            && left[2].Digit == right[2].Digit && left[2].Digit == seed
+            && r.EmptyUI.Over(c).Items[0].Digit == seed && c.Over(r.EmptyUI).Items.Count == 1;
+    }
+}

@@ -27,9 +27,9 @@ library PulsePartsAlgebra
     StyledUI(p: Part, look: LookUI): Part => Part(p.Hit, p.Input, look, p.Paint);
     BoundUI(p: Part, input: BindingUI): Part => Part(p.Hit, input, p.Look, p.Paint);
     OnClickUI(p: Part, b: BehaviorUI): Part
-        => p.BoundUI(BindingUI(p.Input.Key, p.Input.Click.ThenUI(b), p.Input.Drag));
+        => p.BoundUI(BindingUI(p.Input.Key, p.Input.Click.ThenUI(b), p.Input.Drag, p.Input.Motion));
     OnDragUI(p: Part, b: BehaviorUI): Part
-        => p.BoundUI(BindingUI(p.Input.Key, p.Input.Click, p.Input.Drag.ThenUI(b)));
+        => p.BoundUI(BindingUI(p.Input.Key, p.Input.Click, p.Input.Drag.ThenUI(b), p.Input.Motion));
 
     // Lift independent contributions into the same modifier algebra.
     ClickingUI(b: BehaviorUI): Modifier => Modifier(p => p.OnClickUI(b));

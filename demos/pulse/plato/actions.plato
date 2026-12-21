@@ -4,7 +4,7 @@ type ControlKeys {
     TabStart: Integer; Pause: Integer; Reset: Integer; Grid: Integer;
     ParameterStart: Integer; PresetStart: Integer;
     Slower: Integer; Faster: Integer; Tempo: Integer; PadStart: Integer; Palette: Integer;
-    Lab: LocalScope;
+    Lab: LocalScope; Play: LocalScope; Tracks: LocalScope;
 }
 type LocalScope { Start: Integer; Count: Integer; }
 
@@ -12,11 +12,12 @@ type LocalScope { Start: Integer; Count: Integer; }
 // behavior's input. Values are materialized into channels at the frame boundary.
 type UIEvent { Page: Integer; Clock: Number; Drag: Number; Values: Array<Number>; }
 type BehaviorUI { Run: Function1<UIEvent, UIEvent>; }
-type BindingUI { Key: Integer; Click: BehaviorUI; Drag: BehaviorUI; }
+type BindingUI { Key: Integer; Click: BehaviorUI; Drag: BehaviorUI; Motion: MotionPolicyUI; }
 
 library PulseActions
 {
-    KeysUI(_: Integer): ControlKeys => ControlKeys(1, 8, 9, 10, 11, 15, 18, 19, 20, 21, 85, LocalScope(86, 12));
+    KeysUI(_: Integer): ControlKeys => ControlKeys(1, 10, 11, 12, 13, 17, 20, 21, 22, 23, 87,
+        LocalScope(88, 12), LocalScope(100, 48), LocalScope(148, 32));
     ParameterKey(keys: ControlKeys, i: Integer): Integer => keys.ParameterStart + i;
     PadKey(keys: ControlKeys, i: Integer): Integer => keys.PadStart + i;
     LocalKey(scope: LocalScope, i: Integer): Integer
@@ -27,14 +28,14 @@ library PulseActions
             ? LocalScope(scope.Start + start, count) : LocalScope(0, 0);
     ExtrasUI(s: PanelState): LocalScope
     {
-        var start = s.Keys.Lab.Start + s.Keys.Lab.Count;
+        var start = s.Keys.Tracks.Start + s.Keys.Tracks.Count;
         return LocalScope(start, s.Slots.Count - start);
     }
     LabKey(keys: ControlKeys, i: Integer): Integer => keys.Lab.LocalKey(i);
 
     NoActionUI(_: Integer): BehaviorUI => BehaviorUI(e => e);
     ThenUI(a: BehaviorUI, b: BehaviorUI): BehaviorUI => BehaviorUI(e => b.Run(a.Run(e)));
-    ListenUI(key: Integer, click: BehaviorUI): BindingUI => BindingUI(key, click, key.NoActionUI);
+    ListenUI(key: Integer, click: BehaviorUI): BindingUI => BindingUI(key, click, key.NoActionUI, key.NoMotionUI);
     InertUI(_: Region): BindingUI => ListenUI(0, NoActionUI(0));
 
     EditUI(e: UIEvent, key: Integer, change: Function1<Number, Number>): UIEvent
@@ -48,7 +49,7 @@ library PulseActions
         => key.ChangeUI(v => (v + delta).Max(0.0).Min(1.0));
     ToggleUI(key: Integer): BindingUI => key.ListenUI(key.FlipUI);
     SlideUI(key: Integer): BindingUI
-        => BindingUI(key, key.NoActionUI, BehaviorUI(e => e.EditUI(key, v => e.Drag)));
+        => BindingUI(key, key.NoActionUI, BehaviorUI(e => e.EditUI(key, v => e.Drag)), key.NoMotionUI);
     NudgeUI(key: Integer, destination: Integer, delta: Number): BindingUI
         => key.ListenUI(destination.AddUI(delta));
 
