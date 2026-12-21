@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (05ce9ab8)
 - 2026-12-20 — [plato-596](issues/plato-596.md) — Compose Pulse layouts, theme tokens and control actions in Plato — done (97219f6a)
 - 2026-12-20 — [plato-076](issues/plato-076.md) — Port Gratify to Plato (feasibility: kernel vs framework) — done (ec375374)
 - 2026-12-20 — [compiler-583](issues/compiler-583.md) — Diagnose unsupported foreach or lower and test actual collection iteration — done (d6a91ad0)

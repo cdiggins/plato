@@ -2,14 +2,14 @@
 id: plato-601
 title: Compose typed Pulse components, motion behaviors and keyed collections
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-596, demos/pulse]
 ---
 
