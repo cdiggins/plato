@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (7a8ce22d)
 - 2026-12-20 — [plato-600](issues/plato-600.md) — Plan a tokenizer and parser written in Plato — done (03068017)
 - 2026-12-20 — [stdlib-596](issues/stdlib-596.md) — Add immutable generic maps and sets with explicit missing-key behavior — done (919c863e)
 - 2026-12-20 — [stdlib-597](issues/stdlib-597.md) — Intern source byte spellings with stable typed indices and explicit view lifetimes — done (f45561ed)
