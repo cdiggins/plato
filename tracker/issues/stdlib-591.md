@@ -14,5 +14,5 @@ links: [plato-590, docs/design/self-hosting.md]
 ---
 
 ## Done means
-- [ ] Use multiple result instantiations and preserve the first error offset without evaluating the next read.
-- [ ] Run the witnesses on the interpreter, generated C# and C++ CPU. Refresh the declaration index.
+- [x] Use multiple result instantiations and preserve the first error offset without evaluating the next read.
+- [x] Run the witnesses on the interpreter, generated C# and C++ CPU. Refresh the declaration index.

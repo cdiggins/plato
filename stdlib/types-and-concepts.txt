@@ -841,6 +841,7 @@ type RenderTargetDescriptor implements IValue{Size:IntegerSize2D;ColorFormat:Pix
 type ResampleFilter{}
 type Resistance implements IQuantity{Ohms:Number;}
 type ResizeParameters implements IValue{TargetSize:IntegerSize2D;Filter:ResampleFilter;PreserveAspect:Boolean;}
+type Result<T,E>{}
 type RevolvedSolid implements ISolid{Profile:PolygonWithHoles2D;Axis:InfiniteLine3D;Angles:AngleInterval;}
 type RgbColorSpace implements IValue{Name:String;Primaries:RgbPrimaries;Transfer:TransferFunction;}
 type RgbPrimaries implements IValue{Red:Chromaticity;Green:Chromaticity;Blue:Chromaticity;White:Chromaticity;}
