@@ -2,14 +2,14 @@
 id: compiler-594
 title: Ground payload types when rebuilding generic results inside match arms
 type: bug
-status: in-progress
+status: done
 priority: "?"
 effort: M
 risk: "?"
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [stdlib-591]
 ---
 
