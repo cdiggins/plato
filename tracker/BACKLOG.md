@@ -74,6 +74,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-456](issues/plato-456.md) | C# writer does not generate IIndexable functions for Array receivers | bug | ? | ? | ? | plato | ready |  |
 | [plato-457](issues/plato-457.md) | C# writer does not escape C# keywords used as Plato names | bug | ? | ? | ? | plato | ready |  |
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
+| [plato-612](issues/plato-612.md) | Generate the remaining STEP entity and tessellation stages from Plato | feature | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-603](issues/compiler-603.md) | TypeScript integer division loses grouping around conditional operands | bug | p1 | S | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |

@@ -1,0 +1,24 @@
+---
+id: plato-612
+title: Generate the remaining STEP entity and tessellation stages from Plato
+type: feature
+status: ready
+priority: "?"
+effort: "?"
+risk: "?"
+area: plato
+sprint:
+created: 2026-12-21
+closed:
+links: [plato-611, experiments/step-batch/README.md]
+---
+
+## Problem
+
+The writer can run maps and prefix scans, but the full STEP experiment still uses hand-authored CUDA. The native B-rep sources use dynamic collections and builders beyond the default CUDA dialect. Port this work without embedding geometry in the writer.
+
+## Done means
+
+- [ ] Generate compacted record spans, checked references and typed entity buffers using Plato functions with device-resident variable-length storage.
+- [ ] Lower the B-rep algorithms for curves, surface trimming, triangulation, placement and indexing from shared Plato source, including appropriate geometric precision and capacity failures.
+- [ ] Exercise ASCII through indexed triangles on both generated targets with no handwritten CUDA application code. Compare all u-blox inputs, quality and timing against the archived native and GPU results.
