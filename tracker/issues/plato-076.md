@@ -206,5 +206,5 @@ style/motion/layout/effects library needs none of those.
 
 Browser feasibility slice for the Gratify idea. Integration into other hosts remains separate.
 
-- [ ] Compose reusable controls, transitions and interactive examples in Plato.
-- [ ] Render the generated program on a WebGPU canvas and verify browser interaction.
+- [x] Compose reusable controls, transitions and interactive examples in Plato.
+- [x] Render the generated program on a WebGPU canvas and verify browser interaction.

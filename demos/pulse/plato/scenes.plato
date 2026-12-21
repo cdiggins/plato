@@ -1,0 +1,90 @@
+library PulseScenes
+{
+    TintUI(i: Integer): Integer
+        => i % 4 == 0 ? 11839231 : i % 4 == 1 ? 7664614 : i % 4 == 2 ? 16754578 : 16485328;
+
+    WaveY(s: PanelState, u: Number, depth: Number): Number
+    {
+        var t = s.Clock + depth * (0.8 + s.Slots[13].Level * 4.0);
+        var phase = u * (6.0 + s.Slots[11].Level * 24.0);
+        var envelope = (u * 3.14159).Sin;
+        return 380.0 + 46.0 * (depth - 0.5)
+            + envelope * (32.0 + 93.0 * s.Slots[10].Level)
+            * ((phase - t).Sin + 0.27 * (phase * 1.8 + t).Cos);
+    }
+
+    Ribbon(s: PanelState, i: Integer): Mark
+    {
+        var band = i / 160;
+        var u = (i % 160).ToNumber / 160.0;
+        var v = u + 0.00625;
+        var d = band.ToNumber / 23.0;
+        var ink = band < 6 ? 7664614 : band < 12 ? 8171519 : band < 18 ? 11839231 : 16485328;
+        return Region(78.0 + u * 704.0, s.WaveY(u, d), 78.0 + v * 704.0, s.WaveY(v, d))
+            .StrokeUI(band % 6 == 0 ? 2.8 : 1.5, ink, band % 6 == 0 ? 1.0 : 0.58);
+    }
+
+    PadUI(s: PanelState, i: Integer): Layer
+    {
+        var row = i / 16;
+        var c = s.Slots[20 + i];
+        var b = Region(80.0, 250.0, 700.0, 260.0).RowAt(row, 4, 10.0).Cell(i % 16, 16, 7.0);
+        var lit = (s.Clock * 8.0).ToInteger % 16 == i % 16;
+        var h = b.H * (0.35 + s.Slots[10 + row].Level * 0.65);
+        return b.Surface(7.0, 3028036, 1.0, 20 + i)
+            .Over(Region(b.X, b.Y + b.H - h, b.W, h).Surface(7.0, row.TintUI, c.Level, 0))
+            .Over(b.Surface(7.0, 16777215, (lit ? 0.42 : 0.0) + c.Hover * 0.22, 0));
+    }
+
+    MeterUI(s: PanelState, i: Integer): Layer
+    {
+        var b = Region(82.0, 230.0, 696.0, 300.0).Cell(i, 32, 6.0);
+        var phase = i.ToNumber * (0.12 + s.Slots[11].Level * 0.7);
+        var h = 14.0 + (68.0 + s.Slots[10].Level * 210.0)
+            * (0.5 + 0.3 * (phase + s.Clock * 2.0).Sin + 0.2 * (phase * 2.0 - s.Clock * 3.0).Cos);
+        return Region(b.X, 380.0 - h * 0.5 + (300.0 - h) * (0.5 - s.Slots[13].Level), b.W, h).BoxUI(7.0, (i / 8).TintUI);
+    }
+
+    SatelliteUI(s: PanelState, i: Integer): Layer
+    {
+        var lane = i / 72;
+        var t = (i % 72).ToNumber / 72.0;
+        var a = s.Clock * (1.0 + lane.ToNumber * 0.1) - t * (1.0 + s.Slots[11].Level * 5.0);
+        var tilt = lane.ToNumber * 0.7854;
+        var x = a.Cos * (65.0 + 90.0 * s.Slots[10].Level);
+        var y = a.Sin * (15.0 + 75.0 * s.Slots[13].Level);
+        return DotUI(430.0 + 1.8 * (x * tilt.Cos - y * tilt.Sin),
+            380.0 + x * tilt.Sin + y * tilt.Cos, i % 72 == 0 ? 9.0 : 3.0 - t * 2.0, lane.TintUI);
+    }
+
+    PixelUI(s: PanelState, i: Integer): Layer
+    {
+        var x = (i % 32).ToNumber - 15.5;
+        var y = (i / 32).ToNumber - 7.5;
+        var d = (x * x + y * y).Sqrt;
+        var phase = d * (0.25 + s.Slots[11].Level) - s.Clock * 3.0 + x * s.Slots[13].Level;
+        var r = 2.0 + (phase.Sin + 1.0) * 4.0 * s.Slots[10].Level;
+        return DotUI(430.0 + x * 21.0, 380.0 + y * 21.0, r, (d * 0.5).ToInteger.TintUI);
+    }
+
+    PendulumUI(s: PanelState, i: Integer): Layer
+    {
+        var x = 110.0 + i.ToNumber * 40.0;
+        var a = (s.Clock * (1.0 + i.ToNumber * s.Slots[11].Level * 0.1)
+            + i.ToNumber * s.Slots[13].Level).Sin * s.Slots[10].Level;
+        var endX = x + 70.0 * a;
+        var endY = 260.0 + 260.0 * a.Cos;
+        return Region(x, 240.0, endX, endY).StrokeUI(2.0, i.TintUI, 0.7).Sheet
+            .Over(DotUI(x, 240.0, 4.0, 14672885))
+            .Over(DotUI(endX, endY, 14.0, i.TintUI));
+    }
+
+    Exhibit(s: PanelState): Layer
+        => s.Page == 1 ? Layer(MapRange(3840, i => s.Ribbon(i)))
+         : s.Page == 2 ? StackUI(MapRange(64, i => s.PadUI(i)))
+         : s.Page == 3 ? StackUI(MapRange(32, i => s.MeterUI(i)))
+         : s.Page == 4 ? StackUI(MapRange(288, i => s.SatelliteUI(i)))
+         : s.Page == 5 ? StackUI(MapRange(512, i => s.PixelUI(i)))
+         : StackUI(MapRange(17, i => s.PendulumUI(i)));
+}
+
