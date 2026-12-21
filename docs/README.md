@@ -51,6 +51,8 @@ Work that is planned, in flight, or specified but not fully executed. These stee
 not describe what exists today. When one lands, its content moves into a reference doc and the plan
 moves to [`archive/`](archive).
 
+- [Heterogeneous components in Pulse](design/pulse-heterogeneous-components.md)
+  — combine controls with private state and manage their lifetimes across frames.
 - [Plato language strategy](design/plato-language-strategy.md)
   — how to evaluate language improvements across authoring, correctness, verification and performance.
 - [Source processing for a Plato compiler and interpreter](design/self-hosting.md)

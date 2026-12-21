@@ -15,4 +15,4 @@ links: [docs/design/pulse-heterogeneous-components.md]
 
 ## Done means
 
-- [ ] Document typed mounting, keyed composition, modifier laws and host memory lifetime, and link the proposal from the design index.
+- [x] Document typed mounting, keyed composition, modifier laws and host memory lifetime, and link the proposal from the design index.
