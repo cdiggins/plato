@@ -269,8 +269,16 @@ namespace Ara3D.Geometry.Compiler.Symbols
         public Symbol ResolveMatch(AstMatch astMatch)
         {
             var scrutinee = ResolveExpr(astMatch.Scrutinee);
-            var subjectDef = (scrutinee as RefSymbol)?.Def?.Type?.Def
-                             ?? SumTypeOfCall(scrutinee as FunctionCall);
+            // A var still carries Any here. Consult its initializer for the case layout
+            // only, leaving type argument inference to the checker.
+            var subjectDef = scrutinee switch
+            {
+                VariableRefSymbol { Type.Def.Name: "Any", Def.Value: FunctionCall call }
+                    => SumTypeOfCall(call, requireAgreement: true),
+                RefSymbol reference => reference.Type?.Def,
+                FunctionCall call => SumTypeOfCall(call),
+                _ => null
+            };
 
             var arms = new List<MatchArm>();
             foreach (var astArm in astMatch.Arms)
@@ -302,18 +310,16 @@ namespace Ara3D.Geometry.Compiler.Symbols
         /// reads declared signatures only: a one-argument access on a typed receiver is looked up
         /// as a FIELD of the receiver's type (accessor functions join their group too late in the
         /// declaration walk to consult), and any other call is answered by its function group when
-        /// every arity-matching overload that returns a sum agrees on WHICH sum. An ambiguous or
-        /// non-sum scrutinee yields null and CHK304 reports it.</summary>
-        private TypeDef SumTypeOfCall(FunctionCall call)
+        /// every arity-matching overload that returns a sum agrees on WHICH sum. For an inferred
+        /// local even a non-sum overload must participate, or a same-named function could make
+        /// an invalid match appear valid. CHK304 reports ambiguous and non-sum subjects.</summary>
+        private TypeDef SumTypeOfCall(FunctionCall call, bool requireAgreement = false)
         {
-            if (call == null)
-                return null;
-
             if (call.Args.Count == 1 && call.Args[0] is RefSymbol receiverRef)
             {
                 var field = receiverRef.Def?.Type?.Def?.Fields?
                     .FirstOrDefault(f => f.Name == call.Function?.Name);
-                if (field?.Type?.Def is TypeDef fieldType && fieldType.IsSum)
+                if (field?.Type?.Def is TypeDef fieldType && (requireAgreement || fieldType.IsSum))
                     return fieldType;
             }
 
@@ -327,15 +333,15 @@ namespace Ara3D.Geometry.Compiler.Symbols
             var declared = _declaredReturnTypes.TryGetValue((fg.Def.Name, call.Args.Count), out var returns)
                 ? returns
                 : Enumerable.Empty<TypeExpression>();
-            var sums = fg.Def.Functions
+            var candidates = fg.Def.Functions
                 .Where(f => f.NumParameters == call.Args.Count && f.GroupJoinOrder < _groupHorizon)
                 .Select(f => f.ReturnType)
                 .Concat(declared)
                 .Select(t => t?.Def)
-                .Where(d => d != null && d.IsSum)
+                .Where(d => requireAgreement || d != null && d.IsSum)
                 .Distinct()
                 .ToList();
-            return sums.Count == 1 ? sums[0] : null;
+            return candidates.Count == 1 ? candidates[0] : null;
         }
 
         // Declared return types of every library and type method, by (name, parameter count),

@@ -51,17 +51,18 @@ diagnostics before calling a partial conversion.
 ## Results and output in foundation
 
 [Result](../../stdlib/foundation/result.types.plato) carries either a value or
-a diagnostic. The [digit reader](../../stdlib/tests/result.laws.plato) passes the
-first result to a function with a typed parameter. Its error arm returns that
-result unchanged. Only the success arm reads the second byte. This matters for
-an input ending with a malformed first digit. A fallback passed to
+a diagnostic. The [digit reader](../../stdlib/tests/result.laws.plato) matches the
+[inferred local](../../tracker/issues/compiler-595.md) holding the first read.
+Only its success arm reads the second byte. This matters for an input ending
+with a malformed first digit. Both arms can [rebuild a result](../../tracker/issues/compiler-594.md)
+from the concrete payload types, including inside a nested match. The CPU writer
+uses the instantiated result type because a payload alone cannot determine the
+other case's type. When same-arity overloads disagree on the result type's
+declaration, pass the result to a typed parameter to establish the case layout.
+
+A fallback passed to
 [ValueOr or ErrorOr](../../stdlib/foundation/result.library.plato) is evaluated
 as an ordinary argument, so it cannot guard a partial read.
-
-Use typed parameters for this pattern while [matching inferred locals](../../tracker/issues/compiler-595.md)
-and [rebuilding results inside matches](../../tracker/issues/compiler-594.md)
-remain open. The CPU writer uses the instantiated result type for case construction
-because the payload alone cannot determine the other case's type.
 
 [QuoteJsonString](../../stdlib/foundation/json-string.library.plato) returns a
 complete ASCII JSON string literal, including the surrounding quotes. It escapes
@@ -111,7 +112,7 @@ folder also contains geometry and graphics clients.
 ```powershell
 dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_SourceAscii,Law_SourceUtf8,Law_SourceEncoding --profile=cpu64i32 --differential
 dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --filter=Law_CoreResult,Law_CoreJson,Law_CoreDecimal --profile=cpu64i32 --differential
-dotnet test tests/PlatoTests -c Release --filter "FullyQualifiedName~DuplicateSumCaseTests|FullyQualifiedName~SumTypeCheckingTests"
+dotnet test tests/PlatoTests -c Release --filter "FullyQualifiedName~LocalMatchTests|FullyQualifiedName~NestedResultTests|FullyQualifiedName~DuplicateSumCaseTests|FullyQualifiedName~SumTypeCheckingTests"
 ```
 
 The differential runner compares the interpreter and C#. For native execution,
