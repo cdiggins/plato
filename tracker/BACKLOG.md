@@ -210,3 +210,4 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-452](issues/plato-452.md) | TypeScript writer: emit standalone exported functions a bundler can trim, without patching Number.prototype | feature | ? | ? | ? | plato | idea |  |
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
+| [plato-604](issues/plato-604.md) | Run a Plato bytecode interpreter as a WebGPU compute shader | idea | ? | ? | ? | plato | idea |  |
