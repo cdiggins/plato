@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-21 — [plato-617](issues/plato-617.md) — Infer a shared type variable in generic core functions — done (2b76242)
 - 2026-12-21 — [plato-616](issues/plato-616.md) — Compile named sum types and exhaustive pattern matching — done (2d121a0)
 - 2026-12-21 — [plato-615](issues/plato-615.md) — String slicing, character access and construction in the core compiler — done (3f22dec)
 - 2026-12-21 — [plato-614](issues/plato-614.md) — Nested products and arrays of records in the core compiler — done (3b99f6e)

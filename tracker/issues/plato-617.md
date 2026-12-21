@@ -2,14 +2,14 @@
 id: plato-617
 title: Infer a shared type variable in generic core functions
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-616, experiments/plato-core]
 ---
 
