@@ -2,14 +2,14 @@
 id: compiler-598
 title: Preserve generic product arguments when emitting constructors in generic updates
 type: bug
-status: in-progress
+status: done
 priority: "?"
 effort: M
 risk: "?"
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [stdlib-596]
 ---
 
