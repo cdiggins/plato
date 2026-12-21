@@ -31,6 +31,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-412](issues/plato-412.md) | ToSdf: concrete geometry shapes as signed distance fields | feature | p2 | M | low | plato | in-progress |  |
 | [plato-413](issues/plato-413.md) | Marching cubes: isosurface extraction from dense scalar grids and sampled SDFs | idea | p2 | M | low | plato | in-progress |  |
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
+| [compiler-594](issues/compiler-594.md) | Ground payload types when rebuilding generic results inside match arms | bug | ? | M | ? | compiler | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
@@ -139,7 +140,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-577](issues/compiler-577.md) | Generic sums: AGENTS.md says sums are non-generic (CHK306) while stdlib/CONVENTIONS.md says they compile since TKT-443; no shipped generic sum exists to prove the C# flags and the C++ route (plato-brep wants Decided<T>) | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-578](issues/compiler-578.md) | Reuse detectors: MOV key is the top 20 members by score, so a use-count change elsewhere changes the key and loses a stored decision; key MOV groups by their head as GRP does | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-587](issues/compiler-587.md) | Repair legacy standard library compilation for portable C++ and CUDA | bug | ? | M | ? | compiler | idea |  |
-| [compiler-594](issues/compiler-594.md) | Ground payload types when rebuilding generic results inside match arms | bug | ? | M | ? | compiler | idea |  |
 | [compiler-595](issues/compiler-595.md) | Resolve inferred local result values as match subjects | bug | ? | M | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
