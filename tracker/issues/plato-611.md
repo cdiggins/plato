@@ -2,14 +2,14 @@
 id: plato-611
 title: Explain the Pulse UI design and composition algebra
 type: idea
-status: in-progress
+status: done
 priority: p2
 effort: S
 risk: low
 area: plato
 sprint: 
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [docs/reference/pulse.md]
 ---
 
