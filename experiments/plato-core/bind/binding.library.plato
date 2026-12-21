@@ -1,0 +1,79 @@
+library CoreBinding
+{
+    // Table order is declaration order, including forward and recursive targets.
+    CoreBind(source: CoreSource): Result<CoreProgram, CoreDiagnostic>
+    {
+        var names = SmallSet([""].Take(0));
+        var i = 0;
+        while (i < source.Functions.Count)
+        {
+            var name = source.Functions[i].Name;
+            if (name == "")
+                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.MissingFunctionName));
+            if (names.Contains(name))
+                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.DuplicateFunction));
+            names = names.Add(name);
+            i = i + 1;
+        }
+
+        var functions = new List<CoreFunction>();
+        i = 0;
+        while (i < source.Functions.Count)
+        {
+            var fn = source.Functions[i];
+            if (!CoreInRange(fn.Root, fn.Nodes.Count))
+                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.InvalidRoot));
+            var nodes = new List<CoreExpr>();
+            var j = 0;
+            while (j < fn.Nodes.Count)
+            {
+                var bound = CoreBindTerm(fn.Nodes[j], j, fn.Parameter, names, source);
+                var problem = bound.ErrorOr(CoreProblem.NoProblem);
+                if (problem != CoreProblem.NoProblem)
+                    return Result.Err(CoreDiagnostic(i, j, problem));
+                nodes = nodes.Add(bound.ValueOr(CoreExpr.CoreInt(0)));
+                j = j + 1;
+            }
+            functions = functions.Add(CoreFunction(fn.Parameter != "", nodes.Freeze(), CoreExprId(fn.Root)));
+            i = i + 1;
+        }
+        return Result.Ok(CoreProgram(functions.Freeze()));
+    }
+
+    CoreInRange(index: Integer, limit: Integer): Boolean
+        => 0 <= index && index < limit;
+
+    CorePairInRange(a: Integer, b: Integer, limit: Integer): Boolean
+        => CoreInRange(a, limit) && CoreInRange(b, limit);
+
+    CoreCheckedChildren(valid: Boolean, node: CoreExpr): Result<CoreExpr, CoreProblem>
+        => valid ? Result.Ok(node) : Result.Err(CoreProblem.InvalidChild);
+
+    CoreBindCall(name: String, unary: Boolean, input: Integer, names: SmallSet<String>, source: CoreSource): Result<CoreExpr, CoreProblem>
+    {
+        var target = names.CountBefore(name);
+        if (target == names.Count)
+            return Result.Err(CoreProblem.UnknownFunction);
+        if ((source.Functions[target].Parameter != "") != unary)
+            return Result.Err(CoreProblem.WrongArity);
+        var id = CoreFunctionId(target);
+        return Result.Ok(unary ? CoreExpr.CoreCall1(id, CoreExprId(input)) : CoreExpr.CoreCall0(id));
+    }
+
+    CoreBindTerm(term: CoreTerm, index: Integer, parameter: String, names: SmallSet<String>, source: CoreSource): Result<CoreExpr, CoreProblem>
+        => match (term) {
+            TermLiteral(value) => Result.Ok(CoreExpr.CoreInt(value));
+            TermName(text) => parameter != "" && text == parameter
+                ? Result.Ok(CoreExpr.CoreArg) : Result.Err(CoreProblem.UnknownParameter);
+            TermSubtract(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
+                CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)));
+            TermMultiply(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
+                CoreExpr.CoreMultiply(CoreExprId(a), CoreExprId(b)));
+            TermIfLessEqual(a, b, yes, no) => CoreCheckedChildren(
+                CorePairInRange(a, b, index) && CorePairInRange(yes, no, index),
+                CoreExpr.CoreIfLessEqual(CoreExprId(a), CoreExprId(b), CoreExprId(yes), CoreExprId(no)));
+            TermInvoke(name) => CoreBindCall(name, false, 0, names, source);
+            TermCall(name, input) => CoreInRange(input, index)
+                ? CoreBindCall(name, true, input, names, source) : Result.Err(CoreProblem.InvalidChild);
+        };
+}
