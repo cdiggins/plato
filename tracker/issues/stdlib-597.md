@@ -1,0 +1,18 @@
+---
+id: stdlib-597
+title: Intern source byte spellings with stable typed indices and explicit view lifetimes
+type: feature
+status: in-progress
+priority: "?"
+effort: M
+risk: "?"
+area: stdlib
+sprint:
+created: 2026-12-20
+closed:
+links: [plato-590]
+---
+
+## Done means
+- [ ] Assign deterministic first-occurrence IDs, preserving exact bytes and distinguishing collisions. Document view ownership.
+- [ ] Verify slices, empty strings, duplicates, non-ASCII, growth and reconstruction on interpreter, C# and C++ CPU. Refresh the declaration index.
