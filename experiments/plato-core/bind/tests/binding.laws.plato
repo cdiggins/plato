@@ -8,8 +8,8 @@ library CoreBindingLaws
 
     Law_CoreBindForward(): Boolean
     {
-        var start = CoreDeclaration("start", "", [CoreTerm.TermInvoke("later")], 0);
-        var later = CoreDeclaration("later", "", [CoreTerm.TermLiteral(5)], 0);
+        var start = CoreDeclaration("start", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermInvoke("later")], 0);
+        var later = CoreDeclaration("later", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(5)], 0);
         return match (CoreBind(CoreSource([start, later]))) {
             Err(error) => false;
             Ok(program) => program.Functions.Count == 2
@@ -19,10 +19,10 @@ library CoreBindingLaws
 
     Law_CoreBindRecursive(): Boolean
     {
-        var fn = CoreDeclaration("f", "x", [CoreTerm.TermName("x"), CoreTerm.TermCall("f", 0)], 1);
+        var fn = CoreDeclaration("f", "x", CoreType.CoreInteger, CoreType.CoreInteger, [CoreTerm.TermName("x"), CoreTerm.TermCall("f", 0)], 1);
         return match (CoreBind(CoreSource([fn]))) {
             Err(error) => false;
-            Ok(program) => program.Functions[0].HasArgument
+            Ok(program) => program.Functions[0].ParameterType == CoreType.CoreInteger
                 && program.Functions[0].Root.Index == 1
                 && program.Functions[0].Nodes[0] == CoreExpr.CoreArg
                 && program.Functions[0].Nodes[1] == CoreExpr.CoreCall1(CoreFunctionId(0), CoreExprId(0));
@@ -31,15 +31,15 @@ library CoreBindingLaws
 
     Law_CoreBindDuplicates(): Boolean
     {
-        var f = CoreDeclaration("f", "", [CoreTerm.TermLiteral(1)], 0);
+        var f = CoreDeclaration("f", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(1)], 0);
         return CoreBindRejects(CoreSource([f, f]), 1, -1, CoreProblem.DuplicateFunction);
     }
 
     Law_CoreBindMissingNames(): Boolean
     {
-        var blank = CoreDeclaration("", "", [CoreTerm.TermLiteral(1)], 0);
-        var call = CoreDeclaration("f", "", [CoreTerm.TermInvoke("missing")], 0);
-        var typo = CoreDeclaration("f", "x", [CoreTerm.TermName("y")], 0);
+        var blank = CoreDeclaration("", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(1)], 0);
+        var call = CoreDeclaration("f", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermInvoke("missing")], 0);
+        var typo = CoreDeclaration("f", "x", CoreType.CoreInteger, CoreType.CoreInteger, [CoreTerm.TermName("y")], 0);
         return CoreBindRejects(CoreSource([blank]), 0, -1, CoreProblem.MissingFunctionName)
             && CoreBindRejects(CoreSource([call]), 0, 0, CoreProblem.UnknownFunction)
             && CoreBindRejects(CoreSource([typo]), 0, 0, CoreProblem.UnknownParameter);
@@ -47,17 +47,17 @@ library CoreBindingLaws
 
     Law_CoreBindArity(): Boolean
     {
-        var extra = CoreDeclaration("f", "", [CoreTerm.TermLiteral(7), CoreTerm.TermCall("f", 0)], 1);
-        var missing = CoreDeclaration("g", "x", [CoreTerm.TermInvoke("g")], 0);
+        var extra = CoreDeclaration("f", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(7), CoreTerm.TermCall("f", 0)], 1);
+        var missing = CoreDeclaration("g", "x", CoreType.CoreInteger, CoreType.CoreInteger, [CoreTerm.TermInvoke("g")], 0);
         return CoreBindRejects(CoreSource([extra]), 0, 1, CoreProblem.WrongArity)
             && CoreBindRejects(CoreSource([missing]), 0, 0, CoreProblem.WrongArity);
     }
 
     Law_CoreBindReferences(): Boolean
     {
-        var past = CoreDeclaration("f", "", [CoreTerm.TermLiteral(0)], 1);
-        var self = CoreDeclaration("g", "", [CoreTerm.TermLiteral(0), CoreTerm.TermMultiply(0, 1)], 1);
-        var negative = CoreDeclaration("h", "", [CoreTerm.TermLiteral(0), CoreTerm.TermIfLessEqual(0, 0, 0, -1)], 1);
+        var past = CoreDeclaration("f", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(0)], 1);
+        var self = CoreDeclaration("g", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(0), CoreTerm.TermMultiply(0, 1)], 1);
+        var negative = CoreDeclaration("h", "", CoreType.CoreAbsent, CoreType.CoreInteger, [CoreTerm.TermLiteral(0), CoreTerm.TermChoose(0, 0, -1)], 1);
         return CoreBindRejects(CoreSource([past]), 0, -1, CoreProblem.InvalidRoot)
             && CoreBindRejects(CoreSource([self]), 0, 1, CoreProblem.InvalidChild)
             && CoreBindRejects(CoreSource([negative]), 0, 1, CoreProblem.InvalidChild);

@@ -18,8 +18,16 @@ library CoreCpp
         return FromCharacters(text.Freeze());
     }
 
-    CoreCppSignature(index: Integer, unary: Boolean): String
-        => CoreCppJoin(["std::int32_t CoreFn", index.DecimalText, unary ? "(std::int32_t x)" : "()"]);
+    CoreCppType(kind: CoreType): String
+        => match (kind) {
+            CoreBoolean => "bool";
+            CoreInteger => "std::int32_t";
+            CoreAbsent => "";
+        };
+
+    CoreCppSignature(index: Integer, parameter: CoreType, result: CoreType): String
+        => CoreCppJoin([result.CoreCppType, " CoreFn", index.DecimalText, "(",
+            parameter.CoreCppType, parameter == CoreType.CoreAbsent ? ")" : " x)"]);
 
     CoreCppUse(id: CoreExprId): String
         => CoreCppJoin(["n", id.Index.DecimalText, "()"]);
@@ -31,11 +39,14 @@ library CoreCpp
     CoreCppExpression(node: CoreExpr): String
         => match (node) {
             CoreInt(value) => value.DecimalText;
+            CoreBool(value) => value ? "true" : "false";
             CoreArg => "x";
+            CoreAdd(a, b) => CoreCppArithmetic(a, "+", b);
             CoreSubtract(a, b) => CoreCppArithmetic(a, "-", b);
             CoreMultiply(a, b) => CoreCppArithmetic(a, "*", b);
-            CoreIfLessEqual(a, b, yes, no) => CoreCppJoin(
-                [a.CoreCppUse, " <= ", b.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]);
+            CoreLessEqual(a, b) => CoreCppJoin([a.CoreCppUse, " <= ", b.CoreCppUse]);
+            CoreChoose(condition, yes, no) => CoreCppJoin(
+                [condition.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]);
             CoreCall0(target) => CoreCppJoin(["CoreFn", target.Index.DecimalText, "()"]);
             CoreCall1(target, arg) => CoreCppJoin(["CoreFn", target.Index.DecimalText, "(", arg.CoreCppUse, ")"]);
         };
@@ -52,14 +63,15 @@ library CoreCpp
         var i = 0;
         while (i < program.Functions.Count)
         {
-            parts = parts.Add(CoreCppSignature(i, program.Functions.At(i).HasArgument)).Add(";").Add(nl);
+            var declaration = program.Functions.At(i);
+            parts = parts.Add(CoreCppSignature(i, declaration.ParameterType, declaration.ResultType)).Add(";").Add(nl);
             i = i + 1;
         }
         i = 0;
         while (i < program.Functions.Count)
         {
             var fn = program.Functions.At(i);
-            parts = parts.Add(CoreCppSignature(i, fn.HasArgument)).Add(" {").Add(nl);
+            parts = parts.Add(CoreCppSignature(i, fn.ParameterType, fn.ResultType)).Add(" {").Add(nl);
             var j = 0;
             while (j < fn.Nodes.Count)
             {

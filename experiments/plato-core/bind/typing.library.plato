@@ -1,0 +1,36 @@
+library CoreTyping
+{
+    CoreValidSignature(fn: CoreDeclaration): Boolean
+        => fn.ResultType != CoreType.CoreAbsent
+            && (fn.Parameter == "") == (fn.ParameterType == CoreType.CoreAbsent);
+
+    CoreIntegerOperands(a: CoreType, b: CoreType, result: CoreType): Result<CoreType, CoreProblem>
+        => a == CoreType.CoreInteger && b == CoreType.CoreInteger
+            ? Result.Ok(result) : Result.Err(CoreProblem.WrongOperandType);
+
+    CoreChoiceType(condition: CoreType, yes: CoreType, no: CoreType): Result<CoreType, CoreProblem>
+    {
+        if (condition != CoreType.CoreBoolean)
+            return Result.Err(CoreProblem.WrongOperandType);
+        return yes == no ? Result.Ok(yes) : Result.Err(CoreProblem.WrongBranchType);
+    }
+
+    CoreCallType(fn: CoreDeclaration, argument: CoreType): Result<CoreType, CoreProblem>
+        => fn.ParameterType == argument
+            ? Result.Ok(fn.ResultType) : Result.Err(CoreProblem.WrongArgumentType);
+
+    // Binding has checked all references. Only earlier slots of the type table are read.
+    CoreTypeOf(node: CoreExpr, parameter: CoreType, types: Buffer<CoreType>, source: CoreSource): Result<CoreType, CoreProblem>
+        => match (node) {
+            CoreInt(value) => Result.Ok(CoreType.CoreInteger);
+            CoreBool(value) => Result.Ok(CoreType.CoreBoolean);
+            CoreArg => Result.Ok(parameter);
+            CoreAdd(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreInteger);
+            CoreSubtract(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreInteger);
+            CoreMultiply(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreInteger);
+            CoreLessEqual(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreBoolean);
+            CoreChoose(c, yes, no) => CoreChoiceType(types.At(c.Index), types.At(yes.Index), types.At(no.Index));
+            CoreCall0(target) => Result.Ok(source.Functions[target.Index].ResultType);
+            CoreCall1(target, input) => CoreCallType(source.Functions[target.Index], types.At(input.Index));
+        };
+}

@@ -1,5 +1,6 @@
 type CoreEvalError =
     CoreMissingEntry(Target: CoreFunctionId)
+    | CoreInvalidBoolean(Target: CoreFunctionId)
     | CoreDepthLimit(Target: CoreFunctionId);
 
 type CoreFrame

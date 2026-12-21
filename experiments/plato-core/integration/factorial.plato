@@ -3,18 +3,19 @@ library CoreExample
 {
     CoreFactorialSource(): CoreSource
     {
-        var main = CoreDeclaration("Main", "", [
+        var main = CoreDeclaration("Main", "", CoreType.CoreAbsent, CoreType.CoreInteger, [
             CoreTerm.TermLiteral(10),
             CoreTerm.TermCall("Factorial", 0)
         ], 1);
-        var factorial = CoreDeclaration("Factorial", "n", [
+        var factorial = CoreDeclaration("Factorial", "n", CoreType.CoreInteger, CoreType.CoreInteger, [
             CoreTerm.TermName("n"),
             CoreTerm.TermLiteral(1),
             CoreTerm.TermSubtract(0, 1),
             CoreTerm.TermCall("Factorial", 2),
             CoreTerm.TermMultiply(0, 3),
-            CoreTerm.TermIfLessEqual(0, 1, 1, 4)
-        ], 5);
+            CoreTerm.TermLessEqual(0, 1),
+            CoreTerm.TermChoose(5, 1, 4)
+        ], 6);
         return CoreSource([main, factorial]);
     }
 

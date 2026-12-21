@@ -1,7 +1,7 @@
 library CoreInterpreter
 {
     // Assumes validated bodies. Depth bounds active calls, including this one.
-    // A nullary entry ignores argument.
+    // Encode false as 0 and true as 1. A nullary entry ignores argument.
     CoreEvaluate(program: CoreProgram, entry: CoreFunctionId, argument: Integer, depth: Integer): Result<Integer, CoreEvalError>
     {
         if (entry.Index < 0 || entry.Index >= program.Functions.Count)
@@ -9,6 +9,8 @@ library CoreInterpreter
         if (depth <= 0)
             return Result.Err(CoreEvalError.CoreDepthLimit(entry));
         var fn = program.Functions.At(entry.Index);
+        if (fn.ParameterType == CoreType.CoreBoolean && argument != 0 && argument != 1)
+            return Result.Err(CoreEvalError.CoreInvalidBoolean(entry));
         var frame = CoreFrame(program, fn.Nodes, argument, depth - 1);
         return CoreEvalAt(frame, fn.Root);
     }
@@ -19,7 +21,12 @@ library CoreInterpreter
     CoreEvalNode(frame: CoreFrame, node: CoreExpr): Result<Integer, CoreEvalError>
         => match (node) {
             CoreInt(value) => Result.Ok(value);
+            CoreBool(value) => Result.Ok(value ? 1 : 0);
             CoreArg => Result.Ok(frame.Argument);
+            CoreAdd(left, right) => match (CoreEvalBoth(frame, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => Result.Ok(pair.Left + pair.Right);
+            };
             CoreSubtract(left, right) => match (CoreEvalBoth(frame, left, right)) {
                 Err(error) => Result.Err(error);
                 Ok(pair) => Result.Ok(pair.Left - pair.Right);
@@ -28,9 +35,13 @@ library CoreInterpreter
                 Err(error) => Result.Err(error);
                 Ok(pair) => Result.Ok(pair.Left * pair.Right);
             };
-            CoreIfLessEqual(left, right, yes, no) => match (CoreEvalBoth(frame, left, right)) {
+            CoreLessEqual(left, right) => match (CoreEvalBoth(frame, left, right)) {
                 Err(error) => Result.Err(error);
-                Ok(pair) => CoreEvalAt(frame, pair.Left <= pair.Right ? yes : no);
+                Ok(pair) => Result.Ok(pair.Left <= pair.Right ? 1 : 0);
+            };
+            CoreChoose(condition, yes, no) => match (CoreEvalAt(frame, condition)) {
+                Err(error) => Result.Err(error);
+                Ok(value) => CoreEvalAt(frame, value == 1 ? yes : no);
             };
             CoreCall0(target) => CoreEvaluate(frame.Program, target, 0, frame.RemainingCalls);
             CoreCall1(target, input) => match (CoreEvalAt(frame, input)) {

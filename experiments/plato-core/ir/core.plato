@@ -2,19 +2,26 @@
 type CoreFunctionId { Index: Integer; }
 type CoreExprId { Index: Integer; }
 
-// All values are integers. Child IDs precede parents. Only the selected arm runs.
+// Only a nullary parameter slot may be absent.
+type CoreType = CoreAbsent | CoreInteger | CoreBoolean;
+
+// Child IDs precede parents. Only the selected arm runs.
 type CoreExpr =
     CoreInt(Value: Integer)
+    | CoreBool(Value: Boolean)
     | CoreArg
+    | CoreAdd(Left: CoreExprId, Right: CoreExprId)
     | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
     | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
-    | CoreIfLessEqual(Left: CoreExprId, Right: CoreExprId, Yes: CoreExprId, No: CoreExprId)
+    | CoreLessEqual(Left: CoreExprId, Right: CoreExprId)
+    | CoreChoose(Condition: CoreExprId, Yes: CoreExprId, No: CoreExprId)
     | CoreCall0(Target: CoreFunctionId)
     | CoreCall1(Target: CoreFunctionId, Input: CoreExprId);
 
 type CoreFunction
 {
-    HasArgument: Boolean;
+    ParameterType: CoreType;
+    ResultType: CoreType;
     Nodes: Array<CoreExpr>;
     Root: CoreExprId;
 }

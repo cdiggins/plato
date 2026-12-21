@@ -1,10 +1,13 @@
 // Positions refer to earlier terms within the same declaration.
 type CoreTerm =
     TermLiteral(Value: Integer)
+    | TermBoolean(Value: Boolean)
     | TermName(Spelling: String)
+    | TermAdd(Left: Integer, Right: Integer)
     | TermSubtract(Left: Integer, Right: Integer)
     | TermMultiply(Left: Integer, Right: Integer)
-    | TermIfLessEqual(Left: Integer, Right: Integer, Yes: Integer, No: Integer)
+    | TermLessEqual(Left: Integer, Right: Integer)
+    | TermChoose(Condition: Integer, Yes: Integer, No: Integer)
     | TermInvoke(Target: String)
     | TermCall(Target: String, Input: Integer);
 
@@ -13,6 +16,8 @@ type CoreDeclaration
 {
     Name: String;
     Parameter: String;
+    ParameterType: CoreType;
+    ResultType: CoreType;
     Nodes: Array<CoreTerm>;
     Root: Integer;
 }
@@ -26,6 +31,11 @@ type CoreProblem =
     | UnknownFunction
     | UnknownParameter
     | WrongArity
+    | InvalidSignature
+    | WrongOperandType
+    | WrongArgumentType
+    | WrongResultType
+    | WrongBranchType
     | InvalidRoot
     | InvalidChild;
 

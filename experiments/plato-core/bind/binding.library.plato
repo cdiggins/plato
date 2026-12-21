@@ -7,11 +7,14 @@ library CoreBinding
         var i = 0;
         while (i < source.Functions.Count)
         {
-            var name = source.Functions[i].Name;
+            var declaration = source.Functions[i];
+            var name = declaration.Name;
             if (name == "")
                 return Result.Err(CoreDiagnostic(i, -1, CoreProblem.MissingFunctionName));
             if (names.Contains(name))
                 return Result.Err(CoreDiagnostic(i, -1, CoreProblem.DuplicateFunction));
+            if (!CoreValidSignature(declaration))
+                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.InvalidSignature));
             names = names.Add(name);
             i = i + 1;
         }
@@ -24,6 +27,7 @@ library CoreBinding
             if (!CoreInRange(fn.Root, fn.Nodes.Count))
                 return Result.Err(CoreDiagnostic(i, -1, CoreProblem.InvalidRoot));
             var nodes = new List<CoreExpr>();
+            var types = new Buffer<CoreType>(fn.Nodes.Count);
             var j = 0;
             while (j < fn.Nodes.Count)
             {
@@ -31,10 +35,18 @@ library CoreBinding
                 var problem = bound.ErrorOr(CoreProblem.NoProblem);
                 if (problem != CoreProblem.NoProblem)
                     return Result.Err(CoreDiagnostic(i, j, problem));
-                nodes = nodes.Add(bound.ValueOr(CoreExpr.CoreInt(0)));
+                var node = bound.ValueOr(CoreExpr.CoreInt(0));
+                var inferred = CoreTypeOf(node, fn.ParameterType, types, source);
+                var failure = inferred.ErrorOr(CoreProblem.NoProblem);
+                if (failure != CoreProblem.NoProblem)
+                    return Result.Err(CoreDiagnostic(i, j, failure));
+                types = types.Set(j, inferred.ValueOr(CoreType.CoreAbsent));
+                nodes = nodes.Add(node);
                 j = j + 1;
             }
-            functions = functions.Add(CoreFunction(fn.Parameter != "", nodes.Freeze(), CoreExprId(fn.Root)));
+            if (types.At(fn.Root) != fn.ResultType)
+                return Result.Err(CoreDiagnostic(i, fn.Root, CoreProblem.WrongResultType));
+            functions = functions.Add(CoreFunction(fn.ParameterType, fn.ResultType, nodes.Freeze(), CoreExprId(fn.Root)));
             i = i + 1;
         }
         return Result.Ok(CoreProgram(functions.Freeze()));
@@ -63,15 +75,20 @@ library CoreBinding
     CoreBindTerm(term: CoreTerm, index: Integer, parameter: String, names: SmallSet<String>, source: CoreSource): Result<CoreExpr, CoreProblem>
         => match (term) {
             TermLiteral(value) => Result.Ok(CoreExpr.CoreInt(value));
+            TermBoolean(value) => Result.Ok(CoreExpr.CoreBool(value));
             TermName(text) => parameter != "" && text == parameter
                 ? Result.Ok(CoreExpr.CoreArg) : Result.Err(CoreProblem.UnknownParameter);
+            TermAdd(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
+                CoreExpr.CoreAdd(CoreExprId(a), CoreExprId(b)));
             TermSubtract(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
                 CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)));
             TermMultiply(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
                 CoreExpr.CoreMultiply(CoreExprId(a), CoreExprId(b)));
-            TermIfLessEqual(a, b, yes, no) => CoreCheckedChildren(
-                CorePairInRange(a, b, index) && CorePairInRange(yes, no, index),
-                CoreExpr.CoreIfLessEqual(CoreExprId(a), CoreExprId(b), CoreExprId(yes), CoreExprId(no)));
+            TermLessEqual(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
+                CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)));
+            TermChoose(c, yes, no) => CoreCheckedChildren(
+                CoreInRange(c, index) && CorePairInRange(yes, no, index),
+                CoreExpr.CoreChoose(CoreExprId(c), CoreExprId(yes), CoreExprId(no)));
             TermInvoke(name) => CoreBindCall(name, false, 0, names, source);
             TermCall(name, input) => CoreInRange(input, index)
                 ? CoreBindCall(name, true, input, names, source) : Result.Err(CoreProblem.InvalidChild);

@@ -3,7 +3,7 @@ library CoreEvaluationLaws
     // F(x) = x <= 0 ? End() : x * F(x - 1). End() = 2.
     CoreEvalProduct(): CoreProgram
     {
-        var product = CoreFunction(true, [
+        var product = CoreFunction(CoreType.CoreInteger, CoreType.CoreInteger, [
             CoreExpr.CoreArg,
             CoreExpr.CoreInt(0),
             CoreExpr.CoreCall0(CoreFunctionId(1)),
@@ -11,9 +11,10 @@ library CoreEvaluationLaws
             CoreExpr.CoreSubtract(CoreExprId(0), CoreExprId(3)),
             CoreExpr.CoreCall1(CoreFunctionId(0), CoreExprId(4)),
             CoreExpr.CoreMultiply(CoreExprId(0), CoreExprId(5)),
-            CoreExpr.CoreIfLessEqual(CoreExprId(0), CoreExprId(1), CoreExprId(2), CoreExprId(6))
-        ], CoreExprId(7));
-        var end = CoreFunction(false, [CoreExpr.CoreInt(2)], CoreExprId(0));
+            CoreExpr.CoreLessEqual(CoreExprId(0), CoreExprId(1)),
+            CoreExpr.CoreChoose(CoreExprId(7), CoreExprId(2), CoreExprId(6))
+        ], CoreExprId(8));
+        var end = CoreFunction(CoreType.CoreAbsent, CoreType.CoreInteger, [CoreExpr.CoreInt(2)], CoreExprId(0));
         return CoreProgram([product, end]);
     }
 
@@ -31,19 +32,20 @@ library CoreEvaluationLaws
     CoreDepthFailedAt(error: CoreEvalError, expected: CoreFunctionId): Boolean
         => match (error) {
             CoreMissingEntry(target) => false;
+            CoreInvalidBoolean(target) => false;
             CoreDepthLimit(target) => target.Index == expected.Index;
         };
 
     // Two siblings need only one spare call level. At the limit, the left fails first.
     Law_CoreEvalSiblingDepth(): Boolean
     {
-        var caller = CoreFunction(false, [
+        var caller = CoreFunction(CoreType.CoreAbsent, CoreType.CoreInteger, [
             CoreExpr.CoreCall0(CoreFunctionId(1)),
             CoreExpr.CoreCall0(CoreFunctionId(2)),
             CoreExpr.CoreSubtract(CoreExprId(0), CoreExprId(1))
         ], CoreExprId(2));
-        var a = CoreFunction(false, [CoreExpr.CoreInt(8)], CoreExprId(0));
-        var b = CoreFunction(false, [CoreExpr.CoreInt(3)], CoreExprId(0));
+        var a = CoreFunction(CoreType.CoreAbsent, CoreType.CoreInteger, [CoreExpr.CoreInt(8)], CoreExprId(0));
+        var b = CoreFunction(CoreType.CoreAbsent, CoreType.CoreInteger, [CoreExpr.CoreInt(3)], CoreExprId(0));
         var program = CoreProgram([caller, a, b]);
         var enough = CoreEvaluate(program, CoreFunctionId(0), 0, 2);
         var shortfall = CoreEvaluate(program, CoreFunctionId(0), 0, 1);
@@ -56,6 +58,7 @@ library CoreEvaluationLaws
     CoreEntryMissingAt(error: CoreEvalError, expected: CoreFunctionId): Boolean
         => match (error) {
             CoreMissingEntry(target) => target.Index == expected.Index;
+            CoreInvalidBoolean(target) => false;
             CoreDepthLimit(target) => false;
         };
 
@@ -64,4 +67,48 @@ library CoreEvaluationLaws
             Ok(value) => false;
             Err(error) => CoreEntryMissingAt(error, CoreFunctionId(2));
         };
+
+    // Choose between two Boolean literals and use the result in a caller.
+    CoreEvalBooleanProgram(): CoreProgram
+    {
+        var negate = CoreFunction(CoreType.CoreBoolean, CoreType.CoreBoolean, [
+            CoreExpr.CoreArg,
+            CoreExpr.CoreBool(false),
+            CoreExpr.CoreBool(true),
+            CoreExpr.CoreChoose(CoreExprId(0), CoreExprId(1), CoreExprId(2))
+        ], CoreExprId(3));
+        var caller = CoreFunction(CoreType.CoreBoolean, CoreType.CoreInteger, [
+            CoreExpr.CoreArg,
+            CoreExpr.CoreCall1(CoreFunctionId(0), CoreExprId(0)),
+            CoreExpr.CoreInt(21),
+            CoreExpr.CoreAdd(CoreExprId(2), CoreExprId(2)),
+            CoreExpr.CoreChoose(CoreExprId(1), CoreExprId(3), CoreExprId(2))
+        ], CoreExprId(4));
+        return CoreProgram([negate, caller]);
+    }
+
+    Law_CoreEvalBooleanCall(): Boolean
+    {
+        var program = CoreEvalBooleanProgram();
+        var caller = CoreFunctionId(1);
+        return CoreEvaluate(program, caller, 0, 2).ValueOr(0) == 42
+            && CoreEvaluate(program, caller, 1, 2).ValueOr(0) == 21
+            && CoreEvaluate(program, CoreFunctionId(0), 1, 1).ValueOr(-1) == 0;
+    }
+
+    CoreRejectedBoolean(error: CoreEvalError): Boolean
+        => match (error) {
+            CoreMissingEntry(target) => false;
+            CoreInvalidBoolean(target) => target.Index == 1;
+            CoreDepthLimit(target) => false;
+        };
+
+    Law_CoreEvalInvalidBoolean(): Boolean
+    {
+        var program = CoreEvalBooleanProgram();
+        var caller = CoreFunctionId(1);
+        var fallback = CoreEvalError.CoreMissingEntry(caller);
+        return CoreRejectedBoolean(CoreEvaluate(program, caller, 2, 2).ErrorOr(fallback))
+            && CoreRejectedBoolean(CoreEvaluate(program, caller, -1, 2).ErrorOr(fallback));
+    }
 }
