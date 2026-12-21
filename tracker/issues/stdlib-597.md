@@ -2,14 +2,14 @@
 id: stdlib-597
 title: Intern source byte spellings with stable typed indices and explicit view lifetimes
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: M
 risk: "?"
 area: stdlib
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-590]
 ---
 

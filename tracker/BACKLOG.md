@@ -35,7 +35,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
 | [stdlib-596](issues/stdlib-596.md) | Add immutable generic maps and sets with explicit missing-key behavior | feature | ? | M | ? | stdlib | in-progress |  |
-| [stdlib-597](issues/stdlib-597.md) | Intern source byte spellings with stable typed indices and explicit view lifetimes | feature | ? | M | ? | stdlib | in-progress |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
 | [plato-369](issues/plato-369.md) | Burn down stdlib type-checker diagnostics to zero | debt | p1 | M | med | plato | ready |  |
