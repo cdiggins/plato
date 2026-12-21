@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-21 — [plato-613](issues/plato-613.md) — Carry flat products, integer arrays and strings through the Plato core compiler — done (2e86af3)
 - 2026-12-21 — [plato-612](issues/plato-612.md) — Compile overloaded functions and mutable loop bodies in Plato core — done (c4a9d00)
 - 2026-12-20 — [plato-611](issues/plato-611.md) — Explain the Pulse UI design and composition algebra — done (356a81e4)
 - 2026-12-20 — [plato-610](issues/plato-610.md) — Compile parsed Integer and Boolean functions through the Plato core — done (699a1bb)

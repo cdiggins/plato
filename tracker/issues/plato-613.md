@@ -2,14 +2,14 @@
 id: plato-613
 title: Carry flat products, integer arrays and strings through the Plato core compiler
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-612, experiments/plato-core]
 ---
 
