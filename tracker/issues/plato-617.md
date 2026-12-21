@@ -1,0 +1,20 @@
+---
+id: plato-617
+title: Infer a shared type variable in generic core functions
+type: feature
+status: in-progress
+priority: "?"
+effort: "?"
+risk: "?"
+area: plato
+sprint:
+created: 2026-12-21
+closed:
+links: [plato-616, experiments/plato-core]
+---
+
+## Done means
+
+- [ ] Parse and check an opaque whole-value type parameter with exact call inference.
+- [ ] Preserve concrete overload precedence and diagnose ambiguity and incompatible arguments.
+- [ ] Evaluate generic calls and verify emitted C++ templates on scalar and aggregate inputs.
