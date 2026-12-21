@@ -20,6 +20,6 @@ The [implementation plan](../../experiments/step-cuda/README.md) defines the fir
 
 ## Done means
 
-- [ ] Document shared buffers, ownership, tests and follow-on work.
-- [ ] Run the original cube from bytes to shared vertices and triangles on CUDA.
-- [ ] Verify winding, closure, volume, changed coordinates and rejected inputs on hardware.
+- [x] Document shared buffers, ownership, tests and follow-on work.
+- [x] Run the original cube from bytes to shared vertices and triangles on CUDA.
+- [x] Verify winding, closure, volume, changed coordinates and rejected inputs on hardware.
