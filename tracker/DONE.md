@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [stdlib-591](issues/stdlib-591.md) — Carry typed diagnostics through generic results and explicit matches — done (325da513)
 - 2026-12-20 — [compiler-593](issues/compiler-593.md) — Emit generic sum construction and typed equality in CPU C++ — done (81a2aa7a)
 - 2026-12-20 — [stdlib-589](issues/stdlib-589.md) — Classify ASCII and validate UTF-8 source bytes without changing String — done (50fc6661)
 - 2026-12-20 — [compiler-588](issues/compiler-588.md) — Report duplicate cases in matched sums without throwing — done (afa50525)

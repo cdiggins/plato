@@ -2,14 +2,14 @@
 id: stdlib-591
 title: Carry typed diagnostics through generic results and explicit matches
 type: feature
-status: ready
+status: done
 priority: p2
 effort: M
 risk: med
 area: stdlib
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-590, docs/design/self-hosting.md]
 ---
 
