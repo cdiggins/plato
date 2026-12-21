@@ -50,6 +50,12 @@ internal static class GenerateCommand
         // --cpp --profile=cpu64i32 selects the Cpu dialect (TKT-1097); it implies --inline.
         var cpu = cpp && !cuda && profileArg == "cpu64i32";
         var batches = args.Where(a => a.StartsWith("--batch-roots=")).ToArray();
+        var segments = args.Where(a => a.StartsWith("--segments=")).ToArray();
+        if (segments.Length > 0 && (segments.Length != 1 || batches.Length != 0 || cpp == cuda || cpu || typeScript || rust || glsl))
+        {
+            Console.Error.WriteLine("Use --segments once with either --cpp or --cuda and no other profile.");
+            return 1;
+        }
         if (batches.Length > 0 && (batches.Length != 1 || cpp == cuda || cpu || typeScript || rust || glsl))
         {
             Console.Error.WriteLine("Use --batch-roots once with either --cpp or --cuda and the default profile.");
@@ -173,6 +179,21 @@ internal static class GenerateCommand
         }
         else if (cpp || cuda)
         {
+            if (segments.Length == 1)
+            {
+                var writer = new Ara3D.Geometry.CppWriter.CppWriter(compilation, outputFolder, CppDialect.Cpu);
+                try
+                {
+                    writer.WriteSegments(segments[0]["--segments=".Length..], cuda);
+                }
+                catch (ArgumentException e)
+                {
+                    Console.Error.WriteLine($"Invalid --segments argument. {e.Message}");
+                    return 1;
+                }
+                GeneratedFiles.Write(writer.Files, outputFolder, logger);
+                return 0;
+            }
             var dialect = cuda ? CppDialect.Cuda : cpu ? CppDialect.Cpu : CppDialect.Cpp;
             logger.Log($"Writing {dialect.DisplayName()} Files");
             var cpuOptions = cpu

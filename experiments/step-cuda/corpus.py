@@ -23,6 +23,10 @@ def inspect(obj):
     vertices, faces = obj.split(b"\nf ", 1)
     v = np.fromstring(vertices.replace(b"v ", b""), sep=" ").reshape(-1, 3)
     f = np.fromstring(faces.replace(b"f ", b""), dtype=np.int64, sep=" ").reshape(-1, 3) - 1
+    return inspect_arrays(v, f)
+
+
+def inspect_arrays(v, f):
     if f.min() < 0 or f.max() >= len(v) or not np.isfinite(v).all():
         raise ValueError("invalid coordinates or indices")
     a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]

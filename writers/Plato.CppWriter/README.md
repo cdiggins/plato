@@ -53,6 +53,16 @@ and checks asynchronous errors there. Scans use CUB and stream-ordered scratch
 allocation. They require a CUDA toolkit and device supporting `cudaMallocAsync`.
 Use the host entry point for a synchronous upload, execution and download.
 
+## Segmented byte streams
+
+Use `--segments` with `--cpp` or `--cuda` to generate a complete shared
+library from ordered Plato stage names. This experimental profile shares the
+CPU writer's double precision types and body lowering across both targets.
+It compacts record boundaries, publishes checked sparse tables, runs
+independent transformations and packs variable-sized indexed parts.
+The [stage contract and build example](../../experiments/step-pipeline/README.md)
+describe the supported builders, failure semantics and host interface.
+
 ## Host CPU
 
 From the repository root, generate into a fresh directory. Replace `MyFunction` with

@@ -1,0 +1,12 @@
+library StepPipeline
+{
+    StepTransform(es: Array<StepEntity>, id: Integer, chord: Number): StepPatch
+    {
+        if (es.At(id).Kind == 13) return es.StepFace(id, chord);
+        var empty = new List<StepTri>();
+        return new StepPatch(empty.Freeze, 0);
+    }
+
+    StepRebase(item: StepIndex, offset: Integer): StepIndex
+        => new StepIndex(item.A + offset, item.B + offset, item.C + offset);
+}

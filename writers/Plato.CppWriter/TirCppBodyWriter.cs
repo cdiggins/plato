@@ -305,6 +305,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
 
             case TirLoop l:
                 Write("while (");
+                if (_w.IsSegmentPipeline)
+                    Write("!arena.status.error && ");
                 WriteNode(l.Condition);
                 WriteLine(")");
                 WriteStatement(Blockify(l.Body));

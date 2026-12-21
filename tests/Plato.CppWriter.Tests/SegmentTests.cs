@@ -67,6 +67,7 @@ public class SegmentTests
     [TestCase("Plan", "Scale", "plan must return an array")]
     [TestCase("Rebase", "Boundary", "rebase(")]
     [TestCase("Decode", "Missing", "Missing")]
+    [TestCase("Assemble", "Resolve", "assemble(")]
     public void RejectsMismatchedRootsBeforePublishing(string role, string replacement, string message)
     {
         var writer = CreateWriter();

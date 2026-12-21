@@ -571,10 +571,11 @@ namespace Ara3D.Geometry.CppWriter
                 yield return (c.TypeDef.Name, StructFieldsOf(c), c);
         }
 
-        private string BuildCpuTypesHeader()
+        private string BuildCpuTypesHeader(bool declarationsOnly = false)
         {
             var sb = new StringBuilder();
-            sb.Append(Banner).Append("#pragma once\n#include \"plato_cpu.hpp\"\n#include <cstring>\n#include <utility>\n\nnamespace plato {\n\n");
+            if (!declarationsOnly)
+                sb.Append(Banner).Append("#pragma once\n#include \"plato_cpu.hpp\"\n#include <cstring>\n#include <utility>\n\nnamespace plato {\n\n");
             foreach (var s in CpuStructs())
                 sb.Append($"{TemplatePrefix(s.Type)}struct {s.Name};\n");
             sb.Append('\n');
@@ -605,6 +606,8 @@ namespace Ara3D.Geometry.CppWriter
                 sb.Append("\n");
             }
 
+            if (declarationsOnly)
+                return sb.ToString();
             sb.Append(@"// Structural equality and hash helpers (arrays compare element-wise).
 template <class T> inline bool eq_(const T& a, const T& b) { return a == b; }
 template <class T> inline bool eq_(const Array<T>& a, const Array<T>& b)

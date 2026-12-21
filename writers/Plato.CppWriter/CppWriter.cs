@@ -1655,7 +1655,7 @@ namespace Ara3D.Geometry.CppWriter
                     typeVars = null;
 
                 Add(label, SignatureKey(fi.Name, paramTypes), sig, definition, callees, typeVars);
-                if (!IsCpu && tir != null && typeVars.Count == 0)
+                if ((!IsCpu || IsSegmentPipeline) && tir != null && typeVars.Count == 0)
                     _emitted[^1].Batch = new BatchFunction(fi.Name, FunctionName(fi.Name), paramTypes, ret);
                 _emitted[_emitted.Count - 1].FromInterface = fi.Kind != FunctionInstanceKind.ConcreteType;
             }

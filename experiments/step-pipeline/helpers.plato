@@ -1,0 +1,20 @@
+library StepHelpers
+{
+    LessThan(a: Integer, b: Integer): Boolean => (b <= a).Not;
+    GreaterThan(a: Integer, b: Integer): Boolean => (a <= b).Not;
+    GreaterThanOrEquals(a: Integer, b: Integer): Boolean => b <= a;
+    LessThan(a: Number, b: Number): Boolean => (b <= a).Not;
+    GreaterThan(a: Number, b: Number): Boolean => (a <= b).Not;
+    GreaterThanOrEquals(a: Number, b: Number): Boolean => b <= a;
+    NotEquals(a: Integer, b: Integer): Boolean => (a == b).Not;
+    NotEquals(a: Number, b: Number): Boolean => (a == b).Not;
+    Equals(a: Boolean, b: Boolean): Boolean => a ? b : b.Not;
+    NotEquals(a: Boolean, b: Boolean): Boolean => a ? b.Not : b;
+    Count(s: String): Integer;
+    Abs(n: Number): Number => n < 0.0 ? -n : n;
+    Abs(n: Integer): Integer => n < 0 ? -n : n;
+    StepRef(e: StepEntity, i: Integer): Integer
+        => i >= 0 && i < e.Refs.Count ? e.Refs.At(i) : 0;
+    StepValue(e: StepEntity, i: Integer): Number
+        => i >= 0 && i < e.Values.Count ? e.Values.At(i) : 0.0;
+}

@@ -1,0 +1,27 @@
+// Shared typed records. Entity tags follow the prototype's contract.
+// 0 empty, 1 metadata, 2 point, 3 direction, 4 vector, 5 line, 6 placement,
+// 7 plane, 8 vertex, 9 edge, 10 oriented edge, 11 loop, 12 bound, 13 face,
+// 14 shell, 15 solid, 16 circle, 17 cylinder, 18 sphere, 19 spline curve,
+// 20 spline surface, 21 cone, 22 torus, 23 ellipse, 24 outer, 25 representation,
+// 26 shape representation, 27 representation link, 28 relationship,
+// 29 transform, 30 occurrence, 31 usage, 32 open shell, 33 vertex loop,
+// 34 surface curve or seam curve, 35 solid with voids, 36 oriented shell,
+// 37 product definition shape, 38 shape definition representation,
+// 39 metre, 40 millimetre, 41 unit context, 42 shell based surface model.
+// Values are numeric literals in lexical order excluding references and labels.
+// Positive Error invalidates the entire result. Slot zero is an empty sentinel.
+type StepEntity
+{
+    Id: Integer;
+    Kind: Integer;
+    Refs: Array<Integer>;
+    Values: Array<Number>;
+    Sense: Boolean;
+    Error: Integer;
+}
+type StepPoint { X: Number; Y: Number; Z: Number; }
+type StepTri { A: StepPoint; B: StepPoint; C: StepPoint; }
+type StepPatch { Triangles: Array<StepTri>; Error: Integer; }
+type StepIndex { A: Integer; B: Integer; C: Integer; }
+type StepPart { Points: Array<StepPoint>; Indices: Array<StepIndex>; Error: Integer; }
+type StepJob { Shell: Integer; Origin: StepPoint; X: StepPoint; Y: StepPoint; Z: StepPoint; Reverse: Boolean; Error: Integer; }

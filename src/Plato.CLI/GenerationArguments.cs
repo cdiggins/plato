@@ -13,7 +13,7 @@ internal static class GenerationArguments
     private static readonly HashSet<string> ValueOptions = new(StringComparer.Ordinal)
     {
         "--dump-tir", "--csharp-style", "--profile", "--out", "--inline-policy", "--inline-growth", "--cpp-roots",
-        "--batch-roots"
+        "--batch-roots", "--segments"
     };
 
     public static string? UnknownOption(IReadOnlyList<string> args)
