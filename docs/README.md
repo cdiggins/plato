@@ -51,6 +51,8 @@ Work that is planned, in flight, or specified but not fully executed. These stee
 not describe what exists today. When one lands, its content moves into a reference doc and the plan
 moves to [`archive/`](archive).
 
+- [Plato language strategy](design/plato-language-strategy.md)
+  — how to evaluate language improvements across authoring, correctness, verification and performance.
 - [Indexed tables: convenient construction and traversal](design/indexed-tables-language-proposal.md)
   — proposal for typed table declarations, scoped builders, and acyclic folds, with alternatives
   and explicit backend constraints; not implemented language syntax.
@@ -69,6 +71,10 @@ moves to [`archive/`](archive).
 Frozen at the moment they were written. Read them for the analysis, never for current state: a
 report is stale by construction. Never edit one to bring it up to date — write a new one.
 
+- [Documentation audit](reports/plato-documentation-audit-2026-12-20.md),
+  [unfinished work](reports/plato-unfinished-work-2026-12-20.md) and
+  [plato-brep assessment](reports/plato-brep-language-assessment-2026-12-20.md)
+  — evidence and recommended next steps for the language strategy, 2026-12-20.
 - [`Playground feasibility (2026-10-31)`](reports/playground-feasibility-2026-10-31.md)
   — whether the reference can run Plato in the browser: .NET WebAssembly runs small programs,
   parsing speed and stack depth block foundation-sized ones; recommends checked, precomputed

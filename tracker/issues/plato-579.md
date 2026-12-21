@@ -15,7 +15,7 @@ links: []
 
 ## Done means
 
-- [ ] Propose priorities and success criteria for the ten language goals.
-- [ ] Audit the human and agent documentation against current evidence.
-- [ ] Identify unfinished work, including work outside main, and order the next steps.
-- [ ] Assess plato-brep as a benchmark with controls and limitations.
+- [x] Propose priorities and success criteria for the ten language goals.
+- [x] Audit the human and agent documentation against current evidence.
+- [x] Identify unfinished work, including work outside main, and order the next steps.
+- [x] Assess plato-brep as a benchmark with controls and limitations.
