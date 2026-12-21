@@ -2,7 +2,7 @@
 id: plato-076
 title: Port Gratify to Plato (feasibility: kernel vs framework)
 type: idea
-status: idea
+status: in-progress
 priority: "?"
 effort: "?"
 risk: "?"
@@ -201,3 +201,10 @@ Practical shape: Plato authors facet *functions*; each host binds them into a
 part with a few lines of builder glue (or generated bindings). "Write `Select`
 once in Plato" needs render-as-data + the structure spike + plato-077; a
 style/motion/layout/effects library needs none of those.
+
+## Done means
+
+Browser feasibility slice for the Gratify idea. Integration into other hosts remains separate.
+
+- [x] Compose reusable controls, transitions and interactive examples in Plato.
+- [x] Render the generated program on a WebGPU canvas and verify browser interaction.

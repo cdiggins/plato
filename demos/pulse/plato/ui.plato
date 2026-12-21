@@ -1,0 +1,89 @@
+// Display list. Kind 0 paints a rounded box, 1 text, 2 a number, 3 a line.
+// Line bounds hold the two endpoints. Positive keys identify interactive boxes.
+type Region { X: Number; Y: Number; W: Number; H: Number; }
+type Mark {
+    Bounds: Region; Kind: Integer; Ink: Integer; Alpha: Number;
+    Size: Number; Caption: String; Digit: Integer; Key: Integer;
+}
+type Layer { Items: Array<Mark>; }
+type Channel { Target: Number; Level: Number; Hover: Number; Press: Number; }
+type PanelState {
+    Page: Integer; Clock: Number; Held: Integer; Hot: Integer;
+    Slots: Array<Channel>;
+}
+
+library PulseParts
+{
+    Cell(r: Region, i: Integer, n: Integer, gap: Number): Region
+    {
+        var step = (r.W + gap) / n.ToNumber;
+        return Region(r.X + i.ToNumber * step, r.Y, step - gap, r.H);
+    }
+
+    RowAt(r: Region, i: Integer, n: Integer, gap: Number): Region
+    {
+        var step = (r.H + gap) / n.ToNumber;
+        return Region(r.X, r.Y + i.ToNumber * step, r.W, step - gap);
+    }
+
+    InsideUI(r: Region, x: Number, y: Number): Boolean
+        => x >= r.X && x <= r.X + r.W && y >= r.Y && y <= r.Y + r.H;
+
+    Sheet(m: Mark): Layer => Layer(MapRange(1, i => m));
+    Over(a: Layer, b: Layer): Layer => Layer(a.Items.Concatenate(b.Items));
+    StackUI(layers: Array<Layer>): Layer => Layer(layers.FlatMap(a => a.Items));
+
+    Surface(r: Region, radius: Number, ink: Integer, alpha: Number, key: Integer): Layer
+        => Mark(r, 0, ink, alpha, radius, "", 0, key).Sheet;
+
+    BoxUI(r: Region, radius: Number, ink: Integer): Layer
+        => r.Surface(radius, ink, 1.0, 0);
+
+    DotUI(x: Number, y: Number, radius: Number, ink: Integer): Layer
+        => Region(x - radius, y - radius, radius * 2.0, radius * 2.0).BoxUI(radius, ink);
+
+    LabelUI(x: Number, y: Number, size: Number, ink: Integer, caption: String): Layer
+        => Mark(Region(x, y, 0.0, 0.0), 1, ink, 1.0, size, caption, 0, 0).Sheet;
+
+    CenterUI(r: Region, size: Number, ink: Integer, caption: String): Layer
+        => Mark(r, 1, ink, 1.0, size, caption, 0, 0).Sheet;
+
+    Readout(r: Region, value: Integer, ink: Integer): Layer
+        => Mark(r, 2, ink, 1.0, 15.0, "", value, 0).Sheet;
+
+    StrokeUI(r: Region, width: Number, ink: Integer, alpha: Number): Mark
+        => Mark(r, 3, ink, alpha, width, "", 0, 0);
+
+    Choice(s: PanelState, r: Region, key: Integer, caption: String, selected: Boolean): Layer
+    {
+        var c = s.Slots[key];
+        var lift = c.Press * 3.0 - c.Hover * 2.0;
+        var b = Region(r.X, r.Y + lift, r.W, r.H);
+        return b.Surface(10.0, selected ? 11839231 : 2830144, 1.0, key)
+            .Over(b.Surface(10.0, 16777215, c.Hover * 0.12, 0))
+            .Over(b.CenterUI(16.0, selected ? 1313313 : 14672885, caption));
+    }
+
+    SwitchUI(s: PanelState, r: Region, key: Integer): Layer
+    {
+        var c = s.Slots[key];
+        return r.Surface(17.0, 3817036, 1.0, key)
+            .Over(r.Surface(17.0, 7664614, c.Level, 0))
+            .Over(DotUI(r.X + 15.0 + (r.W - 30.0) * c.Level, r.Y + 15.0, 10.0 + c.Hover, 16777215));
+    }
+
+    Fader(s: PanelState, r: Region, key: Integer, caption: String, ink: Integer): Layer
+    {
+        var c = s.Slots[key];
+        var x = r.X + c.Level * r.W;
+        var y = r.Y + 45.0;
+        return LabelUI(r.X, r.Y + 10.0, 16.0, 14672885, caption)
+            .Over(Region(r.X + r.W - 42.0, r.Y - 3.0, 42.0, 26.0).BoxUI(7.0, 2435126))
+            .Over(Region(r.X + r.W - 42.0, r.Y - 3.0, 42.0, 26.0).Readout((c.Target * 100.0 + 0.5).ToInteger, ink))
+            .Over(Region(r.X, y - 3.0, r.W, 6.0).BoxUI(3.0, 3817036))
+            .Over(Region(r.X, y - 3.0, x - r.X, 6.0).BoxUI(3.0, ink))
+            .Over(DotUI(x, y, 9.0 + c.Hover * 3.0, ink))
+            .Over(DotUI(x, y, 4.0 + c.Press * 2.0, 16777215))
+            .Over(Region(r.X, y - 17.0, r.W, 34.0).Surface(0.0, 0, 0.0, key));
+    }
+}
