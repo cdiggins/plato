@@ -1,5 +1,6 @@
 #pragma once
 #include "general.cuh"
+#include "parse.cuh"
 
 namespace step {
 namespace assembly_detail {
@@ -8,7 +9,7 @@ namespace assembly_detail {
 // rescanning the model. Node zero holds the length of the compact solid queue.
 struct Node {
     int solidCount, solid, owner, product, head;
-    int next, parent, source, target, matched, visited;
+    int next, parent, source, target, matched, visited, owningLink;
 };
 static_assert(sizeof(Node) <= 12 * sizeof(int));
 
@@ -38,20 +39,30 @@ __device__ inline bool named(General g, int id, const char* name) {
     return p < end && *p == '(';
 }
 
+__device__ inline bool body(General g, int id) {
+    return g.at(id).kind == Solid ||
+           (g.at(id).kind == Other && named(g, id, "BREP_WITH_VOIDS"));
+}
+
+// Queue each solid/representation pair, including all representations of a
+// shared solid. Only solids with no owning representation get a bare instance.
+__device__ inline void enqueue(General g, Node* nodes, int solid, int rep) {
+    int slot = atomicAdd(&nodes[0].solidCount, 1);
+    if (slot >= g.d.capacity) return fail(g.d, Capacity);
+    nodes[slot].solid = solid;
+    nodes[slot].owner = rep;
+    nodes[slot].owningLink = atomicExch(&nodes[solid].matched, slot + 1);
+}
+
 __global__ void index(General g, Node* nodes) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= g.d.result->records || atomicAdd(&g.d.result->error, 0)) return;
     int id = g.ids[i];
     const auto& e = g.at(id);
-    if (e.kind == Solid) {
-        if (!e.count) return fail(g.d, Topology);
-        int slot = atomicAdd(&nodes[0].solidCount, 1);
-        nodes[slot].solid = id;
-    } else if (representation(e.kind)) {
+    if (representation(e.kind)) {
         for (int j = 0; j < e.count; ++j) {
             int item = g.ref(id, j);
-            if (g.at(item).kind == Solid && atomicCAS(&nodes[item].owner, 0, id))
-                return fail(g.d, Topology);
+            if (body(g, item)) enqueue(g, nodes, item, id);
         }
     } else if (e.kind == RepLink) {
         int a = g.ref(id, 0), b = g.ref(id, 1);
@@ -82,6 +93,11 @@ __global__ void occurrences(General g, Node* nodes) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= g.d.result->records || atomicAdd(&g.d.result->error, 0)) return;
     int id = g.ids[i];
+    if (body(g, id)) {
+        if (!g.at(id).count) return fail(g.d, Topology);
+        if (!nodes[id].matched) enqueue(g, nodes, id, 0);
+        return;
+    }
     if (g.at(id).kind != Occurrence) return;
     int rel = g.ref(id, 0), shape = g.ref(id, 1), usage = g.ref(shape, 0);
     if (g.at(id).count != 2 || g.at(rel).kind != Relationship || g.at(rel).count != 3 ||
@@ -206,46 +222,70 @@ struct Paths {
     }
 };
 
-__device__ inline void emitFace(General g, int face, const Frame& frame) {
+__device__ inline bool cavity(General g, int id, int& shell, bool& reverse) {
+    Span s = g.raw[id];
+    parse_detail::Reader r{g.d.bytes + s.begin, g.d.bytes + s.end, g.d.capacity};
+    int ignored;
+    Entity e{};
+    if (!r.id(ignored) || !r.take('=') || !r.literal("ORIENTED_CLOSED_SHELL") ||
+        !r.take('(') || !r.label() || !r.take(',') || !r.take('*') ||
+        !r.take(',') || !r.id(shell) || !r.take(',') || !r.sense(e) || !r.take(')'))
+        return false;
+    r.skip();
+    reverse = !e.sense;
+    return r.p == r.end && g.at(shell).kind == Shell;
+}
+
+__device__ inline void emitFace(General g, int face, const Frame& frame, int instance, bool reverse) {
     if (g.at(face).kind != Face) return fail(g.d, Unsupported);
     FaceRange r = g.ranges[face];
     if (r.count <= 0 || r.start < 0 || r.start > g.soupCapacity - r.count ||
         r.start > *g.used - r.count) return fail(g.d, Geometry);
     int start = atomicAdd(&g.d.result->triangles, r.count);
     if (start < 0 || start > g.d.meshCapacity / 3 - r.count) return fail(g.d, Capacity);
-    atomicAdd(&g.d.result->vertices, 3*r.count);
     atomicAdd(&g.d.result->faces, 1);
     for (int j = 0; j < r.count; ++j) {
         int v = 3*(start+j);
         for (int k = 0; k < 3; ++k) {
-            double3 p = frame.apply(g.soup[3*(r.start+j)+k]);
+            double3 p = frame.apply(g.soup[3*(r.start+j)+(reverse ? 2-k : k)]);
             if (!isfinite(p.x) || !isfinite(p.y) || !isfinite(p.z)) return fail(g.d, Geometry);
             g.d.positions[v+k] = p;
         }
-        g.d.indices[start+j] = {v,v+1,v+2};
+        g.d.indices[start+j] = {instance,0,0};
     }
 }
 
 __global__ void expand(General g, Node* nodes) {
     __shared__ Paths paths;
     __shared__ bool more;
-    for (int i = blockIdx.x; i < nodes[0].solidCount; i += gridDim.x) {
+    __shared__ int instance;
+    for (int i = blockIdx.x; i < min(nodes[0].solidCount, g.d.capacity); i += gridDim.x) {
         int id = nodes[i].solid;
-        if (!threadIdx.x) paths.depth = -1;
+        if (!threadIdx.x) {
+            paths.depth = -1;
+            for (int k = nodes[i].owningLink; k; k = nodes[k-1].owningLink)
+                if (nodes[k-1].owner == nodes[i].owner) fail(g.d, Topology);
+        }
         for (;;) {
             if (!threadIdx.x) {
-                more = !atomicAdd(&g.d.result->error, 0) && paths.next(g, nodes, nodes[id].owner);
-                if (more) atomicAdd(&g.d.result->solids, 1);
+                more = !atomicAdd(&g.d.result->error, 0) && paths.next(g, nodes, nodes[i].owner);
+                if (more) instance = atomicAdd(&g.d.result->solids, 1);
             }
             __syncthreads();
             if (!more) break;
             for (int j = 0; j < g.at(id).count; ++j) {
                 int shell = g.ref(id, j);
+                bool reverse = false;
+                if (g.at(id).kind == Other) {
+                    if (g.at(id).count < 2 || (j == 0 ? g.at(shell).kind != Shell
+                                                       : !cavity(g, shell, shell, reverse)))
+                        return fail(g.d, Topology);
+                }
                 Kind k = g.at(shell).kind;
                 if ((k != Shell && k != OpenShell) || !g.at(shell).count)
                     return fail(g.d, Unsupported);
                 for (int f = threadIdx.x; f < g.at(shell).count; f += blockDim.x)
-                    emitFace(g, g.ref(shell, f), paths.frame);
+                    emitFace(g, g.ref(shell, f), paths.frame, instance, reverse);
             }
             __syncthreads();
         }
