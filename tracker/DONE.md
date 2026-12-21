@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [plato-585](issues/plato-585.md) — Validate incremental integration, fresh meshing and developer task feedback — done (e4eb766e)
 - 2026-12-20 — [stdlib-581](issues/stdlib-581.md) — Triage geometry counterexamples and BridgeSlot indexing errors on seed 42 — done (f8f98907)
 - 2026-12-20 — [compiler-505](issues/compiler-505.md) — Create the output directory before writing C# docs — done (a21a1611)
 - 2026-12-20 — [repo-582](issues/repo-582.md) — Restore HTML status refresh when the tracker contains non-UTF8 plato-239 — done (6578cfb3)
