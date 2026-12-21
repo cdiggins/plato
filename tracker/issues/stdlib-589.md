@@ -2,14 +2,14 @@
 id: stdlib-589
 title: Classify ASCII and validate UTF-8 source bytes without changing String
 type: feature
-status: in-progress
+status: done
 priority: p2
 effort: M
 risk: low
 area: stdlib
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 
