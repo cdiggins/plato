@@ -1,0 +1,30 @@
+library PlacementChecks {
+    ExamplePair(): Array<Point2D> => [new Point2D(1.0, 0.0), new Point2D(2.0, 3.0)];
+
+    Law_PlaceOrder(): Boolean {
+        var pose = new Pose2D(new Point2D(10.0, 5.0), new Rotation2D(90.0.Degrees));
+        var points = ExamplePair();
+        var result = points.PlacePoints(pose);
+        return result.Count == 2
+            && result[0].X.AlmostEqual(10.0, 1e-9) && result[0].Y.AlmostEqual(6.0, 1e-9)
+            && result[1].X.AlmostEqual(7.0, 1e-9) && result[1].Y.AlmostEqual(7.0, 1e-9)
+            && points[0].X == 1.0 && points[1].Y == 3.0;
+    }
+
+    Law_PlaceCallerPose(): Boolean {
+        var pose = new Pose2D(new Point2D(-3.0, 2.0), new Rotation2D(0.0.Degrees));
+        var result = ExamplePair().PlacePoints(pose);
+        return result[0].X == -2.0 && result[0].Y == 2.0;
+    }
+
+    Law_PlaceEmpty(): Boolean {
+        var pose = new Pose2D(new Point2D(0.0, 0.0), new Rotation2D(0.0.Degrees));
+        return ExamplePair().Take(0).PlacePoints(pose).Count == 0;
+    }
+
+    // Exercise constant conditional selection with a fault in the unselected branch.
+    Law_ConstantGuard(): Boolean {
+        var empty = ExamplePair().Take(0);
+        return (true ? 7.0 : empty[0].X) == 7.0 && (false ? empty[0].Y : 9.0) == 9.0;
+    }
+}

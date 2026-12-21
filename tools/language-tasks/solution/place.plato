@@ -1,0 +1,6 @@
+library Placement {
+    PlacePoints(points: Array<Point2D>, pose: Pose2D): Array<Point2D> {
+        var map = pose.AffineTransform2D;
+        return points.Map(p => p.Transform(map));
+    }
+}

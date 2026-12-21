@@ -71,6 +71,8 @@ moves to [`archive/`](archive).
 Frozen at the moment they were written. Read them for the analysis, never for current state: a
 report is stale by construction. Never edit one to bring it up to date — write a new one.
 
+- [Wave 1 integration and conformance results](reports/plato-integration-preflight-2026-12-20.md)
+  — branch conflicts, clean compiler builds, incremental edit tests and consumer checks.
 - [Documentation audit](reports/plato-documentation-audit-2026-12-20.md),
   [unfinished work](reports/plato-unfinished-work-2026-12-20.md) and
   [plato-brep assessment](reports/plato-brep-language-assessment-2026-12-20.md)

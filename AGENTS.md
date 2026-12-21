@@ -13,7 +13,9 @@ repo-local; see **Commands**). **Docs and work tracking live in this repo.**
 Plato: pure language for geometry libraries, compiled to C# (TS/Rust/GLSL/C++/CUDA writers exist as POCs).
 Also checked out as `submodules/Plato` inside the studio monorepo.
 
-**Ara3D SDK is consumed as a NuGet package.** Every project that needs
+**Plato projects consume the Ara3D SDK as a NuGet package.** The pinned Parakeet parser
+has its own relative project references. Follow the [first-build layout](README.md#run-your-first-law)
+for that separate dependency. Every Plato project that needs
 `Ara3D.Collections` / `Ara3D.Logging` / `Ara3D.Memory` / `Ara3D.Utils` carries a single
 `<PackageReference Include="Ara3D.SDK.Core" Version="$(Ara3DVersion)" />`; the version lives in
 `Directory.Build.props` at the repo root. Do not add project references into a sibling
@@ -62,7 +64,7 @@ the writer code).
   interface) in the same commit as any declaration change.
   **Read before editing:** [`stdlib/README.md`](stdlib/README.md) (what the folder is, counts,
   partition rules), [`stdlib/CONVENTIONS.md`](stdlib/CONVENTIONS.md) (domain semantics — frames,
-  winding, units, the no-generic-`Optional<T>` rule; when two files disagree, this one wins),
+  winding, units, partial operations and when to declare a generic sum; when two files disagree, this one wins),
   [`stdlib/STYLE_GUIDE.md`](stdlib/STYLE_GUIDE.md) (authoring style for bodies, comments,
   literals, formulas), [`stdlib/LIBRARIES.md`](stdlib/LIBRARIES.md) (how library files relate to
   declaration files).
@@ -81,9 +83,9 @@ the writer code).
   (`legacy/stdlib-snapshot-2026-07-09/` and `legacy/stdlib-legacy-tests/` were **deleted** in
   `0fea49a`; `legacy/` now holds `stdlib-legacy` alone. Recover either from git history if a diff
   against the pre-refactor library is ever needed.)
-- `src/Plato.CLI/` — entry point. `Program.cs` args: `[input]... [output|--out=<folder>] [--typescript|--rust|--glsl|--cpp|--cuda] [--csharp-style=extensions] [--optimize] [--optimize-arrays] [--inline] [--fuse] [--loops] [--static-abstract] [--dump-tir=<dir>] [--inline-report]` and `lint <folder>... [--strict]`. Every input root is enumerated TOP-DIRECTORY-ONLY and the union compiles as one program; `--out=` is what frees more than two positionals. Exits 1 on parse/compile failure (fixed 2026-07-10) and on a retired flag (`--scalar=`, any other `--csharp-style` value), but **0** when a body fails to lower — those are logged as `DEGRADED bodies` and emitted as throwing stubs. The legacy default C# style and `--no-tir` were retired at C4 (the TIR is the sole body writer); `--methods` / `--no-properties` were retired at `compiler-387` (property-free emission is unconditional). `--inline` is wired for the C# writer today; GLSL/C++/CUDA skip lambdas until that lowering is shared.
+- `src/Plato.CLI/` — entry point. `Program.cs` args: `[input]... [output|--out=<folder>] [--typescript|--rust|--glsl|--cpp|--cuda] [--csharp-style=extensions] [--optimize] [--optimize-arrays] [--inline] [--fuse] [--loops] [--static-abstract] [--dump-tir=<dir>] [--inline-report]` and `lint <folder>... [--strict]`. Generation and lint read the top level of each input folder and compile their union as one program. The law runner also accepts `--recursive`. For generation, `--out=` is what frees more than two positionals. Exits 1 on parse/compile failure (fixed 2026-07-10) and on a retired flag (`--scalar=`, any other `--csharp-style` value), but **0** when a body fails to lower — those are logged as `DEGRADED bodies` and emitted as throwing stubs. The legacy default C# style and `--no-tir` were retired at C4 (the TIR is the sole body writer); `--methods` / `--no-properties` were retired at `compiler-387` (property-free emission is unconditional). `--inline` is wired for the C# writer today; GLSL/C++/CUDA skip lambdas until that lowering is shared.
 - `src/Plato.Compiler/` — compilation + `Analysis/Linter.cs` (LINT001–005) + `Checking/` (the type checker + Typed IR: Normalize → Constrain → Solve → Elaborate → Monomorphize; handoff doc `docs/type-checker-handoff.md`).
-- `src/Plato.Interpreter/` — evaluator over the elaborated TIR (lazy per function, no code generation) plus the `Law_`/`Witness_` runner behind `plato run`; design in `docs/interpreter.md`, the engine `plato verify` builds on.
+- `src/Plato.Interpreter/` — evaluator over the elaborated TIR (lazy per function, no code generation) plus the `Law_`/`Witness_` runner behind `plato run`; see [interpreter design](docs/interpreter.md). The separate `plato verify` consumer is outside [this CLI](src/Plato.CLI/Program.cs).
 - `src/Plato.Laws/` — the compiled law backend: the program emitted by the C# writer, compiled in process with Roslyn against the embedded `Plato.Intrinsics` sources, and run through the same law runner by reflection (`plato run --backend=csharp`, the warm server's `backend=csharp`); also the differential run that compares both backends case by case.
 - `src/Plato.AST/` — the old associativity bug was FIXED in `392dfa8` (2026-07-09); [`docs/archive/plato-assoc-bug-diagnosis.md`](docs/archive/plato-assoc-bug-diagnosis.md) is historical.
 - `writers/Plato.CSharpWriter/` — `CSharpWriter.cs` (flags: `ExtensionStyle`, `Optimize`, `OptimizeArrays`, `InlineCalls`, `LowerLoops`, `StaticAbstract`), `TirCSharpBodyWriter.cs` (the SOLE C# body writer — every function body renders from the monomorphized Typed IR; the legacy `CSharpFunctionBodyWriter` was deleted at C4), `ExtensionStyleWriter.cs` (classic extension methods, one static class per Plato library; moved no-arg fns are METHODS `v.Magnitude()`), `Optimization/ComponentUnroller.cs` (`--optimize` field-wise unrolling table). Scalar erasure (`--scalar=float`, `ScalarErase`, `TirScalarLowerer`) was retired 2026-08-01 — wrapper scalars are the only representation.
@@ -138,8 +140,20 @@ Iterate on the one gate relevant to your workstream; run `check-all.ps1` **once*
   (and failures) via `tools\gate-timing.ps1` into `%LOCALAPPDATA%\ara3d\gate-timings.csv`; this
   reports runs / median / P90 / max / total per gate, sorted by total time. `-Days`, `-Gate`,
   `-Tail`, `-Failures`. Include the seconds in your gate table when you report results.
-- `dotnet run --project submodules\Plato\Plato.CLI -c Release -- lint submodules\Plato\stdlib-legacy` — exit 0 unless `--strict`; the finding count drifts with library content, so compare against the previous run, not a hardcoded baseline.
-- `dotnet src\Plato.CLI\bin\Release\net8.0\Plato.CLI.dll run <folder>... --laws [--backend=interpreter|csharp] [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--filter=<text>] [--trials=N] [--budget=<seconds>] [--call=<Name>]` — runs every `Law_*` over the `Witness_*` values and generated values; one line per law (pass, fail with the first failing witness, error, obligation, skipped) and compile and law times. The interpreter backend (default) emits and builds no C#; `--backend=csharp` compiles the program in process with Roslyn (`src/Plato.Laws`) and runs the laws on every core. A law over the budget is an error. Exit 1 on a failing or erroring law. See `docs/interpreter.md`.
+After setting up the .NET 8 SDK, Parakeet and its SDK dependencies, run these from the **Plato repository root**.
+See [the first-law example](README.md#run-your-first-law) for standalone setup.
+
+- `dotnet run --project src/Plato.CLI -c Release -- lint stdlib/foundation stdlib/geometry stdlib/graphics --strict`
+  checks the forward shipping tiers. For the legacy library, use `legacy/stdlib-legacy` as the only
+  input. Expect a severity summary. Parse and resolution failures stop linting. Strict mode
+  also fails on error-level findings. Warnings still count toward the test ratchet.
+- `dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation docs/reference/implementation/examples/tour --laws --filter=Law_ReferenceTour`
+  runs the tour on the interpreter. Check for named passes and a nonempty summary. For your own
+  laws, supply their folder alongside every tier they use and change the filter.
+  Add `--backend=csharp` to run compiled C# or `--differential` to compare both engines.
+  Inspect skipped cases and obligations separately. Failures, errors, vacuous laws and
+  backend mismatches fail the run. See [RunCommand](src/Plato.CLI/RunCommand.cs) for
+  profiles, trials, seed, time budgets and other options.
 
 Every gate is PowerShell and Windows-pathed. An agent on Linux/CI is limited to `dotnet build`
 and `dotnet test`.
@@ -185,13 +199,20 @@ The ones agents most often rediscover the hard way:
 - **`TupleN` exists up to 10 fields.** Tuple expressions resolve as a `TupleN` call, so a
   compilation without `primitives-tuples.plato` rejects them outright
   (`docs/SEMANTICS.md`, "Tuples construct types structurally").
-- **Sum types are non-generic.** A generic sum is rejected with `CHK306`; `match` lowers to
-  conditionals with no new TIR node. Design doc: `docs/design/plato-sum-types-design-2026-07-27.md`.
-  Consequence for the stdlib: no generic `Optional<T>` / `Maybe<T>` — see `stdlib/CONVENTIONS.md`
-  for the three sanctioned partial-operation styles.
-- **Generated C# is property-free, unconditionally.** Every no-arg member emits as a method and
-  no indexers are emitted; there is no flag and no property-ful variant to test. The `--methods`
-  and `--no-properties` flags were retired at `compiler-387` (2026-08-01) along with the
+- **Generic sums are enabled by default.** Declare `type Maybe<T> = Just(Value: T) | Nothing;`
+  when a library needs presence or absence and its inputs provide no such type. In a generic
+  function signature use `Maybe<$T>`. Handle both cases with `match`. See
+  [partial-operation conventions](stdlib/CONVENTIONS.md), the [decision](tracker/decisions/2026-10-23-generic-sums-monomorphize-per-use.md)
+  and [running example](docs/reference/implementation/examples/tour/sums.plato).
+  `CHK306` applies only when a host opts into the generic restriction in
+  [SumTypeChecker](src/Plato.Compiler/Checking/SumTypeChecker.cs).
+- **Use indexed loops or collection operations for iteration.** The current
+  [AST translation](src/Plato.AST/AstNodeFactory.cs) for `foreach` does not bind successive
+  collection elements. See the [known discrepancies](docs/reference/implementation/discrepancies.md).
+- **Generated computed functions use C# methods.** Stored fields use field access (`p.X`).
+  Handwritten runtime types retain some properties, for example [`Number.Sqrt`](src/Plato.Intrinsics/Number.cs).
+  See `PrimitiveSurfaceOverrides` in the [C# writer](writers/Plato.CSharpWriter/CSharpWriter.cs).
+  The `--methods` and `--no-properties` flags were retired at `compiler-387` (2026-08-01) along with the
   `CSharpWriter.NoProperties` field — passing either is now an unrecognised argument. Decision:
   [`tracker/decisions/2026-08-01-property-free-emission-is-unconditional.md`](tracker/decisions/2026-08-01-property-free-emission-is-unconditional.md).
   Property-vs-method spelling was independent of scalar representation before erasure itself

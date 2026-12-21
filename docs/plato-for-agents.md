@@ -2,45 +2,57 @@
 
 Plato is a small, pure, statically typed language for geometry and numeric libraries. In the [Ara 3D studio](https://github.com/ara3d/studio) monorepo it lives at `submodules/Plato/`. Write algorithms once in `.plato` files; the compiler emits idiomatic libraries for multiple targets.
 
-**Why agents care:** the whole language plus its standard-library vocabulary fits in one context
-window — the compressed index is [`stdlib/types-and-concepts.txt`](../stdlib/types-and-concepts.txt),
-one line per declaration. One declaration fans out into many generated members across types and
-targets, so global consistency is a single edit, not a multi-file refactor.
+Read the [repository rules](../AGENTS.md) before editing. Run commands from the
+Plato root, including when Plato is a submodule. The [first-law walkthrough](../README.md#run-your-first-law)
+covers the .NET 8 SDK, Parakeet and its relative Ara3D SDK project references.
 
----
+## Choose a task
+
+| Task | Where to start |
+|---|---|
+| Write a function | Read the [functions lesson](reference/start/tour/functions.md) and its [executable source](reference/implementation/examples/tour/functions.plato). For a library change follow the [stdlib rules](../stdlib/AGENTS.md). |
+| Find types and interfaces | Search the [shipping index](../stdlib/types-and-concepts.txt). Use [ContextExport](../src/Plato.ContextExport/README.md) for a smaller declaration set. Read the library source for behavior. |
+| Find an overload | [Navigation](../src/Plato.Navigation/README.md) returns candidate definitions. Check the actual call in a small law with the required input tiers. |
+| Check a law | See [commands](#commands-agents-use). Confirm that the intended law ran, then check the verdict. |
+| Generate C# | Use the [foundation recipe](#c-the-live-recipe). Inspect the log and compile the generated project before relying on the output. |
 
 ## Language
 
-**Normative reference: [`SEMANTICS.md`](SEMANTICS.md)** — what every
-construct means, resolution/coercion rules, and the explicit non-features. The 5-line version:
+Read [SEMANTICS](SEMANTICS.md) for the rules and [implementation discrepancies](reference/implementation/discrepancies.md)
+for known limits. The following details affect everyday source edits.
 
-- **`type`** — immutable data: fields only, or a sum type (`type X = A(f: T) | B;`) consumed by exhaustive `match`.
-- **`primitive`** — a type the compiler assumes **by name**, with no declarable shape; the whole set is `stdlib/foundation/primitives.plato`. Only these may appear in an intrinsic signature.
-- **`interface`** (alias `concept`) — type classes with a `Self` type; constrained generics, not OO dispatch; monomorphized. Names are `I*`.
-- **`library`** — pure free functions; first argument is the receiver (`v.Length`, `a.Lerp(b, t)`); nullary calls need no parens. A bodiless signature here is an **intrinsic**: the host runtime supplies it ([`plato-intrinsics-surface.md`](plato-intrinsics-surface.md)).
-- Conveniences: tuples construct types (`(x, y)` → `Point2D`), type-named functions are implicit conversions, operators come from well-known names (`Add` → `+`), `_: Type` first params are statics.
-- Restrictions are intentional: no mutation, no `this`, no I/O, no exceptions, no null.
+- A `type` describes a product with named fields or a sum with alternative cases.
+  [Generic sums](../tracker/decisions/2026-10-23-generic-sums-monomorphize-per-use.md)
+  use `T` in a declaration and `$T` for a free variable in a function signature.
+  For absence, follow [the standard library conventions](../stdlib/CONVENTIONS.md)
+  and check whether your input program already supplies an appropriate type.
+- A `library` groups pure functions. The first argument can be the receiver, so
+  `a.Lerp(b, t)` calls `Lerp(a, b, t)`. Operators use well-known names such as `Add`.
+- An `interface` describes operations on `Self` and can constrain a generic function.
+  See [interface storage and constraints](reference/language/interfaces.md).
+- In the forward library, only [primitive types](../stdlib/foundation/primitives.plato)
+  may appear in [intrinsic signatures](plato-intrinsics-surface.md).
+- Rebinding locals in a loop is allowed. Use `while` and `i = i + 1` for indexed iteration.
+  `foreach` does not yet bind elements correctly. Follow the [builder discipline](reference/language/state-and-builders.md)
+  even where ownership checks are incomplete.
 
-Example (from the stdlib):
+The [sum lesson](reference/implementation/examples/tour/sums.plato) uses this pattern.
 
 ```plato
-type Circle { Center: Point2D; Radius: Number; }
+type TourChoice<T> = TourSome(Value: T) | TourNone;
 
-library AngularCurves2D {
-    Eval(curve: Circle, t: Angle): Point2D
-        => t.Circle(curve.Center, curve.Radius);
+library TourSums {
+    TourValueOr(c: TourChoice<$T>, fallback: $T): $T
+        => match (c) { TourSome(value) => value; TourNone => fallback; };
 }
 ```
-
----
 
 ## Source layout
 
 Paths below are relative to this repo's root (also checked out as `submodules/Plato/` in studio).
 
-**Stdlib mapping:** `stdlib` = forward vocabulary, and the only library this repo generates C# from;
-`legacy/stdlib-legacy` = the older generation whose emitted C# now lives, checked in and frozen, in
-the `ara3d-sdk` repo. Do not confuse the two.
+Use `stdlib/` for the forward library. The older generation lives in
+`legacy/stdlib-legacy/`. The Ara 3D SDK maintains its own generated copy.
 
 In `stdlib/`, one file holds exactly one **kind** of declaration, with no cap on how many:
 `<stem>.plato` = types, `<stem>.concepts.plato` = interface declarations (filename stem kept),
@@ -67,10 +79,12 @@ In `stdlib/`, one file holds exactly one **kind** of declaration, with no cap on
 
 ## How codegen works
 
-All backends share the same front end: parse `.plato` → build AST → compile (resolve symbols) →
-type-check into the Typed IR (Normalize → Constrain → Solve → Elaborate → Monomorphize) → walk the
-compilation with a language-specific writer. Every C# body is rendered from the monomorphized TIR
-by `TirCSharpBodyWriter`; there is no second body writer.
+The [CLI](../src/Plato.CLI/Program.cs) separates lint, execution and generation.
+The [checker](../src/Plato.Compiler/Checking/) resolves types and overloads.
+The [interpreter](../src/Plato.Interpreter/Evaluation/Interpreter.cs) evaluates the
+elaborated typed intermediate representation (TIR). The [C# body writer](../writers/Plato.CSharpWriter/TirCSharpBodyWriter.cs)
+renders specialized TIR. The [compiled law backend](../src/Plato.Laws/) builds the
+generated code in memory for execution.
 
 ```
 stdlib/<tier>/*.plato  →  Plato.CLI  →  Plato.CSharpWriter     →  one .g.cs per type
@@ -95,10 +109,11 @@ dotnet run --project src\Plato.CLI -c Release -- ^
   --csharp-style=extensions
 ```
 
-- **Output:** one `.g.cs` per type, `partial` for hand extensions, extension methods (one static
-  class per Plato library), and **no properties or indexers** — every no-arg member is a method,
-  unconditionally
-  ([decision](../tracker/decisions/2026-08-01-property-free-emission-is-unconditional.md)).
+- **Output.** Generated types can be extended with `partial` declarations. The extension
+  recipe groups extension methods by Plato library. Computed functions use methods,
+  stored fields use field access, and the handwritten runtime retains some properties
+  such as [`Number.Sqrt`](../src/Plato.Intrinsics/Number.cs). Check
+  `PrimitiveSurfaceOverrides` in the [writer](../writers/Plato.CSharpWriter/CSharpWriter.cs).
 - **Flags.** `--csharp-style=extensions` is the only accepted value (the default style went at C4).
   `--scalar=…` is a **hard error**: scalars are always wrapper structs
   ([decision](../tracker/decisions/2026-08-01-wrapper-scalars-are-the-only-representation.md)).
@@ -107,10 +122,7 @@ dotnet run --project src\Plato.CLI -c Release -- ^
   See the [optimizer pipeline](csharp-optimizer-pipeline.md) for pass order and flag interactions.
   `--out=<folder>` frees every positional argument to be an input root, which is how several tiers
   are compiled as one program.
-- **`ara3d-sdk/src/Plato.Generated/` is not generated from here any more.** It is a checked-in copy
-  of the old V1 shape owned by the `ara3d-sdk` repo and frozen by studio's
-  `tools/check-frozen-v1.ps1`. The `regen-plato.ps1` script that used to re-derive it is gone; see
-  [`plato-library-map.md`](plato-library-map.md).
+- [The library map](plato-library-map.md) explains which artifacts are owned by the SDK.
 - **Intrinsics:** the runtime is `src/Plato.Intrinsics/`; it must supply every bodiless signature in
   `stdlib/foundation/intrinsics.library.plato` (gate: `IntrinsicObligationTests`).
 
@@ -140,7 +152,7 @@ dotnet run --project src\Plato.CLI -c Release -- ^
 
 ### GLSL (proof of concept)
 
-- **Demo:** `demos/glsl/` — eight WebGL2 shaders generated from Plato.
+- **Demo:** `demos/glsl/` — WebGL2 shaders generated from Plato.
 - **Command:**
 
 ```bat
@@ -164,37 +176,46 @@ dotnet run --project src\Plato.CLI -c Release -- ^
 
 - **Output:** `plato.hpp` (C++17) or `plato.cu` (nvcc). **Bodies are identical; only the preamble differs** (`Dialects_Differ_Only_In_The_Preamble`). Free functions; `Number`→`float`; vectors→`float2/3/4`. Same representability gaps as GLSL for lambdas / dynamic arrays / strings in V1. Details: [`writers/Plato.CppWriter/README.md`](../writers/Plato.CppWriter/README.md). Not in `Ara3D.Studio.sln` yet.
 
-TS and Rust backends compile a curated demo library and pass a shared conformance suite; they have not yet consumed the full `stdlib-legacy` stdlib. Sum types are C#-only in v1 — the TS and Rust writers reject a sum declaration with a `CHK320` comment. Live demos: [cdiggins.github.io/plato](https://cdiggins.github.io/plato/). GLSL has eight live WebGL2 demos under `demos/glsl/`. C++/CUDA is compile-verified only (no runtime demos yet).
+The [browser demos](../demos/README.md) use curated sources. Test the chosen target
+with your own types and operations before relying on its output. Inspect both diagnostics
+and omitted declarations when the target supports only a subset of Plato.
 
 ---
 
 ## Commands agents use
 
-Run from **this repo's** root. Only `check-all.ps1` and `regen-forward-conformance.ps1` still live
-in the studio checkout.
+From the Plato root, run the tour's generic sum laws. Expect passes for
+`Law_ReferenceTourSomeCase` and `Law_ReferenceTourNoneCase`. Add `--differential` to
+compare the interpreter and generated C# on the selected cases. The local CLI supports
+`run`, `lint` and generation. The `verify` command mentioned in the
+[interpreter design](interpreter.md) belongs to a separate consumer.
 
-```bat
-:: Inner loop after every edit batch: lint + checker ratchet + index freshness
+```powershell
+dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation docs/reference/implementation/examples/tour --laws --filter=Law_ReferenceTourSomeCase,Law_ReferenceTourNoneCase
+```
+
+For lint, name each tier explicitly. It reads the top level of each input folder.
+Strict mode fails on errors. The summary separates warnings and informational findings.
+
+```powershell
+dotnet run --project src/Plato.CLI -c Release -- lint stdlib/foundation stdlib/geometry stdlib/graphics --strict
+```
+
+Run these PowerShell commands from the same directory as needed.
+
+```powershell
+# Check lint, the type checker ratchet and index freshness.
 .\tools\check-stdlib-fast.ps1
 
-:: Codegen rung: regenerate the foundation tier and build the emitted C#
-.\tools\regen-foundation.ps1          :: -WhatIf previews, -Test runs the generated tests
+# Regenerate and compile the foundation project. Use -WhatIf for a preview.
+.\tools\regen-foundation.ps1
 
-:: Faster still when the Plato Navigation MCP server is up: plato_check runs the same
-:: gates warm, inside the server, against cached ASTs (see the `plato-mcp` skill).
-
-:: Lint plato source directly (parse + resolve, no output). Each root is enumerated
-:: TOP-DIRECTORY-ONLY, so tiers are named explicitly — `lint stdlib` alone finds nothing.
-dotnet run --project src\Plato.CLI -c Release -- ^
-  lint stdlib\foundation stdlib\geometry stdlib\graphics --strict
-
-:: Export the stdlib index for agent context (tracked docs + gitignored stats)
-tools\export-types-context.bat
-::   -> stdlib\types-and-concepts.txt          (forward tiers; regeneration is MANDATORY
-::                                              in any commit that changes stdlib/)
-::   -> docs\types-and-concepts-context.txt    (stdlib-legacy)
-::   -> .temp\types-and-concepts-context-stats.txt
+# Regenerate declaration indexes after changes covered by stdlib/AGENTS.md.
+.\tools\export-types-context.bat
 ```
+
+The separate Studio checkout hosts `check-all.ps1` and `regen-forward-conformance.ps1`.
+See the [repository commands](../AGENTS.md#commands) for their working directory.
 
 **Exit codes.** Generate mode returns 1 on a parse failure, an unresolvable input folder, an
 incomplete compilation, or a retired flag (`--scalar=`, `--csharp-style` other than `extensions`).
@@ -227,8 +248,8 @@ logged as `DEGRADED bodies` on the console. Read that line — a green exit is n
 | Doc | Contents |
 |-----|----------|
 | [`SEMANTICS.md`](SEMANTICS.md) | **Normative language semantics** — construct meaning, resolution, coercions, non-features |
-| [`../README.md`](../README.md) | Full language pitch, examples, demos |
-| [`../CLAUDE.md`](../CLAUDE.md) | Repo layout, hard rules, mission protocol |
+| [`../README.md`](../README.md) | Standalone setup, runnable examples and demos |
+| [`../AGENTS.md`](../AGENTS.md) | Repo layout, hard rules, mission protocol |
 | [`archive/plato-roadmap.md`](archive/plato-roadmap.md) | Compiler and library roadmap (historical) |
 | [`reports/plato-library-review.md`](reports/plato-library-review.md) | Verified stdlib bug catalog |
 | [`../tracker/BACKLOG.md`](../tracker/BACKLOG.md) | Open Plato work items |

@@ -6,9 +6,9 @@ This register keeps contradictions visible and remains a usable reference. It do
 
 | Item | Classification | Existing authority to improve |
 |---|---|---|
-| Generic sums rejected by default | Stale instruction | AGENTS language facts and stdlib convention wording must distinguish compiler capability from vocabulary policy |
+| Generic sums | Guidance corrected | AGENTS and the stdlib convention now distinguish default support from library vocabulary choices |
 | No runtime interface values | Documentation/source contradiction and open semantic boundary | SEMANTICS model/interfaces/non-features need constraint-versus-stored-value distinction |
-| Foreach included with working loop desugarings | Suspected compiler gap plus overbroad documentation | SEMANTICS function-body loop paragraph needs end-to-end support qualifications |
+| Foreach | Documentation corrected, compiler gap open | [compiler-583](../../../tracker/issues/compiler-583.md) tracks execution and diagnostics |
 | TIR described as unused shadow output | Stale implementation comments and pipeline prose | compiler-pipeline and checker/IR class summaries should describe actual consumers |
 | Every C# no-argument member is a method | Overbroad host-mapping documentation | AGENTS, SEMANTICS and plato-for-agents need fields/runtime-property exceptions |
 | Overload summary omits tie details | Specification completeness improvement | SEMANTICS overload paragraph should state specificity, weighted totals, polymorphic deferral and ordering |
@@ -19,9 +19,9 @@ This register keeps contradictions visible and remains a usable reference. It do
 
 ## Generic sums: stale non-generic restriction
 
-**Conflict.** The repository agent guide says generic sums are rejected with CHK306. [SEMANTICS](../../SEMANTICS.md) allows them, and [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs) disables that restriction by default. [GenericSumTests](../../../tests/Plato.Interpreter.Tests/GenericSumTests.cs) exercise generic cases.
+**Resolved.** The [agent guide](../../../AGENTS.md) and [SEMANTICS](../../SEMANTICS.md) allow generic sums. [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs) disables the CHK306 restriction by default. [GenericSumTests](../../../tests/Plato.Interpreter.Tests/GenericSumTests.cs) exercise generic cases.
 
-**Reader rule.** Generic sums are implemented by default. A host can opt into a monomorphic restriction. A library convention that discourages a particular optional-result type is a separate matter. Update the stale instructions. Do not implement the historical default.
+**Reader rule.** A host can opt into a monomorphic restriction. See the [library conventions](../../../stdlib/CONVENTIONS.md) for choosing how to represent a partial result.
 
 ## Interfaces: constraints versus existential field storage
 
@@ -31,7 +31,7 @@ This register keeps contradictions visible and remains a usable reference. It do
 
 ## Foreach: incomplete AST translation
 
-**Conflict.** [SEMANTICS](../../SEMANTICS.md) includes foreach among loop desugarings. [AstNodeFactory.ToAst(CstForEachStatement)](../../../src/Plato.AST/AstNodeFactory.cs) creates an uninitialized variable and a `MoveNext` call with a null argument. It does not lower the collection expression or bind each current element.
+**Implementation gap.** [SEMANTICS](../../SEMANTICS.md) identifies foreach as incomplete. [AstNodeFactory.ToAst(CstForEachStatement)](../../../src/Plato.AST/AstNodeFactory.cs) creates an uninitialized variable and a `MoveNext` call with a null argument. It does not lower the collection expression or bind each current element.
 
 **Consequence.** Parser recognition and a loop node do not demonstrate usable foreach execution. Prefer while or combinators until a collection-iteration contract and an end-to-end fixture establish the behavior. This is an implementation gap. Do not copy the placeholder into a new compiler.
 
