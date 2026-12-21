@@ -2,14 +2,14 @@
 id: plato-610
 title: Compile parsed Integer and Boolean functions through the Plato core
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-604, plato-605, experiments/plato-core]
 ---
 
