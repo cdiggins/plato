@@ -1,6 +1,10 @@
 {
   "source_globs": [
     "writers/Plato.CSharpWriter/Optimization/*.cs",
+    "src/Plato.Optimizer/*.cs",
+    "src/Plato.CLI/WriterSwitches.cs",
+    "writers/Plato.CSharpWriter/CSharpPasses.cs",
+    "writers/Plato.CppWriter/CppTirPipeline.cs",
     "writers/Plato.CSharpWriter/CSharpWriter.cs",
     "writers/Plato.CSharpWriter/ExtensionStyleWriter.cs",
     "tests/Plato.Interpreter.Tests/FunctionFieldCallTests.cs",
@@ -21,8 +25,8 @@
     "tests/PlatoTests/Optimization/**/*.plato",
     "tests/PlatoTests/Optimization/**/*.cs.txt"
   ],
-  "project": "writers/Plato.CSharpWriter/Plato.CSharpWriter.csproj",
-  "symbol_directory": "writers/Plato.CSharpWriter/Optimization/",
+  "projects": ["writers/Plato.CSharpWriter/Plato.CSharpWriter.csproj", "src/Plato.Optimizer/Plato.Optimizer.csproj"],
+  "symbol_directories": ["writers/Plato.CSharpWriter/Optimization/", "src/Plato.Optimizer/"],
   "required_types": ["TirInliner", "TirFusion", "TirLiteralUnroller", "TirComponentUnroller", "TirArrayMaterializer", "TirLoopLowerer", "TirRewrite", "ITirInlineHost", "InlineReport", "ComponentUnroller", "TirMultiConsumerFusion", "TirMultiReduction", "TirExactOutput", "TirIntrinsicIdentity", "LoopOptimizationOptions"],
   "pages": ["README.md", "inlining.md", "fusion.md", "consumer-fusion.md", "exact-output.md", "literal-expansion.md", "component-expansion.md", "materialization.md", "loops.md", "rewrite-infrastructure.md", "evaluation.md", "references.md"]
 }

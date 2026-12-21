@@ -48,7 +48,9 @@ code is **monomorphized**: the compiler stamps a concrete copy per implementing 
 no runtime dispatch, no boxing, and no abstraction penalty.
 
 Scalars: `Number` (the floating scalar), `Integer`, `Boolean`, plus minimal
-`String`/`Character`. Literals: `0` is `Integer`, `0.0` is `Number`, `true`/`false` are `Boolean`.
+`String`/`Character`, and `Bytes`, an immutable view of a byte array (text whose characters are bytes: slicing makes a view
+and never copies, order and equality are ordinal on unsigned bytes, `Hash` is 32-bit FNV-1a; `foundation/bytes.library.plato`).
+Literals: `0` is `Integer`, `0.0` is `Number`, `true`/`false` are `Boolean`.
 Semantically distinct quantities get distinct types (`Angle` is not `Number`; `Point2D` minus
 `Point2D` is `Vector2D`) — this is convention enforced by the stdlib's type definitions, not
 special compiler machinery.
@@ -373,6 +375,14 @@ spellings, `a && b` and `And(a, b)`. A guard therefore protects the operand on i
 // Guarded: xs[1] is read only when xs has two elements.
 xs.Count == 2 && xs[1] == 0
 ```
+
+Every engine reads that conditional, so every engine follows the rule: the interpreter evaluates one
+arm, the C# writer prints a `?:` (or an `if` block, when the loop lowerer puts a loop in the right
+operand: the loop sits inside the arm) and the C++ writer prints a `?:`, with or without `--loops`,
+`--fuse`, `--fuse-consumers`, `--share-calls`, `--lean-inlining` and `--lower-scalars`. Rust and
+TypeScript print the native `&&` and `||`. Tests: `ShortCircuitTests` and `ShortCircuitProgramTests`
+(Plato.Interpreter.Tests, laws interpreted and compiled with and without the writer switches, and
+the emitted C#), `ShortCircuitEmissionTests` (Plato.CppWriter.Tests).
 
 Plato values are pure, so the rule changes only a program whose skipped operand would have thrown
 or not terminated. An `And` or `Or` a library defines for its own type is an ordinary call and

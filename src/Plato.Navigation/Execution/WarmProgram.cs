@@ -33,6 +33,10 @@ internal sealed class WarmProgram
 
     private string? _generation;
     private Compilation? _compilation;
+    /// <summary>The trees of the current compilation by path key, and the path keys in order: what a
+    /// body-only update compares the next run's files with.</summary>
+    private Dictionary<string, ParsedFile> _trees = new();
+    private IReadOnlyList<string> _order = Array.Empty<string>();
     private Dictionary<string, string> _fileHashes = new();
     private readonly HashSet<string> _uncheckedFiles = new();
     private readonly Dictionary<string, IReadOnlyList<TypeFinding>> _typeErrorsByFile = new();
@@ -68,7 +72,7 @@ internal sealed class WarmProgram
     /// <param name="parse">Parses files through the runner's shared cache; returns the trees and
     /// how many files missed the cache.</param>
     public LawRunOutcome Run(LawRunRequest request, Func<IReadOnlyList<SourceFile>, (IReadOnlyList<ParsedFile> Trees, int Parsed)> parse,
-        Ara3D.Logging.ILogger? compileLogger, TimeSpan? runLimit = null)
+        Ara3D.Logging.ILogger? compileLogger, TimeSpan? runLimit = null, Func<string, bool>? keepsSymbols = null)
     {
         var timer = Stopwatch.StartNew();
         var paths = LawProgram.SourceFiles(request.Folders, request.Recursive, request.Exclude);
@@ -81,6 +85,34 @@ internal sealed class WarmProgram
         var parsed = 0;
         var parseTime = TimeSpan.Zero;
         var compileTime = TimeSpan.Zero;
+        var bodiesReplaced = 0;
+        string? rebuildReason = null;
+        if (recompiled && keepsSymbols != null && _compilation != null)
+        {
+            // TKT-1273: an edit that changed only function bodies keeps the compilation.
+            Phase = "replace bodies";
+            var update = ReplaceBodies(files, parse, keepsSymbols, request.Backend);
+            parsed = update.Parsed;
+            parseTime = update.ParseTime;
+            compileTime = update.ReplaceTime;
+            if (update.ParseErrors != null)
+                return new LawRunOutcome { Errors = update.ParseErrors, Files = files.Count, FilesParsed = parsed, Recompiled = true, ReadTime = read, ParseTime = parseTime };
+            rebuildReason = update.Obstacle;
+            if (rebuildReason == null)
+            {
+                recompiled = false;
+                bodiesReplaced = update.Bodies;
+                _generation = generation;
+                NoteChangedFiles(files);
+            }
+        }
+        else if (!recompiled && request.Backend != LawBackendKind.Interpreter && _compilation!.BodyReplacements > 0
+                 && !_compiled.ContainsKey(request.Profile.Name))
+        {
+            // The C# writers read tables no body-only update has been compared on; they get a compilation built whole.
+            recompiled = true;
+            rebuildReason = "the compiled backend is built from a whole compilation";
+        }
         if (recompiled)
         {
             _generation = null;
@@ -90,20 +122,23 @@ internal sealed class WarmProgram
 
             Phase = "parse";
             var parseTimer = Stopwatch.StartNew();
-            (var trees, parsed) = parse(files);
-            parseTime = parseTimer.Elapsed;
+            (var trees, var parsedNow) = parse(files);
+            parsed += parsedNow;
+            parseTime += parseTimer.Elapsed;
             var parseErrors = ParseErrors(trees);
             if (parseErrors.Count > 0)
                 return new LawRunOutcome { Errors = parseErrors, Files = files.Count, FilesParsed = parsed, Recompiled = true, ReadTime = read, ParseTime = parseTime };
 
             var compileTimer = Stopwatch.StartNew();
             var compilation = CheckSupport.Compile(trees, compileLogger);
-            compileTime = compileTimer.Elapsed;
+            compileTime += compileTimer.Elapsed;
             var compileErrors = WarmLawRunner.CompileErrors(compilation);
             if (compileErrors.Count > 0)
                 return new LawRunOutcome { Errors = compileErrors, Files = files.Count, FilesParsed = parsed, Recompiled = true, ReadTime = read, ParseTime = parseTime, CompileTime = compileTime };
             _compilation = compilation;
             _generation = generation;
+            _trees = trees.ToDictionary(t => SourceSnapshot.PathKey(t.File.Path));
+            _order = files.Select(f => SourceSnapshot.PathKey(f.Path)).ToList();
             NoteChangedFiles(files);
         }
 
@@ -144,6 +179,7 @@ internal sealed class WarmProgram
         var runner = new LawRunner(backend, interp, request.Options);
         Phase = "laws";
         var lawTimer = Stopwatch.StartNew();
+        var elaborated = interp.ElaborationTime;
         // The run limit bounds the whole run in the interpreter, laws and witnesses alike, even
         // with budget=0, so one request cannot hold this program's lock without limit. Compiled
         // laws cannot be interrupted: the runner abandons one past AbandonSeconds (TKT-479).
@@ -169,12 +205,82 @@ internal sealed class WarmProgram
             Functions = _compilation!.FunctionDefinitions.Count,
             FilesParsed = parsed,
             Recompiled = recompiled,
+            BodiesReplaced = bodiesReplaced,
+            RebuildReason = rebuildReason,
             ReadTime = read,
             ParseTime = parseTime,
             CompileTime = compileTime,
             LawTime = lawTimer.Elapsed,
+            ElaborationTime = interp.ElaborationTime - elaborated,
         };
     }
+
+    private readonly record struct BodyUpdate(string? Obstacle, IReadOnlyList<string>? ParseErrors, int Bodies, int Parsed, TimeSpan ParseTime, TimeSpan ReplaceTime);
+
+    /// <summary>Brings the kept compilation to the files of this run when they differ from its own only in
+    /// function bodies, comments and layout (TKT-1273): the changed files are parsed, each one's declarations
+    /// are compared with the tree the compilation holds (<see cref="Compilation.BodyOnlyObstacle"/>), and if
+    /// every one is unchanged outside its bodies the compilation takes the new bodies
+    /// (<see cref="Compilation.ReplaceBodies"/>) and every interpreter drops the elaborated form of the
+    /// replaced functions and its remembered calls. Compiled C# programs are unloaded. Anything else names an
+    /// obstacle and changes nothing, and the caller compiles the program whole: a file added, removed or
+    /// reordered, a changed file that <paramref name="keepsSymbols"/> refuses (the stdlib), a request for a
+    /// compiled backend, a declaration that changed. Bodies that do not resolve leave the compilation unusable;
+    /// it is dropped here and the whole compile reports the errors.</summary>
+    private BodyUpdate ReplaceBodies(IReadOnlyList<SourceFile> files,
+        Func<IReadOnlyList<SourceFile>, (IReadOnlyList<ParsedFile> Trees, int Parsed)> parse, Func<string, bool> keepsSymbols, LawBackendKind backend)
+    {
+        if (backend != LawBackendKind.Interpreter)
+            return new("the compiled backend is built from a whole compilation", null, 0, 0, default, default);
+        var keys = files.Select(f => SourceSnapshot.PathKey(f.Path)).ToList();
+        if (!keys.SequenceEqual(_order))
+            return new("the set or order of files changed", null, 0, 0, default, default);
+        var changed = Enumerable.Range(0, files.Count).Where(i => _fileHashes.GetValueOrDefault(keys[i]) != files[i].ContentHash).ToList();
+        var refused = changed.Select(i => files[i].Path.ToString()!).FirstOrDefault(p => !keepsSymbols(p));
+        if (refused != null)
+            return new($"a file outside the incremental scope changed: {Path.GetFileName(refused)}", null, 0, 0, default, default);
+
+        var parseTimer = Stopwatch.StartNew();
+        var (trees, parsed) = parse(files);
+        var parseTime = parseTimer.Elapsed;
+        var parseErrors = ParseErrors(trees);
+        if (parseErrors.Count > 0)
+            return new(null, parseErrors, 0, parsed, parseTime, default);
+
+        var replaceTimer = Stopwatch.StartNew();
+        foreach (var i in changed)
+        {
+            var obstacle = !_trees.TryGetValue(keys[i], out var old) || old.Ast == null
+                ? "the file has no tree in the kept compilation"
+                : _compilation!.BodyOnlyObstacle(old.Ast, trees[i].Ast!);
+            if (obstacle != null)
+                return new($"{Path.GetFileName(files[i].Path.ToString())}: {obstacle}", null, 0, parsed, parseTime, replaceTimer.Elapsed);
+        }
+
+        var bodies = 0;
+        foreach (var i in changed)
+        {
+            var replaced = _compilation!.ReplaceBodies(_trees[keys[i]].Ast!, trees[i].Ast!);
+            if (replaced == null)
+            {
+                _compilation = null;
+                _generation = null;
+                _interpreters.Clear();
+                return new($"{Path.GetFileName(files[i].Path.ToString())}: the new bodies did not resolve", null, 0, parsed, parseTime, replaceTimer.Elapsed);
+            }
+            _trees[keys[i]] = trees[i];
+            foreach (var interp in _interpreters.Values)
+                interp.InvalidateBodies(replaced);
+            bodies += replaced.Count;
+        }
+        UnloadCompiled();
+        return new(null, null, bodies, parsed, parseTime, replaceTimer.Elapsed);
+    }
+
+    /// <summary>The kept compilation and the interpreter of a profile, for a comparison of this program's
+    /// state with a compilation built whole (<see cref="ProgramText"/>); null before the first run.</summary>
+    internal (Compilation Compilation, Interpreter.Interpreter Interpreter)? State(Ara3D.Geometry.Compiler.Types.NumberProfile profile)
+        => _compilation != null && _interpreters.TryGetValue(profile.Name, out var interp) ? (_compilation, interp) : null;
 
     /// <summary>Every error of every file that did not parse, each naming its file, in the words
     /// <c>plato run</c> starts with ("Parsing failed").</summary>

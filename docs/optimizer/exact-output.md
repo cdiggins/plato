@@ -7,7 +7,7 @@ a raw array literal of statically known width. It is disabled by default. The op
 replaces result-list growth with one result array; callback arrays are still evaluated fully,
 in order, and copied. It does not remove callback calls, conversions or faults.
 
-[TirExactOutput](../../writers/Plato.CSharpWriter/Optimization/TirExactOutput.cs) checks the
+[TirExactOutput](../../src/Plato.Optimizer/TirExactOutput.cs) checks the
 lowered marker's resolved canonical FlatMap provenance, concrete instantiated input/output
 types and raw callback shape. Producer stages, coercions, mismatched element types and
 nonliteral callback results are refused. `MaximumCallbackNodes` bounds the generated code

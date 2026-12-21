@@ -15,7 +15,7 @@ vocabulary useful without requiring authors to write an imperative loop for each
 
 ## Implementation and boundaries
 
-[TirFusion](../../writers/Plato.CSharpWriter/Optimization/TirFusion.cs) traverses children first,
+[TirFusion](../../src/Plato.Optimizer/TirFusion.cs) traverses children first,
 then applies bounded local rewrites. `RangeToMapRange` exposes an index producer;
 `TakeToMapRange` exposes a prefix of a suitable source. `ComposeMaps` combines maps, and
 `FuseMapIntoConsumer` embeds a map into supported `Reduce`, `All`, `Any` or `FlatMap` callbacks.

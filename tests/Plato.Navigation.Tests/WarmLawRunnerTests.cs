@@ -240,7 +240,8 @@ public class WarmLawRunnerTests
 
         Assert.That(runner.Run(Request(b)).Recompiled, Is.False);
         var editedA = runner.Run(Request(a));
-        Assert.That(editedA.Recompiled, Is.True);
+        // The edit changes one body: a whole compile, or with WarmLawRunner.IncrementalBodies on a body update.
+        Assert.That(editedA.Recompiled || editedA.BodiesReplaced > 0, Is.True);
         Assert.That(editedA.FilesParsed, Is.EqualTo(1));
         AssertRan(editedA, "WarmFixtureA.Law_AHolds");
     }

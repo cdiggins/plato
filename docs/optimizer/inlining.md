@@ -16,8 +16,8 @@ not GHC's full simplifier or a profile-guided cost model.
 
 ## Implementation and boundaries
 
-[TirInliner](../../writers/Plato.CSharpWriter/Optimization/TirInliner.cs) obtains bodies through
-[ITirInlineHost](../../writers/Plato.CSharpWriter/Optimization/ITirInlineHost.cs). This separates
+[TirInliner](../../src/Plato.Optimizer/TirInliner.cs) obtains bodies through
+[ITirInlineHost](../../src/Plato.Optimizer/ITirInlineHost.cs). This separates
 body lookup, concrete receiver context and reporting from the rewrite. It substitutes parameters,
 rebinds `Self` and renames conflicting bound lambda parameters for C# emission.
 
@@ -44,7 +44,7 @@ reads with inlining disabled, enabled, and followed by loop lowering.
 ## Usage, tests and effectiveness
 
 The experimental `CSharpWriter.InlineStatements` property runs the statement extension
-in [TirInliner.Statements.cs](../../writers/Plato.CSharpWriter/Optimization/TirInliner.Statements.cs)
+in [TirInliner.Statements.cs](../../src/Plato.Optimizer/TirInliner.Statements.cs)
 before the expression pipeline. It admits resolved statement callees ending in a return,
 including branches, early returns and loops. Strict operands in calls, delegate invocations,
 constructors and array literals share ordered prerequisite handling. It evaluates every
@@ -106,7 +106,7 @@ compiles emitted C# and checks cloned names, required evaluation of unused argum
 fault order, return conversions, conditional guards, zero-trip loops, early exits and recursion.
 
 Enable `--inline`; use `--inline-report` to see accepted totals and categorized refusals from
-[InlineReport](../../writers/Plato.CSharpWriter/Optimization/InlineReport.cs). Use `--dump-tir`
+[InlineReport](../../src/Plato.Optimizer/InlineReport.cs). Use `--dump-tir`
 to see which later transformations the exposed body enables.
 The report also counts distinct source sites and their outcomes, separately from expansion
 events. One source site may have several outcomes across cloned callers or iterations;

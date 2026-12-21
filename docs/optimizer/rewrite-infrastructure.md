@@ -6,7 +6,7 @@
 
 Optimization rules need a consistent way to visit children, rebuild nodes and substitute resolved
 parameters. Centralizing these operations prevents each pass from implementing its own incomplete
-tree traversal. [TirRewrite](../../writers/Plato.CSharpWriter/Optimization/TirRewrite.cs) is the
+tree traversal. [TirRewrite](../../src/Plato.Optimizer/TirRewrite.cs) is the
 shared implementation. [MLIR's pattern rewriter](references.md#rewriting-infrastructure) addresses
 the same separation between traversal and rules, with a much broader infrastructure.
 
@@ -26,8 +26,8 @@ constraints; the inliner supplies its own lambda-parameter renaming. `IsCheap`, 
 list recognition and type helpers encode assumptions used by several passes. Changes to these
 helpers can affect more than the pass that motivated them.
 
-[ITirInlineHost](../../writers/Plato.CSharpWriter/Optimization/ITirInlineHost.cs) is the body lookup
-and policy contract for the shared inliner. [InlineReport](../../writers/Plato.CSharpWriter/Optimization/InlineReport.cs)
+[ITirInlineHost](../../src/Plato.Optimizer/ITirInlineHost.cs) is the body lookup
+and policy contract for the shared inliner. [InlineReport](../../src/Plato.Optimizer/InlineReport.cs)
 turns its refusals into diagnostics. [CSharpWriter](../../writers/Plato.CSharpWriter/CSharpWriter.cs)
 owns scheduling, dump output and per-generation counter resets. These are supporting components,
 not additional independently enabled optimization passes.

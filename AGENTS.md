@@ -105,8 +105,9 @@ the writer code).
 - `src/Plato.Navigation/` (+ `src/Plato.Navigation.CLI/`, `tests/Plato.Navigation.Tests/`) — navigation index over a source snapshot: go-to-def,
   find-refs, outline, name search, JSON export, and an `IncrementalIndexer` with a per-file parse
   cache. Reuses the parser and binder; adds no second resolver. Its README lists the known
-  imprecisions. Consumer: `labs/PlatoNavigationMcp` in the studio repo — **that server is launched
-  by hand**; its README has the command, the repeatable `--root` flag, and the default port 8768.
+  imprecisions. Consumer: `src/Plato.Navigation.Mcp` (the `PlatoNavigationMcp` server, moved here from studio
+  `labs/PlatoNavigationMcp` on 2026-11-28) — **that server is launched by hand**; its README has the
+  command, the repeatable `--root` flag, and the default port 8768.
 - `parakeet/` — submodule (`github.com/ara3d/parakeet`), the parser generator this compiler is
   built on. A plain clone leaves it empty; `git submodule update --init --recursive` fills it.
   Its contents belong to that repo: grammar changes are committed and pushed there, and a

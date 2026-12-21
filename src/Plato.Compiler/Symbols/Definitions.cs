@@ -37,13 +37,28 @@ namespace Ara3D.Geometry.Compiler.Symbols
         public FunctionType FunctionType { get; }
         public IReadOnlyList<ParameterDef> Parameters { get; }
         public int NumParameters => Parameters.Count;
-        public Symbol Body { get; }
+        public Symbol Body { get; private set; }
         public string GetParameterName(int n) => Parameters[n].Name;
         public TypeExpression GetParameterType(int n) => Parameters[n].Type;
         public TypeExpression ReturnType => Type;
         public TypeDef OwnerType { get; }
         public IEnumerable<TypeExpression> ParametersAndReturnType => Parameters.Select(p => p.Type).Append(ReturnType);
-        public IReadOnlyList<ParameterOrVariableRefSymbol> CapturedSymbols { get; }
+        public IReadOnlyList<ParameterOrVariableRefSymbol> CapturedSymbols { get; private set; }
+
+        /// <summary>The position at which this function joined its function group, counted over the whole
+        /// resolution; -1 for a function in no group (a lambda). A body resolved from scratch sees in each group
+        /// only the functions that joined before its own function did, and <see cref="SymbolFactory.ReplaceBodies"/>
+        /// reproduces that view from this number.</summary>
+        internal int GroupJoinOrder = -1;
+
+        /// <summary>Swaps in a body resolved again from edited source, keeping this symbol, its parameters and its
+        /// signature, so every table and elaborated caller that holds the function stays valid (TKT-1273). Whatever
+        /// was derived from the old body is the caller's to drop: see <see cref="Compilation.TryReplaceBodies"/>.</summary>
+        internal void ReplaceBody(Symbol body)
+        {
+            Body = body;
+            CapturedSymbols = ComputeCapturedSymbols().ToList();
+        }
 
         public FunctionDef(Scope scope, string name, TypeDef ownerType, TypeExpression returnType, Symbol body, params ParameterDef[] parameters)
             : base(scope, returnType, name)

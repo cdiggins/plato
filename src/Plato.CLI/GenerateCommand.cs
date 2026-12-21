@@ -42,30 +42,36 @@ internal static class GenerateCommand
 
         var staticAbstract = args.Contains("--static-abstract");
 
-        var loops = args.Contains("--loops");
-
-        var loopOptimizations = new LoopOptimizationOptions(args.Contains("--fuse-consumers"), args.Contains("--exact-output"));
+        var unknownNegation = WriterSwitches.UnknownNegation(args);
+        if (unknownNegation != null)
+        {
+            Console.Error.WriteLine($"Unrecognized generation option '{unknownNegation}'.");
+            return 1;
+        }
         var profileArg = args.Where(a => a.StartsWith("--profile="))
             .Select(a => a.Substring("--profile=".Length)).LastOrDefault();
         // --cpp --profile=cpu64i32 selects the Cpu dialect (TKT-1097); it implies --inline.
         var cpu = cpp && !cuda && profileArg == "cpu64i32";
-        var cppRoots = args.Where(a => a.StartsWith("--cpp-roots="))
-            .Select(a => a.Substring("--cpp-roots=".Length)).LastOrDefault();
-        if (cppRoots != null && !cpu)
+        var target = cpu ? WriterTarget.Cpu : typeScript || rust || glsl || cpp || cuda ? WriterTarget.Other : WriterTarget.CSharp;
+        // The switch table (WriterSwitches) decides defaults, the targets each switch applies to and its dependency.
+        var resolved = WriterSwitches.Resolve(args, target);
+        var switchError = WriterSwitches.Check(resolved, target);
+        if (switchError != null)
         {
-            Console.Error.WriteLine("--cpp-roots requires --cpp --profile=cpu64i32.");
+            Console.Error.WriteLine(switchError);
+            return 1;
+        }
+        var loops = resolved["loops"];
+        var loopOptimizations = WriterSwitches.ToLoopOptions(resolved);
+        if (loopOptimizations.SpanParams && statementInlining != null)
+        {
+            Console.Error.WriteLine("--span-params cannot be combined with --inline-policy.");
             return 1;
         }
         if (cpu)
             inline = true;
-        if ((loopOptimizations.FuseConsumers || loopOptimizations.ExactOutputAllocation)
-            && (!loops || typeScript || rust || glsl || (cpp && !cpu) || cuda))
-        {
-            Console.Error.WriteLine("--fuse-consumers and --exact-output require C# generation with --loops.");
-            return 1;
-        }
 
-        var fuse = args.Contains("--fuse");
+        var fuse = resolved["fuse"];
 
         var tirDumpDir = args.Where(a => a.StartsWith("--dump-tir="))
             .Select(a => a.Substring("--dump-tir=".Length)).LastOrDefault();
@@ -134,7 +140,7 @@ internal static class GenerateCommand
             Console.Error.WriteLine(inputError);
             return 1;
         }
-        var docs = files.Select(f => new Document(f, logger)).ToList();
+        var docs = DocumentLoader.ParseAll(files, logger);
         var parsingSuccessful = docs.All(e => e.Parser.Succeeded);
         if (!parsingSuccessful)
         {
@@ -169,10 +175,7 @@ internal static class GenerateCommand
         {
             var dialect = cuda ? CppDialect.Cuda : cpu ? CppDialect.Cpu : CppDialect.Cpp;
             logger.Log($"Writing {dialect.DisplayName()} Files");
-            var cpuOptions = cpu
-                ? new CppCpuOptions(loops, fuse, args.Contains("--fuse-consumers"), args.Contains("--exact-output"),
-                    (cppRoots ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                : null;
+            var cpuOptions = cpu ? CppCpuOptions.From(resolved.Switches) : null;
             var output = compilation.ToCpp(outputFolder, dialect, inline, cpuOptions);
             logger.Log($"{dialect.DisplayName()} functions emitted: {output.FunctionsEmitted}, skipped: {output.Skipped.Count}");
             GeneratedFiles.Write(output.Files, outputFolder, logger);
@@ -200,6 +203,28 @@ internal static class GenerateCommand
             Directory.CreateDirectory(outputFolder);
             var output = compilation.ToCSharp(outputFolder, csharpStyle == "extensions", optimize, optimizeArrays, inline, loops, tirDumpDir, inlineReport, staticAbstract, profile, fuse, statementInlining, loopOptimizations);
             logger.Log($"TIR bodies emitted: {output.TirBodiesEmitted}");
+            if (loopOptimizations.Elaboration.Any || loopOptimizations.ShareCallsWide)
+            {
+                var elaboration = output.ElaborationStats;
+                var rewrites = output.RewriteStats;
+                logger.Log($"Decoder-wave rewrites: scrutinees bound {elaboration.BoundScrutinees}, bindings sunk {elaboration.SunkBindings} at elaboration and {rewrites.SunkAfterInlining} after inlining, calls shared across statements {rewrites.SharedAcrossStatements}, in lambda bodies {rewrites.SharedInLambdas}");
+            }
+            if (loopOptimizations.HoistInvariants)
+                logger.Log($"Loop invariants hoisted: {output.HoistedInvariants} in {output.HoistedLoops} loops ({output.HoistExposingInlines} forwarding calls expanded)");
+            if (loopOptimizations.SpanParams)
+                logger.Log($"Span twins: {output.Borrowed.TwinsWritten} written borrowing {output.Borrowed.ParametersBorrowed} parameters; refused: {output.Borrowed.Refusals.Count}");
+            if (loopOptimizations.SpecializeCallbacks || loopOptimizations.ScalarArrays || loopOptimizations.OwnedArrays)
+            {
+                var s = output.Specializations;
+                logger.Log($"Callbacks specialized: {s.SitesSpecialized} sites into {s.Clones.Count} clones; refused: {string.Join(", ", s.Refusals.Select(r => $"{r.Key} {r.Value}"))}");
+            }
+            if (loopOptimizations.OwnedArrays)
+            {
+                // TKT-1152: the storage layer's counts; a checker violation prints that body with List storage.
+                logger.Log($"Storage: {output.StorageBodiesChecked} bodies checked, checker refusals {output.StorageRefusals}, stack slots {output.StackSlotsPlaced}, twin calls routed {output.TwinCallsRouted}; stack refused: {string.Join(", ", output.StackRefusals.Select(r => $"{r.Key} {r.Value}"))}");
+                foreach (var refusal in output.StorageRefusalLog)
+                    logger.Log($"  storage refused: {refusal}");
+            }
             if (output.DegradedBodies.Count > 0)
             {
                 logger.Log($"DEGRADED bodies (no ground TIR, emitted as throwing stubs): {output.DegradedBodies.Count}");

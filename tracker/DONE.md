@@ -10,6 +10,29 @@ Migrated from studio tracker 2026-07-31.
 - 2026-12-20 — [repo-582](issues/repo-582.md) — Restore HTML status refresh when the tracker contains non-UTF8 plato-239 — done (6578cfb3)
 - 2026-12-20 — [plato-580](issues/plato-580.md) — Establish Wave 1 integration, conformance and mesher baselines — done (ac04379b)
 - 2026-12-20 — [plato-579](issues/plato-579.md) — Plan language improvements, audit documentation and open work, and assess plato-brep — done (180ada45)
+- 2026-11-28 — [compiler-566](issues/compiler-566.md) — stdlib/types-and-concepts.txt is stale by one line (Bytes): export-types-context.ps1 -Check fails at 61210af2 — done (071d2349)
+- 2026-11-28 — [compiler-563](issues/compiler-563.md) — Navigation detectors: walkthrough and test kit repaired after the newcomer test (TKT-1262) — done (e67f003f)
+- 2026-11-28 — [compiler-562](issues/compiler-562.md) — TINY: small duplicated helpers below the DUP floor (TKT-1262 extensibility proof) — done (91d2b6b4)
+- 2026-11-28 — [compiler-564](issues/compiler-564.md) — GRP: fold every slice of a reported family (TKT-1262 stage D, second pass) — done
+- 2026-11-28 — [compiler-561](issues/compiler-561.md) — FAM: families judged by body shape; affix variants with parallel callees (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-560](issues/compiler-560.md) — TWIN and SHD: precision after triage (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-559](issues/compiler-559.md) — MOV: per-member generality, stdlib-equivalent check, MOV-LAYER resolution (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-558](issues/compiler-558.md) — DUP: near-duplicate bodies (loose shape hash), boolean literals kept (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-557](issues/compiler-557.md) — GRP: fold nested groups, ambient parameters, single parameters against an existing record (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-556](issues/compiler-556.md) — MCP tools plato_facts, plato_find, plato_digest (TKT-1262 C8b) — done (90d02d2b)
+- 2026-11-28 — [compiler-555](issues/compiler-555.md) — Move the Plato navigation MCP host into the Plato repository as src/Plato.Navigation.Mcp (TKT-1262 C8a) — done on analysis-tools
+- 2026-11-28 — [compiler-554](issues/compiler-554.md) — Navigation digest verb; ContextExport on the shared formatter (TKT-1262 C7) — done on analysis-tools
+- 2026-11-28 — [compiler-553](issues/compiler-553.md) — Detector SHD: shadows; Simplifier, StyleChecker, TypeFindings on the Finding record (TKT-1262 C6) — done on analysis-tools
+- 2026-11-28 — [compiler-552](issues/compiler-552.md) — Detector DUP: duplicate body shapes (TKT-1262 C5) — done on analysis-tools
+- 2026-11-28 — [compiler-551](issues/compiler-551.md) — Detector MOV: movable definitions (TKT-1262 C4) — done on analysis-tools
+- 2026-11-28 — [compiler-550](issues/compiler-550.md) — Detectors TWIN and FAM: structural twins and name families (TKT-1262 C3) — done
+- 2026-11-28 — [compiler-549](issues/compiler-549.md) — Detector GRP: parameter groups (TKT-1262 C2) — done (02d8c63e)
+- 2026-11-28 — [compiler-547](issues/compiler-547.md) — Navigation facts export, Finding record, detector registry, budgeted report, facts and find verbs (plato-brep TKT-1262 stage B) — done (84069143)
+- 2026-11-01 — [compiler-545](issues/compiler-545.md) — Avoid large array element copies at borrowed calls — done (1e1e41e8, 2361ccb9): parity verified; mixed timing keeps independent borrowing policies opt-in
+- 2026-11-01 — [compiler-544](issues/compiler-544.md) — Borrow large readonly native record parameters — done (1fbae01c; aligned gates and mixed two-model A/B recorded, no shipping pin promotion)
+- 2026-11-01 — [compiler-542](issues/compiler-542.md) — Align native text encoding and sum JSON defaults with C# — done (eb508247; frozen candidate1fbae01c aligned gates pass)
+- 2026-11-01 — [compiler-543](issues/compiler-543.md) — Split native JSON compilation into bounded units — done (bounded units; focused native compile/link and round-trip tests pass)
+- 2026-11-01 — [compiler-539](issues/compiler-539.md) — Isolate native optimization context per writer — done: per-writer host and scoped counters; concurrent generation regression passed
 - 2026-10-25 — [compiler-535](issues/compiler-535.md) — Complete optimizer recipe exceeds BREP generation budget — done (6d64d604): bounded fold expansion; full BREP recipe generates and builds
 - 2026-10-25 — [compiler-522](issues/compiler-522.md) — Prepared-corpus optimizer performance benchmark for plato-brep — done (6bf68914c38a232a6210f39ca69c3feba712fe93)
 - 2026-10-25 — [docs-523](issues/docs-523.md) — Hierarchical language and standard-library reference with React reader — done (bf35c348ee3d6876cc8102d7ea064fa444b0879c)

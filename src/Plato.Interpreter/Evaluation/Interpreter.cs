@@ -54,7 +54,7 @@ public sealed partial class Interpreter
     private readonly Dictionary<string, TypeExpression> _primitiveTypes = new Dictionary<string, TypeExpression>();
     private int _depth;
 
-    public Interpreter(Compilation compilation, NumberProfile profile = null)
+    public Interpreter(Compilation compilation, NumberProfile profile = null, ElaborationOptions elaboration = null)
     {
         Compilation = compilation ?? throw new ArgumentNullException(nameof(compilation));
         if (!compilation.CompletedCompilation)
@@ -63,7 +63,7 @@ public sealed partial class Interpreter
         Numbers = new Numbers(Profile);
         Host = new HostIntrinsics(Numbers);
         _checker = new TypeChecker(compilation);
-        _elaborator = new Elaborator(compilation);
+        _elaborator = new Elaborator(compilation, elaboration);
         _groups = compilation.FunctionDefinitions
             .GroupBy(f => f.Name, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
@@ -102,6 +102,27 @@ public sealed partial class Interpreter
         _elaborationTicks += System.Diagnostics.Stopwatch.GetTimestamp() - start;
         _tir[f] = tir;
         return tir;
+    }
+
+    /// <summary>Forgets what this interpreter derived from the bodies of these functions, after
+    /// <see cref="Compilation.ReplaceBodies"/> replaced them (TKT-1273): their elaborated TIR with its
+    /// layouts, and every remembered call, since a result remembered for any function may have been
+    /// computed through one of these. Elaborated bodies of other functions stay: elaboration reads
+    /// the signatures of the functions a body calls, never their bodies, and a replaced function
+    /// keeps its symbol and signature.</summary>
+    public void InvalidateBodies(IEnumerable<FunctionDef> functions)
+    {
+        foreach (var f in functions)
+        {
+            if (!_tir.Remove(f, out var tir) || tir == null)
+                continue;
+            _layouts.Remove(tir);
+            foreach (var node in tir.AllNodes)
+                if (node is TirLambda lam)
+                    _lambdaLayouts.Remove(lam);
+        }
+        if (Memo != null)
+            Memo = new CallMemo { ThresholdMicroseconds = Memo.ThresholdMicroseconds, MaxEntriesPerFunction = Memo.MaxEntriesPerFunction };
     }
 
     public TypeExpression PrimitiveType(string name)

@@ -5,7 +5,7 @@
 ## Idea and original motivation
 
 Materializing a lazy sequence once can avoid repeated evaluation when a collection is stored or
-reused. [TirArrayMaterializer](../../writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs)
+reused. [TirArrayMaterializer](../../src/Plato.Optimizer/TirArrayMaterializer.cs)
 was designed around that idea: recognize materialization positions and rename `Map`/`MapRange`
 to eager variants. [LINQ materialization](references.md#materialization) is a related concept,
 not evidence that Plato's arrays are lazy.

@@ -8,7 +8,7 @@ using Ara3D.Geometry.Compiler.Analysis;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
 using Ara3D.Geometry.Compiler.Types;
-using Ara3D.Geometry.CSharpWriter;
+using Ara3D.Geometry.CppWriter.Policies;
 using Ara3D.Utils;
 
 namespace Ara3D.Geometry.CppWriter
@@ -86,6 +86,9 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>When true, run shared <see cref="TirInliner"/> before body emit (CLI <c>--inline</c>).</summary>
         public bool InlineCalls { get; set; }
 
+        /// <summary>Always false: the C++ writer has no scalar lowering, so it never asks for scalar-only inlining.</summary>
+        public bool InlineScalarBodies => false;
+
         /// <summary>Optional inliner diagnostics; null means off.</summary>
         public InlineReport InlineReport { get; set; }
 
@@ -99,7 +102,7 @@ namespace Ara3D.Geometry.CppWriter
             => name != null
                && (NativePrimitives.ContainsKey(name)
                    || IsNativeVectorName(name)
-                   || PreambleTypes.Contains(name)
+                   || IsPreambleType(name)
                    || StructNames.Contains(name)
                    || _fixedArrays.ContainsKey(name));
 
@@ -138,8 +141,13 @@ namespace Ara3D.Geometry.CppWriter
         public int FunctionsEmitted;
 
         private TirEmitSource _tirSource;
+
+        /// <summary>The one TIR source of this writer, shared with the Cpu pipeline's inliner (TKT-1172). The elaboration
+        /// rewrites follow the switch set as the C# writer's do (--bind-scrutinee, --sink-bindings); their table rows do
+        /// not name the Cpu target yet, so they are off for C++ until lane C1 turns them on.</summary>
         private TirEmitSource TirSource
-            => _tirSource ?? (_tirSource = new TirEmitSource(Compilation));
+            => _tirSource ?? (_tirSource = new TirEmitSource(Compilation, new Compiler.Checking.ElaborationOptions(
+                CpuOptions.Switches?.On("bind-scrutinee") ?? false, CpuOptions.Switches?.On("sink-bindings") ?? false)));
 
         /// <summary>One emitted free function: its prototype, its definition, and the callees it needs.</summary>
         private class Emitted
@@ -156,6 +164,7 @@ namespace Ara3D.Geometry.CppWriter
             public List<string> TemplateVars;  // type variables ($T, _T0) emitted as template parameters; null when none
             public bool Pruned;         // dropped because a callee was skipped
             public bool FromInterface;  // an interface member instantiated for its owner (a concrete overload of the same shape wins)
+            public int Ordinal;         // the place in whole-program emission order, which demand-driven emission restores
             public string Name => Key.StartsWith("template") ? Key : Key.Substring(0, Math.Max(0, Key.IndexOf('(')));
         }
 
@@ -194,6 +203,9 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>
         /// Types declared in the preamble (not Plato field structs). Representable in signatures.
         /// </summary>
+        /// <summary>Whether the name is a preamble type of this dialect: the shared ones, and Bytes (TKT-1143), a struct of the Cpu prelude only.</summary>
+        public bool IsPreambleType(string name) => PreambleTypes.Contains(name) || (IsCpu && name == "Bytes");
+
         public static HashSet<string> PreambleTypes = new HashSet<string>()
         {
             "String",
@@ -295,7 +307,7 @@ namespace Ara3D.Geometry.CppWriter
                 return prim;
             if (!IsCpu && NativeVectors.TryGetValue(name, out var vec))
                 return vec;
-            if (PreambleTypes.Contains(name))
+            if (IsPreambleType(name))
                 return name;
             if (StructNames.Contains(name))
                 return name;
@@ -329,7 +341,7 @@ namespace Ara3D.Geometry.CppWriter
                     case "W": return "w";
                 }
             }
-            return EscapeName(fieldName);
+            return IsCpu && TryGetSumFieldAccess(receiverPlatoType, fieldName, out var access) ? access : EscapeName(fieldName);
         }
 
         public static bool IsScalar(string cppType)
@@ -430,7 +442,7 @@ namespace Ara3D.Geometry.CppWriter
                 case "int": return "0";
                 case "bool": return "false";
                 case "char": return "'\\0'";
-                case "String": return "make_string_n(\"\", 0)";
+                case "String": return Policies.Strings.Literal("", 0);
                 case "float2": return "make_float2(0.0f, 0.0f)";
                 case "float3": return "make_float3(0.0f, 0.0f, 0.0f)";
                 case "float4": return "make_float4(0.0f, 0.0f, 0.0f, 0.0f)";
@@ -607,7 +619,7 @@ namespace Ara3D.Geometry.CppWriter
             var candidates = Compilation.ConcreteTypes
                 .Where(c => !NativePrimitives.ContainsKey(c.TypeDef.Name)
                             && !IsNativeVectorName(c.TypeDef.Name)
-                            && !PreambleTypes.Contains(c.TypeDef.Name)
+                            && !IsPreambleType(c.TypeDef.Name)
                             && c.TypeDef.Name != "Angle"
                             && !IsIgnoredType(c.TypeDef.Name)
                             && !IsExcludedTupleOrFunction(c.TypeDef.Name)
@@ -1101,10 +1113,9 @@ namespace Ara3D.Geometry.CppWriter
 
             void EmitTypeName(string cppType, string platoName)
             {
-                var lit = EscapeCppString(platoName);
                 AddGenerated("TypeName", new[] { cppType },
                     $"PLATO_FN String TypeName({cppType} _)",
-                    $" {{ return make_string_n(\"{lit}\", {platoName.Length}); }}");
+                    $" {{ return {Policies.Strings.Literal(platoName, platoName.Length)}; }}");
             }
 
             string RichToStringBody(string cppType, Action<StringBuilder> writeBody)
@@ -1163,7 +1174,7 @@ namespace Ara3D.Geometry.CppWriter
 
             AddGenerated("TypeName", new[] { "String" },
                 "PLATO_FN String TypeName(String _)",
-                " { return make_string_n(\"String\", 6); }");
+                $" {{ return {Policies.Strings.Literal("String", 6)}; }}");
             AddGenerated("ToString", new[] { "String" },
                 "PLATO_FN String ToString(String s)", " { return s; }");
 
@@ -1173,7 +1184,7 @@ namespace Ara3D.Geometry.CppWriter
                 var lit = EscapeCppString(n);
                 AddGenerated("TypeName", new[] { n },
                     $"PLATO_FN String TypeName({n} _)",
-                    $" {{ return make_string_n(\"{lit}\", {n.Length}); }}");
+                    $" {{ return {Policies.Strings.Literal(n, n.Length)}; }}");
 
                 var fields = c.TypeDef.Fields.Select(f => EscapeName(f.Name)).ToList();
                 var fieldCpp = c.TypeDef.Fields.Select(f => CppTypeNameOrNull(f.Type)).ToList();
@@ -1289,6 +1300,29 @@ namespace Ara3D.Geometry.CppWriter
             return false;
         }
 
+        private bool EmitsMembers(ConcreteType ct)
+        {
+            var name = ct.TypeDef.Name;
+            // Cpu: a function whose receiver is a function value (MinimizeOverDomain(eval: Function1<..>, ..))
+            // belongs to the FunctionN type; it is emitted as a template over the callable (F0, F1, ...).
+            var isFunctionOwner = IsCpu && name.StartsWith("Function") && name.Length > 8 && char.IsDigit(name[name.Length - 1]);
+            // Cpu: List, Buffer and TupleN are prelude or template types whose library functions
+            // (Holds(List<Integer>, ..), JaggedArray(Tuple2<..>)) are emitted like those of Array.
+            var isBuilderOrTuple = IsCpu && (name == "List" || name == "Buffer"
+                                             || (name.StartsWith("Tuple") && name.Length > 5 && char.IsDigit(name[name.Length - 1])));
+            if (IsIgnoredType(name) || (!isFunctionOwner && !isBuilderOrTuple && (IsExcludedTupleOrFunction(name) || name.StartsWith("Function"))))
+                return false;
+            // Cpu: library functions whose receiver is a concrete Array<X> (PlainLoop(Array<UvCoordinate>))
+            // belong to the generic Array type; the ones over a type variable skip with a reason.
+            return (IsCpu && name == "Array")
+                   || isFunctionOwner
+                   || isBuilderOrTuple
+                   || NativePrimitives.ContainsKey(name)
+                   || IsNativeVectorName(name)
+                   || IsPreambleType(name)
+                   || StructNames.Contains(name);
+        }
+
         private void CollectMemberFunctions()
         {
             // Cpu: the unique builder types (List, Buffer) have no ConcreteType in the compilation (they are
@@ -1309,28 +1343,11 @@ namespace Ara3D.Geometry.CppWriter
                     catch (Exception) { /* no analysis for this builder type: its library functions stay unemitted */ }
                 }
             }
+            if (IsCpu)
+                OptimizeMemberBodies(concreteTypes, uniqueOwners);
             foreach (var ct in concreteTypes)
             {
-                var name = ct.TypeDef.Name;
-                // Cpu: a function whose receiver is a function value (MinimizeOverDomain(eval: Function1<..>, ..))
-                // belongs to the FunctionN type; it is emitted as a template over the callable (F0, F1, ...).
-                var isFunctionOwner = IsCpu && name.StartsWith("Function") && name.Length > 8 && char.IsDigit(name[name.Length - 1]);
-                // Cpu: List, Buffer and TupleN are prelude or template types whose library functions
-                // (Holds(List<Integer>, ..), JaggedArray(Tuple2<..>)) are emitted like those of Array.
-                var isBuilderOrTuple = IsCpu && (name == "List" || name == "Buffer"
-                                                 || (name.StartsWith("Tuple") && name.Length > 5 && char.IsDigit(name[name.Length - 1])));
-                if (IsIgnoredType(name) || (!isFunctionOwner && !isBuilderOrTuple && (IsExcludedTupleOrFunction(name) || name.StartsWith("Function"))))
-                    continue;
-                // Cpu: library functions whose receiver is a concrete Array<X> (PlainLoop(Array<UvCoordinate>))
-                // belong to the generic Array type; the ones over a type variable skip with a reason.
-                var supported = (IsCpu && name == "Array")
-                                || isFunctionOwner
-                                || isBuilderOrTuple
-                                || NativePrimitives.ContainsKey(name)
-                                || IsNativeVectorName(name)
-                                || PreambleTypes.Contains(name)
-                                || StructNames.Contains(name);
-                if (!supported)
+                if (!EmitsMembers(ct))
                     continue;
 
                 // A concrete type implementing IArrayLike over N homogeneous fields is a
@@ -1342,7 +1359,7 @@ namespace Ara3D.Geometry.CppWriter
                 {
                     foreach (var f in ct.ConcreteFunctions)
                         if (f.Implementation?.Body != null && !SkipFunction(ct, f))
-                            TryEmitFunction(f, ct);
+                            EmitOrDefer(f, ct);
                     continue;
                 }
 
@@ -1353,13 +1370,13 @@ namespace Ara3D.Geometry.CppWriter
                     catch (Exception) { continue; }
                     if (handled.Contains(f.Name)) continue;
                     if (!SkipFunction(ct, f))
-                        TryEmitFunction(f, ct);
+                        EmitOrDefer(f, ct);
                 }
                 foreach (var f in ct.UnimplementedFunctions)
                 {
                     if (handled.Contains(f.Name)) continue;
                     if (!SkipFunction(ct, f))
-                        TryEmitFunction(f, ct);
+                        EmitOrDefer(f, ct);
                 }
             }
         }
@@ -1541,13 +1558,20 @@ namespace Ara3D.Geometry.CppWriter
                 Definition = definition,
                 Callees = callees ?? new List<CallSite>(),
                 TemplateVars = templateVars != null && templateVars.Count > 0 ? templateVars : null,
+                Ordinal = NextOrdinal(),
             });
         }
 
-        private void TryEmitFunction(FunctionInstance fi, ConcreteType ct)
+        private string ParameterDeclaration(string type, string name)
+            => $"{(IsCpu && type == "String" ? "const String&" : type)} {name}";
+
+        private void TryEmitFunction(FunctionInstance fi, ConcreteType ct, SumClone clone = null)
         {
             var owner = ct.TypeDef.Name;
-            var label = $"{owner}.{fi.Name}";
+            // A clone (the refinement pass's specialization) is the same function emitted again under its own name, its
+            // body optimized from the clone's facts instead of the prepass result.
+            var emitName = clone?.Name ?? fi.Name;
+            var label = clone == null ? $"{owner}.{fi.Name}" : $"{owner}.{fi.Name}#{clone.Name}";
             BeginCpuTemplateVars(ct);
             try
             {
@@ -1568,7 +1592,8 @@ namespace Ara3D.Geometry.CppWriter
                         Skipped.Add($"{label}: no ground TIR (unresolved generics?)");
                         return;
                     }
-                    tir = IsCpu ? CppTirPipeline.Run(tir, this, owner) : TirInliner.Inline(tir, this, owner, out _);
+                    tir = clone != null ? CppTirPipeline.Run(clone.Tir, this, owner, clone.Facts)
+                        : IsCpu ? OptimizedBody(tir, owner) : TirInliner.Inline(tir, this, owner, out _);
                 }
 
                 var paramNames = (tir != null
@@ -1600,8 +1625,10 @@ namespace Ara3D.Geometry.CppWriter
                     ? PlatoTypeName(tir.ZonkedReturnType)
                     : fi.ReturnType?.Name;
 
-                var sigKey = $"{fi.Name}({paramTypes.JoinStringsWithComma()})";
-                if (IsCpu && IsPreludeArrayTemplate(fi.Name, paramTypes))
+                var sigKey = $"{emitName}({paramTypes.JoinStringsWithComma()})";
+                if (IsCpu && (IsPreludeArrayTemplate(fi.Name, paramTypes)
+                    || (fi.Name == "ToInteger" && ret == "int32_t"
+                        && paramTypes.SequenceEqual(new[] { "int32_t" }))))
                 {
                     if (_claimedSignatures.Add(sigKey))
                         _emitted.Add(new Emitted { Label = label, Key = sigKey, Prototype = "", Definition = "", Provided = true });
@@ -1610,8 +1637,23 @@ namespace Ara3D.Geometry.CppWriter
                 if (!_claimedSignatures.Add(sigKey))
                     return; // identical overload already emitted (first wins)
 
-                var parameters = paramTypes.Zip(paramNames, (t, n) => $"{t} {n}").JoinStringsWithComma();
-                var sig = $"{TemplateHeader(templateNames)}PLATO_FN {ret} {FunctionName(fi.Name)}({parameters})";
+                // Assignment targets must remain owned values. Walk the entire target so
+                // member/index assignment cannot accidentally borrow its root parameter.
+                var assigned = tir?.Body?.Descendants().OfType<TirAssign>()
+                    .SelectMany(a => a.LValue.Descendants().OfType<TirParameter>())
+                    .Select(p => p.Def).ToHashSet() ?? new HashSet<ParameterDef>();
+                var parameters = paramTypes.Select((type, i) =>
+                {
+                    var isAssigned = tir != null && assigned.Contains(tir.Parameters[i]);
+                    switch (Policies.Parameters.Classify(type, isAssigned, IsCpu && StructNames.Contains(type)))
+                    {
+                        case ParameterPassing.Owned: return $"{type} {paramNames[i]}";
+                        case ParameterPassing.ReadOnly: return $"ReadOnlyParameter<{type}> {paramNames[i]}";
+                        default: return ParameterDeclaration(type, paramNames[i]);
+                    }
+                }).JoinStringsWithComma();
+                var attributes = Policies.Attributes.For(fi.Name, paramTypes, ret);
+                var sig = $"{TemplateHeader(templateNames)}PLATO_FN {attributes}{ret} {FunctionName(emitName)}({parameters})";
 
                 string definition;
                 List<CallSite> callees = null;
@@ -1647,13 +1689,19 @@ namespace Ara3D.Geometry.CppWriter
                     // The body can name more type variables than the signature; the header lists them all.
                     typeVars = CpuTemplateVarsInUse();
                     if (typeVars.Count > 0)
-                        sig = $"{TemplateHeader(typeVars.Concat(templateNames).ToList())}PLATO_FN {ret} {FunctionName(fi.Name)}({parameters})";
+                        sig = $"{TemplateHeader(typeVars.Concat(templateNames).ToList())}PLATO_FN {attributes}{ret} {FunctionName(emitName)}({parameters})";
                     definition = sig + bodyText;
+                    // A kernel override (Policies.Kernels): the definition twice, the prelude kernel under its macro and the body otherwise.
+                    var kernel = typeVars.Count == 0 && templateNames.Count == 0
+                        ? Policies.Kernels.Call(fi.Name, paramTypes, ret, paramNames)
+                        : null;
+                    if (kernel != null)
+                        definition = $"#if {Policies.Kernels.Condition}\n{StripQualifier(sig)} {{ return {kernel}; }}\n#else\n{definition}\n#endif";  // Add strips the other PLATO_FN
                 }
                 if (tir == null)
                     typeVars = null;
 
-                Add(label, SignatureKey(fi.Name, paramTypes), sig, definition, callees, typeVars);
+                Add(label, SignatureKey(emitName, paramTypes), sig, definition, callees, typeVars);
                 _emitted[_emitted.Count - 1].FromInterface = fi.Kind != FunctionInstanceKind.ConcreteType;
             }
             catch (CppUnsupportedException e)

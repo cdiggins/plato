@@ -64,7 +64,7 @@ class FreshnessTests(unittest.TestCase):
                 docs.inputs(Path(directory), {"source_globs": ["*.cs"]})
             with self.assertRaisesRegex(ValueError, "missing required types"):
                 docs.extract({"types": []}, Path(directory),
-                             {"symbol_directory": "src/", "required_types": ["Pass"]})
+                             {"symbol_directories": ["writer/", "src/"], "required_types": ["Pass"]})
 
     def test_export_normalizes_paths_and_omits_volatile_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -72,7 +72,7 @@ class FreshnessTests(unittest.TestCase):
             payload = {"generatedAt": "volatile", "types": [{"FilePath": str(root / "src/Pass.cs"),
                        "TypeName": "Pass", "FullyQualifiedName": "N.Pass", "StartLine": 2,
                        "members": [{"Signature": "N.Pass.Run()", "FilePath": str(root / "src/Pass.cs"), "StartLine": 3}]}]}
-            symbols = docs.extract(payload, root, {"symbol_directory": "src/", "required_types": ["Pass"]})
+            symbols = docs.extract(payload, root, {"symbol_directories": ["writer/", "src/"], "required_types": ["Pass"]})
             rendered = docs.render(symbols)
             self.assertIn("../../src/Pass.cs#L3", rendered)
             self.assertNotIn(directory, rendered)

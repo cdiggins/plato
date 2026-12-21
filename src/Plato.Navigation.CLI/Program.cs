@@ -18,21 +18,54 @@ public static class Program
           refs <file> <line> <col>       references to the symbol at a position (0-based)
           export <out.json>              write the whole index, sources included, as JSON
           simplify [--code C] [--write]  propose (or apply) redundancy-removing rewrites
+          simplify [--code C] --detail summary|auto|full [--top N] [--budget CHARS] [--style]
+                                         the same proposals as a budgeted findings report (--style adds the STY checks)
+          facts --root [label=]dir ... --out <dir> [--plato-commit H] [--consumer-commit H] [--shape-floor N] [--shape-repeated]
+                                         export the index as flat JSON-lines fact tables (no --root = error)
+          find --facts <dir> [--detector CODE,...] [--detail summary|auto|full] [--top N] [--budget CHARS]
+               [--out findings.jsonl] [--consumer LABEL,...] [--stdlib LABEL,...] [--opt key=value ...]
+                                         run detectors over a facts directory (no --detector lists them)
+          digest --facts <dir> [--root-label L] [--folder P] [--kinds types,libraries,interfaces] [--ids 1,2] [--names A,B] [--where] [--laws] [--no-cases] [--per-function] [--out f]
+                                         one compressed line per declaration (stderr: lines, characters, ~tokens)
           lawbench --touch <file> [--recursive] [--exclude F] [--filter L] [--profile P] [--types|--all-types] [--phases]
                                          time warm law runs: cold, unchanged, after an edit to
                                          <file> (three times, one appended line each, then restored);
                                          --types checks the changed files' functions,
                                          --all-types every function; --phases prints the
                                          compiler's timed phase log
+          bodybench --edits <script> --filter L [--incremental] [--compare] [--recursive] [--exclude F] [--profile P] [--types]
+                                         time warm law runs cold, unchanged and after each step of
+                                         an edit script (lines of label<TAB>file<TAB>old<TAB>new, or
+                                         label<TAB>@restore), with the stage split; --incremental
+                                         turns on body-only updates (TKT-1273); --compare checks
+                                         every step against a runner that compiles whole
         """;
 
     public static int Main(string[] args)
+    {
+        try
+        {
+            return Run(args);
+        }
+        catch (Exception e) when (e is ArgumentException or FormatException or OverflowException or IOException)
+        {
+            return Fail(e.Message);
+        }
+    }
+
+    private static int Run(string[] args)
     {
         if (args.Length == 0 || args[0] is "-h" or "--help")
         {
             Console.Error.WriteLine(Usage);
             return 1;
         }
+
+        if (args[0] == "find")
+            return Find(args);
+        if (args[0] == "facts")
+            return Facts(args);
+        if (args[0] == "digest") return DigestVerb.Run(args, Console.Out, Console.Error);
 
         var roots = Options(args, "--root").Select(r => new DirectoryPath(r)).ToList();
         if (roots.Count == 0)
@@ -51,8 +84,10 @@ public static class Program
             return Bench(roots);
         if (verb == "lawbench")
             return LawBench(args, roots);
+        if (verb == "bodybench")
+            return BodyBench.Run(args, roots, name => Option(args, name), name => Options(args, name));
         if (verb == "simplify")
-            return Simplify(roots, Option(args, "--code"), args.Contains("--write"));
+            return Simplify(roots, Option(args, "--code"), args.Contains("--write"), SimplifyReport(args), args.Contains("--style"));
 
         var index = NavigationIndex.Build(SourceSnapshot.FromDirectories(roots));
         return verb switch
@@ -65,6 +100,44 @@ public static class Program
             _ => Fail($"Unknown verb: {verb}")
         };
     }
+
+    private static int Facts(IReadOnlyList<string> args)
+    {
+        CommandFlags.Check("facts", args, new[] { "--root", "--out", "--plato-commit", "--consumer-commit", "--shape-floor" }, new[] { "--shape-repeated" });
+        var roots = Options(args, "--root");
+        var output = Option(args, "--out");
+        if (roots.Count == 0 || output == null)
+            return Fail("facts needs --root [label=]dir (repeatable) and --out <dir>.");
+        var shapes = BodyShapes.Contributors(new BodyShapeOptions(int.Parse(Option(args, "--shape-floor") ?? "12"), args.Contains("--shape-repeated")));
+        return FactsExport.Run(roots, output, Option(args, "--plato-commit"), Option(args, "--consumer-commit"), Console.Out, shapes);
+    }
+
+    private static int Find(IReadOnlyList<string> args)
+    {
+        CommandFlags.Check("find", args, new[] { "--facts", "--detector", "--detail", "--top", "--budget", "--out", "--consumer", "--stdlib", "--opt" }, Array.Empty<string>());
+        var directory = Option(args, "--facts");
+        if (directory == null)
+            return Fail("find needs --facts <dir> (made by the facts verb).");
+
+        var codes = List(args, "--detector");
+        if (codes.Count == 0)
+        {
+            foreach (var line in FindVerb.ListDetectors())
+                Console.WriteLine(line);
+            return 0;
+        }
+
+        var report = FindVerb.Run(directory, codes, List(args, "--consumer"), List(args, "--stdlib"),
+            FindVerb.ParseSettings(Options(args, "--opt")), new ReportOptions(
+                ReportOptions.ParseDetail(Option(args, "--detail")),
+                int.Parse(Option(args, "--budget") ?? "12000"),
+                int.Parse(Option(args, "--top") ?? "50")), Option(args, "--out"));
+        Console.WriteLine(report.ToText());
+        return 0;
+    }
+
+    private static IReadOnlyList<string> List(IReadOnlyList<string> args, string name)
+        => Options(args, name).SelectMany(v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToList();
 
     private static int Stats(IReadOnlyList<DirectoryPath> roots)
     {
@@ -251,14 +324,25 @@ public static class Program
     /// <summary>Preview by default; <c>--write</c> rewrites the files in place. Every edit is
     /// re-validated against the text read back from disk, so a stale offset throws rather than
     /// corrupting a file. Verify with the check gates afterwards.</summary>
-    private static int Simplify(IReadOnlyList<DirectoryPath> roots, string? code, bool write)
+    private static int Simplify(IReadOnlyList<DirectoryPath> roots, string? code, bool write, ReportOptions? report, bool style)
     {
         var parsed = CheckSupport.Parse(SourceSnapshot.FromDirectories(roots), new ParseCache());
         var edits = Simplifier.Check(parsed)
             .Where(e => code == null || string.Equals(e.Code, code, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        foreach (var e in edits)
+        if (report != null)
+        {
+            var labelled = AnalysisFindings.RootsOf(roots.Select(r => r.Value));
+            var findings = edits.ToFindings(labelled).ToList();
+            if (style)
+                findings.AddRange(StyleChecker.Check(parsed)
+                    .Where(f => code == null || string.Equals(f.Code, code, StringComparison.OrdinalIgnoreCase))
+                    .ToFindings(labelled));
+            Console.WriteLine(BudgetedReport.Build(findings, report).ToText());
+        }
+
+        foreach (var e in report == null ? edits : new List<SimplifyEdit>())
             Console.WriteLine(e.Applicable
                 ? $"{e.File}:{e.Line}:{e.Column}\t{e.Code}\t{OneLine(e.Before)}\t=>\t{OneLine(e.After)}"
                 : $"{e.File}:{e.Line}:{e.Column}\t{e.Code}\t{OneLine(e.Before)}\treport\t{e.Message}");
@@ -277,6 +361,13 @@ public static class Program
                           + (write ? ", edits written" : ", preview only (--write applies the edits; reports are never applied)"));
         return 0;
     }
+
+    /// <summary>A budgeted report is asked for by any of --detail, --top, --budget or --style; otherwise null.</summary>
+    private static ReportOptions? SimplifyReport(IReadOnlyList<string> args)
+        => new[] { "--detail", "--top", "--budget", "--style" }.Any(args.Contains)
+            ? new ReportOptions(ReportOptions.ParseDetail(Option(args, "--detail")),
+                int.Parse(Option(args, "--budget") ?? "12000"), int.Parse(Option(args, "--top") ?? "50"))
+            : null;
 
     private static string OneLine(string text)
         => string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
