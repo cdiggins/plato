@@ -2,14 +2,14 @@
 id: plato-611
 title: Generate native batch kernels and ordered scans from Plato functions
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-609, writers/Plato.CppWriter/README.md]
 ---
 
