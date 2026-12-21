@@ -2,14 +2,14 @@
 id: stdlib-596
 title: Add immutable generic maps and sets with explicit missing-key behavior
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: M
 risk: "?"
 area: stdlib
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [plato-381, plato-590]
 ---
 
