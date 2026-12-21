@@ -1,0 +1,55 @@
+// Desired extents are supplied by each part. Stack sizes are computed from
+// their children, so a stack can itself be a child of another stack.
+type UISize { W: Number; H: Number; }
+type UIStack { Size: UISize; Children: Array<Region>; }
+
+library PulseLayout
+{
+    // Excess padding collapses the interior to the midpoint on that axis.
+    InsetUI(r: Region, x: Number, y: Number): Region
+    {
+        var dx = x.Max(0.0).Min(r.W * 0.5);
+        var dy = y.Max(0.0).Min(r.H * 0.5);
+        return Region(r.X + dx, r.Y + dy, r.W - dx * 2.0, r.H - dy * 2.0);
+    }
+
+    // Align without resizing. Use 0 for start, 0.5 for center, 1 for end.
+    AlignUI(r: Region, size: UISize, x: Number, y: Number): Region
+        => Region(r.X + (r.W - size.W) * x, r.Y + (r.H - size.H) * y, size.W, size.H);
+
+    // Measure the cross axis first. Then pack the children along the main
+    // axis, with a gap only between adjacent children. Empty stacks are 0x0.
+    PackUI(parts: Array<UISize>, gap: Number, cross: Number, vertical: Boolean): UIStack
+    {
+        var span = parts.Reduce(0.0, (a, b) => a.Max(vertical ? b.W : b.H));
+        var offset = 0.0;
+        var boxes = new List<Region>();
+        var i = 0;
+        while (i < parts.Count)
+        {
+            var size = parts[i];
+            offset = i == 0 ? 0.0 : offset + gap;
+            var child = vertical
+                ? Region((span - size.W) * cross, offset, size.W, size.H)
+                : Region(offset, (span - size.H) * cross, size.W, size.H);
+            boxes = boxes.Add(child);
+            offset = offset + (vertical ? size.H : size.W);
+            i = i + 1;
+        }
+        var extent = vertical ? UISize(span, offset) : UISize(offset, span);
+        return UIStack(extent, boxes.Freeze());
+    }
+
+    HStackUI(parts: Array<UISize>, gap: Number, cross: Number): UIStack
+        => PackUI(parts, gap, cross, false);
+
+    VStackUI(parts: Array<UISize>, gap: Number, cross: Number): UIStack
+        => PackUI(parts, gap, cross, true);
+
+    // Translate local child bounds into the aligned stack's coordinate space.
+    ChildUI(r: Region, stack: UIStack, i: Integer): Region
+    {
+        var b = stack.Children[i];
+        return Region(r.X + b.X, r.Y + b.Y, b.W, b.H);
+    }
+}

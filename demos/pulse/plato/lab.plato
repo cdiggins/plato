@@ -1,0 +1,92 @@
+// One button, three compositions. Keys 0..2 keep the toggles independent.
+// The Reef button owns a second behavior that updates the meter in slot 3.
+library PulseLab
+{
+    LabStyleUI(t: PulseTheme, i: Integer): Modifier
+    {
+        var pill = t.RoundedUI(26.0).ThenStyleUI(t.LiftUI(6.0));
+        var beacon = t.PulseUI.ThenStyleUI(t.HaloUI);
+        var reef = t.LocalThemeUI(PaletteUI(1.0)).ThenStyleUI(t.AccentUI);
+        return i == 0 ? pill.ThenStyleUI(t.ActiveUI)
+             : i == 1 ? beacon.ThenStyleUI(t.BadgeUI)
+             : reef.ThenStyleUI(t.BadgeUI);
+    }
+
+    LabButtonUI(s: PanelState, r: Region, i: Integer): Layer
+    {
+        var key = s.Keys.LabKey(i);
+        var meter = s.Keys.LabKey(3);
+        var active = s.Slots[key].Target > 0.5;
+        var full = s.Slots[meter].Target > 0.99;
+        var caption = i == 0 ? (active ? "Lower" : "Lift")
+                    : i == 1 ? (active ? "Dim" : "Brighten")
+                    : full ? "Discharge" : "Charge";
+        var charge = meter.ChangeUI(v => v > 0.99 ? 0.0 : v + 0.2);
+        var click = i == 2 ? key.FlipUI.ThenUI(charge) : key.FlipUI;
+        return s.PartUI(r, key, caption)
+            .DressUI(s.ThemeUI.LabStyleUI(i).ThenStyleUI(click.ClickingUI))
+            .RenderUI;
+    }
+
+    LabBarUI(s: PanelState, r: Region, i: Integer): Layer
+    {
+        var cell = r.Cell(i, 11, 5.0);
+        var lift = s.Slots[s.Keys.LabKey(0)].Level;
+        var amp = s.Slots[s.Keys.ParameterKey(0)].Level;
+        var freq = s.Slots[s.Keys.ParameterKey(1)].Level;
+        var phase = s.Slots[s.Keys.ParameterKey(3)].Level;
+        var wave = 0.5 + 0.5 * (i.ToNumber * (0.3 + freq) + phase * 6.28 - s.Clock * 2.0).Sin;
+        var h = 14.0 + wave * (14.0 + 46.0 * amp) + 42.0 * lift;
+        var ink = s.ThemeUI.Accent.BlendRGBUI(s.ThemeUI.Pink, wave);
+        return cell.AlignUI(UISize(cell.W, h), 0.5, 0.5).BoxUI(5.0, ink);
+    }
+
+    LabBeaconUI(s: PanelState, r: Region): Layer
+    {
+        var t = s.ThemeUI;
+        var level = s.Slots[s.Keys.LabKey(1)].Level;
+        var x = r.X + r.W * 0.5;
+        var y = r.Y + r.H * 0.5;
+        var phase = s.Slots[s.Keys.ParameterKey(3)].Level;
+        var beat = (s.Clock * 3.0 + phase * 6.28).Sin;
+        var radius = 39.0 + level * 12.0 + beat * (4.0 + level * 6.0);
+        var ink = t.Sky.BlendRGBUI(t.Mint, level);
+        return DotUI(x, y, radius, t.Panel.BlendRGBUI(ink, 0.18))
+            .Over(DotUI(x, y, radius * 0.75, t.Panel.BlendRGBUI(ink, 0.42)))
+            .Over(DotUI(x, y, radius * 0.5, ink))
+            .Over(DotUI(x, y, 7.0 + level * 3.0, t.White));
+    }
+
+    LabMeterUI(s: PanelState, r: Region): Layer
+    {
+        var t = PaletteUI(1.0);
+        var active = s.Slots[s.Keys.LabKey(2)].Level;
+        var charge = s.Slots[s.Keys.LabKey(3)].Level;
+        var frame = r.AlignUI(UISize(144.0, 66.0), 0.5, 0.5);
+        var cells = frame.InsetUI(8.0, 8.0);
+        return frame.BoxUI(12.0, t.Track)
+            .Over(Region(frame.X + frame.W, frame.Y + 22.0, 6.0, 22.0).BoxUI(3.0, t.Track))
+            .Over(StackUI(MapRange(5, i => cells.Cell(i, 5, 5.0).BoxUI(5.0,
+                t.Stage.BlendRGBUI(t.Accent, (charge * 5.0 - i.ToNumber).Min(1.0).Max(0.0))))))
+            .Over(DotUI(frame.X + frame.W * 0.5, frame.Y + 84.0, 5.0, t.Track.BlendRGBUI(t.Mint, active)));
+    }
+
+    LabCardUI(s: PanelState, r: Region, i: Integer): Layer
+    {
+        var t = s.ThemeUI;
+        var title = i == 0 ? "Shape" : i == 1 ? "Effects" : "Local theme";
+        var note = i == 0 ? "Pill + hover lift" : i == 1 ? "Pulse + halo + badge" : "Reef + two actions";
+        var body = r.InsetUI(24.0, 24.0);
+        var art = body.AlignUI(UISize(body.W, 132.0), 0.5, 0.5);
+        var preview = i == 0 ? StackUI(MapRange(11, j => s.LabBarUI(art, j)))
+                    : i == 1 ? s.LabBeaconUI(art) : s.LabMeterUI(art);
+        return r.BoxUI(18.0, t.Panel)
+            .Over(body.AlignUI(UISize(body.W, 28.0), 0.5, 0.0).CenterUI(20.0, t.White, title))
+            .Over(Region(body.X, body.Y + 32.0, body.W, 22.0).CenterUI(14.0, t.Muted, note))
+            .Over(preview)
+            .Over(s.LabButtonUI(body.AlignUI(UISize(body.W, 52.0), 0.5, 1.0), i));
+    }
+
+    LabUI(s: PanelState): Layer
+        => StackUI(MapRange(3, i => s.LabCardUI(Region(78.0, 213.0, 704.0, 334.0).Cell(i, 3, 14.0), i)));
+}

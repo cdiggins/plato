@@ -8,6 +8,7 @@ Migrated from studio tracker 2026-07-31.
 - 2026-12-20 — [compiler-598](issues/compiler-598.md) — Preserve generic product arguments when emitting constructors in generic updates — done (cc1b8618)
 - 2026-12-20 — [compiler-595](issues/compiler-595.md) — Resolve inferred local result values as match subjects — done (f364023a)
 - 2026-12-20 — [compiler-594](issues/compiler-594.md) — Ground payload types when rebuilding generic results inside match arms — done (65a97aa2)
+- 2026-12-20 — [plato-596](issues/plato-596.md) — Compose Pulse layouts, theme tokens and control actions in Plato — done (d6891e57)
 - 2026-12-20 — [stdlib-592](issues/stdlib-592.md) — Build quoted JSON strings and exact decimal integers without repeated concatenation — done (db2dd3b1)
 - 2026-12-20 — [stdlib-591](issues/stdlib-591.md) — Carry typed diagnostics through generic results and explicit matches — done (325da513)
 - 2026-12-20 — [compiler-593](issues/compiler-593.md) — Emit generic sum construction and typed equality in CPU C++ — done (81a2aa7a)

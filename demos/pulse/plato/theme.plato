@@ -1,0 +1,41 @@
+// The painter consumes packed RGB. A palette is computed once per frame.
+type PulseTheme {
+    Stage: Integer; Panel: Integer; Button: Integer; Pad: Integer;
+    Track: Integer; Grid: Integer; Badge: Integer;
+    White: Integer; Text: Integer; Muted: Integer; OnAccent: Integer;
+    Accent: Integer; Mint: Integer; Peach: Integer; Pink: Integer; Sky: Integer;
+}
+
+library PulseColors
+{
+    BlendByteUI(a: Integer, b: Integer, t: Number): Integer
+        => ((a % 256).ToNumber * (1.0 - t) + (b % 256).ToNumber * t + 0.5).ToInteger;
+
+    BlendRGBUI(a: Integer, b: Integer, t: Number): Integer
+        => (a / 65536).BlendByteUI(b / 65536, t) * 65536
+         + (a / 256).BlendByteUI(b / 256, t) * 256
+         + a.BlendByteUI(b, t);
+
+    // Dusk and Reef are the endpoints of the palette channel.
+    PaletteUI(t: Number): PulseTheme
+        => PulseTheme(
+            BlendRGBUI(1448740, 1058601, t), // Stage
+            BlendRGBUI(1842986, 1453873, t), // Panel
+            BlendRGBUI(2830144, 2638919, t), // Button
+            BlendRGBUI(3028036, 2967116, t), // Pad
+            BlendRGBUI(3817036, 4350057, t), // Track
+            BlendRGBUI(12176351, 11918552, t), // Grid
+            BlendRGBUI(2435126, 2112836, t), // Badge
+            BlendRGBUI(16777215, 16777215, t), // White
+            BlendRGBUI(14672885, 14940914, t), // Text
+            BlendRGBUI(10924493, 11128264, t), // Muted
+            BlendRGBUI(1313313, 468518, t), // OnAccent
+            BlendRGBUI(11839231, 7531452, t), // Accent
+            BlendRGBUI(7664614, 16764799, t), // Mint
+            BlendRGBUI(16754578, 8509695, t), // Peach
+            BlendRGBUI(16485328, 16750980, t), // Pink
+            BlendRGBUI(8171519, 10465279, t)); // Sky
+
+    TintUI(t: PulseTheme, i: Integer): Integer
+        => i % 4 == 0 ? t.Accent : i % 4 == 1 ? t.Mint : i % 4 == 2 ? t.Peach : t.Pink;
+}

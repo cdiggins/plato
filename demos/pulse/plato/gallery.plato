@@ -2,11 +2,11 @@ library PulseGallery
 {
     TabName(i: Integer): String
         => i == 1 ? "Waves" : i == 2 ? "Sequencer" : i == 3 ? "Levels"
-         : i == 4 ? "Orbits" : i == 5 ? "Ripple" : "Pendulums";
+         : i == 4 ? "Orbits" : i == 5 ? "Ripple" : i == 6 ? "Pendulums" : "Parts";
 
     HeadingUI(i: Integer): String
         => i == 1 ? "Wave interference" : i == 2 ? "Step sequencer" : i == 3 ? "Level meters"
-         : i == 4 ? "Orbital trails" : i == 5 ? "Ripple field" : "Pendulum array";
+         : i == 4 ? "Orbital trails" : i == 5 ? "Ripple field" : i == 6 ? "Pendulum array" : "Composition lab";
 
     ParamUI(page: Integer, i: Integer): String
         => page == 2 ? (i == 0 ? "Kick" : i == 1 ? "Snare" : i == 2 ? "Hi-hat" : "Clap")
@@ -15,59 +15,96 @@ library PulseGallery
          : page == 5 ? (i == 0 ? "Dot size" : i == 1 ? "Frequency" : "Skew")
          : i == 0 ? "Amplitude" : i == 1 ? "Frequency" : page == 3 ? "Baseline" : "Phase";
 
-    GuideUI(i: Integer, grid: Number): Mark
+    GuideUI(t: PulseTheme, i: Integer, grid: Number): Mark
         => (i < 21 ? Region(80.0 + i.ToNumber * 35.0, 205.0, 80.0 + i.ToNumber * 35.0, 555.0)
             : Region(80.0, 205.0 + (i - 21).ToNumber * 35.0, 780.0, 205.0 + (i - 21).ToNumber * 35.0))
-            .StrokeUI(1.0, 12176351, grid * (i == 26 ? 0.28 : 0.1));
+            .StrokeUI(1.0, t.Grid, grid * (i == 26 ? 0.28 : 0.1));
 
     TopUI(s: PanelState): Layer
-        => StackUI(MapRange(5, i => Region(42.0 + i.ToNumber * 8.0, 55.0 - (i.ToNumber * 1.4).Sin.Abs * 12.0,
-            5.0, 10.0 + (i.ToNumber * 1.4).Sin.Abs * 24.0).BoxUI(3.0, 11839231)))
-            .Over(LabelUI(94.0, 58.0, 31.0, 16777215, "Pulse"))
-            .Over(LabelUI(196.0, 61.0, 14.0, 10924493, "PLATO UI"))
-            .Over(StackUI(MapRange(6, i => s.Choice(Region(334.0, 38.0, 826.0, 44.0)
-                .Cell(i, 6, 8.0), i + 1, (i + 1).TabName, s.Page == i + 1))));
+    {
+        var t = s.ThemeUI;
+        var tabs = Region(40.0, 38.0, 1120.0, 44.0).AlignUI(UISize(826.0, 44.0), 1.0, 0.5);
+        return StackUI(MapRange(5, i => Region(42.0 + i.ToNumber * 8.0, 55.0 - (i.ToNumber * 1.4).Sin.Abs * 12.0,
+            5.0, 10.0 + (i.ToNumber * 1.4).Sin.Abs * 24.0).BoxUI(3.0, t.Accent)))
+            .Over(LabelUI(94.0, 58.0, 31.0, t.White, "Pulse"))
+            .Over(LabelUI(196.0, 61.0, 14.0, t.Muted, "PLATO UI"))
+            .Over(StackUI(MapRange(7, i => s.Choice(tabs.Cell(i, 7, 8.0),
+                s.Keys.NavigateUI(i + 1), (i + 1).TabName, s.Page == i + 1))));
+    }
 
-    InspectorUI(s: PanelState): Layer
-        => Region(840.0, 118.0, 320.0, 552.0).BoxUI(21.0, 1842986)
-            .Over(LabelUI(870.0, 162.0, 22.0, 16777215, "Parameters"))
-            .Over(Region(870.0, 194.0, 260.0, 1.0).BoxUI(0.0, 3817036))
-            .Over(StackUI(MapRange(4, i => s.Fader(Region(872.0, 225.0, 256.0, 340.0)
-                .RowAt(i, 4, 0.0), i + 10, s.Page.ParamUI(i), i.TintUI))))
-            .Over(Region(870.0, 569.0, 260.0, 1.0).BoxUI(0.0, 3817036))
-            .Over(LabelUI(870.0, 619.0, 17.0, 14672885, "Show grid"))
-            .Over(s.SwitchUI(Region(1074.0, 604.0, 56.0, 30.0), 9));
+    InspectorUI(s: PanelState, panel: Region): Layer
+    {
+        var t = s.ThemeUI;
+        var inner = panel.InsetUI(30.0, 30.0);
+        var faders = VStackUI(MapRange(4, i => UISize(inner.W - 4.0, 85.0)), 0.0, 0.5);
+        // Heading, rule, padded faders, rule, switch row.
+        var rows = VStackUI(MapRange(5, i => UISize(inner.W,
+            i == 0 ? 46.0 : i == 2 ? faders.Size.H + 34.0 : i == 4 ? 70.0 : 1.0)), 0.0, 0.0);
+        var frame = inner.AlignUI(rows.Size, 0.5, 0.0);
+        var palette = frame.ChildUI(rows, 0).AlignUI(UISize(100.0, 34.0), 1.0, 0.0);
+        var reef = s.Slots[s.Keys.Palette].Target > 0.5;
+        var body = frame.ChildUI(rows, 2).InsetUI(0.0, 4.0).AlignUI(faders.Size, 0.5, 1.0);
+        var toggle = frame.ChildUI(rows, 4).InsetUI(0.0, 6.0).AlignUI(UISize(56.0, 30.0), 1.0, 1.0);
+        return panel.BoxUI(21.0, t.Panel)
+            .Over(LabelUI(frame.X, frame.Y + 14.0, 22.0, t.White, "Parameters"))
+            .Over(s.Choice(palette, s.Keys.Palette.ToggleUI, reef ? "◉  Reef" : "◉  Dusk", false))
+            .Over(frame.ChildUI(rows, 1).BoxUI(0.0, t.Track))
+            .Over(StackUI(MapRange(4, i => s.FaderPartUI(body.ChildUI(faders, i),
+                s.Keys.ParameterKey(i), s.Page.ParamUI(i), i).RenderUI)))
+            .Over(frame.ChildUI(rows, 3).BoxUI(0.0, t.Track))
+            .Over(LabelUI(frame.X, toggle.Y + toggle.H * 0.5, 17.0, t.Text, "Show grid"))
+            .Over(s.SwitchPartUI(toggle, s.Keys.Grid).RenderUI);
+    }
 
-    TempoUI(s: PanelState): Layer
-        => LabelUI(383.0, 162.0, 14.0, 10924493, "BPM")
-            .Over(s.Choice(Region(430.0, 144.0, 38.0, 36.0), 17, "−", false))
-            .Over(Region(470.0, 144.0, 52.0, 36.0)
-                .Readout((60.5 + s.Slots[19].Target * 120.0).ToInteger, 16777215))
-            .Over(s.Choice(Region(524.0, 144.0, 38.0, 36.0), 18, "+", false));
+    TempoUI(s: PanelState, header: Region): Layer
+    {
+        var t = s.ThemeUI;
+        var parts = HStackUI(MapRange(3, i => UISize(i == 1 ? 52.0 : 38.0, 36.0)), 2.0, 0.5);
+        var row = header.AlignUI(parts.Size, 0.0, 0.5);
+        return LabelUI(row.X - 47.0, row.Y + row.H * 0.5, 14.0, t.Muted, "BPM")
+            .Over(s.Choice(row.ChildUI(parts, 0), s.Keys.Slower.NudgeUI(s.Keys.Tempo, -0.05), "−", false))
+            .Over(row.ChildUI(parts, 1).Readout((60.5 + s.Slots[s.Keys.Tempo].Target * 120.0).ToInteger, t.White))
+            .Over(s.Choice(row.ChildUI(parts, 2), s.Keys.Faster.NudgeUI(s.Keys.Tempo, 0.05), "+", false));
+    }
+
+    TransportUI(s: PanelState, bar: Region, paused: Boolean): Layer
+    {
+        var actions = HStackUI(MapRange(2, i => UISize(i == 0 ? 106.0 : 100.0, bar.H)), 10.0, 0.5);
+        var presets = bar.AlignUI(UISize(316.0, bar.H), 1.0, 0.5);
+        return s.Choice(bar.ChildUI(actions, 0), s.Keys.Pause.ToggleUI, paused ? "Play" : "Pause", true)
+            .Over(s.Choice(bar.ChildUI(actions, 1), s.Keys.RestartUI, "Reset", false))
+            .Over(LabelUI(presets.X - 67.0, bar.Y + bar.H * 0.5, 14.0, s.ThemeUI.Muted, "Presets"))
+            .Over(StackUI(MapRange(3, i => s.Choice(presets.Cell(i, 3, 8.0),
+                s.Keys.RecallUI(i + 1), i == 0 ? "Flow" : i == 1 ? "Drift" : "Surge", false))));
+    }
 
     ViewUI(s: PanelState): Layer
     {
-        var paused = s.Slots[7].Target > 0.5;
-        var grid = s.Slots[9].Level;
+        var t = s.ThemeUI;
+        var paused = s.Slots[s.Keys.Pause].Target > 0.5;
+        var grid = s.Slots[s.Keys.Grid].Level;
+        var status = paused ? t.Peach : t.Mint;
+        var panels = HStackUI(MapRange(2, i => UISize(i == 0 ? 780.0 : 320.0, 552.0)), 20.0, 0.0);
+        var main = Region(0.0, 118.0, 1200.0, 552.0).AlignUI(panels.Size, 0.5, 0.0);
+        var stage = main.ChildUI(panels, 0);
+        var inner = stage.InsetUI(38.0, 34.0);
+        var bar = inner.AlignUI(UISize(inner.W, 44.0), 0.0, 1.0);
+        var header = stage.AlignUI(UISize(stage.W * 0.5, 88.0), 1.0, 0.0);
+        var scene = s.Page == 7 ? s.LabUI : s.Page == 2 ? s.Exhibit.Over(s.TempoUI(header)) : s.Exhibit;
         return s.TopUI
-            .Over(Region(40.0, 118.0, 780.0, 552.0).BoxUI(21.0, 1448740))
-            .Over(LabelUI(78.0, 162.0, 23.0, 16777215, s.Page.HeadingUI))
-            .Over(DotUI(690.0, 162.0, 5.0, paused ? 16754578 : 7664614))
-            .Over(LabelUI(705.0, 162.0, 13.0, paused ? 16754578 : 7664614, paused ? "PAUSED" : "LIVE"))
-            .Over(Layer(MapRange(32, i => i.GuideUI(grid))))
-            .Over(s.Exhibit)
-            .Over(s.Page == 2 ? s.TempoUI : Layer(MapRange(0, i => i.GuideUI(grid))))
-            .Over(s.Choice(Region(78.0, 592.0, 106.0, 44.0), 7, paused ? "Play" : "Pause", true))
-            .Over(s.Choice(Region(194.0, 592.0, 100.0, 44.0), 8, "Reset", false))
-            .Over(LabelUI(399.0, 614.0, 14.0, 10924493, "Presets"))
-            .Over(StackUI(MapRange(3, i => s.Choice(Region(466.0, 592.0, 316.0, 44.0)
-                .Cell(i, 3, 8.0), i + 14, i == 0 ? "Flow" : i == 1 ? "Drift" : "Surge", false))))
-            .Over(s.InspectorUI)
-            .Over(LabelUI(42.0, 710.0, 15.0, 10924493, s.Page == 2
+            .Over(stage.BoxUI(21.0, t.Stage))
+            .Over(LabelUI(inner.X, 162.0, 23.0, t.White, s.Page.HeadingUI))
+            .Over(DotUI(690.0, 162.0, 5.0, status))
+            .Over(LabelUI(705.0, 162.0, 13.0, status, paused ? "PAUSED" : "LIVE"))
+            .Over(Layer(MapRange(32, i => t.GuideUI(i, grid))))
+            .Over(scene)
+            .Over(s.TransportUI(bar, paused))
+            .Over(s.InspectorUI(main.ChildUI(panels, 1)))
+            .Over(LabelUI(42.0, 710.0, 15.0, t.Muted, s.Page == 7
+                ? "Click each button to toggle its own state. The Reef button also charges the meter."
+                : s.Page == 2
                 ? "Tap pads to edit the visual rhythm. Each row has its own intensity."
                 : "Drag the sliders or try a preset. Pause to explore a single frame."))
-            .Over(LabelUI(1023.0, 710.0, 14.0, 10924493, "Motion studies"));
+            .Over(LabelUI(1023.0, 710.0, 14.0, t.Muted, "Motion studies"));
     }
 }
-
-

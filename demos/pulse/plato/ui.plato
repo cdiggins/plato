@@ -3,13 +3,13 @@
 type Region { X: Number; Y: Number; W: Number; H: Number; }
 type Mark {
     Bounds: Region; Kind: Integer; Ink: Integer; Alpha: Number;
-    Size: Number; Caption: String; Digit: Integer; Key: Integer;
+    Size: Number; Caption: String; Digit: Integer; Binding: BindingUI;
 }
 type Layer { Items: Array<Mark>; }
 type Channel { Target: Number; Level: Number; Hover: Number; Press: Number; }
 type PanelState {
-    Page: Integer; Clock: Number; Held: Integer; Hot: Integer;
-    Slots: Array<Channel>;
+    Page: Integer; Clock: Number; Held: Integer; Hot: Integer; PointerX: Number; PointerY: Number;
+    Keys: ControlKeys; Slots: Array<Channel>; ThemeUI: PulseTheme;
 }
 
 library PulseParts
@@ -29,61 +29,73 @@ library PulseParts
     InsideUI(r: Region, x: Number, y: Number): Boolean
         => x >= r.X && x <= r.X + r.W && y >= r.Y && y <= r.Y + r.H;
 
+    EmptyUI(r: Region): Layer => Layer(MapRange(0, i => r.StrokeUI(0.0, 0, 0.0)));
     Sheet(m: Mark): Layer => Layer(MapRange(1, i => m));
     Over(a: Layer, b: Layer): Layer => Layer(a.Items.Concatenate(b.Items));
     StackUI(layers: Array<Layer>): Layer => Layer(layers.FlatMap(a => a.Items));
 
-    Surface(r: Region, radius: Number, ink: Integer, alpha: Number, key: Integer): Layer
-        => Mark(r, 0, ink, alpha, radius, "", 0, key).Sheet;
+    Surface(r: Region, radius: Number, ink: Integer, alpha: Number, binding: BindingUI): Layer
+        => Mark(r, 0, ink, alpha, radius, "", 0, binding).Sheet;
 
     BoxUI(r: Region, radius: Number, ink: Integer): Layer
-        => r.Surface(radius, ink, 1.0, 0);
+        => r.Surface(radius, ink, 1.0, r.InertUI);
 
     DotUI(x: Number, y: Number, radius: Number, ink: Integer): Layer
         => Region(x - radius, y - radius, radius * 2.0, radius * 2.0).BoxUI(radius, ink);
 
     LabelUI(x: Number, y: Number, size: Number, ink: Integer, caption: String): Layer
-        => Mark(Region(x, y, 0.0, 0.0), 1, ink, 1.0, size, caption, 0, 0).Sheet;
+        => Region(x, y, 0.0, 0.0).CenterUI(size, ink, caption);
 
     CenterUI(r: Region, size: Number, ink: Integer, caption: String): Layer
-        => Mark(r, 1, ink, 1.0, size, caption, 0, 0).Sheet;
+        => Mark(r, 1, ink, 1.0, size, caption, 0, r.InertUI).Sheet;
 
     Readout(r: Region, value: Integer, ink: Integer): Layer
-        => Mark(r, 2, ink, 1.0, 15.0, "", value, 0).Sheet;
+        => Mark(r, 2, ink, 1.0, 15.0, "", value, r.InertUI).Sheet;
 
     StrokeUI(r: Region, width: Number, ink: Integer, alpha: Number): Mark
-        => Mark(r, 3, ink, alpha, width, "", 0, 0);
+        => Mark(r, 3, ink, alpha, width, "", 0, r.InertUI);
 
-    Choice(s: PanelState, r: Region, key: Integer, caption: String, selected: Boolean): Layer
+    Choice(s: PanelState, r: Region, binding: BindingUI, caption: String, selected: Boolean): Layer
     {
-        var c = s.Slots[key];
-        var lift = c.Press * 3.0 - c.Hover * 2.0;
-        var b = Region(r.X, r.Y + lift, r.W, r.H);
-        return b.Surface(10.0, selected ? 11839231 : 2830144, 1.0, key)
-            .Over(b.Surface(10.0, 16777215, c.Hover * 0.12, 0))
-            .Over(b.CenterUI(16.0, selected ? 1313313 : 14672885, caption));
+        var t = s.ThemeUI;
+        var style = t.LiftUI(2.0).ThenStyleUI(selected ? t.AccentUI : t.PlainUI);
+        return s.PartUI(r, binding.Key, caption).BoundUI(binding).DressUI(style).RenderUI;
     }
 
-    SwitchUI(s: PanelState, r: Region, key: Integer): Layer
+    SwitchFaceUI(l: LookUI): Layer
     {
-        var c = s.Slots[key];
-        return r.Surface(17.0, 3817036, 1.0, key)
-            .Over(r.Surface(17.0, 7664614, c.Level, 0))
-            .Over(DotUI(r.X + 15.0 + (r.W - 30.0) * c.Level, r.Y + 15.0, 10.0 + c.Hover, 16777215));
+        var r = l.Box;
+        var c = l.Local;
+        var radius = r.H * 0.5;
+        return r.BoxUI(l.Radius, l.Theme.Track)
+            .Over(r.Surface(l.Radius, l.Theme.Mint, c.Level, r.InertUI))
+            .Over(DotUI(r.X + radius + (r.W - r.H) * c.Level, r.Y + radius,
+                radius * 0.67 + c.Hover, l.Theme.White));
     }
 
-    Fader(s: PanelState, r: Region, key: Integer, caption: String, ink: Integer): Layer
+    SwitchPartUI(s: PanelState, r: Region, key: Integer): Part
+        => s.PartUI(r, key, "").PaintWithUI(l => l.SwitchFaceUI)
+            .DressUI(s.ThemeUI.RoundedUI(r.H * 0.5)).OnClickUI(key.FlipUI);
+
+    // The track is the interactive box. The readout and caption sit above it.
+    FaderFaceUI(l: LookUI, tint: Integer): Layer
     {
-        var c = s.Slots[key];
+        var c = l.Local;
+        var r = l.Box;
+        var ink = l.Theme.TintUI(tint);
         var x = r.X + c.Level * r.W;
-        var y = r.Y + 45.0;
-        return LabelUI(r.X, r.Y + 10.0, 16.0, 14672885, caption)
-            .Over(Region(r.X + r.W - 42.0, r.Y - 3.0, 42.0, 26.0).BoxUI(7.0, 2435126))
-            .Over(Region(r.X + r.W - 42.0, r.Y - 3.0, 42.0, 26.0).Readout((c.Target * 100.0 + 0.5).ToInteger, ink))
-            .Over(Region(r.X, y - 3.0, r.W, 6.0).BoxUI(3.0, 3817036))
+        var y = r.Y + r.H * 0.5;
+        var badge = Region(r.X + r.W - 42.0, y - 48.0, 42.0, 26.0);
+        return LabelUI(r.X, y - 35.0, 16.0, l.Theme.Text, l.Caption)
+            .Over(badge.BoxUI(7.0, l.Theme.Badge))
+            .Over(badge.Readout((c.Target * 100.0 + 0.5).ToInteger, ink))
+            .Over(Region(r.X, y - 3.0, r.W, 6.0).BoxUI(3.0, l.Theme.Track))
             .Over(Region(r.X, y - 3.0, x - r.X, 6.0).BoxUI(3.0, ink))
             .Over(DotUI(x, y, 9.0 + c.Hover * 3.0, ink))
-            .Over(DotUI(x, y, 4.0 + c.Press * 2.0, 16777215))
-            .Over(Region(r.X, y - 17.0, r.W, 34.0).Surface(0.0, 0, 0.0, key));
+            .Over(DotUI(x, y, 4.0 + c.Press * 2.0, l.Theme.White));
     }
+
+    FaderPartUI(s: PanelState, r: Region, key: Integer, caption: String, tint: Integer): Part
+        => s.PartUI(Region(r.X, r.Y + 28.0, r.W, 34.0), key, caption)
+            .PaintWithUI(l => l.FaderFaceUI(tint)).BoundUI(key.SlideUI);
 }
