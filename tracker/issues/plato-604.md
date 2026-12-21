@@ -7,7 +7,7 @@ priority: "?"
 effort: "?"
 risk: "?"
 area: plato
-sprint: 
+sprint:
 created: 2026-12-20
 closed:
 links: [plato-451, plato-453, docs/design/plato-wgsl-vm.md]
