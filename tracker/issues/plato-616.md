@@ -2,14 +2,14 @@
 id: plato-616
 title: Compile named sum types and exhaustive pattern matching
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-615, experiments/plato-core]
 ---
 
