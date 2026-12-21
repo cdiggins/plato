@@ -81,6 +81,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-603](issues/compiler-603.md) | TypeScript integer division loses grouping around conditional operands | bug | p1 | S | ? | compiler | idea |  |
+| [compiler-606](issues/compiler-606.md) | Sum constructor named Subtract hijacks integer arithmetic in interpreter | bug | p1 | ? | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |
 | [stdlib-528](issues/stdlib-528.md) | Point-cloud deformation leaves normals unchanged under rotation | bug | p1 | M | med | stdlib | idea |  |
 | [compiler-416](issues/compiler-416.md) | Library functions taking Buffer<T> as first parameter are silently dropped from emitted C# | problem | p2 | M | med | compiler | idea |  |
@@ -144,6 +145,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-578](issues/compiler-578.md) | Reuse detectors: MOV key is the top 20 members by score, so a use-count change elsewhere changes the key and loses a stored decision; key MOV groups by their head as GRP does | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-587](issues/compiler-587.md) | Repair legacy standard library compilation for portable C++ and CUDA | bug | ? | M | ? | compiler | idea |  |
 | [compiler-600](issues/compiler-600.md) | C++ CPU reports FromIntegers as skipped although the byte prelude supplies it | bug | ? | S | ? | compiler | idea |  |
+| [compiler-607](issues/compiler-607.md) | Matching a sum returned by indexed access can fail without a typed helper | bug | ? | ? | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
