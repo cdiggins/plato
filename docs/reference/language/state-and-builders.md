@@ -26,7 +26,7 @@ for (var i = 0; i < n; i = i + 1) {
 }
 ```
 
-The parser recognizes `foreach`. Its AST translation currently contains an incomplete `MoveNext` placeholder and does not connect the collection expression to iteration. Do not use `foreach` as a library-authoring feature unless an end-to-end fixture passes. Normative prose that treats every loop desugaring as supported is too broad; see [discrepancies](../implementation/discrepancies.md).
+The parser recognizes `foreach`, but [resolution rejects it](../implementation/discrepancies.md). Use an indexed `while` to traverse a collection in order, `Map` to transform elements, or `Reduce` to accumulate a result.
 
 There is no supported `break`, `continue`, or `yield`. Write the exit test in the loop condition, return from the function, or use an array combinator. None of these forms guarantees termination.
 

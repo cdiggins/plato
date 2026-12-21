@@ -20,7 +20,7 @@ A reimplementation can reject forms the grammar recognizes and the later stages 
 
 For a source fixture, record the intended outcome at every stage: parse, resolve, check, elaborate, execute, emit, compile, execute generated code. Keep source locations through all of those stages. A source error, a missing host intrinsic, and an unsupported lowering are different results. A degraded throwing stub is diagnostic output. It is not an implementation of the source function.
 
-The account goes past a syntax tour. It is not a completed independent language standard. The [discrepancy register](discrepancies.md) names the remaining boundaries, including existential storage, incomplete foreach desugaring, permissive generic fallbacks, and match-subject evaluation. A clean-room implementation must settle those explicitly or reproduce the chosen behavior with conformance fixtures.
+The account goes past a syntax tour. It is not a completed independent language standard. The [discrepancy register](discrepancies.md) names the remaining boundaries, including existential storage, unsupported foreach iteration, permissive generic fallbacks, and match-subject evaluation. A clean-room implementation must settle those explicitly or reproduce the chosen behavior with conformance fixtures.
 
 ## Source map
 

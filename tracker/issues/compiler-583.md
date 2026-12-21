@@ -17,5 +17,5 @@ AstNodeFactory.ToAst(CstForEachStatement) uses MoveNext with a null argument and
 
 ## Done means
 
-- [ ] Reproduce behavior with empty and nonempty inputs.
-- [ ] Reject unsupported iteration with a source diagnostic or implement it and test both engines.
+- [x] Reproduce behavior with empty and nonempty inputs.
+- [x] Reject unsupported iteration with a source diagnostic or implement it and test both engines.

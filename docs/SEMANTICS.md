@@ -187,7 +187,7 @@ A block body may also use `if` statements, `while` loops, and assignment to a lo
 introduced by `var`. These elaborate to `TirIf`, `TirLoop` and `TirAssign`, and every backend
 writer emits them — C#, C++, Rust, TypeScript and GLSL each carry a `TirLoop` case. `do` and
 `for` desugar to the same loop node in `AstNodeFactory`. The parser recognizes `foreach`,
-but collection iteration is [incomplete](../tracker/issues/compiler-583.md). Use `while`
+but [resolution rejects it](../tracker/issues/compiler-583.md). Use `while`
 or an array operation when iterating over elements.
 
 They exist for the affine builders `List<T>` and `Buffer<T>`, whose contract — the effect

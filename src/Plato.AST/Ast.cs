@@ -139,6 +139,12 @@ namespace Ara3D.Geometry.AST
         public override IEnumerable<AstNode> Children => Statements;
     }
 
+    // Keep the statement's source range until resolution can report unsupported iteration.
+    public sealed class AstForEach : AstNode
+    {
+        public AstForEach(ILocation location) : base(location) { }
+    }
+
     public class AstLoop : AstNode
     {
         public AstNode Condition { get; }

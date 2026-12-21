@@ -481,6 +481,10 @@ namespace Ara3D.Geometry.Compiler.Symbols
                         return BindValue(astVarDef.Name,
                             new VariableDef(ValueBindingsScope, astVarDef.Name, ResolveType(astVarDef.Type), ResolveExpr(astVarDef.Value)));
 
+                    case AstForEach forEach:
+                        LogResolutionError("Unsupported foreach statement. Use a while loop with an explicit index.", forEach);
+                        return null;
+
                     case AstLoop astLoop:
                         return new LoopStatement(Resolve(astLoop.Condition), Resolve(astLoop.Body));
 

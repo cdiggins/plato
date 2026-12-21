@@ -33,7 +33,7 @@ for known limits. The following details affect everyday source edits.
 - In the forward library, only [primitive types](../stdlib/foundation/primitives.plato)
   may appear in [intrinsic signatures](plato-intrinsics-surface.md).
 - Rebinding locals in a loop is allowed. Use `while` and `i = i + 1` for indexed iteration.
-  `foreach` does not yet bind elements correctly. Follow the [builder discipline](reference/language/state-and-builders.md)
+  Resolution rejects `foreach`. Follow the [builder discipline](reference/language/state-and-builders.md)
   even where ownership checks are incomplete.
 
 The [sum lesson](reference/implementation/examples/tour/sums.plato) uses this pattern.

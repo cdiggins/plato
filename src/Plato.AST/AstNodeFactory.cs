@@ -217,20 +217,7 @@ namespace Ara3D.Geometry.AST
         }
 
         public static AstNode ToAst(this CstForEachStatement forEach)
-        {
-            var cstIdent = forEach.Identifier.Node;
-            var cstType = forEach.TypeExpr.Node;
-            var name = ToAst(cstIdent);
-            var astType = ToAst(cstType);
-            var vd = new AstVarDef(forEach.Identifier.Node, name, null, astType);
-            return new AstBlock(
-                forEach.Statement.Node,
-                vd,
-                new AstLoop(
-                    forEach,
-                    ToIntrinsicInvocation(forEach, "MoveNext", null),
-                    ToAst(forEach.Statement)));
-        }
+            => new AstForEach(forEach);
 
         public static AstTypeParameter ToAst(this CstTypeParameter typeParameter)
             => new AstTypeParameter(typeParameter, typeParameter.Identifier.Node.ToAst());
