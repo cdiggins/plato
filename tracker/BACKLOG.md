@@ -39,6 +39,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-443](issues/plato-443.md) | Interface-typed fields bind Self to the containing type: TubeSurface.Path is ICurve3D<TubeSurface>, so no real curve fits | bug | p1 | M | low | plato | ready |  |
 | [plato-444](issues/plato-444.md) | TriangleMesh3D.LoopSubdivided returns NaN for every original vertex | bug | p1 | M | low | plato | ready |  |
 | [plato-447](issues/plato-447.md) | VertexNormalVectors scans every face per vertex: 152s for a 7680-vertex mesh, unusable at demo scale | bug | p1 | S | low | plato | ready |  |
+| [stdlib-581](issues/stdlib-581.md) | Triage geometry counterexamples and BridgeSlot indexing errors on seed 42 | bug | p1 | ? | ? | stdlib | ready |  |
 | [compiler-408](issues/compiler-408.md) | Transform operator aliases cannot be derived: an interface-typed parameter does not re-resolve per implementor | problem | p2 | M | med | compiler | ready |  |
 | [compiler-516](issues/compiler-516.md) | CLI parser stack overflow on frozen mesher input | bug | p2 | M | med | compiler | ready |  |
 | [compiler-536](issues/compiler-536.md) | Attribute full optimizer recipe edge allocation regression | problem | p2 | M | med | compiler | ready |  |
@@ -86,6 +87,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-502](issues/compiler-502.md) | Include inter-stage work in B-rep meshing timing | problem | p2 | S | low | compiler | idea |  |
 | [compiler-503](issues/compiler-503.md) | Assess component expansion for forward vector vocabulary | problem | p2 | M | med | compiler | idea |  |
 | [compiler-530](issues/compiler-530.md) | Bare generic function receiver throws during library classification | bug | p2 | M | med | compiler | idea |  |
+| [compiler-583](issues/compiler-583.md) | Diagnose unsupported foreach or lower and test actual collection iteration | bug | p2 | ? | ? | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
 | [plato-028](issues/plato-028.md) | Consumer-driven refactoring direction (Earcut gaps, query vocabulary, topology) | feature | p2 | L | med | plato | idea |  |
@@ -103,6 +105,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-494](issues/repo-494.md) | Give Greenhouse audits explicit source scope and useful ranking | idea | p2 | M | low | repo | idea |  |
 | [repo-531](issues/repo-531.md) | Test fixture discovery mistakes isolated output for source tree | bug | p2 | S | low | repo | idea |  |
 | [repo-532](issues/repo-532.md) | Studio frozen runtime tripwire differs from recorded baseline | problem | p2 | S | med | repo | idea |  |
+| [repo-582](issues/repo-582.md) | Restore HTML status refresh when the tracker contains non-UTF8 plato-239 | bug | p2 | ? | ? | repo | idea |  |
 | [stdlib-526](issues/stdlib-526.md) | Audit source-documented standard-library algorithm limitations | debt | p2 | L | med | stdlib | idea |  |
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
