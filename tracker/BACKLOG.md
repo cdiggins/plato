@@ -88,6 +88,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-503](issues/compiler-503.md) | Assess component expansion for forward vector vocabulary | problem | p2 | M | med | compiler | idea |  |
 | [compiler-530](issues/compiler-530.md) | Bare generic function receiver throws during library classification | bug | p2 | M | med | compiler | idea |  |
 | [compiler-583](issues/compiler-583.md) | Diagnose unsupported foreach or lower and test actual collection iteration | bug | p2 | ? | ? | compiler | idea |  |
+| [compiler-584](issues/compiler-584.md) | Make incremental edit fixture independent of Windows line endings | bug | p2 | ? | ? | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
 | [plato-028](issues/plato-028.md) | Consumer-driven refactoring direction (Earcut gaps, query vocabulary, topology) | feature | p2 | L | med | plato | idea |  |
