@@ -2,14 +2,14 @@
 id: stdlib-581
 title: Triage geometry counterexamples and BridgeSlot indexing errors on seed 42
 type: bug
-status: in-progress
+status: done
 priority: p1
 effort: "?"
 risk: "?"
 area: stdlib
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 

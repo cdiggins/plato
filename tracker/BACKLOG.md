@@ -16,7 +16,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
 | [plato-585](issues/plato-585.md) | Validate incremental integration, fresh meshing and developer task feedback | feature | p1 | ? | ? | plato | in-progress |  |
-| [stdlib-581](issues/stdlib-581.md) | Triage geometry counterexamples and BridgeSlot indexing errors on seed 42 | bug | p1 | ? | ? | stdlib | in-progress |  |
 | [compiler-397](issues/compiler-397.md) | IArrayLike types with no generated fields emit an empty component type | bug | p2 | S | low | compiler | in-progress |  |
 | [compiler-504](issues/compiler-504.md) | Experiment with statement inlining and lambda elimination | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-506](issues/compiler-506.md) | Explore fusion of multiple array consumers | idea | p2 | L | high | compiler | in-progress |  |
