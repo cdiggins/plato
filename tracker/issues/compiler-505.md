@@ -2,7 +2,7 @@
 id: compiler-505
 title: Create the output directory before writing C# docs
 type: bug
-status: idea
+status: in-progress
 priority: "?"
 effort: "?"
 risk: "?"

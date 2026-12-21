@@ -29,6 +29,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-412](issues/plato-412.md) | ToSdf: concrete geometry shapes as signed distance fields | feature | p2 | M | low | plato | in-progress |  |
 | [plato-413](issues/plato-413.md) | Marching cubes: isosurface extraction from dense scalar grids and sampled SDFs | idea | p2 | M | low | plato | in-progress |  |
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
+| [repo-582](issues/repo-582.md) | Restore HTML status refresh when the tracker contains non-UTF8 plato-239 | bug | p2 | ? | ? | repo | in-progress |  |
+| [compiler-505](issues/compiler-505.md) | Create the output directory before writing C# docs | bug | ? | ? | ? | compiler | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
@@ -106,7 +108,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-494](issues/repo-494.md) | Give Greenhouse audits explicit source scope and useful ranking | idea | p2 | M | low | repo | idea |  |
 | [repo-531](issues/repo-531.md) | Test fixture discovery mistakes isolated output for source tree | bug | p2 | S | low | repo | idea |  |
 | [repo-532](issues/repo-532.md) | Studio frozen runtime tripwire differs from recorded baseline | problem | p2 | S | med | repo | idea |  |
-| [repo-582](issues/repo-582.md) | Restore HTML status refresh when the tracker contains non-UTF8 plato-239 | bug | p2 | ? | ? | repo | idea |  |
 | [stdlib-526](issues/stdlib-526.md) | Audit source-documented standard-library algorithm limitations | debt | p2 | L | med | stdlib | idea |  |
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
@@ -124,7 +125,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-414](issues/plato-414.md) | SdfBendModifier3D doc says it bends about the Y axis; the code rotates about Z | bug | p3 | S | low | plato | idea |  |
 | [plato-417](issues/plato-417.md) | Ear-clipping pass is O(n^2); a sound ear cache must invalidate on the reflex/convex flip | debt | p3 | M | med | plato | idea |  |
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
-| [compiler-505](issues/compiler-505.md) | Create the output directory before writing C# docs | bug | ? | ? | ? | compiler | idea |  |
 | [compiler-533](issues/compiler-533.md) | Typed tables, scoped construction, and acyclic folds | idea | ? | ? | ? | compiler | idea |  |
 | [plato-076](issues/plato-076.md) | Port Gratify to Plato (feasibility: kernel vs framework) | idea | ? | ? | ? | plato | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
