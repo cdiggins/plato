@@ -2,14 +2,14 @@
 id: plato-615
 title: String slicing, character access and construction in the core compiler
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-614, experiments/plato-core]
 ---
 

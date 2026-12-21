@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-21 — [plato-615](issues/plato-615.md) — String slicing, character access and construction in the core compiler — done (3f22dec)
 - 2026-12-21 — [plato-614](issues/plato-614.md) — Nested products and arrays of records in the core compiler — done (3b99f6e)
 - 2026-12-21 — [plato-613](issues/plato-613.md) — Carry flat products, integer arrays and strings through the Plato core compiler — done (2e86af3)
 - 2026-12-21 — [plato-612](issues/plato-612.md) — Compile overloaded functions and mutable loop bodies in Plato core — done (c4a9d00)
