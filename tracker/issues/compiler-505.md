@@ -26,5 +26,5 @@ to establish the output directory before any artifact write and add a CLI regres
 
 ## Done means
 
-- [ ] A valid C# generation into a new directory succeeds and writes code and docs.html.
-- [ ] An executable regression covers a previously nonexistent output directory.
+- [x] A valid C# generation into a new directory succeeds and writes code and docs.html.
+- [x] An executable regression covers a previously nonexistent output directory.

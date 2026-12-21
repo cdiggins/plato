@@ -84,11 +84,10 @@ alongside [known differences in the implementation](docs/reference/implementatio
 ## What the compiler produces
 
 C# is the primary target. The [generated foundation project](generated/README.md) combines
-generated code with a [handwritten runtime](src/Plato.Intrinsics/). To try generation
-without updating the tracked project, create an empty output directory first.
+generated code with a [handwritten runtime](src/Plato.Intrinsics/). This command writes
+to a scratch directory and creates it if needed.
 
 ```sh
-mkdir -p .temp/first-csharp
 dotnet run --project src/Plato.CLI -c Release -- stdlib/foundation --out=.temp/first-csharp --csharp-style=extensions
 ```
 

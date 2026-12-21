@@ -29,7 +29,8 @@ def cases(folder: Path) -> dict[str, tuple[list[str], int]]:
     output = folder / "output"
     result = {}
     for backend in (*BACKENDS, "duplicate", "options", "rejected"):
-        (output / backend).mkdir(parents=True)
+        if backend != "csharp":
+            (output / backend).mkdir(parents=True)
     for backend in BACKENDS:
         flags = [] if backend == "csharp" else ["--" + backend]
         result[backend] = ([str(folder / "a"), str(folder / "b"), f"--out={output / backend}", *flags], 0)
@@ -59,7 +60,7 @@ def cases(folder: Path) -> dict[str, tuple[list[str], int]]:
 
 def check(cli: Path, folder: Path, commands: dict) -> dict:
     output = folder / "output"
-    # These files belong only to this invocation's temporary fixture.
+    # Clear every artifact between runs, keeping the empty directories for older CLIs.
     for path in output.rglob("*"):
         if path.is_file():
             path.unlink()
@@ -69,6 +70,10 @@ def check(cli: Path, folder: Path, commands: dict) -> dict:
                              text=True, encoding="utf-8", errors="replace", timeout=90)
         if run.returncode != expected:
             raise AssertionError(f"{name}: expected exit {expected}, got {run.returncode}\n{run.stdout}\n{run.stderr}")
+        if name == "csharp":
+            csharp = output / "csharp"
+            if not (csharp / "docs.html").is_file() or not any(csharp.glob("*.g.cs")):
+                raise AssertionError("C# generation must write both docs.html and generated source")
         if name.startswith("rejected:"):
             option = name.split(":", 1)[1]
             if run.stderr.strip() != f"Unrecognized generation option '{option}'.":
@@ -98,8 +103,9 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="cli-check-", dir=ROOT / ".temp") as temporary:
         folder = Path(temporary)
         commands = cases(folder)
-        baseline = check(args.baseline.resolve(), folder, commands) if args.baseline else None
+        # The candidate must create its C# folder. Older CLIs need that folder to exist.
         result = check(args.cli.resolve(), folder, commands)
+        baseline = check(args.baseline.resolve(), folder, commands) if args.baseline else None
         if baseline is not None and baseline != result:
             raise AssertionError("CLI behavior changed: " + ", ".join(k for k in result if baseline.get(k) != result[k]))
         print(json.dumps({"cases": len(commands), "generated_files": len(result["files"]),

@@ -197,6 +197,7 @@ internal static class GenerateCommand
         else
         {
             logger.Log("Writing C# Files");
+            Directory.CreateDirectory(outputFolder);
             var output = compilation.ToCSharp(outputFolder, csharpStyle == "extensions", optimize, optimizeArrays, inline, loops, tirDumpDir, inlineReport, staticAbstract, profile, fuse, statementInlining, loopOptimizations);
             logger.Log($"TIR bodies emitted: {output.TirBodiesEmitted}");
             if (output.DegradedBodies.Count > 0)
