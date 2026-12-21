@@ -17,5 +17,5 @@ links: [plato-590, experiments/plato-core]
 
 - [x] Define function and expression IDs and an immutable integer IR shared by independent consumers.
 - [x] Bind a named fixture and diagnose invalid references, declarations and calls.
-- [ ] Interpret lazy branches and recursion with a call depth budget.
+- [x] Interpret lazy branches and recursion with a call depth budget.
 - [ ] Emit C++17 in Plato and compare a recursive factorial example against the existing implementation and the new evaluator.

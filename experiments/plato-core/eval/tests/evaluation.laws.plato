@@ -1,0 +1,67 @@
+library CoreEvaluationLaws
+{
+    // F(x) = x <= 0 ? End() : x * F(x - 1). End() = 2.
+    CoreEvalProduct(): CoreProgram
+    {
+        var product = CoreFunction(true, [
+            CoreExpr.CoreArg,
+            CoreExpr.CoreInt(0),
+            CoreExpr.CoreCall0(CoreFunctionId(1)),
+            CoreExpr.CoreInt(1),
+            CoreExpr.CoreSubtract(CoreExprId(0), CoreExprId(3)),
+            CoreExpr.CoreCall1(CoreFunctionId(0), CoreExprId(4)),
+            CoreExpr.CoreMultiply(CoreExprId(0), CoreExprId(5)),
+            CoreExpr.CoreIfLessEqual(CoreExprId(0), CoreExprId(1), CoreExprId(2), CoreExprId(6))
+        ], CoreExprId(7));
+        var end = CoreFunction(false, [CoreExpr.CoreInt(2)], CoreExprId(0));
+        return CoreProgram([product, end]);
+    }
+
+    // Exactly enough depth. Evaluating the recursive arm at zero would fail.
+    Law_CoreEvalLazyRecursion(): Boolean
+        => CoreEvaluate(CoreEvalProduct(), CoreFunctionId(0), 3, 5).ValueOr(0) == 12;
+
+    // The failure belongs to End(), even after passing through three products.
+    Law_CoreEvalPropagatesDepthLimit(): Boolean
+        => match (CoreEvaluate(CoreEvalProduct(), CoreFunctionId(0), 3, 4)) {
+            Ok(value) => false;
+            Err(error) => CoreDepthFailedAt(error, CoreFunctionId(1));
+        };
+
+    CoreDepthFailedAt(error: CoreEvalError, expected: CoreFunctionId): Boolean
+        => match (error) {
+            CoreMissingEntry(target) => false;
+            CoreDepthLimit(target) => target.Index == expected.Index;
+        };
+
+    // Two siblings need only one spare call level. At the limit, the left fails first.
+    Law_CoreEvalSiblingDepth(): Boolean
+    {
+        var caller = CoreFunction(false, [
+            CoreExpr.CoreCall0(CoreFunctionId(1)),
+            CoreExpr.CoreCall0(CoreFunctionId(2)),
+            CoreExpr.CoreSubtract(CoreExprId(0), CoreExprId(1))
+        ], CoreExprId(2));
+        var a = CoreFunction(false, [CoreExpr.CoreInt(8)], CoreExprId(0));
+        var b = CoreFunction(false, [CoreExpr.CoreInt(3)], CoreExprId(0));
+        var program = CoreProgram([caller, a, b]);
+        var enough = CoreEvaluate(program, CoreFunctionId(0), 0, 2);
+        var shortfall = CoreEvaluate(program, CoreFunctionId(0), 0, 1);
+        return enough.ValueOr(0) == 5 && match (shortfall) {
+            Ok(value) => false;
+            Err(error) => CoreDepthFailedAt(error, CoreFunctionId(1));
+        };
+    }
+
+    CoreEntryMissingAt(error: CoreEvalError, expected: CoreFunctionId): Boolean
+        => match (error) {
+            CoreMissingEntry(target) => target.Index == expected.Index;
+            CoreDepthLimit(target) => false;
+        };
+
+    Law_CoreEvalMissingEntry(): Boolean
+        => match (CoreEvaluate(CoreEvalProduct(), CoreFunctionId(2), 0, 1)) {
+            Ok(value) => false;
+            Err(error) => CoreEntryMissingAt(error, CoreFunctionId(2));
+        };
+}
