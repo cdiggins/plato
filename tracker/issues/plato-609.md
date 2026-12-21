@@ -2,14 +2,14 @@
 id: plato-609
 title: Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark
 type: problem
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-608, docs/reports/step-cuda-ublox-2026-12-21.md]
 ---
 
