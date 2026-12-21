@@ -2,14 +2,14 @@
 id: plato-614
 title: Nested products and arrays of records in the core compiler
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-613, experiments/plato-core]
 ---
 
