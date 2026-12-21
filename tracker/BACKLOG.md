@@ -147,6 +147,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-600](issues/compiler-600.md) | C++ CPU reports FromIntegers as skipped although the byte prelude supplies it | bug | ? | S | ? | compiler | idea |  |
 | [compiler-607](issues/compiler-607.md) | Matching a sum returned by indexed access can fail without a typed helper | bug | ? | ? | ? | compiler | idea |  |
 | [compiler-608](issues/compiler-608.md) | Investigate missing semicolons when CSharpProgram builds foundation without loop lowering | bug | ? | ? | ? | compiler | idea |  |
+| [compiler-618](issues/compiler-618.md) | Interpreter resolves array membership to an ISet host obligation | bug | ? | ? | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
