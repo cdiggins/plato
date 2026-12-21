@@ -143,6 +143,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-577](issues/compiler-577.md) | Generic sums: AGENTS.md says sums are non-generic (CHK306) while stdlib/CONVENTIONS.md says they compile since TKT-443; no shipped generic sum exists to prove the C# flags and the C++ route (plato-brep wants Decided<T>) | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-578](issues/compiler-578.md) | Reuse detectors: MOV key is the top 20 members by score, so a use-count change elsewhere changes the key and loses a stored decision; key MOV groups by their head as GRP does | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-587](issues/compiler-587.md) | Repair legacy standard library compilation for portable C++ and CUDA | bug | ? | M | ? | compiler | idea |  |
+| [compiler-598](issues/compiler-598.md) | Preserve generic product arguments when emitting constructors in generic updates | bug | ? | M | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
