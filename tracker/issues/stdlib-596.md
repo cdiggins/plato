@@ -1,0 +1,18 @@
+---
+id: stdlib-596
+title: Add immutable generic maps and sets with explicit missing-key behavior
+type: feature
+status: in-progress
+priority: "?"
+effort: M
+risk: "?"
+area: stdlib
+sprint:
+created: 2026-12-20
+closed:
+links: [plato-381, plato-590]
+---
+
+## Done means
+- [ ] Implement generic lookup, insertion, overwrite, removal and duplicate-safe set membership.
+- [ ] Verify missing keys and independent value types on interpreter, C# and C++ CPU. Refresh the type index.
