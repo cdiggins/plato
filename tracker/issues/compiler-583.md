@@ -2,14 +2,14 @@
 id: compiler-583
 title: Diagnose unsupported foreach or lower and test actual collection iteration
 type: bug
-status: in-progress
+status: done
 priority: p2
 effort: "?"
 risk: "?"
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 
