@@ -1,43 +1,168 @@
-type Number {}
-type Boolean {}
-type Integer {}
-type String {}
-type Character {}
-library Intrinsics
-{
-    Add(x: Number, y: Number): Number;
-    Subtract(x: Number, y: Number): Number;
-    Multiply(x: Number, y: Number): Number;
-    Divide(x: Number, y: Number): Number;
-    Abs(x: Number): Number;
-    Sqrt(x: Number): Number;
+// Orientation is immutable. The host retains only the most recent model and
+// the model at pointer-down, so a drag never accumulates rounding error.
+type SculptureView {
+    Shape: Integer;
+    Yaw: Number;
+    Tilt: Number;
 }
+
+type SculptModel {
+    View: SculptureView;
+    Size: Number;
+    Blend: Number;
+    Height: Number;
+    Pitch: Number;
+    Volume: Number;
+}
+
+type SculptField {
+    Shape: Integer;
+    Size: Number;
+    Blend: Number;
+    CosYaw: Number;
+    SinYaw: Number;
+    CosTilt: Number;
+    SinTilt: Number;
+}
+
+type SculptPoint { X: Number; Y: Number; }
+type SculptPixel { Red: Number; Green: Number; Blue: Number; Alpha: Number; }
 
 library Sculpture
 {
+    StartSculpture(shape: Integer): SculptureView
+        => SculptureView(shape, 0.54, 0.41);
+
+    SetForm(view: SculptureView, shape: Integer): SculptureView
+        => SculptureView(shape, view.Yaw, view.Tilt);
+
+    DragForm(view: SculptureView, x: Number, y: Number, startX: Number, startY: Number): SculptureView
+        => SculptureView(view.Shape, view.Yaw - (x - startX) * 0.012, view.Tilt - (y - startY) * 0.012);
+
+    TurnForm(view: SculptureView, left: Boolean, right: Boolean, up: Boolean, down: Boolean): SculptureView
+        => view.DragForm(right ? 10.0 : 0.0, down ? 10.0 : 0.0, left ? 10.0 : 0.0, up ? 10.0 : 0.0);
+
+    AdjustForm(view: SculptureView, size: Number, blend: Number, height: Number, pitch: Number, volume: Number): SculptModel
+        => SculptModel(view, size / 100.0, blend / 100.0, height / 100.0, pitch, volume);
+
+    Surface(model: SculptModel): SculptField
+        => SculptField(model.View.Shape, model.Size, model.Blend, model.View.Yaw.Cos, model.View.Yaw.Sin, model.View.Tilt.Cos, model.View.Tilt.Sin);
+
+    ScanPercent(model: SculptModel): Number => 100.0 * (0.5 - model.Height / 3.2);
+    PeriodMs(model: SculptModel): Number => 1000.0 / model.Pitch;
+    OutputGain(model: SculptModel, playing: Boolean): Number => playing ? model.Volume * 0.003 : 0.0;
+    PartialLimit(model: SculptModel, rate: Number): Integer {
+        var limit = (rate * 0.49 / model.Pitch).Floor.ToInteger;
+        return limit < 96 ? limit : 96;
+    }
+
     Length2(x: Number, y: Number): Number
         => (x * x + y * y).Sqrt;
-
-    Sphere(x: Number, y: Number, z: Number, radius: Number): Number
-        => (x * x + y * y + z * z).Sqrt - radius;
 
     Ring(x: Number, y: Number, z: Number, radius: Number, tube: Number): Number
         => (x.Length2(y) - radius).Length2(z) - tube;
 
-    Higher(x: Number, y: Number): Number
-        => (x + y + (x - y).Abs) * 0.5;
+    Sphere(x: Number, y: Number, z: Number, radius: Number): Number
+        => (x * x + y * y + z * z).Sqrt - radius;
 
-    Corner(x: Number, y: Number, z: Number): Number
-        => x.Higher(y).Higher(z);
+    Higher(x: Number, y: Number): Number => x > y ? x : y;
 
     RoundedBox(x: Number, y: Number, z: Number): Number
         => x.Higher(0.0).Sphere(y.Higher(0.0), z.Higher(0.0), 0.17)
-           - (0.0 - x.Corner(y, z)).Higher(0.0);
+           - (0.0 - x.Higher(y).Higher(z)).Higher(0.0);
 
-    // Polynomial smooth minimum. The rounding width must be positive.
+    // Polynomial smooth minimum for a positive rounding width.
     Melt(a: Number, b: Number, width: Number): Number {
         var gap = (a - b).Abs;
         var h = (width - gap).Higher(0.0);
         return (a + b - gap) * 0.5 - 0.25 * h * h / width;
     }
+
+    DistanceAt(s: SculptField, u: Number, v: Number, w: Number): Number {
+        var y = v * s.CosTilt - w * s.SinTilt;
+        var depth = w * s.CosTilt + v * s.SinTilt;
+        var x = u * s.CosYaw - depth * s.SinYaw;
+        var z = u * s.SinYaw + depth * s.CosYaw;
+        if (s.Shape == 0) {
+            var first = x.Ring(y, z, 0.81, s.Size);
+            return first.Melt((z + 0.08).Ring(y - 0.08, x - 0.22, 0.7, s.Size * 0.85), s.Blend);
+        }
+        if (s.Shape == 1) {
+            var box = (x.Abs - 0.62).RoundedBox(y.Abs - 0.62, z.Abs - 0.62);
+            var cut = x.Sphere(y, z, 1.14 - s.Size * 0.73);
+            return -(-box).Melt(cut, s.Blend);
+        }
+        var left = (x - 0.49).Sphere(y - 0.14, z, 0.33 + s.Size);
+        var right = (x + 0.52).Sphere(y + 0.12, z - 0.2, 0.21 + s.Size);
+        return left.Melt(right, s.Blend).Melt(x.Sphere(y + 0.55, z + 0.28, 0.17 + s.Size), s.Blend);
+    }
+
+    // Soft coverage at each midpoint approximates the fraction of the
+    // viewing ray inside the solid, including disjoint intervals.
+    ThicknessAt(s: SculptField, x: Number, y: Number): Number {
+        var j = 0;
+        var sum = 0.0;
+        while (j < 96) {
+            var z = 3.2 * ((j.ToNumber + 0.5) / 96.0 - 0.5);
+            var coverage = (0.5 - 30.0 * s.DistanceAt(x, y, z)).Higher(0.0);
+            sum = sum + (coverage > 1.0 ? 1.0 : coverage);
+            j = j + 1;
+        }
+        return sum / 96.0;
+    }
+
+    SliceWave(s: SculptField, height: Number): Array<Number> {
+        var samples = MapRange(256, i => s.ThicknessAt(3.2 * (i.ToNumber / 256.0 - 0.5), height));
+        var mean = samples.Reduce(0.0, (total, value) => total + value) / 256.0;
+        return MapRange(256, i => samples[i] - mean);
+    }
+
+    SlicePath(values: Array<Number>, width: Number, height: Number): Array<SculptPoint>
+        => MapRange(values.Count + 1, i => SculptPoint(
+            i.ToNumber * width / values.Count.ToNumber,
+            height * (0.5 - values[i % values.Count])));
+
+    HasSignal(values: Array<Number>): Boolean
+        => values.Reduce(false, (found, value) => found || value.Abs > 0.0001);
+
+    // Central differences approximate the normal. A probe along the normal
+    // darkens recesses where the field grows more slowly than open space.
+    ShadeSurface(s: SculptField, x: Number, y: Number, z: Number): SculptPixel {
+        var e = 0.001;
+        var dx = s.DistanceAt(x + e, y, z) - s.DistanceAt(x - e, y, z);
+        var dy = s.DistanceAt(x, y + e, z) - s.DistanceAt(x, y - e, z);
+        var dz = s.DistanceAt(x, y, z + e) - s.DistanceAt(x, y, z - e);
+        var length = (dx * dx + dy * dy + dz * dz).Sqrt.Higher(0.0000001);
+        var nx = dx / length;
+        var ny = dy / length;
+        var nz = dz / length;
+        var sun = (ny * 0.69 + nz * 0.55 - nx * 0.47).Higher(0.0);
+        var side = (nx * 0.9 - ny * 0.38 + nz * 0.2).Higher(0.0);
+        var rim = (1.0 - nz.Higher(0.0)).Pow(3.0);
+        var highlight = 180.0 * (ny * 0.43 + nz * 0.855 - nx * 0.29).Higher(0.0).Pow(22.0);
+        var probe = s.DistanceAt(x + nx * 0.24, y + ny * 0.24, z + nz * 0.24);
+        var occlusion = 0.48 + 0.52 * (probe / 0.24).Higher(0.0);
+        var light = highlight + 140.0 * rim;
+        return SculptPixel((91.0 + 232.0 * sun + 25.0 * side + light) * occlusion,
+                           (19.0 + 122.0 * sun + 110.0 * side + light) * occlusion,
+                           (116.0 - 35.0 * sun + 180.0 * side + light) * occlusion, 255.0);
+    }
+
+    TraceSurface(s: SculptField, x: Number, y: Number): SculptPixel {
+        var z = 1.6;
+        var k = 0;
+        while (k < 72 && z > -1.6) {
+            var step = s.DistanceAt(x, y, z);
+            if (step <= 0.001) { return s.ShadeSurface(x, y, z); }
+            z = z - step;
+            k = k + 1;
+        }
+        return SculptPixel(0.0, 0.0, 0.0, 0.0);
+    }
+
+    PixelCenter(i: Integer, n: Integer): Number
+        => 3.2 * ((i.ToNumber + 0.5) / n.ToNumber - 0.5);
+
+    RenderSurface(s: SculptField, n: Integer): Array<SculptPixel>
+        => MapRange(n * n, i => s.TraceSurface((i % n).PixelCenter(n), -(i / n).PixelCenter(n)));
 }

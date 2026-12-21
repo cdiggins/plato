@@ -12,9 +12,13 @@ to fast, idiomatic libraries on several targets.
 
 Open [sound.html](sound.html) directly in a browser. Each instrument runs
 offline and starts silent. Its folder includes the Plato source, generated
-JavaScript, browser host, tests and regeneration instructions.
+JavaScript, browser host, tests and regeneration instructions. Select **View Plato**
+to inspect source and TypeScript excerpts, see the last draw time or run the laws.
+The [Sound Lab guide](sound-lab/README.md) explains how to test the same models
+in the interpreter and C#, export a still and a recording, and compare them
+with the browser bundles.
 
-- [Chladni’s Playground](chladni/index.html) shows the nodal lines on a vibrating plate.
+- [Chladni's Playground](chladni/index.html) shows the nodal lines on a vibrating plate.
 - [Sculpting Sound](sculpting-sound/index.html) turns a slice through a distance field into audio.
 - [Musical Topology](musical-topology/index.html) maps melodies onto mathematical surfaces and knots.
 - [Harmonic Universe](harmonic-universe/index.html) combines oscillators and reconstructs hand-drawn waveforms.

@@ -1,0 +1,25 @@
+library SculptureLaws {
+    Law_SculptRingBoundary(): Boolean
+        => 1.25.Ring(0.0, 0.0, 1.0, 0.25) == 0.0;
+
+    Law_SculptMeltPreservesSeparatedDistances(): Boolean
+        => 1.0.Melt(2.0, 0.5) == 1.0;
+
+    Law_SculptSilenceOutside(): Boolean
+        => 0.StartSculpture.AdjustForm(31.0, 27.0, -11.0, 110.0, 35.0).Surface.ThicknessAt(0.0, 2.0) == 0.0;
+
+    Law_SculptTraceMiss(): Boolean
+        => 0.StartSculpture.AdjustForm(31.0, 27.0, -11.0, 110.0, 35.0).Surface.TraceSurface(1.5, 1.5).Alpha == 0.0;
+
+    Law_SculptSymmetry(): Boolean
+        => 0.PixelCenter(64) == -63.PixelCenter(64);
+
+    Law_SculptTurn(): Boolean {
+        var view = 0.StartSculpture;
+        var turn = view.TurnForm(false, true, false, false);
+        return turn.Yaw == view.DragForm(10.0, 0.0, 0.0, 0.0).Yaw;
+    }
+
+    Probe_Thickness(): Number => 0.StartSculpture.AdjustForm(31.0, 27.0, -11.0, 110.0, 35.0).Surface.ThicknessAt(0.4, -0.11);
+    Probe_Shading(): Number => 2.StartSculpture.AdjustForm(31.0, 27.0, -11.0, 110.0, 35.0).Surface.TraceSurface(0.3, 0.1).Red;
+}

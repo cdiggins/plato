@@ -12,9 +12,18 @@ or edit the 16 eighth notes in the grid. **View Plato** shows the source.
   The second and third parts trail by four and eight steps and play in
   different octaves. The tube is a circular sweep in the radial-height plane.
 
-[Plato](plato/topology.plato) computes the surface coordinates and pitch
-inversion. The JavaScript host handles projection, mesh drawing, timing and
-Web Audio. Timing uses the browser clock and may drift under load.
+[The score](plato/topology.plato) implements the sequencer, grid edits,
+shuffle, pitch, timing and envelopes. [The surface](plato/surface.plato)
+builds and projects the mesh, sorts faces by depth, styles each face and
+marker, and picks notes. Both compile against Plato's foundation tier.
+JavaScript binds the DOM, submits Canvas and Web Audio commands, and provides
+timers. Timing may drift under load.
+
+Run the interpreter laws from the repository root with
+
+```
+dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation demos/musical-topology/plato demos/musical-topology/laws --laws --filter=Law_Topology
+```
 
 Run `node --test test.cjs` in this directory. To rebuild topology.g.js, set
 up the [compiler](../../README.md), install the existing toolchain with

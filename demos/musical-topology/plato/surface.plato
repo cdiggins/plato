@@ -1,0 +1,97 @@
+type TopologyView { Yaw: Number; Tilt: Number; Spin: Boolean; }
+type TopologyFace {
+    A: Point3D; B: Point3D; C: Point3D; D: Point3D;
+    Z: Number; Hue: Number; Light: Number; Width: Number; Alpha: Number;
+}
+type TopologyBead {
+    Center: Point3D; Lane: Integer; Column: Integer; Visible: Boolean;
+    Radius: Number; Color: String; Edge: String; Blur: Number; Width: Number;
+}
+type TopologyImage {
+    Faces: Array<TopologyFace>;
+    Targets: Array<TopologyBead>;
+    Markers: Array<TopologyBead>;
+}
+library MusicalSurface {
+    TopologyCamera(spin: Boolean): TopologyView => TopologyView(-0.8, 0.61, spin);
+    TopologySpin(v: TopologyView): TopologyView => TopologyView(v.Yaw, v.Tilt, !v.Spin);
+    TopologyRotate(v: TopologyView, dt: Number): TopologyView
+        => TopologyView(v.Yaw + dt.Min(80.0) * 0.00022, v.Tilt, v.Spin);
+    TopologyDrag(dx: Number, dy: Number): Boolean => dx * dx + dy * dy >= 25.0;
+    TopologyTurn(v: TopologyView, dx: Number, dy: Number): TopologyView
+        => TopologyView(v.Yaw + dx * 0.01, v.Tilt + dy * 0.01, v.Spin);
+    TopologySurface(mode: Integer, t: Number, v: Number): Point3D {
+        var u = Number.Tau * v;
+        var strip = 0.3 * (2.0 * v - 1.0);
+        var r = mode == 0 ? 0.72 + strip * (t * 0.5).Cos
+            : mode == 1 ? 0.7 + 0.3 * u.Cos : 0.64 + 0.26 * (3.0 * t).Cos + 0.11 * u.Cos;
+        var y = mode == 0 ? strip * (t * 0.5).Sin
+            : mode == 1 ? 0.3 * u.Sin : 0.26 * (3.0 * t).Sin + 0.11 * u.Sin;
+        var angle = mode == 2 ? 2.0 * t : t;
+        return Point3D(r * angle.Cos, y, r * angle.Sin);
+    }
+    TopologyMesh(mode: Integer): Array<Point3D> {
+        var points = new Buffer<Point3D>(4025);
+        var i = 0;
+        while (i < 4025) {
+            points = points.Set(i, mode.TopologySurface(Number.Tau * (i / 25).ToNumber / 160.0, (i % 25).ToNumber / 24.0));
+            i = i + 1;
+        }
+        return points.Freeze();
+    }
+    TopologyProject(v: TopologyView, p: Point3D, w: Number, h: Number): Point3D {
+        var x = v.Yaw.Cos * p.X - v.Yaw.Sin * p.Z;
+        var z = v.Yaw.Sin * p.X + v.Yaw.Cos * p.Z;
+        var depth = z * v.Tilt.Cos - p.Y * v.Tilt.Sin;
+        var k = (w * 0.445).Min((h - 55.0) * 0.59) / (1.0 - 0.13 * depth);
+        return Point3D(w * 0.5 + k * x, h * 0.51 + k * (p.Y * v.Tilt.Cos + z * v.Tilt.Sin), depth);
+    }
+    TopologyQuad(idx: Integer, p: Array<Point3D>): TopologyFace {
+        var i = idx / 24;
+        var j = idx % 24;
+        var k = i * 25 + j;
+        var z = (p[k].Z + p[k+25].Z + p[k+26].Z + p[k+1].Z) * 0.25;
+        var hue = 205.0 + 95.0 * (Number.Tau * i.ToNumber / 160.0).Sin + 65.0 * j.ToNumber / 24.0;
+        return TopologyFace(p[k], p[k+25], p[k+26], p[k+1], z, hue, 25.0 + z * 12.0, i % 10 == 0 ? 1.1 : 0.55, 0.45 + z * 0.25);
+    }
+    TopologyMarker(s: TopologyScore, p: Array<Point3D>, col: Integer, lane: Integer, lit: Boolean): TopologyBead {
+        var center = p[col * 250 + (s.Mode == 0 ? lane * 4 : lane * 3 + 3)];
+        return TopologyBead(center, lane, col, lit || s.Steps[col] == lane,
+            lit ? 9.0 : 4.8 + center.Z, lit ? "#fff" : lane.TopologyTint,
+            lit ? "#e6ff82" : "#080c18", lit ? 24.0 : 9.0, lit ? 3.0 : 1.4);
+    }
+    TopologyRender(s: TopologyScore, v: TopologyView, mesh: Array<Point3D>, active: Array<TopologyVoice>, w: Number, h: Number): TopologyImage {
+        var points = new Buffer<Point3D>(4025);
+        var i = 0;
+        while (i < 4025) {
+            points = points.Set(i, v.TopologyProject(mesh[i], w, h));
+            i = i + 1;
+        }
+        var p = points.Freeze();
+        var quads = new Buffer<TopologyFace>(3840);
+        i = 0;
+        while (i < 3840) {
+            quads = quads.Set(i, i.TopologyQuad(p));
+            i = i + 1;
+        }
+        var faces = quads.Freeze().Sort((a, b) => a.Z <= b.Z);
+        var targets = MapRange(112, j => s.TopologyMarker(p, j / 7, j % 7, false));
+        var markers = active.Map(a => s.TopologyMarker(p, a.Column, a.Lane, true));
+        return TopologyImage(faces, targets, markers);
+    }
+    TopologyPick(image: TopologyImage, x: Number, y: Number): Integer {
+        var best = -1;
+        var limit = 3600.0;
+        var i = 0;
+        while (i < image.Targets.Count) {
+            var p = image.Targets[i].Center;
+            var d = (p.X - x).Square + (p.Y - y).Square;
+            if (d < limit) {
+                best = i;
+                limit = d;
+            }
+            i = i + 1;
+        }
+        return best;
+    }
+}

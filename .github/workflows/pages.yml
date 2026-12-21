@@ -71,7 +71,10 @@ jobs:
         run: |
           mkdir -p _site/rust/src
           cp demos/site/index.html _site/
+          node demos/sound-lab/verify.mjs
           cp demos/sound.html _site/
+          mkdir -p _site/sound-lab
+          cp demos/sound-lab/inspect.js _site/sound-lab/
           for demo in chladni sculpting-sound musical-topology harmonic-universe; do
             node --test "demos/$demo/test.cjs"
             cp -r "demos/$demo" _site/

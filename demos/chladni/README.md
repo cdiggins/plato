@@ -13,13 +13,19 @@ node, the mode is silent.
 
 The material presets use illustrative coefficients for thin sheets. Frequency
 scales as the sum of the squared mode numbers divided by the squared edge
-length in meters. The browser plays a single sine tone and moves grains
-with random hops biased toward lower vibration. The approximation omits
+length in meters. Plato advances each grain with seeded hops biased toward
+lower vibration. Plato also selects driver positions, colors the field,
+produces drawing commands and calculates gain and pitch. JavaScript
+forwards input, draws the output and plays a sine tone. The approximation omits
 grain collisions, plate damping and additional modes at the same frequency.
 
 ## Development
 
-Run `node --test test.cjs` here. To regenerate the checked-in browser bundle,
+Run `node --test test.cjs` here. From the repository root run the
+[Plato laws](laws/plate-laws.plato) against the shipping foundation with
+`dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation demos/chladni/plato demos/chladni/laws --laws --filter=Law_Chladni`.
+
+To regenerate the checked-in browser bundle from this directory,
 set up the [compiler](../../README.md), install the shared demo toolchain
 with `npm ci --prefix ../typescript/geometry-samples`, then run
 `node generate.mjs`. The optional first argument selects a prebuilt

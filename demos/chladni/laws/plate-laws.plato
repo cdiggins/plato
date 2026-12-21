@@ -1,0 +1,19 @@
+library PlateLaws
+{
+    Law_ChladniEdges(): Boolean
+        => PlatePreset(2).Displacement(0.0, 0.3).Abs < 0.00001;
+    Law_ChladniNode(): Boolean
+        => DrivePlate(2.0, 4.0, 0.5, 0.5).SilentPlate;
+    Law_ChladniScale(): Boolean {
+        var c = PlateControls(30.0, 2.4, 25.0, true, false);
+        var p = PlatePreset(2);
+        return (p.PlateAudio(c).Hertz - 4.0 * p.PlateAudio(c.PlateSettings(60.0, 2.4, 25.0)).Hertz).Abs < 0.001;
+    }
+    Law_ChladniBounds(): Boolean {
+        var g = PlatePreset(2).ScatterPlate(14, 3).NextPlateFrame(5).Grains[1];
+        return g.X >= 0.0 && g.X <= 1.0 && g.Y >= 0.0 && g.Y <= 1.0;
+    }
+
+    Probe_SandX(): Number => PlatePreset(2).ScatterPlate(14, 10).NextPlateFrame(8).Grains[4].X;
+    Probe_Driver(): Number => PlatePreset(3).MovePlate(0.4, 0.26).Displacement(0.55, 0.72);
+}

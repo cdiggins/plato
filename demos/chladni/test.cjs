@@ -2,36 +2,38 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 require('./plate.g.js')
-const {mode,settle}=require('./model.js')
 
 test('embedded source agrees with the Plato library',()=>{
   const src=fs.readFileSync(__dirname+'/plato/plate.plato','utf8').replaceAll('\r\n','\n')
   assert.ok(fs.readFileSync(__dirname+'/plate.g.js','utf8').includes(JSON.stringify(src)))
 })
 test('the plate frequency is symmetric and scales with inverse area',()=>{
-  assert.equal((3).ModeHz(5,2.4,.5),326.4)
-  assert.equal((3).ModeHz(5,2.4,.5),4*(5).ModeHz(3,2.4,1))
+  const c=new Plato.PlateControls(50,2.4,25,false,false)
+  const mode=(2).PlatePreset()
+  assert.equal(mode.PlateAudio(c).Hertz,326.4)
+  assert.equal(mode.PlateAudio(c).Gain,0)
+  assert.equal(mode.PlateAudio(c.TogglePlateTone()).Gain,.04)
+  assert.equal(mode.PlateAudio(c).Hertz,4*mode.TunePlate(5,3).PlateAudio(c.PlateSettings(100,2.4,25)).Hertz)
 })
 test('edges remain still and driving at a shared node gives silence',()=>{
-  const field=mode(3,5,.5,.5)
-  assert.equal(field.value(.5,.5),1)
-  for(const x of [0,1])assert.ok(Math.abs(field.value(x,.3))<1e-10)
-  const quiet=mode(2,4,.5,.5)
-  assert.ok(quiet.strength<1e-6)
-  assert.equal(quiet.value(.25,.7),0)
+  const field=(2).PlatePreset()
+  assert.equal(field.Displacement(.5,.5),1)
+  for(const x of [0,1])assert.ok(Math.abs(field.Displacement(x,.3))<1e-10)
+  const quiet=(1).PlatePreset().MovePlate(.5,.5)
+  assert.ok(quiet.SilentPlate())
+  assert.equal(quiet.Displacement(.25,.7),0)
+  assert.ok(!quiet.NudgePlate(1,1).SilentPlate())
+  assert.equal(quiet.PlateFieldRow(1,4).At(1).R,12)
 })
-test('sand accumulates in low amplitude regions without leaving the plate',()=>{
-  let seed=14
-  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
-  const points=Float32Array.from({length:2000},random)
-  const shape=mode(3,5,.5,.5)
-  const total=()=>{
-    let sum=0
-    for(let i=0;i<points.length;i+=2)sum+=Math.abs(shape.value(points[i],points[i+1]))
-    return sum
-  }
-  const start=total()
-  for(let i=0;i<50;i++)settle(points,shape,random)
-  assert.ok(total()<start*.1)
-  assert.ok(points.every(v=>v>=0 && v<=1))
+test('seeded sand accumulates near nodes without leaving the plate',()=>{
+  const shape=(2).PlatePreset()
+  const start=shape.ScatterPlate(14,1000)
+  const end=start.NextPlateFrame(50)
+  const total=sand=>sand.Grains.Reduce(0,(sum,g)=>{
+    assert.ok(g.X>=0 && g.X<=1 && g.Y>=0 && g.Y<=1)
+    return sum+Math.abs(shape.Displacement(g.X,g.Y))
+  })
+  assert.ok(total(end)<total(start)*.1)
+  const replay=shape.ScatterPlate(14,1000).NextPlateFrame(30).NextPlateFrame(20)
+  assert.deepEqual(end.PlateDots(820).At(29),replay.PlateDots(820).At(29))
 })

@@ -50,3 +50,4 @@ nav{top:10px;left:8px}nav button{padding:6px}#spin{right:8px;top:10px}
 aside,.sequence{padding:15px}#grid{gap:3px;grid-template-columns:22px repeat(16,1fr)}#grid button{height:25px}
 #lap{font-size:11px}.foot{font-size:12px;left:12px}
 }
+.stage{background:radial-gradient(#b5cbff30 1px,transparent 1px) center / 26px 26px,radial-gradient(#1b2340,#080f1a)}

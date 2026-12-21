@@ -1,28 +1,100 @@
-type Number {}
-type Integer {}
-type Boolean {}
-type String {}
-type Character {}
-type Angle { Radians: Number; }
-library Intrinsics
-{
-    Add(x: Number, y: Number): Number;
-    Multiply(x: Number, y: Number): Number;
-    Divide(x: Number, y: Number): Number;
-    Sin(x: Angle): Number;
-}
+type PlateMode { M: Number; N: Number; X: Number; Y: Number; A: Number; B: Number; Strength: Number; }
+type PlateGrain { X: Number; Y: Number; Seed: Integer; }
+type PlateSand { Mode: PlateMode; Seed: Integer; Remaining: Integer; Grains: Array<PlateGrain>; }
+type PlatePixel { R: Number; G: Number; B: Number; }
+type PlateDot { X: Number; Y: Number; Size: Number; Ink: String; }
+type PlateControls { Edge: Number; Material: Number; Volume: Number; Playing: Boolean; Field: Boolean; }
+type PlateTone { Hertz: Number; Gain: Number; }
+
 library Plate
 {
-    // Simply supported square. Position is a fraction of one edge.
-    Shape(position: Number, order: Number): Number
-        => Angle(position * order * 3.141592653589793).Sin;
+    // The sine products satisfy simply supported boundary conditions.
+    PlateShape(x: Number, order: Number): Number => (x * order * Number.Pi).Sin;
+    DrivePlate(m: Number, n: Number, x: Number, y: Number): PlateMode {
+        var a = x.PlateShape(m) * y.PlateShape(n);
+        var b = x.PlateShape(n) * y.PlateShape(m);
+        return PlateMode(m, n, x, y, a, b, a.Abs + b.Abs);
+    }
+    SilentPlate(p: PlateMode): Boolean => p.Strength <= 0.000001;
+    Displacement(p: PlateMode, x: Number, y: Number): Number
+        => p.SilentPlate ? 0.0 :
+            (p.A * x.PlateShape(p.M) * y.PlateShape(p.N)
+            + p.B * x.PlateShape(p.N) * y.PlateShape(p.M)) / p.Strength;
 
-    // A point driver excites each of the two equal-frequency modes
-    // in proportion to that mode's displacement at the driver.
-    Displacement(x: Number, y: Number, m: Number, n: Number, a: Number, b: Number): Number
-        => a * x.Shape(m) * y.Shape(n) + b * x.Shape(n) * y.Shape(m);
+    // The material coefficient includes thickness. Edge is in centimeters.
+    PlateAudio(p: PlateMode, c: PlateControls): PlateTone {
+        var edge = c.Edge / 100.0;
+        var hz = c.Material * (p.M * p.M + p.N * p.N) / (edge * edge);
+        var gain = c.Playing && !p.SilentPlate ? 0.0016 * c.Volume * p.Strength.Min(1.0) : 0.0;
+        return PlateTone(hz, gain);
+    }
+    PlateSettings(c: PlateControls, edge: Number, material: Number, volume: Number): PlateControls
+        => PlateControls(edge, material, volume, c.Playing, c.Field);
+    TogglePlateTone(c: PlateControls): PlateControls
+        => PlateControls(c.Edge, c.Material, c.Volume, !c.Playing, c.Field);
+    TogglePlateField(c: PlateControls): PlateControls
+        => PlateControls(c.Edge, c.Material, c.Volume, c.Playing, !c.Field);
 
-    // The coefficient includes thickness and material properties.
-    ModeHz(m: Number, n: Number, coefficient: Number, edge: Number): Number
-        => coefficient * (m * m + n * n) / (edge * edge);
+    MovePlate(p: PlateMode, x: Number, y: Number): PlateMode
+        => DrivePlate(p.M, p.N, x.Max(0.01).Min(0.99), y.Max(0.01).Min(0.99));
+    NudgePlate(p: PlateMode, dx: Number, dy: Number): PlateMode
+        => p.MovePlate(p.X + 0.01 * dx, p.Y + 0.01 * dy);
+    TunePlate(p: PlateMode, m: Number, n: Number): PlateMode {
+        var next = DrivePlate(m, n, p.X, p.Y);
+        return next.SilentPlate ? DrivePlate(m, n, 0.37, 0.37) : next;
+    }
+    PlatePreset(i: Integer): PlateMode
+        => i == 0 ? DrivePlate(1.0, 3.0, 0.5, 0.5)
+        : i == 1 ? DrivePlate(2.0, 4.0, 0.38, 0.38)
+        : i == 2 ? DrivePlate(3.0, 5.0, 0.5, 0.5)
+        : i == 3 ? DrivePlate(3.0, 7.0, 0.5, 0.5)
+        : i == 4 ? DrivePlate(4.0, 8.0, 0.38, 0.38)
+        : DrivePlate(5.0, 9.0, 0.5, 0.5);
+
+    // Each grain carries a repeatable 16-bit linear congruential stream.
+    PlateNext(seed: Integer): Integer => (seed * 25173 + 13849) % 65536;
+    PlateUnit(seed: Integer): Number => (seed.ToNumber + 0.5) / 65536.0;
+    PlateSeed(seed: Integer): PlateGrain
+        => PlateGrain(seed.PlateUnit, seed.PlateNext.PlateUnit, seed.PlateNext.PlateNext);
+
+    // A dissipative random walk. Favor hops toward lower amplitude and
+    // reduce the hop radius near a node.
+    PlateHop(g: PlateGrain, p: PlateMode): PlateGrain {
+        var a = g.Seed;
+        var b = a.PlateNext;
+        var c = b.PlateNext;
+        var energy = p.Displacement(g.X, g.Y).Abs;
+        var step = 0.002 + 0.044 * energy.Sqrt;
+        var u = g.X + step * (a.PlateUnit - 0.5);
+        var v = g.Y + step * (b.PlateUnit - 0.5);
+        var inside = u > 0.0 && v > 0.0 && u < 1.0 && v < 1.0;
+        var hop = inside && (p.Displacement(u, v).Abs < energy || c.PlateUnit < 0.09);
+        return PlateGrain(hop ? u : g.X, hop ? v : g.Y, c.PlateNext);
+    }
+    SettlePlateGrain(g: PlateGrain, p: PlateMode, steps: Integer): PlateGrain {
+        var grain = g;
+        var i = 0;
+        while (i < steps) {
+            grain = grain.PlateHop(p);
+            i = i + 1;
+        }
+        return grain;
+    }
+    ScatterPlate(p: PlateMode, seed: Integer, count: Integer): PlateSand
+        => PlateSand(p, seed.PlateNext, p.SilentPlate ? 0 : 110,
+            MapRange(count, i => ((seed + i * 2741) % 65536).PlateSeed));
+    NextPlateFrame(s: PlateSand, steps: Integer): PlateSand {
+        var n = s.Remaining.Min(steps);
+        return PlateSand(s.Mode, s.Seed, s.Remaining - n,
+            MapRange(s.Grains.Count, i => s.Grains[i].SettlePlateGrain(s.Mode, n)));
+    }
+
+    PlateFieldColor(z: Number): PlatePixel
+        => z > 0.0 ? PlatePixel(12.0 + 20.0 * z, 17.0 + 125.0 * z, 22.0 + 135.0 * z)
+        : PlatePixel(12.0 - 115.0 * z, 17.0 - 70.0 * z, 22.0 - 155.0 * z);
+    PlateFieldRow(p: PlateMode, row: Integer, size: Integer): Array<PlatePixel>
+        => MapRange(size, i => p.Displacement(i.ToNumber / size.ToNumber, row.ToNumber / size.ToNumber).PlateFieldColor);
+    PlateDots(s: PlateSand, size: Number): Array<PlateDot>
+        => MapRange(s.Grains.Count, i => PlateDot(s.Grains[i].X * size, s.Grains[i].Y * size, 1.8,
+            i % 3 == 0 ? "#c77d31a8" : i % 3 == 1 ? "#ffca6fb8" : "#fff0b7df"));
 }

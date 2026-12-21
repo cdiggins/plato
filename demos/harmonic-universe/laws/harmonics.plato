@@ -1,0 +1,35 @@
+library HarmonicLaws
+{
+    Law_SoundCosine(): Boolean {
+        var wave = MapRange(16, i => i.WaveAngle(16).Cos);
+        var terms = wave.AnalyzeWave(3);
+        return (terms[0].A - 1.0).Abs < 0.0001 && terms[0].B.Abs < 0.0001;
+    }
+
+    Law_SoundFifth(): Boolean {
+        var duet = IntervalPair(2, 0.0, 0.5);
+        var tones = duet.TunePair(220.0, 48000.0);
+        var table = duet.SynthesizePair(SketchStart(16, true).Values.AnalyzeWave(0), 16);
+        return tones.CycleHz == 110.0 && tones.Upper == 330.0 && (table.Samples[4] + 0.5).Abs < 0.0001;
+    }
+
+    Law_SoundWheel(): Boolean {
+        var terms = SketchStart(16, true).Values.AnalyzeWave(3);
+        var wheel = terms.Epicycle(2, 0.7, 100.0, 1.0);
+        return (wheel.Tip.Y + terms.RebuildWave(0.7)).Abs < 0.0001;
+    }
+
+    Law_SoundStroke(): Boolean {
+        var drawing = SketchStart(8, false).StrokeWave(0.0, 0.04, true).StrokeWave(0.5, 0.96, false);
+        return drawing.Values[2].Abs < 0.0001 && drawing.Values[3] < 0.0;
+    }
+
+    Probe_Mix(): Number {
+        var terms = SketchStart(16, true).Values.AnalyzeWave(3);
+        return IntervalPair(2, 45.0, 0.35).SynthesizePair(terms, 16).Samples[3];
+    }
+    Probe_Curve(): Number {
+        var ribbon = WaveEditor(2, false, 0.51).Ribbon(0.5, 16);
+        return ribbon.TraceChannel(Channels(0.22, 0.81, 0.55, 0.7)).Y;
+    }
+}

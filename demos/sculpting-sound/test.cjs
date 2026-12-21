@@ -1,7 +1,9 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 require('./sculpt.g.js')
-const {field,scan,spectrum,render}=require('./field.js')
+const {scan,render}=require('./field.js')
+const field=({shape,yaw,tilt,size,blend})=>new Plato.SculptModel(
+  new Plato.SculptureView(shape,yaw,tilt),size,blend,-.11,110,35).Surface()
 const base={shape:0,size:.31,blend:.27,yaw:.54,tilt:.41}
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 
@@ -39,4 +41,16 @@ test('the embedded Plato source matches the file',()=>{
   const fs=require('node:fs')
   const source=fs.readFileSync(__dirname+'/plato/sculpt.plato','utf8').replaceAll('\r\n','\n')
   assert.ok(fs.readFileSync(__dirname+'/sculpt.g.js','utf8').includes(JSON.stringify(source)))
+})
+
+test('drag and keyboard state agree and the displayed trace closes',()=>{
+  const view=(0).StartSculpture()
+  const model=view.TurnForm(false,true,false,false).AdjustForm(31,27,-11,110,35)
+  near(model.View.Yaw,view.DragForm(10,0,0,0).Yaw)
+  near(model.PartialLimit(8000),35)
+  near(model.OutputGain(false),0)
+  const values=model.Surface().SliceWave(model.Height)
+  const path=values.SlicePath(640,100)
+  near(path.At(0).Y,path.At(256).Y)
+  near(path.At(256).X,640)
 })

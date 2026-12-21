@@ -1,0 +1,7 @@
+library StudioRecording
+{
+    // Sustain one cycle, with a short ramp at each end of the recording.
+    RecordCycle(samples: Array<Number>, frames: Integer, fade: Integer): Array<Number>
+        => MapRange(frames, i => samples[i % samples.Count]
+            * fade.Min(i).Min(frames - 1 - i).ToNumber / fade.ToNumber);
+}

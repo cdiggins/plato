@@ -1,0 +1,39 @@
+// Real Fourier series with the constant offset removed.
+type WaveTerm { A: Number; B: Number; }
+
+library SoundLab
+{
+    WaveAngle(i: Integer, count: Integer): Number
+        => Number.Tau * i.ToNumber / count.ToNumber;
+
+    WaveCoefficient(samples: Array<Number>, k: Integer): WaveTerm
+    {
+        var count = samples.Count;
+        var step = k.WaveAngle(count);
+        var i = 0;
+        var a = 0.0;
+        var b = 0.0;
+        while (i < count) {
+            var angle = step * i.ToNumber;
+            a = a + samples[i] * angle.Cos;
+            b = b + samples[i] * angle.Sin;
+            i = i + 1;
+        }
+        return WaveTerm(2.0 * a / count.ToNumber, 2.0 * b / count.ToNumber);
+    }
+
+    AnalyzeWave(samples: Array<Number>, count: Integer): Array<WaveTerm>
+        => MapRange(count, i => samples.WaveCoefficient(i + 1));
+
+    RebuildWave(terms: Array<WaveTerm>, theta: Number): Number
+    {
+        var i = 0;
+        var sum = 0.0;
+        while (i < terms.Count) {
+            var phase = theta * (i + 1).ToNumber;
+            sum = sum + terms[i].A * phase.Cos + terms[i].B * phase.Sin;
+            i = i + 1;
+        }
+        return sum;
+    }
+}

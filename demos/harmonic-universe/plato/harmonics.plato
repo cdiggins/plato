@@ -1,32 +1,152 @@
-type Number {}
-type Integer {}
-type Boolean {}
-type String {}
-type Character {}
-type Angle { Radians: Number; }
-library Intrinsics
-{
-    Add(x: Number, y: Number): Number;
-    Subtract(x: Number, y: Number): Number;
-    Multiply(x: Number, y: Number): Number;
-    Sin(x: Angle): Number;
-    Cos(x: Angle): Number;
+// One period contains Q cycles of the root and P of the upper voice.
+type Duet { P: Integer; Q: Integer; Phase: Number; Blend: Number; }
+type TonePair { Root: Number; Upper: Number; CycleHz: Number; MaxTerms: Integer; }
+type Channels { U: Number; V: Number; S: Number; T: Number; }
+type WaveTable { Axes: Array<Channels>; Samples: Array<Number>; Extent: Number; }
+type TracePoint { X: Number; Y: Number; }
+type Strand {
+    View: Integer; Blend: Number; Rotation: Number;
+    A: Number; B: Number; Tilt: Number;
 }
+type Wheel { Center: TracePoint; Tip: TracePoint; Radius: Number; }
+type Drawing { Values: Array<Number>; Index: Integer; Value: Number; }
+type WaveEditor { View: Integer; Custom: Boolean; Clock: Number; }
+
 library Harmonics
 {
-    Voice(theta: Number, ratio: Number, phase: Number): Number
-        => Angle(theta * ratio + phase).Sin;
+    IntervalPair(index: Integer, degrees: Number, blend: Number): Duet
+    {
+        var p = index == 0 ? 1 : index == 1 ? 2 : index == 2 ? 3 : index == 3 ? 4 : index == 4 ? 5 : 7;
+        var q = index < 2 ? 1 : index;
+        return Duet(p, q, degrees * Number.Tau / 360.0, blend);
+    }
 
-    Partial(theta: Number, a: Number, b: Number): Number
-        => a * Angle(theta).Cos + b * Angle(theta).Sin;
+    TunePair(d: Duet, root: Number, sampleRate: Number): TonePair
+    {
+        var cycle = root / d.Q.ToNumber;
+        var upper = cycle * d.P.ToNumber;
+        var limit = (sampleRate * 0.49 / upper).Floor.ToInteger;
+        return TonePair(root, upper, cycle, limit.Min(32));
+    }
 
-    Mix(x: Number, y: Number, balance: Number): Number
-        => x * (1.0 - balance) + y * balance;
+    SelectTrace(s: WaveEditor, view: Integer): WaveEditor
+        => WaveEditor(view, view == 3 || s.Custom, s.Clock);
 
-    // Project a torus knot after tilting it about the horizontal axis.
-    KnotRadius(wave: Number): Number
-        => 0.64 + 0.28 * wave;
+    ToggleSketch(s: WaveEditor): WaveEditor
+        => WaveEditor(s.View == 3 ? 0 : s.View, !s.Custom, s.Clock);
 
-    KnotHeight(y: Number, depth: Number, tilt: Number): Number
-        => y * Angle(tilt).Cos + 0.4 * depth * Angle(tilt).Sin;
+    TickTrace(s: WaveEditor, seconds: Number): WaveEditor
+        => WaveEditor(s.View, s.Custom, s.Clock + seconds.Min(0.05));
+
+    SketchStart(size: Integer, sine: Boolean): Drawing
+        => Drawing(MapRange(size, i => sine ? i.WaveAngle(size).Sin : 0.0), -1, 0.0);
+
+    // Fill gaps between pointer events. A new stroke never connects to the old one.
+    StrokeSample(d: Drawing, next: Integer, y: Number, first: Boolean, i: Integer): Number
+        => i == next ? y
+         : first || i < next.Min(d.Index) || i > next.Max(d.Index) ? d.Values[i]
+         : d.Value + (y - d.Value) * (i - d.Index).ToNumber / (next - d.Index).ToNumber;
+
+    StrokeWave(d: Drawing, u: Number, v: Number, first: Boolean): Drawing
+    {
+        var count = d.Values.Count;
+        var x = (u * count.ToNumber).Floor.ToInteger.Max(0).Min(count - 1);
+        var y = ((0.5 - v) / 0.46).Max(-1.0).Min(1.0);
+        var values = MapRange(count, i => d.StrokeSample(x, y, first, i));
+        return Drawing(values, x, y);
+    }
+
+    SampleVoice(terms: Array<WaveTerm>, theta: Number): Number
+        => terms.Count == 0 ? theta.Sin : terms.RebuildWave(theta);
+
+    // Quarter-cycle offsets supply the two coordinates of each rotating voice.
+    ChannelAt(d: Duet, root: Array<Number>, upper: Array<Number>, i: Integer): Channels
+    {
+        var n = root.Count;
+        var x = i * d.Q;
+        var y = i * d.P;
+        return Channels(root[x % n], root[(x + n / 4) % n], upper[y % n], upper[(y + n / 4) % n]);
+    }
+
+    ChannelExtent(c: Channels): Number
+        => (c.U * c.U + c.V * c.V).Max(c.S * c.S + c.T * c.T).Sqrt;
+
+    // Table length must be divisible by four. Each waveform phase is evaluated once.
+    SynthesizePair(d: Duet, terms: Array<WaveTerm>, size: Integer): WaveTable
+    {
+        var root = MapRange(size, i => terms.SampleVoice(i.WaveAngle(size)));
+        var upper = MapRange(size, i => terms.SampleVoice(i.WaveAngle(size) + d.Phase));
+        var axes = MapRange(size, i => d.ChannelAt(root, upper, i));
+        var samples = axes.Map(c => c.U * (1.0 - d.Blend) + c.S * d.Blend);
+        var peak = samples.Reduce(1.0, (a, b) => a.Max(b.Abs));
+        var extent = axes.Reduce(1.0, (a, c) => a.Max(c.ChannelExtent));
+        return WaveTable(axes, samples.Map(v => v / peak), extent);
+    }
+
+    Ribbon(s: WaveEditor, blend: Number, layer: Integer): Strand
+    {
+        var angle = (layer.ToNumber / 35.0 - 0.5) * (0.75 + 0.22 * (s.Clock * 0.6).Sin);
+        var spin = s.View == 1 ? 0.0 : s.Clock * 0.12 + angle * 0.23;
+        return Strand(s.View, blend, spin, angle.Cos, angle.Sin, 0.95 + angle + s.Clock * 0.26);
+    }
+
+    TraceChannel(r: Strand, c: Channels): TracePoint
+    {
+        var x = c.U * r.A + c.V * r.B;
+        var y = c.V * r.A - c.U * r.B;
+        var k = 0.64 + 0.28 * c.S;
+        return r.View == 0 ? TracePoint(x * (1.0 - r.Blend) + c.S * r.Blend, y * (1.0 - r.Blend) - c.T * r.Blend)
+             : r.View == 1 ? TracePoint(x * (1.0 - r.Blend) * 1.35, c.S * r.Blend * 1.35)
+             : TracePoint(k * x, k * y * r.Tilt.Cos + 0.4 * c.T * r.Tilt.Sin);
+    }
+
+    DrawStrand(r: Strand, axes: Array<Channels>, stride: Integer): Array<TracePoint>
+        => MapRange(axes.Count / stride, i => r.TraceChannel(axes[i * stride]));
+
+    TermRadius(t: WaveTerm): Number => (t.A * t.A + t.B * t.B).Sqrt;
+
+    // Each tip's vertical offset is exactly the partial used by RebuildWave.
+    NextWheel(t: WaveTerm, start: TracePoint, angle: Number, radius: Number): Wheel
+    {
+        var x = start.X + radius * (t.B * angle.Cos - t.A * angle.Sin);
+        var y = start.Y - radius * (t.A * angle.Cos + t.B * angle.Sin);
+        return Wheel(start, TracePoint(x, y), radius * t.TermRadius);
+    }
+
+    Epicycle(terms: Array<WaveTerm>, index: Integer, theta: Number, width: Number, radius: Number): Wheel
+    {
+        var i = 0;
+        var wheel = terms[0].NextWheel(TracePoint(-width * 0.25, 0.0), theta, radius);
+        while (i < index) {
+            i = i + 1;
+            wheel = terms[i].NextWheel(wheel.Tip, theta * (i + 1).ToNumber, radius);
+        }
+        return wheel;
+    }
+
+    TraceCircles(terms: Array<WaveTerm>, clock: Number, width: Number, height: Number): CircleScene
+    {
+        var theta = clock * 1.7;
+        var total = terms.Reduce(0.0, (a, t) => a + t.TermRadius);
+        var radius = (width * 0.21).Min((height - 120.0) * 0.44) / total.Max(1.0);
+        var wheels = MapRange(terms.Count, i => terms.Epicycle(i, theta, width, radius));
+        var line = MapRange(513, i => TracePoint(width * 0.46 * i.ToNumber / 512.0,
+            -radius * terms.RebuildWave(theta - i.WaveAngle(512))));
+        return CircleScene(wheels, line);
+    }
+
+    ScopePath(values: Array<Number>, width: Number, height: Number): Array<TracePoint>
+        => MapRange(values.Count + 1, i => TracePoint(width * i.ToNumber / values.Count.ToNumber,
+            -values[i % values.Count] * height * 0.46));
+
+    RebuiltPath(terms: Array<WaveTerm>, count: Integer): Array<Number>
+        => MapRange(count, i => terms.RebuildWave(i.WaveAngle(count)));
+
+    DragPhase(degrees: Number, distance: Number, width: Number): Number
+        => (degrees + 360.0 + distance * 360.0 / width) % 360.0;
+
+    PlotRadius(table: WaveTable, width: Number, height: Number): Number
+        => (width * 0.45).Min((height - 112.0) * 0.49) / table.Extent;
 }
+
+type CircleScene { Wheels: Array<Wheel>; Line: Array<TracePoint>; }

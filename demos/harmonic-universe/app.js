@@ -1,15 +1,11 @@
 'use strict'
 const $ = id => document.getElementById(id)
 const size = 2048
-const intervals = [
-  [1,1,'Unison'], [2,1,'Octave'], [3,2,'Perfect fifth'],
-  [4,3,'Perfect fourth'], [5,4,'Major third'], [7,5,'Tritone']
-]
-let interval = 2, view = 0, drawing = false, clock = 0
-let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches
-const raw = Float64Array.from({length:256}, (_,i) => (tau*i/256).Voice(1,0))
-const samples = new Float32Array(size)
-let extent=1, terms = [], axes = [], dirty = true
+const intervals=['Unison','Octave','Perfect fifth','Perfect fourth','Major third','Tritone']
+let interval=2, state=new Plato.WaveEditor(0,false,0)
+let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let sketch=(256).SketchStart(true), table, terms, duet, dirty=true
+const samples=new Float32Array(size)
 
 function level(el) {
   el.style.setProperty('--level', 100*(el.value-el.min)/((el.max||100)-el.min)+'%')
@@ -17,7 +13,8 @@ function level(el) {
 function choose(group,index) {
   Array.from(group.children).forEach((button,i) => button.setAttribute('aria-pressed',i===index))
 }
-intervals.forEach(([p,q,title],i) => {
+intervals.forEach((title,i) => {
+  const {P:p,Q:q}=i.IntervalPair(0,0)
   const button = document.createElement('button')
   button.innerHTML = '<b>'+p+' : '+q+'</b>'+title
   button.onclick = () => { interval=i; update() }
@@ -25,8 +22,9 @@ intervals.forEach(([p,q,title],i) => {
 })
 const nav = document.querySelector('nav')
 Array.from(nav.children).forEach((button,i) => button.onclick = () => {
-  view=i
-  if(view===3 && !drawing){drawing=true; editor()}
+  const wasCustom=state.Custom
+  state=state.SelectTrace(i)
+  if(state.Custom!==wasCustom) editor()
   choose(nav,i)
   dirty=true
 })
@@ -42,26 +40,22 @@ for (const [id,title,min,max,value] of controls) {
 }
 
 function update() {
-  const [p,q,title]=intervals[interval]
-  const root=+$('pitch').value, phase=+$('phase').value*tau/360
-  const mix=+$('balance').value/100
+  duet=interval.IntervalPair(+$('phase').value,$('balance').value/100)
+  const tones=duet.TunePair(+$('pitch').value,context?.sampleRate||44100)
   choose($('ratios'),interval)
-  $('name').textContent=title+' · '+p+':'+q
-  $('tones').textContent=root+' Hz  +  '+ +(root*p/q).toFixed(2)+' Hz'
+  $('name').textContent=intervals[interval]+' · '+duet.P+':'+duet.Q
+  $('tones').textContent=tones.Root+' Hz  +  '+ +tones.Upper.toFixed(2)+' Hz'
   for(const [id,,,,,unit] of controls) {
     level($(id))
     $(id+'Value').value=$(id).value+unit
   }
-  // Keep the highest partial below Nyquist even at the highest pitch.
-  const limit=Math.floor((context?.sampleRate||44100)*0.49*q/(root*p))
-  $('count').max=Math.min(32,limit)
+  $('count').max=tones.MaxTerms
   level($('count'))
   $('n').value=$('count').value
-  terms=drawing ? analyze(raw,+$('count').value) : []
-  const result=synthesize(samples,p,q,phase,mix,terms)
-  axes=result.axes
-  extent=result.extent
-  if(playing) sound(root/q)
+  terms=sketch.Values.AnalyzeWave(state.Custom ? +$('count').value : 0)
+  table=duet.SynthesizePair(terms,size)
+  for(let i=0;i<size;i++) samples[i]=table.Samples.At(i)
+  if(playing) sound(tones.CycleHz)
   dirty=true
   scope()
 }
@@ -123,45 +117,29 @@ function canvas(id) {
   c.clearRect(0,0,w,h)
   return [c,w,h]
 }
-function plot() {
+const plot=measured('Curve draw',function() {
   const [c,w,h]=canvas('plot')
   c.translate(w/2,h/2)
   c.fillStyle='#9eacfa25'
   for(let x=0;x<w/2;x+=28) for(let y=0;y<h/2;y+=28)
     for(const i of [-1,1]) for(const j of [-1,1]) c.fillRect(x*i,y*j,1.2,1.2)
-  if(view===3) {
+  if(state.View===3) {
     circles(c,w,h)
     return
   }
-  const radius=Math.min(w*.45,(h-112)*.49) / (drawing ? extent : 1)
-  const mix=$('balance').value/100
-  const rotation=clock*.12
-  const step=drawing?1:4
+  const radius=table.PlotRadius(w,h)
   c.globalCompositeOperation='lighter'
   for(let layer=0;layer<36;layer++) {
-    const f=layer/35, angle=(f-.5)*(.75+.22*Math.sin(clock*.6))
-    const a=Math.cos(angle), b=Math.sin(angle)
+    const strand=state.Ribbon(duet.Blend,layer)
+    const points=strand.DrawStrand(table.Axes,state.Custom?1:4)
     const path=new Path2D()
-    for(let i=0;i<size;i+=step) {
-      const [u,v,s,t]=axes[i]
-      const x=u*a+v*b, y=v*a-u*b
-      let X,Y
-      if(view===0) {
-        X=x.Mix(s,mix)
-        Y=y.Mix(-t,mix)
-      } else if(view===1) {
-        X=x*(1-mix)*1.35
-        Y=s*mix*1.35
-      } else {
-        const r=s.KnotRadius()
-        X=r*x
-        Y=(r*y).KnotHeight(t,.95+angle+clock*.26)
-      }
-      path.lineTo(radius*X,radius*Y)
+    for(let i=0;i<points.Count();i++) {
+      const point=points.At(i)
+      path.lineTo(radius*point.X,radius*point.Y)
     }
     path.closePath()
     c.save()
-    if(view!==1)c.rotate(rotation+angle*.23)
+    c.rotate(strand.Rotation)
     const gradient=c.createLinearGradient(-radius,-radius*.35,radius,radius*.35)
     gradient.addColorStop(0,'#37f8cb')
     gradient.addColorStop(.28,'#329fff')
@@ -179,42 +157,43 @@ function plot() {
   }
   c.globalAlpha=1
   c.globalCompositeOperation='source-over'
+})
+function stroke(c,points,color,width) {
+  c.beginPath()
+  for(let i=0;i<points.Count();i++) {
+    const p=points.At(i)
+    c.lineTo(p.X,p.Y)
+  }
+  c.strokeStyle=color
+  c.lineWidth=width
+  c.stroke()
 }
-// Each circle contributes one term of the drawn wave. Its tip's vertical
-// coordinate equals the sum of all terms through that frequency.
 function circles(c,w,h) {
-  const theta=clock*1.7
-  const total=terms.reduce((sum,[a,b])=>sum+Math.hypot(a,b),0)
-  const radius=Math.min(w*.21,(h-120)*.44)/Math.max(1,total)
-  let x=-w*.25,y=0
+  const scene=terms.TraceCircles(state.Clock,w,h)
   c.lineWidth=1.5
-  terms.forEach(([a,b],i)=>{
-    const angle=theta*(i+1)
+  for(let i=0;i<scene.Wheels.Count();i++) {
+    const {Center,Tip,Radius}=scene.Wheels.At(i)
     c.beginPath()
-    c.arc(x,y,radius*Math.hypot(a,b),0,tau)
+    c.arc(Center.X,Center.Y,Radius,0,2*Math.PI)
     c.strokeStyle='#8f87ff99'
     c.stroke()
     c.beginPath()
-    c.moveTo(x,y)
-    x+=radius*angle.Partial(b,-a)
-    y-=radius*angle.Partial(a,b)
-    c.lineTo(x,y)
+    c.moveTo(Center.X,Center.Y)
+    c.lineTo(Tip.X,Tip.Y)
     c.strokeStyle='#ed9aff'
     c.stroke()
-  })
+  }
+  const {X,Y}=scene.Wheels.At(scene.Wheels.Count()-1).Tip
   c.beginPath()
-  c.moveTo(x,y)
-  c.lineTo(0,y)
+  c.moveTo(X,Y)
+  c.lineTo(0,Y)
   c.strokeStyle='#8491b5'
   c.stroke()
   c.beginPath()
-  c.arc(x,y,4,0,tau)
+  c.arc(X,Y,4,0,2*Math.PI)
   c.fillStyle='#fff'
   c.fill()
-  c.beginPath()
-  for(let i=0;i<=512;i++) c.lineTo(w*.46*i/512,-radius*reconstruct(terms,theta-tau*i/512))
-  c.strokeStyle='#72f4d1'
-  c.stroke()
+  stroke(c,scene.Line,'#72f4d1',1.5)
 }
 function scope() {
   const [c,w,h]=canvas('wave')
@@ -222,23 +201,13 @@ function scope() {
   c.fillStyle='#272b3e'
   for(let i=0;i<33;i++)c.fillRect(i*w/32,-h/2,1,h)
   c.fillRect(0,0,w,1)
-  function trace(values,color,width) {
-    c.strokeStyle=color
-    c.lineWidth=width
-    c.beginPath()
-    for(let i=0;i<=values.length;i++)c.lineTo(w*i/values.length,-values[i%values.length]*h*.46)
-    c.stroke()
-  }
-  if(!drawing) {
-    trace(samples,'#72f4d1',2)
-    return
-  }
-  trace(raw,'#a0a6bd',1)
-  trace(raw.map((_,i)=>reconstruct(terms,tau*i/raw.length)),'#72f4d1',2)
+  const values=state.Custom ? terms.RebuiltPath(sketch.Values.Count()) : table.Samples
+  if(state.Custom) stroke(c,sketch.Values.ScopePath(w,h),'#a0a6bd',1)
+  stroke(c,values.ScopePath(w,h),'#72f4d1',2)
 }
 function frame(now) {
   if(moving||dirty) {
-    if(moving) clock+=Math.min(.05,(now-last)/1000)
+    if(moving) state=state.TickTrace((now-last)/1000)
     plot()
     dirty=false
   }
@@ -264,24 +233,21 @@ function drag(el,move) {
 }
 drag($('plot'),(e,prev)=>{
   if(prev!==undefined) {
-    $('phase').value=(+$('phase').value+360+(e.clientX-prev)*360/$('plot').clientWidth)%360
+    $('phase').value=(+$('phase').value).DragPhase(e.clientX-prev,$('plot').clientWidth)
     update()
   }
   return e.clientX
 })
 drag($('wave'),(e,prev)=>{
-  if(!drawing)return
+  if(!state.Custom)return
   const rect=$('wave').getBoundingClientRect()
-  const x=Math.max(0,Math.min(255,Math.floor(256*(e.clientX-rect.left)/rect.width)))
-  const y=Math.max(-1,Math.min(1,(.5-(e.clientY-rect.top)/rect.height)/.46))
-  if(prev)for(let j=Math.min(x,prev.x);j<Math.max(x,prev.x);j++)
-    raw[j]=prev.y.Mix(y,(j-prev.x)/(x-prev.x))
-  raw[x]=y
+  sketch=sketch.StrokeWave((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height,!prev)
   update()
-  return {x,y}
+  return true
 })
 function editor() {
-  if(!drawing && view===3) nav.firstElementChild.click()
+  const drawing=state.Custom
+  choose(nav,state.View)
   $('editor').hidden=!drawing
   $('wave').style.touchAction=drawing?'none':'pan-y'
   $('wave').style.cursor=drawing?'crosshair':'default'
@@ -291,25 +257,18 @@ function editor() {
     'One cycle of the mix. The root drives the first voice. The interval sets the second.'
   update()
 }
-$('draw').onclick=()=>{ drawing=!drawing; editor() }
+$('draw').onclick=()=>{ state=state.ToggleSketch(); editor() }
 $('count').oninput=update
-$('clear').onclick=()=>{raw.fill(0); update()}
+$('clear').onclick=()=>{sketch=(256).SketchStart(false); update()}
 $('reset').onclick=()=>{
   interval=2
-  nav.firstElementChild.click()
+  state=new Plato.WaveEditor(0,false,0)
   for(const [id,,,,value] of controls)$(id).value=value
-  raw.forEach((_,i)=>raw[i]=(tau*i/raw.length).Voice(1,0))
+  sketch=(256).SketchStart(true)
   $('count').value=8
-  clock=0
-  drawing=false
   editor()
 }
-const dialog=document.querySelector('dialog')
-$('code').onclick=()=>{
-  document.querySelector('pre').textContent=platoSource
-  dialog.showModal()
-}
-$('close').onclick=()=>dialog.close()
+$('code').onclick=inspectInstrument
 new ResizeObserver(()=>{dirty=true;scope()}).observe($('plot'))
 $('volume').oninput()
 motion()

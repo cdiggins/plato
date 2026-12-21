@@ -1,0 +1,24 @@
+library MusicalTopologyLaws {
+    Law_Topology_Seam(): Boolean {
+        var a = TopologySurface(0, 0.0, 0.2);
+        var b = TopologySurface(0, Number.Tau, 0.8);
+        return (a.X - b.X).Abs < 0.00001 && (a.Y - b.Y).Abs < 0.00001 && (a.Z - b.Z).Abs < 0.00001;
+    }
+    Law_Topology_Inversion(): Boolean {
+        var s = TopologyStart(0).TopologyPlay;
+        var i = 0;
+        while (i < 16) { s = s.TopologyAdvance; i = i + 1; }
+        return s.TopologyPart(0).Lane == 6 && s.TopologyInverted;
+    }
+    Law_Topology_Rest(): Boolean
+        => TopologyStart(0).TopologyEdit(0, 0).TopologyVoices.Count == 0;
+    Law_Topology_Canon(): Boolean
+        => TopologyStart(2).TopologyVoices.Count == 3;
+    Law_Topology_Torus(): Boolean {
+        var s = TopologyStart(1).TopologyPlay;
+        return s.TopologyVoices.Count == 2 && s.TopologyAdvance.TopologyVoices.Count == 1;
+    }
+
+    Probe_Trefoil(): Number => TopologySurface(2, 0.84, 0.11).Z;
+    Probe_Pitch(): Number => TopologyStart(2).TopologyVoices[1].Hertz;
+}

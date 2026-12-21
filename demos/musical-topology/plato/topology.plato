@@ -1,47 +1,105 @@
-type Number {}
-type Integer {}
-type Boolean {}
-type String {}
-type Character {}
-type Angle { Radians: Number; }
-
-library Intrinsics
-{
-    Add(x: Number, y: Number): Number;
-    Subtract(x: Number, y: Number): Number;
-    Multiply(x: Number, y: Number): Number;
-    Sin(x: Angle): Number;
-    Cos(x: Angle): Number;
+type TopologyScore {
+    Mode: Integer;
+    Steps: Array<Integer>;
+    Beat: Integer;
+    Tempo: Integer;
+    Playing: Boolean;
 }
+type TopologyVoice {
+    Lane: Integer;
+    Column: Integer;
+    Hertz: Number;
+    Wave: String;
+    Gain: Number;
+    Attack: Number;
+    Release: Number;
+    Stop: Number;
+}
+type TopologyCell {
+    Column: Integer;
+    Lane: Integer;
+    Note: String;
+    Tint: String;
+    Selected: Boolean;
+    Current: Boolean;
+}
+library MusicalScore {
+    TopologyInitial(i: Integer): Integer {
+        if (i == 0) { return 0; }
+        if (i == 1 || i == 6 || i == 14) { return 2; }
+        if (i == 2 || i == 7 || i == 10 || i == 13) { return 3; }
+        if (i == 4) { return 5; }
+        if (i == 5 || i == 12) { return 4; }
+        if (i == 8) { return 1; }
+        if (i == 11) { return 6; }
+        return -1;
+    }
+    TopologyStart(mode: Integer): TopologyScore
+        => TopologyScore(mode, MapRange(16, i => i.TopologyInitial), 0, 100, false);
 
-library Topology
-{
-    // A half turn at the seam exchanges the edges.
-    StripRadius(t: Number, u: Number): Number
-        => 0.72 + 0.3 * u * Angle(t * 0.5).Cos;
+    TopologySelect(s: TopologyScore, mode: Integer): TopologyScore
+        => TopologyScore(mode, s.Steps, 0, s.Tempo, s.Playing);
+    TopologyAdvance(s: TopologyScore): TopologyScore
+        => TopologyScore(s.Mode, s.Steps, s.Playing ? s.Beat + 1 : s.Beat, s.Tempo, s.Playing);
+    TopologyPlay(s: TopologyScore): TopologyScore
+        => TopologyScore(s.Mode, s.Steps, s.Beat, s.Tempo, !s.Playing);
+    TopologyTempo(s: TopologyScore, bpm: Integer): TopologyScore
+        => TopologyScore(s.Mode, s.Steps, s.Beat, bpm, s.Playing);
+    TopologyDelay(s: TopologyScore): Number => 30000.0 / s.Tempo.ToNumber;
+    TopologyVolume(percent: Number): Number => percent / 100.0;
+    TopologyEdit(s: TopologyScore, col: Integer, lane: Integer): TopologyScore {
+        var note = s.Steps[col] == lane ? -1 : lane;
+        var next = new Buffer<Integer>(16);
+        var i = 0;
+        while (i < 16) {
+            next = next.Set(i, i == col ? note : s.Steps[i]);
+            i = i + 1;
+        }
+        return TopologyScore(s.Mode, next.Freeze(), s.Beat, s.Tempo, s.Playing);
+    }
+    TopologyShuffle(s: TopologyScore, seed: Integer): TopologyScore {
+        var next = new Buffer<Integer>(16);
+        var n = seed % 65521;
+        var i = 0;
+        while (i < 16) {
+            n = (n * 25173 + 13849) % 65521;
+            next = next.Set(i, n % 8 - 1);
+            i = i + 1;
+        }
+        return TopologyScore(s.Mode, next.Freeze(), s.Beat, s.Tempo, s.Playing);
+    }
+    TopologyInverted(s: TopologyScore): Boolean => s.Mode == 0 && s.Beat % 32 >= 16;
+    TopologyLap(s: TopologyScore): Integer => s.Beat / 16 + 1;
+    TopologyNote(k: Integer): String
+        => k == 0 ? "C4" : k == 1 ? "D4" : k == 2 ? "E4" : k == 3 ? "G4" : k == 4 ? "A4" : k == 5 ? "C5" : k == 6 ? "D5" : "Rest";
+    TopologyTint(k: Integer): String
+        => k == 0 ? "#69e1ff" : k == 1 ? "#75aeff" : k == 2 ? "#ae96ff" : k == 3 ? "#f28bf8" : k == 4 ? "#ff8faa" : k == 5 ? "#ffc381" : "#e6ff82";
+    TopologyGrid(s: TopologyScore): Array<TopologyCell>
+        => MapRange(112, i => s.TopologyTile(i % 16, 6 - i / 16));
+    TopologyTile(s: TopologyScore, col: Integer, lane: Integer): TopologyCell
+        => TopologyCell(col, lane, lane.TopologyNote, lane.TopologyTint, s.Steps[col] == lane, s.Playing && s.Beat % 16 == col);
 
-    StripHeight(t: Number, u: Number): Number
-        => 0.3 * u * Angle(t * 0.5).Sin;
-
-    RingRadius(u: Number): Number
-        => 0.7 + 0.3 * Angle(u).Cos;
-
-    RingHeight(u: Number): Number
-        => 0.3 * Angle(u).Sin;
-
-    // Follow two turns around the axis with three vertical cycles.
-    KnotRadius(t: Number, u: Number): Number
-        => 0.64 + 0.26 * Angle(3.0 * t).Cos + 0.11 * Angle(u).Cos;
-
-    KnotHeight(t: Number, u: Number): Number
-        => 0.26 * Angle(3.0 * t).Sin + 0.11 * Angle(u).Sin;
-
-    Horizontal(r: Number, t: Number): Number
-        => r * Angle(t).Cos;
-
-    Depth(r: Number, t: Number): Number
-        => r * Angle(t).Sin;
-
-    FlipLane(lane: Number): Number
-        => 6.0 - lane;
+    TopologyTone(k: Integer, col: Integer, rate: Number): TopologyVoice {
+        var semitones = k == 0 ? 0 : k == 1 ? 2 : k == 2 ? 4 : k == 3 ? 7 : k == 4 ? 9 : k == 5 ? 12 : 14;
+        var hz = 261.625565 * 2.0.Pow(semitones.ToNumber / 12.0) * rate;
+        return TopologyVoice(k, col, hz, rate < 1.0 ? "triangle" : "sine", rate == 1.0 ? 0.18 : 0.09, 0.012, 1.4, 1.45);
+    }
+    TopologyPart(s: TopologyScore, i: Integer): TopologyVoice {
+        var col = (s.Beat + 16 - 4 * i) % 16;
+        if (s.Mode == 1 && i == 1) { return TopologyTone(0, s.Beat % 16, 0.5); }
+        var k = s.Steps[col];
+        var lane = s.TopologyInverted && k >= 0 ? 6 - k : k;
+        return lane.TopologyTone(col, i == 0 ? 1.0 : i == 1 ? 0.5 : 2.0);
+    }
+    TopologyVoices(s: TopologyScore): Array<TopologyVoice> {
+        var n = s.Mode == 2 ? 3 : s.Mode == 1 && s.Beat % 6 == 0 ? 2 : 1;
+        var result = new List<TopologyVoice>();
+        var i = 0;
+        while (i < n) {
+            var v = s.TopologyPart(i);
+            if (v.Lane >= 0) { result = result.Add(v); }
+            i = i + 1;
+        }
+        return result.Freeze();
+    }
 }

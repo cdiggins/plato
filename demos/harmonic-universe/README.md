@@ -13,10 +13,10 @@ pitches to keep partials below half the audio sample rate.
 
 ## How it works
 
-[Harmonics](plato/harmonics.plato) defines oscillators, Fourier terms, linear
-mixing and the tilted torus projection. The TypeScript writer emits methods
-on numbers, bundled in harmonics.g.js. The browser host runs the Fourier
-sums and builds one periodic buffer in signal.js. For a ratio p/q and root
+[Harmonics](plato/harmonics.plato) computes the instrument state, drawing
+strokes, wave tables, curve geometry and rotating circles. Both this demo
+and Sculpting Sound use the [Fourier library](../sound-lab/signals/fourier.plato).
+The browser copies the samples into a looping audio buffer. For a ratio p/q and root
 frequency f, the buffer contains q root cycles and p upper cycles. Repeating
 it f/q times per second gives frequencies f and fp/q.
 

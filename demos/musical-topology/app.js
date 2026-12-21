@@ -6,62 +6,63 @@ const instruments=[
   ['Torus','Two loops run at different speeds. The melody wraps every 16 steps and a low C rings every 6. They meet again after three laps.'],
   ['Trefoil knot','Three voices trace the knot. The melody returns four steps later an octave lower, then four steps later an octave higher.']
 ]
-const initial=[0,2,3,-1,5,4,2,3,1,-1,3,6,4,3,2,-1]
-const palette=['#69e1ff','#75aeff','#ae96ff','#f28bf8','#ff8faa','#ffc381','#e6ff82']
-let mode=0,pattern=initial.slice(),playing=false,step=0,active=[],timer
-let yaw=-.8,tilt=.61,spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches
-let audio,master,mesh=[],targets=[],dirty=true
+let score=(0).TopologyStart()
+let camera=(!matchMedia('(prefers-reduced-motion: reduce)').matches).TopologyCamera()
+let audio,master,mesh,image,timer,dirty=true,active=new Plato.Arr(0,()=>null)
 const nav=document.querySelector('nav')
 const cells=[]
-for(let lane=6;lane>=0;lane--) {
-  const note=document.createElement('span')
-  note.textContent=notes[lane]
-  $('grid').append(note)
-  for(let column=0;column<16;column++) {
-    const button=document.createElement('button')
-    button.setAttribute('aria-label',notes[lane]+', step '+(column+1))
-    button.style.setProperty('--note',palette[lane])
-    button.onclick=()=>{
-      pattern[column]=pattern[column]===lane?-1:lane
-      if(pattern[column]>=0) audition(lane,column)
-      refresh()
-    }
-    $('grid').append(button)
-    cells.push({column,lane,button})
-  }
+function each(array,f) {
+  for(let i=0;i<array.Count();i++)f(array.At(i),i)
 }
-
-function refresh() {
-  for(const {column,lane,button} of cells) {
-    button.setAttribute('aria-pressed',pattern[column]===lane)
-    button.classList.toggle('now',playing && column===step%16)
+each(score.TopologyGrid(),cell=>{
+  if(cell.Column===0) {
+    const note=document.createElement('span')
+    note.textContent=cell.Note
+    $('grid').append(note)
   }
-  $('lap').textContent='Lap '+(Math.floor(step/16)+1)+' · '+(mode===0&&step%32>=16?'Inverted':notes[active[0]?.lane]||'Rest')
-  $('play').textContent=playing?'Ⅱ  Pause':'▶  Play loop'
-  $('spin').textContent=spinning?'Pause spin':'Spin'
+  const button=document.createElement('button')
+  button.setAttribute('aria-label',cell.Note+', step '+(cell.Column+1))
+  button.style.setProperty('--note',cell.Tint)
+  button.onclick=()=>{
+    score=score.TopologyEdit(cell.Column,cell.Lane)
+    if(score.TopologyTile(cell.Column,cell.Lane).Selected)audition(cell)
+    refresh()
+  }
+  $('grid').append(button)
+  cells.push(button)
+})
+function refresh() {
+  each(score.TopologyGrid(),(cell,i)=>{
+    cells[i].setAttribute('aria-pressed',cell.Selected)
+    cells[i].classList.toggle('now',cell.Current)
+  })
+  const label=active.Count()?active.At(0).Lane.TopologyNote():'Rest'
+  $('lap').textContent='Lap '+score.TopologyLap()+' · '+(score.TopologyInverted()?'Inverted':label)
+  $('play').textContent=score.Playing?'Ⅱ  Pause':'▶  Play loop'
+  $('spin').textContent=camera.Spin?'Pause spin':'Spin'
+  $('tempo').value=score.Tempo
+  $('bpm').value=score.Tempo+' BPM'
   dirty=true
 }
 function setup(index) {
-  mode=index
-  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
-  $('mode').textContent='Instrument 0'+(mode+1)
-  ;[$('name').textContent,$('story').textContent]=instruments[mode]
-  mesh=Array.from({length:161},(_,i)=>
-    Array.from({length:25},(_,j)=>point(mode,tau*i/160,j/24)))
-  step=0
-  active=[]
-  if(playing)tick()
+  clearTimeout(timer)
+  score=score.TopologySelect(index)
+  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+  $('mode').textContent='Instrument 0'+(index+1)
+  ;[$('name').textContent,$('story').textContent]=instruments[index]
+  mesh=index.TopologyMesh()
+  active=new Plato.Arr(0,()=>null)
+  if(score.Playing)tick()
   else refresh()
 }
 Array.from(nav.children).forEach((b,i)=>b.onclick=()=>setup(i))
-
 function enableAudio() {
   try {
     if(!audio) {
       audio=new AudioContext()
       master=audio.createGain()
       master.connect(audio.destination)
-      master.gain.value=$('volume').value/100
+      master.gain.value=(+$('volume').value).TopologyVolume()
     }
     audio.resume().catch(report)
     return true
@@ -70,147 +71,116 @@ function enableAudio() {
 function report(error) {
   document.querySelector('[role=alert]').textContent='Audio unavailable. '+error.message
 }
-function tone(lane,rate) {
+function tone(voice) {
   const t=audio.currentTime
   const osc=audio.createOscillator(), envelope=audio.createGain()
-  osc.type=rate<1?'triangle':'sine'
-  osc.frequency.value=pitch(lane)*rate
+  osc.type=voice.Wave
+  osc.frequency.value=voice.Hertz
   envelope.gain.setValueAtTime(0,t)
-  envelope.gain.linearRampToValueAtTime(rate===1?.18:.09,t+.012)
-  envelope.gain.exponentialRampToValueAtTime(.0001,t+1.4)
+  envelope.gain.linearRampToValueAtTime(voice.Gain,t+voice.Attack)
+  envelope.gain.exponentialRampToValueAtTime(.0001,t+voice.Release)
   osc.connect(envelope).connect(master)
   osc.start(t)
-  osc.stop(t+1.45)
+  osc.stop(t+voice.Stop)
 }
-function audition(lane,column) {
-  if(enableAudio())tone(lane,1)
-  if(!playing)active=[{lane,column}]
+function audition(cell) {
+  const voice=cell.Lane.TopologyTone(cell.Column,1)
+  if(enableAudio())tone(voice)
+  if(!score.Playing)active=new Plato.Arr(1,()=>voice)
   refresh()
 }
 function tick() {
-  clearTimeout(timer)
-  active=voices(mode,pattern,step)
-  for(const voice of active)tone(voice.lane,voice.rate)
+  active=score.TopologyVoices()
+  each(active,tone)
   refresh()
-  timer=setTimeout(()=>{step++;tick()},30000/$('tempo').value)
+  timer=setTimeout(()=>{score=score.TopologyAdvance();tick()},score.TopologyDelay())
 }
 $('play').onclick=()=>{
-  if(playing) {
-    clearTimeout(timer)
-    playing=false
-    refresh()
-  } else if(enableAudio()) {
-    playing=true
-    tick()
-  }
+  if(!score.Playing&&!enableAudio())return
+  score=score.TopologyPlay()
+  clearTimeout(timer)
+  if(score.Playing)tick()
+  else refresh()
 }
-$('tempo').oninput=()=>$('bpm').value=$('tempo').value+' BPM'
+$('tempo').oninput=()=>{
+  score=score.TopologyTempo(+$('tempo').value)
+  refresh()
+}
 $('volume').oninput=()=>{
   $('level').value=$('volume').value+'%'
-  if(master)master.gain.setTargetAtTime($('volume').value/100,audio.currentTime,.015)
+  if(master)master.gain.setTargetAtTime((+$('volume').value).TopologyVolume(),audio.currentTime,.015)
 }
-$('spin').onclick=()=>{spinning=!spinning;refresh()}
+$('spin').onclick=()=>{camera=camera.TopologySpin();refresh()}
 $('shuffle').onclick=()=>{
-  pattern=pattern.map(()=>Math.floor(Math.random()*8)-1)
+  score=score.TopologyShuffle(crypto.getRandomValues(new Uint16Array(1))[0])
   refresh()
 }
 $('reset').onclick=()=>{
-  yaw=-.8
-  tilt=.61
-  pattern=initial.slice()
-  $('tempo').value=100
-  $('tempo').oninput()
+  camera=camera.Spin.TopologyCamera()
+  score=(0).TopologyStart()
   setup(0)
 }
-
-function draw() {
+function bead(b) {
+  if(!b.Visible)return
+  ctx.fillStyle=b.Color
+  ctx.shadowColor=b.Color
+  ctx.shadowBlur=b.Blur
+  ctx.beginPath()
+  ctx.arc(b.Center.X,b.Center.Y,b.Radius,0,2*Math.PI)
+  ctx.fill()
+  ctx.shadowBlur=0
+  ctx.strokeStyle=b.Edge
+  ctx.lineWidth=b.Width
+  ctx.stroke()
+}
+const draw=measured('Mesh draw',function() {
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
     canvas.width=Math.round(w*dpr)
     canvas.height=Math.round(h*dpr)
   }
   ctx.setTransform(dpr,0,0,dpr,0,0)
-  const radius=Math.min(w*.445,(h-55)*.59)
-  const bg=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.6)
-  bg.addColorStop(0,'#1b2340')
-  bg.addColorStop(1,'#080f1a')
-  ctx.fillStyle=bg
-  ctx.fillRect(0,0,w,h)
-  ctx.fillStyle='#b5cbff30'
-  for(let x=w/2%26;x<w;x+=26)for(let y=h/2%26;y<h;y+=26)ctx.fillRect(x,y,1,1)
-  const c=Math.cos(yaw),s=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt)
-  function project([x,y,z]) {
-    const a=c*x-s*z,b=s*x+c*z
-    const depth=b*ct-y*st
-    const k=radius/(1-.13*depth)
-    return [w/2+k*a,h*.51+k*(y*ct+b*st),depth]
-  }
-  const rows=mesh.map(row=>row.map(project))
-  const faces=[]
-  for(let i=0;i<160;i++)for(let j=0;j<24;j++){
-    const a=rows[i][j],b=rows[i+1][j],d=rows[i][j+1],e=rows[i+1][j+1]
-    faces.push({a,b,d,e,i,j,z:(a[2]+b[2]+d[2]+e[2])/4})
-  }
-  faces.sort((a,b)=>a.z-b.z)
-  for(const {a,b,d,e,i,j,z} of faces) {
-    const hue=205+95*Math.sin(tau*i/160)+65*j/24
+  ctx.clearRect(0,0,w,h)
+  image=score.TopologyRender(camera,mesh,active,w,h)
+  each(image.Faces,f=>{
     ctx.beginPath()
-    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])
-    ctx.lineTo(e[0],e[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()
-    ctx.fillStyle='hsl('+hue+' 64% '+(25+z*12)+'%)'
+    ctx.moveTo(f.A.X,f.A.Y);ctx.lineTo(f.B.X,f.B.Y)
+    ctx.lineTo(f.C.X,f.C.Y);ctx.lineTo(f.D.X,f.D.Y);ctx.closePath()
+    ctx.fillStyle='hsl('+f.Hue+' 64% '+f.Light+'%)'
     ctx.fill()
-    ctx.lineWidth=i%10===0?1.1:.55
-    ctx.strokeStyle='hsla('+hue+',95%,75%,'+(.45+z*.25)+')'
+    ctx.lineWidth=f.Width
+    ctx.strokeStyle='hsla('+f.Hue+',95%,75%,'+f.Alpha+')'
     ctx.stroke()
-  }
-  targets=[]
-  function bead(column,lane,lit) {
-    const [x,y,z]=rows[column*10][mode===0?lane*4:lane*3+3]
-    if(!lit)targets.push({column,lane,x,y,z})
-    if(!lit && pattern[column]!==lane)return
-    ctx.fillStyle=lit?'#fff':palette[lane]
-    ctx.shadowColor=ctx.fillStyle
-    ctx.shadowBlur=lit?24:9
-    ctx.beginPath()
-    ctx.arc(x,y,lit?9:4.8+z,0,tau)
-    ctx.fill()
-    ctx.shadowBlur=0
-    ctx.strokeStyle=lit?'#e6ff82':'#080c18'
-    ctx.lineWidth=lit?3:1.4
-    ctx.stroke()
-  }
-  for(let column=0;column<16;column++)for(let lane=0;lane<7;lane++)bead(column,lane,false)
-  for(const {column,lane} of active)bead(column,lane,true)
-}
-
+  })
+  each(image.Targets,bead)
+  each(image.Markers,bead)
+})
 let pointer=null
 canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
-  pointer={x:e.clientX,y:e.clientY,yaw,tilt,moved:false}
+  pointer={x:e.clientX,y:e.clientY,camera,moved:false}
 }
 canvas.onpointermove=e=>{
   if(!pointer)return
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y
-  if(Math.hypot(dx,dy)<5&&!pointer.moved)return
+  if(!dx.TopologyDrag(dy)&&!pointer.moved)return
   pointer.moved=true
-  yaw=pointer.yaw+dx*.01
-  tilt=pointer.tilt+dy*.01
+  camera=pointer.camera.TopologyTurn(dx,dy)
   dirty=true
 }
 canvas.onpointercancel=()=>pointer=null
 canvas.onpointerup=e=>{
   if(pointer&&!pointer.moved) {
     const rect=canvas.getBoundingClientRect()
-    const distance=p=>Math.hypot(p.x+rect.left-e.clientX,p.y+rect.top-e.clientY)
-    const hit=targets.sort((a,b)=>distance(a)-distance(b))[0]
-    if(hit&&distance(hit)<60)audition(hit.lane,hit.column)
+    const hit=image.TopologyPick(e.clientX-rect.left,e.clientY-rect.top)
+    if(hit>=0)audition(image.Targets.At(hit))
   }
   pointer=null
 }
 let last=0
 function animate(t) {
-  if(spinning&&!pointer&&t-last>=32) {
-    yaw+=Math.min(t-last,80)*.00022
+  if(camera.Spin&&!pointer&&t-last>=32) {
+    camera=camera.TopologyRotate(t-last)
     last=t
     dirty=true
   }
@@ -218,13 +188,7 @@ function animate(t) {
   requestAnimationFrame(animate)
 }
 new ResizeObserver(()=>dirty=true).observe(canvas)
-const dialog=document.querySelector('dialog')
-$('source').onclick=()=>{
-  document.querySelector('pre').textContent=platoSource
-  dialog.showModal()
-}
-$('close').onclick=()=>dialog.close()
-$('tempo').oninput()
+$('source').onclick=inspectInstrument
 $('volume').oninput()
 setup(0)
 draw()
