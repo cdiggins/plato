@@ -1,0 +1,47 @@
+type Number {}
+type Integer {}
+type Boolean {}
+type String {}
+type Character {}
+type Angle { Radians: Number; }
+
+library Intrinsics
+{
+    Add(x: Number, y: Number): Number;
+    Subtract(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Sin(x: Angle): Number;
+    Cos(x: Angle): Number;
+}
+
+library Topology
+{
+    // A half turn at the seam exchanges the edges.
+    StripRadius(t: Number, u: Number): Number
+        => 0.72 + 0.3 * u * Angle(t * 0.5).Cos;
+
+    StripHeight(t: Number, u: Number): Number
+        => 0.3 * u * Angle(t * 0.5).Sin;
+
+    RingRadius(u: Number): Number
+        => 0.7 + 0.3 * Angle(u).Cos;
+
+    RingHeight(u: Number): Number
+        => 0.3 * Angle(u).Sin;
+
+    // Follow two turns around the axis with three vertical cycles.
+    KnotRadius(t: Number, u: Number): Number
+        => 0.64 + 0.26 * Angle(3.0 * t).Cos + 0.11 * Angle(u).Cos;
+
+    KnotHeight(t: Number, u: Number): Number
+        => 0.26 * Angle(3.0 * t).Sin + 0.11 * Angle(u).Sin;
+
+    Horizontal(r: Number, t: Number): Number
+        => r * Angle(t).Cos;
+
+    Depth(r: Number, t: Number): Number
+        => r * Angle(t).Sin;
+
+    FlipLane(lane: Number): Number
+        => 6.0 - lane;
+}

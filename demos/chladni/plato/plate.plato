@@ -1,0 +1,28 @@
+type Number {}
+type Integer {}
+type Boolean {}
+type String {}
+type Character {}
+type Angle { Radians: Number; }
+library Intrinsics
+{
+    Add(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Divide(x: Number, y: Number): Number;
+    Sin(x: Angle): Number;
+}
+library Plate
+{
+    // Simply supported square. Position is a fraction of one edge.
+    Shape(position: Number, order: Number): Number
+        => Angle(position * order * 3.141592653589793).Sin;
+
+    // A point driver excites each of the two equal-frequency modes
+    // in proportion to that mode's displacement at the driver.
+    Displacement(x: Number, y: Number, m: Number, n: Number, a: Number, b: Number): Number
+        => a * x.Shape(m) * y.Shape(n) + b * x.Shape(n) * y.Shape(m);
+
+    // The coefficient includes thickness and material properties.
+    ModeHz(m: Number, n: Number, coefficient: Number, edge: Number): Number
+        => coefficient * (m * m + n * n) / (edge * edge);
+}

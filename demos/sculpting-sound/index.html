@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sculpting Sound · Plato</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5">
+    <ellipse cx="18" cy="24" rx="12" ry="18"/><ellipse cx="24" cy="24" rx="12" ry="18"/><ellipse cx="30" cy="24" rx="12" ry="18"/>
+  </svg>
+  <h1>Sculpting Sound</h1><span>PLATO</span><button id="code">&lt;/&gt; View Plato</button>
+</header>
+<main>
+  <section id="stage">
+    <div class="caption"><b>01 / Linked rings</b><button id="reset">↺ Reset</button></div>
+    <div id="model">
+      <canvas id="sculpture" aria-label="Rotatable sculpture. Drag or use arrow keys to rotate." tabindex="0"></canvas>
+      <div id="line"></div>
+    </div>
+    <footer>↔ &nbsp; Drag to rotate &nbsp; · &nbsp; Arrow keys to turn</footer>
+  </section>
+  <aside>
+    <h2>Form</h2>
+    <div id="choices">
+      <button aria-pressed="true"><svg viewBox="0 0 50 40"><ellipse cx="25" cy="20" rx="21" ry="11" transform="rotate(35 25 20)"/><ellipse cx="25" cy="20" rx="21" ry="11" transform="rotate(-35 25 20)"/></svg>Rings</button>
+      <button><svg viewBox="0 0 50 40"><path d="M25 2 42 10 42 30 25 38 8 30 8 10Z M8 10 25 18 42 10 M25 18V38"/><ellipse cx="34" cy="23" rx="5" ry="7"/></svg>Hollow</button>
+      <button><svg viewBox="0 0 50 40"><circle cx="18" cy="17" r="12"/><circle cx="32" cy="17" r="12"/><circle cx="25" cy="27" r="10"/></svg>Orbs</button>
+    </div>
+    <label>Thickness <output id="thickness"></output><input id="size" type="range" min="14" max="43" value="31"></label>
+    <label>Blend radius <output id="radius"></output><input id="blend" type="range" min="1" max="65" value="27"></label>
+    <h2>Sound</h2>
+    <label>Slice height <output id="offset"></output><input id="height" type="range" min="-120" max="120" value="-11"></label>
+    <label>Pitch <output id="hz"></output><input id="pitch" type="range" min="55" max="440" value="110"></label>
+    <div class="row"><button id="play">▶ &nbsp; Play sound</button>
+    <label>Volume<input id="volume" type="range" value="35"></label></div>
+    <small role="alert"></small>
+  </aside>
+  <section id="signal">
+    <div class="row"><h2>Slice waveform</h2><span id="period"></span></div>
+    <canvas id="wave" aria-label="Thickness along the selected slice with its average removed"></canvas>
+    <p>Each cycle scans the yellow line from left to right. Thicker sections raise the wave. Empty space lowers it. Rotate the sculpture to change its tone.</p>
+  </section>
+</main>
+<dialog><div class="row"><h2>sculpt.plato</h2><button id="close">Close ×</button></div>
+<p>Plato computes the distances used to render the surface and measure its thickness for the synthesizer.</p><pre></pre></dialog>
+<script src="sculpt.g.js"></script>
+<script src="field.js"></script>
+<script src="app.js"></script>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound &amp; Geometry · Plato</title>
+<style>
+* { box-sizing: border-box }
+html { color-scheme: dark; background: #0a0c13; color: #f1f3fc; font: 16px system-ui, sans-serif }
+body { max-width: 1200px; margin: 0 auto; padding: 4vh 4vw }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 3vh }
+svg { width: 44px; color: #7bf4d4 }
+h1,h2,p { margin: 0 }
+h1 { font-size: clamp(24px, 3vw, 36px); letter-spacing: -.05em; font-weight: 600 }
+header span { letter-spacing: .24em; color: #aeb7cc; font: 14px monospace; margin-left: auto }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+a { display: block; background: #131622; border: 1px solid #292e40; border-radius: 18px;
+    overflow: hidden; text-decoration: none; color: inherit; transition: border-color .2s }
+a:hover, a:focus-visible { border-color: var(--accent) }
+img { display: block; width: 100%; height: clamp(190px, 26vh, 320px); object-fit: contain;
+      background: radial-gradient(ellipse, var(--bg), #0b0d16 85%) }
+h2 { font-size: 21px; font-weight: 600; letter-spacing: -.025em; padding: 16px 20px 4px }
+h2::after { content: '→'; float: right; color: var(--accent) }
+p { color: #b7bed2; padding: 0 20px 20px; font-size: 15px; line-height: 1.5 }
+footer { color: #9ca5bd; margin: 24px 0 0; line-height: 1.5; font-size: 14px }
+@media (max-width: 720px) {
+    main { grid-template-columns: 1fr }
+    svg { width: 32px }
+    header { gap: 8px }
+}
+</style>
+</head>
+<body>
+<header>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" aria-hidden="true">
+        <path d="M4 22v4m8-14v24m8-31v38m8-27v16m8-23v30m8-19v8"/>
+    </svg>
+    <h1>Sound &amp; Geometry</h1><span>PLATO</span>
+</header>
+<main>
+    <a href="chladni/index.html" style="--accent:#f6c787;--bg:#172125">
+        <img src="chladni/preview.webp" alt="">
+        <h2>Chladni’s Playground</h2>
+        <p>Scatter sand on a vibrating plate. Change its material and hear the pitch shift as the grains settle.</p>
+    </a>
+    <a href="sculpting-sound/index.html" style="--accent:#ceadff;--bg:#221935">
+        <img src="sculpting-sound/preview.webp" alt="">
+        <h2>Sculpting Sound</h2>
+        <p>Blend solid shapes and listen to the waveform traced through a slice of your sculpture.</p>
+    </a>
+    <a href="musical-topology/index.html" style="--accent:#8ecbff;--bg:#102230">
+        <img src="musical-topology/preview.webp" alt="">
+        <h2>Musical Topology</h2>
+        <p>Send a melody around a Möbius strip. Try a torus or a trefoil knot and hear how the rhythm changes.</p>
+    </a>
+    <a href="harmonic-universe/index.html" style="--accent:#72f4d1;--bg:#191931">
+        <img src="harmonic-universe/preview.webp" alt="">
+        <h2>Harmonic Universe</h2>
+        <p>Trace musical intervals in color. Draw your own waveform and rebuild it with rotating circles.</p>
+    </a>
+</main>
+<footer>Each instrument starts silent. Select Play to listen or View Plato to see the mathematics behind it.</footer>
+</body>
+</html>

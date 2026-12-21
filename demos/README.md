@@ -8,6 +8,23 @@ to fast, idiomatic libraries on several targets.
 [SDF](https://cdiggins.github.io/plato/sdf/) Â·
 [Rust + WASM](https://cdiggins.github.io/plato/rust/))
 
+## Sound and geometry
+
+Open [sound.html](sound.html) directly in a browser. Each instrument runs
+offline and starts silent. Its folder includes the Plato source, generated
+JavaScript, browser host, tests and regeneration instructions.
+
+- [Chladni’s Playground](chladni/index.html) shows the nodal lines on a vibrating plate.
+- [Sculpting Sound](sculpting-sound/index.html) turns a slice through a distance field into audio.
+- [Musical Topology](musical-topology/index.html) maps melodies onto mathematical surfaces and knots.
+- [Harmonic Universe](harmonic-universe/index.html) combines oscillators and reconstructs hand-drawn waveforms.
+
+Run the numerical tests from the repository root with Node 22.
+
+```sh
+node --test demos/chladni/test.cjs demos/sculpting-sound/test.cjs demos/musical-topology/test.cjs demos/harmonic-universe/test.cjs
+```
+
 ## Layout
 
 ```

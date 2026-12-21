@@ -1,0 +1,43 @@
+type Number {}
+type Boolean {}
+type Integer {}
+type String {}
+type Character {}
+library Intrinsics
+{
+    Add(x: Number, y: Number): Number;
+    Subtract(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Divide(x: Number, y: Number): Number;
+    Abs(x: Number): Number;
+    Sqrt(x: Number): Number;
+}
+
+library Sculpture
+{
+    Length2(x: Number, y: Number): Number
+        => (x * x + y * y).Sqrt;
+
+    Sphere(x: Number, y: Number, z: Number, radius: Number): Number
+        => (x * x + y * y + z * z).Sqrt - radius;
+
+    Ring(x: Number, y: Number, z: Number, radius: Number, tube: Number): Number
+        => (x.Length2(y) - radius).Length2(z) - tube;
+
+    Higher(x: Number, y: Number): Number
+        => (x + y + (x - y).Abs) * 0.5;
+
+    Corner(x: Number, y: Number, z: Number): Number
+        => x.Higher(y).Higher(z);
+
+    RoundedBox(x: Number, y: Number, z: Number): Number
+        => x.Higher(0.0).Sphere(y.Higher(0.0), z.Higher(0.0), 0.17)
+           - (0.0 - x.Corner(y, z)).Higher(0.0);
+
+    // Polynomial smooth minimum. The rounding width must be positive.
+    Melt(a: Number, b: Number, width: Number): Number {
+        var gap = (a - b).Abs;
+        var h = (width - gap).Higher(0.0);
+        return (a + b - gap) * 0.5 - 0.25 * h * h / width;
+    }
+}

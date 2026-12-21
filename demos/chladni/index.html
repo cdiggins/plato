@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chladni’s Playground · Plato</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><div class="tag">PLATO &nbsp; / &nbsp; SOUND LAB</div>
+  <h1>Chladni’s Playground</h1></div>
+  <button id="source">&lt;/&gt; &nbsp; View Plato</button>
+</header>
+<main>
+  <section class="stage">
+    <div id="plate">
+      <canvas width="820" height="820" id="sand" tabindex="0" aria-label="Vibrating plate. Drag or use arrow keys to move the driver."></canvas>
+      <span id="driver"></span>
+    </div>
+    <div class="legend"><span>●</span> Drag the driver to reshape the nodal lines.</div>
+  </section>
+  <aside>
+    <div class="row">
+      <div><div class="tag">RESONANCE</div>
+      <strong id="hz"></strong> <span class="unit">Hz</span></div>
+      <button id="play">▶ &nbsp; Play tone</button>
+    </div>
+    <label for="volume">Volume <output id="gain"></output></label>
+    <input id="volume" type="range" min="0" max="100" value="25">
+    <section>
+      <h2>Plate modes</h2>
+      <div id="presets"></div>
+      <div class="pair">
+        <div><label for="m">Mode m <output id="mVal"></output></label><input type="range" id="m" min="1" max="10" value="3"></div>
+        <div><label for="n">Mode n <output id="nVal"></output></label><input type="range" id="n" min="1" max="10" value="5"></div>
+      </div>
+    </section>
+    <section>
+      <label for="edge">Plate width <output id="width"></output></label>
+      <input type="range" min="30" max="70" value="50" id="edge">
+      <label for="material">Material
+        <select id="material"><option value="2.40">Steel</option><option value="1.64">Brass</option><option value="2.49">Aluminum</option></select>
+      </label>
+    </section>
+    <div class="pair"><button id="scatter">✧ &nbsp; Scatter sand</button><button id="field" aria-pressed="false">Show field</button></div>
+    <p id="info" role="status"></p>
+  </aside>
+</main>
+<dialog>
+  <div class="row"><h2>plate.plato</h2><button id="close">Close ×</button></div>
+  <p>Plato computes the plate’s resonant frequency and displacement. The browser moves grains toward quiet lines and plays a sine tone at the selected frequency.</p>
+  <pre></pre>
+</dialog>
+<script src="plate.g.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body></html>

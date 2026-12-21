@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musical Topology · Plato</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <svg viewBox="0 0 44 44" width="42" stroke="#e6ff82" stroke-width="1.8" fill="none">
+    <ellipse cx="22" cy="15" rx="17" ry="8"/><ellipse cx="22" cy="22" rx="17" ry="8"/><ellipse cx="22" cy="29" rx="17" ry="8"/>
+  </svg>
+  <h1>Musical Topology</h1>
+  <button id="source">&lt;/&gt; View Plato</button>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="scene" aria-label="Rotating instrument. Drag to turn it, tap the surface to play a note."></canvas>
+    <nav aria-label="Instrument"><button>Möbius</button><button>Torus</button><button>Trefoil</button></nav>
+    <button id="spin">Pause spin</button>
+    <div class="foot">Drag to rotate · Tap the surface to play</div>
+  </section>
+  <aside>
+    <div class="tag" id="mode"></div>
+    <h2 id="name"></h2>
+    <p id="story"></p>
+    <label for="tempo">Tempo <output id="bpm"></output></label>
+    <input id="tempo" type="range" min="50" max="180" value="100">
+    <label for="volume">Volume <output id="level"></output></label>
+    <input id="volume" type="range" min="0" max="100" value="38">
+    <div class="buttons"><button id="play">▶ &nbsp; Play loop</button><button id="reset">Reset</button></div>
+    <div role="alert"></div>
+  </aside>
+  <section class="sequence">
+    <div class="row"><h3>Melody</h3><span id="lap"></span><button id="shuffle">Shuffle</button></div>
+    <div id="grid"></div>
+    <p>Choose a note in each column. Tap a selected note to add a rest.</p>
+  </section>
+</main>
+<dialog><div class="row"><h3>topology.plato</h3><button id="close">Close ×</button></div>
+<p>Plato calculates the shape of each instrument and the second pass of the Möbius melody.</p><pre></pre></dialog>
+<script src="topology.g.js"></script>
+<script src="music.js"></script>
+<script src="app.js"></script>
+</html>
