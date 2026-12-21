@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [plato-609](issues/plato-609.md) — Design heterogeneous composition for Pulse components — done (c5bc0ca0)
 - 2026-12-20 — [plato-604](issues/plato-604.md) — Build a self-parsing Plato syntax front end and compatibility tests — done (1aa55e84)
 - 2026-12-20 — [plato-605](issues/plato-605.md) — Bind, interpret and emit integer programs in Plato independently of the parser — done (905cb6c)
 - 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (7a8ce22d)

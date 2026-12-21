@@ -2,14 +2,14 @@
 id: plato-609
 title: Design heterogeneous composition for Pulse components
 type: feature
-status: in-progress
+status: done
 priority: p2
 effort: S
 risk: low
 area: plato
 sprint: 
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [docs/design/pulse-heterogeneous-components.md]
 ---
 
