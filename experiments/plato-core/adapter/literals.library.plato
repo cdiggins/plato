@@ -1,0 +1,21 @@
+library CoreLiterals
+{
+    // Accumulate a nonpositive value so the minimum signed integer fits.
+    // The scanner also accepts non-decimal and floating tokens. Reject them here.
+    CoreDecimal(bytes: Bytes, token: SyntaxToken, negative: Boolean): Result<CoreTerm, SyntaxProblem>
+    {
+        var problem = SyntaxProblem("signed 32-bit decimal integer", token.Kind, token.Start, token.End);
+        var value = 0;
+        var i = token.Start;
+        while (i < token.End)
+        {
+            var digit = bytes.At(i) - 48;
+            if (digit < 0 || digit > 9 || value < -214748364
+                || (value == -214748364 && digit > (negative ? 8 : 7)))
+                return Result.Err(problem);
+            value = value * 10 - digit;
+            i = i + 1;
+        }
+        return Result.Ok(CoreTerm.TermLiteral(negative ? value : -value));
+    }
+}

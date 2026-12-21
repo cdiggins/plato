@@ -1,0 +1,105 @@
+library CoreSyntaxAdapter
+{
+    CoreReadType(name: String): CoreType
+    {
+        if (name == "Integer") return CoreType.CoreInteger;
+        if (name == "Boolean") return CoreType.CoreBoolean;
+        return CoreType.CoreAbsent;
+    }
+
+    // Only use diagnostics from binding this same input.
+    CoreLocate(input: CoreInput, diagnostic: CoreDiagnostic): CoreSpan
+    {
+        var locations = input.Locations.At(diagnostic.Declaration);
+        return diagnostic.Node < 0 ? locations.Name : locations.Terms.At(diagnostic.Node);
+    }
+
+    // Consume ParseSource output. Reject recovered files before reading any subtrees.
+    CoreAdapt(tree: SyntaxTree): Result<CoreInput, SyntaxProblem>
+    {
+        if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
+        var ns = tree.Nodes;
+        var ts = tree.Tokens;
+        var end = ns.Count - 2;
+        if (end < 0 || ns.At(end + 1).Kind != "File"
+            || ns.At(end).Kind != "Library" || ns.At(end).First != 0)
+            return Result.Err(SyntaxProblem("one library", "file", 0, tree.Source.Count));
+
+        var declarations = new List<CoreDeclaration>();
+        var locations = new List<CoreLocations>();
+        var i = 0;
+        while (i < end)
+        {
+            var m = i;
+            while (m < end && ns.At(m).Kind != "Method") m = m + 1;
+            // The parser has checked punctuation. A supported parameter occupies
+            // exactly the three tokens name, colon, and scalar type.
+            var start = ns.At(m).Anchor;
+            var name = ts.At(start);
+            var parameter = "";
+            var parameterType = CoreType.CoreAbsent;
+            var close = start + 2;
+            if (ts.At(close).Text != ")")
+            {
+                parameter = ts.At(close).Text;
+                var param = ts.At(close + 2);
+                parameterType = CoreReadType(param.Text);
+                if (parameterType == CoreType.CoreAbsent)
+                    return Result.Err(SyntaxProblem("Integer or Boolean", param.Text, param.Start, param.End));
+                close = close + 3;
+            }
+            var closing = ts.At(close);
+            if (closing.Text != ")")
+                return Result.Err(SyntaxProblem("end of parameters", closing.Text, closing.Start, closing.End));
+            var result = ts.At(close + 2);
+            var resultType = CoreReadType(result.Text);
+            if (resultType == CoreType.CoreAbsent)
+                return Result.Err(SyntaxProblem("Integer or Boolean", result.Text, result.Start, result.End));
+            var arrow = ts.At(close + 3);
+            if (arrow.Text != "=>")
+                return Result.Err(SyntaxProblem("=>", arrow.Text, arrow.Start, arrow.End));
+
+            // The body ends immediately before Method. Skip each child's
+            // complete postorder range to find its left sibling in constant time.
+            var begin = ns.At(m - 1).First;
+            var ids = new Buffer<Integer>(m - begin);
+            var terms = new List<CoreTerm>();
+            var spans = new List<CoreSpan>();
+            i = begin;
+            while (i < m)
+            {
+                var node = ns.At(i);
+                var a = i - 1;
+                var b = a < node.First ? -1 : ns.At(a).First - 1;
+                var c = b < node.First ? -1 : ns.At(b).First - 1;
+                var last = a < node.First ? -1 : ids.At(a - begin);
+                if (node.Kind == "Group")
+                {
+                    if (b >= node.First)
+                        return Result.Err(SyntaxProblem("single expression", "tuple", node.Start, node.End));
+                    ids = ids.Set(i - begin, last);
+                }
+                else if (CoreConsumedByParent(tree, i))
+                    ids = ids.Set(i - begin, -1);
+                else
+                {
+                    var previous = b < node.First ? -1 : ids.At(b - begin);
+                    var first = c < node.First ? -1 : ids.At(c - begin);
+                    var term = CoreAdaptTerm(tree, i, last, previous, first);
+                    var error = term.ErrorOr(SyntaxProblem("", "", 0, 0));
+                    if (error.Expected != "") return Result.Err(error);
+                    ids = ids.Set(i - begin, terms.Count);
+                    terms = terms.Add(term.ValueOr(CoreTerm.TermLiteral(0)));
+                    var anchor = node.Kind == "Call" ? ns.At(node.First).Anchor : node.Anchor;
+                    spans = spans.Add(ts.At(anchor).CoreTokenSpan);
+                }
+                i = i + 1;
+            }
+            var root = ids.At(m - 1 - begin);
+            declarations = declarations.Add(CoreDeclaration(name.Text, parameter, parameterType, resultType, terms.Freeze(), root));
+            locations = locations.Add(CoreLocations(name.CoreTokenSpan, spans.Freeze()));
+            i = m + 1;
+        }
+        return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze()));
+    }
+}
