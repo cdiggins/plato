@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmonic Universe · Plato</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <svg id="logo" viewBox="-21 -21 42 42" fill="none" stroke="currentColor" stroke-width="1.6">
+    <ellipse rx="19" ry="7"/><ellipse rx="19" ry="7" transform="rotate(60)"/><ellipse rx="19" ry="7" transform="rotate(120)"/>
+  </svg>
+  <h1>Harmonic Universe</h1><span class="brand">PLATO</span>
+  <button id="code">&lt;/&gt; &nbsp;View Plato</button>
+</header>
+<main>
+<section id="stage">
+  <canvas id="plot" aria-label="Harmonic curve. Drag to adjust phase."></canvas>
+  <nav aria-label="Curve projection">
+    <button aria-pressed="true">Spirograph</button><button>Lissajous</button><button>3D Knot</button><button>Fourier</button>
+  </nav>
+  <button id="motion" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
+  <div id="legend"><strong id="name"></strong><div id="tones"></div></div>
+  <span class="hint">↔ &nbsp; Drag to shift phase</span>
+</section>
+<aside>
+  <div class="row"><h2>Sound controls</h2><button id="reset">↺ &nbsp;Reset</button></div>
+  <h3>Interval</h3>
+  <div id="ratios"></div>
+  <div id="sliders"></div>
+  <div id="player">
+    <button id="play">▶ &nbsp; Play sound</button>
+    <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M3 9h4l5-4v14l-5-4H3z M15 9q3 3 0 6 M18 6q6 6 0 12"/>
+    </svg>
+    <input id="volume" aria-label="Volume" type="range" value="35">
+  </div>
+  <small role="alert"></small>
+</aside>
+<section id="scope">
+  <div class="row"><h2>Waveform</h2><button id="draw">✎ &nbsp; Draw wave</button></div>
+  <canvas id="wave" aria-label="One period of the sound"></canvas>
+  <div id="editor" hidden>
+    <label>Harmonics <input type="range" min="1" max="32" value="8" id="count"><output id="n"></output></label>
+    <button id="clear">Clear</button>
+  </div>
+  <p id="guide"></p>
+</section>
+</main>
+<dialog><div class="row"><h2>harmonics.plato</h2><button id="close">Close ×</button></div>
+<p>The Plato compiler generates TypeScript for these functions. Your browser runs the same code to trace the curves and fill the audio buffer.</p><pre></pre></dialog>
+<script src="harmonics.g.js"></script>
+<script src="signal.js"></script>
+<script src="app.js"></script>
+</html>

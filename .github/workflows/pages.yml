@@ -71,6 +71,8 @@ jobs:
         run: |
           mkdir -p _site/rust/src
           cp demos/site/index.html _site/
+          node --test demos/harmonic-universe/test.cjs
+          cp -r demos/harmonic-universe _site/
           cp -r tools/reference-reader/dist/. _site/reference/
           cp -r demos/typescript/geometry-samples/dist/. _site/typescript/
           cp -r demos/typescript/sdf/dist/. _site/sdf/

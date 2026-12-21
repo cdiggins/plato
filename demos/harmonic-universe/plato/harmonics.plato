@@ -1,0 +1,32 @@
+type Number {}
+type Integer {}
+type Boolean {}
+type String {}
+type Character {}
+type Angle { Radians: Number; }
+library Intrinsics
+{
+    Add(x: Number, y: Number): Number;
+    Subtract(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Sin(x: Angle): Number;
+    Cos(x: Angle): Number;
+}
+library Harmonics
+{
+    Voice(theta: Number, ratio: Number, phase: Number): Number
+        => Angle(theta * ratio + phase).Sin;
+
+    Partial(theta: Number, a: Number, b: Number): Number
+        => a * Angle(theta).Cos + b * Angle(theta).Sin;
+
+    Mix(x: Number, y: Number, balance: Number): Number
+        => x * (1.0 - balance) + y * balance;
+
+    // Project a torus knot after tilting it about the horizontal axis.
+    KnotRadius(wave: Number): Number
+        => 0.64 + 0.28 * wave;
+
+    KnotHeight(y: Number, depth: Number, tilt: Number): Number
+        => y * Angle(tilt).Cos + 0.4 * depth * Angle(tilt).Sin;
+}

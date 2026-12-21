@@ -1,0 +1,72 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#72f4d1;--edge:#292c3d;--dim:#a0a6bd}
+body{margin:0 auto;width:min(1400px,94%);background:#090a10;color:#f4f5ff;font:15px system-ui,sans-serif}
+header,.row,#player,label,#editor:not([hidden]){display:flex;align-items:center;gap:14px}
+header{height:86px}
+#logo{width:38px;color:var(--mint)}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-.8px;font-weight:600}
+.brand,h3,#tones,output,.hint{font:12px monospace;letter-spacing:.6px;color:var(--dim)}
+.brand{border-left:1px solid var(--edge);padding:4px 14px;letter-spacing:2px}
+button{font:500 14px system-ui;color:#c0c5d9;background:transparent;border:1px solid transparent;border-radius:9px;padding:9px 14px;cursor:pointer}
+button:hover{color:white;background:#252738}
+#code,#draw,#close,#motion,#clear{margin-left:auto;border-color:#36394c;background:#171925}
+#code:hover,#draw:hover,#motion:hover,#clear:hover,#close:hover{border-color:var(--mint)}
+main{display:grid;grid-template-columns:1fr 348px;gap:18px;padding-bottom:24px}
+section,aside,dialog{background:#11131e;border:1px solid var(--edge);border-radius:18px;min-width:0}
+#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#171635 0%,#0a0c19 72%);min-height:clamp(510px,62vh,860px)}
+canvas{display:block;width:100%}
+#plot{position:absolute;height:100%;cursor:ew-resize;touch-action:pan-y}
+nav,#motion,#legend,.hint{position:absolute}
+nav{top:20px;left:20px;background:#10111de6;border:1px solid var(--edge);border-radius:11px;padding:4px}
+nav button{padding:7px 11px;font-size:13px}
+nav [aria-pressed=true]{background:#2a2c40;color:white}
+#motion{top:20px;right:20px;width:41px;height:41px;padding:0}
+#legend{left:26px;bottom:22px}
+strong{font-size:20px;font-weight:550}
+#tones{margin-top:7px;color:var(--mint)}
+.hint{right:24px;bottom:25px}
+aside,#scope,dialog{padding:24px}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+h2{font-size:18px;letter-spacing:-.35px;font-weight:600}
+.row{justify-content:space-between}
+#reset{padding:3px;color:var(--dim)}
+h3{text-transform:uppercase;letter-spacing:1.6px;margin-bottom:-10px}
+#ratios{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#ratios button{background:#1a1c2a;border-color:#2c3042;padding:8px 0;font-size:12px}
+#ratios b{display:block;font:16px monospace;color:white;margin-bottom:4px}
+#ratios button:hover,#ratios [aria-pressed=true]{background:#15302f;border-color:#53c8ae}
+#ratios [aria-pressed=true] b,#ratios [aria-pressed=true],output{color:var(--mint)}
+label{justify-content:space-between;flex-wrap:wrap;font-size:14px;gap:10px}
+#sliders{display:grid;gap:21px}
+input{appearance:none;margin:0;height:6px;width:100%;background:linear-gradient(90deg,var(--mint) var(--level),#34374c var(--level));border-radius:8px;cursor:pointer}
+input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--mint);border-radius:50%}
+input::-moz-range-thumb{background:var(--mint);border:0}
+#player{border-top:1px solid var(--edge);padding-top:20px;gap:10px}
+#play{background:var(--mint);color:#08241f;font-weight:650;flex:1;height:46px}
+#play:hover{background:#a4ffe6}
+#volume{width:27%}
+small:empty{display:none}
+#scope{grid-column:1/-1;padding:17px 24px}
+#wave{height:108px;margin:10px 0}
+#editor{margin:12px 0}
+#count{width:140px}
+p{font-size:13px;color:var(--dim);line-height:1.6}
+dialog{width:min(640px,95%);max-height:85vh}
+dialog::backdrop{background:#03040bbf}
+dialog p{margin:16px 0}
+pre{color:var(--mint);overflow:auto;line-height:1.6}
+@media(max-width:900px){
+main{grid-template-columns:1fr}
+#stage{min-height:clamp(370px,88vw,580px)}
+#sliders{grid-template-columns:1fr 1fr}
+.hint,.brand{display:none}
+}
+@media(max-width:550px){
+header{gap:7px;height:68px}h1{font-size:17px}#logo{width:27px}
+button,#code{font-size:12px;padding:8px}
+nav{left:10px;top:12px}nav button{padding:5px 4px;font-size:11px}
+#motion{right:10px;top:12px;width:35px;height:37px}
+#legend{bottom:12px;left:16px}strong{font-size:16px}
+aside,#scope{padding:16px}#sliders{grid-template-columns:1fr}
+}
