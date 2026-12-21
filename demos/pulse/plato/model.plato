@@ -1,0 +1,60 @@
+library PulseModel
+{
+    // Keys 1..6 navigate, 7 pauses, 8 resets, 9 toggles guides,
+    // 10..13 adjust parameters, 14..16 recall presets, 17..18 change tempo, 20..83 are pads.
+    PresetUI(k: Integer, p: Integer): Number
+        => k == 19 ? 0.5 : k == 10 ? (p == 15 ? 0.35 : p == 16 ? 0.92 : 0.68)
+         : k == 11 ? (p == 15 ? 0.18 : p == 16 ? 0.79 : 0.42)
+         : k == 12 ? (p == 15 ? 0.15 : p == 16 ? 0.85 : 0.38)
+         : k == 13 ? (p == 15 ? 0.65 : p == 16 ? 0.25 : 0.52)
+         : k == 9 || (k >= 20 && (k * 17 % 11) < 4) ? 1.0 : 0.0;
+
+    InitialUI(k: Integer): Channel
+        => Channel(k.PresetUI(14), k.PresetUI(14), 0.0, 0.0);
+
+    OpenUI(page: Integer): PanelState
+        => PanelState(page, 0.0, 0, 0, MapRange(84, k => k.InitialUI));
+
+    ChaseUI(v: Number, target: Number, dt: Number): Number
+        => v + (target - v) * (1.0 - (-18.0 * dt).Exp);
+
+    AdvanceUI(c: Channel, k: Integer, hot: Integer, held: Integer, action: Integer, drag: Number, dt: Number): Channel
+    {
+        var reset = action == 8;
+        var value = reset ? k.PresetUI(14)
+            : k == 19 && action == 17 ? (c.Target - 0.05).Max(0.0)
+            : k == 19 && action == 18 ? (c.Target + 0.05).Min(1.0)
+            : action >= 14 && action <= 16 && k >= 10 && k <= 13 ? k.PresetUI(action)
+            : k != action ? c.Target
+            : k >= 10 && k <= 13 ? drag
+            : k == 7 || k == 9 || k >= 20 ? 1.0 - c.Target : c.Target;
+        return Channel(value, c.Level.ChaseUI(value, dt),
+            c.Hover.ChaseUI(hot == k ? 1.0 : 0.0, dt),
+            c.Press.ChaseUI(held == k ? 1.0 : 0.0, dt));
+    }
+
+    PickUI(m: Mark, prev: Mark, x: Number, y: Number): Mark
+        => m.Key > 0 && m.Bounds.InsideUI(x, y) ? m : prev;
+
+    // Phase 0 moves or ticks, 1 captures, 2 releases, 3 cancels.
+    // Materialize the new channels so lazy arrays never retain prior frames.
+    StepUI(s: PanelState, view: Layer, x: Number, y: Number, phase: Integer, dt: Number): PanelState
+    {
+        var blank = Mark(Region(0.0, 0.0, 1.0, 1.0), 0, 0, 0.0, 0.0, "", 0, 0);
+        var hit = view.Items.Reduce(blank, (prev, m) => m.PickUI(prev, x, y));
+        var hot = phase == 3 ? 0 : hit.Key;
+        var held = phase == 1 ? hot : phase >= 2 ? 0 : s.Held;
+        var active = phase == 1 ? held : s.Held;
+        var sliding = active >= 10 && active <= 13 && phase != 3;
+        var action = sliding ? active : phase == 2 && hot == s.Held ? hot : 0;
+        var track = sliding ? view.Items.Reduce(blank, (prev, m) => m.Key == active ? m : prev) : blank;
+        var drag = ((x - track.Bounds.X) / track.Bounds.W).Max(0.0).Min(1.0);
+        var page = action >= 1 && action <= 6 ? action : s.Page;
+        var speed = page == 2 ? 0.5 + s.Slots[19].Level : 0.25 + s.Slots[12].Level * 3.0;
+        var time = action == 8 ? 0.0
+            : s.Clock + dt * speed * (1.0 - s.Slots[7].Target);
+        var slots = MapRange(84, k => s.Slots[k].AdvanceUI(k, hot, held, action, drag, dt));
+        return PanelState(page, time, held, hot, slots.FlatMap(c => MapRange(1, i => c)));
+    }
+}
+

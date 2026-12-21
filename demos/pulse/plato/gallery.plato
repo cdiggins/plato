@@ -1,0 +1,73 @@
+library PulseGallery
+{
+    TabName(i: Integer): String
+        => i == 1 ? "Waves" : i == 2 ? "Sequencer" : i == 3 ? "Levels"
+         : i == 4 ? "Orbits" : i == 5 ? "Ripple" : "Pendulums";
+
+    HeadingUI(i: Integer): String
+        => i == 1 ? "Wave interference" : i == 2 ? "Step sequencer" : i == 3 ? "Level meters"
+         : i == 4 ? "Orbital trails" : i == 5 ? "Ripple field" : "Pendulum array";
+
+    ParamUI(page: Integer, i: Integer): String
+        => page == 2 ? (i == 0 ? "Kick" : i == 1 ? "Snare" : i == 2 ? "Hi-hat" : "Clap")
+         : i == 2 ? "Speed"
+         : page == 4 ? (i == 0 ? "Radius" : i == 1 ? "Trail length" : "Spread")
+         : page == 5 ? (i == 0 ? "Dot size" : i == 1 ? "Frequency" : "Skew")
+         : i == 0 ? "Amplitude" : i == 1 ? "Frequency" : page == 3 ? "Baseline" : "Phase";
+
+    GuideUI(i: Integer, grid: Number): Mark
+        => (i < 21 ? Region(80.0 + i.ToNumber * 35.0, 205.0, 80.0 + i.ToNumber * 35.0, 555.0)
+            : Region(80.0, 205.0 + (i - 21).ToNumber * 35.0, 780.0, 205.0 + (i - 21).ToNumber * 35.0))
+            .StrokeUI(1.0, 12176351, grid * (i == 26 ? 0.28 : 0.1));
+
+    TopUI(s: PanelState): Layer
+        => StackUI(MapRange(5, i => Region(42.0 + i.ToNumber * 8.0, 55.0 - (i.ToNumber * 1.4).Sin.Abs * 12.0,
+            5.0, 10.0 + (i.ToNumber * 1.4).Sin.Abs * 24.0).BoxUI(3.0, 11839231)))
+            .Over(LabelUI(94.0, 58.0, 31.0, 16777215, "Pulse"))
+            .Over(LabelUI(196.0, 61.0, 14.0, 10924493, "PLATO UI"))
+            .Over(StackUI(MapRange(6, i => s.Choice(Region(334.0, 38.0, 826.0, 44.0)
+                .Cell(i, 6, 8.0), i + 1, (i + 1).TabName, s.Page == i + 1))));
+
+    InspectorUI(s: PanelState): Layer
+        => Region(840.0, 118.0, 320.0, 552.0).BoxUI(21.0, 1842986)
+            .Over(LabelUI(870.0, 162.0, 22.0, 16777215, "Parameters"))
+            .Over(Region(870.0, 194.0, 260.0, 1.0).BoxUI(0.0, 3817036))
+            .Over(StackUI(MapRange(4, i => s.Fader(Region(872.0, 225.0, 256.0, 340.0)
+                .RowAt(i, 4, 0.0), i + 10, s.Page.ParamUI(i), i.TintUI))))
+            .Over(Region(870.0, 569.0, 260.0, 1.0).BoxUI(0.0, 3817036))
+            .Over(LabelUI(870.0, 619.0, 17.0, 14672885, "Show grid"))
+            .Over(s.SwitchUI(Region(1074.0, 604.0, 56.0, 30.0), 9));
+
+    TempoUI(s: PanelState): Layer
+        => LabelUI(383.0, 162.0, 14.0, 10924493, "BPM")
+            .Over(s.Choice(Region(430.0, 144.0, 38.0, 36.0), 17, "−", false))
+            .Over(Region(470.0, 144.0, 52.0, 36.0)
+                .Readout((60.5 + s.Slots[19].Target * 120.0).ToInteger, 16777215))
+            .Over(s.Choice(Region(524.0, 144.0, 38.0, 36.0), 18, "+", false));
+
+    ViewUI(s: PanelState): Layer
+    {
+        var paused = s.Slots[7].Target > 0.5;
+        var grid = s.Slots[9].Level;
+        return s.TopUI
+            .Over(Region(40.0, 118.0, 780.0, 552.0).BoxUI(21.0, 1448740))
+            .Over(LabelUI(78.0, 162.0, 23.0, 16777215, s.Page.HeadingUI))
+            .Over(DotUI(690.0, 162.0, 5.0, paused ? 16754578 : 7664614))
+            .Over(LabelUI(705.0, 162.0, 13.0, paused ? 16754578 : 7664614, paused ? "PAUSED" : "LIVE"))
+            .Over(Layer(MapRange(32, i => i.GuideUI(grid))))
+            .Over(s.Exhibit)
+            .Over(s.Page == 2 ? s.TempoUI : Layer(MapRange(0, i => i.GuideUI(grid))))
+            .Over(s.Choice(Region(78.0, 592.0, 106.0, 44.0), 7, paused ? "Play" : "Pause", true))
+            .Over(s.Choice(Region(194.0, 592.0, 100.0, 44.0), 8, "Reset", false))
+            .Over(LabelUI(399.0, 614.0, 14.0, 10924493, "Presets"))
+            .Over(StackUI(MapRange(3, i => s.Choice(Region(466.0, 592.0, 316.0, 44.0)
+                .Cell(i, 3, 8.0), i + 14, i == 0 ? "Flow" : i == 1 ? "Drift" : "Surge", false))))
+            .Over(s.InspectorUI)
+            .Over(LabelUI(42.0, 710.0, 15.0, 10924493, s.Page == 2
+                ? "Tap pads to edit the visual rhythm. Each row has its own intensity."
+                : "Drag the sliders or try a preset. Pause to explore a single frame."))
+            .Over(LabelUI(1023.0, 710.0, 14.0, 10924493, "Motion studies"));
+    }
+}
+
+

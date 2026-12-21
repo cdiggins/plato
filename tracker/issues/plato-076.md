@@ -2,14 +2,14 @@
 id: plato-076
 title: Port Gratify to Plato (feasibility: kernel vs framework)
 type: idea
-status: idea
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-07-19
-closed:
+closed: 2026-12-20
 links: [submodules/gratify, submodules/gratify/src/gratify/part.ts, submodules/Plato/plato-src/fields.plato, submodules/Plato/docs/plato-overview.md, submodules/Plato/docs/affine-types.md, submodules/Plato/Plato.TypeScriptWriter, tracker/issues/studio-074.md, docs/peacockv2-guide.md]
 ---
 
@@ -201,3 +201,10 @@ Practical shape: Plato authors facet *functions*; each host binds them into a
 part with a few lines of builder glue (or generated bindings). "Write `Select`
 once in Plato" needs render-as-data + the structure spike + plato-077; a
 style/motion/layout/effects library needs none of those.
+
+## Done means
+
+Browser feasibility slice for the Gratify idea. Integration into other hosts remains separate.
+
+- [x] Compose reusable controls, transitions and interactive examples in Plato.
+- [x] Render the generated program on a WebGPU canvas and verify browser interaction.

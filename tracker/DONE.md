@@ -6,6 +6,7 @@ Migrated from studio tracker 2026-07-31.
 - 2026-12-20 — [stdlib-592](issues/stdlib-592.md) — Build quoted JSON strings and exact decimal integers without repeated concatenation — done (db2dd3b1)
 - 2026-12-20 — [stdlib-591](issues/stdlib-591.md) — Carry typed diagnostics through generic results and explicit matches — done (325da513)
 - 2026-12-20 — [compiler-593](issues/compiler-593.md) — Emit generic sum construction and typed equality in CPU C++ — done (81a2aa7a)
+- 2026-12-20 — [plato-076](issues/plato-076.md) — Port Gratify to Plato (feasibility: kernel vs framework) — done (c2584d31)
 - 2026-12-20 — [stdlib-589](issues/stdlib-589.md) — Classify ASCII and validate UTF-8 source bytes without changing String — done (50fc6661)
 - 2026-12-20 — [compiler-588](issues/compiler-588.md) — Report duplicate cases in matched sums without throwing — done (afa50525)
 - 2026-12-20 — [compiler-583](issues/compiler-583.md) — Diagnose unsupported foreach or lower and test actual collection iteration — done (d6a91ad0)

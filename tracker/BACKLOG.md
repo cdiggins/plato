@@ -141,7 +141,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-587](issues/compiler-587.md) | Repair legacy standard library compilation for portable C++ and CUDA | bug | ? | M | ? | compiler | idea |  |
 | [compiler-594](issues/compiler-594.md) | Ground payload types when rebuilding generic results inside match arms | bug | ? | M | ? | compiler | idea |  |
 | [compiler-595](issues/compiler-595.md) | Resolve inferred local result values as match subjects | bug | ? | M | ? | compiler | idea |  |
-| [plato-076](issues/plato-076.md) | Port Gratify to Plato (feasibility: kernel vs framework) | idea | ? | ? | ? | plato | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
