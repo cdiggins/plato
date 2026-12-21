@@ -10,13 +10,13 @@ library CoreAdapterLaws
         => CoreAdapterRejects("library A { F(): Integer => 3 + ; }")
             && CoreAdapterRejects("library A {} library B {}")
             && CoreAdapterRejects("type P { X: Integer; }")
-            && CoreAdapterRejects("library A { F(): Integer { return 0; } }")
-            && CoreAdapterRejects("library A { F(x: Integer, y: Integer): Integer => x; }")
+            && CoreAdapterRejects("library A { F(): Integer { return; } }")
+            && CoreAdapterRejects("library A { F(x: Integer, y: Integer[]): Integer => x; }")
             && CoreAdapterRejects("library A { F(x: Number): Integer => 1; }");
 
     Law_CoreAdapterExpressions(): Boolean
         => CoreAdapterRejects("library A { F(): Integer => 5 / 3; }")
-            && CoreAdapterRejects("library A { F(): Integer => F(1, 2); }")
+            && CoreAdapterRejects("library A { F(): Integer => F(1).X; }")
             && CoreAdapterRejects("library A { F(): Integer => F()(); }")
             && CoreAdapterRejects("library A { F(): Integer => (1, 2); }")
             && CoreAdapterRejects("library A { F(): Integer => 0x1; }")
@@ -42,9 +42,9 @@ library CoreAdapterLaws
             Err(problem) => false;
             Ok(input) => input.Source.Functions.Count == 2
                 && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermLessEqual(0, 1)
-                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermInvoke("G")
+                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermCall("G", [0].Take(0))
                 && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermMultiply(6, 7)
-                && input.Source.Functions.At(0).Nodes.At(11) == CoreTerm.TermCall("F", 10)
+                && input.Source.Functions.At(0).Nodes.At(11) == CoreTerm.TermCall("F", [10])
                 && input.Source.Functions.At(0).Nodes.At(12) == CoreTerm.TermChoose(2, 3, 11)
                 && input.Source.Functions.At(0).Root == 12;
         };
@@ -55,7 +55,7 @@ library CoreAdapterLaws
         var text = "library A { F(b: Boolean): Boolean => b ? false : true; }";
         return match (CoreAdapt(text.ToBytes.ParseSource)) {
             Err(problem) => false;
-            Ok(input) => input.Source.Functions.At(0).ParameterType == CoreType.CoreBoolean
+            Ok(input) => input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreBoolean
                 && input.Source.Functions.At(0).ResultType == CoreType.CoreBoolean
                 && input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermBoolean(false)
                 && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermBoolean(true);

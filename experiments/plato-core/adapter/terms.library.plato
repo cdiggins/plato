@@ -2,15 +2,40 @@ library CoreSyntaxTerms
 {
     CoreTokenSpan(token: SyntaxToken): CoreSpan => CoreSpan(token.Start, token.End);
 
-    // Names on direct calls and digits under a minus belong to their parent.
+    // Call and assignment targets and digits under a minus belong to their parent.
     CoreConsumedByParent(tree: SyntaxTree, i: Integer): Boolean
     {
         var node = tree.Nodes.At(i);
         if (node.Kind == "Name")
-            return tree.Tokens.At(node.Anchor + 1).Text == "(";
+            return tree.Tokens.At(node.Anchor + 1).Text == "(" || tree.Tokens.At(node.Anchor + 1).Text == "=";
         if (node.Kind != "Literal") return false;
         var next = tree.Nodes.At(i + 1);
         return next.Kind == "Prefix" && tree.Tokens.At(next.Anchor).Text == "-";
+    }
+
+    // Jump over complete argument subtrees, then fill slots from right to left.
+    CoreReadCall(tree: SyntaxTree, i: Integer, ids: Buffer<Integer>, begin: Integer): Result<CoreTerm, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var target = tree.Nodes.At(node.First);
+        if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
+            return Result.Err(SyntaxProblem("direct call", "call", node.Start, node.End));
+        var count = 0;
+        var j = i - 1;
+        while (j > node.First)
+        {
+            count = count + 1;
+            j = tree.Nodes.At(j).First - 1;
+        }
+        var inputs = new Buffer<Integer>(count);
+        j = i - 1;
+        while (j > node.First)
+        {
+            count = count - 1;
+            inputs = inputs.Set(count, ids.At(j - begin));
+            j = tree.Nodes.At(j).First - 1;
+        }
+        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(target.Anchor).Text, inputs.Freeze()));
     }
 
     // Child IDs are supplied rightmost first, in reverse postorder.
@@ -38,18 +63,6 @@ library CoreSyntaxTerms
         }
         if (node.Kind == "Conditional")
             return Result.Ok(CoreTerm.TermChoose(first, previous, last));
-        if (node.Kind == "Call")
-        {
-            var target = tree.Nodes.At(node.First);
-            var name = tree.Tokens.At(target.Anchor).Text;
-            if (target.Kind == "Name" && target.Anchor + 1 == node.Anchor)
-            {
-                if (i == node.First + 1) return Result.Ok(CoreTerm.TermInvoke(name));
-                if (tree.Nodes.At(i - 1).First == node.First + 1)
-                    return Result.Ok(CoreTerm.TermCall(name, last));
-            }
-            return Result.Err(SyntaxProblem("direct call with at most one argument", "call", node.Start, node.End));
-        }
         return Result.Err(SyntaxProblem("core expression", node.Kind, node.Start, node.End));
     }
 }

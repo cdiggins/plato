@@ -61,25 +61,30 @@ dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation experimen
 
 ## Supported source
 
-Write a single library with expression-bodied functions, each with zero or
-one parameter and explicit `Integer` or `Boolean` types. Use signed decimal
+Write a single library with explicit `Integer` or `Boolean` parameters and
+results. Calls select an overload by name and ordered parameter types.
+Use signed decimal
 32-bit literals, Boolean literals, grouping, direct calls, `+`, `-`, `*`,
 `<=` and `condition ? yes : no`. Unary minus applies to decimal literals.
 Only the selected branch runs. Both arms must have the same type.
 
 The adapter builds [named declarations](bind/source.plato) and a separate
 span table keyed by declaration and node position for diagnostics.
-A diagnostic at node `-1` applies to the declaration. An empty parameter name
-means no argument. The binder uses case-sensitive linear lookup for small programs.
+A diagnostic at node `-1` applies to the declaration. The binder uses
+case-sensitive linear lookup for small programs.
 It returns the first problem, including in unreachable nodes.
 
 Use the `cpu64i32` profile for matching signed 32-bit arithmetic. Boolean
 function boundaries use C++ `bool`. The evaluator represents false and true
-as 0 and 1. Overloading, local statements and generic functions are outside
-this subset.
+as 0 and 1. A function body can be an expression or a block ending in a
+single return. Declare locals with `var` at function scope and reassign them
+without changing type. Parameters are read-only. Braced `while` loops may
+nest. The evaluator limits loop back edges per invocation through
+`CoreEvaluateLimited`. The native program has no loop limit.
 
 Function IDs follow declaration order. Child expressions precede parents in
-each function's local table. Both consumers rely on these invariants. Both
+each function's local table. Paired loop markers surround their body and
+stores update local slots in program order. Both consumers rely on these invariants. Both
 recompute shared expressions on demand. The evaluator counts the entry against
 the call budget. Native code uses the host stack without that budget. Use
 small trusted examples, since neither execution path limits total work or

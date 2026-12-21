@@ -1,0 +1,50 @@
+library CoreOverloadLaws
+{
+    // Pick by ordered parameter types, even for a forward call to a later candidate.
+    Law_CoreBindOverloads(): Boolean
+    {
+        var a = CoreParameter("i", CoreType.CoreInteger);
+        var b = CoreParameter("b", CoreType.CoreBoolean);
+        var caller = CoreDeclaration("main", CoreNoBindParameters(), CoreType.CoreBoolean, [
+            CoreTerm.TermLiteral(1),
+            CoreTerm.TermBoolean(false),
+            CoreTerm.TermCall("pick", [1, 0])
+        ], 2);
+        var body = [CoreTerm.TermName("b")];
+        var first = CoreDeclaration("pick", [a, b], CoreType.CoreBoolean, body, 0);
+        var second = CoreDeclaration("pick", [b, a], CoreType.CoreBoolean, body, 0);
+        var last = CoreDeclaration("pick", [b], CoreType.CoreBoolean, body, 0);
+        return match (CoreBind(CoreSource([caller, first, second, last]))) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CoreCall(CoreFunctionId(2), [CoreExprId(1), CoreExprId(0)])
+                && program.Functions[1].Nodes[0] == CoreExpr.CoreArg(1)
+                && program.Functions[2].Nodes[0] == CoreExpr.CoreArg(0);
+        };
+    }
+
+    Law_CoreBindDuplicateSignatures(): Boolean
+    {
+        var a = CoreParameter("i", CoreType.CoreInteger);
+        var b = CoreParameter("j", CoreType.CoreInteger);
+        var first = CoreDeclaration("pick", [a], CoreType.CoreInteger, [CoreTerm.TermName("i")], 0);
+        var second = CoreDeclaration("pick", [b], CoreType.CoreBoolean, [CoreTerm.TermBoolean(true)], 0);
+        var repeated = CoreDeclaration("pick", [a, a], CoreType.CoreInteger, [CoreTerm.TermName("i")], 0);
+        return CoreBindRejects(CoreSource([first, second]), 1, -1, CoreProblem.DuplicateFunction)
+            && CoreBindRejects(CoreSource([repeated]), 0, -1, CoreProblem.DuplicateVariable);
+    }
+
+    Law_CoreBindBadOverload(): Boolean
+    {
+        var a = CoreParameter("i", CoreType.CoreInteger);
+        var b = CoreParameter("b", CoreType.CoreBoolean);
+        var body = [CoreTerm.TermName("i")];
+        var binary = CoreDeclaration("pick", [a, b], CoreType.CoreInteger, body, 0);
+        var unary = CoreDeclaration("pick", [a], CoreType.CoreInteger, body, 0);
+        var wrong = CoreDeclaration("test", [a], CoreType.CoreInteger, [
+            CoreTerm.TermName("i"), CoreTerm.TermCall("pick", [0, 0])], 1);
+        var invalid = CoreDeclaration("test", [a], CoreType.CoreInteger, [
+            CoreTerm.TermName("i"), CoreTerm.TermCall("pick", [0, 1])], 1);
+        return CoreBindRejects(CoreSource([wrong, binary, unary]), 0, 1, CoreProblem.WrongArgumentType)
+            && CoreBindRejects(CoreSource([invalid, binary]), 0, 1, CoreProblem.InvalidChild);
+    }
+}

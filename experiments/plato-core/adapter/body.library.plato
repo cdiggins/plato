@@ -1,0 +1,113 @@
+library CoreBodies
+{
+    // A While node follows its body. Mark its condition so the forward walk can
+    // insert the opening control term immediately before the first body term.
+    CoreLoops(tree: SyntaxTree, begin: Integer, end: Integer): Result<Array<Integer>, SyntaxProblem>
+    {
+        var ns = tree.Nodes;
+        var owners = new Buffer<Integer>(end - begin);
+        var i = begin;
+        while (i < end)
+        {
+            var node = ns.At(i);
+            if (node.Kind == "While")
+            {
+                var body = ns.At(i - 1);
+                if (body.Kind != "Block")
+                    return Result.Err(SyntaxProblem("braced loop body", body.Kind, body.Start, body.End));
+                owners = owners.Set(body.First - 1 - begin, i);
+            }
+            i = i + 1;
+        }
+        return Result.Ok(owners.Freeze());
+    }
+
+    // The root expression is either the arrow body or the final return value.
+    CoreAdaptBody(tree: SyntaxTree, body: Integer): Result<CoreBody, SyntaxProblem>
+    {
+        var ns = tree.Nodes;
+        var ts = tree.Tokens;
+        var begin = ns.At(body).First;
+        var end = body + 1;
+        if (ns.At(body).Kind == "Block")
+        {
+            var block = ns.At(body);
+            if (body == begin || ns.At(body - 1).Kind != "Return" || ns.At(body - 1).First == body - 1)
+                return Result.Err(SyntaxProblem("final return value", "block", block.Start, block.End));
+            end = body - 1;
+        }
+        var loops = CoreLoops(tree, begin, end);
+        var problem = loops.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected != "") return Result.Err(problem);
+        var owners = loops.ValueOr([0].Take(0));
+        var ids = new Buffer<Integer>(end - begin);
+        var terms = new List<CoreTerm>();
+        var spans = new List<CoreSpan>();
+        var i = begin;
+        while (i < end)
+        {
+            var node = ns.At(i);
+            var token = ts.At(node.Anchor);
+            // Each child's First points just past its preceding sibling.
+            var a = i - 1;
+            var b = a < node.First ? -1 : ns.At(a).First - 1;
+            var c = b < node.First ? -1 : ns.At(b).First - 1;
+            var last = a < node.First ? -1 : ids.At(a - begin);
+            if (node.Kind == "Group")
+            {
+                if (b >= node.First)
+                    return Result.Err(SyntaxProblem("single expression", "tuple", node.Start, node.End));
+                ids = ids.Set(i - begin, last);
+            }
+            else if (node.Kind == "Block" && ns.At(i + 1).Kind == "While")
+                ids = ids.Set(i - begin, -1);
+            else if (node.Kind == "While")
+            {
+                var start = ids.At(i - begin);
+                var condition = ids.At(b - begin);
+                terms = terms.Set(start, CoreTerm.TermWhile(condition, terms.Count));
+                terms = terms.Add(CoreTerm.TermEnd(start));
+                spans = spans.Add(token.CoreTokenSpan);
+            }
+            else if (node.Kind == "Local" || node.Kind == "Statement")
+            {
+                var name = node.Kind == "Local" ? ts.At(node.Anchor + 1) : token;
+                if (node.Kind == "Statement" && ns.At(a).Kind != "Assign")
+                    return Result.Err(SyntaxProblem("assignment", ns.At(a).Kind, node.Start, node.End));
+                terms = terms.Add(node.Kind == "Local" ? CoreTerm.TermLet(name.Text, last) : CoreTerm.TermSet(name.Text, last));
+                spans = spans.Add(name.CoreTokenSpan);
+            }
+            else if (node.Kind == "Assign")
+            {
+                if (ns.At(i + 1).Kind != "Statement" || b != node.First || ns.At(b).Kind != "Name"
+                    || ns.At(b).Anchor + 1 != node.Anchor)
+                    return Result.Err(SyntaxProblem("simple assignment statement", "assignment", node.Start, node.End));
+                ids = ids.Set(i - begin, last);
+            }
+            else if (CoreConsumedByParent(tree, i))
+                ids = ids.Set(i - begin, -1);
+            else
+            {
+                var previous = b < node.First ? -1 : ids.At(b - begin);
+                var first = c < node.First ? -1 : ids.At(c - begin);
+                var term = node.Kind == "Call" ? CoreReadCall(tree, i, ids, begin)
+                    : CoreAdaptTerm(tree, i, last, previous, first);
+                var error = term.ErrorOr(SyntaxProblem("", "", 0, 0));
+                if (error.Expected != "") return Result.Err(error);
+                ids = ids.Set(i - begin, terms.Count);
+                terms = terms.Add(term.ValueOr(CoreTerm.TermLiteral(0)));
+                var anchor = node.Kind == "Call" ? ns.At(node.First).Anchor : node.Anchor;
+                spans = spans.Add(ts.At(anchor).CoreTokenSpan);
+            }
+            var owner = owners.At(i - begin);
+            if (owner > 0)
+            {
+                ids = ids.Set(owner - begin, terms.Count);
+                terms = terms.Add(CoreTerm.TermWhile(ids.At(i - begin), -1));
+                spans = spans.Add(ts.At(ns.At(owner).Anchor).CoreTokenSpan);
+            }
+            i = i + 1;
+        }
+        return Result.Ok(CoreBody(terms.Freeze(), spans.Freeze(), ids.At(end - 1 - begin)));
+    }
+}

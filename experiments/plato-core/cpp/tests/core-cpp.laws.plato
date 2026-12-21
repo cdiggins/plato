@@ -1,43 +1,47 @@
 library CoreCppLaws
 {
     Law_CoreCppArity(): Boolean
-        => CoreCppSignature(12, CoreType.CoreInteger, CoreType.CoreInteger) == "std::int32_t CoreFn12(std::int32_t x)"
-        && CoreCppSignature(0, CoreType.CoreAbsent, CoreType.CoreInteger) == "std::int32_t CoreFn0()"
-        && CoreCppExpression(CoreExpr.CoreCall1(CoreFunctionId(12), CoreExprId(2))) == "CoreFn12(n2())"
-        && CoreCppExpression(CoreExpr.CoreCall0(CoreFunctionId(0))) == "CoreFn0()";
+    {
+        var args = [CoreType.CoreBoolean, CoreType.CoreInteger];
+        var ids = [CoreExprId(2), CoreExprId(0)];
+        return CoreCppSignature(12, args, CoreType.CoreInteger) == "std::int32_t CoreFn12(bool x0, std::int32_t x1)"
+            && CoreCppSignature(0, args.Take(0), CoreType.CoreBoolean) == "bool CoreFn0()"
+            && CoreCppCall(CoreFunctionId(12), ids) == "CoreFn12(n2(), n0())"
+            && CoreCppCall(CoreFunctionId(0), ids.Take(0)) == "CoreFn0()";
+    }
 
-    Law_CoreCppBoolean(): Boolean
-        => CoreCppSignature(1, CoreType.CoreInteger, CoreType.CoreBoolean) == "bool CoreFn1(std::int32_t x)"
-        && CoreCppSignature(2, CoreType.CoreBoolean, CoreType.CoreInteger) == "std::int32_t CoreFn2(bool x)"
-        && CoreCppExpression(CoreExpr.CoreBool(true)) == "true"
-        && CoreCppExpression(CoreExpr.CoreBool(false)) == "false";
+    Law_CoreCppLoop(): Boolean
+        => CoreCppNode(1, CoreExpr.CoreStore(1, CoreExprId(0))) == "std::int32_t v1 = n0();"
+        && CoreCppNode(3, CoreExpr.CoreWhile(CoreExprId(2), 6)) == "while (n2()) {"
+        && CoreCppNode(5, CoreExpr.CoreStore(1, CoreExprId(4))) == "v1 = n4();"
+        && CoreCppNode(6, CoreExpr.CoreEnd(3)) == "}";
 
     Law_CoreCppLazyBranch(): Boolean
-        => CoreCppExpression(CoreExpr.CoreLessEqual(CoreExprId(0), CoreExprId(1))) == "n0() <= n1()"
-        && CoreCppExpression(CoreExpr.CoreChoose(CoreExprId(2), CoreExprId(3), CoreExprId(4)))
-            == "n2() ? n3() : n4()";
+        => CoreCppNode(2, CoreExpr.CoreLessEqual(CoreExprId(0), CoreExprId(1))) == CoreCppValue(2, "n0() <= n1()")
+        && CoreCppNode(5, CoreExpr.CoreChoose(CoreExprId(2), CoreExprId(3), CoreExprId(4)))
+            == CoreCppValue(5, "n2() ? n3() : n4()");
 
     Law_CoreCppWideArithmetic(): Boolean
     {
         var a = CoreExprId(3);
         var b = CoreExprId(1);
-        return CoreCppExpression(CoreExpr.CoreSubtract(a, b)) == "CoreWrap(std::int64_t(n3()) - n1())"
-            && CoreCppExpression(CoreExpr.CoreAdd(a, b)) == "CoreWrap(std::int64_t(n3()) + n1())"
-            && CoreCppExpression(CoreExpr.CoreMultiply(b, a)) == "CoreWrap(std::int64_t(n1()) * n3())"
-            && CoreCppExpression(CoreExpr.CoreInt(-2147483647 - 1)) == "-2147483648";
+        return CoreCppNode(4, CoreExpr.CoreSubtract(a, b)) == CoreCppValue(4, "CoreWrap(std::int64_t(n3()) - n1())")
+            && CoreCppNode(4, CoreExpr.CoreAdd(a, b)) == CoreCppValue(4, "CoreWrap(std::int64_t(n3()) + n1())")
+            && CoreCppNode(4, CoreExpr.CoreMultiply(b, a)) == CoreCppValue(4, "CoreWrap(std::int64_t(n1()) * n3())")
+            && CoreCppNode(0, CoreExpr.CoreInt(-2147483647 - 1)) == CoreCppValue(0, "-2147483648");
     }
 
     // Repeated squaring would duplicate the full expression at every level if expanded inline.
     Law_CoreCppSharedNodes(): Boolean
     {
-        var nodes = new List<CoreExpr>().Add(CoreExpr.CoreArg);
+        var nodes = new List<CoreExpr>().Add(CoreExpr.CoreArg(0));
         var i = 0;
         while (i < 16)
         {
             nodes = nodes.Add(CoreExpr.CoreMultiply(CoreExprId(i), CoreExprId(i)));
             i = i + 1;
         }
-        var fn = CoreFunction(CoreType.CoreInteger, CoreType.CoreInteger, nodes.Freeze(), CoreExprId(i));
+        var fn = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, nodes.Freeze(), CoreExprId(i));
         var source = CoreEmitCpp(CoreProgram([fn]));
         var nl = FromCharacters([10.ToCharacter]);
         var suffix = CoreCppJoin(["CoreWrap(std::int64_t(n15()) * n15()); };", nl, "    return n16();", nl, "}", nl]);

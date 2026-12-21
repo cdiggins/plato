@@ -25,9 +25,31 @@ library CoreCpp
             CoreAbsent => "";
         };
 
-    CoreCppSignature(index: Integer, parameter: CoreType, result: CoreType): String
-        => CoreCppJoin([result.CoreCppType, " CoreFn", index.DecimalText, "(",
-            parameter.CoreCppType, parameter == CoreType.CoreAbsent ? ")" : " x)"]);
+    CoreCppSignature(index: Integer, parameters: Array<CoreType>, result: CoreType): String
+    {
+        var parts = new List<String>().Add(result.CoreCppType).Add(" CoreFn").Add(index.DecimalText).Add("(");
+        var i = 0;
+        while (i < parameters.Count)
+        {
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add(parameters.At(i).CoreCppType).Add(" x").Add(i.DecimalText);
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Add(")").Freeze());
+    }
+
+    CoreCppCall(target: CoreFunctionId, inputs: Array<CoreExprId>): String
+    {
+        var parts = new List<String>().Add("CoreFn").Add(target.Index.DecimalText).Add("(");
+        var i = 0;
+        while (i < inputs.Count)
+        {
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add(inputs.At(i).CoreCppUse);
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Add(")").Freeze());
+    }
 
     CoreCppUse(id: CoreExprId): String
         => CoreCppJoin(["n", id.Index.DecimalText, "()"]);
@@ -36,20 +58,28 @@ library CoreCpp
     CoreCppArithmetic(a: CoreExprId, op: String, b: CoreExprId): String
         => CoreCppJoin(["CoreWrap(std::int64_t(", a.CoreCppUse, ") ", op, " ", b.CoreCppUse, ")"]);
 
-    CoreCppExpression(node: CoreExpr): String
+    // Lambdas read current locals on every use, including each loop condition.
+    CoreCppNode(index: Integer, node: CoreExpr): String
         => match (node) {
-            CoreInt(value) => value.DecimalText;
-            CoreBool(value) => value ? "true" : "false";
-            CoreArg => "x";
-            CoreAdd(a, b) => CoreCppArithmetic(a, "+", b);
-            CoreSubtract(a, b) => CoreCppArithmetic(a, "-", b);
-            CoreMultiply(a, b) => CoreCppArithmetic(a, "*", b);
-            CoreLessEqual(a, b) => CoreCppJoin([a.CoreCppUse, " <= ", b.CoreCppUse]);
-            CoreChoose(condition, yes, no) => CoreCppJoin(
-                [condition.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]);
-            CoreCall0(target) => CoreCppJoin(["CoreFn", target.Index.DecimalText, "()"]);
-            CoreCall1(target, arg) => CoreCppJoin(["CoreFn", target.Index.DecimalText, "(", arg.CoreCppUse, ")"]);
+            CoreStore(slot, input) => CoreCppJoin([slot == index ? "std::int32_t " : "",
+                "v", slot.DecimalText, " = ", input.CoreCppUse, ";"]);
+            CoreWhile(condition, end) => CoreCppJoin(["while (", condition.CoreCppUse, ") {"]);
+            CoreEnd(start) => "}";
+            CoreInt(value) => CoreCppValue(index, value.DecimalText);
+            CoreBool(value) => CoreCppValue(index, value ? "true" : "false");
+            CoreArg(i) => CoreCppValue(index, CoreCppJoin(["x", i.DecimalText]));
+            CoreLocal(slot) => CoreCppValue(index, CoreCppJoin(["v", slot.DecimalText]));
+            CoreAdd(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "+", b));
+            CoreSubtract(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "-", b));
+            CoreMultiply(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "*", b));
+            CoreLessEqual(a, b) => CoreCppValue(index, CoreCppJoin([a.CoreCppUse, " <= ", b.CoreCppUse]));
+            CoreChoose(condition, yes, no) => CoreCppValue(index, CoreCppJoin(
+                [condition.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]));
+            CoreCall(target, inputs) => CoreCppValue(index, CoreCppCall(target, inputs));
         };
+
+    CoreCppValue(index: Integer, body: String): String
+        => CoreCppJoin(["auto n", index.DecimalText, " = [&]() -> std::int32_t { return ", body, "; };"]);
 
     // Input is a validated cpu64i32 program in child-before-parent order.
     // Local lambdas preserve lazy branches and emit each shared node only once.
@@ -64,19 +94,18 @@ library CoreCpp
         while (i < program.Functions.Count)
         {
             var declaration = program.Functions.At(i);
-            parts = parts.Add(CoreCppSignature(i, declaration.ParameterType, declaration.ResultType)).Add(";").Add(nl);
+            parts = parts.Add(CoreCppSignature(i, declaration.ParameterTypes, declaration.ResultType)).Add(";").Add(nl);
             i = i + 1;
         }
         i = 0;
         while (i < program.Functions.Count)
         {
             var fn = program.Functions.At(i);
-            parts = parts.Add(CoreCppSignature(i, fn.ParameterType, fn.ResultType)).Add(" {").Add(nl);
+            parts = parts.Add(CoreCppSignature(i, fn.ParameterTypes, fn.ResultType)).Add(" {").Add(nl);
             var j = 0;
             while (j < fn.Nodes.Count)
             {
-                parts = parts.Add("    auto n").Add(j.DecimalText).Add(" = [&]() -> std::int32_t { return ");
-                parts = parts.Add(CoreCppExpression(fn.Nodes.At(j))).Add("; };").Add(nl);
+                parts = parts.Add("    ").Add(CoreCppNode(j, fn.Nodes.At(j))).Add(nl);
                 j = j + 1;
             }
             parts = parts.Add("    return ").Add(fn.Root.CoreCppUse).Add(";").Add(nl).Add("}").Add(nl);

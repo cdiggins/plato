@@ -77,6 +77,16 @@ def check_files(compiler, folder):
         if run.returncode != 1 or run.stdout or span not in run.stderr:
             raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
 
+    for body, message in [
+        ("F(x: Integer): Integer => x; F(y: Integer): Boolean => true;", b"unique function signature"),
+        ("F(): Integer { var x = 1; x = false; return x; }", b"matching the local type"),
+        ("F(): Integer { while (1) {} return 0; }", b"operand of the required type"),
+    ]:
+        path.write_text("library Bad { " + body + " }", encoding="utf8")
+        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        if run.returncode != 1 or run.stdout or message not in run.stderr:
+            raise RuntimeError(f"Expected {message!r} for {body!r}, got {run!r}")
+
 
 def check_native(source, host_cli, save):
     with tempfile.TemporaryDirectory() as temp:

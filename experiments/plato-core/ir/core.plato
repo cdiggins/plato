@@ -2,25 +2,29 @@
 type CoreFunctionId { Index: Integer; }
 type CoreExprId { Index: Integer; }
 
-// Only a nullary parameter slot may be absent.
+// Statements have no value. Parameters and results require concrete types.
 type CoreType = CoreAbsent | CoreInteger | CoreBoolean;
 
-// Child IDs precede parents. Only the selected arm runs.
+// Expression children precede parents. Stores and paired loop markers run in order.
+// Each local's slot is its initial store's node index.
 type CoreExpr =
     CoreInt(Value: Integer)
     | CoreBool(Value: Boolean)
-    | CoreArg
+    | CoreArg(Index: Integer)
+    | CoreLocal(Slot: Integer)
+    | CoreStore(Slot: Integer, Input: CoreExprId)
+    | CoreWhile(Condition: CoreExprId, End: Integer)
+    | CoreEnd(Start: Integer)
     | CoreAdd(Left: CoreExprId, Right: CoreExprId)
     | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
     | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
     | CoreLessEqual(Left: CoreExprId, Right: CoreExprId)
     | CoreChoose(Condition: CoreExprId, Yes: CoreExprId, No: CoreExprId)
-    | CoreCall0(Target: CoreFunctionId)
-    | CoreCall1(Target: CoreFunctionId, Input: CoreExprId);
+    | CoreCall(Target: CoreFunctionId, Inputs: Array<CoreExprId>);
 
 type CoreFunction
 {
-    ParameterType: CoreType;
+    ParameterTypes: Array<CoreType>;
     ResultType: CoreType;
     Nodes: Array<CoreExpr>;
     Root: CoreExprId;

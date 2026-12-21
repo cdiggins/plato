@@ -1,0 +1,40 @@
+library CoreSignatures
+{
+    CoreReadType(name: String): CoreType
+    {
+        if (name == "Integer") return CoreType.CoreInteger;
+        if (name == "Boolean") return CoreType.CoreBoolean;
+        return CoreType.CoreAbsent;
+    }
+
+    // ParseSource has checked punctuation. Each supported parameter is name : type.
+    CoreReadHeader(tree: SyntaxTree, method: Integer): Result<CoreHeader, SyntaxProblem>
+    {
+        var ts = tree.Tokens;
+        var parameters = new List<CoreParameter>();
+        var cursor = tree.Nodes.At(method).Anchor + 2;
+        while (ts.At(cursor).Text != ")")
+        {
+            var name = ts.At(cursor);
+            var token = ts.At(cursor + 2);
+            var kind = CoreReadType(token.Text);
+            if (kind == CoreType.CoreAbsent)
+                return Result.Err(SyntaxProblem("Integer or Boolean", token.Text, token.Start, token.End));
+            parameters = parameters.Add(CoreParameter(name.Text, kind));
+            cursor = cursor + 3;
+            var sep = ts.At(cursor);
+            if (sep.Text == ",")
+                cursor = cursor + 1;
+            else if (sep.Text != ")")
+                return Result.Err(SyntaxProblem("comma or end of parameters", sep.Text, sep.Start, sep.End));
+        }
+        var result = ts.At(cursor + 2);
+        var resultType = CoreReadType(result.Text);
+        if (resultType == CoreType.CoreAbsent)
+            return Result.Err(SyntaxProblem("Integer or Boolean", result.Text, result.Start, result.End));
+        var body = ts.At(cursor + 3);
+        if (body.Text != "=>" && body.Text != "{")
+            return Result.Err(SyntaxProblem("=> or block", body.Text, body.Start, body.End));
+        return Result.Ok(CoreHeader(parameters.Freeze(), resultType));
+    }
+}

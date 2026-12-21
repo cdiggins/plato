@@ -1,0 +1,25 @@
+// End is the exclusive lexical bound. Statements never supply a value.
+type CoreNodeFact
+{
+    Kind: CoreType;
+    End: Integer;
+    LocalType: CoreType;
+}
+
+// Each local has the index of its declaration as its slot.
+type CoreBindScope
+{
+    Parameters: Array<CoreParameter>;
+    Locals: SmallMap<String, Integer>;
+    Index: Integer;
+    End: Integer;
+    Count: Integer;
+}
+
+type CoreBindStep
+{
+    Node: CoreExpr;
+    Fact: CoreNodeFact;
+    NextEnd: Integer;
+    NewLocal: String;
+}

@@ -1,36 +1,111 @@
 library CoreTyping
 {
-    CoreValidSignature(fn: CoreDeclaration): Boolean
-        => fn.ResultType != CoreType.CoreAbsent
-            && (fn.Parameter == "") == (fn.ParameterType == CoreType.CoreAbsent);
-
-    CoreIntegerOperands(a: CoreType, b: CoreType, result: CoreType): Result<CoreType, CoreProblem>
-        => a == CoreType.CoreInteger && b == CoreType.CoreInteger
-            ? Result.Ok(result) : Result.Err(CoreProblem.WrongOperandType);
-
-    CoreChoiceType(condition: CoreType, yes: CoreType, no: CoreType): Result<CoreType, CoreProblem>
+    CoreParameterIndex(ps: Array<CoreParameter>, name: String): Integer
     {
-        if (condition != CoreType.CoreBoolean)
-            return Result.Err(CoreProblem.WrongOperandType);
-        return yes == no ? Result.Ok(yes) : Result.Err(CoreProblem.WrongBranchType);
+        var i = 0;
+        while (i < ps.Count)
+        {
+            if (ps[i].Name == name) return i;
+            i = i + 1;
+        }
+        return -1;
     }
 
-    CoreCallType(fn: CoreDeclaration, argument: CoreType): Result<CoreType, CoreProblem>
-        => fn.ParameterType == argument
-            ? Result.Ok(fn.ResultType) : Result.Err(CoreProblem.WrongArgumentType);
+    CoreSignatureProblem(fn: CoreDeclaration): CoreProblem
+    {
+        if (fn.Name == "") return CoreProblem.MissingFunctionName;
+        if (fn.ResultType == CoreType.CoreAbsent) return CoreProblem.InvalidSignature;
+        var i = 0;
+        while (i < fn.Parameters.Count)
+        {
+            var p = fn.Parameters[i];
+            if (p.Name == "" || p.Kind == CoreType.CoreAbsent) return CoreProblem.InvalidSignature;
+            if (CoreParameterIndex(fn.Parameters, p.Name) != i) return CoreProblem.DuplicateVariable;
+            i = i + 1;
+        }
+        return CoreProblem.NoProblem;
+    }
 
-    // Binding has checked all references. Only earlier slots of the type table are read.
-    CoreTypeOf(node: CoreExpr, parameter: CoreType, types: Buffer<CoreType>, source: CoreSource): Result<CoreType, CoreProblem>
-        => match (node) {
-            CoreInt(value) => Result.Ok(CoreType.CoreInteger);
-            CoreBool(value) => Result.Ok(CoreType.CoreBoolean);
-            CoreArg => Result.Ok(parameter);
-            CoreAdd(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreInteger);
-            CoreSubtract(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreInteger);
-            CoreMultiply(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreInteger);
-            CoreLessEqual(a, b) => CoreIntegerOperands(types.At(a.Index), types.At(b.Index), CoreType.CoreBoolean);
-            CoreChoose(c, yes, no) => CoreChoiceType(types.At(c.Index), types.At(yes.Index), types.At(no.Index));
-            CoreCall0(target) => Result.Ok(source.Functions[target.Index].ResultType);
-            CoreCall1(target, input) => CoreCallType(source.Functions[target.Index], types.At(input.Index));
-        };
+    // Parameter names and result type cannot distinguish overloads.
+    CoreSameSignature(a: CoreDeclaration, b: CoreDeclaration): Boolean
+    {
+        if (a.Name != b.Name || a.Parameters.Count != b.Parameters.Count) return false;
+        var i = 0;
+        while (i < a.Parameters.Count)
+        {
+            if (a.Parameters[i].Kind != b.Parameters[i].Kind) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    CoreVisible(id: Integer, index: Integer, facts: Buffer<CoreNodeFact>): Boolean
+        => id >= 0 && id < index && facts.At(id).End > index && facts.At(id).Kind != CoreType.CoreAbsent;
+
+    CoreValueStep(node: CoreExpr, kind: CoreType, end: Integer): Result<CoreBindStep, CoreProblem>
+        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent), end, ""));
+
+    CoreBindBinary(node: CoreExpr, a: Integer, b: Integer, result: CoreType, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(a, scope.Index, facts) || !CoreVisible(b, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(a).Kind != CoreType.CoreInteger || facts.At(b).Kind != CoreType.CoreInteger)
+            return Result.Err(CoreProblem.WrongOperandType);
+        return CoreValueStep(node, result, scope.End);
+    }
+
+    CoreBindChoice(c: Integer, yes: Integer, no: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(c, scope.Index, facts) || !CoreVisible(yes, scope.Index, facts) || !CoreVisible(no, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(c).Kind != CoreType.CoreBoolean)
+            return Result.Err(CoreProblem.WrongOperandType);
+        if (facts.At(yes).Kind != facts.At(no).Kind)
+            return Result.Err(CoreProblem.WrongBranchType);
+        var node = CoreExpr.CoreChoose(CoreExprId(c), CoreExprId(yes), CoreExprId(no));
+        return CoreValueStep(node, facts.At(yes).Kind, scope.End);
+    }
+
+    CoreMatches(ps: Array<CoreParameter>, ids: Array<Integer>, facts: Buffer<CoreNodeFact>): Boolean
+    {
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (facts.At(ids[i]).Kind != ps[i].Kind) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    CoreBindCall(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
+    {
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            i = i + 1;
+        }
+
+        var problem = CoreProblem.UnknownFunction;
+        i = 0;
+        while (i < source.Functions.Count)
+        {
+            var fn = source.Functions[i];
+            if (fn.Name == name)
+            {
+                if (problem == CoreProblem.UnknownFunction) problem = CoreProblem.WrongArity;
+                if (ids.Count == fn.Parameters.Count)
+                {
+                    if (CoreMatches(fn.Parameters, ids, facts))
+                    {
+                        var node = CoreExpr.CoreCall(CoreFunctionId(i), ids.Map(id => CoreExprId(id)));
+                        return CoreValueStep(node, fn.ResultType, scope.End);
+                    }
+                    problem = CoreProblem.WrongArgumentType;
+                }
+            }
+            i = i + 1;
+        }
+        return Result.Err(problem);
+    }
 }

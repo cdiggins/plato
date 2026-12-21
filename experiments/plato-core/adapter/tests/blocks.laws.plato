@@ -1,0 +1,49 @@
+library CoreAdapterBlocks
+{
+    Law_CoreAdapterArguments(): Boolean
+    {
+        var source = "library A { F(x: Integer, y: Integer, b: Boolean): Integer => G(1, x * 2, F(1, 2, b)); }";
+        return match (CoreAdapt(source.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Parameters.Count == 3
+                && input.Source.Functions.At(0).Parameters.At(1) == CoreParameter("y", CoreType.CoreInteger)
+                && input.Source.Functions.At(0).Parameters.At(2) == CoreParameter("b", CoreType.CoreBoolean)
+                && input.Source.Functions.At(0).Nodes.At(7) == CoreTerm.TermCall("F", [4, 5, 6])
+                && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermCall("G", [0, 3, 7]);
+        };
+    }
+
+    Law_CoreAdapterNestedLoops(): Boolean
+    {
+        var source = "library A { F(): Integer { var x = 0; while (x <= 2) { while (x <= 1) { x = x + 1; } x = x + 2; } return x; } }";
+        return match (CoreAdapt(source.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermLet("x", 0)
+                && input.Source.Functions.At(0).Nodes.At(5) == CoreTerm.TermWhile(4, 19)
+                && input.Source.Functions.At(0).Nodes.At(9) == CoreTerm.TermWhile(8, 14)
+                && input.Source.Functions.At(0).Nodes.At(13) == CoreTerm.TermSet("x", 12)
+                && input.Source.Functions.At(0).Nodes.At(14) == CoreTerm.TermEnd(9)
+                && input.Source.Functions.At(0).Nodes.At(18) == CoreTerm.TermSet("x", 17)
+                && input.Source.Functions.At(0).Nodes.At(19) == CoreTerm.TermEnd(5)
+                && input.Source.Functions.At(0).Root == 20
+                && input.Locations.At(0).Terms.Count == 21;
+        };
+    }
+
+    Law_CoreAdapterInvalidTargets(): Boolean
+        => CoreAdapterRejects("library A { F(): Integer { x.y = 2; return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { x[0] = 2; return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { 1 = 2; return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { (x) = 2; return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { x = y = 2; return 3; } }");
+
+    Law_CoreAdapterUnsupportedStatements(): Boolean
+        => CoreAdapterRejects("library A { F(): Integer { } }")
+            && CoreAdapterRejects("library A { F(): Integer { var x = 1; } }")
+            && CoreAdapterRejects("library A { F(): Integer { return 1; return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) return 1; return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { while (true) x = 2; return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { while (true) { return 1; } return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { G(); return 3; } }")
+            && CoreAdapterRejects("library A { F(): Integer { return x = 3; } }");
+}

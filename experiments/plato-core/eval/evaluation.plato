@@ -1,18 +1,31 @@
 type CoreEvalError =
     CoreMissingEntry(Target: CoreFunctionId)
+    | CoreWrongArgumentCount(Target: CoreFunctionId)
     | CoreInvalidBoolean(Target: CoreFunctionId)
-    | CoreDepthLimit(Target: CoreFunctionId);
+    | CoreDepthLimit(Target: CoreFunctionId)
+    | CoreLoopLimit(Target: CoreFunctionId)
+    | CoreExpectedValue(Target: CoreFunctionId);
 
 type CoreFrame
 {
     Program: CoreProgram;
+    Entry: CoreFunctionId;
     Nodes: Array<CoreExpr>;
-    Argument: Integer;
+    Arguments: Array<Integer>;
     RemainingCalls: Integer;
+    LoopLimit: Integer;
 }
 
 type CoreOperands
 {
     Left: Integer;
     Right: Integer;
+}
+
+// A negative slot means there is no local write on this step.
+type CoreStep
+{
+    Next: Integer;
+    Slot: Integer;
+    Value: Integer;
 }

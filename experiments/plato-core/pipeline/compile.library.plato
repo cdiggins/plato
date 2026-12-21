@@ -4,7 +4,11 @@ library CoreCompiler
     CoreProblemMessage(problem: CoreProblem): String
         => match (problem) {
             MissingFunctionName => "function name";
-            DuplicateFunction => "unique function name";
+            DuplicateFunction => "unique function signature";
+            DuplicateVariable => "unique variable name";
+            UnknownLocal => "declared mutable local";
+            InvalidLoop => "well-scoped loop";
+            WrongAssignmentType => "value matching the local type";
             UnknownFunction => "declared function";
             UnknownParameter => "declared parameter";
             WrongArity => "matching argument count";

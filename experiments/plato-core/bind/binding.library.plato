@@ -1,21 +1,21 @@
 library CoreBinding
 {
-    // Table order is declaration order, including forward and recursive targets.
+    // Collect all signatures first so forward and recursive calls share the same lookup.
     CoreBind(source: CoreSource): Result<CoreProgram, CoreDiagnostic>
     {
-        var names = SmallSet([""].Take(0));
         var i = 0;
         while (i < source.Functions.Count)
         {
             var declaration = source.Functions[i];
-            var name = declaration.Name;
-            if (name == "")
-                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.MissingFunctionName));
-            if (names.Contains(name))
-                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.DuplicateFunction));
-            if (!CoreValidSignature(declaration))
-                return Result.Err(CoreDiagnostic(i, -1, CoreProblem.InvalidSignature));
-            names = names.Add(name);
+            var problem = CoreSignatureProblem(declaration);
+            if (problem != CoreProblem.NoProblem) return Result.Err(CoreDiagnostic(i, -1, problem));
+            var k = 0;
+            while (k < i)
+            {
+                if (CoreSameSignature(source.Functions[k], declaration))
+                    return Result.Err(CoreDiagnostic(i, -1, CoreProblem.DuplicateFunction));
+                k = k + 1;
+            }
             i = i + 1;
         }
 
@@ -24,73 +24,54 @@ library CoreBinding
         while (i < source.Functions.Count)
         {
             var fn = source.Functions[i];
-            if (!CoreInRange(fn.Root, fn.Nodes.Count))
+            var count = fn.Nodes.Count;
+            if (fn.Root < 0 || fn.Root >= count)
                 return Result.Err(CoreDiagnostic(i, -1, CoreProblem.InvalidRoot));
             var nodes = new List<CoreExpr>();
-            var types = new Buffer<CoreType>(fn.Nodes.Count);
+            var facts = new Buffer<CoreNodeFact>(count);
+            var locals = SmallMap(SmallSet([""].Take(0)), [0].Take(0));
+            var end = count;
             var j = 0;
-            while (j < fn.Nodes.Count)
+            while (j < count)
             {
-                var bound = CoreBindTerm(fn.Nodes[j], j, fn.Parameter, names, source);
-                var problem = bound.ErrorOr(CoreProblem.NoProblem);
-                if (problem != CoreProblem.NoProblem)
-                    return Result.Err(CoreDiagnostic(i, j, problem));
-                var node = bound.ValueOr(CoreExpr.CoreInt(0));
-                var inferred = CoreTypeOf(node, fn.ParameterType, types, source);
-                var failure = inferred.ErrorOr(CoreProblem.NoProblem);
+                var scope = CoreBindScope(fn.Parameters, locals, j, end, count);
+                var bound = CoreBindTerm(fn.Nodes[j], scope, facts, fn.Nodes, source);
+                var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
                     return Result.Err(CoreDiagnostic(i, j, failure));
-                types = types.Set(j, inferred.ValueOr(CoreType.CoreAbsent));
-                nodes = nodes.Add(node);
+                var step = bound.ValueOr(CoreBindStep(CoreExpr.CoreInt(0), CoreNodeFact(CoreType.CoreAbsent, 0, CoreType.CoreAbsent), 0, ""));
+                if (step.NewLocal != "") locals = locals.Put(step.NewLocal, j);
+                facts = facts.Set(j, step.Fact);
+                nodes = nodes.Add(step.Node);
+                end = step.NextEnd;
                 j = j + 1;
             }
-            if (types.At(fn.Root) != fn.ResultType)
+            var root = facts.At(fn.Root);
+            if (root.End != count || root.Kind == CoreType.CoreAbsent)
+                return Result.Err(CoreDiagnostic(i, fn.Root, CoreProblem.InvalidRoot));
+            if (root.Kind != fn.ResultType)
                 return Result.Err(CoreDiagnostic(i, fn.Root, CoreProblem.WrongResultType));
-            functions = functions.Add(CoreFunction(fn.ParameterType, fn.ResultType, nodes.Freeze(), CoreExprId(fn.Root)));
+            var parameters = fn.Parameters.Map(p => p.Kind);
+            functions = functions.Add(CoreFunction(parameters, fn.ResultType, nodes.Freeze(), CoreExprId(fn.Root)));
             i = i + 1;
         }
         return Result.Ok(CoreProgram(functions.Freeze()));
     }
 
-    CoreInRange(index: Integer, limit: Integer): Boolean
-        => 0 <= index && index < limit;
-
-    CorePairInRange(a: Integer, b: Integer, limit: Integer): Boolean
-        => CoreInRange(a, limit) && CoreInRange(b, limit);
-
-    CoreCheckedChildren(valid: Boolean, node: CoreExpr): Result<CoreExpr, CoreProblem>
-        => valid ? Result.Ok(node) : Result.Err(CoreProblem.InvalidChild);
-
-    CoreBindCall(name: String, unary: Boolean, input: Integer, names: SmallSet<String>, source: CoreSource): Result<CoreExpr, CoreProblem>
-    {
-        var target = names.CountBefore(name);
-        if (target == names.Count)
-            return Result.Err(CoreProblem.UnknownFunction);
-        if ((source.Functions[target].Parameter != "") != unary)
-            return Result.Err(CoreProblem.WrongArity);
-        var id = CoreFunctionId(target);
-        return Result.Ok(unary ? CoreExpr.CoreCall1(id, CoreExprId(input)) : CoreExpr.CoreCall0(id));
-    }
-
-    CoreBindTerm(term: CoreTerm, index: Integer, parameter: String, names: SmallSet<String>, source: CoreSource): Result<CoreExpr, CoreProblem>
+    CoreBindTerm(term: CoreTerm, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, terms: Array<CoreTerm>, source: CoreSource): Result<CoreBindStep, CoreProblem>
         => match (term) {
-            TermLiteral(value) => Result.Ok(CoreExpr.CoreInt(value));
-            TermBoolean(value) => Result.Ok(CoreExpr.CoreBool(value));
-            TermName(text) => parameter != "" && text == parameter
-                ? Result.Ok(CoreExpr.CoreArg) : Result.Err(CoreProblem.UnknownParameter);
-            TermAdd(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
-                CoreExpr.CoreAdd(CoreExprId(a), CoreExprId(b)));
-            TermSubtract(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
-                CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)));
-            TermMultiply(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
-                CoreExpr.CoreMultiply(CoreExprId(a), CoreExprId(b)));
-            TermLessEqual(a, b) => CoreCheckedChildren(CorePairInRange(a, b, index),
-                CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)));
-            TermChoose(c, yes, no) => CoreCheckedChildren(
-                CoreInRange(c, index) && CorePairInRange(yes, no, index),
-                CoreExpr.CoreChoose(CoreExprId(c), CoreExprId(yes), CoreExprId(no)));
-            TermInvoke(name) => CoreBindCall(name, false, 0, names, source);
-            TermCall(name, input) => CoreInRange(input, index)
-                ? CoreBindCall(name, true, input, names, source) : Result.Err(CoreProblem.InvalidChild);
+            TermLiteral(value) => CoreValueStep(CoreExpr.CoreInt(value), CoreType.CoreInteger, scope.End);
+            TermBoolean(value) => CoreValueStep(CoreExpr.CoreBool(value), CoreType.CoreBoolean, scope.End);
+            TermName(text) => CoreBindName(text, scope, facts);
+            TermAdd(a, b) => CoreBindBinary(CoreExpr.CoreAdd(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
+            TermSubtract(a, b) => CoreBindBinary(CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
+            TermMultiply(a, b) => CoreBindBinary(CoreExpr.CoreMultiply(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
+            TermLessEqual(a, b) => CoreBindBinary(CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreBoolean, scope, facts);
+            TermChoose(c, yes, no) => CoreBindChoice(c, yes, no, scope, facts);
+            TermCall(name, inputs) => CoreBindCall(name, inputs, scope, facts, source);
+            TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
+            TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
+            TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, terms);
+            TermEnd(start) => CoreBindEnd(start, scope, facts);
         };
 }

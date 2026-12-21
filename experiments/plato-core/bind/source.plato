@@ -1,4 +1,4 @@
-// Positions refer to earlier terms within the same declaration.
+// Expressions refer to earlier terms. Loop markers point at each other.
 type CoreTerm =
     TermLiteral(Value: Integer)
     | TermBoolean(Value: Boolean)
@@ -8,15 +8,22 @@ type CoreTerm =
     | TermMultiply(Left: Integer, Right: Integer)
     | TermLessEqual(Left: Integer, Right: Integer)
     | TermChoose(Condition: Integer, Yes: Integer, No: Integer)
-    | TermInvoke(Target: String)
-    | TermCall(Target: String, Input: Integer);
+    | TermCall(Target: String, Inputs: Array<Integer>)
+    | TermLet(Name: String, Input: Integer)
+    | TermSet(Name: String, Input: Integer)
+    | TermWhile(Condition: Integer, End: Integer)
+    | TermEnd(Start: Integer);
 
-// An empty parameter denotes a nullary function.
+type CoreParameter
+{
+    Name: String;
+    Kind: CoreType;
+}
+
 type CoreDeclaration
 {
     Name: String;
-    Parameter: String;
-    ParameterType: CoreType;
+    Parameters: Array<CoreParameter>;
     ResultType: CoreType;
     Nodes: Array<CoreTerm>;
     Root: Integer;
@@ -28,6 +35,10 @@ type CoreProblem =
     NoProblem
     | MissingFunctionName
     | DuplicateFunction
+    | DuplicateVariable
+    | UnknownLocal
+    | InvalidLoop
+    | WrongAssignmentType
     | UnknownFunction
     | UnknownParameter
     | WrongArity

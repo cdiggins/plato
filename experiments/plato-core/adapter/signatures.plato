@@ -1,0 +1,5 @@
+type CoreHeader
+{
+    Parameters: Array<CoreParameter>;
+    ResultType: CoreType;
+}
