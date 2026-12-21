@@ -2,14 +2,14 @@
 id: compiler-588
 title: Report duplicate cases in matched sums without throwing
 type: bug
-status: in-progress
+status: done
 priority: p2
 effort: S
 risk: low
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 
