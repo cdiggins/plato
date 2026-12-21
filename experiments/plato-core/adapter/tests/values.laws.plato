@@ -14,16 +14,45 @@ library CoreAdapterValues
         };
     }
 
+    Law_CoreAdapterNestedProducts(): Boolean
+    {
+        var s = "type A { X: Integer; } type B { A1: A; Ok: Boolean; } type C { First: B; Second: A; } library L { F(xs: Array<C>, n: Integer): Array<B> => [xs[n].First]; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Products.Count == 3
+                && input.Products.At(1).Fields.At(0).Kind == CoreType.CoreRecord(0)
+                && input.Products.At(2).Fields.At(0).Kind == CoreType.CoreRecord(1)
+                && input.Products.At(2).Fields.At(1).Kind == CoreType.CoreRecord(0)
+                && input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreRecords(2)
+                && input.Source.Functions.At(0).Parameters.At(1).Kind == CoreType.CoreInteger
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreRecords(1);
+        };
+    }
+
+    Law_CoreAdapterProductOrder(): Boolean
+    {
+        var s = "type A { X: Later; } type Later { N: Integer; } library L {}";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Ok(input) => false;
+            Err(error) => error.Expected == "Integer, Boolean or earlier product"
+                && error.Found == "Later" && error.Start == 12 && error.End == 17;
+        };
+    }
+
     Law_CoreAdapterProductErrors(): Boolean
         => CoreAdapterRejects("type Pair { X: Integer; X: Boolean; } library L {}")
             && CoreAdapterRejects("type A { X: Integer; } type A { Y: Boolean; } library L {}")
-            && CoreAdapterRejects("type A { X: Integer; } type B { Other: A; } library L {}")
+            && CoreAdapterRejects("type A { Self: A; } library L {}")
+            && CoreAdapterRejects("type A { X: B; } type B { Y: A; } library L {}")
+            && CoreAdapterRejects("type A { X: Integer; } type B { Other: Array<A>; } library L {}")
             && CoreAdapterRejects("type P { X: Array<Integer>; } library L {}")
             && CoreAdapterRejects("type P { } library L {}")
             && CoreAdapterRejects("type Integer { X: Integer; } library L {}")
             && CoreAdapterRejects("type P<T> { X: T; } library L {}")
             && CoreAdapterRejects("type P = A | B; library L {}")
             && CoreAdapterRejects("library L { F(): Array<Boolean> => [true]; }")
+            && CoreAdapterRejects("library L { F(): Array<Missing> => []; }")
+            && CoreAdapterRejects("library L { F(): Array<Array<Integer>> => []; }")
             && CoreAdapterRejects("library L { F(): Integer => 'x'; }");
 
     Law_CoreAdapterArrays(): Boolean

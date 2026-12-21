@@ -11,10 +11,20 @@ type CoreBindScope
 {
     Parameters: Array<CoreParameter>;
     Products: Array<CoreProduct>;
+    Layouts: Array<CoreLayout>;
     Locals: SmallMap<String, Integer>;
     Index: Integer;
     End: Integer;
     Count: Integer;
+}
+
+// Each scalar occupies one slot but has a zero payload width. This keeps
+// one-field products distinct from scalars in the constructor instruction.
+type CoreLayout
+{
+    Size: Integer;
+    Offsets: Array<Integer>;
+    Widths: Array<Integer>;
 }
 
 type CoreBindStep

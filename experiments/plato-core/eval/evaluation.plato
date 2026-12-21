@@ -1,5 +1,5 @@
 // The binder fixes each expression's type. Scalars need no backing array.
-// Payloads hold flat record fields, array elements or UTF-16 code units.
+// Payloads hold flattened record fields, array elements or UTF-16 code units.
 type CoreValue = CoreScalar(Value: Integer) | CorePayload(Items: Array<Integer>);
 
 type CoreEvalError =

@@ -7,6 +7,11 @@ library CoreBinding
     // Collect all signatures first so forward and recursive calls share the same lookup.
     CoreBindProducts(source: CoreSource, products: Array<CoreProduct>): Result<CoreProgram, CoreDiagnostic>
     {
+        var result = CoreLayouts(products);
+        var invalid = result.ErrorOr(-1);
+        if (invalid >= 0)
+            return Result.Err(CoreDiagnostic(-1 - invalid, -1, CoreProblem.InvalidSignature));
+        var layouts = result.ValueOr(new List<CoreLayout>().Freeze());
         var i = 0;
         while (i < source.Functions.Count)
         {
@@ -38,7 +43,7 @@ library CoreBinding
             var j = 0;
             while (j < count)
             {
-                var scope = CoreBindScope(fn.Parameters, products, locals, j, end, count);
+                var scope = CoreBindScope(fn.Parameters, products, layouts, locals, j, end, count);
                 var bound = CoreBindTerm(fn.Nodes[j], scope, facts, fn.Nodes, source);
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)

@@ -101,6 +101,11 @@ library CoreInterpreter
             CoreChoose(c, a, b) => Result.Ok(skip);
             CoreCall(target, inputs) => Result.Ok(skip);
             CorePack(product, inputs) => Result.Ok(skip);
+            CoreNestedPack(product, inputs, widths) => Result.Ok(skip);
+            CoreSliceField(product, baseId, offset, width) => Result.Ok(skip);
+            CoreRecordArray(product, inputs) => Result.Ok(skip);
+            CoreRecordCount(baseId, width) => Result.Ok(skip);
+            CoreRecordAt(baseId, offset, width) => Result.Ok(skip);
             CoreArrayOf(inputs) => Result.Ok(skip);
             CoreText(units) => Result.Ok(skip);
             CoreField(baseId, index) => Result.Ok(skip);
@@ -143,6 +148,17 @@ library CoreInterpreter
             };
             CoreCall(target, inputs) => CoreEvalCall(frame, locals, target, inputs);
             CorePack(product, inputs) => CoreEvalPack(frame, locals, inputs);
+            CoreNestedPack(product, inputs, widths) => CoreEvalFlatten(frame, locals, inputs, widths);
+            CoreRecordArray(product, inputs) => CoreEvalFlatten(frame, locals, inputs, [0].Take(0));
+            CoreSliceField(product, baseId, offset, width) => match (CoreItemsAt(frame, locals, baseId)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => Result.Ok(CoreValue.CorePayload(items.Slice(offset, offset + width)));
+            };
+            CoreRecordCount(baseId, width) => match (CoreItemsAt(frame, locals, baseId)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => Result.Ok(CoreValue.CoreScalar(items.Count / width));
+            };
+            CoreRecordAt(baseId, offset, width) => CoreEvalRecordAt(frame, locals, baseId, offset, width);
             CoreArrayOf(inputs) => CoreEvalPack(frame, locals, inputs);
             CoreText(units) => Result.Ok(CoreValue.CorePayload(units));
             CoreField(baseId, index) => match (CoreItemsAt(frame, locals, baseId)) {
@@ -179,7 +195,7 @@ library CoreInterpreter
     CoreEvalFailed(value: Result<$T, CoreEvalError>): Boolean
         => match (value) { Err(error) => true; Ok(number) => false; };
 
-    // The supported record fields and array elements are all scalar.
+    // Flat products and integer arrays have one slot per input.
     CoreEvalPack(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>): Result<CoreValue, CoreEvalError>
     {
         var items = new Buffer<Integer>(inputs.Count);

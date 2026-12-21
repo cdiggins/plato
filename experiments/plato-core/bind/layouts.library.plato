@@ -1,0 +1,45 @@
+library CoreProductLayouts
+{
+    CoreLayoutChild(kind: CoreType): Integer
+        => match (kind) {
+            CoreInteger => -1;
+            CoreBoolean => -1;
+            CoreRecord(index) => index < 0 ? -2 : index;
+            CoreRecords(index) => -2;
+            CoreIntegers => -2;
+            CoreString => -2;
+            CoreAbsent => -2;
+        };
+
+    // Declaration order is topological. Never expand a referenced product here.
+    // On failure identify the declaration whose fields cannot be represented.
+    CoreLayouts(products: Array<CoreProduct>): Result<Array<CoreLayout>, Integer>
+    {
+        var layouts = new List<CoreLayout>();
+        var i = 0;
+        while (i < products.Count)
+        {
+            var fields = products[i].Fields;
+            if (fields.Count == 0) return Result.Err(i);
+            var offsets = new Buffer<Integer>(fields.Count);
+            var widths = new Buffer<Integer>(fields.Count);
+            var size = 0;
+            var j = 0;
+            while (j < fields.Count)
+            {
+                var child = CoreLayoutChild(fields[j].Kind);
+                if (child < -1 || child >= i) return Result.Err(i);
+                var width = child == -1 ? 0 : layouts.At(child).Size;
+                var slots = width == 0 ? 1 : width;
+                if (size > 2147483647 - slots) return Result.Err(i);
+                offsets = offsets.Set(j, size);
+                widths = widths.Set(j, width);
+                size = size + slots;
+                j = j + 1;
+            }
+            layouts = layouts.Add(CoreLayout(size, offsets.Freeze(), widths.Freeze()));
+            i = i + 1;
+        }
+        return Result.Ok(layouts.Freeze());
+    }
+}

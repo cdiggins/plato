@@ -7,8 +7,8 @@ library CoreProducts
         return CoreType.CoreAbsent;
     }
 
-    // ParseSource already checked the enclosing delimiters. Restrict the prefix
-    // before the library to nonempty products with plain, scalar fields.
+    // The set preserves declaration order. Add each name only after reading
+    // its fields so that every product reference points strictly backwards.
     CoreReadProducts(ts: Array<SyntaxToken>, limit: Integer): Result<Array<CoreProduct>, SyntaxProblem>
     {
         var products = new List<CoreProduct>();
@@ -23,7 +23,6 @@ library CoreProducts
             if (names.Contains(name.Text) || CoreScalarKind(name.Text) != CoreType.CoreAbsent
                 || name.Text == "String" || name.Text == "Array")
                 return Result.Err(SyntaxProblem("unique product name", name.Text, name.Start, name.End));
-            names = names.Add(name.Text);
             var open = ts.At(i + 2);
             if (open.Text != "{")
                 return Result.Err(SyntaxProblem("product fields", open.Text, open.Start, open.End));
@@ -39,7 +38,12 @@ library CoreProducts
                 var token = ts.At(i + 2);
                 var kind = CoreScalarKind(token.Text);
                 if (kind == CoreType.CoreAbsent)
-                    return Result.Err(SyntaxProblem("Integer or Boolean field", token.Text, token.Start, token.End));
+                {
+                    var index = names.CountBefore(token.Text);
+                    if (index == names.Count)
+                        return Result.Err(SyntaxProblem("Integer, Boolean or earlier product", token.Text, token.Start, token.End));
+                    kind = CoreType.CoreRecord(index);
+                }
                 var sep = ts.At(i + 3);
                 if (sep.Text != ";")
                     return Result.Err(SyntaxProblem("end of field", sep.Text, sep.Start, sep.End));
@@ -49,6 +53,7 @@ library CoreProducts
             if (fields.Count == 0)
                 return Result.Err(SyntaxProblem("nonempty product", name.Text, name.Start, name.End));
             products = products.Add(CoreProduct(name.Text, fields.Freeze()));
+            names = names.Add(name.Text);
             i = i + 1;
         }
         return Result.Ok(products.Freeze());

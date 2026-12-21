@@ -1,0 +1,46 @@
+library CoreRecordValues
+{
+    // A nested field contributes its slots in declaration order. Arrays have
+    // no field widths because every element is a complete record.
+    CoreEvalFlatten(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>, widths: Array<Integer>): Result<CoreValue, CoreEvalError>
+    {
+        var slots = new List<Integer>();
+        var i = 0;
+        while (i < inputs.Count)
+        {
+            if (widths.Count > 0 && widths.At(i) == 0)
+            {
+                var scalar = CoreScalarAt(frame, locals, inputs.At(i));
+                if (CoreEvalFailed(scalar)) return Result.Err(scalar.ErrorOr(CoreEvalError.CoreExpectedScalar(frame.Entry)));
+                slots = slots.Add(scalar.ValueOr(0));
+            }
+            else
+            {
+                var fields = CoreItemsAt(frame, locals, inputs.At(i));
+                if (CoreEvalFailed(fields)) return Result.Err(fields.ErrorOr(CoreEvalError.CoreExpectedValue(frame.Entry)));
+                slots = slots.AddRange(fields.ValueOr([0].Take(0)));
+            }
+            i = i + 1;
+        }
+        return Result.Ok(CoreValue.CorePayload(slots.Freeze()));
+    }
+
+    CoreEvalRecordAt(frame: CoreFrame, locals: Buffer<CoreValue>, baseId: CoreExprId, offset: CoreExprId, width: Integer): Result<CoreValue, CoreEvalError>
+        => match (CoreItemsAt(frame, locals, baseId)) {
+            Err(error) => Result.Err(error);
+            Ok(items) => match (CoreScalarAt(frame, locals, offset)) {
+                Err(problem) => Result.Err(problem);
+                Ok(index) => CoreRecordElement(items, index, width, frame.Entry);
+            };
+        };
+
+    // Checked products have a positive width. Test the element index before
+    // multiplying so even a large out-of-range index cannot wrap to a valid slot.
+    CoreRecordElement(items: Array<Integer>, index: Integer, width: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+    {
+        if (index < 0 || index >= items.Count / width)
+            return Result.Err(CoreEvalError.CoreBounds(entry, index));
+        var start = index * width;
+        return Result.Ok(CoreValue.CorePayload(items.Slice(start, start + width)));
+    }
+}

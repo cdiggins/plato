@@ -53,12 +53,18 @@ def build_hosts(cli, folder):
         "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile", f"--out={folder}"
     ], check=True, timeout=180)
     generated = sorted(folder.glob("plato_*.cpp"))
-    compiler = compile_cpp(folder, "corec", [HERE / "pipeline/main.cpp", *generated])
-    return compiler, generated
+    # Both drivers link the same generated stages. Compile them once.
+    msvc = shutil.which("cl")
+    flags = ["cl", "/nologo", "/EHsc", "/std:c++17", "/bigobj", "/Gy", "/c"] if msvc else [
+        "c++", "-std=c++17", "-c"]
+    subprocess.run([*flags, *generated], cwd=folder, check=True, timeout=240)
+    objects = [p.with_suffix(".obj" if msvc else ".o") for p in generated]
+    compiler = compile_cpp(folder, "corec", [HERE / "pipeline/main.cpp", *objects])
+    return compiler, objects
 
 
 def check_files(compiler, folder):
-    for example, name in [("factorial", "parsed"), ("aggregates", "aggregates")]:
+    for example, name in [("factorial", "parsed"), ("aggregates", "aggregates"), ("edges", "edges")]:
         output = subprocess.check_output([compiler, HERE / "examples" / f"{example}.plato"], timeout=15)
         (folder / f"{name}.cpp").write_bytes(output)
         exe = compile_cpp(folder, name, [HERE / "integration" / f"{name}-check.cpp"])
@@ -83,6 +89,7 @@ def check_files(compiler, folder):
         ("F(): Integer { while (1) {} return 0; }", b"operand of the required type"),
         ("F(xs: Array<Integer>): Integer => xs.Missing;", b"field or collection member"),
         ("F(xs: Array<Integer>): Integer => xs[true];", b"operand of the required type"),
+        ("F(): Integer => [1, true].Count;", b"operand of the required type"),
     ]:
         path.write_text("library Bad { " + body + " }", encoding="utf8")
         run = subprocess.run([compiler, path], capture_output=True, timeout=10)

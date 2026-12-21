@@ -23,6 +23,7 @@ library CoreCpp
             CoreBoolean => "bool";
             CoreInteger => "std::int32_t";
             CoreRecord(id) => CoreCppRecordType(id);
+            CoreRecords(id) => CoreCppJoin(["std::vector<", CoreCppRecordType(id), ">"]);
             CoreIntegers => "std::vector<std::int32_t>";
             CoreString => "std::u16string";
             CoreAbsent => "";
@@ -77,14 +78,22 @@ library CoreCpp
             CoreLocal(slot) => CoreCppRead(index, "v", slot);
             CorePack(product, inputs) => CoreCppValue(index, CoreCppJoin(
                 [CoreCppRecordType(product), "{{", CoreCppInputs(inputs), "}}"]));
+            CoreNestedPack(product, inputs, widths) => CoreCppValue(index, CoreCppJoin(
+                ["CoreMake<", product.DecimalText, ">(", CoreCppInputs(inputs), ")"]));
+            CoreSliceField(product, baseId, offset, width) => CoreCppValue(index, CoreCppJoin(
+                ["CoreProject<", product.DecimalText, ">(", baseId.CoreCppUse, ", ",
+                    offset.DecimalText, ", ", width.DecimalText, ")"]));
+            CoreRecordArray(product, inputs) => CoreCppValue(index, CoreCppJoin(
+                ["std::vector<", CoreCppRecordType(product), ">{", CoreCppInputs(inputs), "}"]));
+            CoreRecordAt(baseId, offset, width) => CoreCppElement(index, baseId, offset);
+            CoreRecordCount(baseId, width) => CoreCppSize(index, baseId);
             CoreField(baseId, field) => CoreCppValue(index, CoreCppJoin(
                 [baseId.CoreCppUse, ".fields.at(", field.DecimalText, ")"]));
             CoreArrayOf(inputs) => CoreCppValue(index, CoreCppJoin(
                 ["std::vector<std::int32_t>{", CoreCppInputs(inputs), "}"]));
             CoreText(units) => CoreCppValue(index, CoreCppText(units));
-            CoreCount(baseId) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", baseId.CoreCppUse, ".size())"]));
-            CoreAt(baseId, offset) => CoreCppValue(index, CoreCppJoin(
-                [baseId.CoreCppUse, ".at(", offset.CoreCppUse, ")"]));
+            CoreCount(baseId) => CoreCppSize(index, baseId);
+            CoreAt(baseId, offset) => CoreCppElement(index, baseId, offset);
             CoreAdd(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "+", b));
             CoreSubtract(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "-", b));
             CoreMultiply(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "*", b));
@@ -108,7 +117,7 @@ library CoreCpp
         var nl = FromCharacters([10.ToCharacter]);
         var parts = new List<String>().Add("#include <cstdint>").Add(nl);
         parts = parts.Add("#include <vector>").Add(nl).Add("#include <string>").Add(nl);
-        parts = parts.Add("template<int Tag> struct CoreProduct { std::vector<std::int32_t> fields; };").Add(nl);
+        parts = parts.Add(CoreCppProductRuntime(nl));
         parts = parts.Add("inline std::int32_t CoreWrap(std::uint32_t u) {").Add(nl);
         parts = parts.Add("    return u <= 2147483647 ? u : std::int64_t(u) - 4294967296LL;").Add(nl);
         parts = parts.Add("}").Add(nl);

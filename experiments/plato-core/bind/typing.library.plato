@@ -15,6 +15,7 @@ library CoreTyping
         => match (kind) {
             CoreAbsent => false;
             CoreRecord(index) => index >= 0 && index < count;
+            CoreRecords(index) => index >= 0 && index < count;
             CoreInteger => true;
             CoreBoolean => true;
             CoreIntegers => true;

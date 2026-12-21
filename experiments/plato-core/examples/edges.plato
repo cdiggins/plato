@@ -1,0 +1,25 @@
+type GridPoint { X: Integer; Y: Integer; }
+type Link { Visible: Boolean; Start: GridPoint; End: GridPoint; Cost: Integer; }
+
+library Links
+{
+    Sample(): Array<Link> => [
+        Link(true, GridPoint(1, 2), GridPoint(5, 8), 3),
+        Link(false, GridPoint(0, 1), GridPoint(9, 2), 7)
+    ];
+
+    Score(links: Array<Link>): Integer
+    {
+        var i = 0;
+        var score = 0;
+        while (i <= links.Count - 1)
+        {
+            score = score + (links[i].Visible ? links[i].End.Y - links[i].Start.X + links[i].Cost : 0);
+            i = i + 1;
+        }
+        return score;
+    }
+
+    ExampleScore(): Integer => Score(Sample());
+    Destination(n: Integer): GridPoint => Sample()[n].End;
+}

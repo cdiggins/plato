@@ -15,6 +15,6 @@ links: [plato-613, experiments/plato-core]
 
 ## Done means
 
-- [ ] Validate earlier product fields and homogeneous product arrays.
-- [ ] Evaluate and emit nested construction, projection, counts and checked indexing.
-- [ ] Compile and execute a complete source example and check invalid cases.
+- [x] Validate earlier product fields and homogeneous product arrays.
+- [x] Evaluate and emit nested construction, projection, counts and checked indexing.
+- [x] Compile and execute a complete source example and check invalid cases.

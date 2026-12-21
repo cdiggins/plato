@@ -1,5 +1,29 @@
 library CoreCppAggregates
 {
+    CoreCppSize(index: Integer, baseId: CoreExprId): String
+        => CoreCppValue(index, CoreCppJoin(["std::int32_t(", baseId.CoreCppUse, ".size())"]));
+
+    CoreCppElement(index: Integer, baseId: CoreExprId, offset: CoreExprId): String
+        => CoreCppValue(index, CoreCppJoin([baseId.CoreCppUse, ".at(", offset.CoreCppUse, ")"]));
+
+    // The binder assigns scalar offsets. C++ preserves the nominal tag on projection.
+    CoreCppProductRuntime(nl: String): String
+        => CoreCppJoin([
+            "using CoreSlots = std::vector<std::int32_t>;", nl,
+            "template<int Tag> struct CoreProduct { CoreSlots fields; };", nl,
+            "inline void CoreAppend(CoreSlots& out, std::int32_t x) { out.push_back(x); }", nl,
+            "template<int I> void CoreAppend(CoreSlots& out, const CoreProduct<I>& x) {", nl,
+            "    out.insert(out.end(), x.fields.begin(), x.fields.end());", nl,
+            "}", nl,
+            "template<int I, class... Args> CoreProduct<I> CoreMake(const Args&... args) {", nl,
+            "    CoreProduct<I> p; (CoreAppend(p.fields, args), ...); return p;", nl,
+            "}", nl,
+            "template<int I, int J> CoreProduct<I> CoreProject(const CoreProduct<J>& x, int start, int width) {", nl,
+            "    (void)x.fields.at(start + width - 1);", nl,
+            "    auto first = x.fields.begin() + start;", nl,
+            "    return {CoreSlots(first, first + width)};", nl,
+            "}", nl]);
+
     CoreCppRecordType(id: Integer): String
         => CoreCppJoin(["CoreProduct<", id.DecimalText, ">"]);
 

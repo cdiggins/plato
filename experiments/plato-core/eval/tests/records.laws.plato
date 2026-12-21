@@ -1,0 +1,69 @@
+library CoreRecordLaws
+{
+    // Each row contains a flag, a two-slot point and a trailing weight.
+    // Return Point.Y + Weight when enabled, otherwise the row count.
+    CoreEvalRows(): CoreProgram
+    {
+        var read = CoreFunction([CoreType.CoreRecords(1), CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreRecordAt(CoreExprId(0), CoreExprId(1), 4),
+            CoreExpr.CoreField(CoreExprId(2), 0),
+            CoreExpr.CoreSliceField(0, CoreExprId(2), 1, 2),
+            CoreExpr.CoreField(CoreExprId(4), 1),
+            CoreExpr.CoreField(CoreExprId(2), 3),
+            CoreExpr.CoreAdd(CoreExprId(5), CoreExprId(6)),
+            CoreExpr.CoreRecordCount(CoreExprId(0), 4),
+            CoreExpr.CoreChoose(CoreExprId(3), CoreExprId(7), CoreExprId(8))
+        ], CoreExprId(9));
+        var caller = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreBool(false),
+            CoreExpr.CoreBool(true),
+            CoreExpr.CoreInt(7),
+            CoreExpr.CoreInt(11),
+            CoreExpr.CoreInt(31),
+            CoreExpr.CorePack(0, [CoreExprId(2), CoreExprId(3)]),
+            CoreExpr.CoreNestedPack(1, [CoreExprId(0), CoreExprId(5), CoreExprId(2)], [0, 2, 0]),
+            CoreExpr.CoreNestedPack(1, [CoreExprId(1), CoreExprId(5), CoreExprId(4)], [0, 2, 0]),
+            CoreExpr.CoreRecordArray(1, [CoreExprId(6), CoreExprId(7)]),
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(8), CoreExprId(9)])
+        ], CoreExprId(10));
+        return CoreProgram([read, caller]);
+    }
+
+    Law_CoreEvalRecordLayout(): Boolean
+    {
+        var program = CoreEvalRows();
+        var entry = CoreFunctionId(1);
+        return CoreEvaluate(program, entry, 0, 2).ValueOr(-1) == 2
+            && CoreEvaluate(program, entry, 1, 2).ValueOr(-1) == 42;
+    }
+
+    Law_CoreEvalRecordBounds(): Boolean
+    {
+        var program = CoreEvalRows();
+        var caller = CoreFunctionId(1);
+        var reader = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(caller);
+        return CoreEvaluate(program, caller, -1, 2).ErrorOr(fallback) == CoreEvalError.CoreBounds(reader, -1)
+            && CoreEvaluate(program, caller, 2, 2).ErrorOr(fallback) == CoreEvalError.CoreBounds(reader, 2)
+            && CoreEvaluate(program, caller, 1073741824, 2).ErrorOr(fallback) == CoreEvalError.CoreBounds(reader, 1073741824);
+    }
+
+    // A one-slot record still projects as a record, even from an array.
+    Law_CoreEvalSingleSlotRecord(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CorePack(0, [CoreExprId(0)]),
+            CoreExpr.CoreNestedPack(1, [CoreExprId(1)], [1]),
+            CoreExpr.CoreRecordArray(1, [CoreExprId(2)]),
+            CoreExpr.CoreInt(0),
+            CoreExpr.CoreRecordAt(CoreExprId(3), CoreExprId(4), 1),
+            CoreExpr.CoreSliceField(0, CoreExprId(5), 0, 1),
+            CoreExpr.CoreField(CoreExprId(6), 0)
+        ], CoreExprId(7));
+        return CoreEvaluate(CoreProgram([fn]), CoreFunctionId(0), 37, 1).ValueOr(-1) == 37;
+    }
+}

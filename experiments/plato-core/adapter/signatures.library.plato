@@ -4,20 +4,27 @@ library CoreSignatures
     {
         var name = ts.At(i).Text;
         if (name == "String") return CoreType.CoreString;
-        if (name == "Array" && ts.At(i + 1).Text == "<"
-            && ts.At(i + 2).Text == "Integer" && ts.At(i + 3).Text == ">")
-            return CoreType.CoreIntegers;
+        var array = name == "Array";
+        if (array)
+        {
+            if (ts.At(i + 1).Text != "<" || ts.At(i + 3).Text != ">")
+                return CoreType.CoreAbsent;
+            name = ts.At(i + 2).Text;
+            if (name == "Integer") return CoreType.CoreIntegers;
+        }
         var j = 0;
         while (j < products.Count)
         {
-            if (products.At(j).Name == name) return CoreType.CoreRecord(j);
+            if (products.At(j).Name == name)
+                return array ? CoreType.CoreRecords(j) : CoreType.CoreRecord(j);
             j = j + 1;
         }
-        return CoreScalarKind(name);
+        return array ? CoreType.CoreAbsent : CoreScalarKind(name);
     }
 
-    CoreTypeWidth(kind: CoreType): Integer
-        => kind == CoreType.CoreIntegers ? 4 : 1;
+    // Call after CoreReadType has accepted a simple name or Array<T>.
+    CoreTypeTokenCount(token: SyntaxToken): Integer
+        => token.Text == "Array" ? 4 : 1;
 
     // ParseSource has already checked punctuation.
     CoreReadHeader(tree: SyntaxTree, method: Integer, products: Array<CoreProduct>): Result<CoreHeader, SyntaxProblem>
@@ -33,7 +40,7 @@ library CoreSignatures
             if (kind == CoreType.CoreAbsent)
                 return Result.Err(SyntaxProblem("supported parameter type", token.Text, token.Start, token.End));
             parameters = parameters.Add(CoreParameter(name.Text, kind));
-            cursor = cursor + 2 + CoreTypeWidth(kind);
+            cursor = cursor + 2 + CoreTypeTokenCount(token);
             var sep = ts.At(cursor);
             if (sep.Text == ",")
                 cursor = cursor + 1;
@@ -44,7 +51,7 @@ library CoreSignatures
         var resultType = CoreReadType(ts, cursor + 2, products);
         if (resultType == CoreType.CoreAbsent)
             return Result.Err(SyntaxProblem("supported return type", result.Text, result.Start, result.End));
-        var body = ts.At(cursor + 2 + CoreTypeWidth(resultType));
+        var body = ts.At(cursor + 2 + CoreTypeTokenCount(result));
         if (body.Text != "=>" && body.Text != "{")
             return Result.Err(SyntaxProblem("=> or block", body.Text, body.Start, body.End));
         return Result.Ok(CoreHeader(parameters.Freeze(), resultType));

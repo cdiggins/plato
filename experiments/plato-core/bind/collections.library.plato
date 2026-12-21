@@ -2,25 +2,48 @@ library CoreCollectionBinding
 {
     CoreBindArray(ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
+        var element = CoreType.CoreInteger;
         var i = 0;
         while (i < ids.Count)
         {
             if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
-            if (facts.At(ids[i]).Kind != CoreType.CoreInteger) return Result.Err(CoreProblem.WrongOperandType);
+            if (i == 0) element = facts.At(ids[i]).Kind;
+            if (facts.At(ids[i]).Kind != element) return Result.Err(CoreProblem.WrongOperandType);
             i = i + 1;
         }
-        var node = CoreExpr.CoreArrayOf(ids.Map(id => CoreExprId(id)));
-        return CoreValueStep(node, CoreType.CoreIntegers, scope.End);
+        var inputs = ids.Map(id => CoreExprId(id));
+        if (element == CoreType.CoreInteger)
+            return CoreValueStep(CoreExpr.CoreArrayOf(inputs), CoreType.CoreIntegers, scope.End);
+        var product = CoreLayoutChild(element);
+        if (product < 0 || ids.Count > 2147483647 / scope.Layouts[product].Size)
+            return Result.Err(CoreProblem.WrongOperandType);
+        return CoreValueStep(CoreExpr.CoreRecordArray(product, inputs), CoreType.CoreRecords(product), scope.End);
     }
+
+    CoreArrayProduct(kind: CoreType): Integer
+        => match (kind) {
+            CoreRecords(index) => index;
+            CoreRecord(index) => -1;
+            CoreInteger => -1;
+            CoreBoolean => -1;
+            CoreIntegers => -1;
+            CoreString => -1;
+            CoreAbsent => -1;
+        };
 
     CoreBindIndex(receiver: Integer, offset: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
         if (!CoreVisible(receiver, scope.Index, facts) || !CoreVisible(offset, scope.Index, facts))
             return Result.Err(CoreProblem.InvalidChild);
-        if (facts.At(receiver).Kind != CoreType.CoreIntegers || facts.At(offset).Kind != CoreType.CoreInteger)
+        if (facts.At(offset).Kind != CoreType.CoreInteger)
             return Result.Err(CoreProblem.WrongOperandType);
-        var node = CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset));
-        return CoreValueStep(node, CoreType.CoreInteger, scope.End);
+        var kind = facts.At(receiver).Kind;
+        if (kind == CoreType.CoreIntegers)
+            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), CoreType.CoreInteger, scope.End);
+        var product = CoreArrayProduct(kind);
+        if (product < 0) return Result.Err(CoreProblem.WrongOperandType);
+        var node = CoreExpr.CoreRecordAt(CoreExprId(receiver), CoreExprId(offset), scope.Layouts[product].Size);
+        return CoreValueStep(node, CoreType.CoreRecord(product), scope.End);
     }
 
     // The VM and the C++ runtime consume UTF-16 code units, including surrogate pairs.

@@ -25,6 +25,8 @@ library CoreCompiler
 
     CoreBindingProblem(source: Bytes, input: CoreInput, diagnostic: CoreDiagnostic): SyntaxProblem
     {
+        if (diagnostic.Declaration < 0)
+            return SyntaxProblem("finite product layout fitting signed 32-bit offsets", "invalid layout", 0, source.Count);
         var span = CoreLocate(input, diagnostic);
         // The adapter maps binding failures to ASCII tokens, never whole UTF-8 expressions.
         var token = source.Slice(span.Start, span.End).ToText;

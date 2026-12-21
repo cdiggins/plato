@@ -6,6 +6,8 @@ to standard output. The existing CLI builds this experiment. The [sample
 library](examples/factorial.plato) exercises forward calls, recursion, arithmetic
 precedence, overloads and nested loops. The [readings example](examples/aggregates.plato)
 passes a record, an integer array and Unicode text through functions.
+The [edges example](examples/edges.plato) scores an array of links and reads
+coordinates from nested points.
 
 ## Run the example
 
@@ -29,9 +31,9 @@ point, base cases, recursion and signed overflow. This small fixture uses
 the CLI's quoted string display and assumes the emitted text contains no quotes.
 
 The optional native check builds the compiler with the existing CPU writer.
-It passes both files through the new executable, compiles their results with
-the [scalar](integration/parsed-check.cpp) and [aggregate](integration/aggregates-check.cpp)
-callers, and checks diagnostics after a UTF-8
+It passes the example files through the new executable, compiles their results with
+the [scalar](integration/parsed-check.cpp), [aggregate](integration/aggregates-check.cpp)
+and [nested product](integration/edges-check.cpp) callers, and checks diagnostics after a UTF-8
 comment. It also checks that the native and interpreted emitters produce the
 same source for the [hand-built fixture](integration/factorial.plato) after
 newline normalization. Use `--save-compiler PATH` to run these checks and
@@ -73,15 +75,18 @@ Only the selected branch runs. Both arms must have the same type.
 | Source type | Operations and representation |
 |---|---|
 | `Integer`, `Boolean` | Signed 32-bit arithmetic, comparisons and branch selection. |
-| Named product | Declare before the library with nonempty, uniquely named `Integer` or `Boolean` fields. Construct positionally and read fields by name. Distinct declarations have distinct types even with identical layouts. |
-| `Array<Integer>` | Use literals, `.Count` and zero-based indexing. An invalid read returns a bounds error in the evaluator and throws `std::out_of_range` in C++. |
+| Named product | Declare before the library. Fields must have distinct names and use `Integer`, `Boolean` or earlier products. Construct positionally and read fields by name. Distinct declarations have distinct types even with identical layouts. |
+| `Array<Integer>` or `Array<Product>` | Use homogeneous literals, `.Count` and zero-based indexing. The empty literal has integer elements. An invalid read returns a bounds error in the evaluator and throws `std::out_of_range` in C++. |
 | `String` | UTF-8 source literals decode to UTF-16. `.Count` measures code units. Escapes cover double quote, backslash, newline, carriage return, tab and NUL. |
 
 The [C++ writer](cpp/core-cpp.library.plato) uses tagged products with
 positional slots, `std::vector<std::int32_t>` and `std::u16string`. The
 evaluator's scalar entry points accept and return integers and Booleans.
-Functions inside a program can exchange aggregates. Generic declarations,
-nested products and mutable collection elements remain outside the subset.
+Functions inside a program can exchange aggregates. The [layout calculator](bind/layouts.library.plato)
+assigns scalar offsets in declaration order and rejects widths outside signed
+32-bit range. The evaluator stores consecutive records in a flat array. Generated
+C++ uses a vector of tagged records. Generic declarations and mutable collection
+elements remain outside the subset.
 
 The adapter builds [named declarations](bind/source.plato) and a separate
 span table keyed by declaration and node position for diagnostics.
