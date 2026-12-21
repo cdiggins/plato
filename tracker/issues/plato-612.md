@@ -2,14 +2,14 @@
 id: plato-612
 title: Generate the remaining STEP entity and tessellation stages from Plato
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-21
-closed:
+closed: 2026-12-21
 links: [plato-611, experiments/step-batch/README.md]
 ---
 

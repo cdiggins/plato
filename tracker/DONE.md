@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-21 — [plato-612](issues/plato-612.md) — Generate the remaining STEP entity and tessellation stages from Plato — done (48667036)
 - 2026-12-21 — [plato-611](issues/plato-611.md) — Generate native batch kernels and ordered scans from Plato functions — done (9eb5de3b)
 - 2026-12-21 — [plato-609](issues/plato-609.md) — Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark — done (da978fdc)
 - 2026-12-21 — [plato-608](issues/plato-608.md) — Tessellate trimmed STEP faces, splines and assemblies on CUDA and benchmark the u-blox corpus — done (633240fe)
