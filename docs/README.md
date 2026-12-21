@@ -53,6 +53,8 @@ moves to [`archive/`](archive).
 
 - [Plato language strategy](design/plato-language-strategy.md)
   — how to evaluate language improvements across authoring, correctness, verification and performance.
+- [A Plato interpreter for WebGPU](design/plato-wgsl-vm.md)
+  — bytecode, a compute shader generated from Plato, and a parallel implementation plan with shared tests.
 - [Indexed tables: convenient construction and traversal](design/indexed-tables-language-proposal.md)
   — proposal for typed table declarations, scoped builders, and acyclic folds, with alternatives
   and explicit backend constraints; not implemented language syntax.
