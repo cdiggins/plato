@@ -24,7 +24,7 @@ operator postorder per file. For pairs of binary operators it compares
 both operands and operators in postorder. It also exercises deep grouping
 and long addition chains on the generated parser alone. It fails on syntax
 diagnostics, disagreement or degraded C# bodies. The host enables loop
-lowering explicitly pending [compiler-606](../../tracker/issues/compiler-606.md).
+lowering explicitly pending [compiler-608](../../tracker/issues/compiler-608.md).
 
 ## Consume a tree
 
