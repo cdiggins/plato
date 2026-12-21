@@ -226,5 +226,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-452](issues/plato-452.md) | TypeScript writer: emit standalone exported functions a bundler can trim, without patching Number.prototype | feature | ? | ? | ? | plato | idea |  |
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
+| [plato-590](issues/plato-590.md) | Prove a scanner, symbol table and indexed evaluator in Plato before proposing syntax | idea | ? | ? | ? | plato | idea |  |
 | [stdlib-575](issues/stdlib-575.md) | stdlib Angle.Wrap (and Normalize) can return the period itself: add a guarded Wrap(t: Number, period: Number) and route the Angle form through it | bug | ? | ? | ? | stdlib | idea |  |
 | [stdlib-576](issues/stdlib-576.md) | stdlib foundation candidates from plato-brep: overflow-checked Integer sum and product, LowerBound and sorted membership, sorted intersection, distinct of a sorted array | idea | ? | ? | ? | stdlib | idea |  |
