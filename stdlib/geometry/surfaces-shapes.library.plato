@@ -91,7 +91,8 @@ library SurfacesShapes
     // r = WaistRadius cosh(z / WaistRadius), with z over ParameterRange.
     // https://en.wikipedia.org/wiki/Catenoid
     Eval(s: Catenoid, uv: UvCoordinate): Point3D {
-        var around = uv.U.Turns;
+        // At large radii a rounding residue in sin(2 pi) opens a visible seam.
+        var around = (uv.U == 1.0 ? 0.0 : uv.U).Turns;
         var z = s.ParameterRange.Lerp(uv.V);
         var r = s.WaistRadius * (z / s.WaistRadius).Angle.Cosh;
         return (r * around.Cos, r * around.Sin, z);
@@ -139,7 +140,10 @@ library SurfacesShapes
     // from the south pole to the north.
     // https://en.wikipedia.org/wiki/Superellipsoid
     Eval(s: Superellipsoid, uv: UvCoordinate): Point3D {
-        var longitude = uv.U.Turns;
+        // Fractional powers magnify the residual cosine at a quarter turn.
+        if (uv.V == 0.0) { return (0.0, 0.0, -s.SemiAxes.Z); }
+        if (uv.V == 1.0) { return (0.0, 0.0, s.SemiAxes.Z); }
+        var longitude = (uv.U == 1.0 ? 0.0 : uv.U).Turns;
         var latitude = ((uv.V - 0.5) * 0.5).Turns;
         var ring = SignedPower(latitude.Cos, s.LatitudeExponent);
         return (s.SemiAxes.X * ring * SignedPower(longitude.Cos, s.LongitudeExponent),
@@ -170,6 +174,10 @@ library SurfacesShapes
         var longitude = uv.U.Turns;
         var latitude = ((uv.V - 0.5) * 0.5).Turns;
         var ring = s.Latitudinal.RadiusAt(latitude);
+        // Longitude is undefined at either pole. Its radius can magnify the
+        // residual cosine of a quarter turn even for a finite sweep.
+        if (uv.V == 0.0) { return (0.0, 0.0, -ring); }
+        if (uv.V == 1.0) { return (0.0, 0.0, ring); }
         var sweep = s.Longitudinal.RadiusAt(longitude);
         return (sweep * longitude.Cos * ring * latitude.Cos,
                 sweep * longitude.Sin * ring * latitude.Cos,

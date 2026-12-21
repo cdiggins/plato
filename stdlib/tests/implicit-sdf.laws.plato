@@ -65,8 +65,12 @@ library ImplicitSdfLaws
 
     // A capped cone with equal radii IS a capped cylinder.
     Law_EqualRadiusCappedConeIsCylinder(p: Point3D, halfHeight: Number, radius: Number): Boolean
-        => DistanceToCappedCone(p, halfHeight, radius, radius)
-            .LawEq(DistanceToCappedCylinder(p, halfHeight, radius));
+        => DistanceToCappedCone(p, halfHeight.Abs, radius.Abs, radius.Abs)
+            .LawEq(DistanceToCappedCylinder(p, halfHeight.Abs, radius.Abs));
+
+    Law_FlatCappedConeIsDisk(): Boolean
+        => DistanceToCappedCone(Point3D(1.0, 3.0, 0.0), 0.0, 2.0, 2.0).LawEq(3.0)
+        && DistanceToCappedCone(Point3D(5.0, 4.0, 0.0), 0.0, 2.0, 1.0).LawEq(5.0);
 
     // A cone with its apex at the origin opening along +Y is the capped cone that
     // tapers to nothing, once the capped cone's centred frame is shifted onto the
@@ -78,8 +82,14 @@ library ImplicitSdfLaws
             .LawEq(DistanceToCappedCone(
                 Point3D(p.X, p.Y - height * 0.5, p.Z),
                 height * 0.5,
-                height * halfAngle.Sin / halfAngle.Cos,
-                0.0));
+                0.0,
+                height * halfAngle.Sin / halfAngle.Cos));
+
+    // The origin is the apex. Halfway up, the axis lies inside the cone.
+    Law_ConeAxisAndRim(): Boolean
+        => DistanceToCone(Point3D(0.0, 0.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0)
+        && DistanceToCone(Point3D(0.0, 1.0, 0.0), 45.0.Degrees, 2.0) < 0.0
+        && DistanceToCone(Point3D(2.0, 2.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0);
 
     //==
     // Dimensional lifts.
@@ -119,11 +129,12 @@ library ImplicitSdfLaws
     // y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
     // not the nearest face, so it is taken larger than the others.
     Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
-        var depth = halfExtents.X.Max(halfExtents.Y) + 1.0;
-        return DistanceToBox(p, halfExtents)
+        var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+        var depth = size.X.Max(size.Y) + 1.0;
+        return DistanceToBox(p, size)
             .LawEq(DistanceToBox(
                 Point3D(p.X, p.Y, 0.0),
-                Vector3D(halfExtents.X, halfExtents.Y, depth)));
+                Vector3D(size.X, size.Y, depth)));
     }
 
     // A line is the z = 0 slice of the plane with the same in-plane normal.

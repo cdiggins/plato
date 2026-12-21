@@ -933,6 +933,11 @@ library ImplicitSdf
     // Precondition: halfHeight and both radii are non-negative.
     // (IQ: sdCappedCone.)
     DistanceToCappedCone(p: Point3D, halfHeight: Number, bottomRadius: Number, topRadius: Number): Number {
+        // At zero height the caps coincide. The larger disk contains both,
+        // and projecting onto the side would divide by zero for equal radii.
+        if (halfHeight == 0.0) {
+            return DistanceToCappedCylinder(p, 0.0, bottomRadius.Max(topRadius));
+        }
         var q = Vector2D(Vector2D(p.X, p.Z).Magnitude, p.Y);
         var rim = Vector2D(topRadius, halfHeight);
         var taper = Vector2D(topRadius - bottomRadius, 2.0 * halfHeight);

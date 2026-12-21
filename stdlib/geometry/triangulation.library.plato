@@ -66,8 +66,10 @@ library Triangulation
     PrecedesHole(holeStarts: Array<Integer>, points: Array<Point2D>, g: Integer,
         h: Integer, leftmostOfH: Point2D): Boolean
     {
-        var theirs = points.LeftmostOfRange(holeStarts.RingStart(g + 1),
-            holeStarts.RingEnd(g + 1, points.Count));
+        var start = holeStarts.RingStart(g + 1);
+        var end = holeStarts.RingEnd(g + 1, points.Count);
+        if (start == end) { return false; }
+        var theirs = points.LeftmostOfRange(start, end);
         return theirs.IsFurtherLeft(leftmostOfH)
             || (theirs.IsSamePoint(leftmostOfH) && g < h);
     }
@@ -76,8 +78,15 @@ library Triangulation
     // leftmost vertex lies further left, with the stored order breaking ties.
     HolesBefore(points: Array<Point2D>, holeStarts: Array<Integer>, h: Integer): Integer
     {
-        var mine = points.LeftmostOfRange(holeStarts.RingStart(h + 1),
-            holeStarts.RingEnd(h + 1, points.Count));
+        var start = holeStarts.RingStart(h + 1);
+        var end = holeStarts.RingEnd(h + 1, points.Count);
+        // Empty holes have no leftmost vertex. Rank them after all nonempty
+        // holes, in input order, so each still has a distinct slot.
+        if (start == end) {
+            return holeStarts.Count.Range.Reduce(0, (count, g) => count
+                + (g < h || holeStarts.RingStart(g + 1) < holeStarts.RingEnd(g + 1, points.Count) ? 1 : 0));
+        }
+        var mine = points.LeftmostOfRange(start, end);
         return holeStarts.Count.Range.Reduce(0, (count, g) => count
             + (holeStarts.PrecedesHole(points, g, h, mine) ? 1 : 0));
     }
@@ -564,6 +573,12 @@ library Triangulation
             nodes = start.LinkRing(nodes, end - start, r == 0 ? area > 0.0 : area < 0.0);
             nodes = points.FilterRing(nodes, start, end);
             r = r + 1;
+        }
+        // A missing or collapsed boundary encloses no region. Never use a hole
+        // as the outer ring or pass a missing head to the bridge search.
+        if (0.FirstLiveSlot(nodes, holeStarts.RingEnd(0, points.Count)) < 0)
+        {
+            return points.ClipEars(nodes, -1);
         }
         nodes = points.BridgeHoles(nodes, holeStarts);
         nodes = points.FilterRing(nodes, 0, capacity);

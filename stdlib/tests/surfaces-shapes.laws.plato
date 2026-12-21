@@ -98,14 +98,9 @@ library SurfacesShapesLaws
     Law_PluckerConoidSeamsInU(s: PluckerConoid, v: Number): Boolean
         => SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
 
-    // The two superquadrics close exactly in arithmetic, but their bodies raise a
-    // sinusoid to a supplied exponent: at the seam that sinusoid is a rounding
-    // residue rather than a true zero, and an exponent below 1 magnifies the residue
-    // instead of shrinking it. The law is stated where the exponent contracts.
+    // Even fractional powers must meet at the superellipsoid's longitude seam.
     Law_SuperellipsoidSeamsInU(s: Superellipsoid, v: Number): Boolean
-        => s.LongitudeExponent < 1.0
-        || s.LatitudeExponent < 1.0
-        || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+        => SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
 
     Law_SupertoroidSeamsInU(s: Supertoroid, v: Number): Boolean
         => s.RingExponent < 1.0
@@ -150,9 +145,20 @@ library SurfacesShapesLaws
     // arbitrary UV sample. These are the laws that would catch a transposed term or
     // a wrong sinh/cosh in a body, which a seam law cannot see.
 
+    // A zero axis collapses its coordinate. Check that limit directly because
+    // the normalized equation divides by every axis.
+    HasCollapsedAxis(axes: Number3): Boolean
+        => axes.X == 0.0 || axes.Y == 0.0 || axes.Z == 0.0;
+
+    RespectsCollapsedAxes(p: Point3D, axes: Number3): Boolean
+        => (axes.X != 0.0 || p.X == 0.0)
+        && (axes.Y != 0.0 || p.Y == 0.0)
+        && (axes.Z != 0.0 || p.Z == 0.0);
+
     // x^2/a^2 + y^2/b^2 - z^2/c^2 = 1, the one-sheet hyperboloid's own equation.
     Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCoordinate): Boolean {
         var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
+        if (s.SemiAxes.HasCollapsedAxis) { return p.RespectsCollapsedAxes(s.SemiAxes); }
         var x = p.X / s.SemiAxes.X;
         var y = p.Y / s.SemiAxes.Y;
         var z = p.Z / s.SemiAxes.Z;
@@ -163,6 +169,7 @@ library SurfacesShapesLaws
     // The same equation with -1 on the right: the two-sheet hyperboloid.
     Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: UvCoordinate): Boolean {
         var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
+        if (s.SemiAxes.HasCollapsedAxis) { return p.RespectsCollapsedAxes(s.SemiAxes); }
         var x = p.X / s.SemiAxes.X;
         var y = p.Y / s.SemiAxes.Y;
         var z = p.Z / s.SemiAxes.Z;
@@ -242,15 +249,23 @@ library SurfacesShapesLaws
     // axis, and no seam law would notice.
 
     Law_SuperellipsoidPolesAreOnTheAxis(s: Superellipsoid, u: Number): Boolean {
-        var p = s.Eval((u.SurfaceParameter, 0.0));
-        return p.SurfaceFinite.Not
-            || (SurfaceEqNear(p.X, 0.0, s.SemiAxes.X) && SurfaceEqNear(p.Y, 0.0, s.SemiAxes.Y));
+        var south = s.Eval((u.SurfaceParameter, 0.0));
+        var north = s.Eval((u.SurfaceParameter, 1.0));
+        return south.X == 0.0 && south.Y == 0.0 && south.Z == -s.SemiAxes.Z
+            && north.X == 0.0 && north.Y == 0.0 && north.Z == s.SemiAxes.Z;
     }
 
     Law_Superformula3DPolesAreOnTheAxis(s: Superformula3D, u: Number): Boolean {
-        var p = s.Eval((u.SurfaceParameter, 0.0));
-        return p.SurfaceFinite.Not
-            || (SurfaceEqNear(p.X, 0.0, p.Z) && SurfaceEqNear(p.Y, 0.0, p.Z));
+        var south = s.Eval((u.SurfaceParameter, 0.0));
+        var north = s.Eval((u.SurfaceParameter, 1.0));
+        return south.X == 0.0 && south.Y == 0.0 && north.X == 0.0 && north.Y == 0.0;
+    }
+
+    Law_FractionalSuperellipsoidHasExactPoles(): Boolean {
+        var s = Superellipsoid(Number3(2.0, 3.0, 4.0), 0.125, 0.25);
+        var equator = s.Eval((0.0, 0.5));
+        return s.Law_SuperellipsoidPolesAreOnTheAxis(0.125)
+            && equator.X == 2.0 && equator.Y == 0.0 && equator.Z == 0.0;
     }
 
     Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Number): Boolean {
