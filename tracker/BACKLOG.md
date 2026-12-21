@@ -213,3 +213,4 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-604](issues/plato-604.md) | Run a Plato bytecode interpreter as a WebGPU compute shader | idea | ? | ? | ? | plato | idea |  |
 | [plato-607](issues/plato-607.md) | Investigate the native STEP sphere radial error above the requested chord tolerance | problem | ? | ? | ? | plato | idea |  |
 | [plato-610](issues/plato-610.md) | Recover remaining rejected u-blox STEP trims and verify source-to-mesh boundary correspondence | problem | ? | ? | ? | plato | idea |  |
+| [plato-613](issues/plato-613.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | idea |  |
