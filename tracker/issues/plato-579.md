@@ -2,14 +2,14 @@
 id: plato-579
 title: Plan language improvements, audit documentation and open work, and assess plato-brep
 type: idea
-status: in-progress
+status: done
 priority: "?"
 effort: M
 risk: low
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 
