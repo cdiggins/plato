@@ -1,0 +1,92 @@
+library StepResolving
+{
+    // Unit definitions can be present without being assigned to any shape.
+    // Merge assigned units first and use declarations only as a fallback.
+    StepMergeScale(scale: Integer, tag: Integer): Integer
+    {
+        if (tag != 39 && tag != 40) return scale;
+        var factor = tag == 39 ? 1000 : 1;
+        return scale == 0 || scale == factor ? factor : -5;
+    }
+
+    StepPresent(es: Array<StepEntity>, id: Integer): Boolean
+        => id > 0 && id < es.Count && es.At(id).Id == id && es.At(id).Kind != 0;
+
+    // A positive result converts model lengths to millimetres. A negative
+    // result propagates a file error to the independent resolution workers.
+    StepScale(es: Array<StepEntity>): Integer
+    {
+        var assigned = 0;
+        var declared = 0;
+        var i = 1;
+        while (i < es.Count)
+        {
+            var e = es.At(i);
+            if (e.Error != 0) return -e.Error;
+            declared = StepMergeScale(declared, e.Kind);
+            if (e.Kind == 41)
+            {
+                var j = 0;
+                while (j < e.Refs.Count)
+                {
+                    var unit = e.Refs.At(j);
+                    if (!es.StepPresent(unit)) return -4;
+                    assigned = StepMergeScale(assigned, es.At(unit).Kind);
+                    j = j + 1;
+                }
+            }
+            i = i + 1;
+        }
+        return assigned != 0 ? assigned : declared != 0 ? declared : 1;
+    }
+
+    StepResolveError(e: StepEntity, error: Integer): StepEntity
+        => new StepEntity(e.Id, e.Kind, e.Refs, e.Values, e.Sense, error);
+
+    StepResolve(es: Array<StepEntity>, id: Integer, scale: Integer): StepEntity
+    {
+        if (id < 0 || id >= es.Count) return StepEmptyRecord(4);
+        var e = es.At(id);
+        if (e.Error != 0 || e.Kind == 0) return e;
+        if (scale <= 0) return e.StepResolveError(scale < 0 ? -scale : 5);
+        var i = 0;
+        while (i < e.Refs.Count)
+        {
+            if (!es.StepPresent(e.Refs.At(i))) return e.StepResolveError(4);
+            i = i + 1;
+        }
+
+        // The first argument of a surface or seam curve is its 3D curve.
+        // The other references describe chart-specific parameter curves.
+        if (e.Kind == 9 && e.Refs.Count == 3)
+        {
+            var wrapper = es.At(e.Refs.At(2));
+            if (wrapper.Kind == 34)
+            {
+                var curve = wrapper.StepRef(0);
+                if (!es.StepPresent(curve)) return e.StepResolveError(4);
+                var refs = new List<Integer>();
+                refs = refs.Add(e.Refs.At(0));
+                refs = refs.Add(e.Refs.At(1));
+                refs = refs.Add(curve);
+                return new StepEntity(id, e.Kind, refs.Freeze(), e.Values, e.Sense, 0);
+            }
+        }
+
+        var tag = e.Kind;
+        var size = tag == 2 || tag == 4 || (tag >= 16 && tag <= 18) || (tag >= 21 && tag <= 23);
+        if (scale == 1 || !size) return e;
+        var values = new List<Number>();
+        var j = 0;
+        while (j < e.Values.Count)
+        {
+            // A cone's second scalar is an angle, unlike a torus's minor radius.
+            var value = e.Values.At(j);
+            if (tag != 21 || j == 0) value = value * scale.ToNumber;
+            if (value - value != 0.0) return e.StepResolveError(7);
+            values = values.Add(value);
+            j = j + 1;
+        }
+        return new StepEntity(id, tag, e.Refs, values.Freeze(), e.Sense, 0);
+    }
+}

@@ -1,0 +1,361 @@
+// A record is bounded by the lexical scan. Stop is exclusive, and a
+// negative Stop indicates malformed input, never a position to read.
+type StepIdToken { Stop: Integer; Value: Integer; }
+type StepRealToken { Stop: Integer; Value: Number; }
+
+library StepDecoding
+{
+    StepCode(bytes: Array<Character>, i: Integer, end: Integer): Integer
+        => i < end ? bytes.At(i).ToInteger : -1;
+
+    StepDigit(c: Integer): Boolean => c >= 48 && c <= 57;
+    StepLetter(c: Integer): Boolean => (c >= 65 && c <= 90) || c == 95;
+
+    StepSkip(bytes: Array<Character>, start: Integer, end: Integer): Integer
+    {
+        var i = start;
+        while (i < end)
+        {
+            var c = bytes.At(i).ToInteger;
+            if (c == 47 && bytes.StepCode(i + 1, end) == 42)
+            {
+                i = i + 2;
+                while (i < end && !(bytes.At(i).ToInteger == 42 && bytes.StepCode(i + 1, end) == 47))
+                {
+                    i = i + 1;
+                }
+                if (i == end) return -1;
+                i = i + 2;
+            }
+            else if (c == 32 || c == 9 || c == 10 || c == 13)
+            {
+                i = i + 1;
+            }
+            else return i;
+        }
+        return i;
+    }
+
+    StepQuotedEnd(bytes: Array<Character>, start: Integer, end: Integer): Integer
+    {
+        var mark = bytes.At(start).ToInteger;
+        var i = start + 1;
+        while (i < end)
+        {
+            if (bytes.At(i).ToInteger == mark)
+            {
+                i = i + 1;
+                if (mark != 39 || bytes.StepCode(i, end) != mark) return i;
+            }
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    StepReadId(bytes: Array<Character>, start: Integer, end: Integer): StepIdToken
+    {
+        var i = start + 1;
+        var n = 0;
+        while (i < end && bytes.At(i).ToInteger.StepDigit)
+        {
+            var digit = bytes.At(i).ToInteger - 48;
+            if (n > 214748364 || (n == 214748364 && digit > 7)) return new StepIdToken(-1, 0);
+            n = n * 10 + digit;
+            i = i + 1;
+        }
+        return new StepIdToken(n > 0 ? i : -1, n);
+    }
+
+    StepReadReal(bytes: Array<Character>, start: Integer, end: Integer): StepRealToken
+    {
+        var sign = bytes.At(start).ToInteger;
+        var i = start + (sign == 43 || sign == 45 ? 1 : 0);
+        var digits = 0;
+        var scale = 0;
+        var value = 0.0;
+        var decimalPoint = false;
+        while (i < end && (bytes.At(i).ToInteger.StepDigit || bytes.At(i).ToInteger == 46))
+        {
+            var c = bytes.At(i).ToInteger;
+            if (c == 46)
+            {
+                if (decimalPoint) return new StepRealToken(-1, 0.0);
+                decimalPoint = true;
+            }
+            else
+            {
+                value = value * 10.0 + (c - 48).ToNumber;
+                digits = digits + 1;
+                if (decimalPoint) scale = scale - 1;
+            }
+            i = i + 1;
+        }
+        if (digits == 0) return new StepRealToken(-1, 0.0);
+        var next = bytes.StepCode(i, end);
+        if (next == 69 || next == 101)
+        {
+            i = i + 1;
+            var prefix = bytes.StepCode(i, end);
+            if (prefix == 43 || prefix == 45) i = i + 1;
+            if (!bytes.StepCode(i, end).StepDigit) return new StepRealToken(-1, 0.0);
+            var power = 0;
+            while (i < end && bytes.At(i).ToInteger.StepDigit)
+            {
+                power = power * 10 + bytes.At(i).ToInteger - 48;
+                if (power > 308) return new StepRealToken(-1, 0.0);
+                i = i + 1;
+            }
+            scale = scale + (prefix == 45 ? -power : power);
+        }
+        if (scale < -308) return new StepRealToken(-1, 0.0);
+        if (scale != 0) value = value * Pow(10.0, scale.ToNumber);
+        if (value - value != 0.0) return new StepRealToken(-1, 0.0);
+        return new StepRealToken(i, sign == 45 ? -value : value);
+    }
+
+    StepWordEnd(bytes: Array<Character>, start: Integer, end: Integer): Integer
+    {
+        var i = start;
+        while (i < end && (bytes.At(i).ToInteger.StepLetter || bytes.At(i).ToInteger.StepDigit))
+        {
+            i = i + 1;
+        }
+        return i;
+    }
+
+    // Compare the original span directly. No per-token strings are allocated.
+    StepWord(bytes: Array<Character>, start: Integer, end: Integer, name: String): Boolean
+    {
+        if (end - start != name.Count) return false;
+        var i = 0;
+        while (i < end - start)
+        {
+            if (bytes.At(start + i).ToInteger != name.At(i).ToInteger) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    StepTag(b: Array<Character>, i: Integer, j: Integer): Integer
+    {
+        if (b.StepWord(i, j, "CARTESIAN_POINT")) return 2;
+        if (b.StepWord(i, j, "DIRECTION")) return 3;
+        if (b.StepWord(i, j, "VECTOR")) return 4;
+        if (b.StepWord(i, j, "LINE")) return 5;
+        if (b.StepWord(i, j, "AXIS2_PLACEMENT_3D")) return 6;
+        if (b.StepWord(i, j, "PLANE")) return 7;
+        if (b.StepWord(i, j, "VERTEX_POINT")) return 8;
+        if (b.StepWord(i, j, "EDGE_CURVE")) return 9;
+        if (b.StepWord(i, j, "ORIENTED_EDGE")) return 10;
+        if (b.StepWord(i, j, "EDGE_LOOP")) return 11;
+        if (b.StepWord(i, j, "FACE_BOUND")) return 12;
+        if (b.StepWord(i, j, "ADVANCED_FACE") || b.StepWord(i, j, "FACE_SURFACE")) return 13;
+        if (b.StepWord(i, j, "CLOSED_SHELL")) return 14;
+        if (b.StepWord(i, j, "MANIFOLD_SOLID_BREP")) return 15;
+        if (b.StepWord(i, j, "CIRCLE")) return 16;
+        if (b.StepWord(i, j, "CYLINDRICAL_SURFACE")) return 17;
+        if (b.StepWord(i, j, "SPHERICAL_SURFACE")) return 18;
+        if (b.StepWord(i, j, "B_SPLINE_CURVE_WITH_KNOTS") || b.StepWord(i, j, "B_SPLINE_CURVE")) return 19;
+        if (b.StepWord(i, j, "B_SPLINE_SURFACE_WITH_KNOTS") || b.StepWord(i, j, "B_SPLINE_SURFACE")) return 20;
+        if (b.StepWord(i, j, "CONICAL_SURFACE")) return 21;
+        if (b.StepWord(i, j, "TOROIDAL_SURFACE")) return 22;
+        if (b.StepWord(i, j, "ELLIPSE")) return 23;
+        if (b.StepWord(i, j, "FACE_OUTER_BOUND")) return 24;
+        if (b.StepWord(i, j, "ADVANCED_BREP_SHAPE_REPRESENTATION") ||
+            b.StepWord(i, j, "MANIFOLD_SURFACE_SHAPE_REPRESENTATION")) return 25;
+        if (b.StepWord(i, j, "SHAPE_REPRESENTATION")) return 26;
+        if (b.StepWord(i, j, "SHAPE_REPRESENTATION_RELATIONSHIP")) return 27;
+        if (b.StepWord(i, j, "REPRESENTATION_RELATIONSHIP") ||
+            b.StepWord(i, j, "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION")) return 28;
+        if (b.StepWord(i, j, "ITEM_DEFINED_TRANSFORMATION")) return 29;
+        if (b.StepWord(i, j, "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION")) return 30;
+        if (b.StepWord(i, j, "NEXT_ASSEMBLY_USAGE_OCCURRENCE")) return 31;
+        if (b.StepWord(i, j, "OPEN_SHELL")) return 32;
+        if (b.StepWord(i, j, "VERTEX_LOOP")) return 33;
+        if (b.StepWord(i, j, "SURFACE_CURVE") || b.StepWord(i, j, "SEAM_CURVE")) return 34;
+        if (b.StepWord(i, j, "BREP_WITH_VOIDS")) return 35;
+        if (b.StepWord(i, j, "ORIENTED_CLOSED_SHELL")) return 36;
+        if (b.StepWord(i, j, "PRODUCT_DEFINITION_SHAPE")) return 37;
+        if (b.StepWord(i, j, "SHAPE_DEFINITION_REPRESENTATION")) return 38;
+        if (b.StepWord(i, j, "GLOBAL_UNIT_ASSIGNED_CONTEXT")) return 41;
+        if (b.StepWord(i, j, "SHELL_BASED_SURFACE_MODEL")) return 42;
+        if (b.StepWord(i, j, "SURFACE_OF_LINEAR_EXTRUSION")) return 43;
+        if (b.StepWord(i, j, "SURFACE_OF_REVOLUTION")) return 44;
+        return 1;
+    }
+
+    // Structural checks belong here. Type compatibility across references
+    // requires the completed entity table and is checked by its consumers.
+    StepFields(tag: Integer, refs: Integer, values: Array<Number>, flags: Integer): Boolean
+    {
+        var n = values.Count;
+        var oriented = tag == 9 || tag == 10 || tag == 12 || tag == 13 || tag == 24 || tag == 36;
+        if (oriented && flags != 1) return false;
+        if (tag == 2 || tag == 3) return refs == 0 && (n == 2 || n == 3);
+        if (tag == 4 || (tag >= 16 && tag <= 18))
+            return refs == 1 && n == 1 && values.At(0) > 0.0;
+        if (tag == 5 || tag == 29 || tag == 30 || tag == 38 || tag == 43 || tag == 44)
+            return refs == 2 && n == 0;
+        if (tag == 6) return refs >= 1 && refs <= 3 && n == 0;
+        if (tag == 7 || tag == 8 || tag == 10 || tag == 12 || tag == 15 ||
+            tag == 24 || tag == 33 || tag == 36) return refs == 1 && n == 0;
+        if (tag == 9) return refs == 3 && n == 0;
+        if (tag == 11 || tag == 14 || tag == 32 || tag == 42) return refs > 0 && n == 0;
+        if (tag == 13 || tag == 35) return refs >= 2 && n == 0;
+        if (tag == 19) return refs >= 2 && n >= 5;
+        if (tag == 20) return refs >= 4 && n >= 11;
+        if (tag == 21 || tag == 22 || tag == 23)
+            return refs == 1 && n == 2 && (tag == 21 ? values.At(0) >= 0.0 :
+                values.At(0) > 0.0 && values.At(1) > 0.0);
+        return true;
+    }
+
+    StepEmptyRecord(error: Integer): StepEntity
+        => new StepEntity(0, 0, new List<Integer>().Freeze(), new List<Number>().Freeze(), false, error);
+
+    StepDecode(bytes: Array<Character>, start: Integer, end: Integer): StepEntity
+    {
+        if (start < 0 || end < start || end > bytes.Count) return StepEmptyRecord(1);
+        var i = bytes.StepSkip(start, end);
+        if (i < 0) return StepEmptyRecord(1);
+        if (i == end || bytes.At(i).ToInteger != 35) return StepEmptyRecord(0);
+        var id = bytes.StepReadId(i, end);
+        if (id.Stop < 0) return StepEmptyRecord(1);
+        i = bytes.StepSkip(id.Stop, end);
+        if (i < 0 || bytes.StepCode(i, end) != 61) return StepEmptyRecord(1);
+        i = bytes.StepSkip(i + 1, end);
+        if (i < 0 || i == end) return StepEmptyRecord(1);
+
+        var refs = new List<Integer>();
+        var values = new List<Number>();
+        var tag = 1;
+        var sense = false;
+        var rational = false;
+        var flags = 0;
+        var error = 0;
+        var depth = 0;
+        // A complex record has an extra pair of parentheses around the
+        // component names. Only classify names at this level.
+        var level = bytes.At(i).ToInteger == 40 ? 1 : 0;
+        var si = 0;
+        var row = 0;
+        var columns = 0;
+        // Previous token: start, open, value, comma, name, close.
+        var prev = 0;
+        while (i < end && error == 0)
+        {
+            var c = bytes.At(i).ToInteger;
+            var expectsValue = prev == 1 || prev == 3;
+            if (c == 40)
+            {
+                if (!(expectsValue || prev == 0 || prev == 4)) error = 1;
+                depth = depth + 1;
+                prev = 1;
+                i = i + 1;
+            }
+            else if (c == 41)
+            {
+                if (depth <= 0 || prev == 3 || prev == 4) error = 1;
+                if (tag == 20 && depth == level + 3 && row > 0)
+                {
+                    if (columns == 0) columns = row;
+                    if (row != columns) error = 1;
+                    row = 0;
+                }
+                depth = depth - 1;
+                if (depth == level) si = 0;
+                prev = 5;
+                i = i + 1;
+            }
+            else if (c == 44)
+            {
+                if (depth <= level || (prev != 2 && prev != 5)) error = 1;
+                prev = 3;
+                i = i + 1;
+            }
+            else if (c.StepLetter)
+            {
+                var stop = bytes.StepWordEnd(i, end);
+                if (depth == level)
+                {
+                    if (!(prev == 0 || (level == 1 && (prev == 1 || prev == 5)))) error = 1;
+                    var k = bytes.StepTag(i, stop);
+                    if (tag == 1 && k != 1)
+                    {
+                        tag = k;
+                        // Reserve the first slot for the V width of the control net.
+                        if (tag == 20) values = values.Add(0.0);
+                    }
+                    if (bytes.StepWord(i, stop, "SI_UNIT")) si = 1;
+                    if (bytes.StepWord(i, stop, "RATIONAL_B_SPLINE_CURVE") ||
+                        bytes.StepWord(i, stop, "RATIONAL_B_SPLINE_SURFACE")) rational = true;
+                }
+                else if (!expectsValue) error = 1;
+                prev = 4;
+                i = stop;
+            }
+            else if (!expectsValue || depth <= level) error = 1;
+            else
+            {
+                if (c == 39 || c == 34)
+                {
+                    i = bytes.StepQuotedEnd(i, end);
+                }
+                else if (c == 35)
+                {
+                    var reference = bytes.StepReadId(i, end);
+                    refs = refs.Add(reference.Value);
+                    if (tag == 20)
+                    {
+                        if (depth != level + 3) error = 1;
+                        row = row + 1;
+                    }
+                    i = reference.Stop;
+                }
+                else if (c == 36 || c == 42)
+                {
+                    if (si == 1 && c == 36) si = 39;
+                    i = i + 1;
+                }
+                else if (c == 46 && bytes.StepCode(i + 1, end).StepLetter)
+                {
+                    var first = i + 1;
+                    var stop = bytes.StepWordEnd(first, end);
+                    if (bytes.StepCode(stop, end) != 46) error = 1;
+                    if (bytes.StepWord(first, stop, "T") || bytes.StepWord(first, stop, "F"))
+                    {
+                        sense = bytes.At(first).ToInteger == 84;
+                        flags = flags + 1;
+                    }
+                    if (si == 1 && bytes.StepWord(first, stop, "MILLI")) si = 40;
+                    if (si > 0 && bytes.StepWord(first, stop, "METRE"))
+                    {
+                        if (si == 1) error = 5;
+                        tag = si;
+                    }
+                    i = stop + 1;
+                }
+                else
+                {
+                    var number = bytes.StepReadReal(i, end);
+                    values = values.Add(number.Value);
+                    i = number.Stop;
+                }
+                prev = 2;
+            }
+            if (i >= 0) i = bytes.StepSkip(i, end);
+            if (i < 0) error = 1;
+        }
+        if (error == 0 && (depth != 0 || prev != 5 || i != end)) error = 1;
+        if (tag == 20)
+        {
+            if (columns < 2) error = 1;
+            values = values.Set(0, columns.ToNumber);
+        }
+        if (tag == 19 || tag == 20) sense = rational;
+        var ids = refs.Freeze();
+        var numbers = values.Freeze();
+        if (error == 0 && !StepFields(tag, ids.Count, numbers, flags)) error = 1;
+        return new StepEntity(id.Value, tag, ids, numbers, sense, error);
+    }
+}
