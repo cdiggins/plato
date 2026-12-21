@@ -1,9 +1,13 @@
 # Parsing Plato in Plato
 
-Proposal for [the self-hosting experiments](self-hosting.md) under
-[plato-590](../../tracker/issues/plato-590.md). Only the design review
-[plato-600](../../tracker/issues/plato-600.md) is complete. Give each experiment
-a ready issue before implementation. Keep the shipping CLI unchanged.
+The [runnable syntax experiment](../../experiments/plato-parser/README.md)
+implements the scanner, an explicit stack for predictive descent and precedence
+climbing, and a self-parse check under [plato-604](../../tracker/issues/plato-604.md).
+It uses contiguous postorder subtrees in place of a separate edge table.
+The original [design review](../../tracker/issues/plato-600.md) below describes
+the intended direction. See the experiment README for coverage and differences.
+The broader [self-hosting work](self-hosting.md) remains under
+[plato-590](../../tracker/issues/plato-590.md).
 
 **Write a byte scanner and use recursive descent for declarations and statements.
 Use precedence climbing for expressions.** Start with a single expression and

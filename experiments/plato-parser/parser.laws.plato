@@ -1,0 +1,68 @@
+library SyntaxLaws
+{
+    Law_ParserScan(): Boolean
+    {
+        var s = "x - 2 * 3 - 4".ToBytes.ScanSource;
+        return s.Problems.Count == 0 && s.Tokens.Count == 8
+            && s.Tokens.At(3).Text == "*" && s.Tokens.At(7).Start == 13;
+    }
+
+    Law_ParserBytes(): Boolean
+    {
+        var s = FromIntegers([239,187,191,47,42,240,159,152,128,42,47,120]).ScanSource;
+        var bad = FromIntegers([120,195]).ScanSource;
+        return s.Problems.Count == 0 && s.Tokens.At(0).Start == 11
+            && bad.Problems.At(0).Start == 1
+            && "/*".ToBytes.ScanSource.Problems.At(0).End == 2
+            && "1.Twice 2.5e-3".ToBytes.ScanSource.Tokens.Count == 5;
+    }
+
+    Law_ParserGrouping(): Boolean
+    {
+        var tree = "x - 2 * 3 - 4".ToBytes.ParseFormula;
+        var n = tree.Nodes;
+        return tree.Problems.Count == 0 && n.Count == 7
+            && n.At(3).First == 1 && n.At(3).Anchor == 3
+            && n.At(3).Start == 4 && n.At(3).End == 9
+            && n.At(4).First == 0 && n.At(4).Anchor == 1
+            && n.At(6).First == 0 && n.At(6).Anchor == 5 && n.At(6).End == 13;
+    }
+
+    Law_ParserPostfix(): Boolean
+    {
+        var tree = "-f(a,g(b,c),d)[i].X + 3".ToBytes.ParseFormula;
+        var n = tree.Nodes;
+        return tree.Problems.Count == 0
+            && n.At(n.Count - 1).Kind == "Binary"
+            && n.At(n.Count - 3).Kind == "Prefix"
+            && n.At(n.Count - 4).Kind == "Member"
+            && n.At(n.Count - 5).Kind == "Index";
+    }
+
+    Law_ParserRecovery(): Boolean
+    {
+        var tree = "library L { Bad(): Integer => x + ; Good(): Integer => 1; }".ToBytes.ParseSource;
+        return tree.Problems.Count == 1 && tree.Nodes.Any(n => n.Kind == "Method")
+            && "x +".ToBytes.ParseFormula.Problems.At(0).Start == 3
+            && "(x".ToBytes.ParseFormula.Problems.Count == 1
+            && "x y".ToBytes.ParseFormula.Problems.Count == 1;
+    }
+
+    Law_ParserBoundaries(): Boolean
+    {
+        return "[1,2,]".ToBytes.ParseFormula.Problems.Count == 0
+            && "[1,,]".ToBytes.ParseFormula.Problems.Count == 1
+            && "a.b = 3".ToBytes.ParseFormula.Problems.Count == 1
+            && "x = 3".ToBytes.ParseFormula.Problems.Count == 0
+            && "1e-".ToBytes.ScanSource.Problems.Count == 1
+            && "type Bad { x: } type Good { }".ToBytes.ParseSource.Nodes.Any(n => n.Kind == "Type");
+    }
+
+    Law_ParserDeclarations(): Boolean
+    {
+        var s = "type R<T> = Ok(Value: T) | Bad; library L { F(x: R<Integer>): Integer => match (x) { Ok(v) => v; Bad => 0; }; }";
+        var tree = s.ToBytes.ParseSource;
+        return tree.Problems.Count == 0 && tree.Nodes.Any(n => n.Kind == "Match")
+            && tree.Nodes.At(tree.Nodes.Count - 1).Kind == "File";
+    }
+}

@@ -7,13 +7,13 @@ priority: "?"
 effort: "?"
 risk: "?"
 area: plato
-sprint: 
+sprint:
 created: 2026-12-20
 closed:
 links: [plato-590, docs/design/plato-parser.md]
 ---
 
 ## Done means
-- [ ] Scan UTF-8 and build indexed expression trees with precedence and spans.
-- [ ] Parse files, recover at declaration boundaries and exercise the parser on its own source.
-- [ ] Compare against the pinned compiler and document scope and reruns.
+- [x] Scan UTF-8 and build indexed expression trees with precedence and spans.
+- [x] Parse files, recover at declaration boundaries and exercise the parser on its own source.
+- [x] Compare against the pinned compiler and document scope and reruns.
