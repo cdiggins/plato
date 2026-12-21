@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-21 — [plato-608](issues/plato-608.md) — Tessellate trimmed STEP faces, splines and assemblies on CUDA and benchmark the u-blox corpus — done (633240fe)
 - 2026-12-20 — [plato-606](issues/plato-606.md) — Parallelize CUDA STEP scanning, mesh cylinders and spheres and compare with native C++ — done (243f9ee8)
 - 2026-12-20 — [plato-605](issues/plato-605.md) — Convert planar STEP solids from ASCII to triangles entirely on CUDA — done (2e2945f4)
 - 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (05ce9ab8)

@@ -2,14 +2,14 @@
 id: plato-608
 title: Tessellate trimmed STEP faces, splines and assemblies on CUDA and benchmark the u-blox corpus
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-21
 links: [plato-606, experiments/step-cuda/README.md]
 ---
 
