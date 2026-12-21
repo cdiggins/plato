@@ -22,6 +22,9 @@ library CoreCpp
         => match (kind) {
             CoreBoolean => "bool";
             CoreInteger => "std::int32_t";
+            CoreRecord(id) => CoreCppRecordType(id);
+            CoreIntegers => "std::vector<std::int32_t>";
+            CoreString => "std::u16string";
             CoreAbsent => "";
         };
 
@@ -39,8 +42,11 @@ library CoreCpp
     }
 
     CoreCppCall(target: CoreFunctionId, inputs: Array<CoreExprId>): String
+        => CoreCppJoin(["CoreFn", target.Index.DecimalText, "(", CoreCppInputs(inputs), ")"]);
+
+    CoreCppInputs(inputs: Array<CoreExprId>): String
     {
-        var parts = new List<String>().Add("CoreFn").Add(target.Index.DecimalText).Add("(");
+        var parts = new List<String>();
         var i = 0;
         while (i < inputs.Count)
         {
@@ -48,7 +54,7 @@ library CoreCpp
             parts = parts.Add(inputs.At(i).CoreCppUse);
             i = i + 1;
         }
-        return CoreCppJoin(parts.Add(")").Freeze());
+        return CoreCppJoin(parts.Freeze());
     }
 
     CoreCppUse(id: CoreExprId): String
@@ -61,14 +67,24 @@ library CoreCpp
     // Lambdas read current locals on every use, including each loop condition.
     CoreCppNode(index: Integer, node: CoreExpr): String
         => match (node) {
-            CoreStore(slot, input) => CoreCppJoin([slot == index ? "std::int32_t " : "",
+            CoreStore(slot, input) => CoreCppJoin([slot == index ? "auto " : "",
                 "v", slot.DecimalText, " = ", input.CoreCppUse, ";"]);
             CoreWhile(condition, end) => CoreCppJoin(["while (", condition.CoreCppUse, ") {"]);
             CoreEnd(start) => "}";
-            CoreInt(value) => CoreCppValue(index, value.DecimalText);
+            CoreInt(value) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", value.DecimalText, ")"]));
             CoreBool(value) => CoreCppValue(index, value ? "true" : "false");
-            CoreArg(i) => CoreCppValue(index, CoreCppJoin(["x", i.DecimalText]));
-            CoreLocal(slot) => CoreCppValue(index, CoreCppJoin(["v", slot.DecimalText]));
+            CoreArg(i) => CoreCppRead(index, "x", i);
+            CoreLocal(slot) => CoreCppRead(index, "v", slot);
+            CorePack(product, inputs) => CoreCppValue(index, CoreCppJoin(
+                [CoreCppRecordType(product), "{{", CoreCppInputs(inputs), "}}"]));
+            CoreField(baseId, field) => CoreCppValue(index, CoreCppJoin(
+                [baseId.CoreCppUse, ".fields.at(", field.DecimalText, ")"]));
+            CoreArrayOf(inputs) => CoreCppValue(index, CoreCppJoin(
+                ["std::vector<std::int32_t>{", CoreCppInputs(inputs), "}"]));
+            CoreText(units) => CoreCppValue(index, CoreCppText(units));
+            CoreCount(baseId) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", baseId.CoreCppUse, ".size())"]));
+            CoreAt(baseId, offset) => CoreCppValue(index, CoreCppJoin(
+                [baseId.CoreCppUse, ".at(", offset.CoreCppUse, ")"]));
             CoreAdd(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "+", b));
             CoreSubtract(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "-", b));
             CoreMultiply(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "*", b));
@@ -79,7 +95,11 @@ library CoreCpp
         };
 
     CoreCppValue(index: Integer, body: String): String
-        => CoreCppJoin(["auto n", index.DecimalText, " = [&]() -> std::int32_t { return ", body, "; };"]);
+        => CoreCppJoin(["auto n", index.DecimalText, " = [&]() { return ", body, "; };"]);
+
+    // Borrow only named storage. Projection from a temporary must return a copy.
+    CoreCppRead(index: Integer, prefix: String, slot: Integer): String
+        => CoreCppJoin(["auto n", index.DecimalText, " = [&]() -> const auto& { return ", prefix, slot.DecimalText, "; };"]);
 
     // Input is a validated cpu64i32 program in child-before-parent order.
     // Local lambdas preserve lazy branches and emit each shared node only once.
@@ -87,6 +107,8 @@ library CoreCpp
     {
         var nl = FromCharacters([10.ToCharacter]);
         var parts = new List<String>().Add("#include <cstdint>").Add(nl);
+        parts = parts.Add("#include <vector>").Add(nl).Add("#include <string>").Add(nl);
+        parts = parts.Add("template<int Tag> struct CoreProduct { std::vector<std::int32_t> fields; };").Add(nl);
         parts = parts.Add("inline std::int32_t CoreWrap(std::uint32_t u) {").Add(nl);
         parts = parts.Add("    return u <= 2147483647 ? u : std::int64_t(u) - 4294967296LL;").Add(nl);
         parts = parts.Add("}").Add(nl);

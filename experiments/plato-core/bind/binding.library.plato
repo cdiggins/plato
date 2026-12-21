@@ -1,13 +1,17 @@
 library CoreBinding
 {
-    // Collect all signatures first so forward and recursive calls share the same lookup.
     CoreBind(source: CoreSource): Result<CoreProgram, CoreDiagnostic>
+        => CoreBindProducts(source, new List<CoreProduct>().Freeze());
+
+    // Product and field names have already been checked by the adapter.
+    // Collect all signatures first so forward and recursive calls share the same lookup.
+    CoreBindProducts(source: CoreSource, products: Array<CoreProduct>): Result<CoreProgram, CoreDiagnostic>
     {
         var i = 0;
         while (i < source.Functions.Count)
         {
             var declaration = source.Functions[i];
-            var problem = CoreSignatureProblem(declaration);
+            var problem = CoreSignatureProblem(declaration, products);
             if (problem != CoreProblem.NoProblem) return Result.Err(CoreDiagnostic(i, -1, problem));
             var k = 0;
             while (k < i)
@@ -34,7 +38,7 @@ library CoreBinding
             var j = 0;
             while (j < count)
             {
-                var scope = CoreBindScope(fn.Parameters, locals, j, end, count);
+                var scope = CoreBindScope(fn.Parameters, products, locals, j, end, count);
                 var bound = CoreBindTerm(fn.Nodes[j], scope, facts, fn.Nodes, source);
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
@@ -69,6 +73,10 @@ library CoreBinding
             TermLessEqual(a, b) => CoreBindBinary(CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreBoolean, scope, facts);
             TermChoose(c, yes, no) => CoreBindChoice(c, yes, no, scope, facts);
             TermCall(name, inputs) => CoreBindCall(name, inputs, scope, facts, source);
+            TermMember(receiver, name) => CoreBindMember(receiver, name, scope, facts);
+            TermArray(inputs) => CoreBindArray(inputs, scope, facts);
+            TermIndex(receiver, offset) => CoreBindIndex(receiver, offset, scope, facts);
+            TermText(units) => CoreBindText(units, scope.End);
             TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
             TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
             TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, terms);

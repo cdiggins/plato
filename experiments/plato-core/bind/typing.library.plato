@@ -11,15 +11,26 @@ library CoreTyping
         return -1;
     }
 
-    CoreSignatureProblem(fn: CoreDeclaration): CoreProblem
+    CoreKnownType(kind: CoreType, count: Integer): Boolean
+        => match (kind) {
+            CoreAbsent => false;
+            CoreRecord(index) => index >= 0 && index < count;
+            CoreInteger => true;
+            CoreBoolean => true;
+            CoreIntegers => true;
+            CoreString => true;
+        };
+
+    CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>): CoreProblem
     {
         if (fn.Name == "") return CoreProblem.MissingFunctionName;
-        if (fn.ResultType == CoreType.CoreAbsent) return CoreProblem.InvalidSignature;
+        if (CoreProductSlot(products, fn.Name) >= 0) return CoreProblem.DuplicateFunction;
+        if (!CoreKnownType(fn.ResultType, products.Count)) return CoreProblem.InvalidSignature;
         var i = 0;
         while (i < fn.Parameters.Count)
         {
             var p = fn.Parameters[i];
-            if (p.Name == "" || p.Kind == CoreType.CoreAbsent) return CoreProblem.InvalidSignature;
+            if (p.Name == "" || !CoreKnownType(p.Kind, products.Count)) return CoreProblem.InvalidSignature;
             if (CoreParameterIndex(fn.Parameters, p.Name) != i) return CoreProblem.DuplicateVariable;
             i = i + 1;
         }
@@ -86,6 +97,8 @@ library CoreTyping
             i = i + 1;
         }
 
+        var product = CoreProductSlot(scope.Products, name);
+        if (product >= 0) return CoreBindPack(product, ids, scope, facts);
         var problem = CoreProblem.UnknownFunction;
         i = 0;
         while (i < source.Functions.Count)

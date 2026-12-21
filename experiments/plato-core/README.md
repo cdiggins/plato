@@ -1,10 +1,11 @@
-# A compiler for Integer and Boolean functions written in Plato
+# A small Plato-to-C++ compiler written in Plato
 
 The [file compiler](pipeline/main.cpp) reads a UTF-8 file, calls the Plato
 [compiler pipeline](pipeline/compile.library.plato) and writes standalone C++17
 to standard output. The existing CLI builds this experiment. The [sample
 library](examples/factorial.plato) exercises forward calls, recursion, arithmetic
-precedence and a Boolean predicate.
+precedence, overloads and nested loops. The [readings example](examples/aggregates.plato)
+passes a record, an integer array and Unicode text through functions.
 
 ## Run the example
 
@@ -18,6 +19,7 @@ python experiments/plato-core/check.py
 python experiments/plato-core/check.py --native-host
 python experiments/plato-core/check.py --save-compiler corec.exe
 ./corec.exe experiments/plato-core/examples/factorial.plato
+./corec.exe experiments/plato-core/examples/aggregates.plato
 ```
 
 The first command compares the existing interpreter and generated C# on each
@@ -27,8 +29,9 @@ point, base cases, recursion and signed overflow. This small fixture uses
 the CLI's quoted string display and assumes the emitted text contains no quotes.
 
 The optional native check builds the compiler with the existing CPU writer.
-It passes the sample file through the new executable, compiles the result with
-[a caller](integration/parsed-check.cpp), and checks diagnostics after a UTF-8
+It passes both files through the new executable, compiles their results with
+the [scalar](integration/parsed-check.cpp) and [aggregate](integration/aggregates-check.cpp)
+callers, and checks diagnostics after a UTF-8
 comment. It also checks that the native and interpreted emitters produce the
 same source for the [hand-built fixture](integration/factorial.plato) after
 newline normalization. Use `--save-compiler PATH` to run these checks and
@@ -49,7 +52,7 @@ The evaluator and emitter have no dependency on each other.
 | Folder | Input and result | Responsibility |
 |---|---|---|
 | [adapter](adapter/adapter.library.plato) | `SyntaxTree` to `Result<CoreInput, SyntaxProblem>` | Translate the [parser's](../plato-parser/README.md) postorder nodes and preserve token locations. |
-| [bind](bind/binding.library.plato) | `CoreSource` to `Result<CoreProgram, CoreDiagnostic>` | Collect signatures before resolving calls. Check references and [infer expression types](bind/typing.library.plato). |
+| [bind](bind/binding.library.plato) | Named source and validated product definitions to `Result<CoreProgram, CoreDiagnostic>` | Collect signatures before resolving calls. Check references and [infer expression types](bind/typing.library.plato). |
 | [eval](eval/evaluation.library.plato) | Validated program, entry, argument and call depth to an integer or error | Evaluate the selected branch and report missing entries or exhausted depth. |
 | [cpp](cpp/core-cpp.library.plato) | Validated program to C++ source | Emit prototypes and local lambdas. Derive names from numeric IDs. |
 
@@ -61,12 +64,24 @@ dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation experimen
 
 ## Supported source
 
-Write a single library with explicit `Integer` or `Boolean` parameters and
-results. Calls select an overload by name and ordered parameter types.
-Use signed decimal
+Write a single library with explicit parameter and result types. Calls select
+an overload by name and ordered parameter types. Use signed decimal
 32-bit literals, Boolean literals, grouping, direct calls, `+`, `-`, `*`,
 `<=` and `condition ? yes : no`. Unary minus applies to decimal literals.
 Only the selected branch runs. Both arms must have the same type.
+
+| Source type | Operations and representation |
+|---|---|
+| `Integer`, `Boolean` | Signed 32-bit arithmetic, comparisons and branch selection. |
+| Named product | Declare before the library with nonempty, uniquely named `Integer` or `Boolean` fields. Construct positionally and read fields by name. Distinct declarations have distinct types even with identical layouts. |
+| `Array<Integer>` | Use literals, `.Count` and zero-based indexing. An invalid read returns a bounds error in the evaluator and throws `std::out_of_range` in C++. |
+| `String` | UTF-8 source literals decode to UTF-16. `.Count` measures code units. Escapes cover double quote, backslash, newline, carriage return, tab and NUL. |
+
+The [C++ writer](cpp/core-cpp.library.plato) uses tagged products with
+positional slots, `std::vector<std::int32_t>` and `std::u16string`. The
+evaluator's scalar entry points accept and return integers and Booleans.
+Functions inside a program can exchange aggregates. Generic declarations,
+nested products and mutable collection elements remain outside the subset.
 
 The adapter builds [named declarations](bind/source.plato) and a separate
 span table keyed by declaration and node position for diagnostics.
@@ -84,8 +99,8 @@ nest. The evaluator limits loop back edges per invocation through
 
 Function IDs follow declaration order. Child expressions precede parents in
 each function's local table. Paired loop markers surround their body and
-stores update local slots in program order. Both consumers rely on these invariants. Both
-recompute shared expressions on demand. The evaluator counts the entry against
+stores update local slots in program order. Both consumers recompute shared
+expressions on demand. The evaluator counts the entry against
 the call budget. Native code uses the host stack without that budget. Use
 small trusted examples, since neither execution path limits total work or
 expression nesting.

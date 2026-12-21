@@ -8,34 +8,37 @@ library CoreSyntaxTerms
         var node = tree.Nodes.At(i);
         if (node.Kind == "Name")
             return tree.Tokens.At(node.Anchor + 1).Text == "(" || tree.Tokens.At(node.Anchor + 1).Text == "=";
-        if (node.Kind != "Literal") return false;
+        if (node.Kind != "Literal" || i + 1 == tree.Nodes.Count) return false;
         var next = tree.Nodes.At(i + 1);
         return next.Kind == "Prefix" && tree.Tokens.At(next.Anchor).Text == "-";
     }
 
     // Jump over complete argument subtrees, then fill slots from right to left.
-    CoreReadCall(tree: SyntaxTree, i: Integer, ids: Buffer<Integer>, begin: Integer): Result<CoreTerm, SyntaxProblem>
+    CoreReadInputs(tree: SyntaxTree, i: Integer, ids: Buffer<Integer>, begin: Integer): Result<CoreTerm, SyntaxProblem>
     {
         var node = tree.Nodes.At(i);
-        var target = tree.Nodes.At(node.First);
-        if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
-            return Result.Err(SyntaxProblem("direct call", "call", node.Start, node.End));
+        var first = node.Kind == "Call" ? node.First + 1 : node.First;
         var count = 0;
         var j = i - 1;
-        while (j > node.First)
+        while (j >= first)
         {
             count = count + 1;
             j = tree.Nodes.At(j).First - 1;
         }
         var inputs = new Buffer<Integer>(count);
         j = i - 1;
-        while (j > node.First)
+        while (j >= first)
         {
             count = count - 1;
             inputs = inputs.Set(count, ids.At(j - begin));
             j = tree.Nodes.At(j).First - 1;
         }
-        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(target.Anchor).Text, inputs.Freeze()));
+        var values = inputs.Freeze();
+        if (node.Kind == "Array") return Result.Ok(CoreTerm.TermArray(values));
+        var target = tree.Nodes.At(node.First);
+        if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
+            return Result.Err(SyntaxProblem("direct call", "call", node.Start, node.End));
+        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(target.Anchor).Text, values));
     }
 
     // Child IDs are supplied rightmost first, in reverse postorder.
@@ -45,10 +48,15 @@ library CoreSyntaxTerms
         var token = tree.Tokens.At(node.Anchor);
         var text = token.Text;
         if (node.Kind == "Name") return Result.Ok(CoreTerm.TermName(text));
+        if (node.Kind == "Member")
+            return Result.Ok(CoreTerm.TermMember(last, tree.Tokens.At(node.Anchor + 1).Text));
+        if (node.Kind == "Index") return Result.Ok(CoreTerm.TermIndex(previous, last));
         if (node.Kind == "Literal")
         {
             if (text == "true" || text == "false") return Result.Ok(CoreTerm.TermBoolean(text == "true"));
             if (token.Kind == "number") return CoreDecimal(tree.Source, token, false);
+            if (token.Kind == "quoted" && tree.Source.At(token.Start) == 34)
+                return CoreStringLiteral(tree.Source, token);
         }
         if (node.Kind == "Prefix" && text == "-" && tree.Tokens.At(node.Anchor + 1).Kind == "number"
             && tree.Nodes.At(i - 1).Kind == "Literal")

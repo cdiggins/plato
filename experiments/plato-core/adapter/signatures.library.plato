@@ -1,14 +1,26 @@
 library CoreSignatures
 {
-    CoreReadType(name: String): CoreType
+    CoreReadType(ts: Array<SyntaxToken>, i: Integer, products: Array<CoreProduct>): CoreType
     {
-        if (name == "Integer") return CoreType.CoreInteger;
-        if (name == "Boolean") return CoreType.CoreBoolean;
-        return CoreType.CoreAbsent;
+        var name = ts.At(i).Text;
+        if (name == "String") return CoreType.CoreString;
+        if (name == "Array" && ts.At(i + 1).Text == "<"
+            && ts.At(i + 2).Text == "Integer" && ts.At(i + 3).Text == ">")
+            return CoreType.CoreIntegers;
+        var j = 0;
+        while (j < products.Count)
+        {
+            if (products.At(j).Name == name) return CoreType.CoreRecord(j);
+            j = j + 1;
+        }
+        return CoreScalarKind(name);
     }
 
-    // ParseSource has checked punctuation. Each supported parameter is name : type.
-    CoreReadHeader(tree: SyntaxTree, method: Integer): Result<CoreHeader, SyntaxProblem>
+    CoreTypeWidth(kind: CoreType): Integer
+        => kind == CoreType.CoreIntegers ? 4 : 1;
+
+    // ParseSource has already checked punctuation.
+    CoreReadHeader(tree: SyntaxTree, method: Integer, products: Array<CoreProduct>): Result<CoreHeader, SyntaxProblem>
     {
         var ts = tree.Tokens;
         var parameters = new List<CoreParameter>();
@@ -17,11 +29,11 @@ library CoreSignatures
         {
             var name = ts.At(cursor);
             var token = ts.At(cursor + 2);
-            var kind = CoreReadType(token.Text);
+            var kind = CoreReadType(ts, cursor + 2, products);
             if (kind == CoreType.CoreAbsent)
-                return Result.Err(SyntaxProblem("Integer or Boolean", token.Text, token.Start, token.End));
+                return Result.Err(SyntaxProblem("supported parameter type", token.Text, token.Start, token.End));
             parameters = parameters.Add(CoreParameter(name.Text, kind));
-            cursor = cursor + 3;
+            cursor = cursor + 2 + CoreTypeWidth(kind);
             var sep = ts.At(cursor);
             if (sep.Text == ",")
                 cursor = cursor + 1;
@@ -29,10 +41,10 @@ library CoreSignatures
                 return Result.Err(SyntaxProblem("comma or end of parameters", sep.Text, sep.Start, sep.End));
         }
         var result = ts.At(cursor + 2);
-        var resultType = CoreReadType(result.Text);
+        var resultType = CoreReadType(ts, cursor + 2, products);
         if (resultType == CoreType.CoreAbsent)
-            return Result.Err(SyntaxProblem("Integer or Boolean", result.Text, result.Start, result.End));
-        var body = ts.At(cursor + 3);
+            return Result.Err(SyntaxProblem("supported return type", result.Text, result.Start, result.End));
+        var body = ts.At(cursor + 2 + CoreTypeWidth(resultType));
         if (body.Text != "=>" && body.Text != "{")
             return Result.Err(SyntaxProblem("=> or block", body.Text, body.Start, body.End));
         return Result.Ok(CoreHeader(parameters.Freeze(), resultType));

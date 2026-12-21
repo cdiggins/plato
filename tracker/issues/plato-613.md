@@ -15,6 +15,6 @@ links: [plato-612, experiments/plato-core]
 
 ## Done means
 
-- [ ] Construct and project user products with named Integer and Boolean fields.
-- [ ] Carry integer arrays and string literals across typed calls, read counts and index arrays.
-- [ ] Compare evaluation and emitted native code and reject invalid field accesses and incompatible types.
+- [x] Construct and project user products with named Integer and Boolean fields.
+- [x] Carry integer arrays and string literals across typed calls, read counts and index arrays.
+- [x] Compare evaluation and emitted native code and reject invalid field accesses and incompatible types.

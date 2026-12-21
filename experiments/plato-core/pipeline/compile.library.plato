@@ -10,6 +10,7 @@ library CoreCompiler
             InvalidLoop => "well-scoped loop";
             WrongAssignmentType => "value matching the local type";
             UnknownFunction => "declared function";
+            UnknownMember => "field or collection member";
             UnknownParameter => "declared parameter";
             WrongArity => "matching argument count";
             InvalidSignature => "valid function signature";
@@ -31,7 +32,7 @@ library CoreCompiler
     }
 
     CoreCheckInput(source: Bytes, input: CoreInput): Result<CoreProgram, SyntaxProblem>
-        => match (CoreBind(input.Source)) {
+        => match (CoreBindProducts(input.Source, input.Products)) {
             Err(diagnostic) => Result.Err(CoreBindingProblem(source, input, diagnostic));
             Ok(program) => Result.Ok(program);
         };

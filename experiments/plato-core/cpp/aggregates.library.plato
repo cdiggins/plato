@@ -1,0 +1,19 @@
+library CoreCppAggregates
+{
+    CoreCppRecordType(id: Integer): String
+        => CoreCppJoin(["CoreProduct<", id.DecimalText, ">"]);
+
+    // Numeric units preserve embedded NULs and avoid C++ escape rules.
+    CoreCppText(units: Array<Integer>): String
+    {
+        var parts = new List<String>().Add("std::u16string{");
+        var i = 0;
+        while (i < units.Count)
+        {
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add("char16_t(").Add(units.At(i).DecimalText).Add(")");
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Add("}").Freeze());
+    }
+}

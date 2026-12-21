@@ -1,0 +1,50 @@
+library CoreProductBinding
+{
+    CoreProductSlot(products: Array<CoreProduct>, name: String): Integer
+    {
+        var i = 0;
+        while (i < products.Count)
+        {
+            if (products[i].Name == name) return i;
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    // Call binding checked visibility. Fields supply the positional constructor signature.
+    CoreBindPack(product: Integer, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        var fields = scope.Products[product].Fields;
+        if (fields.Count != ids.Count) return Result.Err(CoreProblem.WrongArity);
+        if (!CoreMatches(fields, ids, facts)) return Result.Err(CoreProblem.WrongArgumentType);
+        var node = CoreExpr.CorePack(product, ids.Map(id => CoreExprId(id)));
+        return CoreValueStep(node, CoreType.CoreRecord(product), scope.End);
+    }
+
+    CoreBindMember(receiver: Integer, name: String, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(receiver, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        return CoreResolveMember(facts.At(receiver).Kind, receiver, name, scope);
+    }
+
+    CoreResolveMember(kind: CoreType, receiver: Integer, name: String, scope: CoreBindScope): Result<CoreBindStep, CoreProblem>
+    {
+        if ((kind == CoreType.CoreIntegers || kind == CoreType.CoreString) && name == "Count")
+            return CoreValueStep(CoreExpr.CoreCount(CoreExprId(receiver)), CoreType.CoreInteger, scope.End);
+        return match (kind) {
+            CoreRecord(index) => CoreBindField(scope.Products[index].Fields, receiver, name, scope.End);
+            CoreInteger => Result.Err(CoreProblem.UnknownMember);
+            CoreBoolean => Result.Err(CoreProblem.UnknownMember);
+            CoreIntegers => Result.Err(CoreProblem.UnknownMember);
+            CoreString => Result.Err(CoreProblem.UnknownMember);
+            CoreAbsent => Result.Err(CoreProblem.UnknownMember);
+        };
+    }
+
+    CoreBindField(fields: Array<CoreParameter>, receiver: Integer, name: String, end: Integer): Result<CoreBindStep, CoreProblem>
+    {
+        var field = CoreParameterIndex(fields, name);
+        if (field < 0) return Result.Err(CoreProblem.UnknownMember);
+        return CoreValueStep(CoreExpr.CoreField(CoreExprId(receiver), field), fields[field].Kind, end);
+    }
+}

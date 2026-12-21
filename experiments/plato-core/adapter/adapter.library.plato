@@ -13,18 +13,21 @@ library CoreSyntaxAdapter
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
         var ns = tree.Nodes;
         var end = ns.Count - 2;
-        if (end < 0 || ns.At(end + 1).Kind != "File"
-            || ns.At(end).Kind != "Library" || ns.At(end).First != 0)
+        if (end < 0 || ns.At(end + 1).Kind != "File" || ns.At(end).Kind != "Library")
             return Result.Err(SyntaxProblem("one library", "file", 0, tree.Source.Count));
 
+        var prefix = CoreReadProducts(tree.Tokens, ns.At(end).Anchor);
+        var problem = prefix.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected != "") return Result.Err(problem);
+        var products = prefix.ValueOr(new List<CoreProduct>().Freeze());
         var declarations = new List<CoreDeclaration>();
         var locations = new List<CoreLocations>();
-        var i = 0;
+        var i = ns.At(end).First;
         while (i < end)
         {
             while (i < end && ns.At(i).Kind != "Method") i = i + 1;
             var name = tree.Tokens.At(ns.At(i).Anchor);
-            var header = CoreReadHeader(tree, i);
+            var header = CoreReadHeader(tree, i, products);
             var error = header.ErrorOr(SyntaxProblem("", "", 0, 0));
             if (error.Expected != "") return Result.Err(error);
             var body = CoreAdaptBody(tree, i - 1);
@@ -36,6 +39,6 @@ library CoreSyntaxAdapter
             locations = locations.Add(CoreLocations(name.CoreTokenSpan, b.Spans));
             i = i + 1;
         }
-        return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze()));
+        return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze(), products));
     }
 }

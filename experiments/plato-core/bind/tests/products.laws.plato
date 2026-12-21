@@ -1,0 +1,69 @@
+library CoreProductBindingLaws
+{
+    // A product field named Count is an ordinary Boolean, not the collection operation.
+    CoreSampleProducts(): Array<CoreProduct>
+    {
+        var fields = [CoreParameter("X", CoreType.CoreInteger), CoreParameter("Count", CoreType.CoreBoolean)];
+        return [CoreProduct("A", fields), CoreProduct("B", fields)];
+    }
+
+    CoreProductRejects(fn: CoreDeclaration, at: Integer, reason: CoreProblem): Boolean
+        => match (CoreBindProducts(CoreSource([fn]), CoreSampleProducts())) {
+            Ok(program) => false;
+            Err(problem) => problem.Node == at && problem.Reason == reason;
+        };
+
+    Law_CoreBindProductFields(): Boolean
+    {
+        var caller = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(4), CoreTerm.TermBoolean(true), CoreTerm.TermCall("B", [0, 1]),
+            CoreTerm.TermMember(2, "Count"), CoreTerm.TermMember(2, "X"), CoreTerm.TermChoose(3, 4, 0)
+        ], 5);
+        return match (CoreBindProducts(CoreSource([caller]), CoreSampleProducts())) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CorePack(1, [CoreExprId(0), CoreExprId(1)])
+                && program.Functions[0].Nodes[3] == CoreExpr.CoreField(CoreExprId(2), 1)
+                && program.Functions[0].Nodes[4] == CoreExpr.CoreField(CoreExprId(2), 0);
+        };
+    }
+
+    Law_CoreBindProductOverloads(): Boolean
+    {
+        var body = [CoreTerm.TermName("p"), CoreTerm.TermMember(0, "X")];
+        var first = CoreDeclaration("get", [CoreParameter("p", CoreType.CoreRecord(0))], CoreType.CoreInteger, body, 1);
+        var second = CoreDeclaration("get", [CoreParameter("p", CoreType.CoreRecord(1))], CoreType.CoreInteger, body, 1);
+        var caller = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(4), CoreTerm.TermBoolean(true), CoreTerm.TermCall("B", [0, 1]),
+            CoreTerm.TermCall("get", [2])
+        ], 3);
+        return match (CoreBindProducts(CoreSource([caller, first, second]), CoreSampleProducts())) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[3] == CoreExpr.CoreCall(CoreFunctionId(2), [CoreExprId(2)]);
+        };
+    }
+
+    Law_CoreBindProductDeclarations(): Boolean
+    {
+        var body = [CoreTerm.TermLiteral(0)];
+        var collision = CoreDeclaration("A", CoreNoBindParameters(), CoreType.CoreInteger, body, 0);
+        var badParam = CoreDeclaration("f", [CoreParameter("p", CoreType.CoreRecord(-1))], CoreType.CoreInteger, body, 0);
+        var badReturn = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreRecord(2), body, 0);
+        return CoreProductRejects(collision, -1, CoreProblem.DuplicateFunction)
+            && CoreProductRejects(badParam, -1, CoreProblem.InvalidSignature)
+            && CoreProductRejects(badReturn, -1, CoreProblem.InvalidSignature);
+    }
+
+    Law_CoreBindInvalidProducts(): Boolean
+    {
+        var p = [CoreParameter("p", CoreType.CoreRecord(0))];
+        var missing = CoreDeclaration("f", p, CoreType.CoreInteger,
+            [CoreTerm.TermName("p"), CoreTerm.TermMember(0, "Y")], 1);
+        var tooFew = CoreDeclaration("f", p, CoreType.CoreRecord(0),
+            [CoreTerm.TermLiteral(1), CoreTerm.TermCall("A", [0])], 1);
+        var wrong = CoreDeclaration("f", p, CoreType.CoreRecord(0),
+            [CoreTerm.TermLiteral(1), CoreTerm.TermCall("A", [0, 0])], 1);
+        return CoreProductRejects(missing, 1, CoreProblem.UnknownMember)
+            && CoreProductRejects(tooFew, 1, CoreProblem.WrongArity)
+            && CoreProductRejects(wrong, 1, CoreProblem.WrongArgumentType);
+    }
+}

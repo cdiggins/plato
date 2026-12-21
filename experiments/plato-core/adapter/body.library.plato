@@ -90,13 +90,14 @@ library CoreBodies
             {
                 var previous = b < node.First ? -1 : ids.At(b - begin);
                 var first = c < node.First ? -1 : ids.At(c - begin);
-                var term = node.Kind == "Call" ? CoreReadCall(tree, i, ids, begin)
+                var term = node.Kind == "Call" || node.Kind == "Array" ? CoreReadInputs(tree, i, ids, begin)
                     : CoreAdaptTerm(tree, i, last, previous, first);
                 var error = term.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (error.Expected != "") return Result.Err(error);
                 ids = ids.Set(i - begin, terms.Count);
                 terms = terms.Add(term.ValueOr(CoreTerm.TermLiteral(0)));
-                var anchor = node.Kind == "Call" ? ns.At(node.First).Anchor : node.Anchor;
+                var anchor = node.Kind == "Call" ? ns.At(node.First).Anchor
+                    : (node.Kind == "Member" ? node.Anchor + 1 : node.Anchor);
                 spans = spans.Add(ts.At(anchor).CoreTokenSpan);
             }
             var owner = owners.At(i - begin);

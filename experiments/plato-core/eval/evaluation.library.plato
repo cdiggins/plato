@@ -21,28 +21,47 @@ library CoreInterpreter
         var fn = program.Functions.At(entry.Index);
         if (fn.ParameterTypes.Count != arguments.Count)
             return Result.Err(CoreEvalError.CoreWrongArgumentCount(entry));
+        if (!CoreIsScalar(fn.ResultType))
+            return Result.Err(CoreEvalError.CoreExpectedScalar(entry));
+        var values = new Buffer<CoreValue>(arguments.Count);
         var i = 0;
         while (i < arguments.Count)
         {
+            var kind = fn.ParameterTypes.At(i);
+            if (!CoreIsScalar(kind))
+                return Result.Err(CoreEvalError.CoreExpectedScalar(entry));
             var value = arguments.At(i);
-            if (fn.ParameterTypes.At(i) == CoreType.CoreBoolean && value != 0 && value != 1)
+            if (kind == CoreType.CoreBoolean && value != 0 && value != 1)
                 return Result.Err(CoreEvalError.CoreInvalidBoolean(entry));
+            values = values.Set(i, CoreValue.CoreScalar(value));
             i = i + 1;
         }
+        return CoreReadScalar(CoreInvoke(program, entry, values.Freeze(), depth, loopLimit), entry);
+    }
+
+    CoreIsScalar(kind: CoreType): Boolean
+        => kind == CoreType.CoreInteger || kind == CoreType.CoreBoolean;
+
+    // Internal calls have already been type checked. Share immutable aggregate payloads.
+    CoreInvoke(program: CoreProgram, entry: CoreFunctionId, arguments: Array<CoreValue>, depth: Integer, loopLimit: Integer): Result<CoreValue, CoreEvalError>
+    {
+        if (depth <= 0)
+            return Result.Err(CoreEvalError.CoreDepthLimit(entry));
+        var fn = program.Functions.At(entry.Index);
         var frame = CoreFrame(program, entry, fn.Nodes, arguments, depth - 1, loopLimit);
         return CoreRunFrame(frame, fn.Root);
     }
 
     // Only this loop mutates locals. Expression helpers observe their current values.
-    CoreRunFrame(frame: CoreFrame, root: CoreExprId): Result<Integer, CoreEvalError>
+    CoreRunFrame(frame: CoreFrame, root: CoreExprId): Result<CoreValue, CoreEvalError>
     {
-        var locals = new Buffer<Integer>(frame.Nodes.Count);
+        var locals = new Buffer<CoreValue>(frame.Nodes.Count);
         var pc = 0;
         var remaining = frame.LoopLimit;
         while (pc < frame.Nodes.Count)
         {
             var action = CoreEvalStep(frame, locals, frame.Nodes.At(pc), pc + 1);
-            var step = action.ValueOr(CoreStep(-1, -1, 0));
+            var step = action.ValueOr(CoreStep(-1, -1, CoreValue.CoreScalar(0)));
             if (step.Next < 0)
                 return Result.Err(action.ErrorOr(CoreEvalError.CoreExpectedValue(frame.Entry)));
             if (step.Next <= pc)
@@ -58,19 +77,19 @@ library CoreInterpreter
         return CoreEvalAt(frame, locals, root);
     }
 
-    CoreEvalStep(frame: CoreFrame, locals: Buffer<Integer>, node: CoreExpr, next: Integer): Result<CoreStep, CoreEvalError>
+    CoreEvalStep(frame: CoreFrame, locals: Buffer<CoreValue>, node: CoreExpr, next: Integer): Result<CoreStep, CoreEvalError>
     {
-        var skip = CoreStep(next, -1, 0);
+        var skip = CoreStep(next, -1, CoreValue.CoreScalar(0));
         return match (node) {
             CoreStore(slot, input) => match (CoreEvalAt(frame, locals, input)) {
                 Err(error) => Result.Err(error);
                 Ok(value) => Result.Ok(CoreStep(next, slot, value));
             };
-            CoreWhile(condition, end) => match (CoreEvalAt(frame, locals, condition)) {
+            CoreWhile(condition, end) => match (CoreScalarAt(frame, locals, condition)) {
                 Err(error) => Result.Err(error);
-                Ok(value) => Result.Ok(value == 1 ? skip : CoreStep(end + 1, -1, 0));
+                Ok(value) => Result.Ok(value == 1 ? skip : CoreStep(end + 1, -1, CoreValue.CoreScalar(0)));
             };
-            CoreEnd(start) => Result.Ok(CoreStep(start, -1, 0));
+            CoreEnd(start) => Result.Ok(CoreStep(start, -1, CoreValue.CoreScalar(0)));
             CoreInt(value) => Result.Ok(skip);
             CoreBool(value) => Result.Ok(skip);
             CoreArg(index) => Result.Ok(skip);
@@ -81,16 +100,22 @@ library CoreInterpreter
             CoreLessEqual(a, b) => Result.Ok(skip);
             CoreChoose(c, a, b) => Result.Ok(skip);
             CoreCall(target, inputs) => Result.Ok(skip);
+            CorePack(product, inputs) => Result.Ok(skip);
+            CoreArrayOf(inputs) => Result.Ok(skip);
+            CoreText(units) => Result.Ok(skip);
+            CoreField(baseId, index) => Result.Ok(skip);
+            CoreCount(baseId) => Result.Ok(skip);
+            CoreAt(baseId, offset) => Result.Ok(skip);
         };
     }
 
-    CoreEvalAt(frame: CoreFrame, locals: Buffer<Integer>, id: CoreExprId): Result<Integer, CoreEvalError>
+    CoreEvalAt(frame: CoreFrame, locals: Buffer<CoreValue>, id: CoreExprId): Result<CoreValue, CoreEvalError>
         => CoreEvalNode(frame, locals, frame.Nodes.At(id.Index));
 
-    CoreEvalNode(frame: CoreFrame, locals: Buffer<Integer>, node: CoreExpr): Result<Integer, CoreEvalError>
+    CoreEvalNode(frame: CoreFrame, locals: Buffer<CoreValue>, node: CoreExpr): Result<CoreValue, CoreEvalError>
         => match (node) {
-            CoreInt(value) => Result.Ok(value);
-            CoreBool(value) => Result.Ok(value ? 1 : 0);
+            CoreInt(value) => Result.Ok(CoreValue.CoreScalar(value));
+            CoreBool(value) => Result.Ok(CoreValue.CoreScalar(value ? 1 : 0));
             CoreArg(index) => Result.Ok(frame.Arguments.At(index));
             CoreLocal(slot) => Result.Ok(locals.At(slot));
             CoreStore(slot, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
@@ -98,49 +123,82 @@ library CoreInterpreter
             CoreEnd(start) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreAdd(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
-                Ok(pair) => Result.Ok(pair.Left + pair.Right);
+                Ok(pair) => Result.Ok(CoreValue.CoreScalar(pair.Left + pair.Right));
             };
             CoreSubtract(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
-                Ok(pair) => Result.Ok(pair.Left - pair.Right);
+                Ok(pair) => Result.Ok(CoreValue.CoreScalar(pair.Left - pair.Right));
             };
             CoreMultiply(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
-                Ok(pair) => Result.Ok(pair.Left * pair.Right);
+                Ok(pair) => Result.Ok(CoreValue.CoreScalar(pair.Left * pair.Right));
             };
             CoreLessEqual(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
-                Ok(pair) => Result.Ok(pair.Left <= pair.Right ? 1 : 0);
+                Ok(pair) => Result.Ok(CoreValue.CoreScalar(pair.Left <= pair.Right ? 1 : 0));
             };
-            CoreChoose(condition, yes, no) => match (CoreEvalAt(frame, locals, condition)) {
+            CoreChoose(condition, yes, no) => match (CoreScalarAt(frame, locals, condition)) {
                 Err(error) => Result.Err(error);
                 Ok(value) => CoreEvalAt(frame, locals, value == 1 ? yes : no);
             };
             CoreCall(target, inputs) => CoreEvalCall(frame, locals, target, inputs);
+            CorePack(product, inputs) => CoreEvalPack(frame, locals, inputs);
+            CoreArrayOf(inputs) => CoreEvalPack(frame, locals, inputs);
+            CoreText(units) => Result.Ok(CoreValue.CorePayload(units));
+            CoreField(baseId, index) => match (CoreItemsAt(frame, locals, baseId)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => CoreReadItem(items, index, frame.Entry);
+            };
+            CoreCount(baseId) => match (CoreItemsAt(frame, locals, baseId)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => Result.Ok(CoreValue.CoreScalar(items.Count));
+            };
+            CoreAt(baseId, offset) => match (CoreItemsAt(frame, locals, baseId)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => match (CoreScalarAt(frame, locals, offset)) {
+                    Err(problem) => Result.Err(problem);
+                    Ok(index) => CoreReadItem(items, index, frame.Entry);
+                };
+            };
         };
 
-    CoreEvalCall(frame: CoreFrame, locals: Buffer<Integer>, target: CoreFunctionId, inputs: Array<CoreExprId>): Result<Integer, CoreEvalError>
+    CoreEvalCall(frame: CoreFrame, locals: Buffer<CoreValue>, target: CoreFunctionId, inputs: Array<CoreExprId>): Result<CoreValue, CoreEvalError>
     {
-        var args = new Buffer<Integer>(inputs.Count);
+        var args = new Buffer<CoreValue>(inputs.Count);
         var i = 0;
         while (i < inputs.Count)
         {
             var value = CoreEvalAt(frame, locals, inputs.At(i));
             if (CoreEvalFailed(value)) return value;
-            args = args.Set(i, value.ValueOr(0));
+            args = args.Set(i, value.ValueOr(CoreValue.CoreScalar(0)));
             i = i + 1;
         }
-        return CoreEvaluateLimited(frame.Program, target, args.Freeze(), frame.RemainingCalls, frame.LoopLimit);
+        return CoreInvoke(frame.Program, target, args.Freeze(), frame.RemainingCalls, frame.LoopLimit);
     }
 
-    CoreEvalFailed(value: Result<Integer, CoreEvalError>): Boolean
+    CoreEvalFailed(value: Result<$T, CoreEvalError>): Boolean
         => match (value) { Err(error) => true; Ok(number) => false; };
 
+    // The supported record fields and array elements are all scalar.
+    CoreEvalPack(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>): Result<CoreValue, CoreEvalError>
+    {
+        var items = new Buffer<Integer>(inputs.Count);
+        var i = 0;
+        while (i < inputs.Count)
+        {
+            var item = CoreScalarAt(frame, locals, inputs.At(i));
+            if (CoreEvalFailed(item)) return Result.Err(item.ErrorOr(CoreEvalError.CoreExpectedScalar(frame.Entry)));
+            items = items.Set(i, item.ValueOr(0));
+            i = i + 1;
+        }
+        return Result.Ok(CoreValue.CorePayload(items.Freeze()));
+    }
+
     // Stop at the first error. Both operands see the same caller.
-    CoreEvalBoth(frame: CoreFrame, locals: Buffer<Integer>, left: CoreExprId, right: CoreExprId): Result<CoreOperands, CoreEvalError>
-        => match (CoreEvalAt(frame, locals, left)) {
+    CoreEvalBoth(frame: CoreFrame, locals: Buffer<CoreValue>, left: CoreExprId, right: CoreExprId): Result<CoreOperands, CoreEvalError>
+        => match (CoreScalarAt(frame, locals, left)) {
             Err(error) => Result.Err(error);
-            Ok(a) => match (CoreEvalAt(frame, locals, right)) {
+            Ok(a) => match (CoreScalarAt(frame, locals, right)) {
                 Err(problem) => Result.Err(problem);
                 Ok(b) => Result.Ok(CoreOperands(a, b));
             };

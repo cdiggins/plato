@@ -3,13 +3,19 @@ type CoreFunctionId { Index: Integer; }
 type CoreExprId { Index: Integer; }
 
 // Statements have no value. Parameters and results require concrete types.
-type CoreType = CoreAbsent | CoreInteger | CoreBoolean;
+type CoreType = CoreAbsent | CoreInteger | CoreBoolean | CoreRecord(Index: Integer) | CoreIntegers | CoreString;
 
 // Expression children precede parents. Stores and paired loop markers run in order.
 // Each local's slot is its initial store's node index.
 type CoreExpr =
     CoreInt(Value: Integer)
     | CoreBool(Value: Boolean)
+    | CorePack(Product: Integer, Inputs: Array<CoreExprId>)
+    | CoreField(Base: CoreExprId, Index: Integer)
+    | CoreArrayOf(Inputs: Array<CoreExprId>)
+    | CoreText(Units: Array<Integer>)
+    | CoreCount(Base: CoreExprId)
+    | CoreAt(Base: CoreExprId, Offset: CoreExprId)
     | CoreArg(Index: Integer)
     | CoreLocal(Slot: Integer)
     | CoreStore(Slot: Integer, Input: CoreExprId)

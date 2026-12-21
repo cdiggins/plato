@@ -1,0 +1,37 @@
+library CoreCollectionBinding
+{
+    CoreBindArray(ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            if (facts.At(ids[i]).Kind != CoreType.CoreInteger) return Result.Err(CoreProblem.WrongOperandType);
+            i = i + 1;
+        }
+        var node = CoreExpr.CoreArrayOf(ids.Map(id => CoreExprId(id)));
+        return CoreValueStep(node, CoreType.CoreIntegers, scope.End);
+    }
+
+    CoreBindIndex(receiver: Integer, offset: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(receiver, scope.Index, facts) || !CoreVisible(offset, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(receiver).Kind != CoreType.CoreIntegers || facts.At(offset).Kind != CoreType.CoreInteger)
+            return Result.Err(CoreProblem.WrongOperandType);
+        var node = CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset));
+        return CoreValueStep(node, CoreType.CoreInteger, scope.End);
+    }
+
+    // The VM and the C++ runtime consume UTF-16 code units, including surrogate pairs.
+    CoreBindText(units: Array<Integer>, end: Integer): Result<CoreBindStep, CoreProblem>
+    {
+        var i = 0;
+        while (i < units.Count)
+        {
+            if (units[i] < 0 || units[i] > 65535) return Result.Err(CoreProblem.WrongOperandType);
+            i = i + 1;
+        }
+        return CoreValueStep(CoreExpr.CoreText(units), CoreType.CoreString, end);
+    }
+}

@@ -16,7 +16,7 @@ library CoreAdapterLaws
 
     Law_CoreAdapterExpressions(): Boolean
         => CoreAdapterRejects("library A { F(): Integer => 5 / 3; }")
-            && CoreAdapterRejects("library A { F(): Integer => F(1).X; }")
+            && CoreAdapterRejects("library A { F(): Integer => F(1).X(); }")
             && CoreAdapterRejects("library A { F(): Integer => F()(); }")
             && CoreAdapterRejects("library A { F(): Integer => (1, 2); }")
             && CoreAdapterRejects("library A { F(): Integer => 0x1; }")
@@ -64,7 +64,7 @@ library CoreAdapterLaws
 
     CoreAdapterLocation(input: CoreInput, bytes: Bytes, reason: CoreProblem, expected: String): Boolean
     {
-        var problem = CoreBind(input.Source).ErrorOr(CoreDiagnostic(-1, -1, CoreProblem.NoProblem));
+        var problem = CoreBindProducts(input.Source, input.Products).ErrorOr(CoreDiagnostic(-1, -1, CoreProblem.NoProblem));
         if (problem.Reason != reason) return false;
         var span = CoreLocate(input, problem);
         return bytes.Slice(span.Start, span.End).ToText == expected;

@@ -1,5 +1,23 @@
 library CoreSourceLaws
 {
+    Law_CoreSourceProducts(): Boolean
+    {
+        var text = "type Pair { A: Integer; B: Boolean; } library F { Run(): Integer => Use(Pair(42, true)); Use(p: Pair): Integer => p.B ? p.A : 0; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == 42;
+        };
+    }
+
+    Law_CoreSourceArrays(): Boolean
+    {
+        var text = "library F { Run(): Integer => Sum([2,3,5]); Sum(xs: Array<Integer>): Integer { var n = 0; var i = 0; while (i <= xs.Count - 1) { n = n + xs[i]; i = i + 1; } return n; } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == 10;
+        };
+    }
+
     Law_CoreSourceOverloads(): Boolean
     {
         var text = "library F { Run(b: Boolean, x: Integer): Integer => Pick(b, Pick(x, 2)); Pick(a: Integer, b: Integer): Integer => a - b; Pick(b: Boolean, x: Integer): Integer => b ? x : 0; }";

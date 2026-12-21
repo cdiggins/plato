@@ -1,0 +1,26 @@
+type Reading
+{
+    Value: Integer;
+    Visible: Boolean;
+}
+
+library Readings
+{
+    Total(): Integer => Read(Make(Sum(Values()), true)) + Label().Count;
+    Values(): Array<Integer> => [2, 3, 5];
+    Sum(xs: Array<Integer>): Integer
+    {
+        var i = 0;
+        var total = 0;
+        while (i <= xs.Count - 1)
+        {
+            total = total + xs[i];
+            i = i + 1;
+        }
+        return total;
+    }
+    Make(x: Integer, visible: Boolean): Reading => Reading(x, visible);
+    Read(r: Reading): Integer => r.Visible ? r.Value : 0;
+    Label(): String => "Aé😀";
+    Safe(xs: Array<Integer>, enabled: Boolean): Integer => enabled ? xs[0] : 0;
+}

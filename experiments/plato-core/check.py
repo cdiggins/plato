@@ -58,18 +58,18 @@ def build_hosts(cli, folder):
 
 
 def check_files(compiler, folder):
-    example = HERE / "examples/factorial.plato"
-    output = subprocess.check_output([compiler, example], timeout=15)
-    (folder / "parsed.cpp").write_bytes(output)
-    exe = compile_cpp(folder, "parsed", [HERE / "integration/parsed-check.cpp"])
-    subprocess.run([exe], cwd=folder, check=True, timeout=10)
+    for example, name in [("factorial", "parsed"), ("aggregates", "aggregates")]:
+        output = subprocess.check_output([compiler, HERE / "examples" / f"{example}.plato"], timeout=15)
+        (folder / f"{name}.cpp").write_bytes(output)
+        exe = compile_cpp(folder, name, [HERE / "integration" / f"{name}-check.cpp"])
+        subprocess.run([exe], cwd=folder, check=True, timeout=10)
 
     # An astral character distinguishes UTF-8 offsets from UTF-16 and scalar offsets.
     prefix = "/*😀*/ library F { Run(): Integer => ".encode()
+    path = folder / "invalid.plato"
     for expr, token in [(b"Missing()", b"Missing"), (b"1 + false", b"+"),
                         (b"2147483648", b"2147483648"), (b"1 / 2", b"/"),
                         (b"\xff", b"\xff"), (b"1 + )", b")")]:
-        path = folder / "invalid.plato"
         path.write_bytes(prefix + expr + b"; }")
         start = len(prefix) + expr.index(token)
         span = f"bytes [{start}, {start + len(token)})".encode()
@@ -81,6 +81,8 @@ def check_files(compiler, folder):
         ("F(x: Integer): Integer => x; F(y: Integer): Boolean => true;", b"unique function signature"),
         ("F(): Integer { var x = 1; x = false; return x; }", b"matching the local type"),
         ("F(): Integer { while (1) {} return 0; }", b"operand of the required type"),
+        ("F(xs: Array<Integer>): Integer => xs.Missing;", b"field or collection member"),
+        ("F(xs: Array<Integer>): Integer => xs[true];", b"operand of the required type"),
     ]:
         path.write_text("library Bad { " + body + " }", encoding="utf8")
         run = subprocess.run([compiler, path], capture_output=True, timeout=10)

@@ -1,6 +1,12 @@
+// The binder fixes each expression's type. Scalars need no backing array.
+// Payloads hold flat record fields, array elements or UTF-16 code units.
+type CoreValue = CoreScalar(Value: Integer) | CorePayload(Items: Array<Integer>);
+
 type CoreEvalError =
     CoreMissingEntry(Target: CoreFunctionId)
     | CoreWrongArgumentCount(Target: CoreFunctionId)
+    | CoreExpectedScalar(Target: CoreFunctionId)
+    | CoreBounds(Target: CoreFunctionId, Index: Integer)
     | CoreInvalidBoolean(Target: CoreFunctionId)
     | CoreDepthLimit(Target: CoreFunctionId)
     | CoreLoopLimit(Target: CoreFunctionId)
@@ -11,7 +17,7 @@ type CoreFrame
     Program: CoreProgram;
     Entry: CoreFunctionId;
     Nodes: Array<CoreExpr>;
-    Arguments: Array<Integer>;
+    Arguments: Array<CoreValue>;
     RemainingCalls: Integer;
     LoopLimit: Integer;
 }
@@ -27,5 +33,5 @@ type CoreStep
 {
     Next: Integer;
     Slot: Integer;
-    Value: Integer;
+    Value: CoreValue;
 }

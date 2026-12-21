@@ -2,6 +2,10 @@
 type CoreTerm =
     TermLiteral(Value: Integer)
     | TermBoolean(Value: Boolean)
+    | TermMember(Base: Integer, Name: String)
+    | TermArray(Inputs: Array<Integer>)
+    | TermIndex(Base: Integer, Offset: Integer)
+    | TermText(Units: Array<Integer>)
     | TermName(Spelling: String)
     | TermAdd(Left: Integer, Right: Integer)
     | TermSubtract(Left: Integer, Right: Integer)
@@ -31,6 +35,13 @@ type CoreDeclaration
 
 type CoreSource { Functions: Array<CoreDeclaration>; }
 
+// The position in the product table identifies a type even when field layouts match.
+type CoreProduct
+{
+    Name: String;
+    Fields: Array<CoreParameter>;
+}
+
 type CoreProblem =
     NoProblem
     | MissingFunctionName
@@ -40,6 +51,7 @@ type CoreProblem =
     | InvalidLoop
     | WrongAssignmentType
     | UnknownFunction
+    | UnknownMember
     | UnknownParameter
     | WrongArity
     | InvalidSignature

@@ -10,6 +10,7 @@ type CoreNodeFact
 type CoreBindScope
 {
     Parameters: Array<CoreParameter>;
+    Products: Array<CoreProduct>;
     Locals: SmallMap<String, Integer>;
     Index: Integer;
     End: Integer;

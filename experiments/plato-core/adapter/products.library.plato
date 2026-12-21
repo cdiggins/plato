@@ -1,0 +1,56 @@
+library CoreProducts
+{
+    CoreScalarKind(name: String): CoreType
+    {
+        if (name == "Integer") return CoreType.CoreInteger;
+        if (name == "Boolean") return CoreType.CoreBoolean;
+        return CoreType.CoreAbsent;
+    }
+
+    // ParseSource already checked the enclosing delimiters. Restrict the prefix
+    // before the library to nonempty products with plain, scalar fields.
+    CoreReadProducts(ts: Array<SyntaxToken>, limit: Integer): Result<Array<CoreProduct>, SyntaxProblem>
+    {
+        var products = new List<CoreProduct>();
+        var names = SmallSet([""].Take(0));
+        var i = 0;
+        while (i < limit)
+        {
+            var start = ts.At(i);
+            if (start.Text != "type")
+                return Result.Err(SyntaxProblem("product type", start.Text, start.Start, start.End));
+            var name = ts.At(i + 1);
+            if (names.Contains(name.Text) || CoreScalarKind(name.Text) != CoreType.CoreAbsent
+                || name.Text == "String" || name.Text == "Array")
+                return Result.Err(SyntaxProblem("unique product name", name.Text, name.Start, name.End));
+            names = names.Add(name.Text);
+            var open = ts.At(i + 2);
+            if (open.Text != "{")
+                return Result.Err(SyntaxProblem("product fields", open.Text, open.Start, open.End));
+            i = i + 3;
+            var seen = SmallSet([""].Take(0));
+            var fields = new List<CoreParameter>();
+            while (ts.At(i).Text != "}")
+            {
+                var field = ts.At(i);
+                if (seen.Contains(field.Text))
+                    return Result.Err(SyntaxProblem("unique field name", field.Text, field.Start, field.End));
+                seen = seen.Add(field.Text);
+                var token = ts.At(i + 2);
+                var kind = CoreScalarKind(token.Text);
+                if (kind == CoreType.CoreAbsent)
+                    return Result.Err(SyntaxProblem("Integer or Boolean field", token.Text, token.Start, token.End));
+                var sep = ts.At(i + 3);
+                if (sep.Text != ";")
+                    return Result.Err(SyntaxProblem("end of field", sep.Text, sep.Start, sep.End));
+                fields = fields.Add(CoreParameter(field.Text, kind));
+                i = i + 4;
+            }
+            if (fields.Count == 0)
+                return Result.Err(SyntaxProblem("nonempty product", name.Text, name.Start, name.End));
+            products = products.Add(CoreProduct(name.Text, fields.Freeze()));
+            i = i + 1;
+        }
+        return Result.Ok(products.Freeze());
+    }
+}

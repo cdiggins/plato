@@ -1,0 +1,34 @@
+library CoreValueReads
+{
+    CoreReadScalar(result: Result<CoreValue, CoreEvalError>, entry: CoreFunctionId): Result<Integer, CoreEvalError>
+        => match (result) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreUnwrapScalar(value, entry);
+        };
+
+    CoreUnwrapScalar(value: CoreValue, entry: CoreFunctionId): Result<Integer, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Ok(number);
+            CorePayload(items) => Result.Err(CoreEvalError.CoreExpectedScalar(entry));
+        };
+
+    CoreScalarAt(frame: CoreFrame, locals: Buffer<CoreValue>, id: CoreExprId): Result<Integer, CoreEvalError>
+        => CoreReadScalar(CoreEvalAt(frame, locals, id), frame.Entry);
+
+    CoreItemsAt(frame: CoreFrame, locals: Buffer<CoreValue>, id: CoreExprId): Result<Array<Integer>, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, id)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreUnwrapItems(value, frame.Entry);
+        };
+
+    CoreUnwrapItems(value: CoreValue, entry: CoreFunctionId): Result<Array<Integer>, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+            CorePayload(items) => Result.Ok(items);
+        };
+
+    CoreReadItem(items: Array<Integer>, index: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+        => index < 0 || index >= items.Count
+            ? Result.Err(CoreEvalError.CoreBounds(entry, index))
+            : Result.Ok(CoreValue.CoreScalar(items.At(index)));
+}
