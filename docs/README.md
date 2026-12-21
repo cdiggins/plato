@@ -71,6 +71,11 @@ moves to [`archive/`](archive).
 Frozen at the moment they were written. Read them for the analysis, never for current state: a
 report is stale by construction. Never edit one to bring it up to date — write a new one.
 
+- [Integration rehearsal](reports/plato-integration-rehearsal-2026-12-20.md) and
+  [fresh STEP mesher validation](reports/plato-brep-fresh-validation-2026-12-20.md)
+  — results for the combined compiler sources and separate downstream comparison.
+  See also the [incremental check](../tools/check-incremental.md) and
+  [developer exercises and proof examples](../tools/language-tasks/README.md).
 - [Wave 1 integration and conformance results](reports/plato-integration-preflight-2026-12-20.md)
   — branch conflicts, clean compiler builds, incremental edit tests and consumer checks.
 - [Documentation audit](reports/plato-documentation-audit-2026-12-20.md),
