@@ -1,0 +1,38 @@
+library CoreCppLaws
+{
+    Law_CoreCppArity(): Boolean
+        => CoreCppSignature(12, true) == "std::int32_t CoreFn12(std::int32_t x)"
+        && CoreCppSignature(0, false) == "std::int32_t CoreFn0()"
+        && CoreCppExpression(CoreExpr.CoreCall1(CoreFunctionId(12), CoreExprId(2))) == "CoreFn12(n2())"
+        && CoreCppExpression(CoreExpr.CoreCall0(CoreFunctionId(0))) == "CoreFn0()";
+
+    Law_CoreCppLazyBranch(): Boolean
+        => CoreCppExpression(CoreExpr.CoreIfLessEqual(CoreExprId(0), CoreExprId(1), CoreExprId(2), CoreExprId(3)))
+            == "n0() <= n1() ? n2() : n3()";
+
+    Law_CoreCppWideArithmetic(): Boolean
+    {
+        var a = CoreExprId(3);
+        var b = CoreExprId(1);
+        return CoreCppExpression(CoreExpr.CoreSubtract(a, b)) == "CoreWrap(std::int64_t(n3()) - n1())"
+            && CoreCppExpression(CoreExpr.CoreMultiply(b, a)) == "CoreWrap(std::int64_t(n1()) * n3())"
+            && CoreCppExpression(CoreExpr.CoreInt(-2147483647 - 1)) == "-2147483648";
+    }
+
+    // Repeated squaring would duplicate the full expression at every level if expanded inline.
+    Law_CoreCppSharedNodes(): Boolean
+    {
+        var nodes = new List<CoreExpr>().Add(CoreExpr.CoreArg);
+        var i = 0;
+        while (i < 16)
+        {
+            nodes = nodes.Add(CoreExpr.CoreMultiply(CoreExprId(i), CoreExprId(i)));
+            i = i + 1;
+        }
+        var fn = CoreFunction(true, nodes.Freeze(), CoreExprId(i));
+        var source = CoreEmitCpp(CoreProgram([fn]));
+        var nl = FromCharacters([10.ToCharacter]);
+        var suffix = CoreCppJoin(["CoreWrap(std::int64_t(n15()) * n15()); };", nl, "    return n16();", nl, "}", nl]);
+        return source.Count < 4096 && source.Substring(source.Count - suffix.Count, suffix.Count) == suffix;
+    }
+}
