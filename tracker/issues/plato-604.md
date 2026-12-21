@@ -1,18 +1,19 @@
 ---
 id: plato-604
-title: Design heterogeneous composition for Pulse components
+title: Build a self-parsing Plato syntax front end and compatibility tests
 type: feature
-status: in-progress
-priority: p2
-effort: S
-risk: low
+status: done
+priority: "?"
+effort: "?"
+risk: "?"
 area: plato
-sprint: 
+sprint:
 created: 2026-12-20
-closed:
-links: [docs/design/pulse-heterogeneous-components.md]
+closed: 2026-12-20
+links: [plato-590, docs/design/plato-parser.md]
 ---
 
 ## Done means
-
-- [ ] Document typed mounting, keyed composition, modifier laws and host memory lifetime, and link the proposal from the design index.
+- [x] Scan UTF-8 and build indexed expression trees with precedence and spans.
+- [x] Parse files, recover at declaration boundaries and exercise the parser on its own source.
+- [x] Compare against the pinned compiler and document scope and reruns.

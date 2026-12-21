@@ -1,0 +1,132 @@
+library SourceScanner
+{
+    PeekByte(b: Bytes, i: Integer): Integer
+        => i < b.Count ? b.At(i) : -1;
+
+    // Only ASCII punctuation can be paired. Keep generic closing angles separate.
+    PairedMark(c: Integer, d: Integer): Boolean
+        => (d == 61 && (c == 61 || c == 33 || c == 60 || c == 62))
+            || (c == 61 && d == 62) || (c == 38 && d == 38) || (c == 124 && d == 124);
+
+    DecimalEnd(b: Bytes, start: Integer): Integer
+    {
+        var i = start;
+        while (b.PeekByte(i).IsAsciiDigit)
+            i = i + 1;
+        return i;
+    }
+
+    ReadSyntaxToken(b: Bytes, start: Integer): SyntaxToken
+    {
+        var c = b.At(start);
+        var i = start + 1;
+        var d = b.PeekByte(i);
+        if (c.IsAsciiWhitespace || (c == 47 && d == 47))
+        {
+            if (c == 47)
+            {
+                while (i < b.Count && b.At(i) != 10 && b.At(i) != 13)
+                    i = i + 1;
+            }
+            else
+            {
+                while (b.PeekByte(i).IsAsciiWhitespace)
+                    i = i + 1;
+            }
+            return SyntaxToken("skip", "", start, i);
+        }
+        if (c == 47 && d == 42)
+        {
+            i = i + 1;
+            while (i < b.Count && !(b.At(i) == 42 && b.PeekByte(i + 1) == 47))
+                i = i + 1;
+            if (i == b.Count)
+                return SyntaxToken("error", "*/", start, i);
+            return SyntaxToken("skip", "", start, i + 2);
+        }
+        if (c.IsAsciiIdentifierStart)
+        {
+            while (b.PeekByte(i).IsAsciiIdentifierContinue)
+                i = i + 1;
+            return SyntaxToken("name", b.Slice(start, i).ToText, start, i);
+        }
+        if (c.IsAsciiDigit)
+        {
+            if (c == 48 && (d == 120 || d == 88 || d == 98 || d == 66))
+            {
+                var hex = d == 120 || d == 88;
+                i = i + 1;
+                var digits = i;
+                while (i < b.Count && (hex ? b.At(i).IsAsciiHexDigit : b.At(i) == 48 || b.At(i) == 49))
+                    i = i + 1;
+                if (digits == i)
+                    return SyntaxToken("error", "base digit", start, i);
+            }
+            else
+            {
+                i = b.DecimalEnd(i);
+                if (b.PeekByte(i) == 46 && b.PeekByte(i + 1).IsAsciiDigit)
+                    i = b.DecimalEnd(i + 1);
+                if (b.PeekByte(i) == 69 || b.PeekByte(i) == 101)
+                {
+                    i = i + 1;
+                    if (b.PeekByte(i) == 43 || b.PeekByte(i) == 45)
+                        i = i + 1;
+                    if (!b.PeekByte(i).IsAsciiDigit)
+                        return SyntaxToken("error", "exponent digit", start, i);
+                    i = b.DecimalEnd(i);
+                }
+            }
+            return SyntaxToken("number", "", start, i);
+        }
+        if (c == 34 || c == 39)
+        {
+            while (i < b.Count && b.At(i) != c)
+            {
+                if (b.At(i) == 92 && i + 1 < b.Count)
+                    i = i + 1;
+                i = i + 1;
+            }
+            if (i == b.Count)
+                return SyntaxToken("error", "closing quote", start, i);
+            return SyntaxToken("quoted", "", start, i + 1);
+        }
+        if (PairedMark(c, d))
+            i = i + 1;
+        if (c >= 128)
+        {
+            while (i < b.Count && b.At(i) >= 128 && b.At(i) < 192)
+                i = i + 1;
+            return SyntaxToken("error", "ASCII token", start, i);
+        }
+        if (c < 33 || c == 127 || c == 35 || c == 64 || c == 96 || c == 92)
+            return SyntaxToken("error", "token", start, i);
+        return SyntaxToken("mark", b.Slice(start, i).ToText, start, i);
+    }
+
+    ScanSource(b: Bytes): SyntaxStream
+    {
+        var tokens = new List<SyntaxToken>();
+        var errors = new List<SyntaxProblem>();
+        var valid = b.ValidUtf8PrefixLength;
+        var i = 0;
+        if (valid < b.Count)
+        {
+            errors = errors.Add(SyntaxProblem("UTF-8", "invalid byte sequence", valid, valid + 1));
+            i = b.Count;
+        }
+        if (i == 0 && b.Count >= 3 && b.At(0) == 239 && b.At(1) == 187 && b.At(2) == 191)
+            i = 3;
+        while (i < b.Count && errors.Count < 32)
+        {
+            var t = b.ReadSyntaxToken(i);
+            if (t.Kind == "error")
+                errors = errors.Add(SyntaxProblem(t.Text, "invalid token", i, t.End));
+            else if (t.Kind != "skip")
+                tokens = tokens.Add(t);
+            i = t.End;
+        }
+        tokens = tokens.Add(SyntaxToken("end", "", b.Count, b.Count));
+        return SyntaxStream(tokens.Freeze(), errors.Freeze());
+    }
+}

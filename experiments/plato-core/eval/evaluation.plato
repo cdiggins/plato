@@ -1,0 +1,17 @@
+type CoreEvalError =
+    CoreMissingEntry(Target: CoreFunctionId)
+    | CoreDepthLimit(Target: CoreFunctionId);
+
+type CoreFrame
+{
+    Program: CoreProgram;
+    Nodes: Array<CoreExpr>;
+    Argument: Integer;
+    RemainingCalls: Integer;
+}
+
+type CoreOperands
+{
+    Left: Integer;
+    Right: Integer;
+}

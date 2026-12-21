@@ -1,0 +1,75 @@
+library CoreCpp
+{
+    CoreCppJoin(parts: Array<String>): String
+    {
+        var text = new List<Character>();
+        var i = 0;
+        while (i < parts.Count)
+        {
+            var part = parts.At(i);
+            var j = 0;
+            while (j < part.Count)
+            {
+                text = text.Add(part.At(j));
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return FromCharacters(text.Freeze());
+    }
+
+    CoreCppSignature(index: Integer, unary: Boolean): String
+        => CoreCppJoin(["std::int32_t CoreFn", index.DecimalText, unary ? "(std::int32_t x)" : "()"]);
+
+    CoreCppUse(id: CoreExprId): String
+        => CoreCppJoin(["n", id.Index.DecimalText, "()"]);
+
+    // A widened operation on two signed 32-bit inputs always fits in 64 bits.
+    CoreCppArithmetic(a: CoreExprId, op: String, b: CoreExprId): String
+        => CoreCppJoin(["CoreWrap(std::int64_t(", a.CoreCppUse, ") ", op, " ", b.CoreCppUse, ")"]);
+
+    CoreCppExpression(node: CoreExpr): String
+        => match (node) {
+            CoreInt(value) => value.DecimalText;
+            CoreArg => "x";
+            CoreSubtract(a, b) => CoreCppArithmetic(a, "-", b);
+            CoreMultiply(a, b) => CoreCppArithmetic(a, "*", b);
+            CoreIfLessEqual(a, b, yes, no) => CoreCppJoin(
+                [a.CoreCppUse, " <= ", b.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]);
+            CoreCall0(target) => CoreCppJoin(["CoreFn", target.Index.DecimalText, "()"]);
+            CoreCall1(target, arg) => CoreCppJoin(["CoreFn", target.Index.DecimalText, "(", arg.CoreCppUse, ")"]);
+        };
+
+    // Input is a validated cpu64i32 program in child-before-parent order.
+    // Local lambdas preserve lazy branches and emit each shared node only once.
+    CoreEmitCpp(program: CoreProgram): String
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var parts = new List<String>().Add("#include <cstdint>").Add(nl);
+        parts = parts.Add("inline std::int32_t CoreWrap(std::uint32_t u) {").Add(nl);
+        parts = parts.Add("    return u <= 2147483647 ? u : std::int64_t(u) - 4294967296LL;").Add(nl);
+        parts = parts.Add("}").Add(nl);
+        var i = 0;
+        while (i < program.Functions.Count)
+        {
+            parts = parts.Add(CoreCppSignature(i, program.Functions.At(i).HasArgument)).Add(";").Add(nl);
+            i = i + 1;
+        }
+        i = 0;
+        while (i < program.Functions.Count)
+        {
+            var fn = program.Functions.At(i);
+            parts = parts.Add(CoreCppSignature(i, fn.HasArgument)).Add(" {").Add(nl);
+            var j = 0;
+            while (j < fn.Nodes.Count)
+            {
+                parts = parts.Add("    auto n").Add(j.DecimalText).Add(" = [&]() -> std::int32_t { return ");
+                parts = parts.Add(CoreCppExpression(fn.Nodes.At(j))).Add("; };").Add(nl);
+                j = j + 1;
+            }
+            parts = parts.Add("    return ").Add(fn.Root.CoreCppUse).Add(";").Add(nl).Add("}").Add(nl);
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Freeze());
+    }
+}

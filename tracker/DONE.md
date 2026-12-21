@@ -1,8 +1,10 @@
-﻿# Done — completed and dropped items
+# Done — completed and dropped items
 
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [plato-604](issues/plato-604.md) — Build a self-parsing Plato syntax front end and compatibility tests — done (1aa55e84)
+- 2026-12-20 — [plato-605](issues/plato-605.md) — Bind, interpret and emit integer programs in Plato independently of the parser — done (905cb6c)
 - 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (7a8ce22d)
 - 2026-12-20 — [plato-600](issues/plato-600.md) — Plan a tokenizer and parser written in Plato — done (03068017)
 - 2026-12-20 — [stdlib-596](issues/stdlib-596.md) — Add immutable generic maps and sets with explicit missing-key behavior — done (919c863e)

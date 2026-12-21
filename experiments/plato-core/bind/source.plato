@@ -1,0 +1,38 @@
+// Positions refer to earlier terms within the same declaration.
+type CoreTerm =
+    TermLiteral(Value: Integer)
+    | TermName(Spelling: String)
+    | TermSubtract(Left: Integer, Right: Integer)
+    | TermMultiply(Left: Integer, Right: Integer)
+    | TermIfLessEqual(Left: Integer, Right: Integer, Yes: Integer, No: Integer)
+    | TermInvoke(Target: String)
+    | TermCall(Target: String, Input: Integer);
+
+// An empty parameter denotes a nullary function.
+type CoreDeclaration
+{
+    Name: String;
+    Parameter: String;
+    Nodes: Array<CoreTerm>;
+    Root: Integer;
+}
+
+type CoreSource { Functions: Array<CoreDeclaration>; }
+
+type CoreProblem =
+    NoProblem
+    | MissingFunctionName
+    | DuplicateFunction
+    | UnknownFunction
+    | UnknownParameter
+    | WrongArity
+    | InvalidRoot
+    | InvalidChild;
+
+// Node is -1 for declaration errors. A parser adapter can map positions to spans.
+type CoreDiagnostic
+{
+    Declaration: Integer;
+    Node: Integer;
+    Reason: CoreProblem;
+}

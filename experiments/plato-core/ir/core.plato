@@ -1,0 +1,25 @@
+// Function IDs index the whole program. Expression IDs are local to a function.
+type CoreFunctionId { Index: Integer; }
+type CoreExprId { Index: Integer; }
+
+// All values are integers. Child IDs precede parents. Only the selected arm runs.
+type CoreExpr =
+    CoreInt(Value: Integer)
+    | CoreArg
+    | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
+    | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
+    | CoreIfLessEqual(Left: CoreExprId, Right: CoreExprId, Yes: CoreExprId, No: CoreExprId)
+    | CoreCall0(Target: CoreFunctionId)
+    | CoreCall1(Target: CoreFunctionId, Input: CoreExprId);
+
+type CoreFunction
+{
+    HasArgument: Boolean;
+    Nodes: Array<CoreExpr>;
+    Root: CoreExprId;
+}
+
+type CoreProgram
+{
+    Functions: Array<CoreFunction>;
+}

@@ -1,0 +1,52 @@
+// Half-open byte spans in the original file. Text is an ASCII grammar key.
+type SyntaxToken
+{
+    Kind: String;
+    Text: String;
+    Start: Integer;
+    End: Integer;
+}
+
+type SyntaxProblem
+{
+    Expected: String;
+    Found: String;
+    Start: Integer;
+    End: Integer;
+}
+
+type SyntaxStream
+{
+    Tokens: Array<SyntaxToken>;
+    Problems: Array<SyntaxProblem>;
+}
+
+// A subtree occupies [First, its own index] in the postorder table.
+// Anchor is the operator or opening token. Start and End are byte offsets.
+type SyntaxNode
+{
+    Kind: String;
+    First: Integer;
+    Anchor: Integer;
+    Start: Integer;
+    End: Integer;
+}
+
+type SyntaxTree
+{
+    Source: Bytes;
+    Tokens: Array<SyntaxToken>;
+    Nodes: Array<SyntaxNode>;
+    Problems: Array<SyntaxProblem>;
+}
+
+// Link points to the next pending action, or -1.
+type SyntaxFrame
+{
+    Rule: String;
+    Link: Integer;
+    Begin: Integer;
+    First: Integer;
+    Anchor: Integer;
+    Minimum: Integer;
+}

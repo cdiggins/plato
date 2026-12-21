@@ -1,0 +1,51 @@
+library CoreInterpreter
+{
+    // Assumes validated bodies. Depth bounds active calls, including this one.
+    // A nullary entry ignores argument.
+    CoreEvaluate(program: CoreProgram, entry: CoreFunctionId, argument: Integer, depth: Integer): Result<Integer, CoreEvalError>
+    {
+        if (entry.Index < 0 || entry.Index >= program.Functions.Count)
+            return Result.Err(CoreEvalError.CoreMissingEntry(entry));
+        if (depth <= 0)
+            return Result.Err(CoreEvalError.CoreDepthLimit(entry));
+        var fn = program.Functions.At(entry.Index);
+        var frame = CoreFrame(program, fn.Nodes, argument, depth - 1);
+        return CoreEvalAt(frame, fn.Root);
+    }
+
+    CoreEvalAt(frame: CoreFrame, id: CoreExprId): Result<Integer, CoreEvalError>
+        => CoreEvalNode(frame, frame.Nodes.At(id.Index));
+
+    CoreEvalNode(frame: CoreFrame, node: CoreExpr): Result<Integer, CoreEvalError>
+        => match (node) {
+            CoreInt(value) => Result.Ok(value);
+            CoreArg => Result.Ok(frame.Argument);
+            CoreSubtract(left, right) => match (CoreEvalBoth(frame, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => Result.Ok(pair.Left - pair.Right);
+            };
+            CoreMultiply(left, right) => match (CoreEvalBoth(frame, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => Result.Ok(pair.Left * pair.Right);
+            };
+            CoreIfLessEqual(left, right, yes, no) => match (CoreEvalBoth(frame, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => CoreEvalAt(frame, pair.Left <= pair.Right ? yes : no);
+            };
+            CoreCall0(target) => CoreEvaluate(frame.Program, target, 0, frame.RemainingCalls);
+            CoreCall1(target, input) => match (CoreEvalAt(frame, input)) {
+                Err(error) => Result.Err(error);
+                Ok(value) => CoreEvaluate(frame.Program, target, value, frame.RemainingCalls);
+            };
+        };
+
+    // Stop at the first error. Both operands see the same caller.
+    CoreEvalBoth(frame: CoreFrame, left: CoreExprId, right: CoreExprId): Result<CoreOperands, CoreEvalError>
+        => match (CoreEvalAt(frame, left)) {
+            Err(error) => Result.Err(error);
+            Ok(a) => match (CoreEvalAt(frame, right)) {
+                Err(problem) => Result.Err(problem);
+                Ok(b) => Result.Ok(CoreOperands(a, b));
+            };
+        };
+}
