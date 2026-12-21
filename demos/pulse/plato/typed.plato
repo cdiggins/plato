@@ -1,0 +1,185 @@
+// A lens focuses on one field of an immutable model. Set returns a new whole.
+type LensUI<A, B> { Get: Function1<A, B>; Set: Function2<A, B, A>; }
+type DualUI<A, B> { Left: A; Right: B; }
+
+// Route pointer input before updating a component. Click zero means no activation.
+// Typed state is owned by the caller and can follow its item across layout changes.
+type ActionUI { Click: Integer; Hot: Integer; Held: Integer; Dt: Number; }
+type ContextUI { Box: Region; Theme: PulseTheme; Time: Number; }
+type ComponentUI<T> {
+    Initial: T;
+    Update: Function2<T, ActionUI, T>;
+    Render: Function2<T, ContextUI, Layer>;
+}
+type StatefulUI<T> {
+    Initial: T;
+    Update: Function2<T, ActionUI, T>;
+    Decorate: Function3<T, ContextUI, Layer, Layer>;
+}
+
+library PulseTyped
+{
+    ThenLensUI(a: LensUI<$A, $B>, b: LensUI<$B, $C>): LensUI<$A, $C>
+        => LensUI(x => b.Get(a.Get(x)), (x, y) => a.Set(x, b.Set(a.Get(x), y)));
+
+    EditLensUI(lens: LensUI<$A, $B>, x: $A, edit: Function1<$B, $B>): $A
+        => lens.Set(x, edit(lens.Get(x)));
+
+    LeftLensUI(pair: DualUI<$A, $B>): LensUI<DualUI<$A, $B>, $A>
+        => LensUI(x => x.Left, (x, y) => DualUI(y, x.Right));
+
+    RightLensUI(pair: DualUI<$A, $B>): LensUI<DualUI<$A, $B>, $B>
+        => LensUI(x => x.Right, (x, y) => DualUI(x.Left, y));
+
+    // The parent supplies the initial model. A child update touches only its focus.
+    BindLensUI(child: ComponentUI<$B>, lens: LensUI<$A, $B>, model: $A): ComponentUI<$A>
+        => ComponentUI(model,
+            (x, e) => lens.Set(x, child.Update(lens.Get(x), e)),
+            (x, c) => child.Render(lens.Get(x), c));
+
+    InBoxUI(c: ContextUI, r: Region): ContextUI => ContextUI(r, c.Theme, c.Time);
+
+    PlaceUI(child: ComponentUI<$A>, layout: Function1<Region, Region>): ComponentUI<$A>
+        => ComponentUI(child.Initial, child.Update, (x, c) => child.Render(x, c.InBoxUI(layout(c.Box))));
+
+    // Both children see the same input and own different state. Position each
+    // independently with PlaceUI. Later paint wins where the children overlap.
+    ProductUI(a: ComponentUI<$A>, b: ComponentUI<$B>): ComponentUI<DualUI<$A, $B>>
+        => ComponentUI(DualUI(a.Initial, b.Initial),
+            (x, e) => DualUI(a.Update(x.Left, e), b.Update(x.Right, e)),
+            (x, c) => a.Render(x.Left, c).Over(b.Render(x.Right, c)));
+
+    // An effect brings its own state. It can wrap a child of any state type.
+    DecoratedUI(child: ComponentUI<$A>, effect: StatefulUI<$B>): ComponentUI<DualUI<$A, $B>>
+        => ComponentUI(DualUI(child.Initial, effect.Initial),
+            (x, e) => DualUI(child.Update(x.Left, e), effect.Update(x.Right, e)),
+            (x, c) => effect.Decorate(x.Right, c, child.Render(x.Left, c)));
+}
+
+// The label and counter never need to know how they are paired or stored.
+type LabelStateUI { Enabled: Boolean; Name: String; }
+type TapStateUI { Count: Integer; Flash: Number; }
+
+library PulseTypedDemo
+{
+    EnabledLensUI(label: LabelStateUI): LensUI<LabelStateUI, Boolean>
+        => LensUI(x => x.Enabled, (x, enabled) => LabelStateUI(enabled, x.Name));
+
+    TapValueUI(x: TapStateUI): DualUI<Integer, Number> => DualUI(x.Count, x.Flash);
+    TapLensUI(taps: TapStateUI): LensUI<TapStateUI, DualUI<Integer, Number>>
+        => LensUI(x => x.TapValueUI, (x, pair) => TapStateUI(pair.Left, pair.Right));
+
+    LabelFaceUI(label: LabelStateUI, key: Integer, c: ContextUI): Layer
+    {
+        var t = c.Theme;
+        var r = c.Box;
+        var y = r.Y + r.H * 0.5;
+        var track = Region(r.X + 15.0, y - 12.0, 42.0, 24.0);
+        return r.Surface(11.0, t.Button, 1.0, key.ListenUI(key.NoActionUI))
+            .Over(track.BoxUI(12.0, label.Enabled ? t.Mint : t.Track))
+            .Over(DotUI(track.X + (label.Enabled ? 30.0 : 12.0), y, 8.0, t.White))
+            .Over(LabelUI(r.X + 72.0, y, 16.0, label.Enabled ? t.Text : t.Muted, label.Name));
+    }
+
+    TypedLabelUI(key: Integer): ComponentUI<LabelStateUI>
+        => ComponentUI(LabelStateUI(true, "Channel"),
+            (x, e) => e.Click == key ? x.EnabledLensUI.EditLensUI(x, v => !v) : x,
+            (x, c) => x.LabelFaceUI(key, c));
+
+    CountButtonUI(r: Region, t: PulseTheme, key: Integer, label: String): Layer
+        => r.Surface(9.0, t.Button, 1.0, key.ListenUI(key.NoActionUI).RepeatingUI)
+            .Over(r.CenterUI(22.0, t.Text, label));
+
+    // The gallery count and total are in 0..4995. Draw reusable digits so
+    // long sessions cannot fill the glyph atlas with unique counter strings.
+    DigitAtUI(n: Integer, place: Integer): Integer
+    {
+        var divisor = place == 0 ? 1 : place == 1 ? 10 : place == 2 ? 100 : 1000;
+        return (n / divisor) % 10;
+    }
+
+    CountReadoutUI(r: Region, n: Integer, ink: Integer): Layer
+    {
+        var digits = n < 10 ? 1 : n < 100 ? 2 : n < 1000 ? 3 : 4;
+        var strip = r.AlignUI(UISize(10.0 * digits.ToNumber, r.H), 0.5, 0.5);
+        return StackUI(MapRange(digits, i => strip.Cell(i, digits, 0.0)
+            .Readout(n.DigitAtUI(digits - 1 - i), ink)));
+    }
+
+    CounterFaceUI(n: Integer, key: Integer, c: ContextUI): Layer
+    {
+        var t = c.Theme;
+        var row = c.Box.InsetUI(7.0, 7.0);
+        var size = UISize(44.0, row.H);
+        return c.Box.BoxUI(11.0, t.Badge)
+            .Over(row.AlignUI(size, 0.0, 0.5).CountButtonUI(t, key, "−"))
+            .Over(row.CountReadoutUI(n, t.Accent))
+            .Over(row.AlignUI(size, 1.0, 0.5).CountButtonUI(t, key + 1, "+"));
+    }
+
+    TypedCounterUI(key: Integer): ComponentUI<Integer>
+        => ComponentUI(0,
+            (n, e) => e.Click == key ? (n - 1).Max(0) : e.Click == key + 1 ? (n + 1).Min(999) : n,
+            (n, c) => n.CounterFaceUI(key, c));
+
+    FlashOnUI(key: Integer, other: Integer): StatefulUI<Number>
+        => StatefulUI(0.0,
+            (v, e) => e.Click == key || e.Click == other ? 1.0 : (v - e.Dt * 3.0).Max(0.0),
+            (v, c, layer) => layer.Over(c.Box.Surface(11.0, c.Theme.Accent, v * 0.36, c.Box.InertUI)));
+
+    TypedDemoUI(key: Integer): ComponentUI<DualUI<LabelStateUI, TapStateUI>>
+    {
+        var initial = TapStateUI(0, 0.0);
+        var counter = (key + 1).TypedCounterUI.DecoratedUI(FlashOnUI(key + 1, key + 2))
+            .BindLensUI(initial.TapLensUI, initial);
+        return key.TypedLabelUI.PlaceUI(r => Region(r.X, r.Y, r.W - 192.0, r.H))
+            .ProductUI(counter.PlaceUI(r => Region(r.X + r.W - 180.0, r.Y, 180.0, r.H)));
+    }
+}
+
+// Run with plato run stdlib/foundation demos/pulse/plato --laws --filter=Law_PulseTyped.
+// Compare observations rather than function identities.
+library PulseTypedLaws
+{
+    Law_PulseTypedLens(enabled: Boolean, next: Boolean, n: Integer): Boolean
+    {
+        var x = DualUI(LabelStateUI(enabled, "Name"), TapStateUI(n, 0.5));
+        var focus = x.LeftLensUI.ThenLensUI(x.Left.EnabledLensUI);
+        var same = focus.Set(x, focus.Get(x));
+        var changed = focus.Set(x, next);
+        var restored = focus.Set(changed, enabled);
+        return same.Left.Enabled == enabled && same.Left.Name == x.Left.Name
+            && same.Right.Count == n && same.Right.Flash == x.Right.Flash
+            && focus.Get(changed) == next && changed.Left.Name == x.Left.Name
+            && changed.Right.Count == n && changed.Right.Flash == x.Right.Flash
+            && restored.Left.Enabled == same.Left.Enabled && restored.Left.Name == same.Left.Name
+            && restored.Right.Count == same.Right.Count && restored.Right.Flash == same.Right.Flash;
+    }
+
+    Law_PulseTypedProduct(enabled: Boolean, plus: Boolean): Boolean
+    {
+        var row = TypedDemoUI(1);
+        var x = DualUI(LabelStateUI(enabled, "Mixer"), TapStateUI(5, 0.0));
+        var toggle = ActionUI(1, 1, 0, 0.0);
+        var tap = ActionUI(plus ? 3 : 2, 0, 0, 0.0);
+        var a = row.Update(x, toggle);
+        var b = row.Update(x, tap);
+        var ab = row.Update(a, tap);
+        var ba = row.Update(b, toggle);
+        return a.Left.Enabled != enabled && a.Right.Count == 5 && a.Right.Flash == 0.0
+            && b.Left.Enabled == enabled && b.Right.Count == (plus ? 6 : 4) && b.Right.Flash == 1.0
+            && ab.Left.Enabled == ba.Left.Enabled && ab.Left.Name == ba.Left.Name
+            && ab.Right.Count == ba.Right.Count && ab.Right.Flash == ba.Right.Flash;
+    }
+
+    Law_PulseTypedModifier(plus: Boolean): Boolean
+    {
+        var bare = TypedCounterUI(2);
+        var wrapped = bare.DecoratedUI(FlashOnUI(2, 3));
+        var input = ActionUI(plus ? 3 : 2, 0, 0, 0.0);
+        var changed = wrapped.Update(wrapped.Initial, input);
+        var idle = wrapped.Update(changed, ActionUI(0, 0, 0, 1.0));
+        return changed.Left == bare.Update(bare.Initial, input) && changed.Right == 1.0
+            && idle.Left == changed.Left && idle.Right == 0.0;
+    }
+}

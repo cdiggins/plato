@@ -1,0 +1,110 @@
+// Stable IDs select input keys. Positions select bounds only. Each typed
+// component owns a product of a label model and an independently decorated
+// counter. The gallery limits the visible list to five rows.
+library PulseTracks
+{
+    TrackKeyUI(keys: ControlKeys, id: Integer): Integer => keys.Tracks.LocalKey(id * 6);
+    AddTrackKeyUI(keys: ControlKeys): Integer => keys.Tracks.LocalKey(30);
+
+    TrackNameUI(id: Integer): String
+        => id == 0 ? "Aurora" : id == 1 ? "Tide" : id == 2 ? "Ember" : id == 3 ? "Bloom" : "Sky";
+
+    CreateTrackUI(id: Integer): EntryUI<DualUI<LabelStateUI, TapStateUI>>
+        => EntryUI(id, DualUI(LabelStateUI(true, id.TrackNameUI), TapStateUI(0, 0.0)));
+
+    StartTracksUI(n: Integer): KeyedUI<DualUI<LabelStateUI, TapStateUI>>
+        => KeyedUI(MapRange(n, i => i.CreateTrackUI));
+
+    // Adding reuses the first free identity with fresh state. Removing the
+    // last row is legal. Any surviving row keeps its own value and animation.
+    EditTracksUI(s: PanelState, click: Integer): KeyedUI<DualUI<LabelStateUI, TapStateUI>>
+    {
+        var xs = s.Tracks;
+        var n = xs.Entries.Count;
+        var id = (click - s.Keys.Tracks.Start) / 6;
+        var baseKey = s.Keys.TrackKeyUI(id);
+        var pos = xs.PositionUI(id);
+        var free = MapRange(5, i => i).Reduce(-1, (a, i) => a < 0 && xs.PositionUI(i) < 0 ? i : a);
+        return click == s.Keys.AddTrackKeyUI && free >= 0 ? xs.InsertEntryUI(n, free.CreateTrackUI)
+             : click <= 0 || pos < 0 ? xs
+             : click == baseKey + 3 ? xs.MoveEntryUI(id, pos - 1)
+             : click == baseKey + 4 ? xs.MoveEntryUI(id, pos + 1)
+             : click == baseKey + 5 ? xs.RemoveEntryUI(id)
+             : xs;
+    }
+
+    StepTracksUI(s: PanelState, action: ActionUI): KeyedUI<DualUI<LabelStateUI, TapStateUI>>
+    {
+        var keys = s.Keys;
+        var click = action.Click;
+        var edited = click == 0 ? s.Tracks : s.EditTracksUI(click);
+        return click == keys.Reset ? StartTracksUI(3) : s.Page != 9 ? s.Tracks
+            : edited.MapStateUI((id, state) => keys.TrackKeyUI(id).TypedDemoUI.Update(state, action));
+    }
+
+    TrackTintUI(t: PulseTheme, id: Integer): Integer => id == 4 ? t.Sky : t.TintUI(id);
+    TrackButtonUI(s: PanelState, r: Region, key: Integer, text: String, enabled: Boolean): Layer
+        => enabled ? s.PartUI(r, key, text).DressUI(s.ThemeUI.LiftUI(2.0)).RenderUI
+            : r.CenterUI(16.0, s.ThemeUI.Track, text);
+
+    TrackRowUI(s: PanelState, i: Integer): Layer
+    {
+        var t = s.ThemeUI;
+        var entry = s.Tracks.Entries[i];
+        var key = s.Keys.TrackKeyUI(entry.Id);
+        var row = Region(78.0, 217.0, 704.0, 357.0).RowAt(i, 5, 8.0);
+        var r = Region(row.X + 14.0, row.Y, 484.0, row.H);
+        var controls = Region(row.X + 516.0, row.Y + 8.0, 188.0, row.H - 16.0);
+        var context = ContextUI(r, t, s.Clock);
+        return Region(row.X, row.Y + 6.0, 5.0, row.H - 12.0).BoxUI(2.5, t.TrackTintUI(entry.Id))
+            .Over(key.TypedDemoUI.Render(entry.State, context))
+            .Over(s.TrackButtonUI(controls.Cell(0, 3, 8.0), key + 3, "↑", i > 0))
+            .Over(s.TrackButtonUI(controls.Cell(1, 3, 8.0), key + 4, "↓", i + 1 < s.Tracks.Entries.Count))
+            .Over(s.TrackButtonUI(controls.Cell(2, 3, 8.0), key + 5, "×", true));
+    }
+
+    TrackMeterUI(s: PanelState, i: Integer): Layer
+    {
+        var entry = s.Tracks.Entries[i];
+        var value = entry.State;
+        var t = s.ThemeUI;
+        var y = 289.0 + i.ToNumber * 60.0;
+        var ink = value.Left.Enabled ? t.TrackTintUI(entry.Id) : t.Muted;
+        var w = value.Left.Enabled ? value.Right.Count.ToNumber.Min(10.0) * 25.6 : 0.0;
+        return LabelUI(872.0, y, 16.0, ink, value.Left.Name)
+            .Over(Region(1076.0, y - 12.0, 52.0, 24.0).CountReadoutUI(value.Right.Count, ink))
+            .Over(Region(872.0, y + 17.0, 256.0, 6.0).BoxUI(3.0, t.Track))
+            .Over(Region(872.0, y + 17.0, w, 6.0).BoxUI(3.0, ink));
+    }
+
+    TracksUI(s: PanelState, stage: Region, panel: Region): Layer
+    {
+        var t = s.ThemeUI;
+        var entries = s.Tracks.Entries;
+        var n = entries.Count;
+        var total = entries.Reduce(0, (sum, item) => item.State.Left.Enabled ? sum + item.State.Right.Count : sum);
+        var add = Region(78.0, 594.0, 152.0, 44.0);
+        var rows = n == 0 ? Region(78.0, 217.0, 704.0, 357.0).CenterUI(18.0, t.Muted, "Add a track to get started")
+            : StackUI(MapRange(n, i => s.TrackRowUI(i)));
+        return stage.BoxUI(21.0, t.Stage)
+            .Over(LabelUI(78.0, 162.0, 23.0, t.White, "Typed tracks"))
+            .Over(LabelUI(92.0, 197.0, 14.0, t.Muted, "Track"))
+            .Over(LabelUI(460.0, 197.0, 14.0, t.Muted, "Count"))
+            .Over(LabelUI(600.0, 197.0, 14.0, t.Muted, "Move"))
+            .Over(LabelUI(724.0, 197.0, 14.0, t.Muted, "Remove"))
+            .Over(rows)
+            .Over(n < 5 ? s.Choice(add, s.Keys.AddTrackKeyUI.ListenUI(s.Keys.AddTrackKeyUI.NoActionUI), "+  Add track", true)
+                : add.CenterUI(15.0, t.Muted, "All slots in use"))
+            .Over(s.Choice(Region(240.0, 594.0, 100.0, 44.0), s.Keys.RestartUI, "Reset", false))
+            .Over(panel.BoxUI(21.0, t.Panel))
+            .Over(LabelUI(871.0, 162.0, 22.0, t.White, "Summary"))
+            .Over(s.PaletteButtonUI(Region(1030.0, 148.0, 100.0, 34.0)))
+            .Over(Region(870.0, 194.0, 260.0, 1.0).BoxUI(0.0, t.Track))
+            .Over(LabelUI(872.0, 232.0, 17.0, t.Text, "Enabled total"))
+            .Over(Region(1064.0, 215.0, 64.0, 34.0).BoxUI(8.0, t.Button))
+            .Over(Region(1064.0, 215.0, 64.0, 34.0).CountReadoutUI(total, t.Accent))
+            .Over(StackUI(MapRange(n, i => s.TrackMeterUI(i))))
+            .Over(LabelUI(872.0, 623.0, 14.0, t.Muted, "Each bar fills at 10."))
+            .Over(LabelUI(42.0, 710.0, 15.0, t.Muted, "Change the counts, then move a track. Its toggle and count travel with it."));
+    }
+}

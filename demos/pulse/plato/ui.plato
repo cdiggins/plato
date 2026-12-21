@@ -6,10 +6,11 @@ type Mark {
     Size: Number; Caption: String; Digit: Integer; Binding: BindingUI;
 }
 type Layer { Items: Array<Mark>; }
-type Channel { Target: Number; Level: Number; Hover: Number; Press: Number; }
+type Channel { Target: Number; Level: Number; Hover: Number; Press: Number; Motion: MotionStateUI; }
 type PanelState {
     Page: Integer; Clock: Number; Held: Integer; Hot: Integer; PointerX: Number; PointerY: Number;
     Keys: ControlKeys; Slots: Array<Channel>; ThemeUI: PulseTheme;
+    Tracks: KeyedUI<DualUI<LabelStateUI, TapStateUI>>;
 }
 
 library PulseParts

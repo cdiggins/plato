@@ -18,6 +18,8 @@ try {
     if ($NoBuild) { $argsForCli += '--no-build' }
     dotnet @argsForCli -- $foundation ./plato --out=../../.temp/pulse --typescript
     if ($LASTEXITCODE) { throw 'Plato generation failed' }
+    dotnet run --project ../../src/Plato.CLI -c Release --no-build -- run ../../stdlib/foundation ./plato --laws
+    if ($LASTEXITCODE) { throw 'Pulse interpreter laws failed' }
     node build.mjs
     if ($LASTEXITCODE) { throw 'Pulse checks or bundle failed' }
 } finally {

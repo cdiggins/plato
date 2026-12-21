@@ -1,0 +1,122 @@
+// Motion is local to a channel. Only scalars survive a frame boundary.
+// A binding opts into repeated clicks or inertia independently of its painter.
+type SpringMotionUI { Offset: Number; Velocity: Number; }
+type MotionStateUI {
+    Spring: SpringMotionUI; Dwell: Number; HeldFor: Number;
+    Pressed: Boolean; Previous: Number; Speed: Number;
+}
+type MotionPolicyUI { Repeat: Boolean; Momentum: Boolean; }
+
+library PulseMotion
+{
+    IdleMotionUI(value: Number): MotionStateUI
+        => MotionStateUI(SpringMotionUI(0.0, 0.0), 0.0, 0.0, false, value, 0.0);
+
+    NoMotionUI(_: Integer): MotionPolicyUI => MotionPolicyUI(false, false);
+    RepeatingUI(b: BindingUI): BindingUI
+        => BindingUI(b.Key, b.Click, b.Drag, MotionPolicyUI(true, b.Motion.Momentum));
+    GlidingUI(b: BindingUI): BindingUI
+        => BindingUI(b.Key, b.Click, b.Drag, MotionPolicyUI(b.Motion.Repeat, true));
+
+    // Exact underdamped step for x'' + 20 x' + 500 (x - goal) = 0.
+    // Keeping velocity makes a reversed transition continuous.
+    SpringStepUI(s: SpringMotionUI, goal: Number, dt: Number): SpringMotionUI
+    {
+        var x = s.Offset - goal;
+        var v = s.Velocity;
+        var decay = (-10.0 * dt).Exp;
+        var a = (20.0 * dt).Cos;
+        var b = (20.0 * dt).Sin / 20.0;
+        return x.Abs + v.Abs < 0.00001 ? SpringMotionUI(goal, 0.0)
+            : SpringMotionUI(goal + decay * (x * a + (v + 10.0 * x) * b),
+                decay * (v * a - (10.0 * v + 500.0 * x) * b));
+    }
+
+    TickMotionUI(m: MotionStateUI, value: Number, hot: Boolean, held: Boolean, phase: Integer, dt: Number): MotionStateUI
+        => !held && !hot && !m.Pressed && m.Dwell == 0.0 && m.Spring.Offset == 0.0
+            && m.Spring.Velocity == 0.0 && m.Speed == 0.0 && value == m.Previous
+            ? m : m.AdvanceMotionUI(value, hot, held, phase, dt);
+
+    AdvanceMotionUI(m: MotionStateUI, value: Number, hot: Boolean, held: Boolean, phase: Integer, dt: Number): MotionStateUI
+    {
+        var goal = held ? -0.5 : hot ? 1.0 : 0.0;
+        // A short tap can arrive and leave between animation frames. Give
+        // it a velocity impulse while keeping the current position intact.
+        var down = phase == 1 && held;
+        var seed = down ? SpringMotionUI(m.Spring.Offset, -16.0) : m.Spring;
+        var spring = seed.SpringStepUI(goal, dt);
+        var dwell = hot && !held ? m.Dwell + dt : 0.0;
+        var hold = held ? m.HeldFor + dt : 0.0;
+        // Pointer down can jump directly to a new target. Don't count that
+        // jump as release velocity. A stationary hold brakes the gesture.
+        var speed = down || (phase == 3 && m.Pressed) ? 0.0
+            : held && m.Pressed && dt > 0.0
+                ? m.Speed + (((value - m.Previous) / dt).Min(3.0).Max(-3.0) - m.Speed) * (1.0 - (-35.0 * dt).Exp)
+            : held ? m.Speed
+            : value <= 0.0 || value >= 1.0 || (phase != 0 && value != m.Previous && !m.Pressed) ? 0.0
+            : m.Speed * (-7.0 * dt).Exp;
+        return MotionStateUI(spring, dwell, hold, held, value, speed.Abs < 0.005 ? 0.0 : speed);
+    }
+
+    // Integrate speed * exp(-7t) exactly. Each binding touches only its own
+    // normalized target. Skip inertia when another behavior just wrote it.
+    CoastUI(b: BindingUI, frame: InteractionUI, e: UIEvent, dt: Number): UIEvent
+    {
+        var k = b.Key;
+        var speed = frame.Slots[k].Motion.Speed;
+        var distance = speed * (1.0 - (-7.0 * dt).Exp) / 7.0;
+        return k == frame.Held || speed == 0.0 || e.Values[k] != frame.Slots[k].Target
+            ? e : e.EditUI(k, v => (v + distance).Max(0.0).Min(1.0));
+    }
+
+    RepeatCountUI(seconds: Number): Integer
+        => seconds < 0.45 ? 0 : 1 + ((seconds - 0.45) / 0.1).ToInteger;
+
+    ClickKeyUI(frame: InteractionUI, active: Mark, hot: Integer, phase: Integer, dt: Number): Integer
+    {
+        var b = active.Binding;
+        var age = frame.Slots[b.Key].Motion.HeldFor;
+        var inside = hot > 0 && hot == frame.Held && b.Key == hot;
+        var click = phase == 2 && inside && (!b.Motion.Repeat || age.RepeatCountUI == 0);
+        var repeat = phase == 0 && inside && b.Motion.Repeat
+            && (age + dt).RepeatCountUI > age.RepeatCountUI;
+        return click || repeat ? b.Key : 0;
+    }
+
+    GlideUI(frame: InteractionUI, view: Layer, after: UIEvent, phase: Integer, dt: Number): UIEvent
+    {
+        // At most one scan of the display list, and only during a glide.
+        var moving = phase == 0 && dt > 0.0
+            && frame.Slots.Reduce(false, (found, c) => found || (!c.Motion.Pressed && c.Motion.Speed != 0.0));
+        return moving ? view.Items.Reduce(after, (e, m) => m.Binding.Motion.Momentum
+            ? m.Binding.CoastUI(frame, e, dt) : e) : after;
+    }
+
+    SpringUI(t: PulseTheme, amount: Number): Modifier
+        => t.MotionUI(l => -amount * l.Local.Motion.Spring.Offset);
+    RepeatUI(_: PulseTheme): Modifier => Modifier(p => p.BoundUI(p.Input.RepeatingUI));
+    MomentumUI(_: PulseTheme): Modifier => Modifier(p => p.BoundUI(p.Input.GlidingUI));
+
+    GrowLookUI(l: LookUI, amount: Number): LookUI
+    {
+        var r = l.Box;
+        var d = amount.Max(-0.5 * r.W.Min(r.H));
+        return LookUI(Region(r.X - d, r.Y - d, r.W + d * 2.0, r.H + d * 2.0),
+            l.Theme, l.Local, l.Time, l.Caption, l.Radius, l.Emphasis);
+    }
+
+    GrowUI(_: PulseTheme, amount: Number): Modifier
+        => Modifier(p => p.StyledUI(p.Look.GrowLookUI(amount)));
+
+    HintUI(l: LookUI, caption: String): Layer
+    {
+        var r = l.Box;
+        var top = r.Y < 87.0 ? r.Y + r.H + 12.0 : r.Y - 87.0;
+        var tip = Region(r.X + r.W * 0.5 - 88.0, top, 176.0, 32.0);
+        return l.Local.Motion.Dwell < 0.5 ? r.EmptyUI
+            : tip.BoxUI(9.0, l.Theme.Accent).Over(tip.CenterUI(14.0, l.Theme.OnAccent, caption));
+    }
+
+    TooltipUI(t: PulseTheme, caption: String): Modifier
+        => t.AdornmentUI(l => l.HintUI(caption));
+}

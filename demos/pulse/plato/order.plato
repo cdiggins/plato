@@ -1,0 +1,25 @@
+// Six positions store a permutation of stable effect IDs. Moving a row
+// changes these indices only. Its enabled state remains keyed by identity.
+library PulseOrder
+{
+    PlayKey(keys: ControlKeys, i: Integer): Integer => keys.Play.LocalKey(i);
+
+    PlayDefaultUI(keys: ControlKeys, k: Integer): Number
+    {
+        var i = k - keys.Play.Start;
+        return i < 3 ? 1.0 : i == 23 ? 0.5
+             : i >= 25 && i < 31 ? (i - 25).ToNumber : 0.0;
+    }
+
+    PlayOrderUI(s: PanelState): Array<Integer>
+        => MapRange(6, i => s.Slots[s.Keys.PlayKey(25 + i)].Target.ToInteger);
+
+    ShiftOrderUI(e: UIEvent, start: Integer, src: Integer, dst: Integer): UIEvent
+        => src < 0 || src >= 6 || dst < 0 || dst >= 6 ? e
+         : UIEvent(e.Page, e.Clock, e.Drag, MapRange(e.Values.Count, i =>
+            i >= start && i < start + 6
+                ? e.Values[start + (i - start).SourceIndexUI(src, dst)] : e.Values[i]));
+
+    MovePlayUI(keys: ControlKeys, pos: Integer, delta: Integer): BehaviorUI
+        => BehaviorUI(e => e.ShiftOrderUI(keys.PlayKey(25), pos, pos + delta));
+}

@@ -2,12 +2,13 @@
 // Routing itself needs only a frame and the current list of hit regions.
 type InteractionUI {
     Page: Integer; Time: Number; Held: Integer; Hot: Integer;
-    PointerX: Number; PointerY: Number; Slots: Array<Channel>;
+    PointerX: Number; PointerY: Number; Slots: Array<Channel>; Click: Integer;
 }
 library PulseModel
 {
     PresetUI(keys: ControlKeys, k: Integer, p: Integer): Number
-        => k == keys.Tempo ? 0.5
+        => k >= keys.Play.Start && k < keys.Play.Start + keys.Play.Count ? keys.PlayDefaultUI(k)
+         : k == keys.Tempo ? 0.5
          : k == keys.ParameterKey(0) ? (p == 2 ? 0.35 : p == 3 ? 0.92 : 0.68)
          : k == keys.ParameterKey(1) ? (p == 2 ? 0.18 : p == 3 ? 0.79 : 0.42)
          : k == keys.ParameterKey(2) ? (p == 2 ? 0.15 : p == 3 ? 0.85 : 0.38)
@@ -17,7 +18,7 @@ library PulseModel
     InitialUI(keys: ControlKeys, k: Integer): Channel
     {
         var value = keys.PresetUI(k, 1);
-        return Channel(value, value, 0.0, 0.0);
+        return Channel(value, value, 0.0, 0.0, value.IdleMotionUI);
     }
 
     OpenUI(page: Integer): PanelState => page.OpenWithUI(0);
@@ -26,17 +27,17 @@ library PulseModel
     {
         var keys = page.KeysUI;
         return PanelState(page, 0.0, 0, 0, -1.0, -1.0, keys,
-            MapRange(keys.Lab.Start + keys.Lab.Count + extra.Max(0), k => keys.InitialUI(k)), PaletteUI(0.0));
+            MapRange(keys.Tracks.Start + keys.Tracks.Count + extra.Max(0), k => keys.InitialUI(k)), PaletteUI(0.0), StartTracksUI(3));
     }
 
     ChaseUI(v: Number, target: Number, dt: Number): Number
         => v + (target - v) * (1.0 - (-18.0 * dt).Exp);
 
-    AdvanceUI(c: Channel, k: Integer, hot: Integer, held: Integer, value: Number, dt: Number): Channel
+    AdvanceUI(c: Channel, k: Integer, hot: Integer, held: Integer, value: Number, phase: Integer, dt: Number): Channel
     {
         return Channel(value, c.Level.ChaseUI(value, dt),
             c.Hover.ChaseUI(k > 0 && hot == k ? 1.0 : 0.0, dt),
-            c.Press.ChaseUI(k > 0 && held == k ? 1.0 : 0.0, dt));
+            c.Press.ChaseUI(k > 0 && held == k ? 1.0 : 0.0, dt), c.Motion.TickMotionUI(value, k > 0 && hot == k, k > 0 && held == k, phase, dt));
     }
 
     PickUI(m: Mark, prev: Mark, x: Number, y: Number): Mark
@@ -56,11 +57,15 @@ library PulseModel
         var before = UIEvent(frame.Page, frame.Time, drag, frame.Slots.Map(c => c.Target));
         var changed = phase == 1 || x != frame.PointerX || y != frame.PointerY;
         var moved = changed && phase != 3 && active.Binding.Key > 0 ? active.Binding.Drag.Run(before) : before;
-        var after = phase == 2 && hot > 0 && hot == frame.Held ? hit.Binding.Click.Run(moved) : moved;
-        var slots = MapRange(frame.Slots.Count, k => frame.Slots[k].AdvanceUI(k, hot, held, after.Values[k], dt));
+        // Numeric bindings and typed components receive the same logical click,
+        // including auto-repeat and cancellation.
+        var click = frame.ClickKeyUI(active, hot, phase, dt);
+        var fired = click > 0 ? active.Binding.Click.Run(moved) : moved;
+        var after = frame.GlideUI(view, fired, phase, dt);
+        var slots = MapRange(frame.Slots.Count, k => frame.Slots[k].AdvanceUI(k, hot, held, after.Values[k], phase, dt));
         // Materialize to release the previous frame's closures.
         var next = slots.FlatMap(c => MapRange(1, i => c));
-        return InteractionUI(after.Page, after.Clock, held, hot, x, y, next);
+        return InteractionUI(after.Page, after.Clock, held, hot, x, y, next, click);
     }
 
     // The gallery supplies its own clock policy and global palette.
@@ -68,9 +73,10 @@ library PulseModel
     {
         var speed = s.Page == 2 ? 0.5 + s.Slots[s.Keys.Tempo].Level : 0.25 + s.Slots[s.Keys.ParameterKey(2)].Level * 3.0;
         var time = s.Clock + dt * speed * (1.0 - s.Slots[s.Keys.Pause].Target);
-        var frame = InteractionUI(s.Page, time, s.Held, s.Hot, s.PointerX, s.PointerY, s.Slots);
+        var frame = InteractionUI(s.Page, time, s.Held, s.Hot, s.PointerX, s.PointerY, s.Slots, 0);
         var next = frame.RouteUI(view, x, y, phase, dt);
+        var action = ActionUI(next.Click, next.Hot, next.Held, dt);
         return PanelState(next.Page, next.Time, next.Held, next.Hot, x, y, s.Keys, next.Slots,
-            next.Slots[s.Keys.Palette].Level.PaletteUI);
+            next.Slots[s.Keys.Palette].Level.PaletteUI, s.StepTracksUI(action));
     }
 }

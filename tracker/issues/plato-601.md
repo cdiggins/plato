@@ -15,7 +15,7 @@ links: [plato-596, demos/pulse]
 
 ## Done means
 
-- [ ] Run generic lenses, paired typed state and executable Plato laws through the browser backend.
-- [ ] Provide reusable stateful motion and a live modifier playground supporting changes of order and target.
-- [ ] Preserve independent row state through insertion, reordering and removal.
-- [ ] Exercise the resulting demos on WebGPU and verify the generated runtime with automated checks.
+- [x] Run generic lenses, paired typed state and executable Plato laws through the browser backend.
+- [x] Provide reusable stateful motion and a live modifier playground supporting changes of order and target.
+- [x] Preserve independent row state through insertion, reordering and removal.
+- [x] Exercise the resulting demos on WebGPU and verify the generated runtime with automated checks.
