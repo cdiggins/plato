@@ -1,0 +1,97 @@
+library StepIndexing
+{
+    StepEmptyPart(error: Integer): StepPart
+        => new StepPart(new List<StepPoint>().Freeze, new List<StepIndex>().Freeze, error);
+
+    // Reduce first so even the sum of the three products fits a signed Integer.
+    StepPointSlot(p: StepPoint, size: Integer): Integer
+    {
+        var x = (p.X.Hash % 1000003) * 457;
+        var y = (p.Y.Hash % 1000033) * 839;
+        var z = (p.Z.Hash % 1000037) * 199;
+        var slot = (x + y + z) % size;
+        return slot < 0 ? slot + size : slot;
+    }
+
+    StepSamePosition(p: StepPoint, q: StepPoint): Boolean
+        => p.X == q.X && p.Y == q.Y && p.Z == q.Z;
+
+    // Each placed shell has its own index space, even for touching instances.
+    StepAssemble(es: Array<StepEntity>, faces: Array<StepPatch>, job: StepJob): StepPart
+    {
+        if (job.Error != 0) return StepEmptyPart(job.Error);
+        if (job.Shell <= 0 || job.Shell >= es.Count) return StepEmptyPart(4);
+        var shell = es.At(job.Shell);
+        if ((shell.Kind != 14 && shell.Kind != 32) || shell.Refs.Count == 0)
+            return StepEmptyPart(6);
+        var total = 0;
+        var i = 0;
+        while (i < shell.Refs.Count)
+        {
+            var id = shell.Refs.At(i);
+            if (id <= 0 || id >= es.Count || id >= faces.Count) return StepEmptyPart(4);
+            if (es.At(id).Kind != 13) return StepEmptyPart(6);
+            var patch = faces.At(id);
+            if (patch.Error != 0) return StepEmptyPart(patch.Error);
+            if (patch.Triangles.Count == 0) return StepEmptyPart(7);
+            if (patch.Triangles.Count > 357913941 - total) return StepEmptyPart(2);
+            total = total + patch.Triangles.Count;
+            i = i + 1;
+        }
+
+        // Slots store vertex index plus one. At most three new points per
+        // triangle keeps the table below half full, so a probe always ends.
+        var size = total * 6 + 1;
+        var slots = new Buffer<Integer>(size);
+        var points = new List<StepPoint>();
+        var indices = new List<StepIndex>();
+        var s = 0;
+        while (s < size)
+        {
+            slots = slots.Set(s, 0);
+            s = s + 1;
+        }
+        var f = 0;
+        while (f < shell.Refs.Count)
+        {
+            var triangles = faces.At(shell.Refs.At(f)).Triangles;
+            var j = 0;
+            while (j < triangles.Count)
+            {
+                var tri = triangles.At(j);
+                var a = 0;
+                var b = 0;
+                var c = 0;
+                var k = 0;
+                while (k < 3)
+                {
+                    var corner = job.Reverse ? 2 - k : k;
+                    var local = corner == 0 ? tri.A : corner == 1 ? tri.B : tri.C;
+                    var p = job.StepPlacedPoint(local);
+                    if (!p.StepPositionFinite) return StepEmptyPart(7);
+                    var slot = p.StepPointSlot(size);
+                    while (slots.At(slot) != 0 && !p.StepSamePosition(points.At(slots.At(slot) - 1)))
+                    {
+                        slot = slot + 1;
+                        if (slot == size) slot = 0;
+                    }
+                    if (slots.At(slot) == 0)
+                    {
+                        points = points.Add(p);
+                        slots = slots.Set(slot, points.Count);
+                    }
+                    var v = slots.At(slot) - 1;
+                    if (k == 0) a = v;
+                    if (k == 1) b = v;
+                    if (k == 2) c = v;
+                    k = k + 1;
+                }
+                if (a == b || a == c || b == c) return StepEmptyPart(7);
+                indices = indices.Add(new StepIndex(a, b, c));
+                j = j + 1;
+            }
+            f = f + 1;
+        }
+        return new StepPart(points.Freeze, indices.Freeze, 0);
+    }
+}

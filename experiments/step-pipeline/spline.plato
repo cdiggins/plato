@@ -1,0 +1,254 @@
+// A knot vector stays compressed. Mult and Knot are offsets into Values.
+type StepKnots { Degree: Integer; Size: Integer; Mult: Integer; Knot: Integer; Count: Integer; }
+type StepSpline { U: StepKnots; V: StepKnots; Weights: Integer; Valid: Boolean; }
+
+// The active basis has at most seven coefficients. A fixed record keeps
+// projection iterations from allocating temporary arrays in the device arena.
+type StepBasis
+{
+    First: Integer;
+    A: Number; B: Number; C: Number; D: Number; E: Number; F: Number; G: Number;
+}
+
+library StepSplines
+{
+    StepInvalidSample(_: Integer): StepPoint => new StepPoint(1.0e101, 0.0, 0.0);
+
+    StepSampleValid(p: StepPoint): Boolean
+        => p.StepPositionFinite && p.X.Abs <= 1.0e100 && p.Y.Abs <= 1.0e100 && p.Z.Abs <= 1.0e100;
+
+    StepSplineDelta(a: StepPoint, b: StepPoint): StepPoint
+        => new StepPoint(a.X-b.X, a.Y-b.Y, a.Z-b.Z);
+
+    StepSplineScale(a: StepPoint, t: Number): StepPoint
+        => new StepPoint(a.X*t, a.Y*t, a.Z*t);
+
+    StepSampleError(a: StepPoint, b: StepPoint): Number
+    {
+        var d = a.StepSplineDelta(b);
+        return d.StepFrameDot(d);
+    }
+
+    StepClampSpline(t: Number): Number => t <= 0.0 ? 0.0 : t >= 1.0 ? 1.0 : t;
+
+    StepSplineInteger(v: Number, limit: Integer): Integer
+        => v >= 1.0 && v <= limit.ToNumber && v.Floor == v ? v.ToInteger : 0;
+
+    // Each degree-p axis with n control points has n+p+1 expanded knots.
+    StepMultiplicityCount(e: StepEntity, start: Integer, n: Integer, degree: Integer): Integer
+    {
+        var sum = 0;
+        var i = start;
+        while (sum < n + degree + 1)
+        {
+            var m = e.StepValue(i).StepSplineInteger(degree+1);
+            if (m == 0 || (m > degree && sum > degree && sum < n)) return 0;
+            sum = sum + m;
+            i = i + 1;
+        }
+        return sum == n + degree + 1 ? i-start : 0;
+    }
+
+    StepKnot(e: StepEntity, axis: StepKnots, index: Integer): Number
+    {
+        var i = 0;
+        var remaining = index;
+        while (i < axis.Count - 1)
+        {
+            remaining = remaining - e.Values.At(axis.Mult+i).ToInteger;
+            if (remaining < 0) return e.Values.At(axis.Knot+i);
+            i = i + 1;
+        }
+        return e.Values.At(axis.Knot+i);
+    }
+
+    StepKnotsValid(e: StepEntity, axis: StepKnots): Boolean
+    {
+        var j = 1;
+        while (j < axis.Count)
+        {
+            if (e.Values.At(axis.Knot+j) <= e.Values.At(axis.Knot+j-1)) return false;
+            j = j + 1;
+        }
+        return e.StepKnot(axis,axis.Degree) < e.StepKnot(axis,axis.Size);
+    }
+
+    StepSplineLayout(e: StepEntity): StepSpline
+    {
+        var none = new StepKnots(0,1,0,0,0);
+        var bad = new StepSpline(none,none,0,false);
+        var surface = e.Kind == 20;
+        if (!surface && e.Kind != 19) return bad;
+        var cols = surface ? e.StepValue(0).StepSplineInteger(e.Refs.Count) : 1;
+        var pu = e.StepValue(surface ? 1 : 0).StepSplineInteger(6);
+        var pv = surface ? e.StepValue(2).StepSplineInteger(6) : 0;
+        if (cols <= pv || pu == 0 || (surface && pv == 0) || e.Refs.Count % cols != 0) return bad;
+        var rows = e.Refs.Count / cols;
+        if (rows <= pu) return bad;
+        var start = surface ? 3 : 1;
+        var mu = e.StepMultiplicityCount(start, rows, pu);
+        var mv = surface ? e.StepMultiplicityCount(start+mu,cols,pv) : 0;
+        if (mu == 0 || (surface && mv == 0)) return bad;
+        var knots = start+mu+mv;
+        var weights = knots+mu+mv;
+        if (e.Values.Count != weights + (e.Sense ? e.Refs.Count : 0)) return bad;
+        var u = new StepKnots(pu,rows,start,knots,mu);
+        var v = new StepKnots(pv,cols,start+mu,knots+mu,mv);
+        if (!e.StepKnotsValid(u) || (surface && !e.StepKnotsValid(v))) return bad;
+        return new StepSpline(u,v,weights,true);
+    }
+
+    StepCoefficient(b: StepBasis, i: Integer): Number
+        => i == 0 ? b.A : i == 1 ? b.B : i == 2 ? b.C : i == 3 ? b.D : i == 4 ? b.E : i == 5 ? b.F : b.G;
+
+    StepSetCoefficient(b: StepBasis, i: Integer, v: Number): StepBasis
+        => new StepBasis(b.First, i == 0 ? v : b.A, i == 1 ? v : b.B, i == 2 ? v : b.C,
+            i == 3 ? v : b.D, i == 4 ? v : b.E, i == 5 ? v : b.F, i == 6 ? v : b.G);
+
+    // Cox-de Boor on the active span. The right endpoint uses the final span.
+    StepActiveBasis(e: StepEntity, axis: StepKnots, t: Number): StepBasis
+    {
+        var lo = axis.Degree;
+        var hi = axis.Size;
+        var x = (1.0-t)*e.StepKnot(axis,lo) + t*e.StepKnot(axis,hi);
+        while (hi-lo > 1)
+        {
+            var mid = (lo+hi)/2;
+            if (e.StepKnot(axis,mid) <= x) lo = mid;
+            else hi = mid;
+        }
+        var basis = new StepBasis(lo-axis.Degree,1.0,0.0,0.0,0.0,0.0,0.0,0.0);
+        var i = 1;
+        while (i <= axis.Degree)
+        {
+            var carry = 0.0;
+            var j = 0;
+            while (j < i)
+            {
+                var left = e.StepKnot(axis,lo+j+1-i);
+                var right = e.StepKnot(axis,lo+j+1);
+                if (right <= left) return new StepBasis(-1,0.0,0.0,0.0,0.0,0.0,0.0,0.0);
+                var value = basis.StepCoefficient(j)/(right-left);
+                basis = basis.StepSetCoefficient(j,carry+(right-x)*value);
+                carry = (x-left)*value;
+                j = j + 1;
+            }
+            basis = basis.StepSetCoefficient(i,carry);
+            i = i + 1;
+        }
+        return basis;
+    }
+
+    StepEvalSpline(es: Array<StepEntity>, e: StepEntity, s: StepSpline, u: Number, v: Number): StepPoint
+    {
+        if (!s.Valid) return StepInvalidSample(0);
+        var bu = e.StepActiveBasis(s.U,u);
+        var bv = s.V.Degree == 0 ? new StepBasis(0,1.0,0.0,0.0,0.0,0.0,0.0,0.0)
+                                 : e.StepActiveBasis(s.V,v);
+        if (bu.First < 0 || bv.First < 0) return StepInvalidSample(0);
+        var total = 0.0;
+        var sum = new StepPoint(0.0,0.0,0.0);
+        var i = 0;
+        while (i <= s.U.Degree)
+        {
+            var j = 0;
+            while (j <= s.V.Degree)
+            {
+                var k = (bu.First+i)*s.V.Size + bv.First+j;
+                var id = e.Refs.At(k);
+                if (id <= 0 || id >= es.Count) return StepInvalidSample(0);
+                var point = es.At(id);
+                if (point.Kind != 2 || point.Values.Count != 3) return StepInvalidSample(0);
+                var weight = e.Sense ? e.Values.At(s.Weights+k) : 1.0;
+                if (weight <= 0.0) return StepInvalidSample(0);
+                var w = bu.StepCoefficient(i)*bv.StepCoefficient(j)*weight;
+                sum = sum.StepFramePlus(point.StepFrameVector.StepSplineScale(w));
+                total = total + w;
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        if (total <= 0.0) return StepInvalidSample(0);
+        var p = new StepPoint(sum.X/total,sum.Y/total,sum.Z/total);
+        return p.StepSampleValid ? p : StepInvalidSample(0);
+    }
+
+    StepSplineAt(es: Array<StepEntity>, id: Integer, u: Number, v: Number): StepPoint
+    {
+        if (id <= 0 || id >= es.Count || es.At(id).Kind != 20 ||
+            u < -1.0e-10 || u > 1.0+1.0e-10 || v < -1.0e-10 || v > 1.0+1.0e-10)
+            return StepInvalidSample(0);
+        var e = es.At(id);
+        return es.StepEvalSpline(e,e.StepSplineLayout,u.StepClampSpline,v.StepClampSpline);
+    }
+
+    // A coarse seed followed by bounded Gauss-Newton steps. The caller checks
+    // the final point against its chord tolerance before accepting this UV.
+    StepSplineUV(es: Array<StepEntity>, id: Integer, p: StepPoint): StepPoint
+    {
+        var bad = new StepPoint(0.0,0.0,1.0);
+        if (id <= 0 || id >= es.Count || es.At(id).Kind != 20 || !p.StepSampleValid) return bad;
+        var e = es.At(id);
+        var spec = e.StepSplineLayout;
+        if (!spec.Valid) return bad;
+        var u = 0.0;
+        var v = 0.0;
+        var best = 1.0e202;
+        var i = 0;
+        while (i < 25)
+        {
+            var a = (i/5).ToNumber*0.25;
+            var b = (i%5).ToNumber*0.25;
+            var sample = es.StepEvalSpline(e,spec,a,b);
+            if (!sample.StepSampleValid) return bad;
+            var error = sample.StepSampleError(p);
+            if (error < best)
+            {
+                best = error;
+                u = a;
+                v = b;
+            }
+            i = i + 1;
+        }
+        var iter = 0;
+        while (iter < 16 && best > 1.0e-26)
+        {
+            var q = es.StepEvalSpline(e,spec,u,v);
+            var delta = p.StepSplineDelta(q);
+            var du = u <= 0.5 ? 1.0e-6 : -1.0e-6;
+            var dv = v <= 0.5 ? 1.0e-6 : -1.0e-6;
+            var x = es.StepEvalSpline(e,spec,u+du,v).StepSplineDelta(q);
+            var y = es.StepEvalSpline(e,spec,u,v+dv).StepSplineDelta(q);
+            if (!x.StepSampleValid || !y.StepSampleValid) return bad;
+            var xx = x.StepFrameDot(x);
+            var yy = y.StepFrameDot(y);
+            var xy = x.StepFrameDot(y);
+            var det = xx*yy-xy*xy;
+            if (det <= 1.0e-16*xx*yy) return new StepPoint(u,v,0.0);
+            var dx = delta.StepFrameDot(x);
+            var dy = delta.StepFrameDot(y);
+            var su = du*(yy*dx-xy*dy)/det;
+            var sv = dv*(xx*dy-xy*dx)/det;
+            var before = best;
+            var step = 1.0;
+            while (step >= 0.0625 && best == before)
+            {
+                var cu = (u+step*su).StepClampSpline;
+                var cv = (v+step*sv).StepClampSpline;
+                var candidate = es.StepEvalSpline(e,spec,cu,cv);
+                if (!candidate.StepSampleValid) return bad;
+                var cost = candidate.StepSampleError(p);
+                if (cost < best)
+                {
+                    best = cost;
+                    u = cu;
+                    v = cv;
+                }
+                step = step*0.5;
+            }
+            if (best == before) return new StepPoint(u,v,0.0);
+            iter = iter + 1;
+        }
+        return new StepPoint(u,v,0.0);
+    }
+}

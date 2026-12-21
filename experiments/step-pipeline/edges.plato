@@ -1,0 +1,138 @@
+library StepEdges
+{
+    // Check every knot interval intersected by each candidate chord, including
+    // short spans that would fall between uniformly spaced sample parameters.
+    StepEdgeFits(es: Array<StepEntity>, e: StepEntity, spec: StepSpline,
+        n: Integer, limit: Number): Boolean
+    {
+        var axis = spec.U;
+        var first = e.StepKnot(axis,axis.Degree);
+        var width = e.StepKnot(axis,axis.Size)-first;
+        var span = axis.Degree;
+        var start = es.StepEvalSpline(e,spec,0.0,0.0);
+        var i = 0;
+        while (i < n)
+        {
+            var lo = i.ToNumber/n.ToNumber;
+            var hi = (i+1).ToNumber/n.ToNumber;
+            var end = es.StepEvalSpline(e,spec,hi,0.0);
+            if (!end.StepSampleValid) return false;
+            var delta = end.StepSplineDelta(start);
+            while (lo < hi && span < axis.Size)
+            {
+                var knot = (e.StepKnot(axis,span+1)-first)/width;
+                var stop = knot < hi ? knot : hi;
+                if (stop > lo)
+                {
+                    var j = 1;
+                    while (j <= 4)
+                    {
+                        var t = lo+(stop-lo)*(0.25*j.ToNumber);
+                        var linear = start.StepFramePlus(delta.StepSplineScale(t*n.ToNumber-i.ToNumber));
+                        var q = es.StepEvalSpline(e,spec,t,0.0);
+                        if (!q.StepSampleValid || q.StepSampleError(linear) > limit) return false;
+                        j = j + 1;
+                    }
+                    lo = stop;
+                }
+                if (knot <= hi) span = span + 1;
+                else lo = hi;
+            }
+            start = end;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    StepSplineEdge(es: Array<StepEntity>, edge: StepEntity, curve: StepEntity,
+        a: StepPoint, b: StepPoint, chord: Number): Array<StepPoint>
+    {
+        var spec = curve.StepSplineLayout;
+        if (!spec.Valid) return new List<StepPoint>().Freeze;
+        var limit = 0.25*chord*chord;
+        var start = es.StepEvalSpline(curve,spec,0.0,0.0);
+        var end = es.StepEvalSpline(curve,spec,1.0,0.0);
+        if (!start.StepSampleValid || !end.StepSampleValid ||
+            start.StepSampleError(edge.Sense ? a : b) > limit ||
+            end.StepSampleError(edge.Sense ? b : a) > limit) return new List<StepPoint>().Freeze;
+        var n = edge.StepRef(0) == edge.StepRef(1) ? 4 : 1;
+        while (n <= 256 && !es.StepEdgeFits(curve,spec,n,limit)) n = n*2;
+        if (n > 256) return new List<StepPoint>().Freeze;
+        var points = new List<StepPoint>();
+        points = points.Add(a);
+        var i = 1;
+        while (i < n)
+        {
+            var t = i.ToNumber/n.ToNumber;
+            var p = es.StepEvalSpline(curve,spec,edge.Sense ? t : 1.0-t,0.0);
+            if (!p.StepSampleValid) return new List<StepPoint>().Freeze;
+            points = points.Add(p);
+            i = i + 1;
+        }
+        points = points.Add(b);
+        return points.Freeze;
+    }
+
+    StepArcAngle(frame: StepJob, p: StepPoint, rx: Number, ry: Number): Number
+    {
+        var d = p.StepSplineDelta(frame.Origin);
+        return (d.StepFrameDot(frame.Y)/ry).Atan2Radians(d.StepFrameDot(frame.X)/rx);
+    }
+
+    // Both adjacent faces sample one canonical direction, including the exact
+    // topological endpoints. The oriented edge determines traversal on the face.
+    StepEdge(es: Array<StepEntity>, id: Integer, chord: Number): Array<StepPoint>
+    {
+        if (id <= 0 || id >= es.Count || chord <= 0.0) return new List<StepPoint>().Freeze;
+        var edge = es.At(id);
+        if (edge.Kind != 9 || edge.Refs.Count != 3) return new List<StepPoint>().Freeze;
+        var v0 = edge.StepRef(0);
+        var v1 = edge.StepRef(1);
+        var refId = edge.StepRef(2);
+        if (v0 <= 0 || v0 >= es.Count || v1 <= 0 || v1 >= es.Count ||
+            refId <= 0 || refId >= es.Count) return new List<StepPoint>().Freeze;
+        if (es.At(v0).Kind != 8 || es.At(v1).Kind != 8) return new List<StepPoint>().Freeze;
+        var p0 = es.At(v0).StepRef(0);
+        var p1 = es.At(v1).StepRef(0);
+        if (p0 <= 0 || p0 >= es.Count || p1 <= 0 || p1 >= es.Count) return new List<StepPoint>().Freeze;
+        if (es.At(p0).Kind != 2 || es.At(p1).Kind != 2 ||
+            es.At(p0).Values.Count != 3 || es.At(p1).Values.Count != 3)
+            return new List<StepPoint>().Freeze;
+        var a = es.At(p0).StepFrameVector;
+        var b = es.At(p1).StepFrameVector;
+        if (!a.StepSampleValid || !b.StepSampleValid) return new List<StepPoint>().Freeze;
+        var curve = es.At(refId);
+        if (curve.Kind == 5) return new List<StepPoint>().Add(a).Add(b).Freeze;
+        if (curve.Kind == 19) return es.StepSplineEdge(edge,curve,a,b,chord);
+        if (curve.Kind != 16 && curve.Kind != 23) return new List<StepPoint>().Freeze;
+        var placement = curve.StepRef(0);
+        if (placement <= 0 || placement >= es.Count) return new List<StepPoint>().Freeze;
+        var frame = es.StepReadFrame(placement);
+        var rx = curve.StepValue(0);
+        var ry = curve.Kind == 16 ? rx : curve.StepValue(1);
+        if (frame.Error != 0 || rx <= 0.0 || ry <= 0.0) return new List<StepPoint>().Freeze;
+        var start = frame.StepArcAngle(a,rx,ry);
+        var angle = frame.StepArcAngle(b,rx,ry)-start;
+        if (edge.Sense && angle <= 0.0) angle = angle+6.283185307179586;
+        if (!edge.Sense && angle >= 0.0) angle = angle-6.283185307179586;
+        var radius = rx > ry ? rx : ry;
+        var step = (8.0*chord/radius).Sqrt;
+        if (step > 1.0471975511965976) step = 1.0471975511965976;
+        if (step <= 0.0) return new List<StepPoint>().Freeze;
+        var count = -(-angle.Abs/step).Floor;
+        if (count < 1.0 || count > 65536.0) return new List<StepPoint>().Freeze;
+        var points = new List<StepPoint>();
+        points = points.Add(a);
+        var i = 1;
+        while (i < count.ToInteger)
+        {
+            var t = start+angle*(i.ToNumber/count);
+            var p = frame.StepPlacedPoint(new StepPoint(rx*t.Cos,ry*t.Sin,0.0));
+            if (!p.StepSampleValid) return new List<StepPoint>().Freeze;
+            points = points.Add(p);
+            i = i + 1;
+        }
+        points = points.Add(b);
+        return points.Freeze;
+    }
+}

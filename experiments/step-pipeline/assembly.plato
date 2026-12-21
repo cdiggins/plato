@@ -1,0 +1,294 @@
+library StepAssembly
+{
+    StepBaseFrame(error: Integer): StepJob
+        => new StepJob(0, new StepPoint(0.0,0.0,0.0),
+            new StepPoint(1.0,0.0,0.0), new StepPoint(0.0,1.0,0.0), new StepPoint(0.0,0.0,1.0),
+            false, error);
+
+    StepRejectedPlan(error: Integer): Array<StepJob>
+        => new List<StepJob>().Add(StepBaseFrame(error)).Freeze;
+
+    StepPositionFinite(p: StepPoint): Boolean
+        => (p.X - p.X) == 0.0 && (p.Y - p.Y) == 0.0 && (p.Z - p.Z) == 0.0;
+
+    StepFrameVector(e: StepEntity): StepPoint
+        => new StepPoint(e.StepValue(0), e.StepValue(1), e.StepValue(2));
+
+    StepFrameCross(a: StepPoint, b: StepPoint): StepPoint
+        => new StepPoint(a.Y*b.Z-a.Z*b.Y, a.Z*b.X-a.X*b.Z, a.X*b.Y-a.Y*b.X);
+
+    StepFrameDot(a: StepPoint, b: StepPoint): Number
+        => a.X*b.X + a.Y*b.Y + a.Z*b.Z;
+
+    StepFrameUnit(p: StepPoint, length: Number): StepPoint
+        => new StepPoint(p.X/length, p.Y/length, p.Z/length);
+
+    StepFramePlus(a: StepPoint, b: StepPoint): StepPoint
+        => new StepPoint(a.X+b.X, a.Y+b.Y, a.Z+b.Z);
+
+    StepFrameRotate(f: StepJob, p: StepPoint): StepPoint
+        => new StepPoint(f.X.X*p.X + f.Y.X*p.Y + f.Z.X*p.Z,
+                         f.X.Y*p.X + f.Y.Y*p.Y + f.Z.Y*p.Z,
+                         f.X.Z*p.X + f.Y.Z*p.Y + f.Z.Z*p.Z);
+
+    StepPlacedPoint(f: StepJob, p: StepPoint): StepPoint
+        => f.Origin.StepFramePlus(f.StepFrameRotate(p));
+
+    StepReadFrame(es: Array<StepEntity>, id: Integer): StepJob
+    {
+        var item = es.At(id);
+        if (item.Kind != 6 || item.Refs.Count != 3) return StepBaseFrame(5);
+        var loc = es.At(item.StepRef(0));
+        var axis = es.At(item.StepRef(1));
+        var dir = es.At(item.StepRef(2));
+        if (loc.Kind != 2 || axis.Kind != 3 || dir.Kind != 3 ||
+            loc.Values.Count != 3 || axis.Values.Count != 3 || dir.Values.Count != 3)
+            return StepBaseFrame(6);
+        var z = axis.StepFrameVector;
+        var y = z.StepFrameCross(dir.StepFrameVector);
+        var lz = z.StepFrameDot(z).Sqrt;
+        var ly = y.StepFrameDot(y).Sqrt;
+        if (!(lz > 0.0 && ly > 0.0) || !loc.StepFrameVector.StepPositionFinite ||
+            lz - lz != 0.0 || ly - ly != 0.0) return StepBaseFrame(7);
+        var zn = z.StepFrameUnit(lz);
+        var yn = y.StepFrameUnit(ly);
+        return new StepJob(0, loc.StepFrameVector, yn.StepFrameCross(zn), yn, zn, false, 0);
+    }
+
+    // Translate into the source basis and then into the destination basis.
+    StepBasisChange(a: StepJob, b: StepJob, p: StepPoint): StepPoint
+        => b.StepFrameRotate(new StepPoint(a.X.StepFrameDot(p), a.Y.StepFrameDot(p), a.Z.StepFrameDot(p)));
+
+    StepFrameAdvance(f: StepJob, a: StepJob, b: StepJob): StepJob
+    {
+        var p = new StepPoint(f.Origin.X-a.Origin.X, f.Origin.Y-a.Origin.Y, f.Origin.Z-a.Origin.Z);
+        var origin = b.Origin.StepFramePlus(a.StepBasisChange(b, p));
+        return new StepJob(0, origin, a.StepBasisChange(b, f.X),
+            a.StepBasisChange(b, f.Y), a.StepBasisChange(b, f.Z), false, 0);
+    }
+
+    StepIsRep(e: StepEntity): Boolean => e.Kind == 25 || e.Kind == 26;
+
+    StepIsBody(e: StepEntity): Boolean => e.Kind == 15 || e.Kind == 35 || e.Kind == 42;
+
+    StepRepHas(e: StepEntity, item: Integer): Boolean
+    {
+        var i = 0;
+        while (i < e.Refs.Count)
+        {
+            if (e.Refs.At(i) == item) return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
+    StepShellJob(es: Array<StepEntity>, solid: StepEntity, item: Integer, f: StepJob): StepJob
+    {
+        var shell = es.At(solid.Refs.At(item));
+        var reverse = false;
+        if (solid.Kind == 35 && item > 0)
+        {
+            if (shell.Kind != 36 || shell.Refs.Count != 1) return StepBaseFrame(6);
+            reverse = !shell.Sense;
+            shell = es.At(shell.StepRef(0));
+        }
+        if (shell.Kind != 14 && !(solid.Kind == 42 && shell.Kind == 32)) return StepBaseFrame(5);
+        if (shell.Refs.Count == 0) return StepBaseFrame(6);
+        return new StepJob(shell.Id, f.Origin, f.X, f.Y, f.Z, reverse, 0);
+    }
+
+    // A representation can contain many solids. A solid can belong to several
+    // representations. Keep each pair until its full path to the root is known.
+    StepPlan(es: Array<StepEntity>): Array<StepJob>
+    {
+        var n = es.Count;
+        if (n <= 1) return StepRejectedPlan(5);
+        var product = new Buffer<Integer>(n);
+        var mark = new Buffer<Integer>(n);
+        var head = new Buffer<Integer>(n);
+        var next = new Buffer<Integer>(n);
+        var parent = new Buffer<Integer>(n);
+        var source = new Buffer<Integer>(n);
+        var target = new Buffer<Integer>(n);
+        var z = 0;
+        while (z < n)
+        {
+            product = product.Set(z, 0);
+            mark = mark.Set(z, 0);
+            head = head.Set(z, 0);
+            z = z + 1;
+        }
+        var bodies = new List<Integer>();
+        var owners = new List<Integer>();
+        var i = 1;
+        while (i < n)
+        {
+            var e = es.At(i);
+            if (e.Error != 0) return StepRejectedPlan(e.Error);
+            if (e.Kind != 0 && e.Id != i) return StepRejectedPlan(4);
+            var r = 0;
+            while (r < e.Refs.Count)
+            {
+                var refId = e.Refs.At(r);
+                if (refId <= 0 || refId >= n || es.At(refId).Kind == 0) return StepRejectedPlan(4);
+                if (e.StepIsRep && es.At(refId).StepIsBody)
+                {
+                    if (mark.At(refId) == i) return StepRejectedPlan(6);
+                    mark = mark.Set(refId, i);
+                    bodies = bodies.Add(refId);
+                    owners = owners.Add(i);
+                }
+                r = r + 1;
+            }
+            i = i + 1;
+        }
+
+        var p = 1;
+        while (p < n)
+        {
+            var entity = es.At(p);
+            if (entity.StepIsBody)
+            {
+                if (entity.Refs.Count == 0 || (entity.Kind == 15 && entity.Refs.Count != 1) ||
+                    (entity.Kind == 35 && entity.Refs.Count < 2)) return StepRejectedPlan(6);
+                if (mark.At(p) == 0)
+                {
+                    bodies = bodies.Add(p);
+                    owners = owners.Add(0);
+                }
+            }
+            if (entity.Kind == 38 && es.At(entity.StepRef(1)).StepIsRep)
+            {
+                var definition = es.At(entity.StepRef(0));
+                var rep = entity.StepRef(1);
+                if (entity.Refs.Count != 2 || definition.Kind != 37 || definition.Refs.Count != 1)
+                    return StepRejectedPlan(6);
+                var part = definition.StepRef(0);
+                if (product.At(rep) != 0 && product.At(rep) != part) return StepRejectedPlan(6);
+                product = product.Set(rep, part);
+            }
+            p = p + 1;
+        }
+        if (bodies.Count == 0) return StepRejectedPlan(5);
+
+        // Reverse adjacency. Each link is stored under its own entity ID.
+        // A plain representation link leaves coordinates unchanged.
+        var k = 1;
+        while (k < n)
+        {
+            var link = es.At(k);
+            if (link.Kind == 27 || link.Kind == 30)
+            {
+                if (link.Refs.Count != 2) return StepRejectedPlan(6);
+                var child = link.StepRef(0);
+                var upper = link.StepRef(1);
+                var src = 0;
+                var dst = 0;
+                if (link.Kind == 27)
+                {
+                    if (es.At(child).Kind == 26)
+                    {
+                        child = link.StepRef(1);
+                        upper = link.StepRef(0);
+                    }
+                    if (es.At(child).Kind != 25 || es.At(upper).Kind != 26) return StepRejectedPlan(5);
+                }
+                else
+                {
+                    var rel = es.At(child);
+                    var shape = es.At(upper);
+                    var usage = es.At(shape.StepRef(0));
+                    if (rel.Kind != 28 || rel.Refs.Count != 3 || shape.Kind != 37 ||
+                        shape.Refs.Count != 1 || usage.Kind != 31 || usage.Refs.Count != 2)
+                        return StepRejectedPlan(6);
+                    if (mark.At(usage.Id) != 0) return StepRejectedPlan(6);
+                    mark = mark.Set(usage.Id, k);
+                    mark = mark.Set(rel.Id, k);
+                    var transform = es.At(rel.StepRef(2));
+                    if (transform.Kind != 29 || transform.Refs.Count != 2) return StepRejectedPlan(5);
+                    // Usage names the parent first. The relationship order varies by exporter.
+                    var flip = product.At(rel.StepRef(0)) == usage.StepRef(0);
+                    child = rel.StepRef(flip ? 1 : 0);
+                    upper = rel.StepRef(flip ? 0 : 1);
+                    if (product.At(child) != usage.StepRef(1) || product.At(upper) != usage.StepRef(0))
+                        return StepRejectedPlan(6);
+                    src = transform.StepRef(flip ? 1 : 0);
+                    dst = transform.StepRef(flip ? 0 : 1);
+                    if (!es.At(child).StepRepHas(src) && es.At(child).StepRepHas(dst))
+                    {
+                        var swap = src;
+                        src = dst;
+                        dst = swap;
+                    }
+                }
+                parent = parent.Set(k, upper);
+                source = source.Set(k, src);
+                target = target.Set(k, dst);
+                next = next.Set(k, head.At(child));
+                head = head.Set(child, k);
+            }
+            k = k + 1;
+        }
+
+        // Depth-first traversal. Store the frame at each depth so that siblings
+        // can reuse the whole prefix. A cyclic graph hits the same nesting bound.
+        var paths = new Buffer<Integer>(32);
+        var frames = new Buffer<StepJob>(33);
+        frames = frames.Set(0, StepBaseFrame(0));
+        var jobs = new List<StepJob>();
+        var b = 0;
+        while (b < bodies.Count)
+        {
+            var solid = es.At(bodies.At(b));
+            var edge = head.At(owners.At(b));
+            var depth = 0;
+            var active = true;
+            while (active)
+            {
+                while (edge != 0)
+                {
+                    if (depth == paths.Count) return StepRejectedPlan(6);
+                    paths = paths.Set(depth, edge);
+                    mark = mark.Set(edge, 1);
+                    var frame = frames.At(depth);
+                    if (source.At(edge) != 0)
+                    {
+                        var fromFrame = es.StepReadFrame(source.At(edge));
+                        var toFrame = es.StepReadFrame(target.At(edge));
+                        if (fromFrame.Error != 0) return StepRejectedPlan(fromFrame.Error);
+                        if (toFrame.Error != 0) return StepRejectedPlan(toFrame.Error);
+                        frame = frame.StepFrameAdvance(fromFrame, toFrame);
+                    }
+                    depth = depth + 1;
+                    frames = frames.Set(depth, frame);
+                    edge = head.At(parent.At(edge));
+                }
+                var j = 0;
+                while (j < solid.Refs.Count)
+                {
+                    if (jobs.Count >= 1048576) return StepRejectedPlan(2);
+                    var job = es.StepShellJob(solid, j, frames.At(depth));
+                    if (job.Error != 0) return StepRejectedPlan(job.Error);
+                    jobs = jobs.Add(job);
+                    j = j + 1;
+                }
+                while (depth > 0 && edge == 0)
+                {
+                    depth = depth - 1;
+                    edge = next.At(paths.At(depth));
+                }
+                active = edge != 0;
+            }
+            b = b + 1;
+        }
+        var q = 1;
+        while (q < n)
+        {
+            var kind = es.At(q).Kind;
+            if ((kind == 28 || kind == 30 || kind == 31) && mark.At(q) == 0)
+                return StepRejectedPlan(6);
+            q = q + 1;
+        }
+        return jobs.Freeze;
+    }
+}
