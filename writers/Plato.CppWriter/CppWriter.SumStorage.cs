@@ -41,6 +41,10 @@ namespace Ara3D.Geometry.CppWriter
 
         private bool IsUnionSafe(TypeInstance ti, HashSet<string> visiting)
         {
+            // An open payload has no known storage properties. Looking up its C++ spelling
+            // here would also add unrelated template parameters to the function reading it.
+            if (ti.Def.Kind == Ara3D.Geometry.AST.TypeKind.TypeParameter)
+                return false;
             if (ti.Name == "Array" || ti.Name == "IArray")
                 return true; // a view whatever its element
             var cpp = CppTypeNameOrNull(ti);

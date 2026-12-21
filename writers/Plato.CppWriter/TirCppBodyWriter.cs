@@ -903,6 +903,15 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         // tag keeps overloads distinct (UnitX(float2) vs UnitX(float3)) under free functions.
         if (receiver is TirTypeRef ttr && ttr.Type != null)
         {
+            var sum = ttr.TypeDef;
+            if (UsesCpuLambdas && sum != null && sum.IsSum && sum.TypeParameters.Count > 0
+                && sum.Cases.Any(c => c.Name == name))
+            {
+                Write($"{_w.CppTypeName(call.Type)}::make_{name}(");
+                WriteArgs(args.Skip(1).ToList());
+                Write(")");
+                return;
+            }
             var tagType = _w.CppTypeNameOrNull(ttr.Type);
             if (tagType == null)
                 throw new CppUnsupportedException($"static call on unrepresentable type '{ttr.TypeDef?.Name}'");

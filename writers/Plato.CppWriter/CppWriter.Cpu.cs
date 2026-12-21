@@ -847,7 +847,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 var n = s.Name;
                 string cond;
                 if (s.Type != null && s.Type.TypeDef.IsSum)
-                    cond = Sums.EqualsCondition(n, s.Type.TypeDef.Cases);
+                    cond = Sums.EqualsCondition(SelfTypeName(n, s.Type), s.Type.TypeDef.Cases);
                 else
                 {
                     cond = s.Fields.Count == 0 ? "true"
@@ -891,7 +891,19 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             using (ParamScope(s.Type))
             {
                 if (s.Type != null && s.Type.TypeDef.IsSum)
+                {
                     sb.Append(Sums.MemberDeclarations(s.Name, s.Type.TypeDef.Cases, CppTypeName));
+                    // A case need not mention every parameter. The instantiated sum supplies them all.
+                    if (s.Type.TypeDef.TypeParameters.Count > 0)
+                        foreach (var cs in s.Type.TypeDef.Cases)
+                        {
+                            var names = cs.Fields.Select((_, i) => $"p{i}").ToList();
+                            var parameters = cs.Fields.Zip(names, (f, name) =>
+                                $"{CppTypeName(new CppField(f.FlatName, f.Type))} {name}");
+                            sb.Append($"    static {s.Name} make_{cs.Name}({parameters.JoinStringsWithComma()})");
+                            sb.Append(Sums.Construct(s.Name, cs, names)).Append("\n");
+                        }
+                }
                 else
                     foreach (var f in s.Fields)
                         sb.Append($"    {CppTypeName(f)} {EscapeName(f.Name)};\n");

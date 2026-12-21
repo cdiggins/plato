@@ -88,6 +88,15 @@ namespace Ara3D.Geometry.Compiler.Checking
             var sum = me.SumType;
             var boolType = Compilation?.GetTypeDef("Boolean")?.ToTypeExpression();
 
+            // Case fields use declaration parameters. A match reads the payload of the
+            // actual subject, including nested uses such as Array<T>.
+            var payload = TypeSubstitution.Empty;
+            if (sum.TypeParameters.Count > 0 && subject?.Type?.Def == sum
+                && subject.Type.TypeArgs.Count == sum.TypeParameters.Count)
+                payload = new TypeSubstitution(sum.TypeParameters
+                    .Select((p, i) => (p.Name, Type: subject.Type.TypeArgs[i]))
+                    .ToDictionary(p => p.Name, p => p.Type));
+
             // Register each arm's binders as field projections on the subject.
             foreach (var arm in me.Arms)
             {
@@ -97,9 +106,10 @@ namespace Ara3D.Geometry.Compiler.Checking
                 for (var i = 0; i < arm.Binders.Count && i < caseDef.Fields.Count; i++)
                 {
                     var field = caseDef.Fields[i];
+                    var fieldType = payload.IsEmpty ? field.Type : payload.Apply(field.Type);
                     _matchBinderProjections[arm.Binders[i]] = new TirCall(
-                        null, EmissionKind.Property, null, field.Type,
-                        new List<TirNode> { subject }, field.Type, me, field.FlatName);
+                        null, EmissionKind.Property, null, fieldType,
+                        new List<TirNode> { subject }, fieldType, me, field.FlatName);
                 }
             }
 

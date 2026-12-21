@@ -13,8 +13,16 @@ public class SumLayoutTests
     private const string Source = """
         type Pt { X: Number; Y: Number; }
         type Shape = Circle(Radius: Number) | Rect(Width: Number, Height: Number) | Dot | Poly(Points: Array<Pt>) | Label(Text: String, At: Pt) | Seg(A: Pt, B: Pt);
+        type Outcome<V,E> = Found(Item: V) | Failed(Reason: E) | Missing;
         library SumFixture
         {
+            MakeFound(x: Integer): Outcome<Integer, String> => Outcome.Found(x);
+            MakeFailure(x: Integer): Outcome<String, Integer> => Outcome.Failed(x);
+            IncrementFound(o: Outcome<Integer, String>): Integer
+                => match (o) { Found(x) => x + 1; Failed(e) => 0; Missing => 0; };
+            MakeMissing(): Outcome<Integer, String> => Outcome.Missing;
+            ItemOr(r: Outcome<$V, $E>, other: $V): $V
+                => match (r) { Found(x) => x; Failed(e) => other; Missing => other; };
             Measure(s: Shape): Number
                 => match (s) {
                     Circle(r) => 3.0 * r * r;
@@ -36,7 +44,7 @@ public class SumLayoutTests
         """;
 
     private static readonly string[] Roots =
-        { "Measure", "MakeCircle", "MakeRect", "MakeDot", "MakePoly", "MakeLabel", "MakeSeg", "LabelText", "SameShape" };
+        { "Measure", "MakeCircle", "MakeRect", "MakeDot", "MakePoly", "MakeLabel", "MakeSeg", "LabelText", "SameShape", "MakeFound", "MakeFailure", "MakeMissing", "IncrementFound", "ItemOr" };
 
     public static IEnumerable<TestCaseData> Layouts()
     {
@@ -66,6 +74,11 @@ public class SumLayoutTests
             int main()
             {
                 using namespace plato;
+                auto found = MakeFound(42);
+                auto failed = MakeFailure(7);
+                if (IncrementFound(found) != 43 || ItemOr(found, 0) != 42 || ItemOr(MakeMissing(), 9) != 9) return 12;
+                if (ItemOr(failed, String(u"fallback")) != String(u"fallback")) return 13;
+                if (found == MakeMissing() || found != MakeFound(42) || failed == MakeFailure(8)) return 14;
                 Pt p{ 1.0, 2.0 }, q{ 3.0, 4.0 };
                 double xs[] = { 1.0, 2.0, 3.0 };
                 Pt pts[] = { p, q };
