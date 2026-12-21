@@ -29,6 +29,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
+| [plato-612](issues/plato-612.md) | Generate the remaining STEP entity and tessellation stages from Plato | feature | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
@@ -73,7 +74,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-456](issues/plato-456.md) | C# writer does not generate IIndexable functions for Array receivers | bug | ? | ? | ? | plato | ready |  |
 | [plato-457](issues/plato-457.md) | C# writer does not escape C# keywords used as Plato names | bug | ? | ? | ? | plato | ready |  |
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
-| [plato-612](issues/plato-612.md) | Generate the remaining STEP entity and tessellation stages from Plato | feature | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-603](issues/compiler-603.md) | TypeScript integer division loses grouping around conditional operands | bug | p1 | S | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |

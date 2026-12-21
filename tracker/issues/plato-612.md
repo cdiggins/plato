@@ -2,7 +2,7 @@
 id: plato-612
 title: Generate the remaining STEP entity and tessellation stages from Plato
 type: feature
-status: ready
+status: in-progress
 priority: "?"
 effort: "?"
 risk: "?"
