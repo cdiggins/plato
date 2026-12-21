@@ -16,10 +16,31 @@ library CoreSyntaxAdapter
         if (end < 0 || ns.At(end + 1).Kind != "File" || ns.At(end).Kind != "Library")
             return Result.Err(SyntaxProblem("one library", "file", 0, tree.Source.Count));
 
-        var prefix = CoreReadProducts(tree.Tokens, ns.At(end).Anchor);
+        var limit = ns.At(end).Anchor;
+        var split = CoreFirstSum(tree.Tokens, limit);
+        var prefix = CoreReadProducts(tree.Tokens, split);
         var problem = prefix.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (problem.Expected != "") return Result.Err(problem);
         var products = prefix.ValueOr(new List<CoreProduct>().Freeze());
+        var variants = CoreReadSums(tree.Tokens, split, limit);
+        problem = variants.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected != "") return Result.Err(problem);
+        var sums = variants.ValueOr(new List<CoreSum>().Freeze());
+        var sumNames = SmallSet(sums.Map(s => s.Name));
+        var p = 0;
+        while (p < products.Count)
+        {
+            var productName = products.At(p).Name;
+            if (sumNames.Contains(productName))
+            {
+                var at = split + 1;
+                while (tree.Tokens.At(at).Text != productName || tree.Tokens.At(at - 1).Text != "type")
+                    at = at + 1;
+                var conflict = tree.Tokens.At(at);
+                return Result.Err(SyntaxProblem("unique type name", productName, conflict.Start, conflict.End));
+            }
+            p = p + 1;
+        }
         var declarations = new List<CoreDeclaration>();
         var locations = new List<CoreLocations>();
         var i = ns.At(end).First;
@@ -27,18 +48,29 @@ library CoreSyntaxAdapter
         {
             while (i < end && ns.At(i).Kind != "Method") i = i + 1;
             var name = tree.Tokens.At(ns.At(i).Anchor);
-            var header = CoreReadHeader(tree, i, products);
+            var header = CoreReadHeader(tree, i, products, sums);
             var error = header.ErrorOr(SyntaxProblem("", "", 0, 0));
             if (error.Expected != "") return Result.Err(error);
-            var body = CoreAdaptBody(tree, i - 1);
+            var h = header.ValueOr(CoreHeader(new List<CoreParameter>().Freeze(), CoreType.CoreAbsent));
+            var body = CoreScopedBody(tree, i - 1, CoreQualifiers(sumNames, h.Parameters));
             error = body.ErrorOr(SyntaxProblem("", "", 0, 0));
             if (error.Expected != "") return Result.Err(error);
-            var h = header.ValueOr(CoreHeader(new List<CoreParameter>().Freeze(), CoreType.CoreAbsent));
             var b = body.ValueOr(CoreBody(new List<CoreTerm>().Freeze(), new List<CoreSpan>().Freeze(), -1));
             declarations = declarations.Add(CoreDeclaration(name.Text, h.Parameters, h.ResultType, b.Terms, b.Root));
             locations = locations.Add(CoreLocations(name.CoreTokenSpan, b.Spans));
             i = i + 1;
         }
-        return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze(), products));
+        return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze(), products, sums));
+    }
+
+    CoreFirstSum(ts: Array<SyntaxToken>, limit: Integer): Integer
+    {
+        var i = 0;
+        while (i + 2 < limit)
+        {
+            if (ts.At(i).Text == "type" && ts.At(i + 2).Text == "=") return i;
+            i = i + 1;
+        }
+        return limit;
     }
 }

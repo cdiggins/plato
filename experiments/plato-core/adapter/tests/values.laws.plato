@@ -49,7 +49,7 @@ library CoreAdapterValues
             && CoreAdapterRejects("type P { } library L {}")
             && CoreAdapterRejects("type Integer { X: Integer; } library L {}")
             && CoreAdapterRejects("type P<T> { X: T; } library L {}")
-            && CoreAdapterRejects("type P = A | B; library L {}")
+            && CoreAdapterRejects("type P<T> = A(X: T) | B; library L {}")
             && CoreAdapterRejects("library L { F(): Array<Boolean> => [true]; }")
             && CoreAdapterRejects("library L { F(): Array<Missing> => []; }")
             && CoreAdapterRejects("library L { F(): Array<Array<Integer>> => []; }")

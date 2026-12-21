@@ -3,9 +3,12 @@ library CoreBinding
     CoreBind(source: CoreSource): Result<CoreProgram, CoreDiagnostic>
         => CoreBindProducts(source, new List<CoreProduct>().Freeze());
 
-    // Product and field names have already been checked by the adapter.
-    // Collect all signatures first so forward and recursive calls share the same lookup.
     CoreBindProducts(source: CoreSource, products: Array<CoreProduct>): Result<CoreProgram, CoreDiagnostic>
+        => CoreBindTypes(source, products, new List<CoreSum>().Freeze());
+
+    // The adapter has checked type declarations, case names and pattern scopes.
+    // Collect all signatures first so forward and recursive calls share the same lookup.
+    CoreBindTypes(source: CoreSource, products: Array<CoreProduct>, sums: Array<CoreSum>): Result<CoreProgram, CoreDiagnostic>
     {
         var result = CoreLayouts(products);
         var invalid = result.ErrorOr(-1);
@@ -16,7 +19,7 @@ library CoreBinding
         while (i < source.Functions.Count)
         {
             var declaration = source.Functions[i];
-            var problem = CoreSignatureProblem(declaration, products);
+            var problem = CoreSignatureProblem(declaration, products, sums);
             if (problem != CoreProblem.NoProblem) return Result.Err(CoreDiagnostic(i, -1, problem));
             var k = 0;
             while (k < i)
@@ -43,7 +46,7 @@ library CoreBinding
             var j = 0;
             while (j < count)
             {
-                var scope = CoreBindScope(fn.Parameters, products, layouts, locals, j, end, count);
+                var scope = CoreBindScope(fn.Parameters, products, layouts, sums, locals, j, end, count);
                 var bound = CoreBindTerm(fn.Nodes[j], scope, facts, fn.Nodes, source);
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
@@ -83,6 +86,9 @@ library CoreBinding
             TermIndex(receiver, offset) => CoreBindIndex(receiver, offset, scope, facts);
             TermText(units) => CoreBindText(units, scope.End);
             TermCharacter(unit) => CoreBindCharacter(unit, scope.End);
+            TermVariant(typeName, caseName, inputs) => CoreBindVariant(typeName, caseName, inputs, scope, facts);
+            TermExtract(subject, caseName, position) => CoreBindExtract(subject, caseName, position, scope, facts);
+            TermMatch(subject, arms) => CoreBindMatch(subject, arms, scope, facts);
             TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
             TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
             TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, terms);

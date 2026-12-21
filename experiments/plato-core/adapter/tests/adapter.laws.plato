@@ -64,7 +64,7 @@ library CoreAdapterLaws
 
     CoreAdapterLocation(input: CoreInput, bytes: Bytes, reason: CoreProblem, expected: String): Boolean
     {
-        var problem = CoreBindProducts(input.Source, input.Products).ErrorOr(CoreDiagnostic(-1, -1, CoreProblem.NoProblem));
+        var problem = CoreBindTypes(input.Source, input.Products, input.Sums).ErrorOr(CoreDiagnostic(-1, -1, CoreProblem.NoProblem));
         if (problem.Reason != reason) return false;
         var span = CoreLocate(input, problem);
         return bytes.Slice(span.Start, span.End).ToText == expected;

@@ -99,6 +99,18 @@ def check_files(compiler, folder):
         if run.returncode != 1 or run.stdout or message not in run.stderr:
             raise RuntimeError(f"Expected {message!r} for {body!r}, got {run!r}")
 
+    for arms, expected in [
+        ("Empty => 0;", b"exhaustive match"),
+        ("Empty => 0; Empty => 1; Value(n) => n;", b"one arm per case"),
+        ("Empty => 0; Value => 1;", b"pattern matching the case fields"),
+        ("Empty => 0; Value(n) => true;", b"branches of the same type"),
+    ]:
+        path.write_text("type A = Empty | Value(N: Integer); library F { "
+                        "Run(a: A): Integer => match (a) { " + arms + " }; }", encoding="utf8")
+        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        if run.returncode != 1 or run.stdout or expected not in run.stderr:
+            raise RuntimeError(f"Expected {expected!r} for {arms!r}, got {run!r}")
+
 
 def check_native(source, host_cli, save):
     with tempfile.TemporaryDirectory() as temp:

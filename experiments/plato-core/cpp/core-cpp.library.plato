@@ -27,6 +27,7 @@ library CoreCpp
             CoreIntegers => "std::vector<std::int32_t>";
             CoreString => "std::u16string";
             CoreCharacter => "char16_t";
+            CoreSumType(id) => CoreCppSumType(id);
             CoreCharacters => "std::vector<std::int32_t>";
             CoreAbsent => "";
         };
@@ -76,6 +77,10 @@ library CoreCpp
             CoreEnd(start) => "}";
             CoreInt(value) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", value.DecimalText, ")"]));
             CoreBool(value) => CoreCppValue(index, value ? "true" : "false");
+            CoreVariant(sum, tag, inputs) => CoreCppValue(index, CoreCppVariant(sum, tag, inputs));
+            CoreExtract(subject, tag, position) => CoreCppValue(index, CoreCppJoin(
+                [subject.CoreCppUse, ".read(", tag.DecimalText, ", ", position.DecimalText, ")"]));
+            CoreMatch(subject, bodies) => CoreCppValue(index, CoreCppMatch(subject, bodies));
             CoreArg(i) => CoreCppRead(index, "x", i);
             CoreLocal(slot) => CoreCppRead(index, "v", slot);
             CorePack(product, inputs) => CoreCppValue(index, CoreCppJoin(
@@ -126,6 +131,11 @@ library CoreCpp
         var parts = new List<String>().Add("#include <cstdint>").Add(nl);
         parts = parts.Add("#include <vector>").Add(nl).Add("#include <string>").Add(nl);
         parts = parts.Add(CoreCppProductRuntime(nl));
+        parts = parts.Add("#include <variant>").Add(nl);
+        parts = parts.Add("template<int I> struct CoreChoice { int tag; CoreSlots fields;").Add(nl);
+        parts = parts.Add("    std::int32_t read(int expected, int i) const {").Add(nl);
+        parts = parts.Add("        if (tag != expected) throw std::bad_variant_access{};").Add(nl);
+        parts = parts.Add("        return fields.at(i);").Add(nl).Add("    }").Add(nl).Add("};").Add(nl);
         parts = parts.Add(CoreCppTextRuntime(nl));
         parts = parts.Add("inline std::int32_t CoreWrap(std::uint32_t u) {").Add(nl);
         parts = parts.Add("    return u <= 2147483647 ? u : std::int64_t(u) - 4294967296LL;").Add(nl);

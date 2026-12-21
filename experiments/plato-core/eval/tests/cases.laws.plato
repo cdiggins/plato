@@ -1,0 +1,70 @@
+library CoreCaseLaws
+{
+    // Read(Missing) returns -1. Read(Hit(enabled, letter, offset)) uses all
+    // three fields. Extracting any Hit field on the Missing path would fail.
+    CoreEvalCaseProgram(): CoreProgram
+    {
+        var sumType = CoreType.CoreSumType(0);
+        var read = CoreFunction([sumType], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreInt(-1),
+            CoreExpr.CoreExtract(CoreExprId(0), 1, 0),
+            CoreExpr.CoreExtract(CoreExprId(0), 1, 1),
+            CoreExpr.CoreExtract(CoreExprId(0), 1, 2),
+            CoreExpr.CoreAsInt(CoreExprId(3)),
+            CoreExpr.CoreSubtract(CoreExprId(5), CoreExprId(4)),
+            CoreExpr.CoreChoose(CoreExprId(2), CoreExprId(6), CoreExprId(4)),
+            CoreExpr.CoreMatch(CoreExprId(0), [CoreExprId(1), CoreExprId(7)])
+        ], CoreExprId(8));
+        var make = CoreFunction([CoreType.CoreBoolean, CoreType.CoreBoolean], sumType, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreChar(97),
+            CoreExpr.CoreInt(55),
+            CoreExpr.CoreVariant(0, 0, [CoreExprId(0)].Take(0)),
+            CoreExpr.CoreVariant(0, 1, [CoreExprId(1), CoreExprId(2), CoreExprId(3)]),
+            CoreExpr.CoreChoose(CoreExprId(0), CoreExprId(5), CoreExprId(4))
+        ], CoreExprId(6));
+        var caller = CoreFunction([CoreType.CoreBoolean, CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreCall(CoreFunctionId(1), [CoreExprId(0), CoreExprId(1)]),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(2)])
+        ], CoreExprId(3));
+        return CoreProgram([read, make, caller]);
+    }
+
+    Law_CoreEvalMatchCases(): Boolean
+    {
+        var program = CoreEvalCaseProgram();
+        var entry = CoreFunctionId(2);
+        return CoreEvaluateArgs(program, entry, [0, 1], 2).ValueOr(0) == -1
+            && CoreEvaluateArgs(program, entry, [1, 0], 2).ValueOr(0) == 55
+            && CoreEvaluateArgs(program, entry, [1, 1], 2).ValueOr(0) == 42;
+    }
+
+    Law_CoreEvalSumBoundary(): Boolean
+    {
+        var program = CoreEvalCaseProgram();
+        var reader = CoreFunctionId(0);
+        var maker = CoreFunctionId(1);
+        var fallback = CoreEvalError.CoreExpectedValue(reader);
+        return CoreEvaluate(program, reader, 0, 1).ErrorOr(fallback) == CoreEvalError.CoreExpectedScalar(reader)
+            && CoreEvaluateArgs(program, maker, [0, 0], 1).ErrorOr(fallback) == CoreEvalError.CoreExpectedScalar(maker);
+    }
+
+    // Malformed IR must not expose fields of an inactive case or its tag.
+    Law_CoreEvalWrongCase(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreVariant(0, 1, [CoreExprId(0)]),
+            CoreExpr.CoreExtract(CoreExprId(1), 0, 0)
+        ], CoreExprId(2));
+        var entry = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        return CoreEvaluate(CoreProgram([fn]), entry, 42, 1).ErrorOr(fallback) == CoreEvalError.CoreInvalidCase(entry)
+            && CoreReadCaseField([1, 42], 1, -1, entry).ErrorOr(fallback) == CoreEvalError.CoreBounds(entry, -1)
+            && CoreReadCaseField([1, 42], 1, 1, entry).ErrorOr(fallback) == CoreEvalError.CoreBounds(entry, 1);
+    }
+}

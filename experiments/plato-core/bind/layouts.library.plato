@@ -10,6 +10,7 @@ library CoreProductLayouts
             CoreString => -2;
             CoreCharacter => -2;
             CoreCharacters => -2;
+            CoreSumType(index) => -2;
             CoreAbsent => -2;
         };
 

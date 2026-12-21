@@ -1,0 +1,22 @@
+library CoreCppSums
+{
+    CoreCppSumType(index: Integer): String
+        => CoreCppJoin(["CoreChoice<", index.DecimalText, ">"]);
+
+    CoreCppVariant(sum: Integer, tag: Integer, inputs: Array<CoreExprId>): String
+        => CoreCppJoin([CoreCppSumType(sum), "{", tag.DecimalText, ", {", CoreCppInputs(inputs), "}}"]);
+
+    // A conditional expression permits equivalent scalar representations (e.g. bool
+    // and an integer payload slot) and only invokes the selected body.
+    CoreCppMatch(subject: CoreExprId, bodies: Array<CoreExprId>): String
+    {
+        var parts = new List<String>().Add("([&]() { auto tag = ").Add(subject.CoreCppUse).Add(".tag; return ");
+        var i = 0;
+        while (i < bodies.Count)
+        {
+            parts = parts.Add("tag == ").Add(i.DecimalText).Add(" ? ").Add(bodies.At(i).CoreCppUse).Add(" : ");
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Add("throw std::bad_variant_access{}; }())").Freeze());
+    }
+}

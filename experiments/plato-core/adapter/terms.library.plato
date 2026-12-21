@@ -36,7 +36,7 @@ library CoreSyntaxTerms
             if (target.Kind == "Member" && target.Anchor + 2 == node.Anchor)
             {
                 receiver = ids.At(j - 1 - begin);
-                count = count + 1;
+                if (receiver >= 0) count = count + 1;
             }
             else if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
                 return Result.Err(SyntaxProblem("direct or receiver call", "call", node.Start, node.End));
@@ -52,6 +52,8 @@ library CoreSyntaxTerms
         }
         var values = inputs.Freeze();
         if (array) return Result.Ok(CoreTerm.TermArray(values));
+        if (receiver == -2)
+            return Result.Ok(CoreTerm.TermVariant(tree.Tokens.At(node.Anchor - 3).Text, tree.Tokens.At(node.Anchor - 1).Text, values));
         return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(node.Anchor - 1).Text, values));
     }
 
@@ -61,7 +63,8 @@ library CoreSyntaxTerms
         var node = tree.Nodes.At(i);
         var token = tree.Tokens.At(node.Anchor);
         var text = token.Text;
-        if (node.Kind == "Name") return Result.Ok(CoreTerm.TermName(text));
+        if (node.Kind == "Member" && last == -2)
+            return Result.Ok(CoreTerm.TermVariant(tree.Tokens.At(node.Anchor - 1).Text, tree.Tokens.At(node.Anchor + 1).Text, [0].Take(0)));
         if (node.Kind == "Member")
             return Result.Ok(CoreTerm.TermMember(last, tree.Tokens.At(node.Anchor + 1).Text));
         if (node.Kind == "Index") return Result.Ok(CoreTerm.TermIndex(previous, last));

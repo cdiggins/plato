@@ -102,6 +102,9 @@ library CoreInterpreter
             CoreLessEqual(a, b) => Result.Ok(skip);
             CoreChoose(c, a, b) => Result.Ok(skip);
             CoreCall(target, inputs) => Result.Ok(skip);
+            CoreVariant(sum, tag, inputs) => Result.Ok(skip);
+            CoreExtract(subject, tag, position) => Result.Ok(skip);
+            CoreMatch(subject, bodies) => Result.Ok(skip);
             CorePack(product, inputs) => Result.Ok(skip);
             CoreNestedPack(product, inputs, widths) => Result.Ok(skip);
             CoreSliceField(product, baseId, offset, width) => Result.Ok(skip);
@@ -154,7 +157,16 @@ library CoreInterpreter
                 Ok(value) => CoreEvalAt(frame, locals, value == 1 ? yes : no);
             };
             CoreCall(target, inputs) => CoreEvalCall(frame, locals, target, inputs);
-            CorePack(product, inputs) => CoreEvalPack(frame, locals, inputs);
+            CoreVariant(sum, tag, inputs) => CoreEvalPack(frame, locals, inputs, tag);
+            CoreExtract(subject, tag, position) => match (CoreItemsAt(frame, locals, subject)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => CoreReadCaseField(items, tag, position, frame.Entry);
+            };
+            CoreMatch(subject, bodies) => match (CoreItemsAt(frame, locals, subject)) {
+                Err(error) => Result.Err(error);
+                Ok(items) => CoreEvalArm(frame, locals, items, bodies);
+            };
+            CorePack(product, inputs) => CoreEvalPack(frame, locals, inputs, -1);
             CoreNestedPack(product, inputs, widths) => CoreEvalFlatten(frame, locals, inputs, widths);
             CoreRecordArray(product, inputs) => CoreEvalFlatten(frame, locals, inputs, [0].Take(0));
             CoreSliceField(product, baseId, offset, width) => match (CoreItemsAt(frame, locals, baseId)) {
@@ -166,7 +178,7 @@ library CoreInterpreter
                 Ok(items) => Result.Ok(CoreValue.CoreScalar(items.Count / width));
             };
             CoreRecordAt(baseId, offset, width) => CoreEvalRecordAt(frame, locals, baseId, offset, width);
-            CoreArrayOf(inputs) => CoreEvalPack(frame, locals, inputs);
+            CoreArrayOf(inputs) => CoreEvalPack(frame, locals, inputs, -1);
             CoreText(units) => Result.Ok(CoreValue.CorePayload(units));
             CoreChar(unit) => Result.Ok(CoreValue.CoreScalar(unit));
             CoreAsChar(input) => match (CoreScalarAt(frame, locals, input)) {
@@ -218,16 +230,18 @@ library CoreInterpreter
     CoreEvalFailed(value: Result<$T, CoreEvalError>): Boolean
         => match (value) { Err(error) => true; Ok(number) => false; };
 
-    // Flat products and integer arrays have one slot per input.
-    CoreEvalPack(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>): Result<CoreValue, CoreEvalError>
+    // Case tags are zero-based. Untagged products and arrays pass -1.
+    CoreEvalPack(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>, tag: Integer): Result<CoreValue, CoreEvalError>
     {
-        var items = new Buffer<Integer>(inputs.Count);
+        var first = tag < 0 ? 0 : 1;
+        var items = new Buffer<Integer>(inputs.Count + first);
+        if (first == 1) items = items.Set(0, tag);
         var i = 0;
         while (i < inputs.Count)
         {
             var item = CoreScalarAt(frame, locals, inputs.At(i));
             if (CoreEvalFailed(item)) return Result.Err(item.ErrorOr(CoreEvalError.CoreExpectedScalar(frame.Entry)));
-            items = items.Set(i, item.ValueOr(0));
+            items = items.Set(first + i, item.ValueOr(0));
             i = i + 1;
         }
         return Result.Ok(CoreValue.CorePayload(items.Freeze()));

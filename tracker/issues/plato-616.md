@@ -15,6 +15,6 @@ links: [plato-615, experiments/plato-core]
 
 ## Done means
 
-- [ ] Parse typed cases and bind scoped pattern variables with exhaustive checks.
-- [ ] Select a single match arm in the evaluator and C++17 output.
-- [ ] Execute a native example and reject malformed matches.
+- [x] Parse typed cases and bind scoped pattern variables with exhaustive checks.
+- [x] Select a single match arm in the evaluator and C++17 output.
+- [x] Execute a native example and reject malformed matches.

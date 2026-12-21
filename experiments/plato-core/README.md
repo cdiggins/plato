@@ -9,6 +9,8 @@ passes a record, an integer array and Unicode text through functions.
 The [edges example](examples/edges.plato) scores an array of links and reads
 coordinates from nested points.
 The [text example](examples/text.plato) indexes and rebuilds strings by code unit.
+The [lookup example](examples/choices.plato) matches an optional result and
+protects an array read with a case distinction.
 
 ## Run the example
 
@@ -77,6 +79,7 @@ Only the selected branch runs. Both arms must have the same type.
 |---|---|
 | `Integer`, `Boolean` | Signed 32-bit arithmetic, comparisons and branch selection. |
 | Named product | Declare before the library. Fields must have distinct names and use `Integer`, `Boolean` or earlier products. Construct positionally and read fields by name. Distinct declarations have distinct types even with identical layouts. |
+| Closed sum | Declare after the products. Cases carry zero or more named `Integer`, `Boolean` or `Character` fields. Construct with a qualified name such as `Lookup.Found(5, true)` or `Lookup.Missing`. |
 | `Array<Integer>`, `Array<Character>` or `Array<Product>` | Use homogeneous literals, `.Count` and zero-based indexing. The empty literal has integer elements. An invalid read returns a bounds error in the evaluator and throws `std::out_of_range` in C++. |
 | `Character` | One UTF-16 unit. `ToInteger` reads its unsigned value. `ToCharacter` retains the low 16 bits. |
 | `String` | UTF-8 source literals decode to UTF-16. `.Count` and `.At(i)` use code units. `.Substring(start, count)` clips the requested interval at both ends. `FromCharacters` builds text from a character array. |
@@ -84,6 +87,11 @@ Only the selected branch runs. Both arms must have the same type.
 The compiler resolves a receiver call such as `s.At(i)` as `At(s, i)`.
 Declarations take precedence over built-ins. Text escapes cover double quote,
 backslash, newline, carriage return, tab and NUL.
+
+Each `match` expression needs one arm per case. Bind the fields positionally.
+The binder checks the result types and orders arms by the declaration's case
+tags. Both backends execute only the selected arm. A payload read can evaluate
+the pure subject again. Store an expensive subject in a local first.
 
 The [C++ writer](cpp/core-cpp.library.plato) uses tagged products with
 positional slots, `std::vector<std::int32_t>` and `std::u16string`. The

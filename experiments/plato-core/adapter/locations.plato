@@ -16,4 +16,5 @@ type CoreInput
     Source: CoreSource;
     Locations: Array<CoreLocations>;
     Products: Array<CoreProduct>;
+    Sums: Array<CoreSum>;
 }

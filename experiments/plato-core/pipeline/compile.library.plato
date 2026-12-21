@@ -11,6 +11,10 @@ library CoreCompiler
             WrongAssignmentType => "value matching the local type";
             UnknownFunction => "declared function";
             UnknownMember => "field or collection member";
+            UnknownCase => "case declared on this sum";
+            DuplicateArm => "one arm per case";
+            MissingArm => "exhaustive match";
+            InvalidPattern => "pattern matching the case fields";
             UnknownParameter => "declared parameter";
             WrongArity => "matching argument count";
             InvalidSignature => "valid function signature";
@@ -34,7 +38,7 @@ library CoreCompiler
     }
 
     CoreCheckInput(source: Bytes, input: CoreInput): Result<CoreProgram, SyntaxProblem>
-        => match (CoreBindProducts(input.Source, input.Products)) {
+        => match (CoreBindTypes(input.Source, input.Products, input.Sums)) {
             Err(diagnostic) => Result.Err(CoreBindingProblem(source, input, diagnostic));
             Ok(program) => Result.Ok(program);
         };

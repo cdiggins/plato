@@ -24,6 +24,9 @@ library CoreBodies
 
     // The root expression is either the arrow body or the final return value.
     CoreAdaptBody(tree: SyntaxTree, body: Integer): Result<CoreBody, SyntaxProblem>
+        => CoreScopedBody(tree, body, SmallSet([""].Take(0)));
+
+    CoreScopedBody(tree: SyntaxTree, body: Integer, qualifiers: SmallSet<String>): Result<CoreBody, SyntaxProblem>
     {
         var ns = tree.Nodes;
         var ts = tree.Tokens;
@@ -40,6 +43,8 @@ library CoreBodies
         var problem = loops.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (problem.Expected != "") return Result.Err(problem);
         var owners = loops.ValueOr([0].Take(0));
+        var patterns = CorePatternsAt(tree, begin, end);
+        var visible = qualifiers;
         var ids = new Buffer<Integer>(end - begin);
         var terms = new List<CoreTerm>();
         var spans = new List<CoreSpan>();
@@ -76,6 +81,7 @@ library CoreBodies
                     return Result.Err(SyntaxProblem("assignment", ns.At(a).Kind, node.Start, node.End));
                 terms = terms.Add(node.Kind == "Local" ? CoreTerm.TermLet(name.Text, last) : CoreTerm.TermSet(name.Text, last));
                 spans = spans.Add(name.CoreTokenSpan);
+                if (node.Kind == "Local") visible = visible.Remove(name.Text);
             }
             else if (node.Kind == "Assign")
             {
@@ -84,14 +90,30 @@ library CoreBodies
                     return Result.Err(SyntaxProblem("simple assignment statement", "assignment", node.Start, node.End));
                 ids = ids.Set(i - begin, last);
             }
-            else if (CoreConsumedByParent(tree, i))
+            else if (node.Kind == "Arm" || CoreConsumedByParent(tree, i))
                 ids = ids.Set(i - begin, -1);
+            else if (node.Kind == "Name")
+            {
+                var reference = CorePatternName(patterns, i, begin, token.Text, ids);
+                // -2 identifies a type qualifier. Parameters, locals and arm
+                // bindings with the same spelling still act as receivers.
+                if (ts.At(node.Anchor + 1).Text == "." && visible.Contains(token.Text)
+                    && reference == CoreTerm.TermName(token.Text))
+                    ids = ids.Set(i - begin, -2);
+                else
+                {
+                    ids = ids.Set(i - begin, terms.Count);
+                    terms = terms.Add(reference);
+                    spans = spans.Add(token.CoreTokenSpan);
+                }
+            }
             else
             {
                 var previous = b < node.First ? -1 : ids.At(b - begin);
                 var first = c < node.First ? -1 : ids.At(c - begin);
-                var term = node.Kind == "Call" || node.Kind == "Array" ? CoreReadInputs(tree, i, ids, begin)
-                    : CoreAdaptTerm(tree, i, last, previous, first);
+                var term = node.Kind == "Match" ? CoreReadMatch(tree, i, begin, patterns, ids)
+                    : (node.Kind == "Call" || node.Kind == "Array" ? CoreReadInputs(tree, i, ids, begin)
+                        : CoreAdaptTerm(tree, i, last, previous, first));
                 var error = term.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (error.Expected != "") return Result.Err(error);
                 ids = ids.Set(i - begin, terms.Count);

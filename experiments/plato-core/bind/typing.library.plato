@@ -11,7 +11,7 @@ library CoreTyping
         return -1;
     }
 
-    CoreKnownType(kind: CoreType, count: Integer): Boolean
+    CoreKnownType(kind: CoreType, count: Integer, sumCount: Integer): Boolean
         => match (kind) {
             CoreAbsent => false;
             CoreRecord(index) => index >= 0 && index < count;
@@ -22,18 +22,20 @@ library CoreTyping
             CoreString => true;
             CoreCharacter => true;
             CoreCharacters => true;
+            CoreSumType(index) => index >= 0 && index < sumCount;
         };
 
-    CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>): CoreProblem
+    CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>, sums: Array<CoreSum>): CoreProblem
     {
         if (fn.Name == "") return CoreProblem.MissingFunctionName;
-        if (CoreProductSlot(products, fn.Name) >= 0) return CoreProblem.DuplicateFunction;
-        if (!CoreKnownType(fn.ResultType, products.Count)) return CoreProblem.InvalidSignature;
+        if (CoreProductSlot(products, fn.Name) >= 0 || CoreSumSlot(sums, fn.Name) >= 0)
+            return CoreProblem.DuplicateFunction;
+        if (!CoreKnownType(fn.ResultType, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
         var i = 0;
         while (i < fn.Parameters.Count)
         {
             var p = fn.Parameters[i];
-            if (p.Name == "" || !CoreKnownType(p.Kind, products.Count)) return CoreProblem.InvalidSignature;
+            if (p.Name == "" || !CoreKnownType(p.Kind, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
             if (CoreParameterIndex(fn.Parameters, p.Name) != i) return CoreProblem.DuplicateVariable;
             i = i + 1;
         }

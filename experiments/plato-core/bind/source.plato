@@ -2,6 +2,9 @@
 type CoreTerm =
     TermLiteral(Value: Integer)
     | TermBoolean(Value: Boolean)
+    | TermVariant(TypeName: String, CaseName: String, Inputs: Array<Integer>)
+    | TermExtract(Subject: Integer, CaseName: String, Position: Integer)
+    | TermMatch(Subject: Integer, Arms: Array<CoreArm>)
     | TermMember(Base: Integer, Name: String)
     | TermArray(Inputs: Array<Integer>)
     | TermIndex(Base: Integer, Offset: Integer)
@@ -36,6 +39,19 @@ type CoreDeclaration
 
 type CoreSource { Functions: Array<CoreDeclaration>; }
 
+type CoreSum
+{
+    Name: String;
+    Cases: Array<CoreProduct>;
+}
+
+type CoreArm
+{
+    CaseName: String;
+    Bindings: Array<String>;
+    Body: Integer;
+}
+
 // The position in the product table identifies a type even when field layouts match.
 type CoreProduct
 {
@@ -53,6 +69,10 @@ type CoreProblem =
     | WrongAssignmentType
     | UnknownFunction
     | UnknownMember
+    | UnknownCase
+    | DuplicateArm
+    | MissingArm
+    | InvalidPattern
     | UnknownParameter
     | WrongArity
     | InvalidSignature

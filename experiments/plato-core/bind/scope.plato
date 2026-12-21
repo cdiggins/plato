@@ -12,6 +12,7 @@ type CoreBindScope
     Parameters: Array<CoreParameter>;
     Products: Array<CoreProduct>;
     Layouts: Array<CoreLayout>;
+    Sums: Array<CoreSum>;
     Locals: SmallMap<String, Integer>;
     Index: Integer;
     End: Integer;
