@@ -2,14 +2,14 @@
 id: compiler-593
 title: Emit generic sum construction and typed equality in CPU C++
 type: bug
-status: in-progress
+status: done
 priority: p2
 effort: M
 risk: med
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [stdlib-591, compiler-577]
 ---
 
