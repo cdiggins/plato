@@ -1,0 +1,25 @@
+---
+id: plato-605
+title: Convert planar STEP solids from ASCII to triangles entirely on CUDA
+type: feature
+status: in-progress
+priority: "?"
+effort: "?"
+risk: "?"
+area: plato
+sprint:
+created: 2026-12-20
+closed:
+links: [experiments/step-cuda/README.md]
+---
+
+## Problem
+
+Prototype raw STEP file bytes to indexed GPU triangles without host decoding or intermediate readbacks.
+The [implementation plan](../../experiments/step-cuda/README.md) defines the first supported subset.
+
+## Done means
+
+- [ ] Document shared buffers, ownership, tests and follow-on work.
+- [ ] Run the original cube from bytes to shared vertices and triangles on CUDA.
+- [ ] Verify winding, closure, volume, changed coordinates and rejected inputs on hardware.
