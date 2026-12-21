@@ -213,3 +213,4 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
 | [plato-604](issues/plato-604.md) | Run a Plato bytecode interpreter as a WebGPU compute shader | idea | ? | ? | ? | plato | idea |  |
 | [plato-607](issues/plato-607.md) | Investigate the native STEP sphere radial error above the requested chord tolerance | problem | ? | ? | ? | plato | idea |  |
+| [plato-609](issues/plato-609.md) | Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark | problem | ? | ? | ? | plato | idea |  |

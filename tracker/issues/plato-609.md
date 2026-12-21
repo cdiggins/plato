@@ -1,0 +1,24 @@
+---
+id: plato-609
+title: Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark
+type: problem
+status: idea
+priority: "?"
+effort: "?"
+risk: "?"
+area: plato
+sprint:
+created: 2026-12-21
+closed:
+links: [plato-608, docs/reports/step-cuda-ublox-2026-12-21.md]
+---
+
+## Problem
+
+The general CUDA prototype rejects some industrial models and some exports have unpaired edges. This leaves a biased subset for timing. The native control also times out on c211_case_with_odin_v1.step. Use the archived hashes, error categories and fault faces to reproduce. A face identifier reports the first racing error and can change.
+
+## Done means
+
+- [ ] Reduce examples covering oversized trims, degenerate loops, unsupported geometry and mixed units. Handle valid cases and document invalid inputs.
+- [ ] Isolate missing or duplicate directed edges by engine and distinguish intentional open surfaces from cracks.
+- [ ] Determine where the native c211 run stalls and repeat the full comparison with matching settings and per-file outcomes.
