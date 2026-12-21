@@ -19,6 +19,7 @@ library CoreCompiler
             UnknownParameter => "declared parameter";
             WrongArity => "matching argument count";
             InvalidSignature => "valid function signature";
+            InvalidBuilder => "unique live builder with updates assigned to its owner";
             WrongOperandType => "operand of the required type";
             WrongArgumentType => "argument matching the parameter type";
             WrongResultType => "expression matching the return type";

@@ -1,5 +1,14 @@
 library CoreSourceLaws
 {
+    Law_CoreSourceBuilders(): Boolean
+    {
+        var text = "library F { Run(): Integer { var xs = new List<Integer>(); var i = 0; while (i <= 4) { xs = xs.Add(i * i); i = i + 1; } var ys = new Buffer<Integer>(2); ys = ys.Set(0, xs.At(3)); ys = ys.Set(1, xs.Count); var frozen = ys.Freeze(); return frozen[0] + frozen[1]; } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 1).ValueOr(-1) == 14;
+        };
+    }
+
     Law_CoreSourceGeneric(): Boolean
     {
         var text = "library F { Run(): Integer => Pick(true, Copy([1,2]), Copy([3]))[1]; Pick(b: Boolean, x: $A, y: $A): $A => b ? x : y; Copy(x: $T): $T => x; }";

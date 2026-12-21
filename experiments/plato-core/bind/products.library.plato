@@ -28,6 +28,8 @@ library CoreProductBinding
     CoreBindMember(receiver: Integer, name: String, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
     {
         if (!CoreVisible(receiver, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        if (CoreIsBuilder(facts.At(receiver).Kind))
+            return name == "Count" ? CoreBindBuilderCall(name, [receiver], scope, facts) : Result.Err(CoreProblem.InvalidBuilder);
         if ((name == "ToCharacter" || name == "ToInteger") && CoreLayoutChild(facts.At(receiver).Kind) < 0)
             return CoreBindCall(name, [receiver], scope, facts, source);
         return CoreResolveMember(facts.At(receiver).Kind, receiver, name, scope);
@@ -50,6 +52,8 @@ library CoreProductBinding
             CoreCharacters => Result.Err(CoreProblem.UnknownMember);
             CoreSumType(index) => Result.Err(CoreProblem.UnknownMember);
             CoreGeneric => Result.Err(CoreProblem.UnknownMember);
+            CoreListType => Result.Err(CoreProblem.UnknownMember);
+            CoreBufferType => Result.Err(CoreProblem.UnknownMember);
             CoreAbsent => Result.Err(CoreProblem.UnknownMember);
         };
     }

@@ -15,6 +15,8 @@ library CoreSumBinding
         => match (kind) {
             CoreSumType(index) => index;
             CoreGeneric => -1;
+            CoreListType => -1;
+            CoreBufferType => -1;
             CoreInteger => -1;
             CoreBoolean => -1;
             CoreCharacter => -1;
@@ -95,6 +97,7 @@ library CoreSumBinding
                 return Result.Err(CoreProblem.InvalidPattern);
             if (!CoreVisible(arm.Body, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
             var kind = facts.At(arm.Body).Kind;
+            if (CoreIsBuilder(kind)) return Result.Err(CoreProblem.InvalidBuilder);
             if (i > 0 && kind != result) return Result.Err(CoreProblem.WrongBranchType);
             result = kind;
             seen = seen.Set(tag, true);

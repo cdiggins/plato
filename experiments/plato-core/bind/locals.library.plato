@@ -7,13 +7,22 @@ library CoreLocals
             return CoreValueStep(CoreExpr.CoreArg(parameter), scope.Parameters[parameter].Kind, scope.End);
         var slot = scope.Locals.ValueAtOr(name, -1);
         if (slot < 0) return Result.Err(CoreProblem.UnknownParameter);
-        return CoreValueStep(CoreExpr.CoreLocal(slot), facts.At(slot).LocalType, scope.End);
+        var kind = facts.At(slot).LocalType;
+        if (kind == CoreType.CoreAbsent) return Result.Err(CoreProblem.InvalidBuilder);
+        if (CoreIsBuilder(kind)) return CoreBuilderStep(CoreExpr.CoreLocal(slot), kind, name, scope.End);
+        return CoreValueStep(CoreExpr.CoreLocal(slot), kind, scope.End);
     }
 
     CoreBindStore(name: String, input: Integer, fresh: Boolean, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
+        if (input < 0 || input >= scope.Index) return Result.Err(CoreProblem.InvalidChild);
+        var value = facts.At(input);
+        if (!fresh && value.Kind == CoreType.CoreAbsent && value.Builder == name && name != "" && input == scope.Index - 1)
+            return CoreValueStep(CoreExpr.CoreNoOp, CoreType.CoreAbsent, scope.End);
         if (!CoreVisible(input, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
         var kind = facts.At(input).Kind;
+        if (CoreIsBuilder(kind) && (!fresh || !CoreIsConstruction(value) || input != scope.Index - 1))
+            return Result.Err(CoreProblem.InvalidBuilder);
         var slot = scope.Locals.ValueAtOr(name, -1);
         if (fresh)
         {
@@ -26,10 +35,12 @@ library CoreLocals
         else
         {
             if (slot < 0) return Result.Err(CoreProblem.UnknownLocal);
+            if (CoreIsBuilder(facts.At(slot).LocalType) || facts.At(slot).LocalType == CoreType.CoreAbsent)
+                return Result.Err(CoreProblem.InvalidBuilder);
             if (kind != facts.At(slot).LocalType) return Result.Err(CoreProblem.WrongAssignmentType);
         }
         var node = CoreExpr.CoreStore(slot, CoreExprId(input));
-        var fact = CoreNodeFact(CoreType.CoreAbsent, scope.End, kind);
+        var fact = CoreNodeFact(CoreType.CoreAbsent, scope.End, kind, "");
         return Result.Ok(CoreBindStep(node, fact, scope.End, fresh ? name : ""));
     }
 
@@ -41,13 +52,13 @@ library CoreLocals
         if (!CoreVisible(condition, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
         if (facts.At(condition).Kind != CoreType.CoreBoolean) return Result.Err(CoreProblem.WrongOperandType);
         var node = CoreExpr.CoreWhile(CoreExprId(condition), end);
-        return Result.Ok(CoreBindStep(node, CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent), end, ""));
+        return Result.Ok(CoreBindStep(node, CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent, ""), end, ""));
     }
 
     CoreBindEnd(start: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
         if (scope.Index != scope.End || start < 0 || start >= scope.Index) return Result.Err(CoreProblem.InvalidLoop);
-        var fact = CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent);
+        var fact = CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent, "");
         return Result.Ok(CoreBindStep(CoreExpr.CoreEnd(start), fact, facts.At(start).End, ""));
     }
 }

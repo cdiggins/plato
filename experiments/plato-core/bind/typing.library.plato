@@ -24,6 +24,8 @@ library CoreTyping
             CoreCharacters => true;
             CoreSumType(index) => index >= 0 && index < sumCount;
             CoreGeneric => true;
+            CoreListType => false;
+            CoreBufferType => false;
         };
 
     CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>, sums: Array<CoreSum>): CoreProblem
@@ -63,7 +65,7 @@ library CoreTyping
         => id >= 0 && id < index && facts.At(id).End > index && facts.At(id).Kind != CoreType.CoreAbsent;
 
     CoreValueStep(node: CoreExpr, kind: CoreType, end: Integer): Result<CoreBindStep, CoreProblem>
-        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent), end, ""));
+        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, ""), end, ""));
 
     CoreBindBinary(node: CoreExpr, a: Integer, b: Integer, result: CoreType, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
@@ -80,6 +82,8 @@ library CoreTyping
             return Result.Err(CoreProblem.InvalidChild);
         if (facts.At(c).Kind != CoreType.CoreBoolean)
             return Result.Err(CoreProblem.WrongOperandType);
+        if (CoreIsBuilder(facts.At(yes).Kind) || CoreIsBuilder(facts.At(no).Kind))
+            return Result.Err(CoreProblem.InvalidBuilder);
         if (facts.At(yes).Kind != facts.At(no).Kind)
             return Result.Err(CoreProblem.WrongBranchType);
         var node = CoreExpr.CoreChoose(CoreExprId(c), CoreExprId(yes), CoreExprId(no));
@@ -103,8 +107,11 @@ library CoreTyping
         while (i < ids.Count)
         {
             if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            if (i > 0 && CoreIsBuilder(facts.At(ids[i]).Kind)) return Result.Err(CoreProblem.InvalidBuilder);
             i = i + 1;
         }
+        if (ids.Count > 0 && CoreIsBuilder(facts.At(ids[0]).Kind))
+            return CoreBindBuilderCall(name, ids, scope, facts);
 
         var product = CoreProductSlot(scope.Products, name);
         if (product >= 0) return CoreBindPack(product, ids, scope, facts);

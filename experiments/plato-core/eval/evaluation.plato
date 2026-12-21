@@ -7,6 +7,7 @@ type CoreEvalError =
     | CoreWrongArgumentCount(Target: CoreFunctionId)
     | CoreExpectedScalar(Target: CoreFunctionId)
     | CoreBounds(Target: CoreFunctionId, Index: Integer)
+    | CoreNegativeSize(Target: CoreFunctionId, Size: Integer)
     | CoreInvalidBoolean(Target: CoreFunctionId)
     | CoreInvalidCharacter(Target: CoreFunctionId)
     | CoreInvalidCase(Target: CoreFunctionId)

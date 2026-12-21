@@ -92,6 +92,12 @@ library CoreInterpreter
                 Ok(value) => Result.Ok(value == 1 ? skip : CoreStep(end + 1, -1, CoreValue.CoreScalar(0)));
             };
             CoreEnd(start) => Result.Ok(CoreStep(start, -1, CoreValue.CoreScalar(0)));
+            CoreAppendItem(slot, input) => CoreEvalAppend(frame, locals, slot, input, next);
+            CoreSetItem(slot, offset, input) => CoreEvalSet(frame, locals, slot, offset, input, next);
+            CoreNoOp => Result.Ok(skip);
+            CoreNewList => Result.Ok(skip);
+            CoreNewBuffer(size) => Result.Ok(skip);
+            CoreFreeze(slot) => Result.Ok(skip);
             CoreInt(value) => Result.Ok(skip);
             CoreBool(value) => Result.Ok(skip);
             CoreArg(index) => Result.Ok(skip);
@@ -134,6 +140,15 @@ library CoreInterpreter
             CoreBool(value) => Result.Ok(CoreValue.CoreScalar(value ? 1 : 0));
             CoreArg(index) => Result.Ok(frame.Arguments.At(index));
             CoreLocal(slot) => Result.Ok(locals.At(slot));
+            CoreNewList => Result.Ok(CoreValue.CorePayload([0].Take(0)));
+            CoreNewBuffer(size) => match (CoreScalarAt(frame, locals, size)) {
+                Err(error) => Result.Err(error);
+                Ok(count) => CoreAllocateBuffer(frame.Entry, count);
+            };
+            CoreFreeze(slot) => Result.Ok(locals.At(slot));
+            CoreAppendItem(slot, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
+            CoreSetItem(slot, offset, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
+            CoreNoOp => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreStore(slot, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreWhile(condition, end) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreEnd(start) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));

@@ -1,0 +1,29 @@
+// A builder slot holds an immutable snapshot. Each write supplies a replacement
+// to CoreRunFrame, so freezing the current value requires no further copy.
+library CoreBuilderSteps
+{
+    CoreAllocateBuffer(entry: CoreFunctionId, count: Integer): Result<CoreValue, CoreEvalError>
+        => count < 0
+            ? Result.Err(CoreEvalError.CoreNegativeSize(entry, count))
+            : Result.Ok(CoreValue.CorePayload(Repeat(count, 0)));
+
+    CoreEvalAppend(frame: CoreFrame, locals: Buffer<CoreValue>, slot: Integer, input: CoreExprId, next: Integer): Result<CoreStep, CoreEvalError>
+        => match (CoreUnwrapItems(locals.At(slot), frame.Entry)) {
+            Err(error) => Result.Err(error);
+            Ok(items) => match (CoreScalarAt(frame, locals, input)) {
+                Err(problem) => Result.Err(problem);
+                Ok(value) => Result.Ok(CoreStep(next, slot, CoreValue.CorePayload(items.Append(value))));
+            };
+        };
+
+    CoreEvalSet(frame: CoreFrame, locals: Buffer<CoreValue>, slot: Integer, offset: CoreExprId, input: CoreExprId, next: Integer): Result<CoreStep, CoreEvalError>
+        => match (CoreUnwrapItems(locals.At(slot), frame.Entry)) {
+            Err(error) => Result.Err(error);
+            Ok(items) => match (CoreEvalBoth(frame, locals, offset, input)) {
+                Err(problem) => Result.Err(problem);
+                Ok(pair) => pair.Left < 0 || pair.Left >= items.Count
+                    ? Result.Err(CoreEvalError.CoreBounds(frame.Entry, pair.Left))
+                    : Result.Ok(CoreStep(next, slot, CoreValue.CorePayload(items.SetAt(pair.Left, pair.Right))));
+            };
+        };
+}

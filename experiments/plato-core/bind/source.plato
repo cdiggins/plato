@@ -2,6 +2,8 @@
 type CoreTerm =
     TermLiteral(Value: Integer)
     | TermBoolean(Value: Boolean)
+    | TermNewList
+    | TermNewBuffer(Size: Integer)
     | TermVariant(TypeName: String, CaseName: String, Inputs: Array<Integer>)
     | TermExtract(Subject: Integer, CaseName: String, Position: Integer)
     | TermMatch(Subject: Integer, Arms: Array<CoreArm>)
@@ -77,6 +79,7 @@ type CoreProblem =
     | UnknownParameter
     | WrongArity
     | InvalidSignature
+    | InvalidBuilder
     | WrongOperandType
     | WrongArgumentType
     | WrongResultType

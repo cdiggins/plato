@@ -1,0 +1,83 @@
+library CoreBuilderBindingLaws
+{
+    Law_CoreBindBuilderLoop(): Boolean
+    {
+        var source = CoreLocalTest([
+            CoreTerm.TermNewList, CoreTerm.TermLet("xs", 0), CoreTerm.TermName("xs"),
+            CoreTerm.TermLiteral(0), CoreTerm.TermMember(2, "Count"), CoreTerm.TermLessEqual(4, 3),
+            CoreTerm.TermWhile(5, 9), CoreTerm.TermCall("Add", [2, 3]), CoreTerm.TermSet("xs", 7), CoreTerm.TermEnd(6),
+            CoreTerm.TermCall("Set", [2, 3, 4]), CoreTerm.TermSet("xs", 10),
+            CoreTerm.TermCall("Freeze", [2]), CoreTerm.TermIndex(12, 3)
+        ], 13);
+        return match (CoreBind(source)) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[0] == CoreExpr.CoreNewList
+                && program.Functions[0].Nodes[7] == CoreExpr.CoreAppendItem(1, CoreExprId(3))
+                && program.Functions[0].Nodes[8] == CoreExpr.CoreNoOp
+                && program.Functions[0].Nodes[10] == CoreExpr.CoreSetItem(1, CoreExprId(3), CoreExprId(4))
+                && program.Functions[0].Nodes[11] == CoreExpr.CoreNoOp
+                && program.Functions[0].Nodes[12] == CoreExpr.CoreFreeze(1);
+        };
+    }
+
+    Law_CoreBindBuilderReads(): Boolean
+    {
+        var source = CoreLocalTest([
+            CoreTerm.TermLiteral(1), CoreTerm.TermNewBuffer(0), CoreTerm.TermLet("b", 1),
+            CoreTerm.TermName("b"), CoreTerm.TermLiteral(0), CoreTerm.TermCall("Count", [3]),
+            CoreTerm.TermCall("Set", [3, 4, 5]), CoreTerm.TermSet("b", 6),
+            CoreTerm.TermIndex(3, 4), CoreTerm.TermCall("At", [3, 4]), CoreTerm.TermAdd(8, 9)
+        ], 10);
+        return match (CoreBind(source)) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreNewBuffer(CoreExprId(0))
+                && program.Functions[0].Nodes[6] == CoreExpr.CoreSetItem(2, CoreExprId(4), CoreExprId(5))
+                && program.Functions[0].Nodes[8] == CoreExpr.CoreAt(CoreExprId(3), CoreExprId(4))
+                && program.Functions[0].Nodes[9] == program.Functions[0].Nodes[8];
+        };
+    }
+
+    CoreBuilderRejected(nodes: Array<CoreTerm>, node: Integer): Boolean
+        => CoreBindRejects(CoreLocalTest(nodes, nodes.Count - 1), 0, node, CoreProblem.InvalidBuilder);
+
+    Law_CoreBindBuilderOwnership(): Boolean
+    {
+        var make = CoreTerm.TermNewList;
+        var letX = CoreTerm.TermLet("xs", 0);
+        var xs = CoreTerm.TermName("xs");
+        var zero = CoreTerm.TermLiteral(0);
+        var append = CoreTerm.TermCall("Add", [2, 3]);
+        return CoreBuilderRejected([make, zero], 0)
+            && CoreBuilderRejected([make, letX, xs], 2)
+            && CoreBuilderRejected([make, letX, xs, CoreTerm.TermLet("ys", 2)], 3)
+            && CoreBuilderRejected([make, letX, xs, CoreTerm.TermSet("xs", 2)], 3)
+            && CoreBuilderRejected([make, letX, xs, zero, append], 4)
+            && CoreBuilderRejected([make, letX, xs, zero, append, CoreTerm.TermSet("ys", 4)], 4)
+            && CoreBuilderRejected([zero, CoreTerm.TermNewBuffer(0), CoreTerm.TermLet("xs", 1), xs,
+                CoreTerm.TermCall("Add", [3, 0]), CoreTerm.TermSet("xs", 4)], 4);
+    }
+
+    Law_CoreBindBuilderFreeze(): Boolean
+    {
+        var make = CoreTerm.TermNewList;
+        var letX = CoreTerm.TermLet("xs", 0);
+        var xs = CoreTerm.TermName("xs");
+        var freeze = CoreTerm.TermCall("Freeze", [2]);
+        return CoreBuilderRejected([make, letX, xs, freeze, xs], 4)
+            && CoreBuilderRejected([make, letX, xs, freeze, CoreTerm.TermMember(2, "Count")], 4)
+            && CoreBuilderRejected([make, letX, xs, freeze, freeze], 4)
+            && CoreBuilderRejected([make, letX, xs, CoreTerm.TermBoolean(false),
+                CoreTerm.TermWhile(3, 6), freeze, CoreTerm.TermEnd(4)], 5);
+    }
+
+    Law_CoreBindBuilderSignatures(): Boolean
+    {
+        var identity = CoreDeclaration("id", [CoreParameter("x", CoreType.CoreGeneric)], CoreType.CoreGeneric, [CoreTerm.TermName("x")], 0);
+        var bad = CoreLocalTest([CoreTerm.TermNewList, CoreTerm.TermLet("xs", 0), CoreTerm.TermName("xs"), CoreTerm.TermCall("id", [2])], 3);
+        var param = CoreDeclaration("f", [CoreParameter("x", CoreType.CoreBufferType)], CoreType.CoreInteger, [CoreTerm.TermLiteral(1)], 0);
+        var result = CoreDeclaration("f", identity.Parameters, CoreType.CoreListType, [CoreTerm.TermNewList], 0);
+        return CoreBindRejects(CoreSource([identity, bad.Functions[0]]), 1, 3, CoreProblem.InvalidBuilder)
+            && CoreBindRejects(CoreSource([param]), 0, -1, CoreProblem.InvalidSignature)
+            && CoreBindRejects(CoreSource([result]), 0, -1, CoreProblem.InvalidSignature);
+    }
+}

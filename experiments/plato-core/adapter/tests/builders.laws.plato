@@ -1,0 +1,49 @@
+library CoreAdapterBuilderLaws
+{
+    Law_CoreAdapterBuilderList(): Boolean
+    {
+        var text = "library A { F(): Array<Integer> { var xs = new List<Integer>(); xs = xs.Add(1); return xs.Freeze(); } }";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(0) == CoreTerm.TermNewList
+                && input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermLet("xs", 0)
+                && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermCall("Add", [2, 3])
+                && input.Source.Functions.At(0).Nodes.At(5) == CoreTerm.TermSet("xs", 4)
+                && input.Source.Functions.At(0).Nodes.At(7) == CoreTerm.TermCall("Freeze", [6]);
+        };
+    }
+
+    Law_CoreAdapterBuilderBuffer(): Boolean
+    {
+        var text = "library A { F(n: Integer): Integer { var b = new Buffer<Integer>(n + 1); b = b.Set(n, b.Count); return b[n]; } }";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermAdd(0, 1)
+                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermNewBuffer(2)
+                && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermLet("b", 3)
+                && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermMember(7, "Count")
+                && input.Source.Functions.At(0).Nodes.At(9) == CoreTerm.TermCall("Set", [5, 6, 8])
+                && input.Source.Functions.At(0).Nodes.At(10) == CoreTerm.TermSet("b", 9)
+                && input.Source.Functions.At(0).Nodes.At(13) == CoreTerm.TermIndex(11, 12);
+        };
+    }
+
+    Law_CoreAdapterBuilderLocations(): Boolean
+    {
+        var escaped = "library A { F(): Array<Integer> => new List<Integer>(); }";
+        var nested = "library A { F(): Integer { var xs = new List<Integer>(); var b = new Buffer<Integer>(xs.Add(1)); return b.Count; } }";
+        return CoreAdapterProblem(escaped.ToBytes, CoreProblem.InvalidBuilder, "new")
+            && CoreAdapterProblem(nested.ToBytes, CoreProblem.InvalidBuilder, "Add");
+    }
+
+    Law_CoreAdapterBuilderRestrictions(): Boolean
+        => CoreAdapterRejects("library A { F(): Integer => new Buffer<Integer>(); }")
+            && CoreAdapterRejects("library A { F(): Integer => new Buffer<Integer>(xs.Add(1), 2); }")
+            && CoreAdapterRejects("library A { F(): Integer => new List<Integer>(xs.Freeze()); }")
+            && CoreAdapterRejects("library A { F(): Integer => new List<Boolean>(); }")
+            && CoreAdapterRejects("library A { F(): Integer => new List<Integer[]>(); }")
+            && CoreAdapterRejects("library A { F(): Integer => new List<Integer>[](); }")
+            && CoreAdapterRejects("library A { F(): Integer => new List(); }")
+            && CoreAdapterRejects("library A { F(): Integer => new Array<Integer>(1); }")
+            && CoreAdapterRejects("library A { F(): Integer => new Buffer<Integer>(xs = xs.Add(2)); }");
+}

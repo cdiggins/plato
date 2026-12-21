@@ -34,6 +34,8 @@ library CoreCollectionBinding
             CoreCharacters => -1;
             CoreSumType(index) => -1;
             CoreGeneric => -1;
+            CoreListType => -1;
+            CoreBufferType => -1;
             CoreAbsent => -1;
         };
 
@@ -44,6 +46,7 @@ library CoreCollectionBinding
         if (facts.At(offset).Kind != CoreType.CoreInteger)
             return Result.Err(CoreProblem.WrongOperandType);
         var kind = facts.At(receiver).Kind;
+        if (CoreIsBuilder(kind)) return CoreBindBuilderCall("At", [receiver, offset], scope, facts);
         if (kind == CoreType.CoreIntegers)
             return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), CoreType.CoreInteger, scope.End);
         if (kind == CoreType.CoreString || kind == CoreType.CoreCharacters)

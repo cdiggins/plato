@@ -29,6 +29,8 @@ library CoreCpp
             CoreCharacter => "char16_t";
             CoreSumType(id) => CoreCppSumType(id);
             CoreGeneric => "T";
+            CoreListType => "CoreSlots";
+            CoreBufferType => "CoreSlots";
             CoreCharacters => "std::vector<std::int32_t>";
             CoreAbsent => "";
         };
@@ -92,6 +94,13 @@ library CoreCpp
             CoreEnd(start) => "}";
             CoreInt(value) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", value.DecimalText, ")"]));
             CoreBool(value) => CoreCppValue(index, value ? "true" : "false");
+            CoreNewList => CoreCppValue(index, "CoreSlots{}");
+            CoreNewBuffer(size) => CoreCppValue(index, CoreCppJoin(["CoreBuffer(", size.CoreCppUse, ")"]));
+            CoreAppendItem(slot, input) => CoreCppJoin(["v", slot.DecimalText, ".push_back(", input.CoreCppUse, ");"]);
+            CoreSetItem(slot, offset, input) => CoreCppJoin(["v", slot.DecimalText, ".at(", offset.CoreCppUse,
+                ") = ", input.CoreCppUse, ";"]);
+            CoreNoOp => "";
+            CoreFreeze(slot) => CoreCppValue(index, CoreCppJoin(["v", slot.DecimalText]));
             CoreVariant(sum, tag, inputs) => CoreCppValue(index, CoreCppVariant(sum, tag, inputs));
             CoreExtract(subject, tag, position) => CoreCppValue(index, CoreCppJoin(
                 [subject.CoreCppUse, ".read(", tag.DecimalText, ", ", position.DecimalText, ")"]));
@@ -148,6 +157,10 @@ library CoreCpp
         var parts = new List<String>().Add("#include <cstdint>").Add(nl);
         parts = parts.Add("#include <vector>").Add(nl).Add("#include <string>").Add(nl);
         parts = parts.Add(CoreCppProductRuntime(nl));
+        parts = parts.Add("#include <stdexcept>").Add(nl);
+        parts = parts.Add("inline CoreSlots CoreBuffer(std::int32_t size) {").Add(nl);
+        parts = parts.Add("    if (size < 0) throw std::length_error(std::string());").Add(nl);
+        parts = parts.Add("    return CoreSlots(size);").Add(nl).Add("}").Add(nl);
         parts = parts.Add("#include <variant>").Add(nl);
         parts = parts.Add("template<int I> struct CoreChoice { int tag; CoreSlots fields;").Add(nl);
         parts = parts.Add("    std::int32_t read(int expected, int i) const {").Add(nl);

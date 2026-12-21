@@ -2,10 +2,12 @@ library CoreSyntaxTerms
 {
     CoreTokenSpan(token: SyntaxToken): CoreSpan => CoreSpan(token.Start, token.End);
 
-    // Call and assignment targets and digits under a minus belong to their parent.
+    // In a body, type references belong to a constructor. Its New node
+    // validates the whole type and the exact number of argument subtrees.
     CoreConsumedByParent(tree: SyntaxTree, i: Integer): Boolean
     {
         var node = tree.Nodes.At(i);
+        if (node.Kind == "TypeRef") return true;
         if (node.Kind == "Name")
             return tree.Tokens.At(node.Anchor + 1).Text == "(" || tree.Tokens.At(node.Anchor + 1).Text == "=";
         if (node.Kind == "Member")
@@ -57,12 +59,32 @@ library CoreSyntaxTerms
         return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(node.Anchor - 1).Text, values));
     }
 
+    CoreReadBuilder(tree: SyntaxTree, i: Integer, last: Integer): Result<CoreTerm, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var ts = tree.Tokens;
+        var start = node.Anchor + 1;
+        var name = ts.At(start).Text;
+        // Integer and its enclosing type precede all argument nodes. A
+        // single size expression must cover every node after those two.
+        var args = node.First + 2;
+        if (start + 4 < ts.Count && ts.At(start + 1).Text == "<" && ts.At(start + 2).Text == "Integer"
+            && ts.At(start + 3).Text == ">" && ts.At(start + 4).Text == "(")
+        {
+            if (name == "List" && i == args) return Result.Ok(CoreTerm.TermNewList);
+            if (name == "Buffer" && i > args && tree.Nodes.At(i - 1).First == args && last >= 0)
+                return Result.Ok(CoreTerm.TermNewBuffer(last));
+        }
+        return Result.Err(SyntaxProblem("new List<Integer>() or new Buffer<Integer>(size)", name, node.Start, node.End));
+    }
+
     // Child IDs are supplied rightmost first, in reverse postorder.
     CoreAdaptTerm(tree: SyntaxTree, i: Integer, last: Integer, previous: Integer, first: Integer): Result<CoreTerm, SyntaxProblem>
     {
         var node = tree.Nodes.At(i);
         var token = tree.Tokens.At(node.Anchor);
         var text = token.Text;
+        if (node.Kind == "New") return CoreReadBuilder(tree, i, last);
         if (node.Kind == "Member" && last == -2)
             return Result.Ok(CoreTerm.TermVariant(tree.Tokens.At(node.Anchor - 1).Text, tree.Tokens.At(node.Anchor + 1).Text, [0].Take(0)));
         if (node.Kind == "Member")

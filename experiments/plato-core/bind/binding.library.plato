@@ -46,12 +46,22 @@ library CoreBinding
             var j = 0;
             while (j < count)
             {
-                var scope = CoreBindScope(fn.Parameters, products, layouts, sums, locals, j, end, count);
-                var bound = CoreBindTerm(fn.Nodes[j], scope, facts, fn.Nodes, source);
+                var scope = CoreBindScope(fn.Parameters, products, layouts, sums, locals, j, end, count, fn.Nodes);
+                var bound = CoreBindTerm(fn.Nodes[j], scope, facts, source);
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
                     return Result.Err(CoreDiagnostic(i, j, failure));
-                var step = bound.ValueOr(CoreBindStep(CoreExpr.CoreInt(0), CoreNodeFact(CoreType.CoreAbsent, 0, CoreType.CoreAbsent), 0, ""));
+                var step = bound.ValueOr(CoreBindStep(CoreExpr.CoreInt(0), CoreNodeFact(CoreType.CoreAbsent, 0, CoreType.CoreAbsent, ""), 0, ""));
+                if (j > 0 && CoreIsConstruction(facts.At(j - 1)) && !CoreIsBuilder(step.Fact.LocalType))
+                    return Result.Err(CoreDiagnostic(i, j - 1, CoreProblem.InvalidBuilder));
+                if (j + 1 == count && CoreIsConstruction(step.Fact))
+                    return Result.Err(CoreDiagnostic(i, j, CoreProblem.InvalidBuilder));
+                // Freeze consumes the local. Existing references also check this slot.
+                if (step.Fact.Kind == CoreType.CoreIntegers && step.Fact.Builder != "")
+                {
+                    var slot = locals.ValueAtOr(step.Fact.Builder, -1);
+                    facts = facts.Set(slot, CoreNodeFact(CoreType.CoreAbsent, count, CoreType.CoreAbsent, ""));
+                }
                 if (step.NewLocal != "") locals = locals.Put(step.NewLocal, j);
                 facts = facts.Set(j, step.Fact);
                 nodes = nodes.Add(step.Node);
@@ -59,6 +69,8 @@ library CoreBinding
                 j = j + 1;
             }
             var root = facts.At(fn.Root);
+            if (CoreIsBuilder(root.Kind))
+                return Result.Err(CoreDiagnostic(i, fn.Root, CoreProblem.InvalidBuilder));
             if (root.End != count || root.Kind == CoreType.CoreAbsent)
                 return Result.Err(CoreDiagnostic(i, fn.Root, CoreProblem.InvalidRoot));
             if (root.Kind != fn.ResultType)
@@ -70,10 +82,12 @@ library CoreBinding
         return Result.Ok(CoreProgram(functions.Freeze()));
     }
 
-    CoreBindTerm(term: CoreTerm, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, terms: Array<CoreTerm>, source: CoreSource): Result<CoreBindStep, CoreProblem>
+    CoreBindTerm(term: CoreTerm, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
         => match (term) {
             TermLiteral(value) => CoreValueStep(CoreExpr.CoreInt(value), CoreType.CoreInteger, scope.End);
             TermBoolean(value) => CoreValueStep(CoreExpr.CoreBool(value), CoreType.CoreBoolean, scope.End);
+            TermNewList => CoreValueStep(CoreExpr.CoreNewList, CoreType.CoreListType, scope.End);
+            TermNewBuffer(size) => CoreBindBuffer(size, scope, facts);
             TermName(text) => CoreBindName(text, scope, facts);
             TermAdd(a, b) => CoreBindBinary(CoreExpr.CoreAdd(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
             TermSubtract(a, b) => CoreBindBinary(CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
@@ -91,7 +105,7 @@ library CoreBinding
             TermMatch(subject, arms) => CoreBindMatch(subject, arms, scope, facts);
             TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
             TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
-            TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, terms);
+            TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, scope.Terms);
             TermEnd(start) => CoreBindEnd(start, scope, facts);
         };
 }

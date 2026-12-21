@@ -13,6 +13,8 @@ The [lookup example](examples/choices.plato) matches an optional result and
 protects an array read with a case distinction.
 The [generic example](examples/generic.plato) forwards records, sums and
 arrays through the same functions.
+The [builder example](examples/builders.plato) appends squares to a list
+and uses a fixed-size buffer to reverse the frozen array.
 
 ## Run the example
 
@@ -124,7 +126,15 @@ Use the `cpu64i32` profile for matching signed 32-bit arithmetic. Boolean
 function boundaries use C++ `bool`. The evaluator represents false and true
 as 0 and 1. A function body can be an expression or a block ending in a
 single return. Declare locals with `var` at function scope and reassign them
-without changing type. Parameters are read-only. Braced `while` loops may
+without changing type. A local `List<Integer>` or `Buffer<Integer>` has one
+owner. Assign each `Add` (list only) or `Set` result back to that owner.
+Use `Count`, `At` or indexing to read it. `Freeze()` consumes the builder
+and returns an integer array. Keep the freeze outside loops. Only the
+frozen array can cross function boundaries. Native C++ updates the vector
+in place. The reference evaluator copies on each update, so building a
+list by repeated appends takes quadratic time there.
+
+Parameters are read-only. Braced `while` loops may
 nest. The evaluator limits loop back edges per invocation through
 `CoreEvaluateLimited`. The native program has no loop limit.
 

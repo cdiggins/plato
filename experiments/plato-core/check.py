@@ -85,6 +85,14 @@ def check_files(compiler, folder):
             raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
 
     for body, message in [
+        ("F(): Integer { var xs = new List<Integer>(); var ys = xs; return ys.Count; }",
+         b"unique live builder"),
+        ("F(): Integer { var xs = new List<Integer>(); var a = xs.Freeze(); return xs.Count; }",
+         b"unique live builder"),
+        ("F(): Integer { var xs = new List<Integer>(); var ys = new List<Integer>(); "
+         "ys = xs.Add(1); return ys.Count; }", b"unique live builder"),
+        ("F(): Integer { var xs = new Buffer<Integer>(1); xs = new Buffer<Integer>(2); return xs.Count; }",
+         b"unique live builder"),
         ("F(x: Integer): Integer => x; F(y: Integer): Boolean => true;", b"unique function signature"),
         ("F(): Integer { var x = 1; x = false; return x; }", b"matching the local type"),
         ("F(): Integer { while (1) {} return 0; }", b"operand of the required type"),

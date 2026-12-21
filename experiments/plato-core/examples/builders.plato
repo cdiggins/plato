@@ -1,0 +1,59 @@
+library BuildValues
+{
+    Squares(n: Integer): Array<Integer>
+    {
+        var xs = new List<Integer>();
+        var i = 0;
+        while (i <= n - 1)
+        {
+            xs = xs.Add(i * i);
+            i = i + 1;
+        }
+        return xs.Freeze();
+    }
+
+    ReverseCopy(xs: Array<Integer>): Array<Integer>
+    {
+        var ys = new Buffer<Integer>(xs.Count);
+        var i = 0;
+        while (i <= xs.Count - 1)
+        {
+            ys = ys.Set(i, xs[xs.Count - 1 - i]);
+            i = i + 1;
+        }
+        return ys.Freeze();
+    }
+
+    BuilderResult(): Integer => ReverseCopy(Squares(5))[1];
+
+    ReplaceLast(x: Integer): Array<Integer>
+    {
+        var values = new List<Integer>();
+        values = values.Add(x);
+        values = values.Set(values.Count - 1, values.At(0) + 1);
+        return values.Freeze();
+    }
+
+    BuildPair(): Integer
+    {
+        var xs = new List<Integer>();
+        var i = 0;
+        while (i <= 4)
+        {
+            xs = xs.Add(i * i);
+            i = i + 1;
+        }
+        var ys = new Buffer<Integer>(2);
+        ys = ys.Set(0, xs.At(3));
+        ys = ys.Set(1, xs.Count);
+        var frozen = ys.Freeze();
+        return frozen[0] + frozen[1];
+    }
+
+    WriteAt(size: Integer, index: Integer): Array<Integer>
+    {
+        var xs = new Buffer<Integer>(size);
+        xs = xs.Set(index, 7);
+        return xs.Freeze();
+    }
+}
