@@ -313,11 +313,28 @@ def parse_issues() -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
+        "--check-tracker",
+        action="store_true",
+        help="Validate UTF-8 in this checkout's tracker issues without writing reports.",
+    )
+    ap.add_argument(
         "--write-snapshot-from-defaults",
         action="store_true",
         help="Write docs/status-report-snapshot.json from built-in defaults (bootstrap).",
     )
     args = ap.parse_args()
+
+    if args.check_tracker:
+        files = sorted((PLATO / "tracker" / "issues").glob("*-[0-9]*.md"))
+        if not files:
+            ap.error("No issue files found in tracker/issues")
+        for path in files:
+            try:
+                path.read_bytes().decode("utf-8")
+            except UnicodeDecodeError as error:
+                ap.error(f"{path.relative_to(PLATO)}: invalid UTF-8 at byte {error.start}")
+        print(f"Checked {len(files)} tracker issues for UTF-8")
+        return 0
 
     if args.write_snapshot_from_defaults:
         SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)

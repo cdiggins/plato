@@ -15,13 +15,13 @@ links: [submodules/Plato/Plato.CppWriter, submodules/Plato/Plato.CppWriter/READM
 
 ## Issue
 `Plato.CppWriter` is a TIR-only POC (`--cpp` / `--cuda`) moving toward first-class coverage.
-M1–M5, residual functors, and M3/M4 (Character/String + Tier-1 fixed arrays) landed.
+M1â€“M5, residual functors, and M3/M4 (Character/String + Tier-1 fixed arrays) landed.
 Dynamic `IArray` remains out of scope (documented).
 
 ## Decisions (binding, 2026-07-27)
 1. **Keep identical C++/CUDA bodies** for now (`Dialects_Differ_Only_In_The_Preamble` stays).
 2. **String and array = simple Plato data types**, built from first principles; only the most
-   basic surface as intrinsics — **not** `std::string` / `std::vector` (M3/M4).
+   basic surface as intrinsics â€” **not** `std::string` / `std::vector` (M3/M4).
 3. **Order:** M1+M2 ? M5 (`--inline`) ? residual closures as C++ functors ? M3/M4.
 
 ## Impact
@@ -29,9 +29,9 @@ Blocks using Plato-generated geometry as a C++/CUDA library. After M3/M4: demos 
 stdlib with `--inline` **1638 emitted / 1367 skipped** (was 1090 / 1507 post-functor).
 
 ## Affected code
-- `submodules/Plato/Plato.CppWriter/CppPrelude.cs` — fixed `String` POD, `HashString`, `plato::Id`
-- `submodules/Plato/Plato.CppWriter/CppWriter.cs` — Character/String/Angle; MapComponents templates
-- `submodules/Plato/Plato.CppWriter/TirCppBodyWriter.cs` — string literals, Angle?float coerce
+- `submodules/Plato/Plato.CppWriter/CppPrelude.cs` â€” fixed `String` POD, `HashString`, `plato::Id`
+- `submodules/Plato/Plato.CppWriter/CppWriter.cs` â€” Character/String/Angle; MapComponents templates
+- `submodules/Plato/Plato.CppWriter/TirCppBodyWriter.cs` â€” string literals, Angle?float coerce
 
 ## Priority
 p2: multi-target value is real (CUDA especially), but C# remains production.
@@ -46,8 +46,8 @@ consumes the same specialized bodies. Do not bake `std::vector`/`std::string` in
 
 ## Done means
 - [x] Docs mention C++/CUDA alongside TS/Rust/GLSL (POC-accurate)
-- [x] String + Character as simple Plato data types (not std::string) — M3
-- [x] Array story: simple Plato data type (not std::vector); Tier-1 fixed-size via Components + MapComponents — M4 (dynamic IArray deferred/documented)
+- [x] String + Character as simple Plato data types (not std::string) â€” M3
+- [x] Array story: simple Plato data type (not std::vector); Tier-1 fixed-size via Components + MapComponents â€” M4 (dynamic IArray deferred/documented)
 - [x] Static `_` members emitted as free functions (type-tag param kept for overloads)
 - [x] Straightforward reflection helpers emitted (Equals/NotEquals/GetHashCode; IArrayLike Components)
 - [x] Intrinsics over user structs lowered (componentwise / convert-to-floatN)

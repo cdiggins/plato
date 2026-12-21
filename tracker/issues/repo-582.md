@@ -17,4 +17,4 @@ After the build recorder writes its JSON, gen-status-report.py fails in parse_is
 
 ## Done means
 
-- [ ] Restore readable tracker text, check encoding and verify the HTML generator on the affected data.
+- [x] Restore readable tracker text, check encoding and verify the HTML generator on the affected data.
