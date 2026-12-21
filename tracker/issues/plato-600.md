@@ -14,6 +14,6 @@ links: [plato-590, plato-599, docs/design/plato-parser.md]
 ---
 
 ## Done means
-- [ ] Compare the pinned parser with approaches implementable in current Plato.
-- [ ] Specify source spans, tree construction, recovery, a runnable subset and parity checks.
-- [ ] Separate planned experiments from upstream features and language proposals.
+- [x] Compare the pinned parser with approaches implementable in current Plato.
+- [x] Specify source spans, tree construction, recovery, a runnable subset and parity checks.
+- [x] Separate planned experiments from upstream features and language proposals.
