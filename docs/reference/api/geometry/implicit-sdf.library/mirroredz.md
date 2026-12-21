@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MirrorXZIsBothFolds
 
-[stdlib/tests/implicit-sdf.laws.plato, line 103](../../../../../stdlib/tests/implicit-sdf.laws.plato#L103)
+[stdlib/tests/implicit-sdf.laws.plato, line 113](../../../../../stdlib/tests/implicit-sdf.laws.plato#L113)
 
 ```plato
 // Folding both axes at once is folding each in turn.

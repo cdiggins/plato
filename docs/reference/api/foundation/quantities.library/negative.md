@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SubtractIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 145](../../../../../stdlib/tests/implicit-sdf.laws.plato#L145)
+[stdlib/tests/implicit-sdf.laws.plato, line 156](../../../../../stdlib/tests/implicit-sdf.laws.plato#L156)
 
 ```plato
 // Subtraction is intersection against the complement, which is what makes the
@@ -30,7 +30,7 @@ Law_SubtractIsIntersectWithComplement(a: Number, b: Number): Boolean
 
 ### Law_SmoothIntersectionIsDualOfSmoothUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
+[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
 
 ```plato
 // Smooth intersection is the De Morgan dual of smooth union, which is how the
@@ -43,7 +43,7 @@ Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Num
 
 ### Law_ChamferDifferenceIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 214](../../../../../stdlib/tests/implicit-sdf.laws.plato#L214)
+[stdlib/tests/implicit-sdf.laws.plato, line 225](../../../../../stdlib/tests/implicit-sdf.laws.plato#L225)
 
 ```plato
 // Chamfered difference is chamfered intersection against the complement — the
@@ -56,7 +56,7 @@ Law_ChamferDifferenceIsIntersectWithComplement(a: Number, b: Number, width: Numb
 
 ### Law_ShellIsSymmetricAboutSurface
 
-[stdlib/tests/implicit-sdf.laws.plato, line 290](../../../../../stdlib/tests/implicit-sdf.laws.plato#L290)
+[stdlib/tests/implicit-sdf.laws.plato, line 301](../../../../../stdlib/tests/implicit-sdf.laws.plato#L301)
 
 ```plato
 // A shell is symmetric about the source surface: points equidistant inside and
@@ -68,7 +68,7 @@ Law_ShellIsSymmetricAboutSurface(thickness: Number, distance: Number): Boolean
 
 ### Law_AxisAlignedQuadIsBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 333](../../../../../stdlib/tests/implicit-sdf.laws.plato#L333)
+[stdlib/tests/implicit-sdf.laws.plato, line 344](../../../../../stdlib/tests/implicit-sdf.laws.plato#L344)
 
 ```plato
 // The quad on the four corners of an axis-aligned rectangle is that rectangle,
@@ -87,7 +87,7 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 346](../../../../../stdlib/tests/implicit-sdf.laws.plato#L346)
+[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed

@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1215
+### Line 1220
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1215](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1215).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1220](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1220).
 
 ```plato
 
@@ -47,9 +47,9 @@ Copied from source, comments included. A comment records intent. The body is the
         };
 ```
 
-### Line 1234
+### Line 1239
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1234](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1234).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1239](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1239).
 
 ```plato
 

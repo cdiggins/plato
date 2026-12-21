@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ChamferUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
+[stdlib/tests/implicit-sdf.laws.plato, line 214](../../../../../stdlib/tests/implicit-sdf.laws.plato#L214)
 
 ```plato
 // A chamfer only ever removes material from the sharp corner, never adds: the
@@ -35,7 +35,7 @@ Law_ChamferUnionIsNoGreaterThanUnion(a: Number, b: Number, width: Number): Boole
 
 ### Law_ChamferUnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 208](../../../../../stdlib/tests/implicit-sdf.laws.plato#L208)
+[stdlib/tests/implicit-sdf.laws.plato, line 219](../../../../../stdlib/tests/implicit-sdf.laws.plato#L219)
 
 ```plato
 // Chamfered union is symmetric.

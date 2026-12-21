@@ -104,9 +104,19 @@ Law_VerticalCapsuleIsCapsuleAlongY(p: Point3D, height: Number, radius: Number): 
         .LawEq(DistanceToCapsule(p, Point3D(0.0, 0.0, 0.0), Point3D(0.0, height, 0.0), radius));
 ```
 
+### Law_FlatCappedConeIsDisk
+
+[stdlib/tests/implicit-sdf.laws.plato, line 71](../../../../../stdlib/tests/implicit-sdf.laws.plato#L71)
+
+```plato
+Law_FlatCappedConeIsDisk(): Boolean
+    => DistanceToCappedCone(Point3D(1.0, 3.0, 0.0), 0.0, 2.0, 2.0).LawEq(3.0)
+    && DistanceToCappedCone(Point3D(5.0, 4.0, 0.0), 0.0, 2.0, 1.0).LawEq(5.0);
+```
+
 ### Law_ConeIsDegenerateCappedCone
 
-[stdlib/tests/implicit-sdf.laws.plato, line 75](../../../../../stdlib/tests/implicit-sdf.laws.plato#L75)
+[stdlib/tests/implicit-sdf.laws.plato, line 79](../../../../../stdlib/tests/implicit-sdf.laws.plato#L79)
 
 ```plato
 // A cone with its apex at the origin opening along +Y is the capped cone that
@@ -119,13 +129,25 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
-            height * halfAngle.Sin / halfAngle.Cos,
-            0.0));
+            0.0,
+            height * halfAngle.Sin / halfAngle.Cos));
+```
+
+### Law_ConeAxisAndRim
+
+[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+
+```plato
+// The origin is the apex. Halfway up, the axis lies inside the cone.
+Law_ConeAxisAndRim(): Boolean
+    => DistanceToCone(Point3D(0.0, 0.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0)
+    && DistanceToCone(Point3D(0.0, 1.0, 0.0), 45.0.Degrees, 2.0) < 0.0
+    && DistanceToCone(Point3D(2.0, 2.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0);
 ```
 
 ### Law_ExtrudedCircleIsCappedCylinder
 
-[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+[stdlib/tests/implicit-sdf.laws.plato, line 99](../../../../../stdlib/tests/implicit-sdf.laws.plato#L99)
 
 ```plato
 // Extruding a circle along Z is a capped cylinder about Z — the same solid the
@@ -137,7 +159,7 @@ Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Numbe
 
 ### Law_CircleIsSphereSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 115](../../../../../stdlib/tests/implicit-sdf.laws.plato#L115)
+[stdlib/tests/implicit-sdf.laws.plato, line 125](../../../../../stdlib/tests/implicit-sdf.laws.plato#L125)
 
 ```plato
 // A circle is the z = 0 slice of the sphere of the same radius.
@@ -147,24 +169,25 @@ Law_CircleIsSphereSlice(p: Point2D, radius: Number): Boolean
 
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 121](../../../../../stdlib/tests/implicit-sdf.laws.plato#L121)
+[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
 // y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
 // not the nearest face, so it is taken larger than the others.
 Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
-    var depth = halfExtents.X.Max(halfExtents.Y) + 1.0;
-    return DistanceToBox(p, halfExtents)
+    var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+    var depth = size.X.Max(size.Y) + 1.0;
+    return DistanceToBox(p, size)
         .LawEq(DistanceToBox(
             Point3D(p.X, p.Y, 0.0),
-            Vector3D(halfExtents.X, halfExtents.Y, depth)));
+            Vector3D(size.X, size.Y, depth)));
 }
 ```
 
 ### Law_LineIsPlaneSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 130](../../../../../stdlib/tests/implicit-sdf.laws.plato#L130)
+[stdlib/tests/implicit-sdf.laws.plato, line 141](../../../../../stdlib/tests/implicit-sdf.laws.plato#L141)
 
 ```plato
 // A line is the z = 0 slice of the plane with the same in-plane normal.
@@ -178,7 +201,7 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 ### Law_PlanarTriangleAgreesWithSpatialPatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 311](../../../../../stdlib/tests/implicit-sdf.laws.plato#L311)
+[stdlib/tests/implicit-sdf.laws.plato, line 322](../../../../../stdlib/tests/implicit-sdf.laws.plato#L322)
 
 ```plato
 // The planar triangle and the spatial triangle patch describe the same shape
@@ -197,7 +220,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 346](../../../../../stdlib/tests/implicit-sdf.laws.plato#L346)
+[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed

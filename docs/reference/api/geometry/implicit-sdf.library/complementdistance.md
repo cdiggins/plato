@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ComplementIsInvolution
 
-[stdlib/tests/implicit-sdf.laws.plato, line 249](../../../../../stdlib/tests/implicit-sdf.laws.plato#L249)
+[stdlib/tests/implicit-sdf.laws.plato, line 260](../../../../../stdlib/tests/implicit-sdf.laws.plato#L260)
 
 ```plato
 // Complementing twice is the identity.
@@ -34,7 +34,7 @@ Law_ComplementIsInvolution(a: Number): Boolean
 
 ### Law_SubtractIsIntersectWithComplementOperator
 
-[stdlib/tests/implicit-sdf.laws.plato, line 254](../../../../../stdlib/tests/implicit-sdf.laws.plato#L254)
+[stdlib/tests/implicit-sdf.laws.plato, line 265](../../../../../stdlib/tests/implicit-sdf.laws.plato#L265)
 
 ```plato
 // Difference is intersection against a complement, stated through the operator

@@ -32,7 +32,7 @@ Law_DegenerateCapsuleIsSphere(p: Point3D, radius: Number): Boolean
 
 ### Law_RevolvedCircleIsSphere
 
-[stdlib/tests/implicit-sdf.laws.plato, line 95](../../../../../stdlib/tests/implicit-sdf.laws.plato#L95)
+[stdlib/tests/implicit-sdf.laws.plato, line 105](../../../../../stdlib/tests/implicit-sdf.laws.plato#L105)
 
 ```plato
 // Revolving about the Y axis with no offset sends a point to its distance from
@@ -43,7 +43,7 @@ Law_RevolvedCircleIsSphere(p: Point3D, radius: Number): Boolean
 
 ### Law_CircleIsSphereSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 115](../../../../../stdlib/tests/implicit-sdf.laws.plato#L115)
+[stdlib/tests/implicit-sdf.laws.plato, line 125](../../../../../stdlib/tests/implicit-sdf.laws.plato#L125)
 
 ```plato
 // A circle is the z = 0 slice of the sphere of the same radius.

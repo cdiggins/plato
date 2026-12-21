@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 346](../../../../../stdlib/tests/implicit-sdf.laws.plato#L346)
+[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -50,9 +50,9 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 998
+### Line 1003
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 998](../../../../../stdlib/geometry/implicit-sdf.library.plato#L998).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1003](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1003).
 
 ```plato
 

@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 626
+### Line 641
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 626](../../../../../stdlib/geometry/triangulation.library.plato#L626).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 641](../../../../../stdlib/geometry/triangulation.library.plato#L641).
 
 ```plato
 

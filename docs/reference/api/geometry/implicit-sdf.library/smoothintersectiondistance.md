@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmoothIntersectionIsDualOfSmoothUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
+[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
 
 ```plato
 // Smooth intersection is the De Morgan dual of smooth union, which is how the

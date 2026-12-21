@@ -20,24 +20,25 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 121](../../../../../stdlib/tests/implicit-sdf.laws.plato#L121)
+[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
 // y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
 // not the nearest face, so it is taken larger than the others.
 Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
-    var depth = halfExtents.X.Max(halfExtents.Y) + 1.0;
-    return DistanceToBox(p, halfExtents)
+    var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+    var depth = size.X.Max(size.Y) + 1.0;
+    return DistanceToBox(p, size)
         .LawEq(DistanceToBox(
             Point3D(p.X, p.Y, 0.0),
-            Vector3D(halfExtents.X, halfExtents.Y, depth)));
+            Vector3D(size.X, size.Y, depth)));
 }
 ```
 
 ### Law_LineIsPlaneSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 130](../../../../../stdlib/tests/implicit-sdf.laws.plato#L130)
+[stdlib/tests/implicit-sdf.laws.plato, line 141](../../../../../stdlib/tests/implicit-sdf.laws.plato#L141)
 
 ```plato
 // A line is the z = 0 slice of the plane with the same in-plane normal.
@@ -51,7 +52,7 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 346](../../../../../stdlib/tests/implicit-sdf.laws.plato#L346)
+[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed

@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ShellIsSymmetricAboutSurface
 
-[stdlib/tests/implicit-sdf.laws.plato, line 290](../../../../../stdlib/tests/implicit-sdf.laws.plato#L290)
+[stdlib/tests/implicit-sdf.laws.plato, line 301](../../../../../stdlib/tests/implicit-sdf.laws.plato#L301)
 
 ```plato
 // A shell is symmetric about the source surface: points equidistant inside and

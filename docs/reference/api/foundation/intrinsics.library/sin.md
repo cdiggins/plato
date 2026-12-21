@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ConeIsDegenerateCappedCone
 
-[stdlib/tests/implicit-sdf.laws.plato, line 75](../../../../../stdlib/tests/implicit-sdf.laws.plato#L75)
+[stdlib/tests/implicit-sdf.laws.plato, line 79](../../../../../stdlib/tests/implicit-sdf.laws.plato#L79)
 
 ```plato
 // A cone with its apex at the origin opening along +Y is the capped cone that
@@ -36,8 +36,8 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
-            height * halfAngle.Sin / halfAngle.Cos,
-            0.0));
+            0.0,
+            height * halfAngle.Sin / halfAngle.Cos));
 ```
 
 ## Source

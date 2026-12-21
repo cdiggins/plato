@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RevolvedCircleIsSphere
 
-[stdlib/tests/implicit-sdf.laws.plato, line 95](../../../../../stdlib/tests/implicit-sdf.laws.plato#L95)
+[stdlib/tests/implicit-sdf.laws.plato, line 105](../../../../../stdlib/tests/implicit-sdf.laws.plato#L105)
 
 ```plato
 // Revolving about the Y axis with no offset sends a point to its distance from

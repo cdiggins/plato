@@ -19,24 +19,25 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 121](../../../../../stdlib/tests/implicit-sdf.laws.plato#L121)
+[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
 // y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
 // not the nearest face, so it is taken larger than the others.
 Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
-    var depth = halfExtents.X.Max(halfExtents.Y) + 1.0;
-    return DistanceToBox(p, halfExtents)
+    var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+    var depth = size.X.Max(size.Y) + 1.0;
+    return DistanceToBox(p, size)
         .LawEq(DistanceToBox(
             Point3D(p.X, p.Y, 0.0),
-            Vector3D(halfExtents.X, halfExtents.Y, depth)));
+            Vector3D(size.X, size.Y, depth)));
 }
 ```
 
 ### Law_ZeroDepthGrooveIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 269](../../../../../stdlib/tests/implicit-sdf.laws.plato#L269)
+[stdlib/tests/implicit-sdf.laws.plato, line 280](../../../../../stdlib/tests/implicit-sdf.laws.plato#L280)
 
 ```plato
 // A groove of zero depth removes nothing.
@@ -46,7 +47,7 @@ Law_ZeroDepthGrooveIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
 
 ### Law_ZeroHeightTongueIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 273](../../../../../stdlib/tests/implicit-sdf.laws.plato#L273)
+[stdlib/tests/implicit-sdf.laws.plato, line 284](../../../../../stdlib/tests/implicit-sdf.laws.plato#L284)
 
 ```plato
 // A tongue of zero height adds nothing.
@@ -56,7 +57,7 @@ Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolea
 
 ### Law_PlanarTriangleAgreesWithSpatialPatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 311](../../../../../stdlib/tests/implicit-sdf.laws.plato#L311)
+[stdlib/tests/implicit-sdf.laws.plato, line 322](../../../../../stdlib/tests/implicit-sdf.laws.plato#L322)
 
 ```plato
 // The planar triangle and the spatial triangle patch describe the same shape
@@ -75,7 +76,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_HyperbolicParaboloidCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 295](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L295)
+[stdlib/tests/surfaces-shapes.laws.plato, line 310](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L310)
 
 ```plato
 Law_HyperbolicParaboloidCoversItsDomain(s: HyperbolicParaboloid): Boolean {
@@ -90,7 +91,7 @@ Law_HyperbolicParaboloidCoversItsDomain(s: HyperbolicParaboloid): Boolean {
 
 ### Law_MonkeySaddleCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 304](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L304)
+[stdlib/tests/surfaces-shapes.laws.plato, line 319](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L319)
 
 ```plato
 Law_MonkeySaddleCoversItsDomain(s: MonkeySaddle): Boolean {
@@ -105,7 +106,7 @@ Law_MonkeySaddleCoversItsDomain(s: MonkeySaddle): Boolean {
 
 ### Law_ScherkSurfaceCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 313](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L313)
+[stdlib/tests/surfaces-shapes.laws.plato, line 328](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L328)
 
 ```plato
 Law_ScherkSurfaceCoversItsDomain(s: ScherkSurface): Boolean {
@@ -120,7 +121,7 @@ Law_ScherkSurfaceCoversItsDomain(s: ScherkSurface): Boolean {
 
 ### Law_WhitneyUmbrellaCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 325](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L325)
+[stdlib/tests/surfaces-shapes.laws.plato, line 340](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L340)
 
 ```plato
 // Whitney's umbrella returns its first parameter as Y rather than as X, so its

@@ -167,22 +167,17 @@ Law_PluckerConoidSeamsInU(s: PluckerConoid, v: Number): Boolean
 
 ### Law_SuperellipsoidSeamsInU
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 105](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L105)
+[stdlib/tests/surfaces-shapes.laws.plato, line 102](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L102)
 
 ```plato
-// The two superquadrics close exactly in arithmetic, but their bodies raise a
-// sinusoid to a supplied exponent: at the seam that sinusoid is a rounding
-// residue rather than a true zero, and an exponent below 1 magnifies the residue
-// instead of shrinking it. The law is stated where the exponent contracts.
+// Even fractional powers must meet at the superellipsoid's longitude seam.
 Law_SuperellipsoidSeamsInU(s: Superellipsoid, v: Number): Boolean
-    => s.LongitudeExponent < 1.0
-    || s.LatitudeExponent < 1.0
-    || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+    => SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
 ```
 
 ### Law_SupertoroidSeamsInU
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 110](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L110)
+[stdlib/tests/surfaces-shapes.laws.plato, line 105](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L105)
 
 ```plato
 Law_SupertoroidSeamsInU(s: Supertoroid, v: Number): Boolean
@@ -193,7 +188,7 @@ Law_SupertoroidSeamsInU(s: Supertoroid, v: Number): Boolean
 
 ### Law_DupinCyclideSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 118](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L118)
+[stdlib/tests/surfaces-shapes.laws.plato, line 113](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L113)
 
 ```plato
 Law_DupinCyclideSeamsInV(s: DupinCyclide, u: Number): Boolean
@@ -202,7 +197,7 @@ Law_DupinCyclideSeamsInV(s: DupinCyclide, u: Number): Boolean
 
 ### Law_BohemianDomeSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 121](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L121)
+[stdlib/tests/surfaces-shapes.laws.plato, line 116](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L116)
 
 ```plato
 Law_BohemianDomeSeamsInV(s: BohemianDome, u: Number): Boolean
@@ -211,7 +206,7 @@ Law_BohemianDomeSeamsInV(s: BohemianDome, u: Number): Boolean
 
 ### Law_KleinBottleSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 124](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L124)
+[stdlib/tests/surfaces-shapes.laws.plato, line 119](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L119)
 
 ```plato
 Law_KleinBottleSeamsInV(s: KleinBottle, u: Number): Boolean
@@ -220,7 +215,7 @@ Law_KleinBottleSeamsInV(s: KleinBottle, u: Number): Boolean
 
 ### Law_BoySurfaceSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 127](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L127)
+[stdlib/tests/surfaces-shapes.laws.plato, line 122](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L122)
 
 ```plato
 Law_BoySurfaceSeamsInV(s: BoySurface, u: Number): Boolean
@@ -229,7 +224,7 @@ Law_BoySurfaceSeamsInV(s: BoySurface, u: Number): Boolean
 
 ### Law_SupertoroidSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 130](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L130)
+[stdlib/tests/surfaces-shapes.laws.plato, line 125](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L125)
 
 ```plato
 Law_SupertoroidSeamsInV(s: Supertoroid, u: Number): Boolean
@@ -240,7 +235,7 @@ Law_SupertoroidSeamsInV(s: Supertoroid, u: Number): Boolean
 
 ### Law_KleinBottleLapClosesReversed
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 142](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L142)
+[stdlib/tests/surfaces-shapes.laws.plato, line 137](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L137)
 
 ```plato
 // The lap DOES close, but with the section reversed, which is why ClosedU is
@@ -254,12 +249,13 @@ Law_KleinBottleLapClosesReversed(s: KleinBottle, v: Number): Boolean
 
 ### Law_HyperboloidOfOneSheetSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 154](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L154)
+[stdlib/tests/surfaces-shapes.laws.plato, line 159](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L159)
 
 ```plato
 // x^2/a^2 + y^2/b^2 - z^2/c^2 = 1, the one-sheet hyperboloid's own equation.
 Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
+    if (s.SemiAxes.HasCollapsedAxis) { return p.RespectsCollapsedAxes(s.SemiAxes); }
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
     var z = p.Z / s.SemiAxes.Z;
@@ -270,12 +266,13 @@ Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCo
 
 ### Law_HyperboloidOfTwoSheetsSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 164](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L164)
+[stdlib/tests/surfaces-shapes.laws.plato, line 170](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L170)
 
 ```plato
 // The same equation with -1 on the right: the two-sheet hyperboloid.
 Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
+    if (s.SemiAxes.HasCollapsedAxis) { return p.RespectsCollapsedAxes(s.SemiAxes); }
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
     var z = p.Z / s.SemiAxes.Z;
@@ -286,7 +283,7 @@ Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: Uv
 
 ### Law_HyperbolicParaboloidSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 174](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L174)
+[stdlib/tests/surfaces-shapes.laws.plato, line 181](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L181)
 
 ```plato
 // z = (x/a)^2 - (y/b)^2.
@@ -300,7 +297,7 @@ Law_HyperbolicParaboloidSatisfiesItsEquation(s: HyperbolicParaboloid, uv: UvCoor
 
 ### Law_MonkeySaddleSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 182](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L182)
+[stdlib/tests/surfaces-shapes.laws.plato, line 189](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L189)
 
 ```plato
 // z = Scale (x^3 - 3 x y^2).
@@ -313,7 +310,7 @@ Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean
 
 ### Law_WhitneyUmbrellaSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 190](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L190)
+[stdlib/tests/surfaces-shapes.laws.plato, line 197](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L197)
 
 ```plato
 // x^2 = y^2 z: Whitney's umbrella is the zero set of that cubic, and the pinch
@@ -327,7 +324,7 @@ Law_WhitneyUmbrellaSatisfiesItsEquation(s: WhitneyUmbrella, uv: UvCoordinate): B
 
 ### Law_RomanSurfaceSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 199](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L199)
+[stdlib/tests/surfaces-shapes.laws.plato, line 206](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L206)
 
 ```plato
 // x^2 y^2 + y^2 z^2 + z^2 x^2 = Scale x y z, the Steiner quartic. Follows from
@@ -343,7 +340,7 @@ Law_RomanSurfaceSatisfiesItsEquation(s: RomanSurface, uv: UvCoordinate): Boolean
 
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 208](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L208)
+[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -359,7 +356,7 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 223](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L223)
+[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
@@ -372,7 +369,7 @@ Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
+[stdlib/tests/surfaces-shapes.laws.plato, line 237](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L237)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
@@ -386,31 +383,45 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 
 ### Law_SuperellipsoidPolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 244](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L244)
+[stdlib/tests/surfaces-shapes.laws.plato, line 251](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L251)
 
 ```plato
 Law_SuperellipsoidPolesAreOnTheAxis(s: Superellipsoid, u: Number): Boolean {
-    var p = s.Eval((u.SurfaceParameter, 0.0));
-    return p.SurfaceFinite.Not
-        || (SurfaceEqNear(p.X, 0.0, s.SemiAxes.X) && SurfaceEqNear(p.Y, 0.0, s.SemiAxes.Y));
+    var south = s.Eval((u.SurfaceParameter, 0.0));
+    var north = s.Eval((u.SurfaceParameter, 1.0));
+    return south.X == 0.0 && south.Y == 0.0 && south.Z == -s.SemiAxes.Z
+        && north.X == 0.0 && north.Y == 0.0 && north.Z == s.SemiAxes.Z;
 }
 ```
 
 ### Law_Superformula3DPolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 250](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L250)
+[stdlib/tests/surfaces-shapes.laws.plato, line 258](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L258)
 
 ```plato
 Law_Superformula3DPolesAreOnTheAxis(s: Superformula3D, u: Number): Boolean {
-    var p = s.Eval((u.SurfaceParameter, 0.0));
-    return p.SurfaceFinite.Not
-        || (SurfaceEqNear(p.X, 0.0, p.Z) && SurfaceEqNear(p.Y, 0.0, p.Z));
+    var south = s.Eval((u.SurfaceParameter, 0.0));
+    var north = s.Eval((u.SurfaceParameter, 1.0));
+    return south.X == 0.0 && south.Y == 0.0 && north.X == 0.0 && north.Y == 0.0;
+}
+```
+
+### Law_FractionalSuperellipsoidHasExactPoles
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 264](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L264)
+
+```plato
+Law_FractionalSuperellipsoidHasExactPoles(): Boolean {
+    var s = Superellipsoid(Number3(2.0, 3.0, 4.0), 0.125, 0.25);
+    var equator = s.Eval((0.0, 0.5));
+    return s.Law_SuperellipsoidPolesAreOnTheAxis(0.125)
+        && equator.X == 2.0 && equator.Y == 0.0 && equator.Z == 0.0;
 }
 ```
 
 ### Law_SphericalHarmonicSurfacePolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 256](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L256)
+[stdlib/tests/surfaces-shapes.laws.plato, line 271](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L271)
 
 ```plato
 Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Number): Boolean {
@@ -422,7 +433,7 @@ Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Nu
 
 ### Law_HelicoidRisesByItsPitch
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 270](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L270)
+[stdlib/tests/surfaces-shapes.laws.plato, line 285](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L285)
 
 ```plato
 // A full sweep of the helicoid rises Pitch per turn, at every radius.
@@ -437,7 +448,7 @@ Law_HelicoidRisesByItsPitch(s: Helicoid, v: Number): Boolean {
 
 ### Law_DiniSurfaceRisesByItsTwist
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 279](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L279)
+[stdlib/tests/surfaces-shapes.laws.plato, line 294](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L294)
 
 ```plato
 // Dini's surface rises Twist per turn, at every point of the tractrix profile.
@@ -452,7 +463,7 @@ Law_DiniSurfaceRisesByItsTwist(s: DiniSurface, v: Number): Boolean {
 
 ### Law_HyperbolicParaboloidCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 295](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L295)
+[stdlib/tests/surfaces-shapes.laws.plato, line 310](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L310)
 
 ```plato
 Law_HyperbolicParaboloidCoversItsDomain(s: HyperbolicParaboloid): Boolean {
@@ -467,7 +478,7 @@ Law_HyperbolicParaboloidCoversItsDomain(s: HyperbolicParaboloid): Boolean {
 
 ### Law_MonkeySaddleCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 304](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L304)
+[stdlib/tests/surfaces-shapes.laws.plato, line 319](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L319)
 
 ```plato
 Law_MonkeySaddleCoversItsDomain(s: MonkeySaddle): Boolean {
@@ -482,7 +493,7 @@ Law_MonkeySaddleCoversItsDomain(s: MonkeySaddle): Boolean {
 
 ### Law_ScherkSurfaceCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 313](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L313)
+[stdlib/tests/surfaces-shapes.laws.plato, line 328](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L328)
 
 ```plato
 Law_ScherkSurfaceCoversItsDomain(s: ScherkSurface): Boolean {
@@ -497,7 +508,7 @@ Law_ScherkSurfaceCoversItsDomain(s: ScherkSurface): Boolean {
 
 ### Law_WhitneyUmbrellaCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 325](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L325)
+[stdlib/tests/surfaces-shapes.laws.plato, line 340](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L340)
 
 ```plato
 // Whitney's umbrella returns its first parameter as Y rather than as X, so its
@@ -513,7 +524,7 @@ Law_WhitneyUmbrellaCoversItsDomain(s: WhitneyUmbrella): Boolean {
 
 ### Law_HelicoidCoversItsRadii
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 334](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L334)
+[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
 
 ```plato
 // The helicoid's radial parameter sweeps Radii: the V edges sit at the two ends
@@ -532,8 +543,9 @@ Law_HelicoidCoversItsRadii(s: Helicoid): Boolean {
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 359](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L359): the unit square onto the type's own `Domain` or interval and evaluates the
-- [Line 361](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L361): `ln tan(v / 2)` or `ln cos` state the matching precondition on their type;
+- [Line 177](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L177): Longitude is undefined at either pole. Its radius can magnify the
+- [Line 367](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L367): the unit square onto the type's own `Domain` or interval and evaluates the
+- [Line 369](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L369): `ln tan(v / 2)` or `ln cos` state the matching precondition on their type;
 
 ## Used by
 
@@ -610,16 +622,17 @@ Copied from source, comments included. A comment records intent. The body is the
     // r = WaistRadius cosh(z / WaistRadius), with z over ParameterRange.
     // https://en.wikipedia.org/wiki/Catenoid
     Eval(s: Catenoid, uv: UvCoordinate): Point3D {
-        var around = uv.U.Turns;
+        // At large radii a rounding residue in sin(2 pi) opens a visible seam.
+        var around = (uv.U == 1.0 ? 0.0 : uv.U).Turns;
         var z = s.ParameterRange.Lerp(uv.V);
         var r = s.WaistRadius * (z / s.WaistRadius).Angle.Cosh;
         return (r * around.Cos, r * around.Sin, z);
     }
 ```
 
-### Line 101
+### Line 102
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 101](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L101).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 102](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L102).
 
 ```plato
 
@@ -634,9 +647,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 114
+### Line 115
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 114](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L114).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 115](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L115).
 
 ```plato
 
@@ -650,9 +663,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 125
+### Line 126
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 125](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L125).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 126](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L126).
 
 ```plato
 
@@ -672,7 +685,10 @@ Copied from source, comments included. A comment records intent. The body is the
     // from the south pole to the north.
     // https://en.wikipedia.org/wiki/Superellipsoid
     Eval(s: Superellipsoid, uv: UvCoordinate): Point3D {
-        var longitude = uv.U.Turns;
+        // Fractional powers magnify the residual cosine at a quarter turn.
+        if (uv.V == 0.0) { return (0.0, 0.0, -s.SemiAxes.Z); }
+        if (uv.V == 1.0) { return (0.0, 0.0, s.SemiAxes.Z); }
+        var longitude = (uv.U == 1.0 ? 0.0 : uv.U).Turns;
         var latitude = ((uv.V - 0.5) * 0.5).Turns;
         var ring = SignedPower(latitude.Cos, s.LatitudeExponent);
         return (s.SemiAxes.X * ring * SignedPower(longitude.Cos, s.LongitudeExponent),
@@ -681,9 +697,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 152
+### Line 156
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 152](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L152).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 156](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L156).
 
 ```plato
 
@@ -700,9 +716,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 166
+### Line 170
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 166](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L166).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 170](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L170).
 
 ```plato
 
@@ -712,6 +728,10 @@ Copied from source, comments included. A comment records intent. The body is the
         var longitude = uv.U.Turns;
         var latitude = ((uv.V - 0.5) * 0.5).Turns;
         var ring = s.Latitudinal.RadiusAt(latitude);
+        // Longitude is undefined at either pole. Its radius can magnify the
+        // residual cosine of a quarter turn even for a finite sweep.
+        if (uv.V == 0.0) { return (0.0, 0.0, -ring); }
+        if (uv.V == 1.0) { return (0.0, 0.0, ring); }
         var sweep = s.Longitudinal.RadiusAt(longitude);
         return (sweep * longitude.Cos * ring * latitude.Cos,
                 sweep * longitude.Sin * ring * latitude.Cos,
@@ -719,9 +739,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 185
+### Line 193
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 185](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L185).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 193](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L193).
 
 ```plato
 
@@ -747,9 +767,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 208
+### Line 216
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 208](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L208).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 216](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L216).
 
 ```plato
 
@@ -767,9 +787,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 223
+### Line 231
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 223](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L223).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 231](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L231).
 
 ```plato
 
@@ -788,9 +808,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 242
+### Line 250
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 242](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L242).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 250](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L250).
 
 ```plato
 
@@ -820,9 +840,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 271
+### Line 279
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 271](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L271).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 279](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L279).
 
 ```plato
 
@@ -834,9 +854,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 280
+### Line 288
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 280](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L280).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 288](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L288).
 
 ```plato
 
@@ -852,9 +872,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 293
+### Line 301
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 293](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L293).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 301](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L301).
 
 ```plato
 
@@ -872,9 +892,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 312
+### Line 320
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 312](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L312).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 320](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L320).
 
 ```plato
 
@@ -891,9 +911,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 326
+### Line 334
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 326](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L326).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 334](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L334).
 
 ```plato
 
@@ -909,9 +929,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 339
+### Line 347
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 339](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L339).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 347](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L347).
 
 ```plato
 
@@ -927,9 +947,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 354
+### Line 362
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 354](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L354).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 362](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L362).
 
 ```plato
 
@@ -957,9 +977,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 379
+### Line 387
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 379](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L379).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 387](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L387).
 
 ```plato
 
@@ -973,9 +993,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 390
+### Line 398
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 390](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L390).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 398](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L398).
 
 ```plato
 
@@ -993,9 +1013,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 405
+### Line 413
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 405](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L405).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 413](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L413).
 
 ```plato
 
@@ -1011,9 +1031,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 418
+### Line 426
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 418](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L418).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 426](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L426).
 
 ```plato
 
@@ -1027,9 +1047,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 429
+### Line 437
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 429](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L429).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 437](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L437).
 
 ```plato
 
@@ -1049,9 +1069,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 448
+### Line 456
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 448](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L448).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 456](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L456).
 
 ```plato
 
@@ -1068,9 +1088,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 462
+### Line 470
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 462](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L462).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 470](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L470).
 
 ```plato
 

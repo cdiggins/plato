@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 181](../../../../../stdlib/tests/implicit-sdf.laws.plato#L181)
+[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
 
 ```plato
 // Smoothing a union only ever rounds material ON: the blended distance is never
@@ -36,7 +36,7 @@ Law_SmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius: Number): 
 
 ### Law_SmoothUnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 186](../../../../../stdlib/tests/implicit-sdf.laws.plato#L186)
+[stdlib/tests/implicit-sdf.laws.plato, line 197](../../../../../stdlib/tests/implicit-sdf.laws.plato#L197)
 
 ```plato
 // Smooth union is symmetric, like the sharp form it blends.
@@ -47,7 +47,7 @@ Law_SmoothUnionIsCommutative(a: Number, b: Number, blendRadius: Number): Boolean
 
 ### Law_SmoothIntersectionIsDualOfSmoothUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
+[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
 
 ```plato
 // Smooth intersection is the De Morgan dual of smooth union, which is how the

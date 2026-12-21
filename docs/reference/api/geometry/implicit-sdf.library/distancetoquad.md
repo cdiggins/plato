@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_DegenerateQuadIsTriangle
 
-[stdlib/tests/implicit-sdf.laws.plato, line 327](../../../../../stdlib/tests/implicit-sdf.laws.plato#L327)
+[stdlib/tests/implicit-sdf.laws.plato, line 338](../../../../../stdlib/tests/implicit-sdf.laws.plato#L338)
 
 ```plato
 // Repeating a vertex turns the quad into the triangle on its other three, so the
@@ -34,7 +34,7 @@ Law_DegenerateQuadIsTriangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D): Bo
 
 ### Law_AxisAlignedQuadIsBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 333](../../../../../stdlib/tests/implicit-sdf.laws.plato#L333)
+[stdlib/tests/implicit-sdf.laws.plato, line 344](../../../../../stdlib/tests/implicit-sdf.laws.plato#L344)
 
 ```plato
 // The quad on the four corners of an axis-aligned rectangle is that rectangle,
@@ -61,9 +61,9 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1107
+### Line 1112
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1107](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1107).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1112](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1112).
 
 ```plato
 

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 74
+### Line 76
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 74](../../../../../stdlib/geometry/triangulation.library.plato#L74).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 76](../../../../../stdlib/geometry/triangulation.library.plato#L76).
 
 ```plato
 
@@ -38,8 +38,15 @@ Copied from source, comments included. A comment records intent. The body is the
     // leftmost vertex lies further left, with the stored order breaking ties.
     HolesBefore(points: Array<Point2D>, holeStarts: Array<Integer>, h: Integer): Integer
     {
-        var mine = points.LeftmostOfRange(holeStarts.RingStart(h + 1),
-            holeStarts.RingEnd(h + 1, points.Count));
+        var start = holeStarts.RingStart(h + 1);
+        var end = holeStarts.RingEnd(h + 1, points.Count);
+        // Empty holes have no leftmost vertex. Rank them after all nonempty
+        // holes, in input order, so each still has a distinct slot.
+        if (start == end) {
+            return holeStarts.Count.Range.Reduce(0, (count, g) => count
+                + (g < h || holeStarts.RingStart(g + 1) < holeStarts.RingEnd(g + 1, points.Count) ? 1 : 0));
+        }
+        var mine = points.LeftmostOfRange(start, end);
         return holeStarts.Count.Range.Reduce(0, (count, g) => count
             + (holeStarts.PrecedesHole(points, g, h, mine) ? 1 : 0));
     }

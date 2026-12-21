@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SubtractIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 145](../../../../../stdlib/tests/implicit-sdf.laws.plato#L145)
+[stdlib/tests/implicit-sdf.laws.plato, line 156](../../../../../stdlib/tests/implicit-sdf.laws.plato#L156)
 
 ```plato
 // Subtraction is intersection against the complement, which is what makes the
@@ -31,7 +31,7 @@ Law_SubtractIsIntersectWithComplement(a: Number, b: Number): Boolean
 
 ### Law_SubtractIsIntersectWithComplementOperator
 
-[stdlib/tests/implicit-sdf.laws.plato, line 254](../../../../../stdlib/tests/implicit-sdf.laws.plato#L254)
+[stdlib/tests/implicit-sdf.laws.plato, line 265](../../../../../stdlib/tests/implicit-sdf.laws.plato#L265)
 
 ```plato
 // Difference is intersection against a complement, stated through the operator

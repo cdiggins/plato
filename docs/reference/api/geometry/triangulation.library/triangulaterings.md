@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 550
+### Line 559
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 550](../../../../../stdlib/geometry/triangulation.library.plato#L550).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 559](../../../../../stdlib/geometry/triangulation.library.plato#L559).
 
 ```plato
 
@@ -51,6 +51,12 @@ Copied from source, comments included. A comment records intent. The body is the
             nodes = start.LinkRing(nodes, end - start, r == 0 ? area > 0.0 : area < 0.0);
             nodes = points.FilterRing(nodes, start, end);
             r = r + 1;
+        }
+        // A missing or collapsed boundary encloses no region. Never use a hole
+        // as the outer ring or pass a missing head to the bridge search.
+        if (0.FirstLiveSlot(nodes, holeStarts.RingEnd(0, points.Count)) < 0)
+        {
+            return points.ClipEars(nodes, -1);
         }
         nodes = points.BridgeHoles(nodes, holeStarts);
         nodes = points.FilterRing(nodes, 0, capacity);

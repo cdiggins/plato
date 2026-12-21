@@ -19,12 +19,13 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_HyperboloidOfOneSheetSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 154](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L154)
+[stdlib/tests/surfaces-shapes.laws.plato, line 159](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L159)
 
 ```plato
 // x^2/a^2 + y^2/b^2 - z^2/c^2 = 1, the one-sheet hyperboloid's own equation.
 Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
+    if (s.SemiAxes.HasCollapsedAxis) { return p.RespectsCollapsedAxes(s.SemiAxes); }
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
     var z = p.Z / s.SemiAxes.Z;
@@ -35,12 +36,13 @@ Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCo
 
 ### Law_HyperboloidOfTwoSheetsSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 164](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L164)
+[stdlib/tests/surfaces-shapes.laws.plato, line 170](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L170)
 
 ```plato
 // The same equation with -1 on the right: the two-sheet hyperboloid.
 Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
+    if (s.SemiAxes.HasCollapsedAxis) { return p.RespectsCollapsedAxes(s.SemiAxes); }
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
     var z = p.Z / s.SemiAxes.Z;
@@ -51,7 +53,7 @@ Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: Uv
 
 ### Law_HyperbolicParaboloidSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 174](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L174)
+[stdlib/tests/surfaces-shapes.laws.plato, line 181](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L181)
 
 ```plato
 // z = (x/a)^2 - (y/b)^2.
@@ -65,7 +67,7 @@ Law_HyperbolicParaboloidSatisfiesItsEquation(s: HyperbolicParaboloid, uv: UvCoor
 
 ### Law_MonkeySaddleSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 182](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L182)
+[stdlib/tests/surfaces-shapes.laws.plato, line 189](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L189)
 
 ```plato
 // z = Scale (x^3 - 3 x y^2).
@@ -78,7 +80,7 @@ Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean
 
 ### Law_WhitneyUmbrellaSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 190](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L190)
+[stdlib/tests/surfaces-shapes.laws.plato, line 197](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L197)
 
 ```plato
 // x^2 = y^2 z: Whitney's umbrella is the zero set of that cubic, and the pinch
@@ -92,7 +94,7 @@ Law_WhitneyUmbrellaSatisfiesItsEquation(s: WhitneyUmbrella, uv: UvCoordinate): B
 
 ### Law_RomanSurfaceSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 199](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L199)
+[stdlib/tests/surfaces-shapes.laws.plato, line 206](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L206)
 
 ```plato
 // x^2 y^2 + y^2 z^2 + z^2 x^2 = Scale x y z, the Steiner quartic. Follows from
@@ -108,7 +110,7 @@ Law_RomanSurfaceSatisfiesItsEquation(s: RomanSurface, uv: UvCoordinate): Boolean
 
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 208](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L208)
+[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -124,7 +126,7 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 223](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L223)
+[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
@@ -137,7 +139,7 @@ Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
+[stdlib/tests/surfaces-shapes.laws.plato, line 237](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L237)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
@@ -149,33 +151,9 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 }
 ```
 
-### Law_SuperellipsoidPolesAreOnTheAxis
-
-[stdlib/tests/surfaces-shapes.laws.plato, line 244](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L244)
-
-```plato
-Law_SuperellipsoidPolesAreOnTheAxis(s: Superellipsoid, u: Number): Boolean {
-    var p = s.Eval((u.SurfaceParameter, 0.0));
-    return p.SurfaceFinite.Not
-        || (SurfaceEqNear(p.X, 0.0, s.SemiAxes.X) && SurfaceEqNear(p.Y, 0.0, s.SemiAxes.Y));
-}
-```
-
-### Law_Superformula3DPolesAreOnTheAxis
-
-[stdlib/tests/surfaces-shapes.laws.plato, line 250](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L250)
-
-```plato
-Law_Superformula3DPolesAreOnTheAxis(s: Superformula3D, u: Number): Boolean {
-    var p = s.Eval((u.SurfaceParameter, 0.0));
-    return p.SurfaceFinite.Not
-        || (SurfaceEqNear(p.X, 0.0, p.Z) && SurfaceEqNear(p.Y, 0.0, p.Z));
-}
-```
-
 ### Law_SphericalHarmonicSurfacePolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 256](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L256)
+[stdlib/tests/surfaces-shapes.laws.plato, line 271](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L271)
 
 ```plato
 Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Number): Boolean {
@@ -187,7 +165,7 @@ Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Nu
 
 ### Law_HelicoidRisesByItsPitch
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 270](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L270)
+[stdlib/tests/surfaces-shapes.laws.plato, line 285](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L285)
 
 ```plato
 // A full sweep of the helicoid rises Pitch per turn, at every radius.
@@ -202,7 +180,7 @@ Law_HelicoidRisesByItsPitch(s: Helicoid, v: Number): Boolean {
 
 ### Law_DiniSurfaceRisesByItsTwist
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 279](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L279)
+[stdlib/tests/surfaces-shapes.laws.plato, line 294](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L294)
 
 ```plato
 // Dini's surface rises Twist per turn, at every point of the tractrix profile.
@@ -217,7 +195,7 @@ Law_DiniSurfaceRisesByItsTwist(s: DiniSurface, v: Number): Boolean {
 
 ### Law_HelicoidCoversItsRadii
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 334](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L334)
+[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
 
 ```plato
 // The helicoid's radial parameter sweeps Radii: the V edges sit at the two ends

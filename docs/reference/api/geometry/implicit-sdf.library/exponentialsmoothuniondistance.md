@@ -25,7 +25,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ExponentialSmoothUnionIsAssociative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 234](../../../../../stdlib/tests/implicit-sdf.laws.plato#L234)
+[stdlib/tests/implicit-sdf.laws.plato, line 245](../../../../../stdlib/tests/implicit-sdf.laws.plato#L245)
 
 ```plato
 // The exponential smooth minimum is ASSOCIATIVE, which is the property that
@@ -40,7 +40,7 @@ Law_ExponentialSmoothUnionIsAssociative(a: Number, b: Number, c: Number, blendRa
 
 ### Law_ExponentialSmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 241](../../../../../stdlib/tests/implicit-sdf.laws.plato#L241)
+[stdlib/tests/implicit-sdf.laws.plato, line 252](../../../../../stdlib/tests/implicit-sdf.laws.plato#L252)
 
 ```plato
 // Exponential smoothing, like the polynomial form, never exceeds the sharp

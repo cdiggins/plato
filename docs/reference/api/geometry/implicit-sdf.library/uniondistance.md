@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_UnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 149](../../../../../stdlib/tests/implicit-sdf.laws.plato#L149)
+[stdlib/tests/implicit-sdf.laws.plato, line 160](../../../../../stdlib/tests/implicit-sdf.laws.plato#L160)
 
 ```plato
 // Union and intersection are commutative.
@@ -29,7 +29,7 @@ Law_UnionIsCommutative(a: Number, b: Number): Boolean
 
 ### Law_UnionIsIdempotent
 
-[stdlib/tests/implicit-sdf.laws.plato, line 156](../../../../../stdlib/tests/implicit-sdf.laws.plato#L156)
+[stdlib/tests/implicit-sdf.laws.plato, line 167](../../../../../stdlib/tests/implicit-sdf.laws.plato#L167)
 
 ```plato
 // Union with self changes nothing (idempotence), and likewise intersection.
@@ -39,7 +39,7 @@ Law_UnionIsIdempotent(a: Number): Boolean
 
 ### Law_UnionIsNoGreaterThanOperands
 
-[stdlib/tests/implicit-sdf.laws.plato, line 164](../../../../../stdlib/tests/implicit-sdf.laws.plato#L164)
+[stdlib/tests/implicit-sdf.laws.plato, line 175](../../../../../stdlib/tests/implicit-sdf.laws.plato#L175)
 
 ```plato
 // The union of two shapes is contained in each, so its distance is no greater
@@ -50,7 +50,7 @@ Law_UnionIsNoGreaterThanOperands(a: Number, b: Number): Boolean
 
 ### Law_SmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 181](../../../../../stdlib/tests/implicit-sdf.laws.plato#L181)
+[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
 
 ```plato
 // Smoothing a union only ever rounds material ON: the blended distance is never
@@ -63,7 +63,7 @@ Law_SmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius: Number): 
 
 ### Law_ChamferUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
+[stdlib/tests/implicit-sdf.laws.plato, line 214](../../../../../stdlib/tests/implicit-sdf.laws.plato#L214)
 
 ```plato
 // A chamfer only ever removes material from the sharp corner, never adds: the
@@ -76,7 +76,7 @@ Law_ChamferUnionIsNoGreaterThanUnion(a: Number, b: Number, width: Number): Boole
 
 ### Law_CircularUnionAwayFromSeamIsUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 226](../../../../../stdlib/tests/implicit-sdf.laws.plato#L226)
+[stdlib/tests/implicit-sdf.laws.plato, line 237](../../../../../stdlib/tests/implicit-sdf.laws.plato#L237)
 
 ```plato
 // Far from the seam — where both operands exceed the fillet radius — the exact
@@ -88,7 +88,7 @@ Law_CircularUnionAwayFromSeamIsUnion(a: Number, b: Number, radius: Number): Bool
 
 ### Law_ExponentialSmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 241](../../../../../stdlib/tests/implicit-sdf.laws.plato#L241)
+[stdlib/tests/implicit-sdf.laws.plato, line 252](../../../../../stdlib/tests/implicit-sdf.laws.plato#L252)
 
 ```plato
 // Exponential smoothing, like the polynomial form, never exceeds the sharp

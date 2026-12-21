@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_CircularUnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 220](../../../../../stdlib/tests/implicit-sdf.laws.plato#L220)
+[stdlib/tests/implicit-sdf.laws.plato, line 231](../../../../../stdlib/tests/implicit-sdf.laws.plato#L231)
 
 ```plato
 // The exact circular fillet, like every union variant, is symmetric.
@@ -32,7 +32,7 @@ Law_CircularUnionIsCommutative(a: Number, b: Number, radius: Number): Boolean
 
 ### Law_CircularUnionAwayFromSeamIsUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 226](../../../../../stdlib/tests/implicit-sdf.laws.plato#L226)
+[stdlib/tests/implicit-sdf.laws.plato, line 237](../../../../../stdlib/tests/implicit-sdf.laws.plato#L237)
 
 ```plato
 // Far from the seam — where both operands exceed the fillet radius — the exact

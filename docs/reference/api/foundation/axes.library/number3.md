@@ -15,7 +15,20 @@ Number3(self: Axis3D): Number3
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FractionalSuperellipsoidHasExactPoles
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 264](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L264)
+
+```plato
+Law_FractionalSuperellipsoidHasExactPoles(): Boolean {
+    var s = Superellipsoid(Number3(2.0, 3.0, 4.0), 0.125, 0.25);
+    var equator = s.Eval((0.0, 0.5));
+    return s.Law_SuperellipsoidPolesAreOnTheAxis(0.125)
+        && equator.X == 2.0 && equator.Y == 0.0 && equator.Z == 0.0;
+}
+```
 
 ## Used by
 

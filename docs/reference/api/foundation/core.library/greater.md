@@ -48,7 +48,7 @@ Law_TriangulationFaceCountIsBounded(p: Polygon2D): Boolean
 
 ### Law_ConvexTriangulationIsAFullFan
 
-[stdlib/tests/triangulation.laws.plato, line 68](../../../../../stdlib/tests/triangulation.laws.plato#L68)
+[stdlib/tests/triangulation.laws.plato, line 91](../../../../../stdlib/tests/triangulation.laws.plato#L91)
 
 ```plato
 Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean

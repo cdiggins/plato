@@ -24,8 +24,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 439](../../../../../stdlib/geometry/triangulation.library.plato#L439): The cost of the pass is the ear test, and it is paid per candidate: the test
-- [Line 446](../../../../../stdlib/geometry/triangulation.library.plato#L446): pass falls through to its degenerate-input path and emits OVERLAPPING
+- [Line 448](../../../../../stdlib/geometry/triangulation.library.plato#L448): The cost of the pass is the ear test, and it is paid per candidate: the test
+- [Line 455](../../../../../stdlib/geometry/triangulation.library.plato#L455): pass falls through to its degenerate-input path and emits OVERLAPPING
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 430
+### Line 439
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 430](../../../../../stdlib/geometry/triangulation.library.plato#L430).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 439](../../../../../stdlib/geometry/triangulation.library.plato#L439).
 
 ```plato
 

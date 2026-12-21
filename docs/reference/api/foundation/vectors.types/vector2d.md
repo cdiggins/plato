@@ -16,7 +16,25 @@ type Vector2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BoxIsBoxSlice
+
+[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+
+```plato
+// A rectangle is the z = 0 slice of the box with the same half-extents in x and
+// y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
+// not the nearest face, so it is taken larger than the others.
+Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
+    var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+    var depth = size.X.Max(size.Y) + 1.0;
+    return DistanceToBox(p, size)
+        .LawEq(DistanceToBox(
+            Point3D(p.X, p.Y, 0.0),
+            Vector3D(size.X, size.Y, depth)));
+}
+```
 
 ## Concepts
 

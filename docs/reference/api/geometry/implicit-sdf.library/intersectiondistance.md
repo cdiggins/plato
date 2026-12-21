@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SubtractIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 145](../../../../../stdlib/tests/implicit-sdf.laws.plato#L145)
+[stdlib/tests/implicit-sdf.laws.plato, line 156](../../../../../stdlib/tests/implicit-sdf.laws.plato#L156)
 
 ```plato
 // Subtraction is intersection against the complement, which is what makes the
@@ -32,7 +32,7 @@ Law_SubtractIsIntersectWithComplement(a: Number, b: Number): Boolean
 
 ### Law_IntersectionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 152](../../../../../stdlib/tests/implicit-sdf.laws.plato#L152)
+[stdlib/tests/implicit-sdf.laws.plato, line 163](../../../../../stdlib/tests/implicit-sdf.laws.plato#L163)
 
 ```plato
 Law_IntersectionIsCommutative(a: Number, b: Number): Boolean
@@ -41,7 +41,7 @@ Law_IntersectionIsCommutative(a: Number, b: Number): Boolean
 
 ### Law_IntersectionIsIdempotent
 
-[stdlib/tests/implicit-sdf.laws.plato, line 159](../../../../../stdlib/tests/implicit-sdf.laws.plato#L159)
+[stdlib/tests/implicit-sdf.laws.plato, line 170](../../../../../stdlib/tests/implicit-sdf.laws.plato#L170)
 
 ```plato
 Law_IntersectionIsIdempotent(a: Number): Boolean
@@ -50,7 +50,7 @@ Law_IntersectionIsIdempotent(a: Number): Boolean
 
 ### Law_IntersectionIsNoLessThanOperands
 
-[stdlib/tests/implicit-sdf.laws.plato, line 168](../../../../../stdlib/tests/implicit-sdf.laws.plato#L168)
+[stdlib/tests/implicit-sdf.laws.plato, line 179](../../../../../stdlib/tests/implicit-sdf.laws.plato#L179)
 
 ```plato
 // Intersection is the dual: no less than either operand.
@@ -60,7 +60,7 @@ Law_IntersectionIsNoLessThanOperands(a: Number, b: Number): Boolean
 
 ### Law_SubtractIsIntersectWithComplementOperator
 
-[stdlib/tests/implicit-sdf.laws.plato, line 254](../../../../../stdlib/tests/implicit-sdf.laws.plato#L254)
+[stdlib/tests/implicit-sdf.laws.plato, line 265](../../../../../stdlib/tests/implicit-sdf.laws.plato#L265)
 
 ```plato
 // Difference is intersection against a complement, stated through the operator

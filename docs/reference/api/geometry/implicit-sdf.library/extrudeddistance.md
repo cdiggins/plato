@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ExtrudedCircleIsCappedCylinder
 
-[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+[stdlib/tests/implicit-sdf.laws.plato, line 99](../../../../../stdlib/tests/implicit-sdf.laws.plato#L99)
 
 ```plato
 // Extruding a circle along Z is a capped cylinder about Z — the same solid the

@@ -78,51 +78,51 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: HyperboloidOfTwoSheets): Boolean => true;
 ```
 
-### Line 99
+### Line 100
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 99](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L99).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 100](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L100).
 
 ```plato
     ClosedU(s: Catenoid): Boolean => true;
 ```
 
-### Line 111
+### Line 112
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 111](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L111).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 112](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L112).
 
 ```plato
     // A whole lap does not seam shut here: the sweep has risen by Pitch.
     ClosedU(s: Helicoid): Boolean => false;
 ```
 
-### Line 123
+### Line 124
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 123](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L123).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 124](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L124).
 
 ```plato
     ClosedU(s: Pseudosphere): Boolean => true;
 ```
 
-### Line 149
+### Line 153
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 149](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L149).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 153](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L153).
 
 ```plato
     // A pole is a degenerate row, not a seam, so only the longitude closes.
     ClosedU(s: Superellipsoid): Boolean => true;
 ```
 
-### Line 164
+### Line 168
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 164](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L164).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 168](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L168).
 
 ```plato
     ClosedU(s: Supertoroid): Boolean => true;
 ```
 
-### Line 178
+### Line 186
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 178](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L178).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 186](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L186).
 
 ```plato
     // A lap returns to its starting radius only for particular symmetries — an
@@ -133,25 +133,25 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: Superformula3D): Boolean => false;
 ```
 
-### Line 206
+### Line 214
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 206](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L206).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 214](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L214).
 
 ```plato
     ClosedU(s: DupinCyclide): Boolean => true;
 ```
 
-### Line 221
+### Line 229
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 221](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L221).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 229](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L229).
 
 ```plato
     ClosedU(s: SeashellSurface): Boolean => true;
 ```
 
-### Line 237
+### Line 245
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 237](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L237).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 245](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L245).
 
 ```plato
     // The radius returns to its starting value after a lap only when the two
@@ -160,9 +160,9 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: SphericalHarmonicSurface): Boolean => false;
 ```
 
-### Line 267
+### Line 275
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 267](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L267).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 275](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L275).
 
 ```plato
     // Closed in both directions: the lap seams shut (with the section reversed)
@@ -170,25 +170,25 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: KleinBottle): Boolean => true;
 ```
 
-### Line 278
+### Line 286
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 278](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L278).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 286](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L286).
 
 ```plato
     ClosedU(s: RomanSurface): Boolean => true;
 ```
 
-### Line 291
+### Line 299
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 291](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L291).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 299](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L299).
 
 ```plato
     ClosedU(s: CrossCap): Boolean => true;
 ```
 
-### Line 306
+### Line 314
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 306](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L306).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 314](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L314).
 
 ```plato
     // The image is a closed surface, but only V seams shut pointwise: at u and
@@ -198,25 +198,25 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: BoySurface): Boolean => false;
 ```
 
-### Line 324
+### Line 332
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 324](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L324).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 332](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L332).
 
 ```plato
     ClosedU(s: WhitneyUmbrella): Boolean => false;
 ```
 
-### Line 337
+### Line 345
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 337](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L337).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 345](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L345).
 
 ```plato
     ClosedU(s: BohemianDome): Boolean => true;
 ```
 
-### Line 350
+### Line 358
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 350](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L350).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 358](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L358).
 
 ```plato
     // A whole number of folds over the lap, so the sweep seams shut; the rays run
@@ -224,49 +224,49 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: PluckerConoid): Boolean => true;
 ```
 
-### Line 377
+### Line 385
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 377](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L377).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 385](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L385).
 
 ```plato
     ClosedU(s: EnneperSurface): Boolean => false;
 ```
 
-### Line 388
+### Line 396
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 388](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L388).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 396](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L396).
 
 ```plato
     ClosedU(s: ScherkSurface): Boolean => false;
 ```
 
-### Line 403
+### Line 411
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 403](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L403).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 411](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L411).
 
 ```plato
     ClosedU(s: HennebergSurface): Boolean => false;
 ```
 
-### Line 416
+### Line 424
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 416](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L416).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 424](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L424).
 
 ```plato
     ClosedU(s: CatalanSurface): Boolean => false;
 ```
 
-### Line 427
+### Line 435
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 427](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L427).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 435](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L435).
 
 ```plato
     ClosedU(s: MonkeySaddle): Boolean => false;
 ```
 
-### Line 444
+### Line 452
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 444](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L444).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 452](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L452).
 
 ```plato
     // The sweep rises as it turns, so a whole lap does not seam shut, and the
@@ -274,17 +274,17 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: DiniSurface): Boolean => false;
 ```
 
-### Line 460
+### Line 468
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 460](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L460).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 468](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L468).
 
 ```plato
     ClosedU(s: KuenSurface): Boolean => false;
 ```
 
-### Line 480
+### Line 488
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 480](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L480).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 488](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L488).
 
 ```plato
     ClosedU(s: BreatherSurface): Boolean => false;

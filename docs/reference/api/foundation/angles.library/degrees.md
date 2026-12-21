@@ -18,7 +18,19 @@ Degrees(x: Angle): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ConeAxisAndRim
+
+[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+
+```plato
+// The origin is the apex. Halfway up, the axis lies inside the cone.
+Law_ConeAxisAndRim(): Boolean
+    => DistanceToCone(Point3D(0.0, 0.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0)
+    && DistanceToCone(Point3D(0.0, 1.0, 0.0), 45.0.Degrees, 2.0) < 0.0
+    && DistanceToCone(Point3D(2.0, 2.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0);
+```
 
 ## Used by
 

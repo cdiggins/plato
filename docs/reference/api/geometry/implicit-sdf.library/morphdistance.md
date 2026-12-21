@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MorphAtZeroIsFirst
 
-[stdlib/tests/implicit-sdf.laws.plato, line 258](../../../../../stdlib/tests/implicit-sdf.laws.plato#L258)
+[stdlib/tests/implicit-sdf.laws.plato, line 269](../../../../../stdlib/tests/implicit-sdf.laws.plato#L269)
 
 ```plato
 // A morph at its endpoints recovers each operand exactly.
@@ -32,7 +32,7 @@ Law_MorphAtZeroIsFirst(a: Number, b: Number): Boolean
 
 ### Law_MorphAtOneIsSecond
 
-[stdlib/tests/implicit-sdf.laws.plato, line 261](../../../../../stdlib/tests/implicit-sdf.laws.plato#L261)
+[stdlib/tests/implicit-sdf.laws.plato, line 272](../../../../../stdlib/tests/implicit-sdf.laws.plato#L272)
 
 ```plato
 Law_MorphAtOneIsSecond(a: Number, b: Number): Boolean

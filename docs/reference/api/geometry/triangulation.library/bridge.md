@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 379
+### Line 388
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 379](../../../../../stdlib/geometry/triangulation.library.plato#L379).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 388](../../../../../stdlib/geometry/triangulation.library.plato#L388).
 
 ```plato
 

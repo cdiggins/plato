@@ -38,8 +38,10 @@ Copied from source, comments included. A comment records intent. The body is the
     PrecedesHole(holeStarts: Array<Integer>, points: Array<Point2D>, g: Integer,
         h: Integer, leftmostOfH: Point2D): Boolean
     {
-        var theirs = points.LeftmostOfRange(holeStarts.RingStart(g + 1),
-            holeStarts.RingEnd(g + 1, points.Count));
+        var start = holeStarts.RingStart(g + 1);
+        var end = holeStarts.RingEnd(g + 1, points.Count);
+        if (start == end) { return false; }
+        var theirs = points.LeftmostOfRange(start, end);
         return theirs.IsFurtherLeft(leftmostOfH)
             || (theirs.IsSamePoint(leftmostOfH) && g < h);
     }

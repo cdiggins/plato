@@ -44,24 +44,25 @@ Law_RoundedBox2DAtZeroRadiusIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 121](../../../../../stdlib/tests/implicit-sdf.laws.plato#L121)
+[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
 // y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
 // not the nearest face, so it is taken larger than the others.
 Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
-    var depth = halfExtents.X.Max(halfExtents.Y) + 1.0;
-    return DistanceToBox(p, halfExtents)
+    var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+    var depth = size.X.Max(size.Y) + 1.0;
+    return DistanceToBox(p, size)
         .LawEq(DistanceToBox(
             Point3D(p.X, p.Y, 0.0),
-            Vector3D(halfExtents.X, halfExtents.Y, depth)));
+            Vector3D(size.X, size.Y, depth)));
 }
 ```
 
 ### Law_AxisAlignedQuadIsBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 333](../../../../../stdlib/tests/implicit-sdf.laws.plato#L333)
+[stdlib/tests/implicit-sdf.laws.plato, line 344](../../../../../stdlib/tests/implicit-sdf.laws.plato#L344)
 
 ```plato
 // The quad on the four corners of an axis-aligned rectangle is that rectangle,
@@ -80,7 +81,7 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 346](../../../../../stdlib/tests/implicit-sdf.laws.plato#L346)
+[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -127,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1046
+### Line 1051
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1046](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1046).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1051](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1051).
 
 ```plato
 

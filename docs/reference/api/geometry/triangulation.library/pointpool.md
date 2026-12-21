@@ -47,9 +47,9 @@ Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 590
+### Line 605
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 590](../../../../../stdlib/geometry/triangulation.library.plato#L590).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 605](../../../../../stdlib/geometry/triangulation.library.plato#L605).
 
 ```plato
 
@@ -59,9 +59,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Holes.Reduce(r.Boundary.Points, (pool, h) => pool.Concatenate(h.Points));
 ```
 
-### Line 622
+### Line 637
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 622](../../../../../stdlib/geometry/triangulation.library.plato#L622).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 637](../../../../../stdlib/geometry/triangulation.library.plato#L637).
 
 ```plato
 

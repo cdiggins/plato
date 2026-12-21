@@ -40,9 +40,9 @@ Law_ZeroThicknessRingIsUnsignedCircle(p: Point2D, radius: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1067
+### Line 1072
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1067](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1067).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1072](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1072).
 
 ```plato
 

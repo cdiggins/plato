@@ -37,6 +37,41 @@ Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
     => r.Triangulate.Positions.Count == r.PointPool.Count;
 ```
 
+### Law_CollapsedBoundaryHasNoFaces
+
+[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
+
+```plato
+// A live hole cannot replace an empty or collinear boundary.
+Law_CollapsedBoundaryHasNoFaces(): Boolean {
+    var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
+    var empty = Polygon2D(hole.Points.Take(0));
+    var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
+    var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
+    return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
+        && PolygonWithHoles2D(flat, [hole]).Triangulate.Faces.Count == 0;
+}
+```
+
+### Law_SquareWithSquareHoleHasEightFaces
+
+[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
+
+```plato
+// Two squares joined by a bridge form a ten-corner ring.
+Law_SquareWithSquareHoleHasEightFaces(): Boolean {
+    var boundary = Polygon2D([Point2D(0.0, 0.0), Point2D(4.0, 0.0),
+        Point2D(4.0, 4.0), Point2D(0.0, 4.0)]);
+    var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
+        Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
+    var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
+    var empty = Polygon2D(hole.Points.Take(0));
+    var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
+    return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
+        && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;
+}
+```
+
 ## Used by
 
 - [Mapping Plato to C#](../../../implementation/csharp.md)

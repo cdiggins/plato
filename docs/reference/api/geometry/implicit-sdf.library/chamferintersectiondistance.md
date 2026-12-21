@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ChamferDifferenceIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 214](../../../../../stdlib/tests/implicit-sdf.laws.plato#L214)
+[stdlib/tests/implicit-sdf.laws.plato, line 225](../../../../../stdlib/tests/implicit-sdf.laws.plato#L225)
 
 ```plato
 // Chamfered difference is chamfered intersection against the complement — the

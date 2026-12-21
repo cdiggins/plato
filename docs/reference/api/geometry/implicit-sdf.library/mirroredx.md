@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MirrorXIsIdempotent
 
-[stdlib/tests/implicit-sdf.laws.plato, line 99](../../../../../stdlib/tests/implicit-sdf.laws.plato#L99)
+[stdlib/tests/implicit-sdf.laws.plato, line 109](../../../../../stdlib/tests/implicit-sdf.laws.plato#L109)
 
 ```plato
 // Folding is idempotent: a position already in the +X half-space does not move.
@@ -33,7 +33,7 @@ Law_MirrorXIsIdempotent(p: Point3D): Boolean
 
 ### Law_MirrorXZIsBothFolds
 
-[stdlib/tests/implicit-sdf.laws.plato, line 103](../../../../../stdlib/tests/implicit-sdf.laws.plato#L103)
+[stdlib/tests/implicit-sdf.laws.plato, line 113](../../../../../stdlib/tests/implicit-sdf.laws.plato#L113)
 
 ```plato
 // Folding both axes at once is folding each in turn.

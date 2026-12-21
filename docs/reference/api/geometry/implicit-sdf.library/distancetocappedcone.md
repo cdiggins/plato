@@ -29,13 +29,23 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 // A capped cone with equal radii IS a capped cylinder.
 Law_EqualRadiusCappedConeIsCylinder(p: Point3D, halfHeight: Number, radius: Number): Boolean
-    => DistanceToCappedCone(p, halfHeight, radius, radius)
-        .LawEq(DistanceToCappedCylinder(p, halfHeight, radius));
+    => DistanceToCappedCone(p, halfHeight.Abs, radius.Abs, radius.Abs)
+        .LawEq(DistanceToCappedCylinder(p, halfHeight.Abs, radius.Abs));
+```
+
+### Law_FlatCappedConeIsDisk
+
+[stdlib/tests/implicit-sdf.laws.plato, line 71](../../../../../stdlib/tests/implicit-sdf.laws.plato#L71)
+
+```plato
+Law_FlatCappedConeIsDisk(): Boolean
+    => DistanceToCappedCone(Point3D(1.0, 3.0, 0.0), 0.0, 2.0, 2.0).LawEq(3.0)
+    && DistanceToCappedCone(Point3D(5.0, 4.0, 0.0), 0.0, 2.0, 1.0).LawEq(5.0);
 ```
 
 ### Law_ConeIsDegenerateCappedCone
 
-[stdlib/tests/implicit-sdf.laws.plato, line 75](../../../../../stdlib/tests/implicit-sdf.laws.plato#L75)
+[stdlib/tests/implicit-sdf.laws.plato, line 79](../../../../../stdlib/tests/implicit-sdf.laws.plato#L79)
 
 ```plato
 // A cone with its apex at the origin opening along +Y is the capped cone that
@@ -48,8 +58,8 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
-            height * halfAngle.Sin / halfAngle.Cos,
-            0.0));
+            0.0,
+            height * halfAngle.Sin / halfAngle.Cos));
 ```
 
 ## Used by
@@ -75,6 +85,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: halfHeight and both radii are non-negative.
     // (IQ: sdCappedCone.)
     DistanceToCappedCone(p: Point3D, halfHeight: Number, bottomRadius: Number, topRadius: Number): Number {
+        // At zero height the caps coincide. The larger disk contains both,
+        // and projecting onto the side would divide by zero for equal radii.
+        if (halfHeight == 0.0) {
+            return DistanceToCappedCylinder(p, 0.0, bottomRadius.Max(topRadius));
+        }
         var q = Vector2D(Vector2D(p.X, p.Z).Magnitude, p.Y);
         var rim = Vector2D(topRadius, halfHeight);
         var taper = Vector2D(topRadius - bottomRadius, 2.0 * halfHeight);

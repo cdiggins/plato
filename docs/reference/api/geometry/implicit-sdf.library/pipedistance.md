@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PipeIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 277](../../../../../stdlib/tests/implicit-sdf.laws.plato#L277)
+[stdlib/tests/implicit-sdf.laws.plato, line 288](../../../../../stdlib/tests/implicit-sdf.laws.plato#L288)
 
 ```plato
 // A pipe is radially symmetric in its two guiding surfaces.

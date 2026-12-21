@@ -26,13 +26,13 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 // A capped cone with equal radii IS a capped cylinder.
 Law_EqualRadiusCappedConeIsCylinder(p: Point3D, halfHeight: Number, radius: Number): Boolean
-    => DistanceToCappedCone(p, halfHeight, radius, radius)
-        .LawEq(DistanceToCappedCylinder(p, halfHeight, radius));
+    => DistanceToCappedCone(p, halfHeight.Abs, radius.Abs, radius.Abs)
+        .LawEq(DistanceToCappedCylinder(p, halfHeight.Abs, radius.Abs));
 ```
 
 ### Law_ExtrudedCircleIsCappedCylinder
 
-[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+[stdlib/tests/implicit-sdf.laws.plato, line 99](../../../../../stdlib/tests/implicit-sdf.laws.plato#L99)
 
 ```plato
 // Extruding a circle along Z is a capped cylinder about Z — the same solid the

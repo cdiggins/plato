@@ -29,9 +29,38 @@ Law_ZeroThicknessRingIsUnsignedCircle(p: Point2D, radius: Number): Boolean
     => DistanceToRing(p, radius, 0.0).LawEq(DistanceToCircle(p, radius).Abs);
 ```
 
+### Law_EqualRadiusCappedConeIsCylinder
+
+[stdlib/tests/implicit-sdf.laws.plato, line 67](../../../../../stdlib/tests/implicit-sdf.laws.plato#L67)
+
+```plato
+// A capped cone with equal radii IS a capped cylinder.
+Law_EqualRadiusCappedConeIsCylinder(p: Point3D, halfHeight: Number, radius: Number): Boolean
+    => DistanceToCappedCone(p, halfHeight.Abs, radius.Abs, radius.Abs)
+        .LawEq(DistanceToCappedCylinder(p, halfHeight.Abs, radius.Abs));
+```
+
+### Law_BoxIsBoxSlice
+
+[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+
+```plato
+// A rectangle is the z = 0 slice of the box with the same half-extents in x and
+// y. The slice's own half-extent in z is irrelevant at z = 0 as long as it is
+// not the nearest face, so it is taken larger than the others.
+Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
+    var size = Vector2D(halfExtents.X.Abs, halfExtents.Y.Abs);
+    var depth = size.X.Max(size.Y) + 1.0;
+    return DistanceToBox(p, size)
+        .LawEq(DistanceToBox(
+            Point3D(p.X, p.Y, 0.0),
+            Vector3D(size.X, size.Y, depth)));
+}
+```
+
 ### Law_ZeroDepthGrooveIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 269](../../../../../stdlib/tests/implicit-sdf.laws.plato#L269)
+[stdlib/tests/implicit-sdf.laws.plato, line 280](../../../../../stdlib/tests/implicit-sdf.laws.plato#L280)
 
 ```plato
 // A groove of zero depth removes nothing.
@@ -41,7 +70,7 @@ Law_ZeroDepthGrooveIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
 
 ### Law_ZeroHeightTongueIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 273](../../../../../stdlib/tests/implicit-sdf.laws.plato#L273)
+[stdlib/tests/implicit-sdf.laws.plato, line 284](../../../../../stdlib/tests/implicit-sdf.laws.plato#L284)
 
 ```plato
 // A tongue of zero height adds nothing.
@@ -65,7 +94,7 @@ Law_VonMisesCdfSymmetry(d: VonMisesDistribution, x: Number): Boolean
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 223](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L223)
+[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
@@ -78,7 +107,7 @@ Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
+[stdlib/tests/surfaces-shapes.laws.plato, line 237](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L237)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
@@ -92,7 +121,7 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 
 ### Law_HelicoidCoversItsRadii
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 334](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L334)
+[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
 
 ```plato
 // The helicoid's radial parameter sweeps Radii: the V edges sit at the two ends

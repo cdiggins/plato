@@ -29017,19 +29017,19 @@
           "declaration": "Eval(self: PlacedSdf3D, point: Point3D): Number"
         },
         {
-          "line": 1148,
+          "line": 1153,
           "declaration": "Eval(self: SampledSdf2D, point: Point2D): Number {"
         },
         {
-          "line": 1170,
+          "line": 1175,
           "declaration": "Eval(self: SampledSdf3D, point: Point3D): Number {"
         },
         {
-          "line": 1230,
+          "line": 1235,
           "declaration": "Eval(tree: SdfTree2D, primitives: Array<FunctionSdf2D>, point: Point2D): Number"
         },
         {
-          "line": 1248,
+          "line": 1253,
           "declaration": "Eval(tree: SdfTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number"
         }
       ]
@@ -30132,7 +30132,7 @@
           "declaration": "DistanceToBox(p: Point3D, halfExtents: Vector3D): Number {"
         },
         {
-          "line": 1046,
+          "line": 1051,
           "declaration": "DistanceToBox(p: Point2D, halfExtents: Vector2D): Number {"
         }
       ]
@@ -30151,7 +30151,7 @@
           "declaration": "DistanceToRoundedBox(p: Point3D, halfExtents: Vector3D, radius: Number): Number {"
         },
         {
-          "line": 1055,
+          "line": 1060,
           "declaration": "DistanceToRoundedBox(p: Point2D, halfExtents: Vector2D, radius: Number): Number {"
         }
       ]
@@ -30230,7 +30230,7 @@
           "declaration": "DistanceToCapsule(p: Point3D, a: Point3D, b: Point3D, radius: Number): Number"
         },
         {
-          "line": 1073,
+          "line": 1078,
           "declaration": "DistanceToCapsule(p: Point2D, a: Point2D, b: Point2D, radius: Number): Number"
         }
       ]
@@ -30271,11 +30271,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 945,
+      "line": 950,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoellipsoid",
       "declarations": [
         {
-          "line": 945,
+          "line": 950,
           "declaration": "DistanceToEllipsoid(p: Point3D, radii: Vector3D): Number {"
         }
       ]
@@ -30286,11 +30286,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 959,
+      "line": 964,
       "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetotriangle",
       "declarations": [
         {
-          "line": 959,
+          "line": 964,
           "declaration": "UnsignedDistanceToTriangle(p: Point3D, a: Point3D, b: Point3D, c: Point3D): Number {"
         }
       ]
@@ -30301,11 +30301,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 998,
+      "line": 1003,
       "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetoquad",
       "declarations": [
         {
-          "line": 998,
+          "line": 1003,
           "declaration": "UnsignedDistanceToQuad(p: Point3D, a: Point3D, b: Point3D, c: Point3D, d: Point3D): Number {"
         }
       ]
@@ -30316,11 +30316,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1025,
+      "line": 1030,
       "page": "docs/reference/api/geometry/implicit-sdf.library/edgeoffset",
       "declarations": [
         {
-          "line": 1025,
+          "line": 1030,
           "declaration": "EdgeOffset(edge: Vector3D, toQuery: Vector3D): Vector3D"
         }
       ]
@@ -30331,11 +30331,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1032,
+      "line": 1037,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocircle",
       "declarations": [
         {
-          "line": 1032,
+          "line": 1037,
           "declaration": "DistanceToCircle(p: Point2D, radius: Number): Number"
         }
       ]
@@ -30346,11 +30346,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1067,
+      "line": 1072,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoring",
       "declarations": [
         {
-          "line": 1067,
+          "line": 1072,
           "declaration": "DistanceToRing(p: Point2D, radius: Number, thickness: Number): Number"
         }
       ]
@@ -30361,11 +30361,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1078,
+      "line": 1083,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoline",
       "declarations": [
         {
-          "line": 1078,
+          "line": 1083,
           "declaration": "DistanceToLine(p: Point2D, normal: Vector2D, offset: Number): Number"
         }
       ]
@@ -30376,11 +30376,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1085,
+      "line": 1090,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetotriangle",
       "declarations": [
         {
-          "line": 1085,
+          "line": 1090,
           "declaration": "DistanceToTriangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D): Number {"
         }
       ]
@@ -30391,11 +30391,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1107,
+      "line": 1112,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoquad",
       "declarations": [
         {
-          "line": 1107,
+          "line": 1112,
           "declaration": "DistanceToQuad(p: Point2D, a: Point2D, b: Point2D, c: Point2D, d: Point2D): Number {"
         }
       ]
@@ -30406,11 +30406,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1124,
+      "line": 1129,
       "page": "docs/reference/api/geometry/implicit-sdf.library/latticecoordinate",
       "declarations": [
         {
-          "line": 1124,
+          "line": 1129,
           "declaration": "LatticeCoordinate(coordinate: Number, low: Number, high: Number, count: Integer): Number"
         }
       ]
@@ -30421,11 +30421,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1143,
+      "line": 1148,
       "page": "docs/reference/api/geometry/implicit-sdf.library/latticecellindex",
       "declarations": [
         {
-          "line": 1143,
+          "line": 1148,
           "declaration": "LatticeCellIndex(latticeCoordinate: Number, count: Integer): Integer"
         }
       ]
@@ -30436,11 +30436,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1162,
+      "line": 1167,
       "page": "docs/reference/api/geometry/implicit-sdf.library/layerbilinear",
       "declarations": [
         {
-          "line": 1162,
+          "line": 1167,
           "declaration": "LayerBilinear(self: SampledSdf3D, column: Integer, row: Integer, layer: Integer, fu: Number, fv: Number): Number {"
         }
       ]
@@ -30451,11 +30451,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1186,
+      "line": 1191,
       "page": "docs/reference/api/geometry/implicit-sdf.library/apply",
       "declarations": [
         {
-          "line": 1186,
+          "line": 1191,
           "declaration": "Apply(combine: SdfCombine, a: Number, b: Number): Number =>"
         }
       ]
@@ -30466,15 +30466,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1215,
+      "line": 1220,
       "page": "docs/reference/api/geometry/implicit-sdf.library/evalnode",
       "declarations": [
         {
-          "line": 1215,
+          "line": 1220,
           "declaration": "EvalNode(node: SdfNode2D, tree: SdfTree2D, primitives: Array<FunctionSdf2D>, point: Point2D): Number =>"
         },
         {
-          "line": 1234,
+          "line": 1239,
           "declaration": "EvalNode(node: SdfNode3D, tree: SdfTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number =>"
         }
       ]
@@ -30485,15 +30485,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1226,
+      "line": 1231,
       "page": "docs/reference/api/geometry/implicit-sdf.library/evalnodeat",
       "declarations": [
         {
-          "line": 1226,
+          "line": 1231,
           "declaration": "EvalNodeAt(tree: SdfTree2D, index: SdfNodeIndex, primitives: Array<FunctionSdf2D>, point: Point2D): Number"
         },
         {
-          "line": 1244,
+          "line": 1249,
           "declaration": "EvalNodeAt(tree: SdfTree3D, index: SdfNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number"
         }
       ]
@@ -48689,95 +48689,95 @@
           "declaration": "Eval(s: Catenoid, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 101,
+          "line": 102,
           "declaration": "Eval(s: Helicoid, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 114,
+          "line": 115,
           "declaration": "Eval(s: Pseudosphere, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 125,
+          "line": 126,
           "declaration": "Eval(s: Superellipsoid, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 152,
+          "line": 156,
           "declaration": "Eval(s: Supertoroid, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 166,
+          "line": 170,
           "declaration": "Eval(s: Superformula3D, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 185,
+          "line": 193,
           "declaration": "Eval(s: DupinCyclide, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 208,
+          "line": 216,
           "declaration": "Eval(s: SeashellSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 223,
+          "line": 231,
           "declaration": "Eval(s: SphericalHarmonicSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 242,
+          "line": 250,
           "declaration": "Eval(s: KleinBottle, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 271,
+          "line": 279,
           "declaration": "Eval(s: RomanSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 280,
+          "line": 288,
           "declaration": "Eval(s: CrossCap, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 293,
+          "line": 301,
           "declaration": "Eval(s: BoySurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 312,
+          "line": 320,
           "declaration": "Eval(s: WhitneyUmbrella, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 326,
+          "line": 334,
           "declaration": "Eval(s: BohemianDome, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 339,
+          "line": 347,
           "declaration": "Eval(s: PluckerConoid, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 354,
+          "line": 362,
           "declaration": "Eval(s: EnneperSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 379,
+          "line": 387,
           "declaration": "Eval(s: ScherkSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 390,
+          "line": 398,
           "declaration": "Eval(s: HennebergSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 405,
+          "line": 413,
           "declaration": "Eval(s: CatalanSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 418,
+          "line": 426,
           "declaration": "Eval(s: MonkeySaddle, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 429,
+          "line": 437,
           "declaration": "Eval(s: DiniSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 448,
+          "line": 456,
           "declaration": "Eval(s: KuenSurface, uv: UvCoordinate): Point3D {"
         },
         {
-          "line": 462,
+          "line": 470,
           "declaration": "Eval(s: BreatherSurface, uv: UvCoordinate): Point3D {"
         }
       ]
@@ -48804,99 +48804,99 @@
           "declaration": "ClosedU(s: HyperboloidOfTwoSheets): Boolean => true;"
         },
         {
-          "line": 99,
+          "line": 100,
           "declaration": "ClosedU(s: Catenoid): Boolean => true;"
         },
         {
-          "line": 111,
+          "line": 112,
           "declaration": "ClosedU(s: Helicoid): Boolean => false;"
         },
         {
-          "line": 123,
+          "line": 124,
           "declaration": "ClosedU(s: Pseudosphere): Boolean => true;"
         },
         {
-          "line": 149,
+          "line": 153,
           "declaration": "ClosedU(s: Superellipsoid): Boolean => true;"
         },
         {
-          "line": 164,
+          "line": 168,
           "declaration": "ClosedU(s: Supertoroid): Boolean => true;"
         },
         {
-          "line": 178,
+          "line": 186,
           "declaration": "ClosedU(s: Superformula3D): Boolean => false;"
         },
         {
-          "line": 206,
+          "line": 214,
           "declaration": "ClosedU(s: DupinCyclide): Boolean => true;"
         },
         {
-          "line": 221,
+          "line": 229,
           "declaration": "ClosedU(s: SeashellSurface): Boolean => true;"
         },
         {
-          "line": 237,
+          "line": 245,
           "declaration": "ClosedU(s: SphericalHarmonicSurface): Boolean => false;"
         },
         {
-          "line": 267,
+          "line": 275,
           "declaration": "ClosedU(s: KleinBottle): Boolean => true;"
         },
         {
-          "line": 278,
+          "line": 286,
           "declaration": "ClosedU(s: RomanSurface): Boolean => true;"
         },
         {
-          "line": 291,
+          "line": 299,
           "declaration": "ClosedU(s: CrossCap): Boolean => true;"
         },
         {
-          "line": 306,
+          "line": 314,
           "declaration": "ClosedU(s: BoySurface): Boolean => false;"
         },
         {
-          "line": 324,
+          "line": 332,
           "declaration": "ClosedU(s: WhitneyUmbrella): Boolean => false;"
         },
         {
-          "line": 337,
+          "line": 345,
           "declaration": "ClosedU(s: BohemianDome): Boolean => true;"
         },
         {
-          "line": 350,
+          "line": 358,
           "declaration": "ClosedU(s: PluckerConoid): Boolean => true;"
         },
         {
-          "line": 377,
+          "line": 385,
           "declaration": "ClosedU(s: EnneperSurface): Boolean => false;"
         },
         {
-          "line": 388,
+          "line": 396,
           "declaration": "ClosedU(s: ScherkSurface): Boolean => false;"
         },
         {
-          "line": 403,
+          "line": 411,
           "declaration": "ClosedU(s: HennebergSurface): Boolean => false;"
         },
         {
-          "line": 416,
+          "line": 424,
           "declaration": "ClosedU(s: CatalanSurface): Boolean => false;"
         },
         {
-          "line": 427,
+          "line": 435,
           "declaration": "ClosedU(s: MonkeySaddle): Boolean => false;"
         },
         {
-          "line": 444,
+          "line": 452,
           "declaration": "ClosedU(s: DiniSurface): Boolean => false;"
         },
         {
-          "line": 460,
+          "line": 468,
           "declaration": "ClosedU(s: KuenSurface): Boolean => false;"
         },
         {
-          "line": 480,
+          "line": 488,
           "declaration": "ClosedU(s: BreatherSurface): Boolean => false;"
         }
       ]
@@ -48923,99 +48923,99 @@
           "declaration": "ClosedV(s: HyperboloidOfTwoSheets): Boolean => false;"
         },
         {
-          "line": 100,
+          "line": 101,
           "declaration": "ClosedV(s: Catenoid): Boolean => false;"
         },
         {
-          "line": 113,
+          "line": 114,
           "declaration": "ClosedV(s: Helicoid): Boolean => false;"
         },
         {
-          "line": 124,
+          "line": 125,
           "declaration": "ClosedV(s: Pseudosphere): Boolean => false;"
         },
         {
-          "line": 151,
+          "line": 155,
           "declaration": "ClosedV(s: Superellipsoid): Boolean => false;"
         },
         {
-          "line": 165,
+          "line": 169,
           "declaration": "ClosedV(s: Supertoroid): Boolean => true;"
         },
         {
-          "line": 184,
+          "line": 192,
           "declaration": "ClosedV(s: Superformula3D): Boolean => false;"
         },
         {
-          "line": 207,
+          "line": 215,
           "declaration": "ClosedV(s: DupinCyclide): Boolean => true;"
         },
         {
-          "line": 222,
+          "line": 230,
           "declaration": "ClosedV(s: SeashellSurface): Boolean => false;"
         },
         {
-          "line": 241,
+          "line": 249,
           "declaration": "ClosedV(s: SphericalHarmonicSurface): Boolean => false;"
         },
         {
-          "line": 270,
+          "line": 278,
           "declaration": "ClosedV(s: KleinBottle): Boolean => true;"
         },
         {
-          "line": 279,
+          "line": 287,
           "declaration": "ClosedV(s: RomanSurface): Boolean => false;"
         },
         {
-          "line": 292,
+          "line": 300,
           "declaration": "ClosedV(s: CrossCap): Boolean => false;"
         },
         {
-          "line": 311,
+          "line": 319,
           "declaration": "ClosedV(s: BoySurface): Boolean => true;"
         },
         {
-          "line": 325,
+          "line": 333,
           "declaration": "ClosedV(s: WhitneyUmbrella): Boolean => false;"
         },
         {
-          "line": 338,
+          "line": 346,
           "declaration": "ClosedV(s: BohemianDome): Boolean => true;"
         },
         {
-          "line": 353,
+          "line": 361,
           "declaration": "ClosedV(s: PluckerConoid): Boolean => false;"
         },
         {
-          "line": 378,
+          "line": 386,
           "declaration": "ClosedV(s: EnneperSurface): Boolean => false;"
         },
         {
-          "line": 389,
+          "line": 397,
           "declaration": "ClosedV(s: ScherkSurface): Boolean => false;"
         },
         {
-          "line": 404,
+          "line": 412,
           "declaration": "ClosedV(s: HennebergSurface): Boolean => false;"
         },
         {
-          "line": 417,
+          "line": 425,
           "declaration": "ClosedV(s: CatalanSurface): Boolean => false;"
         },
         {
-          "line": 428,
+          "line": 436,
           "declaration": "ClosedV(s: MonkeySaddle): Boolean => false;"
         },
         {
-          "line": 447,
+          "line": 455,
           "declaration": "ClosedV(s: DiniSurface): Boolean => false;"
         },
         {
-          "line": 461,
+          "line": 469,
           "declaration": "ClosedV(s: KuenSurface): Boolean => false;"
         },
         {
-          "line": 481,
+          "line": 489,
           "declaration": "ClosedV(s: BreatherSurface): Boolean => false;"
         }
       ]
@@ -51094,11 +51094,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 74,
+      "line": 76,
       "page": "docs/reference/api/geometry/triangulation.library/holesbefore",
       "declarations": [
         {
-          "line": 74,
+          "line": 76,
           "declaration": "HolesBefore(points: Array<Point2D>, holeStarts: Array<Integer>, h: Integer): Integer"
         }
       ]
@@ -51109,11 +51109,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 84,
+      "line": 93,
       "page": "docs/reference/api/geometry/triangulation.library/holeslefttoright",
       "declarations": [
         {
-          "line": 84,
+          "line": 93,
           "declaration": "HolesLeftToRight(points: Array<Point2D>, holeStarts: Array<Integer>): Array<Integer>"
         }
       ]
@@ -51124,11 +51124,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 92,
+      "line": 101,
       "page": "docs/reference/api/geometry/triangulation.library/withprev",
       "declarations": [
         {
-          "line": 92,
+          "line": 101,
           "declaration": "WithPrev(n: EarClipNode, prev: Integer): EarClipNode"
         }
       ]
@@ -51139,11 +51139,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 114,
+      "line": 123,
       "page": "docs/reference/api/geometry/triangulation.library/withnext",
       "declarations": [
         {
-          "line": 114,
+          "line": 123,
           "declaration": "WithNext(n: EarClipNode, next: Integer): EarClipNode"
         }
       ]
@@ -51154,11 +51154,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 118,
+      "line": 127,
       "page": "docs/reference/api/geometry/triangulation.library/removed",
       "declarations": [
         {
-          "line": 118,
+          "line": 127,
           "declaration": "Removed(n: EarClipNode): EarClipNode"
         }
       ]
@@ -51169,11 +51169,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 123,
+      "line": 132,
       "page": "docs/reference/api/geometry/triangulation.library/nodepoint",
       "declarations": [
         {
-          "line": 123,
+          "line": 132,
           "declaration": "NodePoint(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer): Point2D"
         }
       ]
@@ -51184,11 +51184,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 127,
+      "line": 136,
       "page": "docs/reference/api/geometry/triangulation.library/cornerturn",
       "declarations": [
         {
-          "line": 127,
+          "line": 136,
           "declaration": "CornerTurn(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer): Number"
         }
       ]
@@ -51199,11 +51199,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 136,
+      "line": 145,
       "page": "docs/reference/api/geometry/triangulation.library/blocksear",
       "declarations": [
         {
-          "line": 136,
+          "line": 145,
           "declaration": "BlocksEar(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer,"
         }
       ]
@@ -51214,11 +51214,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 149,
+      "line": 158,
       "page": "docs/reference/api/geometry/triangulation.library/locallyinside",
       "declarations": [
         {
-          "line": 149,
+          "line": 158,
           "declaration": "LocallyInside(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51229,11 +51229,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 166,
+      "line": 175,
       "page": "docs/reference/api/geometry/triangulation.library/firstliveslot",
       "declarations": [
         {
-          "line": 166,
+          "line": 175,
           "declaration": "FirstLiveSlot(start: Integer, nodes: Buffer<EarClipNode>, end: Integer): Integer"
         }
       ]
@@ -51244,11 +51244,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 181,
+      "line": 190,
       "page": "docs/reference/api/geometry/triangulation.library/ringlength",
       "declarations": [
         {
-          "line": 181,
+          "line": 190,
           "declaration": "RingLength(head: Integer, nodes: Buffer<EarClipNode>): Integer"
         }
       ]
@@ -51259,11 +51259,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 194,
+      "line": 203,
       "page": "docs/reference/api/geometry/triangulation.library/leftmostslot",
       "declarations": [
         {
-          "line": 194,
+          "line": 203,
           "declaration": "LeftmostSlot(points: Array<Point2D>, nodes: Buffer<EarClipNode>, head: Integer): Integer"
         }
       ]
@@ -51274,11 +51274,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 210,
+      "line": 219,
       "page": "docs/reference/api/geometry/triangulation.library/ringslot",
       "declarations": [
         {
-          "line": 210,
+          "line": 219,
           "declaration": "RingSlot(start: Integer, count: Integer, forward: Boolean, i: Integer): Integer"
         }
       ]
@@ -51289,11 +51289,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 219,
+      "line": 228,
       "page": "docs/reference/api/geometry/triangulation.library/linkring",
       "declarations": [
         {
-          "line": 219,
+          "line": 228,
           "declaration": "LinkRing(start: Integer, nodes: Buffer<EarClipNode>, count: Integer,"
         }
       ]
@@ -51304,11 +51304,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 237,
+      "line": 246,
       "page": "docs/reference/api/geometry/triangulation.library/unlink",
       "declarations": [
         {
-          "line": 237,
+          "line": 246,
           "declaration": "Unlink(slot: Integer, nodes: Buffer<EarClipNode>): Buffer<EarClipNode>"
         }
       ]
@@ -51319,11 +51319,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 246,
+      "line": 255,
       "page": "docs/reference/api/geometry/triangulation.library/isflatcorner",
       "declarations": [
         {
-          "line": 246,
+          "line": 255,
           "declaration": "IsFlatCorner(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer): Boolean"
         }
       ]
@@ -51334,11 +51334,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 254,
+      "line": 263,
       "page": "docs/reference/api/geometry/triangulation.library/filterring",
       "declarations": [
         {
-          "line": 254,
+          "line": 263,
           "declaration": "FilterRing(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51349,11 +51349,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 287,
+      "line": 296,
       "page": "docs/reference/api/geometry/triangulation.library/leftwardhit",
       "declarations": [
         {
-          "line": 287,
+          "line": 296,
           "declaration": "LeftwardHit(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51364,11 +51364,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 315,
+      "line": 324,
       "page": "docs/reference/api/geometry/triangulation.library/visibleslot",
       "declarations": [
         {
-          "line": 315,
+          "line": 324,
           "declaration": "VisibleSlot(points: Array<Point2D>, nodes: Buffer<EarClipNode>, head: Integer,"
         }
       ]
@@ -51379,11 +51379,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 352,
+      "line": 361,
       "page": "docs/reference/api/geometry/triangulation.library/bridgeslot",
       "declarations": [
         {
-          "line": 352,
+          "line": 361,
           "declaration": "BridgeSlot(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51394,11 +51394,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 379,
+      "line": 388,
       "page": "docs/reference/api/geometry/triangulation.library/bridge",
       "declarations": [
         {
-          "line": 379,
+          "line": 388,
           "declaration": "Bridge(bridgeSlot: Integer, nodes: Buffer<EarClipNode>, holeSlot: Integer,"
         }
       ]
@@ -51409,11 +51409,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 399,
+      "line": 408,
       "page": "docs/reference/api/geometry/triangulation.library/bridgeholes",
       "declarations": [
         {
-          "line": 399,
+          "line": 408,
           "declaration": "BridgeHoles(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51424,11 +51424,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 430,
+      "line": 439,
       "page": "docs/reference/api/geometry/triangulation.library/hasnoblocker",
       "declarations": [
         {
-          "line": 430,
+          "line": 439,
           "declaration": "HasNoBlocker(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer): Boolean"
         }
       ]
@@ -51439,11 +51439,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 470,
+      "line": 479,
       "page": "docs/reference/api/geometry/triangulation.library/isear",
       "declarations": [
         {
-          "line": 470,
+          "line": 479,
           "declaration": "IsEar(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer): Boolean"
         }
       ]
@@ -51454,11 +51454,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 475,
+      "line": 484,
       "page": "docs/reference/api/geometry/triangulation.library/findear",
       "declarations": [
         {
-          "line": 475,
+          "line": 484,
           "declaration": "FindEar(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51469,11 +51469,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 504,
+      "line": 513,
       "page": "docs/reference/api/geometry/triangulation.library/cornerface",
       "declarations": [
         {
-          "line": 504,
+          "line": 513,
           "declaration": "CornerFace(slot: Integer, nodes: Buffer<EarClipNode>): TriangleFace"
         }
       ]
@@ -51484,11 +51484,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 509,
+      "line": 518,
       "page": "docs/reference/api/geometry/triangulation.library/clipears",
       "declarations": [
         {
-          "line": 509,
+          "line": 518,
           "declaration": "ClipEars(points: Array<Point2D>, nodes: Buffer<EarClipNode>,"
         }
       ]
@@ -51499,11 +51499,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 550,
+      "line": 559,
       "page": "docs/reference/api/geometry/triangulation.library/triangulaterings",
       "declarations": [
         {
-          "line": 550,
+          "line": 559,
           "declaration": "TriangulateRings(points: Array<Point2D>, holeStarts: Array<Integer>): Array<TriangleFace>"
         }
       ]
@@ -51514,23 +51514,23 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 573,
+      "line": 588,
       "page": "docs/reference/api/geometry/triangulation.library/triangulate",
       "declarations": [
         {
-          "line": 573,
+          "line": 588,
           "declaration": "Triangulate(p: Polygon2D): TriangleMesh2D"
         },
         {
-          "line": 583,
+          "line": 598,
           "declaration": "Triangulate(p: ConvexPolygon2D): TriangleMesh2D"
         },
         {
-          "line": 600,
+          "line": 615,
           "declaration": "Triangulate(r: PolygonWithHoles2D): TriangleMesh2D"
         },
         {
-          "line": 637,
+          "line": 652,
           "declaration": "Triangulate(s: PolygonSet2D): TriangleMesh2D"
         }
       ]
@@ -51541,15 +51541,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 590,
+      "line": 605,
       "page": "docs/reference/api/geometry/triangulation.library/pointpool",
       "declarations": [
         {
-          "line": 590,
+          "line": 605,
           "declaration": "PointPool(r: PolygonWithHoles2D): Array<Point2D>"
         },
         {
-          "line": 622,
+          "line": 637,
           "declaration": "PointPool(s: PolygonSet2D): Array<Point2D>"
         }
       ]
@@ -51560,11 +51560,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 595,
+      "line": 610,
       "page": "docs/reference/api/geometry/triangulation.library/holestarts",
       "declarations": [
         {
-          "line": 595,
+          "line": 610,
           "declaration": "HoleStarts(r: PolygonWithHoles2D): Array<Integer>"
         }
       ]
@@ -51575,11 +51575,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 605,
+      "line": 620,
       "page": "docs/reference/api/geometry/triangulation.library/nofaces",
       "declarations": [
         {
-          "line": 605,
+          "line": 620,
           "declaration": "NoFaces(_: TriangleFace): Array<TriangleFace>"
         }
       ]
@@ -51590,11 +51590,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 618,
+      "line": 633,
       "page": "docs/reference/api/geometry/triangulation.library/nopoints",
       "declarations": [
         {
-          "line": 618,
+          "line": 633,
           "declaration": "NoPoints(_: Point2D): Array<Point2D>"
         }
       ]
@@ -51605,11 +51605,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 626,
+      "line": 641,
       "page": "docs/reference/api/geometry/triangulation.library/componentstart",
       "declarations": [
         {
-          "line": 626,
+          "line": 641,
           "declaration": "ComponentStart(s: PolygonSet2D, k: Integer): Integer"
         }
       ]
@@ -51620,11 +51620,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 630,
+      "line": 645,
       "page": "docs/reference/api/geometry/triangulation.library/shiftedfaces",
       "declarations": [
         {
-          "line": 630,
+          "line": 645,
           "declaration": "ShiftedFaces(faces: Array<TriangleFace>, offset: Integer): Array<TriangleFace>"
         }
       ]
@@ -51635,11 +51635,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 644,
+      "line": 659,
       "page": "docs/reference/api/geometry/triangulation.library/planarprojection",
       "declarations": [
         {
-          "line": 644,
+          "line": 659,
           "declaration": "PlanarProjection(p: Polygon3D): Array<Point2D>"
         }
       ]
@@ -51650,11 +51650,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/triangulation.library.plato",
-      "line": 667,
+      "line": 682,
       "page": "docs/reference/api/geometry/triangulation.library/totrianglemesh",
       "declarations": [
         {
-          "line": 667,
+          "line": 682,
           "declaration": "ToTriangleMesh(p: Polygon3D): TriangleMesh3D"
         }
       ]

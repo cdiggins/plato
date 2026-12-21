@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ExclusiveOrIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 172](../../../../../stdlib/tests/implicit-sdf.laws.plato#L172)
+[stdlib/tests/implicit-sdf.laws.plato, line 183](../../../../../stdlib/tests/implicit-sdf.laws.plato#L183)
 
 ```plato
 // Exclusive-or is symmetric in its operands.
