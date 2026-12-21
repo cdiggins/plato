@@ -1,0 +1,4 @@
+library Lookup {
+    ElementOr(xs: Array<$T>, index: Integer, fallback: $T): $T
+        => index >= 0 && index < xs.Count ? xs[index] : fallback;
+}

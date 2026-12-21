@@ -15,6 +15,6 @@ links: []
 
 ## Done means
 
-- [ ] Check integration and incremental edits against a whole compile.
+- [x] Check integration and incremental edits against a whole compile.
 - [ ] Build and validate fresh STEP meshes and record any candidate incompatibilities.
-- [ ] Provide machine-readable developer exercises and test failure detection.
+- [x] Provide machine-readable developer exercises and test failure detection.

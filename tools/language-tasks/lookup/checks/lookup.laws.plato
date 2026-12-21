@@ -1,0 +1,17 @@
+library LookupChecks {
+    Law_LookupInRange(): Boolean
+        => [7, 2, 11].ElementOr(0, 8) == 7 && [7, 2, 11].ElementOr(2, 8) == 11;
+
+    Law_LookupOutside(): Boolean
+        => [7, 2].ElementOr(-1, 42) == 42 && [7, 2].ElementOr(2, 31) == 31;
+
+    Law_LookupEmpty(): Boolean
+        => [7].Take(0).ElementOr(0, -9) == -9;
+
+    Law_LookupPoints(): Boolean {
+        var points = [new Point2D(1.0, 2.0), new Point2D(4.0, 5.0)];
+        var fallback = new Point2D(-1.0, -2.0);
+        return points.ElementOr(1, fallback).Y == 5.0
+            && points.ElementOr(3, fallback).X == -1.0;
+    }
+}
