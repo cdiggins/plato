@@ -33,6 +33,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
+| [plato-604](issues/plato-604.md) | Build a self-parsing Plato syntax front end and compatibility tests | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-605](issues/plato-605.md) | Bind, interpret and emit integer programs in Plato independently of the parser | feature | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
@@ -79,7 +80,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-456](issues/plato-456.md) | C# writer does not generate IIndexable functions for Array receivers | bug | ? | ? | ? | plato | ready |  |
 | [plato-457](issues/plato-457.md) | C# writer does not escape C# keywords used as Plato names | bug | ? | ? | ? | plato | ready |  |
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
-| [plato-604](issues/plato-604.md) | Build a self-parsing Plato syntax front end and compatibility tests | feature | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-603](issues/compiler-603.md) | TypeScript integer division loses grouping around conditional operands | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-606](issues/compiler-606.md) | Sum constructor named Subtract hijacks integer arithmetic in interpreter | bug | p1 | ? | ? | compiler | idea |  |
@@ -147,6 +147,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-587](issues/compiler-587.md) | Repair legacy standard library compilation for portable C++ and CUDA | bug | ? | M | ? | compiler | idea |  |
 | [compiler-600](issues/compiler-600.md) | C++ CPU reports FromIntegers as skipped although the byte prelude supplies it | bug | ? | S | ? | compiler | idea |  |
 | [compiler-607](issues/compiler-607.md) | Matching a sum returned by indexed access can fail without a typed helper | bug | ? | ? | ? | compiler | idea |  |
+| [compiler-608](issues/compiler-608.md) | Investigate missing semicolons when CSharpProgram builds foundation without loop lowering | bug | ? | ? | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |

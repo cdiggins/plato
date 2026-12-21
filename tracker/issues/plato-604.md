@@ -2,7 +2,7 @@
 id: plato-604
 title: Build a self-parsing Plato syntax front end and compatibility tests
 type: feature
-status: ready
+status: in-progress
 priority: "?"
 effort: "?"
 risk: "?"
