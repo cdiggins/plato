@@ -1,0 +1,7 @@
+library Example
+{
+    Main(): Integer => Factorial(10);
+    Factorial(n: Integer): Integer => IsBase(n) ? 1 : n * Factorial(n - 1);
+    IsBase(n: Integer): Boolean => n <= 1;
+    Choose(flag: Boolean): Integer => flag ? 2 + 3 * 4 : -1;
+}

@@ -1,9 +1,10 @@
-# An integer compiler written in Plato
+# A compiler for Integer and Boolean functions written in Plato
 
-[Factorial](integration/factorial.plato) builds a named program, binds it and checks its
-result against an ordinary Plato function. A separate entry point emits standalone C++17.
-The [parser experiment](../../docs/design/plato-parser.md) can supply the named program
-later. This experiment leaves the shipping CLI unchanged.
+The [file compiler](pipeline/main.cpp) reads a UTF-8 file, calls the Plato
+[compiler pipeline](pipeline/compile.library.plato) and writes standalone C++17
+to standard output. The existing CLI builds this experiment. The [sample
+library](examples/factorial.plato) exercises forward calls, recursion, arithmetic
+precedence and a Boolean predicate.
 
 ## Run the example
 
@@ -15,6 +16,8 @@ script looks for `c++`.
 ```sh
 python experiments/plato-core/check.py
 python experiments/plato-core/check.py --native-host
+python experiments/plato-core/check.py --save-compiler corec.exe
+./corec.exe experiments/plato-core/examples/factorial.plato
 ```
 
 The first command compares the existing interpreter and generated C# on each
@@ -23,19 +26,30 @@ compiles it with [a test main](integration/check.cpp) and checks the entry
 point, base cases, recursion and signed overflow. This small fixture uses
 the CLI's quoted string display and assumes the emitted text contains no quotes.
 
-The optional native host also builds the binder, interpreter and emitter with
-the existing CPU writer. It runs the integration law and checks that both
-hosts emit the same source after newline normalization. Pass `--cli PATH` to
-use a separate Release build of the matching compiler.
+The optional native check builds the compiler with the existing CPU writer.
+It passes the sample file through the new executable, compiles the result with
+[a caller](integration/parsed-check.cpp), and checks diagnostics after a UTF-8
+comment. It also checks that the native and interpreted emitters produce the
+same source for the [hand-built fixture](integration/factorial.plato) after
+newline normalization. Use `--save-compiler PATH` to run these checks and
+retain the executable. Pass `--cli PATH` to use a separate matching CLI build.
+
+For other files, redirect standard output to a C++ file. Functions are named
+`CoreFn0`, `CoreFn1` and so on in declaration order. Supply your own C++ entry
+point. On a compilation error the host prints the first diagnostic to standard
+error with a zero-based half-open byte range, emits no code and exits with
+status 1. Usage and file errors return 2.
 
 ## Module boundaries
 
-Each stage can run with `stdlib/foundation`, [ir](ir/core.plato) and its own
-tests. Only the integration fixture imports all stages together.
+The binder, evaluator and emitter can each run with `stdlib/foundation`,
+[ir](ir/core.plato) and their own tests. Only the adapter reads syntax nodes.
+The evaluator and emitter have no dependency on each other.
 
 | Folder | Input and result | Responsibility |
 |---|---|---|
-| [bind](bind/binding.library.plato) | `CoreSource` to `Result<CoreProgram, CoreDiagnostic>` | Collect declarations before resolving calls. Check names, arity, roots and child positions. |
+| [adapter](adapter/adapter.library.plato) | `SyntaxTree` to `Result<CoreInput, SyntaxProblem>` | Translate the [parser's](../plato-parser/README.md) postorder nodes and preserve token locations. |
+| [bind](bind/binding.library.plato) | `CoreSource` to `Result<CoreProgram, CoreDiagnostic>` | Collect signatures before resolving calls. Check references and [infer expression types](bind/typing.library.plato). |
 | [eval](eval/evaluation.library.plato) | Validated program, entry, argument and call depth to an integer or error | Evaluate the selected branch and report missing entries or exhausted depth. |
 | [cpp](cpp/core-cpp.library.plato) | Validated program to C++ source | Emit prototypes and local lambdas. Derive names from numeric IDs. |
 
@@ -45,19 +59,24 @@ For example, exercise just the binder with this command.
 dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation experiments/plato-core/ir experiments/plato-core/bind experiments/plato-core/bind/tests --laws --filter=Law_CoreBind --differential
 ```
 
-## Connecting a parser
+## Supported source
 
-Lower the supported syntax into [named declarations](bind/source.plato). Keep a
-parallel span table keyed by declaration and node position for diagnostics.
+Write a single library with expression-bodied functions, each with zero or
+one parameter and explicit `Integer` or `Boolean` types. Use signed decimal
+32-bit literals, Boolean literals, grouping, direct calls, `+`, `-`, `*`,
+`<=` and `condition ? yes : no`. Unary minus applies to decimal literals.
+Only the selected branch runs. Both arms must have the same type.
+
+The adapter builds [named declarations](bind/source.plato) and a separate
+span table keyed by declaration and node position for diagnostics.
 A diagnostic at node `-1` applies to the declaration. An empty parameter name
 means no argument. The binder uses case-sensitive linear lookup for small programs.
 It returns the first problem, including in unreachable nodes.
 
-The signed 32-bit subset supports literals, a single parameter, subtraction,
-multiplication, calls and a conditional with an embedded less-than-or-equal test.
-Reject other syntax and out-of-range literals in the adapter. Every expression
-has integer type by construction. General type inference and overloading remain
-outside this subset.
+Use the `cpu64i32` profile for matching signed 32-bit arithmetic. Boolean
+function boundaries use C++ `bool`. The evaluator represents false and true
+as 0 and 1. Overloading, local statements and generic functions are outside
+this subset.
 
 Function IDs follow declaration order. Child expressions precede parents in
 each function's local table. Both consumers rely on these invariants. Both

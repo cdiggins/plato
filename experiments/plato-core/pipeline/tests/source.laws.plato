@@ -1,0 +1,29 @@
+library CoreSourceLaws
+{
+    Law_CoreSourceRecursive(): Boolean
+    {
+        var text = "library F { Run(): Integer => Product(10); Product(n: Integer): Integer => n <= 1 ? 1 : n * Product(n - 1); }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 11).ValueOr(0) == 3628800;
+        };
+    }
+
+    Law_CoreSourceTyped(): Boolean
+    {
+        var text = "library F { Run(): Integer => Choose(1 <= 2); Choose(b: Boolean): Integer => b ? 2 + 3 * 4 : -1; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == 14
+                && CoreEvaluate(program, CoreFunctionId(1), 0, 1).ValueOr(0) == -1;
+        };
+    }
+
+    Law_CoreSourceRejectsBadCall(): Boolean
+    {
+        var text = "library F { Run(): Integer => Id(true); Id(n: Integer): Integer => n; }";
+        var problem = CoreCompile(text.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0));
+        return problem.Start == 30 && problem.End == 32 && problem.Found == "Id"
+            && problem.Expected == "argument matching the parameter type";
+    }
+}

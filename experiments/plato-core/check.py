@@ -11,11 +11,13 @@ ROOT = HERE.parents[1]
 CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
 
 
-MODULES = [HERE / name for name in ("ir", "bind", "eval", "cpp", "integration")]
+MODULES = [HERE.parent / "plato-parser"] + [
+    HERE / name for name in ("ir", "bind", "eval", "cpp", "adapter", "pipeline", "integration")
+]
 
 
 def emit_example(cli):
-    folders = MODULES + [HERE / stage / "tests" for stage in ("bind", "eval", "cpp")]
+    folders = MODULES + [module / "tests" for module in MODULES if (module / "tests").is_dir()]
     run = subprocess.run([
         "dotnet", cli, "run", ROOT / "stdlib/foundation", *folders,
         "--profile=cpu64i32", "--laws", "--filter=Law_Core", "--differential",
@@ -45,25 +47,51 @@ def compile_cpp(folder, name, sources):
     return exe
 
 
-def emit_from_native_host(cli, folder):
+def build_hosts(cli, folder):
     subprocess.run([
         "dotnet", cli, ROOT / "stdlib/foundation", *MODULES, "--cpp", "--profile=cpu64i32",
-        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp", f"--out={folder}"
+        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile", f"--out={folder}"
     ], check=True, timeout=180)
-    exe = compile_cpp(folder, "host", [
-        HERE / "integration/host.cpp", *sorted(folder.glob("plato_*.cpp"))
-    ])
-    return subprocess.check_output([exe], text=True, timeout=10)
+    generated = sorted(folder.glob("plato_*.cpp"))
+    compiler = compile_cpp(folder, "corec", [HERE / "pipeline/main.cpp", *generated])
+    return compiler, generated
 
 
-def check_native(source, host_cli):
+def check_files(compiler, folder):
+    example = HERE / "examples/factorial.plato"
+    output = subprocess.check_output([compiler, example], timeout=15)
+    (folder / "parsed.cpp").write_bytes(output)
+    exe = compile_cpp(folder, "parsed", [HERE / "integration/parsed-check.cpp"])
+    subprocess.run([exe], cwd=folder, check=True, timeout=10)
+
+    # An astral character distinguishes UTF-8 offsets from UTF-16 and scalar offsets.
+    prefix = "/*😀*/ library F { Run(): Integer => ".encode()
+    for expr, token in [(b"Missing()", b"Missing"), (b"1 + false", b"+"),
+                        (b"2147483648", b"2147483648"), (b"1 / 2", b"/"),
+                        (b"\xff", b"\xff"), (b"1 + )", b")")]:
+        path = folder / "invalid.plato"
+        path.write_bytes(prefix + expr + b"; }")
+        start = len(prefix) + expr.index(token)
+        span = f"bytes [{start}, {start + len(token)})".encode()
+        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        if run.returncode != 1 or run.stdout or span not in run.stderr:
+            raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
+
+
+def check_native(source, host_cli, save):
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         (folder / "factorial.cpp").write_text(source, encoding="utf8")
-        if host_cli and emit_from_native_host(host_cli, folder) != source:
-            raise RuntimeError("Native and interpreted emitters produced different C++")
+        if host_cli:
+            compiler, generated = build_hosts(host_cli, folder)
+            check_files(compiler, folder)
+            host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
+            if subprocess.check_output([host], text=True, timeout=10) != source:
+                raise RuntimeError("Native and interpreted emitters produced different C++")
         exe = compile_cpp(folder, "factorial", [HERE / "integration/check.cpp"])
         subprocess.run([exe], cwd=folder, check=True, timeout=10)
+        if save:
+            shutil.copy2(compiler, save)
 
 
 if __name__ == "__main__":
@@ -71,5 +99,7 @@ if __name__ == "__main__":
     parser.add_argument("--cli", type=Path, default=CLI)
     parser.add_argument("--native-host", action="store_true",
                         help="Also compile the Plato stages with the existing CPU writer")
+    parser.add_argument("--save-compiler", type=Path, help="Keep the native file compiler at this path")
     args = parser.parse_args()
-    check_native(emit_example(args.cli), args.cli if args.native_host else None)
+    check_native(emit_example(args.cli), args.cli if args.native_host or args.save_compiler else None,
+                 args.save_compiler)
