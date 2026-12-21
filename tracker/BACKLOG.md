@@ -15,6 +15,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
+| [plato-585](issues/plato-585.md) | Validate incremental integration, fresh meshing and developer task feedback | feature | p1 | ? | ? | plato | in-progress |  |
+| [stdlib-581](issues/stdlib-581.md) | Triage geometry counterexamples and BridgeSlot indexing errors on seed 42 | bug | p1 | ? | ? | stdlib | in-progress |  |
 | [compiler-397](issues/compiler-397.md) | IArrayLike types with no generated fields emit an empty component type | bug | p2 | S | low | compiler | in-progress |  |
 | [compiler-504](issues/compiler-504.md) | Experiment with statement inlining and lambda elimination | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-506](issues/compiler-506.md) | Explore fusion of multiple array consumers | idea | p2 | L | high | compiler | in-progress |  |
@@ -38,7 +40,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-443](issues/plato-443.md) | Interface-typed fields bind Self to the containing type: TubeSurface.Path is ICurve3D<TubeSurface>, so no real curve fits | bug | p1 | M | low | plato | ready |  |
 | [plato-444](issues/plato-444.md) | TriangleMesh3D.LoopSubdivided returns NaN for every original vertex | bug | p1 | M | low | plato | ready |  |
 | [plato-447](issues/plato-447.md) | VertexNormalVectors scans every face per vertex: 152s for a 7680-vertex mesh, unusable at demo scale | bug | p1 | S | low | plato | ready |  |
-| [stdlib-581](issues/stdlib-581.md) | Triage geometry counterexamples and BridgeSlot indexing errors on seed 42 | bug | p1 | ? | ? | stdlib | ready |  |
 | [compiler-408](issues/compiler-408.md) | Transform operator aliases cannot be derived: an interface-typed parameter does not re-resolve per implementor | problem | p2 | M | med | compiler | ready |  |
 | [compiler-516](issues/compiler-516.md) | CLI parser stack overflow on frozen mesher input | bug | p2 | M | med | compiler | ready |  |
 | [compiler-536](issues/compiler-536.md) | Attribute full optimizer recipe edge allocation regression | problem | p2 | M | med | compiler | ready |  |
