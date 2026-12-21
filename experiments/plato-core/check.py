@@ -93,6 +93,10 @@ def check_files(compiler, folder):
         ("F(): Integer => [1, true].Count;", b"operand of the required type"),
         ("F(): String => FromCharacters([42]);", b"argument matching the parameter type"),
         ("F(s: String): Character => s.At(false);", b"operand of the required type"),
+        ("Pick(a: $T, b: $T): $T => a; F(): Integer => Pick(1, true);", b"argument matching the parameter type"),
+        ("F(x: $T): Integer => x + 1;", b"operand of the required type"),
+        ("P(a: $A, b: Integer): Integer => b; P(a: Integer, b: $T): Integer => a; "
+         "F(): Integer => P(1, 2);", b"unique matching overload"),
     ]:
         path.write_text("library Bad { " + body + " }", encoding="utf8")
         run = subprocess.run([compiler, path], capture_output=True, timeout=10)

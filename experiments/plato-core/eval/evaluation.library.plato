@@ -102,6 +102,7 @@ library CoreInterpreter
             CoreLessEqual(a, b) => Result.Ok(skip);
             CoreChoose(c, a, b) => Result.Ok(skip);
             CoreCall(target, inputs) => Result.Ok(skip);
+            CoreGenericCall(target, argumentType, inputs) => Result.Ok(skip);
             CoreVariant(sum, tag, inputs) => Result.Ok(skip);
             CoreExtract(subject, tag, position) => Result.Ok(skip);
             CoreMatch(subject, bodies) => Result.Ok(skip);
@@ -157,6 +158,9 @@ library CoreInterpreter
                 Ok(value) => CoreEvalAt(frame, locals, value == 1 ? yes : no);
             };
             CoreCall(target, inputs) => CoreEvalCall(frame, locals, target, inputs);
+            // The binder has resolved the type argument. An opaque argument
+            // travels through the same value slots as an ordinary call.
+            CoreGenericCall(target, argumentType, inputs) => CoreEvalCall(frame, locals, target, inputs);
             CoreVariant(sum, tag, inputs) => CoreEvalPack(frame, locals, inputs, tag);
             CoreExtract(subject, tag, position) => match (CoreItemsAt(frame, locals, subject)) {
                 Err(error) => Result.Err(error);

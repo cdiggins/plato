@@ -23,6 +23,7 @@ library CoreTyping
             CoreCharacter => true;
             CoreCharacters => true;
             CoreSumType(index) => index >= 0 && index < sumCount;
+            CoreGeneric => true;
         };
 
     CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>, sums: Array<CoreSum>): CoreProblem
@@ -31,14 +32,17 @@ library CoreTyping
         if (CoreProductSlot(products, fn.Name) >= 0 || CoreSumSlot(sums, fn.Name) >= 0)
             return CoreProblem.DuplicateFunction;
         if (!CoreKnownType(fn.ResultType, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
+        var bound = false;
         var i = 0;
         while (i < fn.Parameters.Count)
         {
             var p = fn.Parameters[i];
             if (p.Name == "" || !CoreKnownType(p.Kind, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
             if (CoreParameterIndex(fn.Parameters, p.Name) != i) return CoreProblem.DuplicateVariable;
+            if (p.Kind == CoreType.CoreGeneric) bound = true;
             i = i + 1;
         }
+        if (fn.ResultType == CoreType.CoreGeneric && !bound) return CoreProblem.InvalidSignature;
         return CoreProblem.NoProblem;
     }
 
@@ -105,6 +109,9 @@ library CoreTyping
         var product = CoreProductSlot(scope.Products, name);
         if (product >= 0) return CoreBindPack(product, ids, scope, facts);
         var problem = CoreProblem.UnknownFunction;
+        var target = -1;
+        var argument = CoreType.CoreAbsent;
+        var ambiguous = false;
         i = 0;
         while (i < source.Functions.Count)
         {
@@ -114,15 +121,31 @@ library CoreTyping
                 if (problem == CoreProblem.UnknownFunction) problem = CoreProblem.WrongArity;
                 if (ids.Count == fn.Parameters.Count)
                 {
-                    if (CoreMatches(fn.Parameters, ids, facts))
+                    var candidate = CoreInferArguments(fn.Parameters, ids, facts);
+                    if (candidate.Matches && candidate.ArgumentType == CoreType.CoreAbsent)
                     {
                         var node = CoreExpr.CoreCall(CoreFunctionId(i), ids.Map(id => CoreExprId(id)));
                         return CoreValueStep(node, fn.ResultType, scope.End);
+                    }
+                    // Keep looking for an exact overload, even after a generic tie.
+                    if (candidate.Matches)
+                    {
+                        ambiguous = target >= 0;
+                        target = i;
+                        argument = candidate.ArgumentType;
                     }
                     problem = CoreProblem.WrongArgumentType;
                 }
             }
             i = i + 1;
+        }
+        if (ambiguous) return Result.Err(CoreProblem.AmbiguousCall);
+        if (target >= 0)
+        {
+            var declared = source.Functions[target].ResultType;
+            var result = declared == CoreType.CoreGeneric ? argument : declared;
+            var call = CoreExpr.CoreGenericCall(CoreFunctionId(target), argument, ids.Map(id => CoreExprId(id)));
+            return CoreValueStep(call, result, scope.End);
         }
         // A declared name owns its overload set, even when no signature matches.
         if (problem == CoreProblem.UnknownFunction)

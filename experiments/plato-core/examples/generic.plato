@@ -1,0 +1,22 @@
+type SampleValue { Value: Integer; Active: Boolean; }
+type MaybeCount = Counted(Value: Integer) | Unset;
+
+library GenericExample
+{
+    Forward(first: Boolean, x: $Item, y: $Item): $Item => ChooseValue(first, x, y);
+    PickCount(first: Boolean): MaybeCount => Forward(first, MaybeCount.Counted(22), MaybeCount.Unset);
+    ChooseValue(first: Boolean, a: $T, b: $T): $T => first ? a : b;
+
+    KeepActive(n: Integer): Integer
+    {
+        var point = Forward(true, SampleValue(n, true), SampleValue(0, false));
+        return ChooseValue(point.Active, point.Value, 0);
+    }
+
+    ReadChoice(x: MaybeCount): Integer
+        => match (x) { Counted(n) => n; Unset => 0; };
+
+    GenericTotal(): Integer => KeepActive(20) + ReadChoice(PickCount(true));
+    FirstArray(): Integer => ChooseValue(true, [9, 8], [5])[0];
+    ChooseLabel(flag: Boolean): String => ChooseValue(flag, "left", "right");
+}

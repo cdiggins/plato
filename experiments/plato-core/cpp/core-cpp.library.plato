@@ -28,13 +28,28 @@ library CoreCpp
             CoreString => "std::u16string";
             CoreCharacter => "char16_t";
             CoreSumType(id) => CoreCppSumType(id);
+            CoreGeneric => "T";
             CoreCharacters => "std::vector<std::int32_t>";
             CoreAbsent => "";
         };
 
+    CoreCppGeneric(parameters: Array<CoreType>): Boolean
+    {
+        var i = 0;
+        while (i < parameters.Count)
+        {
+            if (parameters.At(i) == CoreType.CoreGeneric) return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
     CoreCppSignature(index: Integer, parameters: Array<CoreType>, result: CoreType): String
     {
-        var parts = new List<String>().Add(result.CoreCppType).Add(" CoreFn").Add(index.DecimalText).Add("(");
+        var parts = new List<String>();
+        if (CoreCppGeneric(parameters))
+            parts = parts.Add("template<class T> ");
+        parts = parts.Add(result.CoreCppType).Add(" CoreFn").Add(index.DecimalText).Add("(");
         var i = 0;
         while (i < parameters.Count)
         {
@@ -114,6 +129,8 @@ library CoreCpp
             CoreChoose(condition, yes, no) => CoreCppValue(index, CoreCppJoin(
                 [condition.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]));
             CoreCall(target, inputs) => CoreCppValue(index, CoreCppCall(target, inputs));
+            CoreGenericCall(target, kind, inputs) => CoreCppValue(index, CoreCppJoin([
+                "CoreFn", target.Index.DecimalText, "<", kind.CoreCppType, ">(", CoreCppInputs(inputs), ")"]));
         };
 
     CoreCppValue(index: Integer, body: String): String

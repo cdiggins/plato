@@ -68,6 +68,7 @@ type CoreProblem =
     | InvalidLoop
     | WrongAssignmentType
     | UnknownFunction
+    | AmbiguousCall
     | UnknownMember
     | UnknownCase
     | DuplicateArm

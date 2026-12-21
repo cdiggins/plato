@@ -33,6 +33,7 @@ library CoreCollectionBinding
             CoreCharacter => -1;
             CoreCharacters => -1;
             CoreSumType(index) => -1;
+            CoreGeneric => -1;
             CoreAbsent => -1;
         };
 

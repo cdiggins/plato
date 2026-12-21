@@ -11,6 +11,8 @@ coordinates from nested points.
 The [text example](examples/text.plato) indexes and rebuilds strings by code unit.
 The [lookup example](examples/choices.plato) matches an optional result and
 protects an array read with a case distinction.
+The [generic example](examples/generic.plato) forwards records, sums and
+arrays through the same functions.
 
 ## Run the example
 
@@ -35,8 +37,7 @@ the CLI's quoted string display and assumes the emitted text contains no quotes.
 
 The optional native check builds the compiler with the existing CPU writer.
 It passes the example files through the new executable, compiles their results with
-the [scalar](integration/parsed-check.cpp), [aggregate](integration/aggregates-check.cpp)
-and [nested product](integration/edges-check.cpp) callers, and checks diagnostics after a UTF-8
+the [native callers](integration/), and checks diagnostics after a UTF-8
 comment. It also checks that the native and interpreted emitters produce the
 same source for the [hand-built fixture](integration/factorial.plato) after
 newline normalization. Use `--save-compiler PATH` to run these checks and
@@ -93,14 +94,25 @@ The binder checks the result types and orders arms by the declaration's case
 tags. Both backends execute only the selected arm. A payload read can evaluate
 the pure subject again. Store an expensive subject in a local first.
 
+A function can use a single whole-value type variable, for example
+`ChooseValue(first: Boolean, a: $T, b: $T): $T => first ? a : b;`.
+The [binder](bind/inference.library.plato) infers it from the arguments.
+Every occurrence must agree. Concrete matches take priority. The body
+can copy and select values of this opaque type or forward them to another
+generic function. The C++ writer emits a function template with explicit
+type arguments at call sites. Use a concrete wrapper for evaluation.
+The bootstrap CLI still has a [receiver limitation](../../tracker/issues/compiler-530.md)
+on a bare variable in the first parameter position.
+
 The [C++ writer](cpp/core-cpp.library.plato) uses tagged products with
 positional slots, `std::vector<std::int32_t>` and `std::u16string`. The
 evaluator's scalar entry points accept and return integers and Booleans.
 Functions inside a program can exchange aggregates. The [layout calculator](bind/layouts.library.plato)
 assigns scalar offsets in declaration order and rejects widths outside signed
 32-bit range. The evaluator stores consecutive records in a flat array. Generated
-C++ uses a vector of tagged records. Generic declarations and mutable collection
-elements remain outside the subset.
+C++ uses a vector of tagged records. Generic type declarations, constraints,
+nested variables such as `Array<$T>` and mutable collection elements remain
+outside the subset.
 
 The adapter builds [named declarations](bind/source.plato) and a separate
 span table keyed by declaration and node position for diagnostics.

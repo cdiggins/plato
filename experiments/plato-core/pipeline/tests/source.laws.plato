@@ -1,5 +1,14 @@
 library CoreSourceLaws
 {
+    Law_CoreSourceGeneric(): Boolean
+    {
+        var text = "library F { Run(): Integer => Pick(true, Copy([1,2]), Copy([3]))[1]; Pick(b: Boolean, x: $A, y: $A): $A => b ? x : y; Copy(x: $T): $T => x; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 3).ValueOr(-1) == 2;
+        };
+    }
+
     Law_CoreSourceSum(): Boolean
     {
         var text = "type Choice = Some(Value: Integer) | None; library F { Run(n: Integer): Integer => Read(n <= 0 ? Choice.None : Choice.Some(n)); Read(x: Choice): Integer => match (x) { None => -1; Some(y) => y + 1; }; }";

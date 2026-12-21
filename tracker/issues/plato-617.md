@@ -15,6 +15,6 @@ links: [plato-616, experiments/plato-core]
 
 ## Done means
 
-- [ ] Parse and check an opaque whole-value type parameter with exact call inference.
-- [ ] Preserve concrete overload precedence and diagnose ambiguity and incompatible arguments.
-- [ ] Evaluate generic calls and verify emitted C++ templates on scalar and aggregate inputs.
+- [x] Parse and check an opaque whole-value type parameter with exact call inference.
+- [x] Preserve concrete overload precedence and diagnose ambiguity and incompatible arguments.
+- [x] Evaluate generic calls and verify emitted C++ templates on scalar and aggregate inputs.

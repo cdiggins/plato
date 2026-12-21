@@ -3,6 +3,7 @@ library CoreSignatures
     CoreReadType(ts: Array<SyntaxToken>, i: Integer, products: Array<CoreProduct>, sums: Array<CoreSum>): CoreType
     {
         var name = ts.At(i).Text;
+        if (name == "$") return CoreType.CoreGeneric;
         if (name == "String") return CoreType.CoreString;
         if (name == "Character") return CoreType.CoreCharacter;
         var array = name == "Array";
@@ -31,15 +32,20 @@ library CoreSignatures
         return CoreScalarKind(name);
     }
 
-    // Call after CoreReadType has accepted a simple name or Array<T>.
+    // Call after CoreReadType has accepted a name, $variable or concrete array.
     CoreTypeTokenCount(token: SyntaxToken): Integer
-        => token.Text == "Array" ? 4 : 1;
+        => token.Text == "Array" ? 4 : (token.Text == "$" ? 2 : 1);
+
+    CoreVariableConflict(marker: SyntaxToken, name: SyntaxToken): SyntaxProblem
+        => SyntaxProblem("one type variable per function", name.Text, marker.Start, name.End);
 
     // ParseSource has already checked punctuation.
     CoreReadHeader(tree: SyntaxTree, method: Integer, products: Array<CoreProduct>, sums: Array<CoreSum>): Result<CoreHeader, SyntaxProblem>
     {
         var ts = tree.Tokens;
         var parameters = new List<CoreParameter>();
+        // Erase the spelling only after checking that all occurrences agree.
+        var variable = "";
         var cursor = tree.Nodes.At(method).Anchor + 2;
         while (ts.At(cursor).Text != ")")
         {
@@ -48,6 +54,13 @@ library CoreSignatures
             var kind = CoreReadType(ts, cursor + 2, products, sums);
             if (kind == CoreType.CoreAbsent)
                 return Result.Err(SyntaxProblem("supported parameter type", token.Text, token.Start, token.End));
+            if (kind == CoreType.CoreGeneric)
+            {
+                var label = ts.At(cursor + 3);
+                if (variable != "" && label.Text != variable)
+                    return Result.Err(CoreVariableConflict(token, label));
+                variable = label.Text;
+            }
             parameters = parameters.Add(CoreParameter(name.Text, kind));
             cursor = cursor + 2 + CoreTypeTokenCount(token);
             var sep = ts.At(cursor);
@@ -60,6 +73,8 @@ library CoreSignatures
         var resultType = CoreReadType(ts, cursor + 2, products, sums);
         if (resultType == CoreType.CoreAbsent)
             return Result.Err(SyntaxProblem("supported return type", result.Text, result.Start, result.End));
+        if (resultType == CoreType.CoreGeneric && variable != "" && ts.At(cursor + 3).Text != variable)
+            return Result.Err(CoreVariableConflict(result, ts.At(cursor + 3)));
         var body = ts.At(cursor + 2 + CoreTypeTokenCount(result));
         if (body.Text != "=>" && body.Text != "{")
             return Result.Err(SyntaxProblem("=> or block", body.Text, body.Start, body.End));

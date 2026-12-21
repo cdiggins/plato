@@ -1,0 +1,24 @@
+library CoreGenericBinding
+{
+    // Arity and visibility have been checked before considering this signature.
+    CoreInferArguments(ps: Array<CoreParameter>, ids: Array<Integer>, facts: Buffer<CoreNodeFact>): CoreInference
+    {
+        var argument = CoreType.CoreAbsent;
+        var i = 0;
+        while (i < ids.Count)
+        {
+            var expected = ps[i].Kind;
+            var actual = facts.At(ids[i]).Kind;
+            if (expected == CoreType.CoreGeneric)
+            {
+                if (argument != CoreType.CoreAbsent && argument != actual)
+                    return CoreInference(false, CoreType.CoreAbsent);
+                argument = actual;
+            }
+            else if (expected != actual)
+                return CoreInference(false, CoreType.CoreAbsent);
+            i = i + 1;
+        }
+        return CoreInference(true, argument);
+    }
+}

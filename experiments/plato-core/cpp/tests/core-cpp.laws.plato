@@ -1,5 +1,13 @@
 library CoreCppLaws
 {
+    Law_CoreCppTemplate(): Boolean
+    {
+        var t = CoreType.CoreGeneric;
+        var call = CoreExpr.CoreGenericCall(CoreFunctionId(1), CoreType.CoreBoolean, [CoreExprId(0)]);
+        return CoreCppSignature(1, [t], t) == "template<class T> T CoreFn1(T x0)"
+            && CoreCppNode(1, call) == CoreCppValue(1, "CoreFn1<bool>(n0())");
+    }
+
     Law_CoreCppArity(): Boolean
     {
         var args = [CoreType.CoreBoolean, CoreType.CoreInteger];

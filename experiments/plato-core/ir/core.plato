@@ -5,7 +5,7 @@ type CoreExprId { Index: Integer; }
 // Statements have no value. Parameters and results require concrete types.
 type CoreType = CoreAbsent | CoreInteger | CoreBoolean | CoreRecord(Index: Integer)
     | CoreIntegers | CoreString | CoreRecords(Index: Integer) | CoreCharacter | CoreCharacters
-    | CoreSumType(Index: Integer);
+    | CoreSumType(Index: Integer) | CoreGeneric;
 
 // Expression children precede parents. Stores and paired loop markers run in order.
 // Each local's slot is its initial store's node index.
@@ -41,7 +41,8 @@ type CoreExpr =
     | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
     | CoreLessEqual(Left: CoreExprId, Right: CoreExprId)
     | CoreChoose(Condition: CoreExprId, Yes: CoreExprId, No: CoreExprId)
-    | CoreCall(Target: CoreFunctionId, Inputs: Array<CoreExprId>);
+    | CoreCall(Target: CoreFunctionId, Inputs: Array<CoreExprId>)
+    | CoreGenericCall(Target: CoreFunctionId, ArgumentType: CoreType, Inputs: Array<CoreExprId>);
 
 type CoreFunction
 {

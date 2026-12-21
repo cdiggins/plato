@@ -49,6 +49,7 @@ library CoreProductBinding
             CoreCharacter => Result.Err(CoreProblem.UnknownMember);
             CoreCharacters => Result.Err(CoreProblem.UnknownMember);
             CoreSumType(index) => Result.Err(CoreProblem.UnknownMember);
+            CoreGeneric => Result.Err(CoreProblem.UnknownMember);
             CoreAbsent => Result.Err(CoreProblem.UnknownMember);
         };
     }
