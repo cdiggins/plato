@@ -21,6 +21,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-506](issues/compiler-506.md) | Explore fusion of multiple array consumers | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-507](issues/compiler-507.md) | Explore elimination of temporary records | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-511](issues/compiler-511.md) | Explore reuse of neighboring grid samples | idea | p2 | L | high | compiler | in-progress |  |
+| [compiler-583](issues/compiler-583.md) | Diagnose unsupported foreach or lower and test actual collection iteration | bug | p2 | ? | ? | compiler | in-progress |  |
 | [plato-240](issues/plato-240.md) | vscode-plato: compiler-backed Go to Definition + Find All References | feature | p2 | M | low | plato | in-progress |  |
 | [plato-306](issues/plato-306.md) | Generic Difference defaults via optional delta conversion interface | idea | p2 | M | low | plato | in-progress |  |
 | [plato-320](issues/plato-320.md) | PolygonMesh3D.UndirectedEdgeCount assumes a closed manifold: silently wrong Euler characteristic and genus on open meshes | bug | p2 | S | low | plato | in-progress |  |
@@ -86,7 +87,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-502](issues/compiler-502.md) | Include inter-stage work in B-rep meshing timing | problem | p2 | S | low | compiler | idea |  |
 | [compiler-503](issues/compiler-503.md) | Assess component expansion for forward vector vocabulary | problem | p2 | M | med | compiler | idea |  |
 | [compiler-530](issues/compiler-530.md) | Bare generic function receiver throws during library classification | bug | p2 | M | med | compiler | idea |  |
-| [compiler-583](issues/compiler-583.md) | Diagnose unsupported foreach or lower and test actual collection iteration | bug | p2 | ? | ? | compiler | idea |  |
 | [compiler-584](issues/compiler-584.md) | Make incremental edit fixture independent of Windows line endings | bug | p2 | ? | ? | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
@@ -101,6 +101,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-418](issues/plato-418.md) | TypeScript writer: MakeArray2D/Array2D never emitted, generated mesh code crashes | bug | p2 | M | low | plato | idea |  |
 | [plato-420](issues/plato-420.md) | Declared-but-unimplemented stdlib tiers: colour conversion, differential geometry, sampling patterns, voxelization | problem | p2 | L | low | plato | idea |  |
 | [plato-524](issues/plato-524.md) | Language improvement ideas collected during reference audit | idea | p2 | L | med | plato | idea |  |
+| [plato-586](issues/plato-586.md) | Coordinate consumer compiler pin with the two affected restore locks | debt | p2 | ? | ? | plato | idea |  |
 | [repo-473](issues/repo-473.md) | Resolve external SDK frozen-artifact gate drift | problem | p2 | S | med | repo | idea |  |
 | [repo-494](issues/repo-494.md) | Give Greenhouse audits explicit source scope and useful ranking | idea | p2 | M | low | repo | idea |  |
 | [repo-531](issues/repo-531.md) | Test fixture discovery mistakes isolated output for source tree | bug | p2 | S | low | repo | idea |  |
