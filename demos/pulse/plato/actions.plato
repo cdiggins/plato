@@ -1,0 +1,66 @@
+// This catalog allocates the gallery's state. Reusable parts take a key or
+// a scope, never the catalog. Zero is reserved for decoration.
+type ControlKeys {
+    TabStart: Integer; Pause: Integer; Reset: Integer; Grid: Integer;
+    ParameterStart: Integer; PresetStart: Integer;
+    Slower: Integer; Faster: Integer; Tempo: Integer; PadStart: Integer; Palette: Integer;
+    Lab: LocalScope;
+}
+type LocalScope { Start: Integer; Count: Integer; }
+
+// A behavior transforms an immutable event. Its output becomes the next
+// behavior's input. Values are materialized into channels at the frame boundary.
+type UIEvent { Page: Integer; Clock: Number; Drag: Number; Values: Array<Number>; }
+type BehaviorUI { Run: Function1<UIEvent, UIEvent>; }
+type BindingUI { Key: Integer; Click: BehaviorUI; Drag: BehaviorUI; }
+
+library PulseActions
+{
+    KeysUI(_: Integer): ControlKeys => ControlKeys(1, 8, 9, 10, 11, 15, 18, 19, 20, 21, 85, LocalScope(86, 12));
+    ParameterKey(keys: ControlKeys, i: Integer): Integer => keys.ParameterStart + i;
+    PadKey(keys: ControlKeys, i: Integer): Integer => keys.PadStart + i;
+    LocalKey(scope: LocalScope, i: Integer): Integer
+        => i >= 0 && i < scope.Count ? scope.Start + i : 0;
+    // Reserve sibling ranges within a parent. Invalid ranges grant no slots.
+    SubscopeUI(scope: LocalScope, start: Integer, count: Integer): LocalScope
+        => start >= 0 && count >= 0 && start + count <= scope.Count
+            ? LocalScope(scope.Start + start, count) : LocalScope(0, 0);
+    ExtrasUI(s: PanelState): LocalScope
+    {
+        var start = s.Keys.Lab.Start + s.Keys.Lab.Count;
+        return LocalScope(start, s.Slots.Count - start);
+    }
+    LabKey(keys: ControlKeys, i: Integer): Integer => keys.Lab.LocalKey(i);
+
+    NoActionUI(_: Integer): BehaviorUI => BehaviorUI(e => e);
+    ThenUI(a: BehaviorUI, b: BehaviorUI): BehaviorUI => BehaviorUI(e => b.Run(a.Run(e)));
+    ListenUI(key: Integer, click: BehaviorUI): BindingUI => BindingUI(key, click, key.NoActionUI);
+    InertUI(_: Region): BindingUI => ListenUI(0, NoActionUI(0));
+
+    EditUI(e: UIEvent, key: Integer, change: Function1<Number, Number>): UIEvent
+        => UIEvent(e.Page, e.Clock, e.Drag, MapRange(e.Values.Count, i =>
+            key > 0 && i == key ? change(e.Values[i]) : e.Values[i]));
+
+    ChangeUI(key: Integer, change: Function1<Number, Number>): BehaviorUI
+        => BehaviorUI(e => e.EditUI(key, change));
+    FlipUI(key: Integer): BehaviorUI => key.ChangeUI(v => 1.0 - v);
+    AddUI(key: Integer, delta: Number): BehaviorUI
+        => key.ChangeUI(v => (v + delta).Max(0.0).Min(1.0));
+    ToggleUI(key: Integer): BindingUI => key.ListenUI(key.FlipUI);
+    SlideUI(key: Integer): BindingUI
+        => BindingUI(key, key.NoActionUI, BehaviorUI(e => e.EditUI(key, v => e.Drag)));
+    NudgeUI(key: Integer, destination: Integer, delta: Number): BindingUI
+        => key.ListenUI(destination.AddUI(delta));
+
+    // Gallery-specific actions use the same composition interface.
+    NavigateUI(keys: ControlKeys, page: Integer): BindingUI
+        => (keys.TabStart + page - 1).ListenUI(BehaviorUI(e => UIEvent(page, e.Clock, e.Drag, e.Values)));
+    RecallUI(keys: ControlKeys, preset: Integer): BindingUI
+        => (keys.PresetStart + preset - 1).ListenUI(BehaviorUI(e =>
+            UIEvent(e.Page, e.Clock, e.Drag, MapRange(e.Values.Count, i =>
+                i >= keys.ParameterStart && i < keys.ParameterStart + 4
+                    ? keys.PresetUI(i, preset) : e.Values[i]))));
+    RestartUI(keys: ControlKeys): BindingUI
+        => keys.Reset.ListenUI(BehaviorUI(e => UIEvent(e.Page, 0.0, e.Drag,
+            MapRange(e.Values.Count, i => i == keys.Palette ? e.Values[i] : keys.PresetUI(i, 1)))));
+}
