@@ -49,6 +49,12 @@ internal static class GenerateCommand
             .Select(a => a.Substring("--profile=".Length)).LastOrDefault();
         // --cpp --profile=cpu64i32 selects the Cpu dialect (TKT-1097); it implies --inline.
         var cpu = cpp && !cuda && profileArg == "cpu64i32";
+        var batches = args.Where(a => a.StartsWith("--batch-roots=")).ToArray();
+        if (batches.Length > 0 && (batches.Length != 1 || cpp == cuda || cpu || typeScript || rust || glsl))
+        {
+            Console.Error.WriteLine("Use --batch-roots once with either --cpp or --cuda and the default profile.");
+            return 1;
+        }
         var cppRoots = args.Where(a => a.StartsWith("--cpp-roots="))
             .Select(a => a.Substring("--cpp-roots=".Length)).LastOrDefault();
         if (cppRoots != null && !cpu)
@@ -174,6 +180,18 @@ internal static class GenerateCommand
                     (cppRoots ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 : null;
             var output = compilation.ToCpp(outputFolder, dialect, inline, cpuOptions);
+            if (batches.Length == 1)
+            {
+                try
+                {
+                    output.WriteBatches(batches[0]["--batch-roots=".Length..]);
+                }
+                catch (ArgumentException e)
+                {
+                    Console.Error.WriteLine($"Invalid --batch-roots argument. {e.Message}");
+                    return 1;
+                }
+            }
             logger.Log($"{dialect.DisplayName()} functions emitted: {output.FunctionsEmitted}, skipped: {output.Skipped.Count}");
             GeneratedFiles.Write(output.Files, outputFolder, logger);
             if (cpu)

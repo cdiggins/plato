@@ -1,0 +1,47 @@
+// Compose lexical transitions in file order. Each field gives the state
+// after consuming a span from the corresponding incoming state.
+type StepTransition
+{
+    Text: Integer;
+    Quoted: Integer;
+    Binary: Integer;
+    Slash: Integer;
+    Comment: Integer;
+    Star: Integer;
+}
+
+library StepLexing
+{
+    ToInteger(c: Character): Integer;
+
+    // 6 marks a record end. The next byte consumes it like ordinary text.
+    StepText(code: Integer): Integer
+        => code == 39 ? 1 : code == 34 ? 2 : code == 47 ? 3 : code == 59 ? 6 : 0;
+
+    StepByte(c: Character): StepTransition
+    {
+        var code = c.ToInteger;
+        var normal = code.StepText;
+        return new StepTransition(normal,
+            code == 39 ? 0 : 1,
+            code == 34 ? 0 : 2,
+            code == 42 ? 4 : normal,
+            code == 42 ? 5 : 4,
+            code == 47 ? 0 : code == 42 ? 5 : 4);
+    }
+
+    StepApply(t: StepTransition, state: Integer): Integer
+        => state == 1 ? t.Quoted : state == 2 ? t.Binary : state == 3 ? t.Slash :
+           state == 4 ? t.Comment : state == 5 ? t.Star : t.Text;
+
+    StepCompose(a: StepTransition, b: StepTransition): StepTransition
+        => new StepTransition(b.StepApply(a.Text), b.StepApply(a.Quoted),
+            b.StepApply(a.Binary), b.StepApply(a.Slash), b.StepApply(a.Comment), b.StepApply(a.Star));
+
+    StepEnd(t: StepTransition): Boolean
+        => t.Text == 6;
+
+    // Twice signed area in the surface parameter plane.
+    StepTurn(ax: Number, ay: Number, bx: Number, by: Number, cx: Number, cy: Number): Number
+        => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}

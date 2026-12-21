@@ -144,6 +144,7 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>One emitted free function: its prototype, its definition, and the callees it needs.</summary>
         private class Emitted
         {
+            public BatchFunction Batch;
             public string Label;
             public string Key;          // Name(paramType, ...) — what a call site must resolve to
             public string Prototype;
@@ -1654,6 +1655,8 @@ namespace Ara3D.Geometry.CppWriter
                     typeVars = null;
 
                 Add(label, SignatureKey(fi.Name, paramTypes), sig, definition, callees, typeVars);
+                if (!IsCpu && tir != null && typeVars.Count == 0)
+                    _emitted[^1].Batch = new BatchFunction(fi.Name, FunctionName(fi.Name), paramTypes, ret);
                 _emitted[_emitted.Count - 1].FromInterface = fi.Kind != FunctionInstanceKind.ConcreteType;
             }
             catch (CppUnsupportedException e)
@@ -1727,6 +1730,7 @@ namespace Ara3D.Geometry.CppWriter
                 case "Integer.Divide": body = $"({a} / {b})"; return true;
                 case "Integer.Modulo": body = $"({a} % {b})"; return true;
                 case "Integer.ToNumber": body = $"float({a})"; return true;
+                case "Character.ToInteger": body = $"int(static_cast<unsigned char>({a}))"; return true;
                 case "Angle.Radians": body = $"{a}.Radians"; return true;
                 case "Angle.Cos": body = $"cosf({a}.Radians)"; return true;
                 case "Angle.Sin": body = $"sinf({a}.Radians)"; return true;

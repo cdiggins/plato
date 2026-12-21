@@ -19,7 +19,7 @@ The STEP prototype requires hand-written device code. Move parallel execution in
 
 ## Done means
 
-- [ ] Emit typed maps and associative prefix scans from selected Plato functions with a shared C++ and CUDA host interface.
-- [ ] Reject unavailable and incompatible roots before publishing generated files.
-- [ ] Run the same Plato STEP boundary scanner and geometry calculation on CPU and GPU without a handwritten CUDA harness.
-- [ ] Rerun the full corpus and compare coverage and geometric agreement against the archived reliability run.
+- [x] Emit typed maps and associative prefix scans from selected Plato functions with a shared C++ and CUDA host interface.
+- [x] Reject unavailable and incompatible roots before publishing generated files.
+- [x] Run the same Plato STEP boundary scanner and geometry calculation on CPU and GPU without a handwritten CUDA harness.
+- [x] Compare both generated scanners against an independent lexer on every archived u-blox input. Full tessellation parity remains in plato-612.

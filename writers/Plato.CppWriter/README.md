@@ -9,6 +9,50 @@ representation. Choose a target before relying on its numeric precision or stora
 | `--cuda` | `plato.cu` | CUDA with the same function bodies as default C++ |
 | `--cpp --profile=cpu64i32` | Headers and C++ source files | Host CPU with dynamic arrays and builders |
 
+## Batch execution from Plato
+
+Use `--batch-roots` with the default `--cpp` or `--cuda` target to emit a
+translation unit for native execution. The [STEP example](../../experiments/step-batch/step.plato)
+uses the same Plato source for both. Run from the repository root after
+building the CLI in Release mode.
+
+```powershell
+New-Item -ItemType Directory -Force .temp/batches | Out-Null
+dotnet src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll demos/plato-src experiments/step-batch --out=.temp/batches --cuda --batch-roots=StepByte:StepCompose:StepEnd,StepTurn
+```
+
+Compile only `plato_batch.cu` or `plato_batch.cpp`. It includes the generated
+library. Without the option, the writer keeps its existing library-only output.
+Use a fresh output directory so stale files cannot mask an unsuccessful run.
+
+* A name selects an elementwise map. Every argument is a separate array
+  of the same length. The result at index `i` uses index `i` from each input.
+* `Lift:Combine:Project` selects an inclusive prefix scan. Lift maps each
+  input row to a state. Combine takes two states and returns their ordered
+  combination. Project maps each prefix state to one result. Combine **must
+  be associative**. It need not commute. The writer checks types, and the
+  caller is responsible for the algebra. Parallel regrouping can change
+  floating-point results.
+* Each name must resolve to one concrete emitted Plato body after pruning.
+  Missing functions, ambiguous overloads, incompatible scans and duplicate
+  entry points fail generation. Use distinct Plato wrapper functions to
+  disambiguate overloads.
+
+The C entry point `plato_batch_Name` takes a signed `int` count, one const
+pointer per input and a writable output pointer. Name is the first function
+in the specification. Supply nonoverlapping contiguous buffers of the
+generated types. Default Number is float, Integer is int, and Character
+uses one byte. Outer batches are independent of the fixed array capacity
+inside individual Plato values. The return code is zero for success, -1 for
+negative lengths or missing nonempty buffers, or a CUDA runtime error code.
+Zero length is a no-op. Discard results on failure.
+
+CUDA also exports `plato_batch_Name_device` with device pointers and a final
+`cudaStream_t` argument. The caller keeps buffers alive through stream completion
+and checks asynchronous errors there. Scans use CUB and stream-ordered scratch
+allocation. They require a CUDA toolkit and device supporting `cudaMallocAsync`.
+Use the host entry point for a synchronous upload, execution and download.
+
 ## Host CPU
 
 From the repository root, generate into a fresh directory. Replace `MyFunction` with
