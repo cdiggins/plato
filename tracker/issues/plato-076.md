@@ -2,14 +2,14 @@
 id: plato-076
 title: Port Gratify to Plato (feasibility: kernel vs framework)
 type: idea
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-07-19
-closed:
+closed: 2026-12-20
 links: [submodules/gratify, submodules/gratify/src/gratify/part.ts, submodules/Plato/plato-src/fields.plato, submodules/Plato/docs/plato-overview.md, submodules/Plato/docs/affine-types.md, submodules/Plato/Plato.TypeScriptWriter, tracker/issues/studio-074.md, docs/peacockv2-guide.md]
 ---
 
