@@ -1,0 +1,47 @@
+// UTF-8 validation over a byte view, independent of the host String encoding.
+library Utf8
+{
+    // Length in bytes of the longest prefix made of complete UTF-8 scalars.
+    // A malformed or truncated sequence stops the prefix at its first byte.
+    // https://www.rfc-editor.org/rfc/rfc3629#section-4
+    ValidUtf8PrefixLength(b: Bytes): Integer
+    {
+        var n = b.Count;
+        var i = 0;
+        var valid = true;
+        while (i < n && valid)
+        {
+            var lead = b.At(i);
+            if (lead < 128)
+            {
+                i = i + 1;
+            }
+            else
+            {
+                var width = lead < 224 ? 2 : (lead < 240 ? 3 : 4);
+                valid = lead >= 194 && lead <= 244 && width <= n - i;
+
+                // E0 and F0 exclude overlong forms. ED excludes surrogates
+                // and F4 caps the scalar at U+10FFFF.
+                var low = lead == 224 ? 160 : (lead == 240 ? 144 : 128);
+                var high = lead == 237 ? 159 : (lead == 244 ? 143 : 191);
+                var j = 1;
+                while (j < width && valid)
+                {
+                    var next = b.At(i + j);
+                    valid = next >= low && next <= high;
+                    low = 128;
+                    high = 191;
+                    j = j + 1;
+                }
+                if (valid)
+                    i = i + width;
+            }
+        }
+        return i;
+    }
+
+    // Empty input is valid. A byte order mark is an ordinary scalar.
+    IsValidUtf8(b: Bytes): Boolean
+        => b.ValidUtf8PrefixLength == b.Count;
+}

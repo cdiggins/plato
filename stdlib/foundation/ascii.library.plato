@@ -1,0 +1,30 @@
+//==
+// # ASCII
+//
+// Classify a byte or a character code directly. Values outside ASCII never match.
+library Ascii
+{
+    // A to Z or a to z.
+    IsAsciiLetter(code: Integer): Boolean
+        => code.Between(65, 90) || code.Between(97, 122);
+
+    // A decimal digit from 0 to 9.
+    IsAsciiDigit(code: Integer): Boolean
+        => code.Between(48, 57);
+
+    // A decimal digit, A to F or a to f.
+    IsAsciiHexDigit(code: Integer): Boolean
+        => code.IsAsciiDigit || code.Between(65, 70) || code.Between(97, 102);
+
+    // The first character of an ASCII identifier may be a letter or underscore.
+    IsAsciiIdentifierStart(code: Integer): Boolean
+        => code.IsAsciiLetter || code == 95;
+
+    // Later characters may also be decimal digits.
+    IsAsciiIdentifierContinue(code: Integer): Boolean
+        => code.IsAsciiIdentifierStart || code.IsAsciiDigit;
+
+    // Space, horizontal tab, line feed, vertical tab, form feed or carriage return.
+    IsAsciiWhitespace(code: Integer): Boolean
+        => code == 32 || code.Between(9, 13);
+}

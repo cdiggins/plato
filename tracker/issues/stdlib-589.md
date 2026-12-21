@@ -16,6 +16,6 @@ links: []
 Source scanners need stable byte offsets before decoding text. Reconcile outdated byte-string comments with the CPU runtime and document the remaining language and library work.
 
 ## Done means
-- [ ] Classify ASCII and validate complete UTF-8 scalar prefixes on byte views.
-- [ ] Check malformed inputs, slices and existing encoding semantics on interpreter and C#, and run generated CPU predicates.
-- [ ] Document migration choices, dependencies and independent acceptance tests for self-hosting.
+- [x] Classify ASCII and validate complete UTF-8 scalar prefixes on byte views.
+- [x] Check malformed inputs, slices and existing encoding semantics on interpreter and C#, and run generated CPU predicates.
+- [x] Document migration choices, dependencies and independent acceptance tests for self-hosting.

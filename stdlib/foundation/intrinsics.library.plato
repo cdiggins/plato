@@ -144,9 +144,8 @@ library Intrinsics
     // Character and String
     //
     // Both primitives declare `IOrderable` (primitives.plato), which the host must
-    // discharge: String order is ordinal in every runtime (UTF-16 code units in C#
-    // and the interpreter, bytes in the C++ prelude; the same for ASCII), never the
-    // platform's culture collation: "B" < "a", and a prefix precedes its extension.
+    // discharge: C#, the interpreter and C++ CPU compare UTF-16 code units in
+    // ordinal order. They ignore locale. "B" < "a", and a prefix precedes its extension.
     // Operator-named, so the C# writer synthesizes the wrapper from the runtime's
     // comparison operators.
 
@@ -162,15 +161,14 @@ library Intrinsics
     // The character at index n. Precondition: 0 <= n < Count; outside it the call faults
     // (the C# runtime throws IndexOutOfRangeException, the interpreter an evaluation
     // error, the C++ prelude asserts), so test the index first. A Character is one UTF-16
-    // code unit in C# and the interpreter and one byte in the C++ prelude, identical for
-    // the Latin-1 text the STEP parser reads. Witness: "abc".At(1).ToInteger == 98.
+    // code unit in C#, the interpreter and C++ CPU. Witness: "abc".At(1).ToInteger == 98.
     At(s: String, n: Integer): Character;
 
     // The code unit value of the character: 97 for a. Witness: "a".At(0).ToInteger == 97.
     ToInteger(self: Character): Integer;
 
-    // The character with that code unit value (the low 16 bits in C#, the low 8 in the C++
-    // prelude; 0 to 255 agree everywhere). With FromCharacters this builds any text,
+    // The character with the low 16 bits of the integer as its UTF-16 code unit.
+    // With FromCharacters this builds any text,
     // including the line feed (10) and carriage return (13) a Plato literal cannot hold.
     // Witness: 97.ToCharacter.ToInteger == 97 and FromCharacters([10.ToCharacter]).Count == 1.
     ToCharacter(self: Integer): Character;
@@ -290,9 +288,8 @@ library Intrinsics
     // character of that code, and ToBytes inverts it. One allocation and one copy; the
     // Plato spelling (MapRange, then FromCharacters) costs a delegate call per byte and a
     // character array first, and the STEP parser converts every string, binary and
-    // enumeration value this way (TKT-1143, P7 of the decoder wave). In the C++ Cpu
-    // dialect a String is a byte string (FromCharacters copies the characters as bytes),
-    // so the copy is direct and the bytes round-trip.
+    // enumeration value this way (TKT-1143, P7 of the decoder wave). C++ CPU widens
+    // each byte to a UTF-16 code unit. This does not decode UTF-8.
     // Witness: "ab".ToBytes.ToText == "ab"; FromIntegers([233]).ToText.At(0).ToInteger == 233.
     ToText(b: Bytes): String;
 
