@@ -468,7 +468,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         var qualified = _tw.ExtensionReceiverName != null ? $"{_tw.Writer.Namespace}.{name}" : name;
         if (type?.Def == null || type.TypeArgs.Count == 0 || type.Def.Name != name)
             return qualified;
-        var args = type.TypeArgs.Select(TypeArgumentName).ToList();
+        var args = type.TypeArgs.Select(CSharpTypeName).ToList();
         return args.Any(a => a == null) ? qualified : $"{qualified}<{string.Join(", ", args)}>";
     }
 
@@ -515,7 +515,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         if (!arg.IsTypeVariable)
             return _tw.ToCSharpType(arg);
         var analysis = _fi?.Function?.TypeVariableAnalysis;
-        return analysis != null && analysis.TryGetTypeVariable(TypeInstance.Create(arg), out var tv) ? tv.ToString() : null;
+        return analysis != null && analysis.TryGetTypeVariable(TypeInstance.Create(arg), out var tv) ? _fi.MemberTypeParameter(tv.ToString()) : null;
     }
 
     private void WriteArgs(IEnumerable<TirNode> args)
@@ -706,7 +706,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
             }
 
             case TirNew nw:
-                Write($"new {_tw.ToCSharpType(nw.NewType)}(");
+                Write($"new {CSharpTypeName(nw.NewType) ?? _tw.ToCSharpType(nw.NewType)}(");
                 WriteArgs(nw.Args);
                 Write(")");
                 return;

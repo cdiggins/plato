@@ -1,5 +1,5 @@
 {
-  "note": "Reviewed both PassOrder lists and their switches. Documented CPU and C# scheduling, moved links to the shared optimizer and included both projects in the generated map.",
+  "note": "Reviewed constructor rendering and the optimizer pipeline, loop, and exact-output guides. Receiver type names are resolved during C# emission. Pass ordering, rewrite eligibility and runtime contracts are unchanged.",
   "inputs": {
     "src/Plato.CLI/GenerateCommand.cs": "ecf3f73afc49856e490154feb725752b18370168fa863cc447231b7fcf6a0151",
     "src/Plato.CLI/GenerationArguments.cs": "6bf10485382f0644c1b5f0896b43e2c5d511afad7cf22498a91f5be5d253c955",
@@ -66,7 +66,7 @@
     "src/Plato.Optimizer/TirSumRefinement.cs": "cb48f54a24376cf16a3a9db3639e6cfc9243b173878255575a0c40335e8dc97b",
     "src/Plato.Optimizer/TirTempRef.cs": "f6be4000e82067fc3b17d2ee56b0b6a4d0a61c95da05a67aa68461ec8fc62afe",
     "src/Plato.Optimizer/TirUpdateFlow.cs": "0bd37b0d943c295ced8b04e45331e92b5acd31147b72606008b03f0a126ac636",
-    "stdlib/foundation/intrinsics.library.plato": "99f2c935ef7d2b34ea2f1ca816ec5ed90f875a0b78b921508153fd4030f54da6",
+    "stdlib/foundation/intrinsics.library.plato": "04607e79189f647f5377e35d6f8264bb7ae566a7ccab2842dbbc13e3ed9f9f11",
     "stdlib/foundation/primitives.library.plato": "af748ce33c6223dd4f79f789cfcb351b9e0e7174d58652fd9b06b3a33605cc64",
     "tests/Plato.Interpreter.Tests/FunctionFieldCallTests.cs": "1b96936fc36c53046cf3bd4f4c2270ed2b2b595273afedb6ba210a420b06b53c",
     "tests/Plato.Interpreter.Tests/FunctionFieldCollisionControls.cs": "30ab7cda35ad9073b45c4fc152794d3f716a5746c19948c5414317f7a0816326",
@@ -149,7 +149,7 @@
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ConcreteArrays.cs": "018a8b3718f41de3da5cac2eb343b447dd894ed6bfdb2a08fe0ec6735b8b2b65",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Constants.cs": "6f53aa3812806b76a56bc33e27bc0a1f8fcebdfb4735e2a20ad99dde717ec14e",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ControlFlow.cs": "18962019cdd9aab87b8f9059d7d05137924a1376552a35ac52f33f1b2cd39ea5",
-    "writers/Plato.CSharpWriter/TirCSharpBodyWriter.cs": "3d954f9e73ee0d73a9eb809f602ac84addcfbf8eb83a8cb9936f74f8bc04d611",
+    "writers/Plato.CSharpWriter/TirCSharpBodyWriter.cs": "890ee401dc2bd197a8417a1b78916d3180710483bca7a105c852bbd7a4f04986",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ExactOutput.cs": "6914782c3473181abc9e11512ccb4f78c6cc4e944bdec2614edd819ce990b444",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.FlatMap.cs": "69328db00a736a9580e56f4d587a36525226d24d9c61d5ce05a717c5ac3fbe85",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Loops.cs": "34e81e29fe9d6da5de94a341c9524b620fca2c87e1b769a0481d83cc1a2b5135",
@@ -158,6 +158,6 @@
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.PrimitiveCompare.cs": "6751e6bc927b10f913a1639a60341e114888e1b85f16a5444853bc8f4d507efb",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Scalars.cs": "cabc465e5913b86c527d2416a80d63e95d9373a00f6b6ab7dbb0f2dda6c84f47"
   },
-  "evidence_hash": "7ac7c1723b0d5ac55410df38c4ddf62fe16bff6a843ae2061d8b9e0eb0ed5556",
+  "evidence_hash": "3d2375729ebb05ea4e2dfa4882a6814941faaa5c290b749484a54329ba3ddb8b",
   "generator_hash": "3416b4da30a0ddc3f9aaf4c28a2690aedccae36a2479285b9d0a47c681eac16d"
 }

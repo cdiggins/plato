@@ -33,6 +33,12 @@ namespace Ara3D.Geometry.CSharpWriter
 
         public List<string> AllGenerics { get; }
 
+        private IReadOnlyDictionary<string, string> _receiverBindings;
+
+        // The body uses the same type parameter names as the rebound member signature.
+        internal string MemberTypeParameter(string name)
+            => _receiverBindings != null && _receiverBindings.TryGetValue(name, out var bound) ? bound : name;
+
         /// <summary>
         /// A library function over a GENERIC concrete type arrives with its OWN free type
         /// variable where the type's parameter belongs: <c>Count(self: Array2D&lt;$T&gt;)</c>
@@ -71,6 +77,7 @@ namespace Ara3D.Geometry.CSharpWriter
                 return t;
             }
 
+            _receiverBindings = rebinds;
             ReturnType = Rebind(ReturnType);
             ParameterTypes = ParameterTypes.Select(Rebind).ToList();
             Generics = Generics.Where(g => !rebinds.ContainsKey(g)).ToList();
