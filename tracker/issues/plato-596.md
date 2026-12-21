@@ -2,14 +2,14 @@
 id: plato-596
 title: Compose Pulse layouts, theme tokens and control actions in Plato
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [demos/pulse, plato-076]
 ---
 
