@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-20 — [plato-580](issues/plato-580.md) — Establish Wave 1 integration, conformance and mesher baselines — done (ac04379b)
 - 2026-12-20 — [plato-579](issues/plato-579.md) — Plan language improvements, audit documentation and open work, and assess plato-brep — done (180ada45)
 - 2026-10-25 — [compiler-535](issues/compiler-535.md) — Complete optimizer recipe exceeds BREP generation budget — done (6d64d604): bounded fold expansion; full BREP recipe generates and builds
 - 2026-10-25 — [compiler-522](issues/compiler-522.md) — Prepared-corpus optimizer performance benchmark for plato-brep — done (6bf68914c38a232a6210f39ca69c3feba712fe93)

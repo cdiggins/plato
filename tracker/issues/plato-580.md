@@ -2,14 +2,14 @@
 id: plato-580
 title: Establish Wave 1 integration, conformance and mesher baselines
 type: feature
-status: in-progress
+status: done
 priority: p1
 effort: L
 risk: med
 area: plato
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: []
 ---
 
