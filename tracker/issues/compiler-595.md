@@ -2,14 +2,14 @@
 id: compiler-595
 title: Resolve inferred local result values as match subjects
 type: bug
-status: in-progress
+status: done
 priority: "?"
 effort: M
 risk: "?"
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-20
 links: [stdlib-591]
 ---
 
