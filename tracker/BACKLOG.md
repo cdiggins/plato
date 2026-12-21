@@ -27,6 +27,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-412](issues/plato-412.md) | ToSdf: concrete geometry shapes as signed distance fields | feature | p2 | M | low | plato | in-progress |  |
 | [plato-413](issues/plato-413.md) | Marching cubes: isosurface extraction from dense scalar grids and sampled SDFs | idea | p2 | M | low | plato | in-progress |  |
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
+| [plato-076](issues/plato-076.md) | Port Gratify to Plato (feasibility: kernel vs framework) | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
@@ -122,7 +123,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-417](issues/plato-417.md) | Ear-clipping pass is O(n^2); a sound ear cache must invalidate on the reflex/convex flip | debt | p3 | M | med | plato | idea |  |
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
 | [compiler-533](issues/compiler-533.md) | Typed tables, scoped construction, and acyclic folds | idea | ? | ? | ? | compiler | idea |  |
-| [plato-076](issues/plato-076.md) | Port Gratify to Plato (feasibility: kernel vs framework) | idea | ? | ? | ? | plato | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
