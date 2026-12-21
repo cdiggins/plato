@@ -1,0 +1,168 @@
+// A trim chart carries a right-handed parameter frame. UV values use
+// StepPoint.X and Y. A nonzero Z marks a failed surface projection.
+type TrimChart
+{
+    Surface: Integer;
+    Kind: Integer;
+    Origin: StepPoint;
+    X: StepPoint;
+    Y: StepPoint;
+    Z: StepPoint;
+    Radius: Number;
+    Second: Number;
+    Polar: Boolean;
+}
+
+library StepCharts
+{
+    TrimSum(a: StepPoint, b: StepPoint): StepPoint
+        => new StepPoint(a.X+b.X, a.Y+b.Y, a.Z+b.Z);
+    TrimDelta(a: StepPoint, b: StepPoint): StepPoint
+        => new StepPoint(a.X-b.X, a.Y-b.Y, a.Z-b.Z);
+    TrimScale(a: StepPoint, s: Number): StepPoint
+        => new StepPoint(a.X*s, a.Y*s, a.Z*s);
+    TrimDot(a: StepPoint, b: StepPoint): Number
+        => a.X*b.X + a.Y*b.Y + a.Z*b.Z;
+    TrimCross(a: StepPoint, b: StepPoint): StepPoint
+        => new StepPoint(a.Y*b.Z-a.Z*b.Y, a.Z*b.X-a.X*b.Z, a.X*b.Y-a.Y*b.X);
+    TrimLength(a: StepPoint): Number => a.TrimDot(a).Sqrt;
+    TrimUnit(a: StepPoint): StepPoint => a.TrimLength > 0.0 ? a.TrimScale(1.0/a.TrimLength) : a;
+    TrimValid(a: StepPoint): Boolean
+        => a.X.Abs < 1.0e100 && a.Y.Abs < 1.0e100 && a.Z.Abs < 1.0e100;
+    TrimXYZ(e: StepEntity): StepPoint => new StepPoint(e.StepValue(0), e.StepValue(1), e.StepValue(2));
+    TrimEntity(es: Array<StepEntity>, id: Integer): StepEntity
+        => es.At(id > 0 && id < es.Count ? id : 0);
+    TrimChild(es: Array<StepEntity>, e: StepEntity, i: Integer): StepEntity
+        => es.TrimEntity(e.StepRef(i));
+    TrimOriented(a: StepPoint, b: StepPoint, c: StepPoint, sense: Boolean): StepTri
+        => sense ? new StepTri(a,b,c) : new StepTri(a,c,b);
+    TrimFailure(code: Integer): StepPatch => new StepPatch(new List<StepTri>().Freeze,code);
+
+    // The stereographic projection pole lies opposite the net outward area.
+    TrimAreaAxis(es: Array<StepEntity>, face: StepEntity, chord: Number): StepPoint
+    {
+        var zero = new StepPoint(0.0,0.0,0.0);
+        var area = zero;
+        var i = 0;
+        while (i < face.Refs.Count - 1)
+        {
+            var bound = es.TrimChild(face,i);
+            var ring = es.TrimChild(bound,0);
+            var anchor = zero;
+            var previous = zero;
+            var sum = zero;
+            var samples = 0;
+            var j = 0;
+            while (j < ring.Refs.Count)
+            {
+                var use = es.TrimChild(ring,j);
+                var points = es.StepEdge(use.StepRef(0),chord);
+                var n = points.Count - 1;
+                if (n <= 0 || n > 4096 - samples) { return zero; }
+                var k = 0;
+                while (k < n)
+                {
+                    var p = points.At(use.Sense ? k : n-k);
+                    if (samples == 0) { anchor = p; }
+                    var delta = p.TrimDelta(anchor);
+                    sum = sum.TrimSum(previous.TrimCross(delta));
+                    previous = delta;
+                    samples = samples + 1;
+                    k = k + 1;
+                }
+                j = j + 1;
+            }
+            area = bound.Sense == face.Sense ? area.TrimSum(sum) : area.TrimDelta(sum);
+            i = i + 1;
+        }
+        return area.TrimUnit;
+    }
+
+    TrimFrame(es: Array<StepEntity>, face: StepEntity, s: StepEntity, chord: Number): TrimChart
+    {
+        var f = es.TrimChild(s,0);
+        var center = es.TrimChild(f,0);
+        var axis = es.TrimChild(f,1);
+        var refX = es.TrimChild(f,2);
+        var origin = center.TrimXYZ;
+        var z = axis.TrimXYZ.TrimUnit;
+        var x = refX.TrimXYZ;
+        var r = s.StepValue(0);
+        var second = s.StepValue(1);
+        var polar = false;
+        var kind = s.Kind;
+        if (kind == 18)
+        {
+            z = es.TrimAreaAxis(face,chord);
+            x = z.X.Abs < 0.8 ? new StepPoint(1.0,0.0,0.0) : new StepPoint(0.0,1.0,0.0);
+        }
+        var y = z.TrimCross(x).TrimUnit;
+        x = y.TrimCross(z);
+        if (kind != 20)
+        {
+            if (f.Kind != 6 || center.Kind != 2 || axis.Kind != 3 || refX.Kind != 3 ||
+                !(x.TrimLength > 0.0) || !origin.TrimValid) { kind = 0; }
+        }
+        if (kind == 21 && face.Refs.Count == 2 && second != 0.0)
+        {
+            var ring = es.TrimChild(es.TrimChild(face,0),0);
+            var i = 0;
+            while (i < ring.Refs.Count)
+            {
+                var edge = es.TrimChild(es.TrimChild(ring,i),0);
+                var p = es.TrimChild(es.TrimChild(edge,0),0).TrimXYZ;
+                var height = p.TrimDelta(origin).TrimDot(z);
+                if ((r + height*second.Sin/second.Cos).Abs < 1.0e-9) { polar = true; }
+                i = i + 1;
+            }
+        }
+        return new TrimChart(s.Id,kind,origin,x,y,z,r,second,polar);
+    }
+
+    TrimNear(a: Number, prev: Number): Number
+        => a + 6.283185307179586 * ((prev-a)/6.283185307179586 + 0.5).Floor;
+
+    TrimUV(es: Array<StepEntity>, chart: TrimChart, p: StepPoint): StepPoint
+    {
+        if (chart.Kind == 20) { return es.StepSplineUV(chart.Surface,p); }
+        var d = p.TrimDelta(chart.Origin);
+        var a = d.TrimDot(chart.X);
+        var b = d.TrimDot(chart.Y);
+        var h = d.TrimDot(chart.Z);
+        if (chart.Kind == 7) { return new StepPoint(a,b,0.0); }
+        if (chart.Polar) { return new StepPoint(a,chart.Second > 0.0 ? -b : b,0.0); }
+        if (chart.Kind == 18)
+        {
+            var den = d.TrimLength + h;
+            if (!(den > 1.0e-12*d.TrimLength)) { return new StepPoint(0.0,0.0,1.0); }
+            return new StepPoint(a/den,b/den,0.0);
+        }
+        var v = chart.Kind == 22 ? h.Atan2Radians((a*a+b*b).Sqrt-chart.Radius) : h;
+        return new StepPoint(b.Atan2Radians(a),v,0.0);
+    }
+
+    TrimAt(es: Array<StepEntity>, chart: TrimChart, uv: StepPoint): StepPoint
+    {
+        var u = uv.X;
+        var v = uv.Y;
+        if (chart.Kind == 20) { return es.StepSplineAt(chart.Surface,u,v); }
+        var r = chart.Radius;
+        var h = v;
+        if (chart.Kind == 18)
+        {
+            var q = u*u + v*v;
+            var tangent = chart.X.TrimScale(2.0*u).TrimSum(chart.Y.TrimScale(2.0*v));
+            return chart.Origin.TrimSum(tangent.TrimSum(chart.Z.TrimScale(1.0-q)).TrimScale(r/(1.0+q)));
+        }
+        if (chart.Polar)
+        {
+            h = ((u*u+v*v).Sqrt-r)*chart.Second.Cos/chart.Second.Sin;
+            return chart.Origin.TrimSum(chart.X.TrimScale(u)).TrimSum(
+                chart.Y.TrimScale(chart.Second > 0.0 ? -v : v)).TrimSum(chart.Z.TrimScale(h));
+        }
+        if (chart.Kind == 21) { r = r + h*chart.Second.Sin/chart.Second.Cos; }
+        if (chart.Kind == 22) { r = r + chart.Second*v.Cos; h = chart.Second*v.Sin; }
+        var radial = chart.X.TrimScale(u.Cos).TrimSum(chart.Y.TrimScale(u.Sin));
+        return chart.Origin.TrimSum(radial.TrimScale(r)).TrimSum(chart.Z.TrimScale(h));
+    }
+}

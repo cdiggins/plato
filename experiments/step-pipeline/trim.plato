@@ -1,0 +1,457 @@
+type TrimSamplePoint { P: StepPoint; UV: StepPoint; Interior: Boolean; }
+type TrimRing { Nodes: Array<TrimSamplePoint>; Outside: Boolean; Error: Integer; }
+
+library StepTrimming
+{
+    TrimTurn(a: StepPoint, b: StepPoint, c: StepPoint): Number
+        => (b.X-a.X)*(c.Y-a.Y) - (b.Y-a.Y)*(c.X-a.X);
+    TrimD2(a: StepPoint, b: StepPoint): Number
+        => (a.X-b.X)*(a.X-b.X) + (a.Y-b.Y)*(a.Y-b.Y);
+    TrimEqual(a: StepPoint, b: StepPoint): Boolean => a.X == b.X && a.Y == b.Y;
+    TrimBadRing(code: Integer): TrimRing => new TrimRing(new List<TrimSamplePoint>().Freeze,false,code);
+
+    // Keep the original sample positions. Reversing an oriented edge changes
+    // only its traversal. Each edge contributes its start and omits its end.
+    TrimContour(es: Array<StepEntity>, chart: TrimChart, bound: StepEntity, sense: Boolean,
+        chord: Number, anchor: StepPoint, firstRing: Boolean): TrimRing
+    {
+        var ring = es.TrimChild(bound,0);
+        if ((bound.Kind != 12 && bound.Kind != 24) || ring.Kind != 11) { return TrimBadRing(5); }
+        var nodes = new List<TrimSamplePoint>();
+        var first = 0;
+        var last = 0;
+        var prev = anchor;
+        var i = 0;
+        while (i < ring.Refs.Count)
+        {
+            var use = es.TrimChild(ring,i);
+            var edge = es.TrimChild(use,0);
+            if (use.Kind != 10 || edge.Kind != 9) { return TrimBadRing(5); }
+            var start = edge.StepRef(use.Sense ? 0 : 1);
+            if (i == 0) { first = start; }
+            else if (start != last) { return TrimBadRing(6); }
+            last = edge.StepRef(use.Sense ? 1 : 0);
+            if (es.TrimEntity(start).Kind != 8 || es.TrimEntity(last).Kind != 8) { return TrimBadRing(4); }
+            var samples = es.StepEdge(edge.Id,chord);
+            var n = samples.Count - 1;
+            if (n < 1) { return TrimBadRing(5); }
+            if (n > 4096-nodes.Count) { return TrimBadRing(2); }
+            var k = 0;
+            while (k < n)
+            {
+                var p = samples.At(use.Sense ? k : n-k);
+                var uv = es.TrimUV(chart,p);
+                if (!p.TrimValid || !uv.TrimValid || uv.Z != 0.0) { return TrimBadRing(7); }
+                if (chart.Kind == 20)
+                {
+                    var residual = es.TrimAt(chart,uv).TrimDelta(p);
+                    if (!residual.TrimValid || residual.TrimDot(residual) > chord*chord)
+                    { return TrimBadRing(7); }
+                }
+                if ((!firstRing || nodes.Count > 0) && !chart.Polar &&
+                    (chart.Kind == 17 || chart.Kind == 21 || chart.Kind == 22))
+                {
+                    uv = new StepPoint(uv.X.TrimNear(prev.X),
+                        chart.Kind == 22 ? uv.Y.TrimNear(prev.Y) : uv.Y,0.0);
+                }
+                nodes = nodes.Add(new TrimSamplePoint(p,uv,k != 0 && chart.Kind != 20));
+                prev = uv;
+                k = k+1;
+            }
+            i = i+1;
+        }
+        var points = nodes.Freeze;
+        var size = points.Count;
+        if (first != last || size < 3) { return TrimBadRing(6); }
+        var area = 0.0;
+        var left = 0;
+        var j = 0;
+        while (j < size)
+        {
+            var a = points.At(j).UV;
+            var b = points.At((j+1)%size).UV;
+            if (a.TrimEqual(b)) { return TrimBadRing(7); }
+            area = area + points.At(0).UV.TrimTurn(a,b);
+            if (a.X < points.At(left).UV.X) { left = j; }
+            j = j+1;
+        }
+        if (area == 0.0) { return TrimBadRing(7); }
+        var outside = ((area > 0.0) == bound.Sense) == sense;
+        if (!outside && bound.Kind == 24) { return TrimBadRing(6); }
+        // Normalize outer winding to CCW and holes to CW. Start each hole
+        // at its leftmost vertex so it can see a previously connected ring.
+        var ordered = new Buffer<TrimSamplePoint>(size);
+        var index = outside ? 0 : left;
+        var step = (area > 0.0) == outside ? 1 : size-1;
+        var k2 = 0;
+        while (k2 < size)
+        {
+            ordered = ordered.Set(k2,points.At(index));
+            index = (index+step)%size;
+            k2 = k2+1;
+        }
+        return new TrimRing(ordered.Freeze,outside,0);
+    }
+
+    TrimBlocked(a: StepPoint, b: StepPoint, c: StepPoint, d: StepPoint): Boolean
+    {
+        if (a.TrimTurn(b,c).Abs <= 1.0e-12*a.TrimD2(b) &&
+            (c.X-a.X)*(c.X-b.X)+(c.Y-a.Y)*(c.Y-b.Y) < 0.0) { return true; }
+        if (a.TrimEqual(c) || a.TrimEqual(d) || b.TrimEqual(c) || b.TrimEqual(d)) { return false; }
+        if ((c.X < a.X && c.X < b.X && d.X < a.X && d.X < b.X) ||
+            (c.X > a.X && c.X > b.X && d.X > a.X && d.X > b.X) ||
+            (c.Y < a.Y && c.Y < b.Y && d.Y < a.Y && d.Y < b.Y) ||
+            (c.Y > a.Y && c.Y > b.Y && d.Y > a.Y && d.Y > b.Y)) { return false; }
+        return a.TrimTurn(b,c)*a.TrimTurn(b,d) <= 0.0 && c.TrimTurn(d,a)*c.TrimTurn(d,b) <= 0.0;
+    }
+
+    // Splice two copies of each bridge into a circular list. The outer
+    // boundary starts at zero. Both copies must survive subsequent clipping.
+    TrimJoin(rings: Array<TrimRing>): Array<TrimSamplePoint>
+    {
+        if (rings.Count == 1) { return rings.At(0).Nodes; }
+        var nodes = new List<TrimSamplePoint>();
+        var links = new List<Integer>();
+        var starts = new Buffer<Integer>(rings.Count);
+        var r = 0;
+        while (r < rings.Count)
+        {
+            var first = nodes.Count;
+            starts = starts.Set(r,first);
+            var samples = rings.At(r).Nodes;
+            var i = 0;
+            while (i < samples.Count)
+            {
+                nodes = nodes.Add(samples.At(i));
+                links = links.Add(first+(i+1)%samples.Count);
+                i = i+1;
+            }
+            r = r+1;
+        }
+        var start = starts.Freeze;
+        var hole = 1;
+        while (hole < rings.Count)
+        {
+            var left = start.At(hole);
+            var target = nodes.At(left).UV;
+            var best = -1;
+            var shortest = 0.0;
+            var prev = 0;
+            var current = links.At(0);
+            var searching = true;
+            while (searching)
+            {
+                var p = nodes.At(prev).UV;
+                var a = nodes.At(current).UV;
+                var q = nodes.At(links.At(current)).UV;
+                var incoming = p.TrimTurn(a,target) > 0.0;
+                var outgoing = a.TrimTurn(q,target) > 0.0;
+                var local = p.TrimTurn(a,q) >= 0.0 ? incoming && outgoing : incoming || outgoing;
+                var dist = a.TrimD2(target);
+                if (local && dist > 0.0 && (best < 0 || dist < shortest))
+                {
+                    var mid = a.TrimSum(target).TrimScale(0.5);
+                    var inside = false;
+                    var blocked = false;
+                    var k = 0;
+                    while (k < nodes.Count && !blocked)
+                    {
+                        var c = nodes.At(k).UV;
+                        var d = nodes.At(links.At(k)).UV;
+                        if ((c.Y > mid.Y) != (d.Y > mid.Y) && (c.TrimTurn(d,mid)>0.0) == (d.Y>c.Y))
+                        { inside = !inside; }
+                        blocked = a.TrimBlocked(target,c,d);
+                        k = k+1;
+                    }
+                    if (inside && !blocked) { best = current; shortest = dist; }
+                }
+                searching = current != 0;
+                prev = current;
+                current = links.At(current);
+            }
+            if (best < 0) { return new List<TrimSamplePoint>().Freeze; }
+            var l = nodes.Count;
+            var tail = left+rings.At(hole).Nodes.Count-1;
+            var resume = links.At(best);
+            var leftCopy = nodes.At(left);
+            var bestCopy = nodes.At(best);
+            nodes = nodes.Add(leftCopy);
+            nodes = nodes.Add(bestCopy);
+            links = links.Add(l+1);
+            links = links.Add(resume);
+            links = links.Set(tail,l);
+            links = links.Set(best,left);
+            hole = hole+1;
+        }
+        var joined = new Buffer<TrimSamplePoint>(nodes.Count);
+        var slot = 0;
+        var pos = 0;
+        while (slot < nodes.Count)
+        {
+            joined = joined.Set(slot,nodes.At(pos));
+            pos = links.At(pos);
+            slot = slot+1;
+        }
+        return joined.Freeze;
+    }
+
+    TrimContains(a: StepPoint, b: StepPoint, c: StepPoint, p: StepPoint, eps: Number): Boolean
+    {
+        if (a.TrimEqual(p) || b.TrimEqual(p) || c.TrimEqual(p)) { return false; }
+        return a.TrimTurn(b,p) >= -eps && b.TrimTurn(c,p) >= -eps && c.TrimTurn(a,p) >= -eps;
+    }
+
+    TrimClip(nodes: Array<TrimSamplePoint>): Array<StepIndex>
+    {
+        var links = new Buffer<Integer>(nodes.Count);
+        var i = 0;
+        while (i < nodes.Count)
+        {
+            links = links.Set(i,(i+1)%nodes.Count);
+            i = i+1;
+        }
+        var start = 0;
+        var left = nodes.Count;
+        var tris = new List<StepIndex>();
+        while (left >= 3)
+        {
+            var best = -1;
+            var shortest = 0.0;
+            var a = start;
+            var tested = 0;
+            while (tested < left)
+            {
+                var b = links.At(a);
+                var c = links.At(b);
+                var x = nodes.At(a).UV;
+                var y = nodes.At(b).UV;
+                var z = nodes.At(c).UV;
+                // Avoid diagonals between samples of the same curved edge.
+                // Two adjacent faces could select the same ear in opposite senses.
+                var cost = nodes.At(b).Interior ? 1.0e100 : x.TrimD2(z);
+                if ((best < 0 || cost < shortest) &&
+                    x.TrimTurn(y,z) > 1.0e-12*(x.TrimD2(y)*y.TrimD2(z)).Sqrt)
+                {
+                    var eps = 1.0e-12*(x.TrimD2(y)+y.TrimD2(z)+z.TrimD2(x));
+                    var j = links.At(c);
+                    var ear = true;
+                    while (j != a && ear)
+                    {
+                        ear = !x.TrimContains(y,z,nodes.At(j).UV,eps);
+                        j = links.At(j);
+                    }
+                    if (ear)
+                    {
+                        best = a;
+                        shortest = cost;
+                        if (left > 64 && !nodes.At(b).Interior) { tested = left; }
+                    }
+                }
+                tested = tested+1;
+                a = b;
+            }
+            if (best < 0) { return new List<StepIndex>().Freeze; }
+            var tip = links.At(best);
+            start = links.At(tip);
+            tris = tris.Add(new StepIndex(best,tip,start));
+            links = links.Set(best,start);
+            left = left-1;
+        }
+        return tris.Freeze;
+    }
+
+    TrimRotate(t: StepIndex): StepIndex => new StepIndex(t.B,t.C,t.A);
+    TrimAverage(a: StepPoint, b: StepPoint, c: StepPoint): StepPoint
+        => a.TrimSum(b).TrimSum(c).TrimScale(1.0/3.0);
+
+    // Split both incident triangles when an interior chord misses the surface.
+    // A boundary has no mate and keeps the exact StepEdge sampling.
+    TrimLift(es: Array<StepEntity>, chart: TrimChart, sense: Boolean, chord: Number,
+        nodes: Array<TrimSamplePoint>, initial: Array<StepIndex>, cap: Boolean, sector: Boolean): StepPatch
+    {
+        var pts = new List<TrimSamplePoint>();
+        var tris = new List<StepIndex>();
+        var seed = 0;
+        while (seed < nodes.Count) { pts = pts.Add(nodes.At(seed)); seed = seed+1; }
+        seed = 0;
+        while (seed < initial.Count) { tris = tris.Add(initial.At(seed)); seed = seed+1; }
+        if (cap || sector)
+        {
+            var apex = 0;
+            var origin = new StepPoint(0.0,0.0,0.0);
+            if (cap)
+            {
+                apex = pts.Count;
+                pts = pts.Add(new TrimSamplePoint(es.TrimAt(chart,origin),origin,false));
+            }
+            else
+            {
+                var k = 1;
+                while (k < nodes.Count)
+                {
+                    if (nodes.At(k).UV.TrimD2(origin) < nodes.At(apex).UV.TrimD2(origin)) { apex = k; }
+                    k = k+1;
+                }
+            }
+            var l = 0;
+            while (l < nodes.Count)
+            {
+                var next = (l+1)%nodes.Count;
+                if (l != apex && next != apex) { tris = tris.Add(new StepIndex(apex,l,next)); }
+                l = l+1;
+            }
+        }
+        if (tris.Count == 0) { return TrimFailure(7); }
+        var i = 0;
+        while (chart.Kind != 7 && !sector && i < tris.Count)
+        {
+            var t = tris.At(i);
+            var a = pts.At(t.A);
+            var b = pts.At(t.B);
+            var c = pts.At(t.C);
+            var xy = a.UV.TrimD2(b.UV);
+            var yz = b.UV.TrimD2(c.UV);
+            var zx = c.UV.TrimD2(a.UV);
+            if (yz > xy && yz >= zx) { t = t.TrimRotate; }
+            else if (zx > xy) { t = t.TrimRotate.TrimRotate; }
+            var split = false;
+            var side = 0;
+            while (side < 3 && !split)
+            {
+                var p = pts.At(t.A);
+                var q = pts.At(t.B);
+                var uv = p.UV.TrimSum(q.UV).TrimScale(0.5);
+                var mid = es.TrimAt(chart,uv);
+                if (!mid.TrimValid) { return TrimFailure(7); }
+                if (mid.TrimDelta(p.P.TrimSum(q.P).TrimScale(0.5)).TrimLength > chord)
+                {
+                    var j = 0;
+                    while (j < tris.Count && !split)
+                    {
+                        var other = tris.At(j);
+                        var e = 0;
+                        while (e < 3 && !split)
+                        {
+                            if (other.A == t.B && other.B == t.A)
+                            {
+                                var m = pts.Count;
+                                if (m >= 4096) { return TrimFailure(2); }
+                                pts = pts.Add(new TrimSamplePoint(mid,uv,false));
+                                tris = tris.Set(i,new StepIndex(t.A,m,t.C));
+                                tris = tris.Set(j,new StepIndex(other.A,m,other.C));
+                                tris = tris.Add(new StepIndex(m,t.B,t.C));
+                                tris = tris.Add(new StepIndex(m,other.B,other.C));
+                                split = true;
+                            }
+                            other = other.TrimRotate;
+                            e = e+1;
+                        }
+                        j = j+1;
+                    }
+                }
+                t = t.TrimRotate;
+                side = side+1;
+            }
+            if (!split && chart.Kind != 17)
+            {
+                var centroid = a.UV.TrimAverage(b.UV,c.UV);
+                var lifted = es.TrimAt(chart,centroid);
+                if (!lifted.TrimValid) { return TrimFailure(7); }
+                if (lifted.TrimDelta(a.P.TrimAverage(b.P,c.P)).TrimLength > chord)
+                {
+                    var index = pts.Count;
+                    if (index >= 4096) { return TrimFailure(2); }
+                    pts = pts.Add(new TrimSamplePoint(lifted,centroid,false));
+                    tris = tris.Set(i,new StepIndex(t.A,t.B,index));
+                    tris = tris.Add(new StepIndex(t.B,t.C,index));
+                    tris = tris.Add(new StepIndex(t.C,t.A,index));
+                    split = true;
+                }
+            }
+            if (!split) { i = i+1; }
+        }
+        var result = new List<StepTri>();
+        var row = 0;
+        while (row < tris.Count)
+        {
+            var tri = tris.At(row);
+            var v0 = pts.At(tri.A).P;
+            var v1 = pts.At(tri.B).P;
+            var v2 = pts.At(tri.C).P;
+            var normal = v1.TrimDelta(v0).TrimCross(v2.TrimDelta(v0));
+            if (!normal.TrimValid || !(normal.TrimLength > 0.0)) { return TrimFailure(7); }
+            result = result.Add(v0.TrimOriented(v1,v2,sense));
+            row = row+1;
+        }
+        return new StepPatch(result.Freeze,0);
+    }
+
+    StepFace(es: Array<StepEntity>, id: Integer, chord: Number): StepPatch
+    {
+        if (id <= 0 || id >= es.Count || !(chord > 0.0)) { return TrimFailure(4); }
+        var face = es.At(id);
+        var count = face.Refs.Count-1;
+        if (face.Kind != 13 || count < 1) { return TrimFailure(6); }
+        if (count > 256) { return TrimFailure(2); }
+        var surface = es.TrimChild(face,count);
+        if (surface.Kind == 18 && count == 1)
+        {
+            var globe = es.TrimGlobe(face,surface,chord);
+            if (globe.Error != 5) { return globe; }
+        }
+        var chart = es.TrimFrame(face,surface,chord);
+        if (chart.Kind != 7 && chart.Kind != 17 && chart.Kind != 18 &&
+            chart.Kind != 20 && chart.Kind != 21 && chart.Kind != 22) { return TrimFailure(5); }
+        if (count == 2 && (chart.Kind == 17 || chart.Kind == 21))
+        {
+            var band = es.TrimBand(face,chart,chord);
+            if (band.Error != 5) { return band; }
+        }
+        var rings = new List<TrimRing>();
+        var anchor = new StepPoint(0.0,0.0,0.0);
+        var total = 2*(count-1);
+        var outer = 0;
+        var i = 0;
+        while (i < count)
+        {
+            var ring = es.TrimContour(chart,es.TrimChild(face,i),face.Sense,chord,anchor,i == 0);
+            if (ring.Error != 0) { return TrimFailure(ring.Error); }
+            total = total + ring.Nodes.Count;
+            if (total > 4096) { return TrimFailure(2); }
+            if (i == 0) { anchor = ring.Nodes.At(0).UV; }
+            if (ring.Outside) { outer = outer+1; }
+            // STEP bounds are unordered. Put the outer first and connect
+            // remaining holes in ascending order of their leftmost vertex.
+            rings = rings.Add(ring);
+            var pos = i;
+            var sorting = true;
+            while (pos > 0 && sorting)
+            {
+                var prev = rings.At(pos-1);
+                sorting = !prev.Outside && (ring.Outside || prev.Nodes.At(0).UV.X > ring.Nodes.At(0).UV.X);
+                if (sorting) { rings = rings.Set(pos,prev); pos = pos-1; }
+            }
+            rings = rings.Set(pos,ring);
+            i = i+1;
+        }
+        if (outer != 1) { return TrimFailure(6); }
+        var polygon = rings.Freeze.TrimJoin;
+        if (polygon.Count < 3) { return TrimFailure(6); }
+        var loop = es.TrimChild(es.TrimChild(face,0),0);
+        var lines = 0;
+        var circles = 0;
+        var j = 0;
+        while (j < loop.Refs.Count)
+        {
+            var edge = es.TrimChild(es.TrimChild(loop,j),0);
+            var kind = es.TrimChild(edge,2).Kind;
+            if (kind == 5) { lines = lines+1; }
+            if (kind == 16) { circles = circles+1; }
+            j = j+1;
+        }
+        var cap = chart.Kind == 18 && count == 1 && loop.Refs.Count == 1 && circles == 1;
+        var sector = chart.Polar && loop.Refs.Count == 3 && lines == 2 && circles == 1;
+        var initial = cap || sector ? new List<StepIndex>().Freeze : polygon.TrimClip;
+        return es.TrimLift(chart,face.Sense,chord,polygon,initial,cap,sector);
+    }
+}

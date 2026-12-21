@@ -1,0 +1,162 @@
+// A circumferential boundary has no enclosing polygon on an unwrapped cylinder.
+// Pair the two rims in angle order without changing any supplied edge sample.
+type TrimRim
+{
+    Samples: Array<StepPoint>;
+    Height: Number;
+    Increasing: Boolean;
+    Ccw: Boolean;
+    Error: Integer;
+}
+
+library StepBands
+{
+    TrimBadRim(code: Integer): TrimRim
+        => new TrimRim(new List<StepPoint>().Freeze,0.0,false,false,code);
+
+    TrimLoadRim(es: Array<StepEntity>, bound: StepEntity, chart: TrimChart, chord: Number): TrimRim
+    {
+        var ring = es.TrimChild(bound,0);
+        var use = es.TrimChild(ring,0);
+        var edge = es.TrimChild(use,0);
+        var circle = es.TrimChild(edge,2);
+        if ((bound.Kind != 24 && bound.Kind != 12) || ring.Kind != 11 || ring.Refs.Count != 1 ||
+            use.Kind != 10 || edge.Kind != 9 || circle.Kind != 16 || edge.StepRef(0) != edge.StepRef(1))
+        { return TrimBadRim(5); }
+        var frame = es.TrimChild(circle,0);
+        var center = es.TrimChild(frame,0);
+        var axis = es.TrimChild(frame,1);
+        if (frame.Kind != 6 || center.Kind != 2 || axis.Kind != 3) { return TrimBadRim(4); }
+        var normal = axis.TrimXYZ.TrimUnit;
+        var offset = center.TrimXYZ.TrimDelta(chart.Origin);
+        var height = offset.TrimDot(chart.Z);
+        var radius = chart.Radius;
+        if (chart.Kind == 21) { radius = radius + height*chart.Second.Sin/chart.Second.Cos; }
+        var tol = 0.00001*radius;
+        if (tol < 0.000001) { tol = 0.000001; }
+        if (tol > chord*0.01) { tol = chord*0.01; }
+        if (radius <= 0.0 || normal.TrimCross(chart.Z).TrimLength > 0.000001 ||
+            chart.Z.TrimCross(offset).TrimLength > tol || (circle.StepValue(0)-radius).Abs > tol)
+        { return TrimBadRim(7); }
+        var samples = es.StepEdge(edge.Id,chord);
+        if (samples.Count < 4) { return TrimBadRim(7); }
+        var increasing = edge.Sense == (normal.TrimDot(chart.Z) > 0.0);
+        return new TrimRim(samples,height,increasing,increasing == (use.Sense == bound.Sense),0);
+    }
+
+    TrimSample(rim: TrimRim, i: Integer): StepPoint
+    {
+        var n = rim.Samples.Count - 1;
+        var k = (i+n) % n;
+        return rim.Samples.At(rim.Increasing || k == 0 ? k : n-k);
+    }
+
+    TrimBand(es: Array<StepEntity>, face: StepEntity, chart: TrimChart, chord: Number): StepPatch
+    {
+        var a = es.TrimLoadRim(es.TrimChild(face,0),chart,chord);
+        var b = es.TrimLoadRim(es.TrimChild(face,1),chart,chord);
+        if (a.Error == 5 || b.Error == 5) { return TrimFailure(5); }
+        if (a.Error != 0) { return TrimFailure(a.Error); }
+        if (b.Error != 0) { return TrimFailure(b.Error); }
+        var low = a.Height < b.Height ? a : b;
+        var high = a.Height < b.Height ? b : a;
+        if (low.Height >= high.Height || low.Ccw != face.Sense || high.Ccw == face.Sense)
+        { return TrimFailure(6); }
+        var n = low.Samples.Count - 1;
+        var m = high.Samples.Count - 1;
+        if (m+n > 4096) { return TrimFailure(2); }
+        var p = low.TrimSample(0);
+        var phase = (es.TrimUV(chart,high.TrimSample(0)).X-es.TrimUV(chart,p).X)/6.283185307179586;
+        var start = -(phase*m.ToNumber+0.5).Floor.ToInteger;
+        phase = phase + start.ToNumber/m.ToNumber;
+        var q = high.TrimSample(start);
+        var tris = new List<StepTri>();
+        var i = 0;
+        var j = 0;
+        while (i+j < n+m)
+        {
+            var advance = j == m || (i < n && (i.ToNumber+0.5)/n.ToNumber <= (j.ToNumber+0.5)/m.ToNumber+phase);
+            var next = advance ? low.TrimSample(i+1) : high.TrimSample(start+j+1);
+            var normal = next.TrimDelta(p).TrimCross(q.TrimDelta(p));
+            var tangent = chart.Z.TrimCross(p.TrimDelta(chart.Origin));
+            if (!(normal.TrimDot(tangent.TrimCross(chart.Z)) > 0.0)) { return TrimFailure(7); }
+            tris = tris.Add(p.TrimOriented(next,q,face.Sense));
+            if (advance) { i = i+1; p = next; }
+            else { j = j+1; q = next; }
+        }
+        return new StepPatch(tris.Freeze,0);
+    }
+
+    TrimGlobePoint(o: StepPoint, r: Number, i: Integer, j: Integer, n: Integer): StepPoint
+    {
+        if (i == 0 || i == n) { return new StepPoint(o.X,o.Y,o.Z+(i == 0 ? -r : r)); }
+        var u = 3.141592653589793 * (j % (2*n)).ToNumber / n.ToNumber;
+        var v = 3.141592653589793 * (i.ToNumber/n.ToNumber - 0.5);
+        return o.TrimSum(new StepPoint(r*u.Cos*v.Cos,r*u.Sin*v.Cos,r*v.Sin));
+    }
+
+    // A whole sphere has an isolated vertex or one great-circle meridian
+    // used twice. Other trims must be triangulated in their own charts.
+    TrimGlobe(es: Array<StepEntity>, face: StepEntity, s: StepEntity, chord: Number): StepPatch
+    {
+        var bound = es.TrimChild(face,0);
+        var ring = es.TrimChild(bound,0);
+        var frame = es.TrimChild(s,0);
+        var center = es.TrimChild(frame,0);
+        var o = center.TrimXYZ;
+        var r = s.StepValue(0);
+        if (frame.Kind != 6 || center.Kind != 2 || !(r > 0.0)) { return TrimFailure(7); }
+        if (bound.Kind != 12 && bound.Kind != 24) { return TrimFailure(5); }
+        if (ring.Kind == 33)
+        {
+            var vertex = es.TrimChild(ring,0);
+            var point = es.TrimChild(vertex,0);
+            if (vertex.Kind != 8 || point.Kind != 2 ||
+                (point.TrimXYZ.TrimDelta(o).TrimLength-r).Abs > chord) { return TrimFailure(7); }
+        }
+        else
+        {
+            if (ring.Kind != 11 || ring.Refs.Count != 2) { return TrimFailure(5); }
+            var a = es.TrimChild(ring,0);
+            var b = es.TrimChild(ring,1);
+            if (a.StepRef(0) != b.StepRef(0)) { return TrimFailure(5); }
+            var edge = es.TrimChild(a,0);
+            var circle = es.TrimChild(edge,2);
+            if (a.Kind != 10 || b.Kind != 10 || a.Sense == b.Sense || edge.Kind != 9 ||
+                circle.Kind != 16 || edge.StepRef(0) == edge.StepRef(1)) { return TrimFailure(6); }
+            var seam = es.TrimChild(circle,0);
+            var offset = es.TrimChild(seam,0).TrimXYZ.TrimDelta(o);
+            var axis = es.TrimChild(frame,1).TrimXYZ.TrimUnit;
+            var normal = es.TrimChild(seam,1).TrimXYZ.TrimUnit;
+            var p = es.TrimChild(es.TrimChild(edge,0),0).TrimXYZ.TrimDelta(o);
+            var q = es.TrimChild(es.TrimChild(edge,1),0).TrimXYZ.TrimDelta(o);
+            var tol = r*1.0e-9;
+            if (offset.TrimLength > tol || (circle.StepValue(0)-r).Abs > tol ||
+                axis.TrimDot(normal).Abs > 1.0e-9 || p.TrimSum(q).TrimLength > tol ||
+                (p.TrimDot(axis).Abs-r).Abs > tol || (p.TrimLength-r).Abs > tol)
+            { return TrimFailure(7); }
+        }
+        var required = 1.5707963267948966 * (r/chord).Sqrt;
+        if (!(required <= 45.0)) { return TrimFailure(2); }
+        var n = -(-required).Floor.ToInteger;
+        if (n < 2) { n = 2; }
+        var tris = new List<StepTri>();
+        var i = 0;
+        while (i < n)
+        {
+            var j = 0;
+            while (j < 2*n)
+            {
+                var sw = o.TrimGlobePoint(r,i,j,n);
+                var se = o.TrimGlobePoint(r,i,j+1,n);
+                var ne = o.TrimGlobePoint(r,i+1,j+1,n);
+                var nw = o.TrimGlobePoint(r,i+1,j,n);
+                if (i > 0) { tris = tris.Add(sw.TrimOriented(se,ne,face.Sense)); }
+                if (i+1 < n) { tris = tris.Add(sw.TrimOriented(ne,nw,face.Sense)); }
+                j = j+1;
+            }
+            i = i+1;
+        }
+        return new StepPatch(tris.Freeze,0);
+    }
+}
