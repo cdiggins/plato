@@ -18,5 +18,5 @@ links: [plato-620]
 - [x] Translate equality, ordering and Boolean syntax including prefix negation.
 - [x] Check operands and reject mixed types.
 - [x] Evaluate short-circuit Boolean operations and string equality.
-- [ ] Verify native output against the evaluator and scanner predicates.
-- [ ] Compile the unchanged ASCII library alongside an integer Between helper and check all ASCII bytes.
+- [x] Verify native output against the evaluator and scanner predicates.
+- [x] Compile the unchanged ASCII library alongside an integer Between helper and check all ASCII bytes.

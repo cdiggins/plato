@@ -17,6 +17,7 @@ The [element example](examples/elements.plato) selects the last element
 of an array and supplies a fallback for an empty input.
 The [builder example](examples/builders.plato) appends squares to a list
 and uses a fixed-size buffer to reverse the frozen array.
+The [guard example](examples/guards.plato) checks bounds before indexing.
 
 ## Run the example
 
@@ -42,7 +43,9 @@ the CLI's quoted string display and assumes the emitted text contains no quotes.
 The optional native check builds the compiler with the existing CPU writer.
 It passes the example files through the new executable, compiles their results with
 the [native callers](integration/), and checks diagnostics after a UTF-8
-comment. It also checks that the native and interpreted emitters produce the
+comment. It compiles the scanner's `PairedMark` predicate in isolation
+and the [ASCII library](../../stdlib/foundation/ascii.library.plato)
+with a separate integer specialization of `Between`. It also checks that the native and interpreted emitters produce the
 same source for the [hand-built fixture](integration/factorial.plato) after
 newline normalization. Use `--save-compiler PATH` to run these checks and
 retain the executable. Pass `--cli PATH` to use a separate matching CLI build.
@@ -74,10 +77,14 @@ dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation experimen
 
 ## Supported source
 
-Write a single library with explicit parameter and result types. Calls select
+Write one or more library blocks with explicit parameter and result types.
+They share a function namespace. Calls select
 an overload by name and ordered parameter types. Use signed decimal
 32-bit literals, Boolean literals, grouping, direct calls, `+`, `-`, `*`,
-`<=` and `condition ? yes : no`. Unary minus applies to decimal literals.
+`<`, `<=`, `>`, `>=` and `condition ? yes : no`. Unary minus applies to decimal literals.
+Use `==` and `!=` on two integers, Booleans, characters or strings of the
+same type. Boolean expressions support `!`, `&&` and `||`. The latter two
+skip their right operand when the left determines the result.
 Only the selected branch runs. Both arms must have the same type.
 
 | Source type | Operations and representation |
@@ -90,6 +97,8 @@ Only the selected branch runs. Both arms must have the same type.
 | `String` | UTF-8 source literals decode to UTF-16. `.Count` and `.At(i)` use code units. `.Substring(start, count)` clips the requested interval at both ends. `FromCharacters` builds text from a character array. |
 
 The compiler resolves a receiver call such as `s.At(i)` as `At(s, i)`.
+For a unary function, `code.IsAsciiDigit` can omit parentheses.
+Stored fields and collection properties take priority over this shorthand.
 Declarations take precedence over built-ins. Text escapes cover double quote,
 backslash, newline, carriage return, tab and NUL.
 

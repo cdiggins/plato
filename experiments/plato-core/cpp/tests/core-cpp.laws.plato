@@ -1,5 +1,14 @@
 library CoreCppLaws
 {
+    Law_CoreCppShortCircuit(): Boolean
+    {
+        var a = CoreExprId(0);
+        var b = CoreExprId(1);
+        return CoreCppNode(2, CoreExpr.CoreTest(CorePredicate.CoreAnd, a, b)) == CoreCppValue(2, "n0() && n1()")
+            && CoreCppNode(2, CoreExpr.CoreTest(CorePredicate.CoreOr, a, b)) == CoreCppValue(2, "n0() || n1()")
+            && CoreCppNode(2, CoreExpr.CoreNot(a)) == CoreCppValue(2, "!n0()");
+    }
+
     Law_CoreCppArrayTemplate(): Boolean
     {
         var a = CoreType.CoreGenericArray;

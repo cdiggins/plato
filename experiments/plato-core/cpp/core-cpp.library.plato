@@ -87,6 +87,17 @@ library CoreCpp
     CoreCppArithmetic(a: CoreExprId, op: String, b: CoreExprId): String
         => CoreCppJoin(["CoreWrap(std::int64_t(", a.CoreCppUse, ") ", op, " ", b.CoreCppUse, ")"]);
 
+    CoreCppPredicate(op: CorePredicate): String
+        => match (op) {
+            CoreEqual => " == ";
+            CoreUnequal => " != ";
+            CoreBefore => " < ";
+            CoreAfter => " > ";
+            CoreAtLeast => " >= ";
+            CoreAnd => " && ";
+            CoreOr => " || ";
+        };
+
     // Lambdas read current locals on every use, including each loop condition.
     CoreCppNode(index: Integer, node: CoreExpr): String
         => match (node) {
@@ -137,6 +148,8 @@ library CoreCpp
             CoreSubtract(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "-", b));
             CoreMultiply(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "*", b));
             CoreLessEqual(a, b) => CoreCppValue(index, CoreCppJoin([a.CoreCppUse, " <= ", b.CoreCppUse]));
+            CoreNot(input) => CoreCppValue(index, CoreCppJoin(["!", input.CoreCppUse]));
+            CoreTest(op, a, b) => CoreCppValue(index, CoreCppJoin([a.CoreCppUse, op.CoreCppPredicate, b.CoreCppUse]));
             CoreChoose(condition, yes, no) => CoreCppValue(index, CoreCppJoin(
                 [condition.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]));
             CoreCall(target, inputs) => CoreCppValue(index, CoreCppCall(target, inputs));

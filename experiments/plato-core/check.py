@@ -63,13 +63,37 @@ def build_hosts(cli, folder):
     return compiler, objects
 
 
+def check_program(compiler, folder, name, path):
+    output = subprocess.check_output([compiler, path], timeout=15)
+    (folder / f"{name}.cpp").write_bytes(output)
+    exe = compile_cpp(folder, name, [HERE / "integration" / f"{name}-check.cpp"])
+    subprocess.run([exe], cwd=folder, check=True, timeout=10)
+
+
+def check_scanner(compiler, folder):
+    # Compile the scanner's original predicate in isolation until Bytes is supported.
+    scanner = (HERE.parent / "plato-parser/scanner.library.plato").read_text(encoding="utf8")
+    start = scanner.index("    PairedMark(")
+    end = scanner.index(";", start) + 1
+    source = folder / "marks.plato"
+    source.write_text("library Marks {\n" + scanner[start:end] + "\n}", encoding="utf8")
+    check_program(compiler, folder, "marks", source)
+
+    # The original Between uses an interface constraint. Supply its integer specialization.
+    foundation = ROOT / "stdlib/foundation"
+    ascii_source = (foundation / "ascii.library.plato").read_text(encoding="utf8")
+    source = folder / "ascii.plato"
+    source.write_text(ascii_source + "\nlibrary IntegerRange { "
+                      "Between(x: Integer, lower: Integer, upper: Integer): Boolean "
+                      "=> lower <= x && x <= upper; }", encoding="utf8")
+    check_program(compiler, folder, "ascii", source)
+
+
 def check_files(compiler, folder):
+    check_scanner(compiler, folder)
     for example_path in sorted((HERE / "examples").glob("*.plato")):
         name = "parsed" if example_path.stem == "factorial" else example_path.stem
-        output = subprocess.check_output([compiler, example_path], timeout=15)
-        (folder / f"{name}.cpp").write_bytes(output)
-        exe = compile_cpp(folder, name, [HERE / "integration" / f"{name}-check.cpp"])
-        subprocess.run([exe], cwd=folder, check=True, timeout=10)
+        check_program(compiler, folder, name, example_path)
 
     # An astral character distinguishes UTF-8 offsets from UTF-16 and scalar offsets.
     prefix = "/*😀*/ library F { Run(): Integer => ".encode()
@@ -85,6 +109,9 @@ def check_files(compiler, folder):
             raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
 
     for body, message in [
+        ("F(): Boolean => 1 == true;", b"operand of the required type"),
+        ("F(): Boolean => false || 1;", b"operand of the required type"),
+        ("F(): Boolean => !2;", b"operand of the required type"),
         ("Pick(xs: Array<$T>, fallback: $T): $T => fallback; F(): Boolean => Pick([1], true);",
          b"argument matching the parameter type"),
         ("End(xs: Array<$T>): $T => xs[0]; F(): Integer => End(1);",
