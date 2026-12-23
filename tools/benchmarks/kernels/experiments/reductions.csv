@@ -1,0 +1,16 @@
+case,size,nsPerCall,bytesPerCall,speedup
+Shared,3,42.89,48.0,1.0
+FusedShared,3,24.64,0.0,1.74
+Builder,3,63.79,120.0,1.0
+Guarded,3,18.18,0.0,3.509
+FusedBuilder,3,28.13,0.0,2.268
+Shared,64,685.39,536.0,1.0
+FusedShared,64,392.14,0.0,1.748
+Builder,64,788.66,640.0,1.0
+Guarded,64,301.32,0.0,2.617
+FusedBuilder,64,472.39,0.0,1.669
+Shared,4096,40315.62,32792.0,1.0
+FusedShared,4096,22266.8,0.0,1.811
+Builder,4096,55828.12,33040.0,1.0
+Guarded,4096,32201.56,0.0,1.734
+FusedBuilder,4096,40241.02,0.0,1.387

@@ -1,0 +1,32 @@
+library CombinedReductions
+{
+    // Preserve the left fold order independently in a and b.
+    FusedShared(xs: Array<Number>, bias: Number): Number
+    {
+        var a = 0.0;
+        var b = 0.0;
+        var i = 0;
+        while (i < xs.Count) {
+            var y = xs[i] + bias;
+            a = a + y;
+            b = b + y * y;
+            i = i + 1;
+        }
+        return a + b;
+    }
+
+    // Keep the selection and the fold in the same loop.
+    FusedBuilder(xs: Array<Number>, bias: Number): Number
+    {
+        var sum = 0.0;
+        var i = 0;
+        while (i < xs.Count) {
+            var x = xs[i];
+            if (x > bias) {
+                sum = sum + x * x;
+            }
+            i = i + 1;
+        }
+        return sum;
+    }
+}

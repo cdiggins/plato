@@ -1,4 +1,4 @@
-"""Run the pinned PlatoBrep solution twice, replacing only the triangle index source."""
+"""Run the pinned PlatoBrep solution twice, with one generated method changed."""
 from collections import Counter
 import json
 import os
@@ -32,7 +32,7 @@ def test(work, label):
     return results, run.returncode
 
 
-def compare():
+def compare(signature="        public static Number SurfaceOffPiece_c56fe58c(", transform=direct_index):
     work = Path(tempfile.mkdtemp(prefix="step-", dir=root / ".temp"))
     print(work, flush=True)
     export(work, "PlatoBrep.sln", "tests", "library/adapter/fixtures", "library/03-step")
@@ -45,9 +45,11 @@ def compare():
         os.environ.setdefault("STEP_CORPUS", str(corpus[0]))
     path = work / "generated/Ara3D.StepBrep/Generated/CallbackSpecializations.g.cs"
     source = path.read_text()
-    start = source.index("        public static Number SurfaceOffPiece_c56fe58c(")
+    start = source.index(signature)
     end = source.index("\n        }", start)
-    replacement = direct_index(source[start:end])
+    replacement = transform(source[start:end])
+    if replacement == source[start:end]:
+        raise ValueError("No change in candidate body")
     before, first = test(work, "before")
     path.write_text(source[:start] + replacement + source[end:])
     after, second = test(work, "after")
