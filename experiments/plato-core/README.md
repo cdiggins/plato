@@ -52,6 +52,40 @@ same source for the [hand-built fixture](integration/factorial.plato) after
 newline normalization. Use `--save-compiler PATH` to run these checks and
 retain the executable. Pass `--cli PATH` to use a separate matching CLI build.
 
+## Compile the complete tokenizer and parser
+
+The opt-in structured emitter uses the postorder syntax tree to generate
+native C++ records, overloads and scoped statements. It targets trusted
+source libraries. It relies on C++ for type checking and does not run the
+core binder or evaluator. Use the default mode for checked core programs.
+
+Run from the repo root in a C++17 developer shell after saving the compiler.
+This Python command preserves the output bytes on Windows as well as Unix.
+
+```sh
+python -c "import pathlib, subprocess, sys; sys.path.insert(0, 'experiments/plato-core'); import check; pathlib.Path('parser.cpp').write_bytes(subprocess.check_output(['./corec.exe', '--structured', *check.parser_sources()]))"
+```
+
+Place [boot.hpp](structured/runtime/boot.hpp) beside the generated file or
+add its directory to the C++ include path. Include the generated file in a
+caller and use `p_ScanSource`, `p_ParseSource` or `p_ParseFormula` with
+the original UTF-8 bytes in a `std::string`. The [comparison test](integration/parser-check.cpp)
+checks tokens, nodes, diagnostic messages and byte ranges against the
+same Plato sources compiled with the existing CPU writer.
+
+Input files are joined in argument order with one newline between files.
+Records must precede their uses. Method prototypes precede all bodies.
+Receiver calls and field reads use free functions. String literals are
+emitted as UTF-16 code units. Array literals in this mode are string arrays.
+The runtime implements integer `Between` and move-only list updates. The
+[UTF-8 validator](../../stdlib/foundation/utf8.library.plato) and
+[ASCII classifiers](../../stdlib/foundation/ascii.library.plato) compile
+from their original sources. Unsupported syntax can fail during emission
+or native compilation. The structured mode does not enforce the default
+mode's ownership and overload rules.
+
+## Default file compiler
+
 For other files, redirect standard output to a C++ file. Functions are named
 `CoreFn0`, `CoreFn1` and so on in declaration order. Supply your own C++ entry
 point. On a compilation error the host prints the first diagnostic to standard

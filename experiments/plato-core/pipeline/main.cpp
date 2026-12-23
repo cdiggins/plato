@@ -2,32 +2,55 @@
 #include "plato_functions.hpp"
 #include <fstream>
 #include <iostream>
+#include <vector>
+
+struct Input {
+    const char* name;
+    size_t start;
+};
+
+static bool append(std::string& bytes, const char* name)
+{
+    std::ifstream file(name, std::ios::binary | std::ios::ate);
+    const auto length = file.tellg();
+    if (length < 0 || length > INT32_MAX - static_cast<int64_t>(bytes.size()))
+        return false;
+    const auto start = bytes.size();
+    bytes.resize(start + static_cast<size_t>(length));
+    return bool(file.seekg(0).read(bytes.data() + start, length));
+}
 
 int main(int argc, char** argv)
 {
-    if (argc != 2) {
-        std::cerr << "usage: corec file.plato\n";
+    const bool structured = argc > 1 && std::string(argv[1]) == "--structured";
+    const int first = structured ? 2 : 1;
+    if (argc <= first) {
+        std::cerr << "usage: corec [--structured] file.plato [more.plato ...]\n";
         return 2;
     }
-    std::ifstream file(argv[1], std::ios::binary | std::ios::ate);
-    const auto length = file.tellg();
-    if (length < 0 || length > INT32_MAX) {
-        std::cerr << "Cannot read file or file too large: " << argv[1] << '\n';
-        return 2;
+    std::vector<Input> inputs;
+    std::string bytes;
+    for (int i = first; i < argc; ++i) {
+        if (i > first) bytes += '\n';
+        inputs.push_back({argv[i], bytes.size()});
+        if (!append(bytes, argv[i])) {
+            std::cerr << "Cannot read file or input too large: " << argv[i] << '\n';
+            return 2;
+        }
     }
-    std::string bytes(static_cast<size_t>(length), '\0');
-    if (!file.seekg(0).read(bytes.data(), length)) {
-        std::cerr << "Read failed: " << argv[1] << '\n';
-        return 2;
-    }
-    const auto result = plato::CoreCompile(plato::make_bytes(bytes.data(), static_cast<int32_t>(length)));
+    const auto source = plato::make_bytes(bytes.data(), static_cast<int32_t>(bytes.size()));
+    const auto result = structured ? plato::BootCompile(source) : plato::CoreCompile(source);
     if (result.Kind == result.Kind_Err) {
         const auto& error = result.Err_Error;
-        std::cerr << argv[1] << " bytes [" << error.Start << ", " << error.End
+        auto input = inputs.front();
+        for (const auto& item : inputs)
+            if (item.start <= static_cast<size_t>(error.Start)) input = item;
+        std::cerr << input.name << " bytes [" << error.Start - input.start << ", " << error.End - input.start
                   << "): expected " << plato::StringToUtf8(error.Expected)
                   << ", found " << plato::StringToUtf8(error.Found) << '\n';
         return 1;
     }
+    if (structured) std::cout << "#include \"boot.hpp\"\n";
     std::cout << plato::StringToUtf8(result.Ok_Value);
     return std::cout ? 0 : 2;
 }

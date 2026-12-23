@@ -1,0 +1,45 @@
+// For trusted source libraries. C++ resolves the generated overloads and
+// checks native record fields. This path does not use the scalar evaluator.
+library BootProgram
+{
+    BootIsStatement(kind: String): Boolean
+        => kind == "TypeRef" || kind == "Parameter" || kind == "Type" || kind == "Method"
+            || kind == "Block" || kind == "If" || kind == "While" || kind == "Local"
+            || kind == "Statement" || kind == "Return";
+
+    BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem>
+    {
+        if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
+        var parts = new Buffer<String>(tree.Nodes.Count);
+        var records = new List<String>();
+        var signatures = new List<String>();
+        var bodies = new List<String>();
+        var nl = FromCharacters([10.ToCharacter]);
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            var kind = tree.Nodes.At(i).Kind;
+            if (kind != "Library" && kind != "File")
+            {
+                var ids = BootChildrenOf(tree, i);
+                var rendered = BootIsStatement(kind) ? BootStatement(tree, i, ids, parts)
+                    : BootExpression(tree, i, ids, parts);
+                var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
+                if (issue.Expected != "") return Result.Err(issue);
+                var text = rendered.ValueOr("");
+                parts = parts.Set(i, text);
+                if (kind == "Type") records = records.Add(text).Add(nl);
+                if (kind == "Method")
+                {
+                    signatures = signatures.Add(BootSignature(tree, i, ids, parts)).Add(";").Add(nl);
+                    bodies = bodies.Add(text).Add(nl);
+                }
+            }
+            i = i + 1;
+        }
+        return Result.Ok(CoreCppJoin([CoreCppJoin(records.Freeze()), CoreCppJoin(signatures.Freeze()),
+            CoreCppJoin(bodies.Freeze())]));
+    }
+
+    BootCompile(source: Bytes): Result<String, SyntaxProblem> => BootEmit(ParseSource(source));
+}

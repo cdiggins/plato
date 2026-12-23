@@ -13,7 +13,7 @@ CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
 
 MODULES = [HERE.parent / "plato-parser"] + [
     HERE / name for name in ("ir", "bind", "eval", "cpp", "adapter", "pipeline", "integration")
-]
+] + [HERE / "structured", HERE / "structured/expressions", HERE / "structured/statements"]
 
 
 def emit_example(cli):
@@ -50,7 +50,7 @@ def compile_cpp(folder, name, sources):
 def build_hosts(cli, folder):
     subprocess.run([
         "dotnet", cli, ROOT / "stdlib/foundation", *MODULES, "--cpp", "--profile=cpu64i32",
-        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile", f"--out={folder}"
+        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile,BootCompile,BootEmit,ParseSource,ParseFormula,ScanSource", f"--out={folder}"
     ], check=True, timeout=180)
     generated = sorted(folder.glob("plato_*.cpp"))
     # Both drivers link the same generated stages. Compile them once.
@@ -164,12 +164,34 @@ def check_files(compiler, folder):
             raise RuntimeError(f"Expected {expected!r} for {arms!r}, got {run!r}")
 
 
+def parser_sources():
+    parser = HERE.parent / "plato-parser"
+    foundation = ROOT / "stdlib/foundation"
+    return [parser / "syntax.plato", foundation / "ascii.library.plato",
+            foundation / "utf8.library.plato", parser / "scanner.library.plato",
+            parser / "grammar.library.plato", parser / "parser.library.plato"]
+
+
+def check_structured(compiler, folder, objects):
+    inputs = parser_sources()
+    runtime = HERE / "structured/runtime"
+    shutil.copy2(runtime / "boot.hpp", folder)
+    runtime_test = compile_cpp(folder, "runtime", [runtime / "check.cpp"])
+    subprocess.run([runtime_test], cwd=folder, check=True, timeout=10)
+    output = subprocess.check_output([compiler, "--structured", *inputs], timeout=60)
+    (folder / "parser.cpp").write_bytes(output)
+    exe = compile_cpp(folder, "compare", [HERE / "integration/parser-check.cpp", *objects])
+    subprocess.run([exe, *inputs, *sorted((HERE / "examples").glob("*.plato"))],
+                   cwd=folder, check=True, timeout=60)
+
+
 def check_native(source, host_cli, save):
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         (folder / "factorial.cpp").write_text(source, encoding="utf8")
         if host_cli:
             compiler, generated = build_hosts(host_cli, folder)
+            check_structured(compiler, folder, generated)
             check_files(compiler, folder)
             host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
             if subprocess.check_output([host], text=True, timeout=10) != source:

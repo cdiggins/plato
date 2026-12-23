@@ -12,7 +12,7 @@ library CoreStringLiterals
 
     // ScanSource has validated UTF-8 and found both quotes. Decode scalars
     // without widening individual bytes or normalizing the spelling.
-    CoreQuotedLiteral(source: Bytes, token: SyntaxToken): Result<CoreTerm, SyntaxProblem>
+    CoreQuotedUnits(source: Bytes, token: SyntaxToken): Result<Array<Integer>, SyntaxProblem>
     {
         var units = new List<Integer>();
         var i = token.Start + 1;
@@ -52,8 +52,14 @@ library CoreStringLiterals
         {
             if (units.Count != 1)
                 return Result.Err(SyntaxProblem("one UTF-16 code unit", "character literal", token.Start, token.End));
-            return Result.Ok(CoreTerm.TermCharacter(units.At(0)));
         }
-        return Result.Ok(CoreTerm.TermText(units.Freeze()));
+        return Result.Ok(units.Freeze());
     }
+
+    CoreQuotedLiteral(source: Bytes, token: SyntaxToken): Result<CoreTerm, SyntaxProblem>
+        => match (CoreQuotedUnits(source, token)) {
+            Err(problem) => Result.Err(problem);
+            Ok(units) => Result.Ok(source.At(token.Start) == 39
+                ? CoreTerm.TermCharacter(units.At(0)) : CoreTerm.TermText(units));
+        };
 }

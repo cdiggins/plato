@@ -1,0 +1,18 @@
+library BootLiterals
+{
+    BootLiteral(tree: SyntaxTree, i: Integer): Result<String, SyntaxProblem>
+    {
+        var token = tree.Tokens.At(tree.Nodes.At(i).Anchor);
+        if (token.Text == "true" || token.Text == "false") return Result.Ok(token.Text);
+        if (token.Kind == "number")
+            return match (CoreDecimalValue(tree.Source, token, false)) {
+                Err(problem) => Result.Err(problem);
+                Ok(value) => Result.Ok(value.DecimalText);
+            };
+        return match (CoreQuotedUnits(tree.Source, token)) {
+            Err(problem) => Result.Err(problem);
+            Ok(units) => Result.Ok(tree.Source.At(token.Start) == 39
+                ? CoreCppJoin(["char16_t(", units.At(0).DecimalText, ")"]) : CoreCppText(units));
+        };
+    }
+}
