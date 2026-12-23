@@ -12,6 +12,7 @@ type CoreNodeFact
 type CoreBindScope
 {
     Parameters: Array<CoreParameter>;
+    ResultType: CoreType;
     Products: Array<CoreProduct>;
     Layouts: Array<CoreLayout>;
     Sums: Array<CoreSum>;

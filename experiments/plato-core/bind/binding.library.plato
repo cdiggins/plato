@@ -46,7 +46,7 @@ library CoreBinding
             var j = 0;
             while (j < count)
             {
-                var scope = CoreBindScope(fn.Parameters, products, layouts, sums, locals, j, end, count, fn.Nodes);
+                var scope = CoreBindScope(fn.Parameters, fn.ResultType, products, layouts, sums, locals, j, end, count, fn.Nodes);
                 var bound = CoreBindTerm(fn.Nodes[j], scope, facts, source);
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
@@ -107,6 +107,7 @@ library CoreBinding
             TermMatch(subject, arms) => CoreBindMatch(subject, arms, scope, facts);
             TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
             TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
+            TermReturnIf(condition, value) => CoreBindReturnIf(condition, value, scope, facts);
             TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, scope.Terms);
             TermEnd(start) => CoreBindEnd(start, scope, facts);
         };
