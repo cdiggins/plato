@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-23 — [plato-624](issues/plato-624.md) — Bootstrap the generated parser and check native output across the standard library — done (5b9b0c3)
 - 2026-12-23 — [plato-623](issues/plato-623.md) — Compile complete Plato scanner and parser with structured C++ emission — done (a598822)
 - 2026-12-23 — [plato-622](issues/plato-622.md) — Support conditional early returns in the core compiler — done (15b9ee8)
 - 2026-12-23 — [plato-621](issues/plato-621.md) — Compile scanner predicates and compose core libraries — done (c4a8c7d)

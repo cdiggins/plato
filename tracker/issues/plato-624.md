@@ -2,14 +2,14 @@
 id: plato-624
 title: Bootstrap the generated parser and check native output across the standard library
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-12-23
-closed:
+closed: 2026-12-23
 links: [plato-623]
 ---
 
