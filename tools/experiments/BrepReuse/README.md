@@ -97,3 +97,5 @@ available in a sibling plato-brep clone, run the following commands.
 The first validates recorded checksums and prints medians. The second extracts
 the pinned project into .temp/brep-reuse and writes fresh CSVs there, leaving
 the checked-in samples intact. Use a clean scratch directory for a new snapshot.
+
+The [STEP follow-up](mesh/README.md) measures how often this loop runs and compares whole meshes.

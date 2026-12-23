@@ -1,0 +1,21 @@
+namespace Ara3D.StepBrep;
+
+public static class Probe
+{
+    public static int Mode;
+    public static bool Profile;
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> Counts = new();
+
+    public static void Hit(string name) => Counts.AddOrUpdate(name, 1, (_, n) => n + 1);
+
+    public static Number Reduce(Integer i, Integer ni, Integer j, Integer nj, BSplineSurfaceData d)
+    {
+        if (Profile) Hit($"width:{nj.Value}");
+        if (Mode == 1) return Capture(i, ni, j, nj, d);
+        if (Mode == 2 && ni.Value > 0 && nj.Value > 0 && (long)ni.Value * nj.Value <= int.MaxValue)
+            return RollingRange(i, ni, j, nj, d);
+        return CallbackSpecializations.LongestOver_a00f81e6(i, ni, j, nj, d);
+    }
+
+    static Number Capture(Integer i, Integer ni, Integer j, Integer nj, BSplineSurfaceData d)
+        => BsplineBound.LongestOver(i, ni, j, nj, (a, b) => d.SecondDiffV(a, b));

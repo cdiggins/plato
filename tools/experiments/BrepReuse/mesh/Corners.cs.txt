@@ -1,0 +1,33 @@
+namespace Ara3D.StepBrep;
+
+internal readonly struct Corners
+{
+    readonly record struct Points(Point3D A, Point3D B, Point3D C)
+    {
+        public Number Distance(Point3D p) => p.UnsignedDistanceToTriangle(A, B, C);
+    }
+
+    readonly Points first, second;
+    readonly int count;
+    readonly IReadOnlyList<TriangleFace> piece;
+    readonly ElementCornerSamples samples;
+
+    public Corners(IReadOnlyList<TriangleFace> triangles, ElementCornerSamples values)
+    {
+        Points Resolve(TriangleFace t) => new(values.CornerPosition(t.A),
+            values.CornerPosition(t.B), values.CornerPosition(t.C));
+        piece = triangles;
+        samples = values;
+        count = triangles.Count;
+        first = count is 1 or 2 ? Resolve(triangles[0]) : default;
+        second = count == 2 ? Resolve(triangles[1]) : default;
+    }
+
+    public Number Distance(Point3D p)
+    {
+        if (count is not (1 or 2))
+            return CallbackSpecializations.PieceDistance_fd0c2989(piece, p, samples);
+        var best = Number.MaxValue.Min(first.Distance(p));
+        return count == 2 ? best.Min(second.Distance(p)) : best;
+    }
+}

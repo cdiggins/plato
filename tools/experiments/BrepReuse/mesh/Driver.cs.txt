@@ -1,0 +1,34 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Ara3D.IO.StepParser;
+using Ara3D.Step.CorpusHarness;
+using Ara3D.Step.Entities;
+using Ara3D.Step.Mesher.Plato;
+using Ara3D.StepBrep;
+using Ara3D.Utils;
+
+var file = args[0];
+var rounds = int.Parse(args[1]);
+var modes = args[2].Split(',').Select(int.Parse).ToArray();
+var bound = TimedMesh.ChordalMillimetres;
+string? reference = null;
+for (var round = -1; round < rounds; round++)
+for (var k = 0; k < (round < 0 ? 1 : 3); k++)
+{
+    Probe.Profile = round < 0;
+    Probe.Mode = round < 0 ? 0 : modes[(round + (round % 2 == 0 ? k : 3 - k)) % 3];
+    var bytes = GC.GetTotalAllocatedBytes(true);
+    var start = Stopwatch.GetTimestamp();
+    var model = new StepModel(new StepDocument(new FilePath(file)));
+    var mesh = model.MeshFile(bound);
+    var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    bytes = GC.GetTotalAllocatedBytes(true) - bytes;
+    var digest = MeshDigest.Of(mesh.Mesh);
+    var check = MeshCheck.Of(mesh.Mesh);
+    var failures = mesh.Failures.Select(f => $"{f.Kind} {f.Index}: {f.Exception}: {f.Message}").Order().ToArray();
+    var result = JsonSerializer.Serialize(new { digest, check, failures });
+    reference ??= result;
+    if (reference != result || digest.Vertices == 0) throw new Exception("Mesh mismatch or empty mesh");
+    Console.WriteLine(JsonSerializer.Serialize(new { round, mode = Probe.Mode, ms, bytes, bound, digest,
+        check, failures = failures.Length, counts = Probe.Profile ? Probe.Counts : null }));
+}
