@@ -17,4 +17,4 @@ links: [plato-624]
 
 - [x] Emit unary expression lambdas and deduce homogeneous array element types.
 - [x] Implement byte conversions, array construction and short-circuit Any with runtime tests.
-- [ ] Compile and execute every original parser law with the rebuilt compiler and verify the parser bundle.
+- [x] Compile and execute every original parser law with the rebuilt compiler and verify the parser bundle.

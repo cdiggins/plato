@@ -174,6 +174,22 @@ def parser_sources():
             parser / "grammar.library.plato", parser / "parser.library.plato"]
 
 
+def check_parser_laws(rebuilt, folder):
+    laws = HERE.parent / "plato-parser/parser.laws.plato"
+    names = re.findall(r"^\s*(Law_Parser\w+)\s*\(", laws.read_text(encoding="utf8"), re.M)
+    if not names or len(names) != len(set(names)):
+        raise RuntimeError(f"Expected distinct parser laws, found {names}")
+    output = subprocess.check_output([rebuilt, "--structured", *parser_sources(), laws], timeout=60)
+    (folder / "laws.cpp").write_bytes(output)
+    main = folder / "test-laws.cpp"
+    calls = [f'    if (!p_{name}()) {{ std::cerr << "{name} failed\\n"; return 1; }}' for name in names]
+    main.write_text("\n".join(['#include "laws.cpp"', '#include <iostream>', "int main() {",
+                               *calls, "    return 0;", "}"]), encoding="utf8")
+    exe = compile_cpp(folder, "parser-laws", [main])
+    subprocess.run([exe], cwd=folder, check=True, timeout=30)
+    print(f"Rebuilt compiler passed {len(names)} original parser laws")
+
+
 def check_structured(compiler, folder, objects):
     inputs = parser_sources()
     runtime = HERE / "structured/runtime"
@@ -216,6 +232,7 @@ def check_native(source, host_cli, save, bundle):
         if host_cli:
             compiler, generated = build_hosts(host_cli, folder)
             rebuilt, parser = check_structured(compiler, folder, generated)
+            check_parser_laws(rebuilt, folder)
             check_files(rebuilt, folder)
             host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
             if subprocess.check_output([host], text=True, timeout=10) != source:

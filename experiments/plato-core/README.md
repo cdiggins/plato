@@ -61,8 +61,7 @@ core binder or evaluator. Use the default mode for checked core programs.
 
 Run from the repo root in a C++17 developer shell. The bundle contains
 the rebuilt compiler, the independent parser, its generated source and
-the runtime header. On Unix omit the suffix when calling the executables
-if you rename them. The build script uses `.exe` on all platforms.
+the runtime header. The script uses the .exe suffix on all platforms.
 
 ```sh
 python experiments/plato-core/check.py --bundle .temp/parser
@@ -87,13 +86,16 @@ the [source list](check.py) with `--structured`. The rebuilt compiler
 uses that generated parser in both modes. A [tree adapter](structured/bridge/tree.hpp)
 passes the parsed data to the same Plato emitters without parsing twice.
 The check requires byte-identical C++ when rebuilding the parser from
-the same inputs. This checks the parser bootstrap. Building the emitter
-itself still requires the existing CLI.
+the same inputs. It then compiles and runs the original [parser laws](../plato-parser/parser.laws.plato)
+with the rebuilt compiler and compares both parsers on the shipping
+standard library. Building the emitter itself still requires the existing CLI.
 
 Input files are joined in argument order with one newline between files.
 Records must precede their uses. Method prototypes precede all bodies.
 Receiver calls and field reads use free functions. String literals are
-emitted as UTF-16 code units. Array literals in this mode are string arrays.
+emitted as UTF-16 code units. Nonempty array literals infer a shared
+element type. Empty literals default to string arrays. Unary expression
+lambdas support local predicates such as the argument to Any.
 The runtime implements integer `Between` and move-only list updates. The
 [UTF-8 validator](../../stdlib/foundation/utf8.library.plato) and
 [ASCII classifiers](../../stdlib/foundation/ascii.library.plato) compile
