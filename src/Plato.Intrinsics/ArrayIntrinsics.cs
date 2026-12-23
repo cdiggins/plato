@@ -39,6 +39,15 @@ namespace Ara3D.Geometry
         [MethodImpl(AggressiveInlining)]
         public static TAcc Reduce<T, TAcc>(this IReadOnlyList<T> xs, TAcc acc, Func<TAcc, T, TAcc> f)
         {
+            // MapRange produces arrays. Read them directly, but keep observing Count
+            // on other lists because a host callback can change their length.
+            if (xs is T[] items)
+            {
+                foreach (var item in items)
+                    acc = f(acc, item);
+                return acc;
+            }
+
             for (var i = 0; i < xs.Count; i++)
                 acc = f(acc, xs[i]);
             return acc;
