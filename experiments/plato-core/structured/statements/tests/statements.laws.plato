@@ -1,0 +1,49 @@
+library BootStatementLaws
+{
+    // Isolate statement emission with bare names as the only expressions.
+    BootFirstDeclaration(text: String): String
+    {
+        var tree = text.ToBytes.ParseSource;
+        if (tree.Problems.Count > 0) return "parse error";
+        var parts = new Buffer<String>(tree.Nodes.Count);
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Name")
+                parts = parts.Set(i, BootName(tree.Tokens.At(node.Anchor).Text));
+            else
+            {
+                var result = BootStatement(tree, i, BootChildrenOf(tree, i), parts);
+                var part = result.ValueOr("");
+                if (part == "") return "unsupported";
+                if (node.Kind == "Method" || node.Kind == "Type") return part;
+                parts = parts.Set(i, part);
+            }
+            i = i + 1;
+        }
+        return "no declaration";
+    }
+
+    Law_CoreBootRecord(): Boolean
+        => BootFirstDeclaration("type Row { Cells: Array<Integer>; }")
+            == "struct p_Row { p_Array<p_Integer> p_Cells; p_Row(const p_Array<p_Integer>& p_Cells) : p_Cells(p_Cells) {} }; inline const p_Array<p_Integer>& p_Cells(const p_Row& value) { return value.p_Cells; } ";
+
+    Law_CoreBootMethod(): Boolean
+        => BootFirstDeclaration("library A { Same(xs: List<Item>): List<Item> => xs; }")
+            == "p_List<p_Item> p_Same(const p_List<p_Item>& p_xs) { return p_xs; }";
+
+    Law_CoreBootNestedScopes(): Boolean
+        => BootFirstDeclaration("library A { F(x: Boolean): Boolean { var y = x; while (x) if (y) return x; else { return y; } return y; } }")
+            == "p_Boolean p_F(const p_Boolean& p_x) { auto p_y = p_x; while (p_x) { if (p_y) { return p_x; } else { return p_y; } } return p_y; }";
+
+    Law_CoreBootUnsupportedDeclarations(): Boolean
+        => BootFirstDeclaration("type Row<T> { X: T; }") == "unsupported"
+            && BootFirstDeclaration("library A { F(x: Integer[]): Integer => x; }") == "unsupported"
+            && BootFirstDeclaration("library A { F(): Integer; }") == "unsupported";
+
+    Law_CoreBootUnsupportedReturns(): Boolean
+        => BootFirstDeclaration("library A { F(x: Boolean): Boolean { if (x) ; else return x; return x; } }") == "unsupported"
+            && BootFirstDeclaration("library A { F(x: Boolean): Boolean { if (x) return x; } }") == "unsupported"
+            && BootFirstDeclaration("library A { F(): Integer { return; } }") == "unsupported";
+}
