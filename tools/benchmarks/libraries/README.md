@@ -52,3 +52,17 @@ The fully optimized baseline illustrates how removing a fold altogether can
 change the result. Polygon area on 16,384 points allocated zero bytes in that
 recipe, down from 131,208. Triangulation allocated less but took longer.
 The timing comparisons are specific to these inputs and include system load.
+
+## Isolated repeat
+
+The [repeat samples](repeat-samples.csv) and [repeat medians](repeat-summary.csv)
+use the same three binaries, with no concurrent benchmark or build from
+this experiment. All reference values, call counts and allocation totals
+matched the original run. The candidate outperformed the baseline for
+SumOf in each process pair at each size. Pooled median speedups ranged
+from 1.76× to 2.80×. Solid union measured 1.15× and the color control
+1.005×. Neither earlier slowdown repeated. Four-point Bézier evaluation
+was slower again (0.87×), with substantial variation between processes.
+The generated BezierCurve3D.Eval calls DeCasteljau, which recursively
+uses MapRange and point interpolation. This route bypasses Reduce, so
+the slowdown cannot be attributed to the new array branch executing.
