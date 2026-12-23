@@ -1,0 +1,64 @@
+#include "boot.hpp"
+#include <cassert>
+
+template<class F> void expect_bounds(F read)
+{
+    try { read(); }
+    catch (const std::out_of_range&) { return; }
+    throw std::logic_error("expected bounds failure");
+}
+
+static void check_bytes()
+{
+    p_Bytes bytes;
+    for (int i = 0; i < 256; ++i) bytes.push_back(static_cast<char>(i));
+    auto text = p_ToText(bytes);
+    assert(p_Count(bytes) == 256 && p_Count(text) == 256);
+    for (int i = 0; i < 256; ++i) {
+        assert(p_At(bytes, i) == i);
+        assert(p_ToInteger(p_At(text, i)) == i);
+    }
+    assert(p_Slice(bytes, -3, 2) == p_Bytes("\0\1", 2));
+    assert(p_Slice(bytes, 254, 300) == "\xfe\xff");
+    assert(p_Slice(bytes, 65, 68) == "ABC");
+    assert(p_Slice(bytes, 4, 2).empty());
+    assert(p_Slice(bytes, 256, 300).empty());
+    assert(p_Slice(bytes, INT32_MIN, 0).empty());
+    expect_bounds([&] { p_At(bytes, -1); });
+    expect_bounds([&] { p_At(text, 256); });
+}
+
+static void check_builders()
+{
+    p_List<p_String> names;
+    names = p_Add(names, p_String(u"one"));
+    names = p_AddRange(names, p_Array<p_String>{u"two", u"three"});
+    names = p_Set(names, 0, p_At(names, 1));
+    assert(p_Count(names) == 3 && p_At(names, 0) == u"two");
+    expect_bounds([&] { names = p_Set(names, 3, p_String()); });
+    expect_bounds([&] { p_At(names, -1); });
+    auto result = p_Freeze(names);
+    assert((result == p_Array<p_String>{u"two", u"two", u"three"}));
+    expect_bounds([&] { p_At(result, 3); });
+
+    // Move-only elements catch accidental vector copies on the update path.
+    p_List<p_List<p_Integer>> rows;
+    for (int i = 0; i < 4096; ++i) {
+        p_List<p_Integer> row;
+        row = p_Add(row, i);
+        rows = p_Add(rows, std::move(row));
+    }
+    auto values = p_Freeze(rows);
+    assert(p_Count(values) == 4096 && p_At(values.back(), 0) == 4095);
+}
+
+int main()
+{
+    assert(p_AddInt(INT32_MAX, 1) == INT32_MIN);
+    assert(p_SubInt(INT32_MIN, 1) == INT32_MAX);
+    assert(p_SubInt(0, INT32_MIN) == INT32_MIN);
+    assert(p_Between(0, 0, 1) && p_Between(1, 0, 1));
+    assert(!p_Between(-1, 0, 1) && !p_Between(2, 0, 1));
+    check_bytes();
+    check_builders();
+}
