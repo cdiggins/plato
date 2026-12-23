@@ -17,6 +17,8 @@ type CoreTerm =
     | TermSubtract(Left: Integer, Right: Integer)
     | TermMultiply(Left: Integer, Right: Integer)
     | TermLessEqual(Left: Integer, Right: Integer)
+    | TermTest(Op: CorePredicate, Left: Integer, Right: Integer)
+    | TermNot(Input: Integer)
     | TermChoose(Condition: Integer, Yes: Integer, No: Integer)
     | TermCall(Target: String, Inputs: Array<Integer>)
     | TermLet(Name: String, Input: Integer)

@@ -1,3 +1,6 @@
+// Short-circuit operations evaluate the right input only when needed.
+type CorePredicate = CoreEqual | CoreUnequal | CoreBefore | CoreAfter | CoreAtLeast | CoreAnd | CoreOr;
+
 // Function IDs index the whole program. Expression IDs are local to a function.
 type CoreFunctionId { Index: Integer; }
 type CoreExprId { Index: Integer; }
@@ -46,6 +49,8 @@ type CoreExpr =
     | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
     | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
     | CoreLessEqual(Left: CoreExprId, Right: CoreExprId)
+    | CoreTest(Op: CorePredicate, Left: CoreExprId, Right: CoreExprId)
+    | CoreNot(Input: CoreExprId)
     | CoreChoose(Condition: CoreExprId, Yes: CoreExprId, No: CoreExprId)
     | CoreCall(Target: CoreFunctionId, Inputs: Array<CoreExprId>)
     | CoreGenericCall(Target: CoreFunctionId, ArgumentType: CoreType, Inputs: Array<CoreExprId>);
