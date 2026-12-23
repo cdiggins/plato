@@ -70,3 +70,28 @@ include 16 slowdowns. For example, model 123 took 34.59 ms versus 26.19 ms.
 Three samples per mode cannot establish whether that difference persists.
 The mesher was unchanged, so the decrease in its time should not be counted
 as a direct improvement to meshing.
+
+## Retest of slower inputs
+
+After building the two readers, run the following with no concurrent builds.
+Use a new run number to repeat the measurements in a fresh directory.
+
+    python -B tools/experiments/BrepReuse/stages/recheck_readers.py --run 1
+
+The retest selects every negative savedPct from the original changes.csv.
+It disables decoder profiling and runs four blocks, each with two fresh
+workers. Each worker warms up once per input and measures three times.
+The second and third blocks reverse the first block's order and the
+fourth restores it. The [raw samples](readers/recheck-samples.csv) include
+all stages and the [comparison](readers/recheck-changes.csv) reports
+independent medians of twelve samples per stage and mode.
+
+All 16 models allocated less during decoding and 14 had faster pooled
+medians. No model was slower in all four blocks. Model 123 changed from
+30.26 to 27.57 ms, with two blocks faster and two slower. Model 2 was
+0.4% slower and model 72 was 34.2% slower by pooled median, despite
+both winning three blocks. On model 72 the candidate's third block
+took 25.67–32.09 ms versus 16.55–17.71 ms. An earlier exploratory run
+overlapped builds and showed the opposite timing direction for models
+72 and 123. Their timing remains inconclusive. These selected inputs
+cannot estimate the overall effect on the entire corpus.

@@ -13,7 +13,7 @@ def fingerprint(directory):
     return {p.name: sha(p) for p in sorted(directory.glob("*.dll"))}
 
 
-def run():
+def run(output=trial, selection=None, reverse=False, profile=True):
     binaries = [original, trial / "worker"]
     a, b = map(fingerprint, binaries)
     if a.keys() != b.keys() or {k for k in a if a[k] != b[k]} != {assembly}:
@@ -21,21 +21,27 @@ def run():
     if b[assembly] != sha(trial / "src/Ara3D.Step.Entities/bin/Release/net8.0" / assembly):
         raise ValueError("Stale worker")
     stamp = hashlib.sha256(json.dumps([a, b]).encode()).hexdigest()
-    env = dict(os.environ, DOTNET_TieredCompilation="0", DOTNET_PROCESSOR_COUNT="1",
-               STEP_DECODE_PROFILE="1", PLATO_COLUMNS="0")
-    source = list(inputs())
-    checkpoint = trial / "pairs.jsonl"
+    env = dict(os.environ, DOTNET_TieredCompilation="0", DOTNET_PROCESSOR_COUNT="1", PLATO_COLUMNS="0")
+    if profile:
+        env["STEP_DECODE_PROFILE"] = "1"
+    else:
+        env.pop("STEP_DECODE_PROFILE", None)
+    source = [r for r in inputs() if selection is None or r[0] in selection]
+    if selection is not None and {r[0] for r in source} != set(selection):
+        raise ValueError("Missing requested input")
+    checkpoint = output / "pairs.jsonl"
     done = {}
     if checkpoint.exists():
         for row in map(json.loads, checkpoint.read_text().splitlines()):
-            if row["stamp"] != stamp or row["id"] in done:
+            if (row["stamp"] != stamp or row["id"] in done or row.get("profiled", True) != profile
+                    or row.get("reverse", False) != reverse):
                 raise ValueError("Mixed binaries or duplicate checkpoint")
             done[row["id"]] = row["hash"]
     with ExitStack() as stack:
         out = stack.enter_context(checkpoint.open("a"))
         workers = []
         for mode, directory in enumerate(binaries):
-            log = trial / f"profile-{mode}.log"
+            log = output / f"profile-{mode}.log"
             writer = stack.enter_context(log.open("ab"))
             reader = stack.enter_context(log.open("rb"))
             reader.seek(0, 2)
@@ -50,7 +56,8 @@ def run():
                     raise ValueError(f"Input {i} changed")
                 continue
             results = [None, None]
-            for mode in (index % 2, 1 - index % 2):
+            first = (index + int(reverse)) % 2
+            for mode in (first, 1 - first):
                 proc, reader = workers[mode]
                 proc.stdin.write(f"{i}|{path}|{expected}\n")
                 proc.stdin.flush()
@@ -58,10 +65,11 @@ def run():
                 if result["status"] != "ok":
                     raise ValueError((i, mode, result["status"]))
                 result["profile"] = reader.read().decode("utf8").splitlines()
-                if len(result["profile"]) != 32:
+                if len(result["profile"]) != (32 if profile else 0):
                     raise ValueError(f"Unexpected profile for {i} mode {mode}")
                 results[mode] = result
-            print(json.dumps(dict(id=i, hash=digest, stamp=stamp, results=results)), file=out, flush=True)
+            print(json.dumps(dict(id=i, hash=digest, stamp=stamp, results=results, profiled=profile,
+                                  reverse=reverse, first=first)), file=out, flush=True)
             print(i, "ok", flush=True)
 
 
