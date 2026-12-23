@@ -16,6 +16,6 @@ links: [plato-623]
 ## Done means
 
 - [ ] Bridge generated syntax trees into the existing emitter without reparsing.
-- [ ] Provide a standalone parser executable with source and formula modes.
+- [x] Provide a standalone parser executable with source and formula modes.
 - [ ] Compare complete syntax data on the shipping library corpus and deep expressions.
 - [ ] Recompile the same source with the new parser and require identical C++ output.
