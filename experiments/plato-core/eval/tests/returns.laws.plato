@@ -1,0 +1,62 @@
+library CoreEvalReturnLaws
+{
+    // A taken guard leaves both loops without spending a back edge.
+    Law_CoreEvalNestedReturn(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreBool(true),
+            CoreExpr.CoreWhile(CoreExprId(1), 7),
+            CoreExpr.CoreWhile(CoreExprId(1), 6),
+            CoreExpr.CoreInt(42),
+            CoreExpr.CoreReturnIf(CoreExprId(0), CoreExprId(4)),
+            CoreExpr.CoreEnd(3),
+            CoreExpr.CoreEnd(2),
+            CoreExpr.CoreInt(0)
+        ], CoreExprId(8));
+        var program = CoreProgram([fn]);
+        var entry = CoreFunctionId(0);
+        return CoreEvaluateLimited(program, entry, [1], 1, 0).ValueOr(-1) == 42
+            && CoreEvaluateLimited(program, entry, [0], 1, 0).ErrorOr(CoreEvalError.CoreExpectedValue(entry))
+                == CoreEvalError.CoreLoopLimit(entry);
+    }
+
+    Law_CoreEvalLazyReturn(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreInt(1),
+            CoreExpr.CoreArrayOf([CoreExprId(1)]),
+            CoreExpr.CoreAt(CoreExprId(2), CoreExprId(1)),
+            CoreExpr.CoreReturnIf(CoreExprId(0), CoreExprId(3)),
+            CoreExpr.CoreInt(7)
+        ], CoreExprId(5));
+        var program = CoreProgram([fn]);
+        var entry = CoreFunctionId(0);
+        return CoreEvaluate(program, entry, 0, 1).ValueOr(-1) == 7
+            && CoreEvaluate(program, entry, 1, 1).ErrorOr(CoreEvalError.CoreExpectedValue(entry))
+                == CoreEvalError.CoreBounds(entry, 1);
+    }
+
+    // Return an aggregate to the caller. A later recursive call would run
+    // out of depth if the guard failed to end the callee.
+    Law_CoreEvalAggregateReturn(): Boolean
+    {
+        var choose = CoreFunction([CoreType.CoreBoolean], CoreType.CoreString, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreText([65, 66]),
+            CoreExpr.CoreReturnIf(CoreExprId(0), CoreExprId(1)),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(0)])
+        ], CoreExprId(3));
+        var caller = CoreFunction([CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(0)]),
+            CoreExpr.CoreCount(CoreExprId(1))
+        ], CoreExprId(2));
+        var program = CoreProgram([choose, caller]);
+        var entry = CoreFunctionId(1);
+        return CoreEvaluate(program, entry, 1, 2).ValueOr(-1) == 2
+            && CoreEvaluate(program, entry, 0, 2).ErrorOr(CoreEvalError.CoreExpectedValue(entry))
+                == CoreEvalError.CoreDepthLimit(CoreFunctionId(0));
+    }
+}

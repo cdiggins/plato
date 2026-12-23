@@ -63,9 +63,10 @@ library CoreInterpreter
         while (pc < frame.Nodes.Count)
         {
             var action = CoreEvalStep(frame, locals, frame.Nodes.At(pc), pc + 1);
-            var step = action.ValueOr(CoreStep(-1, -1, CoreValue.CoreScalar(0)));
-            if (step.Next < 0)
+            if (CoreEvalFailed(action))
                 return Result.Err(action.ErrorOr(CoreEvalError.CoreExpectedValue(frame.Entry)));
+            var step = action.ValueOr(CoreStep(-1, -1, CoreValue.CoreScalar(0)));
+            if (step.Next < 0) return Result.Ok(step.Value);
             if (step.Next <= pc)
             {
                 if (remaining <= 0)
@@ -79,13 +80,20 @@ library CoreInterpreter
         return CoreEvalAt(frame, locals, root);
     }
 
+    CoreValueStepAt(frame: CoreFrame, locals: Buffer<CoreValue>, input: CoreExprId, next: Integer, slot: Integer): Result<CoreStep, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, input)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => Result.Ok(CoreStep(next, slot, value));
+        };
+
     CoreEvalStep(frame: CoreFrame, locals: Buffer<CoreValue>, node: CoreExpr, next: Integer): Result<CoreStep, CoreEvalError>
     {
         var skip = CoreStep(next, -1, CoreValue.CoreScalar(0));
         return match (node) {
-            CoreStore(slot, input) => match (CoreEvalAt(frame, locals, input)) {
+            CoreStore(slot, input) => CoreValueStepAt(frame, locals, input, next, slot);
+            CoreReturnIf(condition, input) => match (CoreScalarAt(frame, locals, condition)) {
                 Err(error) => Result.Err(error);
-                Ok(value) => Result.Ok(CoreStep(next, slot, value));
+                Ok(value) => value == 1 ? CoreValueStepAt(frame, locals, input, -1, -1) : Result.Ok(skip);
             };
             CoreWhile(condition, end) => match (CoreScalarAt(frame, locals, condition)) {
                 Err(error) => Result.Err(error);
@@ -152,6 +160,7 @@ library CoreInterpreter
             CoreSetItem(slot, offset, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreNoOp => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreStore(slot, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
+            CoreReturnIf(condition, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreWhile(condition, end) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreEnd(start) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreAdd(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {

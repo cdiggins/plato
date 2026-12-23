@@ -34,7 +34,8 @@ type CoreOperands
     Right: Integer;
 }
 
-// A negative slot means there is no local write on this step.
+// A negative Next returns Value from this invocation. Otherwise a negative
+// Slot means the jump does not write to a local.
 type CoreStep
 {
     Next: Integer;
