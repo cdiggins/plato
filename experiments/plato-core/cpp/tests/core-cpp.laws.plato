@@ -1,5 +1,8 @@
 library CoreCppLaws
 {
+    Law_CoreCppReturnIf(): Boolean
+        => CoreCppNode(2, CoreExpr.CoreReturnIf(CoreExprId(0), CoreExprId(1))) == "if (n0()) return n1();";
+
     Law_CoreCppShortCircuit(): Boolean
     {
         var a = CoreExprId(0);

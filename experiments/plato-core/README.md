@@ -18,6 +18,7 @@ of an array and supplies a fallback for an empty input.
 The [builder example](examples/builders.plato) appends squares to a list
 and uses a fixed-size buffer to reverse the frozen array.
 The [guard example](examples/guards.plato) checks bounds before indexing.
+The [search example](examples/search.plato) returns as soon as a loop finds a match.
 
 ## Run the example
 
@@ -43,7 +44,8 @@ the CLI's quoted string display and assumes the emitted text contains no quotes.
 The optional native check builds the compiler with the existing CPU writer.
 It passes the example files through the new executable, compiles their results with
 the [native callers](integration/), and checks diagnostics after a UTF-8
-comment. It compiles the scanner's `PairedMark` predicate in isolation
+comment. It compiles the scanner's `PairedMark` predicate and the parser's
+`BindingPower` function in isolation
 and the [ASCII library](../../stdlib/foundation/ascii.library.plato)
 with a separate integer specialization of `Between`. It also checks that the native and interpreted emitters produce the
 same source for the [hand-built fixture](integration/factorial.plato) after
@@ -142,7 +144,11 @@ It returns the first problem, including in unreachable nodes.
 Use the `cpu64i32` profile for matching signed 32-bit arithmetic. Boolean
 function boundaries use C++ `bool`. The evaluator represents false and true
 as 0 and 1. A function body can be an expression or a block ending in a
-single return. Declare locals with `var` at function scope and reassign them
+final return. A guard of the form `if (condition) return value;` can
+exit the function early, including from inside a loop. The condition
+must be Boolean. Only a taken guard evaluates its return expression.
+General conditional statements and `else` branches remain unsupported.
+Declare locals with `var` at function scope and reassign them
 without changing type. A local `List<Integer>` or `Buffer<Integer>` has one
 owner. Assign each `Add` (list only) or `Set` result back to that owner.
 Use `Count`, `At` or indexing to read it. `Freeze()` consumes the builder

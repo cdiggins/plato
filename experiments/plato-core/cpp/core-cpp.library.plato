@@ -105,6 +105,7 @@ library CoreCpp
                 "v", slot.DecimalText, " = ", input.CoreCppUse, ";"]);
             CoreWhile(condition, end) => CoreCppJoin(["while (", condition.CoreCppUse, ") {"]);
             CoreEnd(start) => "}";
+            CoreReturnIf(condition, value) => CoreCppJoin(["if (", condition.CoreCppUse, ") return ", value.CoreCppUse, ";"]);
             CoreInt(value) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", value.DecimalText, ")"]));
             CoreBool(value) => CoreCppValue(index, value ? "true" : "false");
             CoreNewList => CoreCppValue(index, "CoreSlots{}");

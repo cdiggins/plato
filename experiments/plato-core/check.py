@@ -70,7 +70,7 @@ def check_program(compiler, folder, name, path):
     subprocess.run([exe], cwd=folder, check=True, timeout=10)
 
 
-def check_scanner(compiler, folder):
+def check_parser(compiler, folder):
     # Compile the scanner's original predicate in isolation until Bytes is supported.
     scanner = (HERE.parent / "plato-parser/scanner.library.plato").read_text(encoding="utf8")
     start = scanner.index("    PairedMark(")
@@ -78,6 +78,13 @@ def check_scanner(compiler, folder):
     source = folder / "marks.plato"
     source.write_text("library Marks {\n" + scanner[start:end] + "\n}", encoding="utf8")
     check_program(compiler, folder, "marks", source)
+
+    grammar = (HERE.parent / "plato-parser/grammar.library.plato").read_text(encoding="utf8")
+    start = grammar.index("    BindingPower(")
+    end = grammar.index("\n    }", start) + len("\n    }")
+    source = folder / "precedence.plato"
+    source.write_text("library Precedence {\n" + grammar[start:end] + "\n}", encoding="utf8")
+    check_program(compiler, folder, "precedence", source)
 
     # The original Between uses an interface constraint. Supply its integer specialization.
     foundation = ROOT / "stdlib/foundation"
@@ -90,7 +97,7 @@ def check_scanner(compiler, folder):
 
 
 def check_files(compiler, folder):
-    check_scanner(compiler, folder)
+    check_parser(compiler, folder)
     for example_path in sorted((HERE / "examples").glob("*.plato")):
         name = "parsed" if example_path.stem == "factorial" else example_path.stem
         check_program(compiler, folder, name, example_path)
@@ -109,6 +116,8 @@ def check_files(compiler, folder):
             raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
 
     for body, message in [
+        ("F(): Integer { if (1) return 4; return 2; }", b"operand of the required type"),
+        ("F(): Integer { if (false) return true; return 2; }", b"expression matching the return type"),
         ("F(): Boolean => 1 == true;", b"operand of the required type"),
         ("F(): Boolean => false || 1;", b"operand of the required type"),
         ("F(): Boolean => !2;", b"operand of the required type"),

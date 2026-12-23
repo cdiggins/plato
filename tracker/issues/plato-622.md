@@ -18,4 +18,4 @@ links: [plato-621]
 - [x] Translate if guards with a single return and preserve the final return.
 - [x] Check Boolean conditions and result types even in unreachable guards.
 - [x] Stop the frame on a taken guard including inside a loop.
-- [ ] Verify C++ against search examples and the original parser precedence function.
+- [x] Verify C++ against search examples and the original parser precedence function.
