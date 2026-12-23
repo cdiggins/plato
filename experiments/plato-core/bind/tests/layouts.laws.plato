@@ -35,7 +35,7 @@ library CoreLayoutLaws
         ], 6);
         return match (CoreBindProducts(CoreSource([fn]), CoreNestedProducts())) {
             Err(problem) => false;
-            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreRecordArray(2, [CoreExprId(0), CoreExprId(0)])
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreRecordArray(2, 4, [CoreExprId(0), CoreExprId(0)])
                 && program.Functions[0].Nodes[2] == CoreExpr.CoreRecordCount(CoreExprId(1), 4)
                 && program.Functions[0].Nodes[5] == CoreExpr.CoreRecordAt(CoreExprId(1), CoreExprId(4), 4);
         };

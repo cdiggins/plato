@@ -1,0 +1,64 @@
+library CoreArrayInferenceLaws
+{
+    CoreArrayForwarding(array: CoreType, element: CoreType): Boolean
+    {
+        var xs = CoreType.CoreGenericArray;
+        var pass = CoreIdentity("pass", xs);
+        var last = CoreDeclaration("last", [CoreParameter("xs", xs)], CoreType.CoreGeneric, [
+            CoreTerm.TermName("xs"), CoreTerm.TermCall("pass", [0]), CoreTerm.TermMember(1, "Count"),
+            CoreTerm.TermLiteral(1), CoreTerm.TermSubtract(2, 3), CoreTerm.TermIndex(1, 4)
+        ], 5);
+        var read = CoreDeclaration("read", [CoreParameter("values", array)], element, [
+            CoreTerm.TermName("values"), CoreTerm.TermCall("pass", [0]), CoreTerm.TermCall("last", [1])
+        ], 2);
+        return match (CoreBindProducts(CoreSource([pass, last, read]), CoreNestedProducts())) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[1].Nodes[1] == CoreExpr.CoreGenericCall(CoreFunctionId(0),
+                    CoreType.CoreGeneric, [CoreExprId(0)])
+                && program.Functions[1].Nodes[2] == CoreExpr.CoreCount(CoreExprId(1))
+                && program.Functions[1].Nodes[5] == CoreExpr.CoreAt(CoreExprId(1), CoreExprId(4))
+                && program.Functions[2].Nodes[2] == CoreExpr.CoreGenericCall(CoreFunctionId(1), element, [CoreExprId(1)]);
+        };
+    }
+
+    Law_CoreBindGenericArrays(): Boolean
+        => CoreArrayForwarding(CoreType.CoreIntegers, CoreType.CoreInteger)
+            && CoreArrayForwarding(CoreType.CoreCharacters, CoreType.CoreCharacter)
+            && CoreArrayForwarding(CoreType.CoreRecords(2), CoreType.CoreRecord(2));
+
+    Law_CoreBindArrayAgreement(): Boolean
+    {
+        var pair = CoreGenericPair(CoreType.CoreGenericArray, CoreType.CoreGeneric);
+        var read = CoreDeclaration("read", [CoreParameter("xs", CoreType.CoreIntegers)], CoreType.CoreIntegers,
+            [CoreTerm.TermName("xs"), CoreTerm.TermLiteral(5), CoreTerm.TermCall("first", [0, 1])], 2);
+        var bad = CoreDeclaration("bad", [CoreParameter("xs", CoreType.CoreCharacters)], CoreType.CoreCharacters,
+            read.Nodes, 2);
+        var reverse = CoreGenericPair(CoreType.CoreGeneric, CoreType.CoreGenericArray);
+        var wrong = CoreDeclaration("wrong", read.Parameters, CoreType.CoreCharacter, [
+            CoreTerm.TermName("xs"), CoreTerm.TermCharacter(65), CoreTerm.TermCall("first", [1, 0])
+        ], 2);
+        return match (CoreBind(CoreSource([pair, read]))) {
+            Err(problem) => false;
+            Ok(program) => CoreBindRejects(CoreSource([pair, bad]), 1, 2, CoreProblem.WrongArgumentType)
+                && CoreBindRejects(CoreSource([reverse, wrong]), 1, 2, CoreProblem.WrongArgumentType);
+        };
+    }
+
+    Law_CoreBindArrayRestrictions(): Boolean
+    {
+        var pass = CoreIdentity("pass", CoreType.CoreGenericArray);
+        var text = CoreDeclaration("text", CoreNoBindParameters(), CoreType.CoreString,
+            [CoreTerm.TermText([65]), CoreTerm.TermCall("pass", [0])], 1);
+        var opaque = CoreDeclaration("opaque", [CoreParameter("x", CoreType.CoreGeneric)], CoreType.CoreGeneric,
+            [CoreTerm.TermName("x"), CoreTerm.TermCall("pass", [0])], 1);
+        var unbound = CoreDeclaration("make", opaque.Parameters, CoreType.CoreGenericArray,
+            [CoreTerm.TermName("x"), CoreTerm.TermArray([0])], 1);
+        var literal = CoreDeclaration("one", pass.Parameters, CoreType.CoreGenericArray, [
+            CoreTerm.TermName("x"), CoreTerm.TermLiteral(0), CoreTerm.TermIndex(0, 1), CoreTerm.TermArray([2])
+        ], 3);
+        return CoreBindRejects(CoreSource([pass, text]), 1, 1, CoreProblem.WrongArgumentType)
+            && CoreBindRejects(CoreSource([pass, opaque]), 1, 1, CoreProblem.WrongArgumentType)
+            && CoreBindRejects(CoreSource([unbound]), 0, -1, CoreProblem.InvalidSignature)
+            && CoreBindRejects(CoreSource([literal]), 0, 3, CoreProblem.WrongOperandType);
+    }
+}

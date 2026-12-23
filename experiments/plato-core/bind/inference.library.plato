@@ -1,24 +1,30 @@
 library CoreGenericBinding
 {
     // Arity and visibility have been checked before considering this signature.
-    CoreInferArguments(ps: Array<CoreParameter>, ids: Array<Integer>, facts: Buffer<CoreNodeFact>): CoreInference
+    CoreInferArguments(fn: CoreDeclaration, ids: Array<Integer>, facts: Buffer<CoreNodeFact>): CoreInference
     {
         var argument = CoreType.CoreAbsent;
+        var array = CoreType.CoreAbsent;
+        var mismatch = CoreInference(false, CoreType.CoreAbsent, CoreType.CoreAbsent);
         var i = 0;
         while (i < ids.Count)
         {
-            var expected = ps[i].Kind;
+            var expected = fn.Parameters[i].Kind;
             var actual = facts.At(ids[i]).Kind;
-            if (expected == CoreType.CoreGeneric)
+            if (expected == CoreType.CoreGeneric || expected == CoreType.CoreGenericArray)
             {
-                if (argument != CoreType.CoreAbsent && argument != actual)
-                    return CoreInference(false, CoreType.CoreAbsent);
-                argument = actual;
+                if (expected == CoreType.CoreGenericArray) array = actual;
+                var inferred = expected == CoreType.CoreGenericArray ? CoreArrayElement(actual) : actual;
+                if (inferred == CoreType.CoreAbsent || (argument != CoreType.CoreAbsent && argument != inferred))
+                    return mismatch;
+                argument = inferred;
             }
             else if (expected != actual)
-                return CoreInference(false, CoreType.CoreAbsent);
+                return mismatch;
             i = i + 1;
         }
-        return CoreInference(true, argument);
+        var result = fn.ResultType;
+        if (result == CoreType.CoreGenericArray) return CoreInference(true, argument, array);
+        return CoreInference(true, argument, result == CoreType.CoreGeneric ? argument : result);
     }
 }

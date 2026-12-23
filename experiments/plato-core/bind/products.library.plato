@@ -37,7 +37,8 @@ library CoreProductBinding
 
     CoreResolveMember(kind: CoreType, receiver: Integer, name: String, scope: CoreBindScope): Result<CoreBindStep, CoreProblem>
     {
-        if ((kind == CoreType.CoreIntegers || kind == CoreType.CoreString || kind == CoreType.CoreCharacters) && name == "Count")
+        if (name == "Count" && (kind == CoreType.CoreIntegers || kind == CoreType.CoreString
+                || kind == CoreType.CoreCharacters || kind == CoreType.CoreGenericArray))
             return CoreValueStep(CoreExpr.CoreCount(CoreExprId(receiver)), CoreType.CoreInteger, scope.End);
         return match (kind) {
             CoreRecord(index) => CoreBindField(scope.Products[index].Fields, scope.Layouts[index], receiver, name, scope.End);
@@ -52,6 +53,7 @@ library CoreProductBinding
             CoreCharacters => Result.Err(CoreProblem.UnknownMember);
             CoreSumType(index) => Result.Err(CoreProblem.UnknownMember);
             CoreGeneric => Result.Err(CoreProblem.UnknownMember);
+            CoreGenericArray => Result.Err(CoreProblem.UnknownMember);
             CoreListType => Result.Err(CoreProblem.UnknownMember);
             CoreBufferType => Result.Err(CoreProblem.UnknownMember);
             CoreAbsent => Result.Err(CoreProblem.UnknownMember);

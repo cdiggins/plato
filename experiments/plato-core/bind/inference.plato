@@ -4,4 +4,5 @@ type CoreInference
 {
     Matches: Boolean;
     ArgumentType: CoreType;
+    ResultType: CoreType;
 }

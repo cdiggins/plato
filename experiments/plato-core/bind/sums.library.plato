@@ -15,6 +15,7 @@ library CoreSumBinding
         => match (kind) {
             CoreSumType(index) => index;
             CoreGeneric => -1;
+            CoreGenericArray => -1;
             CoreListType => -1;
             CoreBufferType => -1;
             CoreInteger => -1;

@@ -24,6 +24,7 @@ library CoreTyping
             CoreCharacters => true;
             CoreSumType(index) => index >= 0 && index < sumCount;
             CoreGeneric => true;
+            CoreGenericArray => true;
             CoreListType => false;
             CoreBufferType => false;
         };
@@ -35,6 +36,7 @@ library CoreTyping
             return CoreProblem.DuplicateFunction;
         if (!CoreKnownType(fn.ResultType, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
         var bound = false;
+        var arrayBound = false;
         var i = 0;
         while (i < fn.Parameters.Count)
         {
@@ -42,9 +44,12 @@ library CoreTyping
             if (p.Name == "" || !CoreKnownType(p.Kind, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
             if (CoreParameterIndex(fn.Parameters, p.Name) != i) return CoreProblem.DuplicateVariable;
             if (p.Kind == CoreType.CoreGeneric) bound = true;
+            if (p.Kind == CoreType.CoreGenericArray) arrayBound = true;
             i = i + 1;
         }
-        if (fn.ResultType == CoreType.CoreGeneric && !bound) return CoreProblem.InvalidSignature;
+        if (fn.ResultType == CoreType.CoreGeneric && !bound && !arrayBound) return CoreProblem.InvalidSignature;
+        // Generic arrays can be passed through but cannot be constructed from an opaque value.
+        if (fn.ResultType == CoreType.CoreGenericArray && !arrayBound) return CoreProblem.InvalidSignature;
         return CoreProblem.NoProblem;
     }
 
@@ -117,7 +122,7 @@ library CoreTyping
         if (product >= 0) return CoreBindPack(product, ids, scope, facts);
         var problem = CoreProblem.UnknownFunction;
         var target = -1;
-        var argument = CoreType.CoreAbsent;
+        var selected = CoreInference(false, CoreType.CoreAbsent, CoreType.CoreAbsent);
         var ambiguous = false;
         i = 0;
         while (i < source.Functions.Count)
@@ -128,7 +133,7 @@ library CoreTyping
                 if (problem == CoreProblem.UnknownFunction) problem = CoreProblem.WrongArity;
                 if (ids.Count == fn.Parameters.Count)
                 {
-                    var candidate = CoreInferArguments(fn.Parameters, ids, facts);
+                    var candidate = CoreInferArguments(fn, ids, facts);
                     if (candidate.Matches && candidate.ArgumentType == CoreType.CoreAbsent)
                     {
                         var node = CoreExpr.CoreCall(CoreFunctionId(i), ids.Map(id => CoreExprId(id)));
@@ -139,7 +144,7 @@ library CoreTyping
                     {
                         ambiguous = target >= 0;
                         target = i;
-                        argument = candidate.ArgumentType;
+                        selected = candidate;
                     }
                     problem = CoreProblem.WrongArgumentType;
                 }
@@ -149,10 +154,8 @@ library CoreTyping
         if (ambiguous) return Result.Err(CoreProblem.AmbiguousCall);
         if (target >= 0)
         {
-            var declared = source.Functions[target].ResultType;
-            var result = declared == CoreType.CoreGeneric ? argument : declared;
-            var call = CoreExpr.CoreGenericCall(CoreFunctionId(target), argument, ids.Map(id => CoreExprId(id)));
-            return CoreValueStep(call, result, scope.End);
+            var call = CoreExpr.CoreGenericCall(CoreFunctionId(target), selected.ArgumentType, ids.Map(id => CoreExprId(id)));
+            return CoreValueStep(call, selected.ResultType, scope.End);
         }
         // A declared name owns its overload set, even when no signature matches.
         if (problem == CoreProblem.UnknownFunction)

@@ -19,24 +19,27 @@ library CoreCollectionBinding
         var product = CoreLayoutChild(element);
         if (product < 0 || ids.Count > 2147483647 / scope.Layouts[product].Size)
             return Result.Err(CoreProblem.WrongOperandType);
-        return CoreValueStep(CoreExpr.CoreRecordArray(product, inputs), CoreType.CoreRecords(product), scope.End);
+        var node = CoreExpr.CoreRecordArray(product, scope.Layouts[product].Size, inputs);
+        return CoreValueStep(node, CoreType.CoreRecords(product), scope.End);
     }
 
-    CoreArrayProduct(kind: CoreType): Integer
+    // Strings support indexing but are not arrays for generic inference.
+    CoreArrayElement(kind: CoreType): CoreType
         => match (kind) {
-            CoreRecords(index) => index;
-            CoreRecord(index) => -1;
-            CoreInteger => -1;
-            CoreBoolean => -1;
-            CoreIntegers => -1;
-            CoreString => -1;
-            CoreCharacter => -1;
-            CoreCharacters => -1;
-            CoreSumType(index) => -1;
-            CoreGeneric => -1;
-            CoreListType => -1;
-            CoreBufferType => -1;
-            CoreAbsent => -1;
+            CoreRecords(index) => CoreType.CoreRecord(index);
+            CoreIntegers => CoreType.CoreInteger;
+            CoreCharacters => CoreType.CoreCharacter;
+            CoreGenericArray => CoreType.CoreGeneric;
+            CoreRecord(index) => CoreType.CoreAbsent;
+            CoreInteger => CoreType.CoreAbsent;
+            CoreBoolean => CoreType.CoreAbsent;
+            CoreString => CoreType.CoreAbsent;
+            CoreCharacter => CoreType.CoreAbsent;
+            CoreSumType(index) => CoreType.CoreAbsent;
+            CoreGeneric => CoreType.CoreAbsent;
+            CoreListType => CoreType.CoreAbsent;
+            CoreBufferType => CoreType.CoreAbsent;
+            CoreAbsent => CoreType.CoreAbsent;
         };
 
     CoreBindIndex(receiver: Integer, offset: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
@@ -47,14 +50,13 @@ library CoreCollectionBinding
             return Result.Err(CoreProblem.WrongOperandType);
         var kind = facts.At(receiver).Kind;
         if (CoreIsBuilder(kind)) return CoreBindBuilderCall("At", [receiver, offset], scope, facts);
-        if (kind == CoreType.CoreIntegers)
-            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), CoreType.CoreInteger, scope.End);
-        if (kind == CoreType.CoreString || kind == CoreType.CoreCharacters)
-            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), CoreType.CoreCharacter, scope.End);
-        var product = CoreArrayProduct(kind);
-        if (product < 0) return Result.Err(CoreProblem.WrongOperandType);
+        var element = kind == CoreType.CoreString ? CoreType.CoreCharacter : CoreArrayElement(kind);
+        if (element == CoreType.CoreAbsent) return Result.Err(CoreProblem.WrongOperandType);
+        var product = CoreLayoutChild(element);
+        if (product < 0)
+            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), element, scope.End);
         var node = CoreExpr.CoreRecordAt(CoreExprId(receiver), CoreExprId(offset), scope.Layouts[product].Size);
-        return CoreValueStep(node, CoreType.CoreRecord(product), scope.End);
+        return CoreValueStep(node, element, scope.End);
     }
 
     // The VM and the C++ runtime consume UTF-16 code units, including surrogate pairs.
