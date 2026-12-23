@@ -45,6 +45,7 @@ type CoreExpr =
     | CoreStore(Slot: Integer, Input: CoreExprId)
     | CoreWhile(Condition: CoreExprId, End: Integer)
     | CoreEnd(Start: Integer)
+    | CoreReturnIf(Condition: CoreExprId, Value: CoreExprId)
     | CoreAdd(Left: CoreExprId, Right: CoreExprId)
     | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
     | CoreMultiply(Left: CoreExprId, Right: CoreExprId)

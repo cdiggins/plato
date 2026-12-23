@@ -24,6 +24,7 @@ type CoreTerm =
     | TermLet(Name: String, Input: Integer)
     | TermSet(Name: String, Input: Integer)
     | TermWhile(Condition: Integer, End: Integer)
+    | TermReturnIf(Condition: Integer, Value: Integer)
     | TermEnd(Start: Integer);
 
 type CoreParameter
