@@ -159,3 +159,6 @@ fell from 584.0 to 503.9 ms and allocation dropped by 3,033,908 bytes.
 Bull went from 32.65 to 33.14 ms while saving 11,472 bytes. The three other
 models never executed the changed code. Their timing also varied. The best
 supported result remains about 40 bytes saved per triangle check.
+
+The [larger corpus comparison](corpus/README.md) reports model-by-model
+measurements and separates calls to the changed loop from controls.
