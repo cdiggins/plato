@@ -38,9 +38,10 @@ def specialize(source):
     return source[:start] + body.replace("{", "{" + fast, 1) + source[end:]
 
 
-def build():
+def build(trial=trial, extra=None):
+    library = trial / "generated/Ara3D.StepBrep"
     if trial.exists():
-        raise RuntimeError("Move the prior .temp/columns aside")
+        raise RuntimeError(f"Move the prior {trial} aside")
     trial.mkdir()
     base = root / ".temp/brep-mesh"
     shutil.copy(base / "Directory.Build.props", trial)
@@ -49,11 +50,13 @@ def build():
     path.write_text(specialize(path.read_text()))
     (library / "ColumnTrial.cs").write_text(
         "namespace Ara3D.StepBrep; public static class ColumnTrial { public static readonly bool Enabled = System.Environment.GetEnvironmentVariable(\"PLATO_COLUMNS\") == \"1\"; }")
+    if extra:
+        extra(library)
     shutil.copytree(work / "tools", trial / "tools")
     (trial / "docs").mkdir()
     subprocess.run(["powershell", "-ExecutionPolicy", "Bypass", "-File",
                     trial / "tools/dotnet-build-record.ps1", "-Project",
-                    "generated/Ara3D.StepBrep/Ara3D.StepBrep.csproj", "-TargetName", "columns"], check=True)
+                    "generated/Ara3D.StepBrep/Ara3D.StepBrep.csproj", "-TargetName", trial.name], check=True)
     output = trial / "worker"
     shutil.copytree(worker / "bin/Release/net8.0", output)
     shutil.copy(library / "bin/Release/net8.0/Ara3D.StepBrep.dll", output)

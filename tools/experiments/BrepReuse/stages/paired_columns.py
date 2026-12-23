@@ -10,16 +10,17 @@ from measure import inputs, root
 from report import samples, write
 
 
-def compare(model_id):
+def compare(model_id, trial=trial):
     _, path, expected = next(r for r in inputs() if r[0] == model_id)
     previous = root / ".temp/brep-mesh/corpus/runs.jsonl"
     oracle = next(r for r in map(json.loads, previous.read_text().splitlines()) if r["id"] == model_id)
     rows = []
+    env = dict(os.environ, DOTNET_PROCESSOR_COUNT="1", DOTNET_TieredCompilation="0")
+    env.pop("STEP_DECODE_PROFILE", None)
     for run, mode in enumerate((0, 1, 1, 0)):
         process = subprocess.run(
             ["dotnet", trial / "worker/Stages.dll"], text=True, encoding="utf8",
-            env=dict(os.environ, PLATO_COLUMNS=str(mode), DOTNET_PROCESSOR_COUNT="1",
-                     DOTNET_TieredCompilation="0", STEP_DECODE_PROFILE=""),
+            env=dict(env, PLATO_COLUMNS=str(mode)),
             input=f"{model_id}|{path}|{expected}\n", stdout=subprocess.PIPE, check=True)
         result = json.loads(process.stdout)
         result.update(id=model_id, hash=oracle["hash"])
