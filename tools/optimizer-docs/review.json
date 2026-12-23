@@ -1,5 +1,5 @@
 {
-  "note": "Reviewed direct array loads in ArrayIntrinsics.Reduce and ArrayReduceTests. The sequential fold and callback order described by the pipeline remain unchanged. Loop lowering bypasses this runtime path. Reviewed prior generation, profile and intrinsic edits against the loop and materialization guides. The optimizer symbol map is unchanged.",
+  "note": "Reviewed FlatMap in ArrayIntrinsics and ArrayFlatMapTests. The pipeline contract still appends each element in order to a List. The loop guide describes separately emitted code, which bypasses this runtime implementation. Only callback results that are arrays use direct iteration. Observable custom list Count and indexer calls are retained.",
   "inputs": {
     "src/Plato.CLI/GenerateCommand.cs": "531374d495f51a56c10df40509d5473b51f75bf01c124729e6a0d870f7e2da74",
     "src/Plato.CLI/GenerationArguments.cs": "4590150edd13ed1eee79e6853ed39d41a02a6e3fdb0b0feb7c8d41bf0b63a625",
@@ -9,7 +9,7 @@
     "src/Plato.Compiler/Checking/TirLambdaCaptureRewriter.cs": "2c65ea9bafd4f20686da91226a6a9b059840dd23ceeb6035caf565c5c6d1b76d",
     "src/Plato.Compiler/Checking/TirShortCircuit.cs": "c6cbe7279b2edcaa882d57cba5acd7f7ce14c13bf3bb3010ac66416640882180",
     "src/Plato.Compiler/Checking/TirTypeVerifier.cs": "15514d7af4de8f83f1449ed39ba7939894a543560041eee9e1f5e73956bdbc86",
-    "src/Plato.Intrinsics/ArrayIntrinsics.cs": "9d971610b4aa1c4bd9b280aeaf72915ff9952018abece09788e036488dcf732f",
+    "src/Plato.Intrinsics/ArrayIntrinsics.cs": "c0ee28f55e0db653e98f5f8d0d9974c006868b606e198a674b120a2334103637",
     "src/Plato.Laws/CSharpProgram.cs": "ef41d226bd3b6dea15aa13c23c86e1188fe9f665c0e42010370c294587667be3",
     "stdlib/foundation/intrinsics.library.plato": "91a8f05a3598bd96d127e1979be26dfacc4a6f47ad2087418396d8363ef76d94",
     "stdlib/foundation/primitives.library.plato": "e611a0074395259bb9b68bf685e6fb3f20fb5d36f4b0d88ac66856c6b4bd8e7d",
@@ -77,6 +77,6 @@
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Loops.cs": "a1b68f1702bf47c2b21c3611f7f718c352a986410022084a617a9a99b3e2ec5b",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.MultiConsumer.cs": "e7882a1d457144b6b56735547285308d21fa80807adca7f7738e6431e1b4c6c2"
   },
-  "evidence_hash": "7cc70535a39a3d5bd1d931e7896b18027f08c63cc0d1237e47ffa306198e1304",
+  "evidence_hash": "a1920595887c07853ed25413dbfe227e83f3b70d069473fa5654331f85d282d6",
   "generator_hash": "32b4f4af3007c0fdac6454a047374cbeaf29624cd6e8d270b5680cdbd5f22bf9"
 }

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatoRoot Condition="'$(PlatoRoot)'==''">../../..</PlatoRoot>
+    <PlatoNumberProfile>cpu64i32</PlatoNumberProfile>
+  </PropertyGroup>
+  <Import Project="$(PlatoRoot)/src/Plato.Intrinsics/Plato.Intrinsics.projitems" Label="Shared" />
+  <ItemGroup>
+    <PackageReference Include="Ara3D.SDK.Core" Version="$(Ara3DVersion)" />
+    <PackageReference Include="Ara3D.Geometry" Version="$(Ara3DVersion)" ExcludeAssets="compile" />
+  </ItemGroup>
+</Project>

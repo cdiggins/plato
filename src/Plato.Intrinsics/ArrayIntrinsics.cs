@@ -60,6 +60,14 @@ namespace Ara3D.Geometry
             for (var i = 0; i < xs.Count; i++)
             {
                 var ys = f(xs[i]);
+                // Copy the row before the next callback can reuse its storage.
+                // Other list implementations may observe Count and indexer calls.
+                if (ys is TResult[] items)
+                {
+                    foreach (var item in items)
+                        r.Add(item);
+                    continue;
+                }
                 for (var j = 0; j < ys.Count; j++)
                     r.Add(ys[j]);
             }
