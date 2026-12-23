@@ -99,13 +99,21 @@ library CoreSyntaxTerms
         if (node.Kind == "Prefix" && text == "-" && tree.Tokens.At(node.Anchor + 1).Kind == "number"
             && tree.Nodes.At(i - 1).Kind == "Literal")
             return CoreDecimal(tree.Source, tree.Tokens.At(node.Anchor + 1), true);
+        if (node.Kind == "Prefix" && text == "!") return Result.Ok(CoreTerm.TermNot(last));
         if (node.Kind == "Binary")
         {
             if (text == "+") return Result.Ok(CoreTerm.TermAdd(previous, last));
             if (text == "-") return Result.Ok(CoreTerm.TermSubtract(previous, last));
             if (text == "*") return Result.Ok(CoreTerm.TermMultiply(previous, last));
             if (text == "<=") return Result.Ok(CoreTerm.TermLessEqual(previous, last));
-            return Result.Err(SyntaxProblem("+ - * <=", text, token.Start, token.End));
+            if (text == "==") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreEqual, previous, last));
+            if (text == "!=") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreUnequal, previous, last));
+            if (text == "<") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreBefore, previous, last));
+            if (text == ">") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreAfter, previous, last));
+            if (text == ">=") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreAtLeast, previous, last));
+            if (text == "&&") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreAnd, previous, last));
+            if (text == "||") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreOr, previous, last));
+            return Result.Err(SyntaxProblem("supported binary operator", text, token.Start, token.End));
         }
         if (node.Kind == "Conditional")
             return Result.Ok(CoreTerm.TermChoose(first, previous, last));

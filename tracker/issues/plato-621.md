@@ -15,7 +15,7 @@ links: [plato-620]
 
 ## Done means
 
-- [ ] Translate equality, ordering and Boolean syntax including prefix negation.
+- [x] Translate equality, ordering and Boolean syntax including prefix negation.
 - [x] Check operands and reject mixed types.
 - [x] Evaluate short-circuit Boolean operations and string equality.
 - [ ] Verify native output against the evaluator and scanner predicates.

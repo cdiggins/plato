@@ -13,10 +13,27 @@ library CoreSyntaxAdapter
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
         var ns = tree.Nodes;
         var end = ns.Count - 2;
-        if (end < 0 || ns.At(end + 1).Kind != "File" || ns.At(end).Kind != "Library")
-            return Result.Err(SyntaxProblem("one library", "file", 0, tree.Source.Count));
+        if (end < 0 || ns.At(end + 1).Kind != "File")
+            return Result.Err(SyntaxProblem("library", "file", 0, tree.Source.Count));
 
-        var limit = ns.At(end).Anchor;
+        // A method may also belong to a concept. Check the top-level roots
+        // before collecting methods from the contiguous run of libraries.
+        var first = 0;
+        while (first <= end && ns.At(first).Kind != "Library") first = first + 1;
+        if (first > end)
+            return Result.Err(SyntaxProblem("library", "file", 0, tree.Source.Count));
+        var root = end;
+        while (root > first)
+        {
+            var node = ns.At(root);
+            if (node.Kind != "Library")
+            {
+                var token = tree.Tokens.At(node.Anchor);
+                return Result.Err(SyntaxProblem("library", token.Text, token.Start, token.End));
+            }
+            root = node.First - 1;
+        }
+        var limit = ns.At(first).Anchor;
         var split = CoreFirstSum(tree.Tokens, limit);
         var prefix = CoreReadProducts(tree.Tokens, split);
         var problem = prefix.ErrorOr(SyntaxProblem("", "", 0, 0));
@@ -43,10 +60,9 @@ library CoreSyntaxAdapter
         }
         var declarations = new List<CoreDeclaration>();
         var locations = new List<CoreLocations>();
-        var i = ns.At(end).First;
+        var i = CoreNextMethod(ns, ns.At(first).First, end);
         while (i < end)
         {
-            while (i < end && ns.At(i).Kind != "Method") i = i + 1;
             var name = tree.Tokens.At(ns.At(i).Anchor);
             var header = CoreReadHeader(tree, i, products, sums);
             var error = header.ErrorOr(SyntaxProblem("", "", 0, 0));
@@ -58,9 +74,16 @@ library CoreSyntaxAdapter
             var b = body.ValueOr(CoreBody(new List<CoreTerm>().Freeze(), new List<CoreSpan>().Freeze(), -1));
             declarations = declarations.Add(CoreDeclaration(name.Text, h.Parameters, h.ResultType, b.Terms, b.Root));
             locations = locations.Add(CoreLocations(name.CoreTokenSpan, b.Spans));
-            i = i + 1;
+            i = CoreNextMethod(ns, i + 1, end);
         }
         return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze(), products, sums));
+    }
+
+    CoreNextMethod(nodes: Array<SyntaxNode>, start: Integer, end: Integer): Integer
+    {
+        var i = start;
+        while (i < end && nodes.At(i).Kind != "Method") i = i + 1;
+        return i;
     }
 
     CoreFirstSum(ts: Array<SyntaxToken>, limit: Integer): Integer
