@@ -16,7 +16,7 @@ links: [plato-620]
 ## Done means
 
 - [ ] Translate equality, ordering and Boolean syntax including prefix negation.
-- [ ] Check operands and reject mixed types.
+- [x] Check operands and reject mixed types.
 - [x] Evaluate short-circuit Boolean operations and string equality.
 - [ ] Verify native output against the evaluator and scanner predicates.
 - [ ] Compile the unchanged ASCII library alongside an integer Between helper and check all ASCII bytes.

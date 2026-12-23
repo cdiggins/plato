@@ -93,6 +93,8 @@ library CoreBinding
             TermSubtract(a, b) => CoreBindBinary(CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
             TermMultiply(a, b) => CoreBindBinary(CoreExpr.CoreMultiply(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
             TermLessEqual(a, b) => CoreBindBinary(CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreBoolean, scope, facts);
+            TermTest(op, a, b) => CoreBindTest(op, a, b, scope, facts);
+            TermNot(input) => CoreBindNot(input, scope, facts);
             TermChoose(c, yes, no) => CoreBindChoice(c, yes, no, scope, facts);
             TermCall(name, inputs) => CoreBindCall(name, inputs, scope, facts, source);
             TermMember(receiver, name) => CoreBindMember(receiver, name, scope, facts, source);

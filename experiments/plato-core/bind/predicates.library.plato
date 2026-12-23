@@ -1,0 +1,36 @@
+library CorePredicateBinding
+{
+    CoreSupportsTest(op: CorePredicate, kind: CoreType): Boolean
+    {
+        var integer = kind == CoreType.CoreInteger;
+        var boolean = kind == CoreType.CoreBoolean;
+        var equality = integer || boolean || kind == CoreType.CoreCharacter || kind == CoreType.CoreString;
+        return match (op) {
+            CoreEqual => equality;
+            CoreUnequal => equality;
+            CoreBefore => integer;
+            CoreAfter => integer;
+            CoreAtLeast => integer;
+            CoreAnd => boolean;
+            CoreOr => boolean;
+        };
+    }
+
+    CoreBindTest(op: CorePredicate, a: Integer, b: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(a, scope.Index, facts) || !CoreVisible(b, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        var kind = facts.At(a).Kind;
+        if (kind != facts.At(b).Kind || !CoreSupportsTest(op, kind))
+            return Result.Err(CoreProblem.WrongOperandType);
+        var node = CoreExpr.CoreTest(op, CoreExprId(a), CoreExprId(b));
+        return CoreValueStep(node, CoreType.CoreBoolean, scope.End);
+    }
+
+    CoreBindNot(input: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(input, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(input).Kind != CoreType.CoreBoolean) return Result.Err(CoreProblem.WrongOperandType);
+        return CoreValueStep(CoreExpr.CoreNot(CoreExprId(input)), CoreType.CoreBoolean, scope.End);
+    }
+}
