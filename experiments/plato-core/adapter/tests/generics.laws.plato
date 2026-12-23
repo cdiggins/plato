@@ -15,6 +15,19 @@ library CoreAdapterGenerics
         };
     }
 
+    Law_CoreAdapterGenericArrays(): Boolean
+    {
+        var s = "library F { First(xs: Array<$T>, x: $T): $T => xs[0]; Echo(xs: Array<$Item>): Array<$Item> { return xs; } }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreGenericArray
+                && input.Source.Functions.At(0).Parameters.At(1).Kind == CoreType.CoreGeneric
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreGeneric
+                && input.Source.Functions.At(1).Parameters.At(0).Kind == CoreType.CoreGenericArray
+                && input.Source.Functions.At(1).ResultType == CoreType.CoreGenericArray;
+        };
+    }
+
     CoreVariableRejected(s: String): Boolean
     {
         var bytes = s.ToBytes;
@@ -29,9 +42,17 @@ library CoreAdapterGenerics
         => CoreVariableRejected("library F { F(x: $Item, y: $Other): $Item => x; }")
             && CoreVariableRejected("library F { F(x: $T): $Other => x; }");
 
+    Law_CoreAdapterGenericArrayConflict(): Boolean
+        => CoreVariableRejected("library F { F(xs: Array<$T>, x: $Other): $T => xs[0]; }")
+            && CoreVariableRejected("library F { F(x: $T, xs: Array<$Other>): $T => x; }")
+            && CoreVariableRejected("library F { F(xs: Array<$T>): Array<$Other> => xs; }")
+            && CoreVariableRejected("library F { F(xs: Array<$T>): $Other => xs[0]; }");
+
     Law_CoreAdapterGenericLimits(): Boolean
-        => CoreAdapterRejects("library F { F(xs: Array<$T>): $T => xs[0]; }")
-            && CoreAdapterRejects("library F { F(x: $T): Array<$T> => [x]; }")
+        => CoreAdapterRejects("library F { F(xs: Array<Array<$T>>): $T => xs[0][0]; }")
+            && CoreAdapterRejects("library F { F(x: $T): Array<$T, $T> => [x]; }")
+            && CoreAdapterRejects("library F { F(xs: Array<$T[]>): $T => xs[0]; }")
+            && CoreAdapterRejects("library F { F(xs: Array<$T>[]): $T => xs[0]; }")
             && CoreAdapterRejects("library F { F(x: $T): $T where $T: IValue => x; }")
             && CoreAdapterRejects("library F { F(x: $T[]): Integer => 0; }")
             && CoreAdapterRejects("library F { F(x: $T<Integer>): Integer => 0; }");

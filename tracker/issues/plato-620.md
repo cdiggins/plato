@@ -15,6 +15,6 @@ links: [plato-619]
 
 ## Done means
 
-- [ ] Accept Array<$T> signatures with one shared type variable.
+- [x] Accept Array<$T> signatures with one shared type variable.
 - [ ] Infer integer, character and record elements, reject mismatched arguments and support Count and indexing.
 - [ ] Verify native C++ and evaluator results including generic forwarding.

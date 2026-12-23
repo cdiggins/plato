@@ -9,9 +9,11 @@ library CoreSignatures
         var array = name == "Array";
         if (array)
         {
-            if (ts.At(i + 1).Text != "<" || ts.At(i + 3).Text != ">")
-                return CoreType.CoreAbsent;
+            if (ts.At(i + 1).Text != "<") return CoreType.CoreAbsent;
             name = ts.At(i + 2).Text;
+            if (name == "$")
+                return ts.At(i + 4).Text == ">" ? CoreType.CoreGenericArray : CoreType.CoreAbsent;
+            if (ts.At(i + 3).Text != ">") return CoreType.CoreAbsent;
             if (name == "Integer") return CoreType.CoreIntegers;
             if (name == "Character") return CoreType.CoreCharacters;
         }
@@ -32,9 +34,13 @@ library CoreSignatures
         return CoreScalarKind(name);
     }
 
-    // Call after CoreReadType has accepted a name, $variable or concrete array.
-    CoreTypeTokenCount(token: SyntaxToken): Integer
-        => token.Text == "Array" ? 4 : (token.Text == "$" ? 2 : 1);
+    // The parser stores '$' and the variable name as distinct tokens.
+    CoreTypeTokenCount(token: SyntaxToken, kind: CoreType): Integer
+        => token.Text == "Array" ? (kind == CoreType.CoreGenericArray ? 5 : 4)
+            : (kind == CoreType.CoreGeneric ? 2 : 1);
+
+    CoreVariableMarker(start: Integer, kind: CoreType): Integer
+        => kind == CoreType.CoreGenericArray ? start + 2 : (kind == CoreType.CoreGeneric ? start : -1);
 
     CoreVariableConflict(marker: SyntaxToken, name: SyntaxToken): SyntaxProblem
         => SyntaxProblem("one type variable per function", name.Text, marker.Start, name.End);
@@ -54,15 +60,16 @@ library CoreSignatures
             var kind = CoreReadType(ts, cursor + 2, products, sums);
             if (kind == CoreType.CoreAbsent)
                 return Result.Err(SyntaxProblem("supported parameter type", token.Text, token.Start, token.End));
-            if (kind == CoreType.CoreGeneric)
+            var marker = CoreVariableMarker(cursor + 2, kind);
+            if (marker >= 0)
             {
-                var label = ts.At(cursor + 3);
+                var label = ts.At(marker + 1);
                 if (variable != "" && label.Text != variable)
-                    return Result.Err(CoreVariableConflict(token, label));
+                    return Result.Err(CoreVariableConflict(ts.At(marker), label));
                 variable = label.Text;
             }
             parameters = parameters.Add(CoreParameter(name.Text, kind));
-            cursor = cursor + 2 + CoreTypeTokenCount(token);
+            cursor = cursor + 2 + CoreTypeTokenCount(token, kind);
             var sep = ts.At(cursor);
             if (sep.Text == ",")
                 cursor = cursor + 1;
@@ -73,9 +80,10 @@ library CoreSignatures
         var resultType = CoreReadType(ts, cursor + 2, products, sums);
         if (resultType == CoreType.CoreAbsent)
             return Result.Err(SyntaxProblem("supported return type", result.Text, result.Start, result.End));
-        if (resultType == CoreType.CoreGeneric && variable != "" && ts.At(cursor + 3).Text != variable)
-            return Result.Err(CoreVariableConflict(result, ts.At(cursor + 3)));
-        var body = ts.At(cursor + 2 + CoreTypeTokenCount(result));
+        var resultMarker = CoreVariableMarker(cursor + 2, resultType);
+        if (resultMarker >= 0 && variable != "" && ts.At(resultMarker + 1).Text != variable)
+            return Result.Err(CoreVariableConflict(ts.At(resultMarker), ts.At(resultMarker + 1)));
+        var body = ts.At(cursor + 2 + CoreTypeTokenCount(result, resultType));
         if (body.Text != "=>" && body.Text != "{")
             return Result.Err(SyntaxProblem("=> or block", body.Text, body.Start, body.End));
         return Result.Ok(CoreHeader(parameters.Freeze(), resultType));
