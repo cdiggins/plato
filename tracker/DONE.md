@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-23 — [plato-621](issues/plato-621.md) — Compile scanner predicates and compose core libraries — done (c4a8c7d)
 - 2026-12-23 — [plato-620](issues/plato-620.md) — Infer array element types in generic core functions — done (8d09523)
 - 2026-12-21 — [plato-619](issues/plato-619.md) — Local integer builders with checked ownership in the core compiler — done (3a5a0ee)
 - 2026-12-21 — [plato-617](issues/plato-617.md) — Infer a shared type variable in generic core functions — done (2b76242)

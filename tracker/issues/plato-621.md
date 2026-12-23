@@ -2,14 +2,14 @@
 id: plato-621
 title: Compile scanner predicates and compose core libraries
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-12-23
-closed:
+closed: 2026-12-23
 links: [plato-620]
 ---
 
