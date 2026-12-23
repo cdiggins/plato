@@ -1,0 +1,92 @@
+{
+  "settings": [
+    2,
+    9,
+    131072
+  ],
+  "tiered": false,
+  "sdk": "10.0.400",
+  "compiler": {
+    "Ara3D.Collections.dll": "3a0cb78cae072dd1742a63f75a2a063b4aa83bc27173a10bd002921f262c030b",
+    "Ara3D.DataTable.dll": "30c880dbf8aad2d473231ace391891a655a35c645f83361436e4fc635c4bea34",
+    "Ara3D.Events.dll": "e2217fc47c33d5363d2d252728ab5000d4380d7177a2d00d173b34663bb51834",
+    "Ara3D.F8.dll": "fb8c8f95948f86bedcd855f439689993802db0bee6ee2272feb911efd55ab2f1",
+    "Ara3D.Geometry.dll": "5182d23be1ed45b9a4f4da7ee583a87d95e6f593450592dd29f70726bc0d10ad",
+    "Ara3D.Logging.dll": "2dd16138be32fa556fb657ebd0e7139af668f3ff7289f3aa63db2d5331a706c1",
+    "Ara3D.Memory.dll": "d18bcb2a9e262656c9eca48b57c06265f58756362a6d9a31be217be3db6b7bde",
+    "Ara3D.Parakeet.Cst.dll": "0e5ba1fb465bfe0d36a7f122cd3ddd4e80ffcdfe594c69350872238511ce1bcb",
+    "Ara3D.Parakeet.dll": "895c824f98ea4c8a1f6234f807d5d5efa607e687a1c37652c73a0e4092f5989e",
+    "Ara3D.Parakeet.Grammars.dll": "de5cc8e7a4b810531a1cea68a0aea31c0669e0024c8b74e43b5e7125dc37e00d",
+    "Ara3D.Parakeet.Parsers.dll": "2a568735da605a28643ae7690c276675983e4d1f607bb9958e0536550454a2f0",
+    "Ara3D.PropKit.dll": "d2d71bffd472ece93d65cf86202f8c5d9e3e9d669de5ba671c32ab73f744c2cb",
+    "Ara3D.Utils.dll": "3ac869d100e014e3df7ffe6c10e387d6fb361c8e61a14858e648d42aed5f6779",
+    "Ara3D.Utils.Roslyn.dll": "61855bc9f2ca78f49119d51e5cf9e8043a7bfd7b63f69346321bb1f76eff1da1",
+    "Ara3D.WorkItems.dll": "1c80a0e4e561ab29b93d8f40207fea9b7d375bc4566787c2b07f8cce60483f09",
+    "Microsoft.CodeAnalysis.CSharp.dll": "2a3b34ce70db9896a3e34b8a5620c3c437b2b246e90645ded5ca09f4fb597d60",
+    "Microsoft.CodeAnalysis.dll": "57994f7fa7abcc571a31c4e98b02c3eb573dae8f581f0c264cdec97f38cf1560",
+    "Plato.AST.dll": "06ad2d740d948c86a08f99ff2e247e660c1db400b1ead6c11e1dee2e7be9d2e9",
+    "Plato.CLI.dll": "1e320ff1ebc773dc219e89ccfe99cf5229004b72683b6e3ff3bc4f7e5367ec45",
+    "Plato.Compiler.dll": "f12689835b5fd11feafd9e2384438f7a563aee98a5ecfbcaf28d8518d4bd434c",
+    "Plato.CppWriter.dll": "48cbc32c7d62f01e22f178a2b4bd1a3c05514d4fb9894a2a590647c1cef3392d",
+    "Plato.CSharpWriter.dll": "be98c768f2317f7f0e86c42c8fa218d721fd2314a5b49f337a410214ca23ec14",
+    "Plato.GlslWriter.dll": "eac6a79b96067f58b5379e26ef5c90a4696201133c5bc7d7adc98e83820c7fc9",
+    "Plato.Interpreter.dll": "1a2234965af206f6dbf26232589a9e4215c92ede7053d216d7d9b047a6c94f34",
+    "Plato.Laws.dll": "9de03f78e7d8a5d1c1c0ca6b329c2b9ae798459251a1e3a9b032c6eba13c61c4",
+    "Plato.Navigation.dll": "2d058e3627432a766abfdae8701ec1a7bd9895fe0e7f3d89275b8598a07d3c4e",
+    "Plato.RustWriter.dll": "3bb59367be53349cfe96d3c1754fefdc2c539f98559c892c7cb22d1d1ed014b0",
+    "Plato.TypeScriptWriter.dll": "71e45667a86048b0d8b770be5e8afdf54b126e30ddb38810f672d7f02d261758"
+  },
+  "source": "8f34ff2d7e3d181457ac93281b6cada7daefee9959c493ec06fbee78267a2434",
+  "recipes": {
+    "plain": {
+      "flags": [
+        "--csharp-style=extensions",
+        "--profile=cpu64i32"
+      ],
+      "bytes": 1156096,
+      "sha256": "274006781d3cbcefd0319aed4fcf57961b3a505ead3293b1e3fd4a8411aa636c"
+    },
+    "full": {
+      "flags": [
+        "--csharp-style=extensions",
+        "--profile=cpu64i32",
+        "--inline",
+        "--fuse",
+        "--optimize",
+        "--loops",
+        "--fuse-consumers",
+        "--exact-output"
+      ],
+      "bytes": 1381888,
+      "sha256": "c2bef409438f354367f6973c984c7aaf996ac213f77ff099a8deadf10572a28f"
+    },
+    "no-inline": {
+      "flags": [
+        "--csharp-style=extensions",
+        "--profile=cpu64i32",
+        "--fuse",
+        "--optimize",
+        "--loops",
+        "--fuse-consumers",
+        "--exact-output"
+      ],
+      "bytes": 1127424,
+      "sha256": "385503930642bdfb068c60e75c0ab796a1e76107992109f8f2e2b10fbc6ad139"
+    },
+    "iterative": {
+      "flags": [
+        "--csharp-style=extensions",
+        "--profile=cpu64i32",
+        "--inline",
+        "--fuse",
+        "--optimize",
+        "--loops",
+        "--fuse-consumers",
+        "--exact-output",
+        "--inline-policy=iterative"
+      ],
+      "bytes": 1682432,
+      "sha256": "2c137e00daa70f37e51e0a8bb784c45f910846db149fff1daf62e03e99813b76"
+    }
+  }
+}

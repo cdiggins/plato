@@ -121,3 +121,41 @@ Fresh JSON and CSV results stay under .temp/brep-mesh. The probe measures
 the pinned output with local substitutions. [Compiler-504](../../../../tracker/issues/compiler-504.md)
 still needs a regenerated comparison of the current pipeline and an audit of
 the callbacks that survive specialization.
+
+## Solution tests and a five-model comparison
+
+Run these commands from the Plato root. The first comparison exports its own
+clean pinned solution and runs all four test projects. The last two commands
+use the instrumented host built above.
+
+    python -B tools/experiments/BrepReuse/mesh/compare_tests.py
+    python -B tools/experiments/BrepReuse/mesh/measure.py 13 '0,4,5'
+    python -B tools/experiments/BrepReuse/mesh/suite.py
+
+The solution comparison needs data/mesher-expansion/bearing-608.step and
+data/step-samples/steptools-ap214/io1-tc-214.stp under plato-brep. It uses
+STEP_CORPUS or a local u-blox corpus when available. It saves separate TRX
+results and logs in the printed scratch directory. Both builds use the pinned
+SDK package and the same MeshKernel DLL. The only generated source change
+between them is mode 4 applied directly to SurfaceOffPiece. The solution
+contains no profiling counters or mode switches.
+
+| Project | Before passed | After passed | Not executed in each |
+|---|---:|---:|---:|
+| STEP types | 53 | 53 | 0 |
+| Decode | 90 | 90 | 23 |
+| Mesher | 158 | 158 | 4 |
+| Corpus harness | 46 | 46 | 0 |
+
+No failures or changed test outcomes. The TRX totals include explicit timing
+and optional corpus tests. The regeneration check also skipped because the
+isolated snapshot has no pinned Plato dependency. This comparison checks
+behavior, not whether the current compiler emits the changed code.
+
+[Five-model measurements](suite.csv) use twelve measured rounds per mode,
+after the profile and warmup. The baseline and direct index produced matching
+positions and connectivity on all five models. On the moon buggy the median
+fell from 584.0 to 503.9 ms and allocation dropped by 3,033,908 bytes.
+Bull went from 32.65 to 33.14 ms while saving 11,472 bytes. The three other
+models never executed the changed code. Their timing also varied. The best
+supported result remains about 40 bytes saved per triangle check.

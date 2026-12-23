@@ -13,12 +13,12 @@ lib = work / "generated/Ara3D.StepBrep"
 revision = "0fe961250d01e6f69ab2057105b4aa3c0413fb0f"
 
 
-def prepare():
+def export(work, *extra):
     work.mkdir(parents=True, exist_ok=True)
     archive = work / "input.tar"
     subprocess.run(["git", "-C", brep, "archive", "-o", archive, revision,
                     "generated/Ara3D.StepBrep", "Directory.Build.props", "src",
-                    "tools/step-corpus-harness"], check=True)
+                    "tools/step-corpus-harness", *extra], check=True)
     subprocess.run(["tar", "-xf", archive, "-C", work], check=True)
     props = work / "Directory.Build.props"
     props.write_text(props.read_text().replace(">1.6.2<", ">1.6.2-pin98a90590<"))
@@ -31,6 +31,10 @@ def prepare():
                  '<Reference Include="Ara3D.MeshKernel"><HintPath>../../Ara3D.MeshKernel.dll</HintPath></Reference>', old)
     assert old != new
     project.write_text(new)
+
+
+def prepare():
+    export(work)
     shutil.copy(here / "Driver.cs.txt", host / "Program.cs")
     digest = host / "MeshDigest.cs"
     digest.write_text(digest.read_text().replace("[..16]", ""))

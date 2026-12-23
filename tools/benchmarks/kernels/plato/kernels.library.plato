@@ -1,0 +1,69 @@
+library KernelBench
+{
+    Direct(xs: Array<Number>, bias: Number): Number
+    {
+        var i = 0;
+        var sum = 0.0;
+        while (i < xs.Count) {
+            sum = sum + (xs[i] + bias) * (xs[i] + bias);
+            i = i + 1;
+        }
+        return sum;
+    }
+
+    Capture(xs: Array<Number>, bias: Number): Number
+        => xs.Reduce(0.0, (acc, x) => acc + (x + bias) * (x + bias));
+
+    ApplySum(xs: Array<Number>, f: Function1<Number, Number>): Number
+        => xs.Reduce(0.0, (acc, x) => acc + f(x));
+
+    Forward(xs: Array<Number>, bias: Number): Number
+        => xs.ApplySum(x => (x + bias) * (x + bias));
+
+    Pipeline(xs: Array<Number>, bias: Number): Number
+        => xs.Map(x => x + bias).Map(y => y * y).Reduce(0.0, (acc, y) => acc + y);
+
+    Range3(xs: Array<Number>, bias: Number): Number
+        => xs.Reduce(0.0, (acc, x) => acc + 3.Range.Reduce(0.0, (s, j) => s + x * xs[j] + bias));
+
+    Explicit3(xs: Array<Number>, bias: Number): Number
+        => xs.Reduce(0.0, (acc, x) => acc + (x * xs[0] + bias + x * xs[1] + bias + x * xs[2] + bias));
+
+    Shared(xs: Array<Number>, bias: Number): Number
+    {
+        var shifted = xs.Map(x => x + bias);
+        var a = shifted.Reduce(0.0, (s, x) => s + x);
+        var b = shifted.Reduce(0.0, (s, x) => s + x * x);
+        return a + b;
+    }
+
+    Adjacent(xs: Array<Number>, bias: Number): Number
+        => (xs.Count - 2).MapRange(i => (xs[i + 2] - xs[i + 1]) - (xs[i + 1] - xs[i]))
+            .Reduce(0.0, (s, x) => s + x * x + bias);
+
+    Gather(xs: Array<Number>, bias: Number): Number
+        => xs.Count.MapRange(i => xs[(i * 17) % xs.Count] * xs[(i * 17) % xs.Count] + bias)
+            .Reduce(0.0, (s, x) => s + x);
+
+    Invariant(xs: Array<Number>, bias: Number): Number
+        => xs.Reduce(0.0, (s, x) => s + x * (xs[0] + xs[xs.Count - 1] + bias));
+
+    Guarded(xs: Array<Number>, bias: Number): Number
+        => xs.Reduce(0.0, (s, x) => x > bias ? s + x * x : s);
+
+    Builder(xs: Array<Number>, bias: Number): Number
+    {
+        var kept = new List<Number>();
+        var i = 0;
+        while (i < xs.Count) {
+            if (xs[i] > bias) {
+                kept = kept.Add(xs[i] * xs[i]);
+            }
+            i = i + 1;
+        }
+        return kept.Freeze().Reduce(0.0, (s, x) => s + x);
+    }
+
+    Search(xs: Array<Number>, bias: Number): Number
+        => xs.Any(x => x > bias) ? 1.0 : 0.0;
+}

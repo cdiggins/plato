@@ -1,5 +1,4 @@
 """Clone a single generated consumer so each experiment has an independent body."""
-import re
 
 
 def variants(source):
@@ -22,11 +21,7 @@ def variants(source):
     for piece in ("piece", "_var2"):
         delegate = delegate.replace(call + "(" + piece + ", ", "Extensions.PieceDistance(" + piece + ", pos, ")
     delegate = delegate.replace(", _var6)", ")")
-    direct, count = re.subn(r"var _s4 = Intrinsics.MakeArray<Integer>\([^;]+;", "", body)
-    assert count == 1 and body.count("_s4") == 3
-    direct = direct.replace("ConcreteArrayAccess.Count(_s4)", "3").replace(
-        "ConcreteArrayAccess.At(_s4, _i4).Value", "_i4")
-    assert "_s4" not in direct
+    direct = direct_index(body)
     # Resolve positions once on the first unconditional use. Leave larger pieces alone.
     cache = direct.replace(name, "WithCache")
     for piece in ("piece", "_var2"):
@@ -34,3 +29,16 @@ def variants(source):
     cache = cache.replace(", _var6)", ")").replace("NumberValue _lp4 =",
         "var corners = new Corners(piece, _var6);\n                                        NumberValue _lp4 =")
     return source[:start] + "\n".join([control, delegate, direct.replace(name, "WithRange"), cache]) + source[end:]
+
+
+def direct_index(body):
+    items = ", ".join(f"Unsafe.BitCast<int, Integer>({i})" for i in range(3))
+    literal = f"var _s4 = Intrinsics.MakeArray<Integer>({items});"
+    if body.count(literal) != 1 or body.count("_s4") != 3:
+        raise ValueError("Expected a single literal [0, 1, 2] source with two uses")
+    direct = body.replace(literal, "")
+    direct = direct.replace("ConcreteArrayAccess.Count(_s4)", "3").replace(
+        "ConcreteArrayAccess.At(_s4, _i4).Value", "_i4")
+    if "_s4" in direct:
+        raise ValueError("Unexpected use of the range array")
+    return direct
