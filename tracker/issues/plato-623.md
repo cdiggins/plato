@@ -1,0 +1,21 @@
+---
+id: plato-623
+title: Compile complete Plato scanner and parser with structured C++ emission
+type: feature
+status: in-progress
+priority: "?"
+effort: "?"
+risk: "?"
+area: plato
+sprint: 
+created: 2026-12-23
+closed:
+links: [plato-622]
+---
+
+## Done means
+
+- [ ] Provide native byte, text, array and builder operations with focused C++ tests.
+- [ ] Translate parser expressions and receiver calls from syntax nodes in Plato.
+- [ ] Emit records, signatures, scoped statements and control flow in Plato.
+- [ ] Compile unchanged scanner, grammar, parser, syntax, ASCII and UTF-8 sources and compare native parser outputs.
