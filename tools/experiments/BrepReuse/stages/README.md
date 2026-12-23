@@ -12,6 +12,8 @@ The [Bézier level comparison](levels.md) keeps that optimization enabled
 and isolates the remaining interpolation calls.
 The [STEP list reader comparison](readers.md) looks inside the decoder
 and measures the effect of removing captured callbacks.
+The [separator experiment](separators.md) measures comma handling during
+parsing and checks token positions against the packaged parser.
 
 ## Run
 

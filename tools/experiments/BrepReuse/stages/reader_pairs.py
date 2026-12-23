@@ -13,13 +13,14 @@ def fingerprint(directory):
     return {p.name: sha(p) for p in sorted(directory.glob("*.dll"))}
 
 
-def run(output=trial, selection=None, reverse=False, profile=True):
-    binaries = [original, trial / "worker"]
+def run(output=trial, selection=None, reverse=False, profile=True, binaries=None, changed=assembly):
+    if binaries is None:
+        binaries = [original, trial / "worker"]
+        if sha(binaries[1] / assembly) != sha(trial / "src/Ara3D.Step.Entities/bin/Release/net8.0" / assembly):
+            raise ValueError("Stale worker")
     a, b = map(fingerprint, binaries)
-    if a.keys() != b.keys() or {k for k in a if a[k] != b[k]} != {assembly}:
-        raise ValueError("Expected only the entity reader library to change")
-    if b[assembly] != sha(trial / "src/Ara3D.Step.Entities/bin/Release/net8.0" / assembly):
-        raise ValueError("Stale worker")
+    if a.keys() != b.keys() or {k for k in a if a[k] != b[k]} != {changed}:
+        raise ValueError(f"Expected only {changed} to change")
     stamp = hashlib.sha256(json.dumps([a, b]).encode()).hexdigest()
     env = dict(os.environ, DOTNET_TieredCompilation="0", DOTNET_PROCESSOR_COUNT="1", PLATO_COLUMNS="0")
     if profile:
@@ -61,7 +62,10 @@ def run(output=trial, selection=None, reverse=False, profile=True):
                 proc, reader = workers[mode]
                 proc.stdin.write(f"{i}|{path}|{expected}\n")
                 proc.stdin.flush()
-                result = json.loads(proc.stdout.readline())
+                line = proc.stdout.readline()
+                if not line:
+                    raise RuntimeError(f"Worker {mode} exited with {proc.wait()} on model {i}")
+                result = json.loads(line)
                 if result["status"] != "ok":
                     raise ValueError((i, mode, result["status"]))
                 result["profile"] = reader.read().decode("utf8").splitlines()
