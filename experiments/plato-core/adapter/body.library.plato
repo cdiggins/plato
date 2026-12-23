@@ -1,8 +1,25 @@
 library CoreBodies
 {
-    // A While node follows its body. Mark its condition so the forward walk can
-    // insert the opening control term immediately before the first body term.
-    CoreLoops(tree: SyntaxTree, begin: Integer, end: Integer): Result<Array<Integer>, SyntaxProblem>
+    // Empty statements have no syntax node. Check the tokens on both sides
+    // of the branch as well as its children to exclude an empty then or else.
+    CoreGuardReturn(tree: SyntaxTree, i: Integer): Integer
+    {
+        var ns = tree.Nodes;
+        var guard = ns.At(i);
+        var branch = ns.At(i - 1);
+        var condition = branch.First - 1;
+        if (condition < guard.First || ns.At(condition).First != guard.First) return -1;
+        if (branch.End != guard.End || tree.Tokens.At(branch.Anchor - 1).Text != ")") return -1;
+        var index = branch.Kind == "Block" ? i - 2 : i - 1;
+        if (index <= branch.First) return -1;
+        var result = ns.At(index);
+        if (result.Kind != "Return" || result.First != branch.First) return -1;
+        return index;
+    }
+
+    // Positive entries mark the loop whose body starts after a condition.
+    // A negative entry passes a guard's return value through its wrappers.
+    CoreControlOwners(tree: SyntaxTree, begin: Integer, end: Integer): Result<Array<Integer>, SyntaxProblem>
     {
         var ns = tree.Nodes;
         var owners = new Buffer<Integer>(end - begin);
@@ -16,6 +33,14 @@ library CoreBodies
                 if (body.Kind != "Block")
                     return Result.Err(SyntaxProblem("braced loop body", body.Kind, body.Start, body.End));
                 owners = owners.Set(body.First - 1 - begin, i);
+            }
+            if (node.Kind == "If")
+            {
+                var index = CoreGuardReturn(tree, i);
+                if (index < 0)
+                    return Result.Err(SyntaxProblem("single return value without else", "if", node.Start, node.End));
+                owners = owners.Set(index - begin, -1);
+                if (index == i - 2) owners = owners.Set(i - 1 - begin, -1);
             }
             i = i + 1;
         }
@@ -39,10 +64,10 @@ library CoreBodies
                 return Result.Err(SyntaxProblem("final return value", "block", block.Start, block.End));
             end = body - 1;
         }
-        var loops = CoreLoops(tree, begin, end);
-        var problem = loops.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var control = CoreControlOwners(tree, begin, end);
+        var problem = control.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (problem.Expected != "") return Result.Err(problem);
-        var owners = loops.ValueOr([0].Take(0));
+        var owners = control.ValueOr([0].Take(0));
         var patterns = CorePatternsAt(tree, begin, end);
         var visible = qualifiers;
         var ids = new Buffer<Integer>(end - begin);
@@ -58,7 +83,10 @@ library CoreBodies
             var b = a < node.First ? -1 : ns.At(a).First - 1;
             var c = b < node.First ? -1 : ns.At(b).First - 1;
             var last = a < node.First ? -1 : ids.At(a - begin);
-            if (node.Kind == "Group")
+            var owner = owners.At(i - begin);
+            if (owner < 0)
+                ids = ids.Set(i - begin, last);
+            else if (node.Kind == "Group")
             {
                 if (b >= node.First)
                     return Result.Err(SyntaxProblem("single expression", "tuple", node.Start, node.End));
@@ -122,7 +150,6 @@ library CoreBodies
                     : (node.Kind == "Member" ? node.Anchor + 1 : node.Anchor);
                 spans = spans.Add(ts.At(anchor).CoreTokenSpan);
             }
-            var owner = owners.At(i - begin);
             if (owner > 0)
             {
                 ids = ids.Set(owner - begin, terms.Count);

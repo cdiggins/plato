@@ -90,6 +90,7 @@ library CoreSyntaxTerms
         if (node.Kind == "Member")
             return Result.Ok(CoreTerm.TermMember(last, tree.Tokens.At(node.Anchor + 1).Text));
         if (node.Kind == "Index") return Result.Ok(CoreTerm.TermIndex(previous, last));
+        if (node.Kind == "If") return Result.Ok(CoreTerm.TermReturnIf(previous, last));
         if (node.Kind == "Literal")
         {
             if (text == "true" || text == "false") return Result.Ok(CoreTerm.TermBoolean(text == "true"));

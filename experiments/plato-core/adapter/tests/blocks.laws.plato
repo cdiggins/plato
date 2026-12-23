@@ -37,11 +37,35 @@ library CoreAdapterBlocks
             && CoreAdapterRejects("library A { F(): Integer { (x) = 2; return 3; } }")
             && CoreAdapterRejects("library A { F(): Integer { x = y = 2; return 3; } }");
 
+    Law_CoreAdapterGuards(): Boolean
+    {
+        var source = "library A { F(x: Integer): Integer { if (x < 0) return x + 1; while (true) { if (x == 1) { return 4; } } return 2; } }";
+        return match (CoreAdapt(source.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(6) == CoreTerm.TermReturnIf(2, 5)
+                && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermWhile(7, 14)
+                && input.Source.Functions.At(0).Nodes.At(13) == CoreTerm.TermReturnIf(11, 12)
+                && input.Source.Functions.At(0).Nodes.At(14) == CoreTerm.TermEnd(8)
+                && input.Source.Functions.At(0).Root == 15
+                && input.Locations.At(0).Terms.Count == 16;
+        };
+    }
+
+    Law_CoreAdapterInvalidGuards(): Boolean
+        => CoreAdapterRejects("library A { F(): Integer { if (true) return 1; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) return; return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) { return; } return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) x = 1; return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) {} return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) { var x = 1; return x; } return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) return 1; else return 3; return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) ; else return 3; return 2; } }")
+            && CoreAdapterRejects("library A { F(): Integer { if (true) return 1; else ; return 2; } }");
+
     Law_CoreAdapterUnsupportedStatements(): Boolean
         => CoreAdapterRejects("library A { F(): Integer { } }")
             && CoreAdapterRejects("library A { F(): Integer { var x = 1; } }")
             && CoreAdapterRejects("library A { F(): Integer { return 1; return 2; } }")
-            && CoreAdapterRejects("library A { F(): Integer { if (true) return 1; return 2; } }")
             && CoreAdapterRejects("library A { F(): Integer { while (true) x = 2; return 3; } }")
             && CoreAdapterRejects("library A { F(): Integer { while (true) { return 1; } return 3; } }")
             && CoreAdapterRejects("library A { F(): Integer { G(); return 3; } }")
