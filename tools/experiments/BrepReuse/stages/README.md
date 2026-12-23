@@ -6,6 +6,9 @@ Use it to see which stage dominates a model and to establish a baseline before
 changing that stage. A new host build needs a fresh run and the same mesh
 oracle for comparison.
 
+The [Bézier column comparison](columns.md) uses this baseline and
+measures a generated-code experiment across the same inputs.
+
 ## Run
 
 Use the Windows setup from the paired corpus, including the pinned host, local
