@@ -1,0 +1,69 @@
+"""Alternate two persistent workers, timing only one model at a time."""
+import hashlib
+import json
+import os
+import subprocess
+from contextlib import ExitStack
+
+from measure import inputs, sha
+from readers import trial, original, assembly
+
+
+def fingerprint(directory):
+    return {p.name: sha(p) for p in sorted(directory.glob("*.dll"))}
+
+
+def run():
+    binaries = [original, trial / "worker"]
+    a, b = map(fingerprint, binaries)
+    if a.keys() != b.keys() or {k for k in a if a[k] != b[k]} != {assembly}:
+        raise ValueError("Expected only the entity reader library to change")
+    if b[assembly] != sha(trial / "src/Ara3D.Step.Entities/bin/Release/net8.0" / assembly):
+        raise ValueError("Stale worker")
+    stamp = hashlib.sha256(json.dumps([a, b]).encode()).hexdigest()
+    env = dict(os.environ, DOTNET_TieredCompilation="0", DOTNET_PROCESSOR_COUNT="1",
+               STEP_DECODE_PROFILE="1", PLATO_COLUMNS="0")
+    source = list(inputs())
+    checkpoint = trial / "pairs.jsonl"
+    done = {}
+    if checkpoint.exists():
+        for row in map(json.loads, checkpoint.read_text().splitlines()):
+            if row["stamp"] != stamp or row["id"] in done:
+                raise ValueError("Mixed binaries or duplicate checkpoint")
+            done[row["id"]] = row["hash"]
+    with ExitStack() as stack:
+        out = stack.enter_context(checkpoint.open("a"))
+        workers = []
+        for mode, directory in enumerate(binaries):
+            log = trial / f"profile-{mode}.log"
+            writer = stack.enter_context(log.open("ab"))
+            reader = stack.enter_context(log.open("rb"))
+            reader.seek(0, 2)
+            proc = stack.enter_context(subprocess.Popen(
+                ["dotnet", directory / "Stages.dll"], stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=writer, env=env, text=True, encoding="utf8"))
+            workers.append((proc, reader))
+        for index, (i, path, expected) in enumerate(source):
+            digest = sha(path)
+            if i in done:
+                if done[i] != digest:
+                    raise ValueError(f"Input {i} changed")
+                continue
+            results = [None, None]
+            for mode in (index % 2, 1 - index % 2):
+                proc, reader = workers[mode]
+                proc.stdin.write(f"{i}|{path}|{expected}\n")
+                proc.stdin.flush()
+                result = json.loads(proc.stdout.readline())
+                if result["status"] != "ok":
+                    raise ValueError((i, mode, result["status"]))
+                result["profile"] = reader.read().decode("utf8").splitlines()
+                if len(result["profile"]) != 32:
+                    raise ValueError(f"Unexpected profile for {i} mode {mode}")
+                results[mode] = result
+            print(json.dumps(dict(id=i, hash=digest, stamp=stamp, results=results)), file=out, flush=True)
+            print(i, "ok", flush=True)
+
+
+if __name__ == "__main__":
+    run()

@@ -10,6 +10,8 @@ The [Bézier column comparison](columns.md) uses this baseline and
 measures a generated-code experiment across the same inputs.
 The [Bézier level comparison](levels.md) keeps that optimization enabled
 and isolates the remaining interpolation calls.
+The [STEP list reader comparison](readers.md) looks inside the decoder
+and measures the effect of removing captured callbacks.
 
 ## Run
 
