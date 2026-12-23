@@ -2,14 +2,14 @@
 id: plato-623
 title: Compile complete Plato scanner and parser with structured C++ emission
 type: feature
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-12-23
-closed:
+closed: 2026-12-23
 links: [plato-622]
 ---
 
