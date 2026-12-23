@@ -1,8 +1,7 @@
 # Plato
 
-Plato is a small, statically typed language for geometry and numerical libraries. A Plato
-program defines data, pure functions and executable laws. You can evaluate those functions
-in the interpreter or generate source code for a host application.
+Plato is a statically typed language for geometry and numerical libraries.
+See the [project brief](PROJECT.md) for its purpose, workflows and scope.
 
 [Language tour](docs/reference/start/tour.md) · [Cookbook](docs/reference/cookbook/) ·
 [Standard library](stdlib/README.md) · [Browser demos](https://cdiggins.github.io/plato/) ·

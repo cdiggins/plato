@@ -1,5 +1,7 @@
 # Plato repo — agent guide
 
+@PROJECT.md
+
 This is the canonical guide for agents and developers working in `submodules/Plato`.
 `CLAUDE.md` points here; there is one copy of these rules.
 
