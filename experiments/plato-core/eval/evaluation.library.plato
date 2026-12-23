@@ -106,6 +106,8 @@ library CoreInterpreter
             CoreSubtract(a, b) => Result.Ok(skip);
             CoreMultiply(a, b) => Result.Ok(skip);
             CoreLessEqual(a, b) => Result.Ok(skip);
+            CoreTest(op, left, right) => Result.Ok(skip);
+            CoreNot(input) => Result.Ok(skip);
             CoreChoose(c, a, b) => Result.Ok(skip);
             CoreCall(target, inputs) => Result.Ok(skip);
             CoreGenericCall(target, argumentType, inputs) => Result.Ok(skip);
@@ -167,6 +169,11 @@ library CoreInterpreter
             CoreLessEqual(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
                 Ok(pair) => Result.Ok(CoreValue.CoreScalar(pair.Left <= pair.Right ? 1 : 0));
+            };
+            CoreTest(op, left, right) => CoreEvalPredicate(frame, locals, op, left, right);
+            CoreNot(input) => match (CoreScalarAt(frame, locals, input)) {
+                Err(error) => Result.Err(error);
+                Ok(value) => CoreTruth(value == 0);
             };
             CoreChoose(condition, yes, no) => match (CoreScalarAt(frame, locals, condition)) {
                 Err(error) => Result.Err(error);

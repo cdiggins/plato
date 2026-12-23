@@ -1,0 +1,63 @@
+library CorePredicateEvaluation
+{
+    CoreTruth(value: Boolean): Result<CoreValue, CoreEvalError>
+        => Result.Ok(CoreValue.CoreScalar(value ? 1 : 0));
+
+    CoreEvalPredicate(frame: CoreFrame, locals: Buffer<CoreValue>, op: CorePredicate, left: CoreExprId, right: CoreExprId): Result<CoreValue, CoreEvalError>
+        => match (op) {
+            CoreAnd => CoreEvalLogical(frame, locals, left, right, 0);
+            CoreOr => CoreEvalLogical(frame, locals, left, right, 1);
+            CoreBefore => match (CoreEvalBoth(frame, locals, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => CoreTruth(pair.Left < pair.Right);
+            };
+            CoreAfter => match (CoreEvalBoth(frame, locals, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => CoreTruth(pair.Left > pair.Right);
+            };
+            CoreAtLeast => match (CoreEvalBoth(frame, locals, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => CoreTruth(pair.Left >= pair.Right);
+            };
+            CoreEqual => CoreEvalEquality(frame, locals, left, right, true);
+            CoreUnequal => CoreEvalEquality(frame, locals, left, right, false);
+        };
+
+    CoreEvalLogical(frame: CoreFrame, locals: Buffer<CoreValue>, left: CoreExprId, right: CoreExprId, decisive: Integer): Result<CoreValue, CoreEvalError>
+        => match (CoreScalarAt(frame, locals, left)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => value == decisive ? CoreTruth(value == 1) : CoreEvalAt(frame, locals, right);
+        };
+
+    CoreEvalEquality(frame: CoreFrame, locals: Buffer<CoreValue>, left: CoreExprId, right: CoreExprId, equal: Boolean): Result<CoreValue, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, left)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreCompareRight(frame, locals, value, right, equal);
+        };
+
+    // Only strings and scalars admit equality in a checked program.
+    CoreCompareRight(frame: CoreFrame, locals: Buffer<CoreValue>, value: CoreValue, right: CoreExprId, equal: Boolean): Result<CoreValue, CoreEvalError>
+        => match (value) {
+            CoreRows(items, width) => Result.Err(CoreEvalError.CoreExpectedScalar(frame.Entry));
+            CoreScalar(number) => match (CoreScalarAt(frame, locals, right)) {
+                Err(error) => Result.Err(error);
+                Ok(other) => CoreTruth((number == other) == equal);
+            };
+            CorePayload(units) => match (CoreItemsAt(frame, locals, right)) {
+                Err(error) => Result.Err(error);
+                Ok(other) => CoreTruth(CoreEqualUnits(units, other) == equal);
+            };
+        };
+
+    CoreEqualUnits(left: Array<Integer>, right: Array<Integer>): Boolean
+    {
+        if (left.Count != right.Count) return false;
+        var i = 0;
+        while (i < left.Count)
+        {
+            if (left.At(i) != right.At(i)) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+}
