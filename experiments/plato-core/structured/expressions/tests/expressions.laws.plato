@@ -1,0 +1,49 @@
+library BootExpressionLaws
+{
+    // The statement module renders type references. Supply one known type
+    // fragment so these laws can exercise List construction in isolation.
+    BootFormula(text: String): String
+    {
+        var tree = text.ToBytes.ParseFormula;
+        if (tree.Problems.Count > 0) return "parse error";
+        var parts = new Buffer<String>(tree.Nodes.Count);
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            if (tree.Nodes.At(i).Kind == "TypeRef")
+                parts = parts.Set(i, "p_List<p_Item>");
+            else
+            {
+                var expression = BootExpression(tree, i, BootChildrenOf(tree, i), parts);
+                var result = expression.ValueOr("");
+                if (result == "") return "unsupported";
+                parts = parts.Set(i, result);
+            }
+            i = i + 1;
+        }
+        return parts.At(i - 1);
+    }
+
+    Law_CoreBootReceiver(): Boolean
+        => BootFormula("xs.At(i + 1).Kind") == "p_Kind(p_At(p_xs, p_AddInt(p_i, 1)))"
+            && BootFormula("xs.Slice(lo, hi).ToText()") == "p_ToText(p_Slice(p_xs, p_lo, p_hi))"
+            && BootFormula("F(xs[i], G())") == "p_F(p_At(p_xs, p_i), p_G())";
+
+    Law_CoreBootCondition(): Boolean
+        => BootFormula("!ok || i >= n ? -1 : n - i")
+            == "(((!p_ok) || (p_i >= p_n)) ? p_SubInt(0, 1) : p_SubInt(p_n, p_i))"
+            && BootFormula("a && (b != false)") == "(p_a && ((p_b != false)))";
+
+    Law_CoreBootCollections(): Boolean
+        => BootFormula("[x, y]") == "p_Array<p_String>{p_x, p_y}"
+            && BootFormula("[]") == "p_Array<p_String>{}"
+            && BootFormula("new List<Item>()") == "p_List<p_Item>()"
+            && BootFormula("xs = xs.Add(x)") == "(p_xs = p_Add(p_xs, p_x))";
+
+    Law_CoreBootUnsupported(): Boolean
+        => BootFormula("x / y") == "unsupported"
+            && BootFormula("~x") == "unsupported"
+            && BootFormula("F()()") == "unsupported"
+            && BootFormula("(x, y)") == "unsupported"
+            && BootFormula("new List<Item>(n)") == "unsupported";
+}
