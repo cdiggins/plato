@@ -45,15 +45,19 @@ library CoreCompiler
             Ok(program) => Result.Ok(program);
         };
 
-    CoreCheckSource(source: Bytes): Result<CoreProgram, SyntaxProblem>
-        => match (CoreAdapt(ParseSource(source))) {
+    CoreCheckTree(tree: SyntaxTree): Result<CoreProgram, SyntaxProblem>
+        => match (CoreAdapt(tree)) {
             Err(problem) => Result.Err(problem);
-            Ok(input) => CoreCheckInput(source, input);
+            Ok(input) => CoreCheckInput(tree.Source, input);
         };
 
-    CoreCompile(source: Bytes): Result<String, SyntaxProblem>
-        => match (CoreCheckSource(source)) {
+    CoreCheckSource(source: Bytes): Result<CoreProgram, SyntaxProblem> => CoreCheckTree(ParseSource(source));
+
+    CoreCompileTree(tree: SyntaxTree): Result<String, SyntaxProblem>
+        => match (CoreCheckTree(tree)) {
             Err(problem) => Result.Err(problem);
             Ok(program) => Result.Ok(CoreEmitCpp(program));
         };
+
+    CoreCompile(source: Bytes): Result<String, SyntaxProblem> => CoreCompileTree(ParseSource(source));
 }

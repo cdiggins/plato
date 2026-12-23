@@ -3,6 +3,7 @@ import argparse
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -36,13 +37,13 @@ def emit_example(cli):
     return source[1]
 
 
-def compile_cpp(folder, name, sources):
+def compile_cpp(folder, name, sources, defines=()):
     exe = folder / (name + ".exe")
     if shutil.which("cl"):
         compiler = ["cl", "/nologo", "/EHsc", "/std:c++17", "/bigobj", "/Gy",
-                    "/Fe:" + exe.name, "/I.", *sources, "/link", "/OPT:REF"]
+                    "/Fe:" + exe.name, "/I.", *("/D" + d for d in defines), *sources, "/link", "/OPT:REF"]
     else:
-        compiler = ["c++", "-std=c++17", "-o", exe, "-I.", *sources]
+        compiler = ["c++", "-std=c++17", "-o", exe, "-I.", *("-D" + d for d in defines), *sources]
     subprocess.run(compiler, cwd=folder, check=True, timeout=180)
     return exe
 
@@ -50,7 +51,8 @@ def compile_cpp(folder, name, sources):
 def build_hosts(cli, folder):
     subprocess.run([
         "dotnet", cli, ROOT / "stdlib/foundation", *MODULES, "--cpp", "--profile=cpu64i32",
-        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile,BootCompile,BootEmit,ParseSource,ParseFormula,ScanSource", f"--out={folder}"
+        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile,CoreCompileTree,"
+        "BootCompile,BootEmit,ParseSource,ParseFormula,ScanSource", f"--out={folder}"
     ], check=True, timeout=180)
     generated = sorted(folder.glob("plato_*.cpp"))
     # Both drivers link the same generated stages. Compile them once.
@@ -183,23 +185,49 @@ def check_structured(compiler, folder, objects):
     exe = compile_cpp(folder, "compare", [HERE / "integration/parser-check.cpp", *objects])
     subprocess.run([exe, *inputs, *sorted((HERE / "examples").glob("*.plato"))],
                    cwd=folder, check=True, timeout=60)
+    for tier in ("foundation", "geometry", "graphics"):
+        subprocess.run([exe, "--corpus", ROOT / "stdlib" / tier], cwd=folder, check=True, timeout=180)
+
+    runner = HERE / "structured/runner"
+    parser = compile_cpp(folder, "parser", [runner / "main.cpp"])
+    subprocess.run([sys.executable, runner / "check.py", parser], cwd=folder, check=True, timeout=60)
+    bridge = compile_cpp(folder, "bridge", [HERE / "structured/bridge/check.cpp", *objects])
+    subprocess.run([bridge], cwd=folder, check=True, timeout=30)
+    rebuilt = compile_cpp(folder, "rebuilt", [HERE / "pipeline/main.cpp", *objects],
+                          defines=["PLATO_GENERATED_PARSER"])
+    if subprocess.check_output([rebuilt, "--structured", *inputs], timeout=60) != output:
+        raise RuntimeError("Generated parser changed its own C++ source")
+    print("Generated parser reproduced its C++ source byte for byte")
+    bad = folder / "bad-second.plato"
+    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 1 / 2; }".encode())
+    start = bad.read_bytes().index(b"/ 2")
+    failure = subprocess.run([rebuilt, "--structured", inputs[0], bad],
+                             capture_output=True, timeout=15)
+    location = f"bad-second.plato bytes [{start}, {start + 1})".encode()
+    if failure.returncode != 1 or failure.stdout or location not in failure.stderr:
+        raise RuntimeError(f"Expected file-relative diagnostic, got {failure!r}")
+    return rebuilt, parser
 
 
-def check_native(source, host_cli, save):
+def check_native(source, host_cli, save, bundle):
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         (folder / "factorial.cpp").write_text(source, encoding="utf8")
         if host_cli:
             compiler, generated = build_hosts(host_cli, folder)
-            check_structured(compiler, folder, generated)
-            check_files(compiler, folder)
+            rebuilt, parser = check_structured(compiler, folder, generated)
+            check_files(rebuilt, folder)
             host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
             if subprocess.check_output([host], text=True, timeout=10) != source:
                 raise RuntimeError("Native and interpreted emitters produced different C++")
         exe = compile_cpp(folder, "factorial", [HERE / "integration/check.cpp"])
         subprocess.run([exe], cwd=folder, check=True, timeout=10)
         if save:
-            shutil.copy2(compiler, save)
+            shutil.copy2(rebuilt, save)
+        if bundle:
+            bundle.mkdir(parents=True, exist_ok=True)
+            for artifact in (rebuilt, parser, folder / "parser.cpp", folder / "boot.hpp"):
+                shutil.copy2(artifact, bundle)
 
 
 if __name__ == "__main__":
@@ -208,6 +236,7 @@ if __name__ == "__main__":
     parser.add_argument("--native-host", action="store_true",
                         help="Also compile the Plato stages with the existing CPU writer")
     parser.add_argument("--save-compiler", type=Path, help="Keep the native file compiler at this path")
+    parser.add_argument("--bundle", type=Path, help="Keep the rebuilt compiler, standalone parser and generated C++")
     args = parser.parse_args()
-    check_native(emit_example(args.cli), args.cli if args.native_host or args.save_compiler else None,
-                 args.save_compiler)
+    native = args.native_host or args.save_compiler or args.bundle
+    check_native(emit_example(args.cli), args.cli if native else None, args.save_compiler, args.bundle)

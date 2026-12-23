@@ -18,4 +18,4 @@ links: [plato-623]
 - [x] Bridge generated syntax trees into the existing emitter without reparsing.
 - [x] Provide a standalone parser executable with source and formula modes.
 - [x] Compare complete syntax data on the shipping library corpus and deep expressions.
-- [ ] Recompile the same source with the new parser and require identical C++ output.
+- [x] Recompile the same source with the new parser and require identical C++ output.

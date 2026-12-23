@@ -1,7 +1,7 @@
 # A small Plato-to-C++ compiler written in Plato
 
-The [file compiler](pipeline/main.cpp) reads a UTF-8 file, calls the Plato
-[compiler pipeline](pipeline/compile.library.plato) and writes standalone C++17
+The [file compiler](pipeline/main.cpp) reads UTF-8 source files, calls the Plato
+[compiler pipeline](pipeline/compile.library.plato) and writes C++17
 to standard output. The existing CLI builds this experiment. The [sample
 library](examples/factorial.plato) exercises forward calls, recursion, arithmetic
 precedence, overloads and nested loops. The [readings example](examples/aggregates.plato)
@@ -59,11 +59,15 @@ native C++ records, overloads and scoped statements. It targets trusted
 source libraries. It relies on C++ for type checking and does not run the
 core binder or evaluator. Use the default mode for checked core programs.
 
-Run from the repo root in a C++17 developer shell after saving the compiler.
-This Python command preserves the output bytes on Windows as well as Unix.
+Run from the repo root in a C++17 developer shell. The bundle contains
+the rebuilt compiler, the independent parser, its generated source and
+the runtime header. On Unix omit the suffix when calling the executables
+if you rename them. The build script uses `.exe` on all platforms.
 
 ```sh
-python -c "import pathlib, subprocess, sys; sys.path.insert(0, 'experiments/plato-core'); import check; pathlib.Path('parser.cpp').write_bytes(subprocess.check_output(['./corec.exe', '--structured', *check.parser_sources()]))"
+python experiments/plato-core/check.py --bundle .temp/parser
+./.temp/parser/parser.exe experiments/plato-parser/parser.library.plato
+./.temp/parser/rebuilt.exe experiments/plato-core/examples/search.plato
 ```
 
 Place [boot.hpp](structured/runtime/boot.hpp) beside the generated file or
@@ -72,6 +76,19 @@ caller and use `p_ScanSource`, `p_ParseSource` or `p_ParseFormula` with
 the original UTF-8 bytes in a `std::string`. The [comparison test](integration/parser-check.cpp)
 checks tokens, nodes, diagnostic messages and byte ranges against the
 same Plato sources compiled with the existing CPU writer.
+
+The [standalone parser](structured/runner/main.cpp) takes a file path.
+Add `--formula` before the path to parse an expression. It prints JSON
+with `tokens`, `nodes` and `problems`. It exits with 0 for success, 1 for
+syntax problems and 2 for usage or I/O errors.
+
+The existing CLI builds a seed compiler. The seed emits the parser from
+the [source list](check.py) with `--structured`. The rebuilt compiler
+uses that generated parser in both modes. A [tree adapter](structured/bridge/tree.hpp)
+passes the parsed data to the same Plato emitters without parsing twice.
+The check requires byte-identical C++ when rebuilding the parser from
+the same inputs. This checks the parser bootstrap. Building the emitter
+itself still requires the existing CLI.
 
 Input files are joined in argument order with one newline between files.
 Records must precede their uses. Method prototypes precede all bodies.

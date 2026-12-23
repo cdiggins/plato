@@ -1,5 +1,8 @@
 #include "plato_types.hpp"
 #include "plato_functions.hpp"
+#ifdef PLATO_GENERATED_PARSER
+#include "../structured/bridge/tree.hpp"
+#endif
 #include <fstream>
 #include <iostream>
 #include <vector>
@@ -38,8 +41,13 @@ int main(int argc, char** argv)
             return 2;
         }
     }
+#ifdef PLATO_GENERATED_PARSER
+    const BootTree view(p_ParseSource(bytes));
+    const auto result = structured ? plato::BootEmit(view.tree) : plato::CoreCompileTree(view.tree);
+#else
     const auto source = plato::make_bytes(bytes.data(), static_cast<int32_t>(bytes.size()));
     const auto result = structured ? plato::BootCompile(source) : plato::CoreCompile(source);
+#endif
     if (result.Kind == result.Kind_Err) {
         const auto& error = result.Err_Error;
         auto input = inputs.front();
