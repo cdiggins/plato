@@ -16,5 +16,5 @@ links: [plato-624]
 ## Done means
 
 - [ ] Emit unary expression lambdas and deduce homogeneous array element types.
-- [ ] Implement byte conversions, array construction and short-circuit Any with runtime tests.
+- [x] Implement byte conversions, array construction and short-circuit Any with runtime tests.
 - [ ] Compile and execute every original parser law with the rebuilt compiler and verify the parser bundle.

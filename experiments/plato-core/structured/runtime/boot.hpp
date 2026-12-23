@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -52,6 +53,23 @@ inline p_Character p_At(const p_String& text, p_Integer i) { return text.at(i); 
 
 template<class T> T p_At(const p_Array<T>& xs, p_Integer i) { return xs.at(i); }
 
+template<class T, class... Rest> p_Array<T> p_ArrayOf(T first, Rest... rest)
+{
+    static_assert((std::is_same_v<T, Rest> && ...), "Plato array elements must have one type");
+    p_Array<T> result;
+    result.reserve(1 + sizeof...(rest));
+    result.push_back(std::move(first));
+    (result.push_back(std::move(rest)), ...);
+    return result;
+}
+
+template<class T, class Predicate> p_Boolean p_Any(const p_Array<T>& xs, Predicate predicate)
+{
+    for (const auto& item : xs)
+        if (predicate(item)) return true;
+    return false;
+}
+
 // Bytes.Slice calls SubBytes(from, exclusiveTo - from) and clips both ends.
 inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusiveTo)
 {
@@ -73,6 +91,18 @@ inline p_String p_ToText(const p_Bytes& bytes)
     for (unsigned char value : bytes) result.push_back(value);
     return result;
 }
+
+// Byte conversion retains the low eight bits of each integer or UTF-16 unit.
+template<class Sequence> p_Bytes p_LowBytes(const Sequence& values)
+{
+    p_Bytes result;
+    result.reserve(values.size());
+    for (auto value : values) result.push_back(static_cast<char>(value & 255));
+    return result;
+}
+
+inline p_Bytes p_FromIntegers(const p_Array<p_Integer>& xs) { return p_LowBytes(xs); }
+inline p_Bytes p_ToBytes(const p_String& text) { return p_LowBytes(text); }
 
 // Builder updates consume the old owner. Returning by value transfers the
 // vector through xs = p_Add(xs, item) without copying its existing elements.

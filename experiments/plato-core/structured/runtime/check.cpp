@@ -14,6 +14,10 @@ static void check_bytes()
     for (int i = 0; i < 256; ++i) bytes.push_back(static_cast<char>(i));
     auto text = p_ToText(bytes);
     assert(p_Count(bytes) == 256 && p_Count(text) == 256);
+    assert(p_ToBytes(text) == bytes);
+    assert(p_ToBytes(p_String{0x141, 0, 0xd83d, 0xde00}) == p_Bytes("A\0=\0", 4));
+    assert(p_FromIntegers(p_ArrayOf(-1, 0, 256, 511)) == p_Bytes("\xff\0\0\xff", 4));
+    assert(p_FromIntegers({}).empty() && p_ToBytes(u"").empty());
     for (int i = 0; i < 256; ++i) {
         assert(p_At(bytes, i) == i);
         assert(p_ToInteger(p_At(text, i)) == i);
@@ -26,6 +30,20 @@ static void check_bytes()
     assert(p_Slice(bytes, INT32_MIN, 0).empty());
     expect_bounds([&] { p_At(bytes, -1); });
     expect_bounds([&] { p_At(text, 256); });
+}
+
+static void check_arrays()
+{
+    struct Node { p_String kind; };
+    auto nodes = p_ArrayOf(Node{u"Name"}, Node{u"Method"}, Node{u"File"});
+    int visits = 0;
+    auto is_method = [&](const auto& node) {
+        ++visits;
+        return node.kind == u"Method";
+    };
+    assert(!p_Any(p_Array<Node>{}, is_method) && visits == 0);
+    assert(p_Any(nodes, is_method) && visits == 2);
+    assert(!p_Any(p_ArrayOf(Node{u"Name"}), is_method) && visits == 3);
 }
 
 static void check_builders()
@@ -60,5 +78,6 @@ int main()
     assert(p_Between(0, 0, 1) && p_Between(1, 0, 1));
     assert(!p_Between(-1, 0, 1) && !p_Between(2, 0, 1));
     check_bytes();
+    check_arrays();
     check_builders();
 }
