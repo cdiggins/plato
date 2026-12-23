@@ -1,0 +1,47 @@
+{
+  "baseline": "9c0a413d",
+  "sdk": "10.0.400",
+  "tiered": false,
+  "worker": "3337c59e5c6b81b14970fa72c25744bfdbe173b0a707553ba77289dc3684a7ff",
+  "repeats": 4,
+  "rounds": 9,
+  "scale": 4,
+  "recipes": {
+    "no-loops": {
+      "flags": [
+        "--profile=cpu64i32",
+        "--csharp-style=extensions",
+        "--inline",
+        "--fuse",
+        "--optimize"
+      ],
+      "runtime": "48febe8abeb7c2b16179876311585dd462059ae2b44557932ef96ac0373a1a2d",
+      "dll": "9f0d795f3b6152488b7da28d144845e98d8852448c87665e0e18ebf85370b745"
+    },
+    "candidate": {
+      "flags": [
+        "--profile=cpu64i32",
+        "--csharp-style=extensions",
+        "--inline",
+        "--fuse",
+        "--optimize"
+      ],
+      "runtime": "9d971610b4aa1c4bd9b280aeaf72915ff9952018abece09788e036488dcf732f",
+      "dll": "145e8e07513777b3bb93132f632b0c31400987d003fd0a333a4a1cfa717de869"
+    },
+    "optimized": {
+      "flags": [
+        "--profile=cpu64i32",
+        "--csharp-style=extensions",
+        "--inline",
+        "--fuse",
+        "--optimize",
+        "--loops",
+        "--fuse-consumers",
+        "--exact-output"
+      ],
+      "runtime": "48febe8abeb7c2b16179876311585dd462059ae2b44557932ef96ac0373a1a2d",
+      "dll": "479018340bbda673baf459f069ddb8b4d1bf5da7078bdd8442008082a2f3b507"
+    }
+  }
+}
