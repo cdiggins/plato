@@ -17,4 +17,4 @@ links: [plato-619]
 
 - [x] Accept Array<$T> signatures with one shared type variable.
 - [x] Infer integer, character and record elements, reject mismatched arguments and support Count and indexing.
-- [ ] Verify native C++ and evaluator results including generic forwarding.
+- [x] Verify native C++ and evaluator results including generic forwarding.

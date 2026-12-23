@@ -85,6 +85,10 @@ def check_files(compiler, folder):
             raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
 
     for body, message in [
+        ("Pick(xs: Array<$T>, fallback: $T): $T => fallback; F(): Boolean => Pick([1], true);",
+         b"argument matching the parameter type"),
+        ("End(xs: Array<$T>): $T => xs[0]; F(): Integer => End(1);",
+         b"argument matching the parameter type"),
         ("F(): Integer { var xs = new List<Integer>(); var ys = xs; return ys.Count; }",
          b"unique live builder"),
         ("F(): Integer { var xs = new List<Integer>(); var a = xs.Freeze(); return xs.Count; }",

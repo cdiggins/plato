@@ -1,5 +1,11 @@
 library CoreCppLaws
 {
+    Law_CoreCppArrayTemplate(): Boolean
+    {
+        var a = CoreType.CoreGenericArray;
+        return CoreCppSignature(3, [a], a) == "template<class T> CoreArray<T> CoreFn3(CoreArray<T> x0)";
+    }
+
     Law_CoreCppTemplate(): Boolean
     {
         var t = CoreType.CoreGeneric;

@@ -29,6 +29,7 @@ library CoreCpp
             CoreCharacter => "char16_t";
             CoreSumType(id) => CoreCppSumType(id);
             CoreGeneric => "T";
+            CoreGenericArray => "CoreArray<T>";
             CoreListType => "CoreSlots";
             CoreBufferType => "CoreSlots";
             CoreCharacters => "std::vector<std::int32_t>";
@@ -40,7 +41,8 @@ library CoreCpp
         var i = 0;
         while (i < parameters.Count)
         {
-            if (parameters.At(i) == CoreType.CoreGeneric) return true;
+            var kind = parameters.At(i);
+            if (kind == CoreType.CoreGeneric || kind == CoreType.CoreGenericArray) return true;
             i = i + 1;
         }
         return false;
@@ -114,7 +116,7 @@ library CoreCpp
             CoreSliceField(product, baseId, offset, width) => CoreCppValue(index, CoreCppJoin(
                 ["CoreProject<", product.DecimalText, ">(", baseId.CoreCppUse, ", ",
                     offset.DecimalText, ", ", width.DecimalText, ")"]));
-            CoreRecordArray(product, inputs) => CoreCppValue(index, CoreCppJoin(
+            CoreRecordArray(product, width, inputs) => CoreCppValue(index, CoreCppJoin(
                 ["std::vector<", CoreCppRecordType(product), ">{", CoreCppInputs(inputs), "}"]));
             CoreRecordAt(baseId, offset, width) => CoreCppElement(index, baseId, offset);
             CoreRecordCount(baseId, width) => CoreCppSize(index, baseId);
@@ -157,6 +159,9 @@ library CoreCpp
         var parts = new List<String>().Add("#include <cstdint>").Add(nl);
         parts = parts.Add("#include <vector>").Add(nl).Add("#include <string>").Add(nl);
         parts = parts.Add(CoreCppProductRuntime(nl));
+        // Character arrays use integer slots, while individual characters use char16_t.
+        parts = parts.Add("#include <type_traits>").Add(nl);
+        parts = parts.Add("template<class T> using CoreArray = std::conditional_t<std::is_same_v<T, char16_t>, CoreSlots, std::vector<T>>;").Add(nl);
         parts = parts.Add("#include <stdexcept>").Add(nl);
         parts = parts.Add("inline CoreSlots CoreBuffer(std::int32_t size) {").Add(nl);
         parts = parts.Add("    if (size < 0) throw std::length_error(std::string());").Add(nl);

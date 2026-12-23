@@ -1,5 +1,14 @@
 library CoreSourceLaws
 {
+    Law_CoreSourceGenericArray(): Boolean
+    {
+        var text = "type P { X: Integer; Y: Integer; } library F { Run(): Integer => Last(Keep([P(1, 2), P(3, 42)])).Y; Last(xs: Array<$T>): $T => xs[xs.Count - 1]; Keep(xs: Array<$T>): Array<$T> => xs; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 3).ValueOr(-1) == 42;
+        };
+    }
+
     Law_CoreSourceBuilders(): Boolean
     {
         var text = "library F { Run(): Integer { var xs = new List<Integer>(); var i = 0; while (i <= 4) { xs = xs.Add(i * i); i = i + 1; } var ys = new Buffer<Integer>(2); ys = ys.Set(0, xs.At(3)); ys = ys.Set(1, xs.Count); var frozen = ys.Freeze(); return frozen[0] + frozen[1]; } }";
