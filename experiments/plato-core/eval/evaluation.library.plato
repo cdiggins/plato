@@ -115,7 +115,7 @@ library CoreInterpreter
             CorePack(product, inputs) => Result.Ok(skip);
             CoreNestedPack(product, inputs, widths) => Result.Ok(skip);
             CoreSliceField(product, baseId, offset, width) => Result.Ok(skip);
-            CoreRecordArray(product, inputs) => Result.Ok(skip);
+            CoreRecordArray(product, width, inputs) => Result.Ok(skip);
             CoreRecordCount(baseId, width) => Result.Ok(skip);
             CoreRecordAt(baseId, offset, width) => Result.Ok(skip);
             CoreArrayOf(inputs) => Result.Ok(skip);
@@ -186,17 +186,14 @@ library CoreInterpreter
                 Ok(items) => CoreEvalArm(frame, locals, items, bodies);
             };
             CorePack(product, inputs) => CoreEvalPack(frame, locals, inputs, -1);
-            CoreNestedPack(product, inputs, widths) => CoreEvalFlatten(frame, locals, inputs, widths);
-            CoreRecordArray(product, inputs) => CoreEvalFlatten(frame, locals, inputs, [0].Take(0));
+            CoreNestedPack(product, inputs, widths) => CoreEvalFlatten(frame, locals, inputs, widths, 0);
+            CoreRecordArray(product, width, inputs) => CoreEvalFlatten(frame, locals, inputs, [0].Take(0), width);
             CoreSliceField(product, baseId, offset, width) => match (CoreItemsAt(frame, locals, baseId)) {
                 Err(error) => Result.Err(error);
                 Ok(items) => Result.Ok(CoreValue.CorePayload(items.Slice(offset, offset + width)));
             };
-            CoreRecordCount(baseId, width) => match (CoreItemsAt(frame, locals, baseId)) {
-                Err(error) => Result.Err(error);
-                Ok(items) => Result.Ok(CoreValue.CoreScalar(items.Count / width));
-            };
-            CoreRecordAt(baseId, offset, width) => CoreEvalRecordAt(frame, locals, baseId, offset, width);
+            CoreRecordCount(baseId, width) => CoreEvalCount(frame, locals, baseId);
+            CoreRecordAt(baseId, offset, width) => CoreEvalIndex(frame, locals, baseId, offset);
             CoreArrayOf(inputs) => CoreEvalPack(frame, locals, inputs, -1);
             CoreText(units) => Result.Ok(CoreValue.CorePayload(units));
             CoreChar(unit) => Result.Ok(CoreValue.CoreScalar(unit));
@@ -219,17 +216,8 @@ library CoreInterpreter
                 Err(error) => Result.Err(error);
                 Ok(items) => CoreReadItem(items, index, frame.Entry);
             };
-            CoreCount(baseId) => match (CoreItemsAt(frame, locals, baseId)) {
-                Err(error) => Result.Err(error);
-                Ok(items) => Result.Ok(CoreValue.CoreScalar(items.Count));
-            };
-            CoreAt(baseId, offset) => match (CoreItemsAt(frame, locals, baseId)) {
-                Err(error) => Result.Err(error);
-                Ok(items) => match (CoreScalarAt(frame, locals, offset)) {
-                    Err(problem) => Result.Err(problem);
-                    Ok(index) => CoreReadItem(items, index, frame.Entry);
-                };
-            };
+            CoreCount(baseId) => CoreEvalCount(frame, locals, baseId);
+            CoreAt(baseId, offset) => CoreEvalIndex(frame, locals, baseId, offset);
         };
 
     CoreEvalCall(frame: CoreFrame, locals: Buffer<CoreValue>, target: CoreFunctionId, inputs: Array<CoreExprId>): Result<CoreValue, CoreEvalError>

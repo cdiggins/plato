@@ -25,7 +25,7 @@ library CoreRecordLaws
             CoreExpr.CorePack(0, [CoreExprId(2), CoreExprId(3)]),
             CoreExpr.CoreNestedPack(1, [CoreExprId(0), CoreExprId(5), CoreExprId(2)], [0, 2, 0]),
             CoreExpr.CoreNestedPack(1, [CoreExprId(1), CoreExprId(5), CoreExprId(4)], [0, 2, 0]),
-            CoreExpr.CoreRecordArray(1, [CoreExprId(6), CoreExprId(7)]),
+            CoreExpr.CoreRecordArray(1, 4, [CoreExprId(6), CoreExprId(7)]),
             CoreExpr.CoreArg(0),
             CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(8), CoreExprId(9)])
         ], CoreExprId(10));
@@ -58,7 +58,7 @@ library CoreRecordLaws
             CoreExpr.CoreArg(0),
             CoreExpr.CorePack(0, [CoreExprId(0)]),
             CoreExpr.CoreNestedPack(1, [CoreExprId(1)], [1]),
-            CoreExpr.CoreRecordArray(1, [CoreExprId(2)]),
+            CoreExpr.CoreRecordArray(1, 1, [CoreExprId(2)]),
             CoreExpr.CoreInt(0),
             CoreExpr.CoreRecordAt(CoreExprId(3), CoreExprId(4), 1),
             CoreExpr.CoreSliceField(0, CoreExprId(5), 0, 1),
@@ -66,4 +66,32 @@ library CoreRecordLaws
         ], CoreExprId(7));
         return CoreEvaluate(CoreProgram([fn]), CoreFunctionId(0), 37, 1).ValueOr(-1) == 37;
     }
+
+    // The generic reader uses only Count and indexing. A row's width must
+    // survive the call, and even a one-slot result must allow field access.
+    CoreGenericLastField(width: Integer): Result<Integer, CoreEvalError>
+    {
+        var last = CoreFunction([CoreType.CoreGenericArray], CoreType.CoreGeneric, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreCount(CoreExprId(0)),
+            CoreExpr.CoreInt(1),
+            CoreExpr.CoreSubtract(CoreExprId(1), CoreExprId(2)),
+            CoreExpr.CoreAt(CoreExprId(0), CoreExprId(3))
+        ], CoreExprId(4));
+        var fields = [CoreExprId(0), CoreExprId(1)].Take(width);
+        var caller = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreInt(42),
+            CoreExpr.CorePack(0, fields),
+            CoreExpr.CorePack(0, [CoreExprId(1), CoreExprId(0)].Take(width)),
+            CoreExpr.CoreRecordArray(0, width, [CoreExprId(3), CoreExprId(2)]),
+            CoreExpr.CoreGenericCall(CoreFunctionId(0), CoreType.CoreRecord(0), [CoreExprId(4)]),
+            CoreExpr.CoreField(CoreExprId(5), width - 1)
+        ], CoreExprId(6));
+        return CoreEvaluate(CoreProgram([last, caller]), CoreFunctionId(1), 37, 2);
+    }
+
+    Law_CoreEvalGenericRecordArrays(): Boolean
+        => CoreGenericLastField(1).ValueOr(-1) == 37
+            && CoreGenericLastField(2).ValueOr(-1) == 42;
 }

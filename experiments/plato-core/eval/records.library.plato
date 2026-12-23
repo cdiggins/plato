@@ -2,7 +2,7 @@ library CoreRecordValues
 {
     // A nested field contributes its slots in declaration order. Arrays have
     // no field widths because every element is a complete record.
-    CoreEvalFlatten(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>, widths: Array<Integer>): Result<CoreValue, CoreEvalError>
+    CoreEvalFlatten(frame: CoreFrame, locals: Buffer<CoreValue>, inputs: Array<CoreExprId>, widths: Array<Integer>, rowWidth: Integer): Result<CoreValue, CoreEvalError>
     {
         var slots = new List<Integer>();
         var i = 0;
@@ -22,17 +22,9 @@ library CoreRecordValues
             }
             i = i + 1;
         }
-        return Result.Ok(CoreValue.CorePayload(slots.Freeze()));
+        var items = slots.Freeze();
+        return Result.Ok(rowWidth > 0 ? CoreValue.CoreRows(items, rowWidth) : CoreValue.CorePayload(items));
     }
-
-    CoreEvalRecordAt(frame: CoreFrame, locals: Buffer<CoreValue>, baseId: CoreExprId, offset: CoreExprId, width: Integer): Result<CoreValue, CoreEvalError>
-        => match (CoreItemsAt(frame, locals, baseId)) {
-            Err(error) => Result.Err(error);
-            Ok(items) => match (CoreScalarAt(frame, locals, offset)) {
-                Err(problem) => Result.Err(problem);
-                Ok(index) => CoreRecordElement(items, index, width, frame.Entry);
-            };
-        };
 
     // Checked products have a positive width. Test the element index before
     // multiplying so even a large out-of-range index cannot wrap to a valid slot.

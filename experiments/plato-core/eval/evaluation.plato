@@ -1,6 +1,9 @@
 // The binder fixes each expression's type. Scalars need no backing array.
 // Payloads hold flattened record fields, tagged cases, array elements or UTF-16 code units.
-type CoreValue = CoreScalar(Value: Integer) | CorePayload(Items: Array<Integer>);
+// Row width travels with a record array through opaque generic calls.
+type CoreValue = CoreScalar(Value: Integer)
+    | CorePayload(Items: Array<Integer>)
+    | CoreRows(Items: Array<Integer>, Width: Integer);
 
 type CoreEvalError =
     CoreMissingEntry(Target: CoreFunctionId)

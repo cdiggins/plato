@@ -21,6 +21,7 @@ library CoreValueReads
         => match (value) {
             CoreScalar(number) => Result.Ok(number);
             CorePayload(items) => Result.Err(CoreEvalError.CoreExpectedScalar(entry));
+            CoreRows(items, width) => Result.Err(CoreEvalError.CoreExpectedScalar(entry));
         };
 
     CoreScalarAt(frame: CoreFrame, locals: Buffer<CoreValue>, id: CoreExprId): Result<Integer, CoreEvalError>
@@ -36,6 +37,36 @@ library CoreValueReads
         => match (value) {
             CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
             CorePayload(items) => Result.Ok(items);
+            CoreRows(items, width) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+        };
+
+    CoreEvalCount(frame: CoreFrame, locals: Buffer<CoreValue>, baseId: CoreExprId): Result<CoreValue, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, baseId)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreSequenceCount(value, frame.Entry);
+        };
+
+    CoreSequenceCount(value: CoreValue, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+            CorePayload(items) => Result.Ok(CoreValue.CoreScalar(items.Count));
+            CoreRows(items, width) => Result.Ok(CoreValue.CoreScalar(items.Count / width));
+        };
+
+    CoreEvalIndex(frame: CoreFrame, locals: Buffer<CoreValue>, baseId: CoreExprId, offset: CoreExprId): Result<CoreValue, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, baseId)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => match (CoreScalarAt(frame, locals, offset)) {
+                Err(problem) => Result.Err(problem);
+                Ok(index) => CoreSequenceElement(value, index, frame.Entry);
+            };
+        };
+
+    CoreSequenceElement(value: CoreValue, index: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+            CorePayload(items) => CoreReadItem(items, index, entry);
+            CoreRows(items, width) => CoreRecordElement(items, index, width, entry);
         };
 
     CoreReadItem(items: Array<Integer>, index: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
