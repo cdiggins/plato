@@ -39,6 +39,20 @@ library BootExpressions
         return Result.Err(SyntaxProblem("comparison, logic, addition or subtraction", x, op.Start, op.End));
     }
 
+    // The binder is stored as tokens. Only the body is a syntax child.
+    BootLambda(tree: SyntaxTree, node: SyntaxNode, body: Integer, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var tokens = tree.Tokens;
+        var wrapped = tokens.At(node.Anchor).Text == "(";
+        var index = wrapped ? node.Anchor + 1 : node.Anchor;
+        var binder = tokens.At(index);
+        if (binder.Kind != "name" || (wrapped && tokens.At(index + 1).Text != ")")
+            || tree.Nodes.At(body).Kind == "Block")
+            return Result.Err(SyntaxProblem("unary expression lambda", node.Kind, node.Start, node.End));
+        // Capture by value so nested closures never borrow the outer parameter.
+        return Result.Ok(CoreCppJoin(["[=](const auto& ", BootName(binder.Text), ") { return ", parts.At(body), "; }"]));
+    }
+
     BootExpression(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
     {
         var node = tree.Nodes.At(i);
@@ -46,8 +60,11 @@ library BootExpressions
         var token = tree.Tokens.At(node.Anchor);
         if (kind == "Name") return Result.Ok(BootName(token.Text));
         if (kind == "Literal") return BootLiteral(tree, i);
+        if (kind == "Array" && ids.Count == 0) return Result.Ok("p_Array<p_String>{}");
         if (kind == "Array")
-            return Result.Ok(CoreCppJoin(["p_Array<p_String>{", BootArguments(ids, 0, -1, parts), "}"]));
+            return Result.Ok(CoreCppJoin(["p_ArrayOf(", BootArguments(ids, 0, -1, parts), ")"]));
+        if (kind == "Lambda" && ids.Count == 1)
+            return BootLambda(tree, node, ids.At(0), parts);
         if (kind == "Call") return BootCall(tree, ids, parts);
         if (kind == "New" && ids.Count == 1 && tree.Tokens.At(node.Anchor + 1).Text == "List")
             return Result.Ok(CoreCppJoin([parts.At(ids.At(0)), "()"]));

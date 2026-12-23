@@ -1,7 +1,7 @@
 library BootExpressionLaws
 {
-    // The statement module renders type references. Supply one known type
-    // fragment so these laws can exercise List construction in isolation.
+    // Supply fragments for the statement nodes in these cases so only
+    // expression emission determines success or failure.
     BootFormula(text: String): String
     {
         var tree = text.ToBytes.ParseFormula;
@@ -10,8 +10,11 @@ library BootExpressionLaws
         var i = 0;
         while (i < tree.Nodes.Count)
         {
-            if (tree.Nodes.At(i).Kind == "TypeRef")
+            var kind = tree.Nodes.At(i).Kind;
+            if (kind == "TypeRef")
                 parts = parts.Set(i, "p_List<p_Item>");
+            else if (kind == "Return" || kind == "Block")
+                parts = parts.Set(i, "{ return true; }");
             else
             {
                 var expression = BootExpression(tree, i, BootChildrenOf(tree, i), parts);
@@ -35,10 +38,23 @@ library BootExpressionLaws
             && BootFormula("a && (b != false)") == "(p_a && ((p_b != false)))";
 
     Law_CoreBootCollections(): Boolean
-        => BootFormula("[x, y]") == "p_Array<p_String>{p_x, p_y}"
+        => BootFormula("[x, y]") == "p_ArrayOf(p_x, p_y)"
+            && BootFormula("[239, 187, 191]") == "p_ArrayOf(239, 187, 191)"
+            && BootFormula("[1]") == "p_ArrayOf(1)"
             && BootFormula("[]") == "p_Array<p_String>{}"
             && BootFormula("new List<Item>()") == "p_List<p_Item>()"
             && BootFormula("xs = xs.Add(x)") == "(p_xs = p_Add(p_xs, p_x))";
+
+    Law_CoreBootLambda(): Boolean
+        => BootFormula("xs.Any(x => x.Kind == key)")
+            == "p_Any(p_xs, [=](const auto& p_x) { return (p_Kind(p_x) == p_key); })"
+            && BootFormula("Any(xs, (n) => n < limit)")
+            == "p_Any(p_xs, [=](const auto& p_n) { return (p_n < p_limit); })";
+
+    Law_CoreBootLambdaLimits(): Boolean
+        => BootFormula("(x, y) => x") == "unsupported"
+            && BootFormula("() => true") == "unsupported"
+            && BootFormula("x => { return true; }") == "unsupported";
 
     Law_CoreBootUnsupported(): Boolean
         => BootFormula("x / y") == "unsupported"
