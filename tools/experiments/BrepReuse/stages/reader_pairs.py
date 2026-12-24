@@ -13,15 +13,18 @@ def fingerprint(directory):
     return {p.name: sha(p) for p in sorted(directory.glob("*.dll"))}
 
 
-def run(output=trial, selection=None, reverse=False, profile=True, binaries=None, changed=assembly):
+def run(output=trial, selection=None, reverse=False, profile=True, binaries=None, changed=assembly,
+        observe=None):
     if binaries is None:
         binaries = [original, trial / "worker"]
         if sha(binaries[1] / assembly) != sha(trial / "src/Ara3D.Step.Entities/bin/Release/net8.0" / assembly):
             raise ValueError("Stale worker")
     a, b = map(fingerprint, binaries)
-    if a.keys() != b.keys() or {k for k in a if a[k] != b[k]} != {changed}:
-        raise ValueError(f"Expected only {changed} to change")
-    stamp = hashlib.sha256(json.dumps([a, b]).encode()).hexdigest()
+    differences = set() if changed is None else {changed}
+    if not a or a.keys() != b.keys() or {k for k in a if a[k] != b[k]} != differences:
+        raise ValueError(f"Expected DLL differences: {differences}")
+    identity = [a, b] if observe is None else [a, b, observe.__name__]
+    stamp = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
     env = dict(os.environ, DOTNET_TieredCompilation="0", DOTNET_PROCESSOR_COUNT="1", PLATO_COLUMNS="0")
     if profile:
         env["STEP_DECODE_PROFILE"] = "1"
@@ -60,12 +63,17 @@ def run(output=trial, selection=None, reverse=False, profile=True, binaries=None
             first = (index + int(reverse)) % 2
             for mode in (first, 1 - first):
                 proc, reader = workers[mode]
+                if observe:
+                    before = observe(proc.pid)
                 proc.stdin.write(f"{i}|{path}|{expected}\n")
                 proc.stdin.flush()
                 line = proc.stdout.readline()
                 if not line:
                     raise RuntimeError(f"Worker {mode} exited with {proc.wait()} on model {i}")
                 result = json.loads(line)
+                if observe:
+                    after = observe(proc.pid)
+                    result["request"] = {key: after[key] - value for key, value in before.items()}
                 if result["status"] != "ok":
                     raise ValueError((i, mode, result["status"]))
                 result["profile"] = reader.read().decode("utf8").splitlines()
