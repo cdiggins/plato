@@ -49,6 +49,12 @@ internal static class GenerateCommand
             .Select(a => a.Substring("--profile=".Length)).LastOrDefault();
         // --cpp --profile=cpu64i32 selects the Cpu dialect (TKT-1097); it implies --inline.
         var cpu = cpp && !cuda && profileArg == "cpu64i32";
+        var streamFlatMap = args.Contains("--cpp-stream-flatmap");
+        if (streamFlatMap && (!cpu || !loops || typeScript || rust || glsl))
+        {
+            Console.Error.WriteLine("--cpp-stream-flatmap requires --cpp --profile=cpu64i32 --loops.");
+            return 1;
+        }
         var batches = args.Where(a => a.StartsWith("--batch-roots=")).ToArray();
         var segments = args.Where(a => a.StartsWith("--segments=")).ToArray();
         if (segments.Length > 0 && (segments.Length != 1 || batches.Length != 0 || cpp == cuda || cpu || typeScript || rust || glsl))
@@ -199,6 +205,7 @@ internal static class GenerateCommand
             var cpuOptions = cpu
                 ? new CppCpuOptions(loops, fuse, args.Contains("--fuse-consumers"), args.Contains("--exact-output"),
                     (cppRoots ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    { StreamFlatMap = streamFlatMap }
                 : null;
             var output = compilation.ToCpp(outputFolder, dialect, inline, cpuOptions);
             if (batches.Length == 1)

@@ -17,6 +17,7 @@ namespace Ara3D.Geometry.CppWriter
     public sealed record CppCpuOptions(bool Loops, bool Fuse, bool FuseConsumers, bool ExactOutput, IReadOnlyList<string> Roots)
     {
         public static readonly CppCpuOptions Default = new CppCpuOptions(false, false, false, false, Array.Empty<string>());
+        public bool StreamFlatMap { get; init; }
     }
 
     /// <summary>One data field of an emitted struct: a record field, or the Kind/flattened field of a closed sum.</summary>

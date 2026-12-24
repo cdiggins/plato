@@ -206,7 +206,7 @@ public partial class TirCppBodyWriter
         }
     }
 
-    private void WriteLoweredLoop(TirLoweredLoop ll)
+    private void WriteLoweredLoop(TirLoweredLoop ll, string destination = null)
     {
         var k = ll.Id;
         var elemType = ll.ElemType?.Name != null ? ll.ElemType
@@ -372,6 +372,32 @@ public partial class TirCppBodyWriter
                 break;
             }
             case "FlatMap":
+                if (_w.CpuOptions.StreamFlatMap && CanStreamFlatMap(ll))
+                {
+                    var sink = destination ?? $"_hits{k}";
+                    if (destination == null)
+                    {
+                        WriteLine($"{Elem()}* _fa{k};");
+                        WriteLine($"int32_t _total{k};");
+                        WriteStartBlock();
+                        WriteLine($"std::vector<{Elem()}> {sink};");
+                    }
+                    WriteLine($"int32_t {n} = {count0};");
+                    For(n, () =>
+                    {
+                        WriteLine($"auto {_loopParamNames[lam.Parameters[0]]} = {BaseElem()};");
+                        WriteStreamBody(lam.Body, sink, Elem(), elemType);
+                    });
+                    if (destination == null)
+                    {
+                        WriteLine($"_total{k} = static_cast<int32_t>({sink}.size());");
+                        WriteLine($"_fa{k} = plato::arena_alloc<{Elem()}>(_total{k});");
+                        For($"_total{k}", () => WriteLine($"_fa{k}[{i}] = {sink}[{i}];"));
+                        WriteEndBlock();
+                    }
+                    arrayCount = $"_total{k}";
+                    break;
+                }
                 WriteCpuFlatMap(ll, srcNames, Elem(), count0, BaseElem, DeclareParams, WriteFnValue, For);
                 arrayCount = $"_total{k}";
                 break;
@@ -404,7 +430,7 @@ public partial class TirCppBodyWriter
             default:
                 throw new CppUnsupportedException($"unknown lowered loop kind '{ll.Kind}'");
         }
-        if (TirLoopLowerer.ProducesArray(ll.Kind) || ll.Kind == "FlatMap")
+        if (destination == null && (TirLoopLowerer.ProducesArray(ll.Kind) || ll.Kind == "FlatMap"))
             WriteLine($"auto {t} = plato::make_array({(ll.Kind == "FlatMap" ? $"_fa{k}" : a)}, {arrayCount});");
         if (lam != null)
             foreach (var p in lam.Parameters)
@@ -412,6 +438,57 @@ public partial class TirCppBodyWriter
         foreach (var sl in stageLams)
             foreach (var p in sl.Parameters)
                 _loopParamNames.Remove(p);
+    }
+
+    // A nested loop can share the sink only if its entire result goes straight to the parent.
+    private bool CanStreamFlatMap(TirLoweredLoop loop)
+    {
+        if (loop.Kind != "FlatMap"
+            || !TirIntrinsicIdentity.IsIntrinsic(loop.SourceFunction, _w.Compilation, "FlatMap")
+            || TirRewrite.StripCoerce(loop.Fn) is not TirLambda { Parameters.Count: 1 } lambda)
+            return false;
+        return lambda.Body switch
+        {
+            TirBlock { Statements: [TirLoweredLoop inner, TirReturn { Value: TirTempRef result }] }
+                => result.Name == inner.TempName && CanStreamFlatMap(inner),
+            TirConditional test => test.IfTrue is TirArray { Elements.Count: 1 } && IsEmptyPart(test.IfFalse)
+                || test.IfFalse is TirArray { Elements.Count: 1 } && IsEmptyPart(test.IfTrue),
+            _ => false
+        };
+    }
+
+    // Take evaluates its arguments eagerly. Only discard literal trees, never calls or indexing.
+    private bool IsEmptyPart(TirNode node)
+    {
+        static bool Inert(TirNode value)
+            => value is TirLiteral || value is TirArray array && array.Elements.All(Inert);
+
+        return node is TirArray { Elements.Count: 0 }
+            || node is TirCall { Name: "Take", Callee: { } take, Args: [TirArray source, TirLiteral count] }
+            && _w.Compilation.LibraryDefinitionsByName.TryGetValue("Primitives", out var primitives)
+            && ReferenceEquals(take.OwnerType, primitives) && primitives.Functions.Any(f => ReferenceEquals(f, take))
+            && count.Type?.Name == "Integer" && count.Value?.ToString() == "0" && Inert(source);
+    }
+
+    private void WriteStreamBody(TirNode body, string sink, string elem, TypeExpression elemType)
+    {
+        if (body is TirBlock block)
+        {
+            WriteLoweredLoop((TirLoweredLoop)block.Statements[0], sink);
+            return;
+        }
+        var test = (TirConditional)body;
+        var inverted = IsEmptyPart(test.IfTrue);
+        var part = (TirArray)(inverted ? test.IfFalse : test.IfTrue);
+        Write(inverted ? "if (!(" : "if (");
+        WriteNode(test.Condition);
+        WriteLine(inverted ? "))" : ")");
+        WriteStartBlock();
+        WriteLine($"if ({sink}.size() >= INT32_MAX) std::abort();");
+        Write($"{sink}.push_back(");
+        WriteConvertedTo(part.Elements[0], elem, CppWriter.PlatoTypeName(elemType));
+        WriteLine(");");
+        WriteEndBlock();
     }
 
     // FlatMap needs the total length before it can allocate in a bump arena: with a proved fixed

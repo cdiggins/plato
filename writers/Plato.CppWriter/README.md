@@ -9,6 +9,25 @@ representation. Choose a target before relying on its numeric precision or stora
 | `--cuda` | `plato.cu` | CUDA with the same function bodies as default C++ |
 | `--cpp --profile=cpu64i32` | Headers and C++ source files | Host CPU with dynamic arrays and builders |
 
+## Streaming conditional FlatMap results
+
+Use `--cpp --profile=cpu64i32 --loops --cpp-stream-flatmap` to collect only
+accepted elements. The flag is off by default. It works with or without `--fuse`.
+API callers can set `StreamFlatMap` and `Loops` on `CppCpuOptions`.
+
+The CPU writer recognizes a lowered callback that chooses between a singleton
+and an empty array in either order. It also accepts `[[0, 0]].Take(0)` and
+similar literal trees. A discarded argument containing a call or index access
+keeps the ordinary lowering so eager evaluation is preserved. Directly nested
+loops that return the inner result unchanged share a single buffer.
+
+Each predicate runs once in source order. Hits accumulate in a temporary
+`std::vector` and are copied into the arena once. The vector is released after
+that copy. Arena counters exclude its storage, so compare process peaks too.
+Sparse outputs benefit most. Dense outputs can pay for vector growth and
+temporarily hold both buffers. Other callbacks retain the existing fixed-width
+or buffered path. See [the emission tests](../../tests/Plato.CppWriter.Tests/StreamFlatMapTests.cs).
+
 ## Batch execution from Plato
 
 Use `--batch-roots` with the default `--cpp` or `--cuda` target to emit a
