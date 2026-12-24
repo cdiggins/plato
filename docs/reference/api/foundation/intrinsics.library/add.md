@@ -101,6 +101,37 @@ Law_OriginIsEpoch(t: Instant): Boolean
     => t.Origin.Add(t.Offset).SecondsSinceEpoch.LawEq(t.SecondsSinceEpoch);
 ```
 
+### Law_CoreSetUpdates
+
+[stdlib/tests/small-set.laws.plato, line 5](../../../../../stdlib/tests/small-set.laws.plato#L5)
+
+```plato
+// Repeated insertion and removal are idempotent.
+Law_CoreSetUpdates(): Boolean
+{
+    var a = SmallSet([1]);
+    var b = a.Add(2).Add(1);
+    var c = b.Remove(1).Remove(1);
+    return a.Count == 1 && !a.Contains(2) && b.Count == 2 && b.Contains(1)
+        && c.Count == 1 && c.Contains(2) && !c.Contains(1);
+}
+```
+
+### Law_CoreSetEmpty
+
+[stdlib/tests/small-set.laws.plato, line 15](../../../../../stdlib/tests/small-set.laws.plato#L15)
+
+```plato
+// Empty sets accept the first element and return to empty after removal.
+Law_CoreSetEmpty(): Boolean
+{
+    var a = SmallSet(["x"].Take(0));
+    var b = a.Add("x").Add("x");
+    return a.Count == 0 && !a.Contains("x") && b.Count == 1
+        && b.Contains("x") && b.Remove("x").Count == 0;
+}
+```
+
 ## Source
 
 **File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 3 declarations in source order.
@@ -122,7 +153,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // for a new backend (C++, GLSL, Rust) it is the porting checklist.
 //
 // **Rule: a bodiless intrinsic may mention only `primitive` types** (Number,
-// Integer, Boolean, Character, String, Array, Buffer, List, Function0-9,
+// Integer, Boolean, Character, String, Bytes, Array, Buffer, List, Function0-9,
 // Type — see `primitives.plato`).
 //
 // **Admission rule (plato-378): an intrinsic must not be expressible in Plato
@@ -176,9 +207,9 @@ library Intrinsics
     Add(a: Integer, b: Integer): Integer;
 ```
 
-### Line 265
+### Line 345
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 265](../../../../../stdlib/foundation/intrinsics.library.plato#L265).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 345](../../../../../stdlib/foundation/intrinsics.library.plato#L345).
 
 ```plato
 

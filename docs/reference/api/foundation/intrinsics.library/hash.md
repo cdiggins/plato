@@ -12,15 +12,59 @@
 ```plato
 Hash(self: Number): Integer
 Hash(self: Integer): Integer
+Hash(b: Bytes): Integer
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_HashWitness
+
+[stdlib/tests/bytes.laws.plato, line 141](../../../../../stdlib/tests/bytes.laws.plato#L141)
+
+```plato
+Law_HashWitness(): Boolean
+    => Low("".ToBytes.Hash) == 40389 && High("".ToBytes.Hash) == 33052
+    && Low("a".ToBytes.Hash) == 10540 && High("a".ToBytes.Hash) == 58380
+    && Low("foo".ToBytes.Hash) == 32471 && High("foo".ToBytes.Hash) == 43507
+    && Low("foobar".ToBytes.Hash) == 63848 && High("foobar".ToBytes.Hash) == 49052;
+```
+
+### Law_HashIgnoresArrayAndOffset
+
+[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+
+```plato
+// The hash depends on the bytes alone, not on the array they sit in or where.
+Law_HashIgnoresArrayAndOffset(s: String): Boolean
+    => Padded(s).Slice(2, 2 + s.Count).Hash == s.ToBytes.Hash;
+```
+
+### Law_HashOfASliceIsTheHashOfItsBytes
+
+[stdlib/tests/bytes.laws.plato, line 152](../../../../../stdlib/tests/bytes.laws.plato#L152)
+
+```plato
+// Equal bytes hash equal; the hash of a prefix range is the hash of the same bytes alone.
+Law_HashOfASliceIsTheHashOfItsBytes(s: String, start: Integer, count: Integer): Boolean
+    => s.ToBytes.SubBytes(start, count).Hash == Substring(s, start, count).ToBytes.Hash;
+```
+
+### Law_HashDistinguishesWitness
+
+[stdlib/tests/bytes.laws.plato, line 156](../../../../../stdlib/tests/bytes.laws.plato#L156)
+
+```plato
+// Order matters and so does length.
+Law_HashDistinguishesWitness(): Boolean
+    => "ab".ToBytes.Hash != "ba".ToBytes.Hash && "a".ToBytes.Hash != "aa".ToBytes.Hash
+    && "".ToBytes.Hash != "a".ToBytes.Hash;
+```
 
 ## Source
 
-**File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 2 declarations in source order.
+**File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 3 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -40,6 +84,20 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
     Hash(self: Integer): Integer;
+```
+
+### Line 271
+
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 271](../../../../../stdlib/foundation/intrinsics.library.plato#L271).
+
+```plato
+
+    // The 32-bit FNV-1a hash of the bytes: start at 2166136261; for each byte, xor it into
+    // the hash and multiply by 16777619 modulo 2^32. The value is the unsigned result
+    // (0 to 4294967295) in a 64-bit Integer, and the same 32 bits read as signed in a
+    // 32-bit one. The empty view hashes to 2166136261. Equal views hash equal whatever
+    // their array or start. Witness: Hash("a".ToBytes) == 3826002220 (0xE40C292C).
+    Hash(b: Bytes): Integer;
 ```
 
 See also: [Library guide](../../../library/README.md).

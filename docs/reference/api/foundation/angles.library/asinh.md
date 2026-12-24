@@ -28,15 +28,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 286
+### Line 284
 
-**Source:** [stdlib/foundation/angles.library.plato, line 286](../../../../../stdlib/foundation/angles.library.plato#L286).
+**Source:** [stdlib/foundation/angles.library.plato, line 284](../../../../../stdlib/foundation/angles.library.plato#L284).
 
 ```plato
 
     // The inverse hyperbolic sine. Defined for every number.
     Asinh(self: Number): Angle
-        => new Angle(self.AsinhRadians);
+        => Angle(self.AsinhRadians);
 ```
 
 See also: [Library guide](../../../library/README.md).

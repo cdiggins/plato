@@ -141,6 +141,37 @@ Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
     => b.IsEmpty || b.Union(o).Contains(b);
 ```
 
+### Law_CoreSetUpdates
+
+[stdlib/tests/small-set.laws.plato, line 5](../../../../../stdlib/tests/small-set.laws.plato#L5)
+
+```plato
+// Repeated insertion and removal are idempotent.
+Law_CoreSetUpdates(): Boolean
+{
+    var a = SmallSet([1]);
+    var b = a.Add(2).Add(1);
+    var c = b.Remove(1).Remove(1);
+    return a.Count == 1 && !a.Contains(2) && b.Count == 2 && b.Contains(1)
+        && c.Count == 1 && c.Contains(2) && !c.Contains(1);
+}
+```
+
+### Law_CoreSetEmpty
+
+[stdlib/tests/small-set.laws.plato, line 15](../../../../../stdlib/tests/small-set.laws.plato#L15)
+
+```plato
+// Empty sets accept the first element and return to empty after removal.
+Law_CoreSetEmpty(): Boolean
+{
+    var a = SmallSet(["x"].Take(0));
+    var b = a.Add("x").Add("x");
+    return a.Count == 0 && !a.Contains("x") && b.Count == 1
+        && b.Contains("x") && b.Remove("x").Count == 0;
+}
+```
+
 ## Used by
 
 - [Geometric capabilities, primitives and bounds](../../../library/geometry/primitives.md)

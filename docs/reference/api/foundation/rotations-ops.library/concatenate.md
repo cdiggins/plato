@@ -16,7 +16,29 @@ Concatenate(self: Quaternion, value2: Quaternion): Quaternion
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PrefixPrecedesExtension
+
+[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+
+```plato
+// A prefix precedes its extension.
+Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
+    => a <= FromIntegers(Concatenate(MapRange(a.Count, i => a.At(i)), MapRange(b.Count, i => b.At(i))));
+```
+
+### Law_ParseNumberAgreesWithStringOnVariants
+
+[stdlib/tests/bytes.laws.plato, line 209](../../../../../stdlib/tests/bytes.laws.plato#L209)
+
+```plato
+// And on a plus sign in front of it, which the form allows, and a space after it, which it does not.
+Law_ParseNumberAgreesWithStringOnVariants(x: Number): Boolean
+    => SameNumber(FromIntegers(Concatenate([43], Ints(NumberToShortestString(x)))))
+    && SameNumber(FromIntegers(Concatenate(Ints(NumberToShortestString(x)), [32])))
+    && !ParseNumber(FromIntegers(Concatenate(Ints(NumberToShortestString(x)), [32]))).Ok;
+```
 
 ## Used by
 

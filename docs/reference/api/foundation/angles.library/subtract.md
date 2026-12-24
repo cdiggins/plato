@@ -17,6 +17,17 @@ Subtract(a: Angle, b: Angle): Angle
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SubBytesCountIsTheClampedRange
+
+[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+
+```plato
+// The length is the size of the intersection of [start, start + count) with [0, Count).
+Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): Boolean
+    => s.ToBytes.SubBytes(start, count).Count
+        == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
+```
+
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
 [stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
@@ -39,7 +50,7 @@ Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
 
 ### Law_SubstringCountIsTheClampedRange
 
-[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
+[stdlib/tests/text.laws.plato, line 63](../../../../../stdlib/tests/text.laws.plato#L63)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).
@@ -59,15 +70,15 @@ Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): 
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 236
+### Line 234
 
-**Source:** [stdlib/foundation/angles.library.plato, line 236](../../../../../stdlib/foundation/angles.library.plato#L236).
+**Source:** [stdlib/foundation/angles.library.plato, line 234](../../../../../stdlib/foundation/angles.library.plato#L234).
 
 ```plato
 
     // The difference of two angles. Not normalized.
     Subtract(a: Angle, b: Angle): Angle
-        => new Angle(a.Radians - b.Radians);
+        => Angle(a.Radians - b.Radians);
 ```
 
 See also: [Library guide](../../../library/README.md).

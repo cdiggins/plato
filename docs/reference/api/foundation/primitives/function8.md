@@ -33,9 +33,9 @@ Its declaration lists no implemented interface.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 134
+### Line 142
 
-**Source:** [stdlib/foundation/primitives.plato, line 134](../../../../../stdlib/foundation/primitives.plato#L134).
+**Source:** [stdlib/foundation/primitives.plato, line 142](../../../../../stdlib/foundation/primitives.plato#L142).
 
 ```plato
 primitive Function8<T0, T1, T2, T3, T4, T5, T6, T7, TR> { }

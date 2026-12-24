@@ -36,6 +36,18 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
             height * halfAngle.Sin / halfAngle.Cos));
 ```
 
+## Notes from the source
+
+Comment lines in this name's slices that state a limit, quoted as written.
+
+- [Line 161](../../../../../stdlib/foundation/angles.library.plato#L161): `Angle` (`quantities.types.plato`) stores radians, and the scalar
+- [Line 162](../../../../../stdlib/foundation/angles.library.plato#L162): trigonometric kernel is declared over radians-as-`Number` in
+- [Line 164](../../../../../stdlib/foundation/angles.library.plato#L164): them: every function here unwraps `Radians`, calls the scalar intrinsic, and
+- [Line 170](../../../../../stdlib/foundation/angles.library.plato#L170):     `Atan2`, ...) therefore returns `Angle`, delegating to the `*Radians`
+- [Line 175](../../../../../stdlib/foundation/angles.library.plato#L175):     `IQuantity` bodies give every quantity type; they exist because these exact
+- [Line 183](../../../../../stdlib/foundation/angles.library.plato#L183): `Angle(x)` is the angle of x radians; other units go through the
+- [Line 184](../../../../../stdlib/foundation/angles.library.plato#L184): conversions below (`Turns`, `Degrees`, ...).
+
 ## Used by
 
 - [Transform points by a rotation and a translation](../../../cookbook/transform-points.md)
@@ -47,11 +59,39 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 187
+### Line 157
 
-**Source:** [stdlib/foundation/angles.library.plato, line 187](../../../../../stdlib/foundation/angles.library.plato#L187).
+**Source:** [stdlib/foundation/angles.library.plato, line 157](../../../../../stdlib/foundation/angles.library.plato#L157).
 
 ```plato
+
+    //==
+    // # The public trigonometric surface on `Angle`
+    //
+    // `Angle` (`quantities.types.plato`) stores radians, and the scalar
+    // trigonometric kernel is declared over radians-as-`Number` in
+    // `intrinsics.library.plato`. This library is the thin, portable layer between
+    // them: every function here unwraps `Radians`, calls the scalar intrinsic, and
+    // re-wraps where the result is angular.
+    //
+    // Conventions:
+    //   * Angular results are `Angle`, never raw `Number`
+    //     (CONVENTIONS.md - angles). The inverse family (`Acos`, `Asin`, `Atan`,
+    //     `Atan2`, ...) therefore returns `Angle`, delegating to the `*Radians`
+    //     intrinsics that differ only in return type.
+    //   * `SinCos` returns the pair in (Sin, Cos) order, matching `MathF.SinCos`
+    //     and the host `AngleIntrinsics.SinCos`.
+    //   * The arithmetic and ordering members restate, at `Angle`, what the generic
+    //     `IQuantity` bodies give every quantity type; they exist because these exact
+    //     signatures were host intrinsics.
+    //
+    // https://en.wikipedia.org/wiki/Trigonometric_functions
+
+    //==
+    // # Construction
+
+    // `Angle(x)` is the angle of x radians; other units go through the
+    // conversions below (`Turns`, `Degrees`, ...).
 
     //==
     // # Circular trigonometric functions

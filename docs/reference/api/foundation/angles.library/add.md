@@ -99,11 +99,42 @@ Law_OriginIsEpoch(t: Instant): Boolean
     => t.Origin.Add(t.Offset).SecondsSinceEpoch.LawEq(t.SecondsSinceEpoch);
 ```
 
+### Law_CoreSetUpdates
+
+[stdlib/tests/small-set.laws.plato, line 5](../../../../../stdlib/tests/small-set.laws.plato#L5)
+
+```plato
+// Repeated insertion and removal are idempotent.
+Law_CoreSetUpdates(): Boolean
+{
+    var a = SmallSet([1]);
+    var b = a.Add(2).Add(1);
+    var c = b.Remove(1).Remove(1);
+    return a.Count == 1 && !a.Contains(2) && b.Count == 2 && b.Contains(1)
+        && c.Count == 1 && c.Contains(2) && !c.Contains(1);
+}
+```
+
+### Law_CoreSetEmpty
+
+[stdlib/tests/small-set.laws.plato, line 15](../../../../../stdlib/tests/small-set.laws.plato#L15)
+
+```plato
+// Empty sets accept the first element and return to empty after removal.
+Law_CoreSetEmpty(): Boolean
+{
+    var a = SmallSet(["x"].Take(0));
+    var b = a.Add("x").Add("x");
+    return a.Count == 0 && !a.Contains("x") && b.Count == 1
+        && b.Contains("x") && b.Remove("x").Count == 0;
+}
+```
+
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 230](../../../../../stdlib/foundation/angles.library.plato#L230): Radians in, radians out. Angle times angle and angle over angle are
+- [Line 228](../../../../../stdlib/foundation/angles.library.plato#L228): Radians in, radians out. Angle times angle and angle over angle are
 
 ## Used by
 
@@ -116,9 +147,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 226
+### Line 224
 
-**Source:** [stdlib/foundation/angles.library.plato, line 226](../../../../../stdlib/foundation/angles.library.plato#L226).
+**Source:** [stdlib/foundation/angles.library.plato, line 224](../../../../../stdlib/foundation/angles.library.plato#L224).
 
 ```plato
 
@@ -130,7 +161,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The sum of two angles. Not normalized.
     Add(a: Angle, b: Angle): Angle
-        => new Angle(a.Radians + b.Radians);
+        => Angle(a.Radians + b.Radians);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 222
+### Line 220
 
-**Source:** [stdlib/foundation/angles.library.plato, line 222](../../../../../stdlib/foundation/angles.library.plato#L222).
+**Source:** [stdlib/foundation/angles.library.plato, line 220](../../../../../stdlib/foundation/angles.library.plato#L220).
 
 ```plato
 

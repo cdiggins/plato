@@ -19,7 +19,38 @@ MaxValue(_: DualNumber): DualNumber
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParseIntegerReachesTheMinimum
+
+[stdlib/tests/bytes.laws.plato, line 260](../../../../../stdlib/tests/bytes.laws.plato#L260)
+
+```plato
+// The most negative Integer is reachable (the digits accumulate negatively, so no wider type is
+// needed), in whichever profile is at hand.
+Law_ParseIntegerReachesTheMinimum(): Boolean
+    => (Integer.MaxValue == 2147483647 || (ParseInteger("-9223372036854775808".ToBytes).Value == Integer.MinValue
+        && ParseInteger("-9223372036854775808".ToBytes).Ok))
+    && (Integer.MaxValue != 2147483647 || (ParseInteger("-2147483648".ToBytes).Value == Integer.MinValue
+        && ParseInteger("-2147483648".ToBytes).Ok));
+```
+
+### Law_CoreDecimalLimits
+
+[stdlib/tests/decimal-text.laws.plato, line 17](../../../../../stdlib/tests/decimal-text.laws.plato#L17)
+
+```plato
+// The 64-bit endpoints also expose any conversion through floating point.
+Law_CoreDecimalLimits(): Boolean
+{
+    var minText = Integer.MaxValue == 2147483647 ? "-2147483648" : "-9223372036854775808";
+    var maxText = Integer.MaxValue == 2147483647 ? "2147483647" : "9223372036854775807";
+    var lo = ParseInteger(minText);
+    var hi = ParseInteger(maxText);
+    return lo.Ok && lo.Value == Integer.MinValue && lo.Value.DecimalText == minText
+        && hi.Ok && hi.Value == Integer.MaxValue && hi.Value.DecimalText == maxText;
+}
+```
 
 ## Used by
 

@@ -18,6 +18,17 @@ Min(self: Number, other: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SubBytesCountIsTheClampedRange
+
+[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+
+```plato
+// The length is the size of the intersection of [start, start + count) with [0, Count).
+Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): Boolean
+    => s.ToBytes.SubBytes(start, count).Count
+        == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
+```
+
 ### Law_ZeroDepthGrooveIsUnchanged
 
 [stdlib/tests/implicit-sdf.laws.plato, line 280](../../../../../stdlib/tests/implicit-sdf.laws.plato#L280)
@@ -101,7 +112,7 @@ Law_WhitneyUmbrellaCoversItsDomain(s: WhitneyUmbrella): Boolean {
 
 ### Law_SubstringCountIsTheClampedRange
 
-[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
+[stdlib/tests/text.laws.plato, line 63](../../../../../stdlib/tests/text.laws.plato#L63)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).
@@ -123,9 +134,9 @@ Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): 
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 335
+### Line 365
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 335](../../../../../stdlib/foundation/primitives.library.plato#L335).
+**Source:** [stdlib/foundation/primitives.library.plato, line 365](../../../../../stdlib/foundation/primitives.library.plato#L365).
 
 ```plato
 
@@ -134,9 +145,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a <= b ? a : b;
 ```
 
-### Line 405
+### Line 435
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 405](../../../../../stdlib/foundation/primitives.library.plato#L405).
+**Source:** [stdlib/foundation/primitives.library.plato, line 435](../../../../../stdlib/foundation/primitives.library.plato#L435).
 
 ```plato
 

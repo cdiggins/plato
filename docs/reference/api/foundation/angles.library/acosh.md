@@ -28,15 +28,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 278
+### Line 276
 
-**Source:** [stdlib/foundation/angles.library.plato, line 278](../../../../../stdlib/foundation/angles.library.plato#L278).
+**Source:** [stdlib/foundation/angles.library.plato, line 276](../../../../../stdlib/foundation/angles.library.plato#L276).
 
 ```plato
 
     // The inverse hyperbolic cosine. Precondition: self >= 1.
     Acosh(self: Number): Angle
-        => new Angle(self.AcoshRadians);
+        => Angle(self.AcoshRadians);
 ```
 
 See also: [Library guide](../../../library/README.md).

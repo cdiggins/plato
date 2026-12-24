@@ -29,16 +29,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 294
+### Line 292
 
-**Source:** [stdlib/foundation/angles.library.plato, line 294](../../../../../stdlib/foundation/angles.library.plato#L294).
+**Source:** [stdlib/foundation/angles.library.plato, line 292](../../../../../stdlib/foundation/angles.library.plato#L292).
 
 ```plato
 
     // The angle of the point (x, self) from the positive x axis, in (-pi, pi];
     // quadrant-correct, unlike `Atan`. The receiver is the y coordinate.
     Atan2(self: Number, x: Number): Angle
-        => new Angle(self.Atan2Radians(x));
+        => Angle(self.Atan2Radians(x));
 ```
 
 See also: [Library guide](../../../library/README.md).

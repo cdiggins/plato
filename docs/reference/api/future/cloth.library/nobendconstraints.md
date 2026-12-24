@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // `ClothBendConstraint.NoBendConstraints`.
     NoBendConstraints(_: ClothBendConstraint): Array<ClothBendConstraint>
         => Repeat(0, ClothBendConstraint(
-            VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), new Angle(0.0), 0.0));
+            VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), Angle(0.0), 0.0));
 ```
 
 See also: [Library guide](../../../library/README.md).

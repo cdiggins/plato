@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 463](../../../../../stdlib/foundation/primitives.library.plato#L463): # Trigonometry over the radians kernel
+- [Line 493](../../../../../stdlib/foundation/primitives.library.plato#L493): # Trigonometry over the radians kernel
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 461
+### Line 491
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 461](../../../../../stdlib/foundation/primitives.library.plato#L461).
+**Source:** [stdlib/foundation/primitives.library.plato, line 491](../../../../../stdlib/foundation/primitives.library.plato#L491).
 
 ```plato
 

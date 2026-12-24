@@ -16,7 +16,51 @@ Compare(a: Angle, b: Angle): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CompareAgreesWithString
+
+[stdlib/tests/bytes.laws.plato, line 105](../../../../../stdlib/tests/bytes.laws.plato#L105)
+
+```plato
+// Compare is -1, 0 or 1 as String's is.
+Law_CompareAgreesWithString(a: String, b: String): Boolean
+    => a.ToBytes.Compare(b.ToBytes) == a.Compare(b);
+```
+
+### Law_CompareIsAntisymmetric
+
+[stdlib/tests/bytes.laws.plato, line 109](../../../../../stdlib/tests/bytes.laws.plato#L109)
+
+```plato
+// Compare of Bytes is negative, zero or positive as the order says, and flips with the arguments.
+Law_CompareIsAntisymmetric(a: Bytes, b: Bytes): Boolean
+    => a.Compare(b) == 0 - b.Compare(a) && (a.Compare(b) == 0) == (a == b);
+```
+
+### Law_OrderWitness
+
+[stdlib/tests/bytes.laws.plato, line 121](../../../../../stdlib/tests/bytes.laws.plato#L121)
+
+```plato
+// Bytes order as unsigned values: 255 is after 1, not before, and "B" precedes "a".
+Law_OrderWitness(): Boolean
+    => FromIntegers([255]) > FromIntegers([1]) && "B".ToBytes < "a".ToBytes
+    && "ab".ToBytes < "abc".ToBytes && !("abc".ToBytes <= "ab".ToBytes)
+    && "".ToBytes < "a".ToBytes && "".ToBytes == "".ToBytes
+    && "abc".ToBytes.Compare("abd".ToBytes) == -1 && "abd".ToBytes.Compare("abc".ToBytes) == 1
+    && "abc".ToBytes.Compare("abc".ToBytes) == 0;
+```
+
+### Law_EqualityIgnoresArrayAndOffset
+
+[stdlib/tests/bytes.laws.plato, line 129](../../../../../stdlib/tests/bytes.laws.plato#L129)
+
+```plato
+// Two views of different arrays and offsets that show the same bytes are equal.
+Law_EqualityIgnoresArrayAndOffset(s: String): Boolean
+    => Padded(s).Slice(2, 2 + s.Count) == s.ToBytes && Padded(s).Slice(2, 2 + s.Count).Compare(s.ToBytes) == 0;
+```
 
 ## Used by
 
@@ -29,9 +73,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 256
+### Line 254
 
-**Source:** [stdlib/foundation/angles.library.plato, line 256](../../../../../stdlib/foundation/angles.library.plato#L256).
+**Source:** [stdlib/foundation/angles.library.plato, line 254](../../../../../stdlib/foundation/angles.library.plato#L254).
 
 ```plato
 

@@ -35,9 +35,9 @@ Implements: [IIndexable](../collections.concepts/iindexable.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 56
+### Line 64
 
-**Source:** [stdlib/foundation/primitives.plato, line 56](../../../../../stdlib/foundation/primitives.plato#L56).
+**Source:** [stdlib/foundation/primitives.plato, line 64](../../../../../stdlib/foundation/primitives.plato#L64).
 
 ```plato
 

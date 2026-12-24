@@ -17,9 +17,21 @@ IsNaN(self: Number): Boolean
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_NumberFromBytesIsNaNOnlyWhenRejected
+
+[stdlib/tests/bytes.laws.plato, line 221](../../../../../stdlib/tests/bytes.laws.plato#L221)
+
+```plato
+// The raw intrinsic: NaN for a rejected text, the value otherwise, and no other input gives NaN.
+Law_NumberFromBytesIsNaNOnlyWhenRejected(): Boolean
+    => "abc".ToBytes.NumberFromBytes.IsNaN && "1e".ToBytes.NumberFromBytes.IsNaN && "".ToBytes.NumberFromBytes.IsNaN
+    && "1e999".ToBytes.NumberFromBytes.IsNaN && !"1.5".ToBytes.NumberFromBytes.IsNaN
+    && "1.5".ToBytes.NumberFromBytes == 1.5 && "-0.5E-3".ToBytes.NumberFromBytes == -0.0005;
+```
+
 ### Law_CbrtWitness
 
-[stdlib/tests/text.laws.plato, line 200](../../../../../stdlib/tests/text.laws.plato#L200)
+[stdlib/tests/text.laws.plato, line 209](../../../../../stdlib/tests/text.laws.plato#L209)
 
 ```plato
 Law_CbrtWitness(): Boolean

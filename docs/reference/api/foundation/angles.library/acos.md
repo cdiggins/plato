@@ -21,8 +21,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 269](../../../../../stdlib/foundation/angles.library.plato#L269): The public, `Angle`-returning surface over the `*Radians` intrinsics.
-- [Line 270](../../../../../stdlib/foundation/angles.library.plato#L270): Each is a partial function: the arc- family requires its argument to be
+- [Line 267](../../../../../stdlib/foundation/angles.library.plato#L267): The public, `Angle`-returning surface over the `*Radians` intrinsics.
+- [Line 268](../../../../../stdlib/foundation/angles.library.plato#L268): Each is a partial function: the arc- family requires its argument to be
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 265
+### Line 263
 
-**Source:** [stdlib/foundation/angles.library.plato, line 265](../../../../../stdlib/foundation/angles.library.plato#L265).
+**Source:** [stdlib/foundation/angles.library.plato, line 263](../../../../../stdlib/foundation/angles.library.plato#L263).
 
 ```plato
 
@@ -52,7 +52,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The angle whose cosine is `self`, in [0, pi]. Precondition: -1 <= self <= 1.
     Acos(self: Number): Angle
-        => new Angle(self.AcosRadians);
+        => Angle(self.AcosRadians);
 ```
 
 See also: [Library guide](../../../library/README.md).

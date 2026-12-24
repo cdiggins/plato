@@ -15,7 +15,21 @@ Any(xs: Array<$T>, f: Function1<$T, Boolean>): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SourceAsciiAlphabets
+
+[stdlib/tests/ascii.laws.plato, line 9](../../../../../stdlib/tests/ascii.laws.plato#L9)
+
+```plato
+// Every byte, including UTF-8 lead and continuation bytes.
+Law_SourceAsciiAlphabets(): Boolean
+    => 256.Range.All(c =>
+        c.IsAsciiLetter == c.InAsciiAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+        && c.IsAsciiDigit == c.InAsciiAlphabet("0123456789")
+        && c.IsAsciiHexDigit == c.InAsciiAlphabet("0123456789ABCDEFabcdef")
+        && c.IsAsciiWhitespace == [9, 10, 11, 12, 13, 32].Any(x => x == c));
+```
 
 ## Used by
 
@@ -30,9 +44,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 229
+### Line 259
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 229](../../../../../stdlib/foundation/primitives.library.plato#L229).
+**Source:** [stdlib/foundation/primitives.library.plato, line 259](../../../../../stdlib/foundation/primitives.library.plato#L259).
 
 ```plato
 

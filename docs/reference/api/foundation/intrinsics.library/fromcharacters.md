@@ -20,6 +20,72 @@ FromCharacters(cs: Array<Character>): String
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_CoreJsonPlain
+
+[stdlib/tests/json-string.laws.plato, line 5](../../../../../stdlib/tests/json-string.laws.plato#L5)
+
+```plato
+// Printable ASCII is copied, including space, forward slash and tilde.
+Law_CoreJsonPlain(): Boolean
+{
+    var q = 34.ToCharacter;
+    var text = " a/~".QuoteJsonString;
+    return "".QuoteJsonString == FromCharacters([q, q])
+        && text.Count == 6 && text.At(0) == q && text.At(5) == q
+        && text.Substring(1, 4) == " a/~";
+}
+```
+
+### Law_CoreJsonDelimiters
+
+[stdlib/tests/json-string.laws.plato, line 15](../../../../../stdlib/tests/json-string.laws.plato#L15)
+
+```plato
+// Quote and backslash each need exactly one preceding backslash.
+Law_CoreJsonDelimiters(): Boolean
+{
+    var q = 34.ToCharacter;
+    var b = 92.ToCharacter;
+    return FromCharacters([q, b]).QuoteJsonString == FromCharacters([q, b, q, b, b, q]);
+}
+```
+
+### Law_CoreJsonControls
+
+[stdlib/tests/json-string.laws.plato, line 23](../../../../../stdlib/tests/json-string.laws.plato#L23)
+
+```plato
+// Every control is escaped, including NUL, line feed and DEL.
+Law_CoreJsonControls(): Boolean
+{
+    var s = FromCharacters([0.ToCharacter, 10.ToCharacter, 31.ToCharacter, 127.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u0000"
+        && s.At(7) == b && s.Substring(8, 5) == "u000A"
+        && s.At(13) == b && s.Substring(14, 5) == "u001F"
+        && s.At(19) == b && s.Substring(20, 5) == "u007F";
+}
+```
+
+### Law_CoreJsonUnicode
+
+[stdlib/tests/json-string.laws.plato, line 35](../../../../../stdlib/tests/json-string.laws.plato#L35)
+
+```plato
+// U+00E9, U+1F600 and an unpaired surrogate retain their UTF-16 units.
+Law_CoreJsonUnicode(): Boolean
+{
+    var s = FromCharacters([233.ToCharacter, 55357.ToCharacter, 56832.ToCharacter, 55296.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u00E9"
+        && s.At(7) == b && s.Substring(8, 5) == "uD83D"
+        && s.At(13) == b && s.Substring(14, 5) == "uDE00"
+        && s.At(19) == b && s.Substring(20, 5) == "uD800";
+}
+```
+
 ### Law_FromCharactersOfCharactersIsIdentity
 
 [stdlib/tests/text.laws.plato, line 14](../../../../../stdlib/tests/text.laws.plato#L14)
@@ -53,9 +119,24 @@ Law_CharacterWitness(): Boolean
     && FromCharacters([10.ToCharacter, 13.ToCharacter]).At(0).ToInteger == 10;
 ```
 
-### Law_AtReadsWhatFromCharactersWrote
+### Law_SourceEncodingUnits
 
 [stdlib/tests/text.laws.plato, line 32](../../../../../stdlib/tests/text.laws.plato#L32)
+
+```plato
+// U+1F600 occupies two UTF-16 code units. ToText widens each byte independently.
+Law_SourceEncodingUnits(): Boolean
+{
+    var face = FromCharacters([55357.ToCharacter, 56832.ToCharacter]);
+    var bytes = FromIntegers([240, 159, 152, 128]);
+    return face.Count == 2 && face.At(0).ToInteger == 55357 && face.At(1).ToInteger == 56832
+        && bytes.ToText.Count == 4 && bytes.ToText.ToBytes == bytes;
+}
+```
+
+### Law_AtReadsWhatFromCharactersWrote
+
+[stdlib/tests/text.laws.plato, line 41](../../../../../stdlib/tests/text.laws.plato#L41)
 
 ```plato
 // At reads what FromCharacters wrote, at every index.
@@ -66,7 +147,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_StringLiteralKeepsBackslashAndNonAscii
 
-[stdlib/tests/text.laws.plato, line 45](../../../../../stdlib/tests/text.laws.plato#L45)
+[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
 
 ```plato
 // "André\x" is seven characters: the e acute (233), a backslash (92) and an x.
@@ -78,7 +159,7 @@ Law_StringLiteralKeepsBackslashAndNonAscii(): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/text.laws.plato, line 180](../../../../../stdlib/tests/text.laws.plato#L180)
+[stdlib/tests/text.laws.plato, line 189](../../../../../stdlib/tests/text.laws.plato#L189)
 
 ```plato
 // A prefix precedes its extension, for the runner's Strings and a character after it.
@@ -93,9 +174,9 @@ Law_PrefixPrecedesExtension(s: String, a: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 155
+### Line 154
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 155](../../../../../stdlib/foundation/intrinsics.library.plato#L155).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 154](../../../../../stdlib/foundation/intrinsics.library.plato#L154).
 
 ```plato
 

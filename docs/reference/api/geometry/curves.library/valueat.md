@@ -15,7 +15,38 @@ ValueAt(self: ICurve1D, t: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CoreMapUpdates
+
+[stdlib/tests/small-map.laws.plato, line 5](../../../../../stdlib/tests/small-map.laws.plato#L5)
+
+```plato
+// Overwrite keeps the key once. Removal restores the fallback.
+Law_CoreMapUpdates(): Boolean
+{
+    var a = SmallMap(SmallSet(["a"]), [1]);
+    var b = a.Put("b", 2).Put("a", 3);
+    var c = b.Remove("a");
+    return a.ValueAt("a") == 1 && !a.ContainsKey("b") && b.Count == 2
+        && b.ValueAt("a") == 3 && c.ValueAtOr("a", 7) == 7 && c.ValueAt("b") == 2;
+}
+```
+
+### Law_CoreMapOrder
+
+[stdlib/tests/small-map.laws.plato, line 26](../../../../../stdlib/tests/small-map.laws.plato#L26)
+
+```plato
+// Removing a middle key or a missing key keeps the other entries aligned.
+Law_CoreMapOrder(): Boolean
+{
+    var a = SmallMap(SmallSet([1, 2, 3]), ["a", "b", "c"]);
+    var b = a.Remove(2).Remove(4).Put(1, "d");
+    return b.Count == 2 && b.Keys.Items[0] == 1 && b.Keys.Items[1] == 3
+        && b.ValueAt(1) == "d" && b.ValueAt(3) == "c" && !b.ContainsKey(2);
+}
+```
 
 ## Used by
 

@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 119
+### Line 125
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 119](../../../../../stdlib/foundation/primitives.library.plato#L119).
+**Source:** [stdlib/foundation/primitives.library.plato, line 125](../../../../../stdlib/foundation/primitives.library.plato#L125).
 
 ```plato
 

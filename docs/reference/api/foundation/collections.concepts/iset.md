@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 It inherits no interface.
 
-No type in this tier lists it in `implements`.
+Implemented in this tier by: [SmallSet](../small-set.types/smallset.md).
 
 ## Used by
 

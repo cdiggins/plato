@@ -17,9 +17,33 @@ ToNumber(self: Integer): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ParseIntegerAgreesWithString
+
+[stdlib/tests/bytes.laws.plato, line 272](../../../../../stdlib/tests/bytes.laws.plato#L272)
+
+```plato
+// The Bytes read agrees with the String read on generated words and on small integers.
+Law_ParseIntegerAgreesWithString(s: String, n: Integer): Boolean
+    => ParseInteger(s.ToBytes).Ok == ParseInteger(s).Ok
+    && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Value == n
+    && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Ok;
+```
+
+### Law_ParallelMapRangeNestsAsMapRange
+
+[stdlib/tests/parallel-map.laws.plato, line 25](../../../../../stdlib/tests/parallel-map.laws.plato#L25)
+
+```plato
+// Rows that are arrays themselves, and a parallel call made from inside a row:
+// both give what the serial forms give.
+Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
+    => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
+        .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
 ### Law_CbrtOfExactCubeIsTheRootBitwise
 
-[stdlib/tests/text.laws.plato, line 194](../../../../../stdlib/tests/text.laws.plato#L194)
+[stdlib/tests/text.laws.plato, line 203](../../../../../stdlib/tests/text.laws.plato#L203)
 
 ```plato
 // Cbrt inverts the cube bitwise on exactly representable cubes: the small integers and halves

@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 It inherits no interface.
 
-Implemented in this tier by: [GraphVertexIndex](../graphs.types/graphvertexindex.md), [ItemIndex](../numbers.types/itemindex.md).
+Implemented in this tier by: [GraphVertexIndex](../graphs.types/graphvertexindex.md), [SpellingIndex](../interning.types/spellingindex.md), [ItemIndex](../numbers.types/itemindex.md).
 
 ## Used by
 

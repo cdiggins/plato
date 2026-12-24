@@ -17,6 +17,7 @@ See also: [Library guide](../../library/README.md).
 - [Boolean](primitives/boolean.md)
 - [Character](primitives/character.md)
 - [String](primitives/string.md)
+- [Bytes](primitives/bytes.md)
 - [Type](primitives/type.md)
 - [Array](primitives/array.md)
 - [List](primitives/list.md)

@@ -141,7 +141,7 @@ Law_HelicoidCoversItsRadii(s: Helicoid): Boolean {
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 379](../../../../../stdlib/foundation/primitives.library.plato#L379): Accuracy note: a native `Log10` or `Acos` is usually a few ulp better
+- [Line 409](../../../../../stdlib/foundation/primitives.library.plato#L409): Accuracy note: a native `Log10` or `Acos` is usually a few ulp better
 
 ## Used by
 
@@ -156,9 +156,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 309
+### Line 339
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 309](../../../../../stdlib/foundation/primitives.library.plato#L309).
+**Source:** [stdlib/foundation/primitives.library.plato, line 339](../../../../../stdlib/foundation/primitives.library.plato#L339).
 
 ```plato
 
@@ -185,9 +185,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 0 <= self ? self : -self;
 ```
 
-### Line 364
+### Line 394
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 364](../../../../../stdlib/foundation/primitives.library.plato#L364).
+**Source:** [stdlib/foundation/primitives.library.plato, line 394](../../../../../stdlib/foundation/primitives.library.plato#L394).
 
 ```plato
 

@@ -19,6 +19,94 @@ All(_: CatalanSolid): Array<CatalanSolid>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_FilterKeepsOnlyWhatSatisfies
+
+[stdlib/tests/array-filter.laws.plato, line 19](../../../../../stdlib/tests/array-filter.laws.plato#L19)
+
+```plato
+// Everything Filter returns satisfies the predicate.
+Law_FilterKeepsOnlyWhatSatisfies(xs: Array<Number>): Boolean
+    => xs.Filter(x => x <= 0.5).All(x => x <= 0.5);
+```
+
+### Law_SourceAsciiAlphabets
+
+[stdlib/tests/ascii.laws.plato, line 9](../../../../../stdlib/tests/ascii.laws.plato#L9)
+
+```plato
+// Every byte, including UTF-8 lead and continuation bytes.
+Law_SourceAsciiAlphabets(): Boolean
+    => 256.Range.All(c =>
+        c.IsAsciiLetter == c.InAsciiAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+        && c.IsAsciiDigit == c.InAsciiAlphabet("0123456789")
+        && c.IsAsciiHexDigit == c.InAsciiAlphabet("0123456789ABCDEFabcdef")
+        && c.IsAsciiWhitespace == [9, 10, 11, 12, 13, 32].Any(x => x == c));
+```
+
+### Law_SourceAsciiIdentifiers
+
+[stdlib/tests/ascii.laws.plato, line 17](../../../../../stdlib/tests/ascii.laws.plato#L17)
+
+```plato
+// Underscore is valid in either position, but digits cannot start identifiers.
+Law_SourceAsciiIdentifiers(): Boolean
+    => 256.Range.All(c =>
+        c.IsAsciiIdentifierStart == (c.IsAsciiLetter || c == "_".At(0).ToInteger)
+        && c.IsAsciiIdentifierContinue == (c.IsAsciiIdentifierStart || c.IsAsciiDigit));
+```
+
+### Law_SourceAsciiOutsideByteRange
+
+[stdlib/tests/ascii.laws.plato, line 23](../../../../../stdlib/tests/ascii.laws.plato#L23)
+
+```plato
+// Out-of-range integers whose low bytes would otherwise match.
+Law_SourceAsciiOutsideByteRange(): Boolean
+    => [-191, -208, -224, -161, 321, 304, 288, 351].All(c =>
+        !c.IsAsciiLetter && !c.IsAsciiDigit && !c.IsAsciiHexDigit
+        && !c.IsAsciiIdentifierStart && !c.IsAsciiIdentifierContinue && !c.IsAsciiWhitespace);
+```
+
+### Law_CountAndAtAgreeWithString
+
+[stdlib/tests/bytes.laws.plato, line 29](../../../../../stdlib/tests/bytes.laws.plato#L29)
+
+```plato
+// Same length, and the same code at every index.
+Law_CountAndAtAgreeWithString(s: String): Boolean
+    => s.ToBytes.Count == s.Count
+    && s.Count.Range.All(i => s.ToBytes.At(i) == s.At(i).ToInteger);
+```
+
+### Law_ToTextCoversTheFullByteRange
+
+[stdlib/tests/bytes.laws.plato, line 40](../../../../../stdlib/tests/bytes.laws.plato#L40)
+
+```plato
+// Every byte value 0 to 255 is one character of that code, alone and in one string, and the bytes come back.
+Law_ToTextCoversTheFullByteRange(): Boolean
+    => 256.Range.All(i => FromIntegers([i]).ToText.Count == 1 && FromIntegers([i]).ToText.At(0).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.Count == 256
+    && 256.Range.All(i => FromIntegers(MapRange(256, k => k)).ToText.At(i).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
+```
+
+### Law_InternGrowth
+
+[stdlib/tests/interning.laws.plato, line 36](../../../../../stdlib/tests/interning.laws.plato#L36)
+
+```plato
+// Repeat the same alphabet after the list has grown several times.
+Law_InternGrowth(): Boolean
+{
+    var inputs = MapRange(128, i => FromIntegers([i % 64]));
+    var table = InternBytes(inputs);
+    return table.Spellings.Count == 64 && table.Indices.Count == inputs.Count
+        && inputs.Count.Range.All(i => table.Indices.At(i).Value == i % 64
+            && table.Spelling(table.Indices.At(i)) == inputs.At(i));
+}
+```
+
 ### Law_SortedIndicesIsStable
 
 [stdlib/tests/sorting.laws.plato, line 27](../../../../../stdlib/tests/sorting.laws.plato#L27)
@@ -89,7 +177,7 @@ Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
 
 ### Law_AtReadsWhatFromCharactersWrote
 
-[stdlib/tests/text.laws.plato, line 32](../../../../../stdlib/tests/text.laws.plato#L32)
+[stdlib/tests/text.laws.plato, line 41](../../../../../stdlib/tests/text.laws.plato#L41)
 
 ```plato
 // At reads what FromCharacters wrote, at every index.
@@ -100,7 +188,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_SubstringCharactersAreTheSourceCharacters
 
-[stdlib/tests/text.laws.plato, line 59](../../../../../stdlib/tests/text.laws.plato#L59)
+[stdlib/tests/text.laws.plato, line 68](../../../../../stdlib/tests/text.laws.plato#L68)
 
 ```plato
 // Each character is the source character at the same offset from the clamped start.

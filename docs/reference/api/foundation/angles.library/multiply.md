@@ -29,26 +29,26 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 240
+### Line 238
 
-**Source:** [stdlib/foundation/angles.library.plato, line 240](../../../../../stdlib/foundation/angles.library.plato#L240).
+**Source:** [stdlib/foundation/angles.library.plato, line 238](../../../../../stdlib/foundation/angles.library.plato#L238).
 
 ```plato
 
     // The angle scaled by a unitless factor.
     Multiply(a: Angle, x: Number): Angle
-        => new Angle(a.Radians * x);
+        => Angle(a.Radians * x);
 ```
 
-### Line 244
+### Line 242
 
-**Source:** [stdlib/foundation/angles.library.plato, line 244](../../../../../stdlib/foundation/angles.library.plato#L244).
+**Source:** [stdlib/foundation/angles.library.plato, line 242](../../../../../stdlib/foundation/angles.library.plato#L242).
 
 ```plato
 
     // The angle scaled by a unitless factor, with the factor on the left.
     Multiply(x: Number, a: Angle): Angle
-        => new Angle(x * a.Radians);
+        => Angle(x * a.Radians);
 ```
 
 See also: [Library guide](../../../library/README.md).

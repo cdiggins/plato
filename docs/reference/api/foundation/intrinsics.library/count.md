@@ -5,11 +5,12 @@
 
 ## Summary
 
-The source gives no summary for this name.
+> The number of bytes in the view.
 
 ## Signature
 
 ```plato
+Count(b: Bytes): Integer
 Count(xs: Array<$T>): Integer
 Count(xs: List<$T>): Integer
 Count(xs: Buffer<$T>): Integer
@@ -18,6 +19,403 @@ Count(xs: Buffer<$T>): Integer
 ## Laws
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FilterAndItsComplementPartitionTheInput
+
+[stdlib/tests/array-filter.laws.plato, line 24](../../../../../stdlib/tests/array-filter.laws.plato#L24)
+
+```plato
+// Filter drops exactly the elements that fail the predicate: kept and dropped
+// together are the whole input.
+Law_FilterAndItsComplementPartitionTheInput(xs: Array<Number>): Boolean
+    => xs.Filter(x => x <= 0.5).Count + xs.Filter(x => !(x <= 0.5)).Count == xs.Count;
+```
+
+### Law_FilterKeepingNothingIsEmpty
+
+[stdlib/tests/array-filter.laws.plato, line 41](../../../../../stdlib/tests/array-filter.laws.plato#L41)
+
+```plato
+// A predicate that accepts nothing returns the empty array.
+Law_FilterKeepingNothingIsEmpty(xs: Array<Number>): Boolean
+    => xs.Filter(x => false).Count == 0;
+```
+
+### Law_FilterCountIsTheCountOfKept
+
+[stdlib/tests/array-filter.laws.plato, line 46](../../../../../stdlib/tests/array-filter.laws.plato#L46)
+
+```plato
+// The predicate is called once per element, in index order: a Reduce over the
+// same predicate counts the kept elements the same way.
+Law_FilterCountIsTheCountOfKept(xs: Array<Number>): Boolean
+    => xs.Filter(x => x <= 0.5).Count == xs.Reduce(0, (n, x) => x <= 0.5 ? n + 1 : n);
+```
+
+### Law_CountAndAtAgreeWithString
+
+[stdlib/tests/bytes.laws.plato, line 29](../../../../../stdlib/tests/bytes.laws.plato#L29)
+
+```plato
+// Same length, and the same code at every index.
+Law_CountAndAtAgreeWithString(s: String): Boolean
+    => s.ToBytes.Count == s.Count
+    && s.Count.Range.All(i => s.ToBytes.At(i) == s.At(i).ToInteger);
+```
+
+### Law_ConversionWitness
+
+[stdlib/tests/bytes.laws.plato, line 34](../../../../../stdlib/tests/bytes.laws.plato#L34)
+
+```plato
+// Witness: the characters of "abc", their codes, and Latin-1 beyond ASCII (233 is e acute, written as a code because a C++ String is UTF-8).
+Law_ConversionWitness(): Boolean
+    => "abc".ToBytes.Count == 3 && "abc".ToBytes.At(1) == 98 && "".ToBytes.Count == 0
+    && FromIntegers([233]).ToText.At(0).ToInteger == 233 && FromIntegers([233]).ToText.ToBytes == FromIntegers([233])
+    && "ab".ToBytes.ToText == "ab";
+```
+
+### Law_ToTextCoversTheFullByteRange
+
+[stdlib/tests/bytes.laws.plato, line 40](../../../../../stdlib/tests/bytes.laws.plato#L40)
+
+```plato
+// Every byte value 0 to 255 is one character of that code, alone and in one string, and the bytes come back.
+Law_ToTextCoversTheFullByteRange(): Boolean
+    => 256.Range.All(i => FromIntegers([i]).ToText.Count == 1 && FromIntegers([i]).ToText.At(0).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.Count == 256
+    && 256.Range.All(i => FromIntegers(MapRange(256, k => k)).ToText.At(i).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
+```
+
+### Law_ToTextOfASliceSeesOnlyTheSlice
+
+[stdlib/tests/bytes.laws.plato, line 47](../../../../../stdlib/tests/bytes.laws.plato#L47)
+
+```plato
+// The text of a slice is the characters of its range only, whatever surrounds it, and the empty view gives "".
+Law_ToTextOfASliceSeesOnlyTheSlice(s: String, start: Integer, count: Integer): Boolean
+    => Padded(s).SubBytes(2, s.Count).SubBytes(start, count).ToText == Substring(s, start, count)
+    && FromIntegers([]).ToText == "";
+```
+
+### Law_FromIntegersKeepsTheLowEightBits
+
+[stdlib/tests/bytes.laws.plato, line 52](../../../../../stdlib/tests/bytes.laws.plato#L52)
+
+```plato
+// FromIntegers keeps the low 8 bits of each integer, so a byte is always 0 to 255.
+Law_FromIntegersKeepsTheLowEightBits(): Boolean
+    => FromIntegers([256 + 65]).At(0) == 65 && FromIntegers([-1]).At(0) == 255
+    && FromIntegers([255]).At(0) == 255 && FromIntegers([0, 1, 2]).Count == 3
+    && FromIntegers(MapRange(0, i => i)).Count == 0 && FromIntegers(MapRange(0, i => i)) == "".ToBytes;
+```
+
+### Law_SubBytesCountIsTheClampedRange
+
+[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+
+```plato
+// The length is the size of the intersection of [start, start + count) with [0, Count).
+Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): Boolean
+    => s.ToBytes.SubBytes(start, count).Count
+        == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
+```
+
+### Law_ASliceNeverSeesOutsideItsView
+
+[stdlib/tests/bytes.laws.plato, line 75](../../../../../stdlib/tests/bytes.laws.plato#L75)
+
+```plato
+// Slicing a view that starts inside a longer array reads only its own range: no byte of the
+// padding "zz" is ever visible, whatever the start and count.
+Law_ASliceNeverSeesOutsideItsView(s: String, start: Integer, count: Integer): Boolean
+    => Padded(s).SubBytes(2, s.Count).SubBytes(start, count).ToText == Substring(s, start, count);
+```
+
+### Law_SliceIsHalfOpenByEndpoint
+
+[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+
+```plato
+// The endpoint form is the count form with count = exclusiveTo - from.
+Law_SliceIsHalfOpenByEndpoint(s: String, lo: Integer, hi: Integer): Boolean
+    => s.ToBytes.Slice(lo, hi) == s.ToBytes.SubBytes(lo, hi - lo)
+    && s.ToBytes.Slice(0, s.Count) == s.ToBytes;
+```
+
+### Law_SliceWitness
+
+[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+
+```plato
+// Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
+Law_SliceWitness(): Boolean
+    => "abcd".ToBytes.Slice(1, 3) == "bc".ToBytes && "abcd".ToBytes.SubBytes(1, 2) == "bc".ToBytes
+    && "abcd".ToBytes.SubBytes(3, 9) == "d".ToBytes && "abcd".ToBytes.SubBytes(-1, 3) == "ab".ToBytes
+    && "abcd".ToBytes.SubBytes(4, 1).Count == 0 && "abcd".ToBytes.SubBytes(0, 0).Count == 0
+    && "abcd".ToBytes.SubBytes(1, 3).SubBytes(1, 1) == "c".ToBytes
+    && "abcd".ToBytes.SubBytes(1, 3).SubBytes(2, 5) == "d".ToBytes
+    && "abcd".ToBytes.SubBytes(1, 3).At(0) == 98 && "abcd".ToBytes.SubBytes(1, 3).Count == 3;
+```
+
+### Law_PrefixPrecedesExtension
+
+[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+
+```plato
+// A prefix precedes its extension.
+Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
+    => a <= FromIntegers(Concatenate(MapRange(a.Count, i => a.At(i)), MapRange(b.Count, i => b.At(i))));
+```
+
+### Law_EqualityIgnoresArrayAndOffset
+
+[stdlib/tests/bytes.laws.plato, line 129](../../../../../stdlib/tests/bytes.laws.plato#L129)
+
+```plato
+// Two views of different arrays and offsets that show the same bytes are equal.
+Law_EqualityIgnoresArrayAndOffset(s: String): Boolean
+    => Padded(s).Slice(2, 2 + s.Count) == s.ToBytes && Padded(s).Slice(2, 2 + s.Count).Compare(s.ToBytes) == 0;
+```
+
+### Law_HashIgnoresArrayAndOffset
+
+[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+
+```plato
+// The hash depends on the bytes alone, not on the array they sit in or where.
+Law_HashIgnoresArrayAndOffset(s: String): Boolean
+    => Padded(s).Slice(2, 2 + s.Count).Hash == s.ToBytes.Hash;
+```
+
+### Law_InternEmpty
+
+[stdlib/tests/interning.laws.plato, line 5](../../../../../stdlib/tests/interning.laws.plato#L5)
+
+```plato
+// Empty input has no IDs. The empty spelling is a real key.
+Law_InternEmpty(): Boolean
+{
+    var empty = InternBytes(MapRange(0, i => "".ToBytes));
+    var pair = InternBytes(["".ToBytes, "".ToBytes]);
+    return empty.Spellings.Count == 0 && empty.Indices.Count == 0
+        && pair.Spellings.Count == 1 && pair.Indices.Count == 2
+        && pair.Indices.At(1).Value == 0 && pair.Spellings.At(0).Count == 0;
+}
+```
+
+### Law_InternViews
+
+[stdlib/tests/interning.laws.plato, line 15](../../../../../stdlib/tests/interning.laws.plato#L15)
+
+```plato
+// A UTF-8 range equals a separate allocation. A Latin-1 byte stays distinct.
+Law_InternViews(): Boolean
+{
+    var view = FromIntegers([0, 195, 169, 0]).SubBytes(1, 2);
+    var table = InternBytes([view, FromIntegers([233]), FromIntegers([195, 169])]);
+    return table.Spellings.Count == 2 && table.Indices.At(0).Value == 0
+        && table.Indices.At(1).Value == 1 && table.Indices.At(2).Value == 0
+        && table.Spelling(table.Indices.At(2)) == view;
+}
+```
+
+### Law_InternCollision
+
+[stdlib/tests/interning.laws.plato, line 25](../../../../../stdlib/tests/interning.laws.plato#L25)
+
+```plato
+// Single bytes with identical low bits collide in four buckets.
+Law_InternCollision(): Boolean
+{
+    var a = "a".ToBytes;
+    var e = "e".ToBytes;
+    var table = InternBytes([a, e, a, e]);
+    return table.Spellings.Count == 2 && table.Spellings.At(0) == a
+        && table.Spellings.At(1) == e && table.Indices.At(2).Value == 0
+        && table.Indices.At(3).Value == 1;
+}
+```
+
+### Law_InternGrowth
+
+[stdlib/tests/interning.laws.plato, line 36](../../../../../stdlib/tests/interning.laws.plato#L36)
+
+```plato
+// Repeat the same alphabet after the list has grown several times.
+Law_InternGrowth(): Boolean
+{
+    var inputs = MapRange(128, i => FromIntegers([i % 64]));
+    var table = InternBytes(inputs);
+    return table.Spellings.Count == 64 && table.Indices.Count == inputs.Count
+        && inputs.Count.Range.All(i => table.Indices.At(i).Value == i % 64
+            && table.Spelling(table.Indices.At(i)) == inputs.At(i));
+}
+```
+
+### Law_CoreJsonPlain
+
+[stdlib/tests/json-string.laws.plato, line 5](../../../../../stdlib/tests/json-string.laws.plato#L5)
+
+```plato
+// Printable ASCII is copied, including space, forward slash and tilde.
+Law_CoreJsonPlain(): Boolean
+{
+    var q = 34.ToCharacter;
+    var text = " a/~".QuoteJsonString;
+    return "".QuoteJsonString == FromCharacters([q, q])
+        && text.Count == 6 && text.At(0) == q && text.At(5) == q
+        && text.Substring(1, 4) == " a/~";
+}
+```
+
+### Law_CoreJsonControls
+
+[stdlib/tests/json-string.laws.plato, line 23](../../../../../stdlib/tests/json-string.laws.plato#L23)
+
+```plato
+// Every control is escaped, including NUL, line feed and DEL.
+Law_CoreJsonControls(): Boolean
+{
+    var s = FromCharacters([0.ToCharacter, 10.ToCharacter, 31.ToCharacter, 127.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u0000"
+        && s.At(7) == b && s.Substring(8, 5) == "u000A"
+        && s.At(13) == b && s.Substring(14, 5) == "u001F"
+        && s.At(19) == b && s.Substring(20, 5) == "u007F";
+}
+```
+
+### Law_CoreJsonUnicode
+
+[stdlib/tests/json-string.laws.plato, line 35](../../../../../stdlib/tests/json-string.laws.plato#L35)
+
+```plato
+// U+00E9, U+1F600 and an unpaired surrogate retain their UTF-16 units.
+Law_CoreJsonUnicode(): Boolean
+{
+    var s = FromCharacters([233.ToCharacter, 55357.ToCharacter, 56832.ToCharacter, 55296.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u00E9"
+        && s.At(7) == b && s.Substring(8, 5) == "uD83D"
+        && s.At(13) == b && s.Substring(14, 5) == "uDE00"
+        && s.At(19) == b && s.Substring(20, 5) == "uD800";
+}
+```
+
+### Law_ParallelMapRangeIsMapRange
+
+[stdlib/tests/parallel-map.laws.plato, line 12](../../../../../stdlib/tests/parallel-map.laws.plato#L12)
+
+```plato
+// ParallelMapRange builds the array MapRange builds, element for element.
+Law_ParallelMapRangeIsMapRange(xs: Array<Number>): Boolean
+    => xs.Count.ParallelMapRange(i => xs[i] * 2.0 + 1.0).SameNumbers(xs.Count.MapRange(i => xs[i] * 2.0 + 1.0));
+```
+
+### Law_ParallelMapRangeOfNothingIsEmpty
+
+[stdlib/tests/parallel-map.laws.plato, line 20](../../../../../stdlib/tests/parallel-map.laws.plato#L20)
+
+```plato
+// A count of zero or less gives the empty array, as it does for MapRange.
+Law_ParallelMapRangeOfNothingIsEmpty(): Boolean
+    => 0.ParallelMapRange(i => i).Count == 0 && (0 - 3).ParallelMapRange(i => i).Count == 0;
+```
+
+### Law_ParallelMapRangeNestsAsMapRange
+
+[stdlib/tests/parallel-map.laws.plato, line 25](../../../../../stdlib/tests/parallel-map.laws.plato#L25)
+
+```plato
+// Rows that are arrays themselves, and a parallel call made from inside a row:
+// both give what the serial forms give.
+Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
+    => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
+        .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
+### Law_CoreMapUpdates
+
+[stdlib/tests/small-map.laws.plato, line 5](../../../../../stdlib/tests/small-map.laws.plato#L5)
+
+```plato
+// Overwrite keeps the key once. Removal restores the fallback.
+Law_CoreMapUpdates(): Boolean
+{
+    var a = SmallMap(SmallSet(["a"]), [1]);
+    var b = a.Put("b", 2).Put("a", 3);
+    var c = b.Remove("a");
+    return a.ValueAt("a") == 1 && !a.ContainsKey("b") && b.Count == 2
+        && b.ValueAt("a") == 3 && c.ValueAtOr("a", 7) == 7 && c.ValueAt("b") == 2;
+}
+```
+
+### Law_CoreMapEmpty
+
+[stdlib/tests/small-map.laws.plato, line 15](../../../../../stdlib/tests/small-map.laws.plato#L15)
+
+```plato
+// An empty map can distinguish absence from a stored default.
+Law_CoreMapEmpty(): Boolean
+{
+    var a = SmallMap(SmallSet([0].Take(0)), ["x"].Take(0));
+    var b = a.Put(7, "");
+    var c = b.Remove(7);
+    return !a.ContainsKey(7) && a.ValueAtOr(7, "missing") == "missing"
+        && b.ContainsKey(7) && b.ValueAtOr(7, "missing") == ""
+        && c.Count == 0 && !c.ContainsKey(7);
+}
+```
+
+### Law_CoreMapOrder
+
+[stdlib/tests/small-map.laws.plato, line 26](../../../../../stdlib/tests/small-map.laws.plato#L26)
+
+```plato
+// Removing a middle key or a missing key keeps the other entries aligned.
+Law_CoreMapOrder(): Boolean
+{
+    var a = SmallMap(SmallSet([1, 2, 3]), ["a", "b", "c"]);
+    var b = a.Remove(2).Remove(4).Put(1, "d");
+    return b.Count == 2 && b.Keys.Items[0] == 1 && b.Keys.Items[1] == 3
+        && b.ValueAt(1) == "d" && b.ValueAt(3) == "c" && !b.ContainsKey(2);
+}
+```
+
+### Law_CoreSetUpdates
+
+[stdlib/tests/small-set.laws.plato, line 5](../../../../../stdlib/tests/small-set.laws.plato#L5)
+
+```plato
+// Repeated insertion and removal are idempotent.
+Law_CoreSetUpdates(): Boolean
+{
+    var a = SmallSet([1]);
+    var b = a.Add(2).Add(1);
+    var c = b.Remove(1).Remove(1);
+    return a.Count == 1 && !a.Contains(2) && b.Count == 2 && b.Contains(1)
+        && c.Count == 1 && c.Contains(2) && !c.Contains(1);
+}
+```
+
+### Law_CoreSetEmpty
+
+[stdlib/tests/small-set.laws.plato, line 15](../../../../../stdlib/tests/small-set.laws.plato#L15)
+
+```plato
+// Empty sets accept the first element and return to empty after removal.
+Law_CoreSetEmpty(): Boolean
+{
+    var a = SmallSet(["x"].Take(0));
+    var b = a.Add("x").Add("x");
+    return a.Count == 0 && !a.Contains("x") && b.Count == 1
+        && b.Contains("x") && b.Remove("x").Count == 0;
+}
+```
 
 ### Law_SortedIndicesIsAPermutation
 
@@ -181,9 +579,24 @@ Law_CharacterWitness(): Boolean
     && FromCharacters([10.ToCharacter, 13.ToCharacter]).At(0).ToInteger == 10;
 ```
 
-### Law_AtReadsWhatFromCharactersWrote
+### Law_SourceEncodingUnits
 
 [stdlib/tests/text.laws.plato, line 32](../../../../../stdlib/tests/text.laws.plato#L32)
+
+```plato
+// U+1F600 occupies two UTF-16 code units. ToText widens each byte independently.
+Law_SourceEncodingUnits(): Boolean
+{
+    var face = FromCharacters([55357.ToCharacter, 56832.ToCharacter]);
+    var bytes = FromIntegers([240, 159, 152, 128]);
+    return face.Count == 2 && face.At(0).ToInteger == 55357 && face.At(1).ToInteger == 56832
+        && bytes.ToText.Count == 4 && bytes.ToText.ToBytes == bytes;
+}
+```
+
+### Law_AtReadsWhatFromCharactersWrote
+
+[stdlib/tests/text.laws.plato, line 41](../../../../../stdlib/tests/text.laws.plato#L41)
 
 ```plato
 // At reads what FromCharacters wrote, at every index.
@@ -194,7 +607,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_StringLiteralKeepsBackslashAndNonAscii
 
-[stdlib/tests/text.laws.plato, line 45](../../../../../stdlib/tests/text.laws.plato#L45)
+[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
 
 ```plato
 // "André\x" is seven characters: the e acute (233), a backslash (92) and an x.
@@ -206,7 +619,7 @@ Law_StringLiteralKeepsBackslashAndNonAscii(): Boolean
 
 ### Law_SubstringCountIsTheClampedRange
 
-[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
+[stdlib/tests/text.laws.plato, line 63](../../../../../stdlib/tests/text.laws.plato#L63)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).
@@ -217,7 +630,7 @@ Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): 
 
 ### Law_SubstringCharactersAreTheSourceCharacters
 
-[stdlib/tests/text.laws.plato, line 59](../../../../../stdlib/tests/text.laws.plato#L59)
+[stdlib/tests/text.laws.plato, line 68](../../../../../stdlib/tests/text.laws.plato#L68)
 
 ```plato
 // Each character is the source character at the same offset from the clamped start.
@@ -228,7 +641,7 @@ Law_SubstringCharactersAreTheSourceCharacters(s: String, start: Integer, count: 
 
 ### Law_SubstringOfTheWholeRangeIsIdentity
 
-[stdlib/tests/text.laws.plato, line 64](../../../../../stdlib/tests/text.laws.plato#L64)
+[stdlib/tests/text.laws.plato, line 73](../../../../../stdlib/tests/text.laws.plato#L73)
 
 ```plato
 // The whole String is its own substring from 0 for Count.
@@ -238,7 +651,7 @@ Law_SubstringOfTheWholeRangeIsIdentity(s: String): Boolean
 
 ### Law_ParseNumberRejectsLetters
 
-[stdlib/tests/text.laws.plato, line 89](../../../../../stdlib/tests/text.laws.plato#L89)
+[stdlib/tests/text.laws.plato, line 98](../../../../../stdlib/tests/text.laws.plato#L98)
 
 ```plato
 // A text of letters, the runner's String, is never a number.
@@ -248,7 +661,7 @@ Law_ParseNumberRejectsLetters(s: String): Boolean
 
 ### Law_ParseIntegerRejectsLetters
 
-[stdlib/tests/text.laws.plato, line 121](../../../../../stdlib/tests/text.laws.plato#L121)
+[stdlib/tests/text.laws.plato, line 130](../../../../../stdlib/tests/text.laws.plato#L130)
 
 ```plato
 // A text of letters, the runner's String, is never an integer.
@@ -258,7 +671,7 @@ Law_ParseIntegerRejectsLetters(s: String): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/text.laws.plato, line 180](../../../../../stdlib/tests/text.laws.plato#L180)
+[stdlib/tests/text.laws.plato, line 189](../../../../../stdlib/tests/text.laws.plato#L189)
 
 ```plato
 // A prefix precedes its extension, for the runner's Strings and a character after it.
@@ -343,15 +756,52 @@ Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
     => p.Triangulate.Faces.Count == p.Points.Count.Greater(2) - 2;
 ```
 
+## Notes from the source
+
+Comment lines in this name's slices that state a limit, quoted as written.
+
+- [Line 245](../../../../../stdlib/foundation/intrinsics.library.plato#L245): character array before the string; one allocation and one copy needs the host.
+
 ## Source
 
-**File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 3 declarations in source order.
+**File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 4 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 227
+### Line 225
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 227](../../../../../stdlib/foundation/intrinsics.library.plato#L227).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 225](../../../../../stdlib/foundation/intrinsics.library.plato#L225).
+
+```plato
+
+    //==
+    // Bytes
+    //
+    // An immutable view of a byte array: the array, a start and a count. Text whose
+    // characters are bytes (the STEP front end reads ASCII) without the UTF-16 copy and
+    // the per-character wrapper call of a String. The host wraps a byte array without
+    // copying it (C#: `Bytes.Wrap(byte[])`; the interpreter and C++ the same). Slicing
+    // never copies. Bytes is IOrderable: the order is ordinal, byte by byte, with a prefix
+    // before its extension, and `Equals`, `Compare` and `LessThan` come from it
+    // (core.library.plato). Everything else is in `bytes.library.plato`.
+    //
+    // Why these seven (intrinsic ceiling 76 to 84, TKT-1143): Count, At, SubBytes and
+    // FromIntegers are the irreducible kernel, as for Array. LessThanOrEquals is
+    // operator-named, so the C# writer synthesizes the wrapper from the runtime's
+    // operators, and the host does it with one vectorized compare. NumberFromBytes is a
+    // correctly rounded decimal-to-binary conversion (see NumberFromText). Hash is
+    // expressible over At, but its 32-bit multiply-and-wrap needs a 0xFFFFFFFF mask that
+    // a 32-bit Integer cannot spell, so a Plato body would differ between profiles. ToText
+    // (the eighth) is expressible over At, but only as a closure call per byte and a
+    // character array before the string; one allocation and one copy needs the host.
+
+    // The number of bytes in the view.
+    Count(b: Bytes): Integer;
+```
+
+### Line 295
+
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 295](../../../../../stdlib/foundation/intrinsics.library.plato#L295).
 
 ```plato
 
@@ -373,9 +823,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Count(xs: Array<$T>): Integer;
 ```
 
-### Line 248
+### Line 328
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 248](../../../../../stdlib/foundation/intrinsics.library.plato#L248).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 328](../../../../../stdlib/foundation/intrinsics.library.plato#L328).
 
 ```plato
 
@@ -394,9 +844,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Count(xs: List<$T>): Integer;
 ```
 
-### Line 285
+### Line 365
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 285](../../../../../stdlib/foundation/intrinsics.library.plato#L285).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 365](../../../../../stdlib/foundation/intrinsics.library.plato#L365).
 
 ```plato
 

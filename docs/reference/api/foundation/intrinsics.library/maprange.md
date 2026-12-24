@@ -17,6 +17,95 @@ MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ToTextCoversTheFullByteRange
+
+[stdlib/tests/bytes.laws.plato, line 40](../../../../../stdlib/tests/bytes.laws.plato#L40)
+
+```plato
+// Every byte value 0 to 255 is one character of that code, alone and in one string, and the bytes come back.
+Law_ToTextCoversTheFullByteRange(): Boolean
+    => 256.Range.All(i => FromIntegers([i]).ToText.Count == 1 && FromIntegers([i]).ToText.At(0).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.Count == 256
+    && 256.Range.All(i => FromIntegers(MapRange(256, k => k)).ToText.At(i).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
+```
+
+### Law_FromIntegersKeepsTheLowEightBits
+
+[stdlib/tests/bytes.laws.plato, line 52](../../../../../stdlib/tests/bytes.laws.plato#L52)
+
+```plato
+// FromIntegers keeps the low 8 bits of each integer, so a byte is always 0 to 255.
+Law_FromIntegersKeepsTheLowEightBits(): Boolean
+    => FromIntegers([256 + 65]).At(0) == 65 && FromIntegers([-1]).At(0) == 255
+    && FromIntegers([255]).At(0) == 255 && FromIntegers([0, 1, 2]).Count == 3
+    && FromIntegers(MapRange(0, i => i)).Count == 0 && FromIntegers(MapRange(0, i => i)) == "".ToBytes;
+```
+
+### Law_PrefixPrecedesExtension
+
+[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+
+```plato
+// A prefix precedes its extension.
+Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
+    => a <= FromIntegers(Concatenate(MapRange(a.Count, i => a.At(i)), MapRange(b.Count, i => b.At(i))));
+```
+
+### Law_InternEmpty
+
+[stdlib/tests/interning.laws.plato, line 5](../../../../../stdlib/tests/interning.laws.plato#L5)
+
+```plato
+// Empty input has no IDs. The empty spelling is a real key.
+Law_InternEmpty(): Boolean
+{
+    var empty = InternBytes(MapRange(0, i => "".ToBytes));
+    var pair = InternBytes(["".ToBytes, "".ToBytes]);
+    return empty.Spellings.Count == 0 && empty.Indices.Count == 0
+        && pair.Spellings.Count == 1 && pair.Indices.Count == 2
+        && pair.Indices.At(1).Value == 0 && pair.Spellings.At(0).Count == 0;
+}
+```
+
+### Law_InternGrowth
+
+[stdlib/tests/interning.laws.plato, line 36](../../../../../stdlib/tests/interning.laws.plato#L36)
+
+```plato
+// Repeat the same alphabet after the list has grown several times.
+Law_InternGrowth(): Boolean
+{
+    var inputs = MapRange(128, i => FromIntegers([i % 64]));
+    var table = InternBytes(inputs);
+    return table.Spellings.Count == 64 && table.Indices.Count == inputs.Count
+        && inputs.Count.Range.All(i => table.Indices.At(i).Value == i % 64
+            && table.Spelling(table.Indices.At(i)) == inputs.At(i));
+}
+```
+
+### Law_ParallelMapRangeIsMapRange
+
+[stdlib/tests/parallel-map.laws.plato, line 12](../../../../../stdlib/tests/parallel-map.laws.plato#L12)
+
+```plato
+// ParallelMapRange builds the array MapRange builds, element for element.
+Law_ParallelMapRangeIsMapRange(xs: Array<Number>): Boolean
+    => xs.Count.ParallelMapRange(i => xs[i] * 2.0 + 1.0).SameNumbers(xs.Count.MapRange(i => xs[i] * 2.0 + 1.0));
+```
+
+### Law_ParallelMapRangeNestsAsMapRange
+
+[stdlib/tests/parallel-map.laws.plato, line 25](../../../../../stdlib/tests/parallel-map.laws.plato#L25)
+
+```plato
+// Rows that are arrays themselves, and a parallel call made from inside a row:
+// both give what the serial forms give.
+Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
+    => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
+        .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
 ### Law_SortedIndicesIsStable
 
 [stdlib/tests/sorting.laws.plato, line 27](../../../../../stdlib/tests/sorting.laws.plato#L27)
@@ -94,7 +183,7 @@ Law_FromCharactersWitness(): Boolean
 
 ### Law_AtReadsWhatFromCharactersWrote
 
-[stdlib/tests/text.laws.plato, line 32](../../../../../stdlib/tests/text.laws.plato#L32)
+[stdlib/tests/text.laws.plato, line 41](../../../../../stdlib/tests/text.laws.plato#L41)
 
 ```plato
 // At reads what FromCharacters wrote, at every index.
@@ -105,7 +194,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/text.laws.plato, line 180](../../../../../stdlib/tests/text.laws.plato#L180)
+[stdlib/tests/text.laws.plato, line 189](../../../../../stdlib/tests/text.laws.plato#L189)
 
 ```plato
 // A prefix precedes its extension, for the runner's Strings and a character after it.
@@ -120,9 +209,9 @@ Law_PrefixPrecedesExtension(s: String, a: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 245
+### Line 313
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 245](../../../../../stdlib/foundation/intrinsics.library.plato#L245).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 313](../../../../../stdlib/foundation/intrinsics.library.plato#L313).
 
 ```plato
     MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;

@@ -18,6 +18,16 @@ Map(xs: IIndexable<$T>, f: Function1<$T, $U>): Array<$U>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ParallelMapIsMap
+
+[stdlib/tests/parallel-map.laws.plato, line 16](../../../../../stdlib/tests/parallel-map.laws.plato#L16)
+
+```plato
+// ParallelMap builds the array Map builds.
+Law_ParallelMapIsMap(xs: Array<Number>): Boolean
+    => xs.ParallelMap(x => x * x).SameNumbers(xs.Map(x => x * x));
+```
+
 ### Law_SortedIndicesIsStable
 
 [stdlib/tests/sorting.laws.plato, line 27](../../../../../stdlib/tests/sorting.laws.plato#L27)

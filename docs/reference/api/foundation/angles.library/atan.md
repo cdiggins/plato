@@ -28,15 +28,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 290
+### Line 288
 
-**Source:** [stdlib/foundation/angles.library.plato, line 290](../../../../../stdlib/foundation/angles.library.plato#L290).
+**Source:** [stdlib/foundation/angles.library.plato, line 288](../../../../../stdlib/foundation/angles.library.plato#L288).
 
 ```plato
 
     // The angle whose tangent is `self`, in (-pi/2, pi/2).
     Atan(self: Number): Angle
-        => new Angle(self.AtanRadians);
+        => Angle(self.AtanRadians);
 ```
 
 See also: [Library guide](../../../library/README.md).

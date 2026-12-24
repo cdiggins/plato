@@ -17,6 +17,17 @@ Max(a: IVector, b: IVector): IVector
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SubBytesCountIsTheClampedRange
+
+[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+
+```plato
+// The length is the size of the intersection of [start, start + count) with [0, Count).
+Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): Boolean
+    => s.ToBytes.SubBytes(start, count).Count
+        == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
+```
+
 ### Law_BoxIsBoxSlice
 
 [stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
@@ -137,7 +148,7 @@ Law_WhitneyUmbrellaCoversItsDomain(s: WhitneyUmbrella): Boolean {
 
 ### Law_SubstringCountIsTheClampedRange
 
-[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
+[stdlib/tests/text.laws.plato, line 63](../../../../../stdlib/tests/text.laws.plato#L63)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).
@@ -148,7 +159,7 @@ Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): 
 
 ### Law_SubstringCharactersAreTheSourceCharacters
 
-[stdlib/tests/text.laws.plato, line 59](../../../../../stdlib/tests/text.laws.plato#L59)
+[stdlib/tests/text.laws.plato, line 68](../../../../../stdlib/tests/text.laws.plato#L68)
 
 ```plato
 // Each character is the source character at the same offset from the clamped start.

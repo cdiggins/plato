@@ -39,9 +39,9 @@ Its declaration lists no implemented interface.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 49
+### Line 57
 
-**Source:** [stdlib/foundation/primitives.plato, line 49](../../../../../stdlib/foundation/primitives.plato#L49).
+**Source:** [stdlib/foundation/primitives.plato, line 57](../../../../../stdlib/foundation/primitives.plato#L57).
 
 ```plato
 

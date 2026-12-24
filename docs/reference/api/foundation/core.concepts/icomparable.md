@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Inherits: [IOrderable](iorderable.md).
 
-Implemented in this tier by: [GraphVertexIndex](../graphs.types/graphvertexindex.md), [Rational](../numbers.types/rational.md), [Proportion](../numbers.types/proportion.md), [Percent](../numbers.types/percent.md), [Probability](../numbers.types/probability.md), [ItemIndex](../numbers.types/itemindex.md), [Cardinal](../numbers.types/cardinal.md), [Instant](../time.types/instant.md), [FrameTime](../time.types/frametime.md), [BeatTime](../time.types/beattime.md).
+Implemented in this tier by: [GraphVertexIndex](../graphs.types/graphvertexindex.md), [SpellingIndex](../interning.types/spellingindex.md), [Rational](../numbers.types/rational.md), [Proportion](../numbers.types/proportion.md), [Percent](../numbers.types/percent.md), [Probability](../numbers.types/probability.md), [ItemIndex](../numbers.types/itemindex.md), [Cardinal](../numbers.types/cardinal.md), [Instant](../time.types/instant.md), [FrameTime](../time.types/frametime.md), [BeatTime](../time.types/beattime.md).
 
 ## Used by
 

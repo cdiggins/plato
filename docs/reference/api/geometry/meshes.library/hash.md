@@ -18,7 +18,50 @@ Hash(self: HexahedronCell): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_HashWitness
+
+[stdlib/tests/bytes.laws.plato, line 141](../../../../../stdlib/tests/bytes.laws.plato#L141)
+
+```plato
+Law_HashWitness(): Boolean
+    => Low("".ToBytes.Hash) == 40389 && High("".ToBytes.Hash) == 33052
+    && Low("a".ToBytes.Hash) == 10540 && High("a".ToBytes.Hash) == 58380
+    && Low("foo".ToBytes.Hash) == 32471 && High("foo".ToBytes.Hash) == 43507
+    && Low("foobar".ToBytes.Hash) == 63848 && High("foobar".ToBytes.Hash) == 49052;
+```
+
+### Law_HashIgnoresArrayAndOffset
+
+[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+
+```plato
+// The hash depends on the bytes alone, not on the array they sit in or where.
+Law_HashIgnoresArrayAndOffset(s: String): Boolean
+    => Padded(s).Slice(2, 2 + s.Count).Hash == s.ToBytes.Hash;
+```
+
+### Law_HashOfASliceIsTheHashOfItsBytes
+
+[stdlib/tests/bytes.laws.plato, line 152](../../../../../stdlib/tests/bytes.laws.plato#L152)
+
+```plato
+// Equal bytes hash equal; the hash of a prefix range is the hash of the same bytes alone.
+Law_HashOfASliceIsTheHashOfItsBytes(s: String, start: Integer, count: Integer): Boolean
+    => s.ToBytes.SubBytes(start, count).Hash == Substring(s, start, count).ToBytes.Hash;
+```
+
+### Law_HashDistinguishesWitness
+
+[stdlib/tests/bytes.laws.plato, line 156](../../../../../stdlib/tests/bytes.laws.plato#L156)
+
+```plato
+// Order matters and so does length.
+Law_HashDistinguishesWitness(): Boolean
+    => "ab".ToBytes.Hash != "ba".ToBytes.Hash && "a".ToBytes.Hash != "aa".ToBytes.Hash
+    && "".ToBytes.Hash != "a".ToBytes.Hash;
+```
 
 ## Notes from the source
 

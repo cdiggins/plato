@@ -17,6 +17,107 @@ ToInteger(self: Integer): Integer
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SourceAsciiIdentifiers
+
+[stdlib/tests/ascii.laws.plato, line 17](../../../../../stdlib/tests/ascii.laws.plato#L17)
+
+```plato
+// Underscore is valid in either position, but digits cannot start identifiers.
+Law_SourceAsciiIdentifiers(): Boolean
+    => 256.Range.All(c =>
+        c.IsAsciiIdentifierStart == (c.IsAsciiLetter || c == "_".At(0).ToInteger)
+        && c.IsAsciiIdentifierContinue == (c.IsAsciiIdentifierStart || c.IsAsciiDigit));
+```
+
+### Law_CountAndAtAgreeWithString
+
+[stdlib/tests/bytes.laws.plato, line 29](../../../../../stdlib/tests/bytes.laws.plato#L29)
+
+```plato
+// Same length, and the same code at every index.
+Law_CountAndAtAgreeWithString(s: String): Boolean
+    => s.ToBytes.Count == s.Count
+    && s.Count.Range.All(i => s.ToBytes.At(i) == s.At(i).ToInteger);
+```
+
+### Law_ConversionWitness
+
+[stdlib/tests/bytes.laws.plato, line 34](../../../../../stdlib/tests/bytes.laws.plato#L34)
+
+```plato
+// Witness: the characters of "abc", their codes, and Latin-1 beyond ASCII (233 is e acute, written as a code because a C++ String is UTF-8).
+Law_ConversionWitness(): Boolean
+    => "abc".ToBytes.Count == 3 && "abc".ToBytes.At(1) == 98 && "".ToBytes.Count == 0
+    && FromIntegers([233]).ToText.At(0).ToInteger == 233 && FromIntegers([233]).ToText.ToBytes == FromIntegers([233])
+    && "ab".ToBytes.ToText == "ab";
+```
+
+### Law_ToTextCoversTheFullByteRange
+
+[stdlib/tests/bytes.laws.plato, line 40](../../../../../stdlib/tests/bytes.laws.plato#L40)
+
+```plato
+// Every byte value 0 to 255 is one character of that code, alone and in one string, and the bytes come back.
+Law_ToTextCoversTheFullByteRange(): Boolean
+    => 256.Range.All(i => FromIntegers([i]).ToText.Count == 1 && FromIntegers([i]).ToText.At(0).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.Count == 256
+    && 256.Range.All(i => FromIntegers(MapRange(256, k => k)).ToText.At(i).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
+```
+
+### Law_CoreJsonControls
+
+[stdlib/tests/json-string.laws.plato, line 23](../../../../../stdlib/tests/json-string.laws.plato#L23)
+
+```plato
+// Every control is escaped, including NUL, line feed and DEL.
+Law_CoreJsonControls(): Boolean
+{
+    var s = FromCharacters([0.ToCharacter, 10.ToCharacter, 31.ToCharacter, 127.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u0000"
+        && s.At(7) == b && s.Substring(8, 5) == "u000A"
+        && s.At(13) == b && s.Substring(14, 5) == "u001F"
+        && s.At(19) == b && s.Substring(20, 5) == "u007F";
+}
+```
+
+### Law_CoreJsonUnicode
+
+[stdlib/tests/json-string.laws.plato, line 35](../../../../../stdlib/tests/json-string.laws.plato#L35)
+
+```plato
+// U+00E9, U+1F600 and an unpaired surrogate retain their UTF-16 units.
+Law_CoreJsonUnicode(): Boolean
+{
+    var s = FromCharacters([233.ToCharacter, 55357.ToCharacter, 56832.ToCharacter, 55296.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u00E9"
+        && s.At(7) == b && s.Substring(8, 5) == "uD83D"
+        && s.At(13) == b && s.Substring(14, 5) == "uDE00"
+        && s.At(19) == b && s.Substring(20, 5) == "uD800";
+}
+```
+
+### Law_CoreResultCharacter
+
+[stdlib/tests/result.laws.plato, line 47](../../../../../stdlib/tests/result.laws.plato#L47)
+
+```plato
+// Exercise both projections on each case.
+Law_CoreResultCharacter(): Boolean
+{
+    var found = FirstResultCharacter("x");
+    var missing = FirstResultCharacter("");
+    return found.ValueOr(0.ToCharacter).ToInteger == 120
+        && found.ErrorOr("ok") == "ok"
+        && missing.ValueOr(63.ToCharacter).ToInteger == 63
+        && missing.ErrorOr("ok") == "empty";
+}
+```
+
 ### Law_CharacterWitness
 
 [stdlib/tests/text.laws.plato, line 26](../../../../../stdlib/tests/text.laws.plato#L26)
@@ -29,9 +130,24 @@ Law_CharacterWitness(): Boolean
     && FromCharacters([10.ToCharacter, 13.ToCharacter]).At(0).ToInteger == 10;
 ```
 
-### Law_AtReadsWhatFromCharactersWrote
+### Law_SourceEncodingUnits
 
 [stdlib/tests/text.laws.plato, line 32](../../../../../stdlib/tests/text.laws.plato#L32)
+
+```plato
+// U+1F600 occupies two UTF-16 code units. ToText widens each byte independently.
+Law_SourceEncodingUnits(): Boolean
+{
+    var face = FromCharacters([55357.ToCharacter, 56832.ToCharacter]);
+    var bytes = FromIntegers([240, 159, 152, 128]);
+    return face.Count == 2 && face.At(0).ToInteger == 55357 && face.At(1).ToInteger == 56832
+        && bytes.ToText.Count == 4 && bytes.ToText.ToBytes == bytes;
+}
+```
+
+### Law_AtReadsWhatFromCharactersWrote
+
+[stdlib/tests/text.laws.plato, line 41](../../../../../stdlib/tests/text.laws.plato#L41)
 
 ```plato
 // At reads what FromCharacters wrote, at every index.
@@ -42,7 +158,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_ToCharacterInvertsToInteger
 
-[stdlib/tests/text.laws.plato, line 37](../../../../../stdlib/tests/text.laws.plato#L37)
+[stdlib/tests/text.laws.plato, line 46](../../../../../stdlib/tests/text.laws.plato#L46)
 
 ```plato
 // The code of a character is in the Latin-1 range for the runner's lower-case letters, and ToCharacter inverts it.
@@ -52,7 +168,7 @@ Law_ToCharacterInvertsToInteger(n: Integer): Boolean
 
 ### Law_StringLiteralKeepsBackslashAndNonAscii
 
-[stdlib/tests/text.laws.plato, line 45](../../../../../stdlib/tests/text.laws.plato#L45)
+[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
 
 ```plato
 // "André\x" is seven characters: the e acute (233), a backslash (92) and an x.

@@ -15,7 +15,72 @@ Indices(count: Integer): Array<Integer>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_InternEmpty
+
+[stdlib/tests/interning.laws.plato, line 5](../../../../../stdlib/tests/interning.laws.plato#L5)
+
+```plato
+// Empty input has no IDs. The empty spelling is a real key.
+Law_InternEmpty(): Boolean
+{
+    var empty = InternBytes(MapRange(0, i => "".ToBytes));
+    var pair = InternBytes(["".ToBytes, "".ToBytes]);
+    return empty.Spellings.Count == 0 && empty.Indices.Count == 0
+        && pair.Spellings.Count == 1 && pair.Indices.Count == 2
+        && pair.Indices.At(1).Value == 0 && pair.Spellings.At(0).Count == 0;
+}
+```
+
+### Law_InternViews
+
+[stdlib/tests/interning.laws.plato, line 15](../../../../../stdlib/tests/interning.laws.plato#L15)
+
+```plato
+// A UTF-8 range equals a separate allocation. A Latin-1 byte stays distinct.
+Law_InternViews(): Boolean
+{
+    var view = FromIntegers([0, 195, 169, 0]).SubBytes(1, 2);
+    var table = InternBytes([view, FromIntegers([233]), FromIntegers([195, 169])]);
+    return table.Spellings.Count == 2 && table.Indices.At(0).Value == 0
+        && table.Indices.At(1).Value == 1 && table.Indices.At(2).Value == 0
+        && table.Spelling(table.Indices.At(2)) == view;
+}
+```
+
+### Law_InternCollision
+
+[stdlib/tests/interning.laws.plato, line 25](../../../../../stdlib/tests/interning.laws.plato#L25)
+
+```plato
+// Single bytes with identical low bits collide in four buckets.
+Law_InternCollision(): Boolean
+{
+    var a = "a".ToBytes;
+    var e = "e".ToBytes;
+    var table = InternBytes([a, e, a, e]);
+    return table.Spellings.Count == 2 && table.Spellings.At(0) == a
+        && table.Spellings.At(1) == e && table.Indices.At(2).Value == 0
+        && table.Indices.At(3).Value == 1;
+}
+```
+
+### Law_InternGrowth
+
+[stdlib/tests/interning.laws.plato, line 36](../../../../../stdlib/tests/interning.laws.plato#L36)
+
+```plato
+// Repeat the same alphabet after the list has grown several times.
+Law_InternGrowth(): Boolean
+{
+    var inputs = MapRange(128, i => FromIntegers([i % 64]));
+    var table = InternBytes(inputs);
+    return table.Spellings.Count == 64 && table.Indices.Count == inputs.Count
+        && inputs.Count.Range.All(i => table.Indices.At(i).Value == i % 64
+            && table.Spelling(table.Indices.At(i)) == inputs.At(i));
+}
+```
 
 ## Used by
 

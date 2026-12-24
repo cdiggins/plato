@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 127
+### Line 133
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 127](../../../../../stdlib/foundation/primitives.library.plato#L127).
+**Source:** [stdlib/foundation/primitives.library.plato, line 133](../../../../../stdlib/foundation/primitives.library.plato#L133).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => MapRange(xs.Count.Lesser(ys.Count), i => f(xs[i], ys[i]));
 ```
 
-### Line 132
+### Line 138
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 132](../../../../../stdlib/foundation/primitives.library.plato#L132).
+**Source:** [stdlib/foundation/primitives.library.plato, line 138](../../../../../stdlib/foundation/primitives.library.plato#L138).
 
 ```plato
 

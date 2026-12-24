@@ -20,6 +20,208 @@ At(self: QuadFace, index: Integer): VertexIndex
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SourceAsciiIdentifiers
+
+[stdlib/tests/ascii.laws.plato, line 17](../../../../../stdlib/tests/ascii.laws.plato#L17)
+
+```plato
+// Underscore is valid in either position, but digits cannot start identifiers.
+Law_SourceAsciiIdentifiers(): Boolean
+    => 256.Range.All(c =>
+        c.IsAsciiIdentifierStart == (c.IsAsciiLetter || c == "_".At(0).ToInteger)
+        && c.IsAsciiIdentifierContinue == (c.IsAsciiIdentifierStart || c.IsAsciiDigit));
+```
+
+### Law_CountAndAtAgreeWithString
+
+[stdlib/tests/bytes.laws.plato, line 29](../../../../../stdlib/tests/bytes.laws.plato#L29)
+
+```plato
+// Same length, and the same code at every index.
+Law_CountAndAtAgreeWithString(s: String): Boolean
+    => s.ToBytes.Count == s.Count
+    && s.Count.Range.All(i => s.ToBytes.At(i) == s.At(i).ToInteger);
+```
+
+### Law_ConversionWitness
+
+[stdlib/tests/bytes.laws.plato, line 34](../../../../../stdlib/tests/bytes.laws.plato#L34)
+
+```plato
+// Witness: the characters of "abc", their codes, and Latin-1 beyond ASCII (233 is e acute, written as a code because a C++ String is UTF-8).
+Law_ConversionWitness(): Boolean
+    => "abc".ToBytes.Count == 3 && "abc".ToBytes.At(1) == 98 && "".ToBytes.Count == 0
+    && FromIntegers([233]).ToText.At(0).ToInteger == 233 && FromIntegers([233]).ToText.ToBytes == FromIntegers([233])
+    && "ab".ToBytes.ToText == "ab";
+```
+
+### Law_ToTextCoversTheFullByteRange
+
+[stdlib/tests/bytes.laws.plato, line 40](../../../../../stdlib/tests/bytes.laws.plato#L40)
+
+```plato
+// Every byte value 0 to 255 is one character of that code, alone and in one string, and the bytes come back.
+Law_ToTextCoversTheFullByteRange(): Boolean
+    => 256.Range.All(i => FromIntegers([i]).ToText.Count == 1 && FromIntegers([i]).ToText.At(0).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.Count == 256
+    && 256.Range.All(i => FromIntegers(MapRange(256, k => k)).ToText.At(i).ToInteger == i)
+    && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
+```
+
+### Law_FromIntegersKeepsTheLowEightBits
+
+[stdlib/tests/bytes.laws.plato, line 52](../../../../../stdlib/tests/bytes.laws.plato#L52)
+
+```plato
+// FromIntegers keeps the low 8 bits of each integer, so a byte is always 0 to 255.
+Law_FromIntegersKeepsTheLowEightBits(): Boolean
+    => FromIntegers([256 + 65]).At(0) == 65 && FromIntegers([-1]).At(0) == 255
+    && FromIntegers([255]).At(0) == 255 && FromIntegers([0, 1, 2]).Count == 3
+    && FromIntegers(MapRange(0, i => i)).Count == 0 && FromIntegers(MapRange(0, i => i)) == "".ToBytes;
+```
+
+### Law_SliceWitness
+
+[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+
+```plato
+// Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
+Law_SliceWitness(): Boolean
+    => "abcd".ToBytes.Slice(1, 3) == "bc".ToBytes && "abcd".ToBytes.SubBytes(1, 2) == "bc".ToBytes
+    && "abcd".ToBytes.SubBytes(3, 9) == "d".ToBytes && "abcd".ToBytes.SubBytes(-1, 3) == "ab".ToBytes
+    && "abcd".ToBytes.SubBytes(4, 1).Count == 0 && "abcd".ToBytes.SubBytes(0, 0).Count == 0
+    && "abcd".ToBytes.SubBytes(1, 3).SubBytes(1, 1) == "c".ToBytes
+    && "abcd".ToBytes.SubBytes(1, 3).SubBytes(2, 5) == "d".ToBytes
+    && "abcd".ToBytes.SubBytes(1, 3).At(0) == 98 && "abcd".ToBytes.SubBytes(1, 3).Count == 3;
+```
+
+### Law_PrefixPrecedesExtension
+
+[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+
+```plato
+// A prefix precedes its extension.
+Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
+    => a <= FromIntegers(Concatenate(MapRange(a.Count, i => a.At(i)), MapRange(b.Count, i => b.At(i))));
+```
+
+### Law_InternEmpty
+
+[stdlib/tests/interning.laws.plato, line 5](../../../../../stdlib/tests/interning.laws.plato#L5)
+
+```plato
+// Empty input has no IDs. The empty spelling is a real key.
+Law_InternEmpty(): Boolean
+{
+    var empty = InternBytes(MapRange(0, i => "".ToBytes));
+    var pair = InternBytes(["".ToBytes, "".ToBytes]);
+    return empty.Spellings.Count == 0 && empty.Indices.Count == 0
+        && pair.Spellings.Count == 1 && pair.Indices.Count == 2
+        && pair.Indices.At(1).Value == 0 && pair.Spellings.At(0).Count == 0;
+}
+```
+
+### Law_InternViews
+
+[stdlib/tests/interning.laws.plato, line 15](../../../../../stdlib/tests/interning.laws.plato#L15)
+
+```plato
+// A UTF-8 range equals a separate allocation. A Latin-1 byte stays distinct.
+Law_InternViews(): Boolean
+{
+    var view = FromIntegers([0, 195, 169, 0]).SubBytes(1, 2);
+    var table = InternBytes([view, FromIntegers([233]), FromIntegers([195, 169])]);
+    return table.Spellings.Count == 2 && table.Indices.At(0).Value == 0
+        && table.Indices.At(1).Value == 1 && table.Indices.At(2).Value == 0
+        && table.Spelling(table.Indices.At(2)) == view;
+}
+```
+
+### Law_InternCollision
+
+[stdlib/tests/interning.laws.plato, line 25](../../../../../stdlib/tests/interning.laws.plato#L25)
+
+```plato
+// Single bytes with identical low bits collide in four buckets.
+Law_InternCollision(): Boolean
+{
+    var a = "a".ToBytes;
+    var e = "e".ToBytes;
+    var table = InternBytes([a, e, a, e]);
+    return table.Spellings.Count == 2 && table.Spellings.At(0) == a
+        && table.Spellings.At(1) == e && table.Indices.At(2).Value == 0
+        && table.Indices.At(3).Value == 1;
+}
+```
+
+### Law_InternGrowth
+
+[stdlib/tests/interning.laws.plato, line 36](../../../../../stdlib/tests/interning.laws.plato#L36)
+
+```plato
+// Repeat the same alphabet after the list has grown several times.
+Law_InternGrowth(): Boolean
+{
+    var inputs = MapRange(128, i => FromIntegers([i % 64]));
+    var table = InternBytes(inputs);
+    return table.Spellings.Count == 64 && table.Indices.Count == inputs.Count
+        && inputs.Count.Range.All(i => table.Indices.At(i).Value == i % 64
+            && table.Spelling(table.Indices.At(i)) == inputs.At(i));
+}
+```
+
+### Law_CoreJsonPlain
+
+[stdlib/tests/json-string.laws.plato, line 5](../../../../../stdlib/tests/json-string.laws.plato#L5)
+
+```plato
+// Printable ASCII is copied, including space, forward slash and tilde.
+Law_CoreJsonPlain(): Boolean
+{
+    var q = 34.ToCharacter;
+    var text = " a/~".QuoteJsonString;
+    return "".QuoteJsonString == FromCharacters([q, q])
+        && text.Count == 6 && text.At(0) == q && text.At(5) == q
+        && text.Substring(1, 4) == " a/~";
+}
+```
+
+### Law_CoreJsonControls
+
+[stdlib/tests/json-string.laws.plato, line 23](../../../../../stdlib/tests/json-string.laws.plato#L23)
+
+```plato
+// Every control is escaped, including NUL, line feed and DEL.
+Law_CoreJsonControls(): Boolean
+{
+    var s = FromCharacters([0.ToCharacter, 10.ToCharacter, 31.ToCharacter, 127.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u0000"
+        && s.At(7) == b && s.Substring(8, 5) == "u000A"
+        && s.At(13) == b && s.Substring(14, 5) == "u001F"
+        && s.At(19) == b && s.Substring(20, 5) == "u007F";
+}
+```
+
+### Law_CoreJsonUnicode
+
+[stdlib/tests/json-string.laws.plato, line 35](../../../../../stdlib/tests/json-string.laws.plato#L35)
+
+```plato
+// U+00E9, U+1F600 and an unpaired surrogate retain their UTF-16 units.
+Law_CoreJsonUnicode(): Boolean
+{
+    var s = FromCharacters([233.ToCharacter, 55357.ToCharacter, 56832.ToCharacter, 55296.ToCharacter]).QuoteJsonString;
+    var b = 92.ToCharacter;
+    return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+        && s.At(1) == b && s.Substring(2, 5) == "u00E9"
+        && s.At(7) == b && s.Substring(8, 5) == "uD83D"
+        && s.At(13) == b && s.Substring(14, 5) == "uDE00"
+        && s.At(19) == b && s.Substring(20, 5) == "uD800";
+}
+```
+
 ### Law_FromCharactersOfCharactersIsIdentity
 
 [stdlib/tests/text.laws.plato, line 14](../../../../../stdlib/tests/text.laws.plato#L14)
@@ -53,9 +255,24 @@ Law_CharacterWitness(): Boolean
     && FromCharacters([10.ToCharacter, 13.ToCharacter]).At(0).ToInteger == 10;
 ```
 
-### Law_AtReadsWhatFromCharactersWrote
+### Law_SourceEncodingUnits
 
 [stdlib/tests/text.laws.plato, line 32](../../../../../stdlib/tests/text.laws.plato#L32)
+
+```plato
+// U+1F600 occupies two UTF-16 code units. ToText widens each byte independently.
+Law_SourceEncodingUnits(): Boolean
+{
+    var face = FromCharacters([55357.ToCharacter, 56832.ToCharacter]);
+    var bytes = FromIntegers([240, 159, 152, 128]);
+    return face.Count == 2 && face.At(0).ToInteger == 55357 && face.At(1).ToInteger == 56832
+        && bytes.ToText.Count == 4 && bytes.ToText.ToBytes == bytes;
+}
+```
+
+### Law_AtReadsWhatFromCharactersWrote
+
+[stdlib/tests/text.laws.plato, line 41](../../../../../stdlib/tests/text.laws.plato#L41)
 
 ```plato
 // At reads what FromCharacters wrote, at every index.
@@ -66,7 +283,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_StringLiteralKeepsBackslashAndNonAscii
 
-[stdlib/tests/text.laws.plato, line 45](../../../../../stdlib/tests/text.laws.plato#L45)
+[stdlib/tests/text.laws.plato, line 54](../../../../../stdlib/tests/text.laws.plato#L54)
 
 ```plato
 // "André\x" is seven characters: the e acute (233), a backslash (92) and an x.
@@ -78,7 +295,7 @@ Law_StringLiteralKeepsBackslashAndNonAscii(): Boolean
 
 ### Law_SubstringCharactersAreTheSourceCharacters
 
-[stdlib/tests/text.laws.plato, line 59](../../../../../stdlib/tests/text.laws.plato#L59)
+[stdlib/tests/text.laws.plato, line 68](../../../../../stdlib/tests/text.laws.plato#L68)
 
 ```plato
 // Each character is the source character at the same offset from the clamped start.
@@ -89,7 +306,7 @@ Law_SubstringCharactersAreTheSourceCharacters(s: String, start: Integer, count: 
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/text.laws.plato, line 180](../../../../../stdlib/tests/text.laws.plato#L180)
+[stdlib/tests/text.laws.plato, line 189](../../../../../stdlib/tests/text.laws.plato#L189)
 
 ```plato
 // A prefix precedes its extension, for the runner's Strings and a character after it.

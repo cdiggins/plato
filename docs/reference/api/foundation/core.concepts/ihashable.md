@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Inherits: [IEquatable](iequatable.md).
 
-Implemented in this tier by: [Color8](../color.types/color8.md), [GraphVertexIndex](../graphs.types/graphvertexindex.md), [GraphEdge](../graphs.types/graphedge.md), [IntegerSize2D](../intervals.types/integersize2d.md), [IntegerSize3D](../intervals.types/integersize3d.md), [ItemIndex](../numbers.types/itemindex.md), [Point2D](../points.types/point2d.md), [Point3D](../points.types/point3d.md), [RandomState](../random.types/randomstate.md), [IntegerVector2](../vectors.types/integervector2.md), [IntegerVector3](../vectors.types/integervector3.md), [IntegerVector4](../vectors.types/integervector4.md).
+Implemented in this tier by: [Color8](../color.types/color8.md), [GraphVertexIndex](../graphs.types/graphvertexindex.md), [GraphEdge](../graphs.types/graphedge.md), [SpellingIndex](../interning.types/spellingindex.md), [IntegerSize2D](../intervals.types/integersize2d.md), [IntegerSize3D](../intervals.types/integersize3d.md), [ItemIndex](../numbers.types/itemindex.md), [Point2D](../points.types/point2d.md), [Point3D](../points.types/point3d.md), [RandomState](../random.types/randomstate.md), [IntegerVector2](../vectors.types/integervector2.md), [IntegerVector3](../vectors.types/integervector3.md), [IntegerVector4](../vectors.types/integervector4.md).
 
 ## Used by
 

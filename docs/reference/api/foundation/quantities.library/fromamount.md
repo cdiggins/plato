@@ -81,7 +81,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 127](../../../../../stdlib/foundation/quantities.library.plato#L127).
 
 ```plato
-    FromAmount(_: Angle, x: Number): Angle => new Angle(x);
+    FromAmount(_: Angle, x: Number): Angle => Angle(x);
 ```
 
 ### Line 131

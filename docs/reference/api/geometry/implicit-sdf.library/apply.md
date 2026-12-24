@@ -27,6 +27,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 ## Used by
 
 - [Fields, signed distance and deformations](../../../library/geometry/fields.md)
+- [Pulse, a composable UI in Plato](../../../pulse.md)
 
 ## Source
 

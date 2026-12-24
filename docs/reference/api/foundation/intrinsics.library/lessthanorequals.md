@@ -17,6 +17,7 @@ LessThanOrEquals(a: Number, b: Number): Boolean
 LessThanOrEquals(a: Integer, b: Integer): Boolean
 LessThanOrEquals(a: Character, b: Character): Boolean
 LessThanOrEquals(a: String, b: String): Boolean
+LessThanOrEquals(a: Bytes, b: Bytes): Boolean
 ```
 
 ## Laws
@@ -28,11 +29,11 @@ No declared law names this symbol.
 Comment lines in this name's slices that state a limit, quoted as written.
 
 - [Line 146](../../../../../stdlib/foundation/intrinsics.library.plato#L146): Both primitives declare `IOrderable` (primitives.plato), which the host must
-- [Line 147](../../../../../stdlib/foundation/intrinsics.library.plato#L147): discharge: String order is ordinal in every runtime (UTF-16 code units in C#
+- [Line 147](../../../../../stdlib/foundation/intrinsics.library.plato#L147): discharge: C#, the interpreter and C++ CPU compare UTF-16 code units in
 
 ## Source
 
-**File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 4 declarations in source order.
+**File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 5 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -68,21 +69,31 @@ Copied from source, comments included. A comment records intent. The body is the
     // Character and String
     //
     // Both primitives declare `IOrderable` (primitives.plato), which the host must
-    // discharge: String order is ordinal in every runtime (UTF-16 code units in C#
-    // and the interpreter, bytes in the C++ prelude; the same for ASCII), never the
-    // platform's culture collation: "B" < "a", and a prefix precedes its extension.
+    // discharge: C#, the interpreter and C++ CPU compare UTF-16 code units in
+    // ordinal order. They ignore locale. "B" < "a", and a prefix precedes its extension.
     // Operator-named, so the C# writer synthesizes the wrapper from the runtime's
     // comparison operators.
 
     LessThanOrEquals(a: Character, b: Character): Boolean;
 ```
 
-### Line 154
+### Line 153
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 154](../../../../../stdlib/foundation/intrinsics.library.plato#L154).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 153](../../../../../stdlib/foundation/intrinsics.library.plato#L153).
 
 ```plato
     LessThanOrEquals(a: String, b: String): Boolean;
+```
+
+### Line 267
+
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 267](../../../../../stdlib/foundation/intrinsics.library.plato#L267).
+
+```plato
+
+    // Whether Bytes order a before or equal to b: ordinal on the byte values, a prefix
+    // before its extension. Operator-named, see above.
+    LessThanOrEquals(a: Bytes, b: Bytes): Boolean;
 ```
 
 See also: [Library guide](../../../library/README.md).

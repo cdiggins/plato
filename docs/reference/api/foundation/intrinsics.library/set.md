@@ -23,6 +23,7 @@ No declared law names this symbol.
 
 - [If you know C#](../../../compare/csharp.md)
 - [Locals, loops, and unique builders](../../../language/state-and-builders.md)
+- [Pulse, a composable UI in Plato](../../../pulse.md)
 
 ## Source
 
@@ -30,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 272
+### Line 352
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 272](../../../../../stdlib/foundation/intrinsics.library.plato#L272).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 352](../../../../../stdlib/foundation/intrinsics.library.plato#L352).
 
 ```plato
 
@@ -41,9 +42,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Set(xs: List<$T>, i: Integer, x: $T): List<$T>;
 ```
 
-### Line 294
+### Line 374
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 294](../../../../../stdlib/foundation/intrinsics.library.plato#L294).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 374](../../../../../stdlib/foundation/intrinsics.library.plato#L374).
 
 ```plato
 

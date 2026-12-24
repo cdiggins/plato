@@ -71,7 +71,7 @@ Copied from source, comments included. A comment records intent. The body is the
             self.Lifetime,
             self.Size,
             self.Color,
-            self.Rotation + new Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
+            self.Rotation + Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
             self.AngularVelocity,
             self.Mass);
     }
@@ -94,7 +94,7 @@ Copied from source, comments included. A comment records intent. The body is the
             self.Lifetime,
             self.Size,
             self.Color,
-            self.Rotation + new Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
+            self.Rotation + Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
             self.AngularVelocity,
             self.Mass);
     }

@@ -28,15 +28,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 248
+### Line 246
 
-**Source:** [stdlib/foundation/angles.library.plato, line 248](../../../../../stdlib/foundation/angles.library.plato#L248).
+**Source:** [stdlib/foundation/angles.library.plato, line 246](../../../../../stdlib/foundation/angles.library.plato#L246).
 
 ```plato
 
     // The angle divided by a unitless factor.
     Divide(a: Angle, x: Number): Angle
-        => new Angle(a.Radians / x);
+        => Angle(a.Radians / x);
 ```
 
 See also: [Library guide](../../../library/README.md).

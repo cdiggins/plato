@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_CbrtWitness
 
-[stdlib/tests/text.laws.plato, line 200](../../../../../stdlib/tests/text.laws.plato#L200)
+[stdlib/tests/text.laws.plato, line 209](../../../../../stdlib/tests/text.laws.plato#L209)
 
 ```plato
 Law_CbrtWitness(): Boolean
@@ -32,7 +32,7 @@ Law_CbrtWitness(): Boolean
 
 ### Law_CbrtIsOdd
 
-[stdlib/tests/text.laws.plato, line 206](../../../../../stdlib/tests/text.laws.plato#L206)
+[stdlib/tests/text.laws.plato, line 215](../../../../../stdlib/tests/text.laws.plato#L215)
 
 ```plato
 // Odd symmetry and monotonicity over the runner's Numbers.
@@ -53,9 +53,9 @@ Law_CbrtIsOdd(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 425
+### Line 455
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 425](../../../../../stdlib/foundation/primitives.library.plato#L425).
+**Source:** [stdlib/foundation/primitives.library.plato, line 455](../../../../../stdlib/foundation/primitives.library.plato#L455).
 
 ```plato
 

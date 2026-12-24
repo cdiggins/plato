@@ -28,15 +28,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 299
+### Line 297
 
-**Source:** [stdlib/foundation/angles.library.plato, line 299](../../../../../stdlib/foundation/angles.library.plato#L299).
+**Source:** [stdlib/foundation/angles.library.plato, line 297](../../../../../stdlib/foundation/angles.library.plato#L297).
 
 ```plato
 
     // The inverse hyperbolic tangent. Precondition: -1 < self < 1.
     Atanh(self: Number): Angle
-        => new Angle(self.AtanhRadians);
+        => Angle(self.AtanhRadians);
 }
 ```
 

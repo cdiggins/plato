@@ -31,6 +31,7 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 ## Used by
 
 - [Paths, paint, strokes and text](../../../library/graphics/paths-text.md)
+- [Pulse, a composable UI in Plato](../../../pulse.md)
 
 ## Source
 

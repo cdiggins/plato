@@ -19,6 +19,21 @@ Sort(xs: Array<$T>, lessOrEqual: Function2<$T, $T, Boolean>): Array<$T>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_FilterKeepsSourceOrder
+
+[stdlib/tests/array-filter.laws.plato, line 30](../../../../../stdlib/tests/array-filter.laws.plato#L30)
+
+```plato
+// Filter never reorders: the kept elements are a subsequence of the input, which
+// for an ascending run means they stay ascending. Sorting first makes the
+// pseudorandom input an ascending one.
+Law_FilterKeepsSourceOrder(xs: Array<Number>): Boolean
+{
+    var ascending = xs.Sort((a, b) => a <= b);
+    return ascending.Filter(x => x <= 0.5).StepsAscend;
+}
+```
+
 ### Law_SortOrdersAdjacentPairs
 
 [stdlib/tests/sorting.laws.plato, line 17](../../../../../stdlib/tests/sorting.laws.plato#L17)

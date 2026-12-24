@@ -24,7 +24,6 @@ See also: [Library guide](../../library/README.md).
 - [Wrap](angles.library/wrap.md)
 - [LerpShortest](angles.library/lerpshortest.md)
 - [EquivalentAngle](angles.library/equivalentangle.md)
-- [Angle](angles.library/angle.md)
 - [Cos](angles.library/cos.md)
 - [Sin](angles.library/sin.md)
 - [Tan](angles.library/tan.md)

@@ -17,6 +17,29 @@ Reduce(xs: Array<$T>, acc: $U, f: Function2<$U, $T, $U>): $U
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_FilterCountIsTheCountOfKept
+
+[stdlib/tests/array-filter.laws.plato, line 46](../../../../../stdlib/tests/array-filter.laws.plato#L46)
+
+```plato
+// The predicate is called once per element, in index order: a Reduce over the
+// same predicate counts the kept elements the same way.
+Law_FilterCountIsTheCountOfKept(xs: Array<Number>): Boolean
+    => xs.Filter(x => x <= 0.5).Count == xs.Reduce(0, (n, x) => x <= 0.5 ? n + 1 : n);
+```
+
+### Law_ParallelMapRangeNestsAsMapRange
+
+[stdlib/tests/parallel-map.laws.plato, line 25](../../../../../stdlib/tests/parallel-map.laws.plato#L25)
+
+```plato
+// Rows that are arrays themselves, and a parallel call made from inside a row:
+// both give what the serial forms give.
+Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
+    => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
+        .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
 ### Law_BvhIsAFullBinaryTree
 
 [stdlib/tests/spatial-structures.laws.plato, line 67](../../../../../stdlib/tests/spatial-structures.laws.plato#L67)
@@ -39,9 +62,9 @@ Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 246
+### Line 326
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 246](../../../../../stdlib/foundation/intrinsics.library.plato#L246).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 326](../../../../../stdlib/foundation/intrinsics.library.plato#L326).
 
 ```plato
     Reduce(xs: Array<$T>, acc: $U, f: Function2<$U, $T, $U>): $U;

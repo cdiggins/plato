@@ -26,7 +26,41 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ParseNumberRoundTripsNumberToShortestString
 
-[stdlib/tests/text.laws.plato, line 130](../../../../../stdlib/tests/text.laws.plato#L130)
+[stdlib/tests/bytes.laws.plato, line 205](../../../../../stdlib/tests/bytes.laws.plato#L205)
+
+```plato
+// And on numbers the library writes: the shortest text of x reads back as x from bytes.
+Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
+    => ParseNumber(NumberToShortestString(x).ToBytes).Ok && ParseNumber(NumberToShortestString(x).ToBytes).Value == x;
+```
+
+### Law_ParseNumberAgreesWithStringOnVariants
+
+[stdlib/tests/bytes.laws.plato, line 209](../../../../../stdlib/tests/bytes.laws.plato#L209)
+
+```plato
+// And on a plus sign in front of it, which the form allows, and a space after it, which it does not.
+Law_ParseNumberAgreesWithStringOnVariants(x: Number): Boolean
+    => SameNumber(FromIntegers(Concatenate([43], Ints(NumberToShortestString(x)))))
+    && SameNumber(FromIntegers(Concatenate(Ints(NumberToShortestString(x)), [32])))
+    && !ParseNumber(FromIntegers(Concatenate(Ints(NumberToShortestString(x)), [32]))).Ok;
+```
+
+### Law_ParseIntegerAgreesWithString
+
+[stdlib/tests/bytes.laws.plato, line 272](../../../../../stdlib/tests/bytes.laws.plato#L272)
+
+```plato
+// The Bytes read agrees with the String read on generated words and on small integers.
+Law_ParseIntegerAgreesWithString(s: String, n: Integer): Boolean
+    => ParseInteger(s.ToBytes).Ok == ParseInteger(s).Ok
+    && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Value == n
+    && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Ok;
+```
+
+### Law_ParseNumberRoundTripsNumberToShortestString
+
+[stdlib/tests/text.laws.plato, line 139](../../../../../stdlib/tests/text.laws.plato#L139)
 
 ```plato
 // The round trip: reading the shortest text of a finite Number gives back that Number
@@ -40,7 +74,7 @@ Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
 
 ### Law_NumberToShortestStringWitness
 
-[stdlib/tests/text.laws.plato, line 146](../../../../../stdlib/tests/text.laws.plato#L146)
+[stdlib/tests/text.laws.plato, line 155](../../../../../stdlib/tests/text.laws.plato#L155)
 
 ```plato
 // Two-line witness: the layout of the text, and that the non-finite values are not numbers.
@@ -51,7 +85,7 @@ Law_NumberToShortestStringWitness(): Boolean
 
 ### Law_NonFiniteNumbersHaveTextThatIsNotANumber
 
-[stdlib/tests/text.laws.plato, line 150](../../../../../stdlib/tests/text.laws.plato#L150)
+[stdlib/tests/text.laws.plato, line 159](../../../../../stdlib/tests/text.laws.plato#L159)
 
 ```plato
 Law_NonFiniteNumbersHaveTextThatIsNotANumber(): Boolean
@@ -66,9 +100,9 @@ Law_NonFiniteNumbersHaveTextThatIsNotANumber(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 217
+### Line 215
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 217](../../../../../stdlib/foundation/intrinsics.library.plato#L217).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 215](../../../../../stdlib/foundation/intrinsics.library.plato#L215).
 
 ```plato
 

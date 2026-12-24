@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 It inherits no interface.
 
-Implemented in this tier by: [String](../primitives/string.md).
+Implemented in this tier by: [String](../primitives/string.md), [Bytes](../primitives/bytes.md), [SmallSet](../small-set.types/smallset.md).
 
 ## Used by
 

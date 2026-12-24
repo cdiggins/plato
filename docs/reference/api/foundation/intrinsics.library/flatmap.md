@@ -15,7 +15,22 @@ FlatMap(xs: Array<$T1>, f: Function1<$T1, Array<$T2>>): Array<$T2>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FilterIsTheFlatMapIdiom
+
+[stdlib/tests/array-filter.laws.plato, line 11](../../../../../stdlib/tests/array-filter.laws.plato#L11)
+
+```plato
+// Filter is the FlatMap idiom it stands for, element by element: this is the
+// equivalence the C# writer's lowering of the idiom preserves.
+Law_FilterIsTheFlatMapIdiom(xs: Array<Number>): Boolean
+{
+    var kept = xs.Filter(x => x <= 0.5);
+    var idiom = xs.FlatMap(x => x <= 0.5 ? [x] : [x].Take(0));
+    return kept.SameElements(idiom);
+}
+```
 
 ## Source
 
@@ -23,9 +38,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 247
+### Line 327
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 247](../../../../../stdlib/foundation/intrinsics.library.plato#L247).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 327](../../../../../stdlib/foundation/intrinsics.library.plato#L327).
 
 ```plato
     FlatMap(xs: Array<$T1>, f: Function1<$T1, Array<$T2>>): Array<$T2>;

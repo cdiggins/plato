@@ -54,9 +54,9 @@ Law_SuperEllipseUnitCirclePerimeter(t: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 521
+### Line 551
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 521](../../../../../stdlib/foundation/primitives.library.plato#L521).
+**Source:** [stdlib/foundation/primitives.library.plato, line 551](../../../../../stdlib/foundation/primitives.library.plato#L551).
 
 ```plato
 

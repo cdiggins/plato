@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Inherits: [ICountable](icountable.md).
 
-No type in this tier lists it in `implements`.
+Implemented in this tier by: [SmallMap](../small-map.types/smallmap.md).
 
 ## Used by
 

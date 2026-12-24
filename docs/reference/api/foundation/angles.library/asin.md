@@ -28,15 +28,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 282
+### Line 280
 
-**Source:** [stdlib/foundation/angles.library.plato, line 282](../../../../../stdlib/foundation/angles.library.plato#L282).
+**Source:** [stdlib/foundation/angles.library.plato, line 280](../../../../../stdlib/foundation/angles.library.plato#L280).
 
 ```plato
 
     // The angle whose sine is `self`, in [-pi/2, pi/2]. Precondition: -1 <= self <= 1.
     Asin(self: Number): Angle
-        => new Angle(self.AsinRadians);
+        => Angle(self.AsinRadians);
 ```
 
 See also: [Library guide](../../../library/README.md).

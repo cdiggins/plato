@@ -5,7 +5,7 @@
   "docs/reference/api/foundation/algebra.library/002-abs": "docs/reference/api/foundation/algebra.library/abs",
   "docs/reference/api/foundation/algebra.library/003-double": "docs/reference/api/foundation/algebra.library/double",
   "docs/reference/api/foundation/angles.library/001-turns": "docs/reference/api/foundation/angles.library/turns",
-  "docs/reference/api/foundation/angles.library/002-angle": "docs/reference/api/foundation/angles.library/angle",
+  "docs/reference/api/foundation/angles.library/002-angle": "docs/reference/api/foundation/quantities.types/angle",
   "docs/reference/api/foundation/axes.library/001-vector3d": "docs/reference/api/foundation/axes.library/vector3d",
   "docs/reference/api/foundation/axes.library/002-vector3d": "docs/reference/api/foundation/axes.library/vector3d",
   "docs/reference/api/foundation/axes.types/001-axis3d": "docs/reference/api/foundation/axes.types/axis3d",

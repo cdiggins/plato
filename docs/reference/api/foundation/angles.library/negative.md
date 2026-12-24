@@ -115,15 +115,15 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 252
+### Line 250
 
-**Source:** [stdlib/foundation/angles.library.plato, line 252](../../../../../stdlib/foundation/angles.library.plato#L252).
+**Source:** [stdlib/foundation/angles.library.plato, line 250](../../../../../stdlib/foundation/angles.library.plato#L250).
 
 ```plato
 
     // The additive inverse: the same magnitude, the opposite sense of rotation.
     Negative(n: Angle): Angle
-        => new Angle(-n.Radians);
+        => Angle(-n.Radians);
 ```
 
 See also: [Library guide](../../../library/README.md).

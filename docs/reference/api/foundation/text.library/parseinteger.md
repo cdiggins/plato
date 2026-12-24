@@ -20,9 +20,105 @@ ParseInteger(s: String): IntegerParse
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_BytesParseIntegerAcceptedForms
+
+[stdlib/tests/bytes.laws.plato, line 230](../../../../../stdlib/tests/bytes.laws.plato#L230)
+
+```plato
+// Accepted forms: a sign is optional, leading zeros are digits, negative zero is zero.
+Law_BytesParseIntegerAcceptedForms(): Boolean
+    => ParseInteger("-12".ToBytes).Value == -12 && ParseInteger("-12".ToBytes).Ok
+    && ParseInteger("+7".ToBytes).Value == 7 && ParseInteger("+7".ToBytes).Ok
+    && ParseInteger("007".ToBytes).Value == 7 && ParseInteger("0".ToBytes).Ok
+    && ParseInteger("-0".ToBytes).Value == 0 && ParseInteger("-0".ToBytes).Ok
+    && ParseInteger("2147483647".ToBytes).Value == 2147483647 && ParseInteger("2147483647".ToBytes).Ok
+    && ParseInteger("-2147483647".ToBytes).Value == -2147483647 && ParseInteger("-2147483647".ToBytes).Ok;
+```
+
+### Law_BytesParseIntegerRejectedForms
+
+[stdlib/tests/bytes.laws.plato, line 239](../../../../../stdlib/tests/bytes.laws.plato#L239)
+
+```plato
+// Rejected forms have value 0: no digits, a point, an exponent, a space, a letter.
+Law_BytesParseIntegerRejectedForms(): Boolean
+    => !ParseInteger("".ToBytes).Ok && !ParseInteger("+".ToBytes).Ok && !ParseInteger("-".ToBytes).Ok
+    && !ParseInteger("1.0".ToBytes).Ok && !ParseInteger("1e3".ToBytes).Ok && !ParseInteger(" 1".ToBytes).Ok
+    && !ParseInteger("1 ".ToBytes).Ok && !ParseInteger("--1".ToBytes).Ok && !ParseInteger("1a".ToBytes).Ok
+    && !ParseInteger("99999999999999999999".ToBytes).Ok && !ParseInteger("-99999999999999999999".ToBytes).Ok
+    && ParseInteger("99999999999999999999".ToBytes).Value == 0 && ParseInteger("1.0".ToBytes).Value == 0;
+```
+
+### Law_ParseIntegerReachesTheMinimum
+
+[stdlib/tests/bytes.laws.plato, line 260](../../../../../stdlib/tests/bytes.laws.plato#L260)
+
+```plato
+// The most negative Integer is reachable (the digits accumulate negatively, so no wider type is
+// needed), in whichever profile is at hand.
+Law_ParseIntegerReachesTheMinimum(): Boolean
+    => (Integer.MaxValue == 2147483647 || (ParseInteger("-9223372036854775808".ToBytes).Value == Integer.MinValue
+        && ParseInteger("-9223372036854775808".ToBytes).Ok))
+    && (Integer.MaxValue != 2147483647 || (ParseInteger("-2147483648".ToBytes).Value == Integer.MinValue
+        && ParseInteger("-2147483648".ToBytes).Ok));
+```
+
+### Law_ParseIntegerReadsOnlyItsRange
+
+[stdlib/tests/bytes.laws.plato, line 267](../../../../../stdlib/tests/bytes.laws.plato#L267)
+
+```plato
+// The read stops at the view's range.
+Law_ParseIntegerReadsOnlyItsRange(): Boolean
+    => ParseInteger("xx-123yy".ToBytes.Slice(2, 6)).Value == -123 && ParseInteger("xx-123yy".ToBytes.Slice(2, 6)).Ok
+    && !ParseInteger("xx-123yy".ToBytes.Slice(2, 7)).Ok && ParseInteger("12345".ToBytes.Slice(1, 3)).Value == 23;
+```
+
+### Law_ParseIntegerAgreesWithString
+
+[stdlib/tests/bytes.laws.plato, line 272](../../../../../stdlib/tests/bytes.laws.plato#L272)
+
+```plato
+// The Bytes read agrees with the String read on generated words and on small integers.
+Law_ParseIntegerAgreesWithString(s: String, n: Integer): Boolean
+    => ParseInteger(s.ToBytes).Ok == ParseInteger(s).Ok
+    && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Value == n
+    && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Ok;
+```
+
+### Law_CoreDecimalRoundTrip
+
+[stdlib/tests/decimal-text.laws.plato, line 5](../../../../../stdlib/tests/decimal-text.laws.plato#L5)
+
+```plato
+// The parser accepts the spelling and recovers the exact input.
+Law_CoreDecimalRoundTrip(x: Integer): Boolean
+{
+    var parsed = ParseInteger(x.DecimalText);
+    return parsed.Ok && parsed.Value == x;
+}
+```
+
+### Law_CoreDecimalLimits
+
+[stdlib/tests/decimal-text.laws.plato, line 17](../../../../../stdlib/tests/decimal-text.laws.plato#L17)
+
+```plato
+// The 64-bit endpoints also expose any conversion through floating point.
+Law_CoreDecimalLimits(): Boolean
+{
+    var minText = Integer.MaxValue == 2147483647 ? "-2147483648" : "-9223372036854775808";
+    var maxText = Integer.MaxValue == 2147483647 ? "2147483647" : "9223372036854775807";
+    var lo = ParseInteger(minText);
+    var hi = ParseInteger(maxText);
+    return lo.Ok && lo.Value == Integer.MinValue && lo.Value.DecimalText == minText
+        && hi.Ok && hi.Value == Integer.MaxValue && hi.Value.DecimalText == maxText;
+}
+```
+
 ### Law_ParseIntegerAcceptedForms
 
-[stdlib/tests/text.laws.plato, line 109](../../../../../stdlib/tests/text.laws.plato#L109)
+[stdlib/tests/text.laws.plato, line 118](../../../../../stdlib/tests/text.laws.plato#L118)
 
 ```plato
 // Two-line witness: accepted forms and their values.
@@ -33,7 +129,7 @@ Law_ParseIntegerAcceptedForms(): Boolean
 
 ### Law_ParseIntegerRejectedForms
 
-[stdlib/tests/text.laws.plato, line 114](../../../../../stdlib/tests/text.laws.plato#L114)
+[stdlib/tests/text.laws.plato, line 123](../../../../../stdlib/tests/text.laws.plato#L123)
 
 ```plato
 // Two-line witness: rejected forms and overflow are Ok false with Value 0.
@@ -46,7 +142,7 @@ Law_ParseIntegerRejectedForms(): Boolean
 
 ### Law_ParseIntegerRejectsLetters
 
-[stdlib/tests/text.laws.plato, line 121](../../../../../stdlib/tests/text.laws.plato#L121)
+[stdlib/tests/text.laws.plato, line 130](../../../../../stdlib/tests/text.laws.plato#L130)
 
 ```plato
 // A text of letters, the runner's String, is never an integer.

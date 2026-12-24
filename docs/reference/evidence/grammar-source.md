@@ -64,6 +64,14 @@ The parser sources. The parser accepts forms the type checker rejects. A product
         public Rule NewOperation => Node(Keyword("new") + AdvanceOnFail + TypeExpr.Optional() + FunctionArgs.Optional() +
                                          ArraySizeSpecifier.Optional() + Initializer.Optional());
 
+        // A constructor call that writes its type's arguments: "List<Number>()", "Buffer<Number>(3)".
+        // "Name<" could also start a comparison, so the whole "Name<Types>(" is looked for first and
+        // the name must begin with a capital: "F(a < b, c > (d))" stays two comparisons.
+        // Must precede Identifier in LeafExpression.
+        public Rule GenericConstruction => Node(
+            (UpperCaseLetter + IdentifierChar.ZeroOrMore() + WS + TypeArgList + "(").At()
+            + AdvanceOnFail + TypeExpr + FunctionArgs);
+
         public Rule IsOperation => Node(Keyword("is") + AdvanceOnFail + TypeExpr + Identifier.Optional());
         public Rule AsOperation => Node(Keyword("as") + AdvanceOnFail + TypeExpr + Identifier.Optional());
         public Rule StringInterpolationContent => Node(Braced(Expression) | StringLiteralChar);
@@ -93,6 +101,7 @@ The parser sources. The parser accepts forms the type checker rejects. A product
             | NameOf
             | Default
             | NewOperation
+            | GenericConstruction
             | StringInterpolation
             | MatchExpression
             | Identifier

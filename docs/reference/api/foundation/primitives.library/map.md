@@ -19,6 +19,16 @@ Map(xs: Array2D<$T1>, f: Function1<$T1, $T2>): Array2D<$T2>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ParallelMapIsMap
+
+[stdlib/tests/parallel-map.laws.plato, line 16](../../../../../stdlib/tests/parallel-map.laws.plato#L16)
+
+```plato
+// ParallelMap builds the array Map builds.
+Law_ParallelMapIsMap(xs: Array<Number>): Boolean
+    => xs.ParallelMap(x => x * x).SameNumbers(xs.Map(x => x * x));
+```
+
 ### Law_SortedIndicesIsStable
 
 [stdlib/tests/sorting.laws.plato, line 27](../../../../../stdlib/tests/sorting.laws.plato#L27)
@@ -89,9 +99,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => MapRange(xs.Count, i => f(xs[i]));
 ```
 
-### Line 266
+### Line 296
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 266](../../../../../stdlib/foundation/primitives.library.plato#L266).
+**Source:** [stdlib/foundation/primitives.library.plato, line 296](../../../../../stdlib/foundation/primitives.library.plato#L296).
 
 ```plato
 

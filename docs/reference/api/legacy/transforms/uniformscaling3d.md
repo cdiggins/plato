@@ -30,7 +30,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     UniformScaling3D(x: Number): Scaling3D
-        => new Scaling3D(new Vector3(x));
+        => new Scaling3D(new Vector3(x, x, x));
 ```
 
 See also: [Library guide](../../../library/README.md).

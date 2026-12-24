@@ -17,6 +17,53 @@ Take(self: ISliceable, count: Integer): ISliceable
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_FilterIsTheFlatMapIdiom
+
+[stdlib/tests/array-filter.laws.plato, line 11](../../../../../stdlib/tests/array-filter.laws.plato#L11)
+
+```plato
+// Filter is the FlatMap idiom it stands for, element by element: this is the
+// equivalence the C# writer's lowering of the idiom preserves.
+Law_FilterIsTheFlatMapIdiom(xs: Array<Number>): Boolean
+{
+    var kept = xs.Filter(x => x <= 0.5);
+    var idiom = xs.FlatMap(x => x <= 0.5 ? [x] : [x].Take(0));
+    return kept.SameElements(idiom);
+}
+```
+
+### Law_CoreMapEmpty
+
+[stdlib/tests/small-map.laws.plato, line 15](../../../../../stdlib/tests/small-map.laws.plato#L15)
+
+```plato
+// An empty map can distinguish absence from a stored default.
+Law_CoreMapEmpty(): Boolean
+{
+    var a = SmallMap(SmallSet([0].Take(0)), ["x"].Take(0));
+    var b = a.Put(7, "");
+    var c = b.Remove(7);
+    return !a.ContainsKey(7) && a.ValueAtOr(7, "missing") == "missing"
+        && b.ContainsKey(7) && b.ValueAtOr(7, "missing") == ""
+        && c.Count == 0 && !c.ContainsKey(7);
+}
+```
+
+### Law_CoreSetEmpty
+
+[stdlib/tests/small-set.laws.plato, line 15](../../../../../stdlib/tests/small-set.laws.plato#L15)
+
+```plato
+// Empty sets accept the first element and return to empty after removal.
+Law_CoreSetEmpty(): Boolean
+{
+    var a = SmallSet(["x"].Take(0));
+    var b = a.Add("x").Add("x");
+    return a.Count == 0 && !a.Contains("x") && b.Count == 1
+        && b.Contains("x") && b.Remove("x").Count == 0;
+}
+```
+
 ### Law_CollapsedBoundaryHasNoFaces
 
 [stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)

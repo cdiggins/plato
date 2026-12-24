@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 186
+### Line 184
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 186](../../../../../stdlib/foundation/intrinsics.library.plato#L186).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 184](../../../../../stdlib/foundation/intrinsics.library.plato#L184).
 
 ```plato
 

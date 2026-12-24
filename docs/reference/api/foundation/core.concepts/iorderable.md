@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Inherits: [IEquatable](iequatable.md).
 
-Implemented in this tier by: [Boolean](../primitives/boolean.md), [Character](../primitives/character.md), [String](../primitives/string.md).
+Implemented in this tier by: [Boolean](../primitives/boolean.md), [Character](../primitives/character.md), [String](../primitives/string.md), [Bytes](../primitives/bytes.md).
 
 ## Used by
 

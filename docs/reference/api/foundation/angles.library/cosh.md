@@ -37,7 +37,7 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 211](../../../../../stdlib/foundation/angles.library.plato#L211): The hyperbola analogues of the circular functions, taking the radians
+- [Line 209](../../../../../stdlib/foundation/angles.library.plato#L209): The hyperbola analogues of the circular functions, taking the radians
 
 ## Used by
 
@@ -50,9 +50,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 207
+### Line 205
 
-**Source:** [stdlib/foundation/angles.library.plato, line 207](../../../../../stdlib/foundation/angles.library.plato#L207).
+**Source:** [stdlib/foundation/angles.library.plato, line 205](../../../../../stdlib/foundation/angles.library.plato#L205).
 
 ```plato
 
