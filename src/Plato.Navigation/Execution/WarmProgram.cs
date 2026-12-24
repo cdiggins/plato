@@ -40,7 +40,16 @@ internal sealed class WarmProgram
     private Dictionary<string, string> _fileHashes = new();
     private readonly HashSet<string> _uncheckedFiles = new();
     private readonly Dictionary<string, IReadOnlyList<TypeFinding>> _typeErrorsByFile = new();
+    /// <summary>The generation at which <see cref="_typeErrorsByFile"/> holds what a check of every function
+    /// finds, but for the functions of <see cref="_staleForAll"/>; null when it holds less than that, and the
+    /// next check of everything checks every function.</summary>
     private string? _allCheckedGeneration;
+    /// <summary>The files whose bodies were replaced since their functions were last checked, while
+    /// <see cref="_allCheckedGeneration"/> stands: all a check of everything has left to do.</summary>
+    private readonly HashSet<string> _staleForAll = new();
+    /// <summary>Whether the last check of every function found each error in the file that declares its
+    /// function, so that <see cref="_typeErrorsByFile"/> can be brought up to date one file at a time.</summary>
+    private bool _allPerFile;
     private readonly Dictionary<string, Interpreter.Interpreter> _interpreters = new();
     /// <summary>The C# program per profile name, emitted and compiled from the current generation.</summary>
     private readonly Dictionary<string, CSharpProgram> _compiled = new();
@@ -102,6 +111,15 @@ internal sealed class WarmProgram
             {
                 recompiled = false;
                 bodiesReplaced = update.Bodies;
+                // The errors of the other files stand (KeepTypeErrors says why) when they were current before
+                // this edit and every replaced body is declared in the file that changed.
+                if (_allPerFile && _allCheckedGeneration != null && _allCheckedGeneration == _generation && update.Changed != null)
+                {
+                    _staleForAll.UnionWith(update.Changed);
+                    _allCheckedGeneration = generation;
+                }
+                else
+                    _allCheckedGeneration = null;
                 _generation = generation;
                 NoteChangedFiles(files);
             }
@@ -116,6 +134,7 @@ internal sealed class WarmProgram
         if (recompiled)
         {
             _generation = null;
+            _allCheckedGeneration = null;
             _compilation = null;
             _interpreters.Clear();
             UnloadCompiled();
@@ -215,7 +234,10 @@ internal sealed class WarmProgram
         };
     }
 
-    private readonly record struct BodyUpdate(string? Obstacle, IReadOnlyList<string>? ParseErrors, int Bodies, int Parsed, TimeSpan ParseTime, TimeSpan ReplaceTime);
+    /// <param name="Changed">The files whose bodies were replaced, when every replaced function is declared in
+    /// the file it was replaced from; null when one is not, or nothing was replaced.</param>
+    private readonly record struct BodyUpdate(string? Obstacle, IReadOnlyList<string>? ParseErrors, int Bodies, int Parsed, TimeSpan ParseTime, TimeSpan ReplaceTime,
+        IReadOnlyList<string>? Changed = null);
 
     /// <summary>Brings the kept compilation to the files of this run when they differ from its own only in
     /// function bodies, comments and layout (TKT-1273): the changed files are parsed, each one's declarations
@@ -258,23 +280,27 @@ internal sealed class WarmProgram
         }
 
         var bodies = 0;
+        var inTheirFiles = true;
         foreach (var i in changed)
         {
-            var replaced = _compilation!.ReplaceBodies(_trees[keys[i]].Ast!, trees[i].Ast!);
+            var compilation = _compilation!;
+            var replaced = compilation.ReplaceBodies(_trees[keys[i]].Ast!, trees[i].Ast!);
             if (replaced == null)
             {
                 _compilation = null;
                 _generation = null;
+                _allCheckedGeneration = null;
                 _interpreters.Clear();
-                return new($"{Path.GetFileName(files[i].Path.ToString())}: the new bodies did not resolve", null, 0, parsed, parseTime, replaceTimer.Elapsed);
+                return new($"{Path.GetFileName(files[i].Path.ToString())}: {compilation.ReplaceBodiesObstacle ?? "the new bodies did not resolve"}", null, 0, parsed, parseTime, replaceTimer.Elapsed);
             }
             _trees[keys[i]] = trees[i];
             foreach (var interp in _interpreters.Values)
                 interp.InvalidateBodies(replaced);
             bodies += replaced.Count;
+            inTheirFiles &= replaced.All(f => FileKey(TypeFindings.FileOf(compilation, f)) == keys[i]);
         }
         UnloadCompiled();
-        return new(null, null, bodies, parsed, parseTime, replaceTimer.Elapsed);
+        return new(null, null, bodies, parsed, parseTime, replaceTimer.Elapsed, inTheirFiles ? changed.Select(i => keys[i]).ToList() : null);
     }
 
     /// <summary>The kept compilation and the interpreter of a profile, for a comparison of this program's
@@ -305,16 +331,65 @@ internal sealed class WarmProgram
     }
 
     /// <summary>Type-checks what the scope asks for and is not yet checked; returns how many files
-    /// were checked.</summary>
+    /// were checked. A check of everything checks every function once per compilation; after body-only
+    /// updates of that compilation (TKT-1273) it checks the functions of the files whose bodies were replaced
+    /// and keeps the errors of the others (<see cref="KeepTypeErrors"/>).</summary>
     private int CheckTypes(TypeCheckScope scope)
     {
-        var all = scope == TypeCheckScope.All;
-        if (scope == TypeCheckScope.None || (all ? _allCheckedGeneration == _generation : _uncheckedFiles.Count == 0))
+        if (scope == TypeCheckScope.None)
             return 0;
-        var files = all ? _fileHashes.Keys.ToHashSet() : new HashSet<string>(_uncheckedFiles);
-        var found = TypeFindings.Check(_compilation!, all ? null : f => files.Contains(SourceSnapshot.PathKey(new FilePath(f))))
-            .ToLookup(t => SourceSnapshot.PathKey(new FilePath(t.File)));
-        foreach (var key in files)
+        if (scope == TypeCheckScope.ChangedFiles)
+        {
+            if (_uncheckedFiles.Count == 0)
+                return 0;
+            var changed = new HashSet<string>(_uncheckedFiles);
+            if (KeepTypeErrors(changed))
+                _staleForAll.ExceptWith(changed);
+            else
+                _allCheckedGeneration = null;
+            _uncheckedFiles.Clear();
+            return changed.Count;
+        }
+        if (_allCheckedGeneration != null && _allCheckedGeneration == _generation)
+        {
+            if (_staleForAll.Count == 0)
+                return 0;
+            var stale = new HashSet<string>(_staleForAll);
+            if (_allPerFile && KeepTypeErrors(stale))
+            {
+                _staleForAll.Clear();
+                _uncheckedFiles.ExceptWith(stale);
+                return stale.Count;
+            }
+        }
+        // Every function. When an error lies outside the file that declares its function, the table by file
+        // cannot be brought up to date file by file, and the check after any edit is this one again.
+        _allPerFile = KeepTypeErrors(null);
+        _allCheckedGeneration = _generation;
+        _staleForAll.Clear();
+        _uncheckedFiles.Clear();
+        return _fileHashes.Count;
+    }
+
+    /// <summary>Checks the functions declared in <paramref name="files"/> (every function when null) and
+    /// replaces those files' entries of <see cref="_typeErrorsByFile"/> by the errors that lie in them.
+    /// Returns whether every error found lies in the file that declares its function: only then do the
+    /// entries of the checked files hold exactly the errors of their own functions.
+    ///
+    /// Why the entries of the files not checked stay what a check of every function would find, across a
+    /// body-only update: a function's check (TypeChecker.Check) reads its own normalized body, the declared
+    /// parameter and return types, constraints and bounds of the functions it may call, and the program's
+    /// types and their relations. A body-only update changes none of those for a function whose own body it
+    /// did not replace (Compilation.BodyOnlyObstacle compares every declaration outside its bodies; a return
+    /// type is always declared, never inferred from a body), the symbols and syntax nodes an error is located
+    /// by are those of its own file, and the numbers its eta-expanded lambdas print are kept
+    /// (Compilation.ReplaceBodies refuses an edit that would renumber them).</summary>
+    private bool KeepTypeErrors(HashSet<string>? files)
+    {
+        var results = TypeFindings.CheckEach(_compilation!, files == null ? null : f => files.Contains(FileKey(f)));
+        var local = results.All(r => r.Findings.All(t => r.File != "" && t.File != "" && FileKey(t.File) == FileKey(r.File)));
+        var found = results.SelectMany(r => r.Findings).ToLookup(t => FileKey(t.File));
+        foreach (var key in files ?? _fileHashes.Keys.ToHashSet())
         {
             var list = found[key].ToList();
             if (list.Count > 0)
@@ -322,11 +397,11 @@ internal sealed class WarmProgram
             else
                 _typeErrorsByFile.Remove(key);
         }
-        _uncheckedFiles.Clear();
-        if (all)
-            _allCheckedGeneration = _generation;
-        return files.Count;
+        return local;
     }
+
+    private static string FileKey(string path)
+        => SourceSnapshot.PathKey(new FilePath(path));
 
     /// <summary>One hash over the ordered paths and contents; equal hashes mean the same program.</summary>
     private static string Generation(IReadOnlyList<SourceFile> files)
