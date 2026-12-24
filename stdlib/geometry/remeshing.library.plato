@@ -23,8 +23,7 @@
 //  - Quadric decimation
 //  - Isotropic remeshing
 //
-// COST. Nothing in this vocabulary has a keyed container (see LINT013 on `IMap`),
-// so an edge table is recovered by scanning corners against corners: building
+// COST. The edge table is recovered by scanning corners against corners: building
 // `TriangleMeshTopology` is quadratic in the corner count, and that build is the
 // price of admission for every pass below. Treat a few thousand triangles as the
 // working range and read the per-function notes before sizing an input.
@@ -247,18 +246,6 @@ library Remeshing
         return (targets, kept);
     }
 
-    // One pointer-jumping pass: every vertex takes its representative's
-    // representative (https://en.wikipedia.org/wiki/Pointer_jumping).
-    JumpedRepresentatives(representatives: Array<VertexIndex>): Array<VertexIndex>
-        => representatives.Map(v => representatives[v.Value]);
-
-    // Representative chains resolved to their fixed points, which is what makes an
-    // arbitrary "vertex i merges into vertex j" table usable by `CompactMerge`.
-    // Each pass at least halves the longest remaining chain, so thirty-two passes
-    // settle any chain a four-billion-vertex mesh could hold.
-    ResolvedRepresentatives(representatives: Array<VertexIndex>): Array<VertexIndex>
-        => Repeat(32, 0).Reduce(representatives, (reps, pass) => JumpedRepresentatives(reps));
-
     // A face's corners carried through a remap. A corner whose vertex was dropped
     // becomes the "none" index, which `IsDegenerateFace` then rejects.
     RemappedFace(remap: VertexRemap, face: TriangleFace): TriangleFace
@@ -294,27 +281,53 @@ library Remeshing
     //
     // Turning triangle soup into a mesh with shared vertices: the pass marching
     // cubes, CSG and STL import all want and nothing in the tree provided.
-    // Two vertices merge when they are within `tolerance` of each other; the
-    // survivor is the lowest-numbered member of the group and keeps its own
+    // Two vertices merge when they are within `tolerance` of each other, or are
+    // linked by a chain of such pairs; the survivor is the lowest-numbered member of the group and keeps its own
     // position, so welding never moves geometry.
     //
     // Cost: quadratic in the vertex count.
 
-    // The lowest-numbered vertex within `tolerance` of vertex i. Scans downwards
-    // so the last match kept is the smallest, the same trick
-    // `FirstCornerOfVertex` (`meshes-polygon.library.plato`) uses.
-    WeldRepresentative(positions: Array<Point3D>, i: Integer, tolerance: Number): VertexIndex
-        => VertexIndex((i + 1).MapRange(j => i - j)
-            .Reduce(i, (found, j) => positions[j].Distance(positions[i]) <= tolerance ? j : found));
-
-    // The remap that merges every group of vertices within `tolerance`. The raw
-    // representatives can chain (a is within tolerance of b, b of c, but not a of
-    // c), so they are resolved to fixed points before compaction.
-    WeldRemap(positions: Array<Point3D>, tolerance: Number): VertexRemap
+    // The root of vertex i in a table where every entry points to a lower vertex
+    // of its group, or to itself.
+    GroupRoot(parents: Buffer<Integer>, i: Integer): Integer
     {
-        var raw = positions.Count.MapRange(i => WeldRepresentative(positions, i, tolerance));
-        return CompactMerge(ResolvedRepresentatives(raw), i => positions[i]);
+        var root = i;
+        while (parents.At(root) != root)
+        {
+            root = parents.At(root);
+        }
+        return root;
     }
+
+    // The lowest-numbered vertex of every vertex's group, where two vertices within
+    // `tolerance` are in one group: union-find over all close pairs, so a chain of
+    // close vertices is one group whatever their numbering.
+    WeldRepresentatives(positions: Array<Point3D>, tolerance: Number): Array<VertexIndex>
+    {
+        var parents = Buffer<Integer>(positions.Count);
+        var i = 0;
+        while (i < positions.Count)
+        {
+            parents = parents.Set(i, i);
+            var j = 0;
+            while (j < i)
+            {
+                if (positions[j].Distance(positions[i]) <= tolerance)
+                {
+                    var a = GroupRoot(parents, i);
+                    var b = GroupRoot(parents, j);
+                    parents = parents.Set(a.Max(b), a.Min(b));
+                }
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return positions.Count.MapRange(v => VertexIndex(GroupRoot(parents, v)));
+    }
+
+    // The remap that merges every group of vertices within `tolerance`.
+    WeldRemap(positions: Array<Point3D>, tolerance: Number): VertexRemap
+        => CompactMerge(WeldRepresentatives(positions, tolerance), i => positions[i]);
 
     // The mesh with coincident vertices merged and the faces that became
     // degenerate dropped.
@@ -539,6 +552,12 @@ library Remeshing
     CollapseRepresentatives(state: Array<Integer>): Array<VertexIndex>
         => state.Count.MapRange(v => VertexIndex(state[v] < 0 ? v : state[v]));
 
+    // True when contracting an edge keeps the surface a manifold.
+    IsContractible(self: TriangleMesh3D, topology: TriangleMeshTopology, neighbors: Array<Array<VertexIndex>>,
+                   boundary: Array<Boolean>, e: Integer): Boolean
+        => SatisfiesLinkCondition(topology, neighbors, e)
+            && !self.ContractionPinches(topology, boundary, e);
+
     // Every masked edge collapsed at once, subject to the link condition and the
     // adjacent-endpoint rule. `placement` gives the surviving position of each
     // collapsed edge, taking the edge number — the midpoint for a plain collapse,
@@ -549,17 +568,16 @@ library Remeshing
         var neighbors = self.VertexNeighborTable(topology);
         var boundary = self.BoundaryVertexFlags(topology);
         var legal = topology.EdgeCount.MapRange(e =>
-            collapseMask[e]
-                && SatisfiesLinkCondition(topology, neighbors, e)
-                && !self.ContractionPinches(topology, boundary, e));
+            collapseMask[e] && self.IsContractible(topology, neighbors, boundary, e));
         var state = CollapseClaims(topology.UndirectedEdges, neighbors, legal, self.Positions.Count);
         var moved = CollapsedPositions(self.Positions, topology.UndirectedEdges, state, placement);
         return self.ApplyRemap(CompactMerge(CollapseRepresentatives(state), i => moved[i]));
     }
 
     // True when collapsing an edge would drag a boundary vertex into the interior
-    // or an interior vertex onto the boundary. Refusing those is what keeps an open
-    // border where the author put it.
+    // or an interior vertex onto the boundary. Refusing those keeps the border on
+    // the border. An edge along the border is allowed, so a corner of the border
+    // can be cut.
     CrossesBoundary(boundary: Array<Boolean>, pair: VertexPair): Boolean
         => boundary[pair.A.Value] != boundary[pair.B.Value];
 
@@ -610,19 +628,35 @@ library Remeshing
             (pair.A.Value == a.Value).And(pair.B.Value == b.Value)
                 .Or((pair.A.Value == b.Value).And(pair.B.Value == a.Value)));
 
-    // The claim entry of a vertex, reading the "none" index as unclaimed. `And` is
-    // an ordinary function and does not short-circuit, so a boundary edge's absent
-    // far apex has to be kept off the subscript rather than guarded ahead of it.
+    // The claim entry of a vertex, reading the "none" index as unclaimed, which
+    // keeps a boundary edge's absent far apex off the subscript.
     ClaimAt(claims: Array<Integer>, vertex: VertexIndex): Integer
         => vertex.IsNone ? -1 : claims[vertex.Value];
 
-    // True when an edge could be flipped at all: interior, and its two apexes are
-    // not already joined.
+    // True when an edge could be flipped at all: interior, its two apexes not
+    // already joined, and neither new triangle facing against the old pair.
     IsFlipCandidate(self: TriangleMesh3D, topology: TriangleMeshTopology, e: Integer): Boolean
     {
         var near = self.EdgeApex(topology, UndirectedEdgeIndex(e));
         var far = self.EdgeFarApex(topology, UndirectedEdgeIndex(e));
-        return far.IsPresent.And(AreAdjacent(topology.UndirectedEdges, near, far).Not);
+        return far.IsPresent && !AreAdjacent(topology.UndirectedEdges, near, far)
+            && self.FlipKeepsOrientation(topology, e);
+    }
+
+    // True when both triangles a flip would draw face the same side as the two it
+    // replaces, taken together. A diagonal that leaves a non-convex quadrilateral
+    // turns one of them over. Precondition: the edge is interior.
+    FlipKeepsOrientation(self: TriangleMesh3D, topology: TriangleMeshTopology, e: Integer): Boolean
+    {
+        var corner = topology.EdgeCorners[e];
+        var twin = topology.CornerTwins[corner.Value];
+        var u = self.CornerPosition(corner);
+        var v = self.CornerPosition(twin);
+        var w = self.CornerPosition(PreviousCorner(corner));
+        var x = self.CornerPosition(PreviousCorner(twin));
+        var before = u.Between(v).Cross(u.Between(w)) + v.Between(u).Cross(v.Between(x));
+        return w.Between(u).Cross(w.Between(x)).Dot(before) > 0.0
+            && w.Between(x).Cross(w.Between(v)).Dot(before) > 0.0;
     }
 
     // The claim table after accepting every masked, flippable edge whose four
@@ -722,9 +756,8 @@ library Remeshing
         => (valence - 6).Abs;
 
     // The valence of a vertex, reading the "none" index as the regular six. A
-    // boundary edge has no far apex, and the caller rejects such an edge anyway —
-    // this only keeps the arithmetic below off a -1 subscript, because `And` is an
-    // ordinary function and therefore does not short-circuit.
+    // boundary edge has no far apex, and the caller rejects such an edge anyway;
+    // this keeps the arithmetic below off a -1 subscript.
     ValenceOrRegular(valences: Array<Integer>, vertex: VertexIndex): Integer
         => vertex.IsNone ? 6 : valences[vertex.Value];
 
@@ -742,13 +775,13 @@ library Remeshing
         var b = valences[pair.B.Value];
         var w = ValenceOrRegular(valences, near);
         var x = ValenceOrRegular(valences, far);
-        var touchesBoundary = boundary[pair.A.Value].Or(boundary[pair.B.Value])
-            .Or(far.IsNone).Or(boundary[near.Value]);
+        var touchesBoundary = boundary[pair.A.Value] || boundary[pair.B.Value]
+            || far.IsNone || boundary[near.Value] || boundary[far.Value];
         var before = ValenceDeviation(a) + ValenceDeviation(b)
             + ValenceDeviation(w) + ValenceDeviation(x);
         var after = ValenceDeviation(a - 1) + ValenceDeviation(b - 1)
             + ValenceDeviation(w + 1) + ValenceDeviation(x + 1);
-        return touchesBoundary.Not.And(after < before);
+        return !touchesBoundary && after < before;
     }
 
     // Every interior edge whose flip brings the triangulation closer to valence
@@ -810,8 +843,8 @@ library Remeshing
     }
 
     // The sum of the positions of the boundary neighbours of a boundary vertex, as
-    // a vector. There are exactly two on a well-formed border, so the Loop and
-    // Catmull-Clark crease rules read it directly.
+    // a vector. There are exactly two on a well-formed border, so the Loop border
+    // rule reads it directly.
     BoundaryNeighborSum(self: TriangleMesh3D, topology: TriangleMeshTopology, boundary: Array<Boolean>, v: Integer): Vector3D
         => topology.EdgeCount.MapRange(e => e).Reduce(Vector3D(0.0, 0.0, 0.0), (acc, e) =>
             topology.IsBoundaryEdge(UndirectedEdgeIndex(e)).And(PairTouches(topology.UndirectedEdges[e], v))
@@ -1455,21 +1488,25 @@ library Remeshing
             (costs[j] < costs[i]).Or((costs[j] == costs[i]).And(j < i)) ? 1 : 0)
             .Reduce(0, (acc, hit) => acc + hit);
 
-    // One decimation pass: rank every edge by quadric error and collapse the
-    // `budget` cheapest of them that pass the collapse rules and do not cross the
-    // boundary. Materially fewer than `budget` collapses land, because no two may
-    // have adjacent endpoints; that is what makes several passes the normal way to
-    // use this.
+    // One decimation pass: rank by quadric error the edges that may be collapsed
+    // -- contractible and not crossing the boundary -- and collapse the `budget`
+    // cheapest of them. The others rank last, so that a cheap edge which can never
+    // be collapsed does not use up the budget pass after pass. Materially fewer
+    // than `budget` collapses land, because no two may have adjacent endpoints;
+    // that is what makes several passes the normal way to use this.
     DecimationPass(self: TriangleMesh3D, budget: Integer): TriangleMesh3D
     {
         var topology = self.TopologyOf;
         var quadrics = self.VertexQuadrics;
         var boundary = self.BoundaryVertexFlags(topology);
-        var costs = topology.EdgeCount.MapRange(e => self.EdgeCollapseCost(topology, quadrics, e));
+        var neighbors = self.VertexNeighborTable(topology);
+        var legal = topology.EdgeCount.MapRange(e =>
+            !CrossesBoundary(boundary, topology.UndirectedEdges[e])
+                && self.IsContractible(topology, neighbors, boundary, e));
+        var costs = topology.EdgeCount.MapRange(e =>
+            legal[e] ? self.EdgeCollapseCost(topology, quadrics, e) : Number.MaxValue);
         return self.CollapseEdges(topology,
-            topology.EdgeCount.MapRange(e =>
-                (CostRank(costs, e) < budget)
-                    .And(CrossesBoundary(boundary, topology.UndirectedEdges[e]).Not)),
+            topology.EdgeCount.MapRange(e => legal[e] && CostRank(costs, e) < budget),
             e => self.EdgeCollapseTarget(topology, quadrics, e));
     }
 
@@ -1486,8 +1523,9 @@ library Remeshing
 
     // Decimation under an error bound: every edge whose quadric error is at or
     // below `maxError` is a candidate, and passes run until the budget is spent.
-    // The bound is in squared distance units, because a quadric accumulates
-    // SQUARED distances.
+    // The bound is in area times squared distance, length to the fourth power,
+    // because each squared distance in a quadric is weighted by a triangle's area:
+    // the same mesh ten times larger needs a bound ten thousand times larger.
     DecimatedToError(self: TriangleMesh3D, maxError: Number, passes: Integer): TriangleMesh3D
         => Repeat(passes, 0).Reduce(self, (mesh, pass) => mesh.DecimationErrorPass(maxError));
 
@@ -1510,9 +1548,9 @@ library Remeshing
     // The Botsch-Kobbelt loop (https://doi.org/10.1145/1057432.1057457): given one
     // target edge length, repeatedly split what is too long, collapse what is too
     // short, flip toward valence six, and relax tangentially. The 4/3 and 4/5
-    // factors are theirs — splitting above 4/3 L and collapsing below 4/5 L is what
-    // keeps the two operations from undoing each other, since a split edge lands at
-    // 2/3 L and a collapse cannot then immediately re-shorten it.
+    // factors are theirs. Unlike the published loop, this collapse does not refuse
+    // to make an edge longer than 4/3 L, and the halves of an edge only just over
+    // 4/3 L are under 4/5 L, so one pass can split an edge and collapse a half.
     //
     // Every one of the four steps rebuilds the connectivity it needs, so a pass
     // costs four topology builds. That is the price of writing the loop as a
@@ -1529,8 +1567,9 @@ library Remeshing
     // A mesh remeshed toward uniform edges of the given length. One pass halves an
     // over-long edge and takes one non-adjacent round of short edges out, so a mesh
     // far from the target needs several: five iterations to refine, ten or more to
-    // coarsen (collapses conflict where splits do not). The boundary is preserved
-    // throughout.
+    // coarsen (collapses conflict where splits do not). No vertex moves between
+    // the border and the interior, but collapsing a border edge to its midpoint
+    // cuts off a corner of the border.
     IsotropicRemeshed(self: TriangleMesh3D, targetEdgeLength: Number, iterations: Integer): TriangleMesh3D
         => Repeat(iterations, 0).Reduce(self, (mesh, pass) => mesh.IsotropicRemeshPass(targetEdgeLength));
 

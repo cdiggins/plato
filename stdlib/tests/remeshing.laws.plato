@@ -161,4 +161,61 @@ library RemeshingLaws
             [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]).ToTriangleMesh;
         return solid.CollapseEdge(UndirectedEdgeIndex((k % 6).Abs)).Faces.Count == 4;
     }
+
+    //==
+    // Welding, flips, valence and decimation.
+
+    // Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+    // their numbering.
+    Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+    {
+        var mesh = TriangleMesh3D(
+            3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+            [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+        var swapped = TriangleMesh3D(
+            [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+        return mesh.Welded(1.0).Positions.Count == 1
+            && swapped.Welded(1.0).Positions.Count == 1
+            && mesh.Welded(0.5).Positions.Count == 3;
+    }
+
+    // Two triangles on the edge from (0,0) to (1,0), with apexes at (x, 1) and
+    // (x, -1): the flipped diagonal stays inside the quadrilateral only for x
+    // between 0 and 1, and elsewhere the flip is refused.
+    Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
+    {
+        var x = (k % 9).ToNumber * 0.5;
+        var mesh = TriangleMesh3D(
+            [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(x, 1.0, 0.0), Point3D(x, -1.0, 0.0)],
+            [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+             TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+        var flipped = mesh.FlipEdge(UndirectedEdgeIndex(0));
+        return flipped.Faces.All(f => (flipped.Positions[f.B.Value] - flipped.Positions[f.A.Value])
+                .Cross(flipped.Positions[f.C.Value] - flipped.Positions[f.A.Value]).Z > 0.0)
+            && (x != 0.5 || flipped.Faces.All(f => f.HasVertex(VertexIndex(2)) && f.HasVertex(VertexIndex(3))));
+    }
+
+    // Either apex on the border leaves the edge alone.
+    Law_ValenceFlipsLeaveBorderApexesAlone(apex: Integer): Boolean
+    {
+        var mesh = TriangleMesh3D(
+            [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.5, 1.0, 0.0), Point3D(0.5, -1.0, 0.0)],
+            [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+             TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+        var valences = [8, 8, 4, 4];
+        var onBorder = 2 + (apex % 2).Abs;
+        return mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => false), 0)
+            && !mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => v == onBorder), 0);
+    }
+
+    // The cheapest edge of this flat grid runs from the border to the interior, so
+    // it may not be collapsed; the pass takes the next one instead.
+    Law_DecimationSpendsItsBudgetOnLegalEdges(k: Integer): Boolean
+    {
+        var grid = MeshGrid(4, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0));
+        var turned = TriangleMesh3D(grid.Positions, grid.Faces.Count.MapRange(f => f == 0
+            ? TriangleFace(grid.Faces[0].B, grid.Faces[0].C, grid.Faces[0].A)
+            : grid.Faces[f]));
+        return turned.Decimated(16, 1).Faces.Count < 18;
+    }
 }

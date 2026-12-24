@@ -128,7 +128,7 @@ library Meshes
     // outside [0, 3) reads the corner array, which refuses it, so an
     // off-by-one is an error instead of a silent read of C.
     At(self: TriangleFace, index: Integer): VertexIndex
-        => index == 0 ? self.A : (index == 1 ? self.B : (index == 2 ? self.C : self.Vertices[index]));
+        => index == 0 ? self.A : index == 1 ? self.B : index == 2 ? self.C : self.Vertices[index];
 
     // The three corner vertex indices in winding order.
     Vertices(self: TriangleFace): Array<VertexIndex>
@@ -145,7 +145,7 @@ library Meshes
     // outside [0, 4) reads the corner array, which refuses it, so an
     // off-by-one is an error instead of a silent read of D.
     At(self: QuadFace, index: Integer): VertexIndex
-        => index == 0 ? self.A : (index == 1 ? self.B : (index == 2 ? self.C : (index == 3 ? self.D : self.Vertices[index])));
+        => index == 0 ? self.A : index == 1 ? self.B : index == 2 ? self.C : index == 3 ? self.D : self.Vertices[index];
 
     // The four corner vertex indices in winding order.
     Vertices(self: QuadFace): Array<VertexIndex>
@@ -417,7 +417,7 @@ library Meshes
     // One point of a field's graph: the sample position carrying the field's value
     // there as its elevation.
     GraphPoint(self: IScalarField2D, xy: Point2D): Point3D
-        => Point3D(xy.X, xy.Y, self.Eval(xy));
+        => (xy.X, xy.Y, self.Eval(xy));
 
     // The nCols x nRows grid of graph points over `domain`, row-major: X varies
     // along a row, Y down the rows, Z is the field value there.
@@ -755,7 +755,7 @@ library Meshes
     // True for a non-empty mesh that carries vertices but no faces: a point set
     // or wireframe. An empty mesh is neither, so it returns false.
     IsPointsOrWireframe(self: IMeshElementCounts): Boolean
-        => self.IsEmpty.Not.And(self.HasFaces.Not);
+        => !self.IsEmpty && !self.HasFaces;
 
     //==
     // IMeshIncidence — which elements touch which
@@ -788,7 +788,7 @@ library Meshes
     OtherEndOfUndirectedEdge(self: IMeshIncidence, edge: UndirectedEdgeIndex, vertex: VertexIndex): VertexIndex
     {
         var endpoints = self.VerticesOfUndirectedEdge(edge);
-        return endpoints.A.Equals(vertex) ? endpoints.B : endpoints.A;
+        return endpoints.A == vertex ? endpoints.B : endpoints.A;
     }
 
     // The vertices one edge away from a vertex, in the order its incident edges
@@ -905,18 +905,16 @@ library Meshes
     // tetrahedra and appears twice; a boundary face appears once.
     //
     // The multiplicity test is a scan of every candidate face against every
-    // other, so extraction is quadratic in the cell count. A hash-grouped pass
-    // would be linear, but grouping needs a keyed container this vocabulary does
-    // not have (see LINT013 on IMap). Correct and slow beats fast and absent;
-    // the worklist entry is plato-321.
+    // other, so extraction is quadratic in the cell count. Sorting the faces by
+    // their corners would group them; correct and slow beats fast and absent.
 
     // The k-th face of a tetrahedron (k in 0..3), wound so its normal points OUT
     // of a positively oriented cell.
     TetrahedronFace(cell: TetrahedronCell, k: Integer): TriangleFace
         => k == 0 ? (cell.A, cell.C, cell.B)
-         : (k == 1 ? (cell.A, cell.B, cell.D)
-         : (k == 2 ? (cell.B, cell.C, cell.D)
-                   : (cell.C, cell.A, cell.D)));
+         : k == 1 ? (cell.A, cell.B, cell.D)
+         : k == 2 ? (cell.B, cell.C, cell.D)
+         : (cell.C, cell.A, cell.D);
 
     // A face's orientation-free identity: its three corner indices in ascending
     // order, so the two windings of a shared interior face match.
