@@ -16,7 +16,7 @@ library CookbookNewtonRoot {
         => steps.MapRange(i => i).Reduce(start, (x, i) => x - p.Eval(x) / p.Derivative(x));
 
     // x^3 - 2x - 5, the cubic Newton used as his own example.
-    Example(): CubicPolynomial => new CubicPolynomial(1.0, 0.0, -2.0, -5.0);
+    Example(): CubicPolynomial => CubicPolynomial(1.0, 0.0, -2.0, -5.0);
 
     Law_ReferenceNewtonValue(): Boolean
         => Example().Eval(2.0).AlmostEqual(-1.0, 1e-12);

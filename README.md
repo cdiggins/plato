@@ -63,7 +63,7 @@ rotation and a translation to a collection of points.
 
 ```plato
 Move(points: Array<Point2D>): Array<Point2D> {
-    var pose = new Pose2D(new Point2D(10.0, 5.0), new Rotation2D(90.0.Degrees));
+    var pose = Pose2D(Point2D(10.0, 5.0), Rotation2D(90.0.Degrees));
     var map = pose.AffineTransform2D;
     return points.Map(p => p.Transform(map));
 }

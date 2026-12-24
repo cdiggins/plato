@@ -9,7 +9,7 @@ library CookbookFitLine {
         var syy = ys.Map(y => (y - meanY).Square).SumOf;
         var sxy = xs.Count.MapRange(i => (xs[i] - meanX) * (ys[i] - meanY)).SumOf;
         var slope = sxy / sxx;
-        return new LinearFit(slope, meanY - slope * meanX, sxy * sxy / (sxx * syy));
+        return LinearFit(slope, meanY - slope * meanX, sxy * sxy / (sxx * syy));
     }
 
     Measurements(): Array<Number> => [1.1, 2.9, 5.2, 6.8, 9.0];

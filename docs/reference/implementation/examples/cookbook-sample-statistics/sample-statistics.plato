@@ -7,7 +7,7 @@ library CookbookSampleStatistics {
         var variance = xs.Map(x => (x - mean).Square).SumOf / (n - 1.0);
         var low = xs.Reduce(xs[0], (a, x) => a.Lesser(x));
         var high = xs.Reduce(xs[0], (a, x) => a.Greater(x));
-        return new SummaryStatistics(xs.Count, xs.SumOf, mean, variance, variance.Sqrt, low, high, 0.0, 0.0);
+        return SummaryStatistics(xs.Count, xs.SumOf, mean, variance, variance.Sqrt, low, high, 0.0, 0.0);
     }
 
     Sample(): Array<Number> => [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0];

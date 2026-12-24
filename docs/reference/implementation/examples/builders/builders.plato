@@ -1,7 +1,7 @@
 // Compile with stdlib/foundation, without the minimal example prelude.
 library ReferenceBuilders {
     ReferenceRange(n: Integer): Array<Integer> {
-        var xs = new List<Integer>();
+        var xs = List<Integer>();
         var i = 0;
         while (i < n) {
             xs = xs.Add(i);
