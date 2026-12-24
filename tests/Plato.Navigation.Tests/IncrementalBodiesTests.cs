@@ -111,8 +111,9 @@ public class IncrementalBodiesTests
         throw new DirectoryNotFoundException("no stdlib/foundation above " + source);
     }
 
+    // With "\n" line ends whatever this source file was checked out with: the edits below name them.
     private void Write(string file, string text)
-        => File.WriteAllText(Path.Combine(_lib, file), text);
+        => File.WriteAllText(Path.Combine(_lib, file), text.Replace("\r\n", "\n"));
 
     private void Replace(string file, string old, string with)
     {
