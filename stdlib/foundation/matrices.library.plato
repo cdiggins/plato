@@ -241,12 +241,6 @@ library Matrices
     ElementAt(self: MatrixN, row: Integer, column: Integer): Number
         => self.Components[row * self.NumColumns + column];
 
-    // Spelled as explicit constructions rather than as bare tuples: a MatrixN
-    // result that is still a tuple when the next expression reads a field off it
-    // renders as a call on the field name (CS1955) once the shipping recipe turns
-    // field reads into methods. Naming the type gives the field read something
-    // to bind to.
-
     // Element-wise sum, in the shape of `a`.
     Add(a: MatrixN, b: MatrixN): MatrixN
         => (a.NumRows, a.NumColumns, a.Components.Zip(b.Components, (x, y) => x + y));

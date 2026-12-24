@@ -574,7 +574,7 @@ library MatricesOps
     //==
     // # Matrix4x4 construction — projections
     //
-    // All of these map the view volume onto the [-1, 1] x [-1, 1] x [0, -1]
+    // All of these map the view volume onto the [-1, 1] x [-1, 1] x [0, 1]
     // clip box of the System.Numerics / DirectX convention. The C# originals
     // throw for degenerate arguments; here the preconditions are UNCHECKED (see
     // the file header). https://en.wikipedia.org/wiki/3D_projection
@@ -643,8 +643,10 @@ library MatricesOps
     // Placements that keep a flat object turned toward the camera.
 
     // The spherical billboard at `objectPosition`: the object's +Z is turned to
-    // face the camera outright. When the camera sits on the object (within 1e-4
-    // squared units) the camera's own forward direction is used instead.
+    // point from the camera to the object, as System.Numerics does. When the camera
+    // sits on the object (within 1e-4 squared units) the reverse of the camera's
+    // forward direction is used, which points the other way for a camera that
+    // looks at the object.
     CreateBillboard(_: Matrix4x4, objectPosition: Point3D, cameraPosition: Point3D, cameraUpVector: Vector3D, cameraForwardVector: Vector3D): Matrix4x4 {
         var eps = 0.0001;
         var toObject = cameraPosition.Between(objectPosition);
@@ -658,10 +660,11 @@ library MatricesOps
     }
 
     // The cylindrical billboard at `objectPosition`: the object turns toward the
-    // camera about `rotateAxis` only, so the axis is preserved exactly. When the
-    // facing direction is within a tenth of a degree of the axis the turn is
-    // undefined, and the object's own forward — or, failing that, a fixed world
-    // axis — is substituted.
+    // camera about `rotateAxis` only, so the axis is preserved exactly. Within
+    // about 3.4 degrees of the axis (a cosine beyond 1 minus a tenth of a degree
+    // in radians, the System.Numerics threshold) the turn is treated as undefined,
+    // and the object's own forward, or failing that a fixed world axis, is
+    // substituted.
     CreateConstrainedBillboard(_: Matrix4x4, objectPosition: Point3D, cameraPosition: Point3D, rotateAxis: Vector3D, cameraForwardVector: Vector3D, objectForwardVector: Vector3D): Matrix4x4 {
         var eps = 0.0001;
         // The cosine beyond which two unit vectors count as parallel.
