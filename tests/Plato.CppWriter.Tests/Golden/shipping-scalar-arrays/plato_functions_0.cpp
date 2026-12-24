@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return make_string_n("SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return make_string_n("InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2540,6 +2558,36 @@ bool IsComplete(WeightedGraph self) { return (EdgeCount(self) == MaxPossibleEdge
 double AverageDegree(WeightedGraph self) { return (ToNumber(DegreeSum(self)) / ToNumber(self.VertexCount)); }
 
 double EdgeDensity(WeightedGraph self) { return (ToNumber(EdgeCount(self)) / ToNumber(MaxPossibleEdges(self))); }
+
+bool LessThan(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(SpellingIndex a, SpellingIndex b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(SpellingIndex a, SpellingIndex b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(SpellingIndex self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(SpellingIndex self) { return (0 <= self.Value); }
+
+int32_t Hash(SpellingIndex self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b) { return (a.Value <= b.Value); }
+
+Bytes Spelling(InternedBytes table, SpellingIndex id) { return At(table.Spellings, id.Value); }
 
 NumberInterval UnitInterval(NumberInterval _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4955,53 +5003,5 @@ Point2D Transform(Point2D p, Rotor2D r) { return ToPoint(Transform(Vector2D{ p.X
 Point2D Transform(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
 
 Point2D MidPoint(Point2D a, Point2D b) { return Lerp(a, b, 0.5); }
-
-Point2D LerpClamped(Point2D a, Point2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Point2D SmoothLerp(Point2D a, Point2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<Point2D> LinearSpace(Point2D a, Point2D b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Point2D* _a1 = plato::arena_alloc<Point2D>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Array<Point2D> LinearSpaceExclusive(Point2D a, Point2D b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Point2D* _a1 = plato::arena_alloc<Point2D>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Point2D Add(Point2D x, Vector2D delta) { return FromOffset(x, Add(Offset(x), delta)); }
-
-Vector2D Between(Point2D a, Point2D b) { return Subtract(Offset(b), Offset(a)); }
-
-Point2D Origin(Point2D x) { return FromOffset(x, Vector2D{ 0.0, 0.0 }); }
-
-Point2D Subtract(Point2D x, Vector2D delta) { return Add(x, Negative(delta)); }
-
-Vector2D Subtract(Point2D a, Point2D b) { return Between(b, a); }
-
-Point2D Lerp(Point2D a, Point2D b, double t) { return Add(a, Multiply(Between(a, b), t)); }
-
-bool IsNear(Point2D a, Point2D b, double tolerance) { return (Distance(a, b) <= tolerance); }
-
-bool IsNearerThan(Point2D reference, Point2D candidate, Point2D other) { return (Distance(reference, candidate) < Distance(reference, other)); }
 
 } // namespace plato

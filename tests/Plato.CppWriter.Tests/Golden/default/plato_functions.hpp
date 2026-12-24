@@ -145,6 +145,15 @@ GraphLayout Layered(GraphLayout _);
 GraphLayout Grid(GraphLayout _);
 GraphLayout Radial(GraphLayout _);
 GraphLayout Spectral(GraphLayout _);
+bool Equals(const SpellingIndex& a, const SpellingIndex& b);
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b);
+String TypeName(const SpellingIndex& _);
+int32_t Value(const SpellingIndex& x);
+int32_t GetHashCode(const SpellingIndex& a);
+bool Equals(const InternedBytes& a, const InternedBytes& b);
+bool NotEquals(const InternedBytes& a, const InternedBytes& b);
+String TypeName(const InternedBytes& _);
+int32_t GetHashCode(const InternedBytes& a);
 bool Equals(const NumberInterval& a, const NumberInterval& b);
 bool NotEquals(const NumberInterval& a, const NumberInterval& b);
 String TypeName(const NumberInterval& _);
@@ -1073,6 +1082,20 @@ int32_t EdgeCount(Graph x);
 bool IsDirected(Graph x);
 int32_t EdgeCount(WeightedGraph x);
 bool IsDirected(WeightedGraph x);
+bool LessThan(SpellingIndex a, SpellingIndex b);
+bool GreaterThan(SpellingIndex a, SpellingIndex b);
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b);
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b);
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b);
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper);
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper);
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c);
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c);
+int32_t Compare(SpellingIndex a, SpellingIndex b);
+bool IsNone(SpellingIndex self);
+bool IsPresent(SpellingIndex self);
+int32_t Hash(SpellingIndex self);
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b);
 NumberInterval UnitInterval(NumberInterval _);
 int32_t Hash(IntegerSize2D x);
 int32_t Hash(IntegerSize3D x);
@@ -4032,6 +4055,19 @@ AffineTransform3D ToAffineTransform3D(Rotor3D x);
 Rotor3D Multiply(Rotor3D a, Rotor3D b);
 Pose3D ToPose3D(Rotor3D x);
 Quaternion ToQuaternion(Rotor3D x);
+template<class K, class V> bool DoesNotContainKey(SmallMap<K, V> self, K key);
+template<class K, class V> bool IsEmpty(SmallMap<K, V> self);
+template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self);
+template<class K, class V> bool IsSingleton(SmallMap<K, V> self);
+template<class K, class V> int32_t ToCount(SmallMap<K, V> x);
+template<class K, class V> bool ContainsKey(SmallMap<K, V> x, K key);
+template<class K, class V> V ValueAt(SmallMap<K, V> x, K key);
+template<class T> bool DoesNotContain(SmallSet<T> self, T item);
+template<class T> bool IsEmpty(SmallSet<T> self);
+template<class T> bool IsNotEmpty(SmallSet<T> self);
+template<class T> bool IsSingleton(SmallSet<T> self);
+template<class T> int32_t ToCount(SmallSet<T> x);
+template<class T> bool Contains(SmallSet<T> x, T item);
 bool LessThan(Duration a, Duration b);
 bool GreaterThan(Duration a, Duration b);
 bool GreaterThanOrEquals(Duration a, Duration b);
@@ -5038,6 +5074,32 @@ template<class T> bool IsEmpty(Array3D<T> self) { return (ToCount(self) == 0); }
 template<class T> bool IsNotEmpty(Array3D<T> self) { return (0 < ToCount(self)); }
 
 template<class T> bool IsSingleton(Array3D<T> self) { return (ToCount(self) == 1); }
+
+template<class K, class V> bool DoesNotContainKey(SmallMap<K, V> self, K key) { return (!ContainsKey(self, key)); }
+
+template<class K, class V> bool IsEmpty(SmallMap<K, V> self) { return (ToCount(self) == 0); }
+
+template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self) { return (0 < ToCount(self)); }
+
+template<class K, class V> bool IsSingleton(SmallMap<K, V> self) { return (ToCount(self) == 1); }
+
+template<class K, class V> int32_t ToCount(SmallMap<K, V> x) { std::abort(); }
+
+template<class K, class V> bool ContainsKey(SmallMap<K, V> x, K key) { std::abort(); }
+
+template<class K, class V> V ValueAt(SmallMap<K, V> x, K key) { std::abort(); }
+
+template<class T> bool DoesNotContain(SmallSet<T> self, T item) { return (!Contains(self, item)); }
+
+template<class T> bool IsEmpty(SmallSet<T> self) { return (ToCount(self) == 0); }
+
+template<class T> bool IsNotEmpty(SmallSet<T> self) { return (0 < ToCount(self)); }
+
+template<class T> bool IsSingleton(SmallSet<T> self) { return (ToCount(self) == 1); }
+
+template<class T> int32_t ToCount(SmallSet<T> x) { std::abort(); }
+
+template<class T> bool Contains(SmallSet<T> x, T item) { std::abort(); }
 
 template <typename F> Vector2D MapComponents(Vector2D x, F f) { return Vector2D{ f(x.X), f(x.Y) }; }
 

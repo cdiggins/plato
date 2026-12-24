@@ -4,6 +4,54 @@
 
 namespace plato {
 
+Point2D LerpClamped(Point2D a, Point2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Point2D SmoothLerp(Point2D a, Point2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Point2D> LinearSpace(Point2D a, Point2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Point2D* _a1 = plato::arena_alloc<Point2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Array<Point2D> LinearSpaceExclusive(Point2D a, Point2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Point2D* _a1 = plato::arena_alloc<Point2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Point2D Add(Point2D x, Vector2D delta) { return FromOffset(x, Add(Offset(x), delta)); }
+
+Vector2D Between(Point2D a, Point2D b) { return Subtract(Offset(b), Offset(a)); }
+
+Point2D Origin(Point2D x) { return FromOffset(x, Vector2D{ 0.0, 0.0 }); }
+
+Point2D Subtract(Point2D x, Vector2D delta) { return Add(x, Negative(delta)); }
+
+Vector2D Subtract(Point2D a, Point2D b) { return Between(b, a); }
+
+Point2D Lerp(Point2D a, Point2D b, double t) { return Add(a, Multiply(Between(a, b), t)); }
+
+bool IsNear(Point2D a, Point2D b, double tolerance) { return (Distance(a, b) <= tolerance); }
+
+bool IsNearerThan(Point2D reference, Point2D candidate, Point2D other) { return (Distance(reference, candidate) < Distance(reference, other)); }
+
 Point2D Nearest(Point2D reference, Point2D a, Point2D b) { return ((Distance(reference, a) <= Distance(reference, b)) ? a : b); }
 
 Point2D ThenTransform(Point2D self, Transform2D first, Transform2D second) { return Transform(Transform(self, first), second); }
@@ -778,6 +826,18 @@ Angle ArcMinutes(int32_t x) { return Angle{ (((ToNumber(x) / 60.0) / 360.0) * (2
 
 Angle ArcSeconds(int32_t x) { return Angle{ ((((ToNumber(x) / 60.0) / 60.0) / 360.0) * (2.0 * Pi(0.0))) }; }
 
+bool IsAsciiLetter(int32_t code) { return (((65 <= code) ? (code <= 90) : false) ? true : ((97 <= code) ? (code <= 122) : false)); }
+
+bool IsAsciiDigit(int32_t code) { return ((48 <= code) ? (code <= 57) : false); }
+
+bool IsAsciiHexDigit(int32_t code) { return ((Between(code, 48, 57) ? true : ((65 <= code) ? (code <= 70) : false)) ? true : ((97 <= code) ? (code <= 102) : false)); }
+
+bool IsAsciiIdentifierStart(int32_t code) { return ((((65 <= code) ? (code <= 90) : false) ? true : ((97 <= code) ? (code <= 122) : false)) ? true : (code == 95)); }
+
+bool IsAsciiIdentifierContinue(int32_t code) { return (((Between(code, 65, 90) ? true : Between(code, 97, 122)) ? true : (code == 95)) ? true : ((48 <= code) ? (code <= 57) : false)); }
+
+bool IsAsciiWhitespace(int32_t code) { return ((code == 32) ? true : ((9 <= code) ? (code <= 13) : false)); }
+
 Array<double> Fractions(int32_t count)
 {
     auto _s1 = count;
@@ -832,6 +892,33 @@ Array<double> LinearSpaceExclusive(int32_t count)
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
+}
+
+String DecimalText(int32_t x)
+{
+    int32_t digits = 1;
+    int32_t quotient = (x / 10);
+    while ((!(quotient == 0)))
+    {
+        digits = (digits + 1);
+        quotient = (quotient / 10);
+    }
+    int32_t start = (((x <= 0) ? (x != 0) : false) ? 1 : 0);
+    int32_t i = (start + digits);
+    Buffer<char16_t> chars = make_buffer<char16_t>(i);
+    if (((x <= 0) ? (x != 0) : false))
+    {
+        chars = Set(chars, 0, ToCharacter(45));
+    }
+    int32_t remaining = x;
+    while ((start < i))
+    {
+        i = (i - 1);
+        int32_t digit = ((0 <= (remaining % 10)) ? (remaining % 10) : (-(remaining % 10)));
+        chars = Set(chars, i, ToCharacter((48 + digit)));
+        remaining = (remaining / 10);
+    }
+    return FromCharacters(Freeze(chars));
 }
 
 int32_t CombineHash(int32_t acc, int32_t next) { return BitwiseXor((acc * 31), next); }
@@ -1015,6 +1102,40 @@ Bytes ToBytes(const String& s)
     return FromIntegers(_eval1);
 }
 
+String QuoteJsonString(const String& s)
+{
+    char16_t quote = ToCharacter(34);
+    char16_t backslash = ToCharacter(92);
+    String hex = make_string_n("0123456789ABCDEF", 16);
+    List<char16_t> chars = Add(List<char16_t>{  }, quote);
+    int32_t i = 0;
+    while ((i < ToCount(s)))
+    {
+        char16_t c = At(s, i);
+        int32_t code = ToInteger(c);
+        if (((c == quote) ? true : (c == backslash)))
+        {
+            chars = Add(Add(chars, backslash), c);
+        }
+        else
+        {
+            if ((((code <= 32) ? (!(code == 32)) : false) ? true : (126 < code)))
+            {
+                chars = Add(Add(chars, backslash), ToCharacter(117));
+                chars = Add(Add(chars, At(hex, (code / 4096))), At(hex, ((code / 256) % 16)));
+                chars = Add(Add(chars, At(hex, ((code / 16) % 16))), At(hex, (code % 16)));
+            }
+            else
+            {
+                chars = Add(chars, c);
+            }
+        }
+        i = (i + 1);
+    }
+    chars = Add(chars, quote);
+    return FromCharacters(Freeze(chars));
+}
+
 NumberParse ParseNumber(const String& s) { return NumberParse{ NumberFromText(s), IsNumberText(s) }; }
 
 IntegerParse ParseInteger(const String& s) { return IntegerParse{ IntegerFromText(s), IsIntegerText(s) }; }
@@ -1117,6 +1238,44 @@ IntegerParse ParseInteger(Bytes b)
     return IntegerParse{ (0 - acc), true };
 }
 
+int32_t ValidUtf8PrefixLength(Bytes b)
+{
+    int32_t n = ToCount(b);
+    int32_t i = 0;
+    bool valid = true;
+    while ((((i <= n) ? (!(i == n)) : false) ? valid : false))
+    {
+        int32_t lead = At(b, i);
+        if (((lead <= 128) ? (!(lead == 128)) : false))
+        {
+            i = (i + 1);
+        }
+        else
+        {
+            int32_t width = (((lead <= 224) ? (!(lead == 224)) : false) ? 2 : (((lead <= 240) ? (!(lead == 240)) : false) ? 3 : 4));
+            valid = (((194 <= lead) ? (lead <= 244) : false) ? (width <= (n - i)) : false);
+            int32_t low = ((lead == 224) ? 160 : ((lead == 240) ? 144 : 128));
+            int32_t high = ((lead == 237) ? 159 : ((lead == 244) ? 143 : 191));
+            int32_t j = 1;
+            while ((((j <= width) ? (!(j == width)) : false) ? valid : false))
+            {
+                int32_t next = At(b, (i + j));
+                valid = ((low <= next) ? (next <= high) : false);
+                low = 128;
+                high = 191;
+                j = (j + 1);
+            }
+            if (valid)
+            {
+                i = (i + width);
+            }
+        }
+    }
+    return i;
+}
+
+bool IsValidUtf8(Bytes b) { return (ValidUtf8PrefixLength(b) == ToCount(b)); }
+
 bool NotEquals(Bytes a, Bytes b) { return (!(a == b)); }
 
 bool LessThan(Bytes a, Bytes b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
@@ -1157,6 +1316,43 @@ double SumOf(Array<double> values)
         _lp0 = (_eval0_0 + _eval1_0);
     }
     return _lp0;
+}
+
+InternedBytes InternBytes(Array<Bytes> inputs)
+{
+    int32_t n = ToCount(inputs);
+    Buffer<int32_t> heads = make_buffer<int32_t>(n);
+    Buffer<int32_t> links = make_buffer<int32_t>(n);
+    List<Bytes> spellings = List<Bytes>{  };
+    Buffer<SpellingIndex> indices = make_buffer<SpellingIndex>(n);
+    int32_t i = 0;
+    while (((i <= n) ? (!(i == n)) : false))
+    {
+        heads = Set(heads, i, (-1));
+        i = (i + 1);
+    }
+    i = 0;
+    while (((i <= n) ? (!(i == n)) : false))
+    {
+        Bytes text = At(inputs, i);
+        int32_t remainder = (Hash(text) % n);
+        int32_t bucket = (((remainder <= 0) ? (!(remainder == 0)) : false) ? (remainder + n) : remainder);
+        int32_t slot = At(heads, bucket);
+        while (((0 <= slot) ? (!(At(spellings, slot) == text)) : false))
+        {
+            slot = At(links, slot);
+        }
+        if (((slot <= 0) ? (!(slot == 0)) : false))
+        {
+            slot = ToCount(spellings);
+            spellings = Add(spellings, text);
+            links = Set(links, slot, At(heads, bucket));
+            heads = Set(heads, bucket, slot);
+        }
+        indices = Set(indices, i, SpellingIndex{ slot });
+        i = (i + 1);
+    }
+    return InternedBytes{ Freeze(spellings), Freeze(indices) };
 }
 
 Array<Vector3D> ReplaceAxis(Array<Vector3D> basis, int32_t index, Vector3D axis) { return ([&]() -> plato::Array<Vector3D> { Vector3D* _lit0 = plato::arena_alloc<Vector3D>(3); _lit0[0] = ((index == 0) ? axis : At(basis, 0)); _lit0[1] = ((index == 1) ? axis : At(basis, 1)); _lit0[2] = ((index == 2) ? axis : At(basis, 2)); return plato::make_array(_lit0, 3); }()); }
@@ -4806,201 +5002,5 @@ ArealDensity ToPercent(ArealDensity x, double percent) { return Multiply(x, (per
 ArealDensity MidPoint(ArealDensity a, ArealDensity b) { return Lerp(a, b, 0.5); }
 
 ArealDensity LerpClamped(ArealDensity a, ArealDensity b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-ArealDensity SmoothLerp(ArealDensity a, ArealDensity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<ArealDensity> LinearSpace(ArealDensity a, ArealDensity b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    ArealDensity* _a1 = plato::arena_alloc<ArealDensity>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Array<ArealDensity> LinearSpaceExclusive(ArealDensity a, ArealDensity b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    ArealDensity* _a1 = plato::arena_alloc<ArealDensity>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-double Amount(LinearDensity x) { return x.KilogramsPerMeter; }
-
-LinearDensity FromAmount(LinearDensity _, double x) { return LinearDensity{ x }; }
-
-bool IsZero(LinearDensity self) { return (Amount(self) == 0.0); }
-
-bool IsPositive(LinearDensity self) { return (0.0 < Amount(self)); }
-
-bool IsNegative(LinearDensity self) { return (Amount(self) < 0.0); }
-
-int32_t Sign(LinearDensity self) { return Sign(Amount(self)); }
-
-LinearDensity Abs(LinearDensity self) { return (IsNegative(self) ? Negative(self) : self); }
-
-LinearDensity AbsoluteDifference(LinearDensity a, LinearDensity b) { return (((Subtract(a, b).KilogramsPerMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerMeter == 0.0)) : false) ? LinearDensity{ (-Subtract(a, b).KilogramsPerMeter) } : Subtract(a, b)); }
-
-LinearDensity Add(LinearDensity a, LinearDensity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
-
-LinearDensity Subtract(LinearDensity a, LinearDensity b) { return FromAmount(a, (Amount(a) - Amount(b))); }
-
-LinearDensity Negative(LinearDensity x) { return FromAmount(x, (-Amount(x))); }
-
-LinearDensity Zero(LinearDensity x) { return FromAmount(x, 0.0); }
-
-int32_t Hash(LinearDensity x) { return Hash(Amount(x)); }
-
-bool LessThanOrEquals(LinearDensity a, LinearDensity b) { return (Amount(a) <= Amount(b)); }
-
-LinearDensity Lerp(LinearDensity a, LinearDensity b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
-
-LinearDensity Multiply(LinearDensity x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
-
-LinearDensity Divide(LinearDensity x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
-
-LinearDensity Modulo(LinearDensity x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
-
-bool LessThan(LinearDensity a, LinearDensity b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
-
-bool GreaterThan(LinearDensity a, LinearDensity b) { return LessThan(b, a); }
-
-bool GreaterThanOrEquals(LinearDensity a, LinearDensity b) { return LessThanOrEquals(b, a); }
-
-LinearDensity Lesser(LinearDensity a, LinearDensity b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-LinearDensity Greater(LinearDensity a, LinearDensity b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(LinearDensity x, LinearDensity lower, LinearDensity upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
-
-LinearDensity Clamp(LinearDensity x, LinearDensity lower, LinearDensity upper) { return Lesser(Greater(x, lower), upper); }
-
-LinearDensity Min3(LinearDensity a, LinearDensity b, LinearDensity c) { return Lesser(Lesser(a, b), c); }
-
-LinearDensity Max3(LinearDensity a, LinearDensity b, LinearDensity c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(LinearDensity a, LinearDensity b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-LinearDensity Double(LinearDensity x) { return Add(x, x); }
-
-LinearDensity Half(LinearDensity x) { return Divide(x, 2.0); }
-
-LinearDensity Third(LinearDensity x) { return Divide(x, 3.0); }
-
-LinearDensity Quarter(LinearDensity x) { return Divide(x, 4.0); }
-
-LinearDensity Eighth(LinearDensity x) { return Divide(x, 8.0); }
-
-LinearDensity Sixteenth(LinearDensity x) { return Divide(x, 16.0); }
-
-LinearDensity Tenth(LinearDensity x) { return Divide(x, 10.0); }
-
-LinearDensity Hundredth(LinearDensity x) { return Divide(x, 100.0); }
-
-LinearDensity Thousandth(LinearDensity x) { return Divide(x, 1000.0); }
-
-LinearDensity Millionth(LinearDensity x) { return Divide(x, 1000000.0); }
-
-LinearDensity Billionth(LinearDensity x) { return Divide(x, 1000000000.0); }
-
-LinearDensity Million(LinearDensity x) { return Multiply(x, 1000000.0); }
-
-LinearDensity Billion(LinearDensity x) { return Multiply(x, 1000000000.0); }
-
-LinearDensity ToPercent(LinearDensity x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-LinearDensity MidPoint(LinearDensity a, LinearDensity b) { return Lerp(a, b, 0.5); }
-
-LinearDensity LerpClamped(LinearDensity a, LinearDensity b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-LinearDensity SmoothLerp(LinearDensity a, LinearDensity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<LinearDensity> LinearSpace(LinearDensity a, LinearDensity b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    LinearDensity* _a1 = plato::arena_alloc<LinearDensity>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Array<LinearDensity> LinearSpaceExclusive(LinearDensity a, LinearDensity b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    LinearDensity* _a1 = plato::arena_alloc<LinearDensity>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-double Amount(Force x) { return x.Newtons; }
-
-Force FromAmount(Force _, double x) { return Force{ x }; }
-
-bool IsZero(Force self) { return (Amount(self) == 0.0); }
-
-bool IsPositive(Force self) { return (0.0 < Amount(self)); }
-
-bool IsNegative(Force self) { return (Amount(self) < 0.0); }
-
-int32_t Sign(Force self) { return Sign(Amount(self)); }
-
-Force Abs(Force self) { return (IsNegative(self) ? Negative(self) : self); }
-
-Force AbsoluteDifference(Force a, Force b) { return (((Subtract(a, b).Newtons <= 0.0) ? (!(Subtract(a, b).Newtons == 0.0)) : false) ? Force{ (-Subtract(a, b).Newtons) } : Subtract(a, b)); }
-
-Force Add(Force a, Force b) { return FromAmount(a, (Amount(a) + Amount(b))); }
-
-Force Subtract(Force a, Force b) { return FromAmount(a, (Amount(a) - Amount(b))); }
-
-Force Negative(Force x) { return FromAmount(x, (-Amount(x))); }
-
-Force Zero(Force x) { return FromAmount(x, 0.0); }
-
-int32_t Hash(Force x) { return Hash(Amount(x)); }
-
-bool LessThanOrEquals(Force a, Force b) { return (Amount(a) <= Amount(b)); }
-
-Force Lerp(Force a, Force b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
-
-Force Multiply(Force x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
-
-Force Divide(Force x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
-
-Force Modulo(Force x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
-
-bool LessThan(Force a, Force b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
-
-bool GreaterThan(Force a, Force b) { return LessThan(b, a); }
-
-bool GreaterThanOrEquals(Force a, Force b) { return LessThanOrEquals(b, a); }
-
-Force Lesser(Force a, Force b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-Force Greater(Force a, Force b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(Force x, Force lower, Force upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
 
 } // namespace plato

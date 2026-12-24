@@ -4,6 +4,42 @@
 
 namespace plato {
 
+Vector2D LerpClamped(Vector2D a, Vector2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Vector2D SmoothLerp(Vector2D a, Vector2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Vector2D> LinearSpace(Vector2D a, Vector2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Vector2D* _a1 = plato::arena_alloc<Vector2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Array<Vector2D> LinearSpaceExclusive(Vector2D a, Vector2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Vector2D* _a1 = plato::arena_alloc<Vector2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Vector2D Square(Vector2D x) { return Multiply(x, x); }
+
+Vector2D Cube(Vector2D x) { return Multiply(Multiply(x, x), x); }
+
 Vector2D Pow4(Vector2D x) { return Square(Square(x)); }
 
 Vector2D Pow5(Vector2D x) { return Multiply(Square(Square(x)), x); }

@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return make_string_n("SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return make_string_n("InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2125,6 +2143,34 @@ bool IsDirected(Graph x) { std::abort(); }
 int32_t EdgeCount(WeightedGraph x) { std::abort(); }
 
 bool IsDirected(WeightedGraph x) { std::abort(); }
+
+bool LessThan(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(SpellingIndex a, SpellingIndex b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(SpellingIndex a, SpellingIndex b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(SpellingIndex self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(SpellingIndex self) { return (0 <= self.Value); }
+
+int32_t Hash(SpellingIndex self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b) { return (a.Value <= b.Value); }
 
 NumberInterval UnitInterval(NumberInterval _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4957,50 +5003,5 @@ Inductance Subtract(Inductance a, Inductance b) { std::abort(); }
 Inductance Negative(Inductance x) { std::abort(); }
 
 Inductance Zero(Inductance x) { std::abort(); }
-
-int32_t Hash(Inductance x) { std::abort(); }
-
-Inductance Lerp(Inductance a, Inductance b, double t) { std::abort(); }
-
-bool LessThanOrEquals(Inductance a, Inductance b) { std::abort(); }
-
-double Amount(Inductance x) { std::abort(); }
-
-Inductance FromAmount(Inductance _, double x) { std::abort(); }
-
-Inductance Multiply(Inductance x, double scalar) { std::abort(); }
-
-Inductance Divide(Inductance x, double scalar) { std::abort(); }
-
-Inductance Modulo(Inductance x, double scalar) { std::abort(); }
-
-double Turns(Angle x) { return (x.Radians / (2.0 * Pi(0.0))); }
-
-double Degrees(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 360.0); }
-
-double Gradians(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 400.0); }
-
-double ArcMinutes(Angle x) { return (((x.Radians / (2.0 * Pi(0.0))) * 360.0) * 60.0); }
-
-double ArcSeconds(Angle x) { return ((((x.Radians / (2.0 * Pi(0.0))) * 360.0) * 60.0) * 60.0); }
-
-double Sec(Angle x) { return (1.0 / Cos(x.Radians)); }
-
-double Csc(Angle x) { return (1.0 / Sin(x.Radians)); }
-
-double Cot(Angle x) { return (1.0 / (Sin(x.Radians) / Cos(x.Radians))); }
-
-Angle Normalize(Angle self)
-{
-    double tau = (2.0 * Pi(0.0));
-    double m = (self.Radians - (tau * Floor((self.Radians / tau))));
-    return Angle{ ((Pi(0.0) < m) ? (m - tau) : m) };
-}
-
-Angle Wrap(Angle self, Angle period) { return Angle{ (self.Radians - (period.Radians * Floor((self.Radians / period.Radians)))) }; }
-
-Angle LerpShortest(Angle a, Angle b, double t) { return Angle{ (a.Radians + (Normalize(Angle{ (b.Radians - a.Radians) }).Radians * t)) }; }
-
-bool EquivalentAngle(Angle a, Angle b) { return (Normalize(a).Radians == Normalize(b).Radians); }
 
 } // namespace plato

@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return make_string_n("SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return make_string_n("InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2125,6 +2143,34 @@ bool IsDirected(Graph x) { std::abort(); }
 int32_t EdgeCount(WeightedGraph x) { std::abort(); }
 
 bool IsDirected(WeightedGraph x) { std::abort(); }
+
+bool LessThan(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(SpellingIndex a, SpellingIndex b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(SpellingIndex a, SpellingIndex b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(SpellingIndex self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(SpellingIndex self) { return (0 <= self.Value); }
+
+int32_t Hash(SpellingIndex self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b) { return (a.Value <= b.Value); }
 
 NumberInterval UnitInterval(NumberInterval _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4957,51 +5003,5 @@ bool EquivalentAngle(Angle a, Angle b) { return (Normalize(a).Radians == Normali
 double Cos(Angle self) { return Cos(self.Radians); }
 
 double Sin(Angle self) { return Sin(self.Radians); }
-
-double Tan(Angle self) { return (Sin(self.Radians) / Cos(self.Radians)); }
-
-Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(self.Radians), Cos(self.Radians) }; }
-
-double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
-
-double Sinh(Angle self) { return ((Exp(self.Radians) - Exp((-self.Radians))) / 2.0); }
-
-double Tanh(Angle self) { return (((Exp(self.Radians) - Exp((-self.Radians))) / 2.0) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)); }
-
-Angle Add(Angle a, Angle b) { return Angle{ (a.Radians + b.Radians) }; }
-
-Angle Subtract(Angle a, Angle b) { return Angle{ (a.Radians - b.Radians) }; }
-
-Angle Multiply(Angle a, double x) { return Angle{ (a.Radians * x) }; }
-
-Angle Divide(Angle a, double x) { return Angle{ (a.Radians / x) }; }
-
-Angle Negative(Angle n) { return Angle{ (-n.Radians) }; }
-
-int32_t Compare(Angle a, Angle b) { return ((a.Radians == b.Radians) ? 0 : ((a.Radians <= b.Radians) ? (-1) : 1)); }
-
-int32_t Hash(Angle self) { return Hash(self.Radians); }
-
-Angle Double(Angle x) { return Add(x, x); }
-
-Angle Half(Angle x) { return Divide(x, 2.0); }
-
-Angle Third(Angle x) { return Divide(x, 3.0); }
-
-Angle Quarter(Angle x) { return Divide(x, 4.0); }
-
-Angle Eighth(Angle x) { return Divide(x, 8.0); }
-
-Angle Sixteenth(Angle x) { return Divide(x, 16.0); }
-
-Angle Tenth(Angle x) { return Divide(x, 10.0); }
-
-Angle Hundredth(Angle x) { return Divide(x, 100.0); }
-
-Angle Thousandth(Angle x) { return Divide(x, 1000.0); }
-
-Angle Millionth(Angle x) { return Divide(x, 1000000.0); }
-
-Angle Billionth(Angle x) { return Divide(x, 1000000000.0); }
 
 } // namespace plato

@@ -430,6 +430,32 @@ Json to_json(const GraphLayout& v)
     return j;
 }
 
+void from_json(const Json& j, SpellingIndex& v)
+{
+    from_json_member(j, "Value", v.Value);
+}
+
+Json to_json(const SpellingIndex& v)
+{
+    Json j = Json::Object();
+    j.set("Value", to_json(v.Value));
+    return j;
+}
+
+void from_json(const Json& j, InternedBytes& v)
+{
+    from_json_member(j, "Spellings", v.Spellings);
+    from_json_member(j, "Indices", v.Indices);
+}
+
+Json to_json(const InternedBytes& v)
+{
+    Json j = Json::Object();
+    j.set("Spellings", to_json(v.Spellings));
+    j.set("Indices", to_json(v.Indices));
+    return j;
+}
+
 void from_json(const Json& j, NumberInterval& v)
 {
     from_json_member(j, "Start", v.Start);
@@ -1973,30 +1999,6 @@ Json to_json(const ChiSquaredDistribution& v)
 {
     Json j = Json::Object();
     j.set("DegreesOfFreedom", to_json(v.DegreesOfFreedom));
-    return j;
-}
-
-void from_json(const Json& j, StudentTDistribution& v)
-{
-    from_json_member(j, "DegreesOfFreedom", v.DegreesOfFreedom);
-}
-
-Json to_json(const StudentTDistribution& v)
-{
-    Json j = Json::Object();
-    j.set("DegreesOfFreedom", to_json(v.DegreesOfFreedom));
-    return j;
-}
-
-void from_json(const Json& j, BernoulliDistribution& v)
-{
-    from_json_member(j, "SuccessProbability", v.SuccessProbability);
-}
-
-Json to_json(const BernoulliDistribution& v)
-{
-    Json j = Json::Object();
-    j.set("SuccessProbability", to_json(v.SuccessProbability));
     return j;
 }
 

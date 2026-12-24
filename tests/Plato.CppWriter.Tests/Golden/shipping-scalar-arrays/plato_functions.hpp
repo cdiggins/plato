@@ -145,6 +145,15 @@ GraphLayout Layered(GraphLayout _);
 GraphLayout Grid(GraphLayout _);
 GraphLayout Radial(GraphLayout _);
 GraphLayout Spectral(GraphLayout _);
+bool Equals(const SpellingIndex& a, const SpellingIndex& b);
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b);
+String TypeName(const SpellingIndex& _);
+int32_t Value(const SpellingIndex& x);
+int32_t GetHashCode(const SpellingIndex& a);
+bool Equals(const InternedBytes& a, const InternedBytes& b);
+bool NotEquals(const InternedBytes& a, const InternedBytes& b);
+String TypeName(const InternedBytes& _);
+int32_t GetHashCode(const InternedBytes& a);
 bool Equals(const NumberInterval& a, const NumberInterval& b);
 bool NotEquals(const NumberInterval& a, const NumberInterval& b);
 String TypeName(const NumberInterval& _);
@@ -1252,6 +1261,21 @@ int32_t MaxPossibleEdges(WeightedGraph self);
 bool IsComplete(WeightedGraph self);
 double AverageDegree(WeightedGraph self);
 double EdgeDensity(WeightedGraph self);
+bool LessThan(SpellingIndex a, SpellingIndex b);
+bool GreaterThan(SpellingIndex a, SpellingIndex b);
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b);
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b);
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b);
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper);
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper);
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c);
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c);
+int32_t Compare(SpellingIndex a, SpellingIndex b);
+bool IsNone(SpellingIndex self);
+bool IsPresent(SpellingIndex self);
+int32_t Hash(SpellingIndex self);
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b);
+Bytes Spelling(InternedBytes table, SpellingIndex id);
 NumberInterval UnitInterval(NumberInterval _);
 double At(NumberInterval self, double t);
 double ParameterOf(NumberInterval self, double x);
@@ -2354,10 +2378,17 @@ Angle Degrees(int32_t x);
 Angle Gradians(int32_t x);
 Angle ArcMinutes(int32_t x);
 Angle ArcSeconds(int32_t x);
+bool IsAsciiLetter(int32_t code);
+bool IsAsciiDigit(int32_t code);
+bool IsAsciiHexDigit(int32_t code);
+bool IsAsciiIdentifierStart(int32_t code);
+bool IsAsciiIdentifierContinue(int32_t code);
+bool IsAsciiWhitespace(int32_t code);
 Array<double> Fractions(int32_t count);
 Array<double> FractionsExclusive(int32_t count);
 Array<double> LinearSpace(int32_t count);
 Array<double> LinearSpaceExclusive(int32_t count);
+String DecimalText(int32_t x);
 int32_t CombineHash(int32_t acc, int32_t next);
 Vector3D CanonicalAxis(int32_t index);
 int32_t Lerp(int32_t a, int32_t b, double t);
@@ -2433,6 +2464,7 @@ char16_t Min3(char16_t a, char16_t b, char16_t c);
 char16_t Max3(char16_t a, char16_t b, char16_t c);
 int32_t Compare(char16_t a, char16_t b);
 Bytes ToBytes(const String& s);
+String QuoteJsonString(const String& s);
 NumberParse ParseNumber(const String& s);
 IntegerParse ParseInteger(const String& s);
 bool NotEquals(const String& a, const String& b);
@@ -2452,6 +2484,8 @@ bool IsSingleton(const String& self);
 Bytes Slice(Bytes b, int32_t from, int32_t exclusiveTo);
 NumberParse ParseNumber(Bytes b);
 IntegerParse ParseInteger(Bytes b);
+int32_t ValidUtf8PrefixLength(Bytes b);
+bool IsValidUtf8(Bytes b);
 bool NotEquals(Bytes a, Bytes b);
 bool LessThan(Bytes a, Bytes b);
 bool GreaterThan(Bytes a, Bytes b);
@@ -2482,6 +2516,7 @@ template<class TV0, class F0> Array<int32_t> SortedIndices(Array<TV0> xs, F0 les
 template<class TV0, class F0> Array<TV0> Sort(Array<TV0> xs, F0 lessOrEqual);
 template<class TV0> JaggedArray<TV0> FromRows(Array<Array<TV0>> rows);
 double SumOf(Array<double> values);
+InternedBytes InternBytes(Array<Bytes> inputs);
 Array<Vector3D> ReplaceAxis(Array<Vector3D> basis, int32_t index, Vector3D axis);
 Array<double> ReplaceElement(Array<double> values, int32_t index, double value);
 double HornerEval(Array<double> coefficients, double x);
@@ -5057,6 +5092,8 @@ double SurvivalAt(DiscreteDistribution self, double value);
 double ProbabilityBetween(DiscreteDistribution self, double low, double high);
 double Precision(DiscreteDistribution self);
 bool IsAtLeastAsLikelyAs(DiscreteDistribution self, double a, double b);
+template<class TV0, class TV1> TV0 ValueOr(Result<TV0, TV1> result, TV0 fallback);
+template<class TV0, class TV1> TV1 ErrorOr(Result<TV0, TV1> result, TV1 fallback);
 double Dot(Quaternion self, Quaternion quaternion2);
 double LengthSquared(Quaternion self);
 double ToLength(Quaternion self);
@@ -5164,6 +5201,25 @@ Rotor3D Pow5(Rotor3D x);
 Pose3D ToPose3D(Rotor3D r);
 AffineTransform3D ToAffineTransform3D(Rotor3D x);
 Pose3D Compose(Rotor3D first, Rotor3D second);
+template<class TV0, class TV1> int32_t ToCount(SmallMap<TV0, TV1> m);
+template<class TV0, class TV1> bool ContainsKey(SmallMap<TV0, TV1> m, TV0 key);
+template<class TV0, class TV1> TV1 ValueAt(SmallMap<TV0, TV1> m, TV0 key);
+template<class TV0, class TV1> TV1 ValueAtOr(SmallMap<TV0, TV1> m, TV0 key, TV1 fallback);
+template<class TV0, class TV1> SmallMap<TV0, TV1> Put(SmallMap<TV0, TV1> m, TV0 key, TV1 value);
+template<class TV0, class TV1> SmallMap<TV0, TV1> Remove(SmallMap<TV0, TV1> m, TV0 key);
+template<class K, class V> bool DoesNotContainKey(SmallMap<K, V> self, K key);
+template<class K, class V> bool IsEmpty(SmallMap<K, V> self);
+template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self);
+template<class K, class V> bool IsSingleton(SmallMap<K, V> self);
+template<class TV0> int32_t ToCount(SmallSet<TV0> s);
+template<class TV0> int32_t CountBefore(SmallSet<TV0> s, TV0 item);
+template<class TV0> bool Contains(SmallSet<TV0> s, TV0 item);
+template<class TV0> SmallSet<TV0> Add(SmallSet<TV0> s, TV0 item);
+template<class TV0> SmallSet<TV0> Remove(SmallSet<TV0> s, TV0 item);
+template<class T> bool DoesNotContain(SmallSet<T> self, T item);
+template<class T> bool IsEmpty(SmallSet<T> self);
+template<class T> bool IsNotEmpty(SmallSet<T> self);
+template<class T> bool IsSingleton(SmallSet<T> self);
 double ValueRange(SummaryStatistics self);
 double Midrange(SummaryStatistics self);
 double CoefficientOfVariation(SummaryStatistics self);
@@ -6974,6 +7030,83 @@ template<class T> bool IsEmpty(Array3D<T> self) { return (ToCount(self) == 0); }
 template<class T> bool IsNotEmpty(Array3D<T> self) { return (0 < ToCount(self)); }
 
 template<class T> bool IsSingleton(Array3D<T> self) { return (ToCount(self) == 1); }
+
+template<class TV0, class TV1> TV0 ValueOr(Result<TV0, TV1> result, TV0 fallback) { return ((result.Kind == Result<TV0, TV1>::Kind_Ok) ? result.Ok_Value : fallback); }
+
+template<class TV0, class TV1> TV1 ErrorOr(Result<TV0, TV1> result, TV1 fallback) { return ((result.Kind == Result<TV0, TV1>::Kind_Ok) ? fallback : result.Err_Error); }
+
+template<class TV0, class TV1> int32_t ToCount(SmallMap<TV0, TV1> m) { return ToCount(m.Values); }
+
+template<class TV0, class TV1> bool ContainsKey(SmallMap<TV0, TV1> m, TV0 key) { return Contains(m.Keys, key); }
+
+template<class TV0, class TV1> TV1 ValueAt(SmallMap<TV0, TV1> m, TV0 key) { return At(m.Values, CountBefore(m.Keys, key)); }
+
+template<class TV0, class TV1> TV1 ValueAtOr(SmallMap<TV0, TV1> m, TV0 key, TV1 fallback)
+{
+    int32_t i = CountBefore(m.Keys, key);
+    return ((i < ToCount(m.Values)) ? At(m.Values, i) : fallback);
+}
+
+template<class TV0, class TV1> SmallMap<TV0, TV1> Put(SmallMap<TV0, TV1> m, TV0 key, TV1 value)
+{
+    int32_t i = CountBefore(m.Keys, key);
+    if ((i < ToCount(m.Values)))
+    {
+        return SmallMap<TV0, TV1>{ m.Keys, SetAt(m.Values, i, value) };
+    }
+    return SmallMap<TV0, TV1>{ Add(m.Keys, key), Append(m.Values, value) };
+}
+
+template<class TV0, class TV1> SmallMap<TV0, TV1> Remove(SmallMap<TV0, TV1> m, TV0 key)
+{
+    int32_t i = CountBefore(m.Keys, key);
+    if ((i == ToCount(m.Values)))
+    {
+        return m;
+    }
+    return SmallMap<TV0, TV1>{ Remove(m.Keys, key), MapRange((ToCount(m.Values) - 1), [=](int32_t j) -> TV1 { return At(m.Values, (((j <= i) ? (!(j == i)) : false) ? j : (j + 1))); }) };
+}
+
+template<class K, class V> bool DoesNotContainKey(SmallMap<K, V> self, K key) { return (!ContainsKey(self, key)); }
+
+template<class K, class V> bool IsEmpty(SmallMap<K, V> self) { return (ToCount(self) == 0); }
+
+template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self) { return (0 < ToCount(self)); }
+
+template<class K, class V> bool IsSingleton(SmallMap<K, V> self) { return (ToCount(self) == 1); }
+
+template<class TV0> int32_t ToCount(SmallSet<TV0> s) { return ToCount(s.Items); }
+
+template<class TV0> int32_t CountBefore(SmallSet<TV0> s, TV0 item)
+{
+    int32_t i = 0;
+    while (((i < ToCount(s.Items)) ? (At(s.Items, i) != item) : false))
+    {
+        i = (i + 1);
+    }
+    return i;
+}
+
+template<class TV0> bool Contains(SmallSet<TV0> s, TV0 item) { return (CountBefore(s, item) < ToCount(s.Items)); }
+
+template<class TV0> SmallSet<TV0> Add(SmallSet<TV0> s, TV0 item)
+{
+    if (Contains(s, item))
+    {
+        return s;
+    }
+    return SmallSet{ Append(s.Items, item) };
+}
+
+template<class TV0> SmallSet<TV0> Remove(SmallSet<TV0> s, TV0 item) { return SmallSet{ FlatMap(s.Items, [=](TV0 _f0) -> Array<TV0> { return ((_f0 != item) ? ([&]() -> plato::Array<TV0> { TV0* _lit0 = plato::arena_alloc<TV0>(1); _lit0[0] = _f0; return plato::make_array(_lit0, 1); }()) : Take(([&]() -> plato::Array<TV0> { TV0* _lit1 = plato::arena_alloc<TV0>(1); _lit1[0] = _f0; return plato::make_array(_lit1, 1); }()), 0)); }) }; }
+
+template<class T> bool DoesNotContain(SmallSet<T> self, T item) { return (!Contains(self, item)); }
+
+template<class T> bool IsEmpty(SmallSet<T> self) { return (ToCount(self) == 0); }
+
+template<class T> bool IsNotEmpty(SmallSet<T> self) { return (0 < ToCount(self)); }
+
+template<class T> bool IsSingleton(SmallSet<T> self) { return (ToCount(self) == 1); }
 
 template <typename F> Vector2D MapComponents(Vector2D x, F f) { return Vector2D{ f(x.X), f(x.Y) }; }
 

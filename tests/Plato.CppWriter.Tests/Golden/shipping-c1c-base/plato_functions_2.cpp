@@ -4,6 +4,212 @@
 
 namespace plato {
 
+Array<Mass> LinearSpaceExclusive(Mass a, Mass b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Mass* _a1 = plato::arena_alloc<Mass>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+double Amount(Density x) { return x.KilogramsPerCubicMeter; }
+
+Density FromAmount(Density _, double x) { return Density{ x }; }
+
+bool IsZero(Density self) { return (Amount(self) == 0.0); }
+
+bool IsPositive(Density self) { return (0.0 < Amount(self)); }
+
+bool IsNegative(Density self) { return (Amount(self) < 0.0); }
+
+int32_t Sign(Density self) { return Sign(Amount(self)); }
+
+Density Abs(Density self) { return (IsNegative(self) ? Negative(self) : self); }
+
+Density AbsoluteDifference(Density a, Density b) { return (((Subtract(a, b).KilogramsPerCubicMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerCubicMeter == 0.0)) : false) ? Density{ (-Subtract(a, b).KilogramsPerCubicMeter) } : Subtract(a, b)); }
+
+Density Add(Density a, Density b) { return FromAmount(a, (Amount(a) + Amount(b))); }
+
+Density Subtract(Density a, Density b) { return FromAmount(a, (Amount(a) - Amount(b))); }
+
+Density Negative(Density x) { return FromAmount(x, (-Amount(x))); }
+
+Density Zero(Density x) { return FromAmount(x, 0.0); }
+
+int32_t Hash(Density x) { return Hash(Amount(x)); }
+
+bool LessThanOrEquals(Density a, Density b) { return (Amount(a) <= Amount(b)); }
+
+Density Lerp(Density a, Density b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
+
+Density Multiply(Density x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
+
+Density Divide(Density x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
+
+Density Modulo(Density x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
+
+bool LessThan(Density a, Density b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(Density a, Density b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(Density a, Density b) { return LessThanOrEquals(b, a); }
+
+Density Lesser(Density a, Density b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Density Greater(Density a, Density b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(Density x, Density lower, Density upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+Density Clamp(Density x, Density lower, Density upper) { return Lesser(Greater(x, lower), upper); }
+
+Density Min3(Density a, Density b, Density c) { return Lesser(Lesser(a, b), c); }
+
+Density Max3(Density a, Density b, Density c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(Density a, Density b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+Density Double(Density x) { return Add(x, x); }
+
+Density Half(Density x) { return Divide(x, 2.0); }
+
+Density Third(Density x) { return Divide(x, 3.0); }
+
+Density Quarter(Density x) { return Divide(x, 4.0); }
+
+Density Eighth(Density x) { return Divide(x, 8.0); }
+
+Density Sixteenth(Density x) { return Divide(x, 16.0); }
+
+Density Tenth(Density x) { return Divide(x, 10.0); }
+
+Density Hundredth(Density x) { return Divide(x, 100.0); }
+
+Density Thousandth(Density x) { return Divide(x, 1000.0); }
+
+Density Millionth(Density x) { return Divide(x, 1000000.0); }
+
+Density Billionth(Density x) { return Divide(x, 1000000000.0); }
+
+Density Million(Density x) { return Multiply(x, 1000000.0); }
+
+Density Billion(Density x) { return Multiply(x, 1000000000.0); }
+
+Density ToPercent(Density x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Density MidPoint(Density a, Density b) { return Lerp(a, b, 0.5); }
+
+Density LerpClamped(Density a, Density b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Density SmoothLerp(Density a, Density b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Density> LinearSpace(Density a, Density b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Density* _a1 = plato::arena_alloc<Density>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Array<Density> LinearSpaceExclusive(Density a, Density b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Density* _a1 = plato::arena_alloc<Density>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+double Amount(ArealDensity x) { return x.KilogramsPerSquareMeter; }
+
+ArealDensity FromAmount(ArealDensity _, double x) { return ArealDensity{ x }; }
+
+bool IsZero(ArealDensity self) { return (Amount(self) == 0.0); }
+
+bool IsPositive(ArealDensity self) { return (0.0 < Amount(self)); }
+
+bool IsNegative(ArealDensity self) { return (Amount(self) < 0.0); }
+
+int32_t Sign(ArealDensity self) { return Sign(Amount(self)); }
+
+ArealDensity Abs(ArealDensity self) { return (IsNegative(self) ? Negative(self) : self); }
+
+ArealDensity AbsoluteDifference(ArealDensity a, ArealDensity b) { return (((Subtract(a, b).KilogramsPerSquareMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerSquareMeter == 0.0)) : false) ? ArealDensity{ (-Subtract(a, b).KilogramsPerSquareMeter) } : Subtract(a, b)); }
+
+ArealDensity Add(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
+
+ArealDensity Subtract(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(a) - Amount(b))); }
+
+ArealDensity Negative(ArealDensity x) { return FromAmount(x, (-Amount(x))); }
+
+ArealDensity Zero(ArealDensity x) { return FromAmount(x, 0.0); }
+
+int32_t Hash(ArealDensity x) { return Hash(Amount(x)); }
+
+bool LessThanOrEquals(ArealDensity a, ArealDensity b) { return (Amount(a) <= Amount(b)); }
+
+ArealDensity Lerp(ArealDensity a, ArealDensity b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
+
+ArealDensity Multiply(ArealDensity x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
+
+ArealDensity Divide(ArealDensity x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
+
+ArealDensity Modulo(ArealDensity x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
+
+bool LessThan(ArealDensity a, ArealDensity b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(ArealDensity a, ArealDensity b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(ArealDensity a, ArealDensity b) { return LessThanOrEquals(b, a); }
+
+ArealDensity Lesser(ArealDensity a, ArealDensity b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+ArealDensity Greater(ArealDensity a, ArealDensity b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(ArealDensity x, ArealDensity lower, ArealDensity upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+ArealDensity Clamp(ArealDensity x, ArealDensity lower, ArealDensity upper) { return Lesser(Greater(x, lower), upper); }
+
+ArealDensity Min3(ArealDensity a, ArealDensity b, ArealDensity c) { return Lesser(Lesser(a, b), c); }
+
+ArealDensity Max3(ArealDensity a, ArealDensity b, ArealDensity c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(ArealDensity a, ArealDensity b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+ArealDensity Double(ArealDensity x) { return Add(x, x); }
+
+ArealDensity Half(ArealDensity x) { return Divide(x, 2.0); }
+
+ArealDensity Third(ArealDensity x) { return Divide(x, 3.0); }
+
+ArealDensity Quarter(ArealDensity x) { return Divide(x, 4.0); }
+
+ArealDensity Eighth(ArealDensity x) { return Divide(x, 8.0); }
+
+ArealDensity Sixteenth(ArealDensity x) { return Divide(x, 16.0); }
+
+ArealDensity Tenth(ArealDensity x) { return Divide(x, 10.0); }
+
+ArealDensity Hundredth(ArealDensity x) { return Divide(x, 100.0); }
+
+ArealDensity Thousandth(ArealDensity x) { return Divide(x, 1000.0); }
+
 ArealDensity Millionth(ArealDensity x) { return Divide(x, 1000000.0); }
 
 ArealDensity Billionth(ArealDensity x) { return Divide(x, 1000000000.0); }
@@ -4787,220 +4993,5 @@ bool Between(Vector3D self, Vector3D lower, Vector3D upper) { return AllZipCompo
 bool IsFinite(Vector3D self) { return AllComponents(self, [=](double x) -> bool { return ((!IsNaN(x)) ? (!IsInfinite(x)) : false); }); }
 
 bool HasNaN(Vector3D self) { return AnyComponent(self, [=](double x) -> bool { return IsNaN(x); }); }
-
-Array<double> ComponentArray(Vector3D self)
-{
-    auto _s1 = ToCount(self);
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    double* _a1 = plato::arena_alloc<double>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = At(self, _eval0_1);
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-double SumComponents(Vector3D self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + x); }); }
-
-double SumSqrComponents(Vector3D self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + (x * x)); }); }
-
-double MinComponent(Vector3D self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? acc : x); }); }
-
-double MaxComponent(Vector3D self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? x : acc); }); }
-
-double AvgComponent(Vector3D self) { return (SumComponents(self) / ToNumber(ToCount(self))); }
-
-double Magnitude(Vector3D self) { return Sqrt(MagnitudeSquared(self)); }
-
-double MagnitudeSquared(Vector3D self) { return SumSqrComponents(self); }
-
-Vector3D Zero(Vector3D self) { return Broadcast(self, 0.0); }
-
-Vector3D One(Vector3D self) { return Broadcast(self, 1.0); }
-
-Vector3D MinValue(Vector3D self) { return Broadcast(self, MinValue(0.0)); }
-
-Vector3D MaxValue(Vector3D self) { return Broadcast(self, MaxValue(0.0)); }
-
-double Distance(Vector3D a, Vector3D b)
-{
-    auto _s2 = ComponentArray(Subtract(a, b));
-    double _lp2 = 0.0;
-    int32_t _n2 = _s2.count;
-    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
-    {
-        auto _eval0_2 = _lp2;
-        auto _eval1_2 = _s2.data[_i2];
-        _lp2 = (_eval0_2 + (_eval1_2 * _eval1_2));
-    }
-    double _eval2 = _lp2;
-    return Sqrt(_eval2);
-}
-
-double DistanceSquared(Vector3D a, Vector3D b)
-{
-    auto _s2 = ComponentArray(Subtract(a, b));
-    double _lp2 = 0.0;
-    int32_t _n2 = _s2.count;
-    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
-    {
-        auto _eval0_2 = _lp2;
-        auto _eval1_2 = _s2.data[_i2];
-        _lp2 = (_eval0_2 + (_eval1_2 * _eval1_2));
-    }
-    return _lp2;
-}
-
-bool WithinDistance(Vector3D a, Vector3D b, double radius) { return (DistanceSquared(a, b) <= (radius * radius)); }
-
-double ScalarProjection(Vector3D self, Vector3D onto) { return (Dot(self, onto) / Magnitude(onto)); }
-
-Vector3D ProjectOnto(Vector3D self, Vector3D onto) { return Multiply(onto, (Dot(self, onto) / Dot(onto, onto))); }
-
-Vector3D RejectFrom(Vector3D self, Vector3D onto) { return Subtract(self, ProjectOnto(self, onto)); }
-
-double CosineSimilarity(Vector3D a, Vector3D b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
-
-Angle AngleBetween(Vector3D a, Vector3D b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
-
-Vector3D ScaledToLength(Vector3D self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
-
-Vector3D Clamp(Vector3D self, Vector3D lo, Vector3D hi)
-{
-    Vector3D _eval2 = Max(self, lo);
-    auto _s2a = ComponentArray(Max(self, lo));
-    auto _s2b = ComponentArray(hi);
-    int32_t _n2 = _s2a.count < _s2b.count ? _s2a.count : _s2b.count;
-    double* _a2 = plato::arena_alloc<double>(_n2);
-    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
-    {
-        auto _eval0_2 = _s2a.data[_i2];
-        auto _eval1_2 = _s2b.data[_i2];
-        _a2[_i2] = ((_eval0_2 <= _eval1_2) ? _eval0_2 : _eval1_2);
-    }
-    auto _lp2 = plato::make_array(_a2, _n2);
-    Array<double> _eval3 = _lp2;
-    return FromComponents(_eval2, _eval3);
-}
-
-Vector3D Saturate(Vector3D self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
-
-Vector3D NormalizeOr(Vector3D self, Vector3D fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
-
-bool IsZero(Vector3D x) { return (x == Zero(x)); }
-
-bool IsOne(Vector3D x) { return (x == One(x)); }
-
-Vector3D LinearCombination(Vector3D a, Vector3D b, double s, double t) { return Add(Multiply(a, s), Multiply(b, t)); }
-
-Vector3D Barycentric(Vector3D a, Vector3D b, Vector3D c, double u, double v) { return Add(Add(a, Multiply(Subtract(b, a), u)), Multiply(Subtract(c, a), v)); }
-
-Vector3D Linear(Vector3D m, Vector3D b, double x) { return Add(Multiply(m, x), b); }
-
-Vector3D LinearDerivative(Vector3D m, Vector3D b, double x) { return m; }
-
-Vector3D LinearSecondDerivative(Vector3D m, Vector3D b, double x) { return Zero(m); }
-
-Vector3D Quadratic(Vector3D a, Vector3D b, Vector3D c, double x) { return Add(Add(Multiply(a, (x * x)), Multiply(b, x)), c); }
-
-Vector3D QuadraticDerivative(Vector3D a, Vector3D b, Vector3D c, double x) { return Add(Multiply(a, (2.0 * x)), b); }
-
-Vector3D QuadraticSecondDerivative(Vector3D a, Vector3D b, Vector3D c, double x) { return Multiply(a, 2.0); }
-
-Vector3D Cubic(Vector3D a, Vector3D b, Vector3D c, Vector3D d, double x) { return Add(Add(Add(Multiply(a, ((x * x) * x)), Multiply(b, (x * x))), Multiply(c, x)), d); }
-
-Vector3D CubicDerivative(Vector3D a, Vector3D b, Vector3D c, Vector3D d, double x) { return Add(Add(Multiply(a, (3.0 * (x * x))), Multiply(b, (2.0 * x))), c); }
-
-Vector3D CubicSecondDerivative(Vector3D a, Vector3D b, Vector3D c, Vector3D d, double x) { return Add(Multiply(a, (6.0 * x)), Multiply(b, 2.0)); }
-
-Vector3D Quartic(Vector3D a, Vector3D b, Vector3D c, Vector3D d, Vector3D e, double x) { return Add(Add(Add(Add(Multiply(a, ((x * x) * (x * x))), Multiply(b, ((x * x) * x))), Multiply(c, (x * x))), Multiply(d, x)), e); }
-
-Vector3D QuarticDerivative(Vector3D a, Vector3D b, Vector3D c, Vector3D d, Vector3D e, double x) { return Add(Add(Add(Multiply(a, ((4.0 * (x * x)) * x)), Multiply(b, (3.0 * (x * x)))), Multiply(c, (2.0 * x))), d); }
-
-Vector3D QuarticSecondDerivative(Vector3D a, Vector3D b, Vector3D c, Vector3D d, Vector3D e, double x) { return Add(Add(Multiply(a, (12.0 * (x * x))), Multiply(b, (6.0 * x))), Multiply(c, 2.0)); }
-
-Vector3D QuadraticBezier(Vector3D a, Vector3D b, Vector3D c, double t) { return Add(Add(Multiply(a, ((1.0 - t) * (1.0 - t))), Multiply(b, ((2.0 * (1.0 - t)) * t))), Multiply(c, (t * t))); }
-
-Vector3D QuadraticBezierDerivative(Vector3D a, Vector3D b, Vector3D c, double t) { return Add(Multiply(Subtract(b, a), (2.0 * (1.0 - t))), Multiply(Subtract(c, b), (2.0 * t))); }
-
-Vector3D QuadraticBezierSecondDerivative(Vector3D a, Vector3D b, Vector3D c, double t) { return Multiply(Subtract(Add(a, c), Multiply(b, 2.0)), 2.0); }
-
-Vector3D CubicBezier(Vector3D a, Vector3D b, Vector3D c, Vector3D d, double t) { return Add(Add(Add(Multiply(a, (((1.0 - t) * (1.0 - t)) * (1.0 - t))), Multiply(b, ((3.0 * ((1.0 - t) * (1.0 - t))) * t))), Multiply(c, ((3.0 * (1.0 - t)) * (t * t)))), Multiply(d, ((t * t) * t))); }
-
-Vector3D CubicBezierDerivative(Vector3D a, Vector3D b, Vector3D c, Vector3D d, double t) { return Add(Add(Multiply(Subtract(b, a), (3.0 * ((1.0 - t) * (1.0 - t)))), Multiply(Subtract(c, b), ((6.0 * (1.0 - t)) * t))), Multiply(Subtract(d, c), (3.0 * (t * t)))); }
-
-Vector3D CubicBezierSecondDerivative(Vector3D a, Vector3D b, Vector3D c, Vector3D d, double t) { return Add(Multiply(Subtract(Add(a, c), Multiply(b, 2.0)), (6.0 * (1.0 - t))), Multiply(Subtract(Add(b, d), Multiply(c, 2.0)), (6.0 * t))); }
-
-Vector3D Hermite(Vector3D p0, Vector3D p1, Vector3D m0, Vector3D m1, double t) { return Add(Add(Add(Multiply(p0, ((((2.0 * (t * t)) * t) - (3.0 * (t * t))) + 1.0)), Multiply(m0, ((((t * t) * t) - (2.0 * (t * t))) + t))), Multiply(p1, ((3.0 * (t * t)) - ((2.0 * (t * t)) * t)))), Multiply(m1, (((t * t) * t) - (t * t)))); }
-
-Vector3D HermiteDerivative(Vector3D p0, Vector3D p1, Vector3D m0, Vector3D m1, double t) { return Add(Add(Add(Multiply(p0, ((6.0 * (t * t)) - (6.0 * t))), Multiply(m0, (((3.0 * (t * t)) - (4.0 * t)) + 1.0))), Multiply(p1, ((6.0 * t) - (6.0 * (t * t))))), Multiply(m1, ((3.0 * (t * t)) - (2.0 * t)))); }
-
-Vector3D CatmullRom(Vector3D p0, Vector3D p1, Vector3D p2, Vector3D p3, double t) { return Multiply(Add(Add(Add(Multiply(p1, 2.0), Multiply(Subtract(p2, p0), t)), Multiply(Subtract(Subtract(Add(Multiply(p0, 2.0), Multiply(p2, 4.0)), Multiply(p1, 5.0)), p3), (t * t))), Multiply(Subtract(Subtract(Add(Multiply(p1, 3.0), p3), p0), Multiply(p2, 3.0)), ((t * t) * t))), 0.5); }
-
-Vector3D CatmullRomDerivative(Vector3D p0, Vector3D p1, Vector3D p2, Vector3D p3, double t) { return Multiply(Add(Add(Subtract(p2, p0), Multiply(Subtract(Subtract(Add(Multiply(p0, 2.0), Multiply(p2, 4.0)), Multiply(p1, 5.0)), p3), (2.0 * t))), Multiply(Subtract(Subtract(Add(Multiply(p1, 3.0), p3), p0), Multiply(p2, 3.0)), (3.0 * (t * t)))), 0.5); }
-
-Vector3D Double(Vector3D x) { return Add(x, x); }
-
-Vector3D Half(Vector3D x) { return Divide(x, 2.0); }
-
-Vector3D Third(Vector3D x) { return Divide(x, 3.0); }
-
-Vector3D Quarter(Vector3D x) { return Divide(x, 4.0); }
-
-Vector3D Eighth(Vector3D x) { return Divide(x, 8.0); }
-
-Vector3D Sixteenth(Vector3D x) { return Divide(x, 16.0); }
-
-Vector3D Tenth(Vector3D x) { return Divide(x, 10.0); }
-
-Vector3D Hundredth(Vector3D x) { return Divide(x, 100.0); }
-
-Vector3D Thousandth(Vector3D x) { return Divide(x, 1000.0); }
-
-Vector3D Millionth(Vector3D x) { return Divide(x, 1000000.0); }
-
-Vector3D Billionth(Vector3D x) { return Divide(x, 1000000000.0); }
-
-Vector3D Million(Vector3D x) { return Multiply(x, 1000000.0); }
-
-Vector3D Billion(Vector3D x) { return Multiply(x, 1000000000.0); }
-
-Vector3D ToPercent(Vector3D x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Vector3D MidPoint(Vector3D a, Vector3D b) { return Lerp(a, b, 0.5); }
-
-Vector3D LerpClamped(Vector3D a, Vector3D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Vector3D SmoothLerp(Vector3D a, Vector3D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<Vector3D> LinearSpace(Vector3D a, Vector3D b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Vector3D* _a1 = plato::arena_alloc<Vector3D>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Array<Vector3D> LinearSpaceExclusive(Vector3D a, Vector3D b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Vector3D* _a1 = plato::arena_alloc<Vector3D>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

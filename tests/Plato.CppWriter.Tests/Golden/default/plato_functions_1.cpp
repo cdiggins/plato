@@ -4,6 +4,52 @@
 
 namespace plato {
 
+Acceleration MidPoint(Acceleration a, Acceleration b) { return Lerp(a, b, 0.5); }
+
+Acceleration LerpClamped(Acceleration a, Acceleration b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Acceleration SmoothLerp(Acceleration a, Acceleration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Acceleration> LinearSpace(Acceleration a, Acceleration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Acceleration { return Lerp(a, b, t); }); }
+
+Array<Acceleration> LinearSpaceExclusive(Acceleration a, Acceleration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Acceleration { return Lerp(a, b, t); }); }
+
+Acceleration Add(Acceleration a, Acceleration b) { std::abort(); }
+
+Acceleration Subtract(Acceleration a, Acceleration b) { std::abort(); }
+
+Acceleration Negative(Acceleration x) { std::abort(); }
+
+Acceleration Zero(Acceleration x) { std::abort(); }
+
+int32_t Hash(Acceleration x) { std::abort(); }
+
+Acceleration Lerp(Acceleration a, Acceleration b, double t) { std::abort(); }
+
+bool LessThanOrEquals(Acceleration a, Acceleration b) { std::abort(); }
+
+double Amount(Acceleration x) { std::abort(); }
+
+Acceleration FromAmount(Acceleration _, double x) { std::abort(); }
+
+Acceleration Multiply(Acceleration x, double scalar) { std::abort(); }
+
+Acceleration Divide(Acceleration x, double scalar) { std::abort(); }
+
+Acceleration Modulo(Acceleration x, double scalar) { std::abort(); }
+
+bool LessThan(Jerk a, Jerk b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(Jerk a, Jerk b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(Jerk a, Jerk b) { return LessThanOrEquals(b, a); }
+
+Jerk Lesser(Jerk a, Jerk b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Jerk Greater(Jerk a, Jerk b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(Jerk x, Jerk lower, Jerk upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
 Jerk Clamp(Jerk x, Jerk lower, Jerk upper) { return Lesser(Greater(x, lower), upper); }
 
 Jerk Min3(Jerk a, Jerk b, Jerk c) { return Lesser(Lesser(a, b), c); }

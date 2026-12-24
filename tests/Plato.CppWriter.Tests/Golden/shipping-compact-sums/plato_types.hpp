@@ -36,6 +36,8 @@ struct FlowNetwork;
 struct MaxFlowResult;
 struct BipartiteMatching;
 struct GraphLayout;
+struct SpellingIndex;
+struct InternedBytes;
 struct NumberInterval;
 struct AngleInterval;
 struct IntegerInterval;
@@ -167,6 +169,7 @@ struct BinomialDistribution;
 struct GeometricDistribution;
 struct PoissonDistribution;
 struct DiscreteDistribution;
+template <class T, class E> struct Result;
 struct Quaternion;
 struct RotationOrder;
 struct EulerAngles;
@@ -175,6 +178,7 @@ struct Bivector2D;
 struct Bivector3D;
 struct Rotor2D;
 struct Rotor3D;
+template <class T> struct SmallSet;
 struct SummaryStatistics;
 struct RunningStatistics;
 template <class T> struct WeightedValue;
@@ -243,6 +247,7 @@ struct FourierSeries;
 struct NormalDistribution2D;
 struct NormalDistribution3D;
 struct AxisAngle;
+template <class K, class V> struct SmallMap;
 struct AffineTransform2D;
 struct AffineTransform3D;
 struct Transform2D;
@@ -469,6 +474,18 @@ struct GraphLayout
     static constexpr int32_t Kind_Radial = 4;
     static constexpr int32_t Kind_Spectral = 5;
     int32_t Kind;
+};
+
+struct SpellingIndex
+{
+    int32_t Value;
+    operator int32_t() const { return Value; }
+};
+
+struct InternedBytes
+{
+    Array<Bytes> Spellings;
+    Array<SpellingIndex> Indices;
 };
 
 struct NumberInterval
@@ -1352,6 +1369,18 @@ struct DiscreteDistribution
     operator Array<double>() const { return Weights; }
 };
 
+template <class T, class E> struct Result
+{
+    static constexpr int32_t Kind_Ok = 0;
+    static constexpr int32_t Kind_Err = 1;
+    int32_t Kind;
+    T Ok_Value;
+    E Err_Error;
+    static Result make_Ok(T p0) { Result r{}; r.Kind = Result::Kind_Ok; r.Ok_Value = p0; return r; }
+    static Result make_Err(E p0) { Result r{}; r.Kind = Result::Kind_Err; r.Err_Error = p0; return r; }
+};
+template <class T, class E> Result(int32_t, T, E) -> Result<T, E>;
+
 struct Quaternion
 {
     double X;
@@ -1409,6 +1438,12 @@ struct Rotor3D
     double Scalar;
     Bivector3D Bivector;
 };
+
+template <class T> struct SmallSet
+{
+    Array<T> Items;
+};
+template <class T> SmallSet(Array<T>) -> SmallSet<T>;
 
 struct SummaryStatistics
 {
@@ -1976,6 +2011,13 @@ struct AxisAngle
     Angle Angle;
 };
 
+template <class K, class V> struct SmallMap
+{
+    SmallSet<K> Keys;
+    Array<V> Values;
+};
+template <class K, class V> SmallMap(SmallSet<K>, Array<V>) -> SmallMap<K, V>;
+
 struct AffineTransform2D
 {
     Matrix3x2 Matrix;
@@ -2162,6 +2204,10 @@ inline bool operator==(const BipartiteMatching& a, const BipartiteMatching& b) {
 inline bool operator!=(const BipartiteMatching& a, const BipartiteMatching& b) { return !(a == b); }
 inline bool operator==(const GraphLayout& a, const GraphLayout& b) { return a.Kind == b.Kind; }
 inline bool operator!=(const GraphLayout& a, const GraphLayout& b) { return !(a == b); }
+inline bool operator==(const SpellingIndex& a, const SpellingIndex& b) { return eq_(a.Value, b.Value); }
+inline bool operator!=(const SpellingIndex& a, const SpellingIndex& b) { return !(a == b); }
+inline bool operator==(const InternedBytes& a, const InternedBytes& b) { return eq_(a.Spellings, b.Spellings) && eq_(a.Indices, b.Indices); }
+inline bool operator!=(const InternedBytes& a, const InternedBytes& b) { return !(a == b); }
 inline bool operator==(const NumberInterval& a, const NumberInterval& b) { return eq_(a.Start, b.Start) && eq_(a.End, b.End); }
 inline bool operator!=(const NumberInterval& a, const NumberInterval& b) { return !(a == b); }
 inline bool operator==(const AngleInterval& a, const AngleInterval& b) { return eq_(a.Start, b.Start) && eq_(a.End, b.End); }
@@ -2435,6 +2481,9 @@ inline bool operator==(const PoissonDistribution& a, const PoissonDistribution& 
 inline bool operator!=(const PoissonDistribution& a, const PoissonDistribution& b) { return !(a == b); }
 inline bool operator==(const DiscreteDistribution& a, const DiscreteDistribution& b) { return eq_(a.Weights, b.Weights); }
 inline bool operator!=(const DiscreteDistribution& a, const DiscreteDistribution& b) { return !(a == b); }
+template <class T, class E> inline bool operator==(const Result<T, E>& a, const Result<T, E>& b) { return a.Kind == b.Kind && (a.Kind != Result<T, E>::Kind_Ok || (eq_(a.Ok_Value, b.Ok_Value))) && (a.Kind != Result<T, E>::Kind_Err || (eq_(a.Err_Error, b.Err_Error))); }
+template <class T, class E> inline bool operator!=(const Result<T, E>& a, const Result<T, E>& b) { return !(a == b); }
+template <class T, class E> inline int32_t hash_(const Result<T, E>& a) { int32_t h = 17; h = mix_(h, hash_(a.Kind)); return h; }
 inline bool operator==(const Quaternion& a, const Quaternion& b) { return eq_(a.X, b.X) && eq_(a.Y, b.Y) && eq_(a.Z, b.Z) && eq_(a.W, b.W); }
 inline bool operator!=(const Quaternion& a, const Quaternion& b) { return !(a == b); }
 inline bool operator==(const RotationOrder& a, const RotationOrder& b) { return a.Kind == b.Kind; }
@@ -2451,6 +2500,9 @@ inline bool operator==(const Rotor2D& a, const Rotor2D& b) { return eq_(a.Scalar
 inline bool operator!=(const Rotor2D& a, const Rotor2D& b) { return !(a == b); }
 inline bool operator==(const Rotor3D& a, const Rotor3D& b) { return eq_(a.Scalar, b.Scalar) && eq_(a.Bivector, b.Bivector); }
 inline bool operator!=(const Rotor3D& a, const Rotor3D& b) { return !(a == b); }
+template <class T> inline bool operator==(const SmallSet<T>& a, const SmallSet<T>& b) { return eq_(a.Items, b.Items); }
+template <class T> inline bool operator!=(const SmallSet<T>& a, const SmallSet<T>& b) { return !(a == b); }
+template <class T> inline int32_t hash_(const SmallSet<T>& a) { int32_t h = 17; return h; }
 inline bool operator==(const SummaryStatistics& a, const SummaryStatistics& b) { return eq_(a.Count, b.Count) && eq_(a.Sum, b.Sum) && eq_(a.Mean, b.Mean) && eq_(a.Variance, b.Variance) && eq_(a.StandardDeviation, b.StandardDeviation) && eq_(a.Minimum, b.Minimum) && eq_(a.Maximum, b.Maximum) && eq_(a.Skewness, b.Skewness) && eq_(a.Kurtosis, b.Kurtosis); }
 inline bool operator!=(const SummaryStatistics& a, const SummaryStatistics& b) { return !(a == b); }
 inline bool operator==(const RunningStatistics& a, const RunningStatistics& b) { return eq_(a.Count, b.Count) && eq_(a.Mean, b.Mean) && eq_(a.M2, b.M2); }
@@ -2588,6 +2640,9 @@ inline bool operator==(const NormalDistribution3D& a, const NormalDistribution3D
 inline bool operator!=(const NormalDistribution3D& a, const NormalDistribution3D& b) { return !(a == b); }
 inline bool operator==(const AxisAngle& a, const AxisAngle& b) { return eq_(a.Axis, b.Axis) && eq_(a.Angle, b.Angle); }
 inline bool operator!=(const AxisAngle& a, const AxisAngle& b) { return !(a == b); }
+template <class K, class V> inline bool operator==(const SmallMap<K, V>& a, const SmallMap<K, V>& b) { return eq_(a.Keys, b.Keys) && eq_(a.Values, b.Values); }
+template <class K, class V> inline bool operator!=(const SmallMap<K, V>& a, const SmallMap<K, V>& b) { return !(a == b); }
+template <class K, class V> inline int32_t hash_(const SmallMap<K, V>& a) { int32_t h = 17; return h; }
 inline bool operator==(const AffineTransform2D& a, const AffineTransform2D& b) { return eq_(a.Matrix, b.Matrix); }
 inline bool operator!=(const AffineTransform2D& a, const AffineTransform2D& b) { return !(a == b); }
 inline bool operator==(const AffineTransform3D& a, const AffineTransform3D& b) { return eq_(a.Matrix, b.Matrix); }
@@ -2682,6 +2737,10 @@ void from_json(const Json& j, BipartiteMatching& v);
 Json to_json(const BipartiteMatching& v);
 void from_json(const Json& j, GraphLayout& v);
 Json to_json(const GraphLayout& v);
+void from_json(const Json& j, SpellingIndex& v);
+Json to_json(const SpellingIndex& v);
+void from_json(const Json& j, InternedBytes& v);
+Json to_json(const InternedBytes& v);
 void from_json(const Json& j, NumberInterval& v);
 Json to_json(const NumberInterval& v);
 void from_json(const Json& j, AngleInterval& v);
@@ -3328,6 +3387,30 @@ template <class T0, class T1, class T2, class T3, class T4, class T5, class T6, 
     j.set("X9", to_json(v.X9));
     return j;
 }
+template <class T, class E> inline void from_json(const Json& j, Result<T, E>& v)
+{
+    from_json_member(j, "Kind", v.Kind);
+    from_json_member(j, "Ok_Value", v.Ok_Value);
+    from_json_member(j, "Err_Error", v.Err_Error);
+}
+template <class T, class E> inline Json to_json(const Result<T, E>& v)
+{
+    Json j = Json::Object();
+    j.set("Kind", to_json(v.Kind));
+    j.set("Ok_Value", to_json(v.Ok_Value));
+    j.set("Err_Error", to_json(v.Err_Error));
+    return j;
+}
+template <class T> inline void from_json(const Json& j, SmallSet<T>& v)
+{
+    from_json_member(j, "Items", v.Items);
+}
+template <class T> inline Json to_json(const SmallSet<T>& v)
+{
+    Json j = Json::Object();
+    j.set("Items", to_json(v.Items));
+    return j;
+}
 template <class T> inline void from_json(const Json& j, WeightedValue<T>& v)
 {
     from_json_member(j, "Value", v.Value);
@@ -3338,6 +3421,18 @@ template <class T> inline Json to_json(const WeightedValue<T>& v)
     Json j = Json::Object();
     j.set("Value", to_json(v.Value));
     j.set("Weight", to_json(v.Weight));
+    return j;
+}
+template <class K, class V> inline void from_json(const Json& j, SmallMap<K, V>& v)
+{
+    from_json_member(j, "Keys", v.Keys);
+    from_json_member(j, "Values", v.Values);
+}
+template <class K, class V> inline Json to_json(const SmallMap<K, V>& v)
+{
+    Json j = Json::Object();
+    j.set("Keys", to_json(v.Keys));
+    j.set("Values", to_json(v.Values));
     return j;
 }
 

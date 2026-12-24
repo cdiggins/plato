@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return PLATO_STR(u"SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return PLATO_STR(u"InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2157,6 +2175,34 @@ bool IsDirected(Graph x) { std::abort(); }
 int32_t EdgeCount(WeightedGraph x) { std::abort(); }
 
 bool IsDirected(WeightedGraph x) { std::abort(); }
+
+bool LessThan(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(ReadOnlyParameter<SpellingIndex> x, ReadOnlyParameter<SpellingIndex> lower, ReadOnlyParameter<SpellingIndex> upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(ReadOnlyParameter<SpellingIndex> x, ReadOnlyParameter<SpellingIndex> lower, ReadOnlyParameter<SpellingIndex> upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b, ReadOnlyParameter<SpellingIndex> c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b, ReadOnlyParameter<SpellingIndex> c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(ReadOnlyParameter<SpellingIndex> self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(ReadOnlyParameter<SpellingIndex> self) { return (0 <= self.Value); }
+
+int32_t Hash(ReadOnlyParameter<SpellingIndex> self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (a.Value <= b.Value); }
 
 NumberInterval UnitInterval(ReadOnlyParameter<NumberInterval> _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4957,51 +5003,5 @@ bool LessThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) 
 bool GreaterThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return LessThan(b, a); }
 
 bool GreaterThanOrEquals(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return LessThanOrEquals(b, a); }
-
-Inductance Lesser(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-Inductance Greater(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(ReadOnlyParameter<Inductance> x, ReadOnlyParameter<Inductance> lower, ReadOnlyParameter<Inductance> upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
-
-Inductance Clamp(ReadOnlyParameter<Inductance> x, ReadOnlyParameter<Inductance> lower, ReadOnlyParameter<Inductance> upper) { return Lesser(Greater(x, lower), upper); }
-
-Inductance Min3(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, ReadOnlyParameter<Inductance> c) { return Lesser(Lesser(a, b), c); }
-
-Inductance Max3(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, ReadOnlyParameter<Inductance> c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-Inductance Double(ReadOnlyParameter<Inductance> x) { return Add(x, x); }
-
-Inductance Half(ReadOnlyParameter<Inductance> x) { return Divide(x, 2.0); }
-
-Inductance Third(ReadOnlyParameter<Inductance> x) { return Divide(x, 3.0); }
-
-Inductance Quarter(ReadOnlyParameter<Inductance> x) { return Divide(x, 4.0); }
-
-Inductance Eighth(ReadOnlyParameter<Inductance> x) { return Divide(x, 8.0); }
-
-Inductance Sixteenth(ReadOnlyParameter<Inductance> x) { return Divide(x, 16.0); }
-
-Inductance Tenth(ReadOnlyParameter<Inductance> x) { return Divide(x, 10.0); }
-
-Inductance Hundredth(ReadOnlyParameter<Inductance> x) { return Divide(x, 100.0); }
-
-Inductance Thousandth(ReadOnlyParameter<Inductance> x) { return Divide(x, 1000.0); }
-
-Inductance Millionth(ReadOnlyParameter<Inductance> x) { return Divide(x, 1000000.0); }
-
-Inductance Billionth(ReadOnlyParameter<Inductance> x) { return Divide(x, 1000000000.0); }
-
-Inductance Million(ReadOnlyParameter<Inductance> x) { return Multiply(x, 1000000.0); }
-
-Inductance Billion(ReadOnlyParameter<Inductance> x) { return Multiply(x, 1000000000.0); }
-
-Inductance ToPercent(ReadOnlyParameter<Inductance> x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Inductance MidPoint(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return Lerp(a, b, 0.5); }
-
-Inductance LerpClamped(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 } // namespace plato

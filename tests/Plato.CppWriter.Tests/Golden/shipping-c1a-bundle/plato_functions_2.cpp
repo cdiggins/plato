@@ -4,6 +4,52 @@
 
 namespace plato {
 
+double Pdf(StudentTDistribution x, double value) { std::abort(); }
+
+double Cdf(StudentTDistribution x, double value) { std::abort(); }
+
+double Mean(BernoulliDistribution x) { std::abort(); }
+
+double Variance(BernoulliDistribution x) { std::abort(); }
+
+double Pdf(BernoulliDistribution x, double value) { std::abort(); }
+
+double Cdf(BernoulliDistribution x, double value) { std::abort(); }
+
+double Mean(BinomialDistribution x) { std::abort(); }
+
+double Variance(BinomialDistribution x) { std::abort(); }
+
+double Pdf(BinomialDistribution x, double value) { std::abort(); }
+
+double Cdf(BinomialDistribution x, double value) { std::abort(); }
+
+double Mean(GeometricDistribution x) { std::abort(); }
+
+double Variance(GeometricDistribution x) { std::abort(); }
+
+double Pdf(GeometricDistribution x, double value) { std::abort(); }
+
+double Cdf(GeometricDistribution x, double value) { std::abort(); }
+
+double Mean(PoissonDistribution x) { std::abort(); }
+
+double Variance(PoissonDistribution x) { std::abort(); }
+
+double Pdf(PoissonDistribution x, double value) { std::abort(); }
+
+double Cdf(PoissonDistribution x, double value) { std::abort(); }
+
+double Mean(DiscreteDistribution x) { std::abort(); }
+
+double Variance(DiscreteDistribution x) { std::abort(); }
+
+double Pdf(DiscreteDistribution x, double value) { std::abort(); }
+
+double Cdf(DiscreteDistribution x, double value) { std::abort(); }
+
+Quaternion Square(Quaternion x) { return Multiply(x, x); }
+
 Quaternion Cube(Quaternion x) { return Multiply(Multiply(x, x), x); }
 
 Quaternion Pow4(Quaternion x) { return Square(Square(x)); }

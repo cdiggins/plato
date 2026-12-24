@@ -4,6 +4,52 @@
 
 namespace plato {
 
+SolidAngle Subtract(SolidAngle a, SolidAngle b) { std::abort(); }
+
+SolidAngle Negative(SolidAngle x) { std::abort(); }
+
+SolidAngle Zero(SolidAngle x) { std::abort(); }
+
+int32_t Hash(SolidAngle x) { std::abort(); }
+
+SolidAngle Lerp(SolidAngle a, SolidAngle b, double t) { std::abort(); }
+
+bool LessThanOrEquals(SolidAngle a, SolidAngle b) { std::abort(); }
+
+double Amount(SolidAngle x) { std::abort(); }
+
+SolidAngle FromAmount(SolidAngle _, double x) { std::abort(); }
+
+SolidAngle Multiply(SolidAngle x, double scalar) { std::abort(); }
+
+SolidAngle Divide(SolidAngle x, double scalar) { std::abort(); }
+
+SolidAngle Modulo(SolidAngle x, double scalar) { std::abort(); }
+
+bool LessThan(Length a, Length b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(Length a, Length b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(Length a, Length b) { return LessThanOrEquals(b, a); }
+
+Length Lesser(Length a, Length b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Length Greater(Length a, Length b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(Length x, Length lower, Length upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lower), upper); }
+
+Length Min3(Length a, Length b, Length c) { return Lesser(Lesser(a, b), c); }
+
+Length Max3(Length a, Length b, Length c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(Length a, Length b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+Length Double(Length x) { return Add(x, x); }
+
+Length Half(Length x) { return Divide(x, 2.0); }
+
 Length Third(Length x) { return Divide(x, 3.0); }
 
 Length Quarter(Length x) { return Divide(x, 4.0); }
@@ -4957,49 +5003,5 @@ Vector2D CreateFromComponent(Vector2D _, double x) { return Vector2D{ x, x }; }
 Vector2D Reverse(Vector2D self) { return Vector2D{ self.Y, self.X }; }
 
 Vector2D UnitX(Vector2D _) { return Vector2D{ 1.0, 0.0 }; }
-
-Vector2D UnitY(Vector2D _) { return Vector2D{ 0.0, 1.0 }; }
-
-bool IsZero(Vector2D x) { return (x == Zero(x)); }
-
-bool IsOne(Vector2D x) { return (x == One(x)); }
-
-Vector2D LinearCombination(Vector2D a, Vector2D b, double s, double t) { return Add(Multiply(a, s), Multiply(b, t)); }
-
-Vector2D Barycentric(Vector2D a, Vector2D b, Vector2D c, double u, double v) { return Add(Add(a, Multiply(Subtract(b, a), u)), Multiply(Subtract(c, a), v)); }
-
-Vector2D Double(Vector2D x) { return Add(x, x); }
-
-Vector2D Half(Vector2D x) { return Divide(x, 2.0); }
-
-Vector2D Third(Vector2D x) { return Divide(x, 3.0); }
-
-Vector2D Quarter(Vector2D x) { return Divide(x, 4.0); }
-
-Vector2D Eighth(Vector2D x) { return Divide(x, 8.0); }
-
-Vector2D Sixteenth(Vector2D x) { return Divide(x, 16.0); }
-
-Vector2D Tenth(Vector2D x) { return Divide(x, 10.0); }
-
-Vector2D Hundredth(Vector2D x) { return Divide(x, 100.0); }
-
-Vector2D Thousandth(Vector2D x) { return Divide(x, 1000.0); }
-
-Vector2D Millionth(Vector2D x) { return Divide(x, 1000000.0); }
-
-Vector2D Billionth(Vector2D x) { return Divide(x, 1000000000.0); }
-
-Vector2D Million(Vector2D x) { return Multiply(x, 1000000.0); }
-
-Vector2D Billion(Vector2D x) { return Multiply(x, 1000000000.0); }
-
-Vector2D ToPercent(Vector2D x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Vector2D MidPoint(Vector2D a, Vector2D b) { return Lerp(a, b, 0.5); }
-
-Vector2D LerpClamped(Vector2D a, Vector2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Vector2D SmoothLerp(Vector2D a, Vector2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 } // namespace plato

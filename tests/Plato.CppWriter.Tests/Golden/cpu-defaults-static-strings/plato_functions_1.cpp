@@ -4,6 +4,52 @@
 
 namespace plato {
 
+Inductance Lesser(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Inductance Greater(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(ReadOnlyParameter<Inductance> x, ReadOnlyParameter<Inductance> lower, ReadOnlyParameter<Inductance> upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+Inductance Clamp(ReadOnlyParameter<Inductance> x, ReadOnlyParameter<Inductance> lower, ReadOnlyParameter<Inductance> upper) { return Lesser(Greater(x, lower), upper); }
+
+Inductance Min3(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, ReadOnlyParameter<Inductance> c) { return Lesser(Lesser(a, b), c); }
+
+Inductance Max3(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, ReadOnlyParameter<Inductance> c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+Inductance Double(ReadOnlyParameter<Inductance> x) { return Add(x, x); }
+
+Inductance Half(ReadOnlyParameter<Inductance> x) { return Divide(x, 2.0); }
+
+Inductance Third(ReadOnlyParameter<Inductance> x) { return Divide(x, 3.0); }
+
+Inductance Quarter(ReadOnlyParameter<Inductance> x) { return Divide(x, 4.0); }
+
+Inductance Eighth(ReadOnlyParameter<Inductance> x) { return Divide(x, 8.0); }
+
+Inductance Sixteenth(ReadOnlyParameter<Inductance> x) { return Divide(x, 16.0); }
+
+Inductance Tenth(ReadOnlyParameter<Inductance> x) { return Divide(x, 10.0); }
+
+Inductance Hundredth(ReadOnlyParameter<Inductance> x) { return Divide(x, 100.0); }
+
+Inductance Thousandth(ReadOnlyParameter<Inductance> x) { return Divide(x, 1000.0); }
+
+Inductance Millionth(ReadOnlyParameter<Inductance> x) { return Divide(x, 1000000.0); }
+
+Inductance Billionth(ReadOnlyParameter<Inductance> x) { return Divide(x, 1000000000.0); }
+
+Inductance Million(ReadOnlyParameter<Inductance> x) { return Multiply(x, 1000000.0); }
+
+Inductance Billion(ReadOnlyParameter<Inductance> x) { return Multiply(x, 1000000000.0); }
+
+Inductance ToPercent(ReadOnlyParameter<Inductance> x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Inductance MidPoint(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return Lerp(a, b, 0.5); }
+
+Inductance LerpClamped(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
 Inductance SmoothLerp(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 Array<Inductance> LinearSpace(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b, int32_t count)
@@ -4956,51 +5002,5 @@ double Variance(NormalDistribution x) { std::abort(); }
 double Pdf(NormalDistribution x, double value) { std::abort(); }
 
 double Cdf(NormalDistribution x, double value) { std::abort(); }
-
-double Mean(LogNormalDistribution x) { std::abort(); }
-
-double Variance(LogNormalDistribution x) { std::abort(); }
-
-double Pdf(LogNormalDistribution x, double value) { std::abort(); }
-
-double Cdf(LogNormalDistribution x, double value) { std::abort(); }
-
-double Mean(ExponentialDistribution x) { std::abort(); }
-
-double Variance(ExponentialDistribution x) { std::abort(); }
-
-double Pdf(ExponentialDistribution x, double value) { std::abort(); }
-
-double Cdf(ExponentialDistribution x, double value) { std::abort(); }
-
-double Mean(CauchyDistribution x) { std::abort(); }
-
-double Variance(CauchyDistribution x) { std::abort(); }
-
-double Pdf(CauchyDistribution x, double value) { std::abort(); }
-
-double Cdf(CauchyDistribution x, double value) { std::abort(); }
-
-double Mean(LaplaceDistribution x) { std::abort(); }
-
-double Variance(LaplaceDistribution x) { std::abort(); }
-
-double Pdf(LaplaceDistribution x, double value) { std::abort(); }
-
-double Cdf(LaplaceDistribution x, double value) { std::abort(); }
-
-double Mean(WeibullDistribution x) { std::abort(); }
-
-double Variance(WeibullDistribution x) { std::abort(); }
-
-double Pdf(WeibullDistribution x, double value) { std::abort(); }
-
-double Cdf(WeibullDistribution x, double value) { std::abort(); }
-
-double Mean(ParetoDistribution x) { std::abort(); }
-
-double Variance(ParetoDistribution x) { std::abort(); }
-
-double Pdf(ParetoDistribution x, double value) { std::abort(); }
 
 } // namespace plato

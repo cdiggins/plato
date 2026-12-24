@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return make_string_n("SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return make_string_n("InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2149,6 +2167,34 @@ bool IsDirected(Graph x) { std::abort(); }
 int32_t EdgeCount(WeightedGraph x) { std::abort(); }
 
 bool IsDirected(WeightedGraph x) { std::abort(); }
+
+bool LessThan(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(ReadOnlyParameter<SpellingIndex> x, ReadOnlyParameter<SpellingIndex> lower, ReadOnlyParameter<SpellingIndex> upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(ReadOnlyParameter<SpellingIndex> x, ReadOnlyParameter<SpellingIndex> lower, ReadOnlyParameter<SpellingIndex> upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b, ReadOnlyParameter<SpellingIndex> c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b, ReadOnlyParameter<SpellingIndex> c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(ReadOnlyParameter<SpellingIndex> self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(ReadOnlyParameter<SpellingIndex> self) { return (0 <= self.Value); }
+
+int32_t Hash(ReadOnlyParameter<SpellingIndex> self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (a.Value <= b.Value); }
 
 NumberInterval UnitInterval(ReadOnlyParameter<NumberInterval> _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4957,51 +5003,5 @@ SolidAngle Sixteenth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 16.0); 
 SolidAngle Tenth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 10.0); }
 
 SolidAngle Hundredth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 100.0); }
-
-SolidAngle Thousandth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000.0); }
-
-SolidAngle Millionth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000000.0); }
-
-SolidAngle Billionth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000000000.0); }
-
-SolidAngle Million(ReadOnlyParameter<SolidAngle> x) { return Multiply(x, 1000000.0); }
-
-SolidAngle Billion(ReadOnlyParameter<SolidAngle> x) { return Multiply(x, 1000000000.0); }
-
-SolidAngle ToPercent(ReadOnlyParameter<SolidAngle> x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-SolidAngle MidPoint(ReadOnlyParameter<SolidAngle> a, ReadOnlyParameter<SolidAngle> b) { return Lerp(a, b, 0.5); }
-
-SolidAngle LerpClamped(ReadOnlyParameter<SolidAngle> a, ReadOnlyParameter<SolidAngle> b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-SolidAngle SmoothLerp(ReadOnlyParameter<SolidAngle> a, ReadOnlyParameter<SolidAngle> b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<SolidAngle> LinearSpace(ReadOnlyParameter<SolidAngle> a, ReadOnlyParameter<SolidAngle> b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Array<SolidAngle> LinearSpaceExclusive(ReadOnlyParameter<SolidAngle> a, ReadOnlyParameter<SolidAngle> b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

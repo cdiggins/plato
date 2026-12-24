@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return make_string_n("SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return make_string_n("InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2117,6 +2135,34 @@ bool IsDirected(Graph x) { std::abort(); }
 int32_t EdgeCount(WeightedGraph x) { std::abort(); }
 
 bool IsDirected(WeightedGraph x) { std::abort(); }
+
+bool LessThan(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(SpellingIndex a, SpellingIndex b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(SpellingIndex a, SpellingIndex b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(SpellingIndex self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(SpellingIndex self) { return (0 <= self.Value); }
+
+int32_t Hash(SpellingIndex self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b) { return (a.Value <= b.Value); }
 
 NumberInterval UnitInterval(NumberInterval _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4957,41 +5003,5 @@ Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lo
 Length Min3(Length a, Length b, Length c) { return Lesser(Lesser(a, b), c); }
 
 Length Max3(Length a, Length b, Length c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(Length a, Length b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-Length Double(Length x) { return Add(x, x); }
-
-Length Half(Length x) { return Divide(x, 2.0); }
-
-Length Third(Length x) { return Divide(x, 3.0); }
-
-Length Quarter(Length x) { return Divide(x, 4.0); }
-
-Length Eighth(Length x) { return Divide(x, 8.0); }
-
-Length Sixteenth(Length x) { return Divide(x, 16.0); }
-
-Length Tenth(Length x) { return Divide(x, 10.0); }
-
-Length Hundredth(Length x) { return Divide(x, 100.0); }
-
-Length Thousandth(Length x) { return Divide(x, 1000.0); }
-
-Length Millionth(Length x) { return Divide(x, 1000000.0); }
-
-Length Billionth(Length x) { return Divide(x, 1000000000.0); }
-
-Length Million(Length x) { return Multiply(x, 1000000.0); }
-
-Length Billion(Length x) { return Multiply(x, 1000000000.0); }
-
-Length ToPercent(Length x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Length MidPoint(Length a, Length b) { return Lerp(a, b, 0.5); }
-
-Length LerpClamped(Length a, Length b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Length SmoothLerp(Length a, Length b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 } // namespace plato

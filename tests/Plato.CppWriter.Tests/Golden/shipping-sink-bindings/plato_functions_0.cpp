@@ -284,6 +284,24 @@ GraphLayout Radial(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_
 
 GraphLayout Spectral(GraphLayout _) { GraphLayout r{}; r.Kind = GraphLayout::Kind_Spectral; return r; }
 
+bool Equals(const SpellingIndex& a, const SpellingIndex& b) { return a == b; }
+
+bool NotEquals(const SpellingIndex& a, const SpellingIndex& b) { return a != b; }
+
+String TypeName(const SpellingIndex& _) { return make_string_n("SpellingIndex", 13); }
+
+int32_t Value(const SpellingIndex& x) { return x.Value; }
+
+int32_t GetHashCode(const SpellingIndex& a) { int32_t h = 17; h = mix_(h, hash_(a.Value)); return h; }
+
+bool Equals(const InternedBytes& a, const InternedBytes& b) { return a == b; }
+
+bool NotEquals(const InternedBytes& a, const InternedBytes& b) { return a != b; }
+
+String TypeName(const InternedBytes& _) { return make_string_n("InternedBytes", 13); }
+
+int32_t GetHashCode(const InternedBytes& a) { int32_t h = 17; h = mix_(h, hash_(a.Spellings)); h = mix_(h, hash_(a.Indices)); return h; }
+
 bool Equals(const NumberInterval& a, const NumberInterval& b) { return a == b; }
 
 bool NotEquals(const NumberInterval& a, const NumberInterval& b) { return a != b; }
@@ -2117,6 +2135,34 @@ bool IsDirected(Graph x) { std::abort(); }
 int32_t EdgeCount(WeightedGraph x) { std::abort(); }
 
 bool IsDirected(WeightedGraph x) { std::abort(); }
+
+bool LessThan(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(SpellingIndex a, SpellingIndex b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(SpellingIndex a, SpellingIndex b) { return LessThanOrEquals(b, a); }
+
+SpellingIndex Lesser(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+SpellingIndex Greater(SpellingIndex a, SpellingIndex b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+SpellingIndex Clamp(SpellingIndex x, SpellingIndex lower, SpellingIndex upper) { return Lesser(Greater(x, lower), upper); }
+
+SpellingIndex Min3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Lesser(Lesser(a, b), c); }
+
+SpellingIndex Max3(SpellingIndex a, SpellingIndex b, SpellingIndex c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(SpellingIndex a, SpellingIndex b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+bool IsNone(SpellingIndex self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+
+bool IsPresent(SpellingIndex self) { return (0 <= self.Value); }
+
+int32_t Hash(SpellingIndex self) { return Hash(self.Value); }
+
+bool LessThanOrEquals(SpellingIndex a, SpellingIndex b) { return (a.Value <= b.Value); }
 
 NumberInterval UnitInterval(NumberInterval _) { return NumberInterval{ 0.0, 1.0 }; }
 
@@ -4957,51 +5003,5 @@ Array<SolidAngle> LinearSpaceExclusive(SolidAngle a, SolidAngle b, int32_t count
 }
 
 SolidAngle Add(SolidAngle a, SolidAngle b) { std::abort(); }
-
-SolidAngle Subtract(SolidAngle a, SolidAngle b) { std::abort(); }
-
-SolidAngle Negative(SolidAngle x) { std::abort(); }
-
-SolidAngle Zero(SolidAngle x) { std::abort(); }
-
-int32_t Hash(SolidAngle x) { std::abort(); }
-
-SolidAngle Lerp(SolidAngle a, SolidAngle b, double t) { std::abort(); }
-
-bool LessThanOrEquals(SolidAngle a, SolidAngle b) { std::abort(); }
-
-double Amount(SolidAngle x) { std::abort(); }
-
-SolidAngle FromAmount(SolidAngle _, double x) { std::abort(); }
-
-SolidAngle Multiply(SolidAngle x, double scalar) { std::abort(); }
-
-SolidAngle Divide(SolidAngle x, double scalar) { std::abort(); }
-
-SolidAngle Modulo(SolidAngle x, double scalar) { std::abort(); }
-
-bool LessThan(Length a, Length b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
-
-bool GreaterThan(Length a, Length b) { return LessThan(b, a); }
-
-bool GreaterThanOrEquals(Length a, Length b) { return LessThanOrEquals(b, a); }
-
-Length Lesser(Length a, Length b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-Length Greater(Length a, Length b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(Length x, Length lower, Length upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
-
-Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lower), upper); }
-
-Length Min3(Length a, Length b, Length c) { return Lesser(Lesser(a, b), c); }
-
-Length Max3(Length a, Length b, Length c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(Length a, Length b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-Length Double(Length x) { return Add(x, x); }
-
-Length Half(Length x) { return Divide(x, 2.0); }
 
 } // namespace plato

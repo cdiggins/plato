@@ -4,6 +4,51 @@
 
 namespace plato {
 
+int32_t Hash(Inductance x) { std::abort(); }
+
+Inductance Lerp(Inductance a, Inductance b, double t) { std::abort(); }
+
+bool LessThanOrEquals(Inductance a, Inductance b) { std::abort(); }
+
+double Amount(Inductance x) { std::abort(); }
+
+Inductance FromAmount(Inductance _, double x) { std::abort(); }
+
+Inductance Multiply(Inductance x, double scalar) { std::abort(); }
+
+Inductance Divide(Inductance x, double scalar) { std::abort(); }
+
+Inductance Modulo(Inductance x, double scalar) { std::abort(); }
+
+double Turns(Angle x) { return (x.Radians / (2.0 * Pi(0.0))); }
+
+double Degrees(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 360.0); }
+
+double Gradians(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 400.0); }
+
+double ArcMinutes(Angle x) { return (((x.Radians / (2.0 * Pi(0.0))) * 360.0) * 60.0); }
+
+double ArcSeconds(Angle x) { return ((((x.Radians / (2.0 * Pi(0.0))) * 360.0) * 60.0) * 60.0); }
+
+double Sec(Angle x) { return (1.0 / Cos(x.Radians)); }
+
+double Csc(Angle x) { return (1.0 / Sin(x.Radians)); }
+
+double Cot(Angle x) { return (1.0 / (Sin(x.Radians) / Cos(x.Radians))); }
+
+Angle Normalize(Angle self)
+{
+    double tau = (2.0 * Pi(0.0));
+    double m = (self.Radians - (tau * Floor((self.Radians / tau))));
+    return Angle{ ((Pi(0.0) < m) ? (m - tau) : m) };
+}
+
+Angle Wrap(Angle self, Angle period) { return Angle{ (self.Radians - (period.Radians * Floor((self.Radians / period.Radians)))) }; }
+
+Angle LerpShortest(Angle a, Angle b, double t) { return Angle{ (a.Radians + (Normalize(Angle{ (b.Radians - a.Radians) }).Radians * t)) }; }
+
+bool EquivalentAngle(Angle a, Angle b) { return (Normalize(a).Radians == Normalize(b).Radians); }
+
 double Cos(Angle self) { return Cos(self.Radians); }
 
 double Sin(Angle self) { return Sin(self.Radians); }
@@ -4957,51 +5002,5 @@ double Cdf(ChiSquaredDistribution x, double value) { std::abort(); }
 double Mean(StudentTDistribution x) { std::abort(); }
 
 double Variance(StudentTDistribution x) { std::abort(); }
-
-double Pdf(StudentTDistribution x, double value) { std::abort(); }
-
-double Cdf(StudentTDistribution x, double value) { std::abort(); }
-
-double Mean(BernoulliDistribution x) { std::abort(); }
-
-double Variance(BernoulliDistribution x) { std::abort(); }
-
-double Pdf(BernoulliDistribution x, double value) { std::abort(); }
-
-double Cdf(BernoulliDistribution x, double value) { std::abort(); }
-
-double Mean(BinomialDistribution x) { std::abort(); }
-
-double Variance(BinomialDistribution x) { std::abort(); }
-
-double Pdf(BinomialDistribution x, double value) { std::abort(); }
-
-double Cdf(BinomialDistribution x, double value) { std::abort(); }
-
-double Mean(GeometricDistribution x) { std::abort(); }
-
-double Variance(GeometricDistribution x) { std::abort(); }
-
-double Pdf(GeometricDistribution x, double value) { std::abort(); }
-
-double Cdf(GeometricDistribution x, double value) { std::abort(); }
-
-double Mean(PoissonDistribution x) { std::abort(); }
-
-double Variance(PoissonDistribution x) { std::abort(); }
-
-double Pdf(PoissonDistribution x, double value) { std::abort(); }
-
-double Cdf(PoissonDistribution x, double value) { std::abort(); }
-
-double Mean(DiscreteDistribution x) { std::abort(); }
-
-double Variance(DiscreteDistribution x) { std::abort(); }
-
-double Pdf(DiscreteDistribution x, double value) { std::abort(); }
-
-double Cdf(DiscreteDistribution x, double value) { std::abort(); }
-
-Quaternion Square(Quaternion x) { return Multiply(x, x); }
 
 } // namespace plato

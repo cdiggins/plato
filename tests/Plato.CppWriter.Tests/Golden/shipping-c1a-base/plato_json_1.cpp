@@ -4,6 +4,30 @@
 
 namespace plato {
 
+void from_json(const Json& j, StudentTDistribution& v)
+{
+    from_json_member(j, "DegreesOfFreedom", v.DegreesOfFreedom);
+}
+
+Json to_json(const StudentTDistribution& v)
+{
+    Json j = Json::Object();
+    j.set("DegreesOfFreedom", to_json(v.DegreesOfFreedom));
+    return j;
+}
+
+void from_json(const Json& j, BernoulliDistribution& v)
+{
+    from_json_member(j, "SuccessProbability", v.SuccessProbability);
+}
+
+Json to_json(const BernoulliDistribution& v)
+{
+    Json j = Json::Object();
+    j.set("SuccessProbability", to_json(v.SuccessProbability));
+    return j;
+}
+
 void from_json(const Json& j, BinomialDistribution& v)
 {
     from_json_member(j, "TrialCount", v.TrialCount);
