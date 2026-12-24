@@ -21,6 +21,12 @@ then applies bounded local rewrites. `RangeToMapRange` exposes an index producer
 `FuseMapIntoConsumer` embeds a map into supported `Reduce`, `All`, `Any` or `FlatMap` callbacks.
 `FusionContext` constructs the typed calls and fresh parameters those rules need.
 
+A call is taken as the array operation its name says only when its resolved callee belongs to the
+library's `Intrinsics`, `Primitives` or `Collections`
+([TirIntrinsicIdentity](../../src/Plato.Optimizer/TirIntrinsicIdentity.cs)). A program's own `Map` with
+another meaning stays a call. A call the optimizer wrote itself has no callee and is taken at its name.
+[CombinatorIdentityTests](../../tests/PlatoTests/Optimization/CombinatorIdentityTests.cs) covers both passes.
+
 Composition checks callback shape and parameter usage. A nontrivial expression cannot be
 substituted where it would be evaluated repeatedly or captured unsafely. Rejected compositions
 can still reach [loop lowering](loops.md), which stores stage results in locals. Fusion follows

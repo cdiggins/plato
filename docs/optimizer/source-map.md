@@ -416,17 +416,18 @@ links refer to this checkout's reviewed snapshot.
 [`Ara3D.Geometry.Optimizer.FusionContext`](../../src/Plato.Optimizer/TirFusion.cs#L285)
 
 - [`Ara3D.Geometry.Optimizer.FusionContext.At(Ara3D.Geometry.Compiler.Checking.TirNode, Ara3D.Geometry.Compiler.Checking.TirNode, Ara3D.Geometry.Compiler.Symbols.Symbol)`](../../src/Plato.Optimizer/TirFusion.cs#L319)
-- [`Ara3D.Geometry.Optimizer.FusionContext.Boolean(bool, Ara3D.Geometry.Compiler.Symbols.Symbol)`](../../src/Plato.Optimizer/TirFusion.cs#L338)
+- [`Ara3D.Geometry.Optimizer.FusionContext.Boolean(bool, Ara3D.Geometry.Compiler.Symbols.Symbol)`](../../src/Plato.Optimizer/TirFusion.cs#L340)
 - [`Ara3D.Geometry.Optimizer.FusionContext.BooleanType`](../../src/Plato.Optimizer/TirFusion.cs#L289)
 - [`Ara3D.Geometry.Optimizer.FusionContext.Call(string, System.Collections.Generic.IReadOnlyList<Ara3D.Geometry.Compiler.Checking.TirNode>, Ara3D.Geometry.Compiler.Symbols.TypeExpression, Ara3D.Geometry.Compiler.Symbols.Symbol)`](../../src/Plato.Optimizer/TirFusion.cs#L325)
 - [`Ara3D.Geometry.Optimizer.FusionContext.Facts`](../../src/Plato.Optimizer/TirFusion.cs#L293)
 - [`Ara3D.Geometry.Optimizer.FusionContext.FreshIndexParam()`](../../src/Plato.Optimizer/TirFusion.cs#L303)
 - [`Ara3D.Geometry.Optimizer.FusionContext.Integer(long, Ara3D.Geometry.Compiler.Symbols.Symbol)`](../../src/Plato.Optimizer/TirFusion.cs#L328)
 - [`Ara3D.Geometry.Optimizer.FusionContext.IntegerType`](../../src/Plato.Optimizer/TirFusion.cs#L288)
-- [`Ara3D.Geometry.Optimizer.FusionContext.IsStandard(Ara3D.Geometry.Compiler.Symbols.FunctionDef, string)`](../../src/Plato.Optimizer/TirFusion.cs#L335)
+- [`Ara3D.Geometry.Optimizer.FusionContext.IsStandard(Ara3D.Geometry.Compiler.Symbols.FunctionDef, string)`](../../src/Plato.Optimizer/TirFusion.cs#L337)
 - [`Ara3D.Geometry.Optimizer.FusionContext.Lambda(System.Collections.Generic.IReadOnlyList<Ara3D.Geometry.Compiler.Symbols.ParameterDef>, Ara3D.Geometry.Compiler.Checking.TirNode, Ara3D.Geometry.Compiler.Symbols.TypeExpression)`](../../src/Plato.Optimizer/TirFusion.cs#L308)
 - [`Ara3D.Geometry.Optimizer.FusionContext.MapRange(Ara3D.Geometry.Compiler.Checking.TirNode, Ara3D.Geometry.Compiler.Checking.TirNode, Ara3D.Geometry.Compiler.Symbols.TypeExpression, Ara3D.Geometry.Compiler.Symbols.Symbol)`](../../src/Plato.Optimizer/TirFusion.cs#L316)
-- [`Ara3D.Geometry.Optimizer.FusionContext.Standard(string)`](../../src/Plato.Optimizer/TirFusion.cs#L331)
+- [`Ara3D.Geometry.Optimizer.FusionContext.MayBeArrayOperation(Ara3D.Geometry.Compiler.Checking.TirCall)`](../../src/Plato.Optimizer/TirFusion.cs#L331)
+- [`Ara3D.Geometry.Optimizer.FusionContext.Standard(string)`](../../src/Plato.Optimizer/TirFusion.cs#L333)
 
 ## IStatementInlineHost
 
@@ -776,9 +777,10 @@ links refer to this checkout's reviewed snapshot.
 
 ## TirIntrinsicIdentity
 
-[`Ara3D.Geometry.Optimizer.TirIntrinsicIdentity`](../../src/Plato.Optimizer/TirIntrinsicIdentity.cs#L8)
+[`Ara3D.Geometry.Optimizer.TirIntrinsicIdentity`](../../src/Plato.Optimizer/TirIntrinsicIdentity.cs#L9)
 
-- [`Ara3D.Geometry.Optimizer.TirIntrinsicIdentity.IsIntrinsic(Ara3D.Geometry.Compiler.Symbols.FunctionDef, Ara3D.Geometry.Compiler.Compilation, string)`](../../src/Plato.Optimizer/TirIntrinsicIdentity.cs#L10)
+- [`Ara3D.Geometry.Optimizer.TirIntrinsicIdentity.IsIntrinsic(Ara3D.Geometry.Compiler.Symbols.FunctionDef, Ara3D.Geometry.Compiler.Compilation, string)`](../../src/Plato.Optimizer/TirIntrinsicIdentity.cs#L11)
+- [`Ara3D.Geometry.Optimizer.TirIntrinsicIdentity.MayBeArrayOperation(Ara3D.Geometry.Compiler.Checking.TirCall, Ara3D.Geometry.Compiler.Compilation)`](../../src/Plato.Optimizer/TirIntrinsicIdentity.cs#L24)
 
 ## TirLiteralUnroller
 
@@ -800,10 +802,10 @@ links refer to this checkout's reviewed snapshot.
 
 [`Ara3D.Geometry.Optimizer.TirLoopLowerer`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L9)
 
-- [`Ara3D.Geometry.Optimizer.TirLoopLowerer.IsRenderableConcrete(Ara3D.Geometry.Compiler.Symbols.TypeExpression)`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L267)
+- [`Ara3D.Geometry.Optimizer.TirLoopLowerer.IsRenderableConcrete(Ara3D.Geometry.Compiler.Symbols.TypeExpression)`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L276)
 - [`Ara3D.Geometry.Optimizer.TirLoopLowerer.NextId`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L14)
-- [`Ara3D.Geometry.Optimizer.TirLoopLowerer.ProducesArray(string)`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L250)
-- [`Ara3D.Geometry.Optimizer.TirLoopLowerer.Rewrite(Ara3D.Geometry.Compiler.Checking.TirFunction, Ara3D.Geometry.Optimizer.PassContext)`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L24)
+- [`Ara3D.Geometry.Optimizer.TirLoopLowerer.ProducesArray(string)`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L259)
+- [`Ara3D.Geometry.Optimizer.TirLoopLowerer.Rewrite(Ara3D.Geometry.Compiler.Checking.TirFunction, Ara3D.Geometry.Optimizer.PassContext)`](../../src/Plato.Optimizer/TirLoopLowerer.cs#L27)
 
 ## TirLoweredLoop
 

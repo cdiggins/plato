@@ -17,7 +17,7 @@ namespace Ara3D.Geometry.Compiler.Checking
     /// signature, how it should be emitted (<see cref="EmissionKind"/>), and — crucially — every
     /// implicit conversion, made explicit as a <see cref="TirCoerce"/> node instead of an emit-time
     /// guess. The interpreter executes this tree, and <c>TirEmitSource</c> is what the writers emit.
-    /// C# optimization markers are added later, in the C# writer, and are not part of this vocabulary.
+    /// Optimization markers are added later, by Plato.Optimizer, and are not part of this vocabulary.
     /// </summary>
     public abstract class TirNode
     {

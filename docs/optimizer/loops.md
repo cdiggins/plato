@@ -16,6 +16,9 @@ allocations in a callback or result.
 
 ## Implementation and boundaries
 
+The lowerer recognizes a call by its resolved callee as well as its name, by the same rule as
+[fusion](fusion.md#implementation-and-boundaries); `Sort` and `SortedIndices` must come from `Sorting`.
+
 The scope walker in
 [TirLoopLowerer.Scopes.cs](../../src/Plato.Optimizer/TirLoopLowerer.Scopes.cs)
 uses the same loop recognizer for computed arguments and nested calls. `TirEvaluation` carries
