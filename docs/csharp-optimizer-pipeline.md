@@ -908,6 +908,35 @@ to `--specialize-callbacks` alone). Two changes, one per cost the switch showed 
   taken back with the clone if its build then fails. The 18 chordal sites of plato-brep
   (`ElementWithinChordalShared`, `SplitWithinChordalSharedCounted` and the like) specialize.
 
+## 7j. Cached constants (`--cache-constants`, TKT-1095)
+
+A C#-only printing switch, on by default. Plato is pure, so an expression that names no parameter, local or
+lambda has the same value at every evaluation; the switch evaluates it once and reads a field afterwards. Code:
+`TirCSharpBodyWriter.Constants.cs`. Pinned by `tests/PlatoTests/Emission/SmallSwitchTests.cs`.
+
+**What is cached.** Two shapes, each held in a nested class with one `static readonly` field:
+
+1. The whole body of a function with no parameters (or only the ignored receiver `_`), when the body is closed
+   and more than a bare literal: `RoundingUnit() => _Const_RoundingUnit.Value`.
+2. The largest closed call inside any other body, when it calls at least one function that has a Plato body:
+   the site reads `_Const0.Value`. Equal expressions in one member share a holder.
+
+Each holder has an explicit static constructor, so its value is computed on the first read and never earlier, and
+a constant that reads another initialises that one first.
+
+**The type of the field.** It is the C# type of the expression, except for a tuple, which is held as a C# value
+tuple such as `(Number, Number)`. A function may return a tuple where it declares a record, and a value tuple
+converts to that record just as the tuple written in place does. The library's `TupleN` types convert to no
+record, so a holder of that type did not compile.
+
+**What it refuses.** Laws, generic members, function-valued results, unresolved types, anything containing a
+lambda, an array literal or a statement, and a call that names a parameter or local, even one that never changes
+in practice. Arithmetic on literals alone is left to the JIT.
+
+**Interactions.** A cached array is shared by every caller, which is safe because `--in-place` writes only into an
+array the body proved it owns. A cached call that faults does so in the holder's initialiser, so C# reports a
+`TypeInitializationException` in place of the original one.
+
 ## 8. Worked example
 
 Consider `Example` from section 4, with `Map` a bodiless signature in a self-contained test corpus,

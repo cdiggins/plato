@@ -1,5 +1,5 @@
 {
-  "note": "Merge of 2026-12-24. Fusion and loop lowering now require an array-library callee (fusion.md, loops.md). The CLI and switch table gained segment, batch and streaming options, ParallelMapRange joined the array surface and the inliner list, and the C# writer ends an unbraced expression branch with a semicolon: no other guide claim changes.",
+  "note": "The C# writer now holds a cached closed tuple as a C# value tuple, so it still converts to the record its function returns (35225c2f). No component guide made a claim about it; the pipeline reference gained section 7j, which documents --cache-constants, including the holder type.",
   "inputs": {
     "src/Plato.CLI/GenerateCommand.cs": "3682034f13d215d807b061ec78a6dac3bdca63534bdcf08241f4341eb9d11d06",
     "src/Plato.CLI/GenerationArguments.cs": "92e3d929e6340c0b7752cce1bebd246b4335dea2f64ff75fcb953b9a4877f13a",
@@ -148,7 +148,7 @@
     "writers/Plato.CSharpWriter/Optimization/TirStorageScope.cs": "2b663ff40988823b05472d88da0dd0d515bc284379cb202ccde6a5dcd509de95",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Callbacks.cs": "569d38f1b5fea5f29b883d62edd34a8623110e6ced33c600e3fa26a09afefc73",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ConcreteArrays.cs": "018a8b3718f41de3da5cac2eb343b447dd894ed6bfdb2a08fe0ec6735b8b2b65",
-    "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Constants.cs": "6f53aa3812806b76a56bc33e27bc0a1f8fcebdfb4735e2a20ad99dde717ec14e",
+    "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Constants.cs": "e5a20b316c2fb718efac3fd2643d2e0399c431fb6d0bbac09cf906dadd9195be",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ControlFlow.cs": "18962019cdd9aab87b8f9059d7d05137924a1376552a35ac52f33f1b2cd39ea5",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.cs": "e94857cc1e0ebd74819826030c197bbb5193c47253bd8600c9379b109be5cc2d",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ExactOutput.cs": "6914782c3473181abc9e11512ccb4f78c6cc4e944bdec2614edd819ce990b444",
@@ -159,6 +159,6 @@
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.PrimitiveCompare.cs": "6751e6bc927b10f913a1639a60341e114888e1b85f16a5444853bc8f4d507efb",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Scalars.cs": "cabc465e5913b86c527d2416a80d63e95d9373a00f6b6ab7dbb0f2dda6c84f47"
   },
-  "evidence_hash": "80d299e230a7829fbf9b4a10967bf7c80a41b2e0104801fd667eae10c6b161ce",
+  "evidence_hash": "7179e36d47949fa1bde30884324570896b5d3901b3dad8897dfe5fe09b8d3c05",
   "generator_hash": "3416b4da30a0ddc3f9aaf4c28a2690aedccae36a2479285b9d0a47c681eac16d"
 }

@@ -150,7 +150,7 @@
     "writers/Plato.CSharpWriter/Optimization/TirStorageScope.cs": "2b663ff40988823b05472d88da0dd0d515bc284379cb202ccde6a5dcd509de95",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Callbacks.cs": "569d38f1b5fea5f29b883d62edd34a8623110e6ced33c600e3fa26a09afefc73",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ConcreteArrays.cs": "018a8b3718f41de3da5cac2eb343b447dd894ed6bfdb2a08fe0ec6735b8b2b65",
-    "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Constants.cs": "6f53aa3812806b76a56bc33e27bc0a1f8fcebdfb4735e2a20ad99dde717ec14e",
+    "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Constants.cs": "e5a20b316c2fb718efac3fd2643d2e0399c431fb6d0bbac09cf906dadd9195be",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ControlFlow.cs": "18962019cdd9aab87b8f9059d7d05137924a1376552a35ac52f33f1b2cd39ea5",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.cs": "e94857cc1e0ebd74819826030c197bbb5193c47253bd8600c9379b109be5cc2d",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.ExactOutput.cs": "6914782c3473181abc9e11512ccb4f78c6cc4e944bdec2614edd819ce990b444",
