@@ -31,7 +31,14 @@ namespace Ara3D.Geometry.CppWriter
         private Dictionary<string, ConcreteType> _concreteTypesByName;
         private int _sumClonesEmitted;
 
-        /// <summary>The clones requested so far, in request order.</summary>
+        private bool _cloneBudgetExceeded;
+
+        /// <summary>Parallel requests arrive in scheduler order. Sort the initial set before assigning emission
+        /// ordinals. Further requests are made synchronously while draining it.</summary>
+        private void OrderInitialClones()
+            => _sumClones.Sort((a, b) => StringComparer.Ordinal.Compare(a.Name, b.Name));
+
+        /// <summary>The clones requested so far, in emission order after the prepass.</summary>
         public IReadOnlyList<SumClone> SumClones => _sumClones;
 
         /// <summary>Requests refused for want of an emission owner or the budget (--refine-clones).</summary>
@@ -61,6 +68,8 @@ namespace Ara3D.Geometry.CppWriter
                 var function = owner == null ? null : InstanceOf(owner, callee);
                 if (function == null || _sumClones.Count >= budget)
                 {
+                    if (function != null && budget > 0)
+                        _cloneBudgetExceeded = true;
                     SumClonesRefused++;
                     _sumClonesByKey[key] = null;
                     return null;
@@ -112,7 +121,7 @@ namespace Ara3D.Geometry.CppWriter
             return h & 0xFFFFFFFFFFFFUL;
         }
 
-        /// <summary>Emits every clone requested and not yet emitted, in request order; emitting one may request more, and
+        /// <summary>Emits every clone requested and not yet emitted, in list order; emitting one may request more, and
         /// those are emitted in the same loop. True when anything was emitted.</summary>
         private bool DrainSumClones()
         {
