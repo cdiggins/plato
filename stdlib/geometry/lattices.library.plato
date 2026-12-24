@@ -555,9 +555,10 @@ library Lattices
     WithCell(self: StrutLattice3D, cell: LatticeUnitCell): StrutLattice3D
         => StrutLattice3D(cell, self.Bounds, self.Counts, self.Radius);
 
-    // How many cells of the given target size fit along an extent; at least one.
+    // The whole number of cells of the given target size nearest to an extent;
+    // at least one. Rounding keeps extent / (extent / n) at n.
     CellDivisions(extent: Number, size: Number): Integer
-        => (extent / size).ToInteger.Max(1);
+        => (extent / size + 0.5).Floor.ToInteger.Max(1);
 
     // A lattice whose cells are as near cubic as whole counts allow: the longest
     // axis of the bounds is divided `divisions` times and the other two follow
@@ -665,6 +666,50 @@ library Lattices
     TpmsGradientBound(family: TpmsFamily, period: Number): Number
         => TpmsPartialBound(family) * 3.0.Sqrt * TpmsFrequency(period);
 
+    // An upper bound on the Hessian norm of a family's nodal implicit in its
+    // scaled coordinates: the largest row sum of the second partials' term
+    // coefficients.
+    TpmsHessianBound(family: TpmsFamily): Number
+        => match (family) {
+            Gyroid => 4.0;
+            SchwarzPrimitive => 1.0;
+            SchwarzDiamond => 12.0;
+            Neovius => 15.0;
+            IwpSurface => 12.0;
+        };
+
+    // The gradient of a family's nodal implicit with respect to the position.
+    TpmsNodalGradient(family: TpmsFamily, period: Number, p: Point3D): Vector3D
+    {
+        var k = TpmsFrequency(period);
+        var x = p.X * k;
+        var y = p.Y * k;
+        var z = p.Z * k;
+        var sx = x.Sin;
+        var sy = y.Sin;
+        var sz = z.Sin;
+        var cx = x.Cos;
+        var cy = y.Cos;
+        var cz = z.Cos;
+        var scaled = match (family) {
+            Gyroid => Vector3D(cx * cy - sz * sx, cy * cz - sx * sy, cz * cx - sy * sz);
+            SchwarzPrimitive => Vector3D(-sx, -sy, -sz);
+            SchwarzDiamond => Vector3D(
+                cx * sy * sz + cx * cy * cz - sx * sy * cz - sx * cy * sz,
+                sx * cy * sz - sx * sy * cz + cx * cy * cz - cx * sy * sz,
+                sx * sy * cz - sx * cy * sz - cx * sy * sz + cx * cy * cz);
+            Neovius => Vector3D(
+                -sx * (3.0 + 4.0 * cy * cz),
+                -sy * (3.0 + 4.0 * cz * cx),
+                -sz * (3.0 + 4.0 * cx * cy));
+            IwpSurface => Vector3D(
+                (2.0 * x).Sin - sx * (cy + cz),
+                (2.0 * y).Sin - sy * (cz + cx),
+                (2.0 * z).Sin - sz * (cx + cy)) * 2.0;
+        };
+        return scaled * k;
+    }
+
     // The distance-like value of a family's implicit relative to a level: the
     // nodal value less the level, divided by the family's Lipschitz bound.
     // Negative inside the at-or-below labyrinth. A LOWER BOUND on distance.
@@ -683,8 +728,18 @@ library Lattices
         => TpmsNormalizedValue(self.Family, self.Period, self.Level, point);
 
     // The signed distance to the sheet solid: negative within half of Thickness
-    // of the Level isosurface, on either side of it. A LOWER BOUND, not exact.
+    // of the Level isosurface, on either side of it. The wall is where the
+    // nodal value is within |gradient| * Thickness / 2 of Level, which places
+    // its faces at that distance to first order in Thickness over Period. The
+    // divisor bounds the gradient of that expression, so the value is a LOWER
+    // BOUND on the distance to the wall.
     Eval(self: TpmsSheet3D, point: Point3D): Number
-        => TpmsNormalizedValue(self.Family, self.Period, self.Level, point).Abs
-         - self.Thickness * 0.5;
+    {
+        var half = self.Thickness * 0.5;
+        var k = TpmsFrequency(self.Period);
+        var value = TpmsNodalValue(self.Family, self.Period, point) - self.Level;
+        var slope = TpmsNodalGradient(self.Family, self.Period, point).Magnitude;
+        return (value.Abs - slope * half)
+            / (TpmsGradientBound(self.Family, self.Period) + TpmsHessianBound(self.Family) * k * k * half.Abs);
+    }
 }

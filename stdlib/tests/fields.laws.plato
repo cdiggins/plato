@@ -1,0 +1,62 @@
+// Laws over scalar fields and lattices
+// (stdlib/geometry/lattices.library.plato).
+library FieldLaws
+{
+    //==
+    // Triply periodic sheets.
+
+    // Newton steps from p onto the Level 0 surface, along a differenced gradient.
+    OntoTpms(family: TpmsFamily, period: Number, p: Point3D, steps: Integer): Point3D
+    {
+        if (steps <= 0) { return p; }
+        var g = DifferencedTpmsGradient(family, period, p);
+        var f = TpmsNodalValue(family, period, p);
+        return OntoTpms(family, period, p - g * (f / g.MagnitudeSquared.Max(0.01)), steps - 1);
+    }
+
+    DifferencedTpmsGradient(family: TpmsFamily, period: Number, p: Point3D): Vector3D
+    {
+        var h = 0.001;
+        return Vector3D(TpmsNodalValue(family, period, Point3D(p.X + h, p.Y, p.Z)) - TpmsNodalValue(family, period, Point3D(p.X - h, p.Y, p.Z)),
+                TpmsNodalValue(family, period, Point3D(p.X, p.Y + h, p.Z)) - TpmsNodalValue(family, period, Point3D(p.X, p.Y - h, p.Z)),
+                TpmsNodalValue(family, period, Point3D(p.X, p.Y, p.Z + h)) - TpmsNodalValue(family, period, Point3D(p.X, p.Y, p.Z - h)))
+               / (2.0 * h);
+    }
+
+    // Along the normal of the surface the sheet ends half a Thickness away, on
+    // both sides. Stated for a thin wall, away from the flat points of the field.
+    Law_TpmsSheetHasItsThickness(family: TpmsFamily, start: Point3D): Boolean
+    {
+        var period = 10.0;
+        var thickness = 0.1;
+        var sheet = TpmsSheet3D(family, period, 0.0, thickness);
+        var p = OntoTpms(family, period, start, 8);
+        var g = DifferencedTpmsGradient(family, period, p);
+        var n = g.Normalize;
+        return TpmsNodalValue(family, period, p).Abs > 0.001
+            || g.Magnitude < 0.5
+            || sheet.Eval(p + n * (thickness * 0.4)) < 0.0
+            && sheet.Eval(p - n * (thickness * 0.4)) < 0.0
+            && sheet.Eval(p + n * (thickness * 0.6)) > 0.0
+            && sheet.Eval(p - n * (thickness * 0.6)) > 0.0;
+    }
+
+    // The value never grows faster than the distance.
+    Law_TpmsSheetIsALowerBound(family: TpmsFamily, p: Point3D, step: Vector3D, thickness: Number): Boolean
+    {
+        var sheet = TpmsSheet3D(family, 10.0, 0.0, thickness.Abs);
+        var q = p + step * 0.05;
+        return (sheet.Eval(p) - sheet.Eval(q)).Abs <= p.Distance(q) + 0.0001;
+    }
+
+    //==
+    // Lattice tiling.
+
+    // The longest axis of a unit box is divided as many times as asked, at
+    // every count up to 110.
+    Law_UniformLatticeHasTheAskedDivisions(cell: LatticeUnitCell): Boolean
+    {
+        var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
+        return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
+    }
+}
