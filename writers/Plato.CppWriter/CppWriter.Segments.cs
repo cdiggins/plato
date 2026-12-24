@@ -149,7 +149,10 @@ struct String {
     const char* data;
     int count;
     PLATO_FN String(const char* s=""):data(s),count(0) { while(s[count]) ++count; }
+    PLATO_FN String(const char* s,int n):data(s),count(n) {}
 };
+// A string constant (Policies/MakeStringLiterals.cs); here it is a view of the literal.
+PLATO_FN String make_string_n(const char* s,int n) { return String(s,n); }
 template<class A> PLATO_FN int ToCount(A a) { return a.count; }
 template<class A> PLATO_FN auto At(A a,int i) {
     using T=typename std::decay<decltype(*a.data)>::type;

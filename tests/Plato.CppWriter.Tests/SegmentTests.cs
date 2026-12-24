@@ -11,7 +11,7 @@ namespace PlatoCppWriterTests;
 [TestFixture]
 public class SegmentTests
 {
-    private const string Roots = "Lift,Combine,Boundary,Decode,Scale,Resolve,Transform,Plan,Assemble,Rebase";
+    private const string Roots = "Lift,Join,Boundary,Decode,Scale,Resolve,Transform,Plan,Assemble,Rebase";
     private const string Fixture = """
         primitive Number { }
         primitive Integer { }
@@ -30,9 +30,10 @@ public class SegmentTests
         {
             Freeze(xs: List<$T>): Array<$T>;
             Lift(c: Character): Integer => 0;
-            Combine(a: Integer, b: Integer): Integer => a;
+            Join(a: Integer, b: Integer): Integer => a;
             Boundary(state: Integer): Boolean => true;
-            Decode(text: Array<Character>, start: Integer, end: Integer): InputRow => new InputRow(start, 0);
+            Tag(name: String, value: Integer): Integer => value;
+            Decode(text: Array<Character>, start: Integer, end: Integer): InputRow => new InputRow("POINT".Tag(start), 0);
             Scale(rows: Array<InputRow>): Integer => 1;
             Resolve(rows: Array<InputRow>, id: Integer, scale: Integer): InputRow => new InputRow(id, 0);
             Transform(rows: Array<InputRow>, id: Integer, chord: Number): Piece => new Piece(0);
@@ -49,6 +50,25 @@ public class SegmentTests
         Assert.That(parser.Succeeded, Is.True, string.Join("; ", parser.ErrorMessages));
         var compilation = new Compilation(Ara3D.Logging.Logger.Null, new List<AstNode> { parser.Cst!.ToAst() });
         return new CppWriter(compilation, new DirectoryPath(Path.GetTempPath()), dialect);
+    }
+
+    [Test]
+    public void EmittedPipelineCompiles()
+    {
+        var vcvars = Toolchain.FindVcVars();
+        if (vcvars == null)
+            Assert.Ignore("MSVC is not installed.");
+        var writer = CreateWriter();
+        writer.WriteSegments(Roots, cuda: false);
+        var folder = Directory.CreateTempSubdirectory("plato-segments-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "plato_pipeline.cpp");
+            File.WriteAllText(file, writer.Files["plato_pipeline.cpp"].ToString());
+            var (exit, output) = Toolchain.CompileWithMsvc(vcvars!, folder, file, "/TP");
+            Assert.That(exit, Is.Zero, output);
+        }
+        finally { Directory.Delete(folder, true); }
     }
 
     [TestCase(false, "plato_pipeline.cpp")]
