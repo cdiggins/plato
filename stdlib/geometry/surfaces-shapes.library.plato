@@ -92,7 +92,7 @@ library SurfacesShapes
     // https://en.wikipedia.org/wiki/Catenoid
     Eval(s: Catenoid, uv: UvCoordinate): Point3D {
         // At large radii a rounding residue in sin(2 pi) opens a visible seam.
-        var around = (uv.U == 1.0 ? 0.0 : uv.U).Turns;
+        var around = LapAngle(uv.U);
         var z = s.ParameterRange.Lerp(uv.V);
         var r = s.WaistRadius * (z / s.WaistRadius).Angle.Cosh;
         return (r * around.Cos, r * around.Sin, z);
@@ -136,6 +136,11 @@ library SurfacesShapes
     //==
     // # Superquadrics
 
+    // The angle of parameter t on a closed lap. 1 is read as 0, because the sine
+    // of a whole turn is not quite zero and a small exponent magnifies it.
+    LapAngle(t: Number): Angle
+        => (t == 1.0 ? 0.0 : t).Turns;
+
     // Barr's spherical product: U the longitude over a full lap, V the latitude
     // from the south pole to the north.
     // https://en.wikipedia.org/wiki/Superellipsoid
@@ -143,7 +148,7 @@ library SurfacesShapes
         // Fractional powers magnify the residual cosine at a quarter turn.
         if (uv.V == 0.0) { return (0.0, 0.0, -s.SemiAxes.Z); }
         if (uv.V == 1.0) { return (0.0, 0.0, s.SemiAxes.Z); }
-        var longitude = (uv.U == 1.0 ? 0.0 : uv.U).Turns;
+        var longitude = LapAngle(uv.U);
         var latitude = ((uv.V - 0.5) * 0.5).Turns;
         var ring = SignedPower(latitude.Cos, s.LatitudeExponent);
         return (s.SemiAxes.X * ring * SignedPower(longitude.Cos, s.LongitudeExponent),
@@ -158,8 +163,8 @@ library SurfacesShapes
     // U around the ring, V around the section.
     // https://en.wikipedia.org/wiki/Superquadrics
     Eval(s: Supertoroid, uv: UvCoordinate): Point3D {
-        var around = uv.U.Turns;
-        var section = uv.V.Turns;
+        var around = LapAngle(uv.U);
+        var section = LapAngle(uv.V);
         var ring = s.MajorRadius + s.MinorRadius * SignedPower(section.Cos, s.SectionExponent);
         return (ring * SignedPower(around.Cos, s.RingExponent),
                 ring * SignedPower(around.Sin, s.RingExponent),

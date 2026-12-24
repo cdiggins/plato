@@ -22,12 +22,9 @@ library Surfaces
     //
     // Every surface now evaluates. Two of them carry a documented approximation:
     //
-    //   * The sweeps (SweptSurface, TubeSurface) use a FIXED-UP frame — the tangent
-    //     plus a deterministically chosen perpendicular — not the rotation-minimizing
-    //     frame the type doc names. A rotation-minimizing frame is defined by
-    //     integrating along the path, which is sequential state this vocabulary has no
-    //     way to carry; the fixed-up frame agrees with it wherever the path does not
-    //     turn about its own tangent, and twists relative to it where it does.
+    //   * The sweeps (SweptSurface, TubeSurface) carry their cross-section frame
+    //     along the path by parallel transport in SweepSteps steps, the discrete
+    //     rotation-minimizing frame. Each Eval walks the path from its start.
     //   * OffsetSurface reads its base normal from central differences of
     //     `Base.Eval`, because `IParametricSurface` exposes no derivative (only
     //     `IDifferentiableSurface` does). Exact for a surface whose base IS
@@ -46,6 +43,47 @@ library Surfaces
             ? Vector3D.UnitX
             : (v.Y.Abs <= v.Z.Abs ? Vector3D(0.0, 1.0, 0.0) : Vector3D(0.0, 0.0, 1.0));
         return v.Cross(axis).Normalize;
+    }
+
+    // The number of steps the sweep frame takes over a whole path.
+    SweepSteps(): Integer => 64;
+
+    // The unit tangent of a path, by a central difference whose sample
+    // parameters are clamped, so the ends see a one-sided difference.
+    PathTangent(path: Function1<Number, Point3D>, t: Number): Vector3D
+    {
+        var h = ParameterStep();
+        return path((t - h).Clamp(0.0, 1.0)).Between(path((t + h).Clamp(0.0, 1.0))).Normalize;
+    }
+
+    // The normal to the unit tangent `from`, turned by the smallest rotation that
+    // takes `from` to the unit tangent `to`. A full reversal leaves it in place.
+    Transported(normal: Vector3D, from: Vector3D, to: Vector3D): Vector3D
+    {
+        var d = 1.0 + from.Dot(to);
+        return d.IsNegligible(1.0)
+            ? normal
+            : (normal - (from + to) * (normal.Dot(to) / d)).Normalize;
+    }
+
+    // The first axis of the cross-section frame at parameter v: a perpendicular
+    // of the starting tangent, transported along the path to v.
+    SweepNormal(path: Function1<Number, Point3D>, v: Number): Vector3D
+    {
+        var end = v.Clamp(0.0, 1.0);
+        var tangent = PathTangent(path, 0.0);
+        var normal = AnyPerpendicular(tangent);
+        var k = 0;
+        var at = 0.0;
+        while (at < end)
+        {
+            k = k + 1;
+            at = (k.ToNumber / SweepSteps().ToNumber).Min(end);
+            var next = PathTangent(path, at);
+            normal = normal.Transported(tangent, next);
+            tangent = next;
+        }
+        return normal;
     }
 
     // The finite-difference step used wherever a derivative is read off an
@@ -190,9 +228,15 @@ library Surfaces
              + e2 * (profile.X * angle.Sin)
              + axis * profile.Y;
     }
-    // A sweep of a whole turn seams shut.
+    // A sweep of a whole number of turns seams shut: the two ends coincide.
     ClosedU(s: SurfaceOfRevolution): Boolean
-        => (s.Angles.End.Turns - s.Angles.Start.Turns).Abs >= 1.0;
+    {
+        var start = s.Angles.Start.Turns;
+        var end = s.Angles.End.Turns;
+        var sweep = (end - start).Abs;
+        var whole = (sweep + 0.5).Floor;
+        return whole >= 1.0 && (sweep - whole).IsNegligible(start.Abs + end.Abs);
+    }
     ClosedV(s: SurfaceOfRevolution): Boolean => false;
 
     // The profile translated along Direction by V * Distance.
@@ -241,18 +285,12 @@ library Surfaces
     ClosedV(s: LoftedSurface): Boolean => s.Closed;
 
     // The 2D profile carried along the path: U follows the profile, V the path.
-    // Approximation (see the file header): the cross-section frame is the path
-    // tangent plus a deterministic perpendicular, not the rotation-minimizing
-    // frame, so the section can twist relative to a true sweep where the path
-    // turns about its own tangent. The tangent is a central difference with its
-    // sample parameters clamped, so the ends see a one-sided difference.
+    // The cross-section stands in the frame transported along the path (see the
+    // file header).
     Eval(s: SweptSurface, uv: UvCoordinate): Point3D {
-        var h = ParameterStep();
         var origin = s.Path.Eval(uv.V);
-        var tangent = s.Path.Eval((uv.V - h).Clamp(0.0, 1.0))
-            .Between(s.Path.Eval((uv.V + h).Clamp(0.0, 1.0))).Normalize;
-        var e1 = AnyPerpendicular(tangent);
-        var e2 = tangent.Cross(e1);
+        var e1 = SweepNormal(t => s.Path.Eval(t), uv.V);
+        var e2 = PathTangent(t => s.Path.Eval(t), uv.V).Cross(e1);
         var profile = s.Profile.Eval(uv.U);
         return origin + e1 * profile.X + e2 * profile.Y;
     }
@@ -260,16 +298,11 @@ library Surfaces
     ClosedV(s: SweptSurface): Boolean => false;
 
     // A circle of radius Radius held normal to the path: U goes once around the
-    // circle, V along the path. Same frame approximation as SweptSurface, and it
-    // matters less here — a circular section is invariant under the twist the
-    // fixed-up frame introduces.
+    // circle, V along the path. Same transported frame as SweptSurface.
     Eval(s: TubeSurface, uv: UvCoordinate): Point3D {
-        var h = ParameterStep();
         var origin = s.Path.Eval(uv.V);
-        var tangent = s.Path.Eval((uv.V - h).Clamp(0.0, 1.0))
-            .Between(s.Path.Eval((uv.V + h).Clamp(0.0, 1.0))).Normalize;
-        var e1 = AnyPerpendicular(tangent);
-        var e2 = tangent.Cross(e1);
+        var e1 = SweepNormal(t => s.Path.Eval(t), uv.V);
+        var e2 = PathTangent(t => s.Path.Eval(t), uv.V).Cross(e1);
         var around = uv.U.Turns;
         return origin + e1 * (s.Radius * around.Cos) + e2 * (s.Radius * around.Sin);
     }
@@ -280,16 +313,31 @@ library Surfaces
     // The base point displaced along the base normal by Distance. The normal is
     // a central difference of the base's own evaluation, because
     // `IParametricSurface` exposes no derivative (only `IDifferentiableSurface`
-    // does); the sample parameters are clamped, so the boundary gets a one-sided
-    // difference rather than an off-surface point.
+    // does). The parameters wrap in a closed direction and are clamped in an open
+    // one. Where a whole U step stays on one point, as at a pole, the U
+    // difference is taken one step inward in V.
     Eval(s: OffsetSurface, uv: UvCoordinate): Point3D {
         var h = ParameterStep();
-        var alongU = s.Base.Eval(UvCoordinate((uv.U - h).Clamp(0.0, 1.0), uv.V))
-            .Between(s.Base.Eval(UvCoordinate((uv.U + h).Clamp(0.0, 1.0), uv.V)));
-        var alongV = s.Base.Eval(UvCoordinate(uv.U, (uv.V - h).Clamp(0.0, 1.0)))
-            .Between(s.Base.Eval(UvCoordinate(uv.U, (uv.V + h).Clamp(0.0, 1.0))));
-        return s.Base.Eval(uv) + alongU.Cross(alongV).Normalize * s.Distance;
+        var closedU = s.Base.ClosedU;
+        var u0 = NeighborParameter(uv.U - h, closedU);
+        var u1 = NeighborParameter(uv.U + h, closedU);
+        var point = s.Base.Eval(uv);
+        var flat = s.Base.Eval(UvCoordinate(u0, uv.V)).Distance(s.Base.Eval(UvCoordinate(u1, uv.V)))
+            .IsNegligible(point.PositionVector.Magnitude + 1.0);
+        var row = !flat ? uv.V : uv.V < 0.5 ? uv.V + h : uv.V - h;
+        var alongU = s.Base.Eval(UvCoordinate(u0, row))
+            .Between(s.Base.Eval(UvCoordinate(u1, row)));
+        var closedV = s.Base.ClosedV;
+        var alongV = s.Base.Eval(UvCoordinate(uv.U, NeighborParameter(uv.V - h, closedV)))
+            .Between(s.Base.Eval(UvCoordinate(uv.U, NeighborParameter(uv.V + h, closedV))));
+        return point + alongU.Cross(alongV).Normalize * s.Distance;
     }
+
+    // A parameter stepped to: wrapped around a closed direction, clamped to the
+    // unit interval of an open one.
+    NeighborParameter(t: Number, closed: Boolean): Number
+        => closed ? t - t.Floor : t.Clamp(0.0, 1.0);
+
     // Closure is inherited: offsetting along the normal preserves seams.
     ClosedU(s: OffsetSurface): Boolean => s.Base.ClosedU;
     ClosedV(s: OffsetSurface): Boolean => s.Base.ClosedV;

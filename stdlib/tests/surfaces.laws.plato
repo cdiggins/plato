@@ -21,4 +21,38 @@ library SurfaceLaws
 
     Law_MobiusStripIsWeldedOnlyWithAnEvenTwist(s: MobiusStrip): Boolean
         => s.ClosedU == (s.HalfTwistCount % 2 == 0);
+
+    // A sweep of a whole number of turns closes, from any start; one with half a
+    // turn over does not.
+    Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+        var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+        var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+        var from = (start % 72).ToNumber / 72.0;
+        var whole = (turns % 3).Abs.ToNumber + 1.0;
+        return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+            && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+    }
+
+    // The offset of a sphere is the sphere of the grown radius, poles included.
+    Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+        var r = radius.Abs + 1.0;
+        var d = distance.Abs * 0.1;
+        var s = OffsetSurface(Sphere(center, r), d);
+        var t = u.SurfaceParameter;
+        return (s.Eval((t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+            && (s.Eval((t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+            && (s.Eval((t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+    }
+
+    // The section of a tube round a helix turns gradually all along it.
+    Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+        var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+            Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D.UnitZ));
+        var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+        var tube = TubeSurface(path, 0.25);
+        var around = u.SurfaceParameter;
+        var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+            .Between(tube.Eval((around, i.ToNumber / 40.0))));
+        return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+    }
 }
