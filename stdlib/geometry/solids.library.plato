@@ -14,7 +14,8 @@ library Solids
     // The parametric boundary surface of each solid, as the IParametricSurface
     // obligations. Solids are centered at the origin with Z as the up axis in their
     // local frame; UV is in [0,1]x[0,1]: U wraps around the Z axis (ClosedU is true
-    // for every solid), V runs up the shape (or around it, for the torus). Polygonal
+    // for every solid), V runs up the shape (or around it, for the torus and the
+    // cylindrical shell). Polygonal
     // solids walk their profile at constant rate with flat sides (linear between
     // vertices), so a UV quad grid meshes them exactly.
     //
@@ -27,8 +28,8 @@ library Solids
     // the Center/Axis solids, which is all a seam needs; nothing downstream may
     // assume where it is.
     //
-    // Because U always wraps and V (except the torus) does not, the matching face
-    // grid is `AllQuadFaceIndices(nCols, nRows, true, false)` from
+    // Because U always wraps and V does not (except on the torus and the shell),
+    // the matching face grid is `AllQuadFaceIndices(nCols, nRows, true, false)` from
     // `meshes.library.plato` — the "flat sides, constant rate" clause is what
     // makes that grid mesh the polygonal solids EXACTLY rather than approximately.
 
@@ -181,7 +182,7 @@ library Solids
     Eval(s: Capsule3D, uv: UvCoordinate): Point3D
     {
         var seg = s.A.Between(s.B);
-        var f = AxisFrame(s.A.Lerp(s.B, 0.5), Direction3D(seg.Normalize));
+        var f = AxisFrame(s.A.Lerp(s.B, 0.5), Direction3D(seg.NormalizeOr(Vector3D.UnitZ)));
         var theta = uv.U.Turns;
         var h = seg.Magnitude * 0.5;
         var r = s.Radius;
@@ -198,19 +199,29 @@ library Solids
     ClosedU(s: Capsule3D): Boolean => true;
     ClosedV(s: Capsule3D): Boolean => false;
 
-    // CylindricalShell UV: the outer wall up over V in [0, 0.5], then the inner wall back
-    // down over [0.5, 1], so one UV rectangle covers both walls and the seam at
-    // V = 0.5 is the top rim.
+    // CylindricalShell UV: V walks the wall's rectangular section in four equal
+    // parts, up the outer wall, in across the top annulus, down the inner wall and
+    // out across the bottom annulus, so the surface closes in both directions.
+    // A grid with a multiple of four rows meshes all four edges.
     Eval(s: CylindricalShell, uv: UvCoordinate): Point3D
     {
         var f = AxisFrame(s.Center, s.Axis);
-        var r = uv.V < 0.5 ? s.OuterRadius : s.InnerRadius;
-        var z = (uv.V < 0.5 ? (uv.V * 2.0) - 0.5 : 1.5 - (uv.V * 2.0)) * s.Height;
+        var side = uv.V * 4.0;
+        var outer = s.OuterRadius;
+        var inner = s.InnerRadius;
+        var r = side <= 1.0 ? outer
+            : side <= 2.0 ? outer.Lerp(inner, side - 1.0)
+            : side <= 3.0 ? inner
+            : inner.Lerp(outer, side - 3.0);
+        var z = (side <= 1.0 ? side - 0.5
+            : side <= 2.0 ? 0.5
+            : side <= 3.0 ? 2.5 - side
+            : -0.5) * s.Height;
         var p = PointOnCircle(uv.U.Turns, r);
         return f.PointInFrame(Point3D(p.X, p.Y, z));
     }
     ClosedU(s: CylindricalShell): Boolean => true;
-    ClosedV(s: CylindricalShell): Boolean => false;
+    ClosedV(s: CylindricalShell): Boolean => true;
 
     //==
     // Polygonal prisms and pyramids

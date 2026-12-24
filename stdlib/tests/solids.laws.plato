@@ -74,4 +74,16 @@ library SolidLaws
         var s = SphericalPatch(Sphere(center, radius.SolidSize), whole, AngleInterval(0.0.Turns, 0.5.Turns));
         return s.MeshVolume(center) > 0.0;
     }
+
+    // The four sides of the shell's section close into a tube wall.
+    Law_CylindricalShellMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number): Boolean
+    {
+        var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+        return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+    }
+
+    // A capsule whose ends coincide is a ball.
+    Law_CapsuleWithOneCentreIsABall(a: Point3D, radius: Number, u: Number, v: Number): Boolean
+        => (Capsule3D(a, a, radius.SolidSize)
+            .Eval((u.SurfaceParameter, v.SurfaceParameter)).Distance(a) - radius.SolidSize).Abs <= 0.001;
 }
