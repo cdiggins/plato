@@ -224,3 +224,126 @@ The script is one edit per line, tab-separated: label, file, old text, new text;
 step; `label<TAB>@restore` puts the files back. The scripts, the server timing client and the raw outputs of the
 runs above are in `C:/Users/cdigg/git/plato-incremental-scratch` (not committed). For a server, set
 `PLATO_INCREMENTAL_BODIES=1` in its environment before it starts.
+
+## The type check of everything after a body-only edit (2026-12-23)
+
+`plato-brep/library/tools/plato_laws.py` makes two requests: a type check of the shipped program (`filter none`,
+`types all`, eleven folders, not recursive), then the laws. After the merge the second took 0.2 to 0.3 s after a
+one-body edit and the first still took 5.4 s, so the script took 6.6 s.
+
+### Cause
+
+The shipped program is its own warm program and it does take the body-only path. Measured on the server built
+from fda48a51 with the switch on, the check request after a one-body edit of `Lerp`: 5,969 ms at the client, of
+which read 169, parse 23, replace 22 (26 bodies, `recompiled` false, no rebuild reason) and **types 5,729, 921
+files checked**. `WarmProgram.CheckTypes` decided whether a check of everything was current by comparing
+generations, and any edit is a new generation, so every function of the program was checked again, on one thread.
+
+### Fix
+
+`WarmProgram` keeps the errors by file across a body-only update. After the update it records the files whose
+bodies were replaced (`_staleForAll`); the next check of everything checks the functions declared in those files
+(`TypeFindings.CheckEach`) and replaces those files' entries. It checks every function instead when the program
+compiled whole, when no check of everything was current before the edit, when a replaced function is not declared
+in the file it was replaced from, or when any error found, in the whole check or the partial one, lies outside the
+file that declares its function (the table is keyed by the error's file). `FilesTypeChecked` reports how many files
+a run checked, and the host already returns it as `timings.filesTypeChecked`.
+
+### Why the kept errors are those of a whole compile
+
+A function's check (`TypeChecker.Check`) reads its own normalized body; the declared parameter types, return type,
+constraints and bounds of the functions in the groups it calls, and which functions those groups hold; and the
+program's types, fields, cases and type relations. `Compilation.BodyOnlyObstacle` accepts an edit only when every
+declaration of the file is unchanged outside its function bodies, and a return type is always written (the parser
+rejects a function without one), so nothing is inferred from a callee's body. The solver and the constraint
+generator read no `Body` but the checked function's, and no analysis derived from bodies. An error's text is made
+of group names, type names and type variables numbered per check; its location is the syntax node of a symbol of
+the function's own body or the function itself, both in its own file, which the edit did not touch.
+
+That argument had one hole, found by reading `Normalizer` and confirmed by a test before the fix. A function group
+passed as a value (`xs.Map(Twice)`) is eta-expanded, and the expansions are numbered by one counter across the
+whole program in definition order; the number names the lambda's type variables and an error prints it
+(`No overload of 'Twice' matches argument types (Function1<$Eta1_0,$Ret0>)`). So:
+
+1. An error in an unedited file can change text when an earlier file's body gains or loses such a value: a whole
+   compile reads `$Eta2_0` where the kept error reads `$Eta1_0`. This is the case the task asked about, an error
+   whose cause is in an unedited body and whose message depends on an edited one. It exists.
+2. Already at fda48a51, with every function checked again: `Compilation.ReplaceBodies` normalized the replaced
+   functions with a fresh counter, so an error in the edited file read `$Eta0_0` where a whole compile reads
+   `$Eta1_0`. `ProgramText` leaves lambda numbers out, which is why the earlier comparison did not see it.
+
+Both are closed in `Compilation`: the first number and the count of each function are recorded when the program is
+normalized; a replaced body is normalized from its own first number; and an edit that changes a function's count
+is refused (`ReplaceBodiesObstacle`, reported as the rebuild reason "... changed how many function groups it passes
+as values (1 to 0), which renumbers the lambdas of later functions") and the program compiles whole. The cost is a
+whole compile for an edit that adds or removes a function group passed as a value; the interpreter's elaborated
+bodies carry the same numbers, so the refusal keeps those equal to a whole compile's too.
+
+Source lambdas are numbered across the program as well (`_lambda_N`), and a body update gives new ones higher
+numbers than a whole compile. No type error prints that name (the messages print group names and types; the
+function named is the top-level one), and a test adds a lambda before a file with an error inside a lambda.
+
+One guard has no test because no program was found that reaches it: an error whose origin is a type expression.
+Type expressions compare by value, so the one syntax node kept for a type is that of whichever occurrence was
+resolved last anywhere in the program. `TypeFindings.Locate` now places such an error at its function, in a whole
+compile as well, and the per-file table falls back to the whole check if an error ever lies outside its function's
+file.
+
+A second defect, older than the switch and with it off: `_allCheckedGeneration` survived a whole compile. A
+clean check of everything, an edit that introduces an error and is checked with `types changed`, then the edit
+reversed and `types all` asked for: the generation equals the remembered one, the check was skipped, and the table
+still held the error of the edited text. `An_edit_checked_as_a_changed_file_and_then_reversed_leaves_no_error_behind`
+failed on fda48a51 for the switch-off runner. A whole compile now forgets the generation.
+
+### Tests
+
+`tests/Plato.Navigation.Tests/IncrementalTypeCheckTests.cs`, five tests. A runner with the switch on and one with it
+off follow the same three files over `stdlib/foundation` with `types all`; after every step the two lists of
+errors must be equal as text in order (file, line, code, function, message), and the first runner must have
+checked the expected number of files. Steps: an edit that keeps the program clean; an edit that introduces an
+error; a second edit that fixes it; an error in one file while one sits in another, ordered by file; lines added
+above an error; two errors in one file; a file restored; an edit and its reversal; a caller's error that names an
+edited callee; an error inside a lambda with a lambda added before it; edits accumulated across runs with
+`types none` and `types changed`; a whole compile and the body edit after it; the eta numbers (kept in the edited
+file, refused when a count changes); and the reversal defect above for both runners.
+
+On fda48a51 all five fail: three on the number of files checked (62 for 1), one on `$Eta0_0` for `$Eta1_0`, one
+on the stale error after a reversal.
+
+### Measurements
+
+Program: this branch's `stdlib` and a copy of `plato-brep/library` (working tree of 2026-12-23), cpu64,
+interpreter. A copy of the `PlatoNavigationMcp` host built against this branch, one server per variant, started
+with the flags of TKT-1166. Each row is the two requests `plato_laws.py` makes, made with its own functions
+(`shipped_program`, `call`, `qualified`): the check of the shipped program (921 files, `types all`), then
+`Law_CurvePointMatchesDefinition`, `Law_Curve2DPointMatchesDefinition`, `Law_SurfacePointMatchesDefinition`. Wall
+time at the client, milliseconds; "types" is the server's own figure and the number after it the files checked.
+One run per variant. The machine was shared: other sessions were open, and the switch-off server ran first.
+
+| Edit | Off: check (types, files) | laws | total | On: check (types, files) | laws | total |
+|---|---|---|---|---|---|---|
+| Nothing changed | 458 (0, 0) | 164 | 622 | 150 (0, 0) | 189 | 339 |
+| 1 Neutral body edit (`Lerp`) | 7,303 (4,152, 921) | 3,105 | 10,408 | 317 (82, 1) | 358 | 675 |
+| 2 A type error in `Lerp` | 10,900 (6,465, 921) | 3,641 | 14,541 | 320 (76, 1) | 257 | 577 |
+| 3 A second error, in `02-topology/topology.library.plato` | 6,876 (4,887, 921) | 3,670 | 10,546 | 438 (105, 1) | 338 | 775 |
+| 4 The first error fixed | 6,821 (4,693, 921) | 7,289 | 14,110 | 290 (56, 1) | 310 | 600 |
+| 5 Both files restored | 8,976 (4,564, 921) | 5,975 | 14,951 | 466 (107, 2) | 369 | 835 |
+
+Before the fix, switch on, same server build otherwise (fda48a51): row 1 check 5,969 (types 5,729, 921 files),
+total 6,269; row 2 check 4,202, total 4,382.
+
+At every row the two servers returned the same type errors as text in order (0, 0, 1, 2, 1, 0 errors) and the
+same law results. Of the 0.3 s the check now takes, 120 to 200 ms is reading and hashing the 921 files and 56 to
+107 ms is the check, most of it `TypeFindings.FileOf` over every function to find those of the edited file and
+the checker's set-up, not the 26 bodies.
+
+### Not done
+
+- The whole check still runs on one thread (`TypeFindings.CheckEach`); `TypeChecker.CheckAll` is parallel. It is
+  what the first request after a start, and every fallback, pays: 4 to 8 s here.
+- An edit that changes a function's count of function groups passed as values compiles whole. Renumbering the
+  later functions in place would avoid it.
+- The comparison on the real library is six steps in two files. The wider replay named under "Before the switch
+  can be on by default" would now compare type errors as well.
+- The host needs no change for this; the real one still lacks `bodiesReplaced`, `rebuildReason` and
+  `elaborationMs` in `timings`, as before.
