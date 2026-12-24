@@ -1354,20 +1354,23 @@ library Remeshing
         return v.Transform(self.Coefficients).Dot(v);
     }
 
-    // The point where the quadratic form is smallest, found by solving the 3x3
-    // system that sets its gradient to zero. The system is expressed as the
-    // quadric with its last COLUMN replaced by (0, 0, 0, 1), whose inverse carries
-    // the answer in its translation row. A singular system — a flat or symmetric
-    // neighbourhood — has no unique minimum, and the fallback is returned instead.
+    // The point where the quadratic form is smallest: the solution, by Cramer's
+    // rule, of A p = -b, where A is the upper 3x3 block and b the translation row.
+    // A flat or straight-creased neighbourhood has no unique minimum. There the
+    // determinant of A is rounding noise rather than zero, so it is judged against
+    // the cube of A's trace, and the fallback is returned.
     QuadricMinimizer(self: Quadric, fallback: Point3D): Point3D
     {
         var q = self.Coefficients;
-        var solve = Matrix4x4(
-            Number4(q.Row1.X, q.Row1.Y, q.Row1.Z, 0.0),
-            Number4(q.Row2.X, q.Row2.Y, q.Row2.Z, 0.0),
-            Number4(q.Row3.X, q.Row3.Y, q.Row3.Z, 0.0),
-            Number4(q.Row4.X, q.Row4.Y, q.Row4.Z, 1.0));
-        return solve.CanInvert ? solve.Invert.Translation.ToPoint : fallback;
+        var a = Vector3D(q.Row1.X, q.Row1.Y, q.Row1.Z);
+        var b = Vector3D(q.Row2.X, q.Row2.Y, q.Row2.Z);
+        var c = Vector3D(q.Row3.X, q.Row3.Y, q.Row3.Z);
+        var det = a.Cross(b).Dot(c);
+        var trace = a.X + b.Y + c.Z;
+        var rhs = b.Cross(c) * q.Row4.X + c.Cross(a) * q.Row4.Y + a.Cross(b) * q.Row4.Z;
+        return det.IsNegligible(trace * trace * trace)
+            ? fallback
+            : Point3D(0.0, 0.0, 0.0) + rhs * (-1.0 / det);
     }
 
     // The error quadric of every vertex: the area-weighted sum over the triangles
@@ -1393,13 +1396,17 @@ library Remeshing
     // no lazy invalidation and no re-heapification.
 
     // Where the collapse of an edge should put its surviving vertex: the minimizer
-    // of the summed quadric, falling back to the midpoint where the system is
-    // singular.
+    // of the summed quadric. The midpoint is used where there is no unique one, and
+    // where the minimizer is farther from the midpoint than the edge is long, which
+    // an ill-conditioned system of nearly parallel planes produces.
     EdgeCollapseTarget(self: TriangleMesh3D, topology: TriangleMeshTopology, quadrics: Array<Quadric>, e: Integer): Point3D
     {
         var pair = topology.UndirectedEdges[e];
         var midpoint = self.EdgeMidpoint(topology, UndirectedEdgeIndex(e));
-        return quadrics[pair.A.Value].Add(quadrics[pair.B.Value]).QuadricMinimizer(midpoint);
+        var best = quadrics[pair.A.Value].Add(quadrics[pair.B.Value]).QuadricMinimizer(midpoint);
+        return best.Distance(midpoint) <= self.EdgeLength(topology, UndirectedEdgeIndex(e))
+            ? best
+            : midpoint;
     }
 
     // What collapsing an edge costs: the summed quadric evaluated at the point the
