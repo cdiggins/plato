@@ -1,0 +1,24 @@
+// Laws over every IParametricSurface (stdlib/geometry/surfaces*.library.plato,
+// solids.library.plato). SurfaceSeam and SurfaceParameter live in
+// SurfacesShapesLaws.
+library SurfaceLaws
+{
+    //==
+    // A true ClosedU or ClosedV tells a mesher to weld the last ring of samples to
+    // the first at equal parameter, so the two edges must be the same points.
+
+    Law_ClosedUMeansTheUEdgesCoincide(s: IParametricSurface, v: Number): Boolean
+        => !s.ClosedU
+        || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+
+    Law_ClosedVMeansTheVEdgesCoincide(s: IParametricSurface, u: Number): Boolean
+        => !s.ClosedV
+        || SurfaceSeam(s.Eval((u.SurfaceParameter, 0.0)), s.Eval((u.SurfaceParameter, 1.0)));
+
+    // These two close in U with V reversed, which ClosedU cannot say.
+    Law_KleinBottleIsNotWeldedInU(s: KleinBottle): Boolean
+        => !s.ClosedU;
+
+    Law_MobiusStripIsWeldedOnlyWithAnEvenTwist(s: MobiusStrip): Boolean
+        => s.ClosedU == (s.HalfTwistCount % 2 == 0);
+}

@@ -334,9 +334,9 @@ library Surfaces
         var ring = s.Radius + w * twist.Cos;
         return s.Frame.PointInFrame(Point3D(ring * lap.Cos, ring * lap.Sin, w * twist.Sin));
     }
-    // The lap closes in U (flipped when HalfTwistCount is odd); the strip has two
-    // free boundary edges in V.
-    ClosedU(s: MobiusStrip): Boolean => true;
+    // With an odd HalfTwistCount the lap returns reversed (Eval(1, v) is
+    // Eval(0, 1 - v)), which ClosedU cannot say. The V edges are free.
+    ClosedU(s: MobiusStrip): Boolean => s.HalfTwistCount % 2 == 0;
     ClosedV(s: MobiusStrip): Boolean => false;
 
     //==

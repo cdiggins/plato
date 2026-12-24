@@ -272,9 +272,9 @@ library SurfacesShapes
                 ring * lap.Sin,
                 s.TubeRadius * (half.Sin * section.Sin + half.Cos * (section * 2.0).Sin));
     }
-    // Closed in both directions: the lap seams shut (with the section reversed)
-    // and the figure-eight section is itself a closed loop.
-    ClosedU(s: KleinBottle): Boolean => true;
+    // The figure-eight section is a closed loop. The lap also shuts, but with the
+    // section reversed (Eval(1, v) is Eval(0, 1 - v)), which ClosedU cannot say.
+    ClosedU(s: KleinBottle): Boolean => false;
     ClosedV(s: KleinBottle): Boolean => true;
 
     // The sphere of radius 1 pushed through (x, y, z) -> Scale (y z, z x, x y).
