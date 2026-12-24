@@ -153,7 +153,7 @@ library Constants
     // rather than measured -- local values vary with latitude and altitude.
     // (https://en.wikipedia.org/wiki/Standard_gravity)
     StandardGravity(_: Acceleration): Acceleration
-        => new Acceleration(9.80665);
+        => Acceleration(9.80665);
 
     //==
     // Canonical unit shapes

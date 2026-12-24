@@ -64,7 +64,7 @@ library Collision
     // The bounciness of a contact between two materials, merged under A's
     // RestitutionCombine rule.
     CombinedRestitution(a: PhysicsMaterial, b: PhysicsMaterial): Proportion
-        => new Proportion(Combine(a.RestitutionCombine, a.Restitution.Value, b.Restitution.Value));
+        => Proportion(Combine(a.RestitutionCombine, a.Restitution.Value, b.Restitution.Value));
 
     //==
     // # Contact frames
@@ -401,12 +401,12 @@ library Collision
         var n = bodies.Count;
         var pairs = MapRange(n * n, k => k).FlatMap(k => MaybeOne(
             k / n < k % n && k / n != groundBody.Value && k % n != groundBody.Value,
-            Manifold(new BodyIndex(k / n), new BodyIndex(k % n),
+            Manifold(BodyIndex(k / n), BodyIndex(k % n),
                 Collide(BallOf(bodies, radii, k / n), BallOf(bodies, radii, k % n)),
                 friction, restitution)));
         var floors = MapRange(n, k => k).FlatMap(k => MaybeOne(
             k != groundBody.Value,
-            Manifold(new BodyIndex(k), groundBody,
+            Manifold(BodyIndex(k), groundBody,
                 Collide(BallOf(bodies, radii, k), ground), friction, restitution)));
         return pairs.Concatenate(floors);
     }

@@ -94,14 +94,14 @@ library GeoSpatial
         var halfDeltaLon = (b.Longitude.Radians - a.Longitude.Radians) * 0.5;
         var h = halfDeltaLat.Sin.Square
               + lat1.Cos * lat2.Cos * halfDeltaLon.Sin.Square;
-        return new Length(2.0 * h.Sqrt.Min(1.0).AsinRadians * planetRadius.Meters);
+        return Length(2.0 * h.Sqrt.Min(1.0).AsinRadians * planetRadius.Meters);
     }
 
     // The mean radius of the Earth, in meters (IUGG R1). The circle test needs a
     // planet to measure its surface distance on, and GeoCircle names none; this
     // is the value every "distance in meters between two lat/lons" tool assumes.
     MeanEarthRadius(self: GeoCircle): Length
-        => new Length(6371008.8);
+        => Length(6371008.8);
 
     // Within the geodesic radius of the centre, measured on a sphere of mean
     // Earth radius.

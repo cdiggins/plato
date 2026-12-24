@@ -486,7 +486,7 @@ library Cloth
         => ClothDistanceConstraint(
             self.GridVertexIndex(columnA, rowA),
             self.GridVertexIndex(columnB, rowB),
-            new Length(self.GridPosition(columnA, rowA).Distance(self.GridPosition(columnB, rowB))),
+            Length(self.GridPosition(columnA, rowA).Distance(self.GridPosition(columnB, rowB))),
             compliance);
 
     // Every spring joining a vertex to the one `step` columns to its right:
@@ -607,7 +607,7 @@ library Cloth
     {
         var ends = self.VerticesOfUndirectedEdge(edge);
         return ClothDistanceConstraint(ends.A, ends.B,
-            new Length(self.Positions[ends.A.Value].Distance(self.Positions[ends.B.Value])),
+            Length(self.Positions[ends.A.Value].Distance(self.Positions[ends.B.Value])),
             compliance);
     }
 
@@ -702,7 +702,7 @@ library Cloth
         var seconds = SafeDivide(settings.TimeStep.Seconds, settings.SubStepCount.ToNumber, settings.TimeStep.Seconds);
         return settings.SubStepCount.MapRange(i => i)
             .Reduce(self, (current, i) =>
-                current.SubStep(forces, settings, time + i.ToNumber * seconds, new Duration(seconds)));
+                current.SubStep(forces, settings, time + i.ToNumber * seconds, Duration(seconds)));
     }
 
     // One whole step of a mesh-bound cloth; the face table is carried through
@@ -778,7 +778,7 @@ library Cloth
         var seconds = SafeDivide(settings.TimeStep.Seconds, settings.SubStepCount.ToNumber, settings.TimeStep.Seconds);
         return settings.SubStepCount.MapRange(i => i)
             .Reduce(self, (current, i) =>
-                current.SubStepMassSpring(forces, settings, time + i.ToNumber * seconds, new Duration(seconds)));
+                current.SubStepMassSpring(forces, settings, time + i.ToNumber * seconds, Duration(seconds)));
     }
 
     // One whole explicit step of a mesh-bound cloth.

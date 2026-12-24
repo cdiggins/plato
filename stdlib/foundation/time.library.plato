@@ -27,11 +27,11 @@ library Time
 
     // The instant's displacement from the epoch.
     Offset(t: Instant): Duration
-        => new Duration(t.SecondsSinceEpoch);
+        => Duration(t.SecondsSinceEpoch);
 
     // The instant at the given span after the epoch.
     FromOffset(_: Instant, d: Duration): Instant
-        => new Instant(d.Seconds);
+        => Instant(d.Seconds);
 
     // Commutative form of Add(Instant, Duration).
     Add(d: Duration, t: Instant): Instant
@@ -48,7 +48,7 @@ library Time
 
     // Scale a span from the left: n * d.
     Multiply(scalar: Number, d: Duration): Duration
-        => new Duration(scalar * d.Seconds);
+        => Duration(scalar * d.Seconds);
 
     // The dimensionless ratio of two spans. Precondition: b is non-zero.
     Divide(a: Duration, b: Duration): Number

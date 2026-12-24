@@ -52,7 +52,7 @@ newOf.IsValidIndex(i)
 ```plato
 // before
 Divide(a: Rational, b: Rational): Rational
-    => new Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
+    => Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
 // after
     => (a.Numerator * b.Denominator, a.Denominator * b.Numerator);
 ```

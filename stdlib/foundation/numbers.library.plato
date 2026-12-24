@@ -123,28 +123,28 @@ library Numbers
 
     // a/b + c/d = (ad + bc) / (bd). Precondition: neither denominator is zero.
     Add(a: Rational, b: Rational): Rational
-        => new Rational(
+        => Rational(
             a.Numerator * b.Denominator + b.Numerator * a.Denominator,
             a.Denominator * b.Denominator);
 
     // a/b - c/d = (ad - bc) / (bd). Precondition: neither denominator is zero.
     Subtract(a: Rational, b: Rational): Rational
-        => new Rational(
+        => Rational(
             a.Numerator * b.Denominator - b.Numerator * a.Denominator,
             a.Denominator * b.Denominator);
 
     // IAdditive inverse: -a/b.
     Negative(r: Rational): Rational
-        => new Rational(-r.Numerator, r.Denominator);
+        => Rational(-r.Numerator, r.Denominator);
 
     // (a/b)(c/d) = (ac)/(bd). Precondition: neither denominator is zero.
     Multiply(a: Rational, b: Rational): Rational
-        => new Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator);
+        => Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator);
 
     // (a/b) / (c/d) = (ad)/(bc). Precondition: neither denominator is zero,
     // and b's numerator is non-zero.
     Divide(a: Rational, b: Rational): Rational
-        => new Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
+        => Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
 
     // Cross-multiply order, accounting for the sign of the product of
     // denominators so negative denominators do not reverse the relation.
@@ -160,37 +160,37 @@ library Numbers
     // Proportion â€” unitless scalar in [0, 1]; INumerical + IComparable on IValue.
 
     Add(a: Proportion, b: Proportion): Proportion
-        => new Proportion(a.Value + b.Value);
+        => Proportion(a.Value + b.Value);
 
     Subtract(a: Proportion, b: Proportion): Proportion
-        => new Proportion(a.Value - b.Value);
+        => Proportion(a.Value - b.Value);
 
     Negative(x: Proportion): Proportion
-        => new Proportion(-x.Value);
+        => Proportion(-x.Value);
 
     Multiply(x: Proportion, scalar: Number): Proportion
-        => new Proportion(x.Value * scalar);
+        => Proportion(x.Value * scalar);
 
     Divide(x: Proportion, scalar: Number): Proportion
-        => new Proportion(x.Value / scalar);
+        => Proportion(x.Value / scalar);
 
     Modulo(x: Proportion, scalar: Number): Proportion
-        => new Proportion(x.Value.Modulo(scalar));
+        => Proportion(x.Value.Modulo(scalar));
 
     Lerp(a: Proportion, b: Proportion, t: Number): Proportion
-        => new Proportion(a.Value + (b.Value - a.Value) * t);
+        => Proportion(a.Value + (b.Value - a.Value) * t);
 
     Zero(_: Proportion): Proportion
-        => new Proportion(0.0);
+        => Proportion(0.0);
 
     One(_: Proportion): Proportion
-        => new Proportion(1.0);
+        => Proportion(1.0);
 
     MinValue(_: Proportion): Proportion
-        => new Proportion(Number.MinValue);
+        => Proportion(Number.MinValue);
 
     MaxValue(_: Proportion): Proportion
-        => new Proportion(Number.MaxValue);
+        => Proportion(Number.MaxValue);
 
     LessThanOrEquals(a: Proportion, b: Proportion): Boolean
         => a.Value <= b.Value;
@@ -199,37 +199,37 @@ library Numbers
     // Percent â€” proportion expressed per hundred; INumerical + IComparable.
 
     Add(a: Percent, b: Percent): Percent
-        => new Percent(a.Value + b.Value);
+        => Percent(a.Value + b.Value);
 
     Subtract(a: Percent, b: Percent): Percent
-        => new Percent(a.Value - b.Value);
+        => Percent(a.Value - b.Value);
 
     Negative(x: Percent): Percent
-        => new Percent(-x.Value);
+        => Percent(-x.Value);
 
     Multiply(x: Percent, scalar: Number): Percent
-        => new Percent(x.Value * scalar);
+        => Percent(x.Value * scalar);
 
     Divide(x: Percent, scalar: Number): Percent
-        => new Percent(x.Value / scalar);
+        => Percent(x.Value / scalar);
 
     Modulo(x: Percent, scalar: Number): Percent
-        => new Percent(x.Value.Modulo(scalar));
+        => Percent(x.Value.Modulo(scalar));
 
     Lerp(a: Percent, b: Percent, t: Number): Percent
-        => new Percent(a.Value + (b.Value - a.Value) * t);
+        => Percent(a.Value + (b.Value - a.Value) * t);
 
     Zero(_: Percent): Percent
-        => new Percent(0.0);
+        => Percent(0.0);
 
     One(_: Percent): Percent
-        => new Percent(100.0);
+        => Percent(100.0);
 
     MinValue(_: Percent): Percent
-        => new Percent(Number.MinValue);
+        => Percent(Number.MinValue);
 
     MaxValue(_: Percent): Percent
-        => new Percent(Number.MaxValue);
+        => Percent(Number.MaxValue);
 
     LessThanOrEquals(a: Percent, b: Percent): Boolean
         => a.Value <= b.Value;
@@ -238,37 +238,37 @@ library Numbers
     // Probability â€” probability in [0, 1]; INumerical + IComparable.
 
     Add(a: Probability, b: Probability): Probability
-        => new Probability(a.Value + b.Value);
+        => Probability(a.Value + b.Value);
 
     Subtract(a: Probability, b: Probability): Probability
-        => new Probability(a.Value - b.Value);
+        => Probability(a.Value - b.Value);
 
     Negative(x: Probability): Probability
-        => new Probability(-x.Value);
+        => Probability(-x.Value);
 
     Multiply(x: Probability, scalar: Number): Probability
-        => new Probability(x.Value * scalar);
+        => Probability(x.Value * scalar);
 
     Divide(x: Probability, scalar: Number): Probability
-        => new Probability(x.Value / scalar);
+        => Probability(x.Value / scalar);
 
     Modulo(x: Probability, scalar: Number): Probability
-        => new Probability(x.Value.Modulo(scalar));
+        => Probability(x.Value.Modulo(scalar));
 
     Lerp(a: Probability, b: Probability, t: Number): Probability
-        => new Probability(a.Value + (b.Value - a.Value) * t);
+        => Probability(a.Value + (b.Value - a.Value) * t);
 
     Zero(_: Probability): Probability
-        => new Probability(0.0);
+        => Probability(0.0);
 
     One(_: Probability): Probability
-        => new Probability(1.0);
+        => Probability(1.0);
 
     MinValue(_: Probability): Probability
-        => new Probability(Number.MinValue);
+        => Probability(Number.MinValue);
 
     MaxValue(_: Probability): Probability
-        => new Probability(Number.MaxValue);
+        => Probability(Number.MaxValue);
 
     LessThanOrEquals(a: Probability, b: Probability): Boolean
         => a.Value <= b.Value;

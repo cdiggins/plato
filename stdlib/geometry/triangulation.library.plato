@@ -522,7 +522,7 @@ library Triangulation
     ClipEars(points: Array<Point2D>, nodes: Buffer<EarClipNode>,
         head: Integer): Array<TriangleFace>
     {
-        var faces = new List<TriangleFace>();
+        var faces = List<TriangleFace>();
         var live = nodes;
         var remaining = head < 0 ? 0 : head.RingLength(live);
         var cursor = head;
@@ -563,7 +563,7 @@ library Triangulation
     TriangulateRings(points: Array<Point2D>, holeStarts: Array<Integer>): Array<TriangleFace>
     {
         var capacity = points.Count + holeStarts.Count * 2;
-        var nodes = new Buffer<EarClipNode>(capacity);
+        var nodes = Buffer<EarClipNode>(capacity);
         var r = 0;
         while (r < holeStarts.RingCount)
         {

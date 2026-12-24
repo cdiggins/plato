@@ -6,10 +6,10 @@ library Interning
     InternBytes(inputs: Array<Bytes>): InternedBytes
     {
         var n = inputs.Count;
-        var heads = new Buffer<Integer>(n);
-        var links = new Buffer<Integer>(n);
-        var spellings = new List<Bytes>();
-        var indices = new Buffer<SpellingIndex>(n);
+        var heads = Buffer<Integer>(n);
+        var links = Buffer<Integer>(n);
+        var spellings = List<Bytes>();
+        var indices = Buffer<SpellingIndex>(n);
         var i = 0;
         while (i < n)
         {
