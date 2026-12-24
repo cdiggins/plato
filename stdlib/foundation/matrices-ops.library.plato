@@ -47,8 +47,9 @@ library MatricesOps
 
     // The inverse affine map, paired with whether one exists. The linear block is
     // inverted by the 2x2 adjugate and the translation row carried back through
-    // it. When the determinant is smaller than Number.Epsilon the matrix is
-    // singular: the all-NaN matrix and `false` are returned.
+    // it. When the determinant is negligible beside the product of the lengths of
+    // the two linear rows the matrix is singular: the all-NaN matrix and `false`
+    // are returned.
     // https://en.wikipedia.org/wiki/Invertible_matrix
     Invert(self: Matrix3x2): Tuple2<Matrix3x2, Boolean> {
         var m11 = self.Row1.X;
@@ -63,7 +64,8 @@ library MatricesOps
             Number2(m22 * invDet, -m12 * invDet),
             Number2(-m21 * invDet, m11 * invDet),
             Number2((m21 * m32 - m31 * m22) * invDet, (m31 * m12 - m11 * m32) * invDet));
-        var ok = det.Abs >= Number.Epsilon;
+        var rowProduct = self.Row1.Length * self.Row2.Length;
+        var ok = !det.IsNaN && !det.IsNegligible(rowProduct);
         return (ok ? inverse : Matrix3x2.NotANumber, ok);
     }
 
@@ -305,11 +307,22 @@ library MatricesOps
                         m11 * fkGj - m12 * ekGi + m13 * ejFi));
     }
 
-    // True when the matrix has an inverse: the determinant is a real number and
-    // no smaller in magnitude than Number.Epsilon, the same threshold Invert uses.
+    // The size a determinant of this matrix can reach: the product of its row
+    // lengths. For an affine matrix (fourth column 0, 0, 0, w) the translation row
+    // does not enter the determinant, so it is left out.
+    DeterminantScale(self: Matrix4x4): Number
+        => self.Row1.W == 0.0 && self.Row2.W == 0.0 && self.Row3.W == 0.0
+            ? Vector3D(self.Row1.X, self.Row1.Y, self.Row1.Z).Length
+                * Vector3D(self.Row2.X, self.Row2.Y, self.Row2.Z).Length
+                * Vector3D(self.Row3.X, self.Row3.Y, self.Row3.Z).Length
+                * self.Row4.W.Abs
+            : self.Row1.Length * self.Row2.Length * self.Row3.Length * self.Row4.Length;
+
+    // True when the matrix has an inverse: the determinant is a real number that
+    // is not negligible beside DeterminantScale, so it is more than rounding noise.
     CanInvert(self: Matrix4x4): Boolean {
         var det = self.Determinant;
-        return !det.IsNaN && det.Abs >= Number.Epsilon;
+        return !det.IsNaN && !det.IsNegligible(self.DeterminantScale);
     }
 
     // The inverse map, by the adjugate over the determinant. A singular matrix
