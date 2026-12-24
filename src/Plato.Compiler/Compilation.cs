@@ -195,6 +195,11 @@ namespace Ara3D.Geometry.Compiler
         // output stays byte-identical. See docs "Compiler pipeline" section in the README.
         private Dictionary<FunctionDef, FunctionDef> _normalizedFunctions;
 
+        // The eta-expansion numbers each function took when NormalizedFunctions normalized the program in
+        // definition order: one normalizer numbers them across the whole program, and a type error prints them
+        // ($Eta3_0), so ReplaceBodies must give a replaced body the numbers a whole compilation would.
+        private Dictionary<FunctionDef, (int First, int Count)> _etaIds;
+
         public IReadOnlyDictionary<FunctionDef, FunctionDef> NormalizedFunctions
         {
             get
@@ -206,8 +211,15 @@ namespace Ara3D.Geometry.Compiler
                     return published;
                 var normalizer = new Checking.Normalizer();
                 var built = new Dictionary<FunctionDef, FunctionDef>();
+                var etaIds = new Dictionary<FunctionDef, (int First, int Count)>();
                 foreach (var fd in FunctionDefinitions ?? Enumerable.Empty<FunctionDef>())
+                {
+                    var first = normalizer.NextEtaId;
                     built[fd] = normalizer.NormalizeFunction(fd);
+                    etaIds[fd] = (first, normalizer.NextEtaId - first);
+                }
+                // Equal whichever thread built it: the numbering is a function of the bodies in definition order.
+                System.Threading.Volatile.Write(ref _etaIds, etaIds);
                 return System.Threading.Interlocked.CompareExchange(ref _normalizedFunctions, built, null) ?? built;
             }
         }
@@ -461,9 +473,11 @@ namespace Ara3D.Geometry.Compiler
         /// writers' lazy tables). Signature tables are untouched: the reified types, the library functions
         /// stamped onto them and the type relations read no body. Returns the functions whose bodies were
         /// replaced, for the holder of elaborated bodies and remembered calls to drop theirs; or null when the new
-        /// bodies did not resolve, after which this compilation must not be used again.</summary>
+        /// bodies did not resolve or could not take the place of the old ones (<see cref="ReplaceBodiesObstacle"/>
+        /// then says why), after which this compilation must not be used again.</summary>
         public IReadOnlyList<FunctionDef> ReplaceBodies(AstNode oldTree, AstNode newTree)
         {
+            ReplaceBodiesObstacle = null;
             var oldDeclarations = oldTree.GetAllTypes().ToList();
             var newDeclarations = newTree.GetAllTypes().ToList();
             var treeIndex = _trees.FindIndex(t => ReferenceEquals(t, oldTree));
@@ -501,12 +515,26 @@ namespace Ara3D.Geometry.Compiler
                 FunctionGroupCallAnalyses.Remove(call);
             ReplaceSemantics(replaced);
             var normalized = System.Threading.Volatile.Read(ref _normalizedFunctions);
-            var normalizer = new Checking.Normalizer();
+            var etaIds = System.Threading.Volatile.Read(ref _etaIds);
             foreach (var f in replaced)
             {
                 FunctionAnalyses[f] = new FunctionAnalysis(this, f);
-                if (normalized != null)
-                    normalized[f] = normalizer.NormalizeFunction(f);
+                if (normalized == null)
+                    continue;
+                if (etaIds == null || !etaIds.TryGetValue(f, out var ids))
+                {
+                    ReplaceBodiesObstacle = $"{f.Name} has no recorded eta-expansion numbers";
+                    return null;
+                }
+                var normalizer = new Checking.Normalizer(ids.First);
+                normalized[f] = normalizer.NormalizeFunction(f);
+                if (normalizer.NextEtaId - ids.First != ids.Count)
+                {
+                    // Every later function of the program would be numbered differently by a whole compilation,
+                    // and its type errors and elaborated body carry the numbers.
+                    ReplaceBodiesObstacle = $"{f.Name} changed how many function groups it passes as values ({ids.Count} to {normalizer.NextEtaId - ids.First}), which renumbers the lambdas of later functions";
+                    return null;
+                }
             }
             _libraries = new Lazy<LibraryFunctions>(() => new LibraryFunctions(this));
             _concreteTypes = new Lazy<IReadOnlyList<ConcreteType>>(ComputeConcreteTypes);
@@ -517,6 +545,11 @@ namespace Ara3D.Geometry.Compiler
         /// <summary>How many times <see cref="ReplaceBodies"/> has succeeded on this compilation; zero for one
         /// that is exactly what its constructor built.</summary>
         public int BodyReplacements { get; private set; }
+
+        /// <summary>Why the last <see cref="ReplaceBodies"/> returned null, when the reason is other than bodies
+        /// that did not resolve: a body that changed its count of function groups passed as values, whose
+        /// eta-expansions a whole compilation numbers across the program. Null otherwise.</summary>
+        public string ReplaceBodiesObstacle { get; private set; }
 
         private void ReplaceSemantics(IReadOnlyList<FunctionDef> functions)
         {
