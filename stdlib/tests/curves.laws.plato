@@ -90,4 +90,52 @@ library CurveLaws
         return CurveReproducesPoint(p, degree, count, knots, t)
             && CurveReproducesPoint(p, degree, count, knots, 1.0);
     }
+
+    //==
+    // Named curves, each checked against its defining equation.
+
+    Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+        => radius.CurveOrdinary && radius.Abs >= 0.1 && t.CurveOrdinary;
+
+    // The sphere of the radius about the origin, and the cylinder of half that
+    // radius whose axis is parallel to Z through (radius / 2, 0, 0).
+    Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+    {
+        var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D(1.0, 0.0, 0.0)),
+            Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D(0.0, 0.0, 1.0))), radius)
+            .Eval(t.Clamp(0.0, 1.0));
+        var slack = 0.001 * radius.Square;
+        return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
+            && ((p.X - radius * 0.5).Square + p.Y.Square - radius.Square * 0.25).Abs <= slack;
+    }
+
+    // A figure eight passes above and below the plane, and through the point
+    // where the cylinder touches the sphere twice.
+    Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
+    {
+        var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D(1.0, 0.0, 0.0)),
+            Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D(0.0, 0.0, 1.0))), 2.0);
+        return (curve.Eval(0.25).Z - 2.0).Abs <= 0.001
+            && (curve.Eval(0.75).Z + 2.0).Abs <= 0.001
+            && curve.Eval(0.0).Distance((2.0, 0.0, 0.0)) <= 0.001
+            && curve.Eval(0.5).Distance((2.0, 0.0, 0.0)) <= 0.001;
+    }
+
+    Premise_Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
+        => scale.CurveOrdinary && scale.Abs >= 0.1 && t.CurveOrdinary;
+
+    // (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
+    Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
+    {
+        var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
+        return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
+            <= 0.001 * scale.Square.Square;
+    }
+
+    Premise_Law_LemniscateReachesBothTips(scale: Number): Boolean
+        => scale.CurveOrdinary && scale.Abs >= 0.1;
+
+    Law_LemniscateReachesBothTips(scale: Number): Boolean
+        => (Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
+        && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs;
 }

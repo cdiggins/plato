@@ -152,12 +152,16 @@ library CurvesShapes
     Eval(self: Limacon2D, t: Number): Point2D
         => t.Turns.CirclePoint(self.Offset + self.Amplitude * t.Turns.Cos).ToPoint;
 
-    // r = sqrt(Scale^2 * cos(2 theta)), over one full turn. The radius is
-    // imaginary on the quadrants where cos(2 theta) is negative; those
-    // parameters lie off the real curve.
+    // The rational form over one turn of u: x = a cos u / (1 + sin^2 u),
+    // y = x sin u. It passes through both loops of the figure eight, unlike the
+    // polar form r^2 = a^2 cos 2 theta, whose radius is imaginary for half the
+    // angles.
     // https://en.wikipedia.org/wiki/Lemniscate_of_Bernoulli
     Eval(self: Lemniscate2D, t: Number): Point2D
-        => t.Turns.CirclePoint((self.Scale.Square * (t.Turns * 2.0).Cos).Sqrt).ToPoint;
+    {
+        var x = self.Scale * t.Turns.Cos / (1.0 + t.Turns.Sin.Square);
+        return (x, x * t.Turns.Sin);
+    }
 
     // x = XAmplitude * sin(2*pi*XFrequency*t + Phase),
     // y = YAmplitude * sin(2*pi*YFrequency*t).
@@ -539,10 +543,11 @@ library CurvesShapes
                self.Scale * (2.0 + (t.Turns * 2.0).Cos) * (t.Turns * 3.0).Sin,
                self.Scale * (t.Turns * 4.0).Sin);
 
-    // Viviani's curve: x = R(1 + cos t), y = R sin t, z = 2R sin(t / 2).
+    // Viviani's curve: x = R/2 (1 + cos u), y = R/2 sin u, z = R sin(u / 2),
+    // with u running over two turns, the period of the half angle.
     // https://en.wikipedia.org/wiki/Viviani%27s_curve
     Eval(self: VivianiCurve, t: Number): Point3D
-        => self.Frame.FramePoint(self.Radius * (1.0 + t.Turns.Cos),
-                                 self.Radius * t.Turns.Sin,
-                                 2.0 * self.Radius * (t.Turns / 2.0).Sin);
+        => self.Frame.FramePoint(self.Radius * 0.5 * (1.0 + (t * 2.0).Turns.Cos),
+                                 self.Radius * 0.5 * (t * 2.0).Turns.Sin,
+                                 self.Radius * t.Turns.Sin);
 }
