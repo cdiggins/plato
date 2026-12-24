@@ -116,4 +116,13 @@ library NumbersLaws
         return (a < b) == (f * 30 < g * 24 || (f * 30 == g * 24 && f <= g))
             && (a < b) != (b < a);
     }
+
+    //==
+    // Unit constants: <A>Per<B> is the number of A in one B.
+
+    Law_UnitConstantsCountAInOneB(): Boolean
+        => Number.KilogramsPerPound.NumbersClose(1.0 / 2.2046226218487757, 8.0)
+        && Number.GramsPerOunce.NumbersClose(453.59237 / 16.0, 8.0)
+        && Number.GramsPerTroyOunce.NumbersClose(31.1034768, 8.0)
+        && Number.FeetPerMeter.NumbersClose(5280.0 / 1609.344, 8.0);
 }

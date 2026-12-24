@@ -91,16 +91,16 @@ library Constants
     // Each is named `<A>Per<B>`: the number of A in one B. Exact where the
     // definition is exact (pound, ounce, troy ounce, mile, ton).
 
-    // Feet in one metre.
+    // Feet in one metre (a foot is 0.3048 m by definition).
     FeetPerMeter(_: Number): Number
-        => 3.280839895;
+        => 1.0 / 0.3048;
 
     // Feet in one statute mile (exact).
     FeetPerMile(_: Number): Number
         => 5280.0;
 
     // Kilograms in one avoirdupois pound (exact by definition).
-    PoundPerKilogram(_: Number): Number
+    KilogramsPerPound(_: Number): Number
         => 0.45359237;
 
     // Pounds in one US short ton (exact).
@@ -108,11 +108,11 @@ library Constants
         => 2000.0;
 
     // Grams in one avoirdupois ounce (exact by definition).
-    OuncePerGram(_: Number): Number
+    GramsPerOunce(_: Number): Number
         => 28.349523125;
 
     // Grams in one troy ounce (exact by definition).
-    TroyOuncePerGram(_: Number): Number
+    GramsPerTroyOunce(_: Number): Number
         => 31.1034768;
 
     // Mean days in a Gregorian calendar year.
