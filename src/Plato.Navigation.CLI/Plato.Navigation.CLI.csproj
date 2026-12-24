@@ -8,7 +8,15 @@
     <Platforms>AnyCPU;x64</Platforms>
     <AssemblyName>Plato.Navigation.CLI</AssemblyName>
     <RootNamespace>Ara3D.Geometry.Navigation.CLI</RootNamespace>
+    <!-- Parsing allocates most of a run's time away; see Plato.CLI.csproj for the choice of four server heaps. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+    <RuntimeHostConfigurationOption Include="System.GC.NoAffinitize" Value="true" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Plato.Navigation\Plato.Navigation.csproj" />

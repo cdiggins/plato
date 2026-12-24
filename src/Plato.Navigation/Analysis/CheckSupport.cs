@@ -16,7 +16,7 @@ namespace Ara3D.Geometry.Navigation;
 public static class CheckSupport
 {
     public static IReadOnlyList<ParsedFile> Parse(SourceSnapshot snapshot, ParseCache cache)
-        => snapshot.Files.Select(cache.Parse).ToList();
+        => cache.ParseAll(snapshot.Files);
 
     public static Compilation Compile(IEnumerable<ParsedFile> files, ILogger? logger = null)
         => new(logger ?? Ara3D.Logging.Logger.Null, files.Where(f => f.Parsed).Select(f => (AstNode)f.Ast!));
