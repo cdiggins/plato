@@ -129,4 +129,36 @@ library RemeshingLaws
             && polygons.UndirectedEdgeCount == census
             && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
     }
+
+    //==
+    // Edge collapse never pinches: every vertex of the result has no boundary edge
+    // or two. The strip of two cells has an interior edge, 1-4, between two border
+    // vertices.
+
+    MeshIsUnpinched(mesh: TriangleMesh3D): Boolean
+    {
+        var topology = mesh.TopologyOf;
+        return mesh.Positions.Count.MapRange(v => topology.EdgeCount.MapRange(e => e)
+                .Filter(e => topology.IsBoundaryEdge(UndirectedEdgeIndex(e))
+                    && PairTouches(topology.UndirectedEdges[e], v))
+                .Count)
+            .All(n => n == 0 || n == 2);
+    }
+
+    Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+    {
+        var strip = PolygonMeshOfVertexNumbers(
+            6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+            [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+        return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+    }
+
+    // Contracting an edge of a tetrahedron would leave one triangle twice.
+    Law_CollapsingATetrahedronEdgeLeavesIt(k: Integer): Boolean
+    {
+        var solid = PolygonMeshOfVertexNumbers(
+            [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(0.0, 0.0, 1.0)],
+            [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]).ToTriangleMesh;
+        return solid.CollapseEdge(UndirectedEdgeIndex((k % 6).Abs)).Faces.Count == 4;
+    }
 }

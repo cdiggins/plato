@@ -455,11 +455,12 @@ library Remeshing
             .Reduce(0, (acc, hit) => acc + hit);
 
     // The link condition (https://en.wikipedia.org/wiki/Edge_contraction): an edge
-    // may be contracted without changing the surface's topology exactly when the
+    // may be contracted without changing the surface's topology only when the
     // vertices adjacent to BOTH its endpoints are precisely the apexes of the
     // triangles sharing it — two in the interior, one on a boundary. Two joined
     // vertices with a third common neighbour elsewhere form a tunnel one edge
-    // wide, and contracting that pinches the surface shut.
+    // wide, and contracting that pinches the surface shut. The count alone is not
+    // enough for an interior edge: see `ContractionPinches`.
     //
     // Cheap, despite appearances: with a neighbour table already built, the test
     // is the product of two valences, so it costs about the same as reading the
@@ -467,6 +468,26 @@ library Remeshing
     SatisfiesLinkCondition(topology: TriangleMeshTopology, neighbors: Array<Array<VertexIndex>>, e: Integer): Boolean
         => SharedNeighborCount(neighbors, topology.UndirectedEdges[e])
             == (topology.IsBoundaryEdge(UndirectedEdgeIndex(e)) ? 1 : 2);
+
+    // True when contracting an interior edge would pinch or double the surface
+    // although its two ends share only the two apexes: both ends are on the
+    // border, so the contraction joins two stretches of it at one point; or each
+    // end also has a face on both apexes, as on a tetrahedron, and those two
+    // faces would become the same triangle.
+    ContractionPinches(self: TriangleMesh3D, topology: TriangleMeshTopology, boundary: Array<Boolean>, e: Integer): Boolean
+    {
+        var edge = UndirectedEdgeIndex(e);
+        var pair = topology.UndirectedEdges[e];
+        var near = self.EdgeApex(topology, edge);
+        var far = self.EdgeFarApex(topology, edge);
+        return !topology.IsBoundaryEdge(edge)
+            && (boundary[pair.A.Value] && boundary[pair.B.Value]
+                || self.HasFaceOn(pair.A, near, far) && self.HasFaceOn(pair.B, near, far));
+    }
+
+    // True when some face has all three of these corners.
+    HasFaceOn(self: TriangleMesh3D, a: VertexIndex, b: VertexIndex, c: VertexIndex): Boolean
+        => self.Faces.Any(f => f.HasVertex(a) && f.HasVertex(b) && f.HasVertex(c));
 
     // True when a vertex and every one of its neighbours is still free.
     HasFreeNeighborhood(state: Array<Integer>, neighbors: Array<Array<VertexIndex>>, vertex: Integer): Boolean
@@ -526,8 +547,11 @@ library Remeshing
                   placement: Function1<Integer, Point3D>): TriangleMesh3D
     {
         var neighbors = self.VertexNeighborTable(topology);
+        var boundary = self.BoundaryVertexFlags(topology);
         var legal = topology.EdgeCount.MapRange(e =>
-            collapseMask[e].And(SatisfiesLinkCondition(topology, neighbors, e)));
+            collapseMask[e]
+                && SatisfiesLinkCondition(topology, neighbors, e)
+                && !self.ContractionPinches(topology, boundary, e));
         var state = CollapseClaims(topology.UndirectedEdges, neighbors, legal, self.Positions.Count);
         var moved = CollapsedPositions(self.Positions, topology.UndirectedEdges, state, placement);
         return self.ApplyRemap(CompactMerge(CollapseRepresentatives(state), i => moved[i]));
