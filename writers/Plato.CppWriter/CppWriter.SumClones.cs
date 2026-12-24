@@ -31,10 +31,8 @@ namespace Ara3D.Geometry.CppWriter
         private Dictionary<string, ConcreteType> _concreteTypesByName;
         private int _sumClonesEmitted;
 
-        private bool _cloneBudgetExceeded;
-
-        /// <summary>Parallel requests arrive in scheduler order. Sort the initial set before assigning emission
-        /// ordinals. Further requests are made synchronously while draining it.</summary>
+        /// <summary>Sorts the prepass's requests by name before they get emission ordinals. Further requests are
+        /// made while draining the list.</summary>
         private void OrderInitialClones()
             => _sumClones.Sort((a, b) => StringComparer.Ordinal.Compare(a.Name, b.Name));
 
@@ -68,8 +66,6 @@ namespace Ara3D.Geometry.CppWriter
                 var function = owner == null ? null : InstanceOf(owner, callee);
                 if (function == null || _sumClones.Count >= budget)
                 {
-                    if (function != null && budget > 0)
-                        _cloneBudgetExceeded = true;
                     SumClonesRefused++;
                     _sumClonesByKey[key] = null;
                     return null;
