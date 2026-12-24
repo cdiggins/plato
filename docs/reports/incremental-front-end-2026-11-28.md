@@ -334,8 +334,7 @@ total 6,269; row 2 check 4,202, total 4,382.
 
 At every row the two servers returned the same type errors as text in order (0, 0, 1, 2, 1, 0 errors) and the
 same law results. Of the 0.3 s the check now takes, 120 to 200 ms is reading and hashing the 921 files and 56 to
-107 ms is the check, most of it `TypeFindings.FileOf` over every function to find those of the edited file and
-the checker's set-up, not the 26 bodies.
+107 ms is the check of one file's functions (not split further).
 
 ### Not done
 
