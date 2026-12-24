@@ -1,0 +1,98 @@
+library BootDeclarations
+{
+    BootTypeRef(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var token = tree.Tokens.At(node.Anchor);
+        var name = BootName(token.Text);
+        if (token.Kind == "name")
+        {
+            if (ids.Count == 0 && token.End == node.End) return Result.Ok(name);
+            if (ids.Count == 1 && (token.Text == "Array" || token.Text == "List"))
+            {
+                var close = node.Anchor + 2;
+                while (tree.Tokens.At(close).End < node.End) close = close + 1;
+                if (tree.Tokens.At(close).Text == ">")
+                    return Result.Ok(CoreCppJoin([name, "<", parts.At(ids.At(0)), ">"]));
+            }
+        }
+        return Result.Err(SyntaxProblem("named type or collection", token.Text, node.Start, node.End));
+    }
+
+    // Parameter nodes serve both fields and method parameters. Only parameters borrow.
+    BootParameter(tree: SyntaxTree, i: Integer, parts: Buffer<String>): String
+    {
+        var name = BootName(tree.Tokens.At(tree.Nodes.At(i).Anchor).Text);
+        return CoreCppJoin(["const ", parts.At(i - 1), "& ", name]);
+    }
+
+    BootSignature(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        var name = BootName(tree.Tokens.At(tree.Nodes.At(i).Anchor).Text);
+        var result = parts.At(ids.At(ids.Count - 2));
+        var text = new List<String>().Add(result).Add(" ").Add(name).Add("(");
+        var j = 0;
+        while (j < ids.Count - 2)
+        {
+            if (j > 0) text = text.Add(", ");
+            text = text.Add(parts.At(ids.At(j)));
+            j = j + 1;
+        }
+        return CoreCppJoin(text.Add(")").Freeze());
+    }
+
+    BootMethod(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var error = SyntaxProblem("method with a body and no constraints", node.Kind, node.Start, node.End);
+        if (ids.Count < 2 || tree.Nodes.At(ids.At(ids.Count - 2)).Kind != "TypeRef")
+            return Result.Err(error);
+        var j = 0;
+        while (j < ids.Count - 2)
+        {
+            if (tree.Nodes.At(ids.At(j)).Kind != "Parameter") return Result.Err(error);
+            j = j + 1;
+        }
+        var body = ids.At(ids.Count - 1);
+        var kind = tree.Nodes.At(body).Kind;
+        if (kind == "TypeRef") return Result.Err(error);
+        var signature = BootSignature(tree, i, ids, parts);
+        if (kind == "Block")
+        {
+            if (tree.Nodes.At(body).First == body || tree.Nodes.At(body - 1).Kind != "Return")
+                return Result.Err(SyntaxProblem("final return", kind, node.Start, node.End));
+            return Result.Ok(CoreCppJoin([signature, " ", parts.At(body)]));
+        }
+        return Result.Ok(CoreCppJoin([signature, " { return ", parts.At(body), "; }"]));
+    }
+
+    BootProduct(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var ts = tree.Tokens;
+        var start = node.Anchor;
+        if (ts.At(start).Text != "type" || ts.At(start + 2).Text != "{" || (start > 0 && ts.At(start - 1).Text == "unique"))
+            return Result.Err(SyntaxProblem("plain record", node.Kind, node.Start, node.End));
+        var name = BootName(ts.At(start + 1).Text);
+        var fields = new List<String>().Add("struct ").Add(name).Add(" { ");
+        var ctor = new List<String>().Add(name).Add("(");
+        var init = new List<String>();
+        var getters = new List<String>();
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            var field = BootName(ts.At(tree.Nodes.At(id).Anchor).Text);
+            var kind = parts.At(id - 1);
+            fields = fields.Add(kind).Add(" ").Add(field).Add("; ");
+            if (j > 0) ctor = ctor.Add(", ");
+            ctor = ctor.Add(parts.At(id));
+            init = init.Add(j == 0 ? " : " : ", ").Add(field).Add("(").Add(field).Add(")");
+            getters = getters.Add(CoreCppJoin(["inline const ", kind, "& ", field, "(const ", name,
+                "& value) { return value.", field, "; } "]));
+            j = j + 1;
+        }
+        return Result.Ok(CoreCppJoin([CoreCppJoin(fields.Freeze()), CoreCppJoin(ctor.Freeze()), ")",
+            CoreCppJoin(init.Freeze()), " {} }; ", CoreCppJoin(getters.Freeze())]));
+    }
+}

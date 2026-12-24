@@ -1,0 +1,165 @@
+library CoreTyping
+{
+    CoreParameterIndex(ps: Array<CoreParameter>, name: String): Integer
+    {
+        var i = 0;
+        while (i < ps.Count)
+        {
+            if (ps[i].Name == name) return i;
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    CoreKnownType(kind: CoreType, count: Integer, sumCount: Integer): Boolean
+        => match (kind) {
+            CoreAbsent => false;
+            CoreRecord(index) => index >= 0 && index < count;
+            CoreRecords(index) => index >= 0 && index < count;
+            CoreInteger => true;
+            CoreBoolean => true;
+            CoreIntegers => true;
+            CoreString => true;
+            CoreCharacter => true;
+            CoreCharacters => true;
+            CoreSumType(index) => index >= 0 && index < sumCount;
+            CoreGeneric => true;
+            CoreGenericArray => true;
+            CoreListType => false;
+            CoreBufferType => false;
+        };
+
+    CoreSignatureProblem(fn: CoreDeclaration, products: Array<CoreProduct>, sums: Array<CoreSum>): CoreProblem
+    {
+        if (fn.Name == "") return CoreProblem.MissingFunctionName;
+        if (CoreProductSlot(products, fn.Name) >= 0 || CoreSumSlot(sums, fn.Name) >= 0)
+            return CoreProblem.DuplicateFunction;
+        if (!CoreKnownType(fn.ResultType, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
+        var bound = false;
+        var arrayBound = false;
+        var i = 0;
+        while (i < fn.Parameters.Count)
+        {
+            var p = fn.Parameters[i];
+            if (p.Name == "" || !CoreKnownType(p.Kind, products.Count, sums.Count)) return CoreProblem.InvalidSignature;
+            if (CoreParameterIndex(fn.Parameters, p.Name) != i) return CoreProblem.DuplicateVariable;
+            if (p.Kind == CoreType.CoreGeneric) bound = true;
+            if (p.Kind == CoreType.CoreGenericArray) arrayBound = true;
+            i = i + 1;
+        }
+        if (fn.ResultType == CoreType.CoreGeneric && !bound && !arrayBound) return CoreProblem.InvalidSignature;
+        // Generic arrays can be passed through but cannot be constructed from an opaque value.
+        if (fn.ResultType == CoreType.CoreGenericArray && !arrayBound) return CoreProblem.InvalidSignature;
+        return CoreProblem.NoProblem;
+    }
+
+    // Parameter names and result type cannot distinguish overloads.
+    CoreSameSignature(a: CoreDeclaration, b: CoreDeclaration): Boolean
+    {
+        if (a.Name != b.Name || a.Parameters.Count != b.Parameters.Count) return false;
+        var i = 0;
+        while (i < a.Parameters.Count)
+        {
+            if (a.Parameters[i].Kind != b.Parameters[i].Kind) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    CoreVisible(id: Integer, index: Integer, facts: Buffer<CoreNodeFact>): Boolean
+        => id >= 0 && id < index && facts.At(id).End > index && facts.At(id).Kind != CoreType.CoreAbsent;
+
+    CoreValueStep(node: CoreExpr, kind: CoreType, end: Integer): Result<CoreBindStep, CoreProblem>
+        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, ""), end, ""));
+
+    CoreBindBinary(node: CoreExpr, a: Integer, b: Integer, result: CoreType, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(a, scope.Index, facts) || !CoreVisible(b, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(a).Kind != CoreType.CoreInteger || facts.At(b).Kind != CoreType.CoreInteger)
+            return Result.Err(CoreProblem.WrongOperandType);
+        return CoreValueStep(node, result, scope.End);
+    }
+
+    CoreBindChoice(c: Integer, yes: Integer, no: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(c, scope.Index, facts) || !CoreVisible(yes, scope.Index, facts) || !CoreVisible(no, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(c).Kind != CoreType.CoreBoolean)
+            return Result.Err(CoreProblem.WrongOperandType);
+        if (CoreIsBuilder(facts.At(yes).Kind) || CoreIsBuilder(facts.At(no).Kind))
+            return Result.Err(CoreProblem.InvalidBuilder);
+        if (facts.At(yes).Kind != facts.At(no).Kind)
+            return Result.Err(CoreProblem.WrongBranchType);
+        var node = CoreExpr.CoreChoose(CoreExprId(c), CoreExprId(yes), CoreExprId(no));
+        return CoreValueStep(node, facts.At(yes).Kind, scope.End);
+    }
+
+    CoreMatches(ps: Array<CoreParameter>, ids: Array<Integer>, facts: Buffer<CoreNodeFact>): Boolean
+    {
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (facts.At(ids[i]).Kind != ps[i].Kind) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
+    CoreBindCall(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
+    {
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            if (i > 0 && CoreIsBuilder(facts.At(ids[i]).Kind)) return Result.Err(CoreProblem.InvalidBuilder);
+            i = i + 1;
+        }
+        if (ids.Count > 0 && CoreIsBuilder(facts.At(ids[0]).Kind))
+            return CoreBindBuilderCall(name, ids, scope, facts);
+
+        var product = CoreProductSlot(scope.Products, name);
+        if (product >= 0) return CoreBindPack(product, ids, scope, facts);
+        var problem = CoreProblem.UnknownFunction;
+        var target = -1;
+        var selected = CoreInference(false, CoreType.CoreAbsent, CoreType.CoreAbsent);
+        var ambiguous = false;
+        i = 0;
+        while (i < source.Functions.Count)
+        {
+            var fn = source.Functions[i];
+            if (fn.Name == name)
+            {
+                if (problem == CoreProblem.UnknownFunction) problem = CoreProblem.WrongArity;
+                if (ids.Count == fn.Parameters.Count)
+                {
+                    var candidate = CoreInferArguments(fn, ids, facts);
+                    if (candidate.Matches && candidate.ArgumentType == CoreType.CoreAbsent)
+                    {
+                        var node = CoreExpr.CoreCall(CoreFunctionId(i), ids.Map(id => CoreExprId(id)));
+                        return CoreValueStep(node, fn.ResultType, scope.End);
+                    }
+                    // Keep looking for an exact overload, even after a generic tie.
+                    if (candidate.Matches)
+                    {
+                        ambiguous = target >= 0;
+                        target = i;
+                        selected = candidate;
+                    }
+                    problem = CoreProblem.WrongArgumentType;
+                }
+            }
+            i = i + 1;
+        }
+        if (ambiguous) return Result.Err(CoreProblem.AmbiguousCall);
+        if (target >= 0)
+        {
+            var call = CoreExpr.CoreGenericCall(CoreFunctionId(target), selected.ArgumentType, ids.Map(id => CoreExprId(id)));
+            return CoreValueStep(call, selected.ResultType, scope.End);
+        }
+        // A declared name owns its overload set, even when no signature matches.
+        if (problem == CoreProblem.UnknownFunction)
+            return CoreBindBuiltin(name, ids, scope, facts);
+        return Result.Err(problem);
+    }
+}

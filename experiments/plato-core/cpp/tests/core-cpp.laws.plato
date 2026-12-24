@@ -1,0 +1,76 @@
+library CoreCppLaws
+{
+    Law_CoreCppReturnIf(): Boolean
+        => CoreCppNode(2, CoreExpr.CoreReturnIf(CoreExprId(0), CoreExprId(1))) == "if (n0()) return n1();";
+
+    Law_CoreCppShortCircuit(): Boolean
+    {
+        var a = CoreExprId(0);
+        var b = CoreExprId(1);
+        return CoreCppNode(2, CoreExpr.CoreTest(CorePredicate.CoreAnd, a, b)) == CoreCppValue(2, "n0() && n1()")
+            && CoreCppNode(2, CoreExpr.CoreTest(CorePredicate.CoreOr, a, b)) == CoreCppValue(2, "n0() || n1()")
+            && CoreCppNode(2, CoreExpr.CoreNot(a)) == CoreCppValue(2, "!n0()");
+    }
+
+    Law_CoreCppArrayTemplate(): Boolean
+    {
+        var a = CoreType.CoreGenericArray;
+        return CoreCppSignature(3, [a], a) == "template<class T> CoreArray<T> CoreFn3(CoreArray<T> x0)";
+    }
+
+    Law_CoreCppTemplate(): Boolean
+    {
+        var t = CoreType.CoreGeneric;
+        var call = CoreExpr.CoreGenericCall(CoreFunctionId(1), CoreType.CoreBoolean, [CoreExprId(0)]);
+        return CoreCppSignature(1, [t], t) == "template<class T> T CoreFn1(T x0)"
+            && CoreCppNode(1, call) == CoreCppValue(1, "CoreFn1<bool>(n0())");
+    }
+
+    Law_CoreCppArity(): Boolean
+    {
+        var args = [CoreType.CoreBoolean, CoreType.CoreInteger];
+        var ids = [CoreExprId(2), CoreExprId(0)];
+        return CoreCppSignature(12, args, CoreType.CoreInteger) == "std::int32_t CoreFn12(bool x0, std::int32_t x1)"
+            && CoreCppSignature(0, args.Take(0), CoreType.CoreBoolean) == "bool CoreFn0()"
+            && CoreCppCall(CoreFunctionId(12), ids) == "CoreFn12(n2(), n0())"
+            && CoreCppCall(CoreFunctionId(0), ids.Take(0)) == "CoreFn0()";
+    }
+
+    Law_CoreCppLoop(): Boolean
+        => CoreCppNode(1, CoreExpr.CoreStore(1, CoreExprId(0))) == "auto v1 = n0();"
+        && CoreCppNode(3, CoreExpr.CoreWhile(CoreExprId(2), 6)) == "while (n2()) {"
+        && CoreCppNode(5, CoreExpr.CoreStore(1, CoreExprId(4))) == "v1 = n4();"
+        && CoreCppNode(6, CoreExpr.CoreEnd(3)) == "}";
+
+    Law_CoreCppLazyBranch(): Boolean
+        => CoreCppNode(2, CoreExpr.CoreLessEqual(CoreExprId(0), CoreExprId(1))) == CoreCppValue(2, "n0() <= n1()")
+        && CoreCppNode(5, CoreExpr.CoreChoose(CoreExprId(2), CoreExprId(3), CoreExprId(4)))
+            == CoreCppValue(5, "n2() ? n3() : n4()");
+
+    Law_CoreCppWideArithmetic(): Boolean
+    {
+        var a = CoreExprId(3);
+        var b = CoreExprId(1);
+        return CoreCppNode(4, CoreExpr.CoreSubtract(a, b)) == CoreCppValue(4, "CoreWrap(std::int64_t(n3()) - n1())")
+            && CoreCppNode(4, CoreExpr.CoreAdd(a, b)) == CoreCppValue(4, "CoreWrap(std::int64_t(n3()) + n1())")
+            && CoreCppNode(4, CoreExpr.CoreMultiply(b, a)) == CoreCppValue(4, "CoreWrap(std::int64_t(n1()) * n3())")
+            && CoreCppNode(0, CoreExpr.CoreInt(-2147483647 - 1)) == CoreCppValue(0, "std::int32_t(-2147483648)");
+    }
+
+    // Repeated squaring would duplicate the full expression at every level if expanded inline.
+    Law_CoreCppSharedNodes(): Boolean
+    {
+        var nodes = new List<CoreExpr>().Add(CoreExpr.CoreArg(0));
+        var i = 0;
+        while (i < 16)
+        {
+            nodes = nodes.Add(CoreExpr.CoreMultiply(CoreExprId(i), CoreExprId(i)));
+            i = i + 1;
+        }
+        var fn = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, nodes.Freeze(), CoreExprId(i));
+        var source = CoreEmitCpp(CoreProgram([fn]));
+        var nl = FromCharacters([10.ToCharacter]);
+        var suffix = CoreCppJoin(["CoreWrap(std::int64_t(n15()) * n15()); };", nl, "    return n16();", nl, "}", nl]);
+        return source.Count < 4096 && source.Substring(source.Count - suffix.Count, suffix.Count) == suffix;
+    }
+}

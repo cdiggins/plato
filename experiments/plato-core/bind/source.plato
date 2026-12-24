@@ -1,0 +1,99 @@
+// Expressions refer to earlier terms. Loop markers point at each other.
+type CoreTerm =
+    TermLiteral(Value: Integer)
+    | TermBoolean(Value: Boolean)
+    | TermNewList
+    | TermNewBuffer(Size: Integer)
+    | TermVariant(TypeName: String, CaseName: String, Inputs: Array<Integer>)
+    | TermExtract(Subject: Integer, CaseName: String, Position: Integer)
+    | TermMatch(Subject: Integer, Arms: Array<CoreArm>)
+    | TermMember(Base: Integer, Name: String)
+    | TermArray(Inputs: Array<Integer>)
+    | TermIndex(Base: Integer, Offset: Integer)
+    | TermText(Units: Array<Integer>)
+    | TermCharacter(Unit: Integer)
+    | TermName(Spelling: String)
+    | TermAdd(Left: Integer, Right: Integer)
+    | TermSubtract(Left: Integer, Right: Integer)
+    | TermMultiply(Left: Integer, Right: Integer)
+    | TermLessEqual(Left: Integer, Right: Integer)
+    | TermTest(Op: CorePredicate, Left: Integer, Right: Integer)
+    | TermNot(Input: Integer)
+    | TermChoose(Condition: Integer, Yes: Integer, No: Integer)
+    | TermCall(Target: String, Inputs: Array<Integer>)
+    | TermLet(Name: String, Input: Integer)
+    | TermSet(Name: String, Input: Integer)
+    | TermWhile(Condition: Integer, End: Integer)
+    | TermReturnIf(Condition: Integer, Value: Integer)
+    | TermEnd(Start: Integer);
+
+type CoreParameter
+{
+    Name: String;
+    Kind: CoreType;
+}
+
+type CoreDeclaration
+{
+    Name: String;
+    Parameters: Array<CoreParameter>;
+    ResultType: CoreType;
+    Nodes: Array<CoreTerm>;
+    Root: Integer;
+}
+
+type CoreSource { Functions: Array<CoreDeclaration>; }
+
+type CoreSum
+{
+    Name: String;
+    Cases: Array<CoreProduct>;
+}
+
+type CoreArm
+{
+    CaseName: String;
+    Bindings: Array<String>;
+    Body: Integer;
+}
+
+// The position in the product table identifies a type even when field layouts match.
+type CoreProduct
+{
+    Name: String;
+    Fields: Array<CoreParameter>;
+}
+
+type CoreProblem =
+    NoProblem
+    | MissingFunctionName
+    | DuplicateFunction
+    | DuplicateVariable
+    | UnknownLocal
+    | InvalidLoop
+    | WrongAssignmentType
+    | UnknownFunction
+    | AmbiguousCall
+    | UnknownMember
+    | UnknownCase
+    | DuplicateArm
+    | MissingArm
+    | InvalidPattern
+    | UnknownParameter
+    | WrongArity
+    | InvalidSignature
+    | InvalidBuilder
+    | WrongOperandType
+    | WrongArgumentType
+    | WrongResultType
+    | WrongBranchType
+    | InvalidRoot
+    | InvalidChild;
+
+// Node is -1 for declaration errors. A parser adapter can map positions to spans.
+type CoreDiagnostic
+{
+    Declaration: Integer;
+    Node: Integer;
+    Reason: CoreProblem;
+}

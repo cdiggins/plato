@@ -1,0 +1,44 @@
+// The binder fixes each expression's type. Scalars need no backing array.
+// Payloads hold flattened record fields, tagged cases, array elements or UTF-16 code units.
+// Row width travels with a record array through opaque generic calls.
+type CoreValue = CoreScalar(Value: Integer)
+    | CorePayload(Items: Array<Integer>)
+    | CoreRows(Items: Array<Integer>, Width: Integer);
+
+type CoreEvalError =
+    CoreMissingEntry(Target: CoreFunctionId)
+    | CoreWrongArgumentCount(Target: CoreFunctionId)
+    | CoreExpectedScalar(Target: CoreFunctionId)
+    | CoreBounds(Target: CoreFunctionId, Index: Integer)
+    | CoreNegativeSize(Target: CoreFunctionId, Size: Integer)
+    | CoreInvalidBoolean(Target: CoreFunctionId)
+    | CoreInvalidCharacter(Target: CoreFunctionId)
+    | CoreInvalidCase(Target: CoreFunctionId)
+    | CoreDepthLimit(Target: CoreFunctionId)
+    | CoreLoopLimit(Target: CoreFunctionId)
+    | CoreExpectedValue(Target: CoreFunctionId);
+
+type CoreFrame
+{
+    Program: CoreProgram;
+    Entry: CoreFunctionId;
+    Nodes: Array<CoreExpr>;
+    Arguments: Array<CoreValue>;
+    RemainingCalls: Integer;
+    LoopLimit: Integer;
+}
+
+type CoreOperands
+{
+    Left: Integer;
+    Right: Integer;
+}
+
+// A negative Next returns Value from this invocation. Otherwise a negative
+// Slot means the jump does not write to a local.
+type CoreStep
+{
+    Next: Integer;
+    Slot: Integer;
+    Value: CoreValue;
+}

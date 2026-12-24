@@ -1,0 +1,58 @@
+library CoreTextBindingLaws
+{
+    Law_CoreBindTextConstruction(): Boolean
+    {
+        var fn = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(0), CoreTerm.TermCharacter(65535), CoreTerm.TermMember(0, "ToCharacter"),
+            CoreTerm.TermArray([1, 2]), CoreTerm.TermMember(3, "Count"), CoreTerm.TermCall("FromCharacters", [3]),
+            CoreTerm.TermCall("Substring", [5, 0, 4]), CoreTerm.TermIndex(6, 0), CoreTerm.TermMember(7, "ToInteger")
+        ], 8);
+        return match (CoreBind(CoreSource([fn]))) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreChar(65535)
+                && program.Functions[0].Nodes[2] == CoreExpr.CoreAsChar(CoreExprId(0))
+                && program.Functions[0].Nodes[4] == CoreExpr.CoreCount(CoreExprId(3))
+                && program.Functions[0].Nodes[5] == CoreExpr.CoreCharsToString(CoreExprId(3))
+                && program.Functions[0].Nodes[6] == CoreExpr.CoreTextSlice(CoreExprId(5), CoreExprId(0), CoreExprId(4))
+                && program.Functions[0].Nodes[7] == CoreExpr.CoreAt(CoreExprId(6), CoreExprId(0))
+                && program.Functions[0].Nodes[8] == CoreExpr.CoreAsInt(CoreExprId(7));
+        };
+    }
+
+    Law_CoreBindAt(): Boolean
+    {
+        var fn = CoreDeclaration("read", [CoreParameter("cs", CoreType.CoreCharacters)], CoreType.CoreCharacter, [
+            CoreTerm.TermName("cs"), CoreTerm.TermLiteral(0), CoreTerm.TermCall("At", [0, 1]),
+            CoreTerm.TermCall("ToInteger", [2]), CoreTerm.TermCall("ToCharacter", [3])
+        ], 4);
+        return match (CoreBind(CoreSource([fn]))) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CoreAt(CoreExprId(0), CoreExprId(1));
+        };
+    }
+
+    Law_CoreBindBuiltinShadow(): Boolean
+    {
+        var declared = CoreDeclaration("ToInteger", [CoreParameter("x", CoreType.CoreInteger)], CoreType.CoreBoolean,
+            [CoreTerm.TermBoolean(true)], 0);
+        var caller = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreBoolean,
+            [CoreTerm.TermLiteral(5), CoreTerm.TermMember(0, "ToInteger")], 1);
+        var hidden = CoreDeclaration("g", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermCharacter(5), CoreTerm.TermCall("ToInteger", [0])], 1);
+        return CoreBindRejects(CoreSource([declared, hidden]), 1, 1, CoreProblem.WrongArgumentType)
+            && match (CoreBind(CoreSource([declared, caller]))) {
+                Err(problem) => false;
+                Ok(program) => program.Functions[1].Nodes[1] == CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(0)]);
+            };
+    }
+
+    Law_CoreBindRejectsInvalidText(): Boolean
+        => CoreCollectionRejects(CoreTerm.TermCharacter(-1), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermCharacter(65536), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermCall("At", [3]), CoreProblem.WrongArity)
+            && CoreCollectionRejects(CoreTerm.TermCall("Substring", [3, 1, 0]), CoreProblem.WrongArgumentType)
+            && CoreCollectionRejects(CoreTerm.TermCall("Substring", [3, 0]), CoreProblem.WrongArity)
+            && CoreCollectionRejects(CoreTerm.TermCall("ToCharacter", [1]), CoreProblem.WrongArgumentType)
+            && CoreCollectionRejects(CoreTerm.TermCall("ToInteger", [0]), CoreProblem.WrongArgumentType)
+            && CoreCollectionRejects(CoreTerm.TermCall("FromCharacters", [2]), CoreProblem.WrongArgumentType);
+}

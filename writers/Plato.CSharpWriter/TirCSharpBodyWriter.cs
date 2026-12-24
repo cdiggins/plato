@@ -40,6 +40,11 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
     // The names a lowered loop's inlined lambda parameters are declared under (TKT-505): a
     // lambda parameter may shadow an enclosing local, a loop local of the same name may not.
     private readonly Dictionary<ParameterDef, string> _loopParamNames = new();
+    // --in-params (null when off): see LargeStructPassing.
+    private LargeStructPassing _largeStructs => _tw.Writer.LargeStructs;
+    private HashSet<VariableDef> _nonRefLocals;
+    // --owned-arrays: the storage plan of the body being written (null when the flag is off or the plan was refused).
+    private StoragePlan _plan;
 
     public TirCSharpBodyWriter(CSharpTypeWriter tw, TirFunction tir, bool isStatic = false,
         CSharpFunctionInfo fi = null)
@@ -245,18 +250,33 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
 
         // The reference writer hoists lambda-captured references into `var _var{N} = x;` blocks
         // before emitting (RewriteLambdasCapturingVars); mirror it, sharing the same counter.
-        var body = TirLambdaCaptureRewriter.Rewrite(_tir.Body);
+        var body = _tw.Writer.ResolveStorage(_tir, TirLambdaCaptureRewriter.Rewrite(_tir.Body));
+        if (body is TirStorageScope scope)
+            (_plan, body) = (scope.Plan, scope.Body);
         PlanLocalNames(body);
         var isBlock = body is TirBlock;
+        if (_largeStructs != null)
+            _nonRefLocals = LargeStructPassing.NonRefLocals(body);
 
         if (isProp)
             Write($" {{ {CSharpTypeWriter.Annotation} get ");
 
-        if (!isBlock)
+        if (!isBlock && _fi?.ReturnsRef == true && _largeStructs.IsLargeElementRead(body, out var refRead))
         {
-            Write(" => ");
-            WriteNode(body);
+            // --in-params: a table accessor returns a reference into the table.
+            Write(" => ref ");
+            WriteRefAt(refRead);
             Write(";");
+        }
+        else if (!isBlock)
+        {
+            // --cache-constants writes a closed nullary body once, as a cached field.
+            if (isProp || !TryWriteCachedConstant(body))
+            {
+                Write(" => ");
+                WriteNode(body);
+                Write(";");
+            }
         }
         else
         {
@@ -267,6 +287,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
             Write(" } ");
 
         WriteLine();
+        WriteDeferredConstants();
     }
 
     // --- statements ----------------------------------------------------------
@@ -277,17 +298,35 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         switch (n)
         {
             case TirInlineRegion region:
-                WriteLine($"{CSharpTypeName(region.Type)} {region.Result.Name};");
+                if (Lower && ScalarOf(region, region.Result, null) is { } regionScalar)
+                {
+                    WriteLine($"{PrimitiveType(regionScalar)} {region.Result.Name};");
+                    _primitiveLocals[region.Result] = regionScalar;
+                }
+                else
+                    WriteLine($"{CSharpTypeName(region.Type)} {region.Result.Name};");
                 WriteStatement(region.Body);
                 WriteLine($"{region.ExitLabel}: ;");
                 return;
             case TirInlineExit exitRegion:
                 Write($"{exitRegion.Result.Name} = ");
-                WriteNode(exitRegion.Value);
+                if (_primitiveLocals.ContainsKey(exitRegion.Result))
+                    WritePrimitive(exitRegion.Value);
+                else
+                    WriteNode(exitRegion.Value);
                 WriteLine($"; goto {exitRegion.Result.Name}_exit;");
                 return;
             case TirInlineBinding binding:
-                Write(CSharpTypeName(binding.Type));
+                if (Lower && ScalarOf(binding, binding.Def, binding.Value) is { } bindingScalar && LowersLet(binding.Value))
+                {
+                    WritePrimitiveLet(binding.Def, bindingScalar, binding.Value);
+                    WriteLine(";");
+                    return;
+                }
+                Write(HeapElementType(binding.Value) is { } heapElement && IsOwnedLocal(binding.Def)
+                    ? RecordOwnedAlias(binding.Def, heapElement)
+                    : _plan?.Of(binding.Def) == ArrayStorage.Borrowed ? "var"   // a copy of a borrowed span parameter
+                    : CSharpTypeName(binding.Type));
                 Write($" {CSharpTypeWriter.Identifier(binding.Def.Name)} = ");
                 WriteNode(binding.Value);
                 WriteLine(";");
@@ -317,7 +356,20 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
                 return;
 
             case TirLet let:
-                Write("var ");
+                if (Lower && ScalarOf(let, let.Def, let.Value) is { } letScalar && LowersLet(let.Value))
+                {
+                    WritePrimitiveLet(let.Def, letScalar, let.Value);
+                    WriteLine(";");
+                    return;
+                }
+                if (TryWriteRefLocal(let))
+                {
+                    WriteLine(";");
+                    return;
+                }
+                // A local the plan holds as Heap is the array itself, typed as one so that every read is direct.
+                Write(LetDeclaredType(let));
+                Write(" ");
                 Write(LocalName(let.Def));
                 Write(" = ");
                 WriteNode(let.Value);
@@ -326,7 +378,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
 
             case TirIf iff:
                 Write("if (");
-                WriteNode(iff.Condition);
+                WriteCondition(iff.Condition);
                 WriteLine(")");
                 WriteStatement(iff.IfTrue);
                 if (iff.IfFalse != null)
@@ -342,7 +394,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
 
             case TirLoop l:
                 Write("while (");
-                WriteNode(l.Condition);
+                WriteCondition(l.Condition);
                 WriteLine(")");
                 WriteStartBlock();
                 WriteStatement(l.Body);
@@ -377,8 +429,19 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         var def = type?.Def;
         var typedIndex = def != null && type.Name != "Integer" && !def.IsSum
             && def.Fields.Count == 1 && def.Fields[0].Type?.Name == "Integer";
-        if (typedIndex)
+        if (typedIndex && Lower)
+        {
+            // Lowered: the index's one Integer field, then its value; no conversion operator runs.
+            WriteAsInt(() =>
+            {
+                WritePostfixReceiver(index);
+                Write($".{CSharpTypeWriter.Identifier(def.Fields[0].Name)}.Value");
+            });
+        }
+        else if (typedIndex)
             WriteScalarCast("Integer", index, NeedsReceiverParentheses(index));
+        else if (Lower && ScalarOf(type) == "Integer")
+            WriteAsInt(() => WritePrimitive(index));
         else
             WriteNode(index);
     }
@@ -388,6 +451,8 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
 
     private void WritePostfixReceiver(TirNode node)
     {
+        if (TryWriteRefElement(node))
+            return;
         var wrap = NeedsReceiverParentheses(node);
         if (wrap) Write("(");
         WriteNode(node);
@@ -403,7 +468,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         var qualified = _tw.ExtensionReceiverName != null ? $"{_tw.Writer.Namespace}.{name}" : name;
         if (type?.Def == null || type.TypeArgs.Count == 0 || type.Def.Name != name)
             return qualified;
-        var args = type.TypeArgs.Select(TypeArgumentName).ToList();
+        var args = type.TypeArgs.Select(CSharpTypeName).ToList();
         return args.Any(a => a == null) ? qualified : $"{qualified}<{string.Join(", ", args)}>";
     }
 
@@ -450,7 +515,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         if (!arg.IsTypeVariable)
             return _tw.ToCSharpType(arg);
         var analysis = _fi?.Function?.TypeVariableAnalysis;
-        return analysis != null && analysis.TryGetTypeVariable(TypeInstance.Create(arg), out var tv) ? tv.ToString() : null;
+        return analysis != null && analysis.TryGetTypeVariable(TypeInstance.Create(arg), out var tv) ? _fi.MemberTypeParameter(tv.ToString()) : null;
     }
 
     private void WriteArgs(IEnumerable<TirNode> args)
@@ -461,12 +526,74 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
             if (!first)
                 Write(", ");
             first = false;
-            WriteNode(a);
+            WriteArgument(a);
         }
+    }
+
+    // --- --in-params (TKT-1066): ref readonly element reads -----------------------------------
+
+    private void WriteArgument(TirNode a)
+    {
+        if (!TryWriteRefElement(a))
+            WriteNode(a);
+    }
+
+    /// <summary>A large element read in receiver or argument position reads through the ref
+    /// readonly accessor, so the element is not copied out of its list.</summary>
+    private bool TryWriteRefElement(TirNode node)
+    {
+        if (_largeStructs == null || !_largeStructs.IsLargeElementRead(node, out var read))
+            return false;
+        WriteRefAt(read);
+        return true;
+    }
+
+    // `var`, or the array type of a local the plan holds as Heap, so that every read of it is direct.
+    private string LetDeclaredType(TirLet let)
+        => IsOwnedLocal(let.Def)
+            ? RecordOwnedAlias(let.Def, HeapElementType(let.Value) ?? CSharpTypeName(TirRewrite.ListElementType(let.Type)))
+            : "var";
+
+    private void WriteRefAt(TirCall read)
+    {
+        if (StorageOf(read.Args[0]) != ArrayStorage.List)
+        {
+            // A Heap array element is a variable: `ref x[i]` needs no accessor, and an argument or receiver
+            // passed by `in` reads it in place. The caller supplies any `ref`.
+            WriteNode(read.Args[0]);
+            Write("[");
+            WriteIndexArgument(read.Args[1]);
+            Write("]");
+            return;
+        }
+        Write($"{LargeStructPassing.HelperClass}.RefAt(");
+        WriteNode(read.Args[0]);
+        Write(", ");
+        WriteIndexArgument(read.Args[1]);
+        Write(")");
+    }
+
+    /// <summary>A local initialised by a large element read, or by a ref readonly table accessor,
+    /// is a <c>ref readonly var</c> when no lambda captures it and nothing assigns it.</summary>
+    private bool TryWriteRefLocal(TirLet let)
+    {
+        if (_largeStructs == null || let.Def == null || _nonRefLocals == null || _nonRefLocals.Contains(let.Def))
+            return false;
+        var isRead = _largeStructs.IsLargeElementRead(let.Value, out var read);
+        if (!isRead && !(let.Value is TirCall call && _largeStructs.ReturnsRef(call)))
+            return false;
+        Write($"ref readonly var {LocalName(let.Def)} = ref ");
+        if (isRead)
+            WriteRefAt(read);
+        else
+            WriteNode(let.Value);
+        return true;
     }
 
     private void WriteNode(TirNode n)
     {
+        if (Lower && TryWriteLowered(n))
+            return;
         switch (n)
         {
             case null:
@@ -505,7 +632,9 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
             case TirLet let:
                 // A let in expression position (statement-position lets are handled in
                 // WriteStatement); the reference writes the same `var` form.
-                Write($"var {LocalName(let.Def)} = ");
+                if (TryWriteRefLocal(let))
+                    return;
+                Write($"{LetDeclaredType(let)} {LocalName(let.Def)} = ");
                 WriteNode(let.Value);
                 return;
 
@@ -534,6 +663,22 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
                 WriteNode(c.Inner);
                 return;
 
+            case TirSpecializedCall specialized:
+                // --specialize-callbacks: a clone of the callee with the lambda substituted (TirCallbackSpecializer).
+                Write($"{CallbackSpecializations.ClassName}.{specialized.Name}(");
+                WriteArgs(specialized.Args);
+                Write(")");
+                return;
+
+            case TirTwinCall twin:
+                // --span-params: a call routed to the span twin of its callee (BorrowedTwinWriter), its borrowed arguments
+                // already converted to ReadOnlySpan by TirRepresent nodes.
+                _tw.Writer.RoutedTwins.Add(twin.TwinName);
+                Write($"{twin.TwinClass}.{twin.TwinName}(");
+                WriteArgs(twin.Call.Args);
+                Write(")");
+                return;
+
             case TirInvoke inv:
                 WriteNode(inv.Target);
                 Write(".Invoke(");
@@ -543,6 +688,8 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
 
             case TirConditional cond:
             {
+                if (TryWriteTagSwitch(cond, WriteNode))
+                    return;
                 // A conditional (or assignment) used as the condition must keep its parentheses:
                 // `?:` is right-associative, so `(a ? b : false) ? x : y` written bare parses as
                 // `a ? b : (false ? x : y)` and compiles with a different meaning (plato-454).
@@ -559,7 +706,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
             }
 
             case TirNew nw:
-                Write($"new {_tw.ToCSharpType(nw.NewType)}(");
+                Write($"new {CSharpTypeName(nw.NewType) ?? _tw.ToCSharpType(nw.NewType)}(");
                 WriteArgs(nw.Args);
                 Write(")");
                 return;
@@ -593,7 +740,8 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
                 // into a forwarding lambda `(_p0..._pN) => M(_p0, ..., _pN)` (Normalizer R3). The
                 // reference writer never saw that rewrite â€” it consumes the original graph and
                 // emits the bare member name `M`. Recover the bare reference so we match it.
-                if (TryGetEtaForwardedName(lam, out var etaName))
+                if (TryGetEtaForwardedName(lam, out var etaName)
+                    && !(_largeStructs?.KeepsEtaLambda(lam) ?? false))
                 {
                     WriteBareName(etaName);
                     return;
@@ -664,6 +812,25 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
             case TirTempRef tr:
                 Write(tr.Name);
                 return;
+
+            case TirRepresent represent:
+                WriteRepresent(represent);
+                return;
+
+            case TirInPlaceSet ips:
+            {
+                // The element type is named so the value converts to it at the call, as a literal's
+                // MakeArray<T> does; a type variable the signature does not declare falls back to inference.
+                var elemName = ips.Type != null && ips.Type.TypeArgs.Count == 1 ? CSharpTypeName(ips.Type.TypeArgs[0]) : null;
+                Write(elemName != null ? $"Intrinsics.SetAtInPlace<{elemName}>(" : "Intrinsics.SetAtInPlace(");
+                WriteNode(ips.Array);
+                Write(", ");
+                WriteIndexArgument(ips.Index);
+                Write(", ");
+                WriteNode(ips.Value);
+                Write(")");
+                return;
+            }
 
             case TirBooleanChain bc:
                 for (var i = 0; i < bc.Terms.Count; i++)
@@ -834,6 +1001,8 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
     {
         // Under scalar lowering every scalar-returning-wrapper call site already carries an explicit
         // disambiguating TirCoerce (inserted by TirScalarLowerer), so no float-land wrapping here.
+        if (TryWriteCachedClosedCall(call))
+            return;
         WriteCallCore(call);
     }
 
@@ -918,6 +1087,32 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         if (TryWriteTypeRefInstanceCall(call))
             return;
 
+        // `==` and `!=` on arrays compare values (the interpreter's ValueEquality), but the runtime
+        // array is an IReadOnlyList, whose Equals is reference equality and which has no NotEquals
+        // (TKT-1040). Intrinsics.ArrayEquals compares counts, then each element with its own
+        // equality and a nested array element-wise, as a generated record does for an array field.
+        if ((name == "Equals" || name == "NotEquals") && args.Count == 2
+            && TirRewrite.StripCoerce(args[0])?.Type?.Name == "Array"
+            && TirRewrite.StripCoerce(args[1])?.Type?.Name == "Array")
+        {
+            Write(name == "Equals" ? "((Boolean)Intrinsics.ArrayEquals(" : "((Boolean)!Intrinsics.ArrayEquals(");
+            WriteArgs(args);
+            Write("))");
+            return;
+        }
+
+        if (TryWritePrimitiveCompare(call))
+            return;
+        // --concrete-arrays: freezing a builder hands over its backing T[] itself when that array is
+        // exactly full (always for a Buffer), so the value is an exact T[] for the helper's reads.
+        if (_tw.Writer.ConcreteArrays && name == "Freeze" && args.Count == 1
+            && TirRewrite.StripCoerce(args[0])?.Type?.Name is "List" or "Buffer")
+        {
+            WritePostfixReceiver(args[0]);
+            Write(".FreezeExact()");
+            return;
+        }
+
         // Plato's `Count(xs: Array<$T>): Integer` maps onto the runtime list interface, whose
         // Count is a BCL `int`. Under the WRAPPER-scalar recipe Integer and int are different
         // types, so any no-arg Plato member chained off the count (`xs.Count.Range`,
@@ -926,6 +1121,21 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         if (name == "Count" && args.Count == 1
             && TirRewrite.StripCoerce(args[0])?.Type?.Name == "Array")
         {
+            if (StorageOf(args[0]) != ArrayStorage.List)
+            {
+                // A Heap, Stack or Borrowed receiver is a T[] or a span: its length, no type test.
+                Write("((Integer)");
+                WritePostfixReceiver(args[0]);
+                Write(".Length)");
+                return;
+            }
+            if (_tw.Writer.ConcreteArrays && IsInterfaceList(args[0]))
+            {
+                Write($"((Integer){CSharpWriter.ConcreteArrayAccessClass}.Count(");
+                WriteNode(args[0]);
+                Write("))");
+                return;
+            }
             Write("((Integer)");
             WritePostfixReceiver(args[0]);
             Write(".Count)");
@@ -945,6 +1155,15 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
                 WritePostfixReceiver(args[0]);
                 Write(".At(");
                 WriteArgs(args.Skip(1));
+                Write(")");
+                return;
+            }
+            if (_tw.Writer.ConcreteArrays && args.Count == 2 && StorageOf(args[0]) == ArrayStorage.List && IsInterfaceList(args[0]))
+            {
+                Write($"{CSharpWriter.ConcreteArrayAccessClass}.At(");
+                WriteNode(args[0]);
+                Write(", ");
+                WriteIndexArgument(args[1]);
                 Write(")");
                 return;
             }
@@ -1026,7 +1245,7 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
         {
             if (argIndex > 1)
                 Write(", ");
-            WriteNode(a);
+            WriteArgument(a);
             argIndex++;
         }
         Write(")");

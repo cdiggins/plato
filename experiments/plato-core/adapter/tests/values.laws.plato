@@ -1,0 +1,92 @@
+library CoreAdapterValues
+{
+    Law_CoreAdapterProducts(): Boolean
+    {
+        var s = "type A { X: Integer; } type Pair { X: Integer; Ok: Boolean; } library L { Make(x: A): Pair => Pair(x.X, true); }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Products.Count == 2 && input.Products.At(1).Name == "Pair"
+                && input.Products.At(1).Fields.At(1) == CoreParameter("Ok", CoreType.CoreBoolean)
+                && input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreRecord(0)
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreRecord(1)
+                && input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermMember(0, "X")
+                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermCall("Pair", [1, 2]);
+        };
+    }
+
+    Law_CoreAdapterNestedProducts(): Boolean
+    {
+        var s = "type A { X: Integer; } type B { A1: A; Ok: Boolean; } type C { First: B; Second: A; } library L { F(xs: Array<C>, n: Integer): Array<B> => [xs[n].First]; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Products.Count == 3
+                && input.Products.At(1).Fields.At(0).Kind == CoreType.CoreRecord(0)
+                && input.Products.At(2).Fields.At(0).Kind == CoreType.CoreRecord(1)
+                && input.Products.At(2).Fields.At(1).Kind == CoreType.CoreRecord(0)
+                && input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreRecords(2)
+                && input.Source.Functions.At(0).Parameters.At(1).Kind == CoreType.CoreInteger
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreRecords(1);
+        };
+    }
+
+    Law_CoreAdapterProductOrder(): Boolean
+    {
+        var s = "type A { X: Later; } type Later { N: Integer; } library L {}";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Ok(input) => false;
+            Err(error) => error.Expected == "Integer, Boolean or earlier product"
+                && error.Found == "Later" && error.Start == 12 && error.End == 17;
+        };
+    }
+
+    Law_CoreAdapterProductErrors(): Boolean
+        => CoreAdapterRejects("type Pair { X: Integer; X: Boolean; } library L {}")
+            && CoreAdapterRejects("type A { X: Integer; } type A { Y: Boolean; } library L {}")
+            && CoreAdapterRejects("type A { Self: A; } library L {}")
+            && CoreAdapterRejects("type A { X: B; } type B { Y: A; } library L {}")
+            && CoreAdapterRejects("type A { X: Integer; } type B { Other: Array<A>; } library L {}")
+            && CoreAdapterRejects("type P { X: Array<Integer>; } library L {}")
+            && CoreAdapterRejects("type P { } library L {}")
+            && CoreAdapterRejects("type Integer { X: Integer; } library L {}")
+            && CoreAdapterRejects("type P<T> { X: T; } library L {}")
+            && CoreAdapterRejects("type P<T> = A(X: T) | B; library L {}")
+            && CoreAdapterRejects("library L { F(): Array<Boolean> => [true]; }")
+            && CoreAdapterRejects("library L { F(): Array<Missing> => []; }")
+            && CoreAdapterRejects("library L { F(): Array<Array<Integer>> => []; }")
+            && CoreAdapterRejects("type Character { X: Integer; } library L {}");
+
+    Law_CoreAdapterArrays(): Boolean
+    {
+        var s = "library L { F(xs: Array<Integer>, s: String): Array<Integer> => [xs[0], s.Count + 1]; E(): Array<Integer> => []; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreIntegers
+                && input.Source.Functions.At(0).Parameters.At(1).Kind == CoreType.CoreString
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreIntegers
+                && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermIndex(0, 1)
+                && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermMember(3, "Count")
+                && input.Source.Functions.At(0).Nodes.At(7) == CoreTerm.TermArray([2, 6])
+                && input.Source.Functions.At(1).Nodes.At(0) == CoreTerm.TermArray([0].Take(0));
+        };
+    }
+
+    // Quote a, é, €, a supplementary scalar, then escapes for NUL, newline, quote and backslash.
+    Law_CoreAdapterText(): Boolean
+    {
+        var bytes = FromIntegers([34, 97, 195, 169, 226, 130, 172, 240, 159, 152, 128, 92, 48, 92, 110, 92, 34, 92, 92, 34]);
+        var tree = bytes.ParseFormula;
+        return tree.Problems.Count == 0 && match (CoreAdaptBody(tree, 0)) {
+            Err(error) => false;
+            Ok(body) => body.Terms.At(0) == CoreTerm.TermText([97, 233, 8364, 55357, 56832, 0, 10, 34, 92]);
+        };
+    }
+
+    Law_CoreAdapterUnsupportedEscape(): Boolean
+    {
+        var tree = FromIntegers([34, 92, 122, 34]).ParseFormula;
+        return match (CoreAdaptBody(tree, 0)) {
+            Err(error) => error.Start == 1 && error.End == 3;
+            Ok(body) => false;
+        };
+    }
+}

@@ -273,6 +273,7 @@ type Bvh2D implements IValue,ISpatialIndex2D{Nodes:Array<BvhNode2D>;PrimitiveInd
 type Bvh3D implements IValue,ISpatialIndex3D,IRaycast3D{Nodes:Array<BvhNode3D>;PrimitiveIndices:Array<ItemIndex>;}
 type BvhNode2D implements IValue{Bounds:Bounds2D;LeftChild:SpatialNodeIndex;RightChild:SpatialNodeIndex;Primitives:IntegerInterval;}
 type BvhNode3D implements IValue{Bounds:Bounds3D;LeftChild:SpatialNodeIndex;RightChild:SpatialNodeIndex;Primitives:IntegerInterval;}
+type Bytes implements IValue,IOrderable,ICountable{}
 type CameraBindingIndex implements IValue,IHashable,IComparable,IIndex{Value:Integer;}
 type CameraProjection{}
 type CameraShake implements IValue{Amplitude:Number;Frequency:Frequency;Seed:Integer;Damping:Number;}
@@ -574,6 +575,7 @@ type IntegerSize3D implements IValue,IHashable{Width:Integer;Height:Integer;Dept
 type IntegerVector2 implements IValue,IHashable{X:Integer;Y:Integer;}
 type IntegerVector3 implements IValue,IHashable{X:Integer;Y:Integer;Z:Integer;}
 type IntegerVector4 implements IValue,IHashable{X:Integer;Y:Integer;Z:Integer;W:Integer;}
+type InternedBytes implements IValue{Spellings:Array<Bytes>;Indices:Array<SpellingIndex>;}
 type InterpolationScheme{}
 type IntersectionResult2D implements IValue{Intersects:Boolean;Points:Array<Point2D>;}
 type IntersectionResult3D implements IValue{Intersects:Boolean;Points:Array<Point3D>;}
@@ -840,6 +842,7 @@ type RenderTargetDescriptor implements IValue{Size:IntegerSize2D;ColorFormat:Pix
 type ResampleFilter{}
 type Resistance implements IQuantity{Ohms:Number;}
 type ResizeParameters implements IValue{TargetSize:IntegerSize2D;Filter:ResampleFilter;PreserveAspect:Boolean;}
+type Result<T,E>{}
 type RevolvedSolid implements ISolid{Profile:PolygonWithHoles2D;Axis:InfiniteLine3D;Angles:AngleInterval;}
 type RgbColorSpace implements IValue{Name:String;Primaries:RgbPrimaries;Transfer:TransferFunction;}
 type RgbPrimaries implements IValue{Red:Chromaticity;Green:Chromaticity;Blue:Chromaticity;White:Chromaticity;}
@@ -933,6 +936,8 @@ type Size3D implements IValue{Width:Number;Height:Number;Depth:Number;}
 type Slab2D implements IGeometry2D,IConvexShape,IConnected,IContainsPoint2D{Normal:Direction2D;Interval:NumberInterval;}
 type Slab3D implements IGeometry3D,IConvexShape,IConnected,IContainsPoint3D{Normal:Direction3D;Interval:NumberInterval;}
 type SlotIndex implements IValue,IHashable,IComparable,IIndex{Value:Integer;}
+type SmallMap<K,V>where K:IEquatable implements IMap<K,V>{Keys:SmallSet<K>;Values:Array<V>;}
+type SmallSet<T>where T:IEquatable implements ISet<T>,ICountable{Items:Array<T>;}
 type SmoothstepEasing implements IValue,IEasingFunction{Order:Integer;}
 type SobolPattern2D implements IValue{Region:Bounds2D;Count:Integer;SkipCount:Integer;}
 type SolidAngle implements IQuantity{Steradians:Number;}
@@ -948,6 +953,7 @@ type SpectralColor implements IValue{Wavelengths:Array<Length>;Amplitudes:Array<
 type SpecularGlossinessMaterial implements IValue{Diffuse:Color;Specular:Color;Glossiness:Proportion;Alpha:AlphaSettings;DoubleSided:Boolean;}
 type SpecularLayer implements IValue{Strength:Proportion;Color:Color;}
 type Speed implements IQuantity{MetersPerSecond:Number;}
+type SpellingIndex implements IValue,IHashable,IComparable,IIndex{Value:Integer;}
 type Sphere implements IGeometry3D,IClosedShape,IConvexShape,IConnected,IVolume,IBounded3D,ICentered3D,IContainsPoint3D,INearestPoint3D,ISupport3D,IParametricSurface{Center:Point3D;Radius:Number;}
 type SphereFit3D implements IValue,IFitted{Sphere:Sphere;Quality:FitQuality;}
 type SphereLight implements ILightSource{Center:Point3D;Radius:Number;Color:Color;Luminance:Luminance;CastsShadows:Boolean;}

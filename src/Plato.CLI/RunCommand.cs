@@ -1,6 +1,7 @@
 // Parses law-run options and reports execution results for the selected backend.
 using System.Diagnostics;
 using Ara3D.Geometry.Compiler;
+using Ara3D.Geometry.CSharpWriter;
 using Ara3D.Geometry.Compiler.Types;
 using Ara3D.Geometry.Interpreter;
 using Ara3D.Geometry.Laws;
@@ -11,10 +12,15 @@ using Ara3D.Utils;
 namespace Ara3D.Geometry.CLI
 {
     // Plato.CLI run <inputFolder>... [--laws] [--recursive] [--exclude=<file name>] [--profile=cpu64|cpu64i32|gpu32]
-    //                [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--filter=<text>[,<text>...]] [--laws-from=<file>]
+    //                [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--concrete-arrays] [--lean-inlining] [--presize] [--in-place] [--share-calls] [--lower-scalars] [--sink-bindings] [--bind-scrutinee] [--share-calls-wide] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--hoist-invariants] [--cache-constants] [--primitive-compare] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>]
     //                [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N]
     //                [--budget=<seconds per law>] [--abandon=<seconds>] [--witness-budget=<seconds per witness>]
     //                [--parallel=N] [--call=<Name>]
+    //
+    // The writer switches (--loops ... --specialize-callbacks, the table in WriterSwitches.cs) are on by
+    // default for the compiled arm (--backend=csharp|differential) and off for the interpreter; each
+    // has a --no-<name> spelling, and the last spelling wins. --no-writer-defaults turns every default
+    // off (the output before defaults existed); an explicit --<name> after it turns that one on.
     //
     // Compiles the input roots as one program (top-level files, or every subfolder with --recursive,
     // *.spec.plato always skipped) and runs it in this process. --backend=interpreter (the default)
@@ -68,11 +74,6 @@ namespace Ara3D.Geometry.CLI
                 Console.Error.WriteLine(e.Message);
                 return 1;
             }
-            // --loops: the compiled arm is written with the loop lowerer on (TKT-505), as the
-            // regeneration's --loops does.
-            var lowerLoops = args.Contains("--loops");
-            // --fuse: the compiled arm is written with combinator fusion on (TKT-506).
-            var fuse = args.Contains("--fuse");
             var backendName = args.Contains("--differential")
                 ? LawBackends.DifferentialName
                 : Flags(args, "--backend=").LastOrDefault() ?? LawBackends.InterpreterName;
@@ -80,6 +81,24 @@ namespace Ara3D.Geometry.CLI
             if (backendKind == null)
             {
                 Console.Error.WriteLine($"Unknown --backend '{backendName}'; one of: {LawBackends.Names}");
+                return 1;
+            }
+            var unknownNegation = WriterSwitches.UnknownNegation(args);
+            if (unknownNegation != null)
+            {
+                Console.Error.WriteLine($"Unrecognized run option '{unknownNegation}'.");
+                return 1;
+            }
+            // The writer switches of the regeneration, for the compiled arm: the laws then run through
+            // the same emission a consumer gets. They default on for the compiled arm (WriterSwitches).
+            var csharpArm = backendName is LawBackends.CSharpName or LawBackends.DifferentialName;
+            var resolved = WriterSwitches.Resolve(args, csharpArm);
+            var lowerLoops = resolved["loops"];
+            var fuse = resolved["fuse"];
+            var loopOptimizations = WriterSwitches.ToLoopOptions(resolved);
+            if (loopOptimizations.SpanParams && !loopOptimizations.OwnedArrays)
+            {
+                Console.Error.WriteLine("--span-params requires --owned-arrays.");
                 return 1;
             }
             var options = new LawRunOptions { Filters = filters };
@@ -104,7 +123,7 @@ namespace Ara3D.Geometry.CLI
             var folders = args.Where(a => !a.StartsWith("--")).ToList();
             if (folders.Count == 0 || (!laws && calls.Count == 0))
             {
-                Console.Error.WriteLine("Usage: Plato.CLI run <inputFolder>... (--laws | --call=<Name>) [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--filter=<text>[,<text>...]] [--laws-from=<file>] [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N] [--budget=<seconds>] [--abandon=<seconds>] [--witness-budget=<seconds>] [--parallel=N]");
+                Console.Error.WriteLine("Usage: Plato.CLI run <inputFolder>... (--laws | --call=<Name>) [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--lean-inlining] [--in-place] [--share-calls] [--lower-scalars] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>] [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N] [--budget=<seconds>] [--abandon=<seconds>] [--witness-budget=<seconds>] [--parallel=N]");
                 return 1;
             }
 
@@ -117,7 +136,7 @@ namespace Ara3D.Geometry.CLI
                 return 1;
             }
 
-            var docs = files.Select(f => (File: f, Doc: new Document(f, Ara3D.Logging.Logger.Null))).ToList();
+            var docs = files.Zip(DocumentLoader.ParseAll(files, Ara3D.Logging.Logger.Null), (f, d) => (File: f, Doc: d)).ToList();
             var failed = docs.Where(d => d.Doc.Parser == null || !d.Doc.Parser.Succeeded).ToList();
             if (failed.Count > 0)
             {
@@ -145,11 +164,11 @@ namespace Ara3D.Geometry.CLI
             // Deep Plato recursion needs more stack than the default thread has.
             var thread = new Thread(() =>
             {
-                var interp = new Interpreter.Interpreter(compilation, profile);
+                var interp = new Interpreter.Interpreter(compilation, profile, loopOptimizations.Elaboration);
                 foreach (var name in calls)
                     exit |= Call(interp, name);
                 if (laws)
-                    exit |= Laws(interp, backendKind.Value, lowerLoops, fuse, options, timer, compiled, reportPath, baseline);
+                    exit |= Laws(interp, backendKind.Value, lowerLoops, fuse, loopOptimizations, options, timer, compiled, reportPath, baseline);
             }, 512 * 1024 * 1024);
             thread.Start();
             thread.Join();
@@ -183,11 +202,11 @@ namespace Ara3D.Geometry.CLI
         /// <summary>Runs the selected laws on the backend and prints them as they finish. Exit 1
         /// when one fails or errors, or, with a baseline, only when a law the baseline records as
         /// passing no longer passes.</summary>
-        private static int Laws(Interpreter.Interpreter interp, LawBackendKind kind, bool lowerLoops, bool fuse, LawRunOptions options, Stopwatch timer, TimeSpan compiled,
+        private static int Laws(Interpreter.Interpreter interp, LawBackendKind kind, bool lowerLoops, bool fuse, LoopOptimizationOptions loopOptimizations, LawRunOptions options, Stopwatch timer, TimeSpan compiled,
             string reportPath, IReadOnlyList<LawVerdict> baseline)
         {
             ILawBackend backend;
-            try { backend = LawBackends.Create(kind, interp, lowerLoops, fuse); }
+            try { backend = LawBackends.Create(kind, interp, lowerLoops, fuse, loopOptimizations); }
             catch (InvalidOperationException e)
             {
                 Console.Error.WriteLine(e.Message);

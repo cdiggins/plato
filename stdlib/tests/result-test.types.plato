@@ -1,0 +1,6 @@
+// The offending byte and its offset in the input.
+type DigitError
+{
+    ByteOffset: Integer;
+    Found: Integer;
+}

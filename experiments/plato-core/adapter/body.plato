@@ -1,0 +1,6 @@
+type CoreBody
+{
+    Terms: Array<CoreTerm>;
+    Spans: Array<CoreSpan>;
+    Root: Integer;
+}

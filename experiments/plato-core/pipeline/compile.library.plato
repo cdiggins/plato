@@ -1,0 +1,63 @@
+// Syntax and binding errors share the parser's half-open byte offsets.
+library CoreCompiler
+{
+    CoreProblemMessage(problem: CoreProblem): String
+        => match (problem) {
+            MissingFunctionName => "function name";
+            DuplicateFunction => "unique function signature";
+            DuplicateVariable => "unique variable name";
+            UnknownLocal => "declared mutable local";
+            InvalidLoop => "well-scoped loop";
+            WrongAssignmentType => "value matching the local type";
+            UnknownFunction => "declared function";
+            AmbiguousCall => "unique matching overload";
+            UnknownMember => "field or collection member";
+            UnknownCase => "case declared on this sum";
+            DuplicateArm => "one arm per case";
+            MissingArm => "exhaustive match";
+            InvalidPattern => "pattern matching the case fields";
+            UnknownParameter => "declared parameter";
+            WrongArity => "matching argument count";
+            InvalidSignature => "valid function signature";
+            InvalidBuilder => "unique live builder with updates assigned to its owner";
+            WrongOperandType => "operand of the required type";
+            WrongArgumentType => "argument matching the parameter type";
+            WrongResultType => "expression matching the return type";
+            WrongBranchType => "branches of the same type";
+            InvalidRoot => "valid root expression";
+            InvalidChild => "earlier child expression";
+            NoProblem => "valid expression";
+        };
+
+    CoreBindingProblem(source: Bytes, input: CoreInput, diagnostic: CoreDiagnostic): SyntaxProblem
+    {
+        if (diagnostic.Declaration < 0)
+            return SyntaxProblem("finite product layout fitting signed 32-bit offsets", "invalid layout", 0, source.Count);
+        var span = CoreLocate(input, diagnostic);
+        // The adapter maps binding failures to ASCII tokens, never whole UTF-8 expressions.
+        var token = source.Slice(span.Start, span.End).ToText;
+        return SyntaxProblem(CoreProblemMessage(diagnostic.Reason), token, span.Start, span.End);
+    }
+
+    CoreCheckInput(source: Bytes, input: CoreInput): Result<CoreProgram, SyntaxProblem>
+        => match (CoreBindTypes(input.Source, input.Products, input.Sums)) {
+            Err(diagnostic) => Result.Err(CoreBindingProblem(source, input, diagnostic));
+            Ok(program) => Result.Ok(program);
+        };
+
+    CoreCheckTree(tree: SyntaxTree): Result<CoreProgram, SyntaxProblem>
+        => match (CoreAdapt(tree)) {
+            Err(problem) => Result.Err(problem);
+            Ok(input) => CoreCheckInput(tree.Source, input);
+        };
+
+    CoreCheckSource(source: Bytes): Result<CoreProgram, SyntaxProblem> => CoreCheckTree(ParseSource(source));
+
+    CoreCompileTree(tree: SyntaxTree): Result<String, SyntaxProblem>
+        => match (CoreCheckTree(tree)) {
+            Err(problem) => Result.Err(problem);
+            Ok(program) => Result.Ok(CoreEmitCpp(program));
+        };
+
+    CoreCompile(source: Bytes): Result<String, SyntaxProblem> => CoreCompileTree(ParseSource(source));
+}

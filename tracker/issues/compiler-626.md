@@ -10,7 +10,7 @@ area: compiler
 sprint: 
 created: 2026-10-25
 closed:
-links: [writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs, docs/csharp-optimizer-pipeline.md, src/Plato.CLI/GenerateCommand.cs, tracker/issues/plato-231.md, reviews/2026-10-25-architecture.md]
+links: [src/Plato.Optimizer/TirArrayMaterializer.cs, docs/csharp-optimizer-pipeline.md, src/Plato.CLI/GenerateCommand.cs, tracker/issues/plato-231.md, reviews/2026-10-25-architecture.md]
 ---
 
 ## Issue
@@ -25,7 +25,7 @@ Anyone who turns on array optimization without loop lowering gets C# that names 
 
 ## Affected code
 
-- `writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs:10-24` — the rename and the stale-runtime comment.
+- `src/Plato.Optimizer/TirArrayMaterializer.cs:10-24` — the rename and the stale-runtime comment.
 - `writers/Plato.CSharpWriter/CSharpWriter.cs:249-250` — the pass still runs in the only scheduler.
 - `src/Plato.CLI/GenerateCommand.cs:26-52` — `--optimize-arrays` is independent; `--fuse-consumers` and `--exact-output` are the flags that require `--loops`.
 - `docs/csharp-optimizer-pipeline.md:52-53` — any subset of the baseline flags is described as valid.

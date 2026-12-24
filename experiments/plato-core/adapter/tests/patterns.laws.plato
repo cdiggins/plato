@@ -1,0 +1,59 @@
+library CoreAdapterPatterns
+{
+    Law_CoreAdapterSumSignature(): Boolean
+    {
+        var s = "type P { X: Integer; } type Flag = Y | N; type S = Pair(X: Integer, Y: Boolean) | End; library L { F(b: Flag): S => S.Pair(3, true); G(): S => S.End; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Products.Count == 1 && input.Sums.Count == 2
+                && input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreSumType(0)
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreSumType(1)
+                && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermVariant("S", "Pair", [0, 1])
+                && input.Source.Functions.At(1).Nodes.At(0) == CoreTerm.TermVariant("S", "End", [0].Take(0));
+        };
+    }
+
+    Law_CoreAdapterSumErrors(): Boolean
+        => CoreAdapterRejects("type A { X: Integer; } type A = T | F; library L {}")
+            && CoreAdapterRejects("type A = T | F; type B { X: Integer; } library L {}")
+            && CoreAdapterRejects("type A = T | T; library L {}")
+            && CoreAdapterRejects("type A = T(X: Character, X: Integer) | F; library L {}")
+            && CoreAdapterRejects("type A = T(X: String) | F; library L {}")
+            && CoreAdapterRejects("type A = T | F; library L { F(xs: Array<A>): Integer => 0; }");
+
+    Law_CoreAdapterPatternScope(): Boolean
+    {
+        var s = "type S = Pair(X: Integer, Y: Integer) | Empty; library F { Diff(s: S, x: Integer): Integer => match (s) { Pair(x,y) => y - x; Empty => x; }; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermExtract(0, "Pair", 1)
+                && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermExtract(0, "Pair", 0)
+                && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermName("x")
+                && input.Source.Functions.At(0).Nodes.At(5) == CoreTerm.TermMatch(0,
+                    [CoreArm("Pair", ["x", "y"], 3), CoreArm("Empty", [""].Take(0), 4)]);
+        };
+    }
+
+    Law_CoreAdapterNestedScope(): Boolean
+    {
+        var s = "type S = V(N: Integer) | E; library F { N(a: S, b: S): Integer => match (a) { V(x) => match (b) { V(x) => x; E => x; }; E => 0; }; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermExtract(1, "V", 0)
+                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermExtract(0, "V", 0)
+                && input.Source.Functions.At(0).Root == 6;
+        };
+    }
+
+    Law_CoreAdapterQualifierShadow(): Boolean
+    {
+        var s = "type S = V(N: Integer) | E; library F { A(S: Integer): Integer => S.Inc(); B(): Integer { var S = 2; return S.Inc(); } C(s: S): Integer => match(s){ V(S) => S.Inc(); E => 0; }; }";
+        return match (CoreAdapt(s.ToBytes.ParseSource)) {
+            Err(error) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermCall("Inc", [0])
+                && input.Source.Functions.At(1).Nodes.At(3) == CoreTerm.TermCall("Inc", [2])
+                && input.Source.Functions.At(2).Nodes.At(1) == CoreTerm.TermExtract(0, "V", 0)
+                && input.Source.Functions.At(2).Nodes.At(2) == CoreTerm.TermCall("Inc", [1]);
+        };
+    }
+}

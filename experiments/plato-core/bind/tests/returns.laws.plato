@@ -1,0 +1,42 @@
+library CoreReturnBindingLaws
+{
+    Law_CoreBindReturnInLoop(): Boolean
+    {
+        var t = CoreType.CoreGeneric;
+        var pick = CoreDeclaration("pick", [CoreParameter("flag", CoreType.CoreBoolean),
+            CoreParameter("x", t), CoreParameter("y", t)], t, [
+            CoreTerm.TermName("flag"), CoreTerm.TermWhile(0, 4), CoreTerm.TermName("x"),
+            CoreTerm.TermReturnIf(0, 2), CoreTerm.TermEnd(1), CoreTerm.TermName("y")
+        ], 5);
+        return match (CoreBind(CoreSource([pick]))) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[3] == CoreExpr.CoreReturnIf(CoreExprId(0), CoreExprId(2))
+                && program.Functions[0].Root == CoreExprId(5);
+        };
+    }
+
+    Law_CoreBindReturnTypes(): Boolean
+    {
+        var zero = CoreTerm.TermLiteral(0);
+        var never = CoreTerm.TermBoolean(false);
+        var guard = CoreTerm.TermReturnIf(0, 1);
+        var loop = [never, CoreTerm.TermWhile(0, 3), CoreTerm.TermReturnIf(0, 0), CoreTerm.TermEnd(1), zero];
+        var escape = [never, CoreTerm.TermNewList, CoreTerm.TermLet("xs", 1), CoreTerm.TermName("xs"),
+            CoreTerm.TermReturnIf(0, 3), zero];
+        return CoreBindRejects(CoreLocalTest([zero, zero, guard], 0), 0, 2, CoreProblem.WrongOperandType)
+            && CoreBindRejects(CoreLocalTest([never, never, guard, zero], 3), 0, 2, CoreProblem.WrongResultType)
+            && CoreBindRejects(CoreLocalTest(loop, 4), 0, 2, CoreProblem.WrongResultType)
+            && CoreBindRejects(CoreLocalTest(escape, 5), 0, 4, CoreProblem.InvalidBuilder);
+    }
+
+    Law_CoreBindReturnVisibility(): Boolean
+    {
+        var zero = CoreTerm.TermLiteral(0);
+        var flag = CoreTerm.TermBoolean(true);
+        var guard = CoreTerm.TermReturnIf(0, 1);
+        var expired = [flag, CoreTerm.TermWhile(0, 3), zero, CoreTerm.TermEnd(1), CoreTerm.TermReturnIf(0, 2), zero];
+        return CoreBindRejects(CoreLocalTest([flag, guard, zero], 2), 0, 1, CoreProblem.InvalidChild)
+            && CoreBindRejects(CoreLocalTest([flag, zero, guard], 2), 0, 2, CoreProblem.InvalidRoot)
+            && CoreBindRejects(CoreLocalTest(expired, 5), 0, 4, CoreProblem.InvalidChild);
+    }
+}

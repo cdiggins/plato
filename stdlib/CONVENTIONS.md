@@ -26,13 +26,12 @@ styles — any fifth style is rejected in review:
    `PlaneHit3D { Hit: Boolean; Point; Parameter }` — the reader checks the flag.
 3. **Concrete (non-generic) sum where the classification IS the payload**:
    `SphereSphereIntersection = Separate | ExternalTouch | OverlapCircle(...) | ...`.
-4. **Generic sum where the only classification is present or absent**:
-   `type Maybe<T> = Just(Value: T) | Nothing;`, read with `match`, never a
-   sentinel value (an index of -1, a NaN) standing for "none". Generic sums
-   type-check, run and compile since TKT-443
-   (`tracker/decisions/2026-10-23-generic-sums-monomorphize-per-use.md`). The
-   shipping tiers declare no `Maybe<T>` yet; a library that needs one declares it
-   until a tier does.
+4. **Generic sum for presence or typed failure.** Use
+   [`Result<T, E>`](foundation/result.types.plato) when failure carries a diagnostic.
+   Match both cases to propagate the error. Use `ValueOr` or `ErrorOr` only when
+   a fallback is appropriate. For presence alone, a library may declare
+   `type Maybe<T> = Just(Value: T) | Nothing;` if its inputs lack one.
+   See the [generic sum decision](../tracker/decisions/2026-10-23-generic-sums-monomorphize-per-use.md).
 
 Style 2 is not a substitute for style 4: a validity flag beside a payload that
 is meaningless when the flag is false is the sentinel problem in another form.

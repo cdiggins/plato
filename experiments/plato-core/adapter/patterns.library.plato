@@ -1,0 +1,116 @@
+library CorePatterns
+{
+    CoreQualifiers(names: SmallSet<String>, parameters: Array<CoreParameter>): SmallSet<String>
+    {
+        var visible = names;
+        var i = 0;
+        while (i < parameters.Count)
+        {
+            visible = visible.Remove(parameters.At(i).Name);
+            i = i + 1;
+        }
+        return visible;
+    }
+
+    CorePatternNames(ts: Array<SyntaxToken>, anchor: Integer): Array<String>
+    {
+        var names = new List<String>();
+        var pos = anchor + 1;
+        if (ts.At(pos).Text == "(")
+        {
+            pos = pos + 1;
+            while (ts.At(pos).Text != ")")
+            {
+                names = names.Add(ts.At(pos).Text);
+                pos = pos + 1;
+                if (ts.At(pos).Text == ",") pos = pos + 1;
+            }
+        }
+        return names.Freeze();
+    }
+
+    // Direct children are the scrutinee and then each arm. Skip whole subtrees.
+    CoreMatchSubject(ns: Array<SyntaxNode>, i: Integer): Integer
+    {
+        var j = i - 1;
+        while (ns.At(j).Kind == "Arm") j = ns.At(j).First - 1;
+        return j;
+    }
+
+    // A reverse walk sees a match before its arms. Each arm captures the
+    // enclosing pattern. The subject retains the outer scope.
+    CorePatternsAt(tree: SyntaxTree, begin: Integer, end: Integer): Array<CorePattern>
+    {
+        var ns = tree.Nodes;
+        var result = new Buffer<CorePattern>(end - begin);
+        var none = CorePattern(-1, -1, "", new List<String>().Freeze());
+        var owner = -1;
+        var i = end - 1;
+        while (i >= begin)
+        {
+            while (owner >= 0 && i < ns.At(owner).First)
+                owner = result.At(owner - begin).Outer;
+            var node = ns.At(i);
+            if (node.Kind == "Arm")
+                owner = i;
+            else
+            {
+                result = result.Set(i - begin, owner < 0 ? none : result.At(owner - begin));
+                if (node.Kind == "Match")
+                {
+                    var subject = CoreMatchSubject(ns, i);
+                    var j = i - 1;
+                    while (j > subject)
+                    {
+                        var anchor = ns.At(j).Anchor;
+                        var pattern = CorePattern(owner, subject, tree.Tokens.At(anchor).Text, CorePatternNames(tree.Tokens, anchor));
+                        result = result.Set(j - begin, pattern);
+                        j = ns.At(j).First - 1;
+                    }
+                }
+            }
+            i = i - 1;
+        }
+        return result.Freeze();
+    }
+
+    CorePatternName(patterns: Array<CorePattern>, i: Integer, begin: Integer, name: String, ids: Buffer<Integer>): CoreTerm
+    {
+        var scope = patterns.At(i - begin);
+        while (scope.Subject >= 0)
+        {
+            var p = 0;
+            while (p < scope.Bindings.Count)
+            {
+                if (scope.Bindings.At(p) == name)
+                    return CoreTerm.TermExtract(ids.At(scope.Subject - begin), scope.CaseName, p);
+                p = p + 1;
+            }
+            if (scope.Outer < 0) return CoreTerm.TermName(name);
+            scope = patterns.At(scope.Outer - begin);
+        }
+        return CoreTerm.TermName(name);
+    }
+
+    CoreReadMatch(tree: SyntaxTree, i: Integer, begin: Integer, patterns: Array<CorePattern>, ids: Buffer<Integer>): Result<CoreTerm, SyntaxProblem>
+    {
+        var subject = CoreMatchSubject(tree.Nodes, i);
+        var j = i - 1;
+        var count = 0;
+        while (j > subject)
+        {
+            count = count + 1;
+            j = tree.Nodes.At(j).First - 1;
+        }
+        var arms = new Buffer<CoreArm>(count);
+        j = i - 1;
+        while (j > subject)
+        {
+            count = count - 1;
+            var pattern = patterns.At(j - begin);
+            arms = arms.Set(count, CoreArm(pattern.CaseName, pattern.Bindings, ids.At(j - 1 - begin)));
+            j = tree.Nodes.At(j).First - 1;
+        }
+        return Result.Ok(CoreTerm.TermMatch(ids.At(subject - begin), arms.Freeze()));
+    }
+}

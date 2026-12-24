@@ -1,0 +1,76 @@
+library CoreValueReads
+{
+    // Intersect the requested range with the text. Only add opposite signs
+    // until the remaining count is known to fit after the starting offset.
+    CoreSliceUnits(units: Array<Integer>, start: Integer, length: Integer): Array<Integer>
+    {
+        if (length <= 0 || start >= units.Count) return units.Take(0);
+        var first = start < 0 ? 0 : start;
+        var size = start < 0 ? length + start : length;
+        if (size <= 0) return units.Take(0);
+        return units.Slice(first, size > units.Count - first ? units.Count : first + size);
+    }
+
+    CoreReadScalar(result: Result<CoreValue, CoreEvalError>, entry: CoreFunctionId): Result<Integer, CoreEvalError>
+        => match (result) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreUnwrapScalar(value, entry);
+        };
+
+    CoreUnwrapScalar(value: CoreValue, entry: CoreFunctionId): Result<Integer, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Ok(number);
+            CorePayload(items) => Result.Err(CoreEvalError.CoreExpectedScalar(entry));
+            CoreRows(items, width) => Result.Err(CoreEvalError.CoreExpectedScalar(entry));
+        };
+
+    CoreScalarAt(frame: CoreFrame, locals: Buffer<CoreValue>, id: CoreExprId): Result<Integer, CoreEvalError>
+        => CoreReadScalar(CoreEvalAt(frame, locals, id), frame.Entry);
+
+    CoreItemsAt(frame: CoreFrame, locals: Buffer<CoreValue>, id: CoreExprId): Result<Array<Integer>, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, id)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreUnwrapItems(value, frame.Entry);
+        };
+
+    CoreUnwrapItems(value: CoreValue, entry: CoreFunctionId): Result<Array<Integer>, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+            CorePayload(items) => Result.Ok(items);
+            CoreRows(items, width) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+        };
+
+    CoreEvalCount(frame: CoreFrame, locals: Buffer<CoreValue>, baseId: CoreExprId): Result<CoreValue, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, baseId)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => CoreSequenceCount(value, frame.Entry);
+        };
+
+    CoreSequenceCount(value: CoreValue, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+            CorePayload(items) => Result.Ok(CoreValue.CoreScalar(items.Count));
+            CoreRows(items, width) => Result.Ok(CoreValue.CoreScalar(items.Count / width));
+        };
+
+    CoreEvalIndex(frame: CoreFrame, locals: Buffer<CoreValue>, baseId: CoreExprId, offset: CoreExprId): Result<CoreValue, CoreEvalError>
+        => match (CoreEvalAt(frame, locals, baseId)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => match (CoreScalarAt(frame, locals, offset)) {
+                Err(problem) => Result.Err(problem);
+                Ok(index) => CoreSequenceElement(value, index, frame.Entry);
+            };
+        };
+
+    CoreSequenceElement(value: CoreValue, index: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+        => match (value) {
+            CoreScalar(number) => Result.Err(CoreEvalError.CoreExpectedValue(entry));
+            CorePayload(items) => CoreReadItem(items, index, entry);
+            CoreRows(items, width) => CoreRecordElement(items, index, width, entry);
+        };
+
+    CoreReadItem(items: Array<Integer>, index: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+        => index < 0 || index >= items.Count
+            ? Result.Err(CoreEvalError.CoreBounds(entry, index))
+            : Result.Ok(CoreValue.CoreScalar(items.At(index)));
+}

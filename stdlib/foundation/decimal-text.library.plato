@@ -1,0 +1,33 @@
+//==
+// # Decimal integer formatting
+library DecimalFormatting
+{
+    // Signed decimal with no leading zeros, a minus sign only for negative values,
+    // and one digit for zero. Only the remainder needs an absolute value, so the
+    // minimum Integer is safe on every profile.
+    DecimalText(x: Integer): String
+    {
+        var digits = 1;
+        var quotient = x / 10;
+        while (quotient != 0)
+        {
+            digits = digits + 1;
+            quotient = quotient / 10;
+        }
+
+        var start = x < 0 ? 1 : 0;
+        var i = start + digits;
+        var chars = new Buffer<Character>(i);
+        if (x < 0)
+            chars = chars.Set(0, 45.ToCharacter);
+        var remaining = x;
+        while (i > start)
+        {
+            i = i - 1;
+            var digit = (remaining % 10).Abs;
+            chars = chars.Set(i, (48 + digit).ToCharacter);
+            remaining = remaining / 10;
+        }
+        return FromCharacters(chars.Freeze());
+    }
+}

@@ -1,0 +1,120 @@
+library CoreAdapterLaws
+{
+    CoreAdapterRejects(text: String): Boolean
+        => match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => problem.End >= problem.Start && problem.Expected != "";
+            Ok(input) => false;
+        };
+
+    Law_CoreAdapterSyntax(): Boolean
+        => CoreAdapterRejects("library A { F(): Integer => 3 + ; }")
+            && CoreAdapterRejects("library A {} type T { X: Integer; } library B {}")
+            && CoreAdapterRejects("library A {} interface I { F(): Integer; }")
+            && CoreAdapterRejects("interface I { F(): Integer; } library A {}")
+            && CoreAdapterRejects("type P { X: Integer; }")
+            && CoreAdapterRejects("library A { F(): Integer { return; } }")
+            && CoreAdapterRejects("library A { F(x: Integer, y: Integer[]): Integer => x; }")
+            && CoreAdapterRejects("library A { F(x: Number): Integer => 1; }");
+
+    Law_CoreAdapterLibraries(): Boolean
+    {
+        var text = "type P { X: Integer; } type S = Yes | No; library A { F(p: P): S => G(p.X); } library B {} library C { G(x: Integer): S => S.Yes; } library D {}";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.Count == 2
+                && input.Source.Functions.At(0).Name == "F"
+                && input.Source.Functions.At(1).Name == "G"
+                && input.Source.Functions.At(1).ResultType == CoreType.CoreSumType(0);
+        };
+    }
+
+    Law_CoreAdapterExpressions(): Boolean
+        => CoreAdapterRejects("library A { F(): Integer => 5 / 3; }")
+            && CoreAdapterRejects("library A { F(): Integer => (F)(1); }")
+            && CoreAdapterRejects("library A { F(): Integer => F()(); }")
+            && CoreAdapterRejects("library A { F(): Integer => (1, 2); }")
+            && CoreAdapterRejects("library A { F(): Integer => 0x1; }")
+            && CoreAdapterRejects("library A { F(): Integer => 1.2; }");
+
+    Law_CoreAdapterLimits(): Boolean
+    {
+        var text = "library A { Min(): Integer => -2147483648; Max(): Integer => 2147483647; }";
+        var result = CoreAdapt(text.ToBytes.ParseSource);
+        return CoreAdapterRejects("library A { F(): Integer => 2147483648; }")
+            && CoreAdapterRejects("library A { F(): Integer => -2147483649; }")
+            && match (result) {
+                Err(problem) => false;
+                Ok(input) => input.Source.Functions.At(0).Nodes.At(0) == CoreTerm.TermLiteral(-2147483647 - 1)
+                    && input.Source.Functions.At(1).Nodes.At(0) == CoreTerm.TermLiteral(2147483647);
+            };
+    }
+
+    Law_CoreAdapterPostorder(): Boolean
+    {
+        var text = "library A { F(x: Integer): Integer => x <= 1 ? G() : F((x - 1) * 2 + 3); G(): Integer => 0; }";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.Count == 2
+                && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermLessEqual(0, 1)
+                && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermCall("G", [0].Take(0))
+                && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermMultiply(6, 7)
+                && input.Source.Functions.At(0).Nodes.At(11) == CoreTerm.TermCall("F", [10])
+                && input.Source.Functions.At(0).Nodes.At(12) == CoreTerm.TermChoose(2, 3, 11)
+                && input.Source.Functions.At(0).Root == 12;
+        };
+    }
+
+    Law_CoreAdapterPredicates(): Boolean
+    {
+        var text = "library A { F(): Boolean => !false || 2 < 5 && 4 > 3; G(): Boolean => (2 >= 1) == (3 != 4); }";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermNot(0)
+                && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermTest(CorePredicate.CoreBefore, 2, 3)
+                && input.Source.Functions.At(0).Nodes.At(7) == CoreTerm.TermTest(CorePredicate.CoreAfter, 5, 6)
+                && input.Source.Functions.At(0).Nodes.At(8) == CoreTerm.TermTest(CorePredicate.CoreAnd, 4, 7)
+                && input.Source.Functions.At(0).Nodes.At(9) == CoreTerm.TermTest(CorePredicate.CoreOr, 1, 8)
+                && input.Source.Functions.At(1).Nodes.At(2) == CoreTerm.TermTest(CorePredicate.CoreAtLeast, 0, 1)
+                && input.Source.Functions.At(1).Nodes.At(5) == CoreTerm.TermTest(CorePredicate.CoreUnequal, 3, 4)
+                && input.Source.Functions.At(1).Nodes.At(6) == CoreTerm.TermTest(CorePredicate.CoreEqual, 2, 5);
+        };
+    }
+
+    Law_CoreAdapterBoolean(): Boolean
+    {
+        var text = "library A { F(b: Boolean): Boolean => b ? false : true; }";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Parameters.At(0).Kind == CoreType.CoreBoolean
+                && input.Source.Functions.At(0).ResultType == CoreType.CoreBoolean
+                && input.Source.Functions.At(0).Nodes.At(1) == CoreTerm.TermBoolean(false)
+                && input.Source.Functions.At(0).Nodes.At(2) == CoreTerm.TermBoolean(true);
+        };
+    }
+
+    CoreAdapterLocation(input: CoreInput, bytes: Bytes, reason: CoreProblem, expected: String): Boolean
+    {
+        var problem = CoreBindTypes(input.Source, input.Products, input.Sums).ErrorOr(CoreDiagnostic(-1, -1, CoreProblem.NoProblem));
+        if (problem.Reason != reason) return false;
+        var span = CoreLocate(input, problem);
+        return bytes.Slice(span.Start, span.End).ToText == expected;
+    }
+
+    CoreAdapterProblem(bytes: Bytes, reason: CoreProblem, expected: String): Boolean
+        => match (CoreAdapt(bytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => CoreAdapterLocation(input, bytes, reason, expected);
+        };
+
+    Law_CoreAdapterLocations(): Boolean
+    {
+        var missing = "library A { F(): Integer => (Bad(1)); }";
+        var duplicate = "library A { F(): Integer => 0; } library B { F(): Boolean => true; }";
+        var test = "library A { F(): Integer => 1; } library B { G(): Boolean => F() != true; }";
+        var operand = "library A { F(): Integer => (true) + 3; }";
+        return CoreAdapterProblem(missing.ToBytes, CoreProblem.UnknownFunction, "Bad")
+            && CoreAdapterProblem(duplicate.ToBytes, CoreProblem.DuplicateFunction, "F")
+            && CoreAdapterProblem(test.ToBytes, CoreProblem.WrongOperandType, "!=")
+            && CoreAdapterProblem(operand.ToBytes, CoreProblem.WrongOperandType, "+");
+    }
+}

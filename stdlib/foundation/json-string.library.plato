@@ -1,0 +1,36 @@
+// ASCII JSON string literals for UTF-16 text.
+library JsonString
+{
+    // Includes the surrounding quotes. Escape each nonprintable or non-ASCII
+    // code unit separately, so a surrogate pair produces two Unicode escapes.
+    QuoteJsonString(s: String): String
+    {
+        var quote = 34.ToCharacter;
+        var backslash = 92.ToCharacter;
+        var hex = "0123456789ABCDEF";
+        var chars = new List<Character>().Add(quote);
+        var i = 0;
+        while (i < s.Count)
+        {
+            var c = s.At(i);
+            var code = c.ToInteger;
+            if (c == quote || c == backslash)
+            {
+                chars = chars.Add(backslash).Add(c);
+            }
+            else if (code < 32 || code > 126)
+            {
+                chars = chars.Add(backslash).Add(117.ToCharacter);
+                chars = chars.Add(hex.At(code / 4096)).Add(hex.At((code / 256) % 16));
+                chars = chars.Add(hex.At((code / 16) % 16)).Add(hex.At(code % 16));
+            }
+            else
+            {
+                chars = chars.Add(c);
+            }
+            i = i + 1;
+        }
+        chars = chars.Add(quote);
+        return FromCharacters(chars.Freeze());
+    }
+}

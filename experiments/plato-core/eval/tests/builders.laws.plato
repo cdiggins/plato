@@ -1,0 +1,82 @@
+library CoreBuilderLaws
+{
+    // Append the current length until the list contains 0, 1, 2, 3.
+    // Overwrite slot 0 with its last element and read the frozen result.
+    Law_CoreEvalListLoop(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreNewList,
+            CoreExpr.CoreStore(1, CoreExprId(0)),
+            CoreExpr.CoreLocal(1),
+            CoreExpr.CoreCount(CoreExprId(2)),
+            CoreExpr.CoreInt(3),
+            CoreExpr.CoreLessEqual(CoreExprId(3), CoreExprId(4)),
+            CoreExpr.CoreWhile(CoreExprId(5), 8),
+            CoreExpr.CoreAppendItem(1, CoreExprId(3)),
+            CoreExpr.CoreEnd(6),
+            CoreExpr.CoreNoOp,
+            CoreExpr.CoreAt(CoreExprId(2), CoreExprId(4)),
+            CoreExpr.CoreInt(0),
+            CoreExpr.CoreSetItem(1, CoreExprId(11), CoreExprId(10)),
+            CoreExpr.CoreFreeze(1),
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreAt(CoreExprId(13), CoreExprId(14))
+        ], CoreExprId(15));
+        var program = CoreProgram([fn]);
+        var entry = CoreFunctionId(0);
+        return CoreEvaluate(program, entry, 0, 1).ValueOr(-1) == 3
+            && CoreEvaluate(program, entry, 1, 1).ValueOr(-1) == 1
+            && CoreEvaluate(program, entry, 2, 1).ValueOr(-1) == 2;
+    }
+
+    CoreEvalBufferProgram(): CoreProgram
+    {
+        var fn = CoreFunction([CoreType.CoreInteger, CoreType.CoreInteger, CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreNewBuffer(CoreExprId(0)),
+            CoreExpr.CoreStore(2, CoreExprId(1)),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreInt(42),
+            CoreExpr.CoreSetItem(2, CoreExprId(3), CoreExprId(4)),
+            CoreExpr.CoreFreeze(2),
+            CoreExpr.CoreArg(2),
+            CoreExpr.CoreAt(CoreExprId(6), CoreExprId(7))
+        ], CoreExprId(8));
+        return CoreProgram([fn]);
+    }
+
+    Law_CoreEvalBufferWrite(): Boolean
+    {
+        var program = CoreEvalBufferProgram();
+        var entry = CoreFunctionId(0);
+        return CoreEvaluateArgs(program, entry, [3, 2, 2], 1).ValueOr(-1) == 42
+            && CoreEvaluateArgs(program, entry, [3, 2, 0], 1).ValueOr(-1) == 0;
+    }
+
+    Law_CoreEvalBufferErrors(): Boolean
+    {
+        var program = CoreEvalBufferProgram();
+        var entry = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        return CoreEvaluateArgs(program, entry, [-1, 0, 0], 1).ErrorOr(fallback) == CoreEvalError.CoreNegativeSize(entry, -1)
+            && CoreEvaluateArgs(program, entry, [0, 1, 0], 1).ErrorOr(fallback) == CoreEvalError.CoreBounds(entry, 1)
+            && CoreEvaluateArgs(program, entry, [3, -1, 0], 1).ErrorOr(fallback) == CoreEvalError.CoreBounds(entry, -1)
+            && CoreEvaluateArgs(program, entry, [3, 3, 0], 1).ErrorOr(fallback) == CoreEvalError.CoreBounds(entry, 3);
+    }
+
+    // Failed input evaluation must stop the update, even if the builder goes unused.
+    Law_CoreEvalAppendError(): Boolean
+    {
+        var fn = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreNewList,
+            CoreExpr.CoreStore(1, CoreExprId(0)),
+            CoreExpr.CoreLocal(1),
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreAt(CoreExprId(2), CoreExprId(3)),
+            CoreExpr.CoreAppendItem(1, CoreExprId(4))
+        ], CoreExprId(3));
+        var entry = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        return CoreEvaluate(CoreProgram([fn]), entry, 7, 1).ErrorOr(fallback) == CoreEvalError.CoreBounds(entry, 7);
+    }
+}

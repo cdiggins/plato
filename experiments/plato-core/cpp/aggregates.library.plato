@@ -1,0 +1,56 @@
+library CoreCppAggregates
+{
+    CoreCppSize(index: Integer, baseId: CoreExprId): String
+        => CoreCppValue(index, CoreCppJoin(["std::int32_t(", baseId.CoreCppUse, ".size())"]));
+
+    CoreCppElement(index: Integer, baseId: CoreExprId, offset: CoreExprId): String
+        => CoreCppValue(index, CoreCppJoin([baseId.CoreCppUse, ".at(", offset.CoreCppUse, ")"]));
+
+    // The binder assigns scalar offsets. C++ preserves the nominal tag on projection.
+    CoreCppProductRuntime(nl: String): String
+        => CoreCppJoin([
+            "using CoreSlots = std::vector<std::int32_t>;", nl,
+            "template<int Tag> struct CoreProduct { CoreSlots fields; };", nl,
+            "inline void CoreAppend(CoreSlots& out, std::int32_t x) { out.push_back(x); }", nl,
+            "template<int I> void CoreAppend(CoreSlots& out, const CoreProduct<I>& x) {", nl,
+            "    out.insert(out.end(), x.fields.begin(), x.fields.end());", nl,
+            "}", nl,
+            "template<int I, class... Args> CoreProduct<I> CoreMake(const Args&... args) {", nl,
+            "    CoreProduct<I> p; (CoreAppend(p.fields, args), ...); return p;", nl,
+            "}", nl,
+            "template<int I, int J> CoreProduct<I> CoreProject(const CoreProduct<J>& x, int start, int width) {", nl,
+            "    (void)x.fields.at(start + width - 1);", nl,
+            "    auto first = x.fields.begin() + start;", nl,
+            "    return {CoreSlots(first, first + width)};", nl,
+            "}", nl]);
+
+    CoreCppRecordType(id: Integer): String
+        => CoreCppJoin(["CoreProduct<", id.DecimalText, ">"]);
+
+    // Clip both ends of the original interval, widening before adding the count.
+    CoreCppTextRuntime(nl: String): String
+        => CoreCppJoin([
+            "inline std::u16string CoreFromChars(const CoreSlots& units) {", nl,
+            "    return std::u16string(units.begin(), units.end());", nl,
+            "}", nl,
+            "inline std::u16string CoreSubstring(const std::u16string& s, std::int32_t start, std::int32_t count) {", nl,
+            "    const std::int64_t end = std::int64_t(start) + count;", nl,
+            "    const std::int64_t first = start < 0 ? 0 : start;", nl,
+            "    if (end <= first || first >= std::int64_t(s.size())) return {};", nl,
+            "    return s.substr(first, end - first);", nl,
+            "}", nl]);
+
+    // Numeric units preserve embedded NULs and avoid C++ escape rules.
+    CoreCppText(units: Array<Integer>): String
+    {
+        var parts = new List<String>().Add("std::u16string{");
+        var i = 0;
+        while (i < units.Count)
+        {
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add("char16_t(").Add(units.At(i).DecimalText).Add(")");
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Add("}").Freeze());
+    }
+}

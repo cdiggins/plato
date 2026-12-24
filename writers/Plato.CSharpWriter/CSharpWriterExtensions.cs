@@ -33,15 +33,16 @@ namespace Ara3D.Geometry.CSharpWriter
         // distinct types. Erasure to native primitives was retired 2026-08-01 (see that day's ADR).
         // Function bodies emit from the monomorphized TIR (Elaborate → Monomorphize → Emit) — the
         // sole C# body writer since the legacy CSharpFunctionBodyWriter was retired (C4).
-        // optimizeArrays = true: accepted scheduler slot. TirArrayMaterializer returns its input,
-        //                so the flag currently does not change the tree.
+        // optimizeArrays = true: loop-into-buffer lowering of multi-consumed Map/MapRange results
+        //                (--optimize-arrays, optimizer stage 2 increment 1; see TirArrayMaterializer).
         // The emitted C# is always property-free: a no-arg member emits as a METHOD unless the
         // handwritten runtime spells it as a struct field/property (see the 2026-08-01 ADR).
         public static CSharpWriter ToCSharp(this Compiler.Compilation compilation, DirectoryPath outputFolder, bool extensionStyle = false, bool optimize = false, bool optimizeArrays = false, bool inlineCalls = false, bool lowerLoops = false, string tirDumpDir = null, bool inlineReport = false, bool staticAbstract = false, Compiler.Types.NumberProfile profile = null, bool fuseCombinators = false, StatementInliningOptions statementInlining = null, LoopOptimizationOptions loopOptimizations = null)
         {
             var writer = new CSharpWriter(compilation, outputFolder) { Profile = profile ?? Compiler.Types.NumberProfile.Default, ExtensionStyle = extensionStyle, Optimize = optimize, OptimizeArrays = optimizeArrays, InlineCalls = inlineCalls, LowerLoops = lowerLoops, FuseCombinators = fuseCombinators, StaticAbstract = staticAbstract, TirDumpDir = string.IsNullOrEmpty(tirDumpDir) ? null : tirDumpDir };
-            writer.FuseConsumers = loopOptimizations?.FuseConsumers ?? false;
-            writer.ExactOutputAllocation = loopOptimizations?.ExactOutputAllocation ?? false;
+            // Every switch of the resolved table (or of a hand-built record) turns on in the writer's set; its boolean
+            // properties are views on that set, and the passes read it through the writer's PassContext.
+            writer.Switches.UnionWith(loopOptimizations?.ToSwitches());
             if (statementInlining != null)
             {
                 writer.InlineStatements = true;

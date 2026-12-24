@@ -59,6 +59,10 @@ moves to [`archive/`](archive).
   — how to evaluate language improvements across authoring, correctness, verification and performance.
 - [A Plato interpreter for WebGPU](design/plato-wgsl-vm.md)
   — bytecode, a compute shader generated from Plato, and a parallel implementation plan with shared tests.
+- [Source processing for a Plato compiler and interpreter](design/self-hosting.md)
+  — source byte offsets, text compatibility and experiments for self-hosting.
+- [Parsing Plato in Plato](design/plato-parser.md)
+  — proposed byte scanner, expression parser and compatibility tests.
 - [Indexed tables: convenient construction and traversal](design/indexed-tables-language-proposal.md)
   — proposal for typed table declarations, scoped builders, and acyclic folds, with alternatives
   and explicit backend constraints; not implemented language syntax.

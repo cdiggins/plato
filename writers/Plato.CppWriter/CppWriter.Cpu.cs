@@ -6,6 +6,7 @@ using System.Text;
 using Ara3D.Geometry.Compiler.Analysis;
 using Ara3D.Geometry.Compiler.Symbols;
 using Ara3D.Geometry.Compiler.Types;
+using Ara3D.Geometry.CppWriter.Policies;
 using Ara3D.Utils;
 
 namespace Ara3D.Geometry.CppWriter
@@ -16,20 +17,103 @@ namespace Ara3D.Geometry.CppWriter
     /// </summary>
     public sealed record CppCpuOptions(bool Loops, bool Fuse, bool FuseConsumers, bool ExactOutput, IReadOnlyList<string> Roots)
     {
+        public bool ShareCalls { get; init; }
+        /// <summary>--cpp-borrow-params (on by default for Cpu since 2026-11-04): <c>ReadOnlyParameter</c> spells unassigned record parameters at or
+        /// over the borrow threshold as <c>const T&amp;</c>.</summary>
+        public bool BorrowLargeParameters { get; init; }
+        /// <summary>--cpp-borrow-reads (on by default for Cpu since 2026-11-04): array reads return <c>const T&amp;</c> (arrays are immutable
+        /// arena views), lowered-loop elements bind by <c>const auto&amp;</c>, and a record or String local that copies an
+        /// array read or a name neither side of which is written again in the body binds by <c>const T&amp;</c>.</summary>
+        public bool BorrowReads { get; init; }
+        /// <summary>--cpp-borrow-min-bytes=N: <c>ReadOnlyParameter</c> borrows records of at least N bytes (256 here; the CLI defaults Cpu to 32).</summary>
+        public int BorrowMinBytes { get; init; } = 256;
+        /// <summary>--cpp-borrow-nontrivial (on by default for Cpu since 2026-11-04): <c>ReadOnlyParameter</c> also borrows every record that is
+        /// not trivially copyable, whatever its size. A record holding a String was one while String owned its text; String
+        /// is a view now, so such a record is borrowed by its size alone.</summary>
+        public bool BorrowNonTrivial { get; init; }
+        /// <summary>--cpp-sum-switch (on by default for Cpu since 2026-11-04): sum dispatch: a chain of case predicates on one
+        /// value in a returned expression is written as <c>switch (value.Kind)</c>.</summary>
+        public bool SwitchSumDispatch { get; init; }
+        /// <summary>--cpp-sum-compact (on by default for Cpu since 2026-11-04): compact sums: a sum is an <c>int32_t Kind</c> and one
+        /// union of per-case structs instead of every case's fields side by side.</summary>
+        public bool CompactSums { get; init; }
+        /// <summary>--cpp-unit-lines=N: the most lines of definitions in one function unit (<see cref="DefaultUnitLines"/> when absent; 5000 since 2026-11-04: runtime unchanged with LTCG, one-unit rebuild 62 to 32 s).</summary>
+        public int UnitLines { get; init; } = DefaultUnitLines;
+        public const int DefaultUnitLines = 5000;
+        /// <summary>--cpp-static-strings (TKT-1159, on by default for Cpu since 2026-11-04): static string literals: each constant is built once per use site.</summary>
+        public bool StaticStringLiterals { get; init; }
+        /// <summary>--cpp-string-pool (TKT-1223, on by default for Cpu since 2026-11-07): the program's distinct string constants are one namespace-scope table
+        /// (plato_strings.cpp), each entry a view of a UTF-16 literal, and each use site is an index into it (<c>PLATO_SP(i)</c>);
+        /// takes precedence over <see cref="StaticStringLiterals"/>.</summary>
+        public bool StringPool { get; init; }
+        /// <summary>--cpp-prune-to-roots=A,B: when non-null, only what <see cref="Roots"/> and these names reach is written; the names are functions or types a host calls directly.</summary>
+        public IReadOnlyList<string> PruneRoots { get; init; }
+        /// <summary>--scalar-arrays (TKT-1186; on for Cpu since timing window 2, 2026-11-04): a fixed-arity struct's Count is folded and its component arrays unrolled.</summary>
+        public bool ScalarArrays { get; init; }
+        /// <summary>--cpp-scalar-regions (TKT-1211, on for Cpu since 2026-11-06): scalar regions: a call whose result holds no arena memory
+        /// (<see cref="CppWriter.HoldsNoArenaMemory"/>), made where the enclosing result does hold some, is written between
+        /// <c>plato::arena_mark</c> and <c>plato::arena_rollback</c>, so the scratch beneath it is reclaimed at once.</summary>
+        public bool ScalarRegions { get; init; }
+        /// <summary>--cpp-scalar-region-heavy=A,B,...: with scalar regions on, wrap only calls whose callee is, or transitively calls, one of
+        /// these functions (the size-threshold form: the names a tally showed to allocate most); null wraps every callee that may allocate.</summary>
+        public IReadOnlyList<string> ScalarRegionHeavy { get; init; }
+        /// <summary>--cpp-literal-calls (TKT-1208): an array literal is one call to <c>plato::make_literal&lt;T&gt;(a, b, ...)</c>, which
+        /// allocates in the arena and stores the elements in order, instead of an immediately invoked <c>[&amp;]() -> Array&lt;T&gt; {...}()</c>
+        /// lambda; the output is the same, the linked program has one lambda <c>operator()</c> fewer per literal.</summary>
+        public bool LiteralCalls { get; init; }
+        /// <summary>--cpp-simd-kernels (2026-11-07, off by default): the functions of <see cref="Policies.SimdKernels"/> are also written as
+        /// calls into the AVX2 kernels of prelude/plato_simd.hpp under <c>#if PLATO_SIMD</c>; the scalar body stays in the <c>#else</c>.</summary>
+        public bool SimdKernels { get; init; }
+        /// <summary>The code-shape decisions; null means <see cref="CppPolicies.For"/> of these options.</summary>
+        public CppPolicies Policies { get; init; }
         public static readonly CppCpuOptions Default = new CppCpuOptions(false, false, false, false, Array.Empty<string>());
+        /// <summary>--cpp-stream-flatmap: a FlatMap whose callback keeps or drops one element appends the kept ones to a
+        /// growing buffer and copies it to the arena once.</summary>
         public bool StreamFlatMap { get; init; }
+
+        /// <summary>The resolved switch set these options came from (<see cref="From"/>), or null for options built by hand;
+        /// the C++ pass list reads it (see <see cref="CppTirPipeline"/>).</summary>
+        public Ara3D.Geometry.Optimizer.SwitchSet Switches { get; init; }
+
+        /// <summary>The options a resolved switch set selects (the CLI's table; C++ rows name the Cpu target).</summary>
+        public static CppCpuOptions From(Ara3D.Geometry.Optimizer.SwitchSet s)
+            => new CppCpuOptions(s.On("loops"), s.On("fuse"), s.On("fuse-consumers"), s.On("exact-output"),
+                (s.Value("cpp-roots") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                ShareCalls = s.On("share-calls"),
+                BorrowLargeParameters = s.On("cpp-borrow-params"),
+                BorrowReads = s.On("cpp-borrow-reads"),
+                BorrowNonTrivial = s.On("cpp-borrow-nontrivial"),
+                BorrowMinBytes = s.Int("cpp-borrow-min-bytes", 256),
+                SwitchSumDispatch = s.On("cpp-sum-switch"),
+                CompactSums = s.On("cpp-sum-compact"),
+                StaticStringLiterals = s.On("cpp-static-strings"),
+                StringPool = s.On("cpp-string-pool"),
+                ScalarArrays = s.On("scalar-arrays"),
+                ScalarRegions = s.On("cpp-scalar-regions"),
+                LiteralCalls = s.On("cpp-literal-calls"),
+                ScalarRegionHeavy = s.Value("cpp-scalar-region-heavy")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                StreamFlatMap = s.On("cpp-stream-flatmap"),
+                SimdKernels = s.On("cpp-simd-kernels"),
+                UnitLines = s.Int("cpp-unit-lines", DefaultUnitLines),
+                PruneRoots = s.Value("cpp-prune-to-roots")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                Switches = s,
+            };
     }
 
     /// <summary>One data field of an emitted struct: a record field, or the Kind/flattened field of a closed sum.</summary>
     public sealed class CppField
     {
-        public CppField(string name, TypeExpression type, string cppOverride = null)
+        public CppField(string name, TypeExpression type, string cppOverride = null, string access = null)
         {
             Name = name;
             Type = type;
             CppOverride = cppOverride;
+            Access = access;
         }
         public string Name { get; }
+        /// <summary>The member path that reads the field from a value of its struct; null means the escaped <see cref="Name"/>.</summary>
+        public string Access { get; }
         public TypeExpression Type { get; }
         public string CppOverride { get; }
     }
@@ -38,6 +122,57 @@ namespace Ara3D.Geometry.CppWriter
     {
         public CppCpuOptions CpuOptions { get; set; } = CppCpuOptions.Default;
 
+        private CppCpuOptions _policiesFor;
+        private CppPolicies _policies;
+
+        /// <summary>The code-shape decisions in force for <see cref="CpuOptions"/>.</summary>
+        public CppPolicies Policies
+        {
+            get
+            {
+                if (CpuOptions.Policies != null)
+                    return CpuOptions.Policies;
+                if (!ReferenceEquals(_policiesFor, CpuOptions))
+                {
+                    _policies = CppPolicies.For(CpuOptions);
+                    _policiesFor = CpuOptions;
+                }
+                return _policies;
+            }
+        }
+
+        /// <summary>The sum layout in force for <see cref="CpuOptions"/>.</summary>
+        public ISumLayout Sums
+        {
+            get
+            {
+                var policies = Policies;
+                if (!ReferenceEquals(_sumsFor, policies))
+                {
+                    _sums = policies.Sums.BindStorage(MayShareSumStorage);
+                    _sumsFor = policies;
+                }
+                return _sums;
+            }
+        }
+
+        private ISumLayout _sums;
+        private CppPolicies _sumsFor;
+
+        private Dictionary<string, IReadOnlyList<SumCaseDef>> _sumCases;
+
+        /// <summary>The cases of the non-generic sum type named <paramref name="platoTypeName"/>, or null when it is not one.</summary>
+        public IReadOnlyList<SumCaseDef> SumCasesOf(string platoTypeName)
+        {
+            _sumCases ??= Compilation.ConcreteTypes
+                .Where(ct => ct.TypeDef.IsSum && ct.TypeDef.TypeParameters.Count == 0)
+                .GroupBy(ct => ct.TypeDef.Name)
+                .ToDictionary(g => g.Key, g => (IReadOnlyList<SumCaseDef>)g.First().TypeDef.Cases);
+            return platoTypeName != null && _sumCases.TryGetValue(platoTypeName, out var cases) ? cases : null;
+        }
+
+        internal CppTirPipeline CpuPipeline { get; } = new CppTirPipeline();
+
         public bool IsCpu => Dialect == CppDialect.Cpu;
 
         public static readonly Dictionary<string, string> CpuPrimitives = new Dictionary<string, string>
@@ -45,7 +180,7 @@ namespace Ara3D.Geometry.CppWriter
             { "Number", "double" },
             { "Integer", "int32_t" },
             { "Boolean", "bool" },
-            { "Character", "char" },
+            { "Character", "char16_t" },
         };
 
         /// <summary>C++ spelling of Number / Integer in this dialect ("float"/"int" in Cpp and Cuda).</summary>
@@ -55,7 +190,7 @@ namespace Ara3D.Geometry.CppWriter
         public bool IsNumberCpp(string cpp) => cpp == NumberCpp;
         public bool IsIntegerCpp(string cpp) => cpp == IntegerCpp;
         public bool IsScalarCpp(string cpp)
-            => cpp == NumberCpp || cpp == IntegerCpp || cpp == "bool" || cpp == "char";
+            => cpp == NumberCpp || cpp == IntegerCpp || cpp == "bool" || cpp == "char" || cpp == "char16_t";
 
         /// <summary>Vector2D/3D/4D are native float2/3/4 in Cpp and Cuda, ordinary structs in Cpu.</summary>
         public bool IsNativeVectorName(string name) => !IsCpu && NativeVectors.ContainsKey(name);
@@ -63,7 +198,8 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>Owners whose bodiless functions the prelude defines under the same names (plato-brep Intrinsics/*.cs).</summary>
         private static readonly HashSet<string> CpuPreludeOwners = new HashSet<string>
         {
-            "Number", "Integer", "Boolean", "Character", "String",
+            "Number", "Integer", "Boolean", "Character", "String", "Bytes",
+
         };
 
         // ---- fields -------------------------------------------------------------
@@ -76,11 +212,7 @@ namespace Ara3D.Geometry.CppWriter
         private List<CppField> StructFieldsOf(ConcreteType c)
         {
             if (IsCpu && c.TypeDef.IsSum)
-            {
-                var list = new List<CppField> { new CppField("Kind", null, "int32_t") };
-                list.AddRange(c.TypeDef.Cases.SelectMany(cs => cs.Fields).Select(f => new CppField(f.FlatName, f.Type)));
-                return list;
-            }
+                return Sums.Fields(c.TypeDef.Cases).ToList();
             return c.TypeDef.Fields.Select(f => new CppField(f.Name, f.Type)).ToList();
         }
 
@@ -235,7 +367,7 @@ namespace Ara3D.Geometry.CppWriter
                 case "double": return "0.0";
                 case "int32_t": return "0";
                 case "bool": return "false";
-                case "char": return "'\\0'";
+                case "char16_t": return "'\\0'";
                 case "String": return "String()";
                 default: return $"{cppType}{{}}";
             }
@@ -351,7 +483,7 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>Bodiless functions whose first parameter is an Array of a primitive but whose result is not: the prelude defines them (FromCharacters).</summary>
         private static readonly HashSet<string> CpuPreludeArrayIntrinsics = new HashSet<string> { "FromCharacters" };
 
-        private static bool IsPreludeArrayTemplate(string name, IReadOnlyList<string> paramTypes)
+        internal static bool IsPreludeArrayTemplate(string name, IReadOnlyList<string> paramTypes)
             => CpuPreludeArrayNames.Contains(name)
                && (paramTypes.Any(t => t.StartsWith("Array<")) || name == "Range" || name == "MapRange" || name == "EmptyList");
 
@@ -365,7 +497,7 @@ namespace Ara3D.Geometry.CppWriter
             if (!_claimedSignatures.Add(sigKey))
                 return;
 
-            var parameters = paramTypes.Zip(paramNames, (t, n) => $"{t} {n}").JoinStringsWithComma();
+            var parameters = paramTypes.Zip(paramNames, ParameterDeclaration).JoinStringsWithComma();
             var sig = $"PLATO_FN {ret} {FunctionName(fi.Name)}({parameters})";
             var a = paramNames.Count > 0 ? paramNames[0] : null;
             var b = paramNames.Count > 1 ? paramNames[1] : null;
@@ -376,8 +508,7 @@ namespace Ara3D.Geometry.CppWriter
                 var cs = ct.TypeDef.Cases.FirstOrDefault(c => c.Name == fi.Name);
                 if (cs != null && cs.Fields.Count == paramNames.Count)
                 {
-                    var sets = cs.Fields.Select((f, i) => $" r.{EscapeName(f.FlatName)} = {paramNames[i]};").JoinStrings("");
-                    Add(label, sigKey, sig, $"{sig} {{ {owner} r{{}}; r.Kind = {owner}::{cs.TagConstName};{sets} return r; }}", null);
+                    Add(label, sigKey, sig, sig + Sums.Construct(owner, cs, paramNames), null);
                     return;
                 }
             }
@@ -546,26 +677,140 @@ namespace Ara3D.Geometry.CppWriter
             WriteCpuReflection();
             CollectConstants();
             CollectMemberFunctions();
+            EmitDemanded();
+            // The refinement pass's clones: each emitted body may name deferred functions and request further clones.
+            while (DrainSumClones())
+                EmitDemanded();
+            WriteCpuCasePredicates();
             PruneCpu();
 
-            var live = _emitted.Where(e => !e.Pruned).ToList();
+            var live = KeptFromRoots(_emitted.Where(e => !e.Pruned).ToList());
             FunctionsEmitted = live.Count(e => !e.Provided);
 
-            Files["plato_cpu.hpp"] = new StringBuilder(CppCpuPrelude.Text);
+            foreach (var file in CppCpuPrelude.FilesFor(CpuOptions))
+                Files[file.Key] = new StringBuilder(file.Value);
             Files["plato_types.hpp"] = new StringBuilder(BuildCpuTypesHeader());
             Files["plato_functions.hpp"] = new StringBuilder(BuildCpuFunctionsHeader(live));
             var n = 0;
             foreach (var text in BuildCpuFunctionFiles(live))
                 Files[$"plato_functions_{n++}.cpp"] = new StringBuilder(text);
-            Files["plato_json.cpp"] = new StringBuilder(BuildCpuJson());
+            n = 0;
+            foreach (var text in BuildCpuJsonFiles())
+            {
+                var name = n == 0 ? "plato_json.cpp" : $"plato_json_{n}.cpp";
+                Files[name] = new StringBuilder(text);
+                n++;
+            }
             Files["plato_skipped.txt"] = new StringBuilder(Skipped.Count == 0 ? "" : string.Join("\n", Skipped) + "\n");
+            EmitStringPool();
             return this;
         }
 
         private const string Banner = "// Autogenerated by Plato.CppWriter (C++ cpu64i32): DO NOT EDIT\n";
 
+        // ---- the string pool (--cpp-string-pool, TKT-1223) -----------------------------------------------------------
+
+        private const string StringPoolUnit = "plato_strings.cpp";
+
+        /// <summary>The declaration the types header carries when the pool is on: the table and the macro every site spells.</summary>
+        private const string StringPoolDeclaration =
+            "// String constants (--cpp-string-pool): one table of the program's distinct constants, each a view of a UTF-16\n"
+            + "// literal (plato_strings.cpp); PLATO_SP(i) reads constant i as a const String&.\n"
+            + "extern const String string_pool[];\n"
+            + "#define PLATO_SP(i) (::plato::string_pool[i])\n\n";
+
+        /// <summary>
+        /// With <see cref="PooledStringLiterals"/> in force, renumbers the <c>PLATO_SP(n)</c> sites over every emitted file so the
+        /// table holds only the constants the surviving functions spell, numbered by first appearance (files in name order),
+        /// and writes plato_strings.cpp: <c>const String string_pool[N]</c> initialized from UTF-16 literals. A String is a
+        /// view, so each entry is a pointer to its <c>u"..."</c> literal and a length: the table is constant-initialized
+        /// (no code runs before main, nothing is allocated or destroyed), the code units are in static storage and outlive
+        /// every arena reset, and every thread may read them.
+        /// </summary>
+        private void EmitStringPool()
+        {
+            if (!(Policies.Strings is PooledStringLiterals pool))
+                return;
+            var site = new System.Text.RegularExpressions.Regex(@"PLATO_SP\((\d+)\)");
+            var renumbered = new Dictionary<int, int>();
+            var texts = new List<string>();
+            foreach (var name in Files.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList())
+            {
+                var text = Files[name].ToString();
+                var replaced = site.Replace(text, m =>
+                {
+                    var provisional = int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                    if (!renumbered.TryGetValue(provisional, out var i))
+                    {
+                        i = texts.Count;
+                        renumbered.Add(provisional, i);
+                        texts.Add(pool.Texts[provisional]);
+                    }
+                    return $"PLATO_SP({i.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
+                });
+                if (!ReferenceEquals(replaced, text))
+                    Files[name] = new StringBuilder(replaced);
+            }
+            StringPoolCount = texts.Count;
+            Files["plato_types.hpp"].Replace("\nnamespace plato {\n\n", "\nnamespace plato {\n\n" + StringPoolDeclaration);
+            var sb = new StringBuilder();
+            sb.Append(Banner)
+              .Append($"// The program's string constants (--cpp-string-pool): {texts.Count} distinct texts, one table of views of literals.\n")
+              .Append("#include \"plato_types.hpp\"\n\nnamespace plato {\n\n")
+              .Append($"const String string_pool[{Math.Max(texts.Count, 1)}] = {{\n");
+            if (texts.Count == 0)
+                sb.Append("    String(),\n");
+            for (var i = 0; i < texts.Count; i++)
+                sb.Append($"    String(u\"{EscapeCppU16String(texts[i])}\", {texts[i].Length}), // {i}\n");
+            sb.Append("};\n\n} // namespace plato\n");
+            Files[StringPoolUnit] = sb;
+        }
+
+        /// <summary>The distinct string constants the pool holds after pruning; 0 when the pool is off.</summary>
+        public int StringPoolCount { get; private set; }
+
+        /// <summary>The text as the inside of a <c>u"..."</c> literal: printable ASCII as is, the quote, backslash and question mark
+        /// escaped (no trigraph forms), and every other code unit as a four-digit <c>\x</c> escape, which also writes a surrogate
+        /// half as the code unit it is (a universal-character-name may not). A hex escape takes every hex digit that follows,
+        /// so a literal is split (<c>" u"</c>) where a printable hex digit follows one.</summary>
+        public static string EscapeCppU16String(string s)
+        {
+            var sb = new StringBuilder(s.Length + 2);
+            var afterHex = false;
+            foreach (var c in s)
+            {
+                switch (c)
+                {
+                    case '\\': sb.Append("\\\\"); afterHex = false; break;
+                    case '"': sb.Append("\\\""); afterHex = false; break;
+                    case '?': sb.Append("\\?"); afterHex = false; break;
+                    case '\n': sb.Append("\\n"); afterHex = false; break;
+                    case '\r': sb.Append("\\r"); afterHex = false; break;
+                    case '\t': sb.Append("\\t"); afterHex = false; break;
+                    default:
+                        if (c >= 0x20 && c < 0x7F)
+                        {
+                            if (afterHex && Uri.IsHexDigit(c))
+                                sb.Append("\" u\"");
+                            sb.Append(c);
+                            afterHex = false;
+                        }
+                        else
+                        {
+                            sb.Append("\\x").Append(((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture));
+                            afterHex = true;
+                        }
+                        break;
+                }
+            }
+            return sb.ToString();
+        }
+
         /// <summary>All emitted structs including the synthesized Angle, in dependency order.</summary>
         private IEnumerable<(string Name, List<CppField> Fields, ConcreteType Type)> CpuStructs()
+            => AllCpuStructs().Where(s => _keptStructs == null || _keptStructs.Contains(s.Name));
+
+        private IEnumerable<(string Name, List<CppField> Fields, ConcreteType Type)> AllCpuStructs()
         {
             yield return ("Angle", new List<CppField> { new CppField("Radians", null, "double") }, null);
             foreach (var c in _structTypes)
@@ -582,30 +827,7 @@ namespace Ara3D.Geometry.CppWriter
             sb.Append('\n');
 
             foreach (var s in CpuStructs())
-            {
-                sb.Append($"{TemplatePrefix(s.Type)}struct {s.Name}\n{{\n");
-                if (s.Type != null && s.Type.TypeDef.IsSum)
-                    foreach (var cs in s.Type.TypeDef.Cases)
-                        sb.Append($"    static constexpr int32_t {cs.TagConstName} = {cs.Tag};\n");
-                using (ParamScope(s.Type))
-                    foreach (var f in s.Fields)
-                        sb.Append($"    {CppTypeName(f)} {EscapeName(f.Name)};\n");
-                // A one-field wrapper unwraps implicitly, as the C# struct's implicit operator does
-                // (a typed index passes where the intrinsic wants an int32_t).
-                if (s.Name.StartsWith("Tuple") && s.Name.Length > 5 && char.IsDigit(s.Name[s.Name.Length - 1]) && GenericParamNames(s.Type).Count == s.Fields.Count && s.Fields.Count >= 2)
-                {
-                    // (a, b) converts to any record built from its components, as the C# implicit conversion does.
-                    var ps = GenericParamNames(s.Type);
-                    var decl = ps.Select(p => $"std::declval<{p}>()").JoinStringsWithComma();
-                    var vals = s.Fields.Select(f => EscapeName(f.Name)).JoinStringsWithComma();
-                    sb.Append($"    template <class R, class = decltype(R{{ {decl} }})> operator R() const {{ return R{{ {vals} }}; }}\n");
-                }
-                if (s.Name != "Angle" && s.Fields.Count == 1 && !(s.Type != null && s.Type.TypeDef.IsSum) && GenericParamNames(s.Type).Count == 0)
-                    sb.Append($"    operator {CppTypeName(s.Fields[0])}() const {{ return {EscapeName(s.Fields[0].Name)}; }}\n");
-                sb.Append("};\n");
-                AppendDeductionGuide(sb, s);
-                sb.Append("\n");
-            }
+                AppendCpuStruct(sb, s);
 
             if (declarationsOnly)
                 return sb.ToString();
@@ -621,25 +843,18 @@ inline int32_t mix_(int32_t h, int32_t v) { return (int32_t)(((uint32_t)h * 1677
 inline int32_t hash_(double x) { uint64_t u; std::memcpy(&u, &x, sizeof u); return (int32_t)(u ^ (u >> 32)); }
 inline int32_t hash_(int32_t x) { return x; }
 inline int32_t hash_(bool x) { return x ? 1 : 0; }
-inline int32_t hash_(char x) { return (int32_t)(unsigned char)x; }
-inline int32_t hash_(const String& s) { int32_t h = 17; for (char c : s) h = mix_(h, (int32_t)(unsigned char)c); return h; }
+inline int32_t hash_(char16_t x) { return (int32_t)x; }
+inline int32_t hash_(const Bytes& b) { return Hash(b); }
+inline int32_t hash_(const String& s) { int32_t h = 17; for (char16_t c : s) h = mix_(h, (int32_t)c); return h; }
 template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
 
-");
+".Replace("\r\n", "\n"));  // the literal must not inherit the checkout's line endings
             foreach (var s in CpuStructs())
             {
                 var n = s.Name;
                 string cond;
                 if (s.Type != null && s.Type.TypeDef.IsSum)
-                {
-                    var terms = new List<string> { "a.Kind == b.Kind" };
-                    foreach (var cs in s.Type.TypeDef.Cases.Where(c => c.Fields.Count > 0))
-                    {
-                        var eq = cs.Fields.Select(f => $"eq_(a.{EscapeName(f.FlatName)}, b.{EscapeName(f.FlatName)})").JoinStrings(" && ");
-                        terms.Add($"(a.Kind != {n}::{cs.TagConstName} || ({eq}))");
-                    }
-                    cond = string.Join(" && ", terms);
-                }
+                    cond = Sums.EqualsCondition(SelfTypeName(n, s.Type), s.Type.TypeDef.Cases);
                 else
                 {
                     cond = s.Fields.Count == 0 ? "true"
@@ -664,16 +879,57 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 var tn = SelfTypeName(s.Name, s.Type);
                 var tp = TemplatePrefix(s.Type);
                 sb.Append($"{tp}inline void from_json(const Json& j, {tn}& v)\n{{\n");
-                foreach (var f in s.Fields)
-                    sb.Append($"    from_json(j[\"{f.Name}\"], v.{EscapeName(f.Name)});\n");
+                sb.Append(JsonReadMembers(s));
                 sb.Append("}\n");
                 sb.Append($"{tp}inline Json to_json(const {tn}& v)\n{{\n    Json j = Json::Object();\n");
-                foreach (var f in s.Fields)
-                    sb.Append($"    j.set(\"{f.Name}\", to_json(v.{EscapeName(f.Name)}));\n");
+                sb.Append(JsonWriteMembers(s));
                 sb.Append("    return j;\n}\n");
             }
             sb.Append("\n} // namespace plato\n");
             return sb.ToString();
+        }
+
+        /// <summary>The definition of one struct as plato_types.hpp spells it.</summary>
+        private void AppendCpuStruct(StringBuilder sb, (string Name, List<CppField> Fields, ConcreteType Type) s)
+        {
+            sb.Append($"{TemplatePrefix(s.Type)}struct {s.Name}\n{{\n");
+            if (s.Type != null && s.Type.TypeDef.IsSum)
+                sb.Append(Sums.TagDeclarations(s.Type.TypeDef.Cases));
+            using (ParamScope(s.Type))
+            {
+                if (s.Type != null && s.Type.TypeDef.IsSum)
+                {
+                    sb.Append(Sums.MemberDeclarations(s.Name, s.Type.TypeDef.Cases, CppTypeName));
+                    // A case need not mention every parameter. The instantiated sum supplies them all.
+                    if (s.Type.TypeDef.TypeParameters.Count > 0)
+                        foreach (var cs in s.Type.TypeDef.Cases)
+                        {
+                            var names = cs.Fields.Select((_, i) => $"p{i}").ToList();
+                            var parameters = cs.Fields.Zip(names, (f, name) =>
+                                $"{CppTypeName(new CppField(f.FlatName, f.Type))} {name}");
+                            sb.Append($"    static {s.Name} make_{cs.Name}({parameters.JoinStringsWithComma()})");
+                            sb.Append(Sums.Construct(s.Name, cs, names)).Append("\n");
+                        }
+                }
+                else
+                    foreach (var f in s.Fields)
+                        sb.Append($"    {CppTypeName(f)} {EscapeName(f.Name)};\n");
+            }
+            // A one-field wrapper unwraps implicitly, as the C# struct's implicit operator does
+            // (a typed index passes where the intrinsic wants an int32_t).
+            if (s.Name.StartsWith("Tuple") && s.Name.Length > 5 && char.IsDigit(s.Name[s.Name.Length - 1]) && GenericParamNames(s.Type).Count == s.Fields.Count && s.Fields.Count >= 2)
+            {
+                // (a, b) converts to any record built from its components, as the C# implicit conversion does.
+                var ps = GenericParamNames(s.Type);
+                var decl = ps.Select(p => $"std::declval<{p}>()").JoinStringsWithComma();
+                var vals = s.Fields.Select(f => EscapeName(f.Name)).JoinStringsWithComma();
+                sb.Append($"    template <class R, class = decltype(R{{ {decl} }})> operator R() const {{ return R{{ {vals} }}; }}\n");
+            }
+            if (s.Name != "Angle" && s.Fields.Count == 1 && !(s.Type != null && s.Type.TypeDef.IsSum) && GenericParamNames(s.Type).Count == 0)
+                sb.Append($"    operator {CppTypeName(s.Fields[0])}() const {{ return {EscapeName(s.Fields[0].Name)}; }}\n");
+            sb.Append("};\n");
+            AppendDeductionGuide(sb, s);
+            sb.Append("\n");
         }
 
         /// <summary>template &lt;class T&gt; Counted(T, WorkBudget) -&gt; Counted&lt;T&gt;; so Counted{ v, w } deduces its arguments (C++17 has no aggregate deduction).</summary>
@@ -722,52 +978,35 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             return sb.ToString();
         }
 
-        private const int MaxLinesPerFile = 20000;
-
         private IEnumerable<string> BuildCpuFunctionFiles(List<Emitted> live)
-        {
-            const string head = Banner + "#include \"plato_types.hpp\"\n#include \"plato_functions.hpp\"\n\nnamespace plato {\n\n";
-            const string tail = "} // namespace plato\n";
-            var sb = new StringBuilder(head);
-            var lines = 0;
-            var any = false;
-            foreach (var e in live.Where(e => !e.Provided && !e.IsTemplate))
-            {
-                var def = e.Definition.TrimEnd('\r', '\n');
-                var defLines = def.Count(c => c == '\n') + 2;
-                if (lines > 0 && lines + defLines > MaxLinesPerFile)
-                {
-                    yield return sb.Append(tail).ToString();
-                    sb = new StringBuilder(head);
-                    lines = 0;
-                }
-                sb.Append(def).Append("\n\n");
-                lines += defLines;
-                any = true;
-            }
-            if (any || lines == 0)
-                yield return sb.Append(tail).ToString();
-        }
+            => BuildCpuDefinitionFiles(live.Where(e => !e.Provided && !e.IsTemplate)
+                    .Select(e => e.Definition),
+                "#include \"plato_types.hpp\"\n#include \"plato_functions.hpp\"\n",
+                UnitKind.Functions);
 
-        private string BuildCpuJson()
+        private IEnumerable<string> BuildCpuDefinitionFiles(
+            IEnumerable<string> definitions, string includes, UnitKind kind)
+            => Policies.Units.Partition(definitions, Banner + includes + "\nnamespace plato {\n\n",
+                "} // namespace plato\n", kind);
+
+        private IEnumerable<string> BuildCpuJsonFiles()
+            => BuildCpuDefinitionFiles(BuildCpuJsonDefinitions(),
+                "// Each object writes every field, including inactive closed-sum fields.\n"
+                + "#include \"plato_types.hpp\"\n", UnitKind.Json);
+
+        private IEnumerable<string> BuildCpuJsonDefinitions()
         {
-            var sb = new StringBuilder();
-            sb.Append(Banner).Append("// Same encoding as plato-brep generated/Ara3D.StepBrep/Intrinsics/PlatoJson.cs: one object per struct, field names as keys;\n");
-            sb.Append("// a closed sum writes its Kind and every flattened Case_Field.\n");
-            sb.Append("#include \"plato_types.hpp\"\n\nnamespace plato {\n\n");
             foreach (var s in CpuStructs().Where(s => GenericParamNames(s.Type).Count == 0))
             {
+                var sb = new StringBuilder();
                 sb.Append($"void from_json(const Json& j, {s.Name}& v)\n{{\n");
-                foreach (var f in s.Fields)
-                    sb.Append($"    from_json(j[\"{f.Name}\"], v.{EscapeName(f.Name)});\n");
+                sb.Append(JsonReadMembers(s));
                 sb.Append("}\n\n");
                 sb.Append($"Json to_json(const {s.Name}& v)\n{{\n    Json j = Json::Object();\n");
-                foreach (var f in s.Fields)
-                    sb.Append($"    j.set(\"{f.Name}\", to_json(v.{EscapeName(f.Name)}));\n");
-                sb.Append("    return j;\n}\n\n");
+                sb.Append(JsonWriteMembers(s));
+                sb.Append("    return j;\n}\n");
+                yield return sb.ToString();
             }
-            sb.Append("} // namespace plato\n");
-            return sb.ToString();
         }
 
         // ---- reflection helpers ----------------------------------------------------
@@ -790,12 +1029,12 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 var n = s.Name;
                 AddGenerated("Equals", new[] { n, n }, $"PLATO_FN bool Equals(const {n}& a, const {n}& b)", " { return a == b; }");
                 AddGenerated("NotEquals", new[] { n, n }, $"PLATO_FN bool NotEquals(const {n}& a, const {n}& b)", " { return a != b; }");
-                AddGenerated("TypeName", new[] { n }, $"PLATO_FN String TypeName(const {n}& _)", $" {{ return String(\"{EscapeCppString(n)}\"); }}");
+                AddGenerated("TypeName", new[] { n }, $"PLATO_FN String TypeName(const {n}& _)", $" {{ return {Policies.Strings.Literal(n, System.Text.Encoding.UTF8.GetByteCount(n))}; }}");
 
                 string HashOf(CppField f)
                 {
                     var cpp = FieldCppOrNull(f);
-                    var member = "a." + EscapeName(f.Name);
+                    var member = "a." + (f.Access ?? EscapeName(f.Name));
                     return cpp != null && StructNames.Contains(cpp)
                         ? $"GetHashCode({member})"
                         : $"hash_({member})";
@@ -808,18 +1047,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
 
                 string body;
                 if (s.Type != null && s.Type.TypeDef.IsSum)
-                {
-                    var sb = new StringBuilder(" { int32_t h = hash_(a.Kind);");
-                    foreach (var cs in s.Type.TypeDef.Cases.Where(c => c.Fields.Count > 0))
-                    {
-                        sb.Append($" if (a.Kind == {n}::{cs.TagConstName}) {{");
-                        foreach (var f in cs.Fields)
-                            sb.Append($" h = mix_(h, {HashOf(new CppField(f.FlatName, f.Type))});");
-                        sb.Append(" }");
-                    }
-                    sb.Append(" return h; }");
-                    body = sb.ToString();
-                }
+                    body = Sums.HashBody(n, s.Type.TypeDef.Cases, HashOf);
                 else
                 {
                     body = " { int32_t h = 17;" + s.Fields.Select(f => $" h = mix_(h, {HashOf(f)});").JoinStrings("") + " return h; }";
@@ -831,16 +1059,21 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                     foreach (var cs in s.Type.TypeDef.Cases)
                     {
                         var fieldTypes = cs.Fields.Select(f => FieldCppOrNull(new CppField(f.FlatName, f.Type))).ToList();
-                        var ps = fieldTypes.Select((t, i) => $"{t} p{i}").Prepend($"{n} _").JoinStringsWithComma();
-                        var sets = cs.Fields.Select((f, i) => $" r.{EscapeName(f.FlatName)} = p{i};").JoinStrings("");
+                        var ps = fieldTypes.Select((t, i) => ParameterDeclaration(t, $"p{i}")).Prepend($"{n} _").JoinStringsWithComma();
                         AddGenerated(cs.Name, fieldTypes.Prepend(n).ToArray(), $"PLATO_FN {n} {FunctionName(cs.Name)}({ps})",
-                            $" {{ {n} r{{}}; r.Kind = {n}::{cs.TagConstName};{sets} return r; }}");
+                            Sums.Construct(n, cs, cs.Fields.Select((f, i) => $"p{i}").ToList()));
                     }
-                if (s.Type != null && s.Type.TypeDef.IsSum)
-                    foreach (var cs in s.Type.TypeDef.Cases)
-                        AddGenerated(cs.PredicateName, new[] { n }, $"PLATO_FN bool {cs.PredicateName}(const {n}& s)",
-                            $" {{ return s.Kind == {n}::{cs.TagConstName}; }}");
             }
+        }
+
+        /// <summary>The case predicates, after the library functions: a user function with a predicate's name and signature
+        /// claims it first and keeps its own body (TKT-1204).</summary>
+        private void WriteCpuCasePredicates()
+        {
+            foreach (var s in CpuStructs().Where(s => GenericParamNames(s.Type).Count == 0 && s.Type != null && s.Type.TypeDef.IsSum))
+                foreach (var cs in s.Type.TypeDef.Cases)
+                    AddGenerated(cs.PredicateName, new[] { s.Name }, $"PLATO_FN bool {cs.PredicateName}(const {s.Name}& s)",
+                        Sums.PredicateBody(s.Name, cs));
         }
 
         // ---- pruning and reachability ------------------------------------------------
@@ -914,7 +1147,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
         /// <summary>A call the prelude answers: higher-order array helpers, and any array method no Plato function of that name shadows.</summary>
         private bool PreludeAnswers(CallSite c, ILookup<string, Emitted> byName)
         {
-            // String.At: the host's own (ICountable), which the prelude defines on std::string.
+            // String.At: the host's own (ICountable), which the prelude defines on String.
             if (c.Name == "At" && c.Types.Count == 2 && c.Types[0] == "String")
                 return true;
             var onArray2D = c.Types.Count > 0 && c.Types[0] != null && (c.Types[0].StartsWith("Array2D<") || c.Types[0].StartsWith("Array3D<"));
@@ -1157,7 +1390,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
         /// </summary>
         public List<string> UnemittedReachableFromRoots()
         {
-            var report = new List<string>();
+            var report = _unknownPruneRoots.Select(r => $"root '{r}': names no emitted function or struct").ToList();
             var roots = CpuOptions.Roots;
             if (roots == null || roots.Count == 0)
                 return report;

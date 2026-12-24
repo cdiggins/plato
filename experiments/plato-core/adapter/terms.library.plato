@@ -1,0 +1,123 @@
+library CoreSyntaxTerms
+{
+    CoreTokenSpan(token: SyntaxToken): CoreSpan => CoreSpan(token.Start, token.End);
+
+    // In a body, type references belong to a constructor. Its New node
+    // validates the whole type and the exact number of argument subtrees.
+    CoreConsumedByParent(tree: SyntaxTree, i: Integer): Boolean
+    {
+        var node = tree.Nodes.At(i);
+        if (node.Kind == "TypeRef") return true;
+        if (node.Kind == "Name")
+            return tree.Tokens.At(node.Anchor + 1).Text == "(" || tree.Tokens.At(node.Anchor + 1).Text == "=";
+        if (node.Kind == "Member")
+            return tree.Tokens.At(node.Anchor + 2).Text == "(";
+        if (node.Kind != "Literal" || i + 1 == tree.Nodes.Count) return false;
+        var next = tree.Nodes.At(i + 1);
+        return next.Kind == "Prefix" && tree.Tokens.At(next.Anchor).Text == "-";
+    }
+
+    // In a call the leftmost child is the target. Its subtree can include
+    // a receiver, which supplies the first argument without a member read.
+    CoreReadInputs(tree: SyntaxTree, i: Integer, ids: Buffer<Integer>, begin: Integer): Result<CoreTerm, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var array = node.Kind == "Array";
+        var count = 0;
+        var j = i - 1;
+        while (j >= node.First && (array || tree.Nodes.At(j).First > node.First))
+        {
+            count = count + 1;
+            j = tree.Nodes.At(j).First - 1;
+        }
+        var first = j + 1;
+        var receiver = -1;
+        if (!array)
+        {
+            var target = tree.Nodes.At(j);
+            if (target.Kind == "Member" && target.Anchor + 2 == node.Anchor)
+            {
+                receiver = ids.At(j - 1 - begin);
+                if (receiver >= 0) count = count + 1;
+            }
+            else if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
+                return Result.Err(SyntaxProblem("direct or receiver call", "call", node.Start, node.End));
+        }
+        var inputs = new Buffer<Integer>(count);
+        if (receiver >= 0) inputs = inputs.Set(0, receiver);
+        j = i - 1;
+        while (j >= first)
+        {
+            count = count - 1;
+            inputs = inputs.Set(count, ids.At(j - begin));
+            j = tree.Nodes.At(j).First - 1;
+        }
+        var values = inputs.Freeze();
+        if (array) return Result.Ok(CoreTerm.TermArray(values));
+        if (receiver == -2)
+            return Result.Ok(CoreTerm.TermVariant(tree.Tokens.At(node.Anchor - 3).Text, tree.Tokens.At(node.Anchor - 1).Text, values));
+        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(node.Anchor - 1).Text, values));
+    }
+
+    CoreReadBuilder(tree: SyntaxTree, i: Integer, last: Integer): Result<CoreTerm, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var ts = tree.Tokens;
+        var start = node.Anchor + 1;
+        var name = ts.At(start).Text;
+        // Integer and its enclosing type precede all argument nodes. A
+        // single size expression must cover every node after those two.
+        var args = node.First + 2;
+        if (start + 4 < ts.Count && ts.At(start + 1).Text == "<" && ts.At(start + 2).Text == "Integer"
+            && ts.At(start + 3).Text == ">" && ts.At(start + 4).Text == "(")
+        {
+            if (name == "List" && i == args) return Result.Ok(CoreTerm.TermNewList);
+            if (name == "Buffer" && i > args && tree.Nodes.At(i - 1).First == args && last >= 0)
+                return Result.Ok(CoreTerm.TermNewBuffer(last));
+        }
+        return Result.Err(SyntaxProblem("new List<Integer>() or new Buffer<Integer>(size)", name, node.Start, node.End));
+    }
+
+    // Child IDs are supplied rightmost first, in reverse postorder.
+    CoreAdaptTerm(tree: SyntaxTree, i: Integer, last: Integer, previous: Integer, first: Integer): Result<CoreTerm, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var token = tree.Tokens.At(node.Anchor);
+        var text = token.Text;
+        if (node.Kind == "New") return CoreReadBuilder(tree, i, last);
+        if (node.Kind == "Member" && last == -2)
+            return Result.Ok(CoreTerm.TermVariant(tree.Tokens.At(node.Anchor - 1).Text, tree.Tokens.At(node.Anchor + 1).Text, [0].Take(0)));
+        if (node.Kind == "Member")
+            return Result.Ok(CoreTerm.TermMember(last, tree.Tokens.At(node.Anchor + 1).Text));
+        if (node.Kind == "Index") return Result.Ok(CoreTerm.TermIndex(previous, last));
+        if (node.Kind == "If") return Result.Ok(CoreTerm.TermReturnIf(previous, last));
+        if (node.Kind == "Literal")
+        {
+            if (text == "true" || text == "false") return Result.Ok(CoreTerm.TermBoolean(text == "true"));
+            if (token.Kind == "number") return CoreDecimal(tree.Source, token, false);
+            if (token.Kind == "quoted") return CoreQuotedLiteral(tree.Source, token);
+        }
+        if (node.Kind == "Prefix" && text == "-" && tree.Tokens.At(node.Anchor + 1).Kind == "number"
+            && tree.Nodes.At(i - 1).Kind == "Literal")
+            return CoreDecimal(tree.Source, tree.Tokens.At(node.Anchor + 1), true);
+        if (node.Kind == "Prefix" && text == "!") return Result.Ok(CoreTerm.TermNot(last));
+        if (node.Kind == "Binary")
+        {
+            if (text == "+") return Result.Ok(CoreTerm.TermAdd(previous, last));
+            if (text == "-") return Result.Ok(CoreTerm.TermSubtract(previous, last));
+            if (text == "*") return Result.Ok(CoreTerm.TermMultiply(previous, last));
+            if (text == "<=") return Result.Ok(CoreTerm.TermLessEqual(previous, last));
+            if (text == "==") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreEqual, previous, last));
+            if (text == "!=") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreUnequal, previous, last));
+            if (text == "<") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreBefore, previous, last));
+            if (text == ">") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreAfter, previous, last));
+            if (text == ">=") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreAtLeast, previous, last));
+            if (text == "&&") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreAnd, previous, last));
+            if (text == "||") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreOr, previous, last));
+            return Result.Err(SyntaxProblem("supported binary operator", text, token.Start, token.End));
+        }
+        if (node.Kind == "Conditional")
+            return Result.Ok(CoreTerm.TermChoose(first, previous, last));
+        return Result.Err(SyntaxProblem("core expression", node.Kind, node.Start, node.End));
+    }
+}

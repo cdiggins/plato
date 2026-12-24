@@ -7,7 +7,7 @@ Number array. It is disabled by default. The producer still finishes before eith
 each accumulator retains its original left-to-right arithmetic order. This saves a source
 traversal without reassociating floating-point operations or recomputing the producer.
 
-[TirMultiConsumerFusion](../../writers/Plato.CSharpWriter/Optimization/TirMultiConsumerFusion.cs)
+[TirMultiConsumerFusion](../../src/Plato.Optimizer/TirMultiConsumerFusion.cs)
 requires a top-level contiguous sequence: an array binding, then two reduction bindings.
 The source must be a raw array literal or the canonical intrinsic MapRange call. Both folds
 must have Number literal seeds and raw lambdas made only from Number literals, immutable
@@ -22,7 +22,7 @@ not justify changing fault order. These restrictions deliberately limit the firs
 slice; the broader candidate census does not authorize widening them.
 
 The pass runs after component expansion and before materialization and loop lowering.
-[TirMultiReduction](../../writers/Plato.CSharpWriter/Optimization/TirMultiReduction.cs) carries
+[TirMultiReduction](../../src/Plato.Optimizer/TirMultiReduction.cs) carries
 the original bindings through capture rewriting. Its children remain traversable by the
 shared rewrite infrastructure. A dedicated emitter writes both accumulators in one loop,
 reserving generated names against declarations, including unused lambda parameters.

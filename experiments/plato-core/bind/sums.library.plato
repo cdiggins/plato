@@ -1,0 +1,111 @@
+library CoreSumBinding
+{
+    CoreSumSlot(sums: Array<CoreSum>, name: String): Integer
+    {
+        var i = 0;
+        while (i < sums.Count)
+        {
+            if (sums[i].Name == name) return i;
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    CoreSubjectSum(kind: CoreType): Integer
+        => match (kind) {
+            CoreSumType(index) => index;
+            CoreGeneric => -1;
+            CoreGenericArray => -1;
+            CoreListType => -1;
+            CoreBufferType => -1;
+            CoreInteger => -1;
+            CoreBoolean => -1;
+            CoreCharacter => -1;
+            CoreRecord(index) => -1;
+            CoreIntegers => -1;
+            CoreCharacters => -1;
+            CoreRecords(index) => -1;
+            CoreString => -1;
+            CoreAbsent => -1;
+        };
+
+    CoreBindVariant(typeName: String, caseName: String, inputs: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        var sum = CoreSumSlot(scope.Sums, typeName);
+        if (sum < 0) return Result.Err(CoreProblem.UnknownCase);
+        var cases = scope.Sums[sum].Cases;
+        var tag = CoreProductSlot(cases, caseName);
+        if (tag < 0) return Result.Err(CoreProblem.UnknownCase);
+        var fields = cases[tag].Fields;
+        if (inputs.Count != fields.Count) return Result.Err(CoreProblem.WrongArity);
+        var i = 0;
+        while (i < inputs.Count)
+        {
+            if (!CoreVisible(inputs[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            i = i + 1;
+        }
+        if (!CoreMatches(fields, inputs, facts)) return Result.Err(CoreProblem.WrongArgumentType);
+        var node = CoreExpr.CoreVariant(sum, tag, inputs.Map(id => CoreExprId(id)));
+        return CoreValueStep(node, CoreType.CoreSumType(sum), scope.End);
+    }
+
+    CoreBindExtract(subject: Integer, caseName: String, position: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(subject, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        var sum = CoreSubjectSum(facts.At(subject).Kind);
+        if (sum < 0) return Result.Err(CoreProblem.InvalidPattern);
+        var cases = scope.Sums[sum].Cases;
+        var tag = CoreProductSlot(cases, caseName);
+        if (tag < 0) return Result.Err(CoreProblem.UnknownCase);
+        var fields = cases[tag].Fields;
+        if (position < 0 || position >= fields.Count) return Result.Err(CoreProblem.InvalidPattern);
+        var node = CoreExpr.CoreExtract(CoreExprId(subject), tag, position);
+        return CoreValueStep(node, fields[position].Kind, scope.End);
+    }
+
+    CoreValidBindings(names: Array<String>, arity: Integer): Boolean
+    {
+        if (names.Count != arity) return false;
+        var seen = SmallSet(names.Take(0));
+        var i = 0;
+        while (i < names.Count)
+        {
+            if (names[i] == "" || seen.Contains(names[i])) return false;
+            seen = seen.Add(names[i]);
+            i = i + 1;
+        }
+        return true;
+    }
+
+    // Every tag receives one body. Dispatch in declaration order even when arms are permuted.
+    CoreBindMatch(subject: Integer, arms: Array<CoreArm>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(subject, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        var sum = CoreSubjectSum(facts.At(subject).Kind);
+        if (sum < 0) return Result.Err(CoreProblem.InvalidPattern);
+        var cases = scope.Sums[sum].Cases;
+        var seen = new Buffer<Boolean>(cases.Count);
+        var bodies = new Buffer<CoreExprId>(cases.Count);
+        var result = CoreType.CoreAbsent;
+        var i = 0;
+        while (i < arms.Count)
+        {
+            var arm = arms[i];
+            var tag = CoreProductSlot(cases, arm.CaseName);
+            if (tag < 0) return Result.Err(CoreProblem.UnknownCase);
+            if (seen.At(tag)) return Result.Err(CoreProblem.DuplicateArm);
+            if (!CoreValidBindings(arm.Bindings, cases[tag].Fields.Count))
+                return Result.Err(CoreProblem.InvalidPattern);
+            if (!CoreVisible(arm.Body, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            var kind = facts.At(arm.Body).Kind;
+            if (CoreIsBuilder(kind)) return Result.Err(CoreProblem.InvalidBuilder);
+            if (i > 0 && kind != result) return Result.Err(CoreProblem.WrongBranchType);
+            result = kind;
+            seen = seen.Set(tag, true);
+            bodies = bodies.Set(tag, CoreExprId(arm.Body));
+            i = i + 1;
+        }
+        if (arms.Count != cases.Count || arms.Count == 0) return Result.Err(CoreProblem.MissingArm);
+        return CoreValueStep(CoreExpr.CoreMatch(CoreExprId(subject), bodies.Freeze()), result, scope.End);
+    }
+}

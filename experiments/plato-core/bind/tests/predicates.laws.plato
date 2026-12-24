@@ -1,0 +1,55 @@
+library CorePredicateBindingLaws
+{
+    CoreTestDeclaration(a: CoreType, b: CoreType, op: CorePredicate): CoreDeclaration
+        => CoreDeclaration("probe", [CoreParameter("x", a), CoreParameter("y", b)], CoreType.CoreBoolean,
+            [CoreTerm.TermName("x"), CoreTerm.TermName("y"), CoreTerm.TermTest(op, 0, 1), CoreTerm.TermNot(2)], 3);
+
+    CoreTestBinds(kind: CoreType, op: CorePredicate): Boolean
+        => match (CoreBind(CoreSource([CoreTestDeclaration(kind, kind, op)]))) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CoreTest(op, CoreExprId(0), CoreExprId(1))
+                && program.Functions[0].Nodes[3] == CoreExpr.CoreNot(CoreExprId(2));
+        };
+
+    Law_CoreBindPredicateKinds(): Boolean
+        => CoreTestBinds(CoreType.CoreInteger, CorePredicate.CoreBefore)
+            && CoreTestBinds(CoreType.CoreInteger, CorePredicate.CoreAfter)
+            && CoreTestBinds(CoreType.CoreInteger, CorePredicate.CoreAtLeast)
+            && CoreTestBinds(CoreType.CoreInteger, CorePredicate.CoreEqual)
+            && CoreTestBinds(CoreType.CoreCharacter, CorePredicate.CoreUnequal)
+            && CoreTestBinds(CoreType.CoreString, CorePredicate.CoreEqual)
+            && CoreTestBinds(CoreType.CoreBoolean, CorePredicate.CoreUnequal)
+            && CoreTestBinds(CoreType.CoreBoolean, CorePredicate.CoreAnd)
+            && CoreTestBinds(CoreType.CoreBoolean, CorePredicate.CoreOr);
+
+    CoreTestRejects(a: CoreType, b: CoreType, op: CorePredicate): Boolean
+        => CoreBindRejects(CoreSource([CoreTestDeclaration(a, b, op)]), 0, 2, CoreProblem.WrongOperandType);
+
+    Law_CoreBindPredicateRestrictions(): Boolean
+    {
+        var bad = CoreDeclaration("bad", CoreNoBindParameters(), CoreType.CoreBoolean,
+            [CoreTerm.TermLiteral(1), CoreTerm.TermNot(0)], 1);
+        var missing = CoreDeclaration("missing", CoreNoBindParameters(), CoreType.CoreBoolean,
+            [CoreTerm.TermBoolean(false), CoreTerm.TermTest(CorePredicate.CoreAnd, 0, 1)], 1);
+        return CoreTestRejects(CoreType.CoreInteger, CoreType.CoreCharacter, CorePredicate.CoreEqual)
+            && CoreTestRejects(CoreType.CoreCharacter, CoreType.CoreCharacter, CorePredicate.CoreBefore)
+            && CoreTestRejects(CoreType.CoreIntegers, CoreType.CoreIntegers, CorePredicate.CoreUnequal)
+            && CoreTestRejects(CoreType.CoreString, CoreType.CoreString, CorePredicate.CoreAfter)
+            && CoreTestRejects(CoreType.CoreInteger, CoreType.CoreInteger, CorePredicate.CoreOr)
+            && CoreTestRejects(CoreType.CoreBoolean, CoreType.CoreInteger, CorePredicate.CoreAnd)
+            && CoreBindRejects(CoreSource([bad]), 0, 1, CoreProblem.WrongOperandType)
+            && CoreBindRejects(CoreSource([missing]), 0, 1, CoreProblem.InvalidChild);
+    }
+
+    Law_CoreBindUnaryReceiver(): Boolean
+    {
+        var read = CoreDeclaration("read", [CoreParameter("leaf", CoreType.CoreRecord(0))], CoreType.CoreInteger,
+            [CoreTerm.TermName("leaf"), CoreTerm.TermMember(0, "Id"), CoreTerm.TermMember(1, "Id")], 2);
+        var id = CoreIdentity("Id", CoreType.CoreInteger);
+        return match (CoreBindProducts(CoreSource([read, id]), CoreNestedProducts())) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreField(CoreExprId(0), 0)
+                && program.Functions[0].Nodes[2] == CoreExpr.CoreCall(CoreFunctionId(1), [CoreExprId(1)]);
+        };
+    }
+}

@@ -1,0 +1,223 @@
+# A small Plato-to-C++ compiler written in Plato
+
+The [file compiler](pipeline/main.cpp) reads UTF-8 source files, calls the Plato
+[compiler pipeline](pipeline/compile.library.plato) and writes C++17
+to standard output. The existing CLI builds this experiment. The [sample
+library](examples/factorial.plato) exercises forward calls, recursion, arithmetic
+precedence, overloads and nested loops. The [readings example](examples/aggregates.plato)
+passes a record, an integer array and Unicode text through functions.
+The [edges example](examples/edges.plato) scores an array of links and reads
+coordinates from nested points.
+The [text example](examples/text.plato) indexes and rebuilds strings by code unit.
+The [lookup example](examples/choices.plato) matches an optional result and
+protects an array read with a case distinction.
+The [generic example](examples/generic.plato) forwards records, sums and
+arrays through the same functions.
+The [element example](examples/elements.plato) selects the last element
+of an array and supplies a fallback for an empty input.
+The [builder example](examples/builders.plato) appends squares to a list
+and uses a fixed-size buffer to reverse the frozen array.
+The [guard example](examples/guards.plato) checks bounds before indexing.
+The [search example](examples/search.plato) returns as soon as a loop finds a match.
+
+## Run the example
+
+Build the Release CLI following the [repository setup](../../README.md#run-your-first-law).
+Run from the repo root with Python and a C++17 compiler. For MSVC use a developer
+shell that has the Windows SDK on its include and library paths. Otherwise the
+script looks for `c++`.
+
+```sh
+python experiments/plato-core/check.py
+python experiments/plato-core/check.py --native-host
+python experiments/plato-core/check.py --save-compiler corec.exe
+./corec.exe experiments/plato-core/examples/factorial.plato
+./corec.exe experiments/plato-core/examples/aggregates.plato
+```
+
+The first command compares the existing interpreter and generated C# on each
+law. It extracts the C++ text returned by `CoreFactorialCpp` from the CLI,
+compiles it with [a test main](integration/check.cpp) and checks the entry
+point, base cases, recursion and signed overflow. This small fixture uses
+the CLI's quoted string display and assumes the emitted text contains no quotes.
+
+The optional native check builds the compiler with the existing CPU writer.
+It passes the example files through the new executable, compiles their results with
+the [native callers](integration/), and checks diagnostics after a UTF-8
+comment. It compiles the scanner's `PairedMark` predicate and the parser's
+`BindingPower` function in isolation
+and the [ASCII library](../../stdlib/foundation/ascii.library.plato)
+with a separate integer specialization of `Between`. It also checks that the native and interpreted emitters produce the
+same source for the [hand-built fixture](integration/factorial.plato) after
+newline normalization. Use `--save-compiler PATH` to run these checks and
+retain the executable. Pass `--cli PATH` to use a separate matching CLI build.
+
+## Compile the complete tokenizer and parser
+
+The opt-in structured emitter uses the postorder syntax tree to generate
+native C++ records, overloads and scoped statements. It targets trusted
+source libraries. It relies on C++ for type checking and does not run the
+core binder or evaluator. Use the default mode for checked core programs.
+
+Run from the repo root in a C++17 developer shell. The bundle contains
+the rebuilt compiler, the independent parser, its generated source and
+the runtime header. The script uses the .exe suffix on all platforms.
+
+```sh
+python experiments/plato-core/check.py --bundle .temp/parser
+./.temp/parser/parser.exe experiments/plato-parser/parser.library.plato
+./.temp/parser/rebuilt.exe experiments/plato-core/examples/search.plato
+```
+
+Place [boot.hpp](structured/runtime/boot.hpp) beside the generated file or
+add its directory to the C++ include path. Include the generated file in a
+caller and use `p_ScanSource`, `p_ParseSource` or `p_ParseFormula` with
+the original UTF-8 bytes in a `std::string`. The [comparison test](integration/parser-check.cpp)
+checks tokens, nodes, diagnostic messages and byte ranges against the
+same Plato sources compiled with the existing CPU writer.
+
+The [standalone parser](structured/runner/main.cpp) takes a file path.
+Add `--formula` before the path to parse an expression. It prints JSON
+with `tokens`, `nodes` and `problems`. It exits with 0 for success, 1 for
+syntax problems and 2 for usage or I/O errors.
+
+The existing CLI builds a seed compiler. The seed emits the parser from
+the [source list](check.py) with `--structured`. The rebuilt compiler
+uses that generated parser in both modes. A [tree adapter](structured/bridge/tree.hpp)
+passes the parsed data to the same Plato emitters without parsing twice.
+The check requires byte-identical C++ when rebuilding the parser from
+the same inputs. It then compiles and runs the original [parser laws](../plato-parser/parser.laws.plato)
+with the rebuilt compiler and compares both parsers on the shipping
+standard library. Building the emitter itself still requires the existing CLI.
+
+Input files are joined in argument order with one newline between files.
+Records must precede their uses. Method prototypes precede all bodies.
+Receiver calls and field reads use free functions. String literals are
+emitted as UTF-16 code units. Nonempty array literals infer a shared
+element type. Empty literals default to string arrays. Unary expression
+lambdas support local predicates such as the argument to Any.
+The runtime implements integer `Between` and move-only list updates. The
+[UTF-8 validator](../../stdlib/foundation/utf8.library.plato) and
+[ASCII classifiers](../../stdlib/foundation/ascii.library.plato) compile
+from their original sources. Unsupported syntax can fail during emission
+or native compilation. The structured mode does not enforce the default
+mode's ownership and overload rules.
+
+## Default file compiler
+
+For other files, redirect standard output to a C++ file. Functions are named
+`CoreFn0`, `CoreFn1` and so on in declaration order. Supply your own C++ entry
+point. On a compilation error the host prints the first diagnostic to standard
+error with a zero-based half-open byte range, emits no code and exits with
+status 1. Usage and file errors return 2.
+
+## Module boundaries
+
+The binder, evaluator and emitter can each run with `stdlib/foundation`,
+[ir](ir/core.plato) and their own tests. Only the adapter reads syntax nodes.
+The evaluator and emitter have no dependency on each other.
+
+| Folder | Input and result | Responsibility |
+|---|---|---|
+| [adapter](adapter/adapter.library.plato) | `SyntaxTree` to `Result<CoreInput, SyntaxProblem>` | Translate the [parser's](../plato-parser/README.md) postorder nodes and preserve token locations. |
+| [bind](bind/binding.library.plato) | Named source and validated product definitions to `Result<CoreProgram, CoreDiagnostic>` | Collect signatures before resolving calls. Check references and [infer expression types](bind/typing.library.plato). |
+| [eval](eval/evaluation.library.plato) | Validated program, entry, argument and call depth to an integer or error | Evaluate the selected branch and report missing entries or exhausted depth. |
+| [cpp](cpp/core-cpp.library.plato) | Validated program to C++ source | Emit prototypes and local lambdas. Derive names from numeric IDs. |
+
+For example, exercise just the binder with this command.
+
+```sh
+dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation experiments/plato-core/ir experiments/plato-core/bind experiments/plato-core/bind/tests --laws --filter=Law_CoreBind --differential
+```
+
+## Supported source
+
+Write one or more library blocks with explicit parameter and result types.
+They share a function namespace. Calls select
+an overload by name and ordered parameter types. Use signed decimal
+32-bit literals, Boolean literals, grouping, direct calls, `+`, `-`, `*`,
+`<`, `<=`, `>`, `>=` and `condition ? yes : no`. Unary minus applies to decimal literals.
+Use `==` and `!=` on two integers, Booleans, characters or strings of the
+same type. Boolean expressions support `!`, `&&` and `||`. The latter two
+skip their right operand when the left determines the result.
+Only the selected branch runs. Both arms must have the same type.
+
+| Source type | Operations and representation |
+|---|---|
+| `Integer`, `Boolean` | Signed 32-bit arithmetic, comparisons and branch selection. |
+| Named product | Declare before the library. Fields must have distinct names and use `Integer`, `Boolean` or earlier products. Construct positionally and read fields by name. Distinct declarations have distinct types even with identical layouts. |
+| Closed sum | Declare after the products. Cases carry zero or more named `Integer`, `Boolean` or `Character` fields. Construct with a qualified name such as `Lookup.Found(5, true)` or `Lookup.Missing`. |
+| `Array<Integer>`, `Array<Character>` or `Array<Product>` | Use homogeneous literals, `.Count` and zero-based indexing. The empty literal has integer elements. An invalid read returns a bounds error in the evaluator and throws `std::out_of_range` in C++. |
+| `Character` | One UTF-16 unit. `ToInteger` reads its unsigned value. `ToCharacter` retains the low 16 bits. |
+| `String` | UTF-8 source literals decode to UTF-16. `.Count` and `.At(i)` use code units. `.Substring(start, count)` clips the requested interval at both ends. `FromCharacters` builds text from a character array. |
+
+The compiler resolves a receiver call such as `s.At(i)` as `At(s, i)`.
+For a unary function, `code.IsAsciiDigit` can omit parentheses.
+Stored fields and collection properties take priority over this shorthand.
+Declarations take precedence over built-ins. Text escapes cover double quote,
+backslash, newline, carriage return, tab and NUL.
+
+Each `match` expression needs one arm per case. Bind the fields positionally.
+The binder checks the result types and orders arms by the declaration's case
+tags. Both backends execute only the selected arm. A payload read can evaluate
+the pure subject again. Store an expensive subject in a local first.
+
+A function can use a single type variable, for example
+`ChooseValue(first: Boolean, a: $T, b: $T): $T => first ? a : b;`.
+The [binder](bind/inference.library.plato) infers it from the arguments.
+Every occurrence must agree. Concrete matches take priority. The body
+can copy and select values of this opaque type or forward them to another
+generic function. The C++ writer emits a function template with explicit
+type arguments at call sites. Use a concrete wrapper for evaluation.
+An `Array<$T>` parameter binds the same variable to the element type.
+Use `Count` and indexing on these arrays. An `Array<$T>` result requires
+an array parameter of that type. The evaluator carries the field count
+with each record array so indexing preserves the record even for a
+single-field product.
+
+The bootstrap CLI still has a [receiver limitation](../../tracker/issues/compiler-530.md)
+on a bare variable in the first parameter position.
+
+The [C++ writer](cpp/core-cpp.library.plato) uses tagged products with
+positional slots, `std::vector<std::int32_t>` and `std::u16string`. The
+evaluator's scalar entry points accept and return integers and Booleans.
+Functions inside a program can exchange aggregates. The [layout calculator](bind/layouts.library.plato)
+assigns scalar offsets in declaration order and rejects widths outside signed
+32-bit range. The evaluator stores consecutive records in a flat array. Generated
+C++ uses a vector of tagged records. Generic type declarations, constraints,
+generic array literal construction and mutable collection elements remain
+outside the subset.
+
+The adapter builds [named declarations](bind/source.plato) and a separate
+span table keyed by declaration and node position for diagnostics.
+A diagnostic at node `-1` applies to the declaration. The binder uses
+case-sensitive linear lookup for small programs.
+It returns the first problem, including in unreachable nodes.
+
+Use the `cpu64i32` profile for matching signed 32-bit arithmetic. Boolean
+function boundaries use C++ `bool`. The evaluator represents false and true
+as 0 and 1. A function body can be an expression or a block ending in a
+final return. A guard of the form `if (condition) return value;` can
+exit the function early, including from inside a loop. The condition
+must be Boolean. Only a taken guard evaluates its return expression.
+General conditional statements and `else` branches remain unsupported.
+Declare locals with `var` at function scope and reassign them
+without changing type. A local `List<Integer>` or `Buffer<Integer>` has one
+owner. Assign each `Add` (list only) or `Set` result back to that owner.
+Use `Count`, `At` or indexing to read it. `Freeze()` consumes the builder
+and returns an integer array. Keep the freeze outside loops. Only the
+frozen array can cross function boundaries. Native C++ updates the vector
+in place. The reference evaluator copies on each update, so building a
+list by repeated appends takes quadratic time there.
+
+Parameters are read-only. Braced `while` loops may
+nest. The evaluator limits loop back edges per invocation through
+`CoreEvaluateLimited`. The native program has no loop limit.
+
+Function IDs follow declaration order. Child expressions precede parents in
+each function's local table. Paired loop markers surround their body and
+stores update local slots in program order. Both consumers recompute shared
+expressions on demand. The evaluator counts the entry against
+the call budget. Native code uses the host stack without that budget. Use
+small trusted examples, since neither execution path limits total work or
+expression nesting.

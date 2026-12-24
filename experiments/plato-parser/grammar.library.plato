@@ -1,0 +1,158 @@
+// Predictive productions in reading order. @ names expand rules, # names
+// match token classes, and a capitalized action emits a completed node.
+library SyntaxGrammar
+{
+    BindingPower(op: String): Integer
+    {
+        if (op == "=") return 1;
+        if (op == "?") return 2;
+        if (op == "||") return 3;
+        if (op == "&&") return 4;
+        if (op == "|") return 5;
+        if (op == "^") return 6;
+        if (op == "&") return 7;
+        if (op == "==" || op == "!=") return 8;
+        if (op == "<" || op == ">" || op == "<=" || op == ">=") return 9;
+        if (op == "+" || op == "-") return 10;
+        if (op == "*" || op == "/" || op == "%") return 11;
+        if (op == "." || op == "(" || op == "[") return 13;
+        return 0;
+    }
+
+    // Look ahead without committing nodes for a possible parameter list.
+    StartsLambda(ts: Array<SyntaxToken>, pos: Integer): Boolean
+    {
+        if (ts.At(pos).Kind == "name")
+            return ts.At(pos + 1).Text == "=>";
+        if (ts.At(pos).Text != "(")
+            return false;
+        var i = pos + 1;
+        if (ts.At(i).Text != ")")
+        {
+            if (ts.At(i).Kind != "name") return false;
+            i = i + 1;
+            while (ts.At(i).Text == ",")
+            {
+                if (ts.At(i + 1).Kind != "name") return false;
+                i = i + 2;
+            }
+        }
+        return ts.At(i).Text == ")" && ts.At(i + 1).Text == "=>";
+    }
+
+    OperandRules(ts: Array<SyntaxToken>, pos: Integer): Array<String>
+    {
+        var t = ts.At(pos);
+        var x = t.Text;
+        if (ts.StartsLambda(pos))
+            return ["@binders", "=>", "@lambdaBody", "Lambda"];
+        if (x == "-" || x == "!" || x == "~")
+            return [x, "@unary", "Prefix"];
+        if (x == "(") return ["(", "@expr", "@moreArgs", ")", "Group"];
+        if (x == "[") return ["[", "@items", "]", "Array"];
+        if (x == "new") return ["new", "@type", "(", "@args", ")", "New"];
+        if (x == "match") return ["match", "(", "@expr", ")", "{", "@arm", "@arms", "}", "Match"];
+        if (x == "true" || x == "false" || t.Kind == "number" || t.Kind == "quoted")
+            return ["#literal", "Literal"];
+        return ["#name", "Name"];
+    }
+
+    TailRules(x: String, minimum: Integer): Array<String>
+    {
+        if (x.BindingPower < minimum) return [""];
+        if (x == ".") return [".", "#name", "Member", "@tail"];
+        if (x == "(") return ["(", "@args", ")", "Call", "@tail"];
+        if (x == "[") return ["[", "@expr", "]", "Index", "@tail"];
+        if (x == "?") return ["?", "@expr", ":", "@expr", "Conditional"];
+        if (x == "=") return ["=", "@expr", "Assign"];
+        return [x, "@right", "Binary", "@tail"];
+    }
+
+    IsDeclarationStart(x: String): Boolean
+        => x == "library" || x == "type" || x == "primitive" || x == "unique"
+            || x == "interface" || x == "concept";
+
+    DeclarationRules(r: String, x: String): Array<String>
+    {
+        if (r == "@file") return ["@decl", "@file"];
+        if (r == "@decl")
+        {
+            if (x == "library") return ["library", "#name", "{", "@members", "}", "Library"];
+            if (x == "concept" || x == "interface")
+                return [x, "#name", "@generic", "@where", "@inherits", "{", "@members", "}", "Concept"];
+            if (x == "unique") return ["unique", "@product"];
+            return ["@product"];
+        }
+        if (r == "@product" && (x == "type" || x == "primitive"))
+            return [x, "#name", "@generic", "@where", "@implements", "@sealed", "@shape", "Type"];
+        if (r == "@generic") return x == "<" ? ["<", "@names", ">"] : [""];
+        if (r == "@names") return ["#name", "@moreNames"];
+        if (r == "@moreNames") return x == "," ? [",", "@names"] : [""];
+        if (r == "@inherits") return x == "inherits" ? ["inherits", "@types"] : [""];
+        if (r == "@implements") return x == "implements" ? ["implements", "@types"] : [""];
+        if (r == "@sealed") return x == "sealed" ? ["sealed", "by", "@names"] : [""];
+        if (r == "@where") return x == "where" ? ["where", "@bound"] : [""];
+        if (r == "@bound") return ["@simple", ":", "@type", "@moreBounds"];
+        if (r == "@moreBounds") return x == "," ? [",", "@bound"] : [""];
+        if (r == "@shape") return x == "=" ? ["=", "@case", ";"] : ["{", "@fields", "}"];
+        if (r == "@case") return ["#name", "@payload", "Case", "@moreCases"];
+        if (r == "@payload") return x == "(" ? ["(", "@params", ")"] : [""];
+        if (r == "@moreCases") return x == "|" ? ["|", "@case"] : [""];
+        if (r == "@fields") return x == "}" ? [""] : ["@param", ";", "@fields"];
+        if (r == "@members") return x == "}" ? [""] : ["@method", "@members"];
+        if (r == "@method") return ["#name", "(", "@params", ")", ":", "@type", "@where", "@body", "Method"];
+        if (r == "@params") return x == ")" ? [""] : ["@param", "@moreParams"];
+        if (r == "@param") return ["#name", ":", "@type", "Parameter"];
+        if (r == "@moreParams") return x == "," ? [",", "@param", "@moreParams"] : [""];
+        if (r == "@type") return ["@base", "@arguments", "@ranks", "TypeRef"];
+        if (r == "@simple") return x == "$" ? ["$", "#name"] : ["#name"];
+        if (r == "@base") return x == "(" ? ["(", "@types", ")"] : ["@simple"];
+        if (r == "@arguments") return x == "<" ? ["<", "@types", ">"] : [""];
+        if (r == "@types") return ["@type", "@moreTypes"];
+        if (r == "@moreTypes") return x == "," ? [",", "@types"] : [""];
+        if (r == "@ranks") return x == "[" ? ["[", "]", "@ranks"] : [""];
+        return ["#unexpected"];
+    }
+
+    StatementRules(x: String): Array<String>
+    {
+        if (x == "{") return ["@block"];
+        if (x == "if") return ["if", "(", "@expr", ")", "@stmt", "@else", "If"];
+        if (x == "while") return ["while", "(", "@expr", ")", "@stmt", "While"];
+        if (x == "return") return ["return", "@optionalExpr", ";", "Return"];
+        if (x == "var") return ["var", "#name", "=", "@expr", ";", "Local"];
+        if (x == ";") return [";"];
+        return ["@expr", ";", "Statement"];
+    }
+
+    ExpandSyntax(f: SyntaxFrame, ts: Array<SyntaxToken>, pos: Integer): Array<String>
+    {
+        var r = f.Rule;
+        var x = ts.At(pos).Text;
+        if (r == "@file" && ts.At(pos).Kind == "end") return [""];
+        if (r == "@body")
+        {
+            if (x == ";") return [";"];
+            return x == "=>" ? ["=>", "@expr", ";"] : ["@block"];
+        }
+        if (r == "@block") return ["{", "@statements", "}", "Block"];
+        if (r == "@statements") return x == "}" ? [""] : ["@stmt", "@statements"];
+        if (r == "@stmt") return x.StatementRules;
+        if (r == "@else") return x == "else" ? ["else", "@stmt"] : [""];
+        if (r == "@optionalExpr") return x == ";" ? [""] : ["@expr"];
+        if (r == "@expr" || r == "@unary" || r == "@right") return ["@operand", "@tail"];
+        if (r == "@operand") return ts.OperandRules(pos);
+        if (r == "@tail") return x.TailRules(f.Minimum);
+        if (r == "@args") return x == ")" ? [""] : ["@expr", "@moreArgs"];
+        if (r == "@items") return x == "]" ? [""] : ["@expr", "@moreItems"];
+        if (r == "@moreItems") return x == "," ? [",", "@items"] : [""];
+        if (r == "@moreArgs") return x == "," ? [",", "@expr", "@moreArgs"] : [""];
+        if (r == "@lambdaBody") return x == "{" ? ["@block"] : ["@expr"];
+        if (r == "@binders") return x == "(" ? ["(", "@bindings", ")"] : ["#name"];
+        if (r == "@bindings") return x == ")" ? [""] : ["@names"];
+        if (r == "@arm") return ["#name", "@pattern", "=>", "@expr", ";", "Arm"];
+        if (r == "@pattern") return x == "(" ? ["(", "@bindings", ")"] : [""];
+        if (r == "@arms") return x == "}" ? [""] : ["@arm", "@arms"];
+        return DeclarationRules(r, x);
+    }
+}

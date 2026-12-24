@@ -15,13 +15,11 @@ vocabulary useful without requiring authors to write an imperative loop for each
 
 ## Implementation and boundaries
 
-[TirFusion](../../writers/Plato.CSharpWriter/Optimization/TirFusion.cs) traverses children first,
+[TirFusion](../../src/Plato.Optimizer/TirFusion.cs) traverses children first,
 then applies bounded local rewrites. `RangeToMapRange` exposes an index producer;
 `TakeToMapRange` exposes a prefix of a suitable source. `ComposeMaps` combines maps, and
 `FuseMapIntoConsumer` embeds a map into supported `Reduce`, `All`, `Any` or `FlatMap` callbacks.
 `FusionContext` constructs the typed calls and fresh parameters those rules need.
-A resolved callee is rewritten only when `TirCombinatorMatch` finds it on `Intrinsics`,
-`Primitives`, or `Collections`. A call with no callee is still recognized by name and shape.
 
 Composition checks callback shape and parameter usage. A nontrivial expression cannot be
 substituted where it would be evaluated repeatedly or captured unsafely. Rejected compositions
@@ -41,8 +39,7 @@ Enable `--fuse`, usually with `--inline` when helpers hide chains and `--loops` 
 dynamic loop is wanted. Fusion alone may leave a runtime `MapRange` and its result allocation.
 It is not synonymous with loop lowering.
 
-[CombinatorIdentityTests](../../tests/PlatoTests/Optimization/CombinatorIdentityTests.cs)
-checks that a user-library `Map` is left as a call. [CombinatorFusionTests](../../tests/PlatoTests/Optimization/CombinatorFusionTests.cs) checks
+[CombinatorFusionTests](../../tests/PlatoTests/Optimization/CombinatorFusionTests.cs) checks
 generated loop/array shapes for normalized ranges and map chains, including a reused mapped
 value and the flag-off case; [LiteralUnrollingTests](../../tests/PlatoTests/Optimization/LiteralUnrollingTests.cs)
 covers its literal helper. The asserted disappearance of intermediate arrays or combinator calls

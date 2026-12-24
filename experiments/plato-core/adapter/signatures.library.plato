@@ -1,0 +1,91 @@
+library CoreSignatures
+{
+    CoreReadType(ts: Array<SyntaxToken>, i: Integer, products: Array<CoreProduct>, sums: Array<CoreSum>): CoreType
+    {
+        var name = ts.At(i).Text;
+        if (name == "$") return CoreType.CoreGeneric;
+        if (name == "String") return CoreType.CoreString;
+        if (name == "Character") return CoreType.CoreCharacter;
+        var array = name == "Array";
+        if (array)
+        {
+            if (ts.At(i + 1).Text != "<") return CoreType.CoreAbsent;
+            name = ts.At(i + 2).Text;
+            if (name == "$")
+                return ts.At(i + 4).Text == ">" ? CoreType.CoreGenericArray : CoreType.CoreAbsent;
+            if (ts.At(i + 3).Text != ">") return CoreType.CoreAbsent;
+            if (name == "Integer") return CoreType.CoreIntegers;
+            if (name == "Character") return CoreType.CoreCharacters;
+        }
+        var j = 0;
+        while (j < products.Count)
+        {
+            if (products.At(j).Name == name)
+                return array ? CoreType.CoreRecords(j) : CoreType.CoreRecord(j);
+            j = j + 1;
+        }
+        if (array) return CoreType.CoreAbsent;
+        j = 0;
+        while (j < sums.Count)
+        {
+            if (sums.At(j).Name == name) return CoreType.CoreSumType(j);
+            j = j + 1;
+        }
+        return CoreScalarKind(name);
+    }
+
+    // The parser stores '$' and the variable name as distinct tokens.
+    CoreTypeTokenCount(token: SyntaxToken, kind: CoreType): Integer
+        => token.Text == "Array" ? (kind == CoreType.CoreGenericArray ? 5 : 4)
+            : (kind == CoreType.CoreGeneric ? 2 : 1);
+
+    CoreVariableMarker(start: Integer, kind: CoreType): Integer
+        => kind == CoreType.CoreGenericArray ? start + 2 : (kind == CoreType.CoreGeneric ? start : -1);
+
+    CoreVariableConflict(marker: SyntaxToken, name: SyntaxToken): SyntaxProblem
+        => SyntaxProblem("one type variable per function", name.Text, marker.Start, name.End);
+
+    // ParseSource has already checked punctuation.
+    CoreReadHeader(tree: SyntaxTree, method: Integer, products: Array<CoreProduct>, sums: Array<CoreSum>): Result<CoreHeader, SyntaxProblem>
+    {
+        var ts = tree.Tokens;
+        var parameters = new List<CoreParameter>();
+        // Erase the spelling only after checking that all occurrences agree.
+        var variable = "";
+        var cursor = tree.Nodes.At(method).Anchor + 2;
+        while (ts.At(cursor).Text != ")")
+        {
+            var name = ts.At(cursor);
+            var token = ts.At(cursor + 2);
+            var kind = CoreReadType(ts, cursor + 2, products, sums);
+            if (kind == CoreType.CoreAbsent)
+                return Result.Err(SyntaxProblem("supported parameter type", token.Text, token.Start, token.End));
+            var marker = CoreVariableMarker(cursor + 2, kind);
+            if (marker >= 0)
+            {
+                var label = ts.At(marker + 1);
+                if (variable != "" && label.Text != variable)
+                    return Result.Err(CoreVariableConflict(ts.At(marker), label));
+                variable = label.Text;
+            }
+            parameters = parameters.Add(CoreParameter(name.Text, kind));
+            cursor = cursor + 2 + CoreTypeTokenCount(token, kind);
+            var sep = ts.At(cursor);
+            if (sep.Text == ",")
+                cursor = cursor + 1;
+            else if (sep.Text != ")")
+                return Result.Err(SyntaxProblem("comma or end of parameters", sep.Text, sep.Start, sep.End));
+        }
+        var result = ts.At(cursor + 2);
+        var resultType = CoreReadType(ts, cursor + 2, products, sums);
+        if (resultType == CoreType.CoreAbsent)
+            return Result.Err(SyntaxProblem("supported return type", result.Text, result.Start, result.End));
+        var resultMarker = CoreVariableMarker(cursor + 2, resultType);
+        if (resultMarker >= 0 && variable != "" && ts.At(resultMarker + 1).Text != variable)
+            return Result.Err(CoreVariableConflict(ts.At(resultMarker), ts.At(resultMarker + 1)));
+        var body = ts.At(cursor + 2 + CoreTypeTokenCount(result, resultType));
+        if (body.Text != "=>" && body.Text != "{")
+            return Result.Err(SyntaxProblem("=> or block", body.Text, body.Start, body.End));
+        return Result.Ok(CoreHeader(parameters.Freeze(), resultType));
+    }
+}

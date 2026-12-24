@@ -1,0 +1,26 @@
+// Direct children in source order. Syntax nodes are stored in postorder.
+library BootChildren
+{
+    BootChildrenOf(tree: SyntaxTree, index: Integer): Array<Integer>
+    {
+        var first = tree.Nodes.At(index).First;
+        var n = 0;
+        var i = index - 1;
+        while (i >= first)
+        {
+            n = n + 1;
+            i = tree.Nodes.At(i).First - 1;
+        }
+        var ids = new Buffer<Integer>(n);
+        i = index - 1;
+        while (n > 0)
+        {
+            n = n - 1;
+            ids = ids.Set(n, i);
+            i = tree.Nodes.At(i).First - 1;
+        }
+        return ids.Freeze();
+    }
+
+    BootName(name: String): String => CoreCppJoin(["p_", name]);
+}

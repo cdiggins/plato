@@ -1,0 +1,140 @@
+library CoreSourceLaws
+{
+    Law_CoreSourceEarlyReturn(): Boolean
+    {
+        var text = "library F { Run(): Integer { var i = 0; while (i < 4) { if (i == 2) return i + 40; i = i + 1; } return [0][4]; } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 1).ValueOr(-1) == 42;
+        };
+    }
+
+    Law_CoreSourceGuard(): Boolean
+    {
+        var text = "library F { Run(): Integer => (!false && (true || [1][2] == 1) && 3 >= 3 && 2 < 3) ? 42 : 0; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 1).ValueOr(-1) == 42;
+        };
+    }
+
+    Law_CoreSourceGenericArray(): Boolean
+    {
+        var text = "type P { X: Integer; Y: Integer; } library F { Run(): Integer => Last(Keep([P(1, 2), P(3, 42)])).Y; Last(xs: Array<$T>): $T => xs[xs.Count - 1]; Keep(xs: Array<$T>): Array<$T> => xs; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 3).ValueOr(-1) == 42;
+        };
+    }
+
+    Law_CoreSourceBuilders(): Boolean
+    {
+        var text = "library F { Run(): Integer { var xs = new List<Integer>(); var i = 0; while (i <= 4) { xs = xs.Add(i * i); i = i + 1; } var ys = new Buffer<Integer>(2); ys = ys.Set(0, xs.At(3)); ys = ys.Set(1, xs.Count); var frozen = ys.Freeze(); return frozen[0] + frozen[1]; } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 1).ValueOr(-1) == 14;
+        };
+    }
+
+    Law_CoreSourceGeneric(): Boolean
+    {
+        var text = "library F { Run(): Integer => Pick(true, Copy([1,2]), Copy([3]))[1]; Pick(b: Boolean, x: $A, y: $A): $A => b ? x : y; Copy(x: $T): $T => x; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 3).ValueOr(-1) == 2;
+        };
+    }
+
+    Law_CoreSourceSum(): Boolean
+    {
+        var text = "type Choice = Some(Value: Integer) | None; library F { Run(n: Integer): Integer => Read(n <= 0 ? Choice.None : Choice.Some(n)); Read(x: Choice): Integer => match (x) { None => -1; Some(y) => y + 1; }; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == -1
+                && CoreEvaluate(program, CoreFunctionId(0), 6, 2).ValueOr(0) == 7;
+        };
+    }
+
+    Law_CoreSourceText(): Boolean
+    {
+        var text = "library F { Run(): Integer => FromCharacters([65.ToCharacter, 66.ToCharacter, 67.ToCharacter]).Substring(-1, 3).At(1).ToInteger; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 1).ValueOr(-1) == 66;
+        };
+    }
+
+    Law_CoreSourceNestedProducts(): Boolean
+    {
+        var text = "type P { X: Integer; Y: Integer; } type S { A: P; B: P; } library F { Run(): Integer => Read([S(P(1,2), P(3,4)), S(P(5,6), P(7,8))]); Read(xs: Array<S>): Integer => xs[1].B.X + xs.Count; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(-1) == 9;
+        };
+    }
+
+    Law_CoreSourceProducts(): Boolean
+    {
+        var text = "type Pair { A: Integer; B: Boolean; } library F { Run(): Integer => Use(Pair(42, true)); Use(p: Pair): Integer => p.B ? p.A : 0; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == 42;
+        };
+    }
+
+    Law_CoreSourceArrays(): Boolean
+    {
+        var text = "library F { Run(): Integer => Sum([2,3,5]); Sum(xs: Array<Integer>): Integer { var n = 0; var i = 0; while (i <= xs.Count - 1) { n = n + xs[i]; i = i + 1; } return n; } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == 10;
+        };
+    }
+
+    Law_CoreSourceOverloads(): Boolean
+    {
+        var text = "library F { Run(b: Boolean, x: Integer): Integer => Pick(b, Pick(x, 2)); Pick(a: Integer, b: Integer): Integer => a - b; Pick(b: Boolean, x: Integer): Integer => b ? x : 0; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluateArgs(program, CoreFunctionId(0), [1, 9], 2).ValueOr(-1) == 7
+                && CoreEvaluateArgs(program, CoreFunctionId(0), [0, 9], 2).ValueOr(-1) == 0;
+        };
+    }
+
+    Law_CoreSourceNestedLoops(): Boolean
+    {
+        var text = "library F { Area(x: Integer, y: Integer): Integer { var i = 1; var j = 0; var n = 0; while (i <= x) { j = 1; while (j <= y) { n = n + 1; j = j + 1; } i = i + 1; } return n; } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluateArgs(program, CoreFunctionId(0), [3, 7], 1).ValueOr(-1) == 21
+                && CoreEvaluateArgs(program, CoreFunctionId(0), [0, 7], 1).ValueOr(-1) == 0;
+        };
+    }
+
+    Law_CoreSourceRecursive(): Boolean
+    {
+        var text = "library F { Run(): Integer => Product(10); Product(n: Integer): Integer => n <= 1 ? 1 : n * Product(n - 1); }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 11).ValueOr(0) == 3628800;
+        };
+    }
+
+    Law_CoreSourceTyped(): Boolean
+    {
+        var text = "library F { Run(): Integer => Choose(1 <= 2); Choose(b: Boolean): Integer => b ? 2 + 3 * 4 : -1; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(problem) => false;
+            Ok(program) => CoreEvaluate(program, CoreFunctionId(0), 0, 2).ValueOr(0) == 14
+                && CoreEvaluate(program, CoreFunctionId(1), 0, 1).ValueOr(0) == -1;
+        };
+    }
+
+    Law_CoreSourceRejectsBadCall(): Boolean
+    {
+        var text = "library F { Run(): Integer => Id(true); Id(n: Integer): Integer => n; }";
+        var problem = CoreCompile(text.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0));
+        return problem.Start == 30 && problem.End == 32 && problem.Found == "Id"
+            && problem.Expected == "argument matching the parameter type";
+    }
+}

@@ -87,3 +87,7 @@ Supervisor-owned, not in a fence: this plan, `tools/optimizer-docs/**`, `docs/op
 | | C2 | none (left uncommitted) | 1298 | pass | Fusion, loop lowering, identity, matcher, literal unroll, flat-map, exact output, and multi-consumer tests: 87 passed. |
 
 Outcome: the code and the tests named above pass. Nothing is committed. Greenhouse source-map refresh was not run.
+
+## Integration, 2026-12-24
+
+Main had rebuilt the optimizer (`src/Plato.Optimizer`, a pass registry, a fact table) after this plan was carried out. Only the identity rule was ported, as `TirIntrinsicIdentity.MayBeArrayOperation`: without it, `CombinatorIdentityTests` failed two of three on main. Not ported: the shape matcher (main's lowerer now recognizes more operations than it does), the per-phase unresolved-node check, the immutable `TirLoweredLoop`, and the materializer change, which stays open as [compiler-626](../tracker/issues/compiler-626.md). The original code is in commit cd8cfad2.

@@ -1,0 +1,103 @@
+library CorePayloadLaws
+{
+    // Store a record, replace it through a call, then read its flag and number.
+    Law_CoreEvalRecordCall(): Boolean
+    {
+        var record = CoreType.CoreRecord(0);
+        var update = CoreFunction([record], record, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreField(CoreExprId(0), 0),
+            CoreExpr.CoreInt(1),
+            CoreExpr.CoreAdd(CoreExprId(1), CoreExprId(2)),
+            CoreExpr.CoreBool(true),
+            CoreExpr.CorePack(0, [CoreExprId(3), CoreExprId(4)])
+        ], CoreExprId(5));
+        var caller = CoreFunction([CoreType.CoreInteger], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreBool(false),
+            CoreExpr.CorePack(0, [CoreExprId(0), CoreExprId(1)]),
+            CoreExpr.CoreStore(3, CoreExprId(2)),
+            CoreExpr.CoreLocal(3),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(4)]),
+            CoreExpr.CoreStore(3, CoreExprId(5)),
+            CoreExpr.CoreLocal(3),
+            CoreExpr.CoreField(CoreExprId(7), 1),
+            CoreExpr.CoreField(CoreExprId(7), 0),
+            CoreExpr.CoreChoose(CoreExprId(8), CoreExprId(9), CoreExprId(0))
+        ], CoreExprId(10));
+        return CoreEvaluate(CoreProgram([update, caller]), CoreFunctionId(1), 41, 2).ValueOr(0) == 42;
+    }
+
+    // The true arm reads the array. The false arm never evaluates that read.
+    CoreEvalArrayProgram(): CoreProgram
+    {
+        var read = CoreFunction([CoreType.CoreIntegers, CoreType.CoreInteger, CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreArg(2),
+            CoreExpr.CoreAt(CoreExprId(0), CoreExprId(1)),
+            CoreExpr.CoreCount(CoreExprId(0)),
+            CoreExpr.CoreChoose(CoreExprId(2), CoreExprId(3), CoreExprId(4))
+        ], CoreExprId(5));
+        var caller = CoreFunction([CoreType.CoreInteger, CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreInt(10),
+            CoreExpr.CoreInt(20),
+            CoreExpr.CoreArrayOf([CoreExprId(0), CoreExprId(1)]),
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(2), CoreExprId(3), CoreExprId(4)])
+        ], CoreExprId(5));
+        return CoreProgram([read, caller]);
+    }
+
+    Law_CoreEvalArrayRead(): Boolean
+    {
+        var program = CoreEvalArrayProgram();
+        var caller = CoreFunctionId(1);
+        return CoreEvaluateArgs(program, caller, [0, 1], 2).ValueOr(0) == 10
+            && CoreEvaluateArgs(program, caller, [1, 1], 2).ValueOr(0) == 20
+            && CoreEvaluateArgs(program, caller, [2, 0], 2).ValueOr(0) == 2;
+    }
+
+    Law_CoreEvalArrayBounds(): Boolean
+    {
+        var program = CoreEvalArrayProgram();
+        var caller = CoreFunctionId(1);
+        var fallback = CoreEvalError.CoreExpectedValue(caller);
+        return CoreEvaluateArgs(program, caller, [-1, 1], 2).ErrorOr(fallback) == CoreEvalError.CoreBounds(CoreFunctionId(0), -1)
+            && CoreEvaluateArgs(program, caller, [2, 1], 2).ErrorOr(fallback) == CoreEvalError.CoreBounds(CoreFunctionId(0), 2);
+    }
+
+    // Embedded zero and both halves of a surrogate pair each count as one unit.
+    CoreEvalTextProgram(): CoreProgram
+    {
+        var choose = CoreFunction([CoreType.CoreBoolean], CoreType.CoreString, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreText([0, 55357, 56832]),
+            CoreExpr.CoreText([0].Take(0)),
+            CoreExpr.CoreChoose(CoreExprId(0), CoreExprId(1), CoreExprId(2))
+        ], CoreExprId(3));
+        var count = CoreFunction([CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(0)]),
+            CoreExpr.CoreCount(CoreExprId(1))
+        ], CoreExprId(2));
+        return CoreProgram([choose, count]);
+    }
+
+    Law_CoreEvalTextUnits(): Boolean
+    {
+        var program = CoreEvalTextProgram();
+        return CoreEvaluate(program, CoreFunctionId(1), 1, 2).ValueOr(-1) == 3
+            && CoreEvaluate(program, CoreFunctionId(1), 0, 2).ValueOr(-1) == 0;
+    }
+
+    Law_CoreEvalScalarBoundary(): Boolean
+    {
+        var entry = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        var error = CoreEvalError.CoreExpectedScalar(entry);
+        return CoreEvaluateArgs(CoreEvalArrayProgram(), entry, [10, 0, 1], 1).ErrorOr(fallback) == error
+            && CoreEvaluateLimited(CoreEvalTextProgram(), entry, [1], 1, 0).ErrorOr(fallback) == error;
+    }
+}

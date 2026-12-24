@@ -1,0 +1,65 @@
+library BootExpressionLaws
+{
+    // Supply fragments for the statement nodes in these cases so only
+    // expression emission determines success or failure.
+    BootFormula(text: String): String
+    {
+        var tree = text.ToBytes.ParseFormula;
+        if (tree.Problems.Count > 0) return "parse error";
+        var parts = new Buffer<String>(tree.Nodes.Count);
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            var kind = tree.Nodes.At(i).Kind;
+            if (kind == "TypeRef")
+                parts = parts.Set(i, "p_List<p_Item>");
+            else if (kind == "Return" || kind == "Block")
+                parts = parts.Set(i, "{ return true; }");
+            else
+            {
+                var expression = BootExpression(tree, i, BootChildrenOf(tree, i), parts);
+                var result = expression.ValueOr("");
+                if (result == "") return "unsupported";
+                parts = parts.Set(i, result);
+            }
+            i = i + 1;
+        }
+        return parts.At(i - 1);
+    }
+
+    Law_CoreBootReceiver(): Boolean
+        => BootFormula("xs.At(i + 1).Kind") == "p_Kind(p_At(p_xs, p_AddInt(p_i, 1)))"
+            && BootFormula("xs.Slice(lo, hi).ToText()") == "p_ToText(p_Slice(p_xs, p_lo, p_hi))"
+            && BootFormula("F(xs[i], G())") == "p_F(p_At(p_xs, p_i), p_G())";
+
+    Law_CoreBootCondition(): Boolean
+        => BootFormula("!ok || i >= n ? -1 : n - i")
+            == "(((!p_ok) || (p_i >= p_n)) ? p_SubInt(0, 1) : p_SubInt(p_n, p_i))"
+            && BootFormula("a && (b != false)") == "(p_a && ((p_b != false)))";
+
+    Law_CoreBootCollections(): Boolean
+        => BootFormula("[x, y]") == "p_ArrayOf(p_x, p_y)"
+            && BootFormula("[239, 187, 191]") == "p_ArrayOf(239, 187, 191)"
+            && BootFormula("[1]") == "p_ArrayOf(1)"
+            && BootFormula("[]") == "p_Array<p_String>{}"
+            && BootFormula("new List<Item>()") == "p_List<p_Item>()"
+            && BootFormula("xs = xs.Add(x)") == "(p_xs = p_Add(p_xs, p_x))";
+
+    Law_CoreBootLambda(): Boolean
+        => BootFormula("xs.Any(x => x.Kind == key)")
+            == "p_Any(p_xs, [=](const auto& p_x) { return (p_Kind(p_x) == p_key); })"
+            && BootFormula("Any(xs, (n) => n < limit)")
+            == "p_Any(p_xs, [=](const auto& p_n) { return (p_n < p_limit); })";
+
+    Law_CoreBootLambdaLimits(): Boolean
+        => BootFormula("(x, y) => x") == "unsupported"
+            && BootFormula("() => true") == "unsupported"
+            && BootFormula("x => { return true; }") == "unsupported";
+
+    Law_CoreBootUnsupported(): Boolean
+        => BootFormula("x / y") == "unsupported"
+            && BootFormula("~x") == "unsupported"
+            && BootFormula("F()()") == "unsupported"
+            && BootFormula("(x, y)") == "unsupported"
+            && BootFormula("new List<Item>(n)") == "unsupported";
+}

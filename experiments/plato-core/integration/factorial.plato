@@ -1,0 +1,40 @@
+// Named input replaces only the parser. Main precedes its callee to test forward binding.
+library CoreExample
+{
+    CoreFactorialSource(): CoreSource
+    {
+        var parameters = [CoreParameter("n", CoreType.CoreInteger)];
+        var main = CoreDeclaration("Main", parameters.Take(0), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(10),
+            CoreTerm.TermCall("Factorial", [0])
+        ], 1);
+        var factorial = CoreDeclaration("Factorial", parameters, CoreType.CoreInteger, [
+            CoreTerm.TermName("n"),
+            CoreTerm.TermLiteral(1),
+            CoreTerm.TermSubtract(0, 1),
+            CoreTerm.TermCall("Factorial", [2]),
+            CoreTerm.TermMultiply(0, 3),
+            CoreTerm.TermLessEqual(0, 1),
+            CoreTerm.TermChoose(5, 1, 4)
+        ], 6);
+        return CoreSource([main, factorial]);
+    }
+
+    CoreReference(n: Integer): Integer
+        => n <= 1 ? 1 : n * CoreReference(n - 1);
+
+    Law_CorePipelineFactorial(): Boolean
+        => match (CoreBind(CoreFactorialSource())) {
+            Err(problem) => false;
+            Ok(program) => CoreReference(10) == 3628800
+                && CoreEvaluate(program, CoreFunctionId(0), 0, 11).ValueOr(0) == CoreReference(10)
+                && CoreEvaluate(program, CoreFunctionId(1), 0, 1).ValueOr(0) == CoreReference(0)
+                && CoreEvaluate(program, CoreFunctionId(1), 5, 5).ValueOr(0) == CoreReference(5);
+        };
+
+    CoreFactorialCpp(): String
+        => match (CoreBind(CoreFactorialSource())) {
+            Err(problem) => "";
+            Ok(program) => CoreEmitCpp(program);
+        };
+}

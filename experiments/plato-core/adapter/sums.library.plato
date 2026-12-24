@@ -1,0 +1,68 @@
+library CoreSumDeclarations
+{
+    CorePayloadKind(name: String): CoreType
+    {
+        if (name == "Integer") return CoreType.CoreInteger;
+        if (name == "Boolean") return CoreType.CoreBoolean;
+        if (name == "Character") return CoreType.CoreCharacter;
+        return CoreType.CoreAbsent;
+    }
+
+    // The parser checked punctuation. Each payload field must occupy name : type.
+    CoreReadSums(ts: Array<SyntaxToken>, start: Integer, limit: Integer): Result<Array<CoreSum>, SyntaxProblem>
+    {
+        var sums = new List<CoreSum>();
+        var names = SmallSet(["Integer", "Boolean", "Character", "String", "Array"]);
+        var i = start;
+        while (i < limit)
+        {
+            var keyword = ts.At(i);
+            if (i + 2 >= limit || keyword.Text != "type" || ts.At(i + 2).Text != "=")
+                return Result.Err(SyntaxProblem("non-generic sum declaration", keyword.Text, keyword.Start, keyword.End));
+            var name = ts.At(i + 1);
+            if (names.Contains(name.Text))
+                return Result.Err(SyntaxProblem("unique sum name", name.Text, name.Start, name.End));
+            names = names.Add(name.Text);
+            i = i + 3;
+            var cases = new List<CoreProduct>();
+            var seen = SmallSet([""].Take(0));
+            while (i < limit && ts.At(i).Text != ";")
+            {
+                var tag = ts.At(i);
+                if (seen.Contains(tag.Text))
+                    return Result.Err(SyntaxProblem("distinct case name", tag.Text, tag.Start, tag.End));
+                seen = seen.Add(tag.Text);
+                i = i + 1;
+                var fields = new List<CoreParameter>();
+                if (ts.At(i).Text == "(")
+                {
+                    i = i + 1;
+                    var used = SmallSet([""].Take(0));
+                    while (ts.At(i).Text != ")")
+                    {
+                        var field = ts.At(i);
+                        if (used.Contains(field.Text))
+                            return Result.Err(SyntaxProblem("distinct case field", field.Text, field.Start, field.End));
+                        used = used.Add(field.Text);
+                        var token = ts.At(i + 2);
+                        var kind = CorePayloadKind(token.Text);
+                        if (kind == CoreType.CoreAbsent)
+                            return Result.Err(SyntaxProblem("scalar case field", token.Text, token.Start, token.End));
+                        fields = fields.Add(CoreParameter(field.Text, kind));
+                        i = i + 3;
+                        var separator = ts.At(i);
+                        if (separator.Text != "," && separator.Text != ")")
+                            return Result.Err(SyntaxProblem("end of scalar type", separator.Text, separator.Start, separator.End));
+                        if (separator.Text == ",") i = i + 1;
+                    }
+                    i = i + 1;
+                }
+                cases = cases.Add(CoreProduct(tag.Text, fields.Freeze()));
+                if (ts.At(i).Text == "|") i = i + 1;
+            }
+            sums = sums.Add(CoreSum(name.Text, cases.Freeze()));
+            i = i + 1;
+        }
+        return Result.Ok(sums.Freeze());
+    }
+}

@@ -1,0 +1,20 @@
+type Lookup = Found(Value: Integer, Active: Boolean) | Missing;
+
+library Lookups
+{
+    Fetch(n: Integer): Lookup => n <= 0 ? Lookup.Missing : Lookup.Found(n, true);
+
+    Resolve(x: Lookup, fallback: Integer): Integer
+        => match (x) {
+            Missing => fallback;
+            Found(value, active) => active ? value : 0;
+        };
+
+    Answer(): Integer => Resolve(Fetch(42), -1);
+
+    Safe(x: Lookup, xs: Array<Integer>): Integer
+        => match (x) {
+            Found(value, active) => xs[value];
+            Missing => -1;
+        };
+}

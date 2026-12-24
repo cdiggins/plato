@@ -200,14 +200,9 @@ namespace Ara3D.Geometry.Compiler.Checking
                     break;
                 }
 
-                // match (wave-2): the subject's type is already fixed by its declaration; every arm
-                // body must share one result type (Plato has no join beyond interface unification).
-                // The tag test and field projections are synthesized by the elaborator, so no
-                // constraint is generated for them here. Binder references synthesize their (case
-                // field) type through the ordinary VariableRefSymbol path.
                 case MatchExpression me:
                 {
-                    Synthesize(me.Scrutinee);
+                    BindMatchPayloads(me, Synthesize(me.Scrutinee));
                     var result = Vars.Fresh("Match");
                     foreach (var arm in me.Arms)
                         if (arm.Body != null)
@@ -276,6 +271,25 @@ namespace Ara3D.Geometry.Compiler.Checking
 
             System.ExprTypes[e] = r;
             return r;
+        }
+
+        // A case field refers to the sum's declaration parameters. When the subject is
+        // a call, its type is still a solver variable. Tie each binder to the same type
+        // arguments as the subject before resolving overloads inside the arms.
+        private void BindMatchPayloads(MatchExpression match, TypeExpression subject)
+        {
+            var sum = match.SumType;
+            if (sum == null || !sum.IsSum || sum.TypeParameters.Count == 0)
+                return;
+
+            var args = sum.TypeParameters.Select(_ => Vars.Fresh("G")).ToArray();
+            System.Equate(subject, new TypeExpression(sum, args), match);
+            var payload = new TypeSubstitution(sum.TypeParameters
+                .Select((p, i) => (p.Name, Type: args[i]))
+                .ToDictionary(p => p.Name, p => p.Type));
+            foreach (var arm in match.Arms)
+                foreach (var binder in arm.Binders)
+                    _localVarTypes[binder] = payload.Apply(binder.Type);
         }
 
         private TypeExpression SynthesizeCall(FunctionCall fc)

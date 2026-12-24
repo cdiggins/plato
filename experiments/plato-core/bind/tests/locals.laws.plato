@@ -1,0 +1,71 @@
+library CoreLocalLaws
+{
+    CoreLocalTest(nodes: Array<CoreTerm>, root: Integer): CoreSource
+        => CoreSource([CoreDeclaration("local", [CoreParameter("n", CoreType.CoreInteger)], CoreType.CoreInteger, nodes, root)]);
+
+    Law_CoreBindNestedLoops(): Boolean
+    {
+        var source = CoreLocalTest([
+            CoreTerm.TermLiteral(0),
+            CoreTerm.TermLet("i", 0),
+            CoreTerm.TermName("i"),
+            CoreTerm.TermName("n"),
+            CoreTerm.TermLessEqual(2, 3),
+            CoreTerm.TermWhile(4, 10),
+            CoreTerm.TermWhile(4, 9),
+            CoreTerm.TermAdd(2, 3),
+            CoreTerm.TermSet("i", 7),
+            CoreTerm.TermEnd(6),
+            CoreTerm.TermEnd(5),
+            CoreTerm.TermName("i")
+        ], 11);
+        return match (CoreBind(source)) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreStore(1, CoreExprId(0))
+                && program.Functions[0].Nodes[2] == CoreExpr.CoreLocal(1)
+                && program.Functions[0].Nodes[5] == CoreExpr.CoreWhile(CoreExprId(4), 10)
+                && program.Functions[0].Nodes[8] == CoreExpr.CoreStore(1, CoreExprId(7))
+                && program.Functions[0].Nodes[9] == CoreExpr.CoreEnd(6);
+        };
+    }
+
+    Law_CoreBindLocalNames(): Boolean
+    {
+        var zero = CoreTerm.TermLiteral(0);
+        var store = CoreTerm.TermLet("x", 0);
+        return CoreBindRejects(CoreLocalTest([zero, store, store], 0), 0, 2, CoreProblem.DuplicateVariable)
+            && CoreBindRejects(CoreLocalTest([zero, CoreTerm.TermLet("n", 0)], 0), 0, 1, CoreProblem.DuplicateVariable)
+            && CoreBindRejects(CoreLocalTest([zero, CoreTerm.TermSet("n", 0)], 0), 0, 1, CoreProblem.UnknownLocal)
+            && CoreBindRejects(CoreLocalTest([zero, CoreTerm.TermSet("x", 0), store], 0), 0, 1, CoreProblem.UnknownLocal);
+    }
+
+    Law_CoreBindAssignments(): Boolean
+    {
+        var zero = CoreTerm.TermLiteral(0);
+        var store = CoreTerm.TermLet("x", 0);
+        var wrong = [zero, store, CoreTerm.TermBoolean(true), CoreTerm.TermSet("x", 2)];
+        return CoreBindRejects(CoreLocalTest(wrong, 0), 0, 3, CoreProblem.WrongAssignmentType)
+            && CoreBindRejects(CoreLocalTest([zero, store], 1), 0, 1, CoreProblem.InvalidRoot)
+            && CoreBindRejects(CoreLocalTest([zero, store, CoreTerm.TermAdd(1, 0)], 0), 0, 2, CoreProblem.InvalidChild);
+    }
+
+    Law_CoreBindLoopMarkers(): Boolean
+    {
+        var condition = CoreTerm.TermBoolean(false);
+        var crossed = [condition, CoreTerm.TermWhile(0, 3), CoreTerm.TermWhile(0, 4), CoreTerm.TermEnd(1), CoreTerm.TermEnd(2)];
+        var wrong = [CoreTerm.TermLiteral(0), CoreTerm.TermWhile(0, 2), CoreTerm.TermEnd(1)];
+        return CoreBindRejects(CoreLocalTest(crossed, 0), 0, 2, CoreProblem.InvalidLoop)
+            && CoreBindRejects(CoreLocalTest(wrong, 0), 0, 1, CoreProblem.WrongOperandType)
+            && CoreBindRejects(CoreLocalTest([condition, CoreTerm.TermWhile(0, 2)], 0), 0, 1, CoreProblem.InvalidLoop)
+            && CoreBindRejects(CoreLocalTest([condition, CoreTerm.TermEnd(0)], 0), 0, 1, CoreProblem.InvalidLoop);
+    }
+
+    Law_CoreBindLoopVisibility(): Boolean
+    {
+        var inner = [CoreTerm.TermBoolean(false), CoreTerm.TermWhile(0, 3), CoreTerm.TermLiteral(0), CoreTerm.TermEnd(1)];
+        var local = [CoreTerm.TermBoolean(false), CoreTerm.TermWhile(0, 3), CoreTerm.TermLet("flag", 0), CoreTerm.TermEnd(1)];
+        return CoreBindRejects(CoreLocalTest(inner, 2), 0, 2, CoreProblem.InvalidRoot)
+            && CoreBindRejects(CoreLocalTest(inner.Append(CoreTerm.TermAdd(2, 2)), 4), 0, 4, CoreProblem.InvalidChild)
+            && CoreBindRejects(CoreLocalTest(local, 0), 0, 2, CoreProblem.InvalidLoop);
+    }
+}

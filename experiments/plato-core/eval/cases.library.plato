@@ -1,0 +1,21 @@
+library CoreCaseValues
+{
+    // The binder has ordered the arms by tag. Evaluating an arm by its ID
+    // keeps payload reads and calls in all other arms dormant.
+    CoreEvalArm(frame: CoreFrame, locals: Buffer<CoreValue>, items: Array<Integer>, bodies: Array<CoreExprId>): Result<CoreValue, CoreEvalError>
+    {
+        if (items.Count == 0) return Result.Err(CoreEvalError.CoreInvalidCase(frame.Entry));
+        var tag = items.At(0);
+        if (tag < 0 || tag >= bodies.Count) return Result.Err(CoreEvalError.CoreInvalidCase(frame.Entry));
+        return CoreEvalAt(frame, locals, bodies.At(tag));
+    }
+
+    CoreReadCaseField(items: Array<Integer>, tag: Integer, position: Integer, entry: CoreFunctionId): Result<CoreValue, CoreEvalError>
+    {
+        if (items.Count == 0 || items.At(0) != tag)
+            return Result.Err(CoreEvalError.CoreInvalidCase(entry));
+        if (position < 0 || position >= items.Count - 1)
+            return Result.Err(CoreEvalError.CoreBounds(entry, position));
+        return Result.Ok(CoreValue.CoreScalar(items.At(position + 1)));
+    }
+}

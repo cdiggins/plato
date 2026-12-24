@@ -5,7 +5,7 @@ using Ara3D.Geometry.AST;
 using Ara3D.Geometry.Compiler.Analysis;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
-using Ara3D.Geometry.CSharpWriter;
+using Ara3D.Geometry.CppWriter.Policies;
 using Ara3D.Utils;
 
 namespace Ara3D.Geometry.CppWriter;
@@ -78,6 +78,14 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             WriteStartBlock();
             WriteFunctorStructs();
             WriteStatementContents(body);
+            WriteEndBlock();
+        }
+        else if (SwitchChainOf(body) is { } chain)
+        {
+            WriteLine();
+            WriteStartBlock();
+            WriteFunctorStructs();
+            WriteSwitchReturn(chain);
             WriteEndBlock();
         }
         else if (_functors.Count > 0)
@@ -281,6 +289,10 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 WriteEndBlock();
                 return;
 
+            case TirReturn r when SwitchChainOf(r.Value) is { } chain:
+                WriteSwitchReturn(chain);
+                return;
+
             case TirReturn r:
                 Write("return ");
                 WriteReturnValue(r.Value);
@@ -333,6 +345,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             if (!first)
                 Write(", ");
             first = false;
+            if (StripCoerce(a) is TirLambda lam)
+                _argumentLambdas.Add(lam);
             WriteNode(a);
         }
     }
@@ -484,6 +498,30 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             WriteNode(inner);
     }
 
+    /// <summary>The chain of case predicates <paramref name="value"/> spells when the sum layout dispatches by switch; else null.</summary>
+    private SumSwitchChain SwitchChainOf(TirNode value)
+        => value == null || _w.Sums.SwitchOn == null ? null
+            : SumSwitchChain.TryRead(value, _w.SumCasesOf, n => CppWriter.PlatoTypeName(n.Type), StripCoerce);
+
+    /// <summary>Returns the arm of <paramref name="chain"/> that matches the value's tag.</summary>
+    private void WriteSwitchReturn(SumSwitchChain chain)
+    {
+        Write("switch (");
+        WriteNode(chain.Subject);
+        WriteLine($"{_w.Sums.SwitchOn})");
+        WriteStartBlock();
+        foreach (var arm in chain.Arms)
+        {
+            Write($"case {chain.TypeName}::{arm.Case.TagConstName}: return ");
+            WriteReturnValue(arm.Value);
+            WriteLine(";");
+        }
+        Write("default: return ");
+        WriteReturnValue(chain.Default);
+        WriteLine(";");
+        WriteEndBlock();
+    }
+
     /// <summary>Writes a returned value, converted to the signature's return type.</summary>
     private void WriteReturnValue(TirNode value)
     {
@@ -594,6 +632,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 var type = UsesCpuLambdas
                     ? (let.Value is TirLambda ? null : _w.CppTypeNameOrNull(let.Value?.Type ?? let.Type)) ?? "auto"
                     : _w.CppTypeName(let.Value?.Type ?? let.Type);
+                if (type != "auto")
+                    type = BorrowedLocalType(type, let.Def, let.Value);
                 Write($"{type} {CppWriter.EscapeName(let.Def?.Name ?? "?")} = ");
                 WriteNode(let.Value);
                 return;
@@ -624,9 +664,9 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 Write("(");
                 WriteNode(cond.Condition);
                 Write(" ? ");
-                WriteNode(cond.IfTrue);
+                WriteConditionalBranch(cond, cond.IfTrue, cond.IfFalse);
                 Write(" : ");
-                WriteNode(cond.IfFalse);
+                WriteConditionalBranch(cond, cond.IfFalse, cond.IfTrue);
                 Write(")");
                 return;
 
@@ -696,6 +736,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
 
             // Marker nodes the shared literal/component unrollers produce; rendered the way the C# writer does.
             case TirBooleanChain bc:
+                // The chain is one operand: without the outer parentheses a ! or == around it binds to its first term (TKT-1203).
+                Write("(");
                 for (var bi = 0; bi < bc.Terms.Count; bi++)
                 {
                     if (bi > 0)
@@ -704,6 +746,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                     WriteNode(bc.Terms[bi]);
                     Write(")");
                 }
+                Write(")");
                 return;
 
             case TirComponentAccess ca when ca.CastTo == null:
@@ -734,13 +777,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             case LiteralTypesEnum.String:
             {
                 var raw = lit.Value?.ToString() ?? "";
-                var esc = CppWriter.EscapeCppStringPublic(raw);
-                if (UsesCpuLambdas)
-                {
-                    Write($"String(\"{esc}\")");
-                    return;
-                }
-                Write($"make_string_n(\"{esc}\", {raw.Length})");
+                Write(_w.Policies.Strings.Literal(raw, UsesCpuLambdas ? System.Text.Encoding.UTF8.GetByteCount(raw) : raw.Length));
                 return;
             }
             default:
@@ -785,7 +822,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             case "int": Write("0"); return;
             case "bool": Write("false"); return;
             case "char": Write("'\\0'"); return;
-            case "String": Write("make_string_n(\"\", 0)"); return;
+            case "String": Write(_w.Policies.Strings.Literal("", 0)); return;
             case "float2": Write("make_float2(0.0f, 0.0f)"); return;
             case "float3": Write("make_float3(0.0f, 0.0f, 0.0f)"); return;
             case "float4": Write("make_float4(0.0f, 0.0f, 0.0f, 0.0f)"); return;
@@ -793,6 +830,31 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 Write($"{type}{{}}");
                 return;
         }
+    }
+
+    /// <summary>The elaborator's case test (no callee, as C#'s TagTest reads it) is a tag comparison, never a call: a user
+    /// function may have the case predicate's name and signature and answer differently (TKT-1204).</summary>
+    private bool TryWriteCaseTest(TirCall call, TirNode receiver)
+    {
+        if (!UsesCpuLambdas || call.Callee != null || call.EmissionKind != EmissionKind.Property || call.Args.Count != 1)
+            return false;
+        var sum = receiver.Type?.Def;
+        var tested = sum != null && sum.IsSum ? sum.Cases.FirstOrDefault(c => c.PredicateName == call.Name) : null;
+        var typeName = tested != null ? _w.CppTypeNameOrNull(receiver.Type) : null;
+        if (typeName == null)
+            return false;
+        Write("(");
+        if (receiver is TirLiteral || receiver is TirConditional || receiver is TirAssign)
+        {
+            Write("(");
+            WriteNode(call.Args[0]);
+            Write(")");
+        }
+        else
+            WriteNode(call.Args[0]);
+        Write(_w.Sums.CaseTest(typeName, tested));
+        Write(")");
+        return true;
     }
 
     private void WriteCall(TirCall call)
@@ -811,6 +873,9 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         }
 
         var receiver = StripCoerce(args[0]);
+
+        if (TryWriteCaseTest(call, receiver))
+            return;
 
         // Field access stays a field read; X/Y/Z/W map to .x/.y/.z/.w on native vectors.
         if (args.Count == 1
@@ -840,6 +905,15 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         // tag keeps overloads distinct (UnitX(float2) vs UnitX(float3)) under free functions.
         if (receiver is TirTypeRef ttr && ttr.Type != null)
         {
+            var sum = ttr.TypeDef;
+            if (UsesCpuLambdas && sum != null && sum.IsSum && sum.TypeParameters.Count > 0
+                && sum.Cases.Any(c => c.Name == name))
+            {
+                Write($"{_w.CppTypeName(call.Type)}::make_{name}(");
+                WriteArgs(args.Skip(1).ToList());
+                Write(")");
+                return;
+            }
             var tagType = _w.CppTypeNameOrNull(ttr.Type);
             if (tagType == null)
                 throw new CppUnsupportedException($"static call on unrepresentable type '{ttr.TypeDef?.Name}'");
@@ -851,14 +925,17 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                     Types = args.Select((a, i) => i == 0 ? tagType : _w.CppTypeNameOrNull(a.Type)).ToList(),
                 });
             }
-            Write($"{_w.FunctionName(name)}(");
-            Write(_w.DefaultValueExpr(tagType));
-            foreach (var arg in args.Skip(1))
+            WriteInRegion(call, () =>
             {
-                Write(", ");
-                WriteNode(arg);
-            }
-            Write(")");
+                Write($"{_w.FunctionName(name)}(");
+                Write(_w.DefaultValueExpr(tagType));
+                foreach (var arg in args.Skip(1))
+                {
+                    Write(", ");
+                    WriteNode(arg);
+                }
+                Write(")");
+            });
             return;
         }
 
@@ -883,11 +960,27 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             return;
         }
 
+        // Generated locals, lambda returns and function returns are values. A
+        // readonly array read therefore stays borrowed only through an immediate
+        // borrowed call argument; value contexts still copy before the region ends.
+        if (BorrowReads && name == "At"
+            && args.Count == 2 && _w.CppTypeNameOrNull(args[0].Type)?.StartsWith("Array<") == true)
+        {
+            RecordCall(name, args);
+            Write("plato::array_at_readonly(");
+            WriteArgs(args);
+            Write(")");
+            return;
+        }
+
         // Everything else: a free-function call.
         RecordCall(name, args);
-        Write($"{_w.FunctionName(name)}{ExplicitTemplateArguments(call)}(");
-        WriteArgs(args);
-        Write(")");
+        WriteInRegion(call, () =>
+        {
+            Write($"{_w.FunctionName(name)}{ExplicitTemplateArguments(call)}(");
+            WriteArgs(args);
+            Write(")");
+        });
     }
 
     /// <summary>

@@ -1,0 +1,55 @@
+library CorePredicateEvaluationLaws
+{
+    CoreEvaluatePredicate(op: CorePredicate, left: CoreExpr, right: CoreExpr): Integer
+    {
+        var fn = CoreFunction([CoreType.CoreBoolean].Take(0), CoreType.CoreBoolean, [
+            left, right, CoreExpr.CoreTest(op, CoreExprId(0), CoreExprId(1))
+        ], CoreExprId(2));
+        return CoreEvaluate(CoreProgram([fn]), CoreFunctionId(0), 0, 1).ValueOr(-1);
+    }
+
+    Law_CoreEvalPredicates(): Boolean
+    {
+        var a = CoreExpr.CoreInt(-1);
+        var b = CoreExpr.CoreInt(2147483647);
+        return CoreEvaluatePredicate(CorePredicate.CoreBefore, a, b) == 1
+            && CoreEvaluatePredicate(CorePredicate.CoreAfter, a, b) == 0
+            && CoreEvaluatePredicate(CorePredicate.CoreAtLeast, b, b) == 1
+            && CoreEvaluatePredicate(CorePredicate.CoreEqual, a, b) == 0
+            && CoreEvaluatePredicate(CorePredicate.CoreUnequal, CoreExpr.CoreBool(false), CoreExpr.CoreBool(true)) == 1
+            && CoreEvaluatePredicate(CorePredicate.CoreEqual, CoreExpr.CoreChar(65535), CoreExpr.CoreChar(65535)) == 1;
+    }
+
+    Law_CoreEvalTextEquality(): Boolean
+    {
+        var text = CoreExpr.CoreText([55357, 0, 56832]);
+        return CoreEvaluatePredicate(CorePredicate.CoreEqual, text, CoreExpr.CoreText([55357, 0, 56832])) == 1
+            && CoreEvaluatePredicate(CorePredicate.CoreUnequal, text, CoreExpr.CoreText([55357, 0, 56833])) == 1
+            && CoreEvaluatePredicate(CorePredicate.CoreEqual, text, CoreExpr.CoreText([55357, 0])) == 0;
+    }
+
+    CoreEvalGuard(op: CorePredicate, left: Integer): Result<Integer, CoreEvalError>
+    {
+        var fn = CoreFunction([CoreType.CoreBoolean], CoreType.CoreBoolean, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreText([65]),
+            CoreExpr.CoreInt(1),
+            CoreExpr.CoreAt(CoreExprId(1), CoreExprId(2)),
+            CoreExpr.CoreChar(65),
+            CoreExpr.CoreTest(CorePredicate.CoreEqual, CoreExprId(3), CoreExprId(4)),
+            CoreExpr.CoreTest(op, CoreExprId(0), CoreExprId(5)),
+            CoreExpr.CoreNot(CoreExprId(6))
+        ], CoreExprId(7));
+        return CoreEvaluate(CoreProgram([fn]), CoreFunctionId(0), left, 1);
+    }
+
+    Law_CoreEvalShortCircuit(): Boolean
+    {
+        var bounds = CoreEvalError.CoreBounds(CoreFunctionId(0), 1);
+        var fallback = CoreEvalError.CoreExpectedValue(CoreFunctionId(0));
+        return CoreEvalGuard(CorePredicate.CoreAnd, 0).ValueOr(-1) == 1
+            && CoreEvalGuard(CorePredicate.CoreOr, 1).ValueOr(-1) == 0
+            && CoreEvalGuard(CorePredicate.CoreAnd, 1).ErrorOr(fallback) == bounds
+            && CoreEvalGuard(CorePredicate.CoreOr, 0).ErrorOr(fallback) == bounds;
+    }
+}

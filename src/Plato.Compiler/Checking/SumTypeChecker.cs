@@ -89,7 +89,11 @@ namespace Ara3D.Geometry.Compiler.Checking
                 return;
             }
 
-            var caseByName = sum.Cases.ToDictionary(c => c.Name);
+            // CHK305 already reports duplicates. ResolveMatch binds against the first declaration.
+            var caseByName = new Dictionary<string, SumCaseDef>();
+            foreach (var c in sum.Cases)
+                caseByName.TryAdd(c.Name, c);
+
             var armCounts = new Dictionary<string, int>();
 
             foreach (var arm in m.Arms)
@@ -97,7 +101,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 if (!caseByName.TryGetValue(arm.CaseName, out var caseDef))
                 {
                     // CHK301: an arm names a case the sum type lacks.
-                    var cases = string.Join(", ", sum.Cases.Select(c => c.Name));
+                    var cases = string.Join(", ", caseByName.Keys);
                     Error("CHK301",
                         $"unknown case '{arm.CaseName}' in match on sum type '{sum.Name}' (cases: {cases})", m);
                     continue;
@@ -122,7 +126,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                         $"duplicate match arm for case '{kv.Key}' of sum type '{sum.Name}'", m);
 
             // CHK300: every case must appear; report the missing ones (declaration order).
-            var missing = sum.Cases.Where(c => !armCounts.ContainsKey(c.Name)).Select(c => c.Name).ToList();
+            var missing = caseByName.Keys.Where(name => !armCounts.ContainsKey(name)).ToList();
             if (missing.Count > 0)
             {
                 var names = string.Join(", ", missing.Select(n => $"'{n}'"));

@@ -1,0 +1,8 @@
+// Indices point into the original postorder syntax table.
+type CorePattern
+{
+    Outer: Integer;
+    Subject: Integer;
+    CaseName: String;
+    Bindings: Array<String>;
+}

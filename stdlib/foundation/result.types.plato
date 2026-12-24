@@ -1,0 +1,2 @@
+// A successful value or a typed diagnostic. Match both cases to preserve failure details.
+type Result<T, E> = Ok(Value: T) | Err(Error: E);

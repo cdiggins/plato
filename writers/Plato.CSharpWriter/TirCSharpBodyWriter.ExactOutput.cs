@@ -40,33 +40,39 @@ public partial class TirCSharpBodyWriter
         WriteLine($"var {n} = {count};");
         WriteLine($"var {size} = (long){n} * {width};");
         WriteLine($"IReadOnlyList<{elem}> {loop.TempName};");
-        WriteLine($"if ({source} is {input}[] && {size} <= System.Array.MaxLength)");
+        // A Heap source is an array already; any other is tested for one.
+        var sourceStorage = StorageOf(loop.Sources[0]);
+        WriteLine(sourceStorage != ArrayStorage.List
+            ? $"if ({size} <= System.Array.MaxLength)"
+            : $"if ({source} is {input}[] && {size} <= System.Array.MaxLength)");
         WriteStartBlock();
         WriteLine($"var {array} = new {elem}[(int){size}];");
         WriteLine($"var {offset} = 0;");
-        WriteItems($"{array}[{offset}++] = {part}[{j}];");
+        WriteItems($"{array}[{offset}++] = {ListAt(part, j)};");
         WriteLine($"{loop.TempName} = {array};");
         WriteEndBlock();
         WriteLine("else");
         WriteStartBlock();
         WriteLine($"var {list} = new System.Collections.Generic.List<{elem}>();");
-        WriteItems($"{list}.Add({part}[{j}]);");
+        WriteItems($"{list}.Add({ListAt(part, j)});");
         WriteLine($"{loop.TempName} = {list};");
         WriteEndBlock();
         return true;
 
-        void WriteItems(string append)
+        void WriteItems(string append) => WriteHoistedGuard(loop, n, () => WriteLoop(append));
+
+        void WriteLoop(string append)
         {
             WriteLine($"for (var {i} = 0; {i} < {n}; {i}++)");
             WriteStartBlock();
-            WriteLine($"var {_loopParamNames[lambda.Parameters[0]]} = {source}[{i}];");
+            WriteLine($"var {_loopParamNames[lambda.Parameters[0]]} = {(sourceStorage != ArrayStorage.List || IsInterfaceList(loop.Sources[0]) ? ListAt(source, i, sourceStorage) : $"{source}[{i}]")};");
             // Retain the literal's complete eager evaluation and conversion context.
             Write($"IReadOnlyList<{elem}> {part} = ");
             _lambdaDepth++;
             WriteNode(lambda.Body);
             _lambdaDepth--;
             WriteLine(";");
-            WriteLine($"for (var {j} = 0; {j} < {part}.Count; {j}++)");
+            WriteLine($"for (var {j} = 0; {j} < {ListCount(part)}; {j}++)");
             WriteStartBlock();
             WriteLine(append);
             WriteEndBlock();

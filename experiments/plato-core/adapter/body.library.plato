@@ -1,0 +1,163 @@
+library CoreBodies
+{
+    // Empty statements have no syntax node. Check the tokens on both sides
+    // of the branch as well as its children to exclude an empty then or else.
+    CoreGuardReturn(tree: SyntaxTree, i: Integer): Integer
+    {
+        var ns = tree.Nodes;
+        var guard = ns.At(i);
+        var branch = ns.At(i - 1);
+        var condition = branch.First - 1;
+        if (condition < guard.First || ns.At(condition).First != guard.First) return -1;
+        if (branch.End != guard.End || tree.Tokens.At(branch.Anchor - 1).Text != ")") return -1;
+        var index = branch.Kind == "Block" ? i - 2 : i - 1;
+        if (index <= branch.First) return -1;
+        var result = ns.At(index);
+        if (result.Kind != "Return" || result.First != branch.First) return -1;
+        return index;
+    }
+
+    // Positive entries mark the loop whose body starts after a condition.
+    // A negative entry passes a guard's return value through its wrappers.
+    CoreControlOwners(tree: SyntaxTree, begin: Integer, end: Integer): Result<Array<Integer>, SyntaxProblem>
+    {
+        var ns = tree.Nodes;
+        var owners = new Buffer<Integer>(end - begin);
+        var i = begin;
+        while (i < end)
+        {
+            var node = ns.At(i);
+            if (node.Kind == "While")
+            {
+                var body = ns.At(i - 1);
+                if (body.Kind != "Block")
+                    return Result.Err(SyntaxProblem("braced loop body", body.Kind, body.Start, body.End));
+                owners = owners.Set(body.First - 1 - begin, i);
+            }
+            if (node.Kind == "If")
+            {
+                var index = CoreGuardReturn(tree, i);
+                if (index < 0)
+                    return Result.Err(SyntaxProblem("single return value without else", "if", node.Start, node.End));
+                owners = owners.Set(index - begin, -1);
+                if (index == i - 2) owners = owners.Set(i - 1 - begin, -1);
+            }
+            i = i + 1;
+        }
+        return Result.Ok(owners.Freeze());
+    }
+
+    // The root expression is either the arrow body or the final return value.
+    CoreAdaptBody(tree: SyntaxTree, body: Integer): Result<CoreBody, SyntaxProblem>
+        => CoreScopedBody(tree, body, SmallSet([""].Take(0)));
+
+    CoreScopedBody(tree: SyntaxTree, body: Integer, qualifiers: SmallSet<String>): Result<CoreBody, SyntaxProblem>
+    {
+        var ns = tree.Nodes;
+        var ts = tree.Tokens;
+        var begin = ns.At(body).First;
+        var end = body + 1;
+        if (ns.At(body).Kind == "Block")
+        {
+            var block = ns.At(body);
+            if (body == begin || ns.At(body - 1).Kind != "Return" || ns.At(body - 1).First == body - 1)
+                return Result.Err(SyntaxProblem("final return value", "block", block.Start, block.End));
+            end = body - 1;
+        }
+        var control = CoreControlOwners(tree, begin, end);
+        var problem = control.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected != "") return Result.Err(problem);
+        var owners = control.ValueOr([0].Take(0));
+        var patterns = CorePatternsAt(tree, begin, end);
+        var visible = qualifiers;
+        var ids = new Buffer<Integer>(end - begin);
+        var terms = new List<CoreTerm>();
+        var spans = new List<CoreSpan>();
+        var i = begin;
+        while (i < end)
+        {
+            var node = ns.At(i);
+            var token = ts.At(node.Anchor);
+            // Each child's First points just past its preceding sibling.
+            var a = i - 1;
+            var b = a < node.First ? -1 : ns.At(a).First - 1;
+            var c = b < node.First ? -1 : ns.At(b).First - 1;
+            var last = a < node.First ? -1 : ids.At(a - begin);
+            var owner = owners.At(i - begin);
+            if (owner < 0)
+                ids = ids.Set(i - begin, last);
+            else if (node.Kind == "Group")
+            {
+                if (b >= node.First)
+                    return Result.Err(SyntaxProblem("single expression", "tuple", node.Start, node.End));
+                ids = ids.Set(i - begin, last);
+            }
+            else if (node.Kind == "Block" && ns.At(i + 1).Kind == "While")
+                ids = ids.Set(i - begin, -1);
+            else if (node.Kind == "While")
+            {
+                var start = ids.At(i - begin);
+                var condition = ids.At(b - begin);
+                terms = terms.Set(start, CoreTerm.TermWhile(condition, terms.Count));
+                terms = terms.Add(CoreTerm.TermEnd(start));
+                spans = spans.Add(token.CoreTokenSpan);
+            }
+            else if (node.Kind == "Local" || node.Kind == "Statement")
+            {
+                var name = node.Kind == "Local" ? ts.At(node.Anchor + 1) : token;
+                if (node.Kind == "Statement" && ns.At(a).Kind != "Assign")
+                    return Result.Err(SyntaxProblem("assignment", ns.At(a).Kind, node.Start, node.End));
+                terms = terms.Add(node.Kind == "Local" ? CoreTerm.TermLet(name.Text, last) : CoreTerm.TermSet(name.Text, last));
+                spans = spans.Add(name.CoreTokenSpan);
+                if (node.Kind == "Local") visible = visible.Remove(name.Text);
+            }
+            else if (node.Kind == "Assign")
+            {
+                if (ns.At(i + 1).Kind != "Statement" || b != node.First || ns.At(b).Kind != "Name"
+                    || ns.At(b).Anchor + 1 != node.Anchor)
+                    return Result.Err(SyntaxProblem("simple assignment statement", "assignment", node.Start, node.End));
+                ids = ids.Set(i - begin, last);
+            }
+            else if (node.Kind == "Arm" || CoreConsumedByParent(tree, i))
+                ids = ids.Set(i - begin, -1);
+            else if (node.Kind == "Name")
+            {
+                var reference = CorePatternName(patterns, i, begin, token.Text, ids);
+                // -2 identifies a type qualifier. Parameters, locals and arm
+                // bindings with the same spelling still act as receivers.
+                if (ts.At(node.Anchor + 1).Text == "." && visible.Contains(token.Text)
+                    && reference == CoreTerm.TermName(token.Text))
+                    ids = ids.Set(i - begin, -2);
+                else
+                {
+                    ids = ids.Set(i - begin, terms.Count);
+                    terms = terms.Add(reference);
+                    spans = spans.Add(token.CoreTokenSpan);
+                }
+            }
+            else
+            {
+                var previous = b < node.First ? -1 : ids.At(b - begin);
+                var first = c < node.First ? -1 : ids.At(c - begin);
+                var term = node.Kind == "Match" ? CoreReadMatch(tree, i, begin, patterns, ids)
+                    : (node.Kind == "Call" || node.Kind == "Array" ? CoreReadInputs(tree, i, ids, begin)
+                        : CoreAdaptTerm(tree, i, last, previous, first));
+                var error = term.ErrorOr(SyntaxProblem("", "", 0, 0));
+                if (error.Expected != "") return Result.Err(error);
+                ids = ids.Set(i - begin, terms.Count);
+                terms = terms.Add(term.ValueOr(CoreTerm.TermLiteral(0)));
+                var anchor = node.Kind == "Call" ? node.Anchor - 1
+                    : (node.Kind == "Member" ? node.Anchor + 1 : node.Anchor);
+                spans = spans.Add(ts.At(anchor).CoreTokenSpan);
+            }
+            if (owner > 0)
+            {
+                ids = ids.Set(owner - begin, terms.Count);
+                terms = terms.Add(CoreTerm.TermWhile(ids.At(i - begin), -1));
+                spans = spans.Add(ts.At(ns.At(owner).Anchor).CoreTokenSpan);
+            }
+            i = i + 1;
+        }
+        return Result.Ok(CoreBody(terms.Freeze(), spans.Freeze(), ids.At(end - 1 - begin)));
+    }
+}

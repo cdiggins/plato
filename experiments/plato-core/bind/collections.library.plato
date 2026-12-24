@@ -1,0 +1,73 @@
+library CoreCollectionBinding
+{
+    CoreBindArray(ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        var element = CoreType.CoreInteger;
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+            if (i == 0) element = facts.At(ids[i]).Kind;
+            if (facts.At(ids[i]).Kind != element) return Result.Err(CoreProblem.WrongOperandType);
+            i = i + 1;
+        }
+        var inputs = ids.Map(id => CoreExprId(id));
+        if (element == CoreType.CoreInteger)
+            return CoreValueStep(CoreExpr.CoreArrayOf(inputs), CoreType.CoreIntegers, scope.End);
+        if (element == CoreType.CoreCharacter)
+            return CoreValueStep(CoreExpr.CoreArrayOf(inputs), CoreType.CoreCharacters, scope.End);
+        var product = CoreLayoutChild(element);
+        if (product < 0 || ids.Count > 2147483647 / scope.Layouts[product].Size)
+            return Result.Err(CoreProblem.WrongOperandType);
+        var node = CoreExpr.CoreRecordArray(product, scope.Layouts[product].Size, inputs);
+        return CoreValueStep(node, CoreType.CoreRecords(product), scope.End);
+    }
+
+    // Strings support indexing but are not arrays for generic inference.
+    CoreArrayElement(kind: CoreType): CoreType
+        => match (kind) {
+            CoreRecords(index) => CoreType.CoreRecord(index);
+            CoreIntegers => CoreType.CoreInteger;
+            CoreCharacters => CoreType.CoreCharacter;
+            CoreGenericArray => CoreType.CoreGeneric;
+            CoreRecord(index) => CoreType.CoreAbsent;
+            CoreInteger => CoreType.CoreAbsent;
+            CoreBoolean => CoreType.CoreAbsent;
+            CoreString => CoreType.CoreAbsent;
+            CoreCharacter => CoreType.CoreAbsent;
+            CoreSumType(index) => CoreType.CoreAbsent;
+            CoreGeneric => CoreType.CoreAbsent;
+            CoreListType => CoreType.CoreAbsent;
+            CoreBufferType => CoreType.CoreAbsent;
+            CoreAbsent => CoreType.CoreAbsent;
+        };
+
+    CoreBindIndex(receiver: Integer, offset: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(receiver, scope.Index, facts) || !CoreVisible(offset, scope.Index, facts))
+            return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(offset).Kind != CoreType.CoreInteger)
+            return Result.Err(CoreProblem.WrongOperandType);
+        var kind = facts.At(receiver).Kind;
+        if (CoreIsBuilder(kind)) return CoreBindBuilderCall("At", [receiver, offset], scope, facts);
+        var element = kind == CoreType.CoreString ? CoreType.CoreCharacter : CoreArrayElement(kind);
+        if (element == CoreType.CoreAbsent) return Result.Err(CoreProblem.WrongOperandType);
+        var product = CoreLayoutChild(element);
+        if (product < 0)
+            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(receiver), CoreExprId(offset)), element, scope.End);
+        var node = CoreExpr.CoreRecordAt(CoreExprId(receiver), CoreExprId(offset), scope.Layouts[product].Size);
+        return CoreValueStep(node, element, scope.End);
+    }
+
+    // The VM and the C++ runtime consume UTF-16 code units, including surrogate pairs.
+    CoreBindText(units: Array<Integer>, end: Integer): Result<CoreBindStep, CoreProblem>
+    {
+        var i = 0;
+        while (i < units.Count)
+        {
+            if (units[i] < 0 || units[i] > 65535) return Result.Err(CoreProblem.WrongOperandType);
+            i = i + 1;
+        }
+        return CoreValueStep(CoreExpr.CoreText(units), CoreType.CoreString, end);
+    }
+}

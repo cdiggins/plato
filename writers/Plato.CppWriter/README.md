@@ -95,22 +95,16 @@ The [CLI](../../src/Plato.CLI/GenerateCommand.cs) enables inlining for this prof
 The optional `--cpp-roots=A,B` checks named functions and the calls the writer recorded
 from them. It can return an error **after writing files** for an unknown root or a
 missing reachable function. Without roots, check the skipped count yourself.
-Compile the generated `plato_functions_*.cpp` and `plato_json.cpp` and link them with a
+Compile the generated `plato_functions_*.cpp` and all `plato_json*.cpp` files and link them with a
 host that includes `plato_functions.hpp`. Test the calls your application needs.
 
 The [CPU writer](CppWriter.Cpu.cs) uses `double` for `Number`, `int32_t` for `Integer`,
 ordinary structs for vectors and a case tag plus payload fields for closed sums.
-The [runtime on main at f30581a5](https://github.com/cdiggins/plato/blob/f30581a5b8fd5600e2204a1b35877ef33b487438/writers/Plato.CppWriter/cpu-prelude-check/plato_cpu.hpp) provides dynamic
-arrays, `List` and `Buffer` builders in a thread-local arena. Reset the arena only
-after all its views are dead. Reset skips destructors, so heap storage owned by
-strings inside arena elements can leak. Text uses `char` and `std::string`.
-Use ASCII when comparing character indices with the C# runtime's UTF-16 indices.
-
-The [published CPU runtime on cpp-opt](https://github.com/cdiggins/plato/tree/298631f56dd710c574ad1a8c5fc996a8f46a5afd/writers/Plato.CppWriter/prelude)
-uses UTF-16 string views and runs destructors on arena reset. A host that keeps text
-beyond reset must copy it first. Compile every generated `plato_json*.cpp` file on
-that revision. The [integration rehearsal](../../docs/reports/plato-integration-rehearsal-2026-12-20.md)
-tested the CLI and interpreter against C# on a later local revision. It did not test native output.
+The [CPU runtime](prelude/plato_cpu.hpp) includes separate headers for the arena,
+UTF-16 string views, arrays and builders. Keep the generated headers together.
+Resetting the thread-local arena runs destructors for nontrivial elements and
+invalidates views into its storage. Copy any arena-backed text the host needs
+after reset.
 
 ## Default C++ and CUDA
 
@@ -210,15 +204,80 @@ developer PowerShell with the Windows SDK installed.
 
 ```powershell
 .\writers\Plato.CppWriter\cpu-prelude-check\sync.ps1
-cl /nologo /EHsc /std:c++17 /Fo$env:TEMP\plato-check.obj /Fe$env:TEMP\plato-check.exe writers\Plato.CppWriter\cpu-prelude-check\check.cpp
+cl /Iwriters/Plato.CppWriter/prelude /nologo /EHsc /std:c++17 /Fo$env:TEMP\plato-check.obj /Fe$env:TEMP\plato-check.exe writers\Plato.CppWriter\cpu-prelude-check\check.cpp
 if ($LASTEXITCODE -eq 0) { & "$env:TEMP\plato-check.exe" }
 ```
 
-The script checks that the runtime header matches the embedded copy. The
+The script checks for missing or unused headers in [prelude](prelude/). The
 [standalone test](cpu-prelude-check/check.cpp) checks runtime values and prints
-`OK` on success. Generated CPU functions still need a separate compile and execution test.
+`OK` on success. The writer tests also compile and run generated CPU functions for string and array borrowing.
 
 ## Source navigation
 
 `CppWriter.cs` coordinates declarations and output. `TirCppBodyWriter.cs` renders typed intermediate representation (typed IR) function bodies, and `PlatoAnalyzer.cs` selects function implementations. `CppWriterExtensions.cs` provides the compilation entry point.
-`CppPrelude.cs` supplies target math and vector helpers; `CppDialect.cs` selects the dialect.
+`CppPrelude.cs` provides portable math and vector helpers. `CppDialect.cs` selects the target.
+[`CppCpuPrelude.cs`](CppCpuPrelude.cs) loads the CPU headers.
+
+## CPU lifetime and interoperability
+
+CPU optimization context is owned by each CppWriter. Separate compilations may generate concurrently without sharing the cached optimization host or options. A single writer remains a mutable, single-operation emitter. The shared passes and their order are unchanged.
+
+The CPU runtime defines PLATO_ARENA_LIFETIMES and owns nontrivial array element destruction. Hosts must use plato::arena_mark()/arena_rollback() rather than changing ArenaBlock.used directly: rollback destroys temporary elements in reverse order before storage reuse. Reset also destroys elements; thread exit releases elements and blocks. Marks cannot cross threads or reset. Array views must not outlive their region. Allocation-size overflow aborts. Constructors and destructors used in the no-exception runtime must not throw.
+
+CppCpuOptions.ShareCalls enables the same conservative TirSharedCalls pass as C#, after consumer fusion and before loops. It is opt-in through the writer API; the CLI and shipping defaults do not enable it yet. Branch-only calls, differing arguments and affine/array operations retain the shared pass's refusal rules. Wider sharing and BREP performance promotion require separate evidence.
+
+CPU array wire contract: `Array<T>{}` is the CLR-compatible null default;
+`Array<T>{data, count}` and array-producing operations construct present arrays,
+including `[]` when count is zero. JSON preserves this distinction recursively.
+The presence bit does not change element counts or array indexing. Hosts must use
+constructors rather than fill a default view's pointer/count fields directly.
+
+CPU text contract: `Character` is an unsigned UTF-16 code unit (`char16_t`) and
+`String` is an immutable view of UTF-16 code units: a pointer and a length,
+trivially copyable and trivially destructible, like `Array<T>`. The code units
+are in static storage (a `u"..."` literal, `PLATO_STR`, the string pool), in the
+arena of the thread that made the String (`operator+`, `ToString`, `ToText`,
+`StringFromUtf8`, `make_string_n`, `from_json`; `Substring` and `FromCharacters`
+view units that already exist), or in storage the host owns. A String in an arena
+is valid until that thread resets its arena, rolls it back past the allocation, or
+exits: a host that keeps one across a reset or hands it to another thread
+deep-copies it first (`string_copy` into the calling thread's arena, or a
+`std::u16string` or `StringToUtf8` of its own). Equality, order and hashing read
+the code units. A call that returns a String or a record holding one is not a
+scalar region (`--cpp-scalar-regions`). Count, indexing, substring,
+comparison and integer conversion use code units, matching C#. Supplementary
+characters occupy surrogate pairs. JSON and host byte streams use UTF-8;
+`StringFromUtf8` rejects malformed UTF-8, and `StringToUtf8` replaces unpaired
+surrogates with U+FFFD when serializing, as the managed JSON boundary does.
+`make_string_n` accepts an explicit UTF-8 byte length, preserving embedded NULs.
+`Bytes.ToText` maps bytes to Latin-1 code units; it does not decode UTF-8.
+
+This changes the native text ABI. Hosts must use `make_string_n` or explicit
+UTF-8 conversion at byte boundaries, and use UTF-16 literals for native language
+strings. JSON storage and byte-based number parsing retain their byte representation.
+
+Generated CPU JSON readers distinguish missing members from explicit JSON values.
+Missing members reset to their typed defaults; present members use their normal
+converters, including rejection of null or multi-code-unit Character values.
+
+CPU JSON definitions are emitted into bounded `plato_json*.cpp` translation units.
+Hosts must compile and link every matching unit; `plato_json.cpp` is always present.
+The writer preserves definition order and keeps each record converter pair intact.
+Generic converters remain in the type header so instantiation can see them.
+
+With `CppCpuOptions.BorrowLargeParameters`, CPU functions borrow closed record parameters whose actual native `sizeof` is at
+least 256 bytes. Smaller records remain values; generic parameter positions retain
+deduction-compatible signatures. Assignment targets remain owned parameters, and
+return signatures stay by value; array views retain their region lifetime.
+Borrowing is opt-in through the writer API and defaults to false. This changes native
+function signatures; regenerate and rebuild callers together. C++ value captures
+copy the referred-to record, so they cannot retain a reference to a caller temporary.
+
+With `CppCpuOptions.BorrowArrayReads`, generated array reads use the internal
+`array_at_readonly` helper. It returns a reference only for large values, valid
+within the array region's lifetime. Generated value locals and returns still
+copy; immediate borrowed arguments avoid the transient element copy. Public
+`At` retains its value-returning contract, including the original lifetime of any string views.
+The array-read flag is independent of parameter passing and defaults to false.
+Both flags have native execution coverage in every combination; enabling them
+requires workload evidence before promotion into a consumer default.

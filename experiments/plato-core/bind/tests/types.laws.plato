@@ -1,0 +1,77 @@
+library CoreTypeLaws
+{
+    // Test the result type of a forward call as the condition of a Boolean choice.
+    Law_CoreBindBooleanFlow(): Boolean
+    {
+        var start = CoreDeclaration("start", CoreNoBindParameters(), CoreType.CoreBoolean, [
+            CoreTerm.TermLiteral(2),
+            CoreTerm.TermAdd(0, 0),
+            CoreTerm.TermLessEqual(0, 1),
+            CoreTerm.TermCall("identity", [2]),
+            CoreTerm.TermBoolean(false),
+            CoreTerm.TermChoose(3, 2, 4)
+        ], 5);
+        var identity = CoreDeclaration("identity", [CoreParameter("b", CoreType.CoreBoolean)], CoreType.CoreBoolean,
+            [CoreTerm.TermName("b")], 0);
+        return match (CoreBind(CoreSource([start, identity]))) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].ResultType == CoreType.CoreBoolean
+                && program.Functions[1].ParameterTypes[0] == CoreType.CoreBoolean
+                && program.Functions[0].Nodes[5] == CoreExpr.CoreChoose(CoreExprId(3), CoreExprId(2), CoreExprId(4));
+        };
+    }
+
+    Law_CoreBindInvalidSignature(): Boolean
+    {
+        var body = [CoreTerm.TermLiteral(0)];
+        var unnamed = CoreDeclaration("f", [CoreParameter("", CoreType.CoreInteger)], CoreType.CoreInteger, body, 0);
+        var untyped = CoreDeclaration("g", [CoreParameter("n", CoreType.CoreAbsent)], CoreType.CoreInteger, body, 0);
+        var missing = CoreDeclaration("h", CoreNoBindParameters(), CoreType.CoreAbsent, body, 0);
+        return CoreBindRejects(CoreSource([unnamed]), 0, -1, CoreProblem.InvalidSignature)
+            && CoreBindRejects(CoreSource([untyped]), 0, -1, CoreProblem.InvalidSignature)
+            && CoreBindRejects(CoreSource([missing]), 0, -1, CoreProblem.InvalidSignature);
+    }
+
+    // A malformed expression must fail even if the function returns a different node.
+    CoreRejectOperand(term: CoreTerm): Boolean
+    {
+        var fn = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermLiteral(1), CoreTerm.TermBoolean(true), term], 0);
+        return CoreBindRejects(CoreSource([fn]), 0, 2, CoreProblem.WrongOperandType);
+    }
+
+    Law_CoreBindOperands(): Boolean
+        => CoreRejectOperand(CoreTerm.TermAdd(1, 0))
+            && CoreRejectOperand(CoreTerm.TermSubtract(0, 1))
+            && CoreRejectOperand(CoreTerm.TermMultiply(1, 0))
+            && CoreRejectOperand(CoreTerm.TermLessEqual(0, 1))
+            && CoreRejectOperand(CoreTerm.TermChoose(0, 0, 0));
+
+    Law_CoreBindBothBranches(): Boolean
+    {
+        var fn = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermBoolean(true),
+            CoreTerm.TermLiteral(1),
+            CoreTerm.TermChoose(0, 1, 0)
+        ], 2);
+        return CoreBindRejects(CoreSource([fn]), 0, 2, CoreProblem.WrongBranchType);
+    }
+
+    Law_CoreBindWrongArgument(): Boolean
+    {
+        var caller = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermBoolean(true), CoreTerm.TermCall("g", [0])], 1);
+        var callee = CoreDeclaration("g", [CoreParameter("x", CoreType.CoreInteger)], CoreType.CoreInteger,
+            [CoreTerm.TermName("x")], 0);
+        return CoreBindRejects(CoreSource([caller, callee]), 0, 1, CoreProblem.WrongArgumentType);
+    }
+
+    Law_CoreBindReturnAtRoot(): Boolean
+    {
+        var fn = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermCall("g", [0].Take(0)), CoreTerm.TermLiteral(1)], 0);
+        var callee = CoreDeclaration("g", CoreNoBindParameters(), CoreType.CoreBoolean,
+            [CoreTerm.TermBoolean(true)], 0);
+        return CoreBindRejects(CoreSource([fn, callee]), 0, 0, CoreProblem.WrongResultType);
+    }
+}

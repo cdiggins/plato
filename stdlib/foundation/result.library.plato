@@ -1,0 +1,11 @@
+// Read a result when a fallback is appropriate.
+library Results
+{
+    // Return the successful value or the supplied default.
+    ValueOr(result: Result<$T, $E>, fallback: $T): $T
+        => match (result) { Ok(value) => value; Err(error) => fallback; };
+
+    // Return the diagnostic or the supplied default on success.
+    ErrorOr(result: Result<$T, $E>, fallback: $E): $E
+        => match (result) { Ok(value) => fallback; Err(error) => error; };
+}

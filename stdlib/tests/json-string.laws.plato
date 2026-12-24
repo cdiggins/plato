@@ -1,0 +1,45 @@
+// Exact witnesses for JSON quoting, using numeric codes for literal delimiters.
+library JsonStringLaws
+{
+    // Printable ASCII is copied, including space, forward slash and tilde.
+    Law_CoreJsonPlain(): Boolean
+    {
+        var q = 34.ToCharacter;
+        var text = " a/~".QuoteJsonString;
+        return "".QuoteJsonString == FromCharacters([q, q])
+            && text.Count == 6 && text.At(0) == q && text.At(5) == q
+            && text.Substring(1, 4) == " a/~";
+    }
+
+    // Quote and backslash each need exactly one preceding backslash.
+    Law_CoreJsonDelimiters(): Boolean
+    {
+        var q = 34.ToCharacter;
+        var b = 92.ToCharacter;
+        return FromCharacters([q, b]).QuoteJsonString == FromCharacters([q, b, q, b, b, q]);
+    }
+
+    // Every control is escaped, including NUL, line feed and DEL.
+    Law_CoreJsonControls(): Boolean
+    {
+        var s = FromCharacters([0.ToCharacter, 10.ToCharacter, 31.ToCharacter, 127.ToCharacter]).QuoteJsonString;
+        var b = 92.ToCharacter;
+        return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+            && s.At(1) == b && s.Substring(2, 5) == "u0000"
+            && s.At(7) == b && s.Substring(8, 5) == "u000A"
+            && s.At(13) == b && s.Substring(14, 5) == "u001F"
+            && s.At(19) == b && s.Substring(20, 5) == "u007F";
+    }
+
+    // U+00E9, U+1F600 and an unpaired surrogate retain their UTF-16 units.
+    Law_CoreJsonUnicode(): Boolean
+    {
+        var s = FromCharacters([233.ToCharacter, 55357.ToCharacter, 56832.ToCharacter, 55296.ToCharacter]).QuoteJsonString;
+        var b = 92.ToCharacter;
+        return s.Count == 26 && s.At(0).ToInteger == 34 && s.At(25).ToInteger == 34
+            && s.At(1) == b && s.Substring(2, 5) == "u00E9"
+            && s.At(7) == b && s.Substring(8, 5) == "uD83D"
+            && s.At(13) == b && s.Substring(14, 5) == "uDE00"
+            && s.At(19) == b && s.Substring(20, 5) == "uD800";
+    }
+}

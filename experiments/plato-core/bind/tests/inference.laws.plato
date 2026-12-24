@@ -1,0 +1,88 @@
+library CoreInferenceLaws
+{
+    CoreIdentity(name: String, kind: CoreType): CoreDeclaration
+        => CoreDeclaration(name, [CoreParameter("x", kind)], kind, [CoreTerm.TermName("x")], 0);
+
+    CoreGenericPair(a: CoreType, b: CoreType): CoreDeclaration
+        => CoreDeclaration("first", [CoreParameter("x", a), CoreParameter("y", b)], a,
+            [CoreTerm.TermName("x")], 0);
+
+    Law_CoreBindForwardTypeVariable(): Boolean
+    {
+        var t = CoreType.CoreGeneric;
+        var identity = CoreIdentity("id", t);
+        var choose = CoreDeclaration("choose", [CoreParameter("x", t), CoreParameter("y", t),
+            CoreParameter("flag", CoreType.CoreBoolean)], t, [
+            CoreTerm.TermName("x"), CoreTerm.TermLet("v", 0), CoreTerm.TermName("y"), CoreTerm.TermName("flag"),
+            CoreTerm.TermName("v"), CoreTerm.TermChoose(3, 4, 2), CoreTerm.TermCall("id", [5])
+        ], 6);
+        var caller = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreString, [
+            CoreTerm.TermText([65]), CoreTerm.TermText([66]), CoreTerm.TermBoolean(true),
+            CoreTerm.TermCall("choose", [0, 1, 2])
+        ], 3);
+        return match (CoreBind(CoreSource([caller, choose, identity]))) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[3] == CoreExpr.CoreGenericCall(CoreFunctionId(1),
+                    CoreType.CoreString, [CoreExprId(0), CoreExprId(1), CoreExprId(2)])
+                && program.Functions[1].Nodes[6] == CoreExpr.CoreGenericCall(CoreFunctionId(2), t, [CoreExprId(5)]);
+        };
+    }
+
+    CoreExactSelected(source: CoreSource, expected: Integer): Boolean
+        => match (CoreBind(source)) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreCall(CoreFunctionId(expected),
+                [CoreExprId(0), CoreExprId(0)]);
+        };
+
+    Law_CoreBindGenericPriority(): Boolean
+    {
+        var a = CoreGenericPair(CoreType.CoreInteger, CoreType.CoreGeneric);
+        var b = CoreGenericPair(CoreType.CoreGeneric, CoreType.CoreInteger);
+        var exact = CoreGenericPair(CoreType.CoreInteger, CoreType.CoreInteger);
+        var caller = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermLiteral(1), CoreTerm.TermCall("first", [0, 0])], 1);
+        return CoreBindRejects(CoreSource([caller, a, b]), 0, 1, CoreProblem.AmbiguousCall)
+            && CoreExactSelected(CoreSource([caller, a, b, exact]), 3)
+            && CoreExactSelected(CoreSource([caller, exact, b, a]), 1);
+    }
+
+    Law_CoreBindGenericAgreement(): Boolean
+    {
+        var pair = CoreGenericPair(CoreType.CoreGeneric, CoreType.CoreGeneric);
+        var mismatch = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermLiteral(1), CoreTerm.TermBoolean(true), CoreTerm.TermCall("first", [0, 1])], 2);
+        var unbound = CoreDeclaration("unbound", CoreNoBindParameters(), CoreType.CoreGeneric,
+            [CoreTerm.TermLiteral(1)], 0);
+        return CoreBindRejects(CoreSource([mismatch, pair]), 0, 2, CoreProblem.WrongArgumentType)
+            && CoreBindRejects(CoreSource([unbound]), 0, -1, CoreProblem.InvalidSignature)
+            && CoreBindRejects(CoreSource([pair, pair]), 1, -1, CoreProblem.DuplicateFunction);
+    }
+
+    Law_CoreBindOpaqueGeneric(): Boolean
+    {
+        var t = CoreType.CoreGeneric;
+        var parameters = [CoreParameter("x", t)];
+        var add = CoreDeclaration("twice", parameters, t,
+            [CoreTerm.TermName("x"), CoreTerm.TermAdd(0, 0)], 1);
+        var count = CoreDeclaration("count", parameters, CoreType.CoreInteger,
+            [CoreTerm.TermName("x"), CoreTerm.TermMember(0, "Count")], 1);
+        var fake = CoreDeclaration("zero", parameters, t, [CoreTerm.TermLiteral(0)], 0);
+        return CoreBindRejects(CoreSource([add]), 0, 1, CoreProblem.WrongOperandType)
+            && CoreBindRejects(CoreSource([count]), 0, 1, CoreProblem.UnknownMember)
+            && CoreBindRejects(CoreSource([fake]), 0, 0, CoreProblem.WrongResultType)
+            && CoreLayouts([CoreProduct("Box", parameters)]).ErrorOr(-1) == 0;
+    }
+
+    Law_CoreBindConcreteGenericResult(): Boolean
+    {
+        var pair = CoreGenericPair(CoreType.CoreInteger, CoreType.CoreGeneric);
+        var caller = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger,
+            [CoreTerm.TermLiteral(1), CoreTerm.TermArray([0]), CoreTerm.TermCall("first", [0, 1])], 2);
+        return match (CoreBind(CoreSource([caller, pair]))) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CoreGenericCall(CoreFunctionId(1),
+                CoreType.CoreIntegers, [CoreExprId(0), CoreExprId(1)]);
+        };
+    }
+}

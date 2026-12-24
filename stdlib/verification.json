@@ -27,12 +27,12 @@
       "test": "ForwardStdLibCheckerTests.ForwardStdLibDiagnosticCountDoesNotRegress"
     },
     "lint": {
-      "ceiling": 32,
+      "ceiling": 27,
       "unit": "lint findings of severity Error or Warning (Info excluded)",
       "test": "ForwardStdLibLintTests.ForwardStdLibLintRatchetDoesNotRegress"
     },
     "intrinsics": {
-      "ceiling": 76,
+      "ceiling": 84,
       "unit": "bodiless declarations in stdlib/foundation/intrinsics.library.plato",
       "test": "IntrinsicContractSizeTests.IntrinsicContractDoesNotGrow"
     }

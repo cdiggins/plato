@@ -1,0 +1,60 @@
+library BootStatements
+{
+    BootBlock(ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        var text = new List<String>().Add("{ ");
+        var j = 0;
+        while (j < ids.Count)
+        {
+            text = text.Add(parts.At(ids.At(j))).Add(" ");
+            j = j + 1;
+        }
+        return CoreCppJoin(text.Add("}").Freeze());
+    }
+
+    // Braces keep each single statement local and preserve which if owns an else.
+    BootScope(tree: SyntaxTree, i: Integer, parts: Buffer<String>): String
+        => tree.Nodes.At(i).Kind == "Block" ? parts.At(i) : CoreCppJoin(["{ ", parts.At(i), " }"]);
+
+    BootControl(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var error = SyntaxProblem("nonempty branch or block", node.Kind, node.Start, node.End);
+        if (ids.Count < 2) return Result.Err(error);
+        // The parser emits no node for a bare semicolon. Do not silently
+        // promote an else branch to the then branch when its sibling is empty.
+        if (node.Kind == "If" && ids.Count == 2)
+        {
+            var body = tree.Nodes.At(ids.At(1));
+            if (body.End != node.End) return Result.Err(error);
+            var j = node.Anchor + 2;
+            while (tree.Tokens.At(j).Start < body.Start) j = j + 1;
+            if (tree.Tokens.At(j - 1).Text == "else") return Result.Err(error);
+        }
+        var head = node.Kind == "If" ? "if (" : "while (";
+        var first = BootScope(tree, ids.At(1), parts);
+        var rest = ids.Count == 3 ? CoreCppJoin([" else ", BootScope(tree, ids.At(2), parts)]) : "";
+        return Result.Ok(CoreCppJoin([head, parts.At(ids.At(0)), ") ", first, rest]));
+    }
+
+    BootStatement(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var kind = node.Kind;
+        if (kind == "TypeRef") return BootTypeRef(tree, i, ids, parts);
+        if (kind == "Parameter") return Result.Ok(BootParameter(tree, i, parts));
+        if (kind == "Type") return BootProduct(tree, i, ids, parts);
+        if (kind == "Method") return BootMethod(tree, i, ids, parts);
+        if (kind == "Block") return Result.Ok(BootBlock(ids, parts));
+        if (kind == "If" || kind == "While") return BootControl(tree, i, ids, parts);
+        if (kind == "Local")
+        {
+            var name = BootName(tree.Tokens.At(node.Anchor + 1).Text);
+            return Result.Ok(CoreCppJoin(["auto ", name, " = ", parts.At(ids.At(0)), ";"]));
+        }
+        if (kind == "Statement") return Result.Ok(CoreCppJoin([parts.At(ids.At(0)), ";"]));
+        if (kind == "Return" && ids.Count == 1)
+            return Result.Ok(CoreCppJoin(["return ", parts.At(ids.At(0)), ";"]));
+        return Result.Err(SyntaxProblem("supported statement", kind, node.Start, node.End));
+    }
+}

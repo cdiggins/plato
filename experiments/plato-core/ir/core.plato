@@ -1,0 +1,70 @@
+// Short-circuit operations evaluate the right input only when needed.
+type CorePredicate = CoreEqual | CoreUnequal | CoreBefore | CoreAfter | CoreAtLeast | CoreAnd | CoreOr;
+
+// Function IDs index the whole program. Expression IDs are local to a function.
+type CoreFunctionId { Index: Integer; }
+type CoreExprId { Index: Integer; }
+
+// Statements have no value. Parameters and results require concrete types.
+type CoreType = CoreAbsent | CoreInteger | CoreBoolean | CoreRecord(Index: Integer)
+    | CoreIntegers | CoreString | CoreRecords(Index: Integer) | CoreCharacter | CoreCharacters
+    | CoreSumType(Index: Integer) | CoreGeneric | CoreGenericArray | CoreListType | CoreBufferType;
+
+// Expression children precede parents. Stores and paired loop markers run in order.
+// Each local's slot is its initial store's node index.
+type CoreExpr =
+    CoreInt(Value: Integer)
+    | CoreBool(Value: Boolean)
+    | CoreNewList
+    | CoreNewBuffer(Size: CoreExprId)
+    | CoreAppendItem(Slot: Integer, Input: CoreExprId)
+    | CoreSetItem(Slot: Integer, Offset: CoreExprId, Input: CoreExprId)
+    | CoreNoOp
+    | CoreFreeze(Slot: Integer)
+    | CoreVariant(Sum: Integer, Tag: Integer, Inputs: Array<CoreExprId>)
+    | CoreExtract(Subject: CoreExprId, Tag: Integer, Position: Integer)
+    | CoreMatch(Subject: CoreExprId, Bodies: Array<CoreExprId>)
+    | CorePack(Product: Integer, Inputs: Array<CoreExprId>)
+    | CoreNestedPack(Product: Integer, Inputs: Array<CoreExprId>, Widths: Array<Integer>)
+    | CoreSliceField(Product: Integer, Base: CoreExprId, Offset: Integer, Width: Integer)
+    | CoreRecordArray(Product: Integer, Width: Integer, Inputs: Array<CoreExprId>)
+    | CoreRecordAt(Base: CoreExprId, Offset: CoreExprId, Width: Integer)
+    | CoreRecordCount(Base: CoreExprId, Width: Integer)
+    | CoreField(Base: CoreExprId, Index: Integer)
+    | CoreArrayOf(Inputs: Array<CoreExprId>)
+    | CoreText(Units: Array<Integer>)
+    | CoreChar(Unit: Integer)
+    | CoreAsChar(Input: CoreExprId)
+    | CoreAsInt(Input: CoreExprId)
+    | CoreCharsToString(Input: CoreExprId)
+    | CoreTextSlice(Base: CoreExprId, Start: CoreExprId, Length: CoreExprId)
+    | CoreCount(Base: CoreExprId)
+    | CoreAt(Base: CoreExprId, Offset: CoreExprId)
+    | CoreArg(Index: Integer)
+    | CoreLocal(Slot: Integer)
+    | CoreStore(Slot: Integer, Input: CoreExprId)
+    | CoreWhile(Condition: CoreExprId, End: Integer)
+    | CoreEnd(Start: Integer)
+    | CoreReturnIf(Condition: CoreExprId, Value: CoreExprId)
+    | CoreAdd(Left: CoreExprId, Right: CoreExprId)
+    | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
+    | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
+    | CoreLessEqual(Left: CoreExprId, Right: CoreExprId)
+    | CoreTest(Op: CorePredicate, Left: CoreExprId, Right: CoreExprId)
+    | CoreNot(Input: CoreExprId)
+    | CoreChoose(Condition: CoreExprId, Yes: CoreExprId, No: CoreExprId)
+    | CoreCall(Target: CoreFunctionId, Inputs: Array<CoreExprId>)
+    | CoreGenericCall(Target: CoreFunctionId, ArgumentType: CoreType, Inputs: Array<CoreExprId>);
+
+type CoreFunction
+{
+    ParameterTypes: Array<CoreType>;
+    ResultType: CoreType;
+    Nodes: Array<CoreExpr>;
+    Root: CoreExprId;
+}
+
+type CoreProgram
+{
+    Functions: Array<CoreFunction>;
+}

@@ -28,6 +28,15 @@ library TextLaws
         && 97.ToCharacter == "a".At(0) && FromCharacters([10.ToCharacter, 13.ToCharacter]).Count == 2
         && FromCharacters([10.ToCharacter, 13.ToCharacter]).At(0).ToInteger == 10;
 
+    // U+1F600 occupies two UTF-16 code units. ToText widens each byte independently.
+    Law_SourceEncodingUnits(): Boolean
+    {
+        var face = FromCharacters([55357.ToCharacter, 56832.ToCharacter]);
+        var bytes = FromIntegers([240, 159, 152, 128]);
+        return face.Count == 2 && face.At(0).ToInteger == 55357 && face.At(1).ToInteger == 56832
+            && bytes.ToText.Count == 4 && bytes.ToText.ToBytes == bytes;
+    }
+
     // At reads what FromCharacters wrote, at every index.
     Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
         => FromCharacters(MapRange(s.Count, i => s.At(i))).Count == s.Count
@@ -153,7 +162,7 @@ library TextLaws
         && !ParseNumber("NaN").Ok && !ParseNumber("Infinity").Ok && !ParseNumber("-Infinity").Ok;
 
     //==
-    // String order is ordinal: UTF-16 code units (bytes in the C++ prelude), never the culture's collation.
+    // String order is ordinal: UTF-16 code units, never the culture's collation.
 
     // Upper case precedes lower case, a prefix precedes its extension, and the empty String precedes all.
     Law_StringOrderIsOrdinalWitness(): Boolean

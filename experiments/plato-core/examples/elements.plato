@@ -1,0 +1,18 @@
+type SamplePair { Left: Integer; Right: Integer; }
+
+library ElementSelection
+{
+    KeepItems(xs: Array<$T>): Array<$T> => xs;
+    LastItem(xs: Array<$T>): $T => xs[xs.Count - 1];
+    LastOr(xs: Array<$T>, fallback: $T): $T
+        => xs.Count <= 0 ? fallback : LastItem(KeepItems(xs));
+
+    PairTotal(): Integer
+    {
+        var pair = LastOr([SamplePair(1, 2), SamplePair(19, 23)], SamplePair(0, 0));
+        return pair.Left + pair.Right;
+    }
+
+    LastUnit(): Integer => LastItem([65.ToCharacter, 65535.ToCharacter]).ToInteger;
+    EmptyFallback(xs: Array<Integer>): Integer => LastOr(xs, 17);
+}

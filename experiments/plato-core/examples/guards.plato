@@ -1,0 +1,11 @@
+library Guards
+{
+    InRange(xs: Array<Integer>, i: Integer): Boolean
+        => i >= 0 && i < xs.Count && xs[i] > 0;
+
+    IsStop(s: String): Boolean => s == "end" || s == "stop";
+
+    GuardScore(): Integer => (!InRange([], 0) && IsStop("stop") && "stop" != "start") ? 42 : 0;
+
+    Either(xs: Array<Integer>): Boolean => xs.Count == 0 || xs[0] != 0;
+}

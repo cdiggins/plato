@@ -1,0 +1,41 @@
+// End is the exclusive lexical bound. Statements never supply a value.
+type CoreNodeFact
+{
+    Kind: CoreType;
+    End: Integer;
+    LocalType: CoreType;
+    // Nonempty on builder references, their mutations and their consuming freeze.
+    Builder: String;
+}
+
+// Each local has the index of its declaration as its slot.
+type CoreBindScope
+{
+    Parameters: Array<CoreParameter>;
+    ResultType: CoreType;
+    Products: Array<CoreProduct>;
+    Layouts: Array<CoreLayout>;
+    Sums: Array<CoreSum>;
+    Locals: SmallMap<String, Integer>;
+    Index: Integer;
+    End: Integer;
+    Count: Integer;
+    Terms: Array<CoreTerm>;
+}
+
+// Each scalar occupies one slot but has a zero payload width. This keeps
+// one-field products distinct from scalars in the constructor instruction.
+type CoreLayout
+{
+    Size: Integer;
+    Offsets: Array<Integer>;
+    Widths: Array<Integer>;
+}
+
+type CoreBindStep
+{
+    Node: CoreExpr;
+    Fact: CoreNodeFact;
+    NextEnd: Integer;
+    NewLocal: String;
+}

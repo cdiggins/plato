@@ -1,0 +1,259 @@
+"""Exercise the independent stages and run the C++ emitted by the Plato code."""
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
+
+
+MODULES = [HERE.parent / "plato-parser"] + [
+    HERE / name for name in ("ir", "bind", "eval", "cpp", "adapter", "pipeline", "integration")
+] + [HERE / "structured", HERE / "structured/expressions", HERE / "structured/statements"]
+
+
+def emit_example(cli):
+    folders = MODULES + [module / "tests" for module in MODULES if (module / "tests").is_dir()]
+    run = subprocess.run([
+        "dotnet", cli, "run", ROOT / "stdlib/foundation", *folders,
+        "--profile=cpu64i32", "--laws", "--filter=Law_Core", "--differential",
+        "--call=CoreFactorialCpp"
+    ], stdout=subprocess.PIPE, text=True, timeout=180)
+    print(run.stdout, flush=True)
+    run.check_returncode()
+    expected = {name for folder in folders for path in folder.glob("*.plato")
+                for name in re.findall(r"^\s*(Law_Core\w+)\(", path.read_text(encoding="utf8"), re.M)}
+    passed = set(re.findall(r"^pass\s+\w+\.(Law_Core\w+)\b", run.stdout, re.M))
+    if not expected or expected != passed:
+        raise RuntimeError(f"Unexpected law coverage: {expected ^ passed}")
+    source = re.search(r'^CoreFactorialCpp = "(#include .*?)"$', run.stdout, re.M | re.S)
+    if not source:
+        raise RuntimeError("No C++ output from the bound example")
+    return source[1]
+
+
+def compile_cpp(folder, name, sources, defines=()):
+    exe = folder / (name + ".exe")
+    if shutil.which("cl"):
+        compiler = ["cl", "/nologo", "/EHsc", "/std:c++17", "/bigobj", "/Gy",
+                    "/Fe:" + exe.name, "/I.", *("/D" + d for d in defines), *sources, "/link", "/OPT:REF"]
+    else:
+        compiler = ["c++", "-std=c++17", "-o", exe, "-I.", *("-D" + d for d in defines), *sources]
+    subprocess.run(compiler, cwd=folder, check=True, timeout=180)
+    return exe
+
+
+def build_hosts(cli, folder):
+    subprocess.run([
+        "dotnet", cli, ROOT / "stdlib/foundation", *MODULES, "--cpp", "--profile=cpu64i32",
+        "--cpp-roots=Law_CorePipelineFactorial,CoreFactorialCpp,CoreCompile,CoreCompileTree,"
+        "BootCompile,BootEmit,ParseSource,ParseFormula,ScanSource", f"--out={folder}"
+    ], check=True, timeout=180)
+    generated = sorted(folder.glob("plato_*.cpp"))
+    # Both drivers link the same generated stages. Compile them once.
+    msvc = shutil.which("cl")
+    flags = ["cl", "/nologo", "/EHsc", "/std:c++17", "/bigobj", "/Gy", "/c"] if msvc else [
+        "c++", "-std=c++17", "-c"]
+    subprocess.run([*flags, *generated], cwd=folder, check=True, timeout=240)
+    objects = [p.with_suffix(".obj" if msvc else ".o") for p in generated]
+    compiler = compile_cpp(folder, "corec", [HERE / "pipeline/main.cpp", *objects])
+    return compiler, objects
+
+
+def check_program(compiler, folder, name, path):
+    output = subprocess.check_output([compiler, path], timeout=15)
+    (folder / f"{name}.cpp").write_bytes(output)
+    exe = compile_cpp(folder, name, [HERE / "integration" / f"{name}-check.cpp"])
+    subprocess.run([exe], cwd=folder, check=True, timeout=10)
+
+
+def check_parser(compiler, folder):
+    # Compile the scanner's original predicate in isolation until Bytes is supported.
+    scanner = (HERE.parent / "plato-parser/scanner.library.plato").read_text(encoding="utf8")
+    start = scanner.index("    PairedMark(")
+    end = scanner.index(";", start) + 1
+    source = folder / "marks.plato"
+    source.write_text("library Marks {\n" + scanner[start:end] + "\n}", encoding="utf8")
+    check_program(compiler, folder, "marks", source)
+
+    grammar = (HERE.parent / "plato-parser/grammar.library.plato").read_text(encoding="utf8")
+    start = grammar.index("    BindingPower(")
+    end = grammar.index("\n    }", start) + len("\n    }")
+    source = folder / "precedence.plato"
+    source.write_text("library Precedence {\n" + grammar[start:end] + "\n}", encoding="utf8")
+    check_program(compiler, folder, "precedence", source)
+
+    # The original Between uses an interface constraint. Supply its integer specialization.
+    foundation = ROOT / "stdlib/foundation"
+    ascii_source = (foundation / "ascii.library.plato").read_text(encoding="utf8")
+    source = folder / "ascii.plato"
+    source.write_text(ascii_source + "\nlibrary IntegerRange { "
+                      "Between(x: Integer, lower: Integer, upper: Integer): Boolean "
+                      "=> lower <= x && x <= upper; }", encoding="utf8")
+    check_program(compiler, folder, "ascii", source)
+
+
+def check_files(compiler, folder):
+    check_parser(compiler, folder)
+    for example_path in sorted((HERE / "examples").glob("*.plato")):
+        name = "parsed" if example_path.stem == "factorial" else example_path.stem
+        check_program(compiler, folder, name, example_path)
+
+    # An astral character distinguishes UTF-8 offsets from UTF-16 and scalar offsets.
+    prefix = "/*😀*/ library F { Run(): Integer => ".encode()
+    path = folder / "invalid.plato"
+    for expr, token in [(b"Missing()", b"Missing"), (b"1 + false", b"+"),
+                        (b"2147483648", b"2147483648"), (b"1 / 2", b"/"),
+                        (b"\xff", b"\xff"), (b"1 + )", b")")]:
+        path.write_bytes(prefix + expr + b"; }")
+        start = len(prefix) + expr.index(token)
+        span = f"bytes [{start}, {start + len(token)})".encode()
+        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        if run.returncode != 1 or run.stdout or span not in run.stderr:
+            raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
+
+    for body, message in [
+        ("F(): Integer { if (1) return 4; return 2; }", b"operand of the required type"),
+        ("F(): Integer { if (false) return true; return 2; }", b"expression matching the return type"),
+        ("F(): Boolean => 1 == true;", b"operand of the required type"),
+        ("F(): Boolean => false || 1;", b"operand of the required type"),
+        ("F(): Boolean => !2;", b"operand of the required type"),
+        ("Pick(xs: Array<$T>, fallback: $T): $T => fallback; F(): Boolean => Pick([1], true);",
+         b"argument matching the parameter type"),
+        ("End(xs: Array<$T>): $T => xs[0]; F(): Integer => End(1);",
+         b"argument matching the parameter type"),
+        ("F(): Integer { var xs = new List<Integer>(); var ys = xs; return ys.Count; }",
+         b"unique live builder"),
+        ("F(): Integer { var xs = new List<Integer>(); var a = xs.Freeze(); return xs.Count; }",
+         b"unique live builder"),
+        ("F(): Integer { var xs = new List<Integer>(); var ys = new List<Integer>(); "
+         "ys = xs.Add(1); return ys.Count; }", b"unique live builder"),
+        ("F(): Integer { var xs = new Buffer<Integer>(1); xs = new Buffer<Integer>(2); return xs.Count; }",
+         b"unique live builder"),
+        ("F(x: Integer): Integer => x; F(y: Integer): Boolean => true;", b"unique function signature"),
+        ("F(): Integer { var x = 1; x = false; return x; }", b"matching the local type"),
+        ("F(): Integer { while (1) {} return 0; }", b"operand of the required type"),
+        ("F(xs: Array<Integer>): Integer => xs.Missing;", b"field or collection member"),
+        ("F(xs: Array<Integer>): Integer => xs[true];", b"operand of the required type"),
+        ("F(): Integer => [1, true].Count;", b"operand of the required type"),
+        ("F(): String => FromCharacters([42]);", b"argument matching the parameter type"),
+        ("F(s: String): Character => s.At(false);", b"operand of the required type"),
+        ("Pick(a: $T, b: $T): $T => a; F(): Integer => Pick(1, true);", b"argument matching the parameter type"),
+        ("F(x: $T): Integer => x + 1;", b"operand of the required type"),
+        ("P(a: $A, b: Integer): Integer => b; P(a: Integer, b: $T): Integer => a; "
+         "F(): Integer => P(1, 2);", b"unique matching overload"),
+    ]:
+        path.write_text("library Bad { " + body + " }", encoding="utf8")
+        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        if run.returncode != 1 or run.stdout or message not in run.stderr:
+            raise RuntimeError(f"Expected {message!r} for {body!r}, got {run!r}")
+
+    for arms, expected in [
+        ("Empty => 0;", b"exhaustive match"),
+        ("Empty => 0; Empty => 1; Value(n) => n;", b"one arm per case"),
+        ("Empty => 0; Value => 1;", b"pattern matching the case fields"),
+        ("Empty => 0; Value(n) => true;", b"branches of the same type"),
+    ]:
+        path.write_text("type A = Empty | Value(N: Integer); library F { "
+                        "Run(a: A): Integer => match (a) { " + arms + " }; }", encoding="utf8")
+        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        if run.returncode != 1 or run.stdout or expected not in run.stderr:
+            raise RuntimeError(f"Expected {expected!r} for {arms!r}, got {run!r}")
+
+
+def parser_sources():
+    parser = HERE.parent / "plato-parser"
+    foundation = ROOT / "stdlib/foundation"
+    return [parser / "syntax.plato", foundation / "ascii.library.plato",
+            foundation / "utf8.library.plato", parser / "scanner.library.plato",
+            parser / "grammar.library.plato", parser / "parser.library.plato"]
+
+
+def check_parser_laws(rebuilt, folder):
+    laws = HERE.parent / "plato-parser/parser.laws.plato"
+    names = re.findall(r"^\s*(Law_Parser\w+)\s*\(", laws.read_text(encoding="utf8"), re.M)
+    if not names or len(names) != len(set(names)):
+        raise RuntimeError(f"Expected distinct parser laws, found {names}")
+    output = subprocess.check_output([rebuilt, "--structured", *parser_sources(), laws], timeout=60)
+    (folder / "laws.cpp").write_bytes(output)
+    main = folder / "test-laws.cpp"
+    calls = [f'    if (!p_{name}()) {{ std::cerr << "{name} failed\\n"; return 1; }}' for name in names]
+    main.write_text("\n".join(['#include "laws.cpp"', '#include <iostream>', "int main() {",
+                               *calls, "    return 0;", "}"]), encoding="utf8")
+    exe = compile_cpp(folder, "parser-laws", [main])
+    subprocess.run([exe], cwd=folder, check=True, timeout=30)
+    print(f"Rebuilt compiler passed {len(names)} original parser laws")
+
+
+def check_structured(compiler, folder, objects):
+    inputs = parser_sources()
+    runtime = HERE / "structured/runtime"
+    shutil.copy2(runtime / "boot.hpp", folder)
+    runtime_test = compile_cpp(folder, "runtime", [runtime / "check.cpp"])
+    subprocess.run([runtime_test], cwd=folder, check=True, timeout=10)
+    output = subprocess.check_output([compiler, "--structured", *inputs], timeout=60)
+    (folder / "parser.cpp").write_bytes(output)
+    exe = compile_cpp(folder, "compare", [HERE / "integration/parser-check.cpp", *objects])
+    subprocess.run([exe, *inputs, *sorted((HERE / "examples").glob("*.plato"))],
+                   cwd=folder, check=True, timeout=60)
+    for tier in ("foundation", "geometry", "graphics"):
+        subprocess.run([exe, "--corpus", ROOT / "stdlib" / tier], cwd=folder, check=True, timeout=180)
+
+    runner = HERE / "structured/runner"
+    parser = compile_cpp(folder, "parser", [runner / "main.cpp"])
+    subprocess.run([sys.executable, runner / "check.py", parser], cwd=folder, check=True, timeout=60)
+    bridge = compile_cpp(folder, "bridge", [HERE / "structured/bridge/check.cpp", *objects])
+    subprocess.run([bridge], cwd=folder, check=True, timeout=30)
+    rebuilt = compile_cpp(folder, "rebuilt", [HERE / "pipeline/main.cpp", *objects],
+                          defines=["PLATO_GENERATED_PARSER"])
+    if subprocess.check_output([rebuilt, "--structured", *inputs], timeout=60) != output:
+        raise RuntimeError("Generated parser changed its own C++ source")
+    print("Generated parser reproduced its C++ source byte for byte")
+    bad = folder / "bad-second.plato"
+    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 1 / 2; }".encode())
+    start = bad.read_bytes().index(b"/ 2")
+    failure = subprocess.run([rebuilt, "--structured", inputs[0], bad],
+                             capture_output=True, timeout=15)
+    location = f"bad-second.plato bytes [{start}, {start + 1})".encode()
+    if failure.returncode != 1 or failure.stdout or location not in failure.stderr:
+        raise RuntimeError(f"Expected file-relative diagnostic, got {failure!r}")
+    return rebuilt, parser
+
+
+def check_native(source, host_cli, save, bundle):
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        (folder / "factorial.cpp").write_text(source, encoding="utf8")
+        if host_cli:
+            compiler, generated = build_hosts(host_cli, folder)
+            rebuilt, parser = check_structured(compiler, folder, generated)
+            check_parser_laws(rebuilt, folder)
+            check_files(rebuilt, folder)
+            host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
+            if subprocess.check_output([host], text=True, timeout=10) != source:
+                raise RuntimeError("Native and interpreted emitters produced different C++")
+        exe = compile_cpp(folder, "factorial", [HERE / "integration/check.cpp"])
+        subprocess.run([exe], cwd=folder, check=True, timeout=10)
+        if save:
+            shutil.copy2(rebuilt, save)
+        if bundle:
+            bundle.mkdir(parents=True, exist_ok=True)
+            for artifact in (rebuilt, parser, folder / "parser.cpp", folder / "boot.hpp"):
+                shutil.copy2(artifact, bundle)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cli", type=Path, default=CLI)
+    parser.add_argument("--native-host", action="store_true",
+                        help="Also compile the Plato stages with the existing CPU writer")
+    parser.add_argument("--save-compiler", type=Path, help="Keep the native file compiler at this path")
+    parser.add_argument("--bundle", type=Path, help="Keep the rebuilt compiler, standalone parser and generated C++")
+    args = parser.parse_args()
+    native = args.native_host or args.save_compiler or args.bundle
+    check_native(emit_example(args.cli), args.cli if native else None, args.save_compiler, args.bundle)

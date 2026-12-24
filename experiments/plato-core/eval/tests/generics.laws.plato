@@ -1,0 +1,61 @@
+library CoreGenericLaws
+{
+    // Select(flag, x, y) returns flag ? Identity(x) : y. Only the first
+    // branch needs a second generic invocation.
+    CoreEvalGenericProgram(): CoreProgram
+    {
+        var t = CoreType.CoreGeneric;
+        var identity = CoreFunction([t], t, [CoreExpr.CoreArg(0)], CoreExprId(0));
+        var select = CoreFunction([CoreType.CoreBoolean, t, t], t, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreArg(1),
+            CoreExpr.CoreArg(2),
+            CoreExpr.CoreGenericCall(CoreFunctionId(0), t, [CoreExprId(1)]),
+            CoreExpr.CoreChoose(CoreExprId(0), CoreExprId(3), CoreExprId(2))
+        ], CoreExprId(4));
+        var scalar = CoreFunction([CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreInt(42),
+            CoreExpr.CoreInt(-7),
+            CoreExpr.CoreGenericCall(CoreFunctionId(1), CoreType.CoreInteger, [CoreExprId(0), CoreExprId(1), CoreExprId(2)])
+        ], CoreExprId(3));
+        var record = CoreFunction([CoreType.CoreBoolean], CoreType.CoreInteger, [
+            CoreExpr.CoreArg(0),
+            CoreExpr.CoreInt(5),
+            CoreExpr.CoreInt(17),
+            CoreExpr.CorePack(0, [CoreExprId(1), CoreExprId(2)]),
+            CoreExpr.CorePack(0, [CoreExprId(2), CoreExprId(1)]),
+            CoreExpr.CoreGenericCall(CoreFunctionId(1), CoreType.CoreRecord(0), [CoreExprId(0), CoreExprId(3), CoreExprId(4)]),
+            CoreExpr.CoreField(CoreExprId(5), 1)
+        ], CoreExprId(6));
+        return CoreProgram([identity, select, scalar, record]);
+    }
+
+    Law_CoreEvalGenericScalar(): Boolean
+    {
+        var program = CoreEvalGenericProgram();
+        var entry = CoreFunctionId(2);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        return CoreEvaluate(program, entry, 1, 3).ValueOr(0) == 42
+            && CoreEvaluate(program, entry, 0, 2).ValueOr(0) == -7
+            && CoreEvaluate(program, entry, 1, 2).ErrorOr(fallback) == CoreEvalError.CoreDepthLimit(CoreFunctionId(0));
+    }
+
+    Law_CoreEvalGenericRecord(): Boolean
+    {
+        var program = CoreEvalGenericProgram();
+        var entry = CoreFunctionId(3);
+        return CoreEvaluate(program, entry, 1, 3).ValueOr(0) == 17
+            && CoreEvaluate(program, entry, 0, 2).ValueOr(0) == 5;
+    }
+
+    Law_CoreEvalGenericBoundary(): Boolean
+    {
+        var constant = CoreFunction([CoreType.CoreGeneric], CoreType.CoreInteger, [CoreExpr.CoreInt(1)], CoreExprId(0));
+        var entry = CoreFunctionId(0);
+        var fallback = CoreEvalError.CoreExpectedValue(entry);
+        var expected = CoreEvalError.CoreExpectedScalar(entry);
+        return CoreEvaluate(CoreEvalGenericProgram(), entry, 5, 1).ErrorOr(fallback) == expected
+            && CoreEvaluate(CoreProgram([constant]), entry, 5, 1).ErrorOr(fallback) == expected;
+    }
+}

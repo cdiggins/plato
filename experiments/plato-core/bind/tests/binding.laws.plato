@@ -1,0 +1,68 @@
+library CoreBindingLaws
+{
+    CoreNoBindParameters(): Array<CoreParameter>
+        => [CoreParameter("", CoreType.CoreAbsent)].Take(0);
+
+    CoreBindRejects(source: CoreSource, declaration: Integer, node: Integer, reason: CoreProblem): Boolean
+        => match (CoreBind(source)) {
+            Ok(program) => false;
+            Err(error) => error.Declaration == declaration && error.Node == node && error.Reason == reason;
+        };
+
+    Law_CoreBindForward(): Boolean
+    {
+        var start = CoreDeclaration("start", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermCall("later", [0].Take(0))], 0);
+        var later = CoreDeclaration("later", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(5)], 0);
+        return match (CoreBind(CoreSource([start, later]))) {
+            Err(error) => false;
+            Ok(program) => program.Functions.Count == 2
+                && program.Functions[0].Nodes[0] == CoreExpr.CoreCall(CoreFunctionId(1), [CoreExprId(0)].Take(0));
+        };
+    }
+
+    Law_CoreBindRecursive(): Boolean
+    {
+        var fn = CoreDeclaration("f", [CoreParameter("x", CoreType.CoreInteger)], CoreType.CoreInteger, [CoreTerm.TermName("x"), CoreTerm.TermCall("f", [0])], 1);
+        return match (CoreBind(CoreSource([fn]))) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].ParameterTypes[0] == CoreType.CoreInteger
+                && program.Functions[0].Root.Index == 1
+                && program.Functions[0].Nodes[0] == CoreExpr.CoreArg(0)
+                && program.Functions[0].Nodes[1] == CoreExpr.CoreCall(CoreFunctionId(0), [CoreExprId(0)]);
+        };
+    }
+
+    Law_CoreBindDuplicates(): Boolean
+    {
+        var f = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(1)], 0);
+        return CoreBindRejects(CoreSource([f, f]), 1, -1, CoreProblem.DuplicateFunction);
+    }
+
+    Law_CoreBindMissingNames(): Boolean
+    {
+        var blank = CoreDeclaration("", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(1)], 0);
+        var call = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermCall("missing", [0].Take(0))], 0);
+        var typo = CoreDeclaration("f", [CoreParameter("x", CoreType.CoreInteger)], CoreType.CoreInteger, [CoreTerm.TermName("y")], 0);
+        return CoreBindRejects(CoreSource([blank]), 0, -1, CoreProblem.MissingFunctionName)
+            && CoreBindRejects(CoreSource([call]), 0, 0, CoreProblem.UnknownFunction)
+            && CoreBindRejects(CoreSource([typo]), 0, 0, CoreProblem.UnknownParameter);
+    }
+
+    Law_CoreBindArity(): Boolean
+    {
+        var extra = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(7), CoreTerm.TermCall("f", [0])], 1);
+        var missing = CoreDeclaration("g", [CoreParameter("x", CoreType.CoreInteger)], CoreType.CoreInteger, [CoreTerm.TermCall("g", [0].Take(0))], 0);
+        return CoreBindRejects(CoreSource([extra]), 0, 1, CoreProblem.WrongArity)
+            && CoreBindRejects(CoreSource([missing]), 0, 0, CoreProblem.WrongArity);
+    }
+
+    Law_CoreBindReferences(): Boolean
+    {
+        var past = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(0)], 1);
+        var self = CoreDeclaration("g", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(0), CoreTerm.TermMultiply(0, 1)], 1);
+        var negative = CoreDeclaration("h", CoreNoBindParameters(), CoreType.CoreInteger, [CoreTerm.TermLiteral(0), CoreTerm.TermChoose(0, 0, -1)], 1);
+        return CoreBindRejects(CoreSource([past]), 0, -1, CoreProblem.InvalidRoot)
+            && CoreBindRejects(CoreSource([self]), 0, 1, CoreProblem.InvalidChild)
+            && CoreBindRejects(CoreSource([negative]), 0, 1, CoreProblem.InvalidChild);
+    }
+}

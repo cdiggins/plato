@@ -1,0 +1,43 @@
+library CoreCollectionBindingLaws
+{
+    Law_CoreBindArrayAndString(): Boolean
+    {
+        var fn = CoreDeclaration("read", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(0), CoreTerm.TermLiteral(4), CoreTerm.TermArray([1]),
+            CoreTerm.TermIndex(2, 0), CoreTerm.TermMember(2, "Count"),
+            CoreTerm.TermText([0, 55357, 56832]), CoreTerm.TermMember(5, "Count"),
+            CoreTerm.TermAdd(3, 4), CoreTerm.TermAdd(7, 6)
+        ], 8);
+        return match (CoreBind(CoreSource([fn]))) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CoreArrayOf([CoreExprId(1)])
+                && program.Functions[0].Nodes[3] == CoreExpr.CoreAt(CoreExprId(2), CoreExprId(0))
+                && program.Functions[0].Nodes[4] == CoreExpr.CoreCount(CoreExprId(2))
+                && program.Functions[0].Nodes[5] == CoreExpr.CoreText([0, 55357, 56832])
+                && program.Functions[0].Nodes[6] == CoreExpr.CoreCount(CoreExprId(5));
+        };
+    }
+
+    CoreCollectionRejects(term: CoreTerm, reason: CoreProblem): Boolean
+    {
+        var fn = CoreDeclaration("bad", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(0), CoreTerm.TermBoolean(true), CoreTerm.TermArray([0]),
+            CoreTerm.TermText([120]), term
+        ], 4);
+        return CoreBindRejects(CoreSource([fn]), 0, 4, reason);
+    }
+
+    Law_CoreBindCollectionReferences(): Boolean
+        => CoreCollectionRejects(CoreTerm.TermArray([4]), CoreProblem.InvalidChild)
+            && CoreCollectionRejects(CoreTerm.TermIndex(2, -1), CoreProblem.InvalidChild)
+            && CoreCollectionRejects(CoreTerm.TermMember(4, "Count"), CoreProblem.InvalidChild)
+            && CoreCollectionRejects(CoreTerm.TermMember(2, "Length"), CoreProblem.UnknownMember)
+            && CoreCollectionRejects(CoreTerm.TermMember(0, "Count"), CoreProblem.UnknownMember);
+
+    Law_CoreBindCollectionTypes(): Boolean
+        => CoreCollectionRejects(CoreTerm.TermArray([0, 1]), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermIndex(2, 1), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermIndex(1, 0), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermText([-1]), CoreProblem.WrongOperandType)
+            && CoreCollectionRejects(CoreTerm.TermText([65536]), CoreProblem.WrongOperandType);
+}

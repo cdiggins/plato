@@ -1,0 +1,21 @@
+library SearchExample
+{
+    FirstPositive(xs: Array<Integer>): Integer
+    {
+        var i = 0;
+        while (i < xs.Count)
+        {
+            if (xs[i] > 0) return i;
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    SafeHead(xs: Array<$T>, fallback: $T): $T
+    {
+        if (xs.Count == 0) return fallback;
+        return xs[0];
+    }
+
+    SearchScore(): Integer => FirstPositive([-2, 0, 9]) + SafeHead([40], 0);
+}

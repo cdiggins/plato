@@ -1,0 +1,49 @@
+library CoreBuilderBinding
+{
+    CoreIsBuilder(kind: CoreType): Boolean
+        => kind == CoreType.CoreListType || kind == CoreType.CoreBufferType;
+
+    CoreIsConstruction(fact: CoreNodeFact): Boolean
+        => CoreIsBuilder(fact.Kind) && fact.Builder == "";
+
+    CoreBuilderStep(node: CoreExpr, kind: CoreType, owner: String, end: Integer): Result<CoreBindStep, CoreProblem>
+        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, owner), end, ""));
+
+    CoreBindBuffer(size: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (!CoreVisible(size, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
+        if (facts.At(size).Kind != CoreType.CoreInteger) return Result.Err(CoreProblem.WrongOperandType);
+        return CoreValueStep(CoreExpr.CoreNewBuffer(CoreExprId(size)), CoreType.CoreBufferType, scope.End);
+    }
+
+    // All arguments are visible. Recheck ownership for references created before Freeze.
+    CoreBindBuilderCall(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        var receiver = facts.At(ids[0]);
+        var owner = receiver.Builder;
+        var slot = scope.Locals.ValueAtOr(owner, -1);
+        if (slot < 0 || facts.At(slot).LocalType != receiver.Kind) return Result.Err(CoreProblem.InvalidBuilder);
+        var i = 1;
+        while (i < ids.Count)
+        {
+            if (facts.At(ids[i]).Kind != CoreType.CoreInteger) return Result.Err(CoreProblem.WrongArgumentType);
+            i = i + 1;
+        }
+        if (name == "Count" && ids.Count == 1)
+            return CoreValueStep(CoreExpr.CoreCount(CoreExprId(ids[0])), CoreType.CoreInteger, scope.End);
+        if (name == "At" && ids.Count == 2)
+            return CoreValueStep(CoreExpr.CoreAt(CoreExprId(ids[0]), CoreExprId(ids[1])), CoreType.CoreInteger, scope.End);
+        if (name == "Freeze" && ids.Count == 1 && scope.End == scope.Count)
+            return CoreBuilderStep(CoreExpr.CoreFreeze(slot), CoreType.CoreIntegers, owner, scope.End);
+
+        // Preserve source indices by replacing the verified assignment with a no-op.
+        var next = scope.Index + 1;
+        if (next >= scope.Count || scope.Terms[next] != CoreTerm.TermSet(owner, scope.Index))
+            return Result.Err(CoreProblem.InvalidBuilder);
+        if (name == "Add" && ids.Count == 2 && receiver.Kind == CoreType.CoreListType)
+            return CoreBuilderStep(CoreExpr.CoreAppendItem(slot, CoreExprId(ids[1])), CoreType.CoreAbsent, owner, scope.End);
+        if (name == "Set" && ids.Count == 3)
+            return CoreBuilderStep(CoreExpr.CoreSetItem(slot, CoreExprId(ids[1]), CoreExprId(ids[2])), CoreType.CoreAbsent, owner, scope.End);
+        return Result.Err(CoreProblem.InvalidBuilder);
+    }
+}

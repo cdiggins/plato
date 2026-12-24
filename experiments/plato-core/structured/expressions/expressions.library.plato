@@ -1,0 +1,94 @@
+// Render postorder nodes using the fragments of their direct children.
+// Only parser-produced names and supported operator spellings reach C++.
+library BootExpressions
+{
+    BootArguments(ids: Array<Integer>, start: Integer, receiver: Integer, parts: Buffer<String>): String
+    {
+        var items = new List<String>();
+        if (receiver >= 0) items = items.Add(parts.At(receiver));
+        var j = start;
+        while (j < ids.Count)
+        {
+            if (j > start || receiver >= 0) items = items.Add(", ");
+            items = items.Add(parts.At(ids.At(j)));
+            j = j + 1;
+        }
+        return CoreCppJoin(items.Freeze());
+    }
+
+    BootCall(tree: SyntaxTree, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var target = tree.Nodes.At(ids.At(0));
+        if (target.Kind != "Name" && target.Kind != "Member")
+            return Result.Err(SyntaxProblem("direct or receiver call", target.Kind, target.Start, target.End));
+        // The fragment for a standalone member already calls a getter. Use
+        // its original receiver instead when the member is a call target.
+        var member = target.Kind == "Member";
+        var name = tree.Tokens.At(target.Anchor + (member ? 1 : 0)).Text;
+        var receiver = member ? ids.At(0) - 1 : -1;
+        return Result.Ok(CoreCppJoin([BootName(name), "(", BootArguments(ids, 1, receiver, parts), ")"]));
+    }
+
+    BootBinary(op: SyntaxToken, left: String, right: String): Result<String, SyntaxProblem>
+    {
+        var x = op.Text;
+        if (x == "+" || x == "-")
+            return Result.Ok(CoreCppJoin([x == "+" ? "p_AddInt(" : "p_SubInt(", left, ", ", right, ")"]));
+        if (x == "==" || x == "!=" || x == "<" || x == "<=" || x == ">" || x == ">=" || x == "&&" || x == "||")
+            return Result.Ok(CoreCppJoin(["(", left, " ", x, " ", right, ")"]));
+        return Result.Err(SyntaxProblem("comparison, logic, addition or subtraction", x, op.Start, op.End));
+    }
+
+    // The binder is stored as tokens. Only the body is a syntax child.
+    BootLambda(tree: SyntaxTree, node: SyntaxNode, body: Integer, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var tokens = tree.Tokens;
+        var wrapped = tokens.At(node.Anchor).Text == "(";
+        var index = wrapped ? node.Anchor + 1 : node.Anchor;
+        var binder = tokens.At(index);
+        if (binder.Kind != "name" || (wrapped && tokens.At(index + 1).Text != ")")
+            || tree.Nodes.At(body).Kind == "Block")
+            return Result.Err(SyntaxProblem("unary expression lambda", node.Kind, node.Start, node.End));
+        // Capture by value so nested closures never borrow the outer parameter.
+        return Result.Ok(CoreCppJoin(["[=](const auto& ", BootName(binder.Text), ") { return ", parts.At(body), "; }"]));
+    }
+
+    BootExpression(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var kind = node.Kind;
+        var token = tree.Tokens.At(node.Anchor);
+        if (kind == "Name") return Result.Ok(BootName(token.Text));
+        if (kind == "Literal") return BootLiteral(tree, i);
+        if (kind == "Array" && ids.Count == 0) return Result.Ok("p_Array<p_String>{}");
+        if (kind == "Array")
+            return Result.Ok(CoreCppJoin(["p_ArrayOf(", BootArguments(ids, 0, -1, parts), ")"]));
+        if (kind == "Lambda" && ids.Count == 1)
+            return BootLambda(tree, node, ids.At(0), parts);
+        if (kind == "Call") return BootCall(tree, ids, parts);
+        if (kind == "New" && ids.Count == 1 && tree.Tokens.At(node.Anchor + 1).Text == "List")
+            return Result.Ok(CoreCppJoin([parts.At(ids.At(0)), "()"]));
+        if (ids.Count == 1)
+        {
+            var item = parts.At(ids.At(0));
+            if (kind == "Group") return Result.Ok(CoreCppJoin(["(", item, ")"]));
+            if (kind == "Member")
+                return Result.Ok(CoreCppJoin([BootName(tree.Tokens.At(node.Anchor + 1).Text), "(", item, ")"]));
+            if (kind == "Prefix" && token.Text == "!") return Result.Ok(CoreCppJoin(["(!", item, ")"]));
+            if (kind == "Prefix" && token.Text == "-") return Result.Ok(CoreCppJoin(["p_SubInt(0, ", item, ")"]));
+        }
+        if (ids.Count == 2)
+        {
+            var left = parts.At(ids.At(0));
+            var right = parts.At(ids.At(1));
+            if (kind == "Binary") return BootBinary(token, left, right);
+            if (kind == "Index") return Result.Ok(CoreCppJoin(["p_At(", left, ", ", right, ")"]));
+            if (kind == "Assign" && tree.Nodes.At(ids.At(0)).Kind == "Name")
+                return Result.Ok(CoreCppJoin(["(", left, " = ", right, ")"]));
+        }
+        if (kind == "Conditional")
+            return Result.Ok(CoreCppJoin(["(", parts.At(ids.At(0)), " ? ", parts.At(ids.At(1)),
+                " : ", parts.At(ids.At(2)), ")"]));
+        return Result.Err(SyntaxProblem("supported parser expression", kind, node.Start, node.End));
+    }
+}

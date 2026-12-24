@@ -331,9 +331,18 @@ Each run reads its program's files and compares their contents with that program
 
 - **Nothing changed**: the compilation and the interpreter are reused, with every body already
   elaborated, so the run costs the laws alone.
-- **A file changed**: only that file is parsed again, and the program is compiled once more,
-  because the compiler has no incremental mode. The interpreter is rebuilt on the new
-  compilation. Other programs are untouched.
+- **A file changed**: only that file is parsed again, and the program is compiled once more.
+  The interpreter is rebuilt on the new compilation. Other programs are untouched.
+- **Only function bodies changed, with `IncrementalBodies` on** (off by default; the environment
+  variable `PLATO_INCREMENTAL_BODIES=1` turns it on for a server): the compilation and the
+  interpreters are kept. The changed files are parsed, each one's declarations are compared with
+  the tree the compilation holds, and when nothing outside function bodies, comments and layout
+  differs, the bodies of those files are resolved again into the functions that already exist;
+  the interpreter drops the elaborated form of those functions and every remembered call. Any
+  other change compiles the program whole, as above, and the outcome's `RebuildReason` says
+  which: a changed signature, type or set of declarations, a file added or removed, an edit under
+  a folder named `stdlib`, a request for a compiled backend. The design, what is compared and
+  dropped, and the measurements are in `docs/reports/incremental-front-end-2026-11-28.md`.
 - **A file does not parse**: the run returns one "Parsing failed: <file>: <parser message>" error
   per parse error and runs no law, as `plato run` does. The parser places some errors, a missing
   semicolon among them, at the start of the file, so the message names the file but not the line.

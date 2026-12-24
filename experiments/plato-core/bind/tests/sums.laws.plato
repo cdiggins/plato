@@ -1,0 +1,82 @@
+library CoreSumLaws
+{
+    CoreBindSampleSum(fn: CoreDeclaration): Result<CoreProgram, CoreDiagnostic>
+    {
+        var payload = [CoreParameter("X", CoreType.CoreInteger), CoreParameter("Flag", CoreType.CoreBoolean)];
+        var sum = CoreSum("Choice", [CoreProduct("None", CoreNoBindParameters()), CoreProduct("Both", payload)]);
+        return CoreBindTypes(CoreSource([fn]), new List<CoreProduct>().Freeze(), [sum]);
+    }
+
+    Law_CoreBindSumTags(): Boolean
+    {
+        var arms = [CoreArm("Both", ["a", "b"], 5), CoreArm("None", [""].Take(0), 0)];
+        var fn = CoreDeclaration("f", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(2), CoreTerm.TermBoolean(true), CoreTerm.TermVariant("Choice", "Both", [0, 1]),
+            CoreTerm.TermExtract(2, "Both", 0), CoreTerm.TermExtract(2, "Both", 1),
+            CoreTerm.TermChoose(4, 3, 0), CoreTerm.TermMatch(2, arms)
+        ], 6);
+        return match (CoreBindSampleSum(fn)) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].Nodes[2] == CoreExpr.CoreVariant(0, 1, [CoreExprId(0), CoreExprId(1)])
+                && program.Functions[0].Nodes[4] == CoreExpr.CoreExtract(CoreExprId(2), 1, 1)
+                && program.Functions[0].Nodes[6] == CoreExpr.CoreMatch(CoreExprId(2), [CoreExprId(0), CoreExprId(5)]);
+        };
+    }
+
+    Law_CoreBindSumSignatures(): Boolean
+    {
+        var result = CoreType.CoreSumType(0);
+        var fn = CoreDeclaration("f", [CoreParameter("x", result)], result, [
+            CoreTerm.TermBoolean(true), CoreTerm.TermName("x"), CoreTerm.TermVariant("Choice", "None", [0].Take(0)),
+            CoreTerm.TermChoose(0, 1, 2)
+        ], 3);
+        return match (CoreBindSampleSum(fn)) {
+            Err(error) => false;
+            Ok(program) => program.Functions[0].ResultType == result;
+        };
+    }
+
+    CoreSumRejects(term: CoreTerm, reason: CoreProblem): Boolean
+    {
+        var fn = CoreDeclaration("f", [CoreParameter("x", CoreType.CoreSumType(0))], CoreType.CoreInteger, [
+            CoreTerm.TermName("x"), CoreTerm.TermLiteral(1), CoreTerm.TermBoolean(true), term
+        ], 3);
+        return match (CoreBindSampleSum(fn)) {
+            Err(error) => error.Node == 3 && error.Reason == reason;
+            Ok(program) => false;
+        };
+    }
+
+    Law_CoreBindRejectsCases(): Boolean
+        => CoreSumRejects(CoreTerm.TermVariant("Missing", "Both", [1, 2]), CoreProblem.UnknownCase)
+            && CoreSumRejects(CoreTerm.TermVariant("Choice", "Missing", [1]), CoreProblem.UnknownCase)
+            && CoreSumRejects(CoreTerm.TermVariant("Choice", "None", [1]), CoreProblem.WrongArity)
+            && CoreSumRejects(CoreTerm.TermVariant("Choice", "Both", [2, 1]), CoreProblem.WrongArgumentType)
+            && CoreSumRejects(CoreTerm.TermVariant("Choice", "Both", [3, 1]), CoreProblem.InvalidChild)
+            && CoreSumRejects(CoreTerm.TermExtract(0, "Both", 2), CoreProblem.InvalidPattern)
+            && CoreSumRejects(CoreTerm.TermExtract(1, "Both", 0), CoreProblem.InvalidPattern);
+
+    Law_CoreBindRequiresExhaustiveArms(): Boolean
+    {
+        var none = CoreArm("None", [""].Take(0), 1);
+        var both = CoreArm("Both", ["a", "b"], 1);
+        var unknown = CoreArm("Never", [""].Take(0), 1);
+        return CoreSumRejects(CoreTerm.TermMatch(0, [none]), CoreProblem.MissingArm)
+            && CoreSumRejects(CoreTerm.TermMatch(0, [both, both]), CoreProblem.DuplicateArm)
+            && CoreSumRejects(CoreTerm.TermMatch(0, [unknown, both]), CoreProblem.UnknownCase)
+            && CoreSumRejects(CoreTerm.TermMatch(1, [none, both]), CoreProblem.InvalidPattern);
+    }
+
+    Law_CoreBindRejectsPatterns(): Boolean
+    {
+        var none = CoreArm("None", [""].Take(0), 1);
+        var duplicate = CoreArm("Both", ["a", "a"], 1);
+        var short = CoreArm("Both", ["a"], 1);
+        var boolean = CoreArm("Both", ["a", "b"], 2);
+        var invalid = CoreArm("Both", ["a", "b"], 3);
+        return CoreSumRejects(CoreTerm.TermMatch(0, [none, duplicate]), CoreProblem.InvalidPattern)
+            && CoreSumRejects(CoreTerm.TermMatch(0, [none, short]), CoreProblem.InvalidPattern)
+            && CoreSumRejects(CoreTerm.TermMatch(0, [none, boolean]), CoreProblem.WrongBranchType)
+            && CoreSumRejects(CoreTerm.TermMatch(0, [none, invalid]), CoreProblem.InvalidChild);
+    }
+}

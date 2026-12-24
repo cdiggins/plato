@@ -1,0 +1,8 @@
+// A matching concrete overload has no substitution. A generic caller can
+// forward its own type variable, which is distinct from no substitution.
+type CoreInference
+{
+    Matches: Boolean;
+    ArgumentType: CoreType;
+    ResultType: CoreType;
+}

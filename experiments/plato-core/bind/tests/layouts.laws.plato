@@ -1,0 +1,77 @@
+library CoreLayoutLaws
+{
+    CoreNestedProducts(): Array<CoreProduct>
+    {
+        var leaf = CoreProduct("Leaf", [CoreParameter("Id", CoreType.CoreInteger)]);
+        var pair = CoreProduct("Pair", [CoreParameter("A", CoreType.CoreInteger), CoreParameter("B", CoreType.CoreInteger)]);
+        var row = CoreProduct("Row", [CoreParameter("Key", CoreType.CoreRecord(0)),
+            CoreParameter("Data", CoreType.CoreRecord(1)), CoreParameter("Flag", CoreType.CoreBoolean)]);
+        return [leaf, pair, row];
+    }
+
+    Law_CoreBindNestedFields(): Boolean
+    {
+        var fn = CoreDeclaration("get", CoreNoBindParameters(), CoreType.CoreInteger, [
+            CoreTerm.TermLiteral(5), CoreTerm.TermBoolean(true), CoreTerm.TermCall("Leaf", [0]),
+            CoreTerm.TermCall("Pair", [0, 0]), CoreTerm.TermCall("Row", [2, 3, 1]),
+            CoreTerm.TermMember(4, "Flag"), CoreTerm.TermMember(4, "Data"), CoreTerm.TermMember(6, "B"),
+            CoreTerm.TermMember(4, "Key"), CoreTerm.TermMember(8, "Id"), CoreTerm.TermChoose(5, 7, 9)
+        ], 10);
+        return match (CoreBindProducts(CoreSource([fn]), CoreNestedProducts())) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[4] == CoreExpr.CoreNestedPack(2,
+                    [CoreExprId(2), CoreExprId(3), CoreExprId(1)], [1, 2, 0])
+                && program.Functions[0].Nodes[5] == CoreExpr.CoreField(CoreExprId(4), 3)
+                && program.Functions[0].Nodes[6] == CoreExpr.CoreSliceField(1, CoreExprId(4), 1, 2)
+                && program.Functions[0].Nodes[8] == CoreExpr.CoreSliceField(0, CoreExprId(4), 0, 1);
+        };
+    }
+
+    Law_CoreBindRecordArray(): Boolean
+    {
+        var fn = CoreDeclaration("get", [CoreParameter("r", CoreType.CoreRecord(2))], CoreType.CoreBoolean, [
+            CoreTerm.TermName("r"), CoreTerm.TermArray([0, 0]), CoreTerm.TermMember(1, "Count"),
+            CoreTerm.TermLiteral(1), CoreTerm.TermSubtract(2, 3), CoreTerm.TermIndex(1, 4), CoreTerm.TermMember(5, "Flag")
+        ], 6);
+        return match (CoreBindProducts(CoreSource([fn]), CoreNestedProducts())) {
+            Err(problem) => false;
+            Ok(program) => program.Functions[0].Nodes[1] == CoreExpr.CoreRecordArray(2, 4, [CoreExprId(0), CoreExprId(0)])
+                && program.Functions[0].Nodes[2] == CoreExpr.CoreRecordCount(CoreExprId(1), 4)
+                && program.Functions[0].Nodes[5] == CoreExpr.CoreRecordAt(CoreExprId(1), CoreExprId(4), 4);
+        };
+    }
+
+    Law_CoreBindNominalArray(): Boolean
+    {
+        var mixed = CoreDeclaration("mix", [CoreParameter("a", CoreType.CoreRecord(0)),
+            CoreParameter("b", CoreType.CoreRecord(1))], CoreType.CoreRecords(0),
+            [CoreTerm.TermName("a"), CoreTerm.TermName("b"), CoreTerm.TermArray([0, 1])], 2);
+        var bad = CoreDeclaration("bad", [CoreParameter("a", CoreType.CoreRecords(2))], CoreType.CoreInteger,
+            [CoreTerm.TermName("a"), CoreTerm.TermMember(0, "Count")], 1);
+        return CoreProductRejects(mixed, 2, CoreProblem.WrongOperandType)
+            && CoreProductRejects(bad, -1, CoreProblem.InvalidSignature);
+    }
+
+    Law_CoreBindLayoutReferences(): Boolean
+    {
+        var cycle = CoreProduct("A", [CoreParameter("X", CoreType.CoreRecord(0))]);
+        var variable = CoreProduct("A", [CoreParameter("X", CoreType.CoreIntegers)]);
+        var missing = CoreProduct("A", [CoreParameter("X", CoreType.CoreRecord(-1))]);
+        return CoreLayouts([cycle]).ErrorOr(-1) == 0 && CoreLayouts([variable]).ErrorOr(-1) == 0
+            && CoreLayouts([missing]).ErrorOr(-1) == 0;
+    }
+
+    // A compact doubling chain must fail before a signed slot offset would wrap.
+    Law_CoreBindLayoutOverflow(): Boolean
+    {
+        var products = new List<CoreProduct>().Add(CoreProduct("Leaf", [CoreParameter("Id", CoreType.CoreInteger)]));
+        var i = 0;
+        while (i < 31)
+        {
+            var child = CoreType.CoreRecord(i);
+            products = products.Add(CoreProduct(i.DecimalText, [CoreParameter("A", child), CoreParameter("B", child)]));
+            i = i + 1;
+        }
+        return CoreLayouts(products.Freeze()).ErrorOr(-1) == 31;
+    }
+}

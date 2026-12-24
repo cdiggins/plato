@@ -44,7 +44,7 @@ def extract(payload, root, manifest):
     result = []
     for item in payload["types"]:
         path = Path(item["FilePath"]).resolve().relative_to(root.resolve()).as_posix()
-        if not path.startswith(manifest["symbol_directory"]):
+        if not path.startswith(tuple(manifest["symbol_directories"])):
             continue
         members = []
         for member in item["members"]:
@@ -137,9 +137,14 @@ def main():
         scratch = ROOT / ".temp/optimizer-docs"
         scratch.mkdir(parents=True, exist_ok=True)
         command = ["dotnet", str(args.greenhouse.resolve()), "docs"]
-        subprocess.run(command + ["build", manifest["project"], str(scratch / "api.db")], cwd=ROOT, check=True)
-        subprocess.run(command + ["export", str(scratch / "api.db"), str(scratch / "api.json"), "--format", "json"], cwd=ROOT, check=True)
-        symbols = extract(read_json(scratch / "api.json"), ROOT, manifest)
+        types = []
+        for project in manifest["projects"]:
+            database = scratch / (Path(project).stem + ".db")
+            export = database.with_suffix(".json")
+            subprocess.run(command + ["build", project, str(database)], cwd=ROOT, check=True)
+            subprocess.run(command + ["export", str(database), str(export), "--format", "json"], cwd=ROOT, check=True)
+            types.extend(read_json(export)["types"])
+        symbols = extract({"types": types}, ROOT, manifest)
         if inputs(ROOT, manifest) != before:
             raise ValueError("Source changed during export; retry before accepting evidence.")
         write_json(HERE / "evidence.json", {"producer": "dotnet-greenhouse docs build/export --format json",

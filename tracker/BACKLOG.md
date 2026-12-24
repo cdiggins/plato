@@ -12,6 +12,10 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-520](issues/compiler-520.md) | Report useful grammar failure locations | bug | p1 | S | med | compiler | in-progress |  |
 | [compiler-521](issues/compiler-521.md) | Plan declarative checked optimizer transformations | idea | p1 | L | high | compiler | in-progress |  |
 | [compiler-534](issues/compiler-534.md) | Define outcome semantics and optimization-friendly contracts | idea | p1 | L | high | compiler | in-progress |  |
+| [compiler-538](issues/compiler-538.md) | Fix CPU native primitive signature collisions (BREP TKT-1133) | bug | p1 | S | low | compiler | in-progress |  |
+| [compiler-540](issues/compiler-540.md) | Destroy native scratch values on rollback and reset | bug | p1 | M | med | compiler | in-progress |  |
+| [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
+| [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
@@ -68,6 +72,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-467](issues/plato-467.md) | plato_laws does not run the Linter, so a missing interface function (LINT001) passes the warm server and fails the CLI lint | bug | p3 | S | low | plato | ready |  |
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
+| [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |
 | [plato-364](issues/plato-364.md) | Navigation index does not model sum types (match arms, case constructors) | bug | 2 | M | low | plato | ready |  |
 | [plato-454](issues/plato-454.md) | C# writer drops the parentheses of a conditional used as a condition | bug | ? | ? | ? | plato | ready |  |
 | [plato-455](issues/plato-455.md) | C# writer emits a raw indexer for a typed-index subscript (m.Faces[f]) | bug | ? | ? | ? | plato | ready |  |
@@ -76,6 +81,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-603](issues/compiler-603.md) | TypeScript integer division loses grouping around conditional operands | bug | p1 | S | ? | compiler | idea |  |
+| [compiler-606](issues/compiler-606.md) | Sum constructor named Subtract hijacks integer arithmetic in interpreter | bug | p1 | ? | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |
 | [stdlib-528](issues/stdlib-528.md) | Point-cloud deformation leaves normals unchanged under rotation | bug | p1 | M | med | stdlib | idea |  |
 | [compiler-416](issues/compiler-416.md) | Library functions taking Buffer<T> as first parameter are silently dropped from emitted C# | problem | p2 | M | med | compiler | idea |  |
@@ -90,6 +96,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-530](issues/compiler-530.md) | Bare generic function receiver throws during library classification | bug | p2 | M | med | compiler | idea |  |
 | [compiler-584](issues/compiler-584.md) | Make incremental edit fixture independent of Windows line endings | bug | p2 | ? | ? | compiler | idea |  |
 | [compiler-602](issues/compiler-602.md) | Generic lambda resolves a record Count field to a collection intrinsic | bug | p2 | M | ? | compiler | idea |  |
+| [compiler-626](issues/compiler-626.md) | Decide the fate of the array materializer | problem | p2 | S | med | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
 | [plato-028](issues/plato-028.md) | Consumer-driven refactoring direction (Earcut gaps, query vocabulary, topology) | feature | p2 | L | med | plato | idea |  |
@@ -126,6 +133,22 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-417](issues/plato-417.md) | Ear-clipping pass is O(n^2); a sound ear cache must invalidate on the reflex/convex flip | debt | p3 | M | med | plato | idea |  |
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
 | [compiler-533](issues/compiler-533.md) | Typed tables, scoped construction, and acyclic folds | idea | ? | ? | ? | compiler | idea |  |
+| [compiler-565](issues/compiler-565.md) | find and facts verbs: machine-readable registry listing (find --list --json), JSON report mode, facts --quiet (plato-brep run.py parses text today) | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-567](issues/compiler-567.md) | tools/propose-merged-types-index.py matches the keyword concept, which the index no longer writes: stale, retire or repair | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-568](issues/compiler-568.md) | GRP detector: slices of the leading context still reported separately (7 of 20 real on plato-brep after two fix passes); fold by member union or cap one finding per context | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-569](issues/compiler-569.md) | DUP/FAM: near-duplicates that add an argument or share no large subtree (plato-brep seed S04, coincidence-cell scan); call arity is not in the facts | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-570](issues/compiler-570.md) | Ara3D.MCP is copied as source in src/Ara3D.MCP because the package restores from no configured source: owner chooses copy or published package | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-571](issues/compiler-571.md) | PlatoNavigationMcp: list arguments are comma or semicolon strings because McpToolArgs has no array accessor | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-572](issues/compiler-572.md) | tools/reference/build.py re-scans definitions by regex: make it a consumer of the navigation facts file | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-573](issues/compiler-573.md) | MOV detector: stdlib types the consumer owns in practice (HomogeneousPoint3D) push real groups down (BsplineEvaluation rank 12 to 58) | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-574](issues/compiler-574.md) | Navigation analyses on three surfaces (CLI, serve, MCP) still differ: no CLI check or laws verb, no MCP export or hover; one command table for all three | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-577](issues/compiler-577.md) | Generic sums: AGENTS.md says sums are non-generic (CHK306) while stdlib/CONVENTIONS.md says they compile since TKT-443; no shipped generic sum exists to prove the C# flags and the C++ route (plato-brep wants Decided<T>) | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-578](issues/compiler-578.md) | Reuse detectors: MOV key is the top 20 members by score, so a use-count change elsewhere changes the key and loses a stored decision; key MOV groups by their head as GRP does | debt | ? | ? | ? | compiler | idea |  |
+| [compiler-587](issues/compiler-587.md) | Repair legacy standard library compilation for portable C++ and CUDA | bug | ? | M | ? | compiler | idea |  |
+| [compiler-600](issues/compiler-600.md) | C++ CPU reports FromIntegers as skipped although the byte prelude supplies it | bug | ? | S | ? | compiler | idea |  |
+| [compiler-607](issues/compiler-607.md) | Matching a sum returned by indexed access can fail without a typed helper | bug | ? | ? | ? | compiler | idea |  |
+| [compiler-608](issues/compiler-608.md) | Investigate missing semicolons when CSharpProgram builds foundation without loop lowering | bug | ? | ? | ? | compiler | idea |  |
+| [compiler-618](issues/compiler-618.md) | Interpreter resolves array membership to an ISet host obligation | bug | ? | ? | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
@@ -211,6 +234,10 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-452](issues/plato-452.md) | TypeScript writer: emit standalone exported functions a bundler can trim, without patching Number.prototype | feature | ? | ? | ? | plato | idea |  |
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
+| [plato-590](issues/plato-590.md) | Prove a scanner, symbol table and indexed evaluator in Plato before proposing syntax | idea | ? | ? | ? | plato | idea |  |
+| [plato-599](issues/plato-599.md) | Default String and literals to UTF-8 and support explicit UTF-16 strings | idea | ? | ? | ? | plato | idea |  |
 | [plato-627](issues/plato-627.md) | Run a Plato bytecode interpreter as a WebGPU compute shader | idea | ? | ? | ? | plato | idea |  |
 | [plato-630](issues/plato-630.md) | Investigate the native STEP sphere radial error above the requested chord tolerance | problem | ? | ? | ? | plato | idea |  |
 | [plato-633](issues/plato-633.md) | Recover remaining rejected u-blox STEP trims and verify source-to-mesh boundary correspondence | problem | ? | ? | ? | plato | idea |  |
+| [stdlib-575](issues/stdlib-575.md) | stdlib Angle.Wrap (and Normalize) can return the period itself: add a guarded Wrap(t: Number, period: Number) and route the Angle form through it | bug | ? | ? | ? | stdlib | idea |  |
+| [stdlib-576](issues/stdlib-576.md) | stdlib foundation candidates from plato-brep: overflow-checked Integer sum and product, LowerBound and sorted membership, sorted intersection, distinct of a sorted array | idea | ? | ? | ? | stdlib | idea |  |

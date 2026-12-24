@@ -46,7 +46,7 @@ powershell tools/dotnet-build-record.ps1 -Project .temp/optimizer-experiment/Exp
 
 The [smoke harness](../../tests/optimizer-smoke/README.md) offers existing generated-project
 recipes, but its recipes and runtime compatibility must be checked before reusing it. In
-particular, `--optimize-arrays` is accepted and currently does not change the tree.
+particular, do not infer that `--optimize-arrays` is usable because a generation step succeeds.
 
 ## Performance experiments
 

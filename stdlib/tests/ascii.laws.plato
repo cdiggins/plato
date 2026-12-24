@@ -1,0 +1,27 @@
+// Check the source character classes against explicit alphabets.
+library AsciiLaws
+{
+    // Test membership by character code so a large input never narrows to a byte.
+    InAsciiAlphabet(code: Integer, alphabet: String): Boolean
+        => alphabet.Count.Range.Any(i => alphabet.At(i).ToInteger == code);
+
+    // Every byte, including UTF-8 lead and continuation bytes.
+    Law_SourceAsciiAlphabets(): Boolean
+        => 256.Range.All(c =>
+            c.IsAsciiLetter == c.InAsciiAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+            && c.IsAsciiDigit == c.InAsciiAlphabet("0123456789")
+            && c.IsAsciiHexDigit == c.InAsciiAlphabet("0123456789ABCDEFabcdef")
+            && c.IsAsciiWhitespace == [9, 10, 11, 12, 13, 32].Any(x => x == c));
+
+    // Underscore is valid in either position, but digits cannot start identifiers.
+    Law_SourceAsciiIdentifiers(): Boolean
+        => 256.Range.All(c =>
+            c.IsAsciiIdentifierStart == (c.IsAsciiLetter || c == "_".At(0).ToInteger)
+            && c.IsAsciiIdentifierContinue == (c.IsAsciiIdentifierStart || c.IsAsciiDigit));
+
+    // Out-of-range integers whose low bytes would otherwise match.
+    Law_SourceAsciiOutsideByteRange(): Boolean
+        => [-191, -208, -224, -161, 321, 304, 288, 351].All(c =>
+            !c.IsAsciiLetter && !c.IsAsciiDigit && !c.IsAsciiHexDigit
+            && !c.IsAsciiIdentifierStart && !c.IsAsciiIdentifierContinue && !c.IsAsciiWhitespace);
+}

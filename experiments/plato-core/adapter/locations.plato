@@ -1,0 +1,20 @@
+// Half-open byte ranges in one parsed file. Entries follow binder table order.
+type CoreSpan
+{
+    Start: Integer;
+    End: Integer;
+}
+
+type CoreLocations
+{
+    Name: CoreSpan;
+    Terms: Array<CoreSpan>;
+}
+
+type CoreInput
+{
+    Source: CoreSource;
+    Locations: Array<CoreLocations>;
+    Products: Array<CoreProduct>;
+    Sums: Array<CoreSum>;
+}

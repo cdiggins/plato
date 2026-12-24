@@ -1,4 +1,4 @@
-﻿# Done — completed and dropped items
+# Done — completed and dropped items
 
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
@@ -12,6 +12,38 @@ Migrated from studio tracker 2026-07-31.
 - 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (05ce9ab8)
 - 2026-12-20 — [plato-596](issues/plato-596.md) — Compose Pulse layouts, theme tokens and control actions in Plato — done (97219f6a)
 - 2026-12-20 — [plato-076](issues/plato-076.md) — Port Gratify to Plato (feasibility: kernel vs framework) — done (ec375374)
+- 2026-12-23 — [plato-625](issues/plato-625.md) — Run original parser laws through the rebuilt native compiler — done (4822f91)
+- 2026-12-23 — [plato-624](issues/plato-624.md) — Bootstrap the generated parser and check native output across the standard library — done (5b9b0c3)
+- 2026-12-23 — [plato-623](issues/plato-623.md) — Compile complete Plato scanner and parser with structured C++ emission — done (a598822)
+- 2026-12-23 — [plato-622](issues/plato-622.md) — Support conditional early returns in the core compiler — done (15b9ee8)
+- 2026-12-23 — [plato-621](issues/plato-621.md) — Compile scanner predicates and compose core libraries — done (c4a8c7d)
+- 2026-12-23 — [plato-620](issues/plato-620.md) — Infer array element types in generic core functions — done (8d09523)
+- 2026-12-21 — [plato-619](issues/plato-619.md) — Local integer builders with checked ownership in the core compiler — done (3a5a0ee)
+- 2026-12-21 — [plato-617](issues/plato-617.md) — Infer a shared type variable in generic core functions — done (2b76242)
+- 2026-12-21 — [plato-616](issues/plato-616.md) — Compile named sum types and exhaustive pattern matching — done (2d121a0)
+- 2026-12-21 — [plato-615](issues/plato-615.md) — String slicing, character access and construction in the core compiler — done (3f22dec)
+- 2026-12-21 — [plato-614](issues/plato-614.md) — Nested products and arrays of records in the core compiler — done (3b99f6e)
+- 2026-12-21 — [plato-613](issues/plato-613.md) — Carry flat products, integer arrays and strings through the Plato core compiler — done (2e86af3)
+- 2026-12-21 — [plato-612](issues/plato-612.md) — Compile overloaded functions and mutable loop bodies in Plato core — done (c4a9d00)
+- 2026-12-20 — [plato-611](issues/plato-611.md) — Explain the Pulse UI design and composition algebra — done (356a81e4)
+- 2026-12-20 — [plato-610](issues/plato-610.md) — Compile parsed Integer and Boolean functions through the Plato core — done (699a1bb)
+- 2026-12-20 — [plato-609](issues/plato-609.md) — Design heterogeneous composition for Pulse components — done (c5bc0ca0)
+- 2026-12-20 — [plato-604](issues/plato-604.md) — Build a self-parsing Plato syntax front end and compatibility tests — done (1aa55e84)
+- 2026-12-20 — [plato-605](issues/plato-605.md) — Bind, interpret and emit integer programs in Plato independently of the parser — done (905cb6c)
+- 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (7a8ce22d)
+- 2026-12-20 — [plato-600](issues/plato-600.md) — Plan a tokenizer and parser written in Plato — done (03068017)
+- 2026-12-20 — [stdlib-596](issues/stdlib-596.md) — Add immutable generic maps and sets with explicit missing-key behavior — done (919c863e)
+- 2026-12-20 — [stdlib-597](issues/stdlib-597.md) — Intern source byte spellings with stable typed indices and explicit view lifetimes — done (f45561ed)
+- 2026-12-20 — [compiler-598](issues/compiler-598.md) — Preserve generic product arguments when emitting constructors in generic updates — done (cc1b8618)
+- 2026-12-20 — [compiler-595](issues/compiler-595.md) — Resolve inferred local result values as match subjects — done (f364023a)
+- 2026-12-20 — [compiler-594](issues/compiler-594.md) — Ground payload types when rebuilding generic results inside match arms — done (65a97aa2)
+- 2026-12-20 — [plato-596](issues/plato-596.md) — Compose Pulse layouts, theme tokens and control actions in Plato — done (d6891e57)
+- 2026-12-20 — [stdlib-592](issues/stdlib-592.md) — Build quoted JSON strings and exact decimal integers without repeated concatenation — done (db2dd3b1)
+- 2026-12-20 — [stdlib-591](issues/stdlib-591.md) — Carry typed diagnostics through generic results and explicit matches — done (325da513)
+- 2026-12-20 — [compiler-593](issues/compiler-593.md) — Emit generic sum construction and typed equality in CPU C++ — done (81a2aa7a)
+- 2026-12-20 — [plato-076](issues/plato-076.md) — Port Gratify to Plato (feasibility: kernel vs framework) — done (c2584d31)
+- 2026-12-20 — [stdlib-589](issues/stdlib-589.md) — Classify ASCII and validate UTF-8 source bytes without changing String — done (50fc6661)
+- 2026-12-20 — [compiler-588](issues/compiler-588.md) — Report duplicate cases in matched sums without throwing — done (afa50525)
 - 2026-12-20 — [compiler-583](issues/compiler-583.md) — Diagnose unsupported foreach or lower and test actual collection iteration — done (d6a91ad0)
 - 2026-12-20 — [plato-585](issues/plato-585.md) — Validate incremental integration, fresh meshing and developer task feedback — done (e4eb766e)
 - 2026-12-20 — [stdlib-581](issues/stdlib-581.md) — Triage geometry counterexamples and BridgeSlot indexing errors on seed 42 — done (f8f98907)
@@ -19,6 +51,29 @@ Migrated from studio tracker 2026-07-31.
 - 2026-12-20 — [repo-582](issues/repo-582.md) — Restore HTML status refresh when the tracker contains non-UTF8 plato-239 — done (6578cfb3)
 - 2026-12-20 — [plato-580](issues/plato-580.md) — Establish Wave 1 integration, conformance and mesher baselines — done (ac04379b)
 - 2026-12-20 — [plato-579](issues/plato-579.md) — Plan language improvements, audit documentation and open work, and assess plato-brep — done (180ada45)
+- 2026-11-28 — [compiler-566](issues/compiler-566.md) — stdlib/types-and-concepts.txt is stale by one line (Bytes): export-types-context.ps1 -Check fails at 61210af2 — done (071d2349)
+- 2026-11-28 — [compiler-563](issues/compiler-563.md) — Navigation detectors: walkthrough and test kit repaired after the newcomer test (TKT-1262) — done (e67f003f)
+- 2026-11-28 — [compiler-562](issues/compiler-562.md) — TINY: small duplicated helpers below the DUP floor (TKT-1262 extensibility proof) — done (91d2b6b4)
+- 2026-11-28 — [compiler-564](issues/compiler-564.md) — GRP: fold every slice of a reported family (TKT-1262 stage D, second pass) — done
+- 2026-11-28 — [compiler-561](issues/compiler-561.md) — FAM: families judged by body shape; affix variants with parallel callees (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-560](issues/compiler-560.md) — TWIN and SHD: precision after triage (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-559](issues/compiler-559.md) — MOV: per-member generality, stdlib-equivalent check, MOV-LAYER resolution (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-558](issues/compiler-558.md) — DUP: near-duplicate bodies (loose shape hash), boolean literals kept (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-557](issues/compiler-557.md) — GRP: fold nested groups, ambient parameters, single parameters against an existing record (TKT-1262 stage D) — done on analysis-tools
+- 2026-11-28 — [compiler-556](issues/compiler-556.md) — MCP tools plato_facts, plato_find, plato_digest (TKT-1262 C8b) — done (90d02d2b)
+- 2026-11-28 — [compiler-555](issues/compiler-555.md) — Move the Plato navigation MCP host into the Plato repository as src/Plato.Navigation.Mcp (TKT-1262 C8a) — done on analysis-tools
+- 2026-11-28 — [compiler-554](issues/compiler-554.md) — Navigation digest verb; ContextExport on the shared formatter (TKT-1262 C7) — done on analysis-tools
+- 2026-11-28 — [compiler-553](issues/compiler-553.md) — Detector SHD: shadows; Simplifier, StyleChecker, TypeFindings on the Finding record (TKT-1262 C6) — done on analysis-tools
+- 2026-11-28 — [compiler-552](issues/compiler-552.md) — Detector DUP: duplicate body shapes (TKT-1262 C5) — done on analysis-tools
+- 2026-11-28 — [compiler-551](issues/compiler-551.md) — Detector MOV: movable definitions (TKT-1262 C4) — done on analysis-tools
+- 2026-11-28 — [compiler-550](issues/compiler-550.md) — Detectors TWIN and FAM: structural twins and name families (TKT-1262 C3) — done
+- 2026-11-28 — [compiler-549](issues/compiler-549.md) — Detector GRP: parameter groups (TKT-1262 C2) — done (02d8c63e)
+- 2026-11-28 — [compiler-547](issues/compiler-547.md) — Navigation facts export, Finding record, detector registry, budgeted report, facts and find verbs (plato-brep TKT-1262 stage B) — done (84069143)
+- 2026-11-01 — [compiler-545](issues/compiler-545.md) — Avoid large array element copies at borrowed calls — done (1e1e41e8, 2361ccb9): parity verified; mixed timing keeps independent borrowing policies opt-in
+- 2026-11-01 — [compiler-544](issues/compiler-544.md) — Borrow large readonly native record parameters — done (1fbae01c; aligned gates and mixed two-model A/B recorded, no shipping pin promotion)
+- 2026-11-01 — [compiler-542](issues/compiler-542.md) — Align native text encoding and sum JSON defaults with C# — done (eb508247; frozen candidate1fbae01c aligned gates pass)
+- 2026-11-01 — [compiler-543](issues/compiler-543.md) — Split native JSON compilation into bounded units — done (bounded units; focused native compile/link and round-trip tests pass)
+- 2026-11-01 — [compiler-539](issues/compiler-539.md) — Isolate native optimization context per writer — done: per-writer host and scoped counters; concurrent generation regression passed
 - 2026-10-25 — [compiler-535](issues/compiler-535.md) — Complete optimizer recipe exceeds BREP generation budget — done (6d64d604): bounded fold expansion; full BREP recipe generates and builds
 - 2026-10-25 — [compiler-522](issues/compiler-522.md) — Prepared-corpus optimizer performance benchmark for plato-brep — done (6bf68914c38a232a6210f39ca69c3feba712fe93)
 - 2026-10-25 — [docs-523](issues/docs-523.md) — Hierarchical language and standard-library reference with React reader — done (bf35c348ee3d6876cc8102d7ea064fa444b0879c)

@@ -16,7 +16,7 @@ without changing its evaluation scope. Expression expansion gives that site anot
 
 ## Implementation and boundaries
 
-[TirLiteralUnroller](../../writers/Plato.CSharpWriter/Optimization/TirLiteralUnroller.cs) is called
+[TirLiteralUnroller](../../src/Plato.Optimizer/TirLiteralUnroller.cs) is called
 by fusion. It expands `MapRange`, maps literal arrays, reduces arrays to a left-associated fold,
 and converts `All`/`Any` into `TirBooleanChain` nodes. Empty Boolean traversals use their identity
 values. `TirFusion.UnrollLimit` bounds the accepted literal size; dynamic and larger inputs

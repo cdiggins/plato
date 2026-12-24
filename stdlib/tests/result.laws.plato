@@ -1,0 +1,56 @@
+// Carry the first error through a pair of reads.
+library CoreResultLaws
+{
+    // The caller supplies an in-range byte offset.
+    ReadResultDigit(input: Bytes, offset: Integer): Result<Integer, DigitError>
+    {
+        var code = input.At(offset);
+        return code.IsAsciiDigit ? Result.Ok(code - 48) : Result.Err(DigitError(offset, code));
+    }
+
+    // A second byte is required only when the first is a digit.
+    ReadResultPair(input: Bytes, start: Integer): Result<Integer, DigitError>
+    {
+        var first = ReadResultDigit(input, start);
+        return match (first) {
+            Err(error) => Result.Err(error);
+            Ok(tens) => match (ReadResultDigit(input, start + 1)) {
+                Err(second) => Result.Err(second);
+                Ok(ones) => Result.Ok(tens * 10 + ones);
+            };
+        };
+    }
+
+    // The second read would be out of bounds. The first diagnostic must survive intact.
+    Law_CoreResultFirstError(): Boolean
+    {
+        var error = ReadResultPair("_x".ToBytes, 1).ErrorOr(DigitError(0, 0));
+        return error.ByteOffset == 1 && error.Found == 120;
+    }
+
+    // A valid first byte allows the second read to report its own offset.
+    Law_CoreResultSecondError(): Boolean
+    {
+        var error = ReadResultPair("_7!".ToBytes, 1).ErrorOr(DigitError(0, 0));
+        return error.ByteOffset == 2 && error.Found == 33;
+    }
+
+    // Both reads contribute to the value.
+    Law_CoreResultPair(): Boolean
+        => ReadResultPair("73".ToBytes, 0).ValueOr(0) == 73;
+
+    // Use different value and diagnostic types in the same program.
+    FirstResultCharacter(text: String): Result<Character, String>
+        => text.Count == 0 ? Result.Err("empty") : Result.Ok(text.At(0));
+
+    // Exercise both projections on each case.
+    Law_CoreResultCharacter(): Boolean
+    {
+        var found = FirstResultCharacter("x");
+        var missing = FirstResultCharacter("");
+        return found.ValueOr(0.ToCharacter).ToInteger == 120
+            && found.ErrorOr("ok") == "ok"
+            && missing.ValueOr(63.ToCharacter).ToInteger == 63
+            && missing.ErrorOr("ok") == "empty";
+    }
+}
