@@ -21,7 +21,7 @@ library ColorSpaces
     // linearly to 0 two sectors away.
     HsvChannel(self: ColorHSV, shift: Number): Number
     {
-        var k = (shift + self.Hue.Turns * 6.0).Modulo(6.0);
+        var k = (shift + self.Hue.Turns * 6.0).WrapInto(6.0);
         return self.Value
             - self.Value * self.Saturation * k.Min(4.0 - k).Clamp(0.0, 1.0);
     }
@@ -40,7 +40,7 @@ library ColorSpaces
         var spread = value - self.R.Min(self.G).Min(self.B);
         var sector =
             spread == 0.0 ? 0.0
-            : value == self.R ? ((self.G - self.B) / spread).Modulo(6.0)
+            : value == self.R ? ((self.G - self.B) / spread).WrapInto(6.0)
             : value == self.G ? (self.B - self.R) / spread + 2.0
             : (self.R - self.G) / spread + 4.0;
         return ColorHSV(

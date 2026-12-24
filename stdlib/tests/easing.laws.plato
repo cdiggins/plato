@@ -39,4 +39,74 @@ library EasingLaws
     // The ease-in to ease-out transform is the complement of mirrored playback.
     Law_ReversedIsComplementOfMirrored(f: IEasingFunction, t: Number): Boolean
         => f.EvaluateReversed(t).LawEq(1.0 - f.EvaluateMirrored(t));
+
+    //==
+    // Individual curves and other graphics functions.
+
+    // Control points on the diagonal make the identity, however unevenly spaced.
+    Law_BezierOnTheDiagonalIsTheIdentity(x: Number): Boolean
+    {
+        var t = x.Abs / 10.0;
+        return t > 1.0
+            || (CubicBezierEasing((0.9, 0.9), (0.95, 0.95)).Eval(t) - t).Abs
+                <= Number.UnitRoundoff * 256.0;
+    }
+
+    // The CSS "ease" curve at half time.
+    Law_CssEaseAtHalfTime(): Boolean
+        => (CubicBezierEasing((0.25, 0.1), (0.25, 1.0)).Eval(0.5) - 0.8024033877).Abs <= 0.000001;
+
+    // At the time X(s) the progress is Y(s).
+    Law_BezierMapsItsXToItsY(a: Number, b: Number, c: Number, d: Number, u: Number): Boolean
+    {
+        var e = CubicBezierEasing((0.1 + a.Abs.Min(10.0) * 0.08, b), (0.1 + c.Abs.Min(10.0) * 0.08, d));
+        var s = u.Abs.Min(10.0) / 10.0;
+        var x = 0.0.CubicBezier(e.P1.X, e.P2.X, 1.0, s);
+        return b.Abs > 10.0 || d.Abs > 10.0
+            || (e.Eval(x) - 0.0.CubicBezier(e.P1.Y, e.P2.Y, 1.0, s)).Abs
+                <= Number.UnitRoundoff * 4096.0;
+    }
+
+    // CSS steps(): the middle of step k of n, and the end of the range.
+    Law_JumpNoneAndJumpBothFollowCssSteps(n: Integer, k: Integer): Boolean
+    {
+        var t = (k.ToNumber + 0.5) / n.ToNumber;
+        return n < 2 || n > 16 || k < 0 || k >= n
+            || (StepEasing(n, JumpNone).Eval(t).LawEq(k.ToNumber / (n - 1).ToNumber)
+                && StepEasing(n, JumpBoth).Eval(t).LawEq((k + 1).ToNumber / (n + 1).ToNumber)
+                && StepEasing(n, JumpNone).Eval(1.0) == 1.0
+                && StepEasing(n, JumpBoth).Eval(1.0) == 1.0);
+    }
+
+    Law_JumpBothWithOneStepIsOneHalf(): Boolean
+        => StepEasing(1, JumpBoth).Eval(0.3) == 0.5;
+
+    Law_SmoothstepOfOrderThree(): Boolean
+        => SmoothstepEasing(3).Eval(0.25).LawEq(0.070556640625)
+        && SmoothstepEasing(3).Eval(1.0).LawEq(1.0);
+
+    // Every order above 0 is symmetric about (1/2, 1/2).
+    Law_SmoothstepIsSymmetric(n: Integer, x: Number): Boolean
+    {
+        var t = x.Abs / 10.0;
+        return n < 1 || n > 5 || t > 1.0
+            || (SmoothstepEasing(n).Eval(t) + SmoothstepEasing(n).Eval(1.0 - t) - 1.0).Abs <= 0.001;
+    }
+
+    // A hue a whole turn back names the same colour, and reading it is never negative.
+    Law_HueWrapsAroundTheWheel(): Boolean
+    {
+        var green = ColorHSV((-240.0).Degrees, 1.0, 1.0).ToColor;
+        return green.R.LawEq(0.0) && green.G.LawEq(1.0) && green.B.LawEq(0.0)
+            && Color(1.0, 0.0, 0.5, 1.0).ToColorHSV.Hue.Degrees.LawEq(330.0);
+    }
+
+    // Every waveform but the noise leaves zero rising, so none starts at an extreme.
+    Law_SawtoothCrossesZeroRisingAtPhaseZero(): Boolean
+        => WaveformValue(Sawtooth, Angle(0.0)).LawEq(0.0)
+        && WaveformValue(Sawtooth, 0.25.Turns).LawEq(0.5);
+
+    // A full turn over a 90 degree field of view is pi to one.
+    Law_PanoramaAspectIsArcOverHeight(p: Pose3D): Boolean
+        => PanoramicCamera(p, 1.0.Turns, 90.0.Degrees, 0.1, 100.0).AspectRatio.LawEq(Number.Pi);
 }

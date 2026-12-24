@@ -55,8 +55,9 @@ library MotionGraphics
             // The sign of the sine: a hard edge at every zero crossing.
             Square => phase.Sin >= 0.0 ? 1.0 : -1.0;
             Triangle => 1.0 - 4.0 * (shifted - 0.5).Abs;
-            // A rising ramp: -1 at the start of the cycle, +1 at its end.
-            Sawtooth => 2.0 * cycle - 1.0;
+            // A rising ramp through 0 at phase zero, falling from +1 to -1 half
+            // a cycle later.
+            Sawtooth => 2.0 * (cycle + 0.5).FractionalPart - 1.0;
             // Smooth pseudo-random: one dimension of lattice value noise walked
             // along the phase, so successive cycles differ but the signal stays
             // continuous.

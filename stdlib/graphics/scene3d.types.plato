@@ -10,7 +10,7 @@
 // # 3D scenes
 //
 // A retained scene description: a node hierarchy plus flat resource pools.
-// All cross-references are zero-based Integer indices with -1 meaning "none".
+// All cross-references are zero-based typed indices with -1 meaning "none".
 // IIndex spaces: SceneNode3D.Mesh indexes SceneResources.Meshes;
 // SceneNode3D.Material indexes SceneResources.Materials; SceneNode3D.Light
 // indexes SceneResources.LightBindings; SceneNode3D.Camera indexes

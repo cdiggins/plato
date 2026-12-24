@@ -60,10 +60,11 @@ library Cameras
     AspectRatio(self: EquirectangularCamera): Number
         => self.LongitudeSweep.Extent.Radians / self.LatitudeSweep.Extent.Radians;
 
-    // The aspect ratio of a cylindrical panorama: the horizontal sweep over the
-    // vertical field of view. Precondition: VerticalFov is non-degenerate.
+    // The aspect ratio of a cylindrical panorama: the arc length of the
+    // horizontal sweep over the cylinder height the vertical field of view spans,
+    // both at unit radius. Precondition: VerticalFov lies in (0, a half turn).
     AspectRatio(self: PanoramicCamera): Number
-        => self.HorizontalSweep.Radians / self.VerticalFov.Radians;
+        => self.HorizontalSweep.Radians / (2.0 * (self.VerticalFov * 0.5).Tan);
 
     // True when the image is wider than it is tall (aspect ratio above 1).
     IsLandscape(self: ICamera): Boolean
