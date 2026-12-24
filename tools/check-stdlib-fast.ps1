@@ -1,6 +1,6 @@
 # check-stdlib-fast.ps1 — cheap correctness gate for forward-stdlib (stdlib/) content work.
 # The inner-loop companion to check-all.ps1: run this after every edit batch, run the full
-# battery once at the end of a mission. Two checks, PASS/FAIL table, failure output printed:
+# battery once at the end of a mission. Four checks, PASS/FAIL table, failure output printed:
 #   1. lint --strict       Plato.CLI parse + name resolution over stdlib (expect 0 errors)
 #   2. checker ratchet     PlatoTests ForwardStdLibDiagnosticCountDoesNotRegress — type-checks
 #                          every stdlib function; ceiling lives in
@@ -9,8 +9,10 @@
 #   3. index freshness     stdlib/types-and-concepts.txt still matches stdlib/. The rule it
 #                          enforces lives in stdlib/AGENTS.md; the gate only regenerates into
 #                          .temp/ and compares, so it never writes the tracked file.
+#   4. compact forms       no text that differs from HEAD can be written shorter
+#                          (docs/plato-style.md); 'simplify --write' makes the edits
 # All paths derive from $PSScriptRoot, so this works from any Plato checkout or git worktree.
-# Usage: .\tools\check-stdlib-fast.ps1 [-SkipLint] [-SkipRatchet] [-SkipIndex] [-IncludeFuture]
+# Usage: .\tools\check-stdlib-fast.ps1 [-SkipLint] [-SkipRatchet] [-SkipCompact] [-SkipIndex] [-IncludeFuture]
 #                                      [-Folders a,b]
 #   -Folders lints an explicit set of roots instead of all of stdlib/, each enumerated
 #   top-directory-only and compiled as ONE program — the cumulative-tier subset form, e.g.
@@ -24,6 +26,7 @@
 param(
     [switch]$SkipLint,
     [switch]$SkipRatchet,
+    [switch]$SkipCompact,
     [switch]$SkipIndex,
     [switch]$IncludeFuture,
     [string[]]$Folders
@@ -77,6 +80,12 @@ if (-not $SkipRatchet) {
         'test',(Join-Path $root 'tests\PlatoTests\PlatoTests.csproj'),
         '-c','Release','--nologo','-v','q',
         '--filter','FullyQualifiedName~ForwardStdLibDiagnosticCountDoesNotRegress')
+}
+
+if (-not $SkipCompact) {
+    Run-Gate 'compact forms (changed text)' 'dotnet' @(
+        'run','--project',(Join-Path $root 'src\Plato.Navigation.CLI\Plato.Navigation.CLI.csproj'),
+        '-c','Release','--','simplify','--check','--changed','--root',(Join-Path $root 'stdlib'))
 }
 
 if (-not $SkipIndex) {

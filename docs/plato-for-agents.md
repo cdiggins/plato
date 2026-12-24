@@ -237,6 +237,8 @@ logged as `DEGRADED bodies` on the console. Read that line — a green exit is n
 5. Prefer `+`/`*`/`-`/`/` for ordinary arithmetic in library bodies; keep named
    `Add`/`Multiply`/… at definition sites — see [`stdlib/STYLE_GUIDE.md`](../stdlib/STYLE_GUIDE.md)
    (Arithmetic spelling).
+6. **Write short bodies**: the rules are in [`plato-style.md`](plato-style.md). `plato_check` fails when
+   text you changed breaks one the simplifier can fix, and `plato_simplify` fixes it.
 
 ---
 

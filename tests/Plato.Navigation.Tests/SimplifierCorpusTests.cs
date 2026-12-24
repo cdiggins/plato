@@ -1,4 +1,5 @@
 // Checks simplification over representative source programs.
+using System.Text.Json;
 using Ara3D.Geometry.AST;
 using Ara3D.Geometry.Navigation;
 using Ara3D.Utils;
@@ -47,6 +48,17 @@ public static class SimplifierCorpusTests
         var after = Fixed();
         Assert.That(Problems(after), Is.EqualTo(Problems(Parsed.Value)));
         Assert.That(Simplifier.Check(after).Where(e => e.Applicable), Is.Empty, "a second run must find nothing to apply");
+    }
+
+    /// <summary>The stdlib's ratchet: new code adds no text the simplifier would shorten.</summary>
+    [Test]
+    public static void CompactEditsDoNotGrow()
+    {
+        using var policy = JsonDocument.Parse(File.ReadAllText(Path.Combine(Corpus.RepoRoot.Value, "stdlib", "verification.json")));
+        var allowed = policy.RootElement.GetProperty("ratchets").GetProperty("compact").GetProperty("ceiling").GetInt32();
+        var edits = Simplifier.Check(Parsed.Value).Where(e => e.Applicable).ToList();
+        Assert.That(edits.Count, Is.LessThanOrEqualTo(allowed),
+            "The simplifier can shorten more than stdlib/verification.json allows. Run 'simplify --write --changed --root stdlib'; see docs/plato-style.md.");
     }
 
     /// <summary>An operator and its name parse to the same call, and parentheses are not part of the program, so

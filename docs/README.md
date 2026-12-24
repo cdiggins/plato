@@ -15,6 +15,7 @@ an observation. Everything in `kebab-case.md` is descriptive, historical, or exp
 | [`SEMANTICS.md`](SEMANTICS.md) | What Plato constructs mean. The language the checker accepts. |
 | [`documentation-conventions.md`](documentation-conventions.md) | What a durable document here may and may not state. |
 | [`../stdlib/STYLE_GUIDE.md`](../stdlib/STYLE_GUIDE.md), [`../stdlib/CONVENTIONS.md`](../stdlib/CONVENTIONS.md) | How `.plato` source is written and named. |
+| [`plato-style.md`](plato-style.md) | How to write a function body briefly, and which rules the simplifier enforces. |
 | [`../stdlib/VERIFICATION.md`](../stdlib/VERIFICATION.md), [`../stdlib/LIBRARIES.md`](../stdlib/LIBRARIES.md) | What the gates check; what each library is for. |
 | [`../AGENTS.md`](../AGENTS.md) | How to work in this repo. |
 

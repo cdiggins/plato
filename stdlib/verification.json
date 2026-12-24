@@ -35,6 +35,11 @@
       "ceiling": 85,
       "unit": "bodiless declarations in stdlib/foundation/intrinsics.library.plato",
       "test": "IntrinsicContractSizeTests.IntrinsicContractDoesNotGrow"
+    },
+    "compact": {
+      "ceiling": 579,
+      "unit": "edits the simplifier would make in stdlib, the law packet included (reports excluded)",
+      "test": "SimplifierCorpusTests.CompactEditsDoNotGrow"
     }
   },
   "codegenRecipe": [

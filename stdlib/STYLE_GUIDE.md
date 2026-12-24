@@ -95,7 +95,8 @@ origin + direction * t
 origin.Add(direction.Multiply(t))
 ```
 
-Comparison operators vs `Equals` / `LessThan` method form remain an open style choice.
+Write `==`, `<`, `&&`, `||` and `!`, not `Equals`, `LessThan`, `And`, `Or` and `Not`. This and the other
+rules for short function bodies, most of them enforced, are in [`docs/plato-style.md`](../docs/plato-style.md).
 
 ## Comments and documentation
 

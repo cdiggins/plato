@@ -57,7 +57,7 @@ run, and the honest question about any stdlib claim is *how far up the ladder is
 | 0 · parse | the text is valid Plato syntax | `ForwardStdLibParsesAndCompiles` |
 | 1 · resolve | every name refers to something that exists | same test + `lint --strict` |
 | 2 · lint | no structural defects that would become runtime failures | `ForwardStdLibLintTests` (ratchet) |
-| 3 · style | authoring rules no compiler pass enforces | `StyleChecker` via `plato_check` |
+| 3 · style | authoring rules no compiler pass enforces | `StyleChecker` via `plato_check`; the short forms of [`docs/plato-style.md`](../docs/plato-style.md) in changed text via its `compact` gate, and over all text via `SimplifierCorpusTests` (ratchet) |
 | 4 · type-check | every function body is well-typed | `ForwardStdLibCheckerTests` (ratchet) |
 | 5 · codegen | the library survives conversion to C# and that C# compiles | `tools\regen-foundation.ps1` (foundation tier); `regen-forward-conformance.ps1 -Codegen` (all tiers) |
 | 6 · execute | the code computes the right answers (the laws hold) | `Plato.ForwardConformanceTests` law runner |
@@ -127,7 +127,7 @@ against cached syntax trees, so it costs seconds instead of the minutes two cold
 processes need, and returns structured findings instead of console text:
 
 ```
-gates: "parse,resolve,lint,types,sums,style"   # or a subset; `types` alone never pays for lint
+gates: "parse,resolve,lint,types,sums,style,compact"   # or a subset; `types` alone never pays for lint
 ```
 
 Read the `plato-mcp` skill before using it. Two gotchas that matter for validation:
@@ -144,10 +144,11 @@ Read the `plato-mcp` skill before using it. Two gotchas that matter for validati
 powershell -File tools/check-stdlib-fast.ps1
 ```
 
-Three checks, a PASS/FAIL table, failing output replayed: `lint --strict` over the tiers the
-manifest's `lint` check covers, the type-checker ratchet, and index freshness — whether `types-and-concepts.txt` still
+Four checks, a PASS/FAIL table, failing output replayed: `lint --strict` over the tiers the
+manifest's `lint` check covers, the type-checker ratchet, short forms in the text that differs from
+`HEAD`, and index freshness — whether `types-and-concepts.txt` still
 matches the source (the rule it enforces is in [`AGENTS.md`](AGENTS.md)). Flags: `-SkipLint`,
-`-SkipRatchet`, `-SkipIndex`, `-IncludeFuture`, `-Folders a,b` (lint an explicit subset of tiers).
+`-SkipRatchet`, `-SkipCompact`, `-SkipIndex`, `-IncludeFuture`, `-Folders a,b` (lint an explicit subset of tiers).
 
 **When the compiler itself is being changed** — `tools/stage-stdlib.ps1` lints a scratch copy of
 `stdlib/` against a *pinned* (frozen, known-good) `Plato.CLI` snapshot in
@@ -353,20 +354,21 @@ written against concrete types until that is fixed.
 
 ## The ratchets
 
-Three ceilings, all enforced **in tests**, none in a log:
+Four ceilings, all enforced **in tests**, none in a log:
 
 | Ratchet | Manifest key | Enforced by | Scope |
 |---|---|---|---|
 | lint findings (errors + warnings, Info excluded) | `ratchets.lint` | `ForwardStdLibLintTests` | the manifest's `lint` tiers |
 | type-checker diagnostics | `ratchets.typecheck` | `ForwardStdLibCheckerTests` | the manifest's `typecheck` tiers |
 | intrinsic contract size | `ratchets.intrinsics` | `IntrinsicContractSizeTests` | `intrinsics.library.plato` |
+| edits the simplifier would make | `ratchets.compact` | `SimplifierCorpusTests` | all of `stdlib/` |
 
 **The manifest holds the one declared copy of each ceiling**, read by
 `CheckerTestSupport.RatchetCeiling`. Do not restate a value here or in any other document — a
 second copy goes stale silently while the declared one moves. A ratchet test that still carries
 its ceiling as a `const` is a second copy; replace the constant with the `RatchetCeiling` call.
 
-The rule is the same for all three: **a ceiling is lowered, never raised.** When you earn a lower
+The rule is the same for all of them: **a ceiling is lowered, never raised.** When you earn a lower
 number, lower the manifest value in the same commit. If a ceiling genuinely has to move up, say
 why in the comment above the test's assertion — that comment is the historical record of what the
 number is made of, and it is worth reading before touching the number.

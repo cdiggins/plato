@@ -32,9 +32,12 @@ public static class SimplifyMcpTools
             "Finds redundancy in Plato declarations and returns the exact edits that remove it: "
             + "SIM001 drops a constructor name the return type already carries "
             + "(`X => Vector2D(1.0, 0.0)` becomes `X => (1.0, 0.0)`), SIM002 replaces an expression "
-            + "with the constant the vocabulary already names for it (`Vector2D.UnitX`). Preview "
+            + "with the constant the vocabulary already names for it (`Vector2D.UnitX`), SIM003 and SIM004 "
+            + "remove or report bodies that another definition already gives, SIM005 to SIM010 write the "
+            + "compact forms of docs/plato-style.md (`c ? x : false` becomes `c && x`), and SIM011 to "
+            + "SIM013 report what needs judgement and are never applied. Preview "
             + "only unless apply is true, which writes the files and requires an explicit 'files' "
-            + "scope. Every result carries total plus byCode and byFile counts — enough to choose a "
+            + "scope, and repeats until no edit is left there. Every result carries total plus byCode and byFile counts — enough to choose a "
             + "scope — and those are never suppressed. The before/after text of each edit is extra: "
             + "it is budgeted, so a corpus-wide run answers with counts instead of overflowing, and "
             + "'returned'/'omitted' say how many edits carry text. See the 'detail' parameter. "
@@ -42,7 +45,7 @@ public static class SimplifyMcpTools
             McpSchema.Object()
                 .String("files", "Comma-separated file paths (as shown in results) to scope to. "
                     + "Required when apply is true.")
-                .String("codes", "Comma-separated subset of: SIM001, SIM002. Default both.")
+                .String("codes", $"Comma-separated subset of: {string.Join(", ", Simplifier.Codes)}. Default all.")
                 .String("detail", "How much edit text to return. auto (default): as much as fits "
                     + "the result budget, which is all of it for a scoped run and none of it for a "
                     + "corpus-wide one; summary: counts only; full: text for up to maxFindings "
@@ -64,28 +67,26 @@ public static class SimplifyMcpTools
         var apply = args.GetBool("apply") ?? false;
         var detail = ParseDetail(args.GetString("detail"));
 
-        var known = new[] { Simplifier.RedundantConstructor, Simplifier.NamedConstant };
-        var unknown = codes.Except(known).ToList();
+        var unknown = codes.Except(Simplifier.Codes).ToList();
         if (unknown.Count > 0)
             throw new McpProtocolException(-32602,
-                $"Unknown code(s): {string.Join(", ", unknown)}. Expected a subset of: {string.Join(", ", known)}");
+                $"Unknown code(s): {string.Join(", ", unknown)}. Expected a subset of: {string.Join(", ", Simplifier.Codes)}");
         if (apply && scope.Count == 0)
             throw new McpProtocolException(-32602,
                 "apply needs an explicit 'files' scope — run without apply first to see what would change.");
 
         var parsed = context.WithParseCache(cache => CheckSupport.Parse(context.Index.Snapshot, cache));
-        var edits = Simplifier.Check(parsed)
-            .Where(e => codes.Count == 0 || codes.Contains(e.Code))
-            .Where(e => InScope(context, scope, e.File))
-            .ToList();
+        bool Wanted(SimplifyEdit e) => (codes.Count == 0 || codes.Contains(e.Code)) && InScope(context, scope, e.File);
+        var edits = Simplifier.Check(parsed).Where(Wanted).ToList();
 
-        var applied = apply ? Write(context, edits) : null;
+        var applied = apply ? Write(context, parsed, Wanted) : null;
         var (mode, shown) = Detailed(context, edits, detail, apply, max);
 
         return new
         {
             ok = true,
             total = edits.Count,
+            reports = edits.Count(e => !e.Applicable),
             byCode = edits.GroupBy(e => e.Code)
                 .OrderBy(g => g.Key, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.Count()),
@@ -124,35 +125,25 @@ public static class SimplifyMcpTools
             budget -= file.Length + e.Message.Length + before.Length + after.Length + EnvelopeChars;
             if (budget < 0 && mode == "auto")
                 break;
-            shown.Add(new { file, e.Line, e.Column, e.Code, e.Message, before, after });
+            shown.Add(new { file, e.Line, e.Column, e.Code, e.Message, e.Applicable, before, after });
         }
         return (mode, shown);
     }
 
-    /// <summary>Rewrites each touched file in one pass and reports the counts, not the text.
-    /// <see cref="Simplifier.Apply"/> validates every span against the text it reads back from
-    /// disk, so a file edited since the index was built fails loudly instead of being corrupted.
-    /// A file whose rewrite came back byte-identical is named rather than counted: the edits were
-    /// found there, so nothing changing is a result the caller should see.</summary>
-    private static object Write(PlatoNavigationContext context, IReadOnlyList<SimplifyEdit> edits)
+    /// <summary>Applies the wanted edits until none is left and reports the counts, not the text. Every file is
+    /// compared with the text that was checked before any is written, so one edited since the index was built fails
+    /// loudly instead of losing that edit.</summary>
+    private static object Write(PlatoNavigationContext context, IReadOnlyList<ParsedFile> parsed, Func<SimplifyEdit, bool> wanted)
     {
-        var files = edits.GroupBy(e => e.File)
-            .Select(g =>
-            {
-                var text = File.ReadAllText(g.Key);
-                var rewritten = Simplifier.Apply(text, g.ToList());
-                if (rewritten != text)
-                    File.WriteAllText(g.Key, rewritten);
-                return (File: context.Display(g.Key), Edits: g.Count(), Changed: rewritten != text);
-            })
-            .ToList();
-
-        return new
-        {
-            filesChanged = files.Count(f => f.Changed),
-            editsApplied = files.Where(f => f.Changed).Sum(f => f.Edits),
-            unchanged = files.Where(f => !f.Changed).Select(f => f.File).ToList()
-        };
+        var editsApplied = 0;
+        var texts = Simplifier.Fix(parsed, (e, _) => wanted(e), (_, edits) => editsApplied += edits.Count);
+        var before = parsed.ToDictionary(f => f.File.Path.ToString()!, f => f.File.Text);
+        var stale = texts.Keys.FirstOrDefault(f => File.ReadAllText(f) != before[f]);
+        if (stale != null)
+            throw new IOException($"{context.Display(stale)} changed while it was being simplified; nothing was written");
+        foreach (var (file, text) in texts)
+            File.WriteAllText(file, text);
+        return new { filesChanged = texts.Count, editsApplied };
     }
 
     private static string ParseDetail(string? value)

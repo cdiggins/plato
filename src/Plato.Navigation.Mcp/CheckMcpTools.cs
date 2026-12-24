@@ -35,14 +35,16 @@ public sealed class CheckMcpTools
             "Compiles, lints, type-checks and style-checks the indexed Plato corpus in the warm "
             + "server and returns structured findings — the fast inner-loop replacement for "
             + "check-stdlib-fast.ps1 (which remains the cold-start/CI battery). The whole corpus "
-            + "is always compiled; 'files' only scopes the REPORT. Results are cached per index "
+            + "is always compiled; 'files' only scopes the REPORT. The compact gate fails when text that "
+            + "differs from git HEAD can be written shorter (plato_simplify applies the edits); older "
+            + "text is only counted. Results are cached per index "
             + "generation, so a repeat with no edits is instant. Typical warm cost: lint ~6 s, "
             + "types ~7 s, both ~13 s, style/parse/resolve alone ~6 s.",
             McpSchema.Object()
                 .String("files", "Comma-separated file paths (as shown in results) to scope the "
                     + "reported findings to. The check itself always covers the corpus.")
                 .String("gates", "Comma-separated subset of: parse, resolve, lint, types, sums, "
-                    + "style. Default all. resolve is implied by lint/types/sums.")
+                    + "style, compact. Default all. resolve is implied by lint/types/sums.")
                 .Integer("maxFindings", "Maximum findings reported per gate (default 50).")
                 .Build(),
             (args, _) => ToolRunner.RunAsync(() => tools.Check(args)));
@@ -59,6 +61,7 @@ public sealed class CheckMcpTools
         public IReadOnlyList<TypeCheckResult>? TypeResults;
         public IReadOnlyList<CheckDiagnostic>? SumDiagnostics;
         public List<LintFinding>? StyleFindings;
+        public IReadOnlyList<SimplifyEdit>? CompactEdits;
         public readonly Dictionary<string, long> ElapsedMs = new();
     }
 
@@ -66,11 +69,11 @@ public sealed class CheckMcpTools
     {
         var reloaded = _context.EnsureFresh();
 
-        var gateArg = (args.GetString("gates") ?? "parse,resolve,lint,types,sums,style")
+        var known = new[] { "parse", "resolve", "lint", "types", "sums", "style", "compact" };
+        var gateArg = (args.GetString("gates") ?? string.Join(",", known))
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(g => g.ToLowerInvariant())
             .ToHashSet();
-        var known = new[] { "parse", "resolve", "lint", "types", "sums", "style" };
         var unknown = gateArg.Except(known).ToList();
         if (unknown.Count > 0)
             throw new McpProtocolException(-32602,
@@ -105,6 +108,8 @@ public sealed class CheckMcpTools
                         .Concat(new ExistentialConceptChecker(s.Compilation!).Check()).ToList());
             if (gateArg.Contains("style"))
                 EnsureGate(state, "style", s => s.StyleFindings = StyleChecker.Check(s.Parsed));
+            if (gateArg.Contains("compact"))
+                EnsureGate(state, "compact", s => s.CompactEdits = Simplifier.Check(s.Parsed));
 
             return Shape(state, gateArg, wantResolve, scope, max, reloaded, elapsedBefore);
         }
@@ -296,11 +301,40 @@ public sealed class CheckMcpTools
             };
         }
 
+        if (gates.Contains("compact") && state.CompactEdits is { } compact)
+        {
+            var (changed, problem) = Changed();
+            var due = changed == null ? new() : compact.Where(e => e.Applicable && changed.Touches(e)).ToList();
+            ok &= due.Count == 0;
+            result["compact"] = new
+            {
+                changed = due.Count,
+                everywhere = compact.Count(e => e.Applicable),
+                problem,
+                findings = due.Where(e => InScope(e.File)).Take(max)
+                    .Select(e => new { file = _context.Display(e.File), line = e.Line, code = e.Code, before = e.Before, after = e.After }).ToList()
+            };
+        }
+
         result["ok"] = ok;
         result["generation"] = state.Generation;
         if (reloaded)
             result["reloaded"] = true;
         return result;
+    }
+
+    /// <summary>The text that differs from HEAD, read on every call because a commit changes it without changing a
+    /// file; or why git could not say.</summary>
+    private (ChangedText? Changed, string? Problem) Changed()
+    {
+        try
+        {
+            return (ChangedText.Since("HEAD", _context.Roots), null);
+        }
+        catch (IOException e)
+        {
+            return (null, $"changed text was not judged: {e.Message}");
+        }
     }
 
     private object Finding(LintFinding f)
