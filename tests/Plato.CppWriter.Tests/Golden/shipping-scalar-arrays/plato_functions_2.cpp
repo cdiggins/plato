@@ -4,6 +4,14 @@
 
 namespace plato {
 
+ArealDensity ToPercent(ArealDensity x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+ArealDensity MidPoint(ArealDensity a, ArealDensity b) { return Lerp(a, b, 0.5); }
+
+ArealDensity LerpClamped(ArealDensity a, ArealDensity b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+ArealDensity SmoothLerp(ArealDensity a, ArealDensity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
 Array<ArealDensity> LinearSpace(ArealDensity a, ArealDensity b, int32_t count)
 {
     auto _s1 = count;

@@ -3493,6 +3493,14 @@ double TroyOuncePerGram(double _) { return 31.1034768; }
 
 double GregorianYearDays(double _) { return 365.2425; }
 
+double UnitRoundoff(double _) { return (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5); }
+
+double MinNormal(double _) { return (Epsilon(0.0) / ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 2.0)); }
+
+double RoundingErrorAt(double magnitude) { return Max(((((0.0 <= magnitude) ? magnitude : (-magnitude)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))); }
+
+bool IsNegligible(double x, double magnitude) { return (((0.0 <= x) ? x : (-x)) <= Max(((Abs(magnitude) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
+
 DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
@@ -4994,13 +5002,5 @@ bool LessThan(Length a, Length b) { return (LessThanOrEquals(a, b) ? (a != b) : 
 bool GreaterThan(Length a, Length b) { return LessThan(b, a); }
 
 bool GreaterThanOrEquals(Length a, Length b) { return LessThanOrEquals(b, a); }
-
-Length Lesser(Length a, Length b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-Length Greater(Length a, Length b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(Length x, Length lower, Length upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
-
-Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lower), upper); }
 
 } // namespace plato

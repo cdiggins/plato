@@ -697,6 +697,14 @@ int32_t IndexOfLargest(double x, double y, double z) { return (((x <= y) ? (!(x 
 
 int32_t IndexOfSmallest(double x, double y, double z) { return (((x <= y) ? (!(x == y)) : false) ? (((x <= z) ? (!(x == z)) : false) ? 0 : 2) : (((y <= z) ? (!(y == z)) : false) ? 1 : 2)); }
 
+double UnitRoundoff(double _) { return (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5); }
+
+double MinNormal(double _) { return (Epsilon(0.0) / ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 2.0)); }
+
+double RoundingErrorAt(double magnitude) { return Max(((((0.0 <= magnitude) ? magnitude : (-magnitude)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))); }
+
+bool IsNegligible(double x, double magnitude) { return (((0.0 <= x) ? x : (-x)) <= Max(((Abs(magnitude) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
+
 DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }

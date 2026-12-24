@@ -3493,6 +3493,14 @@ double TroyOuncePerGram(double _) { return 31.1034768; }
 
 double GregorianYearDays(double _) { return 365.2425; }
 
+double UnitRoundoff(double _) { return (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5); }
+
+double MinNormal(double _) { return (Epsilon(0.0) / ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 2.0)); }
+
+double RoundingErrorAt(double magnitude) { return Max(((((0.0 <= magnitude) ? magnitude : (-magnitude)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))); }
+
+bool IsNegligible(double x, double magnitude) { return (((0.0 <= x) ? x : (-x)) <= Max(((Abs(magnitude) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
+
 DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
@@ -4985,23 +4993,5 @@ Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
 }
-
-Array<SolidAngle> LinearSpaceExclusive(SolidAngle a, SolidAngle b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-SolidAngle Add(SolidAngle a, SolidAngle b) { std::abort(); }
-
-SolidAngle Subtract(SolidAngle a, SolidAngle b) { std::abort(); }
 
 } // namespace plato

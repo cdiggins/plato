@@ -4,6 +4,14 @@
 
 namespace plato {
 
+Inductance Subtract(Inductance a, Inductance b) { std::abort(); }
+
+Inductance Negative(Inductance x) { std::abort(); }
+
+Inductance Zero(Inductance x) { std::abort(); }
+
+int32_t Hash(Inductance x) { std::abort(); }
+
 Inductance Lerp(Inductance a, Inductance b, double t) { std::abort(); }
 
 bool LessThanOrEquals(Inductance a, Inductance b) { std::abort(); }
@@ -4994,13 +5002,5 @@ double Mean(ChiSquaredDistribution x) { std::abort(); }
 double Variance(ChiSquaredDistribution x) { std::abort(); }
 
 double Pdf(ChiSquaredDistribution x, double value) { std::abort(); }
-
-double Cdf(ChiSquaredDistribution x, double value) { std::abort(); }
-
-double Mean(StudentTDistribution x) { std::abort(); }
-
-double Variance(StudentTDistribution x) { std::abort(); }
-
-double Pdf(StudentTDistribution x, double value) { std::abort(); }
 
 } // namespace plato

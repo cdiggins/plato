@@ -4,6 +4,10 @@
 
 namespace plato {
 
+Vector2D LerpClamped(Vector2D a, Vector2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Vector2D SmoothLerp(Vector2D a, Vector2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
 Array<Vector2D> LinearSpace(Vector2D a, Vector2D b, int32_t count)
 {
     auto _s1 = count;

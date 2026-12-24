@@ -4,6 +4,14 @@
 
 namespace plato {
 
+bool EquivalentAngle(Angle a, Angle b) { return (Normalize(a).Radians == Normalize(b).Radians); }
+
+double Cos(Angle self) { return Cos(self.Radians); }
+
+double Sin(Angle self) { return Sin(self.Radians); }
+
+double Tan(Angle self) { return (Sin(self.Radians) / Cos(self.Radians)); }
+
 Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(self.Radians), Cos(self.Radians) }; }
 
 double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
@@ -4995,13 +5003,5 @@ double Variance(DiscreteDistribution x) { std::abort(); }
 double Pdf(DiscreteDistribution x, double value) { std::abort(); }
 
 double Cdf(DiscreteDistribution x, double value) { std::abort(); }
-
-Quaternion Square(Quaternion x) { return Multiply(x, x); }
-
-Quaternion Cube(Quaternion x) { return Multiply(Multiply(x, x), x); }
-
-Quaternion Pow4(Quaternion x) { return Square(Square(x)); }
-
-Quaternion Pow5(Quaternion x) { return Multiply(Square(Square(x)), x); }
 
 } // namespace plato

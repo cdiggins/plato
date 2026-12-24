@@ -3261,6 +3261,14 @@ double TroyOuncePerGram(double _) { return 31.1034768; }
 
 double GregorianYearDays(double _) { return 365.2425; }
 
+double UnitRoundoff(double _) { return (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5); }
+
+double MinNormal(double _) { return (Epsilon(0.0) / ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 2.0)); }
+
+double RoundingErrorAt(double magnitude) { return Max(((((0.0 <= magnitude) ? magnitude : (-magnitude)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))); }
+
+bool IsNegligible(double x, double magnitude) { return (((0.0 <= x) ? x : (-x)) <= Max(((Abs(magnitude) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
+
 DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
@@ -4994,13 +5002,5 @@ Acceleration Thousandth(Acceleration x) { return Divide(x, 1000.0); }
 Acceleration Millionth(Acceleration x) { return Divide(x, 1000000.0); }
 
 Acceleration Billionth(Acceleration x) { return Divide(x, 1000000000.0); }
-
-Acceleration Million(Acceleration x) { return Multiply(x, 1000000.0); }
-
-Acceleration Billion(Acceleration x) { return Multiply(x, 1000000000.0); }
-
-Acceleration ToPercent(Acceleration x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Acceleration MidPoint(Acceleration a, Acceleration b) { return Lerp(a, b, 0.5); }
 
 } // namespace plato

@@ -4,6 +4,14 @@
 
 namespace plato {
 
+double Cdf(ChiSquaredDistribution x, double value) { std::abort(); }
+
+double Mean(StudentTDistribution x) { std::abort(); }
+
+double Variance(StudentTDistribution x) { std::abort(); }
+
+double Pdf(StudentTDistribution x, double value) { std::abort(); }
+
 double Cdf(StudentTDistribution x, double value) { std::abort(); }
 
 double Mean(BernoulliDistribution x) { std::abort(); }

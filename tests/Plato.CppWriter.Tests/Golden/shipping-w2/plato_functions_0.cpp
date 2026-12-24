@@ -3525,6 +3525,14 @@ double TroyOuncePerGram(double _) { return 31.1034768; }
 
 double GregorianYearDays(double _) { return 365.2425; }
 
+double UnitRoundoff(double _) { return (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5); }
+
+double MinNormal(double _) { return (Epsilon(0.0) / ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 2.0)); }
+
+double RoundingErrorAt(double magnitude) { return Max(((((0.0 <= magnitude) ? magnitude : (-magnitude)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))); }
+
+bool IsNegligible(double x, double magnitude) { return (((0.0 <= x) ? x : (-x)) <= Max(((Abs(magnitude) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
+
 DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
@@ -4995,13 +5003,5 @@ SolidAngle Third(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 3.0); }
 SolidAngle Quarter(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 4.0); }
 
 SolidAngle Eighth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 8.0); }
-
-SolidAngle Sixteenth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 16.0); }
-
-SolidAngle Tenth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 10.0); }
-
-SolidAngle Hundredth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 100.0); }
-
-SolidAngle Thousandth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000.0); }
 
 } // namespace plato

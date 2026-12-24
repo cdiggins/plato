@@ -4,6 +4,14 @@
 
 namespace plato {
 
+Quaternion Square(Quaternion x) { return Multiply(x, x); }
+
+Quaternion Cube(Quaternion x) { return Multiply(Multiply(x, x), x); }
+
+Quaternion Pow4(Quaternion x) { return Square(Square(x)); }
+
+Quaternion Pow5(Quaternion x) { return Multiply(Square(Square(x)), x); }
+
 Quaternion MidPoint(Quaternion a, Quaternion b) { return Lerp(a, b, 0.5); }
 
 Quaternion LerpClamped(Quaternion a, Quaternion b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }

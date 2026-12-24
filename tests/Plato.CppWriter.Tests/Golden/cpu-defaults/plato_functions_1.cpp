@@ -4,6 +4,14 @@
 
 namespace plato {
 
+bool LessThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return LessThanOrEquals(b, a); }
+
+Inductance Lesser(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? a : b); }
+
 Inductance Greater(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? b : a); }
 
 bool Between(ReadOnlyParameter<Inductance> x, ReadOnlyParameter<Inductance> lower, ReadOnlyParameter<Inductance> upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
@@ -4994,13 +5002,5 @@ double Variance(UniformDistribution x) { std::abort(); }
 double Pdf(UniformDistribution x, double value) { std::abort(); }
 
 double Cdf(UniformDistribution x, double value) { std::abort(); }
-
-double Variance(NormalDistribution x) { std::abort(); }
-
-double Pdf(NormalDistribution x, double value) { std::abort(); }
-
-double Cdf(NormalDistribution x, double value) { std::abort(); }
-
-double Mean(LogNormalDistribution x) { std::abort(); }
 
 } // namespace plato

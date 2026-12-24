@@ -4,6 +4,14 @@
 
 namespace plato {
 
+double Variance(NormalDistribution x) { std::abort(); }
+
+double Pdf(NormalDistribution x, double value) { std::abort(); }
+
+double Cdf(NormalDistribution x, double value) { std::abort(); }
+
+double Mean(LogNormalDistribution x) { std::abort(); }
+
 double Variance(LogNormalDistribution x) { std::abort(); }
 
 double Pdf(LogNormalDistribution x, double value) { std::abort(); }

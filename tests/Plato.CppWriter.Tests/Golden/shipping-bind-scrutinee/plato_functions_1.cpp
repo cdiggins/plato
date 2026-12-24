@@ -4,6 +4,14 @@
 
 namespace plato {
 
+Length Lesser(Length a, Length b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Length Greater(Length a, Length b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(Length x, Length lower, Length upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lower), upper); }
+
 Length Min3(Length a, Length b, Length c) { return Lesser(Lesser(a, b), c); }
 
 Length Max3(Length a, Length b, Length c) { return Greater(Greater(a, b), c); }
@@ -4995,13 +5003,5 @@ Vector2D Tenth(Vector2D x) { return Divide(x, 10.0); }
 Vector2D Hundredth(Vector2D x) { return Divide(x, 100.0); }
 
 Vector2D Thousandth(Vector2D x) { return Divide(x, 1000.0); }
-
-Vector2D Millionth(Vector2D x) { return Divide(x, 1000000.0); }
-
-Vector2D Billionth(Vector2D x) { return Divide(x, 1000000000.0); }
-
-Vector2D Million(Vector2D x) { return Multiply(x, 1000000.0); }
-
-Vector2D Billion(Vector2D x) { return Multiply(x, 1000000000.0); }
 
 } // namespace plato

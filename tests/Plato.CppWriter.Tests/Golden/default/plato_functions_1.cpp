@@ -4,6 +4,14 @@
 
 namespace plato {
 
+Acceleration Million(Acceleration x) { return Multiply(x, 1000000.0); }
+
+Acceleration Billion(Acceleration x) { return Multiply(x, 1000000000.0); }
+
+Acceleration ToPercent(Acceleration x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Acceleration MidPoint(Acceleration a, Acceleration b) { return Lerp(a, b, 0.5); }
+
 Acceleration LerpClamped(Acceleration a, Acceleration b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Acceleration SmoothLerp(Acceleration a, Acceleration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }

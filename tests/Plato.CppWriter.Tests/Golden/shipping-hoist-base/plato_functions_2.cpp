@@ -4,6 +4,14 @@
 
 namespace plato {
 
+Vector2D Billion(Vector2D x) { return Multiply(x, 1000000000.0); }
+
+Vector2D ToPercent(Vector2D x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Vector2D MidPoint(Vector2D a, Vector2D b) { return Lerp(a, b, 0.5); }
+
+Vector2D LerpClamped(Vector2D a, Vector2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
 Vector2D SmoothLerp(Vector2D a, Vector2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 Array<Vector2D> LinearSpace(Vector2D a, Vector2D b, int32_t count)

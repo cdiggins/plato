@@ -4,6 +4,24 @@
 
 namespace plato {
 
+Array<SolidAngle> LinearSpaceExclusive(SolidAngle a, SolidAngle b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+SolidAngle Add(SolidAngle a, SolidAngle b) { std::abort(); }
+
+SolidAngle Subtract(SolidAngle a, SolidAngle b) { std::abort(); }
+
 SolidAngle Negative(SolidAngle x) { std::abort(); }
 
 SolidAngle Zero(SolidAngle x) { std::abort(); }
@@ -4985,23 +5003,5 @@ Pose3D ToPose3D(RotationAbout3D x) { std::abort(); }
 AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { std::abort(); }
 
 AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { std::abort(); }
-
-double At(Vector2D self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
-
-int32_t ToCount(Vector2D self) { return 2; }
-
-int32_t NumComponents(Vector2D self) { return 2; }
-
-Array<double> Components(Vector2D self) { double* p = arena_alloc<double>(2); p[0] = self.X; p[1] = self.Y; return make_array(p, 2); }
-
-Vector2D CreateFromComponents(Vector2D _, Array<double> c) { return Vector2D{ c.data[0], c.data[1] }; }
-
-Vector2D CreateFromComponent(Vector2D _, double x) { return Vector2D{ x, x }; }
-
-Vector2D Reverse(Vector2D self) { return Vector2D{ self.Y, self.X }; }
-
-Vector2D UnitX(Vector2D _) { return Vector2D{ 1.0, 0.0 }; }
-
-Vector2D UnitY(Vector2D _) { return Vector2D{ 0.0, 1.0 }; }
 
 } // namespace plato

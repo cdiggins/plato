@@ -4,6 +4,14 @@
 
 namespace plato {
 
+SolidAngle Sixteenth(SolidAngle x) { return Divide(x, 16.0); }
+
+SolidAngle Tenth(SolidAngle x) { return Divide(x, 10.0); }
+
+SolidAngle Hundredth(SolidAngle x) { return Divide(x, 100.0); }
+
+SolidAngle Thousandth(SolidAngle x) { return Divide(x, 1000.0); }
+
 SolidAngle Millionth(SolidAngle x) { return Divide(x, 1000000.0); }
 
 SolidAngle Billionth(SolidAngle x) { return Divide(x, 1000000000.0); }
@@ -4995,13 +5003,5 @@ Array<Pose3D> LinearSpaceExclusive(Pose3D a, Pose3D b, int32_t count)
 }
 
 AffineTransform3D ToAffineTransform3D(Pose3D x) { std::abort(); }
-
-Pose3D Lerp(Pose3D a, Pose3D b, double t) { std::abort(); }
-
-AffineTransform2D ToAffineTransform2D(TrsTransform2D x) { std::abort(); }
-
-AffineTransform3D ToAffineTransform3D(TrsTransform3D x) { std::abort(); }
-
-AffineTransform2D ToAffineTransform2D(Translation2D x) { std::abort(); }
 
 } // namespace plato
