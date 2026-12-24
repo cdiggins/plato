@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var seconds = SafeDivide(settings.TimeStep.Seconds, settings.SubStepCount.ToNumber, settings.TimeStep.Seconds);
         return settings.SubStepCount.MapRange(i => i)
             .Reduce(self, (current, i) =>
-                current.SubStepMassSpring(forces, settings, time + i.ToNumber * seconds, new Duration(seconds)));
+                current.SubStepMassSpring(forces, settings, time + i.ToNumber * seconds, Duration(seconds)));
     }
 ```
 

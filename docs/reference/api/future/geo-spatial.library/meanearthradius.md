@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // planet to measure its surface distance on, and GeoCircle names none; this
     // is the value every "distance in meters between two lat/lons" tool assumes.
     MeanEarthRadius(self: GeoCircle): Length
-        => new Length(6371008.8);
+        => Length(6371008.8);
 ```
 
 See also: [Library guide](../../../library/README.md).

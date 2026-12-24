@@ -661,7 +661,7 @@ Law_ParseNumberRejectsLetters(s: String): Boolean
 
 ### Law_ParseIntegerRejectsLetters
 
-[stdlib/tests/text.laws.plato, line 130](../../../../../stdlib/tests/text.laws.plato#L130)
+[stdlib/tests/text.laws.plato, line 144](../../../../../stdlib/tests/text.laws.plato#L144)
 
 ```plato
 // A text of letters, the runner's String, is never an integer.
@@ -671,7 +671,7 @@ Law_ParseIntegerRejectsLetters(s: String): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/text.laws.plato, line 189](../../../../../stdlib/tests/text.laws.plato#L189)
+[stdlib/tests/text.laws.plato, line 203](../../../../../stdlib/tests/text.laws.plato#L203)
 
 ```plato
 // A prefix precedes its extension, for the runner's Strings and a character after it.

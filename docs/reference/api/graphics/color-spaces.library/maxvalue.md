@@ -48,6 +48,19 @@ Law_CoreDecimalLimits(): Boolean
 }
 ```
 
+### Law_ParseNumberRoundTripsHardNumbers
+
+[stdlib/tests/text.laws.plato, line 160](../../../../../stdlib/tests/text.laws.plato#L160)
+
+```plato
+// The same round trip for values the generator does not draw: tiny, huge, repeating, and
+// sums that are not exactly their decimal.
+Law_ParseNumberRoundTripsHardNumbers(): Boolean
+    => RoundTrips(0.1 + 0.2) && RoundTrips(1.0 / 3.0) && RoundTrips(Number.Epsilon) && RoundTrips(Number.MinNormal)
+    && RoundTrips(Number.MaxValue) && RoundTrips(123456789.123456789) && RoundTrips(9007199254740993.0)
+    && RoundTrips(1e15) && RoundTrips(1e-5) && RoundTrips(4.35) && RoundTrips(-1e22);
+```
+
 ## Used by
 
 - [Color and alpha](../../../library/foundation/color.md)

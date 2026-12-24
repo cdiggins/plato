@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The bounciness of a contact between two materials, merged under A's
     // RestitutionCombine rule.
     CombinedRestitution(a: PhysicsMaterial, b: PhysicsMaterial): Proportion
-        => new Proportion(Combine(a.RestitutionCombine, a.Restitution.Value, b.Restitution.Value));
+        => Proportion(Combine(a.RestitutionCombine, a.Restitution.Value, b.Restitution.Value));
 ```
 
 See also: [Library guide](../../../library/README.md).

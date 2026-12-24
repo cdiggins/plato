@@ -60,7 +60,7 @@ Law_ParseIntegerAgreesWithString(s: String, n: Integer): Boolean
 
 ### Law_ParseNumberRoundTripsNumberToShortestString
 
-[stdlib/tests/text.laws.plato, line 139](../../../../../stdlib/tests/text.laws.plato#L139)
+[stdlib/tests/text.laws.plato, line 153](../../../../../stdlib/tests/text.laws.plato#L153)
 
 ```plato
 // The round trip: reading the shortest text of a finite Number gives back that Number
@@ -74,18 +74,18 @@ Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
 
 ### Law_NumberToShortestStringWitness
 
-[stdlib/tests/text.laws.plato, line 155](../../../../../stdlib/tests/text.laws.plato#L155)
+[stdlib/tests/text.laws.plato, line 169](../../../../../stdlib/tests/text.laws.plato#L169)
 
 ```plato
 // Two-line witness: the layout of the text, and that the non-finite values are not numbers.
 Law_NumberToShortestStringWitness(): Boolean
-    => NumberToShortestString(0.5) == "0.5" && NumberToShortestString(100.0) == "100" && NumberToShortestString(1e16) == "10000000000000000"
+    => NumberToShortestString(0.5) == "0.5" && NumberToShortestString(100.0) == "100" && (!NumberHas64Bits() || NumberToShortestString(1e16) == "10000000000000000")
     && NumberToShortestString(1e17) == "1E+17" && NumberToShortestString(1e-5) == "1E-05" && NumberToShortestString(-1.5) == "-1.5" && NumberToShortestString(0.1) == "0.1";
 ```
 
 ### Law_NonFiniteNumbersHaveTextThatIsNotANumber
 
-[stdlib/tests/text.laws.plato, line 159](../../../../../stdlib/tests/text.laws.plato#L159)
+[stdlib/tests/text.laws.plato, line 173](../../../../../stdlib/tests/text.laws.plato#L173)
 
 ```plato
 Law_NonFiniteNumbersHaveTextThatIsNotANumber(): Boolean

@@ -7,7 +7,7 @@
 
 > A fresh empty List whose element type matches the given array. Lets a
 > generic body obtain a builder where the element type is a type variable,
-> without naming a concrete type in `new List<...>()`.
+> without naming a concrete type in `List<...>()`.
 
 ## Signature
 
@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // A fresh empty List whose element type matches the given array. Lets a
     // generic body obtain a builder where the element type is a type variable,
-    // without naming a concrete type in `new List<...>()`.
+    // without naming a concrete type in `List<...>()`.
     EmptyList(xs: Array<$T>): List<$T>;
 ```
 

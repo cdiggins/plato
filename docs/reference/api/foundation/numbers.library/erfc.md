@@ -35,9 +35,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 569
+### Line 603
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 569](../../../../../stdlib/foundation/numbers.library.plato#L569).
+**Source:** [stdlib/foundation/numbers.library.plato, line 603](../../../../../stdlib/foundation/numbers.library.plato#L603).
 
 ```plato
 

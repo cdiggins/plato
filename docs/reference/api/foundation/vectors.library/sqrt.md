@@ -35,7 +35,7 @@ Law_SuperEllipseExponentOnePerimeterIsDiamond(se: SuperEllipse): Boolean
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
+[stdlib/tests/surfaces-shapes.laws.plato, line 239](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L239)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
@@ -48,7 +48,7 @@ Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 237](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L237)
+[stdlib/tests/surfaces-shapes.laws.plato, line 246](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L246)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
@@ -62,7 +62,7 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 
 ### Law_HelicoidCoversItsRadii
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
+[stdlib/tests/surfaces-shapes.laws.plato, line 358](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L358)
 
 ```plato
 // The helicoid's radial parameter sweeps Radii: the V edges sit at the two ends

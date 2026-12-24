@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var halfDeltaLon = (b.Longitude.Radians - a.Longitude.Radians) * 0.5;
         var h = halfDeltaLat.Sin.Square
               + lat1.Cos * lat2.Cos * halfDeltaLon.Sin.Square;
-        return new Length(2.0 * h.Sqrt.Min(1.0).AsinRadians * planetRadius.Meters);
+        return Length(2.0 * h.Sqrt.Min(1.0).AsinRadians * planetRadius.Meters);
     }
 ```
 

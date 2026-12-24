@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The instant at the given span after the epoch.
     FromOffset(_: Instant, d: Duration): Instant
-        => new Instant(d.Seconds);
+        => Instant(d.Seconds);
 ```
 
 See also: [Library guide](../../../library/README.md).

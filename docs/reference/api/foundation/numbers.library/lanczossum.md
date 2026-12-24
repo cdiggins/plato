@@ -24,8 +24,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 585](../../../../../stdlib/foundation/numbers.library.plato#L585): approximation using the widely published g = 7, n = 9 coefficient set
-- [Line 589](../../../../../stdlib/foundation/numbers.library.plato#L589): the reflection formula each cost a few more ULP, so treat both functions as
+- [Line 619](../../../../../stdlib/foundation/numbers.library.plato#L619): approximation using the widely published g = 7, n = 9 coefficient set
+- [Line 623](../../../../../stdlib/foundation/numbers.library.plato#L623): the reflection formula each cost a few more ULP, so treat both functions as
 
 ## Used by
 
@@ -40,9 +40,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 580
+### Line 614
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 580](../../../../../stdlib/foundation/numbers.library.plato#L580).
+**Source:** [stdlib/foundation/numbers.library.plato, line 614](../../../../../stdlib/foundation/numbers.library.plato#L614).
 
 ```plato
 

@@ -44,7 +44,7 @@ Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
 
 ### Law_CbrtOfExactCubeIsTheRootBitwise
 
-[stdlib/tests/text.laws.plato, line 203](../../../../../stdlib/tests/text.laws.plato#L203)
+[stdlib/tests/text.laws.plato, line 217](../../../../../stdlib/tests/text.laws.plato#L217)
 
 ```plato
 // Cbrt inverts the cube bitwise on exactly representable cubes: the small integers and halves

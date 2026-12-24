@@ -53,9 +53,9 @@ Law_LerpAtOneIsEnd2D(a: Point2D, b: Point2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 62
+### Line 96
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 62](../../../../../stdlib/foundation/numbers.library.plato#L62).
+**Source:** [stdlib/foundation/numbers.library.plato, line 96](../../../../../stdlib/foundation/numbers.library.plato#L96).
 
 ```plato
 
@@ -65,39 +65,39 @@ Copied from source, comments included. A comment records intent. The body is the
             a.Imaginary + (b.Imaginary - a.Imaginary) * t);
 ```
 
-### Line 145
+### Line 179
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 145](../../../../../stdlib/foundation/numbers.library.plato#L145).
+**Source:** [stdlib/foundation/numbers.library.plato, line 179](../../../../../stdlib/foundation/numbers.library.plato#L179).
 
 ```plato
 
     Lerp(a: Proportion, b: Proportion, t: Number): Proportion
-        => new Proportion(a.Value + (b.Value - a.Value) * t);
+        => Proportion(a.Value + (b.Value - a.Value) * t);
 ```
 
-### Line 184
+### Line 218
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 184](../../../../../stdlib/foundation/numbers.library.plato#L184).
+**Source:** [stdlib/foundation/numbers.library.plato, line 218](../../../../../stdlib/foundation/numbers.library.plato#L218).
 
 ```plato
 
     Lerp(a: Percent, b: Percent, t: Number): Percent
-        => new Percent(a.Value + (b.Value - a.Value) * t);
+        => Percent(a.Value + (b.Value - a.Value) * t);
 ```
 
-### Line 223
+### Line 257
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 223](../../../../../stdlib/foundation/numbers.library.plato#L223).
+**Source:** [stdlib/foundation/numbers.library.plato, line 257](../../../../../stdlib/foundation/numbers.library.plato#L257).
 
 ```plato
 
     Lerp(a: Probability, b: Probability, t: Number): Probability
-        => new Probability(a.Value + (b.Value - a.Value) * t);
+        => Probability(a.Value + (b.Value - a.Value) * t);
 ```
 
-### Line 335
+### Line 369
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 335](../../../../../stdlib/foundation/numbers.library.plato#L335).
+**Source:** [stdlib/foundation/numbers.library.plato, line 369](../../../../../stdlib/foundation/numbers.library.plato#L369).
 
 ```plato
 

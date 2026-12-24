@@ -19,6 +19,19 @@ Abs(self: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_RoundingStepsAreNegligible
+
+[stdlib/tests/floating-point.laws.plato, line 19](../../../../../stdlib/tests/floating-point.laws.plato#L19)
+
+```plato
+// A difference of a few rounding steps is negligible beside its operands, and a relative
+// difference of a thousand unit roundoffs is not.
+Law_RoundingStepsAreNegligible(x: Number): Boolean
+    => !x.IsFinite || x.Abs < 1.0 || x.Abs > 1000000.0
+    || ((x * (1.0 + Number.UnitRoundoff * 4.0) - x).IsNegligible(x)
+        && !(x * (1.0 + Number.UnitRoundoff * 1000.0) - x).IsNegligible(x));
+```
+
 ### Law_ZeroThicknessRingIsUnsignedCircle
 
 [stdlib/tests/implicit-sdf.laws.plato, line 55](../../../../../stdlib/tests/implicit-sdf.laws.plato#L55)
@@ -95,7 +108,7 @@ Law_VonMisesCdfSymmetry(d: VonMisesDistribution, x: Number): Boolean
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
+[stdlib/tests/surfaces-shapes.laws.plato, line 239](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L239)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
@@ -108,7 +121,7 @@ Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 237](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L237)
+[stdlib/tests/surfaces-shapes.laws.plato, line 246](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L246)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
@@ -122,7 +135,7 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 
 ### Law_HelicoidCoversItsRadii
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
+[stdlib/tests/surfaces-shapes.laws.plato, line 358](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L358)
 
 ```plato
 // The helicoid's radial parameter sweeps Radii: the V edges sit at the two ends

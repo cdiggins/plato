@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     TriangulateRings(points: Array<Point2D>, holeStarts: Array<Integer>): Array<TriangleFace>
     {
         var capacity = points.Count + holeStarts.Count * 2;
-        var nodes = new Buffer<EarClipNode>(capacity);
+        var nodes = Buffer<EarClipNode>(capacity);
         var r = 0;
         while (r < holeStarts.RingCount)
         {

@@ -31,7 +31,7 @@ Law_NumberFromBytesIsNaNOnlyWhenRejected(): Boolean
 
 ### Law_CbrtWitness
 
-[stdlib/tests/text.laws.plato, line 209](../../../../../stdlib/tests/text.laws.plato#L209)
+[stdlib/tests/text.laws.plato, line 223](../../../../../stdlib/tests/text.laws.plato#L223)
 
 ```plato
 Law_CbrtWitness(): Boolean

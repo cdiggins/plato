@@ -105,7 +105,7 @@ library JsonString
         var quote = 34.ToCharacter;
         var backslash = 92.ToCharacter;
         var hex = "0123456789ABCDEF";
-        var chars = new List<Character>().Add(quote);
+        var chars = List<Character>().Add(quote);
         var i = 0;
         while (i < s.Count)
         {

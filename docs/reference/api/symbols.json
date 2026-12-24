@@ -10355,36 +10355,96 @@
       ]
     },
     {
-      "name": "Add",
+      "name": "UnitRoundoff",
       "kind": "function",
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
       "line": 1,
-      "page": "docs/reference/api/foundation/numbers.library/add",
+      "page": "docs/reference/api/foundation/numbers.library/unitroundoff",
       "declarations": [
         {
           "line": 1,
+          "declaration": "UnitRoundoff(_: Number): Number"
+        }
+      ]
+    },
+    {
+      "name": "MinNormal",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 30,
+      "page": "docs/reference/api/foundation/numbers.library/minnormal",
+      "declarations": [
+        {
+          "line": 30,
+          "declaration": "MinNormal(_: Number): Number"
+        }
+      ]
+    },
+    {
+      "name": "RoundingErrorAt",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 35,
+      "page": "docs/reference/api/foundation/numbers.library/roundingerrorat",
+      "declarations": [
+        {
+          "line": 35,
+          "declaration": "RoundingErrorAt(magnitude: Number): Number"
+        }
+      ]
+    },
+    {
+      "name": "IsNegligible",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 42,
+      "page": "docs/reference/api/foundation/numbers.library/isnegligible",
+      "declarations": [
+        {
+          "line": 42,
+          "declaration": "IsNegligible(x: Number, magnitude: Number): Boolean"
+        }
+      ]
+    },
+    {
+      "name": "Add",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 48,
+      "page": "docs/reference/api/foundation/numbers.library/add",
+      "declarations": [
+        {
+          "line": 48,
           "declaration": "Add(a: Complex, b: Complex): Complex"
         },
         {
-          "line": 83,
+          "line": 117,
           "declaration": "Add(a: Rational, b: Rational): Rational"
         },
         {
-          "line": 124,
+          "line": 158,
           "declaration": "Add(a: Proportion, b: Proportion): Proportion"
         },
         {
-          "line": 163,
+          "line": 197,
           "declaration": "Add(a: Percent, b: Percent): Percent"
         },
         {
-          "line": 202,
+          "line": 236,
           "declaration": "Add(a: Probability, b: Probability): Probability"
         },
         {
-          "line": 278,
+          "line": 312,
           "declaration": "Add(a: DualNumber, b: DualNumber): DualNumber"
         }
       ]
@@ -10395,31 +10455,31 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 30,
+      "line": 64,
       "page": "docs/reference/api/foundation/numbers.library/subtract",
       "declarations": [
         {
-          "line": 30,
+          "line": 64,
           "declaration": "Subtract(a: Complex, b: Complex): Complex"
         },
         {
-          "line": 95,
+          "line": 129,
           "declaration": "Subtract(a: Rational, b: Rational): Rational"
         },
         {
-          "line": 130,
+          "line": 164,
           "declaration": "Subtract(a: Proportion, b: Proportion): Proportion"
         },
         {
-          "line": 169,
+          "line": 203,
           "declaration": "Subtract(a: Percent, b: Percent): Percent"
         },
         {
-          "line": 208,
+          "line": 242,
           "declaration": "Subtract(a: Probability, b: Probability): Probability"
         },
         {
-          "line": 287,
+          "line": 321,
           "declaration": "Subtract(a: DualNumber, b: DualNumber): DualNumber"
         }
       ]
@@ -10430,31 +10490,31 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 34,
+      "line": 68,
       "page": "docs/reference/api/foundation/numbers.library/negative",
       "declarations": [
         {
-          "line": 34,
+          "line": 68,
           "declaration": "Negative(z: Complex): Complex"
         },
         {
-          "line": 101,
+          "line": 135,
           "declaration": "Negative(r: Rational): Rational"
         },
         {
-          "line": 133,
+          "line": 167,
           "declaration": "Negative(x: Proportion): Proportion"
         },
         {
-          "line": 172,
+          "line": 206,
           "declaration": "Negative(x: Percent): Percent"
         },
         {
-          "line": 211,
+          "line": 245,
           "declaration": "Negative(x: Probability): Probability"
         },
         {
-          "line": 291,
+          "line": 325,
           "declaration": "Negative(x: DualNumber): DualNumber"
         }
       ]
@@ -10465,39 +10525,39 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 38,
+      "line": 72,
       "page": "docs/reference/api/foundation/numbers.library/multiply",
       "declarations": [
         {
-          "line": 38,
+          "line": 72,
           "declaration": "Multiply(a: Complex, b: Complex): Complex"
         },
         {
-          "line": 43,
+          "line": 77,
           "declaration": "Multiply(z: Complex, scalar: Number): Complex"
         },
         {
-          "line": 105,
+          "line": 139,
           "declaration": "Multiply(a: Rational, b: Rational): Rational"
         },
         {
-          "line": 136,
+          "line": 170,
           "declaration": "Multiply(x: Proportion, scalar: Number): Proportion"
         },
         {
-          "line": 175,
+          "line": 209,
           "declaration": "Multiply(x: Percent, scalar: Number): Percent"
         },
         {
-          "line": 214,
+          "line": 248,
           "declaration": "Multiply(x: Probability, scalar: Number): Probability"
         },
         {
-          "line": 299,
+          "line": 333,
           "declaration": "Multiply(a: DualNumber, b: DualNumber): DualNumber"
         },
         {
-          "line": 310,
+          "line": 344,
           "declaration": "Multiply(x: DualNumber, scalar: Number): DualNumber"
         }
       ]
@@ -10508,39 +10568,39 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 47,
+      "line": 81,
       "page": "docs/reference/api/foundation/numbers.library/divide",
       "declarations": [
         {
-          "line": 47,
+          "line": 81,
           "declaration": "Divide(a: Complex, b: Complex): Complex {"
         },
         {
-          "line": 54,
+          "line": 88,
           "declaration": "Divide(z: Complex, scalar: Number): Complex"
         },
         {
-          "line": 109,
+          "line": 143,
           "declaration": "Divide(a: Rational, b: Rational): Rational"
         },
         {
-          "line": 139,
+          "line": 173,
           "declaration": "Divide(x: Proportion, scalar: Number): Proportion"
         },
         {
-          "line": 178,
+          "line": 212,
           "declaration": "Divide(x: Percent, scalar: Number): Percent"
         },
         {
-          "line": 217,
+          "line": 251,
           "declaration": "Divide(x: Probability, scalar: Number): Probability"
         },
         {
-          "line": 314,
+          "line": 348,
           "declaration": "Divide(a: DualNumber, b: DualNumber): DualNumber"
         },
         {
-          "line": 320,
+          "line": 354,
           "declaration": "Divide(x: DualNumber, scalar: Number): DualNumber"
         }
       ]
@@ -10551,27 +10611,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 58,
+      "line": 92,
       "page": "docs/reference/api/foundation/numbers.library/modulo",
       "declarations": [
         {
-          "line": 58,
+          "line": 92,
           "declaration": "Modulo(z: Complex, scalar: Number): Complex"
         },
         {
-          "line": 142,
+          "line": 176,
           "declaration": "Modulo(x: Proportion, scalar: Number): Proportion"
         },
         {
-          "line": 181,
+          "line": 215,
           "declaration": "Modulo(x: Percent, scalar: Number): Percent"
         },
         {
-          "line": 220,
+          "line": 254,
           "declaration": "Modulo(x: Probability, scalar: Number): Probability"
         },
         {
-          "line": 325,
+          "line": 359,
           "declaration": "Modulo(x: DualNumber, scalar: Number): DualNumber"
         }
       ]
@@ -10582,27 +10642,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 62,
+      "line": 96,
       "page": "docs/reference/api/foundation/numbers.library/lerp",
       "declarations": [
         {
-          "line": 62,
+          "line": 96,
           "declaration": "Lerp(a: Complex, b: Complex, t: Number): Complex"
         },
         {
-          "line": 145,
+          "line": 179,
           "declaration": "Lerp(a: Proportion, b: Proportion, t: Number): Proportion"
         },
         {
-          "line": 184,
+          "line": 218,
           "declaration": "Lerp(a: Percent, b: Percent, t: Number): Percent"
         },
         {
-          "line": 223,
+          "line": 257,
           "declaration": "Lerp(a: Probability, b: Probability, t: Number): Probability"
         },
         {
-          "line": 335,
+          "line": 369,
           "declaration": "Lerp(a: DualNumber, b: DualNumber, t: Number): DualNumber"
         }
       ]
@@ -10613,27 +10673,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 67,
+      "line": 101,
       "page": "docs/reference/api/foundation/numbers.library/zero",
       "declarations": [
         {
-          "line": 67,
+          "line": 101,
           "declaration": "Zero(_: Complex): Complex"
         },
         {
-          "line": 148,
+          "line": 182,
           "declaration": "Zero(_: Proportion): Proportion"
         },
         {
-          "line": 187,
+          "line": 221,
           "declaration": "Zero(_: Percent): Percent"
         },
         {
-          "line": 226,
+          "line": 260,
           "declaration": "Zero(_: Probability): Probability"
         },
         {
-          "line": 295,
+          "line": 329,
           "declaration": "Zero(_: DualNumber): DualNumber"
         }
       ]
@@ -10644,27 +10704,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 71,
+      "line": 105,
       "page": "docs/reference/api/foundation/numbers.library/one",
       "declarations": [
         {
-          "line": 71,
+          "line": 105,
           "declaration": "One(_: Complex): Complex"
         },
         {
-          "line": 151,
+          "line": 185,
           "declaration": "One(_: Proportion): Proportion"
         },
         {
-          "line": 190,
+          "line": 224,
           "declaration": "One(_: Percent): Percent"
         },
         {
-          "line": 229,
+          "line": 263,
           "declaration": "One(_: Probability): Probability"
         },
         {
-          "line": 331,
+          "line": 365,
           "declaration": "One(_: DualNumber): DualNumber"
         }
       ]
@@ -10675,27 +10735,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 75,
+      "line": 109,
       "page": "docs/reference/api/foundation/numbers.library/minvalue",
       "declarations": [
         {
-          "line": 75,
+          "line": 109,
           "declaration": "MinValue(_: Complex): Complex"
         },
         {
-          "line": 154,
+          "line": 188,
           "declaration": "MinValue(_: Proportion): Proportion"
         },
         {
-          "line": 193,
+          "line": 227,
           "declaration": "MinValue(_: Percent): Percent"
         },
         {
-          "line": 232,
+          "line": 266,
           "declaration": "MinValue(_: Probability): Probability"
         },
         {
-          "line": 344,
+          "line": 378,
           "declaration": "MinValue(_: DualNumber): DualNumber"
         }
       ]
@@ -10706,27 +10766,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 79,
+      "line": 113,
       "page": "docs/reference/api/foundation/numbers.library/maxvalue",
       "declarations": [
         {
-          "line": 79,
+          "line": 113,
           "declaration": "MaxValue(_: Complex): Complex"
         },
         {
-          "line": 157,
+          "line": 191,
           "declaration": "MaxValue(_: Proportion): Proportion"
         },
         {
-          "line": 196,
+          "line": 230,
           "declaration": "MaxValue(_: Percent): Percent"
         },
         {
-          "line": 235,
+          "line": 269,
           "declaration": "MaxValue(_: Probability): Probability"
         },
         {
-          "line": 348,
+          "line": 382,
           "declaration": "MaxValue(_: DualNumber): DualNumber"
         }
       ]
@@ -10737,27 +10797,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 114,
+      "line": 148,
       "page": "docs/reference/api/foundation/numbers.library/lessthanorequals",
       "declarations": [
         {
-          "line": 114,
+          "line": 148,
           "declaration": "LessThanOrEquals(a: Rational, b: Rational): Boolean {"
         },
         {
-          "line": 160,
+          "line": 194,
           "declaration": "LessThanOrEquals(a: Proportion, b: Proportion): Boolean"
         },
         {
-          "line": 199,
+          "line": 233,
           "declaration": "LessThanOrEquals(a: Percent, b: Percent): Boolean"
         },
         {
-          "line": 238,
+          "line": 272,
           "declaration": "LessThanOrEquals(a: Probability, b: Probability): Boolean"
         },
         {
-          "line": 241,
+          "line": 275,
           "declaration": "LessThanOrEquals(a: Cardinal, b: Cardinal): Boolean"
         }
       ]
@@ -10768,11 +10828,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 248,
+      "line": 282,
       "page": "docs/reference/api/foundation/numbers.library/dualconstant",
       "declarations": [
         {
-          "line": 248,
+          "line": 282,
           "declaration": "DualConstant(self: Number): DualNumber"
         }
       ]
@@ -10783,11 +10843,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 273,
+      "line": 307,
       "page": "docs/reference/api/foundation/numbers.library/dualvariable",
       "declarations": [
         {
-          "line": 273,
+          "line": 307,
           "declaration": "DualVariable(self: Number): DualNumber"
         }
       ]
@@ -10798,11 +10858,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 352,
+      "line": 386,
       "page": "docs/reference/api/foundation/numbers.library/square",
       "declarations": [
         {
-          "line": 352,
+          "line": 386,
           "declaration": "Square(x: DualNumber): DualNumber"
         }
       ]
@@ -10813,11 +10873,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 359,
+      "line": 393,
       "page": "docs/reference/api/foundation/numbers.library/reciprocal",
       "declarations": [
         {
-          "line": 359,
+          "line": 393,
           "declaration": "Reciprocal(x: DualNumber): DualNumber"
         }
       ]
@@ -10828,11 +10888,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 363,
+      "line": 397,
       "page": "docs/reference/api/foundation/numbers.library/sqrt",
       "declarations": [
         {
-          "line": 363,
+          "line": 397,
           "declaration": "Sqrt(x: DualNumber): DualNumber"
         }
       ]
@@ -10843,11 +10903,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 369,
+      "line": 403,
       "page": "docs/reference/api/foundation/numbers.library/pow",
       "declarations": [
         {
-          "line": 369,
+          "line": 403,
           "declaration": "Pow(x: DualNumber, power: Number): DualNumber"
         }
       ]
@@ -10858,11 +10918,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 375,
+      "line": 409,
       "page": "docs/reference/api/foundation/numbers.library/exp",
       "declarations": [
         {
-          "line": 375,
+          "line": 409,
           "declaration": "Exp(x: DualNumber): DualNumber"
         }
       ]
@@ -10873,11 +10933,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 382,
+      "line": 416,
       "page": "docs/reference/api/foundation/numbers.library/naturallog",
       "declarations": [
         {
-          "line": 382,
+          "line": 416,
           "declaration": "NaturalLog(x: DualNumber): DualNumber"
         }
       ]
@@ -10888,11 +10948,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 386,
+      "line": 420,
       "page": "docs/reference/api/foundation/numbers.library/sin",
       "declarations": [
         {
-          "line": 386,
+          "line": 420,
           "declaration": "Sin(x: DualNumber): DualNumber"
         }
       ]
@@ -10903,11 +10963,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 395,
+      "line": 429,
       "page": "docs/reference/api/foundation/numbers.library/cos",
       "declarations": [
         {
-          "line": 395,
+          "line": 429,
           "declaration": "Cos(x: DualNumber): DualNumber"
         }
       ]
@@ -10918,11 +10978,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 399,
+      "line": 433,
       "page": "docs/reference/api/foundation/numbers.library/tan",
       "declarations": [
         {
-          "line": 399,
+          "line": 433,
           "declaration": "Tan(x: DualNumber): DualNumber"
         }
       ]
@@ -10933,11 +10993,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 404,
+      "line": 438,
       "page": "docs/reference/api/foundation/numbers.library/abs",
       "declarations": [
         {
-          "line": 404,
+          "line": 438,
           "declaration": "Abs(x: DualNumber): DualNumber"
         }
       ]
@@ -10948,11 +11008,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 412,
+      "line": 446,
       "page": "docs/reference/api/foundation/numbers.library/besseliseriessum",
       "declarations": [
         {
-          "line": 412,
+          "line": 446,
           "declaration": "BesselISeriesSum(nu: Number, q: Number, k: Integer, term: Number): Number"
         }
       ]
@@ -10963,11 +11023,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 443,
+      "line": 477,
       "page": "docs/reference/api/foundation/numbers.library/besseliasymptoticsum",
       "declarations": [
         {
-          "line": 443,
+          "line": 477,
           "declaration": "BesselIAsymptoticSum(mu: Number, x: Number, k: Integer, term: Number): Number"
         }
       ]
@@ -10978,11 +11038,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 453,
+      "line": 487,
       "page": "docs/reference/api/foundation/numbers.library/besseli0",
       "declarations": [
         {
-          "line": 453,
+          "line": 487,
           "declaration": "BesselI0(x: Number): Number"
         }
       ]
@@ -10993,11 +11053,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 463,
+      "line": 497,
       "page": "docs/reference/api/foundation/numbers.library/besseli1",
       "declarations": [
         {
-          "line": 463,
+          "line": 497,
           "declaration": "BesselI1(x: Number): Number"
         }
       ]
@@ -11008,11 +11068,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 475,
+      "line": 509,
       "page": "docs/reference/api/foundation/numbers.library/logbeta",
       "declarations": [
         {
-          "line": 475,
+          "line": 509,
           "declaration": "LogBeta(a: Number, b: Number): Number"
         }
       ]
@@ -11023,11 +11083,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 499,
+      "line": 533,
       "page": "docs/reference/api/foundation/numbers.library/beta",
       "declarations": [
         {
-          "line": 499,
+          "line": 533,
           "declaration": "Beta(a: Number, b: Number): Number"
         }
       ]
@@ -11038,11 +11098,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 505,
+      "line": 539,
       "page": "docs/reference/api/foundation/numbers.library/betacontinuedfraction",
       "declarations": [
         {
-          "line": 505,
+          "line": 539,
           "declaration": "BetaContinuedFraction(a: Number, b: Number, x: Number, m: Integer): Number"
         }
       ]
@@ -11053,11 +11113,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 525,
+      "line": 559,
       "page": "docs/reference/api/foundation/numbers.library/regularizedbeta",
       "declarations": [
         {
-          "line": 525,
+          "line": 559,
           "declaration": "RegularizedBeta(a: Number, b: Number, x: Number): Number"
         }
       ]
@@ -11068,11 +11128,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 544,
+      "line": 578,
       "page": "docs/reference/api/foundation/numbers.library/erf",
       "declarations": [
         {
-          "line": 544,
+          "line": 578,
           "declaration": "Erf(x: Number): Number"
         }
       ]
@@ -11083,11 +11143,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 569,
+      "line": 603,
       "page": "docs/reference/api/foundation/numbers.library/erfc",
       "declarations": [
         {
-          "line": 569,
+          "line": 603,
           "declaration": "Erfc(x: Number): Number"
         }
       ]
@@ -11098,11 +11158,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 580,
+      "line": 614,
       "page": "docs/reference/api/foundation/numbers.library/lanczossum",
       "declarations": [
         {
-          "line": 580,
+          "line": 614,
           "declaration": "LanczosSum(z: Number): Number"
         }
       ]
@@ -11113,11 +11173,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 613,
+      "line": 647,
       "page": "docs/reference/api/foundation/numbers.library/gamma",
       "declarations": [
         {
-          "line": 613,
+          "line": 647,
           "declaration": "Gamma(x: Number): Number"
         }
       ]
@@ -11128,11 +11188,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 629,
+      "line": 663,
       "page": "docs/reference/api/foundation/numbers.library/loggamma",
       "declarations": [
         {
-          "line": 629,
+          "line": 663,
           "declaration": "LogGamma(x: Number): Number"
         }
       ]
@@ -11143,11 +11203,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 645,
+      "line": 679,
       "page": "docs/reference/api/foundation/numbers.library/lowergammaseriessum",
       "declarations": [
         {
-          "line": 645,
+          "line": 679,
           "declaration": "LowerGammaSeriesSum(a: Number, x: Number, n: Integer, term: Number): Number"
         }
       ]
@@ -11158,11 +11218,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 676,
+      "line": 710,
       "page": "docs/reference/api/foundation/numbers.library/gammacontinuedfraction",
       "declarations": [
         {
-          "line": 676,
+          "line": 710,
           "declaration": "GammaContinuedFraction(a: Number, x: Number, k: Integer): Number"
         }
       ]
@@ -11173,11 +11233,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 688,
+      "line": 722,
       "page": "docs/reference/api/foundation/numbers.library/regularizedgammap",
       "declarations": [
         {
-          "line": 688,
+          "line": 722,
           "declaration": "RegularizedGammaP(a: Number, x: Number): Number"
         }
       ]
@@ -11188,11 +11248,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 704,
+      "line": 738,
       "page": "docs/reference/api/foundation/numbers.library/regularizedgammaq",
       "declarations": [
         {
-          "line": 704,
+          "line": 738,
           "declaration": "RegularizedGammaQ(a: Number, x: Number): Number"
         }
       ]
@@ -15714,199 +15774,199 @@
         },
         {
           "line": 131,
-          "declaration": "FromAmount(_: SolidAngle, x: Number): SolidAngle => new SolidAngle(x);"
+          "declaration": "FromAmount(_: SolidAngle, x: Number): SolidAngle => SolidAngle(x);"
         },
         {
           "line": 135,
-          "declaration": "FromAmount(_: Length, x: Number): Length => new Length(x);"
+          "declaration": "FromAmount(_: Length, x: Number): Length => Length(x);"
         },
         {
           "line": 139,
-          "declaration": "FromAmount(_: Area, x: Number): Area => new Area(x);"
+          "declaration": "FromAmount(_: Area, x: Number): Area => Area(x);"
         },
         {
           "line": 143,
-          "declaration": "FromAmount(_: Volume, x: Number): Volume => new Volume(x);"
+          "declaration": "FromAmount(_: Volume, x: Number): Volume => Volume(x);"
         },
         {
           "line": 147,
-          "declaration": "FromAmount(_: Speed, x: Number): Speed => new Speed(x);"
+          "declaration": "FromAmount(_: Speed, x: Number): Speed => Speed(x);"
         },
         {
           "line": 151,
-          "declaration": "FromAmount(_: Acceleration, x: Number): Acceleration => new Acceleration(x);"
+          "declaration": "FromAmount(_: Acceleration, x: Number): Acceleration => Acceleration(x);"
         },
         {
           "line": 155,
-          "declaration": "FromAmount(_: Jerk, x: Number): Jerk => new Jerk(x);"
+          "declaration": "FromAmount(_: Jerk, x: Number): Jerk => Jerk(x);"
         },
         {
           "line": 159,
-          "declaration": "FromAmount(_: AngularVelocity, x: Number): AngularVelocity => new AngularVelocity(x);"
+          "declaration": "FromAmount(_: AngularVelocity, x: Number): AngularVelocity => AngularVelocity(x);"
         },
         {
           "line": 163,
-          "declaration": "FromAmount(_: AngularAcceleration, x: Number): AngularAcceleration => new AngularAcceleration(x);"
+          "declaration": "FromAmount(_: AngularAcceleration, x: Number): AngularAcceleration => AngularAcceleration(x);"
         },
         {
           "line": 167,
-          "declaration": "FromAmount(_: WaveNumber, x: Number): WaveNumber => new WaveNumber(x);"
+          "declaration": "FromAmount(_: WaveNumber, x: Number): WaveNumber => WaveNumber(x);"
         },
         {
           "line": 171,
-          "declaration": "FromAmount(_: Curvature, x: Number): Curvature => new Curvature(x);"
+          "declaration": "FromAmount(_: Curvature, x: Number): Curvature => Curvature(x);"
         },
         {
           "line": 178,
-          "declaration": "FromAmount(_: Mass, x: Number): Mass => new Mass(x);"
+          "declaration": "FromAmount(_: Mass, x: Number): Mass => Mass(x);"
         },
         {
           "line": 182,
-          "declaration": "FromAmount(_: Density, x: Number): Density => new Density(x);"
+          "declaration": "FromAmount(_: Density, x: Number): Density => Density(x);"
         },
         {
           "line": 186,
-          "declaration": "FromAmount(_: ArealDensity, x: Number): ArealDensity => new ArealDensity(x);"
+          "declaration": "FromAmount(_: ArealDensity, x: Number): ArealDensity => ArealDensity(x);"
         },
         {
           "line": 190,
-          "declaration": "FromAmount(_: LinearDensity, x: Number): LinearDensity => new LinearDensity(x);"
+          "declaration": "FromAmount(_: LinearDensity, x: Number): LinearDensity => LinearDensity(x);"
         },
         {
           "line": 194,
-          "declaration": "FromAmount(_: Force, x: Number): Force => new Force(x);"
+          "declaration": "FromAmount(_: Force, x: Number): Force => Force(x);"
         },
         {
           "line": 198,
-          "declaration": "FromAmount(_: Torque, x: Number): Torque => new Torque(x);"
+          "declaration": "FromAmount(_: Torque, x: Number): Torque => Torque(x);"
         },
         {
           "line": 202,
-          "declaration": "FromAmount(_: Impulse, x: Number): Impulse => new Impulse(x);"
+          "declaration": "FromAmount(_: Impulse, x: Number): Impulse => Impulse(x);"
         },
         {
           "line": 206,
-          "declaration": "FromAmount(_: Momentum, x: Number): Momentum => new Momentum(x);"
+          "declaration": "FromAmount(_: Momentum, x: Number): Momentum => Momentum(x);"
         },
         {
           "line": 210,
-          "declaration": "FromAmount(_: AngularMomentum, x: Number): AngularMomentum => new AngularMomentum(x);"
+          "declaration": "FromAmount(_: AngularMomentum, x: Number): AngularMomentum => AngularMomentum(x);"
         },
         {
           "line": 214,
-          "declaration": "FromAmount(_: MomentOfInertia, x: Number): MomentOfInertia => new MomentOfInertia(x);"
+          "declaration": "FromAmount(_: MomentOfInertia, x: Number): MomentOfInertia => MomentOfInertia(x);"
         },
         {
           "line": 218,
-          "declaration": "FromAmount(_: Energy, x: Number): Energy => new Energy(x);"
+          "declaration": "FromAmount(_: Energy, x: Number): Energy => Energy(x);"
         },
         {
           "line": 222,
-          "declaration": "FromAmount(_: Power, x: Number): Power => new Power(x);"
+          "declaration": "FromAmount(_: Power, x: Number): Power => Power(x);"
         },
         {
           "line": 226,
-          "declaration": "FromAmount(_: Pressure, x: Number): Pressure => new Pressure(x);"
+          "declaration": "FromAmount(_: Pressure, x: Number): Pressure => Pressure(x);"
         },
         {
           "line": 230,
-          "declaration": "FromAmount(_: Stiffness, x: Number): Stiffness => new Stiffness(x);"
+          "declaration": "FromAmount(_: Stiffness, x: Number): Stiffness => Stiffness(x);"
         },
         {
           "line": 234,
-          "declaration": "FromAmount(_: DampingCoefficient, x: Number): DampingCoefficient => new DampingCoefficient(x);"
+          "declaration": "FromAmount(_: DampingCoefficient, x: Number): DampingCoefficient => DampingCoefficient(x);"
         },
         {
           "line": 238,
-          "declaration": "FromAmount(_: DynamicViscosity, x: Number): DynamicViscosity => new DynamicViscosity(x);"
+          "declaration": "FromAmount(_: DynamicViscosity, x: Number): DynamicViscosity => DynamicViscosity(x);"
         },
         {
           "line": 242,
-          "declaration": "FromAmount(_: KinematicViscosity, x: Number): KinematicViscosity => new KinematicViscosity(x);"
+          "declaration": "FromAmount(_: KinematicViscosity, x: Number): KinematicViscosity => KinematicViscosity(x);"
         },
         {
           "line": 246,
-          "declaration": "FromAmount(_: MassFlowRate, x: Number): MassFlowRate => new MassFlowRate(x);"
+          "declaration": "FromAmount(_: MassFlowRate, x: Number): MassFlowRate => MassFlowRate(x);"
         },
         {
           "line": 250,
-          "declaration": "FromAmount(_: VolumetricFlowRate, x: Number): VolumetricFlowRate => new VolumetricFlowRate(x);"
+          "declaration": "FromAmount(_: VolumetricFlowRate, x: Number): VolumetricFlowRate => VolumetricFlowRate(x);"
         },
         {
           "line": 254,
-          "declaration": "FromAmount(_: Strain, x: Number): Strain => new Strain(x);"
+          "declaration": "FromAmount(_: Strain, x: Number): Strain => Strain(x);"
         },
         {
           "line": 261,
-          "declaration": "FromAmount(_: Temperature, x: Number): Temperature => new Temperature(x);"
+          "declaration": "FromAmount(_: Temperature, x: Number): Temperature => Temperature(x);"
         },
         {
           "line": 265,
-          "declaration": "FromAmount(_: TemperatureDelta, x: Number): TemperatureDelta => new TemperatureDelta(x);"
+          "declaration": "FromAmount(_: TemperatureDelta, x: Number): TemperatureDelta => TemperatureDelta(x);"
         },
         {
           "line": 269,
-          "declaration": "FromAmount(_: HeatCapacity, x: Number): HeatCapacity => new HeatCapacity(x);"
+          "declaration": "FromAmount(_: HeatCapacity, x: Number): HeatCapacity => HeatCapacity(x);"
         },
         {
           "line": 273,
-          "declaration": "FromAmount(_: ThermalConductivity, x: Number): ThermalConductivity => new ThermalConductivity(x);"
+          "declaration": "FromAmount(_: ThermalConductivity, x: Number): ThermalConductivity => ThermalConductivity(x);"
         },
         {
           "line": 277,
-          "declaration": "FromAmount(_: Frequency, x: Number): Frequency => new Frequency(x);"
+          "declaration": "FromAmount(_: Frequency, x: Number): Frequency => Frequency(x);"
         },
         {
           "line": 281,
-          "declaration": "FromAmount(_: ElectricCurrent, x: Number): ElectricCurrent => new ElectricCurrent(x);"
+          "declaration": "FromAmount(_: ElectricCurrent, x: Number): ElectricCurrent => ElectricCurrent(x);"
         },
         {
           "line": 285,
-          "declaration": "FromAmount(_: ElectricCharge, x: Number): ElectricCharge => new ElectricCharge(x);"
+          "declaration": "FromAmount(_: ElectricCharge, x: Number): ElectricCharge => ElectricCharge(x);"
         },
         {
           "line": 289,
-          "declaration": "FromAmount(_: Voltage, x: Number): Voltage => new Voltage(x);"
+          "declaration": "FromAmount(_: Voltage, x: Number): Voltage => Voltage(x);"
         },
         {
           "line": 293,
-          "declaration": "FromAmount(_: Resistance, x: Number): Resistance => new Resistance(x);"
+          "declaration": "FromAmount(_: Resistance, x: Number): Resistance => Resistance(x);"
         },
         {
           "line": 297,
-          "declaration": "FromAmount(_: Capacitance, x: Number): Capacitance => new Capacitance(x);"
+          "declaration": "FromAmount(_: Capacitance, x: Number): Capacitance => Capacitance(x);"
         },
         {
           "line": 301,
-          "declaration": "FromAmount(_: Inductance, x: Number): Inductance => new Inductance(x);"
+          "declaration": "FromAmount(_: Inductance, x: Number): Inductance => Inductance(x);"
         },
         {
           "line": 305,
-          "declaration": "FromAmount(_: AmountOfSubstance, x: Number): AmountOfSubstance => new AmountOfSubstance(x);"
+          "declaration": "FromAmount(_: AmountOfSubstance, x: Number): AmountOfSubstance => AmountOfSubstance(x);"
         },
         {
           "line": 309,
-          "declaration": "FromAmount(_: LuminousIntensity, x: Number): LuminousIntensity => new LuminousIntensity(x);"
+          "declaration": "FromAmount(_: LuminousIntensity, x: Number): LuminousIntensity => LuminousIntensity(x);"
         },
         {
           "line": 313,
-          "declaration": "FromAmount(_: LuminousFlux, x: Number): LuminousFlux => new LuminousFlux(x);"
+          "declaration": "FromAmount(_: LuminousFlux, x: Number): LuminousFlux => LuminousFlux(x);"
         },
         {
           "line": 317,
-          "declaration": "FromAmount(_: Illuminance, x: Number): Illuminance => new Illuminance(x);"
+          "declaration": "FromAmount(_: Illuminance, x: Number): Illuminance => Illuminance(x);"
         },
         {
           "line": 321,
-          "declaration": "FromAmount(_: Luminance, x: Number): Luminance => new Luminance(x);"
+          "declaration": "FromAmount(_: Luminance, x: Number): Luminance => Luminance(x);"
         },
         {
           "line": 325,
-          "declaration": "FromAmount(_: Irradiance, x: Number): Irradiance => new Irradiance(x);"
+          "declaration": "FromAmount(_: Irradiance, x: Number): Irradiance => Irradiance(x);"
         },
         {
           "line": 337,
-          "declaration": "FromAmount(_: Duration, x: Number): Duration => new Duration(x);"
+          "declaration": "FromAmount(_: Duration, x: Number): Duration => Duration(x);"
         }
       ]
     },

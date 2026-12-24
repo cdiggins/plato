@@ -96,7 +96,7 @@ Copied from source, comments included. A comment records intent. The body is the
         if (n == 0)
         {
             return (Point3D(0.0, 0.0, 0.0).CenteredBounds(0.0, 0.0, 0.0),
-                new List<OctreeNode>().Freeze(), new List<ItemIndex>().Freeze(), depthCap);
+                List<OctreeNode>().Freeze(), List<ItemIndex>().Freeze(), depthCap);
         }
         // Point extents through the Bounds3D-Bounds3D Union, for the same
         // backend-overload reason as in BuildBvh.
@@ -115,16 +115,16 @@ Copied from source, comments included. A comment records intent. The body is the
         var root = pointBounds.Center.CenteredBounds(halfSize, halfSize, halfSize)
             .Union(pointBounds);
         var leafSize = maxLeafSize.Greater(1);
-        var perm = new Buffer<Integer>(n);
+        var perm = Buffer<Integer>(n);
         var i = 0;
         while (i < n)
         {
             perm = perm.Set(i, i);
             i = i + 1;
         }
-        var nodes = new List<OctreeNode>()
+        var nodes = List<OctreeNode>()
             .Add(OctreeNode(root, SpatialNodeIndex(-1), IntegerInterval(0, 0)));
-        var stack = new List<IntegerVector4>().Add(IntegerVector4(0, 0, n, 0));
+        var stack = List<IntegerVector4>().Add(IntegerVector4(0, 0, n, 0));
         var top = 1;
         while (top > 0)
         {
@@ -144,7 +144,7 @@ Copied from source, comments included. A comment records intent. The body is the
             else
             {
                 var center = nodeBounds.Center;
-                var keys = new Buffer<Integer>(count);
+                var keys = Buffer<Integer>(count);
                 var j = 0;
                 while (j < count)
                 {
@@ -153,7 +153,7 @@ Copied from source, comments included. A comment records intent. The body is the
                 }
                 var keyArray = keys.Freeze();
                 var order = keyArray.SortedIndices((a, b) => a <= b);
-                var reordered = new Buffer<Integer>(count);
+                var reordered = Buffer<Integer>(count);
                 j = 0;
                 while (j < count)
                 {

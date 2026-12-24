@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
         => ClothDistanceConstraint(
             self.GridVertexIndex(columnA, rowA),
             self.GridVertexIndex(columnB, rowB),
-            new Length(self.GridPosition(columnA, rowA).Distance(self.GridPosition(columnB, rowB))),
+            Length(self.GridPosition(columnA, rowA).Distance(self.GridPosition(columnB, rowB))),
             compliance);
 ```
 

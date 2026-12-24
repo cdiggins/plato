@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var ends = self.VerticesOfUndirectedEdge(edge);
         return ClothDistanceConstraint(ends.A, ends.B,
-            new Length(self.Positions[ends.A.Value].Distance(self.Positions[ends.B.Value])),
+            Length(self.Positions[ends.A.Value].Distance(self.Positions[ends.B.Value])),
             compliance);
     }
 ```

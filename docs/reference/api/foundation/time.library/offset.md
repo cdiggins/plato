@@ -93,7 +93,7 @@ library Time
 
     // The instant's displacement from the epoch.
     Offset(t: Instant): Duration
-        => new Duration(t.SecondsSinceEpoch);
+        => Duration(t.SecondsSinceEpoch);
 ```
 
 See also: [Library guide](../../../library/README.md).

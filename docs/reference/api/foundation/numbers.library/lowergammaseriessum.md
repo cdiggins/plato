@@ -26,9 +26,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 653](../../../../../stdlib/foundation/numbers.library.plato#L653): Both evaluations are run to a FIXED depth instead of an epsilon exit —
-- [Line 656](../../../../../stdlib/foundation/numbers.library.plato#L656): for either region. Expected accuracy: ~1e-13 relative for moderate a
-- [Line 657](../../../../../stdlib/foundation/numbers.library.plato#L657): (a \<= ~100); for very large a the split point x = a + 1 costs a few more
+- [Line 687](../../../../../stdlib/foundation/numbers.library.plato#L687): Both evaluations are run to a FIXED depth instead of an epsilon exit —
+- [Line 690](../../../../../stdlib/foundation/numbers.library.plato#L690): for either region. Expected accuracy: ~1e-13 relative for moderate a
+- [Line 691](../../../../../stdlib/foundation/numbers.library.plato#L691): (a \<= ~100); for very large a the split point x = a + 1 costs a few more
 
 ## Used by
 
@@ -43,9 +43,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 645
+### Line 679
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 645](../../../../../stdlib/foundation/numbers.library.plato#L645).
+**Source:** [stdlib/foundation/numbers.library.plato, line 679](../../../../../stdlib/foundation/numbers.library.plato#L679).
 
 ```plato
 

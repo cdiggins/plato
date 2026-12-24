@@ -17,9 +17,22 @@ IsFinite(self: IVector): Boolean
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_RoundingStepsAreNegligible
+
+[stdlib/tests/floating-point.laws.plato, line 19](../../../../../stdlib/tests/floating-point.laws.plato#L19)
+
+```plato
+// A difference of a few rounding steps is negligible beside its operands, and a relative
+// difference of a thousand unit roundoffs is not.
+Law_RoundingStepsAreNegligible(x: Number): Boolean
+    => !x.IsFinite || x.Abs < 1.0 || x.Abs > 1000000.0
+    || ((x * (1.0 + Number.UnitRoundoff * 4.0) - x).IsNegligible(x)
+        && !(x * (1.0 + Number.UnitRoundoff * 1000.0) - x).IsNegligible(x));
+```
+
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
+[stdlib/tests/surfaces-shapes.laws.plato, line 224](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L224)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,

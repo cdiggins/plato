@@ -139,7 +139,7 @@ Law_CoreSetEmpty(): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 85](../../../../../stdlib/foundation/numbers.library.plato#L85): Rational â€” exact ratio arithmetic and order.
+- [Line 119](../../../../../stdlib/foundation/numbers.library.plato#L119): Rational â€” exact ratio arithmetic and order.
 
 ## Used by
 
@@ -154,25 +154,12 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1
+### Line 48
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 1](../../../../../stdlib/foundation/numbers.library.plato#L1).
+**Source:** [stdlib/foundation/numbers.library.plato, line 48](../../../../../stdlib/foundation/numbers.library.plato#L48).
 
 ```plato
-//==
-// # Numbers
-//
-// Sections, in order:
-//  - Extended-number arithmetic
-//  - Dual-number arithmetic (forward-mode automatic differentiation)
-//  - Modified Bessel functions I0 and I1
-//  - Beta and regularized incomplete beta
-//  - Error function and complement
-//  - Gamma and log-gamma
-//  - Regularized incomplete gamma functions
 
-library Numbers
-{
     //==
     // # Extended-number arithmetic
     //
@@ -190,9 +177,9 @@ library Numbers
         => (a.Real + b.Real, a.Imaginary + b.Imaginary);
 ```
 
-### Line 83
+### Line 117
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 83](../../../../../stdlib/foundation/numbers.library.plato#L83).
+**Source:** [stdlib/foundation/numbers.library.plato, line 117](../../../../../stdlib/foundation/numbers.library.plato#L117).
 
 ```plato
 
@@ -204,14 +191,14 @@ library Numbers
 
     // a/b + c/d = (ad + bc) / (bd). Precondition: neither denominator is zero.
     Add(a: Rational, b: Rational): Rational
-        => new Rational(
+        => Rational(
             a.Numerator * b.Denominator + b.Numerator * a.Denominator,
             a.Denominator * b.Denominator);
 ```
 
-### Line 124
+### Line 158
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 124](../../../../../stdlib/foundation/numbers.library.plato#L124).
+**Source:** [stdlib/foundation/numbers.library.plato, line 158](../../../../../stdlib/foundation/numbers.library.plato#L158).
 
 ```plato
 
@@ -219,12 +206,12 @@ library Numbers
     // Proportion â€” unitless scalar in [0, 1]; INumerical + IComparable on IValue.
 
     Add(a: Proportion, b: Proportion): Proportion
-        => new Proportion(a.Value + b.Value);
+        => Proportion(a.Value + b.Value);
 ```
 
-### Line 163
+### Line 197
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 163](../../../../../stdlib/foundation/numbers.library.plato#L163).
+**Source:** [stdlib/foundation/numbers.library.plato, line 197](../../../../../stdlib/foundation/numbers.library.plato#L197).
 
 ```plato
 
@@ -232,12 +219,12 @@ library Numbers
     // Percent â€” proportion expressed per hundred; INumerical + IComparable.
 
     Add(a: Percent, b: Percent): Percent
-        => new Percent(a.Value + b.Value);
+        => Percent(a.Value + b.Value);
 ```
 
-### Line 202
+### Line 236
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 202](../../../../../stdlib/foundation/numbers.library.plato#L202).
+**Source:** [stdlib/foundation/numbers.library.plato, line 236](../../../../../stdlib/foundation/numbers.library.plato#L236).
 
 ```plato
 
@@ -245,12 +232,12 @@ library Numbers
     // Probability â€” probability in [0, 1]; INumerical + IComparable.
 
     Add(a: Probability, b: Probability): Probability
-        => new Probability(a.Value + b.Value);
+        => Probability(a.Value + b.Value);
 ```
 
-### Line 278
+### Line 312
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 278](../../../../../stdlib/foundation/numbers.library.plato#L278).
+**Source:** [stdlib/foundation/numbers.library.plato, line 312](../../../../../stdlib/foundation/numbers.library.plato#L312).
 
 ```plato
 

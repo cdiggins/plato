@@ -105,7 +105,7 @@ Copied from source, comments included. A comment records intent. The body is the
             return (Polygon2D(points), n.MapRange(i => ItemIndex(i)));
         }
         var order = points.SortedIndices((a, b) => a.X < b.X || (a.X == b.X && a.Y <= b.Y));
-        var chain = new Buffer<Integer>(n + n);
+        var chain = Buffer<Integer>(n + n);
         var k = 0;
         var i = 0;
         while (i < n)

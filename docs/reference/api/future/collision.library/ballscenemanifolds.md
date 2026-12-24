@@ -57,12 +57,12 @@ Copied from source, comments included. A comment records intent. The body is the
         var n = bodies.Count;
         var pairs = MapRange(n * n, k => k).FlatMap(k => MaybeOne(
             k / n < k % n && k / n != groundBody.Value && k % n != groundBody.Value,
-            Manifold(new BodyIndex(k / n), new BodyIndex(k % n),
+            Manifold(BodyIndex(k / n), BodyIndex(k % n),
                 Collide(BallOf(bodies, radii, k / n), BallOf(bodies, radii, k % n)),
                 friction, restitution)));
         var floors = MapRange(n, k => k).FlatMap(k => MaybeOne(
             k != groundBody.Value,
-            Manifold(new BodyIndex(k), groundBody,
+            Manifold(BodyIndex(k), groundBody,
                 Collide(BallOf(bodies, radii, k), ground), friction, restitution)));
         return pairs.Concatenate(floors);
     }

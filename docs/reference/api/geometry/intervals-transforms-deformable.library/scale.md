@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MonkeySaddleSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 189](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L189)
+[stdlib/tests/surfaces-shapes.laws.plato, line 198](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L198)
 
 ```plato
 // z = Scale (x^3 - 3 x y^2).
@@ -35,7 +35,7 @@ Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean
 
 ### Law_RomanSurfaceSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 206](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L206)
+[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
 
 ```plato
 // x^2 y^2 + y^2 z^2 + z^2 x^2 = Scale x y z, the Steiner quartic. Follows from

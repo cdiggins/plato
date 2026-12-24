@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // rather than measured -- local values vary with latitude and altitude.
     // (https://en.wikipedia.org/wiki/Standard_gravity)
     StandardGravity(_: Acceleration): Acceleration
-        => new Acceleration(9.80665);
+        => Acceleration(9.80665);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FractionalSuperellipsoidHasExactPoles
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 264](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L264)
+[stdlib/tests/surfaces-shapes.laws.plato, line 273](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L273)
 
 ```plato
 Law_FractionalSuperellipsoidHasExactPoles(): Boolean {

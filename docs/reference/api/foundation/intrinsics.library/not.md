@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_HyperboloidOfOneSheetSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 159](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L159)
+[stdlib/tests/surfaces-shapes.laws.plato, line 168](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L168)
 
 ```plato
 // x^2/a^2 + y^2/b^2 - z^2/c^2 = 1, the one-sheet hyperboloid's own equation.
@@ -36,7 +36,7 @@ Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCo
 
 ### Law_HyperboloidOfTwoSheetsSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 170](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L170)
+[stdlib/tests/surfaces-shapes.laws.plato, line 179](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L179)
 
 ```plato
 // The same equation with -1 on the right: the two-sheet hyperboloid.
@@ -53,7 +53,7 @@ Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: Uv
 
 ### Law_HyperbolicParaboloidSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 181](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L181)
+[stdlib/tests/surfaces-shapes.laws.plato, line 190](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L190)
 
 ```plato
 // z = (x/a)^2 - (y/b)^2.
@@ -67,7 +67,7 @@ Law_HyperbolicParaboloidSatisfiesItsEquation(s: HyperbolicParaboloid, uv: UvCoor
 
 ### Law_MonkeySaddleSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 189](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L189)
+[stdlib/tests/surfaces-shapes.laws.plato, line 198](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L198)
 
 ```plato
 // z = Scale (x^3 - 3 x y^2).
@@ -80,7 +80,7 @@ Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean
 
 ### Law_WhitneyUmbrellaSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 197](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L197)
+[stdlib/tests/surfaces-shapes.laws.plato, line 206](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L206)
 
 ```plato
 // x^2 = y^2 z: Whitney's umbrella is the zero set of that cubic, and the pinch
@@ -94,7 +94,7 @@ Law_WhitneyUmbrellaSatisfiesItsEquation(s: WhitneyUmbrella, uv: UvCoordinate): B
 
 ### Law_RomanSurfaceSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 206](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L206)
+[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
 
 ```plato
 // x^2 y^2 + y^2 z^2 + z^2 x^2 = Scale x y z, the Steiner quartic. Follows from
@@ -110,7 +110,7 @@ Law_RomanSurfaceSatisfiesItsEquation(s: RomanSurface, uv: UvCoordinate): Boolean
 
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
+[stdlib/tests/surfaces-shapes.laws.plato, line 224](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L224)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -126,7 +126,7 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 230](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L230)
+[stdlib/tests/surfaces-shapes.laws.plato, line 239](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L239)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
@@ -139,7 +139,7 @@ Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 237](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L237)
+[stdlib/tests/surfaces-shapes.laws.plato, line 246](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L246)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
@@ -153,7 +153,7 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 
 ### Law_SphericalHarmonicSurfacePolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 271](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L271)
+[stdlib/tests/surfaces-shapes.laws.plato, line 280](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L280)
 
 ```plato
 Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Number): Boolean {
@@ -165,7 +165,7 @@ Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Nu
 
 ### Law_HelicoidRisesByItsPitch
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 285](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L285)
+[stdlib/tests/surfaces-shapes.laws.plato, line 294](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L294)
 
 ```plato
 // A full sweep of the helicoid rises Pitch per turn, at every radius.
@@ -180,7 +180,7 @@ Law_HelicoidRisesByItsPitch(s: Helicoid, v: Number): Boolean {
 
 ### Law_DiniSurfaceRisesByItsTwist
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 294](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L294)
+[stdlib/tests/surfaces-shapes.laws.plato, line 303](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L303)
 
 ```plato
 // Dini's surface rises Twist per turn, at every point of the tractrix profile.
@@ -195,7 +195,7 @@ Law_DiniSurfaceRisesByItsTwist(s: DiniSurface, v: Number): Boolean {
 
 ### Law_HelicoidCoversItsRadii
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
+[stdlib/tests/surfaces-shapes.laws.plato, line 358](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L358)
 
 ```plato
 // The helicoid's radial parameter sweeps Radii: the V edges sit at the two ends

@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_HyperbolicParaboloidCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 310](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L310)
+[stdlib/tests/surfaces-shapes.laws.plato, line 319](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L319)
 
 ```plato
 Law_HyperbolicParaboloidCoversItsDomain(s: HyperbolicParaboloid): Boolean {
@@ -36,7 +36,7 @@ Law_HyperbolicParaboloidCoversItsDomain(s: HyperbolicParaboloid): Boolean {
 
 ### Law_MonkeySaddleCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 319](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L319)
+[stdlib/tests/surfaces-shapes.laws.plato, line 328](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L328)
 
 ```plato
 Law_MonkeySaddleCoversItsDomain(s: MonkeySaddle): Boolean {
@@ -51,7 +51,7 @@ Law_MonkeySaddleCoversItsDomain(s: MonkeySaddle): Boolean {
 
 ### Law_ScherkSurfaceCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 328](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L328)
+[stdlib/tests/surfaces-shapes.laws.plato, line 337](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L337)
 
 ```plato
 Law_ScherkSurfaceCoversItsDomain(s: ScherkSurface): Boolean {
@@ -66,7 +66,7 @@ Law_ScherkSurfaceCoversItsDomain(s: ScherkSurface): Boolean {
 
 ### Law_WhitneyUmbrellaCoversItsDomain
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 340](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L340)
+[stdlib/tests/surfaces-shapes.laws.plato, line 349](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L349)
 
 ```plato
 // Whitney's umbrella returns its first parameter as Y rather than as X, so its

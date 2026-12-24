@@ -94,14 +94,14 @@ library Sorting
     SortedIndices(xs: Array<$T>, lessOrEqual: Function2<$T, $T, Boolean>): Array<Integer>
     {
         var n = xs.Count;
-        var src = new Buffer<Integer>(n);
+        var src = Buffer<Integer>(n);
         var i = 0;
         while (i < n)
         {
             src = src.Set(i, i);
             i = i + 1;
         }
-        var dst = new Buffer<Integer>(n);
+        var dst = Buffer<Integer>(n);
         var width = 1;
         while (width < n)
         {

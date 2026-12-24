@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 443
+### Line 477
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 443](../../../../../stdlib/foundation/numbers.library.plato#L443).
+**Source:** [stdlib/foundation/numbers.library.plato, line 477](../../../../../stdlib/foundation/numbers.library.plato#L477).
 
 ```plato
 

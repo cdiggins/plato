@@ -24,10 +24,10 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 418](../../../../../stdlib/foundation/numbers.library.plato#L418): (which is entire and fully double-accurate for small arguments) below the
-- [Line 421](../../../../../stdlib/foundation/numbers.library.plato#L421): series is summed to a fixed 60 terms (saturated well past double precision
-- [Line 424](../../../../../stdlib/foundation/numbers.library.plato#L424): improving as x grows. Overall expected accuracy: ~1e-15 relative for
-- [Line 425](../../../../../stdlib/foundation/numbers.library.plato#L425): |x| \<= 15, ~1e-13 relative beyond. Both overflow with exp(x) past
+- [Line 452](../../../../../stdlib/foundation/numbers.library.plato#L452): (which is entire and fully double-accurate for small arguments) below the
+- [Line 455](../../../../../stdlib/foundation/numbers.library.plato#L455): series is summed to a fixed 60 terms (saturated well past double precision
+- [Line 458](../../../../../stdlib/foundation/numbers.library.plato#L458): improving as x grows. Overall expected accuracy: ~1e-15 relative for
+- [Line 459](../../../../../stdlib/foundation/numbers.library.plato#L459): |x| \<= 15, ~1e-13 relative beyond. Both overflow with exp(x) past
 
 ## Used by
 
@@ -42,9 +42,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 412
+### Line 446
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 412](../../../../../stdlib/foundation/numbers.library.plato#L412).
+**Source:** [stdlib/foundation/numbers.library.plato, line 446](../../../../../stdlib/foundation/numbers.library.plato#L446).
 
 ```plato
 

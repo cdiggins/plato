@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // A material that grips and barely bounces: wood, stone, most scenery.
     Wood(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.5, 0.4, new Proportion(0.1), MaterialCombine.Average,
+        => PhysicsMaterial(0.5, 0.4, Proportion(0.1), MaterialCombine.Average,
             MaterialCombine.Max);
 ```
 

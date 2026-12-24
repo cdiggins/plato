@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // A slippery, dead material: ice.
     Ice(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.1, 0.05, new Proportion(0.05), MaterialCombine.Multiply,
+        => PhysicsMaterial(0.1, 0.05, Proportion(0.05), MaterialCombine.Multiply,
             MaterialCombine.Min);
 ```
 

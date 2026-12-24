@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_CbrtWitness
 
-[stdlib/tests/text.laws.plato, line 209](../../../../../stdlib/tests/text.laws.plato#L209)
+[stdlib/tests/text.laws.plato, line 223](../../../../../stdlib/tests/text.laws.plato#L223)
 
 ```plato
 Law_CbrtWitness(): Boolean
@@ -30,7 +30,7 @@ Law_CbrtWitness(): Boolean
 
 ### Law_CbrtIsOdd
 
-[stdlib/tests/text.laws.plato, line 215](../../../../../stdlib/tests/text.laws.plato#L215)
+[stdlib/tests/text.laws.plato, line 229](../../../../../stdlib/tests/text.laws.plato#L229)
 
 ```plato
 // Odd symmetry and monotonicity over the runner's Numbers.

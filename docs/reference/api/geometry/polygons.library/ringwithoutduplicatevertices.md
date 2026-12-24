@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // vertex being compared with the first.
     RingWithoutDuplicateVertices(points: Array<Point2D>): Array<Point2D>
     {
-        var kept = new List<Point2D>();
+        var kept = List<Point2D>();
         var i = 0;
         while (i < points.Count)
         {

@@ -16,7 +16,30 @@ IsNegligible(self: MonteCarloSample<$T>): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RoundingStepsAreNegligible
+
+[stdlib/tests/floating-point.laws.plato, line 19](../../../../../stdlib/tests/floating-point.laws.plato#L19)
+
+```plato
+// A difference of a few rounding steps is negligible beside its operands, and a relative
+// difference of a thousand unit roundoffs is not.
+Law_RoundingStepsAreNegligible(x: Number): Boolean
+    => !x.IsFinite || x.Abs < 1.0 || x.Abs > 1000000.0
+    || ((x * (1.0 + Number.UnitRoundoff * 4.0) - x).IsNegligible(x)
+        && !(x * (1.0 + Number.UnitRoundoff * 1000.0) - x).IsNegligible(x));
+```
+
+### Law_IsNegligibleAtZeroAndNotANumber
+
+[stdlib/tests/floating-point.laws.plato, line 25](../../../../../stdlib/tests/floating-point.laws.plato#L25)
+
+```plato
+// Zero is negligible beside anything, and not-a-number beside nothing.
+Law_IsNegligibleAtZeroAndNotANumber(): Boolean
+    => (0.0).IsNegligible(0.0) && !(0.0 / 0.0).IsNegligible(1.0) && !(1.0).IsNegligible(0.0 / 0.0);
+```
 
 ## Used by
 

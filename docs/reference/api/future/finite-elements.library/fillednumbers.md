@@ -57,7 +57,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // below starts here rather than from a bare allocation.
     FilledNumbers(n: Integer, value: Number): Buffer<Number>
     {
-        var slots = new Buffer<Number>(n);
+        var slots = Buffer<Number>(n);
         var i = 0;
         while (i < n)
         {

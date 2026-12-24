@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // Scale a span from the left: n * d.
     Multiply(scalar: Number, d: Duration): Duration
-        => new Duration(scalar * d.Seconds);
+        => Duration(scalar * d.Seconds);
 ```
 
 See also: [Library guide](../../../library/README.md).

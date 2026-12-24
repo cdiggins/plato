@@ -23,9 +23,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 549](../../../../../stdlib/foundation/numbers.library.plato#L549): via the exact identities erf(x) = P(1/2, x^2) and erfc(x) = Q(1/2, x^2)
-- [Line 551](../../../../../stdlib/foundation/numbers.library.plato#L551): rational approximation is used: the incomplete-gamma route above is
-- [Line 554](../../../../../stdlib/foundation/numbers.library.plato#L554): RELATIVE accuracy in the far right tail because Q is computed by the
+- [Line 583](../../../../../stdlib/foundation/numbers.library.plato#L583): via the exact identities erf(x) = P(1/2, x^2) and erfc(x) = Q(1/2, x^2)
+- [Line 585](../../../../../stdlib/foundation/numbers.library.plato#L585): rational approximation is used: the incomplete-gamma route above is
+- [Line 588](../../../../../stdlib/foundation/numbers.library.plato#L588): RELATIVE accuracy in the far right tail because Q is computed by the
 
 ## Used by
 
@@ -40,9 +40,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 544
+### Line 578
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 544](../../../../../stdlib/foundation/numbers.library.plato#L544).
+**Source:** [stdlib/foundation/numbers.library.plato, line 578](../../../../../stdlib/foundation/numbers.library.plato#L578).
 
 ```plato
 

@@ -77,9 +77,9 @@ Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): 
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 30
+### Line 64
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 30](../../../../../stdlib/foundation/numbers.library.plato#L30).
+**Source:** [stdlib/foundation/numbers.library.plato, line 64](../../../../../stdlib/foundation/numbers.library.plato#L64).
 
 ```plato
 
@@ -88,52 +88,52 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Real - b.Real, a.Imaginary - b.Imaginary);
 ```
 
-### Line 95
+### Line 129
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 95](../../../../../stdlib/foundation/numbers.library.plato#L95).
+**Source:** [stdlib/foundation/numbers.library.plato, line 129](../../../../../stdlib/foundation/numbers.library.plato#L129).
 
 ```plato
 
     // a/b - c/d = (ad - bc) / (bd). Precondition: neither denominator is zero.
     Subtract(a: Rational, b: Rational): Rational
-        => new Rational(
+        => Rational(
             a.Numerator * b.Denominator - b.Numerator * a.Denominator,
             a.Denominator * b.Denominator);
 ```
 
-### Line 130
+### Line 164
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 130](../../../../../stdlib/foundation/numbers.library.plato#L130).
+**Source:** [stdlib/foundation/numbers.library.plato, line 164](../../../../../stdlib/foundation/numbers.library.plato#L164).
 
 ```plato
 
     Subtract(a: Proportion, b: Proportion): Proportion
-        => new Proportion(a.Value - b.Value);
+        => Proportion(a.Value - b.Value);
 ```
 
-### Line 169
+### Line 203
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 169](../../../../../stdlib/foundation/numbers.library.plato#L169).
+**Source:** [stdlib/foundation/numbers.library.plato, line 203](../../../../../stdlib/foundation/numbers.library.plato#L203).
 
 ```plato
 
     Subtract(a: Percent, b: Percent): Percent
-        => new Percent(a.Value - b.Value);
+        => Percent(a.Value - b.Value);
 ```
 
-### Line 208
+### Line 242
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 208](../../../../../stdlib/foundation/numbers.library.plato#L208).
+**Source:** [stdlib/foundation/numbers.library.plato, line 242](../../../../../stdlib/foundation/numbers.library.plato#L242).
 
 ```plato
 
     Subtract(a: Probability, b: Probability): Probability
-        => new Probability(a.Value - b.Value);
+        => Probability(a.Value - b.Value);
 ```
 
-### Line 287
+### Line 321
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 287](../../../../../stdlib/foundation/numbers.library.plato#L287).
+**Source:** [stdlib/foundation/numbers.library.plato, line 321](../../../../../stdlib/foundation/numbers.library.plato#L321).
 
 ```plato
 

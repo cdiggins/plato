@@ -3195,7 +3195,7 @@
     },
     {
       "source": "stdlib/foundation/constants.library.plato",
-      "sha256": "5bb08e51347bc37d78a4d98f81f722bf0f6206ac01a01dd79754316d4615f79a",
+      "sha256": "b5ceb577f150b150c922d3be5a68201f8ee3dbf1d82830fb401472a0050b8b6b",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/constants.library.md",
       "entries": [
@@ -3403,15 +3403,15 @@
           "name": "StandardGravity",
           "kind": "function",
           "start": 4665,
-          "end": 5080,
+          "end": 5076,
           "line": 147,
           "page": "docs/reference/api/foundation/constants.library/standardgravity.md"
         },
         {
           "name": "UnitInterval",
           "kind": "function",
-          "start": 5080,
-          "end": 5381,
+          "start": 5076,
+          "end": 5377,
           "line": 157,
           "page": "docs/reference/api/foundation/constants.library/unitinterval.md"
         }
@@ -3635,7 +3635,7 @@
     },
     {
       "source": "stdlib/foundation/decimal-text.library.plato",
-      "sha256": "0ebd07510fcbca70e782e0c53c7cfbce28edfc88f57a48f0dab86b5db2a24982",
+      "sha256": "4b6d0cd5235222941d69ae76880cc2d6d3f5b9350f20e522e9b9948b70a25ac6",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/decimal-text.library.md",
       "entries": [
@@ -3643,7 +3643,7 @@
           "name": "DecimalText",
           "kind": "function",
           "start": 0,
-          "end": 978,
+          "end": 974,
           "line": 1,
           "page": "docs/reference/api/foundation/decimal-text.library/decimaltext.md"
         }
@@ -4091,7 +4091,7 @@
     },
     {
       "source": "stdlib/foundation/interning.library.plato",
-      "sha256": "db78f7bf9a5b2ee4d6b7325b49d2c16d0bb6fe69998dcffb604bc345c43ab291",
+      "sha256": "c095c95578ab8f8340709e3cf2bb99531b83657136cc079139eec48534ec27d4",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/interning.library.md",
       "entries": [
@@ -4099,15 +4099,15 @@
           "name": "InternBytes",
           "kind": "function",
           "start": 0,
-          "end": 1376,
+          "end": 1360,
           "line": 1,
           "page": "docs/reference/api/foundation/interning.library/internbytes.md"
         },
         {
           "name": "Spelling",
           "kind": "function",
-          "start": 1376,
-          "end": 1530,
+          "start": 1360,
+          "end": 1514,
           "line": 42,
           "page": "docs/reference/api/foundation/interning.library/spelling.md"
         }
@@ -4827,7 +4827,7 @@
     },
     {
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "sha256": "0518337cc5133f132a81a0d0136da08d0e264d82fbad943cb4607cb66ac0e8bc",
+      "sha256": "f844bc993af353ddf364ca5ee41a374fe28e0e99a25cb588148d4e73b3e31bbc",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/intrinsics.library.md",
       "entries": [
@@ -5306,8 +5306,8 @@
         {
           "name": "At",
           "kind": "function",
-          "start": 19817,
-          "end": 19930,
+          "start": 19813,
+          "end": 19926,
           "line": 371,
           "page": "docs/reference/api/foundation/intrinsics.library/at.md"
         },
@@ -5394,8 +5394,8 @@
         {
           "name": "Count",
           "kind": "function",
-          "start": 19664,
-          "end": 19817,
+          "start": 19660,
+          "end": 19813,
           "line": 365,
           "page": "docs/reference/api/foundation/intrinsics.library/count.md"
         },
@@ -5482,8 +5482,8 @@
         {
           "name": "Set",
           "kind": "function",
-          "start": 19930,
-          "end": 20094,
+          "start": 19926,
+          "end": 20090,
           "line": 374,
           "page": "docs/reference/api/foundation/intrinsics.library/set.md"
         },
@@ -5498,8 +5498,8 @@
         {
           "name": "Freeze",
           "kind": "function",
-          "start": 20094,
-          "end": 22066,
+          "start": 20090,
+          "end": 22062,
           "line": 378,
           "page": "docs/reference/api/foundation/intrinsics.library/freeze.md"
         },
@@ -5507,7 +5507,7 @@
           "name": "EmptyList",
           "kind": "function",
           "start": 19406,
-          "end": 19664,
+          "end": 19660,
           "line": 360,
           "page": "docs/reference/api/foundation/intrinsics.library/emptylist.md"
         }
@@ -5515,7 +5515,7 @@
     },
     {
       "source": "stdlib/foundation/json-string.library.plato",
-      "sha256": "5911356006cdf8f96bd26dcb243f86307170c45a589abfe5bb6b327be943c271",
+      "sha256": "d35f78e64c7cfadb73dbf9d0aa143900e49dad77584ad7042b7e815a1b3ddac0",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/json-string.library.md",
       "entries": [
@@ -5523,7 +5523,7 @@
           "name": "QuoteJsonString",
           "kind": "function",
           "start": 0,
-          "end": 1204,
+          "end": 1200,
           "line": 1,
           "page": "docs/reference/api/foundation/json-string.library/quotejsonstring.md"
         }
@@ -6715,792 +6715,824 @@
     },
     {
       "source": "stdlib/foundation/numbers.library.plato",
-      "sha256": "418aff8204d4fd7944e7d8d4db5e133db13b43af3ca83a17541c47876169b88b",
+      "sha256": "9120ceecb43a4bc61c70826735679424086af55918b9450d4eeb511e0a435af2",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/numbers.library.md",
       "entries": [
         {
-          "name": "Add",
+          "name": "UnitRoundoff",
           "kind": "function",
           "start": 0,
-          "end": 1002,
+          "end": 1116,
           "line": 1,
-          "page": "docs/reference/api/foundation/numbers.library/add.md"
+          "page": "docs/reference/api/foundation/numbers.library/unitroundoff.md"
         },
         {
-          "name": "Add",
+          "name": "MinNormal",
           "kind": "function",
-          "start": 2931,
-          "end": 3449,
-          "line": 83,
-          "page": "docs/reference/api/foundation/numbers.library/add.md"
-        },
-        {
-          "name": "Add",
-          "kind": "function",
-          "start": 4709,
-          "end": 4901,
-          "line": 124,
-          "page": "docs/reference/api/foundation/numbers.library/add.md"
-        },
-        {
-          "name": "Add",
-          "kind": "function",
-          "start": 5913,
-          "end": 6087,
-          "line": 163,
-          "page": "docs/reference/api/foundation/numbers.library/add.md"
-        },
-        {
-          "name": "Add",
-          "kind": "function",
-          "start": 6999,
-          "end": 7182,
-          "line": 202,
-          "page": "docs/reference/api/foundation/numbers.library/add.md"
-        },
-        {
-          "name": "Add",
-          "kind": "function",
-          "start": 9893,
-          "end": 10158,
-          "line": 278,
-          "page": "docs/reference/api/foundation/numbers.library/add.md"
-        },
-        {
-          "name": "Subtract",
-          "kind": "function",
-          "start": 1002,
-          "end": 1140,
+          "start": 1116,
+          "end": 1303,
           "line": 30,
+          "page": "docs/reference/api/foundation/numbers.library/minnormal.md"
+        },
+        {
+          "name": "RoundingErrorAt",
+          "kind": "function",
+          "start": 1303,
+          "end": 1685,
+          "line": 35,
+          "page": "docs/reference/api/foundation/numbers.library/roundingerrorat.md"
+        },
+        {
+          "name": "IsNegligible",
+          "kind": "function",
+          "start": 1685,
+          "end": 2016,
+          "line": 42,
+          "page": "docs/reference/api/foundation/numbers.library/isnegligible.md"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "start": 2016,
+          "end": 2661,
+          "line": 48,
+          "page": "docs/reference/api/foundation/numbers.library/add.md"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "start": 4590,
+          "end": 5104,
+          "line": 117,
+          "page": "docs/reference/api/foundation/numbers.library/add.md"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "start": 6348,
+          "end": 6536,
+          "line": 158,
+          "page": "docs/reference/api/foundation/numbers.library/add.md"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "start": 7508,
+          "end": 7678,
+          "line": 197,
+          "page": "docs/reference/api/foundation/numbers.library/add.md"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "start": 8550,
+          "end": 8729,
+          "line": 236,
+          "page": "docs/reference/api/foundation/numbers.library/add.md"
+        },
+        {
+          "name": "Add",
+          "kind": "function",
+          "start": 11400,
+          "end": 11665,
+          "line": 312,
+          "page": "docs/reference/api/foundation/numbers.library/add.md"
+        },
+        {
+          "name": "Subtract",
+          "kind": "function",
+          "start": 2661,
+          "end": 2799,
+          "line": 64,
           "page": "docs/reference/api/foundation/numbers.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 3449,
-          "end": 3719,
-          "line": 95,
+          "start": 5104,
+          "end": 5370,
+          "line": 129,
           "page": "docs/reference/api/foundation/numbers.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 4901,
-          "end": 5003,
-          "line": 130,
+          "start": 6536,
+          "end": 6634,
+          "line": 164,
           "page": "docs/reference/api/foundation/numbers.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 6087,
-          "end": 6177,
-          "line": 169,
+          "start": 7678,
+          "end": 7764,
+          "line": 203,
           "page": "docs/reference/api/foundation/numbers.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 7182,
-          "end": 7288,
-          "line": 208,
+          "start": 8729,
+          "end": 8831,
+          "line": 242,
           "page": "docs/reference/api/foundation/numbers.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 10158,
-          "end": 10302,
-          "line": 287,
+          "start": 11665,
+          "end": 11809,
+          "line": 321,
           "page": "docs/reference/api/foundation/numbers.library/subtract.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 1140,
-          "end": 1237,
-          "line": 34,
+          "start": 2799,
+          "end": 2896,
+          "line": 68,
           "page": "docs/reference/api/foundation/numbers.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 3719,
-          "end": 3842,
-          "line": 101,
+          "start": 5370,
+          "end": 5489,
+          "line": 135,
           "page": "docs/reference/api/foundation/numbers.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 5003,
-          "end": 5081,
-          "line": 133,
+          "start": 6634,
+          "end": 6708,
+          "line": 167,
           "page": "docs/reference/api/foundation/numbers.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 6177,
-          "end": 6246,
-          "line": 172,
+          "start": 7764,
+          "end": 7829,
+          "line": 206,
           "page": "docs/reference/api/foundation/numbers.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 7288,
-          "end": 7369,
-          "line": 211,
+          "start": 8831,
+          "end": 8908,
+          "line": 245,
           "page": "docs/reference/api/foundation/numbers.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 10302,
-          "end": 10401,
-          "line": 291,
-          "page": "docs/reference/api/foundation/numbers.library/negative.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 1237,
-          "end": 1458,
-          "line": 38,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 1458,
-          "end": 1603,
-          "line": 43,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 3842,
-          "end": 4049,
-          "line": 105,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 5081,
-          "end": 5183,
-          "line": 136,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 6246,
-          "end": 6339,
-          "line": 175,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 7369,
-          "end": 7474,
-          "line": 214,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 10535,
-          "end": 10886,
-          "line": 299,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 10886,
-          "end": 11064,
-          "line": 310,
-          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 1603,
-          "end": 1918,
-          "line": 47,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 1918,
-          "end": 2096,
-          "line": 54,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 4049,
-          "end": 4295,
-          "line": 109,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 5183,
-          "end": 5283,
-          "line": 139,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 6339,
-          "end": 6430,
-          "line": 178,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 7474,
-          "end": 7577,
-          "line": 217,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 11064,
-          "end": 11328,
-          "line": 314,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Divide",
-          "kind": "function",
-          "start": 11328,
-          "end": 11545,
-          "line": 320,
-          "page": "docs/reference/api/foundation/numbers.library/divide.md"
-        },
-        {
-          "name": "Modulo",
-          "kind": "function",
-          "start": 2096,
-          "end": 2264,
-          "line": 58,
-          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
-        },
-        {
-          "name": "Modulo",
-          "kind": "function",
-          "start": 5283,
-          "end": 5389,
-          "line": 142,
-          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
-        },
-        {
-          "name": "Modulo",
-          "kind": "function",
-          "start": 6430,
-          "end": 6527,
-          "line": 181,
-          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
-        },
-        {
-          "name": "Modulo",
-          "kind": "function",
-          "start": 7577,
-          "end": 7686,
-          "line": 220,
-          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
-        },
-        {
-          "name": "Modulo",
-          "kind": "function",
-          "start": 11545,
-          "end": 11852,
+          "start": 11809,
+          "end": 11908,
           "line": 325,
+          "page": "docs/reference/api/foundation/numbers.library/negative.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 2896,
+          "end": 3117,
+          "line": 72,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 3117,
+          "end": 3262,
+          "line": 77,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 5489,
+          "end": 5692,
+          "line": 139,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 6708,
+          "end": 6806,
+          "line": 170,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 7829,
+          "end": 7918,
+          "line": 209,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 8908,
+          "end": 9009,
+          "line": 248,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 12042,
+          "end": 12393,
+          "line": 333,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Multiply",
+          "kind": "function",
+          "start": 12393,
+          "end": 12571,
+          "line": 344,
+          "page": "docs/reference/api/foundation/numbers.library/multiply.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 3262,
+          "end": 3577,
+          "line": 81,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 3577,
+          "end": 3755,
+          "line": 88,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 5692,
+          "end": 5934,
+          "line": 143,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 6806,
+          "end": 6902,
+          "line": 173,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 7918,
+          "end": 8005,
+          "line": 212,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 9009,
+          "end": 9108,
+          "line": 251,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 12571,
+          "end": 12835,
+          "line": 348,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Divide",
+          "kind": "function",
+          "start": 12835,
+          "end": 13052,
+          "line": 354,
+          "page": "docs/reference/api/foundation/numbers.library/divide.md"
+        },
+        {
+          "name": "Modulo",
+          "kind": "function",
+          "start": 3755,
+          "end": 3923,
+          "line": 92,
+          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
+        },
+        {
+          "name": "Modulo",
+          "kind": "function",
+          "start": 6902,
+          "end": 7004,
+          "line": 176,
+          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
+        },
+        {
+          "name": "Modulo",
+          "kind": "function",
+          "start": 8005,
+          "end": 8098,
+          "line": 215,
+          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
+        },
+        {
+          "name": "Modulo",
+          "kind": "function",
+          "start": 9108,
+          "end": 9213,
+          "line": 254,
+          "page": "docs/reference/api/foundation/numbers.library/modulo.md"
+        },
+        {
+          "name": "Modulo",
+          "kind": "function",
+          "start": 13052,
+          "end": 13359,
+          "line": 359,
           "page": "docs/reference/api/foundation/numbers.library/modulo.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 2264,
-          "end": 2481,
-          "line": 62,
+          "start": 3923,
+          "end": 4140,
+          "line": 96,
           "page": "docs/reference/api/foundation/numbers.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 5389,
-          "end": 5514,
-          "line": 145,
+          "start": 7004,
+          "end": 7125,
+          "line": 179,
           "page": "docs/reference/api/foundation/numbers.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 6527,
-          "end": 6640,
-          "line": 184,
+          "start": 8098,
+          "end": 8207,
+          "line": 218,
           "page": "docs/reference/api/foundation/numbers.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 7686,
-          "end": 7815,
-          "line": 223,
+          "start": 9213,
+          "end": 9338,
+          "line": 257,
           "page": "docs/reference/api/foundation/numbers.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 11961,
-          "end": 12328,
-          "line": 335,
+          "start": 13468,
+          "end": 13835,
+          "line": 369,
           "page": "docs/reference/api/foundation/numbers.library/lerp.md"
         },
         {
           "name": "Zero",
           "kind": "function",
-          "start": 2481,
-          "end": 2573,
-          "line": 67,
+          "start": 4140,
+          "end": 4232,
+          "line": 101,
           "page": "docs/reference/api/foundation/numbers.library/zero.md"
         },
         {
           "name": "Zero",
           "kind": "function",
-          "start": 5514,
-          "end": 5583,
+          "start": 7125,
+          "end": 7190,
+          "line": 182,
+          "page": "docs/reference/api/foundation/numbers.library/zero.md"
+        },
+        {
+          "name": "Zero",
+          "kind": "function",
+          "start": 8207,
+          "end": 8263,
+          "line": 221,
+          "page": "docs/reference/api/foundation/numbers.library/zero.md"
+        },
+        {
+          "name": "Zero",
+          "kind": "function",
+          "start": 9338,
+          "end": 9406,
+          "line": 260,
+          "page": "docs/reference/api/foundation/numbers.library/zero.md"
+        },
+        {
+          "name": "Zero",
+          "kind": "function",
+          "start": 11908,
+          "end": 12042,
+          "line": 329,
+          "page": "docs/reference/api/foundation/numbers.library/zero.md"
+        },
+        {
+          "name": "One",
+          "kind": "function",
+          "start": 4232,
+          "end": 4325,
+          "line": 105,
+          "page": "docs/reference/api/foundation/numbers.library/one.md"
+        },
+        {
+          "name": "One",
+          "kind": "function",
+          "start": 7190,
+          "end": 7254,
+          "line": 185,
+          "page": "docs/reference/api/foundation/numbers.library/one.md"
+        },
+        {
+          "name": "One",
+          "kind": "function",
+          "start": 8263,
+          "end": 8320,
+          "line": 224,
+          "page": "docs/reference/api/foundation/numbers.library/one.md"
+        },
+        {
+          "name": "One",
+          "kind": "function",
+          "start": 9406,
+          "end": 9473,
+          "line": 263,
+          "page": "docs/reference/api/foundation/numbers.library/one.md"
+        },
+        {
+          "name": "One",
+          "kind": "function",
+          "start": 13359,
+          "end": 13468,
+          "line": 365,
+          "page": "docs/reference/api/foundation/numbers.library/one.md"
+        },
+        {
+          "name": "MinValue",
+          "kind": "function",
+          "start": 4325,
+          "end": 4456,
+          "line": 109,
+          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
+        },
+        {
+          "name": "MinValue",
+          "kind": "function",
+          "start": 7254,
+          "end": 7335,
+          "line": 188,
+          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
+        },
+        {
+          "name": "MinValue",
+          "kind": "function",
+          "start": 8320,
+          "end": 8392,
+          "line": 227,
+          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
+        },
+        {
+          "name": "MinValue",
+          "kind": "function",
+          "start": 9473,
+          "end": 9557,
+          "line": 266,
+          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
+        },
+        {
+          "name": "MinValue",
+          "kind": "function",
+          "start": 13835,
+          "end": 13964,
+          "line": 378,
+          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
+        },
+        {
+          "name": "MaxValue",
+          "kind": "function",
+          "start": 4456,
+          "end": 4590,
+          "line": 113,
+          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
+        },
+        {
+          "name": "MaxValue",
+          "kind": "function",
+          "start": 7335,
+          "end": 7416,
+          "line": 191,
+          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
+        },
+        {
+          "name": "MaxValue",
+          "kind": "function",
+          "start": 8392,
+          "end": 8464,
+          "line": 230,
+          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
+        },
+        {
+          "name": "MaxValue",
+          "kind": "function",
+          "start": 9557,
+          "end": 9641,
+          "line": 269,
+          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
+        },
+        {
+          "name": "MaxValue",
+          "kind": "function",
+          "start": 13964,
+          "end": 14096,
+          "line": 382,
+          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
+        },
+        {
+          "name": "LessThanOrEquals",
+          "kind": "function",
+          "start": 5934,
+          "end": 6348,
           "line": 148,
-          "page": "docs/reference/api/foundation/numbers.library/zero.md"
-        },
-        {
-          "name": "Zero",
-          "kind": "function",
-          "start": 6640,
-          "end": 6700,
-          "line": 187,
-          "page": "docs/reference/api/foundation/numbers.library/zero.md"
-        },
-        {
-          "name": "Zero",
-          "kind": "function",
-          "start": 7815,
-          "end": 7887,
-          "line": 226,
-          "page": "docs/reference/api/foundation/numbers.library/zero.md"
-        },
-        {
-          "name": "Zero",
-          "kind": "function",
-          "start": 10401,
-          "end": 10535,
-          "line": 295,
-          "page": "docs/reference/api/foundation/numbers.library/zero.md"
-        },
-        {
-          "name": "One",
-          "kind": "function",
-          "start": 2573,
-          "end": 2666,
-          "line": 71,
-          "page": "docs/reference/api/foundation/numbers.library/one.md"
-        },
-        {
-          "name": "One",
-          "kind": "function",
-          "start": 5583,
-          "end": 5651,
-          "line": 151,
-          "page": "docs/reference/api/foundation/numbers.library/one.md"
-        },
-        {
-          "name": "One",
-          "kind": "function",
-          "start": 6700,
-          "end": 6761,
-          "line": 190,
-          "page": "docs/reference/api/foundation/numbers.library/one.md"
-        },
-        {
-          "name": "One",
-          "kind": "function",
-          "start": 7887,
-          "end": 7958,
-          "line": 229,
-          "page": "docs/reference/api/foundation/numbers.library/one.md"
-        },
-        {
-          "name": "One",
-          "kind": "function",
-          "start": 11852,
-          "end": 11961,
-          "line": 331,
-          "page": "docs/reference/api/foundation/numbers.library/one.md"
-        },
-        {
-          "name": "MinValue",
-          "kind": "function",
-          "start": 2666,
-          "end": 2797,
-          "line": 75,
-          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
-        },
-        {
-          "name": "MinValue",
-          "kind": "function",
-          "start": 5651,
-          "end": 5736,
-          "line": 154,
-          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
-        },
-        {
-          "name": "MinValue",
-          "kind": "function",
-          "start": 6761,
-          "end": 6837,
-          "line": 193,
-          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
-        },
-        {
-          "name": "MinValue",
-          "kind": "function",
-          "start": 7958,
-          "end": 8046,
-          "line": 232,
-          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
-        },
-        {
-          "name": "MinValue",
-          "kind": "function",
-          "start": 12328,
-          "end": 12457,
-          "line": 344,
-          "page": "docs/reference/api/foundation/numbers.library/minvalue.md"
-        },
-        {
-          "name": "MaxValue",
-          "kind": "function",
-          "start": 2797,
-          "end": 2931,
-          "line": 79,
-          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
-        },
-        {
-          "name": "MaxValue",
-          "kind": "function",
-          "start": 5736,
-          "end": 5821,
-          "line": 157,
-          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
-        },
-        {
-          "name": "MaxValue",
-          "kind": "function",
-          "start": 6837,
-          "end": 6913,
-          "line": 196,
-          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
-        },
-        {
-          "name": "MaxValue",
-          "kind": "function",
-          "start": 8046,
-          "end": 8134,
-          "line": 235,
-          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
-        },
-        {
-          "name": "MaxValue",
-          "kind": "function",
-          "start": 12457,
-          "end": 12589,
-          "line": 348,
-          "page": "docs/reference/api/foundation/numbers.library/maxvalue.md"
-        },
-        {
-          "name": "LessThanOrEquals",
-          "kind": "function",
-          "start": 4295,
-          "end": 4709,
-          "line": 114,
           "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 5821,
-          "end": 5913,
-          "line": 160,
+          "start": 7416,
+          "end": 7508,
+          "line": 194,
           "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 6913,
-          "end": 6999,
-          "line": 199,
+          "start": 8464,
+          "end": 8550,
+          "line": 233,
           "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 8134,
-          "end": 8228,
-          "line": 238,
+          "start": 9641,
+          "end": 9735,
+          "line": 272,
           "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 8228,
-          "end": 8452,
-          "line": 241,
+          "start": 9735,
+          "end": 9959,
+          "line": 275,
           "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
         },
         {
           "name": "DualConstant",
           "kind": "function",
-          "start": 8452,
-          "end": 9669,
-          "line": 248,
+          "start": 9959,
+          "end": 11176,
+          "line": 282,
           "page": "docs/reference/api/foundation/numbers.library/dualconstant.md"
         },
         {
           "name": "DualVariable",
           "kind": "function",
-          "start": 9669,
-          "end": 9893,
-          "line": 273,
+          "start": 11176,
+          "end": 11400,
+          "line": 307,
           "page": "docs/reference/api/foundation/numbers.library/dualvariable.md"
         },
         {
           "name": "Square",
           "kind": "function",
-          "start": 12589,
-          "end": 12747,
-          "line": 352,
+          "start": 14096,
+          "end": 14254,
+          "line": 386,
           "page": "docs/reference/api/foundation/numbers.library/square.md"
         },
         {
           "name": "Reciprocal",
           "kind": "function",
-          "start": 12747,
-          "end": 12915,
-          "line": 359,
+          "start": 14254,
+          "end": 14422,
+          "line": 393,
           "page": "docs/reference/api/foundation/numbers.library/reciprocal.md"
         },
         {
           "name": "Sqrt",
           "kind": "function",
-          "start": 12915,
-          "end": 13214,
-          "line": 363,
+          "start": 14422,
+          "end": 14721,
+          "line": 397,
           "page": "docs/reference/api/foundation/numbers.library/sqrt.md"
         },
         {
           "name": "Pow",
           "kind": "function",
-          "start": 13214,
-          "end": 13464,
-          "line": 369,
+          "start": 14721,
+          "end": 14971,
+          "line": 403,
           "page": "docs/reference/api/foundation/numbers.library/pow.md"
         },
         {
           "name": "Exp",
           "kind": "function",
-          "start": 13464,
-          "end": 13625,
-          "line": 375,
+          "start": 14971,
+          "end": 15132,
+          "line": 409,
           "page": "docs/reference/api/foundation/numbers.library/exp.md"
         },
         {
           "name": "NaturalLog",
           "kind": "function",
-          "start": 13625,
-          "end": 13793,
-          "line": 382,
+          "start": 15132,
+          "end": 15300,
+          "line": 416,
           "page": "docs/reference/api/foundation/numbers.library/naturallog.md"
         },
         {
           "name": "Sin",
           "kind": "function",
-          "start": 13793,
-          "end": 14032,
-          "line": 386,
+          "start": 15300,
+          "end": 15539,
+          "line": 420,
           "page": "docs/reference/api/foundation/numbers.library/sin.md"
         },
         {
           "name": "Cos",
           "kind": "function",
-          "start": 14032,
-          "end": 14154,
-          "line": 395,
+          "start": 15539,
+          "end": 15661,
+          "line": 429,
           "page": "docs/reference/api/foundation/numbers.library/cos.md"
         },
         {
           "name": "Tan",
           "kind": "function",
-          "start": 14154,
-          "end": 14399,
-          "line": 399,
+          "start": 15661,
+          "end": 15906,
+          "line": 433,
           "page": "docs/reference/api/foundation/numbers.library/tan.md"
         },
         {
           "name": "Abs",
           "kind": "function",
-          "start": 14399,
-          "end": 14643,
-          "line": 404,
+          "start": 15906,
+          "end": 16150,
+          "line": 438,
           "page": "docs/reference/api/foundation/numbers.library/abs.md"
         },
         {
           "name": "BesselISeriesSum",
           "kind": "function",
-          "start": 14643,
-          "end": 16378,
-          "line": 412,
+          "start": 16150,
+          "end": 17885,
+          "line": 446,
           "page": "docs/reference/api/foundation/numbers.library/besseliseriessum.md"
         },
         {
           "name": "BesselIAsymptoticSum",
           "kind": "function",
-          "start": 16378,
-          "end": 16895,
-          "line": 443,
+          "start": 17885,
+          "end": 18402,
+          "line": 477,
           "page": "docs/reference/api/foundation/numbers.library/besseliasymptoticsum.md"
         },
         {
           "name": "BesselI0",
           "kind": "function",
-          "start": 16895,
-          "end": 17280,
-          "line": 453,
+          "start": 18402,
+          "end": 18787,
+          "line": 487,
           "page": "docs/reference/api/foundation/numbers.library/besseli0.md"
         },
         {
           "name": "BesselI1",
           "kind": "function",
-          "start": 17280,
-          "end": 17805,
-          "line": 463,
+          "start": 18787,
+          "end": 19312,
+          "line": 497,
           "page": "docs/reference/api/foundation/numbers.library/besseli1.md"
         },
         {
           "name": "LogBeta",
           "kind": "function",
-          "start": 17805,
-          "end": 19035,
-          "line": 475,
+          "start": 19312,
+          "end": 20542,
+          "line": 509,
           "page": "docs/reference/api/foundation/numbers.library/logbeta.md"
         },
         {
           "name": "Beta",
           "kind": "function",
-          "start": 19035,
-          "end": 19284,
-          "line": 499,
+          "start": 20542,
+          "end": 20791,
+          "line": 533,
           "page": "docs/reference/api/foundation/numbers.library/beta.md"
         },
         {
           "name": "BetaContinuedFraction",
           "kind": "function",
-          "start": 19284,
-          "end": 20271,
-          "line": 505,
+          "start": 20791,
+          "end": 21778,
+          "line": 539,
           "page": "docs/reference/api/foundation/numbers.library/betacontinuedfraction.md"
         },
         {
           "name": "RegularizedBeta",
           "kind": "function",
-          "start": 20271,
-          "end": 21227,
-          "line": 525,
+          "start": 21778,
+          "end": 22734,
+          "line": 559,
           "page": "docs/reference/api/foundation/numbers.library/regularizedbeta.md"
         },
         {
           "name": "Erf",
           "kind": "function",
-          "start": 21227,
-          "end": 22538,
-          "line": 544,
+          "start": 22734,
+          "end": 24045,
+          "line": 578,
           "page": "docs/reference/api/foundation/numbers.library/erf.md"
         },
         {
           "name": "Erfc",
           "kind": "function",
-          "start": 22538,
-          "end": 23091,
-          "line": 569,
+          "start": 24045,
+          "end": 24598,
+          "line": 603,
           "page": "docs/reference/api/foundation/numbers.library/erfc.md"
         },
         {
           "name": "LanczosSum",
           "kind": "function",
-          "start": 23091,
-          "end": 24760,
-          "line": 580,
+          "start": 24598,
+          "end": 26267,
+          "line": 614,
           "page": "docs/reference/api/foundation/numbers.library/lanczossum.md"
         },
         {
           "name": "Gamma",
           "kind": "function",
-          "start": 24760,
-          "end": 25518,
-          "line": 613,
+          "start": 26267,
+          "end": 27025,
+          "line": 647,
           "page": "docs/reference/api/foundation/numbers.library/gamma.md"
         },
         {
           "name": "LogGamma",
           "kind": "function",
-          "start": 25518,
-          "end": 26261,
-          "line": 629,
+          "start": 27025,
+          "end": 27768,
+          "line": 663,
           "page": "docs/reference/api/foundation/numbers.library/loggamma.md"
         },
         {
           "name": "LowerGammaSeriesSum",
           "kind": "function",
-          "start": 26261,
-          "end": 28054,
-          "line": 645,
+          "start": 27768,
+          "end": 29561,
+          "line": 679,
           "page": "docs/reference/api/foundation/numbers.library/lowergammaseriessum.md"
         },
         {
           "name": "GammaContinuedFraction",
           "kind": "function",
-          "start": 28054,
-          "end": 28668,
-          "line": 676,
+          "start": 29561,
+          "end": 30175,
+          "line": 710,
           "page": "docs/reference/api/foundation/numbers.library/gammacontinuedfraction.md"
         },
         {
           "name": "RegularizedGammaP",
           "kind": "function",
-          "start": 28668,
-          "end": 29479,
-          "line": 688,
+          "start": 30175,
+          "end": 30986,
+          "line": 722,
           "page": "docs/reference/api/foundation/numbers.library/regularizedgammap.md"
         },
         {
           "name": "RegularizedGammaQ",
           "kind": "function",
-          "start": 29479,
-          "end": 30218,
-          "line": 704,
+          "start": 30986,
+          "end": 31725,
+          "line": 738,
           "page": "docs/reference/api/foundation/numbers.library/regularizedgammaq.md"
         }
       ]
@@ -9891,7 +9923,7 @@
     },
     {
       "source": "stdlib/foundation/primitives.plato",
-      "sha256": "1973919be9850ae40fca3f79821a2091a97dd00bc666e451b837d2a4cceac80c",
+      "sha256": "bb018ae4be94baa968ad1f05b6b05cf0b98e322fd9b4f95114bc14f0014af40c",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/primitives.md",
       "entries": [
@@ -9963,95 +9995,95 @@
           "name": "List",
           "kind": "primitive",
           "start": 2671,
-          "end": 5224,
+          "end": 5212,
           "line": 72,
           "page": "docs/reference/api/foundation/primitives/list.md"
         },
         {
           "name": "Buffer",
           "kind": "primitive",
-          "start": 5224,
-          "end": 5461,
+          "start": 5212,
+          "end": 5449,
           "line": 121,
           "page": "docs/reference/api/foundation/primitives/buffer.md"
         },
         {
           "name": "Function0",
           "kind": "primitive",
-          "start": 5461,
-          "end": 5743,
+          "start": 5449,
+          "end": 5731,
           "line": 127,
           "page": "docs/reference/api/foundation/primitives/function0.md"
         },
         {
           "name": "Function1",
           "kind": "primitive",
-          "start": 5743,
-          "end": 5775,
+          "start": 5731,
+          "end": 5763,
           "line": 135,
           "page": "docs/reference/api/foundation/primitives/function1.md"
         },
         {
           "name": "Function2",
           "kind": "primitive",
-          "start": 5775,
-          "end": 5811,
+          "start": 5763,
+          "end": 5799,
           "line": 136,
           "page": "docs/reference/api/foundation/primitives/function2.md"
         },
         {
           "name": "Function3",
           "kind": "primitive",
-          "start": 5811,
-          "end": 5851,
+          "start": 5799,
+          "end": 5839,
           "line": 137,
           "page": "docs/reference/api/foundation/primitives/function3.md"
         },
         {
           "name": "Function4",
           "kind": "primitive",
-          "start": 5851,
-          "end": 5895,
+          "start": 5839,
+          "end": 5883,
           "line": 138,
           "page": "docs/reference/api/foundation/primitives/function4.md"
         },
         {
           "name": "Function5",
           "kind": "primitive",
-          "start": 5895,
-          "end": 5943,
+          "start": 5883,
+          "end": 5931,
           "line": 139,
           "page": "docs/reference/api/foundation/primitives/function5.md"
         },
         {
           "name": "Function6",
           "kind": "primitive",
-          "start": 5943,
-          "end": 5995,
+          "start": 5931,
+          "end": 5983,
           "line": 140,
           "page": "docs/reference/api/foundation/primitives/function6.md"
         },
         {
           "name": "Function7",
           "kind": "primitive",
-          "start": 5995,
-          "end": 6051,
+          "start": 5983,
+          "end": 6039,
           "line": 141,
           "page": "docs/reference/api/foundation/primitives/function7.md"
         },
         {
           "name": "Function8",
           "kind": "primitive",
-          "start": 6051,
-          "end": 6111,
+          "start": 6039,
+          "end": 6099,
           "line": 142,
           "page": "docs/reference/api/foundation/primitives/function8.md"
         },
         {
           "name": "Function9",
           "kind": "primitive",
-          "start": 6111,
-          "end": 6175,
+          "start": 6099,
+          "end": 6163,
           "line": 143,
           "page": "docs/reference/api/foundation/primitives/function9.md"
         }
@@ -10171,7 +10203,7 @@
     },
     {
       "source": "stdlib/foundation/quantities.library.plato",
-      "sha256": "6eaf5c82ded17fed41224319f0f5fada536d833faea0e2bd09057691d85a68b6",
+      "sha256": "b2b969541c380853ef6b6cf840612040eb30f11bd95e3dedd36942bf05ef89d3",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/quantities.library.md",
       "entries": [
@@ -10274,384 +10306,384 @@
         {
           "name": "Amount",
           "kind": "function",
-          "start": 6172,
-          "end": 6258,
+          "start": 6168,
+          "end": 6254,
           "line": 132,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 6321,
-          "end": 6416,
+          "start": 6313,
+          "end": 6408,
           "line": 136,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 6473,
-          "end": 6570,
+          "start": 6461,
+          "end": 6558,
           "line": 140,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 6633,
-          "end": 6737,
+          "start": 6617,
+          "end": 6721,
           "line": 144,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 6797,
-          "end": 6930,
+          "start": 6777,
+          "end": 6910,
           "line": 148,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 7011,
-          "end": 7124,
+          "start": 6987,
+          "end": 7100,
           "line": 152,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 7181,
-          "end": 7307,
+          "start": 7153,
+          "end": 7279,
           "line": 156,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 7397,
-          "end": 7546,
+          "start": 7365,
+          "end": 7514,
           "line": 160,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 7648,
-          "end": 7760,
+          "start": 7612,
+          "end": 7724,
           "line": 164,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 7835,
-          "end": 7932,
+          "start": 7795,
+          "end": 7892,
           "line": 168,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 8004,
-          "end": 8133,
+          "start": 7960,
+          "end": 8089,
           "line": 172,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 8190,
-          "end": 8313,
+          "start": 8142,
+          "end": 8265,
           "line": 179,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 8379,
-          "end": 8514,
+          "start": 8327,
+          "end": 8462,
           "line": 183,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 8595,
-          "end": 8719,
+          "start": 8539,
+          "end": 8663,
           "line": 187,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 8803,
-          "end": 8889,
+          "start": 8743,
+          "end": 8829,
           "line": 191,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 8949,
-          "end": 9048,
+          "start": 8885,
+          "end": 8984,
           "line": 195,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 9111,
-          "end": 9214,
+          "start": 9043,
+          "end": 9146,
           "line": 199,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 9280,
-          "end": 9407,
+          "start": 9208,
+          "end": 9335,
           "line": 203,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 9476,
-          "end": 9630,
+          "start": 9400,
+          "end": 9554,
           "line": 207,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 9720,
-          "end": 9854,
+          "start": 9640,
+          "end": 9774,
           "line": 211,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 9944,
-          "end": 10030,
+          "start": 9860,
+          "end": 9946,
           "line": 215,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 10093,
-          "end": 10175,
+          "start": 10005,
+          "end": 10087,
           "line": 219,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 10235,
-          "end": 10327,
+          "start": 10143,
+          "end": 10235,
           "line": 223,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 10396,
-          "end": 10508,
+          "start": 10300,
+          "end": 10412,
           "line": 227,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 10580,
-          "end": 10723,
+          "start": 10480,
+          "end": 10623,
           "line": 231,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 10822,
-          "end": 10943,
+          "start": 10718,
+          "end": 10839,
           "line": 235,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 11036,
-          "end": 11179,
+          "start": 10928,
+          "end": 11071,
           "line": 239,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 11278,
-          "end": 11402,
+          "start": 11166,
+          "end": 11290,
           "line": 243,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 11483,
-          "end": 11624,
+          "start": 11367,
+          "end": 11508,
           "line": 247,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 11723,
-          "end": 11807,
+          "start": 11603,
+          "end": 11687,
           "line": 251,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 11870,
-          "end": 12043,
+          "start": 11746,
+          "end": 11919,
           "line": 255,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 12121,
-          "end": 12227,
+          "start": 11993,
+          "end": 12099,
           "line": 262,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 12320,
-          "end": 12438,
+          "start": 12188,
+          "end": 12306,
           "line": 266,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 12519,
-          "end": 12660,
+          "start": 12383,
+          "end": 12524,
           "line": 270,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 12762,
-          "end": 12852,
+          "start": 12622,
+          "end": 12712,
           "line": 274,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 12924,
-          "end": 13030,
+          "start": 12780,
+          "end": 12886,
           "line": 278,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 13120,
-          "end": 13226,
+          "start": 12972,
+          "end": 13078,
           "line": 282,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 13313,
-          "end": 13399,
+          "start": 13161,
+          "end": 13247,
           "line": 286,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 13465,
-          "end": 13555,
+          "start": 13309,
+          "end": 13399,
           "line": 290,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 13630,
-          "end": 13726,
+          "start": 13470,
+          "end": 13566,
           "line": 294,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 13804,
-          "end": 13900,
+          "start": 13640,
+          "end": 13736,
           "line": 298,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 13975,
-          "end": 14081,
+          "start": 13807,
+          "end": 13913,
           "line": 302,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 14177,
-          "end": 14289,
+          "start": 14005,
+          "end": 14117,
           "line": 306,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 14385,
-          "end": 14483,
+          "start": 14209,
+          "end": 14307,
           "line": 310,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 14564,
-          "end": 14654,
+          "start": 14384,
+          "end": 14474,
           "line": 314,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 14732,
-          "end": 14859,
+          "start": 14548,
+          "end": 14675,
           "line": 318,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 14931,
-          "end": 15054,
+          "start": 14743,
+          "end": 14866,
           "line": 322,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
         {
           "name": "Amount",
           "kind": "function",
-          "start": 15129,
-          "end": 15612,
+          "start": 14937,
+          "end": 15420,
           "line": 326,
           "page": "docs/reference/api/foundation/quantities.library/amount.md"
         },
@@ -10667,391 +10699,391 @@
           "name": "FromAmount",
           "kind": "function",
           "start": 6097,
-          "end": 6172,
+          "end": 6168,
           "line": 131,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 6258,
-          "end": 6321,
+          "start": 6254,
+          "end": 6313,
           "line": 135,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 6416,
-          "end": 6473,
+          "start": 6408,
+          "end": 6461,
           "line": 139,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 6570,
-          "end": 6633,
+          "start": 6558,
+          "end": 6617,
           "line": 143,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 6737,
-          "end": 6797,
+          "start": 6721,
+          "end": 6777,
           "line": 147,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 6930,
-          "end": 7011,
+          "start": 6910,
+          "end": 6987,
           "line": 151,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 7124,
-          "end": 7181,
+          "start": 7100,
+          "end": 7153,
           "line": 155,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 7307,
-          "end": 7397,
+          "start": 7279,
+          "end": 7365,
           "line": 159,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 7546,
-          "end": 7648,
+          "start": 7514,
+          "end": 7612,
           "line": 163,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 7760,
-          "end": 7835,
+          "start": 7724,
+          "end": 7795,
           "line": 167,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 7932,
-          "end": 8004,
+          "start": 7892,
+          "end": 7960,
           "line": 171,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 8133,
-          "end": 8190,
+          "start": 8089,
+          "end": 8142,
           "line": 178,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 8313,
-          "end": 8379,
+          "start": 8265,
+          "end": 8327,
           "line": 182,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 8514,
-          "end": 8595,
+          "start": 8462,
+          "end": 8539,
           "line": 186,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 8719,
-          "end": 8803,
+          "start": 8663,
+          "end": 8743,
           "line": 190,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 8889,
-          "end": 8949,
+          "start": 8829,
+          "end": 8885,
           "line": 194,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 9048,
-          "end": 9111,
+          "start": 8984,
+          "end": 9043,
           "line": 198,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 9214,
-          "end": 9280,
+          "start": 9146,
+          "end": 9208,
           "line": 202,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 9407,
-          "end": 9476,
+          "start": 9335,
+          "end": 9400,
           "line": 206,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 9630,
-          "end": 9720,
+          "start": 9554,
+          "end": 9640,
           "line": 210,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 9854,
-          "end": 9944,
+          "start": 9774,
+          "end": 9860,
           "line": 214,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 10030,
-          "end": 10093,
+          "start": 9946,
+          "end": 10005,
           "line": 218,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 10175,
-          "end": 10235,
+          "start": 10087,
+          "end": 10143,
           "line": 222,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 10327,
-          "end": 10396,
+          "start": 10235,
+          "end": 10300,
           "line": 226,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 10508,
-          "end": 10580,
+          "start": 10412,
+          "end": 10480,
           "line": 230,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 10723,
-          "end": 10822,
+          "start": 10623,
+          "end": 10718,
           "line": 234,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 10943,
-          "end": 11036,
+          "start": 10839,
+          "end": 10928,
           "line": 238,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 11179,
-          "end": 11278,
+          "start": 11071,
+          "end": 11166,
           "line": 242,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 11402,
-          "end": 11483,
+          "start": 11290,
+          "end": 11367,
           "line": 246,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 11624,
-          "end": 11723,
+          "start": 11508,
+          "end": 11603,
           "line": 250,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 11807,
-          "end": 11870,
+          "start": 11687,
+          "end": 11746,
           "line": 254,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 12043,
-          "end": 12121,
+          "start": 11919,
+          "end": 11993,
           "line": 261,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 12227,
-          "end": 12320,
+          "start": 12099,
+          "end": 12188,
           "line": 265,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 12438,
-          "end": 12519,
+          "start": 12306,
+          "end": 12383,
           "line": 269,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 12660,
-          "end": 12762,
+          "start": 12524,
+          "end": 12622,
           "line": 273,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 12852,
-          "end": 12924,
+          "start": 12712,
+          "end": 12780,
           "line": 277,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 13030,
-          "end": 13120,
+          "start": 12886,
+          "end": 12972,
           "line": 281,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 13226,
-          "end": 13313,
+          "start": 13078,
+          "end": 13161,
           "line": 285,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 13399,
-          "end": 13465,
+          "start": 13247,
+          "end": 13309,
           "line": 289,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 13555,
-          "end": 13630,
+          "start": 13399,
+          "end": 13470,
           "line": 293,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 13726,
-          "end": 13804,
+          "start": 13566,
+          "end": 13640,
           "line": 297,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 13900,
-          "end": 13975,
+          "start": 13736,
+          "end": 13807,
           "line": 301,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 14081,
-          "end": 14177,
+          "start": 13913,
+          "end": 14005,
           "line": 305,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 14289,
-          "end": 14385,
+          "start": 14117,
+          "end": 14209,
           "line": 309,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 14483,
-          "end": 14564,
+          "start": 14307,
+          "end": 14384,
           "line": 313,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 14654,
-          "end": 14732,
+          "start": 14474,
+          "end": 14548,
           "line": 317,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 14859,
-          "end": 14931,
+          "start": 14675,
+          "end": 14743,
           "line": 321,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 15054,
-          "end": 15129,
+          "start": 14866,
+          "end": 14937,
           "line": 325,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         },
         {
           "name": "FromAmount",
           "kind": "function",
-          "start": 15612,
-          "end": 15683,
+          "start": 15420,
+          "end": 15487,
           "line": 337,
           "page": "docs/reference/api/foundation/quantities.library/fromamount.md"
         }
@@ -12843,7 +12875,7 @@
     },
     {
       "source": "stdlib/foundation/sorting.library.plato",
-      "sha256": "01e89f175ad5a9e33eaaddf6f81bf440fd82f7c7ff1254949044c60585c4bfd0",
+      "sha256": "8e720b7f9f0b8eff7c0af692f585301516ba8264186f0e0d044e18e37d8cfa98",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/sorting.library.md",
       "entries": [
@@ -12851,15 +12883,15 @@
           "name": "SortedIndices",
           "kind": "function",
           "start": 0,
-          "end": 3213,
+          "end": 3205,
           "line": 1,
           "page": "docs/reference/api/foundation/sorting.library/sortedindices.md"
         },
         {
           "name": "Sort",
           "kind": "function",
-          "start": 3213,
-          "end": 3580,
+          "start": 3205,
+          "end": 3572,
           "line": 85,
           "page": "docs/reference/api/foundation/sorting.library/sort.md"
         }
@@ -13379,7 +13411,7 @@
     },
     {
       "source": "stdlib/foundation/time.library.plato",
-      "sha256": "365f62c9650cb9f8437bfc0993598e54a700374e9fa4caa20458578f76bef6eb",
+      "sha256": "1ef8e51a0868cc5a0276511c6f2eaf13c307fcbfb6ebead0ef7b9494f231e5a7",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/time.library.md",
       "entries": [
@@ -13387,63 +13419,63 @@
           "name": "Offset",
           "kind": "function",
           "start": 0,
-          "end": 1512,
+          "end": 1508,
           "line": 1,
           "page": "docs/reference/api/foundation/time.library/offset.md"
         },
         {
           "name": "FromOffset",
           "kind": "function",
-          "start": 1512,
-          "end": 1651,
+          "start": 1508,
+          "end": 1643,
           "line": 31,
           "page": "docs/reference/api/foundation/time.library/fromoffset.md"
         },
         {
           "name": "Add",
           "kind": "function",
-          "start": 1651,
-          "end": 1766,
+          "start": 1643,
+          "end": 1758,
           "line": 35,
           "page": "docs/reference/api/foundation/time.library/add.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 1766,
-          "end": 1923,
+          "start": 1758,
+          "end": 1915,
           "line": 39,
           "page": "docs/reference/api/foundation/time.library/lessthanorequals.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 2446,
-          "end": 3092,
+          "start": 2434,
+          "end": 3080,
           "line": 56,
           "page": "docs/reference/api/foundation/time.library/lessthanorequals.md"
         },
         {
           "name": "LessThanOrEquals",
           "kind": "function",
-          "start": 3092,
-          "end": 3225,
+          "start": 3080,
+          "end": 3213,
           "line": 69,
           "page": "docs/reference/api/foundation/time.library/lessthanorequals.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 1923,
-          "end": 2292,
+          "start": 1915,
+          "end": 2280,
           "line": 43,
           "page": "docs/reference/api/foundation/time.library/multiply.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 2292,
-          "end": 2446,
+          "start": 2280,
+          "end": 2434,
           "line": 52,
           "page": "docs/reference/api/foundation/time.library/divide.md"
         }
@@ -21451,7 +21483,7 @@
     },
     {
       "source": "stdlib/geometry/geometry.library.plato",
-      "sha256": "268c4f5974cbe17a3cec80d72c202da015957bb182b1fc4f3f51a8beb2e819ac",
+      "sha256": "f0af985802861a091be4d49f86475eb8d7dd2d11104039a98e89b543a858971f",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/geometry.library.md",
       "entries": [
@@ -21682,8 +21714,8 @@
         {
           "name": "HullVertexCount",
           "kind": "function",
-          "start": 12169,
-          "end": 12336,
+          "start": 12165,
+          "end": 12332,
           "line": 293,
           "page": "docs/reference/api/geometry/geometry.library/hullvertexcount.md"
         },
@@ -21698,8 +21730,8 @@
         {
           "name": "SourceOf",
           "kind": "function",
-          "start": 12470,
-          "end": 12696,
+          "start": 12466,
+          "end": 12692,
           "line": 304,
           "page": "docs/reference/api/geometry/geometry.library/sourceof.md"
         },
@@ -21714,8 +21746,8 @@
         {
           "name": "SourcePoints",
           "kind": "function",
-          "start": 12696,
-          "end": 12922,
+          "start": 12692,
+          "end": 12918,
           "line": 309,
           "page": "docs/reference/api/geometry/geometry.library/sourcepoints.md"
         },
@@ -21730,32 +21762,32 @@
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 12922,
-          "end": 13149,
+          "start": 12918,
+          "end": 13145,
           "line": 314,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 31475,
-          "end": 32466,
+          "start": 31471,
+          "end": 32462,
           "line": 673,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 32639,
-          "end": 32916,
+          "start": 32635,
+          "end": 32912,
           "line": 698,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 33652,
-          "end": 33940,
+          "start": 33648,
+          "end": 33936,
           "line": 723,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
@@ -21763,575 +21795,575 @@
           "name": "ConvexHull",
           "kind": "function",
           "start": 9546,
-          "end": 12169,
+          "end": 12165,
           "line": 232,
           "page": "docs/reference/api/geometry/geometry.library/convexhull.md"
         },
         {
           "name": "HullFaceCount",
           "kind": "function",
-          "start": 12336,
-          "end": 12470,
+          "start": 12332,
+          "end": 12466,
           "line": 300,
           "page": "docs/reference/api/geometry/geometry.library/hullfacecount.md"
         },
         {
           "name": "HullEulerCharacteristic",
           "kind": "function",
-          "start": 13149,
-          "end": 13635,
+          "start": 13145,
+          "end": 13631,
           "line": 319,
           "page": "docs/reference/api/geometry/geometry.library/hulleulercharacteristic.md"
         },
         {
           "name": "TwiceSignedArea",
           "kind": "function",
-          "start": 13635,
-          "end": 16004,
+          "start": 13631,
+          "end": 16000,
           "line": 327,
           "page": "docs/reference/api/geometry/geometry.library/twicesignedarea.md"
         },
         {
           "name": "BoundsOfPoints",
           "kind": "function",
-          "start": 16004,
-          "end": 16408,
+          "start": 16000,
+          "end": 16404,
           "line": 366,
           "page": "docs/reference/api/geometry/geometry.library/boundsofpoints.md"
         },
         {
           "name": "BoundsOfPoints",
           "kind": "function",
-          "start": 16408,
-          "end": 16838,
+          "start": 16404,
+          "end": 16834,
           "line": 375,
           "page": "docs/reference/api/geometry/geometry.library/boundsofpoints.md"
         },
         {
           "name": "AverageOfPoints",
           "kind": "function",
-          "start": 16838,
-          "end": 17358,
+          "start": 16834,
+          "end": 17354,
           "line": 384,
           "page": "docs/reference/api/geometry/geometry.library/averageofpoints.md"
         },
         {
           "name": "AverageOfPoints",
           "kind": "function",
-          "start": 17358,
-          "end": 17747,
+          "start": 17354,
+          "end": 17743,
           "line": 392,
           "page": "docs/reference/api/geometry/geometry.library/averageofpoints.md"
         },
         {
           "name": "UnionOfBounds",
           "kind": "function",
-          "start": 17747,
-          "end": 17989,
+          "start": 17743,
+          "end": 17985,
           "line": 399,
           "page": "docs/reference/api/geometry/geometry.library/unionofbounds.md"
         },
         {
           "name": "UnionOfBounds",
           "kind": "function",
-          "start": 17989,
-          "end": 18269,
+          "start": 17985,
+          "end": 18265,
           "line": 404,
           "page": "docs/reference/api/geometry/geometry.library/unionofbounds.md"
         },
         {
           "name": "IntersectionOfBounds",
           "kind": "function",
-          "start": 18269,
-          "end": 18602,
+          "start": 18265,
+          "end": 18598,
           "line": 409,
           "page": "docs/reference/api/geometry/geometry.library/intersectionofbounds.md"
         },
         {
           "name": "IntersectionOfBounds",
           "kind": "function",
-          "start": 18602,
-          "end": 18916,
+          "start": 18598,
+          "end": 18912,
           "line": 415,
           "page": "docs/reference/api/geometry/geometry.library/intersectionofbounds.md"
         },
         {
           "name": "GrowBounds",
           "kind": "function",
-          "start": 18916,
-          "end": 19254,
+          "start": 18912,
+          "end": 19250,
           "line": 420,
           "page": "docs/reference/api/geometry/geometry.library/growbounds.md"
         },
         {
           "name": "GrowBounds",
           "kind": "function",
-          "start": 19254,
-          "end": 19508,
+          "start": 19250,
+          "end": 19504,
           "line": 426,
           "page": "docs/reference/api/geometry/geometry.library/growbounds.md"
         },
         {
           "name": "ChainLength",
           "kind": "function",
-          "start": 19508,
-          "end": 19935,
+          "start": 19504,
+          "end": 19931,
           "line": 431,
           "page": "docs/reference/api/geometry/geometry.library/chainlength.md"
         },
         {
           "name": "ChainLength",
           "kind": "function",
-          "start": 19935,
-          "end": 20217,
+          "start": 19931,
+          "end": 20213,
           "line": 438,
           "page": "docs/reference/api/geometry/geometry.library/chainlength.md"
         },
         {
           "name": "ShoelaceArea",
           "kind": "function",
-          "start": 20217,
-          "end": 20812,
+          "start": 20213,
+          "end": 20808,
           "line": 443,
           "page": "docs/reference/api/geometry/geometry.library/shoelacearea.md"
         },
         {
           "name": "PolygonAreaCentroid",
           "kind": "function",
-          "start": 20812,
-          "end": 21719,
+          "start": 20808,
+          "end": 21715,
           "line": 453,
           "page": "docs/reference/api/geometry/geometry.library/polygonareacentroid.md"
         },
         {
           "name": "EdgeCrossesRay",
           "kind": "function",
-          "start": 21719,
-          "end": 22188,
+          "start": 21715,
+          "end": 22184,
           "line": 470,
           "page": "docs/reference/api/geometry/geometry.library/edgecrossesray.md"
         },
         {
           "name": "PolygonContainsPoint",
           "kind": "function",
-          "start": 22188,
-          "end": 23060,
+          "start": 22184,
+          "end": 23056,
           "line": 478,
           "page": "docs/reference/api/geometry/geometry.library/polygoncontainspoint.md"
         },
         {
           "name": "ClosestPointOnSegment",
           "kind": "function",
-          "start": 23060,
-          "end": 23513,
+          "start": 23056,
+          "end": 23509,
           "line": 492,
           "page": "docs/reference/api/geometry/geometry.library/closestpointonsegment.md"
         },
         {
           "name": "ClosestPointOnSegment",
           "kind": "function",
-          "start": 23513,
-          "end": 23879,
+          "start": 23509,
+          "end": 23875,
           "line": 502,
           "page": "docs/reference/api/geometry/geometry.library/closestpointonsegment.md"
         },
         {
           "name": "DistanceToSegment",
           "kind": "function",
-          "start": 23879,
-          "end": 24078,
+          "start": 23875,
+          "end": 24074,
           "line": 511,
           "page": "docs/reference/api/geometry/geometry.library/distancetosegment.md"
         },
         {
           "name": "DistanceToSegment",
           "kind": "function",
-          "start": 24078,
-          "end": 24286,
+          "start": 24074,
+          "end": 24282,
           "line": 515,
           "page": "docs/reference/api/geometry/geometry.library/distancetosegment.md"
         },
         {
           "name": "ClosestPointOnChain",
           "kind": "function",
-          "start": 24286,
-          "end": 24848,
+          "start": 24282,
+          "end": 24844,
           "line": 519,
           "page": "docs/reference/api/geometry/geometry.library/closestpointonchain.md"
         },
         {
           "name": "ClosestPointOnChain",
           "kind": "function",
-          "start": 24848,
-          "end": 25350,
+          "start": 24844,
+          "end": 25346,
           "line": 529,
           "page": "docs/reference/api/geometry/geometry.library/closestpointonchain.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 25350,
-          "end": 26679,
+          "start": 25346,
+          "end": 26675,
           "line": 538,
           "page": "docs/reference/api/geometry/geometry.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 26679,
-          "end": 26824,
+          "start": 26675,
+          "end": 26820,
           "line": 568,
           "page": "docs/reference/api/geometry/geometry.library/centroid.md"
         },
         {
           "name": "BoundsCenter",
           "kind": "function",
-          "start": 26824,
-          "end": 27413,
+          "start": 26820,
+          "end": 27409,
           "line": 572,
           "page": "docs/reference/api/geometry/geometry.library/boundscenter.md"
         },
         {
           "name": "BoundsCenter",
           "kind": "function",
-          "start": 29156,
-          "end": 29406,
+          "start": 29152,
+          "end": 29402,
           "line": 621,
           "page": "docs/reference/api/geometry/geometry.library/boundscenter.md"
         },
         {
           "name": "BoundsSize",
           "kind": "function",
-          "start": 27413,
-          "end": 27637,
+          "start": 27409,
+          "end": 27633,
           "line": 585,
           "page": "docs/reference/api/geometry/geometry.library/boundssize.md"
         },
         {
           "name": "BoundsSize",
           "kind": "function",
-          "start": 29406,
-          "end": 29566,
+          "start": 29402,
+          "end": 29562,
           "line": 630,
           "page": "docs/reference/api/geometry/geometry.library/boundssize.md"
         },
         {
           "name": "BoundsWidth",
           "kind": "function",
-          "start": 27637,
-          "end": 27766,
+          "start": 27633,
+          "end": 27762,
           "line": 590,
           "page": "docs/reference/api/geometry/geometry.library/boundswidth.md"
         },
         {
           "name": "BoundsWidth",
           "kind": "function",
-          "start": 29566,
-          "end": 29686,
+          "start": 29562,
+          "end": 29682,
           "line": 634,
           "page": "docs/reference/api/geometry/geometry.library/boundswidth.md"
         },
         {
           "name": "BoundsHeight",
           "kind": "function",
-          "start": 27766,
-          "end": 27894,
+          "start": 27762,
+          "end": 27890,
           "line": 594,
           "page": "docs/reference/api/geometry/geometry.library/boundsheight.md"
         },
         {
           "name": "BoundsHeight",
           "kind": "function",
-          "start": 29686,
-          "end": 29807,
+          "start": 29682,
+          "end": 29803,
           "line": 638,
           "page": "docs/reference/api/geometry/geometry.library/boundsheight.md"
         },
         {
           "name": "BoundsArea",
           "kind": "function",
-          "start": 27894,
-          "end": 28049,
+          "start": 27890,
+          "end": 28045,
           "line": 598,
           "page": "docs/reference/api/geometry/geometry.library/boundsarea.md"
         },
         {
           "name": "BoundsDiagonalLength",
           "kind": "function",
-          "start": 28049,
-          "end": 28195,
+          "start": 28045,
+          "end": 28191,
           "line": 602,
           "page": "docs/reference/api/geometry/geometry.library/boundsdiagonallength.md"
         },
         {
           "name": "BoundsDiagonalLength",
           "kind": "function",
-          "start": 30111,
-          "end": 30257,
+          "start": 30107,
+          "end": 30253,
           "line": 650,
           "page": "docs/reference/api/geometry/geometry.library/boundsdiagonallength.md"
         },
         {
           "name": "BoundsContainsPoint",
           "kind": "function",
-          "start": 28195,
-          "end": 28483,
+          "start": 28191,
+          "end": 28479,
           "line": 606,
           "page": "docs/reference/api/geometry/geometry.library/boundscontainspoint.md"
         },
         {
           "name": "BoundsContainsPoint",
           "kind": "function",
-          "start": 30257,
-          "end": 30611,
+          "start": 30253,
+          "end": 30607,
           "line": 654,
           "page": "docs/reference/api/geometry/geometry.library/boundscontainspoint.md"
         },
         {
           "name": "FitsInside",
           "kind": "function",
-          "start": 28483,
-          "end": 28821,
+          "start": 28479,
+          "end": 28817,
           "line": 611,
           "page": "docs/reference/api/geometry/geometry.library/fitsinside.md"
         },
         {
           "name": "FitsInside",
           "kind": "function",
-          "start": 30611,
-          "end": 31051,
+          "start": 30607,
+          "end": 31047,
           "line": 660,
           "page": "docs/reference/api/geometry/geometry.library/fitsinside.md"
         },
         {
           "name": "BoundsOverlaps",
           "kind": "function",
-          "start": 28821,
-          "end": 29156,
+          "start": 28817,
+          "end": 29152,
           "line": 616,
           "page": "docs/reference/api/geometry/geometry.library/boundsoverlaps.md"
         },
         {
           "name": "BoundsOverlaps",
           "kind": "function",
-          "start": 31051,
-          "end": 31475,
+          "start": 31047,
+          "end": 31471,
           "line": 667,
           "page": "docs/reference/api/geometry/geometry.library/boundsoverlaps.md"
         },
         {
           "name": "BoundsDepth",
           "kind": "function",
-          "start": 29807,
-          "end": 29927,
+          "start": 29803,
+          "end": 29923,
           "line": 642,
           "page": "docs/reference/api/geometry/geometry.library/boundsdepth.md"
         },
         {
           "name": "BoundsVolume",
           "kind": "function",
-          "start": 29927,
-          "end": 30111,
+          "start": 29923,
+          "end": 30107,
           "line": 646,
           "page": "docs/reference/api/geometry/geometry.library/boundsvolume.md"
         },
         {
           "name": "LongerThan",
           "kind": "function",
-          "start": 32466,
-          "end": 32639,
+          "start": 32462,
+          "end": 32635,
           "line": 694,
           "page": "docs/reference/api/geometry/geometry.library/longerthan.md"
         },
         {
           "name": "AreaPerimeterRatio",
           "kind": "function",
-          "start": 32916,
-          "end": 33124,
+          "start": 32912,
+          "end": 33120,
           "line": 707,
           "page": "docs/reference/api/geometry/geometry.library/areaperimeterratio.md"
         },
         {
           "name": "LargerAreaThan",
           "kind": "function",
-          "start": 33124,
-          "end": 33277,
+          "start": 33120,
+          "end": 33273,
           "line": 712,
           "page": "docs/reference/api/geometry/geometry.library/largerareathan.md"
         },
         {
           "name": "IsoperimetricQuotient",
           "kind": "function",
-          "start": 33277,
-          "end": 33652,
+          "start": 33273,
+          "end": 33648,
           "line": 716,
           "page": "docs/reference/api/geometry/geometry.library/isoperimetricquotient.md"
         },
         {
           "name": "VolumeSurfaceRatio",
           "kind": "function",
-          "start": 33940,
-          "end": 34162,
+          "start": 33936,
+          "end": 34158,
           "line": 732,
           "page": "docs/reference/api/geometry/geometry.library/volumesurfaceratio.md"
         },
         {
           "name": "LargerVolumeThan",
           "kind": "function",
-          "start": 34162,
-          "end": 34326,
+          "start": 34158,
+          "end": 34322,
           "line": 737,
           "page": "docs/reference/api/geometry/geometry.library/largervolumethan.md"
         },
         {
           "name": "DistanceFromCentroid",
           "kind": "function",
-          "start": 34326,
-          "end": 34673,
+          "start": 34322,
+          "end": 34669,
           "line": 741,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroid.md"
         },
         {
           "name": "DistanceFromCentroid",
           "kind": "function",
-          "start": 34944,
-          "end": 35134,
+          "start": 34940,
+          "end": 35130,
           "line": 756,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroid.md"
         },
         {
           "name": "DistanceFromCentroidSquared",
           "kind": "function",
-          "start": 34673,
-          "end": 34944,
+          "start": 34669,
+          "end": 34940,
           "line": 751,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroidsquared.md"
         },
         {
           "name": "DistanceFromCentroidSquared",
           "kind": "function",
-          "start": 35134,
-          "end": 35332,
+          "start": 35130,
+          "end": 35328,
           "line": 760,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroidsquared.md"
         },
         {
           "name": "Bounds",
           "kind": "function",
-          "start": 35332,
-          "end": 36729,
+          "start": 35328,
+          "end": 36725,
           "line": 764,
           "page": "docs/reference/api/geometry/geometry.library/bounds.md"
         },
         {
           "name": "Bounds",
           "kind": "function",
-          "start": 36729,
-          "end": 36868,
+          "start": 36725,
+          "end": 36864,
           "line": 791,
           "page": "docs/reference/api/geometry/geometry.library/bounds.md"
         },
         {
           "name": "VertexCentroid",
           "kind": "function",
-          "start": 36868,
-          "end": 37578,
+          "start": 36864,
+          "end": 37574,
           "line": 795,
           "page": "docs/reference/api/geometry/geometry.library/vertexcentroid.md"
         },
         {
           "name": "VertexCentroid",
           "kind": "function",
-          "start": 37578,
-          "end": 37751,
+          "start": 37574,
+          "end": 37747,
           "line": 809,
           "page": "docs/reference/api/geometry/geometry.library/vertexcentroid.md"
         },
         {
           "name": "PrimitiveCount",
           "kind": "function",
-          "start": 37751,
-          "end": 38195,
+          "start": 37747,
+          "end": 38191,
           "line": 813,
           "page": "docs/reference/api/geometry/geometry.library/primitivecount.md"
         },
         {
           "name": "Excludes",
           "kind": "function",
-          "start": 38195,
-          "end": 38934,
+          "start": 38191,
+          "end": 38930,
           "line": 824,
           "page": "docs/reference/api/geometry/geometry.library/excludes.md"
         },
         {
           "name": "Excludes",
           "kind": "function",
-          "start": 38934,
-          "end": 39091,
+          "start": 38930,
+          "end": 39087,
           "line": 842,
           "page": "docs/reference/api/geometry/geometry.library/excludes.md"
         },
         {
           "name": "DistanceTo",
           "kind": "function",
-          "start": 39091,
-          "end": 39447,
+          "start": 39087,
+          "end": 39443,
           "line": 846,
           "page": "docs/reference/api/geometry/geometry.library/distanceto.md"
         },
         {
           "name": "DistanceTo",
           "kind": "function",
-          "start": 39989,
-          "end": 40202,
+          "start": 39985,
+          "end": 40198,
           "line": 865,
           "page": "docs/reference/api/geometry/geometry.library/distanceto.md"
         },
         {
           "name": "DistanceToSquared",
           "kind": "function",
-          "start": 39447,
-          "end": 39701,
+          "start": 39443,
+          "end": 39697,
           "line": 855,
           "page": "docs/reference/api/geometry/geometry.library/distancetosquared.md"
         },
         {
           "name": "DistanceToSquared",
           "kind": "function",
-          "start": 40202,
-          "end": 40456,
+          "start": 40198,
+          "end": 40452,
           "line": 869,
           "page": "docs/reference/api/geometry/geometry.library/distancetosquared.md"
         },
         {
           "name": "WithinDistance",
           "kind": "function",
-          "start": 39701,
-          "end": 39989,
+          "start": 39697,
+          "end": 39985,
           "line": 860,
           "page": "docs/reference/api/geometry/geometry.library/withindistance.md"
         },
         {
           "name": "WithinDistance",
           "kind": "function",
-          "start": 40456,
-          "end": 40681,
+          "start": 40452,
+          "end": 40677,
           "line": 874,
           "page": "docs/reference/api/geometry/geometry.library/withindistance.md"
         },
         {
           "name": "SupportExtent",
           "kind": "function",
-          "start": 40681,
-          "end": 41514,
+          "start": 40677,
+          "end": 41510,
           "line": 878,
           "page": "docs/reference/api/geometry/geometry.library/supportextent.md"
         },
         {
           "name": "SupportExtent",
           "kind": "function",
-          "start": 41514,
-          "end": 41859,
+          "start": 41510,
+          "end": 41855,
           "line": 896,
           "page": "docs/reference/api/geometry/geometry.library/supportextent.md"
         }
@@ -28779,7 +28811,7 @@
     },
     {
       "source": "stdlib/geometry/polygons.library.plato",
-      "sha256": "2e13d4cef3886efebf28034f4a799f2fe4a638df323180e4c4b5c4694023c7cf",
+      "sha256": "9e9325f90f8b057ad41e4f1901b677c960fe204fcca158614ff56a254cc5ddf3",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/polygons.library.md",
       "entries": [
@@ -29307,119 +29339,119 @@
           "name": "RingWithoutDuplicateVertices",
           "kind": "function",
           "start": 26042,
-          "end": 26563,
+          "end": 26559,
           "line": 559,
           "page": "docs/reference/api/geometry/polygons.library/ringwithoutduplicatevertices.md"
         },
         {
           "name": "RingWithout",
           "kind": "function",
-          "start": 26563,
-          "end": 26748,
+          "start": 26559,
+          "end": 26744,
           "line": 576,
           "page": "docs/reference/api/geometry/polygons.library/ringwithout.md"
         },
         {
           "name": "FirstFlatVertex",
           "kind": "function",
-          "start": 26748,
-          "end": 27293,
+          "start": 26744,
+          "end": 27289,
           "line": 580,
           "page": "docs/reference/api/geometry/polygons.library/firstflatvertex.md"
         },
         {
           "name": "RingWithoutCollinearVertices",
           "kind": "function",
-          "start": 27293,
-          "end": 28176,
+          "start": 27289,
+          "end": 28172,
           "line": 589,
           "page": "docs/reference/api/geometry/polygons.library/ringwithoutcollinearvertices.md"
         },
         {
           "name": "IsSimple",
           "kind": "function",
-          "start": 28176,
-          "end": 28375,
+          "start": 28172,
+          "end": 28371,
           "line": 609,
           "page": "docs/reference/api/geometry/polygons.library/issimple.md"
         },
         {
           "name": "IsSimple",
           "kind": "function",
-          "start": 30343,
-          "end": 30911,
+          "start": 30339,
+          "end": 30907,
           "line": 656,
           "page": "docs/reference/api/geometry/polygons.library/issimple.md"
         },
         {
           "name": "SelfIntersectionCount",
           "kind": "function",
-          "start": 28375,
-          "end": 28523,
+          "start": 28371,
+          "end": 28519,
           "line": 616,
           "page": "docs/reference/api/geometry/polygons.library/selfintersectioncount.md"
         },
         {
           "name": "Winding",
           "kind": "function",
-          "start": 28523,
-          "end": 28876,
+          "start": 28519,
+          "end": 28872,
           "line": 620,
           "page": "docs/reference/api/geometry/polygons.library/winding.md"
         },
         {
           "name": "EnsureCounterClockwise",
           "kind": "function",
-          "start": 28876,
-          "end": 29061,
+          "start": 28872,
+          "end": 29057,
           "line": 626,
           "page": "docs/reference/api/geometry/polygons.library/ensurecounterclockwise.md"
         },
         {
           "name": "RemoveDuplicateVertices",
           "kind": "function",
-          "start": 29061,
-          "end": 29376,
+          "start": 29057,
+          "end": 29372,
           "line": 630,
           "page": "docs/reference/api/geometry/polygons.library/removeduplicatevertices.md"
         },
         {
           "name": "RemoveCollinearVertices",
           "kind": "function",
-          "start": 29376,
-          "end": 29559,
+          "start": 29372,
+          "end": 29555,
           "line": 636,
           "page": "docs/reference/api/geometry/polygons.library/removecollinearvertices.md"
         },
         {
           "name": "Canonical",
           "kind": "function",
-          "start": 29559,
-          "end": 30013,
+          "start": 29555,
+          "end": 30009,
           "line": 640,
           "page": "docs/reference/api/geometry/polygons.library/canonical.md"
         },
         {
           "name": "Canonical",
           "kind": "function",
-          "start": 31271,
-          "end": 31642,
+          "start": 31267,
+          "end": 31638,
           "line": 672,
           "page": "docs/reference/api/geometry/polygons.library/canonical.md"
         },
         {
           "name": "RingsAreDisjoint",
           "kind": "function",
-          "start": 30013,
-          "end": 30343,
+          "start": 30009,
+          "end": 30339,
           "line": 648,
           "page": "docs/reference/api/geometry/polygons.library/ringsaredisjoint.md"
         },
         {
           "name": "HolesLieInside",
           "kind": "function",
-          "start": 30911,
-          "end": 31271,
+          "start": 30907,
+          "end": 31267,
           "line": 666,
           "page": "docs/reference/api/geometry/polygons.library/holeslieinside.md"
         }
@@ -34387,7 +34419,7 @@
     },
     {
       "source": "stdlib/geometry/spatial-structures.library.plato",
-      "sha256": "976a44eb9b18dcf7d06148fd54c2d615116b6ef8660b7be53260adbf50683e52",
+      "sha256": "2b21196225850440b8ac1f06c6922bdea468f8b1c3aab248f6706380f725d2ef",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/spatial-structures.library.md",
       "entries": [
@@ -35267,39 +35299,39 @@
           "name": "BuildBvh",
           "kind": "function",
           "start": 38471,
-          "end": 42695,
+          "end": 42667,
           "line": 823,
           "page": "docs/reference/api/geometry/spatial-structures.library/buildbvh.md"
         },
         {
           "name": "OctantOf",
           "kind": "function",
-          "start": 42695,
-          "end": 42993,
+          "start": 42667,
+          "end": 42965,
           "line": 916,
           "page": "docs/reference/api/geometry/spatial-structures.library/octantof.md"
         },
         {
           "name": "OctantBounds",
           "kind": "function",
-          "start": 42993,
-          "end": 43498,
+          "start": 42965,
+          "end": 43470,
           "line": 921,
           "page": "docs/reference/api/geometry/spatial-structures.library/octantbounds.md"
         },
         {
           "name": "BuildOctree",
           "kind": "function",
-          "start": 43498,
-          "end": 48380,
+          "start": 43470,
+          "end": 48324,
           "line": 933,
           "page": "docs/reference/api/geometry/spatial-structures.library/buildoctree.md"
         },
         {
           "name": "BuildLooseOctree",
           "kind": "function",
-          "start": 48380,
-          "end": 49534,
+          "start": 48324,
+          "end": 49478,
           "line": 1041,
           "page": "docs/reference/api/geometry/spatial-structures.library/buildlooseoctree.md"
         }
@@ -38643,7 +38675,7 @@
     },
     {
       "source": "stdlib/geometry/triangulation.library.plato",
-      "sha256": "ab9a48fb341b9e38a4447ecd934dfdbd07cef9e667361494df7159b2ce63359b",
+      "sha256": "511da937b82b264e0bd4ca06f2d7b634a193536062e745d2cd2c7d2910fb0875",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/triangulation.library.md",
       "entries": [
@@ -38923,119 +38955,119 @@
           "name": "ClipEars",
           "kind": "function",
           "start": 23045,
-          "end": 24528,
+          "end": 24524,
           "line": 518,
           "page": "docs/reference/api/geometry/triangulation.library/clipears.md"
         },
         {
           "name": "TriangulateRings",
           "kind": "function",
-          "start": 24528,
-          "end": 25907,
+          "start": 24524,
+          "end": 25899,
           "line": 559,
           "page": "docs/reference/api/geometry/triangulation.library/triangulaterings.md"
         },
         {
           "name": "Triangulate",
           "kind": "function",
-          "start": 25907,
-          "end": 26263,
+          "start": 25899,
+          "end": 26255,
           "line": 588,
           "page": "docs/reference/api/geometry/triangulation.library/triangulate.md"
         },
         {
           "name": "Triangulate",
           "kind": "function",
-          "start": 26263,
-          "end": 26662,
+          "start": 26255,
+          "end": 26654,
           "line": 598,
           "page": "docs/reference/api/geometry/triangulation.library/triangulate.md"
         },
         {
           "name": "Triangulate",
           "kind": "function",
-          "start": 27170,
-          "end": 27452,
+          "start": 27162,
+          "end": 27444,
           "line": 615,
           "page": "docs/reference/api/geometry/triangulation.library/triangulate.md"
         },
         {
           "name": "Triangulate",
           "kind": "function",
-          "start": 29027,
-          "end": 29500,
+          "start": 29019,
+          "end": 29492,
           "line": 652,
           "page": "docs/reference/api/geometry/triangulation.library/triangulate.md"
         },
         {
           "name": "PointPool",
           "kind": "function",
-          "start": 26662,
-          "end": 26927,
+          "start": 26654,
+          "end": 26919,
           "line": 605,
           "page": "docs/reference/api/geometry/triangulation.library/pointpool.md"
         },
         {
           "name": "PointPool",
           "kind": "function",
-          "start": 28266,
-          "end": 28487,
+          "start": 28258,
+          "end": 28479,
           "line": 637,
           "page": "docs/reference/api/geometry/triangulation.library/pointpool.md"
         },
         {
           "name": "HoleStarts",
           "kind": "function",
-          "start": 26927,
-          "end": 27170,
+          "start": 26919,
+          "end": 27162,
           "line": 610,
           "page": "docs/reference/api/geometry/triangulation.library/holestarts.md"
         },
         {
           "name": "NoFaces",
           "kind": "function",
-          "start": 27452,
-          "end": 28128,
+          "start": 27444,
+          "end": 28120,
           "line": 620,
           "page": "docs/reference/api/geometry/triangulation.library/nofaces.md"
         },
         {
           "name": "NoPoints",
           "kind": "function",
-          "start": 28128,
-          "end": 28266,
+          "start": 28120,
+          "end": 28258,
           "line": 633,
           "page": "docs/reference/api/geometry/triangulation.library/nopoints.md"
         },
         {
           "name": "ComponentStart",
           "kind": "function",
-          "start": 28487,
-          "end": 28686,
+          "start": 28479,
+          "end": 28678,
           "line": 641,
           "page": "docs/reference/api/geometry/triangulation.library/componentstart.md"
         },
         {
           "name": "ShiftedFaces",
           "kind": "function",
-          "start": 28686,
-          "end": 29027,
+          "start": 28678,
+          "end": 29019,
           "line": 645,
           "page": "docs/reference/api/geometry/triangulation.library/shiftedfaces.md"
         },
         {
           "name": "PlanarProjection",
           "kind": "function",
-          "start": 29500,
-          "end": 30581,
+          "start": 29492,
+          "end": 30573,
           "line": 659,
           "page": "docs/reference/api/geometry/triangulation.library/planarprojection.md"
         },
         {
           "name": "ToTriangleMesh",
           "kind": "function",
-          "start": 30581,
-          "end": 30833,
+          "start": 30573,
+          "end": 30825,
           "line": 682,
           "page": "docs/reference/api/geometry/triangulation.library/totrianglemesh.md"
         }
@@ -42403,7 +42435,7 @@
     },
     {
       "source": "stdlib/future/cloth.library.plato",
-      "sha256": "ab23856c0ebf5bb9c84b644d7f1ac71c7553e09ef1477da4a820b8a25e5981ff",
+      "sha256": "fd16d3e9b954b84ac1215ddfc0e835c95f016dfcf220219bd7e1097b00c1573e",
       "tier": "future",
       "page": "docs/reference/api/future/cloth.library.md",
       "entries": [
@@ -42723,271 +42755,271 @@
           "name": "GridSpring",
           "kind": "function",
           "start": 25992,
-          "end": 26556,
+          "end": 26552,
           "line": 481,
           "page": "docs/reference/api/future/cloth.library/gridspring.md"
         },
         {
           "name": "GridRowSprings",
           "kind": "function",
-          "start": 26556,
-          "end": 26990,
+          "start": 26552,
+          "end": 26986,
           "line": 491,
           "page": "docs/reference/api/future/cloth.library/gridrowsprings.md"
         },
         {
           "name": "GridColumnSprings",
           "kind": "function",
-          "start": 26990,
-          "end": 27496,
+          "start": 26986,
+          "end": 27492,
           "line": 500,
           "page": "docs/reference/api/future/cloth.library/gridcolumnsprings.md"
         },
         {
           "name": "GridShearSpring",
           "kind": "function",
-          "start": 27496,
-          "end": 27943,
+          "start": 27492,
+          "end": 27939,
           "line": 510,
           "page": "docs/reference/api/future/cloth.library/gridshearspring.md"
         },
         {
           "name": "GridShearSprings",
           "kind": "function",
-          "start": 27943,
-          "end": 28323,
+          "start": 27939,
+          "end": 28319,
           "line": 517,
           "page": "docs/reference/api/future/cloth.library/gridshearsprings.md"
         },
         {
           "name": "GridSprings",
           "kind": "function",
-          "start": 28323,
-          "end": 28771,
+          "start": 28319,
+          "end": 28767,
           "line": 526,
           "page": "docs/reference/api/future/cloth.library/gridsprings.md"
         },
         {
           "name": "GridQuad",
           "kind": "function",
-          "start": 28771,
-          "end": 29284,
+          "start": 28767,
+          "end": 29280,
           "line": 534,
           "page": "docs/reference/api/future/cloth.library/gridquad.md"
         },
         {
           "name": "GridFaceLoops",
           "kind": "function",
-          "start": 29284,
-          "end": 29622,
+          "start": 29280,
+          "end": 29618,
           "line": 543,
           "page": "docs/reference/api/future/cloth.library/gridfaceloops.md"
         },
         {
           "name": "GridTriangle",
           "kind": "function",
-          "start": 29622,
-          "end": 30266,
+          "start": 29618,
+          "end": 30262,
           "line": 551,
           "page": "docs/reference/api/future/cloth.library/gridtriangle.md"
         },
         {
           "name": "GridTriangles",
           "kind": "function",
-          "start": 30266,
-          "end": 30663,
+          "start": 30262,
+          "end": 30659,
           "line": 562,
           "page": "docs/reference/api/future/cloth.library/gridtriangles.md"
         },
         {
           "name": "ClothFromGrid",
           "kind": "function",
-          "start": 30663,
-          "end": 31352,
+          "start": 30659,
+          "end": 31348,
           "line": 572,
           "page": "docs/reference/api/future/cloth.library/clothfromgrid.md"
         },
         {
           "name": "MeshClothVertices",
           "kind": "function",
-          "start": 31352,
-          "end": 32325,
+          "start": 31348,
+          "end": 32321,
           "line": 586,
           "page": "docs/reference/api/future/cloth.library/meshclothvertices.md"
         },
         {
           "name": "MeshSpring",
           "kind": "function",
-          "start": 32325,
-          "end": 32752,
+          "start": 32321,
+          "end": 32744,
           "line": 604,
           "page": "docs/reference/api/future/cloth.library/meshspring.md"
         },
         {
           "name": "MeshSprings",
           "kind": "function",
-          "start": 32752,
-          "end": 33008,
+          "start": 32744,
+          "end": 33000,
           "line": 613,
           "page": "docs/reference/api/future/cloth.library/meshsprings.md"
         },
         {
           "name": "WingVertex",
           "kind": "function",
-          "start": 33008,
-          "end": 33518,
+          "start": 33000,
+          "end": 33510,
           "line": 617,
           "page": "docs/reference/api/future/cloth.library/wingvertex.md"
         },
         {
           "name": "IsInteriorEdge",
           "kind": "function",
-          "start": 33518,
-          "end": 33791,
+          "start": 33510,
+          "end": 33783,
           "line": 625,
           "page": "docs/reference/api/future/cloth.library/isinterioredge.md"
         },
         {
           "name": "MeshBendConstraint",
           "kind": "function",
-          "start": 33791,
-          "end": 34595,
+          "start": 33783,
+          "end": 34587,
           "line": 630,
           "page": "docs/reference/api/future/cloth.library/meshbendconstraint.md"
         },
         {
           "name": "MeshBendConstraints",
           "kind": "function",
-          "start": 34595,
-          "end": 35129,
+          "start": 34587,
+          "end": 35121,
           "line": 645,
           "page": "docs/reference/api/future/cloth.library/meshbendconstraints.md"
         },
         {
           "name": "ClothFromMesh",
           "kind": "function",
-          "start": 35129,
-          "end": 35734,
+          "start": 35121,
+          "end": 35726,
           "line": 653,
           "page": "docs/reference/api/future/cloth.library/clothfrommesh.md"
         },
         {
           "name": "SubStep",
           "kind": "function",
-          "start": 35734,
-          "end": 37334,
+          "start": 35726,
+          "end": 37326,
           "line": 666,
           "page": "docs/reference/api/future/cloth.library/substep.md"
         },
         {
           "name": "Step",
           "kind": "function",
-          "start": 37334,
-          "end": 38052,
+          "start": 37326,
+          "end": 38040,
           "line": 695,
           "page": "docs/reference/api/future/cloth.library/step.md"
         },
         {
           "name": "Step",
           "kind": "function",
-          "start": 38052,
-          "end": 38339,
+          "start": 38040,
+          "end": 38327,
           "line": 707,
           "page": "docs/reference/api/future/cloth.library/step.md"
         },
         {
           "name": "SpringForceOn",
           "kind": "function",
-          "start": 38339,
-          "end": 40782,
+          "start": 38327,
+          "end": 40770,
           "line": 712,
           "page": "docs/reference/api/future/cloth.library/springforceon.md"
         },
         {
           "name": "SpringAccelerationOn",
           "kind": "function",
-          "start": 40782,
-          "end": 41327,
+          "start": 40770,
+          "end": 41315,
           "line": 753,
           "page": "docs/reference/api/future/cloth.library/springaccelerationon.md"
         },
         {
           "name": "SubStepMassSpring",
           "kind": "function",
-          "start": 41327,
-          "end": 42063,
+          "start": 41315,
+          "end": 42051,
           "line": 761,
           "page": "docs/reference/api/future/cloth.library/substepmassspring.md"
         },
         {
           "name": "StepMassSpring",
           "kind": "function",
-          "start": 42063,
-          "end": 42700,
+          "start": 42051,
+          "end": 42684,
           "line": 772,
           "page": "docs/reference/api/future/cloth.library/stepmassspring.md"
         },
         {
           "name": "StepMassSpring",
           "kind": "function",
-          "start": 42700,
-          "end": 42963,
+          "start": 42684,
+          "end": 42947,
           "line": 783,
           "page": "docs/reference/api/future/cloth.library/stepmassspring.md"
         },
         {
           "name": "Positions",
           "kind": "function",
-          "start": 42963,
-          "end": 43452,
+          "start": 42947,
+          "end": 43436,
           "line": 787,
           "page": "docs/reference/api/future/cloth.library/positions.md"
         },
         {
           "name": "ToTriangleMesh",
           "kind": "function",
-          "start": 43452,
-          "end": 43638,
+          "start": 43436,
+          "end": 43622,
           "line": 799,
           "page": "docs/reference/api/future/cloth.library/totrianglemesh.md"
         },
         {
           "name": "ToTriangleMesh",
           "kind": "function",
-          "start": 43881,
-          "end": 44023,
+          "start": 43865,
+          "end": 44007,
           "line": 809,
           "page": "docs/reference/api/future/cloth.library/totrianglemesh.md"
         },
         {
           "name": "ToPolygonMesh",
           "kind": "function",
-          "start": 43638,
-          "end": 43881,
+          "start": 43622,
+          "end": 43865,
           "line": 804,
           "page": "docs/reference/api/future/cloth.library/topolygonmesh.md"
         },
         {
           "name": "WithPinnedVertex",
           "kind": "function",
-          "start": 44023,
-          "end": 44359,
+          "start": 44007,
+          "end": 44343,
           "line": 813,
           "page": "docs/reference/api/future/cloth.library/withpinnedvertex.md"
         },
         {
           "name": "WithPinnedVertex",
           "kind": "function",
-          "start": 44359,
-          "end": 44594,
+          "start": 44343,
+          "end": 44578,
           "line": 820,
           "page": "docs/reference/api/future/cloth.library/withpinnedvertex.md"
         },
         {
           "name": "WithPinnedGridRow",
           "kind": "function",
-          "start": 44594,
-          "end": 44984,
+          "start": 44578,
+          "end": 44968,
           "line": 824,
           "page": "docs/reference/api/future/cloth.library/withpinnedgridrow.md"
         }
@@ -43035,7 +43067,7 @@
     },
     {
       "source": "stdlib/future/collision.library.plato",
-      "sha256": "a9df38c90b76b848c6b920975181d90ac4fcbad5a798eb85a0bcea7355d40428",
+      "sha256": "03e00ea16fc67d11d9d1cf674f15799880fd9cd95e45c0bcec228a84344099ba",
       "tier": "future",
       "page": "docs/reference/api/future/collision.library.md",
       "entries": [
@@ -43059,199 +43091,199 @@
           "name": "CombinedRestitution",
           "kind": "function",
           "start": 2987,
-          "end": 3271,
+          "end": 3267,
           "line": 63,
           "page": "docs/reference/api/future/collision.library/combinedrestitution.md"
         },
         {
           "name": "Tangent",
           "kind": "function",
-          "start": 3271,
-          "end": 4308,
+          "start": 3267,
+          "end": 4304,
           "line": 68,
           "page": "docs/reference/api/future/collision.library/tangent.md"
         },
         {
           "name": "Bitangent",
           "kind": "function",
-          "start": 4308,
-          "end": 4642,
+          "start": 4304,
+          "end": 4638,
           "line": 91,
           "page": "docs/reference/api/future/collision.library/bitangent.md"
         },
         {
           "name": "MaybeOne",
           "kind": "function",
-          "start": 4642,
-          "end": 5984,
+          "start": 4638,
+          "end": 5980,
           "line": 97,
           "page": "docs/reference/api/future/collision.library/maybeone.md"
         },
         {
           "name": "MaybeContact",
           "kind": "function",
-          "start": 5984,
-          "end": 6171,
+          "start": 5980,
+          "end": 6167,
           "line": 122,
           "page": "docs/reference/api/future/collision.library/maybecontact.md"
         },
         {
           "name": "FreshContact",
           "kind": "function",
-          "start": 6171,
-          "end": 6546,
+          "start": 6167,
+          "end": 6542,
           "line": 126,
           "page": "docs/reference/api/future/collision.library/freshcontact.md"
         },
         {
           "name": "Collide",
           "kind": "function",
-          "start": 6546,
-          "end": 7359,
+          "start": 6542,
+          "end": 7355,
           "line": 132,
           "page": "docs/reference/api/future/collision.library/collide.md"
         },
         {
           "name": "Collide",
           "kind": "function",
-          "start": 7359,
-          "end": 7985,
+          "start": 7355,
+          "end": 7981,
           "line": 147,
           "page": "docs/reference/api/future/collision.library/collide.md"
         },
         {
           "name": "Collide",
           "kind": "function",
-          "start": 7985,
-          "end": 9153,
+          "start": 7981,
+          "end": 9149,
           "line": 158,
           "page": "docs/reference/api/future/collision.library/collide.md"
         },
         {
           "name": "Collide",
           "kind": "function",
-          "start": 9153,
-          "end": 10016,
+          "start": 9149,
+          "end": 10012,
           "line": 179,
           "page": "docs/reference/api/future/collision.library/collide.md"
         },
         {
           "name": "Collide",
           "kind": "function",
-          "start": 10507,
-          "end": 11597,
+          "start": 10503,
+          "end": 11593,
           "line": 206,
           "page": "docs/reference/api/future/collision.library/collide.md"
         },
         {
           "name": "BoxCorner",
           "kind": "function",
-          "start": 10016,
-          "end": 10507,
+          "start": 10012,
+          "end": 10503,
           "line": 195,
           "page": "docs/reference/api/future/collision.library/boxcorner.md"
         },
         {
           "name": "Manifold",
           "kind": "function",
-          "start": 11597,
-          "end": 12695,
+          "start": 11593,
+          "end": 12691,
           "line": 225,
           "page": "docs/reference/api/future/collision.library/manifold.md"
         },
         {
           "name": "Manifold",
           "kind": "function",
-          "start": 12695,
-          "end": 13498,
+          "start": 12691,
+          "end": 13494,
           "line": 248,
           "page": "docs/reference/api/future/collision.library/manifold.md"
         },
         {
           "name": "RestitutionTarget",
           "kind": "function",
-          "start": 13498,
-          "end": 14531,
+          "start": 13494,
+          "end": 14527,
           "line": 260,
           "page": "docs/reference/api/future/collision.library/restitutiontarget.md"
         },
         {
           "name": "ConstraintRow",
           "kind": "function",
-          "start": 14531,
-          "end": 15371,
+          "start": 14527,
+          "end": 15367,
           "line": 279,
           "page": "docs/reference/api/future/collision.library/constraintrow.md"
         },
         {
           "name": "SameContact",
           "kind": "function",
-          "start": 15371,
-          "end": 16888,
+          "start": 15367,
+          "end": 16884,
           "line": 302,
           "page": "docs/reference/api/future/collision.library/samecontact.md"
         },
         {
           "name": "WithImpulses",
           "kind": "function",
-          "start": 16888,
-          "end": 17540,
+          "start": 16884,
+          "end": 17536,
           "line": 329,
           "page": "docs/reference/api/future/collision.library/withimpulses.md"
         },
         {
           "name": "WithImpulsesOf",
           "kind": "function",
-          "start": 17540,
-          "end": 17800,
+          "start": 17536,
+          "end": 17796,
           "line": 340,
           "page": "docs/reference/api/future/collision.library/withimpulsesof.md"
         },
         {
           "name": "WarmStartFrom",
           "kind": "function",
-          "start": 17800,
-          "end": 18335,
+          "start": 17796,
+          "end": 18331,
           "line": 344,
           "page": "docs/reference/api/future/collision.library/warmstartfrom.md"
         },
         {
           "name": "ConstraintRows",
           "kind": "function",
-          "start": 18335,
-          "end": 19570,
+          "start": 18331,
+          "end": 19566,
           "line": 352,
           "page": "docs/reference/api/future/collision.library/constraintrows.md"
         },
         {
           "name": "Flatten",
           "kind": "function",
-          "start": 19570,
-          "end": 19958,
+          "start": 19566,
+          "end": 19954,
           "line": 374,
           "page": "docs/reference/api/future/collision.library/flatten.md"
         },
         {
           "name": "BallOf",
           "kind": "function",
-          "start": 19958,
-          "end": 20374,
+          "start": 19954,
+          "end": 20370,
           "line": 381,
           "page": "docs/reference/api/future/collision.library/ballof.md"
         },
         {
           "name": "BallSceneManifolds",
           "kind": "function",
-          "start": 20374,
-          "end": 21797,
+          "start": 20370,
+          "end": 21781,
           "line": 388,
           "page": "docs/reference/api/future/collision.library/ballscenemanifolds.md"
         },
         {
           "name": "BallSceneConstraints",
           "kind": "function",
-          "start": 21797,
-          "end": 22599,
+          "start": 21781,
+          "end": 22583,
           "line": 413,
           "page": "docs/reference/api/future/collision.library/ballsceneconstraints.md"
         }
@@ -43731,7 +43763,7 @@
     },
     {
       "source": "stdlib/future/finite-elements.library.plato",
-      "sha256": "ca73b33c29da5330b5b0c7d89c9d669f2ee42adc283558b6f8df4b8b36bc8648",
+      "sha256": "6851758643bbb381c88348df8b7d2bb30af49b95fdcfb018c2aab73ee4ab14fd",
       "tier": "future",
       "page": "docs/reference/api/future/finite-elements.library.md",
       "entries": [
@@ -43779,551 +43811,551 @@
           "name": "FilledNumbers",
           "kind": "function",
           "start": 3302,
-          "end": 4269,
+          "end": 4265,
           "line": 75,
           "page": "docs/reference/api/future/finite-elements.library/fillednumbers.md"
         },
         {
           "name": "AddAt",
           "kind": "function",
-          "start": 4269,
-          "end": 4596,
+          "start": 4265,
+          "end": 4592,
           "line": 101,
           "page": "docs/reference/api/future/finite-elements.library/addat.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 4596,
-          "end": 5260,
+          "start": 4592,
+          "end": 5256,
           "line": 107,
           "page": "docs/reference/api/future/finite-elements.library/multiply.md"
         },
         {
           "name": "JacobiInverseDiagonal",
           "kind": "function",
-          "start": 5260,
-          "end": 6112,
+          "start": 5256,
+          "end": 6108,
           "line": 124,
           "page": "docs/reference/api/future/finite-elements.library/jacobiinversediagonal.md"
         },
         {
           "name": "ScatterLoads",
           "kind": "function",
-          "start": 6112,
-          "end": 6720,
+          "start": 6108,
+          "end": 6716,
           "line": 143,
           "page": "docs/reference/api/future/finite-elements.library/scatterloads.md"
         },
         {
           "name": "FreeDofMultipliers",
           "kind": "function",
-          "start": 6720,
-          "end": 7964,
+          "start": 6716,
+          "end": 7960,
           "line": 158,
           "page": "docs/reference/api/future/finite-elements.library/freedofmultipliers.md"
         },
         {
           "name": "PrescribedVector",
           "kind": "function",
-          "start": 7964,
-          "end": 8657,
+          "start": 7960,
+          "end": 8653,
           "line": 186,
           "page": "docs/reference/api/future/finite-elements.library/prescribedvector.md"
         },
         {
           "name": "SolveConstrained",
           "kind": "function",
-          "start": 8657,
-          "end": 11918,
+          "start": 8653,
+          "end": 11914,
           "line": 202,
           "page": "docs/reference/api/future/finite-elements.library/solveconstrained.md"
         },
         {
           "name": "ElasticStiffnessTerm",
           "kind": "function",
-          "start": 11918,
-          "end": 13455,
+          "start": 11914,
+          "end": 13451,
           "line": 271,
           "page": "docs/reference/api/future/finite-elements.library/elasticstiffnessterm.md"
         },
         {
           "name": "ConstantGradientStiffnessEntries",
           "kind": "function",
-          "start": 13455,
-          "end": 14708,
+          "start": 13451,
+          "end": 14704,
           "line": 300,
           "page": "docs/reference/api/future/finite-elements.library/constantgradientstiffnessentries.md"
         },
         {
           "name": "PlaneLameParameters",
           "kind": "function",
-          "start": 14708,
-          "end": 15594,
+          "start": 14704,
+          "end": 15590,
           "line": 320,
           "page": "docs/reference/api/future/finite-elements.library/planelameparameters.md"
         },
         {
           "name": "CellVertices",
           "kind": "function",
-          "start": 15594,
-          "end": 16374,
+          "start": 15590,
+          "end": 16370,
           "line": 337,
           "page": "docs/reference/api/future/finite-elements.library/cellvertices.md"
         },
         {
           "name": "ToTetrahedron",
           "kind": "function",
-          "start": 16374,
-          "end": 16634,
+          "start": 16370,
+          "end": 16630,
           "line": 353,
           "page": "docs/reference/api/future/finite-elements.library/totetrahedron.md"
         },
         {
           "name": "ToTriangle3D",
           "kind": "function",
-          "start": 16634,
-          "end": 16860,
+          "start": 16630,
+          "end": 16856,
           "line": 358,
           "page": "docs/reference/api/future/finite-elements.library/totriangle3d.md"
         },
         {
           "name": "ToTriangle2D",
           "kind": "function",
-          "start": 16860,
-          "end": 17089,
+          "start": 16856,
+          "end": 17085,
           "line": 362,
           "page": "docs/reference/api/future/finite-elements.library/totriangle2d.md"
         },
         {
           "name": "ShapeGradients",
           "kind": "function",
-          "start": 17089,
-          "end": 18254,
+          "start": 17085,
+          "end": 18250,
           "line": 366,
           "page": "docs/reference/api/future/finite-elements.library/shapegradients.md"
         },
         {
           "name": "ShapeGradients",
           "kind": "function",
-          "start": 18598,
-          "end": 19781,
+          "start": 18594,
+          "end": 19777,
           "line": 394,
           "page": "docs/reference/api/future/finite-elements.library/shapegradients.md"
         },
         {
           "name": "StiffnessEntries",
           "kind": "function",
-          "start": 18254,
-          "end": 18598,
+          "start": 18250,
+          "end": 18594,
           "line": 388,
           "page": "docs/reference/api/future/finite-elements.library/stiffnessentries.md"
         },
         {
           "name": "StiffnessEntries",
           "kind": "function",
-          "start": 19781,
-          "end": 20193,
+          "start": 19777,
+          "end": 20189,
           "line": 419,
           "page": "docs/reference/api/future/finite-elements.library/stiffnessentries.md"
         },
         {
           "name": "DofCount",
           "kind": "function",
-          "start": 20193,
-          "end": 20678,
+          "start": 20189,
+          "end": 20674,
           "line": 426,
           "page": "docs/reference/api/future/finite-elements.library/dofcount.md"
         },
         {
           "name": "DofCount",
           "kind": "function",
-          "start": 24336,
-          "end": 24657,
+          "start": 24332,
+          "end": 24653,
           "line": 511,
           "page": "docs/reference/api/future/finite-elements.library/dofcount.md"
         },
         {
           "name": "StiffnessMatrix",
           "kind": "function",
-          "start": 20678,
-          "end": 21176,
+          "start": 20674,
+          "end": 21172,
           "line": 438,
           "page": "docs/reference/api/future/finite-elements.library/stiffnessmatrix.md"
         },
         {
           "name": "StiffnessMatrix",
           "kind": "function",
-          "start": 24833,
-          "end": 25178,
+          "start": 24829,
+          "end": 25174,
           "line": 525,
           "page": "docs/reference/api/future/finite-elements.library/stiffnessmatrix.md"
         },
         {
           "name": "LoadContributions",
           "kind": "function",
-          "start": 21176,
-          "end": 21531,
+          "start": 21172,
+          "end": 21527,
           "line": 449,
           "page": "docs/reference/api/future/finite-elements.library/loadcontributions.md"
         },
         {
           "name": "LoadContributions",
           "kind": "function",
-          "start": 22242,
-          "end": 22798,
+          "start": 22238,
+          "end": 22794,
           "line": 471,
           "page": "docs/reference/api/future/finite-elements.library/loadcontributions.md"
         },
         {
           "name": "LoadContributions",
           "kind": "function",
-          "start": 22798,
-          "end": 23370,
+          "start": 22794,
+          "end": 23366,
           "line": 482,
           "page": "docs/reference/api/future/finite-elements.library/loadcontributions.md"
         },
         {
           "name": "LoadContributions",
           "kind": "function",
-          "start": 25178,
-          "end": 25467,
+          "start": 25174,
+          "end": 25463,
           "line": 534,
           "page": "docs/reference/api/future/finite-elements.library/loadcontributions.md"
         },
         {
           "name": "LoadContributions",
           "kind": "function",
-          "start": 26021,
-          "end": 26418,
+          "start": 26017,
+          "end": 26414,
           "line": 553,
           "page": "docs/reference/api/future/finite-elements.library/loadcontributions.md"
         },
         {
           "name": "LoadContributions",
           "kind": "function",
-          "start": 44082,
-          "end": 44905,
+          "start": 44078,
+          "end": 44901,
           "line": 909,
           "page": "docs/reference/api/future/finite-elements.library/loadcontributions.md"
         },
         {
           "name": "GravityContributions",
           "kind": "function",
-          "start": 21531,
-          "end": 22242,
+          "start": 21527,
+          "end": 22238,
           "line": 457,
           "page": "docs/reference/api/future/finite-elements.library/gravitycontributions.md"
         },
         {
           "name": "GravityContributions",
           "kind": "function",
-          "start": 25467,
-          "end": 26021,
+          "start": 25463,
+          "end": 26017,
           "line": 541,
           "page": "docs/reference/api/future/finite-elements.library/gravitycontributions.md"
         },
         {
           "name": "LoadVector",
           "kind": "function",
-          "start": 23370,
-          "end": 23547,
+          "start": 23366,
+          "end": 23543,
           "line": 492,
           "page": "docs/reference/api/future/finite-elements.library/loadvector.md"
         },
         {
           "name": "LoadVector",
           "kind": "function",
-          "start": 26418,
-          "end": 26595,
+          "start": 26414,
+          "end": 26591,
           "line": 560,
           "page": "docs/reference/api/future/finite-elements.library/loadvector.md"
         },
         {
           "name": "SolveElastic",
           "kind": "function",
-          "start": 23547,
-          "end": 24336,
+          "start": 23543,
+          "end": 24332,
           "line": 496,
           "page": "docs/reference/api/future/finite-elements.library/solveelastic.md"
         },
         {
           "name": "SolveElastic",
           "kind": "function",
-          "start": 26595,
-          "end": 27090,
+          "start": 26591,
+          "end": 27086,
           "line": 564,
           "page": "docs/reference/api/future/finite-elements.library/solveelastic.md"
         },
         {
           "name": "Moduli",
           "kind": "function",
-          "start": 24657,
-          "end": 24833,
+          "start": 24653,
+          "end": 24829,
           "line": 521,
           "page": "docs/reference/api/future/finite-elements.library/moduli.md"
         },
         {
           "name": "DisplacementGradient",
           "kind": "function",
-          "start": 27090,
-          "end": 27925,
+          "start": 27086,
+          "end": 27921,
           "line": 575,
           "page": "docs/reference/api/future/finite-elements.library/displacementgradient.md"
         },
         {
           "name": "ElementStrain",
           "kind": "function",
-          "start": 27925,
-          "end": 29103,
+          "start": 27921,
+          "end": 29099,
           "line": 592,
           "page": "docs/reference/api/future/finite-elements.library/elementstrain.md"
         },
         {
           "name": "ElementStrain",
           "kind": "function",
-          "start": 30517,
-          "end": 31318,
+          "start": 30513,
+          "end": 31314,
           "line": 642,
           "page": "docs/reference/api/future/finite-elements.library/elementstrain.md"
         },
         {
           "name": "ToStressState",
           "kind": "function",
-          "start": 29103,
-          "end": 29830,
+          "start": 29099,
+          "end": 29826,
           "line": 614,
           "page": "docs/reference/api/future/finite-elements.library/tostressstate.md"
         },
         {
           "name": "ToStressState",
           "kind": "function",
-          "start": 31318,
-          "end": 31849,
+          "start": 31314,
+          "end": 31845,
           "line": 659,
           "page": "docs/reference/api/future/finite-elements.library/tostressstate.md"
         },
         {
           "name": "VonMisesStress",
           "kind": "function",
-          "start": 29830,
-          "end": 30517,
+          "start": 29826,
+          "end": 30513,
           "line": 629,
           "page": "docs/reference/api/future/finite-elements.library/vonmisesstress.md"
         },
         {
           "name": "OutOfPlaneStress",
           "kind": "function",
-          "start": 31849,
-          "end": 32631,
+          "start": 31845,
+          "end": 32627,
           "line": 670,
           "page": "docs/reference/api/future/finite-elements.library/outofplanestress.md"
         },
         {
           "name": "ToStressState3D",
           "kind": "function",
-          "start": 32631,
-          "end": 33163,
+          "start": 32627,
+          "end": 33159,
           "line": 685,
           "page": "docs/reference/api/future/finite-elements.library/tostressstate3d.md"
         },
         {
           "name": "ElementStress",
           "kind": "function",
-          "start": 33163,
-          "end": 33596,
+          "start": 33159,
+          "end": 33592,
           "line": 695,
           "page": "docs/reference/api/future/finite-elements.library/elementstress.md"
         },
         {
           "name": "VonMisesStresses",
           "kind": "function",
-          "start": 33596,
-          "end": 34161,
+          "start": 33592,
+          "end": 34157,
           "line": 705,
           "page": "docs/reference/api/future/finite-elements.library/vonmisesstresses.md"
         },
         {
           "name": "VonMisesStresses",
           "kind": "function",
-          "start": 34161,
-          "end": 34447,
+          "start": 34157,
+          "end": 34443,
           "line": 720,
           "page": "docs/reference/api/future/finite-elements.library/vonmisesstresses.md"
         },
         {
           "name": "DisplacementMagnitudes",
           "kind": "function",
-          "start": 34447,
-          "end": 34656,
+          "start": 34443,
+          "end": 34652,
           "line": 725,
           "page": "docs/reference/api/future/finite-elements.library/displacementmagnitudes.md"
         },
         {
           "name": "DisplacementMagnitudes",
           "kind": "function",
-          "start": 34656,
-          "end": 34865,
+          "start": 34652,
+          "end": 34861,
           "line": 729,
           "page": "docs/reference/api/future/finite-elements.library/displacementmagnitudes.md"
         },
         {
           "name": "DeformedMesh",
           "kind": "function",
-          "start": 34865,
-          "end": 35384,
+          "start": 34861,
+          "end": 35380,
           "line": 733,
           "page": "docs/reference/api/future/finite-elements.library/deformedmesh.md"
         },
         {
           "name": "DeformedMesh",
           "kind": "function",
-          "start": 35384,
-          "end": 35725,
+          "start": 35380,
+          "end": 35721,
           "line": 743,
           "page": "docs/reference/api/future/finite-elements.library/deformedmesh.md"
         },
         {
           "name": "BendingStiffness",
           "kind": "function",
-          "start": 35725,
-          "end": 37525,
+          "start": 35721,
+          "end": 37521,
           "line": 751,
           "page": "docs/reference/api/future/finite-elements.library/bendingstiffness.md"
         },
         {
           "name": "BeamNodePositions",
           "kind": "function",
-          "start": 37525,
-          "end": 37864,
+          "start": 37521,
+          "end": 37860,
           "line": 783,
           "page": "docs/reference/api/future/finite-elements.library/beamnodepositions.md"
         },
         {
           "name": "BeamNearestNode",
           "kind": "function",
-          "start": 37864,
-          "end": 38133,
+          "start": 37860,
+          "end": 38129,
           "line": 789,
           "page": "docs/reference/api/future/finite-elements.library/beamnearestnode.md"
         },
         {
           "name": "BeamElementStiffness",
           "kind": "function",
-          "start": 38133,
-          "end": 38801,
+          "start": 38129,
+          "end": 38797,
           "line": 794,
           "page": "docs/reference/api/future/finite-elements.library/beamelementstiffness.md"
         },
         {
           "name": "BeamStiffnessEntries",
           "kind": "function",
-          "start": 38801,
-          "end": 39422,
+          "start": 38797,
+          "end": 39418,
           "line": 807,
           "page": "docs/reference/api/future/finite-elements.library/beamstiffnessentries.md"
         },
         {
           "name": "RestrainedDofCount",
           "kind": "function",
-          "start": 39422,
-          "end": 39949,
+          "start": 39418,
+          "end": 39945,
           "line": 818,
           "page": "docs/reference/api/future/finite-elements.library/restraineddofcount.md"
         },
         {
           "name": "BeamSupportConstraints",
           "kind": "function",
-          "start": 39949,
-          "end": 40434,
+          "start": 39945,
+          "end": 40430,
           "line": 832,
           "page": "docs/reference/api/future/finite-elements.library/beamsupportconstraints.md"
         },
         {
           "name": "BeamConstraints",
           "kind": "function",
-          "start": 40434,
-          "end": 40664,
+          "start": 40430,
+          "end": 40660,
           "line": 842,
           "page": "docs/reference/api/future/finite-elements.library/beamconstraints.md"
         },
         {
           "name": "HermiteNearDeflectionIntegral",
           "kind": "function",
-          "start": 40664,
-          "end": 41149,
+          "start": 40660,
+          "end": 41145,
           "line": 846,
           "page": "docs/reference/api/future/finite-elements.library/hermiteneardeflectionintegral.md"
         },
         {
           "name": "HermiteNearRotationIntegral",
           "kind": "function",
-          "start": 41149,
-          "end": 41384,
+          "start": 41145,
+          "end": 41380,
           "line": 854,
           "page": "docs/reference/api/future/finite-elements.library/hermitenearrotationintegral.md"
         },
         {
           "name": "HermiteFarDeflectionIntegral",
           "kind": "function",
-          "start": 41384,
-          "end": 41556,
+          "start": 41380,
+          "end": 41552,
           "line": 859,
           "page": "docs/reference/api/future/finite-elements.library/hermitefardeflectionintegral.md"
         },
         {
           "name": "HermiteFarRotationIntegral",
           "kind": "function",
-          "start": 41556,
-          "end": 41772,
+          "start": 41552,
+          "end": 41768,
           "line": 863,
           "page": "docs/reference/api/future/finite-elements.library/hermitefarrotationintegral.md"
         },
         {
           "name": "BeamDistributedElementLoads",
           "kind": "function",
-          "start": 41772,
-          "end": 42812,
+          "start": 41768,
+          "end": 42808,
           "line": 868,
           "page": "docs/reference/api/future/finite-elements.library/beamdistributedelementloads.md"
         },
         {
           "name": "BeamDistributedElementContributions",
           "kind": "function",
-          "start": 42812,
-          "end": 43622,
+          "start": 42808,
+          "end": 43618,
           "line": 885,
           "page": "docs/reference/api/future/finite-elements.library/beamdistributedelementcontributions.md"
         },
         {
           "name": "BeamDistributedContributions",
           "kind": "function",
-          "start": 43622,
-          "end": 44082,
+          "start": 43618,
+          "end": 44078,
           "line": 899,
           "page": "docs/reference/api/future/finite-elements.library/beamdistributedcontributions.md"
         },
         {
           "name": "BeamLoadVector",
           "kind": "function",
-          "start": 44905,
-          "end": 45147,
+          "start": 44901,
+          "end": 45143,
           "line": 924,
           "page": "docs/reference/api/future/finite-elements.library/beamloadvector.md"
         },
         {
           "name": "SolveBeam",
           "kind": "function",
-          "start": 45147,
-          "end": 46037,
+          "start": 45143,
+          "end": 46033,
           "line": 929,
           "page": "docs/reference/api/future/finite-elements.library/solvebeam.md"
         },
         {
           "name": "MaximumDeflection",
           "kind": "function",
-          "start": 46037,
-          "end": 46333,
+          "start": 46033,
+          "end": 46329,
           "line": 946,
           "page": "docs/reference/api/future/finite-elements.library/maximumdeflection.md"
         }
@@ -44467,7 +44499,7 @@
     },
     {
       "source": "stdlib/future/geo-spatial.library.plato",
-      "sha256": "f7525a26204fcd41af91dbffe07f569f7a84fcb3a9fd60b789764d9147f8d916",
+      "sha256": "b3339eb25427c34e8ccb96559abe19b55a6bf9ff5f1c70557e3c89c2fb6a3d4e",
       "tier": "future",
       "page": "docs/reference/api/future/geo-spatial.library.md",
       "entries": [
@@ -44506,8 +44538,8 @@
         {
           "name": "ContainsCoordinate",
           "kind": "function",
-          "start": 4923,
-          "end": 5220,
+          "start": 4915,
+          "end": 5212,
           "line": 105,
           "page": "docs/reference/api/future/geo-spatial.library/containscoordinate.md"
         },
@@ -44531,15 +44563,15 @@
           "name": "GreatCircleDistance",
           "kind": "function",
           "start": 3801,
-          "end": 4598,
+          "end": 4594,
           "line": 85,
           "page": "docs/reference/api/future/geo-spatial.library/greatcircledistance.md"
         },
         {
           "name": "MeanEarthRadius",
           "kind": "function",
-          "start": 4598,
-          "end": 4923,
+          "start": 4594,
+          "end": 4915,
           "line": 99,
           "page": "docs/reference/api/future/geo-spatial.library/meanearthradius.md"
         }
@@ -46051,7 +46083,7 @@
     },
     {
       "source": "stdlib/future/rigid-dynamics.library.plato",
-      "sha256": "84b0b787d386919266d38444ee5390d94864255befa27838e4a3ff666279de74",
+      "sha256": "b3afee3d113e36fd7fb4d33da2397f150a42d27d67be4ce0021fe83d87122a74",
       "tier": "future",
       "page": "docs/reference/api/future/rigid-dynamics.library.md",
       "entries": [
@@ -46570,8 +46602,8 @@
         {
           "name": "Step",
           "kind": "function",
-          "start": 51519,
-          "end": 53144,
+          "start": 51507,
+          "end": 53132,
           "line": 1002,
           "page": "docs/reference/api/future/rigid-dynamics.library/step.md"
         },
@@ -46619,55 +46651,55 @@
           "name": "Rubber",
           "kind": "function",
           "start": 48309,
-          "end": 48524,
+          "end": 48520,
           "line": 936,
           "page": "docs/reference/api/future/rigid-dynamics.library/rubber.md"
         },
         {
           "name": "Wood",
           "kind": "function",
-          "start": 48524,
-          "end": 48764,
+          "start": 48520,
+          "end": 48756,
           "line": 941,
           "page": "docs/reference/api/future/rigid-dynamics.library/wood.md"
         },
         {
           "name": "Ice",
           "kind": "function",
-          "start": 48764,
-          "end": 48969,
+          "start": 48756,
+          "end": 48957,
           "line": 946,
           "page": "docs/reference/api/future/rigid-dynamics.library/ice.md"
         },
         {
           "name": "ReplacedAt",
           "kind": "function",
-          "start": 48969,
-          "end": 49657,
+          "start": 48957,
+          "end": 49645,
           "line": 951,
           "page": "docs/reference/api/future/rigid-dynamics.library/replacedat.md"
         },
         {
           "name": "MomentOfInertiaOf",
           "kind": "function",
-          "start": 49657,
-          "end": 50355,
+          "start": 49645,
+          "end": 50343,
           "line": 965,
           "page": "docs/reference/api/future/rigid-dynamics.library/momentofinertiaof.md"
         },
         {
           "name": "MomentOfInertiaOf",
           "kind": "function",
-          "start": 50355,
-          "end": 50662,
+          "start": 50343,
+          "end": 50650,
           "line": 979,
           "page": "docs/reference/api/future/rigid-dynamics.library/momentofinertiaof.md"
         },
         {
           "name": "MomentOfInertiaOf",
           "kind": "function",
-          "start": 50662,
-          "end": 51519,
+          "start": 50650,
+          "end": 51507,
           "line": 985,
           "page": "docs/reference/api/future/rigid-dynamics.library/momentofinertiaof.md"
         }

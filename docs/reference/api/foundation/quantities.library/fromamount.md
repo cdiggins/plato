@@ -89,7 +89,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 131](../../../../../stdlib/foundation/quantities.library.plato#L131).
 
 ```plato
-    FromAmount(_: SolidAngle, x: Number): SolidAngle => new SolidAngle(x);
+    FromAmount(_: SolidAngle, x: Number): SolidAngle => SolidAngle(x);
 ```
 
 ### Line 135
@@ -97,7 +97,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 135](../../../../../stdlib/foundation/quantities.library.plato#L135).
 
 ```plato
-    FromAmount(_: Length, x: Number): Length => new Length(x);
+    FromAmount(_: Length, x: Number): Length => Length(x);
 ```
 
 ### Line 139
@@ -105,7 +105,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 139](../../../../../stdlib/foundation/quantities.library.plato#L139).
 
 ```plato
-    FromAmount(_: Area, x: Number): Area => new Area(x);
+    FromAmount(_: Area, x: Number): Area => Area(x);
 ```
 
 ### Line 143
@@ -113,7 +113,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 143](../../../../../stdlib/foundation/quantities.library.plato#L143).
 
 ```plato
-    FromAmount(_: Volume, x: Number): Volume => new Volume(x);
+    FromAmount(_: Volume, x: Number): Volume => Volume(x);
 ```
 
 ### Line 147
@@ -121,7 +121,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 147](../../../../../stdlib/foundation/quantities.library.plato#L147).
 
 ```plato
-    FromAmount(_: Speed, x: Number): Speed => new Speed(x);
+    FromAmount(_: Speed, x: Number): Speed => Speed(x);
 ```
 
 ### Line 151
@@ -129,7 +129,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 151](../../../../../stdlib/foundation/quantities.library.plato#L151).
 
 ```plato
-    FromAmount(_: Acceleration, x: Number): Acceleration => new Acceleration(x);
+    FromAmount(_: Acceleration, x: Number): Acceleration => Acceleration(x);
 ```
 
 ### Line 155
@@ -137,7 +137,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 155](../../../../../stdlib/foundation/quantities.library.plato#L155).
 
 ```plato
-    FromAmount(_: Jerk, x: Number): Jerk => new Jerk(x);
+    FromAmount(_: Jerk, x: Number): Jerk => Jerk(x);
 ```
 
 ### Line 159
@@ -145,7 +145,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 159](../../../../../stdlib/foundation/quantities.library.plato#L159).
 
 ```plato
-    FromAmount(_: AngularVelocity, x: Number): AngularVelocity => new AngularVelocity(x);
+    FromAmount(_: AngularVelocity, x: Number): AngularVelocity => AngularVelocity(x);
 ```
 
 ### Line 163
@@ -153,7 +153,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 163](../../../../../stdlib/foundation/quantities.library.plato#L163).
 
 ```plato
-    FromAmount(_: AngularAcceleration, x: Number): AngularAcceleration => new AngularAcceleration(x);
+    FromAmount(_: AngularAcceleration, x: Number): AngularAcceleration => AngularAcceleration(x);
 ```
 
 ### Line 167
@@ -161,7 +161,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 167](../../../../../stdlib/foundation/quantities.library.plato#L167).
 
 ```plato
-    FromAmount(_: WaveNumber, x: Number): WaveNumber => new WaveNumber(x);
+    FromAmount(_: WaveNumber, x: Number): WaveNumber => WaveNumber(x);
 ```
 
 ### Line 171
@@ -169,7 +169,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 171](../../../../../stdlib/foundation/quantities.library.plato#L171).
 
 ```plato
-    FromAmount(_: Curvature, x: Number): Curvature => new Curvature(x);
+    FromAmount(_: Curvature, x: Number): Curvature => Curvature(x);
 ```
 
 ### Line 178
@@ -177,7 +177,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 178](../../../../../stdlib/foundation/quantities.library.plato#L178).
 
 ```plato
-    FromAmount(_: Mass, x: Number): Mass => new Mass(x);
+    FromAmount(_: Mass, x: Number): Mass => Mass(x);
 ```
 
 ### Line 182
@@ -185,7 +185,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 182](../../../../../stdlib/foundation/quantities.library.plato#L182).
 
 ```plato
-    FromAmount(_: Density, x: Number): Density => new Density(x);
+    FromAmount(_: Density, x: Number): Density => Density(x);
 ```
 
 ### Line 186
@@ -193,7 +193,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 186](../../../../../stdlib/foundation/quantities.library.plato#L186).
 
 ```plato
-    FromAmount(_: ArealDensity, x: Number): ArealDensity => new ArealDensity(x);
+    FromAmount(_: ArealDensity, x: Number): ArealDensity => ArealDensity(x);
 ```
 
 ### Line 190
@@ -201,7 +201,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 190](../../../../../stdlib/foundation/quantities.library.plato#L190).
 
 ```plato
-    FromAmount(_: LinearDensity, x: Number): LinearDensity => new LinearDensity(x);
+    FromAmount(_: LinearDensity, x: Number): LinearDensity => LinearDensity(x);
 ```
 
 ### Line 194
@@ -209,7 +209,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 194](../../../../../stdlib/foundation/quantities.library.plato#L194).
 
 ```plato
-    FromAmount(_: Force, x: Number): Force => new Force(x);
+    FromAmount(_: Force, x: Number): Force => Force(x);
 ```
 
 ### Line 198
@@ -217,7 +217,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 198](../../../../../stdlib/foundation/quantities.library.plato#L198).
 
 ```plato
-    FromAmount(_: Torque, x: Number): Torque => new Torque(x);
+    FromAmount(_: Torque, x: Number): Torque => Torque(x);
 ```
 
 ### Line 202
@@ -225,7 +225,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 202](../../../../../stdlib/foundation/quantities.library.plato#L202).
 
 ```plato
-    FromAmount(_: Impulse, x: Number): Impulse => new Impulse(x);
+    FromAmount(_: Impulse, x: Number): Impulse => Impulse(x);
 ```
 
 ### Line 206
@@ -233,7 +233,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 206](../../../../../stdlib/foundation/quantities.library.plato#L206).
 
 ```plato
-    FromAmount(_: Momentum, x: Number): Momentum => new Momentum(x);
+    FromAmount(_: Momentum, x: Number): Momentum => Momentum(x);
 ```
 
 ### Line 210
@@ -241,7 +241,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 210](../../../../../stdlib/foundation/quantities.library.plato#L210).
 
 ```plato
-    FromAmount(_: AngularMomentum, x: Number): AngularMomentum => new AngularMomentum(x);
+    FromAmount(_: AngularMomentum, x: Number): AngularMomentum => AngularMomentum(x);
 ```
 
 ### Line 214
@@ -249,7 +249,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 214](../../../../../stdlib/foundation/quantities.library.plato#L214).
 
 ```plato
-    FromAmount(_: MomentOfInertia, x: Number): MomentOfInertia => new MomentOfInertia(x);
+    FromAmount(_: MomentOfInertia, x: Number): MomentOfInertia => MomentOfInertia(x);
 ```
 
 ### Line 218
@@ -257,7 +257,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 218](../../../../../stdlib/foundation/quantities.library.plato#L218).
 
 ```plato
-    FromAmount(_: Energy, x: Number): Energy => new Energy(x);
+    FromAmount(_: Energy, x: Number): Energy => Energy(x);
 ```
 
 ### Line 222
@@ -265,7 +265,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 222](../../../../../stdlib/foundation/quantities.library.plato#L222).
 
 ```plato
-    FromAmount(_: Power, x: Number): Power => new Power(x);
+    FromAmount(_: Power, x: Number): Power => Power(x);
 ```
 
 ### Line 226
@@ -273,7 +273,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 226](../../../../../stdlib/foundation/quantities.library.plato#L226).
 
 ```plato
-    FromAmount(_: Pressure, x: Number): Pressure => new Pressure(x);
+    FromAmount(_: Pressure, x: Number): Pressure => Pressure(x);
 ```
 
 ### Line 230
@@ -281,7 +281,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 230](../../../../../stdlib/foundation/quantities.library.plato#L230).
 
 ```plato
-    FromAmount(_: Stiffness, x: Number): Stiffness => new Stiffness(x);
+    FromAmount(_: Stiffness, x: Number): Stiffness => Stiffness(x);
 ```
 
 ### Line 234
@@ -289,7 +289,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 234](../../../../../stdlib/foundation/quantities.library.plato#L234).
 
 ```plato
-    FromAmount(_: DampingCoefficient, x: Number): DampingCoefficient => new DampingCoefficient(x);
+    FromAmount(_: DampingCoefficient, x: Number): DampingCoefficient => DampingCoefficient(x);
 ```
 
 ### Line 238
@@ -297,7 +297,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 238](../../../../../stdlib/foundation/quantities.library.plato#L238).
 
 ```plato
-    FromAmount(_: DynamicViscosity, x: Number): DynamicViscosity => new DynamicViscosity(x);
+    FromAmount(_: DynamicViscosity, x: Number): DynamicViscosity => DynamicViscosity(x);
 ```
 
 ### Line 242
@@ -305,7 +305,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 242](../../../../../stdlib/foundation/quantities.library.plato#L242).
 
 ```plato
-    FromAmount(_: KinematicViscosity, x: Number): KinematicViscosity => new KinematicViscosity(x);
+    FromAmount(_: KinematicViscosity, x: Number): KinematicViscosity => KinematicViscosity(x);
 ```
 
 ### Line 246
@@ -313,7 +313,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 246](../../../../../stdlib/foundation/quantities.library.plato#L246).
 
 ```plato
-    FromAmount(_: MassFlowRate, x: Number): MassFlowRate => new MassFlowRate(x);
+    FromAmount(_: MassFlowRate, x: Number): MassFlowRate => MassFlowRate(x);
 ```
 
 ### Line 250
@@ -321,7 +321,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 250](../../../../../stdlib/foundation/quantities.library.plato#L250).
 
 ```plato
-    FromAmount(_: VolumetricFlowRate, x: Number): VolumetricFlowRate => new VolumetricFlowRate(x);
+    FromAmount(_: VolumetricFlowRate, x: Number): VolumetricFlowRate => VolumetricFlowRate(x);
 ```
 
 ### Line 254
@@ -329,7 +329,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 254](../../../../../stdlib/foundation/quantities.library.plato#L254).
 
 ```plato
-    FromAmount(_: Strain, x: Number): Strain => new Strain(x);
+    FromAmount(_: Strain, x: Number): Strain => Strain(x);
 ```
 
 ### Line 261
@@ -337,7 +337,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 261](../../../../../stdlib/foundation/quantities.library.plato#L261).
 
 ```plato
-    FromAmount(_: Temperature, x: Number): Temperature => new Temperature(x);
+    FromAmount(_: Temperature, x: Number): Temperature => Temperature(x);
 ```
 
 ### Line 265
@@ -345,7 +345,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 265](../../../../../stdlib/foundation/quantities.library.plato#L265).
 
 ```plato
-    FromAmount(_: TemperatureDelta, x: Number): TemperatureDelta => new TemperatureDelta(x);
+    FromAmount(_: TemperatureDelta, x: Number): TemperatureDelta => TemperatureDelta(x);
 ```
 
 ### Line 269
@@ -353,7 +353,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 269](../../../../../stdlib/foundation/quantities.library.plato#L269).
 
 ```plato
-    FromAmount(_: HeatCapacity, x: Number): HeatCapacity => new HeatCapacity(x);
+    FromAmount(_: HeatCapacity, x: Number): HeatCapacity => HeatCapacity(x);
 ```
 
 ### Line 273
@@ -361,7 +361,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 273](../../../../../stdlib/foundation/quantities.library.plato#L273).
 
 ```plato
-    FromAmount(_: ThermalConductivity, x: Number): ThermalConductivity => new ThermalConductivity(x);
+    FromAmount(_: ThermalConductivity, x: Number): ThermalConductivity => ThermalConductivity(x);
 ```
 
 ### Line 277
@@ -369,7 +369,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 277](../../../../../stdlib/foundation/quantities.library.plato#L277).
 
 ```plato
-    FromAmount(_: Frequency, x: Number): Frequency => new Frequency(x);
+    FromAmount(_: Frequency, x: Number): Frequency => Frequency(x);
 ```
 
 ### Line 281
@@ -377,7 +377,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 281](../../../../../stdlib/foundation/quantities.library.plato#L281).
 
 ```plato
-    FromAmount(_: ElectricCurrent, x: Number): ElectricCurrent => new ElectricCurrent(x);
+    FromAmount(_: ElectricCurrent, x: Number): ElectricCurrent => ElectricCurrent(x);
 ```
 
 ### Line 285
@@ -385,7 +385,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 285](../../../../../stdlib/foundation/quantities.library.plato#L285).
 
 ```plato
-    FromAmount(_: ElectricCharge, x: Number): ElectricCharge => new ElectricCharge(x);
+    FromAmount(_: ElectricCharge, x: Number): ElectricCharge => ElectricCharge(x);
 ```
 
 ### Line 289
@@ -393,7 +393,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 289](../../../../../stdlib/foundation/quantities.library.plato#L289).
 
 ```plato
-    FromAmount(_: Voltage, x: Number): Voltage => new Voltage(x);
+    FromAmount(_: Voltage, x: Number): Voltage => Voltage(x);
 ```
 
 ### Line 293
@@ -401,7 +401,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 293](../../../../../stdlib/foundation/quantities.library.plato#L293).
 
 ```plato
-    FromAmount(_: Resistance, x: Number): Resistance => new Resistance(x);
+    FromAmount(_: Resistance, x: Number): Resistance => Resistance(x);
 ```
 
 ### Line 297
@@ -409,7 +409,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 297](../../../../../stdlib/foundation/quantities.library.plato#L297).
 
 ```plato
-    FromAmount(_: Capacitance, x: Number): Capacitance => new Capacitance(x);
+    FromAmount(_: Capacitance, x: Number): Capacitance => Capacitance(x);
 ```
 
 ### Line 301
@@ -417,7 +417,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 301](../../../../../stdlib/foundation/quantities.library.plato#L301).
 
 ```plato
-    FromAmount(_: Inductance, x: Number): Inductance => new Inductance(x);
+    FromAmount(_: Inductance, x: Number): Inductance => Inductance(x);
 ```
 
 ### Line 305
@@ -425,7 +425,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 305](../../../../../stdlib/foundation/quantities.library.plato#L305).
 
 ```plato
-    FromAmount(_: AmountOfSubstance, x: Number): AmountOfSubstance => new AmountOfSubstance(x);
+    FromAmount(_: AmountOfSubstance, x: Number): AmountOfSubstance => AmountOfSubstance(x);
 ```
 
 ### Line 309
@@ -433,7 +433,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 309](../../../../../stdlib/foundation/quantities.library.plato#L309).
 
 ```plato
-    FromAmount(_: LuminousIntensity, x: Number): LuminousIntensity => new LuminousIntensity(x);
+    FromAmount(_: LuminousIntensity, x: Number): LuminousIntensity => LuminousIntensity(x);
 ```
 
 ### Line 313
@@ -441,7 +441,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 313](../../../../../stdlib/foundation/quantities.library.plato#L313).
 
 ```plato
-    FromAmount(_: LuminousFlux, x: Number): LuminousFlux => new LuminousFlux(x);
+    FromAmount(_: LuminousFlux, x: Number): LuminousFlux => LuminousFlux(x);
 ```
 
 ### Line 317
@@ -449,7 +449,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 317](../../../../../stdlib/foundation/quantities.library.plato#L317).
 
 ```plato
-    FromAmount(_: Illuminance, x: Number): Illuminance => new Illuminance(x);
+    FromAmount(_: Illuminance, x: Number): Illuminance => Illuminance(x);
 ```
 
 ### Line 321
@@ -457,7 +457,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 321](../../../../../stdlib/foundation/quantities.library.plato#L321).
 
 ```plato
-    FromAmount(_: Luminance, x: Number): Luminance => new Luminance(x);
+    FromAmount(_: Luminance, x: Number): Luminance => Luminance(x);
 ```
 
 ### Line 325
@@ -465,7 +465,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 325](../../../../../stdlib/foundation/quantities.library.plato#L325).
 
 ```plato
-    FromAmount(_: Irradiance, x: Number): Irradiance => new Irradiance(x);
+    FromAmount(_: Irradiance, x: Number): Irradiance => Irradiance(x);
 ```
 
 ### Line 337
@@ -473,7 +473,7 @@ Copied from source, comments included. A comment records intent. The body is the
 **Source:** [stdlib/foundation/quantities.library.plato, line 337](../../../../../stdlib/foundation/quantities.library.plato#L337).
 
 ```plato
-    FromAmount(_: Duration, x: Number): Duration => new Duration(x);
+    FromAmount(_: Duration, x: Number): Duration => Duration(x);
 }
 ```
 

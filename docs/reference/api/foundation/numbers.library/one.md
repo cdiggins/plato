@@ -46,9 +46,9 @@ Law_SuperEllipseUnitCirclePerimeter(t: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 71
+### Line 105
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 71](../../../../../stdlib/foundation/numbers.library.plato#L71).
+**Source:** [stdlib/foundation/numbers.library.plato, line 105](../../../../../stdlib/foundation/numbers.library.plato#L105).
 
 ```plato
 
@@ -57,39 +57,39 @@ Copied from source, comments included. A comment records intent. The body is the
         => (1.0, 0.0);
 ```
 
-### Line 151
+### Line 185
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 151](../../../../../stdlib/foundation/numbers.library.plato#L151).
+**Source:** [stdlib/foundation/numbers.library.plato, line 185](../../../../../stdlib/foundation/numbers.library.plato#L185).
 
 ```plato
 
     One(_: Proportion): Proportion
-        => new Proportion(1.0);
+        => Proportion(1.0);
 ```
 
-### Line 190
+### Line 224
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 190](../../../../../stdlib/foundation/numbers.library.plato#L190).
+**Source:** [stdlib/foundation/numbers.library.plato, line 224](../../../../../stdlib/foundation/numbers.library.plato#L224).
 
 ```plato
 
     One(_: Percent): Percent
-        => new Percent(100.0);
+        => Percent(100.0);
 ```
 
-### Line 229
+### Line 263
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 229](../../../../../stdlib/foundation/numbers.library.plato#L229).
+**Source:** [stdlib/foundation/numbers.library.plato, line 263](../../../../../stdlib/foundation/numbers.library.plato#L263).
 
 ```plato
 
     One(_: Probability): Probability
-        => new Probability(1.0);
+        => Probability(1.0);
 ```
 
-### Line 331
+### Line 365
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 331](../../../../../stdlib/foundation/numbers.library.plato#L331).
+**Source:** [stdlib/foundation/numbers.library.plato, line 365](../../../../../stdlib/foundation/numbers.library.plato#L365).
 
 ```plato
 

@@ -90,7 +90,7 @@ library DecimalFormatting
 
         var start = x < 0 ? 1 : 0;
         var i = start + digits;
-        var chars = new Buffer<Character>(i);
+        var chars = Buffer<Character>(i);
         if (x < 0)
             chars = chars.Set(0, 45.ToCharacter);
         var remaining = x;

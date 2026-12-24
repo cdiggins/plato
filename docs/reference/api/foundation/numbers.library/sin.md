@@ -49,9 +49,9 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 386
+### Line 420
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 386](../../../../../stdlib/foundation/numbers.library.plato#L386).
+**Source:** [stdlib/foundation/numbers.library.plato, line 420](../../../../../stdlib/foundation/numbers.library.plato#L420).
 
 ```plato
 

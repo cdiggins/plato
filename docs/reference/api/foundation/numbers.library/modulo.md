@@ -34,9 +34,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 58
+### Line 92
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 58](../../../../../stdlib/foundation/numbers.library.plato#L58).
+**Source:** [stdlib/foundation/numbers.library.plato, line 92](../../../../../stdlib/foundation/numbers.library.plato#L92).
 
 ```plato
 
@@ -45,39 +45,39 @@ Copied from source, comments included. A comment records intent. The body is the
         => (z.Real.Modulo(scalar), z.Imaginary.Modulo(scalar));
 ```
 
-### Line 142
+### Line 176
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 142](../../../../../stdlib/foundation/numbers.library.plato#L142).
+**Source:** [stdlib/foundation/numbers.library.plato, line 176](../../../../../stdlib/foundation/numbers.library.plato#L176).
 
 ```plato
 
     Modulo(x: Proportion, scalar: Number): Proportion
-        => new Proportion(x.Value.Modulo(scalar));
+        => Proportion(x.Value.Modulo(scalar));
 ```
 
-### Line 181
+### Line 215
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 181](../../../../../stdlib/foundation/numbers.library.plato#L181).
+**Source:** [stdlib/foundation/numbers.library.plato, line 215](../../../../../stdlib/foundation/numbers.library.plato#L215).
 
 ```plato
 
     Modulo(x: Percent, scalar: Number): Percent
-        => new Percent(x.Value.Modulo(scalar));
+        => Percent(x.Value.Modulo(scalar));
 ```
 
-### Line 220
+### Line 254
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 220](../../../../../stdlib/foundation/numbers.library.plato#L220).
+**Source:** [stdlib/foundation/numbers.library.plato, line 254](../../../../../stdlib/foundation/numbers.library.plato#L254).
 
 ```plato
 
     Modulo(x: Probability, scalar: Number): Probability
-        => new Probability(x.Value.Modulo(scalar));
+        => Probability(x.Value.Modulo(scalar));
 ```
 
-### Line 325
+### Line 359
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 325](../../../../../stdlib/foundation/numbers.library.plato#L325).
+**Source:** [stdlib/foundation/numbers.library.plato, line 359](../../../../../stdlib/foundation/numbers.library.plato#L359).
 
 ```plato
 

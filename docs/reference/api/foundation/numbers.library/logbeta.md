@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 485](../../../../../stdlib/foundation/numbers.library.plato#L485): INumerical Recipes' ITMAX budget. Expected accuracy: ~1e-13 relative for
+- [Line 519](../../../../../stdlib/foundation/numbers.library.plato#L519): INumerical Recipes' ITMAX budget. Expected accuracy: ~1e-13 relative for
 
 ## Used by
 
@@ -38,9 +38,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 475
+### Line 509
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 475](../../../../../stdlib/foundation/numbers.library.plato#L475).
+**Source:** [stdlib/foundation/numbers.library.plato, line 509](../../../../../stdlib/foundation/numbers.library.plato#L509).
 
 ```plato
 

@@ -52,6 +52,19 @@ Law_CoreDecimalLimits(): Boolean
 }
 ```
 
+### Law_ParseNumberRoundTripsHardNumbers
+
+[stdlib/tests/text.laws.plato, line 160](../../../../../stdlib/tests/text.laws.plato#L160)
+
+```plato
+// The same round trip for values the generator does not draw: tiny, huge, repeating, and
+// sums that are not exactly their decimal.
+Law_ParseNumberRoundTripsHardNumbers(): Boolean
+    => RoundTrips(0.1 + 0.2) && RoundTrips(1.0 / 3.0) && RoundTrips(Number.Epsilon) && RoundTrips(Number.MinNormal)
+    && RoundTrips(Number.MaxValue) && RoundTrips(123456789.123456789) && RoundTrips(9007199254740993.0)
+    && RoundTrips(1e15) && RoundTrips(1e-5) && RoundTrips(4.35) && RoundTrips(-1e22);
+```
+
 ## Used by
 
 - [If you know C#](../../../compare/csharp.md)
@@ -65,9 +78,9 @@ Law_CoreDecimalLimits(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 79
+### Line 113
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 79](../../../../../stdlib/foundation/numbers.library.plato#L79).
+**Source:** [stdlib/foundation/numbers.library.plato, line 113](../../../../../stdlib/foundation/numbers.library.plato#L113).
 
 ```plato
 
@@ -76,39 +89,39 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number.MaxValue, Number.MaxValue);
 ```
 
-### Line 157
+### Line 191
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 157](../../../../../stdlib/foundation/numbers.library.plato#L157).
+**Source:** [stdlib/foundation/numbers.library.plato, line 191](../../../../../stdlib/foundation/numbers.library.plato#L191).
 
 ```plato
 
     MaxValue(_: Proportion): Proportion
-        => new Proportion(Number.MaxValue);
+        => Proportion(Number.MaxValue);
 ```
 
-### Line 196
+### Line 230
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 196](../../../../../stdlib/foundation/numbers.library.plato#L196).
+**Source:** [stdlib/foundation/numbers.library.plato, line 230](../../../../../stdlib/foundation/numbers.library.plato#L230).
 
 ```plato
 
     MaxValue(_: Percent): Percent
-        => new Percent(Number.MaxValue);
+        => Percent(Number.MaxValue);
 ```
 
-### Line 235
+### Line 269
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 235](../../../../../stdlib/foundation/numbers.library.plato#L235).
+**Source:** [stdlib/foundation/numbers.library.plato, line 269](../../../../../stdlib/foundation/numbers.library.plato#L269).
 
 ```plato
 
     MaxValue(_: Probability): Probability
-        => new Probability(Number.MaxValue);
+        => Probability(Number.MaxValue);
 ```
 
-### Line 348
+### Line 382
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 348](../../../../../stdlib/foundation/numbers.library.plato#L348).
+**Source:** [stdlib/foundation/numbers.library.plato, line 382](../../../../../stdlib/foundation/numbers.library.plato#L382).
 
 ```plato
 

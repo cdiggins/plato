@@ -12,6 +12,10 @@ See also: [Library guide](../../library/README.md).
 
 ## Declarations
 
+- [UnitRoundoff](numbers.library/unitroundoff.md)
+- [MinNormal](numbers.library/minnormal.md)
+- [RoundingErrorAt](numbers.library/roundingerrorat.md)
+- [IsNegligible](numbers.library/isnegligible.md)
 - [Add](numbers.library/add.md)
 - [Subtract](numbers.library/subtract.md)
 - [Negative](numbers.library/negative.md)

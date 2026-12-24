@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     ClipEars(points: Array<Point2D>, nodes: Buffer<EarClipNode>,
         head: Integer): Array<TriangleFace>
     {
-        var faces = new List<TriangleFace>();
+        var faces = List<TriangleFace>();
         var live = nodes;
         var remaining = head < 0 ? 0 : head.RingLength(live);
         var cursor = head;

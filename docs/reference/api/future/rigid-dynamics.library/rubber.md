@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // A bouncy, grippy material: a rubber ball.
     Rubber(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.9, 0.8, new Proportion(0.7), MaterialCombine.Average,
+        => PhysicsMaterial(0.9, 0.8, Proportion(0.7), MaterialCombine.Average,
             MaterialCombine.Max);
 ```
 

@@ -120,7 +120,7 @@ Law_CoreDecimalLimits(): Boolean
 
 ### Law_ParseIntegerAcceptedForms
 
-[stdlib/tests/text.laws.plato, line 118](../../../../../stdlib/tests/text.laws.plato#L118)
+[stdlib/tests/text.laws.plato, line 132](../../../../../stdlib/tests/text.laws.plato#L132)
 
 ```plato
 // Two-line witness: accepted forms and their values.
@@ -131,7 +131,7 @@ Law_ParseIntegerAcceptedForms(): Boolean
 
 ### Law_ParseIntegerRejectedForms
 
-[stdlib/tests/text.laws.plato, line 123](../../../../../stdlib/tests/text.laws.plato#L123)
+[stdlib/tests/text.laws.plato, line 137](../../../../../stdlib/tests/text.laws.plato#L137)
 
 ```plato
 // Two-line witness: rejected forms and overflow are Ok false with Value 0.
@@ -144,7 +144,7 @@ Law_ParseIntegerRejectedForms(): Boolean
 
 ### Law_ParseIntegerRejectsLetters
 
-[stdlib/tests/text.laws.plato, line 130](../../../../../stdlib/tests/text.laws.plato#L130)
+[stdlib/tests/text.laws.plato, line 144](../../../../../stdlib/tests/text.laws.plato#L144)
 
 ```plato
 // A text of letters, the runner's String, is never an integer.

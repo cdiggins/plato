@@ -150,20 +150,35 @@ Law_ParseNumberRejectsLetters(s: String): Boolean
 
 ### Law_ParseNumberIsCorrectlyRounded
 
-[stdlib/tests/text.laws.plato, line 103](../../../../../stdlib/tests/text.laws.plato#L103)
+[stdlib/tests/text.laws.plato, line 108](../../../../../stdlib/tests/text.laws.plato#L108)
 
 ```plato
-// Correct rounding: a decimal exactly halfway between two Numbers rounds to even, and the
-// nearest Number to 0.1 is the one the literal 0.1 denotes.
+// Correct rounding: the nearest Number to 0.1 is the one the literal 0.1 denotes, and a
+// decimal below every positive Number is zero.
 Law_ParseNumberIsCorrectlyRounded(): Boolean
-    => ParseNumber("0.1").Value == 0.1 && ParseNumber("9007199254740993").Value == 9007199254740992.0
-    && ParseNumber("9007199254740995").Value == 9007199254740996.0 && ParseNumber("1e-400").Value == 0.0
-    && ParseNumber("4.9e-324").Value > 0.0;
+    => ParseNumber("0.1").Value == 0.1 && ParseNumber("1e-400").Value == 0.0;
+```
+
+### Law_ParseNumberRoundsHalfToEven
+
+[stdlib/tests/text.laws.plato, line 113](../../../../../stdlib/tests/text.laws.plato#L113)
+
+```plato
+// A decimal exactly halfway between two Numbers rounds to even: 2^n + 1 and 2^n + 3, where
+// 2^n is the first Number whose neighbours are 2 apart. The smallest Number is not zero.
+Law_ParseNumberRoundsHalfToEven(): Boolean
+    => NumberHas64Bits()
+        ? ParseNumber("9007199254740993").Value == 9007199254740992.0
+            && ParseNumber("9007199254740995").Value == 9007199254740996.0
+            && ParseNumber("4.9e-324").Value > 0.0
+        : ParseNumber("16777217").Value == 16777216.0
+            && ParseNumber("16777219").Value == 16777220.0
+            && ParseNumber("1.4e-45").Value > 0.0;
 ```
 
 ### Law_ParseNumberKeepsNegativeZero
 
-[stdlib/tests/text.laws.plato, line 109](../../../../../stdlib/tests/text.laws.plato#L109)
+[stdlib/tests/text.laws.plato, line 123](../../../../../stdlib/tests/text.laws.plato#L123)
 
 ```plato
 // Negative zero survives: 1 / ParseNumber("-0") is negative infinity.
@@ -173,7 +188,7 @@ Law_ParseNumberKeepsNegativeZero(): Boolean
 
 ### Law_ParseNumberRoundTripsNumberToShortestString
 
-[stdlib/tests/text.laws.plato, line 139](../../../../../stdlib/tests/text.laws.plato#L139)
+[stdlib/tests/text.laws.plato, line 153](../../../../../stdlib/tests/text.laws.plato#L153)
 
 ```plato
 // The round trip: reading the shortest text of a finite Number gives back that Number
@@ -187,7 +202,7 @@ Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
 
 ### Law_NonFiniteNumbersHaveTextThatIsNotANumber
 
-[stdlib/tests/text.laws.plato, line 159](../../../../../stdlib/tests/text.laws.plato#L159)
+[stdlib/tests/text.laws.plato, line 173](../../../../../stdlib/tests/text.laws.plato#L173)
 
 ```plato
 Law_NonFiniteNumbersHaveTextThatIsNotANumber(): Boolean

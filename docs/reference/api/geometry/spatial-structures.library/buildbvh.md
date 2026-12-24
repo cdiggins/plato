@@ -88,10 +88,10 @@ Copied from source, comments included. A comment records intent. The body is the
         var n = primitiveBounds.Count;
         if (n == 0)
         {
-            return (new List<BvhNode3D>().Freeze(), new List<ItemIndex>().Freeze());
+            return (List<BvhNode3D>().Freeze(), List<ItemIndex>().Freeze());
         }
         var leafSize = maxLeafSize.Greater(1);
-        var perm = new Buffer<Integer>(n);
+        var perm = Buffer<Integer>(n);
         var i = 0;
         while (i < n)
         {
@@ -100,8 +100,8 @@ Copied from source, comments included. A comment records intent. The body is the
         }
         var placeholder = BvhNode3D(primitiveBounds[0],
             SpatialNodeIndex(-1), SpatialNodeIndex(-1), IntegerInterval(0, 0));
-        var nodes = new List<BvhNode3D>().Add(placeholder);
-        var stack = new List<IntegerVector3>().Add(IntegerVector3(0, 0, n));
+        var nodes = List<BvhNode3D>().Add(placeholder);
+        var stack = List<IntegerVector3>().Add(IntegerVector3(0, 0, n));
         var top = 1;
         while (top > 0)
         {
@@ -119,7 +119,7 @@ Copied from source, comments included. A comment records intent. The body is the
             else
             {
                 var count = end - start;
-                var centroids = new Buffer<Point3D>(count);
+                var centroids = Buffer<Point3D>(count);
                 // The centroid extents accumulate through the Bounds3D-Bounds3D
                 // Union rather than BoundsOfPoints: overloads that differ only
                 // in the array element type collapse to one prototype slot in
@@ -139,7 +139,7 @@ Copied from source, comments included. A comment records intent. The body is the
                 var axis = centroidBounds.WidestAxis;
                 var order = centroidArray.SortedIndices((a, b) =>
                     a.AxisCoordinate(axis) <= b.AxisCoordinate(axis));
-                var reordered = new Buffer<Integer>(count);
+                var reordered = Buffer<Integer>(count);
                 j = 0;
                 while (j < count)
                 {

@@ -122,9 +122,9 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 34
+### Line 68
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 34](../../../../../stdlib/foundation/numbers.library.plato#L34).
+**Source:** [stdlib/foundation/numbers.library.plato, line 68](../../../../../stdlib/foundation/numbers.library.plato#L68).
 
 ```plato
 
@@ -133,50 +133,50 @@ Copied from source, comments included. A comment records intent. The body is the
         => (-z.Real, -z.Imaginary);
 ```
 
-### Line 101
+### Line 135
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 101](../../../../../stdlib/foundation/numbers.library.plato#L101).
+**Source:** [stdlib/foundation/numbers.library.plato, line 135](../../../../../stdlib/foundation/numbers.library.plato#L135).
 
 ```plato
 
     // IAdditive inverse: -a/b.
     Negative(r: Rational): Rational
-        => new Rational(-r.Numerator, r.Denominator);
+        => Rational(-r.Numerator, r.Denominator);
 ```
 
-### Line 133
+### Line 167
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 133](../../../../../stdlib/foundation/numbers.library.plato#L133).
+**Source:** [stdlib/foundation/numbers.library.plato, line 167](../../../../../stdlib/foundation/numbers.library.plato#L167).
 
 ```plato
 
     Negative(x: Proportion): Proportion
-        => new Proportion(-x.Value);
+        => Proportion(-x.Value);
 ```
 
-### Line 172
+### Line 206
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 172](../../../../../stdlib/foundation/numbers.library.plato#L172).
+**Source:** [stdlib/foundation/numbers.library.plato, line 206](../../../../../stdlib/foundation/numbers.library.plato#L206).
 
 ```plato
 
     Negative(x: Percent): Percent
-        => new Percent(-x.Value);
+        => Percent(-x.Value);
 ```
 
-### Line 211
+### Line 245
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 211](../../../../../stdlib/foundation/numbers.library.plato#L211).
+**Source:** [stdlib/foundation/numbers.library.plato, line 245](../../../../../stdlib/foundation/numbers.library.plato#L245).
 
 ```plato
 
     Negative(x: Probability): Probability
-        => new Probability(-x.Value);
+        => Probability(-x.Value);
 ```
 
-### Line 291
+### Line 325
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 291](../../../../../stdlib/foundation/numbers.library.plato#L291).
+**Source:** [stdlib/foundation/numbers.library.plato, line 325](../../../../../stdlib/foundation/numbers.library.plato#L325).
 
 ```plato
 

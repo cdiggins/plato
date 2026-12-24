@@ -71,10 +71,10 @@ Copied from source, comments included. A comment records intent. The body is the
 //   container (LINT007);
 // - never capture a builder in a lambda;
 // - write `Freeze` with parentheses: `xs.Freeze()`;
-// - construct with `new List<T>()` / `new Buffer<T>(n)` at concrete element
+// - construct with `List<T>()` / `Buffer<T>(n)` at concrete element
 //   types, or `xs.EmptyList()` where the element type is a type variable;
 // - rebind or chain every mutator (`xs = xs.Add(p)`, or
-//   `new List<Integer>().Add(1).Add(2).Freeze()`). Use after `Freeze()` throws
+//   `List<Integer>().Add(1).Add(2).Freeze()`). Use after `Freeze()` throws
 //   at runtime.
 //
 // The backing runtimes are handwritten (`Plato.Intrinsics/PlatoList.cs`,

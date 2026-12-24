@@ -65,9 +65,9 @@ Law_CoreDecimalLimits(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 75
+### Line 109
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 75](../../../../../stdlib/foundation/numbers.library.plato#L75).
+**Source:** [stdlib/foundation/numbers.library.plato, line 109](../../../../../stdlib/foundation/numbers.library.plato#L109).
 
 ```plato
 
@@ -76,39 +76,39 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number.MinValue, Number.MinValue);
 ```
 
-### Line 154
+### Line 188
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 154](../../../../../stdlib/foundation/numbers.library.plato#L154).
+**Source:** [stdlib/foundation/numbers.library.plato, line 188](../../../../../stdlib/foundation/numbers.library.plato#L188).
 
 ```plato
 
     MinValue(_: Proportion): Proportion
-        => new Proportion(Number.MinValue);
+        => Proportion(Number.MinValue);
 ```
 
-### Line 193
+### Line 227
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 193](../../../../../stdlib/foundation/numbers.library.plato#L193).
+**Source:** [stdlib/foundation/numbers.library.plato, line 227](../../../../../stdlib/foundation/numbers.library.plato#L227).
 
 ```plato
 
     MinValue(_: Percent): Percent
-        => new Percent(Number.MinValue);
+        => Percent(Number.MinValue);
 ```
 
-### Line 232
+### Line 266
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 232](../../../../../stdlib/foundation/numbers.library.plato#L232).
+**Source:** [stdlib/foundation/numbers.library.plato, line 266](../../../../../stdlib/foundation/numbers.library.plato#L266).
 
 ```plato
 
     MinValue(_: Probability): Probability
-        => new Probability(Number.MinValue);
+        => Probability(Number.MinValue);
 ```
 
-### Line 344
+### Line 378
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 344](../../../../../stdlib/foundation/numbers.library.plato#L344).
+**Source:** [stdlib/foundation/numbers.library.plato, line 378](../../../../../stdlib/foundation/numbers.library.plato#L378).
 
 ```plato
 

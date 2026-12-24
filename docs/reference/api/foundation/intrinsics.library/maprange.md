@@ -194,7 +194,7 @@ Law_AtReadsWhatFromCharactersWrote(s: String): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/text.laws.plato, line 189](../../../../../stdlib/tests/text.laws.plato#L189)
+[stdlib/tests/text.laws.plato, line 203](../../../../../stdlib/tests/text.laws.plato#L203)
 
 ```plato
 // A prefix precedes its extension, for the runner's Strings and a character after it.
