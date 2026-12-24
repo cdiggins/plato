@@ -5,6 +5,7 @@ using System.Linq;
 using Ara3D.Geometry.Compiler.Analysis;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Utilities;
+using Ara3D.Geometry.Optimizer;
 
 namespace Ara3D.Geometry.CppWriter
 {
@@ -27,16 +28,11 @@ namespace Ara3D.Geometry.CppWriter
                 .Distinct()
                 .ToList();
             CpuPipeline.Context(this);
-            var optimized = OrderedParallel.Map(bodies, b => TryOptimize(b.Tir, b.Owner));
-            // Sorting cannot recover which specializations won a saturated budget. Only in that
-            // case replay in source order, before any optimized body or clone is published.
-            if (_cloneBudgetExceeded)
-            {
-                _sumClones.Clear();
-                _sumClonesByKey.Clear();
-                SumClonesRefused = 0;
-                optimized = OrderedParallel.Map(bodies, b => TryOptimize(b.Tir, b.Owner), maxWorkers: 1);
-            }
+            // Specialization requests share a budget and a memo of match subjects that a call cycle or the depth limit
+            // can cut short, so both depend on the order of the bodies. Source order makes the output reproducible.
+            var refines = CpuOptions.Switches?.On(TirSumRefinement.Switch) == true;
+            var optimized = OrderedParallel.Map(bodies, b => TryOptimize(b.Tir, b.Owner),
+                refines ? 1 : OrderedParallel.DefaultMaxWorkers);
             OrderInitialClones();
             for (var i = 0; i < bodies.Count; i++)
             {
