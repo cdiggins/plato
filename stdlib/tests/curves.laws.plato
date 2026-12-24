@@ -25,6 +25,7 @@ library CurveLaws
     Law_ParallelLinesAreTheirPerpendicularDistanceApart(
         origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
     {
+        if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
         var u = direction.Normalize;
         var a = InfiniteLine3D(origin, Direction3D(u));
         var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
@@ -44,6 +45,7 @@ library CurveLaws
     Law_NearestPointsOfCrossingLinesAreTheCrossing(
         crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
     {
+        if (!Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
         var u = first.Normalize;
         var v = second.Normalize;
         var nearest = ClosestPoints(
@@ -72,6 +74,7 @@ library CurveLaws
 
     Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
     {
+        if (!Premise_Law_UnclampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
         var degree = k.CurveDegree;
         var count = k.CurveControlCount(extra);
         var knots = (count + degree + 1).MapRange(i => i.ToNumber);
@@ -84,6 +87,7 @@ library CurveLaws
 
     Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
     {
+        if (!Premise_Law_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
         var degree = k.CurveDegree;
         var count = k.CurveControlCount(extra);
         var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);
@@ -101,6 +105,7 @@ library CurveLaws
     // radius whose axis is parallel to Z through (radius / 2, 0, 0).
     Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
     {
+        if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
         var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D(1.0, 0.0, 0.0)),
             Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D(0.0, 0.0, 1.0))), radius)
             .Eval(t.Clamp(0.0, 1.0));
@@ -127,6 +132,7 @@ library CurveLaws
     // (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
     Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
     {
+        if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
         var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
         return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
             <= 0.001 * scale.Square.Square;
@@ -136,8 +142,9 @@ library CurveLaws
         => scale.CurveOrdinary && scale.Abs >= 0.1;
 
     Law_LemniscateReachesBothTips(scale: Number): Boolean
-        => (Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
-        && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs;
+        => !Premise_Law_LemniscateReachesBothTips(scale)
+        || ((Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
+        && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs);
 
     //==
     // Rings far from the origin. A square with a known area and centre, moved
