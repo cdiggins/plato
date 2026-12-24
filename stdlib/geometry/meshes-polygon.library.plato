@@ -332,12 +332,12 @@ library MeshesPolygon
     // no corner does. The inverse of `CornerUndirectedEdge`.
     // Convention: see CONVENTIONS.md - Typed indices - -1 means none.
     CanonicalCornerOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): CornerIndex
-        => CornerIndex(self.CornerCount
+    {
+        var naming = self.CornerCount
             .MapRange(c => CornerIndex(c))
-            .Reduce(-1, (found, c) =>
-                self.IsCanonicalCorner(c).And(self.CornerUndirectedEdge(c).Equals(edge))
-                    ? c.Value
-                    : found));
+            .Filter(c => self.IsCanonicalCorner(c));
+        return naming.IsValidIndex(edge.Value) ? naming[edge.Value] : CornerIndex(-1);
+    }
 
     // True when either end of the directed edge a corner runs is this vertex.
     CornerTouchesVertex(self: PolygonMesh3D, corner: CornerIndex, vertex: VertexIndex): Boolean
