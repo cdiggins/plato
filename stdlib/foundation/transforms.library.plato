@@ -1394,10 +1394,8 @@ library Transforms
         => Matrix3x2.CreateScale(t.Scale) * t.Rotation.Matrix3x2
             * Matrix3x2.CreateTranslation(t.Translation);
 
-    // Compose through the affine closure. TRS is not closed under composition
-    // (rotating a non-uniform scale leaves the TRS family); the product is the
-    // matrix form of first-then-second, re-read as TRS with unit shear assumed.
-    // Prefer AffineTransform2D.Compose when the result must stay exact.
+    // The affine transform that applies `first`, then `second`. It is not a TRS
+    // transform: a rotation followed by a non-uniform scale is a shear.
     Compose(first: TrsTransform2D, second: TrsTransform2D): AffineTransform2D
         => AffineTransform2D(first).Compose(AffineTransform2D(second));
 
@@ -1436,14 +1434,13 @@ library Transforms
         => Matrix4x4.CreateScale(t.Scale) * t.Rotation.Matrix4x4
             * Matrix4x4.CreateTranslation(t.Translation);
 
-    // Compose through the matrix product, then re-decompose into TRS.
-    // Precondition: the product is a scale-rotate-translate composition
-    // (Decompose succeeds); shear is not representable as TrsTransform3D.
-    Compose(first: TrsTransform3D, second: TrsTransform3D): TrsTransform3D
-        => TrsTransform3D(first.Matrix4x4 * second.Matrix4x4);
+    // The affine transform that applies `first`, then `second`. It is not a TRS
+    // transform: a rotation followed by a non-uniform scale is a shear.
+    Compose(first: TrsTransform3D, second: TrsTransform3D): AffineTransform3D
+        => AffineTransform3D(first).Compose(AffineTransform3D(second));
 
     // Alias for Compose, enabling the * operator: a * b applies a first.
-    Multiply(a: TrsTransform3D, b: TrsTransform3D): TrsTransform3D
+    Multiply(a: TrsTransform3D, b: TrsTransform3D): AffineTransform3D
         => a.Compose(b);
 
     // The TRS decomposition of a matrix. Precondition: the matrix is a

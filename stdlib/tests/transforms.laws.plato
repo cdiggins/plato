@@ -1,0 +1,37 @@
+// Laws for foundation/transforms, rotations and matrices: composing two transforms is
+// applying them in turn, an inverse undoes, and a conversion keeps the image of a point.
+// Each holds at both widths of Number.
+library TransformLaws
+{
+    Near(a: Point3D, b: Point3D): Boolean
+        => a.Distance(b) <= 0.01;
+
+    Near(a: Point2D, b: Point2D): Boolean
+        => a.Distance(b) <= 0.01;
+
+    // A TRS transform with positive scales, from any numbers.
+    Trs(t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): TrsTransform3D
+        => (t, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns),
+            (scale.X.Abs * 0.2 + 0.5, scale.Y.Abs * 0.2 + 0.5, scale.Z.Abs * 0.2 + 0.5));
+
+    AxisOr(v: Vector3D): Vector3D
+        => v.Length < 0.1 ? Vector3D(0.0, 0.0, 1.0) : v.Normalize;
+
+    Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+    {
+        var a = Trs(t, axis, turns, scale);
+        var b = Trs(axis, t, turns * 0.7, t);
+        var expected = p.Transform(a).Transform(b);
+        return p.Transform(a.Compose(b)).Near(expected) && p.Transform(a * b).Near(expected);
+    }
+
+    // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+    Law_RotationThenScaleKeepsTheRotation(): Boolean
+    {
+        var turn = TrsTransform3D((0.0, 0.0, 0.0),
+            Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+        var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+        var half = 0.5.Sqrt;
+        return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+    }
+}
