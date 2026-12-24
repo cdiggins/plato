@@ -13,6 +13,10 @@ public sealed record TypeFinding(string File, int Line, string Function, string?
         => $"{File}:{Line}: {Code} in {(Owner == null ? "" : Owner + ".")}{Function}: {Message}";
 }
 
+/// <summary>The errors of one function, and the file that declares it as the parser recorded it (empty when
+/// unknown). An error is located at the symbol the checker blamed, which need not be in that file.</summary>
+public sealed record FunctionFindings(string File, IReadOnlyList<TypeFinding> Findings);
+
 /// <summary>The type checker's errors over a whole compilation, each located at the symbol the
 /// checker blamed when it mapped one to source, otherwise at the function being checked (the
 /// Linter's fallback).</summary>
@@ -21,13 +25,24 @@ public static class TypeFindings
     /// <summary>The errors of every bodied function, or only of those whose declaration lies in a
     /// file <paramref name="inFile"/> accepts (by the file path the parser recorded).</summary>
     public static IReadOnlyList<TypeFinding> Check(Compilation compilation, Func<string, bool>? inFile = null)
+        => CheckEach(compilation, inFile).SelectMany(r => r.Findings).ToList();
+
+    /// <summary>The same check, function by function in definition order: each bodied function that
+    /// <paramref name="inFile"/> accepts and that has errors, with the file it is declared in. A function's
+    /// errors depend on its own body and on the signatures and types the program declares, never on another
+    /// function's body, so a holder of these results may keep those of the functions whose bodies did not
+    /// change for as long as no declaration changes (WarmProgram does, per file).</summary>
+    public static IReadOnlyList<FunctionFindings> CheckEach(Compilation compilation, Func<string, bool>? inFile = null)
     {
         var checker = new TypeChecker(compilation);
         return compilation.FunctionDefinitions
-            .Where(f => f.Body != null && (inFile == null || inFile(FileOf(compilation, f))))
-            .Select(checker.Check)
-            .Where(r => !r.Succeeded)
-            .SelectMany(r => r.Errors.Select(d => Locate(compilation, r, d)))
+            .Where(f => f.Body != null)
+            .Select(f => (Function: f, File: FileOf(compilation, f)))
+            .Where(f => inFile == null || inFile(f.File))
+            .Select(f => (f.File, Result: checker.Check(f.Function)))
+            .Where(f => !f.Result.Succeeded)
+            .Select(f => new FunctionFindings(f.File, f.Result.Errors.Select(d => Locate(compilation, f.Result, d)).ToList()))
+            .Where(f => f.Findings.Count > 0)
             .ToList();
     }
 
@@ -37,7 +52,9 @@ public static class TypeFindings
 
     private static TypeFinding Locate(Compilation compilation, TypeCheckResult r, CheckDiagnostic d)
     {
-        var node = (d.Origin != null ? compilation.GetAstNode(d.Origin) : null) ?? NodeOf(compilation, r.Function);
+        // A type expression compares by value, so its one syntax node is that of some occurrence of the type
+        // anywhere in the program (the one resolved last), not of this error: such an error is located at its function.
+        var node = (d.Origin != null && d.Origin is not TypeExpression ? compilation.GetAstNode(d.Origin) : null) ?? NodeOf(compilation, r.Function);
         var range = node?.GetRange();
         return new TypeFinding(
             range?.FilePath.ToString() ?? "",
