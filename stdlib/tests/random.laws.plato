@@ -1,0 +1,106 @@
+// Law library for `random.library.plato` and the histogram of
+// `statistics.library.plato`.
+//
+// Same conventions as `foundation.laws.plato`: `Law_*` Boolean functions hold for
+// all values of their parameters, and a law guards its own domain.
+library RandomLaws
+{
+    // Within one part in a thousand, which either width of Number reaches here.
+    RandomClose(a: Number, b: Number): Boolean
+        => (a - b).Abs <= b.Abs * 0.001;
+
+    // The Poisson mass at its own rate n, by Stirling's formula.
+    ModalMass(n: Number): Number
+        => (1.0 - 1.0 / (12.0 * n)) / (Number.Tau * n).Sqrt;
+
+    //==
+    // Densities stay finite where their factors overflow.
+
+    Law_PoissonMassAtLargeRate(): Boolean
+        => PoissonDistribution(30.0).Pdf(30.0).RandomClose(30.0.ModalMass)
+        && PoissonDistribution(200.0).Pdf(200.0).RandomClose(200.0.ModalMass);
+
+    // C(n, n/2) / 2^n is about sqrt(2 / (pi n)) (1 - 1 / (4 n)).
+    Law_BinomialMassAtLargeTrialCount(): Boolean
+        => BinomialDistribution(1100, Probability(0.5)).Pdf(550.0)
+            .RandomClose((2.0 / (Number.Pi * 1100.0)).Sqrt * (1.0 - 1.0 / 4400.0));
+
+    // The gamma density of shape k at k is the Poisson mass at rate k, over the scale.
+    Law_GammaAndChiSquaredDensityAtLargeShape(): Boolean
+        => GammaDistribution(200.0, 1.0).Pdf(200.0).RandomClose(200.0.ModalMass)
+        && ChiSquaredDistribution(400.0).Pdf(400.0).RandomClose(200.0.ModalMass / 2.0);
+
+    // Beta(a, a) at its middle is about 2 sqrt(a / pi) (1 - 1 / (8 a)).
+    Law_BetaDensityAtLargeShapes(): Boolean
+        => BetaDistribution(200.0, 200.0).Pdf(0.5)
+            .RandomClose(2.0 * (200.0 / Number.Pi).Sqrt * (1.0 - 1.0 / 1600.0));
+
+    Law_ParetoAndWeibullDensityAtLargeShape(): Boolean
+        => ParetoDistribution(100.0, 19.0).Pdf(100.0).RandomClose(0.19)
+        && WeibullDistribution(100.0, 1.0).Pdf(10.0) == 0.0;
+
+    Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+    {
+        var shape = n.ToNumber.Abs + 0.5;
+        var v = x.Abs * 100.0;
+        return n.Abs > 1000 || x.Abs > 10.0
+            || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+                && IsDensity(PoissonDistribution(shape).Pdf(v))
+                && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+                && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+    }
+
+    IsDensity(p: Number): Boolean
+        => p >= 0.0 && p < Number.MaxValue;
+
+    //==
+    // Discrete cumulative masses.
+
+    // The CDF steps by the mass at each whole number.
+    Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
+    {
+        var b = BinomialDistribution(n, Probability(0.3));
+        var p = PoissonDistribution(n.ToNumber + 0.5);
+        var v = k.ToNumber;
+        return n < 0 || n > 20 || k < 0 || k > 20
+            || ((b.Cdf(v) - b.Cdf(v - 1.0) - b.Pdf(v)).Abs <= 0.0001
+                && (p.Cdf(v) - p.Cdf(v - 1.0) - p.Pdf(v)).Abs <= 0.0001);
+    }
+
+    Law_BinomialWithCertainOutcome(): Boolean
+        => BinomialDistribution(5, Probability(0.0)).Cdf(0.0) == 1.0
+        && BinomialDistribution(5, Probability(1.0)).Cdf(4.0) == 0.0
+        && BinomialDistribution(5, Probability(1.0)).Pdf(5.0) == 1.0;
+
+    //==
+    // Moments.
+
+    // Moving a distribution does not change its variance.
+    Law_TriangularVarianceSurvivesAShift(): Boolean
+        => TriangularDistribution(10000.0, 10001.0, 10003.0).Variance.RandomClose(7.0 / 18.0);
+
+    Law_DiscreteVarianceAtLargeIndices(): Boolean
+        => DiscreteDistribution(5002.MapRange(i => i == 5000 ? 0.3 : i == 5001 ? 0.7 : 0.0))
+            .Variance.RandomClose(0.21);
+
+    Law_InfiniteMomentsArePositive(): Boolean
+        => StudentTDistribution(1.5).Variance > Number.MaxValue
+        && ParetoDistribution(1.0, 1.5).Variance > Number.MaxValue
+        && ParetoDistribution(1.0, 0.5).Mean > Number.MaxValue;
+
+    //==
+    // Histogram.
+
+    // Every value in the range has a bin, the last one below End included.
+    Law_BinIndexIsValidInRange(n: Integer, x: Number): Boolean
+    {
+        var h = Histogram(NumberInterval(-1.0, 1.0), n.MapRange(i => 0));
+        var v = x.Clamp(-1.0, 1.0);
+        var i = h.BinIndexOf(v);
+        return n < 1 || n > 16 || (i >= 0 && i < n);
+    }
+
+    Law_BinIndexJustBelowTheEnd(): Boolean
+        => Histogram(NumberInterval(-1.0, 1.0), [0, 0])
+            .BinIndexOf(1.0 - Number.UnitRoundoff) == 1;
+}

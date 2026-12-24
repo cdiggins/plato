@@ -19,8 +19,7 @@ library Statistics
     // closed-form evaluation of a fitted model. The *estimators* (computing a
     // SummaryStatistics or a Histogram FROM a sample, quantile interpolation,
     // Spearman/Kendall correlation, the moving-average and outlier rules) are
-    // deliberately absent: each depends on a sorting or accumulation surface this
-    // vocabulary does not yet declare, and each has several defensible
+    // deliberately absent: none is written yet, and each has several defensible
     // conventions. See the TODO(content) notes at the end of the block.
 
     //==
@@ -59,12 +58,12 @@ library Statistics
 
     // The index of the bin containing value, or -1 when value lies outside
     // Range. The Range End belongs to the final bin, per the type's convention.
+    // A value just below End can round to the bin count, hence the Min.
     BinIndexOf(self: Histogram, value: Number): Integer
         => value < self.Range.Start || value > self.Range.End
             ? -1
-            : value == self.Range.End
-                ? self.Counts.Count - 1
-                : ((value - self.Range.Start) / self.BinWidth).Floor.ToInteger;
+            : ((value - self.Range.Start) / self.BinWidth).Floor.ToInteger
+                .Min(self.Counts.Count - 1);
 
     // The relative frequency of bin i: its count over the total count, in
     // [0, 1]. Precondition: the histogram tallied at least one value.
@@ -184,14 +183,11 @@ library Statistics
     //
     // TODO(content): the ESTIMATORS are not implemented here. Computing a
     // SummaryStatistics, FiveNumberSummary, Quantiles or BoxPlotStatistics from
-    // an Array<Number> needs a sort (this vocabulary declares none) and a choice
-    // among the nine standard quantile-interpolation conventions; building a
-    // Histogram from a sample needs the accumulation surface the affine builders
-    // now supply (`List.Freeze` in primitives.plato) plus a binning convention.
-    // Spearman and Kendall correlation need ranking, i.e. a
-    // sort. MovingAverage and OutlierDetection are sum types describing a rule,
-    // and applying a rule to a series again needs the accumulation surface.
-    // These are gaps of missing infrastructure, not of missing formulas.
+    // an Array<Number> needs a choice among the nine standard
+    // quantile-interpolation conventions, and a Histogram from a sample a binning
+    // convention. Spearman and Kendall correlation need ranking. MovingAverage
+    // and OutlierDetection are sum types describing a rule that nothing applies
+    // yet.
 
     //==
     // # Covariance, correlation, and fit bodies
@@ -202,7 +198,7 @@ library Statistics
     // line or polynomial, and the derived readings of a CorrelationCoefficient. As
     // in the section above, only relations that follow from the field
     // definitions by identity appear here — the estimators that would *produce*
-    // these records need a sorting surface this vocabulary does not declare.
+    // these records are not written yet.
 
     //==
     // # Covariance
@@ -260,9 +256,8 @@ library Statistics
     Degree(self: PolynomialFit): Integer
         => self.Coefficients.Count - 1;
 
-    // The fitted value at x, by Horner evaluation of the ASCENDING-power
-    // coefficient array (Coefficients[k] multiplies x^k).
-    // https://en.wikipedia.org/wiki/Horner%27s_method
+    // The fitted value at x: the sum of the ASCENDING-power terms
+    // (Coefficients[k] multiplies x^k).
     Predict(self: PolynomialFit, x: Number): Number
         => self.Coefficients.Count.Range
             .Map(k => self.Coefficients[k] * x.Pow(k.ToNumber))
