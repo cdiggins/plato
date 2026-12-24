@@ -45,6 +45,14 @@ namespace Ara3D.Geometry.Compiler.Checking
     {
         private int _etaId;
 
+        /// <summary>A normalizer whose first eta-expansion takes the given number. The numbers name the lambda's
+        /// parameters and type variables (<c>$Eta3_0</c>), which type errors print, so a function normalized
+        /// again on its own must start where it started when the whole program was normalized in order.</summary>
+        public Normalizer(int firstEtaId = 0) => _etaId = firstEtaId;
+
+        /// <summary>The number the next eta-expansion takes: the first number plus the expansions made so far.</summary>
+        public int NextEtaId => _etaId;
+
         /// <summary>Normalize a function: reuse its parameters, normalize its body.</summary>
         public FunctionDef NormalizeFunction(FunctionDef f)
         {
