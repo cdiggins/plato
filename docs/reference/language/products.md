@@ -63,8 +63,8 @@ that are easy to reverse.
 
 `default` takes its type from context. `default(T)` names the type where the
 grammar and the front end support that spelling. A default is a representation-level
-value. It is not evidence that a mathematical invariant holds. A zero matrix need
-not be invertible. A default interval need not match an application's domain
+value, not evidence that a mathematical invariant holds: a zero matrix need not
+be invertible, and a default interval need not match an application's domain
 convention. The interpreter builds defaults in
 [Dispatch](../../../src/Plato.Interpreter/Evaluation/Dispatch.cs). Generated C#
 uses the host's default. Interpreter defaults include an empty `String` or `Array`,
@@ -90,9 +90,9 @@ and [its tests](../../../tests/PlatoTests/Checking/SealedConstructionTests.cs).
 Outside those functions, the compiler rejects a direct constructor, `new`,
 tuple-to-product conversion, a sum case, and `default` construction with CHK311.
 Reading a field, matching a sealed sum, and calling an authorized function stay
-legal. The form can express "a value exists only after a check." The type checker
-does not prove that the named function performs that check. The invariant is a
-proof obligation on the function's implementation. Sealed construction resembles a
+legal. The form can express "a value exists only after a check," but the type
+checker does not prove that the named function performs that check. That invariant
+remains a proof obligation on the function's implementation. Sealed construction resembles a
 smart constructor in functional programming: the compiler enforces an allowlist of
 source function names.
 

@@ -52,7 +52,7 @@ The checker, the elaborator, and the linter report the codes below. The table is
 ## What the command line shows
 
 The table above names what the checker can report. The command-line `lint` and `run` commands
-do not print those `CHK` codes. Inferred from source: the checker's findings reach a user
+do not print those `CHK` codes. Inferred from source: a user sees the checker's findings
 through the navigation server's `plato_check` tool instead. The language chapters' "Common mistake" sections record what each
 command actually printed for a real wrong program. Status: observed for the checked build that
 produced those sections.

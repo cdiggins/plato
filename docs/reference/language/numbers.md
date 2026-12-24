@@ -16,7 +16,7 @@ C# `float` and `double` are separate host types. Plato has one `Number` type, an
 
 The library describes geometric quantities as real-valued. Execution uses finite floating approximations, signed zero, infinities, and NaN. An equation over real numbers is not automatically an execution law. Associativity, `(a + b) + c = a + (b + c)`, can fail after rounding. Multiplication by zero is not a universal simplification once NaN and infinities are included.
 
-The literal `1` starts as `Integer`. The literal `1.0` starts as `Number`. Converting an integer to `Number` may round outside the profile's exact-integer region. In binary64, integers with magnitude through `2^53` are exactly representable. Past that, some adjacent integers share one floating representation. Binary32 has the corresponding threshold `2^24`. These are arithmetic representation facts, not observed gate measurements.
+The literal `1` starts as `Integer`. The literal `1.0` starts as `Number`. Converting an integer to `Number` may round outside the profile's exact-integer region. In binary64, integers with magnitude through `2^53` are exactly representable. Past that, some adjacent integers share one floating representation. Binary32 has the corresponding threshold `2^24`. These thresholds follow from the formats themselves; they are not measured results.
 
 The runtime's Number-to-Integer conversion truncates toward zero. Non-finite and out-of-range values follow the host's boundary behavior. Consult the interpreter and runtime implementations above before relying on those inputs. Under `cpu64`, conversion from `Integer` to a .NET index is checked when a 32-bit host index is required. A legal language integer can still exceed an array API's host range. Under `cpu64i32` the language integer is already that width, so the conversion is the value itself.
 
@@ -30,7 +30,7 @@ Basic and transcendental functions use the .NET host implementation. Plato-owned
 
 State units in the type and in the domain conventions. The library's [angle convention](../../../stdlib/CONVENTIONS.md#angles--angle-typed-radians-canonical) and the [point and vector](../library/foundation/points-vectors.md) rules name the types. A nominal wrapper blocks many category errors and still shares arithmetic storage.
 
-For a numerical law, separate an exact identity from a toleranced comparison, and give the tolerance a meaning in the domain. Machine epsilon, the smallest positive subnormal, and an application's geometric tolerance are different quantities. A name such as `Epsilon` requires reading the declared operation. The C# floating `Epsilon` constant is the smallest positive subnormal, not the spacing at one.
+For a numerical law, separate an exact identity from a toleranced comparison, and give the tolerance a meaning in the domain. Machine epsilon, the smallest positive subnormal, and an application's geometric tolerance are different quantities. When a name such as `Epsilon` appears, read its declaration to learn which of these it means. The C# floating `Epsilon` constant is the smallest positive subnormal, not the spacing at one.
 
 A proof over the mathematical reals needs a separate error analysis before it is a floating-point correctness guarantee. What a finite law run establishes is recorded in [verification](../implementation/verification.md).
 

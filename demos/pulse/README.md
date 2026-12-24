@@ -24,6 +24,8 @@ The motion studies share parameters. Tracks has its own summary. Reset restores 
 keeping your palette. The design targets desktop pointers and scales uniformly.
 Keyboard navigation and a per-control accessibility tree remain open work.
 
+Read [Pulse, a composable UI in Plato](../../docs/reference/pulse.md) for the design choices, composition laws and worked examples behind the gallery.
+
 ## Compose in Plato
 
 [Gratify](https://github.com/ara3d/gratify) inspired the pure view, stable keys and

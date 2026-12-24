@@ -10,7 +10,7 @@ The [global conventions](../../../../stdlib/CONVENTIONS.md) are the authority fo
 
 ## Interpolation and compositing
 
-Component-wise linear interpolation blends stored channels. Compositing answers how one partly transparent layer covers another. With straight colors `Cs,Cd` and alphas `as,ad`, source-over has alpha `ao=as+ad*(1-as)`. Its premultiplied RGB is `Cs*as + Cd*ad*(1-as)`. Returning straight RGB additionally divides by `ao` when positive. This mathematical example explains the representation. It does not assert that every compositing operator has a library body.
+Component-wise linear interpolation blends stored channels. Compositing answers how one partly transparent layer covers another. With straight colors `Cs,Cd` and alphas `as,ad`, source-over has alpha `ao=as+ad*(1-as)`. Its premultiplied RGB is `Cs*as + Cd*ad*(1-as)`. Returning straight RGB additionally divides by `ao` when positive. The example explains the representation; it does not claim that every compositing operator has a library body.
 
 Do not store premultiplied RGB in a `Color` and then treat it as straight. Transparent RGB may contain meaningful data even when alpha is zero. Later interpolation can expose it.
 

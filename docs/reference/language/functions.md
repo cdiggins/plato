@@ -60,9 +60,9 @@ The function type `Function2<A, B, R>` has arguments `A` and `B` and result `R`.
 
 The grammar allows an expression lambda and a block lambda. The checked idiom passes
 a lambda to a higher-order function and infers the parameter types from the target
-signature. The implementation also has `TirLambda` and `TirInvoke` nodes. Having those nodes
-does not establish arbitrary unrestricted first-class function storage, generic
-local function declarations, or higher-rank polymorphism as specified features.
+signature. The implementation also has `TirLambda` and `TirInvoke` nodes, but those nodes
+do not make any of these specified features: storing functions freely as values,
+generic local function declarations, or higher-rank polymorphism.
 
 ## Named function arguments and eta expansion
 
@@ -73,9 +73,10 @@ Square  becomes  x => Square(x)
 ```
 
 This is **eta expansion**: the normalizer introduces parameters and forwards them.
-It does so only when the function group has a consistent nonzero arity. A
-mixed-arity group or a nullary group has special fallback handling. Write an
-explicit lambda when the selection is unclear. The transformation is in
+It does so only when every overload in the group takes the same nonzero number of
+arguments (arity). A group with mixed arities, or with no arguments, gets special
+fallback handling, so write an explicit lambda when it is unclear which overload
+you mean. The transformation is in
 [Normalizer](../../../src/Plato.Compiler/Checking/Normalizer.cs).
 
 A lambda can capture an outer ordinary value. The interpreter builds a closure over

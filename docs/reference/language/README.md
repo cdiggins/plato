@@ -6,8 +6,9 @@ set of capabilities a type promises. [What is Plato](../start/what-is-plato.md)
 introduces the language for a new reader. [SEMANTICS](../../SEMANTICS.md) is the
 normative source.
 
-A page separates a specified rule, an implemented mechanism, and an unresolved
-conflict. These chapters omit gate tallies and directory inventories. The
+Each page keeps three things apart: what the language specifies, what the
+implementation does, and where the two still conflict. The chapters leave out gate
+tallies and directory inventories; the
 [reference home](../README.md#authority-and-evidence) says where measurements live.
 
 ## A small complete example

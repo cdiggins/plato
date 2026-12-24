@@ -20,7 +20,7 @@ near(x,y) iff |x-y| <= Absolute + Relative * max(|x|,|y|).
 
 Choose nonnegative allowances suited to the physical scale. Near-equality need not be transitive, so it is unsuitable as a sorting equivalence or as hash-key equality. Exact equality and hash agreement are a separate contract. A hash is an indexing aid, not a unique identity or a cryptographic digest.
 
-Extended numbers include complex and rational values, constrained scalar wrappers, dual numbers, and special functions. A wrapper such as `Probability` communicates a range. Do not assume its raw constructor clamps. Dual numbers store a value and a derivative: `(a,a')*(b,b')=(ab,a'b+ab')`, implementing the product rule. Derivative formulas at discontinuities, or outside a function's domain, require separate analysis. A definition in the [NIST DLMF](https://dlmf.nist.gov/) still leaves a finite Plato approximation in need of its own accuracy and domain evidence.
+Extended numbers include complex and rational values, constrained scalar wrappers, dual numbers, and special functions. A wrapper such as `Probability` communicates a range. Do not assume its raw constructor clamps. Dual numbers store a value and a derivative: `(a,a')*(b,b')=(ab,a'b+ab')`, implementing the product rule. Derivative formulas at discontinuities, or outside a function's domain, require separate analysis. The [NIST DLMF](https://dlmf.nist.gov/) defines the special functions; a finite Plato approximation of one still needs its own evidence of accuracy and domain.
 
 ## Where to look
 

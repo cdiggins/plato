@@ -8,7 +8,7 @@ For a continuous law, `Pdf(x)` is a density, not the probability of drawing exac
 
 Check the declaration and body for parameterization. An exponential distribution stores a positive rate, whose reciprocal is the mean. A normal distribution stores standard deviation, not variance. A log-normal distribution's parameters describe the logarithm. A Pareto mean requires shape greater than one, and its variance requires shape greater than two. Algebraic formulas outside their preconditions need not return an honest representation of an undefined or infinite moment.
 
-A uniform law over `[2,6]` has density `1/4` within its support and mean 4. Its probability on `[3,5]` is `1/2`. This is a mathematical worked example. Implementation accuracy is a separate question. Plato uses the common name `Pdf` for both density and mass, so identify the family explicitly. [SciPy's distribution API](https://docs.scipy.org/doc/scipy/reference/stats.html) separates continuous densities from discrete mass functions and also supplies sampling methods, which a Plato `Pdf` does not imply.
+A uniform law over `[2,6]` has density `1/4` within its support and mean 4, and its probability on `[3,5]` is `1/2`. That is worked mathematics; how accurately an implementation reproduces it is a separate question. Because Plato uses the one name `Pdf` for both density and mass, identify the family explicitly. [SciPy's distribution API](https://docs.scipy.org/doc/scipy/reference/stats.html) separates continuous densities from discrete mass functions and also supplies sampling methods, which a Plato `Pdf` does not imply.
 
 ## Numerical approximations are visible
 

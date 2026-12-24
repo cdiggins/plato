@@ -86,13 +86,13 @@ The example uses a constructed receiver, `Pair<$T>`. A bare signature variable i
 the first parameter, such as `F(x: $T)`, currently reaches an unhandled
 receiver-classification exception before checking, even with a bound. Use a
 concrete or constructed receiver, or an interface receiver, on the implemented
-path. This is an implementation boundary. It needs a diagnostic and a specification
-decision. It is not a theorem about bounded polymorphism.
+path. This is a limit of the current implementation, not a rule of bounded
+polymorphism; it still needs a diagnostic and a specification decision.
 
-An unbounded signature variable is not universally rejected for all capability
-uses. The solver retains permissive behavior for unbounded parameters. Absence of
-an error is not a proof of parametricity or of complete constraint inference. For
-a reusable public algorithm, declare the capabilities actually required.
+The solver is permissive with unbounded signature variables: it does not reject
+every capability use on them. So a missing error proves neither parametricity nor
+complete constraint inference. For a reusable public algorithm, declare the
+capabilities it actually needs.
 
 ## Generic sums, functions, and specialization
 

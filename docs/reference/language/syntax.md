@@ -54,10 +54,10 @@ own declaration. A free generic variable in a library signature uses `$T`. See
 
 A minus sign is an operator applied to a literal, not part of the unsigned token.
 The numeric profile changes which values a numeric literal can represent. Prefer
-the ordinary decimal syntax in the table. The tokenizer also recognizes C#-like
-suffixes, hexadecimal, binary, and escape spellings. Recognizing a token does not
-guarantee portable checked semantics for every spelling. The
-[grammar audit](../implementation/grammar.md) identifies that boundary.
+the plain decimal spellings in the table. The tokenizer also accepts C#-like
+suffixes, hexadecimal, binary, and escape spellings, but not every one of them has
+portable, checked meaning; the [grammar audit](../implementation/grammar.md) says
+where that boundary lies.
 
 ## Parentheses and access
 

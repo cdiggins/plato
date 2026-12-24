@@ -28,7 +28,7 @@ An ordering comparison such as `LessThanOrEquals` keeps ordinary floating compar
 
 Equal values must receive compatible hashes under the implementation's hash contract. Unequal values may share a hash. A product combines its field hashes. An array hashes its elements. A sum accounts for the selected value. A `Number` hash follows the selected machine profile. The exact hash integers are host and implementation details. Do not persist an exact hash as a stable identifier or as a numerical fingerprint across runtime versions.
 
-Structural equality can inspect every element of a collection. It is not necessarily constant time. Replacing collection equality with reference equality changes the meaning, including when many runs happen to share a backing array.
+Structural equality may inspect every element of a collection, so it is not necessarily constant time. Replacing collection equality with reference equality changes the meaning, including when many runs happen to share a backing array.
 
 ## Grammar
 

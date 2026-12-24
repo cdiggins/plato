@@ -43,12 +43,13 @@ not mean every computation succeeds, terminates, or matches exact real arithmeti
 Division, indexing, a host obligation, and a finite resource can fault. Floating
 arithmetic rounds. A loop or a recursive function may diverge.
 
-Plato is eager. The [Haskell report](https://www.haskell.org/onlinereport/intro.html)
-also puts typed expressions and pure functions at the center. Its non-strict
-evaluation does not apply. Plato uses nominal records, receiver syntax, and the
-arithmetic of the target runtime. C# is the operational target used as evidence
-here. C# namespaces, classes, nulls, and exceptions do not automatically become
-Plato features.
+Plato is eager: arguments are evaluated before a call. Like
+[Haskell](https://www.haskell.org/onlinereport/intro.html), it puts typed
+expressions and pure functions at the center, but it does not share Haskell's
+non-strict evaluation. Plato uses nominal records, receiver syntax, and the
+arithmetic of the target runtime. C# is the operational target, and this reference
+cites it as evidence, but C# namespaces, classes, nulls, and exceptions do not
+automatically become Plato features.
 
 ```mermaid
 flowchart LR

@@ -41,7 +41,7 @@ flowchart TD
   R --> U
 ```
 
-An arrow means "may be used by." A shipping tier must not depend on `future`. "Shipping tier" names an inclusion policy. It does not mean that every operation has executed successfully. The law packet in `stdlib/tests` is separate from the tiers.
+An arrow means "may be used by." A shipping tier must not depend on `future`. "Shipping" describes what the tier is allowed to include, not a promise that every operation in it has run successfully. The law packet in `stdlib/tests` is separate from the tiers.
 
 ## Contracts and examples
 

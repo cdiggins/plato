@@ -51,8 +51,8 @@ checks it: each `Law_` function must return `true`. The
   [dated integration record](implementation/verification-2026-10-25.md), the
   [language improvement register](review/language-improvements.md), and the
   [documentation issue register](review/documentation-issues.md).
-- **Playground** is for everyone who wants to try an example. It is a route of the reader,
-  not a Markdown page, so this page does not link to it. Open it from the reader's header.
+- **Playground** is for everyone who wants to try an example. It lives in the reader app
+  rather than in a Markdown page, so open it from the reader's header.
 
 ## Authority and evidence
 
@@ -77,8 +77,9 @@ Implementation evidence is the compiler, the interpreter, the C# writer and runt
 source library, tests, and explicit decisions. Other target-language writers are proofs of
 concept.
 
-A declaration is not an implementation. A body is not a proof. A passing linter is not a
-passing type checker. Emitting C# is not compiling that C# or running it.
+Keep these steps apart: a declaration is not an implementation, a body is not a proof, a
+passing linter is not a passing type checker, and emitting C# does not mean that C# compiles
+or runs.
 
 This reference omits handwritten inventories and gate tallies. Generated catalogs and the
 [gate log](../gate-log.md) hold those measurements.

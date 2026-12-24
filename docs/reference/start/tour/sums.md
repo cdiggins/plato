@@ -1,6 +1,6 @@
 # Sums and match: one of several cases
 
-A **sum** holds exactly one of several alternatives. `TourChoice<T>` is either `TourSome` with a value or `TourNone` with nothing. It replaces a null.
+A **sum** holds exactly one of several alternatives. `TourChoice<T>` is either `TourSome` with a value or `TourNone` with nothing. Plato uses it where other languages use null.
 
 `match` takes a sum apart. It must name every case, so adding a case later turns each incomplete `match` into an error instead of a surprise.
 

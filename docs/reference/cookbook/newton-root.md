@@ -40,7 +40,7 @@ library CookbookNewtonRoot {
 
 ## Walk through
 
-1. `CubicPolynomial(A, B, C, D)` is `A*x^3 + B*x^2 + C*x + D`, school order. The example is `(1, 0, -2, -5)`.
+1. `CubicPolynomial(A, B, C, D)` is `A*x^3 + B*x^2 + C*x + D`: highest power first, as taught in school. The example is `(1, 0, -2, -5)`.
 2. `p.Eval(x)` and `p.Derivative(x)` are the library's closed forms for the cubic.
 3. One Newton step replaces `x` by `x - p(x) / p'(x)`. `Reduce` threads `x` through a fixed number of steps; the index is unused and only counts the steps.
 4. At `x = 2` the value is -1 and the slope is 10, so the first step moves to 2.1, already close to the root.

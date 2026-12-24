@@ -14,7 +14,7 @@ SumTo(n: Integer): Integer {
 }
 ```
 
-`var` introduces a local. The local's type is the type of the initializer. Assignment rebinds a variable that `var` already introduced. It does not create a field, and it does not change a record in place. A block creates a local scope. `if (condition) statement else statement` chooses one statement branch. `return` leaves the current function. The checker verifies Boolean conditions and return compatibility. A complete proof that every block path returns a value is not established here. Typed execution of these forms is in the [interpreter](../../../src/Plato.Interpreter/Evaluation/Interpreter.cs).
+`var` introduces a local. The local's type is the type of the initializer. Assignment rebinds a variable that `var` already introduced. It does not create a field, and it does not change a record in place. A block creates a local scope. `if (condition) statement else statement` chooses one statement branch. `return` leaves the current function. The checker verifies Boolean conditions and return compatibility. This reference does not establish that every path through a block returns a value. Typed execution of these forms is in the [interpreter](../../../src/Plato.Interpreter/Evaluation/Interpreter.cs).
 
 ## Loop forms
 

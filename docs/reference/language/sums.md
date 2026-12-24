@@ -27,11 +27,11 @@ type Orientation = Clockwise | CounterClockwise;
 
 Generic sums are implemented by default. CHK306, the rejection of a generic sum,
 remains only as an optional host restriction in
-[SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs). An AGENTS
-statement that sums must be non-generic is stale. See
-[discrepancies](../implementation/discrepancies.md). Whether a particular library
-wants a generic optional-result vocabulary is a library convention. It is separate
-from the compiler's generic-sum capability.
+[SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs). Older
+AGENTS guidance that sums must be non-generic is stale; see
+[discrepancies](../implementation/discrepancies.md). Whether a library offers a
+generic optional-result vocabulary is that library's convention, separate from what
+the compiler supports.
 
 ## Matching
 
@@ -103,10 +103,10 @@ subject. See [evaluation limits](evaluation.md).
 
 ## Errors and evidence
 
-CHK300 means missing cases. CHK301 means an unknown case. CHK302 means a repeated
-arm. CHK303 means the wrong binder count. CHK304 means a subject that is not a
-sum. CHK305 means a duplicate case declaration. CHK307 means an unsupported
-wildcard or default. The sources are
+The match and sum diagnostics are: CHK300, missing cases; CHK301, an unknown case;
+CHK302, a repeated arm; CHK303, the wrong binder count; CHK304, a subject that is not
+a sum; CHK305, a duplicate case declaration; CHK307, an unsupported wildcard or
+default. The sources are
 [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs),
 [Elaborator](../../../src/Plato.Compiler/Checking/Elaborator.cs), the
 [sum emission tests](../../../tests/PlatoTests/Emission/SumTypeCodegenTests.cs),

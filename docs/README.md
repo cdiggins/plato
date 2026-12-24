@@ -31,6 +31,8 @@ defines scheduling and runtime contracts.
 
 Maintained, descriptive, superseded by editing rather than by writing a successor.
 
+- [Pulse UI design and composition](reference/pulse.md) — how Plato combines drawing, input, animation and local state on a WebGPU canvas.
+
 - [`repository-organization.md`](repository-organization.md) — responsibility groups, file and folder documentation, and safe relocation checks.
 
 - [`plato-for-agents.md`](plato-for-agents.md) — operations and codegen; the orientation doc.
@@ -51,6 +53,8 @@ Work that is planned, in flight, or specified but not fully executed. These stee
 not describe what exists today. When one lands, its content moves into a reference doc and the plan
 moves to [`archive/`](archive).
 
+- [Heterogeneous components in Pulse](design/pulse-heterogeneous-components.md)
+  — combine controls with private state and manage their lifetimes across frames.
 - [Plato language strategy](design/plato-language-strategy.md)
   — how to evaluate language improvements across authoring, correctness, verification and performance.
 - [A Plato interpreter for WebGPU](design/plato-wgsl-vm.md)

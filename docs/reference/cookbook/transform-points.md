@@ -44,7 +44,7 @@ Each coordinate is checked to `1e-9`; the rotation goes through `cos` and `sin`,
 
 1. A `Pose2D` pairs a position with a `Rotation2D`. It is a rigid motion: the rotation is about the origin, then the position is added.
 2. The angle is built with `90.0.Degrees`. An angle is always the `Angle` type, stored in radians, never a bare number.
-3. `AffineTransform2D` widens the pose to the common affine form, so one map serves every point.
+3. `AffineTransform2D` turns the pose into a general affine map, so one map serves every point.
 4. `p.Transform(map)` applies the map to a point, translation included. A `Vector2D` with the same map would skip the translation.
 
 ## Library pages used

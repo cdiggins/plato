@@ -27,7 +27,7 @@ Member access, calls, and indexing bind more tightly than unary operators. Unary
 
 Shift precedences appear in the operator implementation, but shifts do not have a complete ordinary operator-name mapping. They are not thereby supported language operations.
 
-[Operators](../../../src/Plato.AST/Operators.cs) is the mapping and precedence authority. [AstNodeFactory](../../../src/Plato.AST/AstNodeFactory.cs) rebalances the parser's recursive tree, and associativity follows that tree. The raw parse recursion is not the language's associativity.
+[Operators](../../../src/Plato.AST/Operators.cs) is the mapping and precedence authority. The parser's recursive tree does not reflect associativity; [AstNodeFactory](../../../src/Plato.AST/AstNodeFactory.cs) rebalances it, and associativity follows the rebalanced tree.
 
 [C# operator precedence](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/) is familiar background for this grouping. Plato's operator set is the table above. Compound assignment, `++`, and `--` are [unsupported forms](diagnostics.md).
 
@@ -45,7 +45,7 @@ A one-argument function named after its result type is a **conversion**:
 Number(x: Integer): Number => ...;
 ```
 
-The signature above is an illustration. The primitive operation belongs to the intrinsic contract. A user conversion can have an ordinary body. The resolver may insert a conversion at an argument boundary or a return boundary. An exact match, a generic match, or an interface match is preferred over a conversion. Tuple-to-product construction is a separate compatibility path; see [products](products.md).
+The signature above is only an illustration: the primitive operation belongs to the intrinsic contract, while a user conversion can have an ordinary body. The resolver may insert a conversion where an argument is passed or a value is returned, but it prefers an exact, generic, or interface match over a conversion. Tuple-to-product construction is a separate compatibility path; see [products](products.md).
 
 A conversion can round, overflow, or fault. It is not mathematical equality. The elaborator records an inserted conversion as `TirCoerce`, with the source type, the target type, and the chosen conversion function. A writer should consume that decision rather than print a different cast.
 

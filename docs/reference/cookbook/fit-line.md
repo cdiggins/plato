@@ -63,7 +63,7 @@ The four laws state these values. The slope, intercept and prediction are checke
 
 ## Limits
 
-- The library stores a fit but has no estimator for it, so this program computes the fit itself. The statistics guide names that gap.
+- The library has a type to hold a fit but no function that computes one, so this program does the fitting itself. The statistics guide names that gap.
 - The times must not all be equal: `sxx` would be zero and the slope undefined. `RSquared` divides by `syy`, so constant measurements also divide by zero.
 - The two arrays must be index-aligned and have the same count; the program does not check this.
 - Ordinary least squares treats `x` as exact and minimises vertical error only. It is not a fit for noise in both variables.

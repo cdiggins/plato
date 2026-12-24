@@ -1,8 +1,8 @@
 # What is Plato
 
 Plato is a programming language for immutable data and numerical algorithms.
-A scientist gives lengths, angles, positions, and transforms distinct types, then
-runs the same checked program in an interpreter or generates C# libraries.
+Lengths, angles, positions, and transforms each get their own type, and the same
+checked program runs in an interpreter or generates C# libraries.
 
 ## Who it is for
 

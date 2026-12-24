@@ -17,9 +17,9 @@ library Signals {
 }
 ```
 
-The expression returns a new `Signal` from the blended scalar. No object inherits
-implementation state. The type declares the capability. A library function or an
-intrinsic supplies it.
+The body returns a new `Signal` built from the blended scalar; nothing inherits
+implementation state. The type declares the capability, and a library function or
+an intrinsic supplies it.
 
 [Haskell type classes](https://www.haskell.org/onlinereport/decls.html) describe
 constrained polymorphism. Plato's `Self` functions and declared `implements`

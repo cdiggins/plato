@@ -8,7 +8,7 @@ If `p=(1,2,0)` and `q=(4,6,0)`, the displacement from `p` to `q` is `(3,4,0)`, w
 
 The [affine interface](../../api/foundation/algebra.concepts.md) uses `Between(a,b)=b-a` and `Add(a,d)=a+d`. In exact arithmetic, with `d=b-a`, substitution proves `Add(a,Between(a,b))=a+(b-a)=b`. This is a mathematical derivation under vector-space laws, not a machine-checked proof about floating-point execution.
 
-`IOriginBased` additionally chooses an origin and converts between positions and their offsets. `PositionVector` and `ToPoint` expose a change in interpretation. A displacement is not silently a position. World space is right-handed and Z-up under the [global conventions](../../../../stdlib/CONVENTIONS.md). [PBRT's vectors, points and normals chapters](https://pbr-book.org/4ed/contents) draw the same distinction between positions, displacements, and normals, and Plato's wrappers and Z-up frame are its own, so use a Plato overload rather than a host API call.
+`IOriginBased` additionally chooses an origin and converts between positions and their offsets. `PositionVector` and `ToPoint` expose a change in interpretation. A displacement is not silently a position. World space is right-handed and Z-up under the [global conventions](../../../../stdlib/CONVENTIONS.md). [PBRT's vectors, points and normals chapters](https://pbr-book.org/4ed/contents) draw the same distinction between positions, displacements, and normals. Plato's wrappers and Z-up frame are its own, though, so use a Plato overload rather than a host API call.
 
 ## Normalization and direction promises
 
