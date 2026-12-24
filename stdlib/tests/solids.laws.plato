@@ -11,11 +11,11 @@ library SolidLaws
     // positive when the faces wind counter-clockwise seen from outside.
     MeshVolume(s: IParametricSurface, origin: Point3D): Number
     {
-        var m = s.ToTriangleMesh(16, 16);
+        var m = s.ToTriangleMesh(12, 12);
         return m.Faces.Map(f => m.SixTetrahedron(f, origin)).SumOf / 6.0;
     }
 
-    // A 16 x 16 grid inscribed in a curved solid loses a few percent of it.
+    // A 12 x 12 grid inscribed in a curved solid loses up to a tenth of it.
     IsNearlyTheVolume(mesh: Number, volume: Number): Boolean
         => mesh > volume * 0.85 && mesh < volume * 1.01;
 
