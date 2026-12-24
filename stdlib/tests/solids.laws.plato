@@ -1,0 +1,77 @@
+// Laws over the parametric solids (stdlib/geometry/solids.library.plato): the mesh
+// of a solid's boundary faces outward and encloses the solid's Volume.
+library SolidLaws
+{
+    // Six times the signed volume of the tetrahedron from `origin` to one face.
+    SixTetrahedron(m: TriangleMesh3D, f: TriangleFace, origin: Point3D): Number
+        => origin.Between(m.Positions[f.A.Value])
+            .Dot(origin.Between(m.Positions[f.B.Value]).Cross(origin.Between(m.Positions[f.C.Value])));
+
+    // The signed volume of the cones from `origin` to the mesh of the surface:
+    // positive when the faces wind counter-clockwise seen from outside.
+    MeshVolume(s: IParametricSurface, origin: Point3D): Number
+    {
+        var m = s.ToTriangleMesh(16, 16);
+        return m.Faces.Map(f => m.SixTetrahedron(f, origin)).SumOf / 6.0;
+    }
+
+    // A 16 x 16 grid inscribed in a curved solid loses a few percent of it.
+    IsNearlyTheVolume(mesh: Number, volume: Number): Boolean
+        => mesh > volume * 0.85 && mesh < volume * 1.01;
+
+    SolidSize(x: Number): Number
+        => x.Abs + 0.5;
+
+    SolidAxis(v: Vector3D): Direction3D
+        => Direction3D(v.NormalizeOr(Vector3D.UnitZ));
+
+    Law_SphereMeshEnclosesItsVolume(center: Point3D, radius: Number): Boolean
+    {
+        var s = Sphere(center, radius.SolidSize);
+        return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+    }
+
+    Law_EllipsoidMeshEnclosesItsVolume(center: Point3D, a: Number, b: Number, c: Number): Boolean
+    {
+        var s = Ellipsoid(center, Number3(a.SolidSize, b.SolidSize, c.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0));
+        return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+    }
+
+    Law_TorusMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, major: Number, minor: Number): Boolean
+    {
+        var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+        return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+    }
+
+    // The lateral wall alone, so about the base centre it encloses the whole cone.
+    Law_ConeMeshEnclosesItsVolume(apex: Point3D, axis: Vector3D, height: Number, radius: Number): Boolean
+    {
+        var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+        return s.MeshVolume(s.BaseCenter).IsNearlyTheVolume(s.Volume);
+    }
+
+    // The open walls of a cylinder, frustum and box still face away from the centre.
+    Law_CylinderMeshFacesOutward(center: Point3D, axis: Vector3D, radius: Number, height: Number): Boolean
+        => Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize).MeshVolume(center) > 0.0;
+
+    Law_FrustumMeshFacesOutward(center: Point3D, axis: Vector3D, height: Number, bottom: Number, top: Number): Boolean
+        => ConicalFrustum(center, axis.SolidAxis, height.SolidSize, bottom.SolidSize, top.SolidSize)
+            .MeshVolume(center) > 0.0;
+
+    Law_BoxMeshFacesOutward(center: Point3D, w: Number, h: Number, d: Number): Boolean
+        => Box3D(center, Size3D(w.SolidSize, h.SolidSize, d.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0))
+            .MeshVolume(center) > 0.0;
+
+    Law_CapsuleMeshEnclosesItsVolume(a: Point3D, along: Vector3D, radius: Number): Boolean
+    {
+        var s = Capsule3D(a, a + along, radius.SolidSize);
+        return s.MeshVolume(a + along * 0.5).IsNearlyTheVolume(s.Volume);
+    }
+
+    Law_SphericalPatchFacesOutward(center: Point3D, radius: Number): Boolean
+    {
+        var whole = AngleInterval(0.0.Turns, 1.0.Turns);
+        var s = SphericalPatch(Sphere(center, radius.SolidSize), whole, AngleInterval(0.0.Turns, 0.5.Turns));
+        return s.MeshVolume(center) > 0.0;
+    }
+}

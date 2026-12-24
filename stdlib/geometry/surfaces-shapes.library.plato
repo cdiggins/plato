@@ -230,12 +230,12 @@ library SurfacesShapes
     ClosedV(s: SeashellSurface): Boolean => false;
 
     // r = sin(f0 phi)^e0 + cos(f1 phi)^e1 + sin(f2 theta)^e2 + cos(f3 theta)^e3,
-    // with theta the longitude over a full lap and phi the inclination from pole
-    // to pole; the radius scales the unit sphere direction.
+    // with theta the longitude over a full lap and phi the inclination, from the
+    // -Z pole at V = 0 to the +Z pole at V = 1; the radius scales the unit sphere direction.
     // https://paulbourke.net/geometry/sphericalh/
     Eval(s: SphericalHarmonicSurface, uv: UvCoordinate): Point3D {
         var theta = uv.U.Turns;
-        var phi = (uv.V * 0.5).Turns;
+        var phi = ((1.0 - uv.V) * 0.5).Turns;
         var r = SignedPower((phi * s.Frequencies.X).Sin, s.Exponents.X)
               + SignedPower((phi * s.Frequencies.Y).Cos, s.Exponents.Y)
               + SignedPower((theta * s.Frequencies.Z).Sin, s.Exponents.Z)

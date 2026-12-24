@@ -74,11 +74,12 @@ library Solids
     }
 
     // The latitude/longitude point on the unit sphere: U wraps around the equator,
-    // V runs from the north pole (V = 0) to the south pole (V = 1).
+    // V runs up from the south pole (V = 0) to the north pole (V = 1), so that
+    // dU x dV points outward.
     UnitSpherePoint(uv: UvCoordinate): Vector3D
     {
         var theta = uv.U.Turns;
-        var phi = (uv.V * 0.5).Turns;
+        var phi = ((1.0 - uv.V) * 0.5).Turns;
         return (phi.Sin * theta.Cos, phi.Sin * theta.Sin, phi.Cos);
     }
 
@@ -152,12 +153,14 @@ library Solids
     ClosedV(s: Cylinder): Boolean => false;
 
     // V = 0 is the base rim, V = 1 the apex (where the U circle degenerates to a
-    // point, so the last row of a UV quad grid is a fan of slivers).
+    // point, so the last row of a UV quad grid is a fan of slivers). The local Z
+    // axis runs from the base to the apex, against the cone's Axis, so that V runs
+    // up the frame and dU x dV points outward.
     Eval(s: Cone, uv: UvCoordinate): Point3D
     {
-        var f = AxisFrame(s.Apex, s.Axis);
+        var f = AxisFrame(s.Apex, Direction3D(-s.Axis.Vector));
         var p = PointOnCircle(uv.U.Turns, s.Radius * (1.0 - uv.V));
-        return f.PointInFrame(Point3D(p.X, p.Y, s.Height * (1.0 - uv.V)));
+        return f.PointInFrame(Point3D(p.X, p.Y, s.Height * (uv.V - 1.0)));
     }
     ClosedU(s: Cone): Boolean => true;
     ClosedV(s: Cone): Boolean => false;

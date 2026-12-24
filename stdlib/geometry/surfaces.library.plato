@@ -154,11 +154,12 @@ library Surfaces
     ClosedV(s: CoonsPatch): Boolean => false;
 
     // A latitude/longitude window: U sweeps the azimuth interval, V the
-    // inclination interval (measured from the sphere's +Z pole).
+    // inclination interval (measured from the sphere's +Z pole) from its End to
+    // its Start, so that dU x dV points outward as on Sphere.
     Eval(s: SphericalPatch, uv: UvCoordinate): Point3D
     {
         var azimuth = s.Azimuths.Lerp(uv.U);
-        var inclination = s.Inclinations.Lerp(uv.V);
+        var inclination = s.Inclinations.Lerp(1.0 - uv.V);
         var r = s.Sphere.Radius;
         return (s.Sphere.Center.X + inclination.Sin * azimuth.Cos * r,
                 s.Sphere.Center.Y + inclination.Sin * azimuth.Sin * r,
