@@ -213,11 +213,11 @@ library Intervals
 
     // True when the interval is stored in forward orientation (Start <= End).
     IsForward(self: IInterval<$T>): Boolean
-        => self.Start.LessThanOrEquals(self.End);
+        => self.Start <= self.End;
 
     // True when the interval is stored reversed (Start > End).
     IsReversed(self: IInterval<$T>): Boolean
-        => self.IsForward.Not;
+        => !self.IsForward;
 
     // True when the interval holds no values: it is stored reversed. Union, Overlaps,
     // ContainsInterval and Grow treat every such interval as the empty one.
