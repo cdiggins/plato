@@ -36,6 +36,12 @@ namespace Ara3D.Geometry
             return items;
         }
 
+        /// <summary><see cref="MapRange{T}"/>: the same array, computed here in index order. The
+        /// intrinsic gives a host leave to use several threads (intrinsics.library.plato); this
+        /// runtime does not take it.</summary>
+        [MethodImpl(AggressiveInlining)]
+        public static IReadOnlyList<T> ParallelMapRange<T>(this int count, Func<Integer, T> f) => count.MapRange(f);
+
         [MethodImpl(AggressiveInlining)]
         public static TAcc Reduce<T, TAcc>(this IReadOnlyList<T> xs, TAcc acc, Func<TAcc, T, TAcc> f)
         {

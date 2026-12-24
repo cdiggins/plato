@@ -1,0 +1,35 @@
+// Law library for ParallelMapRange (stdlib/foundation/intrinsics.library.plato) and
+// ParallelMap (stdlib/foundation/primitives.library.plato).
+//
+// Same harness and conventions as foundation.laws.plato: Law_-prefixed Boolean
+// functions, invoked with seeded pseudorandom instances. The one claim is that
+// the parallel forms are MapRange and Map in value, whatever the host does with
+// the leave to use threads; it holds for ANY array the runner produces. The row
+// functions are fixed lambdas because the runner cannot generate a function.
+library ParallelMapLaws
+{
+    // ParallelMapRange builds the array MapRange builds, element for element.
+    Law_ParallelMapRangeIsMapRange(xs: Array<Number>): Boolean
+        => xs.Count.ParallelMapRange(i => xs[i] * 2.0 + 1.0).SameNumbers(xs.Count.MapRange(i => xs[i] * 2.0 + 1.0));
+
+    // ParallelMap builds the array Map builds.
+    Law_ParallelMapIsMap(xs: Array<Number>): Boolean
+        => xs.ParallelMap(x => x * x).SameNumbers(xs.Map(x => x * x));
+
+    // A count of zero or less gives the empty array, as it does for MapRange.
+    Law_ParallelMapRangeOfNothingIsEmpty(): Boolean
+        => 0.ParallelMapRange(i => i).Count == 0 && (0 - 3).ParallelMapRange(i => i).Count == 0;
+
+    // Rows that are arrays themselves, and a parallel call made from inside a row:
+    // both give what the serial forms give.
+    Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
+        => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
+            .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+
+    //==
+    // Helpers. No Law_ prefix, so the runner ignores them.
+
+    // True when both arrays have the same length and equal elements at every index.
+    SameNumbers(a: Array<Number>, b: Array<Number>): Boolean
+        => a.Count == b.Count && a.Count.MapRange(i => a[i] == b[i]).All(t => t);
+}

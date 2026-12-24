@@ -92,6 +92,10 @@ namespace Ara3D.Geometry
         [MethodImpl(AggressiveInlining)]
         public IReadOnlyList<T> MapRange<T>(Func<Integer, T> f) => checked((int)Value).MapRange(f);
 
+        /// <summary><see cref="ArrayIntrinsics.ParallelMapRange{T}"/>: MapRange in this runtime.</summary>
+        [MethodImpl(AggressiveInlining)]
+        public IReadOnlyList<T> ParallelMapRange<T>(Func<Integer, T> f) => checked((int)Value).ParallelMapRange(f);
+
 #if PLATO_FORWARD_CONCEPTS
         // See the note on Number: explicit because the two names are already statics, methods
         // because the generated interfaces are property-free, and guarded because

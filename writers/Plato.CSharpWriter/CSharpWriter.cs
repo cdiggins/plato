@@ -954,6 +954,7 @@ namespace Ara3D.Geometry.CSharpWriter
             // while it was ignored no ExtensionStylePlan owned it, so every call site rendered
             // with PROPERTY syntax (`n.Range`) against a handwritten extension METHOD.
             "MapRange",
+            "ParallelMapRange",
         };
 
         // Types the writer does NOT generate a shape for: the declaration is a name only, and the

@@ -228,7 +228,7 @@ namespace Ara3D.Geometry.CppWriter
             // Array2D builder; Array2D still ignored.
             "MakeArray2D",
             // Range / MapRange / Map / Zip / … live as preamble templates on Array<T>.
-            "Range", "MapRange",
+            "Range", "MapRange", "ParallelMapRange",
         };
 
         /// <summary>Fixed-size array PODs synthesized for <c>Components</c> returns (not Plato Array).</summary>
@@ -501,8 +501,8 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>Higher-order / structural helpers that accept functors or IArray stand-ins.</summary>
         public static readonly HashSet<string> UntrackedHofNames = new HashSet<string>
         {
-            "Map", "Zip", "Reduce", "All", "Any",
-            "Range", "MapRange", "FlatMap",
+            "Map", "ParallelMap", "Zip", "Reduce", "All", "Any",
+            "Range", "MapRange", "ParallelMapRange", "FlatMap",
             "CreateFromComponents", "CreateFromComponent",
             "MapComponents", "ZipComponents",
             "AllZipComponents", "AnyZipComponents",
