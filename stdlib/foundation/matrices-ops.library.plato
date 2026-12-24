@@ -348,19 +348,19 @@ library MatricesOps
     // The index (0, 1 or 2) of the largest of three numbers, ties going to the
     // earliest.
     IndexOfLargest(x: Number, y: Number, z: Number): Integer
-        => x < y ? (y < z ? 2 : 1) : (x < z ? 2 : 0);
+        => x < y ? (y < z ? 2 : 1) : x < z ? 2 : 0;
 
     // The index (0, 1 or 2) of the smallest of three numbers, ties going to the
     // latest. Decompose needs that: with three equal numbers it must not return
     // the index IndexOfLargest returns.
     IndexOfSmallest(x: Number, y: Number, z: Number): Integer
-        => x < y ? (x < z ? 0 : 2) : (y < z ? 1 : 2);
+        => x < y ? (x < z ? 0 : 2) : y < z ? 1 : 2;
 
     // The standard basis vector for an axis index: 0 -> X, 1 -> Y, 2 -> Z.
     CanonicalAxis(index: Integer): Vector3D
         => index == 0
             ? Vector3D.UnitX
-            : (index == 1 ? Vector3D.UnitY : Vector3D.UnitZ);
+            : index == 1 ? Vector3D.UnitY : Vector3D.UnitZ;
 
     // A three-axis basis with one axis replaced.
     ReplaceAxis(basis: Array<Vector3D>, index: Integer, axis: Vector3D): Array<Vector3D>

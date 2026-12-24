@@ -41,7 +41,7 @@ library Matrices
     ElementAt(self: Matrix2x2, row: Integer, column: Integer): Number
         => row == 0
             ? (column == 0 ? self.Row1.X : self.Row1.Y)
-            : (column == 0 ? self.Row2.X : self.Row2.Y);
+            : column == 0 ? self.Row2.X : self.Row2.Y;
 
     // Element-wise sum.
     Add(a: Matrix2x2, b: Matrix2x2): Matrix2x2
@@ -88,12 +88,12 @@ library Matrices
     // Precondition: 0 <= row < 3 and 0 <= column < 3.
     ElementAt(self: Matrix3x3, row: Integer, column: Integer): Number
         => row == 0 ? self.RowElement(self.Row1, column)
-         : (row == 1 ? self.RowElement(self.Row2, column)
-                     : self.RowElement(self.Row3, column));
+         : row == 1 ? self.RowElement(self.Row2, column)
+         : self.RowElement(self.Row3, column);
 
     // One component of a three-component row, by column index.
     RowElement(self: Matrix3x3, row: Number3, column: Integer): Number
-        => column == 0 ? row.X : (column == 1 ? row.Y : row.Z);
+        => column == 0 ? row.X : column == 1 ? row.Y : row.Z;
 
     // Element-wise sum.
     Add(a: Matrix3x3, b: Matrix3x3): Matrix3x3
@@ -135,13 +135,13 @@ library Matrices
     // Precondition: 0 <= row < 4 and 0 <= column < 4.
     ElementAt(self: Matrix4x4, row: Integer, column: Integer): Number
         => row == 0 ? self.RowElement(self.Row1, column)
-         : (row == 1 ? self.RowElement(self.Row2, column)
-         : (row == 2 ? self.RowElement(self.Row3, column)
-                     : self.RowElement(self.Row4, column)));
+         : row == 1 ? self.RowElement(self.Row2, column)
+         : row == 2 ? self.RowElement(self.Row3, column)
+         : self.RowElement(self.Row4, column);
 
     // One component of a four-component row, by column index.
     RowElement(self: Matrix4x4, row: Number4, column: Integer): Number
-        => column == 0 ? row.X : (column == 1 ? row.Y : (column == 2 ? row.Z : row.W));
+        => column == 0 ? row.X : column == 1 ? row.Y : column == 2 ? row.Z : row.W;
 
     // Every element negated.
     Negative(self: Matrix4x4): Matrix4x4
@@ -167,8 +167,8 @@ library Matrices
     // Precondition: 0 <= row < 3 and 0 <= column < 2.
     ElementAt(self: Matrix3x2, row: Integer, column: Integer): Number
         => row == 0 ? (column == 0 ? self.Row1.X : self.Row1.Y)
-         : (row == 1 ? (column == 0 ? self.Row2.X : self.Row2.Y)
-                     : (column == 0 ? self.Row3.X : self.Row3.Y));
+         : row == 1 ? (column == 0 ? self.Row2.X : self.Row2.Y)
+         : column == 0 ? self.Row3.X : self.Row3.Y;
 
     // Every element negated, translation row included.
     Negative(self: Matrix3x2): Matrix3x2
@@ -191,13 +191,13 @@ library Matrices
     // Precondition: 0 <= row < 4 and 0 <= column < 3.
     ElementAt(self: Matrix4x3, row: Integer, column: Integer): Number
         => row == 0 ? self.RowElement(self.Row1, column)
-         : (row == 1 ? self.RowElement(self.Row2, column)
-         : (row == 2 ? self.RowElement(self.Row3, column)
-                     : self.RowElement(self.Row4, column)));
+         : row == 1 ? self.RowElement(self.Row2, column)
+         : row == 2 ? self.RowElement(self.Row3, column)
+         : self.RowElement(self.Row4, column);
 
     // One component of a three-component row, by column index.
     RowElement(self: Matrix4x3, row: Number3, column: Integer): Number
-        => column == 0 ? row.X : (column == 1 ? row.Y : row.Z);
+        => column == 0 ? row.X : column == 1 ? row.Y : row.Z;
 
     // Element-wise sum.
     Add(a: Matrix4x3, b: Matrix4x3): Matrix4x3
