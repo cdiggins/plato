@@ -62,11 +62,11 @@ library NumericStructures
     Modulo(self: IVector, scalar: Number): IVector
         => self.MapComponents(x => x % scalar);
 
-    // The component-wise minimum (the ILattice meet).
+    // The component-wise minimum (the lattice meet).
     Min(a: IVector, b: IVector): IVector
         => a.ZipComponents(b, (x, y) => x.Min(y));
 
-    // The component-wise maximum (the ILattice join).
+    // The component-wise maximum (the lattice join).
     Max(a: IVector, b: IVector): IVector
         => a.ZipComponents(b, (x, y) => x.Max(y));
 
@@ -303,7 +303,7 @@ library NumericStructures
         => self.Broadcast(Number.MaxValue);
 
     //==
-    // # IVector construction, per concrete type
+    // # Vector construction, per concrete type
     //
     // FromComponents and Broadcast are the only primitives the generic bodies
     // above need; each implementing type supplies them once here through its

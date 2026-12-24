@@ -325,7 +325,7 @@ library Quantities
     FromAmount(_: Irradiance, x: Number): Irradiance => Irradiance(x);
 
     //==
-    // # IQuantity types declared outside the `quantities-*.plato` files
+    // # Quantity types declared outside the `quantities-*.plato` files
     //
     // `Duration` (`time.types.plato`) is the fiftieth `IQuantity` implementor. Its pair
     // lives here rather than in a time library because the pattern is one thing and

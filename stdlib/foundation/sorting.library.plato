@@ -45,10 +45,8 @@ library Sorting
                 var a = lo;
                 var b = mid;
                 var k = lo;
-                // The nesting is load-bearing: `&&` is `And`, an ordinary
-                // function of two evaluated arguments, so it does NOT
-                // short-circuit — a combined condition would read past the
-                // exhausted run.
+                // An exhausted run is tested for first, so that no element past
+                // its end is read.
                 while (k < hi)
                 {
                     if (a >= mid)

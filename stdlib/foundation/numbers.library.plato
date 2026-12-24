@@ -306,7 +306,7 @@ library Numbers
     //
     // The INumerical obligations of `DualNumber` plus the elementary functions,
     // each carrying its own differentiation rule. Every body is the textbook rule
-    // applied to the pair: the IValue component is the ordinary computation, the
+    // applied to the pair: the value component is the ordinary computation, the
     // Derivative component is that rule times the incoming derivative (the chain
     // rule). https://en.wikipedia.org/wiki/Automatic_differentiation
     //
@@ -315,7 +315,7 @@ library Numbers
     // result's Derivative is the exact partial derivative with respect to the seed.
     //
     // Preconditions match the underlying real functions (no division by a zero
-    // IValue, no Sqrt or NaturalLog of a non-positive IValue); a derivative rule
+    // value, no Sqrt or NaturalLog of a non-positive value); a derivative rule
     // that divides by the IValue inherits that restriction and is noted where the
     // rule is more restrictive than the function itself.
 
@@ -531,7 +531,7 @@ library Numbers
     // # Beta and regularized incomplete beta
     //
     // The (complete) beta function in direct and log form, and the regularized
-    // incomplete beta function I_x(a, b) via the classic INumerical Recipes
+    // incomplete beta function I_x(a, b) via the classic Numerical Recipes
     // `betacf` continued fraction with the symmetry transform
     // I_x(a, b) = 1 - I_{1-x}(b, a) applied when x is past the convergence split
     // (a + 1) / (a + b + 2). The fraction runs until it no longer changes.
@@ -586,7 +586,7 @@ library Numbers
         return f;
     }
 
-    // Numerator j (from 1) of the INumerical Recipes `betacf` fraction: with
+    // Numerator j (from 1) of the Numerical Recipes `betacf` fraction: with
     // m = j / 2, rounded down, an odd j gives -(a+m)(a+b+m) x / ((a+2m)(a+2m+1))
     // and an even j gives m(b-m) x / ((a+2m-1)(a+2m)).
     BetaFractionNumerator(a: Number, b: Number, x: Number, j: Integer): Number
@@ -729,7 +729,7 @@ library Numbers
     //==
     // # Regularized incomplete gamma functions
     //
-    // P(a, x) and Q(a, x) = 1 - P(a, x), following the classic INumerical Recipes
+    // P(a, x) and Q(a, x) = 1 - P(a, x), following the classic Numerical Recipes
     // `gammp`/`gammq` structure: the power series for the lower function when
     // x < a + 1 (where it converges fastest) and the continued fraction for the
     // upper function when x >= a + 1, each complemented to give the other half.
@@ -790,7 +790,7 @@ library Numbers
     // the survival function of the unit-scale gamma distribution. Continued
     // fraction above the split x = a + 1 (so the far tail keeps RELATIVE
     // accuracy), complement of the series below it (so near-zero tails are
-    // accurate only absolutely, as in INumerical Recipes). Precondition:
+    // accurate only absolutely, as in Numerical Recipes). Precondition:
     // a > 0, x >= 0.
     RegularizedGammaQ(a: Number, x: Number): Number
     {

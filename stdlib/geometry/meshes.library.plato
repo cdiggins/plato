@@ -4,7 +4,7 @@
 // Sections, in order:
 //  - Deformation body for the attributed mesh
 //  - Bodies for the unwelded face arrays
-//  - The IFace corner surface and its derived loop walks
+//  - The face corner surface and its derived loop walks
 //  - Derived functionality for meshable and sampled geometry
 //  - Interface obligations of the indexed surface meshes
 //  - What the layered mesh vocabulary derives for free
@@ -107,7 +107,7 @@ library Meshes
         => a.Quads;
 
     //==
-    // # The IFace corner surface and its derived loop walks
+    // # The face corner surface and its derived loop walks
     //
     // Bodies for the `IFace` interface (`meshes.concepts.plato`): the Count/At
     // obligations of the two fixed-arity face records (`meshes.types.plato`), and the
@@ -817,7 +817,7 @@ library Meshes
         => self.FaceCountOfUndirectedEdge(edge) == 2;
 
     // True when more than two faces meet along one undirected edge, which no
-    // 2-manifold allows (https://en.wikipedia.org/wiki/IManifold).
+    // 2-manifold allows (https://en.wikipedia.org/wiki/Manifold).
     IsNonManifoldUndirectedEdge(self: IMeshIncidence, edge: UndirectedEdgeIndex): Boolean
         => self.FaceCountOfUndirectedEdge(edge) > 2;
 

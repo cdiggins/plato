@@ -1,5 +1,5 @@
 //==
-// # IVector path interfaces
+// # Vector path interfaces
 //
 // The capability shared by everything that can hand back a vector outline.
 // Intended for the primitive 2D shapes, glyph outlines, and the results of

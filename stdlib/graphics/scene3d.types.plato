@@ -11,7 +11,7 @@
 //
 // A retained scene description: a node hierarchy plus flat resource pools.
 // All cross-references are zero-based typed indices with -1 meaning "none".
-// IIndex spaces: SceneNode3D.Mesh indexes SceneResources.Meshes;
+// Index spaces: SceneNode3D.Mesh indexes SceneResources.Meshes;
 // SceneNode3D.Material indexes SceneResources.Materials; SceneNode3D.Light
 // indexes SceneResources.LightBindings; SceneNode3D.Camera indexes
 // SceneResources.CameraBindings. A binding then selects into the typed arrays
@@ -19,10 +19,10 @@
 
 // A node in the scene hierarchy. Parent is the index of the parent node in
 // Scene3D.Nodes (-1 = a root); Transform is relative to the parent. Mesh,
-// Material, Light, and ICamera attach resources by index (-1 = none); a node's
+// Material, Light, and Camera attach resources by index (-1 = none); a node's
 // Material overrides the attached mesh's default. LayerMask is a bitmask over
 // RenderLayer indices: bit i set means the node belongs to the layer with
-// IIndex i.
+// index i.
 type SceneNode3D
     implements IValue
 {

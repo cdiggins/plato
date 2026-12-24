@@ -3,7 +3,7 @@
 //
 // Sections, in order:
 //  - Affine and projective transforms
-//  - ICoordinate frames and bases
+//  - Coordinate frames and bases
 //  - Motors
 //  - Rigid poses
 //  - TRS transforms
@@ -61,7 +61,7 @@ type Transform3D
 }
 
 //==
-// # ICoordinate frames and bases
+// # Coordinate frames and bases
 //
 // An origin with a set of axes: the matrix-friendly clothing of a rigid pose,
 // where the axes are the rotation and the origin is the translation. Frames carry

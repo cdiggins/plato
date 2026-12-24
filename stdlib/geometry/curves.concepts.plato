@@ -3,7 +3,7 @@
 //
 // Sections, in order:
 //  - ICurve interfaces
-//  - ICurve capability interfaces
+//  - Curve capability interfaces
 
 //==
 // # ICurve interfaces
@@ -82,7 +82,7 @@ interface IAngularCurve3D
 }
 
 //==
-// # ICurve capability interfaces
+// # Curve capability interfaces
 //
 // The optional capabilities a curve may satisfy on top of the `ICurve<TRange>`
 // root declared above: an explicit period, first and second

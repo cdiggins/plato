@@ -2,13 +2,13 @@
 // # IGeometry
 //
 // Sections, in order:
-//  - IGeometry classification and topological markers
+//  - Geometry classification and topological markers
 //  - IFitted-shape interface
 //  - IGeometry bounds, point sets, measures, and centroids
-//  - IGeometry point queries
+//  - Geometry point queries
 
 //==
-// # IGeometry classification and topological markers
+// # Geometry classification and topological markers
 //
 // What a geometric entity IS: the root marker, the embedding-dimension family
 // (IGeometry2D / IGeometry3D / IGeometryND), and the pure structural markers a shape
@@ -27,19 +27,19 @@ interface IGeometry
     inherits IValue
 { }
 
-// IGeometry embedded in the 2D Cartesian plane.
+// Geometry embedded in the 2D Cartesian plane.
 // (https://en.wikipedia.org/wiki/Euclidean_plane)
 interface IGeometry2D
     inherits IGeometry
 { }
 
-// IGeometry embedded in 3D Cartesian space.
+// Geometry embedded in 3D Cartesian space.
 // (https://en.wikipedia.org/wiki/Three-dimensional_space)
 interface IGeometry3D
     inherits IGeometry
 { }
 
-// IGeometry embedded in an N-dimensional space whose dimension is known only at
+// Geometry embedded in an N-dimensional space whose dimension is known only at
 // runtime.
 interface IGeometryND
     inherits IGeometry
@@ -69,7 +69,7 @@ interface IConvexShape
 
 // Marks a shape that is locally flat everywhere: every point has a neighborhood
 // like a line (for 1D shapes) or a disk (for 2D shapes). Excludes T-junctions
-// and self-intersections. (https://en.wikipedia.org/wiki/IManifold)
+// and self-intersections. (https://en.wikipedia.org/wiki/Manifold)
 interface IManifold
 { }
 
@@ -209,7 +209,7 @@ interface ICentered3D
 }
 
 //==
-// # IGeometry point queries
+// # Geometry point queries
 //
 // What a geometric entity answers about a GIVEN POINT: point membership, the point
 // of itself nearest a query, and — for convex shapes — the support mapping that

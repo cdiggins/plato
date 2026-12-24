@@ -132,7 +132,7 @@ interface IReal
     Ceiling(x: Self): Self;
 }
 
-// IWhole-number semantics: exact, ordered, arithmetic without a multiplicative
+// Whole-number semantics: exact, ordered, arithmetic without a multiplicative
 // inverse (division truncates). (https://en.wikipedia.org/wiki/Integer)
 interface IWhole
     inherits IValue, IComparable, IHashable, IArithmetic, IInterpolatable, INumericalLimits

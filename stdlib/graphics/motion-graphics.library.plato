@@ -3,7 +3,7 @@
 //
 // Sections, in order:
 //  - MotionGraphics — sampling a tween
-//  - IProcedural motion evaluation
+//  - Procedural motion evaluation
 
 library MotionGraphics
 {
@@ -32,7 +32,7 @@ library MotionGraphics
     }
 
     //==
-    // # IProcedural motion evaluation
+    // # Procedural motion evaluation
     //
     // The `ITimeVarying<Number>` obligation of `Oscillator`
     // (`motion-graphics.types.plato`): the signal

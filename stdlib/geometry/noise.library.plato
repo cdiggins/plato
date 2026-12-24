@@ -67,7 +67,7 @@ library Noise
         => HashToUnit(h) * 2.0 - 1.0;
 
     //==
-    // # ILattice gradients
+    // # Lattice gradients
     //
     // Gradient (Perlin-family) noise needs a unit vector per lattice cell rather
     // than a scalar. Both are drawn from the hash by inverse transform sampling,

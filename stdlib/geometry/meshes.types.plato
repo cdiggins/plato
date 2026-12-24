@@ -2,7 +2,7 @@
 // # Meshes
 //
 // Sections, in order:
-//  - ISurface meshes
+//  - Surface meshes
 //  - Mesh attributes
 //  - Unwelded face arrays
 //  - Line sets and bare point clouds
@@ -10,17 +10,17 @@
 //  - Volumetric meshes
 
 //==
-// # ISurface meshes
+// # Surface meshes
 //
 // Indexed surface geometry: shared vertex position arrays referenced by typed
 // face records. All faces wind counter-clockwise when viewed from the front
-// (outside), matching WindingOrder.CounterClockwise. IFace records index into the
+// (outside), matching WindingOrder.CounterClockwise. Face records index into the
 // owning mesh's Positions array; every index must be valid (no -1 inside faces).
 // Convention: see CONVENTIONS.md - Winding, handedness, and normals (the outward
 // face normal follows the right-hand rule over the CCW vertex order).
 
 //==
-// ## IFace records
+// ## Face records
 
 // The three vertex indices of one triangle, wound counter-clockwise when
 // viewed from the front side. IFace supplies IValue, IHashable, and the
@@ -48,7 +48,7 @@ type QuadFace
 }
 
 //==
-// ## ISurface meshes
+// ## Surface meshes
 
 // An indexed triangle mesh in 3D
 // (https://en.wikipedia.org/wiki/Triangle_mesh): the workhorse interchange
@@ -220,7 +220,7 @@ type VertexGroup
 // Convention: see CONVENTIONS.md - Winding, handedness, and normals.
 
 // Independent triangles in space, each carrying its own three corner positions.
-// IFace order is authored order; `ToTriangleMesh` welds nothing, it only supplies
+// Face order is authored order; `ToTriangleMesh` welds nothing, it only supplies
 // the identity index table.
 type TriangleArray3D
     implements IValue, ITriangleGeometry3D

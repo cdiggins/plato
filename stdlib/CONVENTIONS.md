@@ -116,7 +116,7 @@ its attributes), `IPointCloud3D.ToPointCloud` (drops normals, colors,
 intensities), `ToRegion` / `ToVolume` on a signed distance field (keep
 membership, drop the distance), the curve-to-polyline samplers (a sample count is
 invented), `ToPoint` on a vector (a displacement is not a position), and
-`ToInteger` on a number (rounds). Where an interface declares the obligation,
+`ToInteger` on a number (truncates toward zero). Where an interface declares the obligation,
 the whole family shares one spelling: `IMesh3D` is explicit for everyone,
 including the implementers whose own lift happens to be faithful.
 

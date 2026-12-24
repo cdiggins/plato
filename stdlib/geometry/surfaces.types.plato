@@ -3,7 +3,7 @@
 //
 // Sections, in order:
 //  - Generated surfaces
-//  - ISurface patches and control nets
+//  - Surface patches and control nets
 //  - Trimmed, sampled, topological, and subdivision surfaces
 
 //==
@@ -91,7 +91,7 @@ type OffsetSurface
 }
 
 //==
-// # ISurface patches and control nets
+// # Surface patches and control nets
 //
 // The rectangular surface pieces: corner-interpolated and control-net patches
 // (Bezier, B-spline, NURBS), the flat and spherical windows, and the Coons blend

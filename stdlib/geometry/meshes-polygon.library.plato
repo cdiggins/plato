@@ -71,7 +71,7 @@ library MeshesPolygon
         => self.Positions[self.CornerVertex(corner).Value];
 
     //==
-    // IWhole-face views. The vertex loop itself is `Faces.Row(face)`.
+    // Whole-face views. The vertex loop itself is `Faces.Row(face)`.
 
     // The positions of one face in counter-clockwise order.
     // Precondition: 0 <= face < FaceCount.
@@ -118,7 +118,7 @@ library MeshesPolygon
         => PolygonMeshOfFaces(positions, faces.Map(face => face.Map(v => VertexIndex(v))));
 
     //==
-    // IWhole-mesh position maps. Connectivity is untouched, so these are the
+    // Whole-mesh position maps. Connectivity is untouched, so these are the
     // cheap way to place a mesh: the packing is shared, only positions differ.
 
     // Every vertex pushed out onto the unit sphere. For a polyhedron built from

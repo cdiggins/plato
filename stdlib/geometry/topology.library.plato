@@ -16,7 +16,7 @@ library Topology
     // here; the shared row vocabulary comes from `collections.library.plato`.
 
     //==
-    // # Adjacency tables as IJagged rows
+    // # Adjacency tables as jagged rows
     //
     // Rows are the source elements (vertices, then faces); a row is that
     // element's neighbourhood run.

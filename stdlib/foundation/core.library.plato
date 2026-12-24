@@ -132,7 +132,7 @@ library Core
     //==
     // IBooleanAlgebra
 
-    // ILogical equivalence (XNOR): true when a and b have the same truth value.
+    // Logical equivalence (XNOR): true when a and b have the same truth value.
     // (https://en.wikipedia.org/wiki/XNOR_gate)
     Equivalent(a: IBooleanAlgebra, b: IBooleanAlgebra): IBooleanAlgebra
         => !a.ExclusiveOr(b);

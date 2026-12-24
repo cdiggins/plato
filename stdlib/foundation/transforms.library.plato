@@ -790,8 +790,8 @@ library Transforms
     // application for the rigid-motion motors of `transforms.types.plato`.
 
     //==
-    // Motors — rigid motions in dual-quaternion form. IReal carries the
-    // rotation; Dual = 0.5 * t * IReal carries the translation t (all products
+    // Motors — rigid motions in dual-quaternion form. Real carries the
+    // rotation; Dual = 0.5 * t * Real carries the translation t (all products
     // Hamilton). https://en.wikipedia.org/wiki/Dual_quaternion
 
     // The motor of a rigid pose.

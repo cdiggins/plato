@@ -3,7 +3,7 @@
 //
 // Sections, in order:
 //  - Cameras and projections
-//  - ICamera optics and output regions
+//  - Camera optics and output regions
 
 //==
 // # Cameras and projections
@@ -53,7 +53,7 @@ type OrthographicCamera
 // and FocusDistance are physical lengths (a 50mm lens is 0.05 meters);
 // SensorSize is in millimeters by photographic convention; FStop is the
 // aperture number N in f/N (https://en.wikipedia.org/wiki/F-number); Iso is
-// ISO 12232 sensitivity; ShutterTime is the exposure duration. IField of view
+// ISO 12232 sensitivity; ShutterTime is the exposure duration. Field of view
 // follows from FocalLength and SensorSize; exposure follows from FStop,
 // ShutterTime, and Iso.
 type PhysicalCamera
@@ -165,7 +165,7 @@ type StereoCameraRig
 }
 
 //==
-// # ICamera optics and output regions
+// # Camera optics and output regions
 //
 // The lens-side and image-side companions of the camera types in
 // the section above: the pixel region a camera renders into, lens distortion and

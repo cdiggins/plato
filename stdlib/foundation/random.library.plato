@@ -38,7 +38,7 @@ library Random
     // change.
 
     //==
-    // # INumerical helpers
+    // # Numerical helpers
     //
     // Small building blocks used by the discrete masses and the normal family.
 

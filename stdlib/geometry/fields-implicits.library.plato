@@ -2,7 +2,7 @@
 // # Fields implicits
 //
 // Sections, in order:
-//  - IField evaluation and scalar/vector queries
+//  - Field evaluation and scalar/vector queries
 //  - Differentiable field bodies
 //  - Signed distance and membership queries
 //  - Constant and function-valued field algebra
@@ -16,7 +16,7 @@
 library FieldsImplicits
 {
     //==
-    // # IField evaluation and scalar/vector queries
+    // # Field evaluation and scalar/vector queries
     //
     // Bodies for the root `IField` interface and the plain scalar and vector fields
     // declared in `fields.concepts.plato`. Every field inherits
@@ -653,7 +653,7 @@ library FieldsImplicits
     // position in the node array, which is already a valid evaluation order.
 
     //==
-    // # IField expression graphs
+    // # Field expression graphs
     //
     // The same flat-graph shape over scalar fields.
 

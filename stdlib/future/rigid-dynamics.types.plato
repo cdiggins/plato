@@ -100,7 +100,7 @@ type RigidBody3D
 // coefficient.
 type MaterialCombine = Average | Min | Max | Multiply;
 
-// ISurface response properties of a body. StaticFriction and DynamicFriction
+// Surface response properties of a body. StaticFriction and DynamicFriction
 // are dimensionless Coulomb coefficients; Restitution is the bounciness in
 // [0, 1]; the combine kinds say how the two touching materials' values merge.
 // (https://en.wikipedia.org/wiki/Friction)

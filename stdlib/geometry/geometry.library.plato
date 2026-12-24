@@ -23,7 +23,7 @@ library GeometryTraits
     // point-list formulas and the two PointSet obligations all follow below.
 
     //==
-    // # IGeometry classification
+    // # Geometry classification
     //
     // IGeometry2D / 3D / 4D mark the dimension of the *embedding* space. The one
     // derivable fact is that dimension itself. IGeometryND's embedding dimension is
@@ -42,7 +42,7 @@ library GeometryTraits
     //
     // Pure markers carry no members of their own; the only derivable operation is a
     // constant reflector that lets generic code query the promised structural fact.
-    // See https://en.wikipedia.org/wiki/IManifold and
+    // See https://en.wikipedia.org/wiki/Manifold and
     // https://en.wikipedia.org/wiki/Convex_set for the geometric meanings of those
     // markers.
     // True when the curve or surface is closed (start meets end).
@@ -254,9 +254,8 @@ library GeometryTraits
         {
             var lowerPoint = points[order[i]];
             var popping = true;
-            // The nesting is load-bearing: `&&` is `And`, an ordinary function
-            // of two evaluated arguments, so it does not short-circuit — a
-            // combined guard would read chain slots that do not exist yet.
+            // The count is tested first: with fewer than two points the chain
+            // has no last edge to turn from.
             while (popping)
             {
                 if (k < 2) { popping = false; }
