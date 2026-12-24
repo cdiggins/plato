@@ -133,7 +133,8 @@ type RoseCurve2D
 
 // The cardioid r = 2 * Radius * (1 + cos theta): the heart-shaped path traced
 // by a circle of radius Radius rolling around an equal fixed circle. Always
-// closed; total width is 4 * Radius (https://en.wikipedia.org/wiki/Cardioid).
+// closed; its extent along the axis of symmetry is 4.5 * Radius
+// (https://en.wikipedia.org/wiki/Cardioid).
 type Cardioid2D
     implements IClosedCurve2D
 {
@@ -467,10 +468,10 @@ type ConicalSpiral3D
     Angles: AngleInterval;
 }
 
-// A loxodrome: a spiral on a sphere of radius Radius crossing every meridian
-// at a constant angle, running pole to pole along the frame's Z axis and
-// completing TurnCount revolutions
-// (https://en.wikipedia.org/wiki/Rhumb_line).
+// A spherical spiral on a sphere of radius Radius: the inclination grows
+// linearly from one pole of the frame's Z axis to the other while the azimuth
+// completes TurnCount revolutions. It is not a loxodrome, which would cross
+// every meridian at one angle (https://en.wikipedia.org/wiki/Spiral#Spherical_spirals).
 type SphericalSpiral3D
     implements ICurve3D
 {

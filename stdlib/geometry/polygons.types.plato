@@ -26,8 +26,8 @@ type Polygon2D
 }
 
 // A polygon whose vertices are in strictly convex position, counter-clockwise.
-// The stronger invariant unlocks constant-cost support mapping and logarithmic
-// containment tests. (https://en.wikipedia.org/wiki/Convex_polygon)
+// The stronger invariant would allow logarithmic support and containment tests;
+// the present ones are linear scans. (https://en.wikipedia.org/wiki/Convex_polygon)
 type ConvexPolygon2D
     implements IGeometry2D, IClosedShape, IConvexShape, IConnected, IArea, IBounded2D, IPointSet2D, ICentroid2D, IContainsPoint2D, INearestPoint2D, ISupport2D, IDeformable2D, IMesh2D
 {
