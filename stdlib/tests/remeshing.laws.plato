@@ -1,0 +1,49 @@
+// Laws for the subdivision, collapse, decimation and edge-counting operations of
+// stdlib/geometry.
+library RemeshingLaws
+{
+    MeshOrdinary(v: Vector3D): Boolean
+        => v.X.IsFinite && v.Y.IsFinite && v.Z.IsFinite
+           && v.X.Abs <= 10.0 && v.Y.Abs <= 10.0 && v.Z.Abs <= 10.0;
+
+    //==
+    // Fixtures.
+
+    // The cube with corners at (+-1, +-1, +-1), moved by `offset`.
+    MeshCube(offset: Vector3D): PolygonMesh3D
+        => PolygonMeshOfVertexNumbers(
+            8.MapRange(i => Point3D(
+                (i % 2).ToNumber * 2.0 - 1.0 + offset.X,
+                (i / 2 % 2).ToNumber * 2.0 - 1.0 + offset.Y,
+                (i / 4).ToNumber * 2.0 - 1.0 + offset.Z)),
+            [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]);
+
+    // A flat grid of n x n vertices spanned by u and v, two triangles to a cell.
+    MeshGrid(n: Integer, origin: Vector3D, u: Vector3D, v: Vector3D): TriangleMesh3D
+        => ((n * n).MapRange(i =>
+                Point3D(0.0, 0.0, 0.0) + (origin + u * (i % n).ToNumber + v * (i / n).ToNumber)),
+            ((n - 1) * (n - 1)).MapRange(c => c / (n - 1) * n + c % (n - 1))
+                .FlatMap(a => [
+                    TriangleFace(VertexIndex(a), VertexIndex(a + 1), VertexIndex(a + n + 1)),
+                    TriangleFace(VertexIndex(a), VertexIndex(a + n + 1), VertexIndex(a + n))]));
+
+    //==
+    // Doo-Sabin. On the cube each new vertex lies in the plane of the face it was
+    // cut from, halfway from the centre to the edge in the other two directions,
+    // and the whole result moves with the input.
+
+    Premise_Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
+        => offset.MeshOrdinary;
+
+    Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
+    {
+        var fine = MeshCube(offset).DooSabinSubdivided;
+        return fine.Positions.All(p =>
+        {
+            var x = (p.X - offset.X).Abs;
+            var y = (p.Y - offset.Y).Abs;
+            var z = (p.Z - offset.Z).Abs;
+            return (x.Max(y).Max(z) - 1.0).Abs <= 0.001 && (x + y + z - 2.0).Abs <= 0.001;
+        });
+    }
+}

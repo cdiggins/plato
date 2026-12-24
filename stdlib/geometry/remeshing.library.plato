@@ -1042,7 +1042,8 @@ library Remeshing
         var p = self.Positions[self.Faces.Values[corner].Value];
         var ahead = self.Positions[destinations[corner].Value];
         var behind = self.Positions[self.Faces.Values[back.Value].Value];
-        return ((p.PositionVector * 2.0 + ahead.PositionVector + behind.PositionVector) * 0.25
+        // p/2 + ahead/8 + behind/8 + centroid/4: each midpoint is half the corner.
+        return (p.PositionVector * 0.5 + (ahead.PositionVector + behind.PositionVector) * 0.125
                 + self.FaceCentroid(face).PositionVector * 0.25).ToPoint;
     }
 
