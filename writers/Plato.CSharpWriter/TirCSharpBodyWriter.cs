@@ -411,8 +411,9 @@ public partial class TirCSharpBodyWriter : CodeBuilder<TirCSharpBodyWriter>
                 return;
 
             default:
-                // an expression used in statement position
+                // An expression used as a statement: the unbraced branch of an if, or a loop body.
                 WriteNode(n);
+                WriteLine(";");
                 return;
         }
     }

@@ -46,5 +46,18 @@ namespace PlatoTests
                 Assert.That(got, Is.EqualTo((a ? b : false) ? x : y), $"a={a} b={b} x={x} y={y}");
             }
         }
+
+        [Test]
+        public static void UnbracedAssignmentBranchIsAStatement()
+        {
+            var assembly = CSharpTestCompilation.CompileAndLoad("namespace Ara3D.Collections { }", EmitLibrary());
+            var pick = assembly.GetType("Ara3D.Geometry.Conditionals", true).GetMethod("PickByAssignment");
+            object B(bool v) => (Ara3D.Geometry.Boolean)v;
+            foreach (var bits in Enumerable.Range(0, 8))
+            {
+                bool a = (bits & 1) != 0, x = (bits & 2) != 0, y = (bits & 4) != 0;
+                Assert.That((bool)(Ara3D.Geometry.Boolean)pick.Invoke(null, new[] { B(a), B(x), B(y) }), Is.EqualTo(a ? x : y), $"a={a} x={x} y={y}");
+            }
+        }
     }
 }

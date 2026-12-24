@@ -6,4 +6,13 @@ type Boolean { }
 library Conditionals {
     Pick(a: Boolean, b: Boolean, x: Boolean, y: Boolean): Boolean
         => (a ? b : false) ? x : y;
+
+    // An unbraced branch that is an assignment, with a statement after it.
+    PickByAssignment(a: Boolean, x: Boolean, y: Boolean): Boolean
+    {
+        var picked = y;
+        if (a)
+            picked = x;
+        return picked;
+    }
 }
