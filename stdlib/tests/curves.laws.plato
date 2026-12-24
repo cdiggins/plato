@@ -52,4 +52,42 @@ library CurveLaws
         var slack = 0.001 * (1.0 + back.Abs);
         return nearest.A.Distance(crossing) <= slack && nearest.B.Distance(crossing) <= slack;
     }
+
+    //==
+    // B-splines. A basis that sums to one reproduces a control polygon collapsed
+    // to a single point, at every parameter of the domain.
+
+    CurveDegree(k: Integer): Integer
+        => (k % 3).Abs + 1;
+
+    CurveControlCount(k: Integer, extra: Integer): Integer
+        => k.CurveDegree + 1 + (extra % 4).Abs;
+
+    CurveReproducesPoint(p: Point3D, degree: Integer, count: Integer, knots: Array<Number>, t: Number): Boolean
+        => BSplineCurve3D(count.MapRange(i => p), degree, KnotVector(knots)).Eval(t)
+            .Distance(p) <= 0.001 * (1.0 + p.PositionVector.Magnitude);
+
+    Premise_Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+        => p.CurveOrdinary && t.IsFinite;
+
+    Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+    {
+        var degree = k.CurveDegree;
+        var count = k.CurveControlCount(extra);
+        var knots = (count + degree + 1).MapRange(i => i.ToNumber);
+        return CurveReproducesPoint(p, degree, count, knots, t)
+            && CurveReproducesPoint(p, degree, count, knots, 1.0);
+    }
+
+    Premise_Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+        => p.CurveOrdinary && t.IsFinite;
+
+    Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+    {
+        var degree = k.CurveDegree;
+        var count = k.CurveControlCount(extra);
+        var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);
+        return CurveReproducesPoint(p, degree, count, knots, t)
+            && CurveReproducesPoint(p, degree, count, knots, 1.0);
+    }
 }

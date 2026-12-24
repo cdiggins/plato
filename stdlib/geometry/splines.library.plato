@@ -173,14 +173,14 @@ library Splines
         => denominator == 0.0 ? 0.0 : numerator / denominator;
 
     // The zero-degree basis: one on the half-open span [k_i, k_i+1), zero
-    // elsewhere. The final span is closed on the right instead, so that the
-    // curve is defined AT the end of its domain rather than collapsing to the
-    // origin there — the usual special case, expressed by passing the domain end
-    // down rather than by clamping the parameter short of it.
+    // elsewhere. At the end of the domain exactly one span counts, the last one
+    // inside the domain, closed on the right: without it the curve would collapse
+    // to the origin there, and with unclamped knots the span that starts at the
+    // domain end would count as well.
     ZeroDegreeBasis(knots: KnotVector, domainEnd: Number, i: Integer, t: Number): Number
-        => knots.KnotAt(i) <= t
-           && (t < knots.KnotAt(i + 1)
-               || t >= domainEnd && knots.KnotAt(i) < domainEnd && knots.KnotAt(i + 1) >= domainEnd)
+        => (t < domainEnd
+               ? knots.KnotAt(i) <= t && t < knots.KnotAt(i + 1)
+               : knots.KnotAt(i) < domainEnd && knots.KnotAt(i + 1) >= domainEnd)
             ? 1.0
             : 0.0;
 
