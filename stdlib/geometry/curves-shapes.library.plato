@@ -208,7 +208,7 @@ library CurvesShapes
 
     // The butterfly curve over its full 12-pi period:
     //   x = sin u * f(u), y = cos u * f(u),
-    //   f(u) = exp(cos u) - 2 cos(4u) - sin(u / 12)^5,  u = 6 * pi * t.
+    //   f(u) = exp(cos u) - 2 cos(4u) - sin(u / 12)^5,  u = 12 * pi * t.
     // https://en.wikipedia.org/wiki/Butterfly_curve_(transcendental)
     ButterflyFactor(u: Angle): Number
         => u.Cos.Exp - 2.0 * (u * 4.0).Cos - (u / 12.0).Sin.Pow(5.0);
@@ -362,11 +362,16 @@ library CurvesShapes
     // interpolates, computed instead.
     // https://en.wikipedia.org/wiki/Euler_spiral
 
-    // The number of quadrature panels. Even, as Simpson requires; 64 holds the
-    // error near machine precision over the arc lengths a transition curve uses
-    // (the integrand oscillates faster as |s| grows, so a very long arc wants
-    // more).
-    QuadraturePanels(self: Clothoid2D): Integer => 64;
+    // The number of quadrature panels, even as Simpson requires. The integrand
+    // turns faster as |s| grows, so the count is 32 for each turn of the tangent
+    // at the far end of the domain: at least 64, which covers the arc lengths of a
+    // transition curve, and at most 4096, beyond which accuracy falls off.
+    QuadraturePanels(self: Clothoid2D): Integer
+    {
+        var reach = self.Domain.Start.Abs.Max(self.Domain.End.Abs);
+        var turns = self.TangentAngleAt(reach).Turns;
+        return 2 * (turns * 16.0).Clamp(32.0, 2048.0).Ceiling.ToInteger;
+    }
 
     // The tangent angle at signed arc length s.
     TangentAngleAt(self: Clothoid2D, s: Number): Angle

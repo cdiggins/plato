@@ -278,4 +278,9 @@ library CurveLaws
         return distance >= chord - slack && distance <= 1.0 + slack
             && segment.Area >= 0.0;
     }
+
+    // Fresnel integrals at arc lengths 15 and 25, from an independent quadrature.
+    Law_ClothoidFollowsALongArc(k: Integer): Boolean
+        => Clothoid2D(1.0, NumberInterval(0.0, 15.0)).Eval(1.0).Distance((0.848488, 0.831274)) <= 0.01
+        && Clothoid2D(1.0, NumberInterval(0.0, 25.0)).Eval(1.0).Distance((0.846389, 0.889825)) <= 0.01;
 }
