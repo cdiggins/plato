@@ -269,7 +269,7 @@ library SpatialStructures
     FindNearest(self: KdTree2D, query: KNearestQuery2D): NearestNeighbors {
         var count = self.NeighborResultCount(query);
         var chosen = count.MapRange(r => self.NeighborAtRank(query.Center, r));
-        return (chosen.Map(i => self.PointIndices[i]),
+        return (chosen.Map(i => ItemIndex(i)),
                 chosen.Map(i => self.Points[i].Distance(query.Center)));
     }
 
@@ -344,7 +344,7 @@ library SpatialStructures
     FindNearest(self: KdTree3D, query: KNearestQuery3D): NearestNeighbors {
         var count = self.NeighborResultCount(query);
         var chosen = count.MapRange(r => self.NeighborAtRank(query.Center, r));
-        return (chosen.Map(i => self.PointIndices[i]),
+        return (chosen.Map(i => ItemIndex(i)),
                 chosen.Map(i => self.Points[i].Distance(query.Center)));
     }
 
@@ -651,22 +651,33 @@ library SpatialStructures
     RayReach(query: RayQuery3D): Number
         => query.MaxDistance <= 0.0 ? MissDistance() : query.MaxDistance;
 
+    // The parameters between which one coordinate of the ray lies in the slab
+    // [lo, hi], nearest first. A ray parallel to the slab is in it always or
+    // never, decided without dividing, so that a ray in a box face hits.
+    SlabInterval(lo: Number, hi: Number, origin: Number, direction: Number): Vector2D
+    {
+        if (direction == 0.0)
+        {
+            return origin >= lo && origin <= hi
+                ? Vector2D(-MissDistance(), MissDistance())
+                : Vector2D(MissDistance(), -MissDistance());
+        }
+        var a = (lo - origin) / direction;
+        var b = (hi - origin) / direction;
+        return (a.Min(b), a.Max(b));
+    }
+
     // The parameter at which the ray enters the box, by the slab method, or
-    // the miss value when it misses or enters beyond `reach`. A ray parallel to
-    // a slab yields infinities that the min/max pair absorbs; a ray exactly IN
-    // the plane of a slab yields NaN, and the comparison then reports a miss.
+    // the miss value when it misses or enters beyond `reach`.
     // https://en.wikipedia.org/wiki/Slab_method
     RayBoxEntry(ray: Ray3D, box: Bounds3D, reach: Number): Number {
         var o = ray.Origin;
         var d = ray.Direction.Vector;
-        var ax = (box.Min.X - o.X) / d.X;
-        var bx = (box.Max.X - o.X) / d.X;
-        var ay = (box.Min.Y - o.Y) / d.Y;
-        var by = (box.Max.Y - o.Y) / d.Y;
-        var az = (box.Min.Z - o.Z) / d.Z;
-        var bz = (box.Max.Z - o.Z) / d.Z;
-        var enter = ax.Min(bx).Max(ay.Min(by)).Max(az.Min(bz)).Max(0.0);
-        var exit = ax.Max(bx).Min(ay.Max(by)).Min(az.Max(bz));
+        var x = SlabInterval(box.Min.X, box.Max.X, o.X, d.X);
+        var y = SlabInterval(box.Min.Y, box.Max.Y, o.Y, d.Y);
+        var z = SlabInterval(box.Min.Z, box.Max.Z, o.Z, d.Z);
+        var enter = x.X.Max(y.X).Max(z.X).Max(0.0);
+        var exit = x.Y.Min(y.Y).Min(z.Y);
         return enter <= exit && enter <= reach ? enter : MissDistance();
     }
 
@@ -1041,22 +1052,30 @@ library SpatialStructures
 
     // A loose octree over point ITEMS with a shared radius: the inner octree
     // is built over the points, then every stored node bound is enlarged about
-    // its center by `looseness` (clamped to at least 1), which is what lets an
-    // item of that radius live wholly inside one node.
+    // its center by `looseness` (clamped to at least 1), and to at least
+    // `itemRadius` beyond its own faces, so that each item's whole ball lies
+    // inside the nodes above it.
     BuildLooseOctree(points: Array<Point3D>, maxDepth: Integer, maxLeafSize: Integer,
-        looseness: Number): LooseOctree3D
+        looseness: Number, itemRadius: Number): LooseOctree3D
     {
         var factor = looseness.Max(1.0);
+        var radius = itemRadius.Max(0.0);
         var octree = points.BuildOctree(maxDepth, maxLeafSize);
-        var half = factor * 0.5;
         var loosened = octree.Nodes.Map(nd => OctreeNode(
-            nd.Bounds.Center.CenteredBounds(
-                (nd.Bounds.Max.X - nd.Bounds.Min.X) * half,
-                (nd.Bounds.Max.Y - nd.Bounds.Min.Y) * half,
-                (nd.Bounds.Max.Z - nd.Bounds.Min.Z) * half),
-            nd.FirstChild, nd.Items));
+            nd.Bounds.Loosened(factor, radius), nd.FirstChild, nd.Items));
         // The inner constructor is named because a nested bare tuple does not
         // survive the TypeScript backend (it emits a TupleN, not an Octree3D).
-        return (Octree3D(octree.Bounds, loosened, octree.ItemIndices, octree.MaxDepth), factor);
+        return (Octree3D(octree.Bounds.Loosened(1.0, radius), loosened, octree.ItemIndices, octree.MaxDepth), factor);
+    }
+
+    // The box scaled about its center by `factor`, and at least `margin` wider
+    // than the original on every side.
+    Loosened(b: Bounds3D, factor: Number, margin: Number): Bounds3D
+    {
+        var size = b.Max - b.Min;
+        return b.Center.CenteredBounds(
+            (size.X * factor * 0.5).Max(size.X * 0.5 + margin),
+            (size.Y * factor * 0.5).Max(size.Y * 0.5 + margin),
+            (size.Z * factor * 0.5).Max(size.Z * 0.5 + margin));
     }
 }

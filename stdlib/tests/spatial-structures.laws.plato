@@ -53,12 +53,12 @@ library SpatialStructureLaws
 
     // The permutation names every primitive exactly once.
     Law_BvhPermutationIsComplete(bounds: Array<Bounds3D>): Boolean
-        => bounds.BuildBvh(4).PrimitiveIndices.IsItemPermutation(bounds.Count);
+        => bounds.BuildBvh(1).PrimitiveIndices.IsItemPermutation(bounds.Count);
 
     // The leaves partition the permutation: every position of it lies in
     // exactly one leaf range, and internal ranges are empty.
     Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
-        => bounds.BuildBvh(4).Nodes.LeavesPartition(
+        => bounds.BuildBvh(1).Nodes.LeavesPartition(
             bounds.Count, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0,
             n2 => n2.Primitives);
 
@@ -66,7 +66,7 @@ library SpatialStructureLaws
     // 2L - 1 nodes for L leaves.
     Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
     {
-        var tree = bounds.BuildBvh(4);
+        var tree = bounds.BuildBvh(1);
         var leafCount = tree.Nodes.Reduce(0, (acc, n) =>
             n.LeftChild.Value < 0 && n.RightChild.Value < 0 ? acc + 1 : acc);
         return tree.Nodes.Count == (bounds.Count == 0 ? 0 : leafCount * 2 - 1);
@@ -77,17 +77,17 @@ library SpatialStructureLaws
 
     // The permutation names every point exactly once.
     Law_OctreePermutationIsComplete(points: Array<Point3D>): Boolean
-        => points.BuildOctree(8, 4).ItemIndices.IsItemPermutation(points.Count);
+        => points.BuildOctree(8, 1).ItemIndices.IsItemPermutation(points.Count);
 
     // The leaves partition the permutation; internal ranges are empty.
     Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
-        => points.BuildOctree(8, 4).Nodes.LeavesPartition(
+        => points.BuildOctree(8, 1).Nodes.LeavesPartition(
             points.Count, n => n.FirstChild.Value < 0, n2 => n2.Items);
 
     // Every internal node's eight children exist in the node array.
     Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
     {
-        var tree = points.BuildOctree(8, 4);
+        var tree = points.BuildOctree(8, 1);
         return tree.Nodes.All(n => n.FirstChild.Value < 0
             || (n.FirstChild.Value > 0 && n.FirstChild.Value + 8 <= tree.Nodes.Count));
     }
@@ -111,4 +111,105 @@ library SpatialStructureLaws
         && n.MapRange(i => nodes.Reduce(0, (acc, nd) =>
                 isLeaf(nd) && rangeOf(nd).Start <= i && i < rangeOf(nd).End
                     ? acc + 1 : acc) == 1).All(b => b);
+
+    //==
+    // # Trees large enough to split several levels
+    //
+    // The runner's arrays have at most four elements, so these build their own:
+    // 60 boxes or points on a small lattice, many of them coincident, which
+    // drives the octree to its depth cap.
+
+    ScatteredPoints(seed: Integer): Array<Point3D>
+        => 60.MapRange(i => Point3D(
+            ((i * 7 + seed % 100) % 11).ToNumber,
+            ((i * 5) % 7).ToNumber,
+            ((i * 3) % 4).ToNumber));
+
+    ScatteredBounds(seed: Integer): Array<Bounds3D>
+        => seed.ScatteredPoints.Map(p => Bounds3D(p, p));
+
+    Law_LargeBvhPartitionsItsPrimitives(seed: Integer): Boolean
+    {
+        var tree = seed.ScatteredBounds.BuildBvh(2);
+        return tree.Nodes.Count > 1
+            && tree.PrimitiveIndices.IsItemPermutation(60)
+            && tree.Nodes.LeavesPartition(
+                60, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0, n2 => n2.Primitives);
+    }
+
+    Law_LargeOctreePartitionsItsPoints(seed: Integer): Boolean
+    {
+        var tree = seed.ScatteredPoints.BuildOctree(3, 1);
+        return tree.Nodes.Count > 1
+            && tree.ItemIndices.IsItemPermutation(60)
+            && tree.Nodes.LeavesPartition(60, n => n.FirstChild.Value < 0, n2 => n2.Items);
+    }
+
+    //==
+    // # LooseOctree3D
+
+    // Every node's bounds hold the whole ball of each item under it.
+    Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+    {
+        var r = radius.Abs;
+        var loose = points.BuildLooseOctree(4, 1, looseness, r);
+        var half = Vector3D(r, r, r);
+        return loose.Octree.Nodes.All(n =>
+            (n.Items.End - n.Items.Start).MapRange(i =>
+                points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+            .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+    }
+
+    // True when the box from lo to hi lies in `outer`, up to rounding.
+    HoldsBox(outer: Bounds3D, lo: Point3D, hi: Point3D): Boolean
+        => outer.Min.X <= lo.X + 1e-4 && outer.Min.Y <= lo.Y + 1e-4 && outer.Min.Z <= lo.Z + 1e-4
+        && outer.Max.X >= hi.X - 1e-4 && outer.Max.Y >= hi.Y - 1e-4 && outer.Max.Z >= hi.Z - 1e-4;
+
+    //==
+    // # KdTree3D
+
+    // The index of the nearest neighbour names the point its distance was
+    // measured to, whatever order the permutation is in.
+    Law_KdNearestNamesTheNearestPoint(points: Array<Point3D>, center: Point3D): Boolean
+    {
+        var reversed = points.Count.MapRange(i => ItemIndex(points.Count - 1 - i));
+        var tree = KdTree3D(points, [], reversed);
+        var found = tree.FindNearest(KNearestQuery3D(center, 1, 0.0));
+        return points.Count == 0
+            || points[found.Indices[0].Value].Distance(center) == found.Distances[0]
+            && points.All(p => p.Distance(center) >= found.Distances[0]);
+    }
+
+    //==
+    // # Broad-phase raycast
+
+    // A ray travelling in a face of the box reaches it; one beside the box,
+    // parallel to that face, does not.
+    Law_BvhRayInABoxFaceHits(corner: Point3D, width: Number, height: Number): Boolean
+    {
+        var size = Vector3D(width.Abs + 0.5, height.Abs + 0.5, 1.0);
+        var tree = [Bounds3D(corner, corner + size)].BuildBvh(1);
+        return tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y, corner.Z + 0.5))
+            && tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y + size.Y, corner.Z + 0.5))
+            && !tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y - 0.25, corner.Z + 0.5));
+    }
+
+    HitsAlongX(tree: Bvh3D, origin: Point3D): Boolean
+        => tree.Raycast(RayQuery3D(Ray3D(origin, Direction3D(Vector3D.UnitX)), 0.0, -1)).Hit;
+
+    //==
+    // # Containment in a flat simplex
+
+    // Three collinear points bound no area, so no point is inside their triangle.
+    Law_FlatTriangleContainsNothing(a: Point3D, along: Vector3D, t: Number, q: Point3D): Boolean
+        => along.Magnitude < 1.0 || t.Abs < 1.0 || (t - 1.0).Abs < 1.0
+        || !Triangle3D(a, a + along, a + along * t).ContainsCoplanar(q);
+
+    // Four coplanar points bound no volume, so no point is inside their tetrahedron.
+    Law_FlatTetrahedronContainsNothing(a: Point3D, u: Vector3D, v: Vector3D, q: Point3D): Boolean
+        => !Tetrahedron(a, a + u, a + v, a + u + v).Contains(q);
+
+    // A tetrahedron with volume contains its centroid.
+    Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
+        => t.Volume < 1.0 || t.Contains(t.Centroid);
 }

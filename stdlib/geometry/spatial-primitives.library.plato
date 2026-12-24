@@ -603,19 +603,21 @@ library SpatialPrimitives
             (t.A.Z + t.B.Z + t.C.Z) / 3.0);
 
     // True when `point`, ASSUMED ALREADY IN THE TRIANGLE'S PLANE, lies inside it:
-    // all three edge cross products agree with the triangle's own normal.
+    // all three edge cross products agree with the triangle's own normal. False
+    // for a collinear triangle, which has no normal to agree with.
     ContainsCoplanar(t: Triangle3D, point: Point3D): Boolean
     {
         var n = t.TwiceVectorArea;
-        return t.A.Between(t.B).Cross(t.A.Between(point)).Dot(n) >= 0.0
+        return !n.Magnitude.IsNegligible(t.A.Distance(t.B) * t.A.Distance(t.C))
+            && t.A.Between(t.B).Cross(t.A.Between(point)).Dot(n) >= 0.0
             && t.B.Between(t.C).Cross(t.B.Between(point)).Dot(n) >= 0.0
             && t.C.Between(t.A).Cross(t.C.Between(point)).Dot(n) >= 0.0;
     }
 
     // The query projected onto the triangle's plane when that projection lands
     // inside, otherwise the nearest point of the three edges. A degenerate
-    // (collinear) triangle has no plane, so the edge branch takes over — its
-    // projection test fails on the zero normal.
+    // (collinear) triangle has no plane, so the edge branch takes over:
+    // ContainsCoplanar is false for it.
     ClosestPoint(t: Triangle3D, point: Point3D): Point3D
     {
         var n = t.TwiceVectorArea.Normalize;
@@ -717,11 +719,13 @@ library SpatialPrimitives
     // True when the four sub-tetrahedra formed by replacing one vertex with the
     // query all have the SAME orientation as the whole — equivalently, when all
     // four barycentric coordinates are non-negative. A zero term means the query is
-    // on that face, so the boundary is included.
+    // on that face, so the boundary is included. A flat tetrahedron bounds no
+    // volume and contains nothing.
     Contains(t: Tetrahedron, point: Point3D): Boolean
     {
         var whole = SixTimesSignedVolume(t.A, t.B, t.C, t.D);
-        return SixTimesSignedVolume(point, t.B, t.C, t.D) * whole >= 0.0
+        return !whole.IsNegligible(t.A.Distance(t.B) * t.A.Distance(t.C) * t.A.Distance(t.D))
+            && SixTimesSignedVolume(point, t.B, t.C, t.D) * whole >= 0.0
             && SixTimesSignedVolume(t.A, point, t.C, t.D) * whole >= 0.0
             && SixTimesSignedVolume(t.A, t.B, point, t.D) * whole >= 0.0
             && SixTimesSignedVolume(t.A, t.B, t.C, point) * whole >= 0.0;
