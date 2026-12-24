@@ -474,10 +474,9 @@ library Numbers
     // split, and the large-argument asymptotic expansion
     // I_nu(x) ~ exp(x)/sqrt(2*pi*x) * sum_k (-1)^k a_k(nu)/x^k above it. The
     // series is summed to a fixed 60 terms (saturated well past double precision
-    // at x = 15); the asymptotic sum is truncated at 14 terms, near its optimal
-    // truncation point at the split, giving ~1e-13 relative error there and
-    // improving as x grows. Overall expected accuracy: ~1e-15 relative for
-    // |x| <= 15, ~1e-13 relative beyond. Both overflow with exp(x) past
+    // at x = 15); the asymptotic sum is truncated at 30 terms, about its optimal
+    // truncation point at the split. Expected accuracy: ~1e-14 relative in 64
+    // bits. Both overflow with exp(x) past
     // x ~ 713. Higher orders I_nu are NOT provided: the stable route is
     // downward recurrence, a different structure than these two closed forms.
     //
@@ -498,9 +497,9 @@ library Numbers
 
     // The truncated asymptotic sum for I_nu at large x, in mu = 4*nu^2:
     // term(k+1) = term(k) * ((2k+1)^2 - mu) / (8 (k+1) x). Seed with k = 0,
-    // term = 1. Fixed 14 terms, near optimal truncation at x = 15.
+    // term = 1. Fixed 30 terms, about the optimal truncation at x = 15.
     BesselIAsymptoticSum(mu: Number, x: Number, k: Integer, term: Number): Number
-        => k >= 14
+        => k >= 30
             ? term
             : term + BesselIAsymptoticSum(mu, x, k + 1,
                   term * ((2.0 * k.ToNumber + 1.0).Square - mu)
@@ -535,10 +534,8 @@ library Numbers
     // incomplete beta function I_x(a, b) via the classic INumerical Recipes
     // `betacf` continued fraction with the symmetry transform
     // I_x(a, b) = 1 - I_{1-x}(b, a) applied when x is past the convergence split
-    // (a + 1) / (a + b + 2). The continued fraction is evaluated bottom-up to a
-    // fixed depth of 100 odd/even coefficient PAIRS (200 coefficients), double
-    // INumerical Recipes' ITMAX budget. Expected accuracy: ~1e-13 relative for
-    // moderate a and b (both <= ~100).
+    // (a + 1) / (a + b + 2). The fraction runs until it no longer changes.
+    // Expected accuracy: ~1e-13 relative for moderate a and b (both <= ~100).
     //
     // I_x(a, b) is the incomplete-beta function cited by the TODO(content)
     // markers on the beta and Student-t CDFs in
@@ -558,25 +555,53 @@ library Numbers
     Beta(a: Number, b: Number): Number
         => LogBeta(a, b).Exp;
 
-    // The INumerical Recipes `betacf` continued fraction, evaluated bottom-up
-    // one odd/even coefficient pair per level: this returns
-    // F(m) = 1 + d(2m+1) / (1 + d(2m+2) / F(m+1)) with the standard
-    //   d(2m+1) = -(a+m)(a+b+m) x / ((a+2m)(a+2m+1))
-    //   d(2m)   =  m(b-m) x / ((a+2m-1)(a+2m))
-    // truncated at 100 pairs. I_x(a, b) then equals
+    // The continued fraction first + n(1) / (d(1) + n(2) / (d(2) + ...)) by the
+    // modified Lentz method: terms are added until one changes the value by no
+    // more than rounding, or 100000 have been. A not-a-number ends it at once.
+    // https://en.wikipedia.org/wiki/Lentz%27s_algorithm
+    LentzContinuedFraction(first: Number, numerator: Function1<Integer, Number>,
+        denominator: Function1<Integer, Number>): Number
+    {
+        // Stands in for a zero divisor.
+        var tiny = Number.UnitRoundoff * Number.UnitRoundoff;
+        var close = Number.UnitRoundoff * 4.0;
+        var f = first.Abs < tiny ? tiny : first;
+        var c = f;
+        var d = 0.0;
+        var change = 0.0;
+        var i = 1;
+        while (i <= 100000 && (i == 1 || (change - 1.0).Abs > close))
+        {
+            var a = numerator(i);
+            var b = denominator(i);
+            d = b + a * d;
+            d = d.Abs < tiny ? tiny : d;
+            c = b + a / c;
+            c = c.Abs < tiny ? tiny : c;
+            d = 1.0 / d;
+            change = c * d;
+            f = f * change;
+            i = i + 1;
+        }
+        return f;
+    }
+
+    // Numerator j (from 1) of the INumerical Recipes `betacf` fraction: with
+    // m = j / 2, rounded down, an odd j gives -(a+m)(a+b+m) x / ((a+2m)(a+2m+1))
+    // and an even j gives m(b-m) x / ((a+2m-1)(a+2m)).
+    BetaFractionNumerator(a: Number, b: Number, x: Number, j: Integer): Number
+    {
+        var m = (j / 2).ToNumber;
+        return j % 2 == 1
+            ? -((a + m) * (a + b + m) * x) / ((a + 2.0 * m) * (a + 2.0 * m + 1.0))
+            : m * (b - m) * x / ((a + 2.0 * m - 1.0) * (a + 2.0 * m));
+    }
+
+    // The `betacf` fraction from coefficient pair m onward. I_x(a, b) equals
     // exp(a*ln(x) + b*ln(1-x) - LogBeta(a, b)) / (a * F(0)). Converges
     // rapidly for x < (a + 1) / (a + b + 2), the only region it is used in.
     BetaContinuedFraction(a: Number, b: Number, x: Number, m: Integer): Number
-    {
-        var mm = m.ToNumber;
-        var dOdd = -((a + mm) * (a + b + mm) * x)
-                 / ((a + 2.0 * mm) * (a + 2.0 * mm + 1.0));
-        var dEven = (mm + 1.0) * (b - mm - 1.0) * x
-                  / ((a + 2.0 * mm + 1.0) * (a + 2.0 * mm + 2.0));
-        return m >= 100
-            ? 1.0
-            : 1.0 + dOdd / (1.0 + dEven / BetaContinuedFraction(a, b, x, m + 1));
-    }
+        => LentzContinuedFraction(1.0, i => BetaFractionNumerator(a, b, x, i + 2 * m), i => 1.0);
 
     // The regularized incomplete beta function I_x(a, b), the CDF of the beta
     // distribution: 0 at x = 0 rising to 1 at x = 1. Continued fraction
@@ -671,7 +696,7 @@ library Numbers
     // t = z + g + 1/2; for x < 0.5 it is the reflection formula, which also
     // extends the function to negative non-integer arguments with the correct
     // sign. Precondition: x is not zero or a negative integer (the poles).
-    // Expected accuracy: ~1e-12 relative. Overflows for x > ~171.6.
+    // Expected accuracy: ~1e-12 relative. Overflows where Gamma does: x > ~171.6 (64 bits), ~35 (32).
     // https://en.wikipedia.org/wiki/Gamma_function
     Gamma(x: Number): Number
     {
@@ -679,7 +704,10 @@ library Numbers
         var t = z + 7.5;
         return x < 0.5
             ? Number.Pi / (Angle(Number.Pi * x).Sin * Gamma(1.0 - x))
-            : Number.Tau.Sqrt * t.Pow(z + 0.5) * (-t).Exp * LanczosSum(z);
+            // The power is split around the exponential: whole, it overflows
+            // long before Gamma does.
+            : Number.Tau.Sqrt * t.Pow(0.5 * (z + 0.5)) * (-t).Exp * t.Pow(0.5 * (z + 0.5))
+              * LanczosSum(z);
     }
 
     // The natural logarithm of the gamma function, ln Gamma(x), computed in
@@ -705,41 +733,42 @@ library Numbers
     // `gammp`/`gammq` structure: the power series for the lower function when
     // x < a + 1 (where it converges fastest) and the continued fraction for the
     // upper function when x >= a + 1, each complemented to give the other half.
-    // Both evaluations are run to a FIXED depth instead of an epsilon exit —
-    // 200 series terms and a 120-level continued fraction — which comfortably
-    // exceeds the worst-case term counts INumerical Recipes budgets (ITMAX = 100)
-    // for either region. Expected accuracy: ~1e-13 relative for moderate a
-    // (a <= ~100); for very large a the split point x = a + 1 costs a few more
-    // digits, as in every implementation of this structure.
+    // Both evaluations stop when a further term no longer changes the value; near
+    // the split the count grows like sqrt(a). Expected accuracy: ~1e-13 relative
+    // for moderate a (a <= ~100). For large a the prefactor cancels terms of size
+    // a * ln(a), and loses that many roundings.
     //
     // These are the regularized lower/upper incomplete gamma functions cited by
     // the TODO(content) markers on the gamma, chi-squared and Poisson CDFs in
     // `random.library.plato` and `random.library.plato`.
     // https://en.wikipedia.org/wiki/Incomplete_gamma_function
 
-    // The tail of the lower-gamma power series from term index n onward,
-    // where `term` carries the current term value x^n / (a * (a+1) * ... *
-    // (a+n)). Seed with n = 0, term = 1/a; the full series then satisfies
-    // P(a, x) = exp(a*ln(x) - x - LogGamma(a)) * sum. Converges geometrically
-    // once n exceeds x, so 200 terms is far past double-precision saturation
-    // for the x < a + 1 region this is used in.
+    // The lower-gamma power series from term index n onward, where `term` is the
+    // value of term n, x^n / (a * (a+1) * ... * (a+n)). Seed with n = 0,
+    // term = 1/a; then P(a, x) = exp(a*ln(x) - x - LogGamma(a)) * sum. Terms are
+    // added until one is below the rounding of the sum, at most 100000.
     LowerGammaSeriesSum(a: Number, x: Number, n: Integer, term: Number): Number
-        => n >= 200
-            ? term
-            : term + LowerGammaSeriesSum(a, x, n + 1,
-                  term * x / (a + n.ToNumber + 1.0));
+    {
+        var sum = term;
+        var t = term;
+        var k = n;
+        while (k < 100000 && t.Abs > sum.Abs * Number.UnitRoundoff)
+        {
+            k = k + 1;
+            t = t * x / (a + k.ToNumber);
+            sum = sum + t;
+        }
+        return sum;
+    }
 
-    // The Legendre continued fraction for the upper function, evaluated
-    // bottom-up: F(k) = x + 2k + 1 - a - (k+1)(k+1-a) / F(k+1), truncated at
-    // a fixed depth of 120 levels. Q(a, x) then equals
+    // The Legendre continued fraction for the upper function from level k on:
+    // F(k) = x + 2k + 1 - a - (k+1)(k+1-a) / F(k+1). Q(a, x) equals
     // exp(a*ln(x) - x - LogGamma(a)) / F(0). Converges rapidly for the
     // x >= a + 1 region it is used in.
     GammaContinuedFraction(a: Number, x: Number, k: Integer): Number
-        => k >= 120
-            ? x + 2.0 * k.ToNumber + 1.0 - a
-            : x + 2.0 * k.ToNumber + 1.0 - a
-              - (k.ToNumber + 1.0) * (k.ToNumber + 1.0 - a)
-                / GammaContinuedFraction(a, x, k + 1);
+        => LentzContinuedFraction(x + 2.0 * k.ToNumber + 1.0 - a,
+            i => -((i + k).ToNumber * ((i + k).ToNumber - a)),
+            i => x + 2.0 * (i + k).ToNumber + 1.0 - a);
 
     // The regularized LOWER incomplete gamma function P(a, x), the CDF of the
     // gamma distribution with shape a and unit scale: 0 at x = 0 rising to 1.

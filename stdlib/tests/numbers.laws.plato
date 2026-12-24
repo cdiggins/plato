@@ -125,4 +125,59 @@ library NumbersLaws
         && Number.GramsPerOunce.NumbersClose(453.59237 / 16.0, 8.0)
         && Number.GramsPerTroyOunce.NumbersClose(31.1034768, 8.0)
         && Number.FeetPerMeter.NumbersClose(5280.0 / 1609.344, 8.0);
+
+    //==
+    // Gamma and the incomplete forms.
+
+    // Gamma(x + 1) = x Gamma(x), and it agrees with the separate log-space body.
+    Law_GammaRecurrenceAndLog(x: Number): Boolean
+    {
+        var y = x.Abs + 1.0;
+        return x.Abs > 10.0
+            || (Gamma(y + 1.0).NumbersClose(y * Gamma(y), 2048.0)
+                && Gamma(y).NumbersClose(LogGamma(y).Exp, 2048.0));
+    }
+
+    // 29! in both widths, and in 64 bits 143 and 150, which are still finite.
+    Law_GammaIsFiniteWhereItsValueIs(): Boolean
+        => Gamma(30.0).NumbersClose(8841761993739701954543616000000.0, 2048.0)
+        && (Number.UnitRoundoff > 0.0000000001
+            || (Gamma(143.0).NumbersClose(142.0 * Gamma(142.0), 4096.0)
+                && Gamma(150.0) < Number.MaxValue));
+
+    // P(a, a + 1/2) tends to 1/2 + 5 / (6 sqrt(2 pi a)) for large shapes.
+    Law_RegularizedGammaPAtLargeShape(): Boolean
+        => GammaPNearMedian(1000.0, 0.005)
+        && (Number.UnitRoundoff > 0.0000000001
+            || (GammaPNearMedian(10000.0, 0.00001) && GammaPNearMedian(100000.0, 0.000001)));
+
+    GammaPNearMedian(a: Number, tolerance: Number): Boolean
+        => (RegularizedGammaP(a, a + 0.5) - (0.5 + 5.0 / (6.0 * (Number.Tau * a).Sqrt))).Abs
+            <= tolerance;
+
+    // A beta distribution with equal shapes has its median at one half.
+    Law_RegularizedBetaMedianOfEqualShapes(): Boolean
+        => (RegularizedBeta(1000.0, 1000.0, 0.5) - 0.5).Abs <= 0.01
+        && (Number.UnitRoundoff > 0.0000000001
+            || (RegularizedBeta(100000.0, 100000.0, 0.5) - 0.5).Abs <= 0.000001);
+
+    // I_x(1, b) = 1 - (1 - x)^b and I_x(a, 1) = x^a.
+    Law_RegularizedBetaWithAUnitShape(t: Number, x: Number): Boolean
+    {
+        var s = t.Abs + 0.5;
+        var u = x.Abs / 10.5;
+        return t.Abs > 10.0 || x.Abs > 10.0
+            || ((RegularizedBeta(1.0, s, u) - (1.0 - (1.0 - u).Pow(s))).Abs
+                    <= Number.UnitRoundoff * 4096.0
+                && (RegularizedBeta(s, 1.0, u) - u.Pow(s)).Abs <= Number.UnitRoundoff * 4096.0);
+    }
+
+    // P(1, x) = 1 - exp(-x) and Q = exp(-x), on both sides of the series split.
+    Law_RegularizedGammaOfShapeOne(x: Number): Boolean
+    {
+        var u = x.Abs;
+        return u > 30.0
+            || ((RegularizedGammaP(1.0, u) - (1.0 - (-u).Exp)).Abs <= Number.UnitRoundoff * 256.0
+                && (RegularizedGammaQ(1.0, u) - (-u).Exp).Abs <= Number.UnitRoundoff * 256.0);
+    }
 }
