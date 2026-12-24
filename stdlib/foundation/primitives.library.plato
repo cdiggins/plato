@@ -79,7 +79,7 @@ library Primitives
     // Exclusive or: true when the two differ.
     // (https://en.wikipedia.org/wiki/Exclusive_or)
     ExclusiveOr(a: Boolean, b: Boolean): Boolean
-        => !a.Equals(b);
+        => !(a == b);
 
     // The digest of a truth value: 1 for true, 0 for false.
     Hash(self: Boolean): Integer

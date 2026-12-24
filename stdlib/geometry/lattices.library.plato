@@ -29,7 +29,7 @@ library Lattices
     // A strut between two nodes of a cell, by their positions in the node array.
     // The spelling the cell tables below are written in.
     Strut(a: Integer, b: Integer): LatticeStrut
-        => LatticeStrut(ItemIndex(a), ItemIndex(b));
+        => (ItemIndex(a), ItemIndex(b));
 
     // Both endpoints participate in the digest.
     Hash(self: LatticeStrut): Integer
@@ -91,13 +91,13 @@ library Lattices
     // here, because nothing triangulates its square faces.
     // (https://en.wikipedia.org/wiki/Cubic_crystal_system)
     SimpleCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(LatticeUnitCell.CubeCorners, LatticeUnitCell.CubeEdges);
+        => (LatticeUnitCell.CubeCorners, LatticeUnitCell.CubeEdges);
 
     // The body-centered cubic cell: a node at the cell center joined to all
     // eight corners, with no cube edges. Coordination 8 at both the center and
     // the corner. (https://en.wikipedia.org/wiki/Cubic_crystal_system)
     BodyCenteredCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners.Append(Point3D(0.5, 0.5, 0.5)),
             [
                 Strut(8, 0), Strut(8, 1), Strut(8, 2), Strut(8, 3),
@@ -109,7 +109,7 @@ library Lattices
     // is the additive-manufacturing FCC cell, which is the octet truss below
     // with the octahedron left out.
     FaceCenteredCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners.Concatenate(LatticeUnitCell.CubeFaceCenters),
             LatticeUnitCell.FaceDiagonalStruts);
 
@@ -131,7 +131,7 @@ library Lattices
     // stretch-dominated, which is why it is the default choice for stiffness at
     // low density. (https://en.wikipedia.org/wiki/Octet_truss)
     OctetTruss(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners.Concatenate(LatticeUnitCell.CubeFaceCenters),
             LatticeUnitCell.FaceDiagonalStruts.Concatenate([
                 Strut(8, 10), Strut(8, 11), Strut(8, 12), Strut(8, 13),
@@ -146,7 +146,7 @@ library Lattices
     // once tiled all eight are the same welded node.
     // (https://en.wikipedia.org/wiki/Diamond_cubic)
     DiamondCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners
                 .Concatenate(LatticeUnitCell.CubeFaceCenters)
                 .Concatenate([
@@ -168,7 +168,7 @@ library Lattices
     // minimal-surface foam problem.
     // (https://en.wikipedia.org/wiki/Truncated_octahedron)
     TruncatedOctahedron(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             [
                 Point3D(0.0, 0.25, 0.5), Point3D(0.0, 0.5, 0.25),
                 Point3D(0.0, 0.5, 0.75), Point3D(0.0, 0.75, 0.5),
@@ -208,7 +208,7 @@ library Lattices
     {
         var r = reentrancy;
         var s = 1.0 - reentrancy;
-        return LatticeUnitCell(
+        return (
             LatticeUnitCell.CubeCorners.Concatenate([
                 Point3D(0.5, r, r), Point3D(s, 0.5, r),
                 Point3D(0.5, s, r), Point3D(r, 0.5, r),
@@ -272,9 +272,9 @@ library Lattices
     // of the welding, and it is a decision about one strut in isolation — no
     // search, no vertex table, no tolerance on world positions.
     CellOwnsStrut(a: Point3D, b: Point3D): Boolean
-        => (OnFarFace(a.X) && OnFarFace(b.X)).Not
-        && (OnFarFace(a.Y) && OnFarFace(b.Y)).Not
-        && (OnFarFace(a.Z) && OnFarFace(b.Z)).Not;
+        => !(OnFarFace(a.X) && OnFarFace(b.X))
+        && !(OnFarFace(a.Y) && OnFarFace(b.Y))
+        && !(OnFarFace(a.Z) && OnFarFace(b.Z));
 
     //==
     // # Readings on a unit cell
@@ -299,7 +299,7 @@ library Lattices
     {
         var a = self.StrutEndpointA(s);
         var b = self.StrutEndpointB(s);
-        return CellOwnsStrut(a, b).Not
+        return !CellOwnsStrut(a, b)
             ? 0
             : (SameLatticeNode(a, node) ? 1 : 0) + (SameLatticeNode(b, node) ? 1 : 0);
     }
@@ -344,7 +344,7 @@ library Lattices
     // by the repetition count. Cells are cubic only when the bounds are
     // proportional to the counts.
     CellSize(self: StrutLattice3D): Vector3D
-        => Vector3D(
+        => (
             (self.Bounds.Max.X - self.Bounds.Min.X) / self.Counts.X.ToNumber,
             (self.Bounds.Max.Y - self.Bounds.Min.Y) / self.Counts.Y.ToNumber,
             (self.Bounds.Max.Z - self.Bounds.Min.Z) / self.Counts.Z.ToNumber);
@@ -370,7 +370,7 @@ library Lattices
     NodePosition(self: StrutLattice3D, cell: IntegerVector3, node: Point3D): Point3D
     {
         var size = self.CellSize;
-        return Point3D(
+        return (
             self.Bounds.Min.X + (cell.X.ToNumber + node.X) * size.X,
             self.Bounds.Min.Y + (cell.Y.ToNumber + node.Y) * size.Y,
             self.Bounds.Min.Z + (cell.Z.ToNumber + node.Z) * size.Z);
@@ -378,7 +378,7 @@ library Lattices
 
     // The world-space segment a strut of the cell occupies in a given cell.
     StrutSegment(self: StrutLattice3D, cell: IntegerVector3, s: LatticeStrut): Line3D
-        => Line3D(
+        => (
             self.NodePosition(cell, self.Cell.StrutEndpointA(s)),
             self.NodePosition(cell, self.Cell.StrutEndpointB(s)));
 
@@ -396,17 +396,17 @@ library Lattices
     {
         var a = self.Cell.StrutEndpointA(s);
         var b = self.Cell.StrutEndpointB(s);
-        return (OnFarFace(a.X) && OnFarFace(b.X) && cell.X + 1 < self.Counts.X).Not
-            && (OnFarFace(a.Y) && OnFarFace(b.Y) && cell.Y + 1 < self.Counts.Y).Not
-            && (OnFarFace(a.Z) && OnFarFace(b.Z) && cell.Z + 1 < self.Counts.Z).Not;
+        return !(OnFarFace(a.X) && OnFarFace(b.X) && cell.X + 1 < self.Counts.X)
+            && !(OnFarFace(a.Y) && OnFarFace(b.Y) && cell.Y + 1 < self.Counts.Y)
+            && !(OnFarFace(a.Z) && OnFarFace(b.Z) && cell.Z + 1 < self.Counts.Z);
     }
 
     // True when this cell emits the node. A node on the far face of an axis
     // belongs to the next cell along, which describes it on its near face.
     OwnsNode(self: StrutLattice3D, cell: IntegerVector3, node: Point3D): Boolean
-        => (OnFarFace(node.X) && cell.X + 1 < self.Counts.X).Not
-        && (OnFarFace(node.Y) && cell.Y + 1 < self.Counts.Y).Not
-        && (OnFarFace(node.Z) && cell.Z + 1 < self.Counts.Z).Not;
+        => !(OnFarFace(node.X) && cell.X + 1 < self.Counts.X)
+        && !(OnFarFace(node.Y) && cell.Y + 1 < self.Counts.Y)
+        && !(OnFarFace(node.Z) && cell.Z + 1 < self.Counts.Z);
 
     // The struts one cell contributes, in the cell's own strut order.
     CellStruts(self: StrutLattice3D, cell: IntegerVector3): Array<Line3D>
@@ -541,19 +541,19 @@ library Lattices
     // the new bounds. Cell size follows the new extent, so this stretches rather
     // than re-tiles.
     ConformedTo(self: StrutLattice3D, bounds: Bounds3D): StrutLattice3D
-        => StrutLattice3D(self.Cell, bounds, self.Counts, self.Radius);
+        => (self.Cell, bounds, self.Counts, self.Radius);
 
     // The lattice at a different uniform strut radius.
     WithRadius(self: StrutLattice3D, radius: Number): StrutLattice3D
-        => StrutLattice3D(self.Cell, self.Bounds, self.Counts, radius);
+        => (self.Cell, self.Bounds, self.Counts, radius);
 
     // The lattice at a different repetition count.
     WithCounts(self: StrutLattice3D, counts: IntegerVector3): StrutLattice3D
-        => StrutLattice3D(self.Cell, self.Bounds, counts, self.Radius);
+        => (self.Cell, self.Bounds, counts, self.Radius);
 
     // The lattice built from a different unit cell, keeping its placement.
     WithCell(self: StrutLattice3D, cell: LatticeUnitCell): StrutLattice3D
-        => StrutLattice3D(cell, self.Bounds, self.Counts, self.Radius);
+        => (cell, self.Bounds, self.Counts, self.Radius);
 
     // The whole number of cells of the given target size nearest to an extent;
     // at least one. Rounding keeps extent / (extent / n) at n.
@@ -570,7 +570,7 @@ library Lattices
         var ey = bounds.Max.Y - bounds.Min.Y;
         var ez = bounds.Max.Z - bounds.Min.Z;
         var size = ex.Max(ey).Max(ez) / divisions.Max(1).ToNumber;
-        return StrutLattice3D(cell, bounds,
+        return (cell, bounds,
             IntegerVector3(
                 CellDivisions(ex, size), CellDivisions(ey, size), CellDivisions(ez, size)),
             radius);
@@ -580,16 +580,16 @@ library Lattices
     // rather than implicit, because it settles the radius and discards the cell
     // and the counts (Convention: see CONVENTIONS.md - Conversions).
     ToSdf(struts: Array<Line3D>, radius: Number): StrutSdf3D
-        => StrutSdf3D(struts, radius);
+        => (struts, radius);
 
     // The struts as a graded solid: the union of capsules, one radius per strut.
     ToSdf(struts: Array<Line3D>, radii: Array<Number>): GradedStrutSdf3D
-        => GradedStrutSdf3D(struts, radii);
+        => (struts, radii);
 
     // The whole lattice as a solid at its own uniform strut radius. Tiles once,
     // then evaluates against the resulting strut list.
     ToSdf(self: StrutLattice3D): StrutSdf3D
-        => StrutSdf3D(self.Struts, self.Radius);
+        => (self.Struts, self.Radius);
 
     // The distance to a lattice solid: the nearest capsule's distance. Exact —
     // a capsule distance is exact and the minimum of exact fields is the exact

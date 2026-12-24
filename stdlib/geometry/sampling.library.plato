@@ -326,18 +326,18 @@ library Sampling
     // must be coprime or the two coordinates correlate.
     // https://en.wikipedia.org/wiki/Halton_sequence
     HaltonPoint2D(index: Integer, baseX: Integer, baseY: Integer): Point2D
-        => Point2D(RadicalInverse(index, baseX), RadicalInverse(index, baseY));
+        => (RadicalInverse(index, baseX), RadicalInverse(index, baseY));
 
     // The Halton point of the given index in three bases, pairwise coprime.
     HaltonPoint3D(index: Integer, baseX: Integer, baseY: Integer, baseZ: Integer): Point3D
-        => Point3D(RadicalInverse(index, baseX), RadicalInverse(index, baseY),
+        => (RadicalInverse(index, baseX), RadicalInverse(index, baseY),
             RadicalInverse(index, baseZ));
 
     // The Hammersley point of index i out of count: the index's own fraction
     // along X and its radical inverse along Y. Better distributed than Halton,
     // at the price of needing the count in advance.
     HammersleyPoint2D(index: Integer, count: Integer, base: Integer): Point2D
-        => Point2D(count <= 0 ? 0.0 : index.ToNumber / count.ToNumber,
+        => (count <= 0 ? 0.0 : index.ToNumber / count.ToNumber,
             RadicalInverse(index, base));
 
     // The Gray-code accumulator behind the second Sobol dimension: bit k of the
@@ -356,7 +356,7 @@ library Sampling
     // terms round together, and 2^23 is where its leading one starts.
     // https://en.wikipedia.org/wiki/Sobol_sequence
     SobolPoint2D(index: Integer): Point2D
-        => Point2D(RadicalInverse(index, 2),
+        => (RadicalInverse(index, 2),
             SobolGrayCode(index, 8388608, 0).ToNumber / 16777216.0);
 
     // One Newton step toward the positive root of x^(dimensions + 1) = x + 1,
@@ -388,7 +388,7 @@ library Sampling
     PlasticPoint2D(index: Integer, offset: Number): Point2D {
         var p = GeneralizedGoldenRatio(2);
         var n = index.ToNumber;
-        return Point2D(UnitFraction(offset + n / p), UnitFraction(offset + n / (p * p)));
+        return (UnitFraction(offset + n / p), UnitFraction(offset + n / (p * p)));
     }
 
     // The R3 point of the given index: the same recurrence one dimension up, its
@@ -396,7 +396,7 @@ library Sampling
     PlasticPoint3D(index: Integer, offset: Number): Point3D {
         var p = GeneralizedGoldenRatio(3);
         var n = index.ToNumber;
-        return Point3D(UnitFraction(offset + n / p),
+        return (UnitFraction(offset + n / p),
                        UnitFraction(offset + n / (p * p)),
                        UnitFraction(offset + n / (p * p * p)));
     }
@@ -411,11 +411,11 @@ library Sampling
     // The unit-square coordinate carried onto the region: (0, 0) lands on Min and
     // (1, 1) on Max.
     FromUnitSquare(region: Bounds2D, u: Point2D): Point2D
-        => Point2D(region.Min.X.Lerp(region.Max.X, u.X), region.Min.Y.Lerp(region.Max.Y, u.Y));
+        => (region.Min.X.Lerp(region.Max.X, u.X), region.Min.Y.Lerp(region.Max.Y, u.Y));
 
     // The unit-cube coordinate carried onto the region.
     FromUnitCube(region: Bounds3D, u: Point3D): Point3D
-        => Point3D(region.Min.X.Lerp(region.Max.X, u.X),
+        => (region.Min.X.Lerp(region.Max.X, u.X),
                    region.Min.Y.Lerp(region.Max.Y, u.Y),
                    region.Min.Z.Lerp(region.Max.Z, u.Z));
 
@@ -473,7 +473,7 @@ library Sampling
         seed: Integer, i: Integer, j: Integer): Point2D
     {
         var o = FeatureOffset2D(seed, i, j, jitter);
-        return Point2D(
+        return (
             region.Min.X + (i.ToNumber + o.X) * (region.Max.X - region.Min.X) / cellCounts.X.ToNumber,
             region.Min.Y + (j.ToNumber + o.Y) * (region.Max.Y - region.Min.Y) / cellCounts.Y.ToNumber);
     }
@@ -501,7 +501,7 @@ library Sampling
         var j = s / strataCounts.X;
         var u = SampleUnit(seed, s, k * 2);
         var v = SampleUnit(seed, s, k * 2 + 1);
-        return Point2D(
+        return (
             region.Min.X + (i.ToNumber + u) * (region.Max.X - region.Min.X) / strataCounts.X.ToNumber,
             region.Min.Y + (j.ToNumber + v) * (region.Max.Y - region.Min.Y) / strataCounts.Y.ToNumber);
     }
@@ -577,7 +577,7 @@ library Sampling
     // record because the grid rows below are plain point arrays and nothing
     // outside this section ever sees one.
     EmptyCellPoint(region: Bounds2D, radius: Number): Point2D
-        => Point2D(region.Min.X - 4.0 * radius, region.Min.Y - 4.0 * radius);
+        => (region.Min.X - 4.0 * radius, region.Min.Y - 4.0 * radius);
 
     // True when a grid slot holds the empty sentinel rather than an accepted point.
     IsEmptyCell(p: Point2D, region: Bounds2D, radius: Number): Boolean
@@ -590,7 +590,7 @@ library Sampling
     {
         var cell = PoissonCellSize(radius);
         var h = LatticeHash(seed, i, j, a);
-        return Point2D(region.Min.X + (i.ToNumber + HashToUnit(h)) * cell,
+        return (region.Min.X + (i.ToNumber + HashToUnit(h)) * cell,
                        region.Min.Y + (j.ToNumber + HashToUnit(NoiseMix(h))) * cell);
     }
 
@@ -678,7 +678,7 @@ library Sampling
         var c = 0;
         while (c < row.Count)
         {
-            if (IsEmptyCell(row[c], region, radius).Not)
+            if (!IsEmptyCell(row[c], region, radius))
             {
                 kept = kept.Append(row[c]);
             }
@@ -807,7 +807,7 @@ library Sampling
             }
             j = j + 1;
         }
-        return Point2D((p.X + strength * push.X).Clamp(region.Min.X, region.Max.X),
+        return ((p.X + strength * push.X).Clamp(region.Min.X, region.Max.X),
                        (p.Y + strength * push.Y).Clamp(region.Min.Y, region.Max.Y));
     }
 
@@ -869,7 +869,7 @@ library Sampling
         seed: Integer, i: Integer, j: Integer, k: Integer): Point3D
     {
         var o = FeatureOffset3D(seed, i, j, k, jitter);
-        return Point3D(
+        return (
             region.Min.X + (i.ToNumber + o.X) * (region.Max.X - region.Min.X) / cellCounts.X.ToNumber,
             region.Min.Y + (j.ToNumber + o.Y) * (region.Max.Y - region.Min.Y) / cellCounts.Y.ToNumber,
             region.Min.Z + (k.ToNumber + o.Z) * (region.Max.Z - region.Min.Z) / cellCounts.Z.ToNumber);
@@ -895,7 +895,7 @@ library Sampling
         var i = (s % strataCounts.X).ToNumber + SampleUnit(seed, s, k * 3);
         var j = (s / strataCounts.X % strataCounts.Y).ToNumber + SampleUnit(seed, s, k * 3 + 1);
         var l = (s / (strataCounts.X * strataCounts.Y)).ToNumber + SampleUnit(seed, s, k * 3 + 2);
-        return Point3D(
+        return (
             region.Min.X + i * (region.Max.X - region.Min.X) / strataCounts.X.ToNumber,
             region.Min.Y + j * (region.Max.Y - region.Min.Y) / strataCounts.Y.ToNumber,
             region.Min.Z + l * (region.Max.Z - region.Min.Z) / strataCounts.Z.ToNumber);
@@ -931,7 +931,7 @@ library Sampling
         var columns = count <= 0 || width <= 0.0 || height <= 0.0
             ? 1
             : (count.ToNumber * width / height).Sqrt.Ceiling.ToInteger.Max(1);
-        return IntegerVector2(columns, (count.Max(0) + columns - 1) / columns);
+        return (columns, (count.Max(0) + columns - 1) / columns);
     }
 
     // About `count` points of the named strategy over the region. The families

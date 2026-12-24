@@ -48,7 +48,7 @@ library NumericStructures
 
     // The vector with every component negated.
     Negative(self: IVector): IVector
-        => self.MapComponents(x => x.Negative);
+        => self.MapComponents(x => -x);
 
     // Every component scaled by a unitless scalar.
     Multiply(self: IVector, scalar: Number): IVector
@@ -663,7 +663,7 @@ library NumericStructures
 
     // The absolute value: the quantity with a non-negative amount.
     Abs(self: IQuantity): IQuantity
-        => self.IsNegative ? self.Negative : self;
+        => self.IsNegative ? -self : self;
 
     // The magnitude of the gap between two quantities; always non-negative.
     AbsoluteDifference(a: IQuantity, b: IQuantity): IQuantity

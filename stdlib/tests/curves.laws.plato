@@ -106,8 +106,8 @@ library CurveLaws
     Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
     {
         if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
-        var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D(1.0, 0.0, 0.0)),
-            Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D(0.0, 0.0, 1.0))), radius)
+        var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+            Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
             .Eval(t.Clamp(0.0, 1.0));
         var slack = 0.001 * radius.Square;
         return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
@@ -118,8 +118,8 @@ library CurveLaws
     // where the cylinder touches the sphere twice.
     Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
     {
-        var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D(1.0, 0.0, 0.0)),
-            Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D(0.0, 0.0, 1.0))), 2.0);
+        var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+            Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), 2.0);
         return (curve.Eval(0.25).Z - 2.0).Abs <= 0.001
             && (curve.Eval(0.75).Z + 2.0).Abs <= 0.001
             && curve.Eval(0.0).Distance((2.0, 0.0, 0.0)) <= 0.001

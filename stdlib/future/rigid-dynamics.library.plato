@@ -150,7 +150,7 @@ library RigidDynamics
     ForceOn(self: DragModel, body: RigidBody3D): Vector3D
     {
         var v = body.LinearVelocity;
-        return v.Negative * (self.LinearCoefficient + self.QuadraticCoefficient * v.Magnitude);
+        return -v * (self.LinearCoefficient + self.QuadraticCoefficient * v.Magnitude);
     }
 
     // The buoyant force on a body displacing `submerged` of fluid, given the local
@@ -159,7 +159,7 @@ library RigidDynamics
     // that is a query against the body's shape and the fluid half-space.
     // (https://en.wikipedia.org/wiki/Archimedes%27_principle)
     BuoyantForce(self: BuoyancyModel, submerged: Volume, gravity: Vector3D): Vector3D
-        => gravity.Negative * (self.FluidDensity.Amount * submerged.Amount);
+        => -gravity * (self.FluidDensity.Amount * submerged.Amount);
 
     //==
     // # Mass properties and inertia tensors
@@ -177,13 +177,13 @@ library RigidDynamics
     // A diagonal inertia tensor from the three principal moments, in
     // kilogram-square-meters.
     DiagonalInertia(moments: Vector3D): SymmetricMatrix3x3
-        => SymmetricMatrix3x3(moments.X, 0.0, 0.0, moments.Y, 0.0, moments.Z);
+        => (moments.X, 0.0, 0.0, moments.Y, 0.0, moments.Z);
 
     // The principal moments a diagonal tensor was built from. Reading only the
     // diagonal is exact when the tensor IS diagonal — which is the case for every
     // shape in this section — and is the principal-frame approximation otherwise.
     PrincipalMoments(tensor: SymmetricMatrix3x3): Vector3D
-        => Vector3D(tensor.M11, tensor.M22, tensor.M33);
+        => (tensor.M11, tensor.M22, tensor.M33);
 
     // The inertia tensor of the same body about an axis system displaced by
     // `offset` from the centre of mass: the parallel-axis (Huygens-Steiner)
@@ -196,7 +196,7 @@ library RigidDynamics
     {
         var m = mass.Amount;
         var d2 = offset.MagnitudeSquared;
-        return SymmetricMatrix3x3(
+        return (
             tensor.M11 + m * (d2 - offset.X * offset.X),
             tensor.M12 - m * offset.X * offset.Y,
             tensor.M13 - m * offset.X * offset.Z,
@@ -208,7 +208,7 @@ library RigidDynamics
     // The sum of two inertia tensors, which is how a compound body's tensor is
     // built: shift each part to the common centre of mass, then add.
     CombinedInertia(a: SymmetricMatrix3x3, b: SymmetricMatrix3x3): SymmetricMatrix3x3
-        => SymmetricMatrix3x3(
+        => (
             a.M11 + b.M11, a.M12 + b.M12, a.M13 + b.M13,
             a.M22 + b.M22, a.M23 + b.M23, a.M33 + b.M33);
 
@@ -232,7 +232,7 @@ library RigidDynamics
     PrincipalMoments(s: Sphere, mass: Mass): Vector3D
     {
         var i = 0.4 * mass.Amount * s.Radius.Square;
-        return Vector3D(i, i, i);
+        return (i, i, i);
     }
 
     // The principal moments of a solid box about its own axes: m (b^2 + c^2) / 12
@@ -243,7 +243,7 @@ library RigidDynamics
         var w = b.Size.Width.Square;
         var h = b.Size.Height.Square;
         var d = b.Size.Depth.Square;
-        return Vector3D(k * (h + d), k * (w + d), k * (w + h));
+        return (k * (h + d), k * (w + d), k * (w + h));
     }
 
     // The principal moments of a solid right circular cylinder, in a frame whose
@@ -253,7 +253,7 @@ library RigidDynamics
     {
         var m = mass.Amount;
         var across = m * (3.0 * c.Radius.Square + c.Height.Square) / 12.0;
-        return Vector3D(across, across, 0.5 * m * c.Radius.Square);
+        return (across, across, 0.5 * m * c.Radius.Square);
     }
 
     // The principal moments of a solid capsule, in a frame whose LOCAL Z runs from
@@ -273,7 +273,7 @@ library RigidDynamics
         var along = 0.5 * mc * r.Square + 2.0 * mh * 0.4 * r.Square;
         var across = mc * (h.Square / 12.0 + r.Square * 0.25)
             + 2.0 * mh * (0.4 * r.Square + h.Square * 0.25 + 0.375 * h * r);
-        return Vector3D(across, across, along);
+        return (across, across, along);
     }
 
     // The mass properties of a solid ball of uniform density, in a body frame
@@ -281,7 +281,7 @@ library RigidDynamics
     MassPropertiesOf(s: Sphere, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(s.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(s, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(s, mass)));
     }
 
     // The mass properties of a solid box of uniform density, in the box's own
@@ -289,7 +289,7 @@ library RigidDynamics
     MassPropertiesOf(b: Box3D, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(b.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(b, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(b, mass)));
     }
 
     // The mass properties of a solid cylinder of uniform density, in a frame whose
@@ -297,7 +297,7 @@ library RigidDynamics
     MassPropertiesOf(c: Cylinder, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(c.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
     }
 
     // The mass properties of a solid capsule of uniform density, in a frame whose
@@ -305,7 +305,7 @@ library RigidDynamics
     MassPropertiesOf(c: Capsule3D, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(c.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
     }
 
     // The shortest rotation carrying `from` onto `to`, built from the half-way
@@ -353,13 +353,13 @@ library RigidDynamics
     // The component-wise product of two vectors: the diagonal matrix product that
     // applying a principal inertia amounts to.
     ComponentProduct(a: Vector3D, b: Vector3D): Vector3D
-        => Vector3D(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
+        => (a.X * b.X, a.Y * b.Y, a.Z * b.Z);
 
     // The reciprocal of each principal moment, with a zero moment mapping to zero
     // rather than to infinity: a body with no inertia about an axis is one that
     // cannot be spun about it, which is what an immovable body means.
     InverseMoments(moments: Vector3D): Vector3D
-        => Vector3D(
+        => (
             moments.X > 0.0 ? 1.0 / moments.X : 0.0,
             moments.Y > 0.0 ? 1.0 / moments.Y : 0.0,
             moments.Z > 0.0 ? 1.0 / moments.Z : 0.0);
@@ -382,7 +382,7 @@ library RigidDynamics
     // only, and an immovable body changes not at all.
     // (https://en.wikipedia.org/wiki/Impulse_(physics))
     ApplyImpulse(self: SolverBody3D, impulse: Vector3D, point: Point3D): SolverBody3D
-        => SolverBody3D(
+        => (
             self.Center,
             self.Orientation,
             SpatialVelocity3D(
@@ -397,7 +397,7 @@ library RigidDynamics
 
     // The body with a different twist and everything else left alone.
     WithVelocity(self: SolverBody3D, velocity: SpatialVelocity3D): SolverBody3D
-        => SolverBody3D(self.Center, self.Orientation, velocity, self.InverseMass,
+        => (self.Center, self.Orientation, velocity, self.InverseMass,
             self.InverseInertia, self.LinearDamping, self.AngularDamping, self.GravityScale);
 
     // The body at rest: the starting state of the position pass, where the twist
@@ -450,7 +450,7 @@ library RigidDynamics
     {
         var mobility = MobilityScale(body.Motion);
         var mass = body.MassProperties.Mass.Amount;
-        return SolverBody3D(
+        return (
             body.Pose.Position + body.MassProperties.CenterOfMass.Offset.Transform(body.Pose.Orientation),
             body.Pose.Orientation,
             SpatialVelocity3D(body.LinearVelocity, body.AngularVelocity),
@@ -465,7 +465,7 @@ library RigidDynamics
     // The direct constructor for a caller that never authored a `RigidBody3D` — a
     // demo scene, or a test.
     DynamicBody(pose: Pose3D, mass: Mass, principalMoments: Vector3D): SolverBody3D
-        => SolverBody3D(
+        => (
             pose.Position,
             pose.Orientation,
             SpatialVelocity3D(Vector3D.Zero, Vector3D.Zero),
@@ -476,7 +476,7 @@ library RigidDynamics
     // An immovable solver body at a pose: no inverse mass, no inverse inertia, and
     // therefore no response to any impulse. The ground, and every wall.
     StaticBody(pose: Pose3D): SolverBody3D
-        => SolverBody3D(
+        => (
             pose.Position,
             pose.Orientation,
             SpatialVelocity3D(Vector3D.Zero, Vector3D.Zero),
@@ -496,7 +496,7 @@ library RigidDynamics
     // itself, and the torque r x F it makes about the lever arm.
     // (https://en.wikipedia.org/wiki/Torque)
     WrenchAbout(applied: AppliedForce3D, centre: Point3D): SpatialForce3D
-        => SpatialForce3D(
+        => (
             applied.Force,
             centre.Between(applied.ApplicationPoint).Cross(applied.Force));
 
@@ -593,7 +593,7 @@ library RigidDynamics
     // The body with its pose advanced by its current velocity — the SECOND half of
     // a semi-implicit step, which must run after the velocity is final.
     IntegratePose(self: SolverBody3D, seconds: Number): SolverBody3D
-        => SolverBody3D(
+        => (
             self.Center + self.Velocity.Linear * seconds,
             IntegrateOrientation(self.Orientation, self.Velocity.Angular, seconds),
             self.Velocity,
@@ -607,7 +607,7 @@ library RigidDynamics
     // is not part of its motion: how the position pass's correction reaches the
     // pose without ever entering the body's real velocity.
     IntegratePoseWith(self: SolverBody3D, correction: SpatialVelocity3D, seconds: Number): SolverBody3D
-        => SolverBody3D(
+        => (
             self.Center + (self.Velocity.Linear + correction.Linear) * seconds,
             IntegrateOrientation(self.Orientation,
                 self.Velocity.Angular + correction.Angular, seconds),
@@ -677,10 +677,10 @@ library RigidDynamics
         var frictionApplied = t * (tangentTotal - row.TangentImpulse.Amount)
             + u * (bitangentTotal - row.BitangentImpulse.Amount);
 
-        return RigidWorld3D(
+        return (
             ReplacedAt(
                 ReplacedAt(world.Bodies, row.BodyA.Value,
-                    ApplyImpulse(a1, frictionApplied.Negative, row.Point)),
+                    ApplyImpulse(a1, -frictionApplied, row.Point)),
                 row.BodyB.Value,
                 ApplyImpulse(b1, frictionApplied, row.Point)),
             ReplacedAt(world.Constraints, index, WithImpulses(row,
@@ -703,10 +703,10 @@ library RigidDynamics
         var stored = row.Normal.Vector * row.NormalImpulse.Amount
             + row.Tangent.Vector * row.TangentImpulse.Amount
             + row.Bitangent.Vector * row.BitangentImpulse.Amount;
-        return RigidWorld3D(
+        return (
             ReplacedAt(
                 ReplacedAt(world.Bodies, row.BodyA.Value,
-                    ApplyImpulse(world.Bodies[row.BodyA.Value], stored.Negative, row.Point)),
+                    ApplyImpulse(world.Bodies[row.BodyA.Value], -stored, row.Point)),
                 row.BodyB.Value,
                 ApplyImpulse(world.Bodies[row.BodyB.Value], stored, row.Point)),
             world.Constraints,
@@ -794,7 +794,7 @@ library RigidDynamics
             DirectionalMass(a, b, row.Point, n));
         var total = (row.NormalImpulse.Amount + increment).Max(0.0);
         var applied = total - row.NormalImpulse.Amount;
-        return RigidWorld3D(
+        return (
             ReplacedAt(
                 ReplacedAt(world.Bodies, row.BodyA.Value, ApplyImpulse(a, n * -applied, row.Point)),
                 row.BodyB.Value,
@@ -845,7 +845,7 @@ library RigidDynamics
     {
         var seconds = world.TimeStep.FixedDeltaTime.Seconds;
         var free = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
-        return RigidWorld3D(
+        return (
             world.Bodies.Map(body => IntegrateVelocity(body, free, world.Gravity, seconds)),
             world.Constraints,
             world.Gravity,
@@ -859,7 +859,7 @@ library RigidDynamics
     IntegratePoses(world: RigidWorld3D, corrections: Array<SolverBody3D>): RigidWorld3D
     {
         var seconds = world.TimeStep.FixedDeltaTime.Seconds;
-        return RigidWorld3D(
+        return (
             Indices(world.Bodies.Count).Map(i =>
                 IntegratePoseWith(world.Bodies[i], corrections[i].Velocity, seconds)),
             world.Constraints,
@@ -925,28 +925,28 @@ library RigidDynamics
     // larger. MaxStepsPerFrame bounds catch-up after a long frame, which is what
     // stops a stalled tab from simulating a minute of physics on resume.
     SixtyHertz(_: TimeStepSettings): TimeStepSettings
-        => TimeStepSettings(Duration(1.0 / 60.0), 1, 8, 3, 4);
+        => (Duration(1.0 / 60.0), 1, 8, 3, 4);
 
     // Contact-solver settings that let a stack settle: five millimetres of slop, a
     // fifth of the excess overlap removed per step, correction capped at three
     // meters per second, and no bounce below one meter per second of approach.
     Settled(_: ContactSolverSettings): ContactSolverSettings
-        => ContactSolverSettings(Length.FromAmount(0.005), 0.2, Speed.FromAmount(3.0),
+        => (Length.FromAmount(0.005), 0.2, Speed.FromAmount(3.0),
             Speed.FromAmount(1.0));
 
     // A bouncy, grippy material: a rubber ball.
     Rubber(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.9, 0.8, Proportion(0.7), MaterialCombine.Average,
+        => (0.9, 0.8, Proportion(0.7), MaterialCombine.Average,
             MaterialCombine.Max);
 
     // A material that grips and barely bounces: wood, stone, most scenery.
     Wood(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.5, 0.4, Proportion(0.1), MaterialCombine.Average,
+        => (0.5, 0.4, Proportion(0.1), MaterialCombine.Average,
             MaterialCombine.Max);
 
     // A slippery, dead material: ice.
     Ice(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.1, 0.05, Proportion(0.05), MaterialCombine.Multiply,
+        => (0.1, 0.05, Proportion(0.05), MaterialCombine.Multiply,
             MaterialCombine.Min);
 
     //==
@@ -1020,7 +1020,7 @@ library RigidDynamics
         var angular = (body.AngularVelocity.Amount
                 + wrench.Torque.Amount * inverseMoment * seconds)
             * DampingFactor(body.AngularDamping, seconds);
-        return RigidBody2D(
+        return (
             Pose2D(
                 body.Pose.Position + linear * seconds,
                 Rotation2D(Angle.FromAmount(body.Pose.Rotation.Angle.Amount + angular * seconds))),

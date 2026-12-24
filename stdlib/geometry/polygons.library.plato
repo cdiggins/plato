@@ -140,7 +140,7 @@ library Polygons
 
     // Inside the boundary and outside every hole.
     Contains(r: PolygonWithHoles2D, point: Point2D): Boolean
-        => r.Boundary.Contains(point) && r.Holes.Any(h => h.Contains(point)).Not;
+        => r.Boundary.Contains(point) && !r.Holes.Any(h => h.Contains(point));
 
     // The region with the boundary and every hole carried through the mapping.
     Deform(r: PolygonWithHoles2D, mapping: Function1<Point2D, Point2D>): PolygonWithHoles2D
@@ -567,7 +567,7 @@ library Polygons
         var i = 0;
         while (i < points.Count)
         {
-            if (points[i].IsSamePoint(points.AtModulo(i + 1)).Not)
+            if (!points[i].IsSamePoint(points.AtModulo(i + 1)))
             {
                 kept = kept.Add(points[i]);
             }
@@ -653,8 +653,8 @@ library Polygons
 
     // True when no edge of either ring meets an edge of the other.
     RingsAreDisjoint(a: Array<Point2D>, b: Array<Point2D>): Boolean
-        => a.Count.Range.Any(i => b.Count.Range.Any(j =>
-            SegmentsIntersect(a[i], a.AtModulo(i + 1), b[j], b.AtModulo(j + 1)))).Not;
+        => !a.Count.Range.Any(i => b.Count.Range.Any(j =>
+            SegmentsIntersect(a[i], a.AtModulo(i + 1), b[j], b.AtModulo(j + 1))));
 
     // True when every ring of the region is simple and no two of them meet — the
     // structural part of the declaration's invariants. The others are
@@ -664,7 +664,7 @@ library Polygons
         && r.Holes.All(h => h.IsSimple)
         && r.Holes.All(h => RingsAreDisjoint(r.Boundary.Points, h.Points))
         && r.Holes.Count.Range.All(i => r.Holes.Count.Range.All(j =>
-            j > i ? RingsAreDisjoint(r.Holes[i].Points, r.Holes[j].Points) : true));
+            !(j > i) || RingsAreDisjoint(r.Holes[i].Points, r.Holes[j].Points)));
 
     // True when every hole lies inside the boundary. Exact only for a region that is
     // already `IsSimple`: given that no ring crosses another, a single vertex decides

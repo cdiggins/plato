@@ -18,7 +18,7 @@ library ParallelMapLaws
 
     // A count of zero or less gives the empty array, as it does for MapRange.
     Law_ParallelMapRangeOfNothingIsEmpty(): Boolean
-        => 0.ParallelMapRange(i => i).Count == 0 && (0 - 3).ParallelMapRange(i => i).Count == 0;
+        => 0.ParallelMapRange(i => i).Count == 0 && (-3).ParallelMapRange(i => i).Count == 0;
 
     // Rows that are arrays themselves, and a parallel call made from inside a row:
     // both give what the serial forms give.

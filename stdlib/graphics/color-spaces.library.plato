@@ -43,7 +43,7 @@ library ColorSpaces
             : value == self.R ? ((self.G - self.B) / spread).WrapInto(6.0)
             : value == self.G ? (self.B - self.R) / spread + 2.0
             : (self.R - self.G) / spread + 4.0;
-        return ColorHSV(
+        return (
             (sector / 6.0).Turns,
             value == 0.0 ? 0.0 : spread / value,
             value);

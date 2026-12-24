@@ -47,7 +47,7 @@ library SurfaceLaws
     // The section of a tube round a helix turns gradually all along it.
     Law_HelicalTubeHasNoJumps(u: Number): Boolean {
         var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
-            Direction3D(Vector3D(0.0, 1.0, 0.0)), Direction3D(Vector3D.UnitZ));
+            Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
         var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
         var tube = TubeSurface(path, 0.25);
         var around = u.SurfaceParameter;

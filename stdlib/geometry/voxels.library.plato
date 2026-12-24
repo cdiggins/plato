@@ -25,7 +25,7 @@ library Voxels
     // The world position of the center of cell (i, j, k) of a grid with this
     // origin and cell size. Shared by every dense grid type.
     CellCenter(origin: Point3D, cellSize: Number, i: Integer, j: Integer, k: Integer): Point3D
-        => Point3D(
+        => (
             origin.X + (i.ToNumber + 0.5) * cellSize,
             origin.Y + (j.ToNumber + 0.5) * cellSize,
             origin.Z + (k.ToNumber + 0.5) * cellSize);
@@ -47,7 +47,7 @@ library Voxels
     // The world position of lattice node (i, j, k) of a sampled SDF, whose
     // nodes span Bounds inclusively.
     NodePosition(self: SampledSdf3D, i: Integer, j: Integer, k: Integer): Point3D
-        => Point3D(
+        => (
             LatticeNodeCoordinate(self.Bounds.Min.X, self.Bounds.Max.X, i, self.Values.ColumnCount),
             LatticeNodeCoordinate(self.Bounds.Min.Y, self.Bounds.Max.Y, j, self.Values.RowCount),
             LatticeNodeCoordinate(self.Bounds.Min.Z, self.Bounds.Max.Z, k, self.Values.LayerCount));
@@ -91,7 +91,7 @@ library Voxels
     MarchingCubesEdgeCornerB(e: Integer): Integer
         => e < 4
             ? (e + 1) % 4
-            : (e < 8 ? (e + 1) % 4 + 4 : e - 4);
+            : e < 8 ? (e + 1) % 4 + 4 : e - 4;
 
     //==
     // # Marching cubes — the case table
@@ -430,10 +430,10 @@ library Voxels
     // found by the position of the terminating -1.
     MarchingCubesTriangleCount(table: Array<Integer>, c: Integer): Integer
         => table[c * 16] < 0 ? 0
-         : (table[c * 16 + 3] < 0 ? 1
-         : (table[c * 16 + 6] < 0 ? 2
-         : (table[c * 16 + 9] < 0 ? 3
-         : (table[c * 16 + 12] < 0 ? 4 : 5))));
+         : table[c * 16 + 3] < 0 ? 1
+         : table[c * 16 + 6] < 0 ? 2
+         : table[c * 16 + 9] < 0 ? 3
+         : table[c * 16 + 12] < 0 ? 4 : 5;
 
     // Where the isosurface crosses cube edge e: the linear interpolation of the
     // edge's two corner positions at the parameter where the corner values reach
@@ -518,7 +518,7 @@ library Voxels
     MarchingCubes(self: LevelSetGrid3D): TriangleArray3D
         => MarchingCubesLattice(
             IntegerVector3(self.Distances.ColumnCount, self.Distances.RowCount, self.Distances.LayerCount),
-            (i, j, k) => self.Distances.At(i, j, k).Negative,
+            (i, j, k) => -self.Distances.At(i, j, k),
             (i, j, k) => self.CellCenter(i, j, k),
             0.0);
 
@@ -528,7 +528,7 @@ library Voxels
     MarchingCubes(self: SampledSdf3D): TriangleArray3D
         => MarchingCubesLattice(
             IntegerVector3(self.Values.ColumnCount, self.Values.RowCount, self.Values.LayerCount),
-            (i, j, k) => self.Values.At(i, j, k).Negative,
+            (i, j, k) => -self.Values.At(i, j, k),
             (i, j, k) => self.NodePosition(i, j, k),
             0.0);
 
@@ -549,14 +549,14 @@ library Voxels
     MarchingCubes(self: ISignedDistanceField3D, bounds: Bounds3D, nodeCounts: IntegerVector3): TriangleArray3D
         => MarchingCubesLattice(
             nodeCounts,
-            (i, j, k) => self.Eval(LatticeNodePosition(bounds, nodeCounts, i, j, k)).Negative,
+            (i, j, k) => -self.Eval(LatticeNodePosition(bounds, nodeCounts, i, j, k)),
             (i, j, k) => LatticeNodePosition(bounds, nodeCounts, i, j, k),
             0.0);
 
     // The world position of lattice node (i, j, k) of a lattice of nodeCounts
     // nodes spanning bounds inclusively.
     LatticeNodePosition(bounds: Bounds3D, nodeCounts: IntegerVector3, i: Integer, j: Integer, k: Integer): Point3D
-        => Point3D(
+        => (
             LatticeNodeCoordinate(bounds.Min.X, bounds.Max.X, i, nodeCounts.X),
             LatticeNodeCoordinate(bounds.Min.Y, bounds.Max.Y, j, nodeCounts.Y),
             LatticeNodeCoordinate(bounds.Min.Z, bounds.Max.Z, k, nodeCounts.Z));

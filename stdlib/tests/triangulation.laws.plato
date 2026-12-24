@@ -63,7 +63,7 @@ library TriangulationLaws
     // A live hole cannot replace an empty or collinear boundary.
     Law_CollapsedBoundaryHasNoFaces(): Boolean {
         var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-        var empty = Polygon2D(hole.Points.Take(0));
+        var empty = Polygon2D([]);
         var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
         var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
         return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
@@ -77,7 +77,7 @@ library TriangulationLaws
         var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
             Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
         var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-        var empty = Polygon2D(hole.Points.Take(0));
+        var empty = Polygon2D([]);
         var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
         return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
             && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;

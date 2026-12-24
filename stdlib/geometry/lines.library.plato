@@ -363,7 +363,7 @@ library Lines
         var t = m.W * inv;
         var inside = u >= 0.0 && v >= 0.0 && u + v <= 1.0;
         var n = tri.Normal;
-        var facing = n.Vector.Dot(r.Direction.Vector) <= 0.0 ? n : Direction3D(n.Vector.Negative);
+        var facing = n.Vector.Dot(r.Direction.Vector) <= 0.0 ? n : Direction3D(-n.Vector);
         return m.X == 0.0 || !inside || t < 0.0
             ? (false, 0.0, r.Origin, n, FaceIndex(-1), BarycentricCoordinate(0.0, 0.0, 0.0), UvCoordinate(0.0, 0.0))
             : (true, t, r.PointAt(t), facing, FaceIndex(0),

@@ -191,9 +191,9 @@ library Solids
         var phiT = (0.25 - 0.25 * ((v - 0.75) * 4.0)).Turns;
         var local = v <= 0.25
             ? Point3D(phiB.Sin * theta.Cos * r, phiB.Sin * theta.Sin * r, phiB.Cos * r - h)
-            : (v >= 0.75
+            : v >= 0.75
                 ? Point3D(phiT.Sin * theta.Cos * r, phiT.Sin * theta.Sin * r, phiT.Cos * r + h)
-                : Point3D(theta.Cos * r, theta.Sin * r, (v - 0.5) * 4.0 * h));
+                : Point3D(theta.Cos * r, theta.Sin * r, (v - 0.5) * 4.0 * h);
         return f.PointInFrame(local);
     }
     ClosedU(s: Capsule3D): Boolean => true;
@@ -321,7 +321,7 @@ library Solids
     // Detect it with `MeshIsEmpty` or `VertexCount == 0`.
     EmptyPolygonMesh(_: PolygonMesh3D): PolygonMesh3D
         => PolygonMeshOfFaces(Repeat(0, Point3D.Origin),
-                              Repeat(0, Repeat(0, VertexIndex(0))));
+                              Repeat(0, []));
 
     //==
     // The catalogs: each sum enumerated once, at the identity layer rather than

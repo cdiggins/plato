@@ -61,7 +61,7 @@ library Cloth
     // True when the vertex must not move: explicitly pinned, or of infinite
     // mass (a non-positive inverse mass).
     IsFixed(self: ClothVertex): Boolean
-        => self.Pinned.Or(self.InverseMass <= 0.0);
+        => self.Pinned || self.InverseMass <= 0.0;
 
     // The inverse mass the solvers actually divide corrections by: zero for a
     // fixed vertex. Every projection below reads this instead of testing the
@@ -75,7 +75,7 @@ library Cloth
     // on the next step, which is the response position-based dynamics wants
     // from both a constraint and a contact.
     MovedTo(self: ClothVertex, position: Point3D): ClothVertex
-        => ClothVertex(position, self.PreviousPosition, self.InverseMass, self.Pinned);
+        => (position, self.PreviousPosition, self.InverseMass, self.Pinned);
 
     // The same vertex displaced by `delta`, or unchanged when it is fixed.
     Displaced(self: ClothVertex, delta: Vector3D): ClothVertex
@@ -84,7 +84,7 @@ library Cloth
     // The same vertex pinned or released. A vertex pinned mid-simulation keeps
     // whatever velocity it had until the next `Integrate` collapses it.
     WithPinned(self: ClothVertex, pinned: Boolean): ClothVertex
-        => ClothVertex(self.Position, self.PreviousPosition, self.InverseMass, pinned);
+        => (self.Position, self.PreviousPosition, self.InverseMass, pinned);
 
     // One position-Verlet update: the next position is the current one, plus
     // the implicit velocity decayed by `damping`, plus the acceleration term
@@ -134,7 +134,7 @@ library Cloth
     WithTwoVertices(self: Array<ClothVertex>, c: ClothDistanceConstraint, a: ClothVertex, b: ClothVertex): Array<ClothVertex>
         => self.Count.MapRange(i =>
             i == c.VertexA.Value ? a
-            : (i == c.VertexB.Value ? b : self[i]));
+            : i == c.VertexB.Value ? b : self[i]);
 
     // The vertex array with a bend constraint's four vertices replaced, in one
     // rebuild rather than four.
@@ -142,15 +142,15 @@ library Cloth
         : Array<ClothVertex>
         => self.Count.MapRange(i =>
             i == c.VertexA.Value ? a
-            : (i == c.VertexB.Value ? b
-            : (i == c.VertexC.Value ? wingC
-            : (i == c.VertexD.Value ? wingD : self[i]))));
+            : i == c.VertexB.Value ? b
+            : i == c.VertexC.Value ? wingC
+            : i == c.VertexD.Value ? wingD : self[i]);
 
     // The cloth with a new vertex array; constraints, faces and thickness are
     // shared unchanged, which is what makes a step cheap in everything but the
     // positions.
     WithVertices(self: Cloth3D, vertices: Array<ClothVertex>): Cloth3D
-        => Cloth3D(vertices, self.DistanceConstraints, self.BendConstraints, self.Faces, self.Thickness);
+        => (vertices, self.DistanceConstraints, self.BendConstraints, self.Faces, self.Thickness);
 
     //==
     // # Distance constraints — projection and the Gauss-Seidel sweep
@@ -180,7 +180,7 @@ library Cloth
         var error = offset.Magnitude - c.RestLength.Meters;
         var alpha = SafeDivide(c.Compliance, dt.Seconds * dt.Seconds, 0.0);
         var share = a.SolverInverseMass + b.SolverInverseMass + alpha;
-        return offset.NormalizeOr(Vector3D.Zero) * SafeDivide(error * stiffness, share, 0.0).Negative;
+        return offset.NormalizeOr(Vector3D.Zero) * -SafeDivide(error * stiffness, share, 0.0);
     }
 
     // One distance constraint projected: both ends displaced along the line
@@ -193,7 +193,7 @@ library Cloth
         var correction = DistanceCorrection(vertices, c, stiffness, dt);
         return vertices.WithTwoVertices(c,
             a.Displaced(correction * a.SolverInverseMass),
-            b.Displaced(correction * b.SolverInverseMass.Negative));
+            b.Displaced(correction * -b.SolverInverseMass));
     }
 
     // One GAUSS-SEIDEL sweep over every distance constraint.
@@ -310,17 +310,17 @@ library Cloth
         var cosine = n1.Dot(n2).Clamp(-1.0, 1.0);
         var q3 = BendWingGradient(edge, wingC, n1, n2, cosine);
         var q4 = BendWingGradient(edge, wingD, n2, n1, cosine);
-        var q2 = (BendEdgeGradientTerm(edge, wingC, n1, n2, cosine)
-                + BendEdgeGradientTerm(edge, wingD, n2, n1, cosine)).Negative;
-        var q1 = (q2 + q3 + q4).Negative;
+        var q2 = -(BendEdgeGradientTerm(edge, wingC, n1, n2, cosine)
+                + BendEdgeGradientTerm(edge, wingD, n2, n1, cosine));
+        var q1 = -(q2 + q3 + q4);
         var share = v1.SolverInverseMass * q1.Dot(q1)
                   + v2.SolverInverseMass * q2.Dot(q2)
                   + v3.SolverInverseMass * q3.Dot(q3)
                   + v4.SolverInverseMass * q4.Dot(q4);
         var error = (cosine.Acos - c.RestAngle).Radians;
-        var scale = SafeDivide(
+        var scale = -SafeDivide(
             4.0 * (1.0 - cosine * cosine).Greater(0.0).Sqrt * error * stiffness,
-            share, 0.0).Negative;
+            share, 0.0);
         return vertices.WithFourVertices(c,
             v1.Displaced(q1 * (scale * v1.SolverInverseMass)),
             v2.Displaced(q2 * (scale * v2.SolverInverseMass)),
@@ -344,8 +344,7 @@ library Cloth
     // `Array`, so its element type stands in, and it reads as
     // `ClothBendConstraint.NoBendConstraints`.
     NoBendConstraints(_: ClothBendConstraint): Array<ClothBendConstraint>
-        => Repeat(0, ClothBendConstraint(
-            VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), Angle(0.0), 0.0));
+        => [];
 
     //==
     // # Collision — sphere, plane, and any signed distance field
@@ -429,15 +428,15 @@ library Cloth
 
     // The mesh-bound forms: the face table is untouched by a contact.
     CollideWith(self: ClothMesh3D, sphere: Sphere): ClothMesh3D
-        => ClothMesh3D(self.Cloth.CollideWith(sphere), self.Faces);
+        => (self.Cloth.CollideWith(sphere), self.Faces);
 
     // The mesh-bound plane contact.
     CollideWith(self: ClothMesh3D, plane: Plane): ClothMesh3D
-        => ClothMesh3D(self.Cloth.CollideWith(plane), self.Faces);
+        => (self.Cloth.CollideWith(plane), self.Faces);
 
     // The mesh-bound signed-distance-field contact.
     CollideWith(self: ClothMesh3D, field: ISignedDistanceField3D, epsilon: Number): ClothMesh3D
-        => ClothMesh3D(self.Cloth.CollideWith(field, epsilon), self.Faces);
+        => (self.Cloth.CollideWith(field, epsilon), self.Faces);
 
     //==
     // # Building a cloth — from a grid
@@ -472,7 +471,7 @@ library Cloth
     GridVertex(self: ClothGrid3D, n: Integer, vertexMass: Mass): ClothVertex
     {
         var position = self.GridPosition(n % self.ColumnCount, n / self.ColumnCount);
-        return ClothVertex(position, position, SafeDivide(1.0, vertexMass.Kilograms, 0.0), false);
+        return (position, position, SafeDivide(1.0, vertexMass.Kilograms, 0.0), false);
     }
 
     // Every grid vertex, in row-major order.
@@ -483,7 +482,7 @@ library Cloth
     // the grid's initial geometry so the patch starts unstretched.
     GridSpring(self: ClothGrid3D, columnA: Integer, rowA: Integer, columnB: Integer, rowB: Integer, compliance: Number)
         : ClothDistanceConstraint
-        => ClothDistanceConstraint(
+        => (
             self.GridVertexIndex(columnA, rowA),
             self.GridVertexIndex(columnB, rowB),
             Length(self.GridPosition(columnA, rowA).Distance(self.GridPosition(columnB, rowB))),
@@ -575,7 +574,7 @@ library Cloth
     // the same mass and every spring the same compliance; pin the ones that
     // should hang with `WithPinnedGridRow`.
     ClothFromGrid(self: ClothGrid3D, vertexMass: Mass, compliance: Number, thickness: Length): ClothMesh3D
-        => ClothMesh3D(
+        => (
             Cloth3D(
                 self.GridVertices(vertexMass),
                 self.GridSprings(compliance),
@@ -606,7 +605,7 @@ library Cloth
     MeshSpring(self: PolygonMesh3D, edge: UndirectedEdgeIndex, compliance: Number): ClothDistanceConstraint
     {
         var ends = self.VerticesOfUndirectedEdge(edge);
-        return ClothDistanceConstraint(ends.A, ends.B,
+        return (ends.A, ends.B,
             Length(self.Positions[ends.A.Value].Distance(self.Positions[ends.B.Value])),
             compliance);
     }
@@ -621,7 +620,7 @@ library Cloth
     // Convention: see CONVENTIONS.md - Typed indices - -1 means none.
     WingVertex(self: PolygonMesh3D, face: FaceIndex, ends: VertexPair): VertexIndex
         => self.VerticesOfFace(face).Reduce(VertexIndex(-1), (found, v) =>
-            found.IsNone.And(v.Equals(ends.A).Not).And(v.Equals(ends.B).Not) ? v : found);
+            found.IsNone && !(v == ends.A) && !(v == ends.B) ? v : found);
 
     // True when an undirected edge is shared by two faces, which is what a
     // dihedral bend constraint needs. A boundary edge has one.
@@ -637,7 +636,7 @@ library Cloth
         var faces = self.FacesOfUndirectedEdge(edge);
         var wingC = self.WingVertex(faces[0], ends);
         var wingD = self.WingVertex(faces[1], ends);
-        return ClothBendConstraint(ends.A, ends.B, wingC, wingD,
+        return (ends.A, ends.B, wingC, wingD,
             DihedralAngle(self.Positions[ends.A.Value], self.Positions[ends.B.Value],
                           self.Positions[wingC.Value], self.Positions[wingD.Value]),
             compliance);
@@ -655,7 +654,7 @@ library Cloth
     // result reads back out as the same mesh. Vertex numbering is the mesh's:
     // cloth vertex i is mesh position i.
     ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, compliance: Number, thickness: Length): ClothMesh3D
-        => ClothMesh3D(
+        => (
             Cloth3D(
                 self.MeshClothVertices(vertexMass),
                 self.MeshSprings(compliance),
@@ -708,7 +707,7 @@ library Cloth
     // One whole step of a mesh-bound cloth; the face table is carried through
     // untouched.
     Step(self: ClothMesh3D, forces: ParticleForces3D, settings: ClothSolverSettings, time: Number): ClothMesh3D
-        => ClothMesh3D(self.Cloth.Step(forces, settings, time), self.Faces);
+        => (self.Cloth.Step(forces, settings, time), self.Faces);
 
     //==
     // # The mass-spring solver
@@ -748,7 +747,7 @@ library Cloth
         var closing = (vertices[near.Value].Velocity(dt) - vertices[far.Value].Velocity(dt)).Dot(axis);
         var magnitude = settings.Stiffness.NewtonsPerMeter * stretch
                       + settings.Damping.NewtonSecondsPerMeter * closing;
-        return isEnd ? axis * magnitude.Negative : Vector3D.Zero;
+        return isEnd ? axis * -magnitude : Vector3D.Zero;
     }
 
     // The acceleration every spring together imparts to one vertex: the summed
@@ -783,7 +782,7 @@ library Cloth
 
     // One whole explicit step of a mesh-bound cloth.
     StepMassSpring(self: ClothMesh3D, forces: ParticleForces3D, settings: MassSpringSettings, time: Number): ClothMesh3D
-        => ClothMesh3D(self.Cloth.StepMassSpring(forces, settings, time), self.Faces);
+        => (self.Cloth.StepMassSpring(forces, settings, time), self.Faces);
 
     //==
     // # Reading the result back
@@ -820,7 +819,7 @@ library Cloth
 
     // The mesh-bound cloth with one vertex pinned or released.
     WithPinnedVertex(self: ClothMesh3D, index: VertexIndex, pinned: Boolean): ClothMesh3D
-        => ClothMesh3D(self.Cloth.WithPinnedVertex(index, pinned), self.Faces);
+        => (self.Cloth.WithPinnedVertex(index, pinned), self.Faces);
 
     // Every vertex of one grid row pinned: the rail a hanging curtain hangs
     // from. Precondition: the cloth was built from this grid.

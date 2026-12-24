@@ -84,8 +84,8 @@ library Collision
     {
         var n = normal.Vector;
         var away = n.X.Abs <= n.Y.Abs && n.X.Abs <= n.Z.Abs
-            ? Vector3D(1.0, 0.0, 0.0)
-            : (n.Y.Abs <= n.Z.Abs ? Vector3D(0.0, 1.0, 0.0) : Vector3D(0.0, 0.0, 1.0));
+            ? Vector3D.UnitX
+            : n.Y.Abs <= n.Z.Abs ? Vector3D.UnitY : Vector3D.UnitZ;
         return n.Cross(away).Normalize.FromVectorUnchecked;
     }
 
@@ -127,7 +127,7 @@ library Collision
     // A fresh contact point: the solver's accumulated impulses start at zero, and
     // `WarmStartFrom` is what puts a previous frame's values back.
     FreshContact(position: Point3D, normal: Direction3D, penetration: Number): ContactPoint3D
-        => ContactPoint3D(position, normal, Length.FromAmount(penetration),
+        => (position, normal, Length.FromAmount(penetration),
             Impulse.FromAmount(0.0), Vector3D.Zero);
 
     // The contact between two balls: one point when they overlap, none otherwise.
@@ -153,7 +153,7 @@ library Collision
     {
         var penetration = a.Radius - b.SignedDistance(a.Center);
         return MaybeContact(penetration > 0.0, FreshContact(
-            b.ClosestPoint(a.Center), b.Normal.Vector.Negative.FromVectorUnchecked, penetration));
+            b.ClosestPoint(a.Center), (-b.Normal.Vector).FromVectorUnchecked, penetration));
     }
 
     // The contact between a ball and an oriented box, found from the box point
@@ -170,8 +170,8 @@ library Collision
         var distance = d.Magnitude;
         var outward = b.Center.Between(a.Center);
         var fallback = outward.MagnitudeSquared > 0.0
-            ? outward.Normalize.Negative
-            : Vector3D(0.0, 0.0, 1.0);
+            ? -outward.Normalize
+            : Vector3D.UnitZ;
         var normal = (distance > 0.0 ? d / distance : fallback).FromVectorUnchecked;
         var penetration = distance > 0.0 ? a.Radius - distance : a.Radius;
         return MaybeContact(penetration > 0.0, FreshContact(nearest, normal, penetration));
@@ -217,7 +217,7 @@ library Collision
     // decision and not a detail of this test.
     Collide(a: Box3D, b: Plane): Array<ContactPoint3D>
     {
-        var normal = b.Normal.Vector.Negative.FromVectorUnchecked;
+        var normal = (-b.Normal.Vector).FromVectorUnchecked;
         return MapRange(8, i => BoxCorner(a, i)).FlatMap(corner =>
             MaybeContact(b.SignedDistance(corner) < 0.0,
                 FreshContact(corner, normal, -b.SignedDistance(corner))));
@@ -238,7 +238,7 @@ library Collision
     // contributes no constraint rows.
     Manifold(bodyA: BodyIndex, bodyB: BodyIndex, points: Array<ContactPoint3D>,
         friction: Number, restitution: Proportion): ContactManifold3D
-        => ContactManifold3D(
+        => (
             bodyA,
             bodyB,
             points,
@@ -384,7 +384,7 @@ library Collision
     // one solver serve every shape — so a scene keeps its radii in a parallel
     // array, in body order.
     BallOf(bodies: Array<SolverBody3D>, radii: Array<Number>, index: Integer): Sphere
-        => Sphere(bodies[index].Center, radii[index]);
+        => (bodies[index].Center, radii[index]);
 
     // Every ball-versus-ball manifold of a scene, plus every ball against one
     // ground plane. Body `groundBody` is the plane's body — an immovable

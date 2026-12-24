@@ -93,11 +93,11 @@ library ImplicitSdf
     // conservative domain: safe to skip for solid queries under the enclosure
     // invariant.
     IsCulledBy(self: IBoundedSignedDistanceField2D, query: Bounds2D): Boolean
-        => self.MayIntersect(query).Not;
+        => !self.MayIntersect(query);
 
     // True when the query box lies entirely outside this field's domain.
     IsCulledBy(self: IBoundedSignedDistanceField3D, query: Bounds3D): Boolean
-        => self.MayIntersect(query).Not;
+        => !self.MayIntersect(query);
 
     // True when the point lies inside the conservative domain. False means the
     // point cannot be inside the solid if Bounds enclose every non-positive
@@ -250,14 +250,14 @@ library ImplicitSdf
     // the uniform scale undone. Precondition: Scale is positive.
     SourcePoint(self: PlacedSdf2D, point: Point2D): Point2D {
         var local = point.Transform(self.Pose.Inverse);
-        return Point2D(local.X / self.Scale, local.Y / self.Scale);
+        return (local.X / self.Scale, local.Y / self.Scale);
     }
 
     // The query position in the source field's own frame. Precondition: Scale is
     // positive.
     SourcePoint(self: PlacedSdf3D, point: Point3D): Point3D {
         var local = point.Transform(self.Pose.Inverse);
-        return Point3D(local.X / self.Scale, local.Y / self.Scale, local.Z / self.Scale);
+        return (local.X / self.Scale, local.Y / self.Scale, local.Z / self.Scale);
     }
 
     // The placed planar distance: the source distance at the pulled-back position,
@@ -434,9 +434,9 @@ library ImplicitSdf
         var next = t + distance.Abs;
         return distance.Abs <= tolerance
             ? t
-            : (budget <= 0 || next > reach
+            : budget <= 0 || next > reach
                 ? MissDistance()
-                : self.MarchFrom(ray, next, budget - 1, tolerance, reach));
+                : self.MarchFrom(ray, next, budget - 1, tolerance, reach);
     }
 
     // Sphere-trace a ray against a spatial SDF. The hit normal is the field's own
@@ -533,16 +533,16 @@ library ImplicitSdf
     // translation, so this is exact when the source is. (IQ: opElongate.)
     ApplyToDomain(self: SdfElongationModifier2D, point: Point2D): Point2D
         => (
-            point.X - point.X.Clamp(self.Amount.X.Negative, self.Amount.X),
-            point.Y - point.Y.Clamp(self.Amount.Y.Negative, self.Amount.Y));
+            point.X - point.X.Clamp(-self.Amount.X, self.Amount.X),
+            point.Y - point.Y.Clamp(-self.Amount.Y, self.Amount.Y));
 
     // The folded position for an elongated spatial shape. Exact when the source
     // is. (IQ: opElongate.)
     ApplyToDomain(self: SdfElongationModifier3D, point: Point3D): Point3D
         => (
-            point.X - point.X.Clamp(self.Amount.X.Negative, self.Amount.X),
-            point.Y - point.Y.Clamp(self.Amount.Y.Negative, self.Amount.Y),
-            point.Z - point.Z.Clamp(self.Amount.Z.Negative, self.Amount.Z));
+            point.X - point.X.Clamp(-self.Amount.X, self.Amount.X),
+            point.Y - point.Y.Clamp(-self.Amount.Y, self.Amount.Y),
+            point.Z - point.Z.Clamp(-self.Amount.Z, self.Amount.Z));
 
     // One coordinate folded into its lattice cell, centred on the cell: the
     // coordinate minus the nearest whole multiple of period. Repetition is limited
@@ -551,7 +551,7 @@ library ImplicitSdf
     RepeatedCoordinate(coordinate: Number, period: Number, count: Integer): Number {
         var cell = (coordinate / period + 0.5).Floor;
         var limit = count.ToNumber;
-        var bounded = count > 0 ? cell.Clamp(limit.Negative, limit) : cell;
+        var bounded = count > 0 ? cell.Clamp(-limit, limit) : cell;
         return coordinate - period * bounded;
     }
 
@@ -652,13 +652,13 @@ library ImplicitSdf
     // The first distance with the second subtracted from it: a against negated b.
     // A lower bound, being the intersection above.
     SubtractDistance(a: Number, b: Number): Number
-        => a.Max(b.Negative);
+        => a.Max(-b);
 
     // The symmetric difference of two sampled distances: inside exactly one of
     // the two shapes. A lower bound — it is built from intersections.
     // (IQ: opXor.)
     ExclusiveOrDistance(a: Number, b: Number): Number
-        => a.Min(b).Max(a.Max(b).Negative);
+        => a.Min(b).Max(-a.Max(b));
 
     // The polynomial smooth minimum of two distances, blended over blendRadius.
     // Reduces to the plain minimum as blendRadius approaches zero. A lower bound:
@@ -675,13 +675,13 @@ library ImplicitSdf
     // smooth union. Precondition: blendRadius is positive.
     // (IQ: opSmoothIntersection.)
     SmoothIntersectionDistance(a: Number, b: Number, blendRadius: Number): Number
-        => SmoothUnionDistance(a.Negative, b.Negative, blendRadius).Negative;
+        => -SmoothUnionDistance(-a, -b, blendRadius);
 
     // The smooth difference: a smoothly intersected with the complement of b.
     // A lower bound. Precondition: blendRadius is positive.
     // (IQ: opSmoothSubtraction.)
     SmoothDifferenceDistance(a: Number, b: Number, blendRadius: Number): Number
-        => SmoothIntersectionDistance(a, b.Negative, blendRadius);
+        => SmoothIntersectionDistance(a, -b, blendRadius);
 
     // The complement of a shape: inside becomes outside, and the magnitude is
     // unchanged, so an exact operand stays exact. This is the one CSG operator
@@ -690,7 +690,7 @@ library ImplicitSdf
     // which is why there is no Complement beside the Union / Intersection /
     // Difference wrappers above.
     ComplementDistance(a: Number): Number
-        => a.Negative;
+        => -a;
 
     // A linear morph from the first shape (t = 0) to the second (t = 1). Exact
     // only where the two operands agree; in between it is a lower bound, since
@@ -729,7 +729,7 @@ library ImplicitSdf
     // against the complement. Precondition: width is positive.
     // (hg_sdf: fOpDifferenceChamfer.)
     ChamferDifferenceDistance(a: Number, b: Number, width: Number): Number
-        => ChamferIntersectionDistance(a, b.Negative, width);
+        => ChamferIntersectionDistance(a, -b, width);
 
     // The union of two distances joined by a quarter-circle fillet of the given
     // radius — a true arc, unlike the polynomial SmoothUnionDistance.
@@ -743,13 +743,13 @@ library ImplicitSdf
     // Precondition: radius is positive. (hg_sdf: fOpIntersectionRound.)
     CircularIntersectionDistance(a: Number, b: Number, radius: Number): Number {
         var corner = Vector2D((radius + a).Max(0.0), (radius + b).Max(0.0));
-        return radius.Negative.Min(a.Max(b)) + corner.Magnitude;
+        return (-radius).Min(a.Max(b)) + corner.Magnitude;
     }
 
     // The first shape with the second subtracted, the cut filleted by a true arc.
     // Precondition: radius is positive.
     CircularDifferenceDistance(a: Number, b: Number, radius: Number): Number
-        => CircularIntersectionDistance(a, b.Negative, radius);
+        => CircularIntersectionDistance(a, -b, radius);
 
     // The exponential smooth minimum of two distances. Unlike the polynomial
     // SmoothUnionDistance this operator is ASSOCIATIVE: blending three or more shapes
@@ -760,7 +760,7 @@ library ImplicitSdf
     // (https://iquilezles.org/articles/smin/)
     ExponentialSmoothUnionDistance(a: Number, b: Number, blendRadius: Number): Number
         => a.Min(b)
-           - (1.0 + ((a - b).Abs.Negative / blendRadius).Exp).NaturalLog * blendRadius;
+           - (1.0 + (-(a - b).Abs / blendRadius).Exp).NaturalLog * blendRadius;
 
     //==
     // Joints between two surfaces.
@@ -820,36 +820,36 @@ library ImplicitSdf
     // when the source is: the map is a rotation of the sampling plane.
     // (IQ: opRevolution.)
     RevolvedPoint(p: Point3D, offset: Number): Point2D
-        => Point2D(Vector2D(p.X, p.Z).Magnitude - offset, p.Y);
+        => (Vector2D(p.X, p.Z).Magnitude - offset, p.Y);
 
     // The position folded onto the +X half-space. A source sampled there is mirrored
     // about the YZ plane, and only its +X half is ever seen. Exact when the source
     // is — a reflection preserves distance, and the folded copy is always the
     // nearer one. Shared by every Mirrored* fold. (IQ: opSymX.)
     MirroredX(p: Point3D): Point3D
-        => Point3D(p.X.Abs, p.Y, p.Z);
+        => (p.X.Abs, p.Y, p.Z);
 
     // The position folded onto the +Y half-space: mirrored about the XZ plane.
     MirroredY(p: Point3D): Point3D
-        => Point3D(p.X, p.Y.Abs, p.Z);
+        => (p.X, p.Y.Abs, p.Z);
 
     // The position folded onto the +Z half-space: mirrored about the XY plane.
     MirroredZ(p: Point3D): Point3D
-        => Point3D(p.X, p.Y, p.Z.Abs);
+        => (p.X, p.Y, p.Z.Abs);
 
     // The position folded into the +X, +Z quadrant: mirrored about the YZ and XY
     // planes at once, which is the symmetry a solid of revolution already has.
     // (IQ: opSymXZ.)
     MirroredXZ(p: Point3D): Point3D
-        => Point3D(p.X.Abs, p.Y, p.Z.Abs);
+        => (p.X.Abs, p.Y, p.Z.Abs);
 
     // The planar position folded onto the +X half-plane: mirrored about the Y axis.
     MirroredX(p: Point2D): Point2D
-        => Point2D(p.X.Abs, p.Y);
+        => (p.X.Abs, p.Y);
 
     // The planar position folded onto the +Y half-plane: mirrored about the X axis.
     MirroredY(p: Point2D): Point2D
-        => Point2D(p.X, p.Y.Abs);
+        => (p.X, p.Y.Abs);
 
     //==
     // # Signed distance primitives
@@ -941,8 +941,8 @@ library ImplicitSdf
     // with a half-space. Precondition: halfAngle lies strictly between zero and a
     // quarter turn; height is positive. (IQ: sdCone.)
     DistanceToCone(p: Point3D, halfAngle: Angle, height: Number): Number {
-        var slope = Vector2D(height * halfAngle.Sin / halfAngle.Cos, height.Negative);
-        var w = Vector2D(Vector2D(p.X, p.Z).Magnitude, p.Y.Negative);
+        var slope = Vector2D(height * halfAngle.Sin / halfAngle.Cos, -height);
+        var w = Vector2D(Vector2D(p.X, p.Z).Magnitude, -p.Y);
         var toSide = w - slope * (w.Dot(slope) / slope.LengthSquared).Clamp(0.0, 1.0);
         var toBase = w - Vector2D(slope.X * (w.X / slope.X).Clamp(0.0, 1.0), slope.Y);
         var orientation = slope.Y.Sign.ToNumber;
@@ -1132,7 +1132,7 @@ library ImplicitSdf
         var unsigned = DistanceToSegment(a, b, p)
             .Min(DistanceToSegment(b, c, p))
             .Min(DistanceToSegment(c, a, p));
-        return inside ? unsigned.Negative : unsigned;
+        return inside ? -unsigned : unsigned;
     }
 
     // The signed distance from a point to the quadrilateral with the given vertices
@@ -1149,7 +1149,7 @@ library ImplicitSdf
             .Min(DistanceToSegment(b, c, p))
             .Min(DistanceToSegment(c, d, p))
             .Min(DistanceToSegment(d, a, p));
-        return inside ? unsigned.Negative : unsigned;
+        return inside ? -unsigned : unsigned;
     }
 
     //==

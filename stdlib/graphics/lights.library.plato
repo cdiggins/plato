@@ -19,5 +19,5 @@ library Lights
 
     // True when the light casts no shadows.
     IsShadowless(self: ILightSource): Boolean
-        => self.CastsShadows.Not;
+        => !self.CastsShadows;
 }

@@ -264,7 +264,7 @@ library FiniteElements
                 }
             }
         }
-        return LinearSolveResult(u, iteration,
+        return (u, iteration,
             initialNorm > 0.0 ? norm / initialNorm : 0.0,
             initialNorm == 0.0 || norm <= settings.Tolerance * initialNorm);
     }
@@ -353,16 +353,16 @@ library FiniteElements
 
     // The cell as a standalone solid over a point pool.
     ToTetrahedron(c: TetrahedronCell, positions: Array<Point3D>): Tetrahedron
-        => Tetrahedron(positions[c.A.Value], positions[c.B.Value],
+        => (positions[c.A.Value], positions[c.B.Value],
             positions[c.C.Value], positions[c.D.Value]);
 
     // The face as a standalone triangle over a 3D point pool.
     ToTriangle3D(f: TriangleFace, positions: Array<Point3D>): Triangle3D
-        => Triangle3D(positions[f.A.Value], positions[f.B.Value], positions[f.C.Value]);
+        => (positions[f.A.Value], positions[f.B.Value], positions[f.C.Value]);
 
     // The face as a standalone triangle over a plane point pool.
     ToTriangle2D(f: TriangleFace, positions: Array<Point2D>): Triangle2D
-        => Triangle2D(positions[f.A.Value], positions[f.B.Value], positions[f.C.Value]);
+        => (positions[f.A.Value], positions[f.B.Value], positions[f.C.Value]);
 
     // The gradients of the four barycentric shape functions of a linear
     // tetrahedron, in the cell's vertex order. Each is CONSTANT over the cell —
@@ -443,7 +443,7 @@ library FiniteElements
     {
         var moduli = model.Material.ToLameParameters;
         var n = model.DofCount;
-        return SparseMatrix(n, n,
+        return (n, n,
             model.Mesh.Cells.FlatMap(c => c.StiffnessEntries(model.Mesh.Positions, moduli)));
     }
 
@@ -503,7 +503,7 @@ library FiniteElements
         var solved = model.StiffnessMatrix.SolveConstrained(model.LoadVector,
             model.Constraints, settings);
         var u = solved.Solution;
-        return ElasticSolution3D(
+        return (
             model.Mesh.Positions.Count.MapRange(i =>
                 Vector3D(u[i * 3], u[i * 3 + 1], u[i * 3 + 2])),
             solved.Iterations, solved.Residual, solved.Converged);
@@ -528,7 +528,7 @@ library FiniteElements
     {
         var moduli = model.Moduli;
         var n = model.DofCount;
-        return SparseMatrix(n, n, model.Mesh.Faces.FlatMap(f =>
+        return (n, n, model.Mesh.Faces.FlatMap(f =>
             f.StiffnessEntries(model.Mesh.Positions, model.Thickness, moduli)));
     }
 
@@ -568,7 +568,7 @@ library FiniteElements
         var solved = model.StiffnessMatrix.SolveConstrained(model.LoadVector,
             model.Constraints, settings);
         var u = solved.Solution;
-        return ElasticSolution2D(
+        return (
             model.Mesh.Positions.Count.MapRange(i => Vector2D(u[i * 2], u[i * 2 + 1])),
             solved.Iterations, solved.Residual, solved.Converged);
     }
@@ -650,7 +650,7 @@ library FiniteElements
         var nodes = f.Vertices;
         var nodal = 3.MapRange(i => Vector3D(displacements[nodes[i].Value].X,
             displacements[nodes[i].Value].Y, 0.0));
-        return StrainState2D(
+        return (
             DisplacementGradient(nodal, gradients, 0, 0),
             DisplacementGradient(nodal, gradients, 1, 1),
             DisplacementGradient(nodal, gradients, 0, 1)
@@ -662,7 +662,7 @@ library FiniteElements
     {
         var lambda = moduli.FirstParameter.Pascals;
         var twoMu = 2.0 * moduli.ShearModulus.Pascals;
-        return StressState2D(
+        return (
             Pressure((lambda + twoMu) * strain.NormalX + lambda * strain.NormalY),
             Pressure(lambda * strain.NormalX + (lambda + twoMu) * strain.NormalY),
             Pressure(twoMu * strain.ShearXY * 0.5));
@@ -737,7 +737,7 @@ library FiniteElements
     // geometry, and should say so.
     DeformedMesh(mesh: TetrahedralMesh3D, solution: ElasticSolution3D,
         scale: Number): TetrahedralMesh3D
-        => TetrahedralMesh3D(
+        => (
             mesh.Positions.Zip(solution.Displacements, (p, d) => p + d * scale),
             mesh.Cells);
 
@@ -745,7 +745,7 @@ library FiniteElements
     // by `scale`.
     DeformedMesh(mesh: TriangleMesh2D, solution: ElasticSolution2D,
         scale: Number): TriangleMesh2D
-        => TriangleMesh2D(
+        => (
             mesh.Positions.Zip(solution.Displacements, (p, d) => p + d * scale),
             mesh.Faces);
 
@@ -937,7 +937,7 @@ library FiniteElements
         var solved = stiffness.SolveConstrained(b.BeamLoadVector(elementCount),
             b.BeamConstraints(elementCount), settings);
         var u = solved.Solution;
-        return BeamSolution(
+        return (
             b.BeamNodePositions(elementCount),
             (elementCount + 1).MapRange(i => u[i * 2]),
             (elementCount + 1).MapRange(i => u[i * 2 + 1]),

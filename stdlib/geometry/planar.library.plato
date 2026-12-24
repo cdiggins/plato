@@ -715,7 +715,7 @@ library Planar
         var ca = TwiceSignedArea(t.C, t.A, point);
         var anyNegative = ab < 0.0 || bc < 0.0 || ca < 0.0;
         var anyPositive = ab > 0.0 || bc > 0.0 || ca > 0.0;
-        return (anyNegative && anyPositive).Not;
+        return !(anyNegative && anyPositive);
     }
 
     // The query point when it is inside the triangle, otherwise the nearest point

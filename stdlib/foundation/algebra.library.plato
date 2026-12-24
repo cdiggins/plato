@@ -39,7 +39,7 @@ library Algebra
     // True when candidate is strictly nearer to reference than other is.
     // Example: origin.IsNearerThan(p, q) tests whether p is closer to origin than q.
     IsNearerThan(reference: IMetricSpace, candidate: IMetricSpace, other: IMetricSpace): Boolean
-        => reference.Distance(candidate).LessThan(reference.Distance(other));
+        => reference.Distance(candidate) < reference.Distance(other);
 
     // Whichever of a and b is nearer to reference (ties resolve to a).
     Nearest(reference: IMetricSpace, a: IMetricSpace, b: IMetricSpace): IMetricSpace
@@ -75,7 +75,7 @@ library Algebra
     // The position displaced by the negation of delta. The `-` spelling of
     // Add(x, -delta).
     Subtract(x: IDifference<$D>, delta: $D): IDifference<$D>
-        => x.Add(delta.Negative);
+        => x.Add(-delta);
 
     // The displacement from b to a (a - b). Same delta as Between(b, a); the `-`
     // operator spelling of position difference. Orientation follows Between.
@@ -164,7 +164,7 @@ library Algebra
 
     // The absolute value of x (its magnitude on the number line).
     Abs(x: IReal): IReal
-        => x.LessThan(x.Zero) ? x.Negative : x;
+        => x < x.Zero ? -x : x;
 
     // The sign of x as an integer: -1, 0, or +1.
     Sign(x: IReal): Integer
@@ -177,11 +177,11 @@ library Algebra
 
     // True when x is strictly greater than zero.
     IsPositive(x: IReal): Boolean
-        => x.Zero.LessThan(x);
+        => x.Zero < x;
 
     // True when x is strictly less than zero.
     IsNegative(x: IReal): Boolean
-        => x.LessThan(x.Zero);
+        => x < x.Zero;
 
     // True when x and y differ by no more than the given (non-negative) tolerance.
     AlmostEqual(x: IReal, y: IReal, tolerance: IReal): Boolean
@@ -292,7 +292,7 @@ library Algebra
 
     // The absolute value of x.
     Abs(x: IWhole): IWhole
-        => x.LessThan(x.Zero) ? x.Negative : x;
+        => x < x.Zero ? -x : x;
 
     // The sign of x as an integer: -1, 0, or +1.
     Sign(x: IWhole): Integer
@@ -304,15 +304,15 @@ library Algebra
 
     // True when x is not evenly divisible by two.
     IsOdd(x: IWhole): Boolean
-        => x.IsEven.Not;
+        => !x.IsEven;
 
     // True when x is strictly greater than zero.
     IsPositive(x: IWhole): Boolean
-        => x.Zero.LessThan(x);
+        => x.Zero < x;
 
     // True when x is strictly less than zero.
     IsNegative(x: IWhole): Boolean
-        => x.LessThan(x.Zero);
+        => x < x.Zero;
 
     //==
     // # Algebra operations

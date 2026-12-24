@@ -119,16 +119,16 @@ library Triangulation
 
     // The node with a new predecessor.
     WithPrev(n: EarClipNode, prev: Integer): EarClipNode
-        => EarClipNode(n.Vertex, prev, n.Next, n.Active);
+        => (n.Vertex, prev, n.Next, n.Active);
 
     // The node with a new successor.
     WithNext(n: EarClipNode, next: Integer): EarClipNode
-        => EarClipNode(n.Vertex, n.Prev, next, n.Active);
+        => (n.Vertex, n.Prev, next, n.Active);
 
     // The node marked dead. Its links are kept so a walk already standing on it can
     // still step off.
     Removed(n: EarClipNode): EarClipNode
-        => EarClipNode(n.Vertex, n.Prev, n.Next, false);
+        => (n.Vertex, n.Prev, n.Next, false);
 
     // The pool point the node at `slot` names.
     NodePoint(points: Array<Point2D>, nodes: Buffer<EarClipNode>, slot: Integer): Point2D
@@ -152,7 +152,7 @@ library Triangulation
         var pa = points.NodePoint(nodes, a);
         var pb = points.NodePoint(nodes, b);
         var pc = points.NodePoint(nodes, c);
-        return q.IsSamePoint(pa).Not && q.IsSamePoint(pb).Not && q.IsSamePoint(pc).Not
+        return !q.IsSamePoint(pa) && !q.IsSamePoint(pb) && !q.IsSamePoint(pc)
             && Triangle2D(pa, pb, pc).Contains(q);
     }
 
@@ -338,7 +338,7 @@ library Triangulation
         var bestTangent = Number.MaxValue;
         var slot = head;
         var stepped = false;
-        while (stepped.Not || slot != head)
+        while (!stepped || slot != head)
         {
             stepped = true;
             var c = points.NodePoint(nodes, slot);
@@ -370,7 +370,7 @@ library Triangulation
         var rayX = Number.MinValue;
         var slot = head;
         var stepped = false;
-        while (stepped.Not || slot != head)
+        while (!stepped || slot != head)
         {
             stepped = true;
             var next = nodes.At(slot).Next;
@@ -468,13 +468,13 @@ library Triangulation
         var c = nodes.At(slot).Next;
         var q = nodes.At(c).Next;
         var blocked = false;
-        while (q != a && blocked.Not)
+        while (q != a && !blocked)
         {
             blocked = points.CornerTurn(nodes, q) <= 0.0
                 && points.BlocksEar(nodes, q, a, slot, c);
             q = nodes.At(q).Next;
         }
-        return blocked.Not;
+        return !blocked;
     }
 
     // Corner `slot` is an EAR when it turns counter-clockwise and no other ring
@@ -513,7 +513,7 @@ library Triangulation
 
     // The face at the corner `slot`, over pool indices.
     CornerFace(slot: Integer, nodes: Buffer<EarClipNode>): TriangleFace
-        => TriangleFace(nodes.At(nodes.At(slot).Prev).Vertex, nodes.At(slot).Vertex,
+        => (nodes.At(nodes.At(slot).Prev).Vertex, nodes.At(slot).Vertex,
             nodes.At(nodes.At(slot).Next).Vertex);
 
     // Clips the ring through `head` down to its last triangle and returns the faces
@@ -629,11 +629,11 @@ library Triangulation
     // An empty face list. `MapRange` over zero never evaluates its body; the
     // expression exists only to fix the element type, which an empty literal cannot.
     NoFaces(_: TriangleFace): Array<TriangleFace>
-        => 0.MapRange(i => TriangleFace(VertexIndex(i), VertexIndex(i), VertexIndex(i)));
+        => [];
 
     // An empty point list, for the same reason.
     NoPoints(_: Point2D): Array<Point2D>
-        => 0.MapRange(i => Point2D(0.0, 0.0));
+        => [];
 
     // The pool a set is triangulated over: each component's own pool, in order.
     PointPool(s: PolygonSet2D): Array<Point2D>

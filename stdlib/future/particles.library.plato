@@ -36,8 +36,8 @@ library Particles
     // particle at rest in a gale feels nothing.
     // (https://en.wikipedia.org/wiki/Drag_(physics))
     AccelerationAt(self: ParticleDrag, relativeVelocity: Vector3D): Vector3D
-        => (relativeVelocity * self.LinearCoefficient
-            + relativeVelocity * (self.QuadraticCoefficient * relativeVelocity.Magnitude)).Negative;
+        => -(relativeVelocity * self.LinearCoefficient
+            + relativeVelocity * (self.QuadraticCoefficient * relativeVelocity.Magnitude));
 
     // Tangential acceleration around the vortex line: the direction is the
     // axis crossed into the radial offset, and the magnitude is Strength at one
@@ -126,7 +126,7 @@ library Particles
             Point3D(position.X, position.Y, 0.0),
             Vector3D(velocity.X, velocity.Y, 0.0),
             time);
-        return Vector2D(spatial.X, spatial.Y);
+        return (spatial.X, spatial.Y);
     }
 
     // The force fields of a spatial system, bundled. The system stores the six
@@ -159,7 +159,7 @@ library Particles
     Step(self: Particle3D, acceleration: Vector3D, dt: Duration): Particle3D
     {
         var velocity = self.Velocity + acceleration * dt.Seconds;
-        return Particle3D(
+        return (
             self.Position + velocity * dt.Seconds,
             velocity,
             self.Age + dt,
@@ -175,7 +175,7 @@ library Particles
     Step(self: Particle2D, acceleration: Vector2D, dt: Duration): Particle2D
     {
         var velocity = self.Velocity + acceleration * dt.Seconds;
-        return Particle2D(
+        return (
             self.Position + velocity * dt.Seconds,
             velocity,
             self.Age + dt,
@@ -219,7 +219,7 @@ library Particles
     // One step of a whole spatial system: every particle advanced under the
     // system's own force fields, and the clock advanced with them.
     Step(self: ParticleSystem3D, dt: Duration): ParticleSystem3D
-        => ParticleSystem3D(
+        => (
             StepParticles(self.Particles, self.Forces, self.Time.SecondsSinceEpoch, dt),
             self.Emitters,
             self.Gravities,
@@ -236,7 +236,7 @@ library Particles
     {
         var forces = self.Forces;
         var time = self.Time.SecondsSinceEpoch;
-        return ParticleSystem2D(
+        return (
             self.Particles.Map(p => p.Step(forces.AccelerationAt(p.Position, p.Velocity, time), dt)),
             self.Emitters,
             self.Gravities,

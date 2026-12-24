@@ -30,7 +30,7 @@ library SolidsCsg
     // interior to it, so it classifies the whole fragment.
     KeptFragments(a: PolygonSoup3D, b: PolygonSoup3D, keepInside: Boolean): Array<Polygon3D>
         => a.Fragments(b.Planes, Number.CsgPlaneTolerance)
-            .FlatMap(f => KeepPolygon(b.Contains(f.Centroid).ExclusiveOr(keepInside).Not, f));
+            .FlatMap(f => KeepPolygon(!b.Contains(f.Centroid).ExclusiveOr(keepInside), f));
 
     // The polygon turned inside out: reversed winding flips its outward normal.
     ReversedWinding(p: Polygon3D): Polygon3D
@@ -86,9 +86,9 @@ library SolidsCsg
         var anyBack = p.Points.Any(q => pl.SignedDistance(q) < -tolerance);
         return anyFront && anyBack
             ? PlaneRelation3D.Spanning
-            : (anyFront
+            : anyFront
                 ? PlaneRelation3D.Front
-                : (anyBack ? PlaneRelation3D.Back : PlaneRelation3D.Coplanar));
+                : anyBack ? PlaneRelation3D.Back : PlaneRelation3D.Coplanar;
     }
 
     // A 0- or 1-element list: the point when `condition` holds, else empty.

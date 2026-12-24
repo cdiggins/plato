@@ -71,7 +71,7 @@ library Collections
 
     // True when the item is not a member.
     DoesNotContain(self: ISet<$T>, item: $T): Boolean
-        => self.Contains(item).Not;
+        => !self.Contains(item);
 
     //==
     // # IMap
@@ -81,7 +81,7 @@ library Collections
 
     // True when the map has no entry for the given key.
     DoesNotContainKey(self: IMap<$TKey, $TValue>, key: $TKey): Boolean
-        => self.ContainsKey(key).Not;
+        => !self.ContainsKey(key);
 
     //==
     // # IStack

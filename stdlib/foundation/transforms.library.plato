@@ -975,7 +975,7 @@ library Transforms
     // The pose that undoes this one: p' = R^-1 (p - t).
     Inverse(pose: Pose2D): Pose2D {
         var invRot = pose.Rotation.Inverse;
-        return (pose.Position.PositionVector.Negative.Transform(invRot).ToPoint, invRot);
+        return ((-pose.Position.PositionVector).Transform(invRot).ToPoint, invRot);
     }
 
     // Interpolate position and rotation independently; t is unclamped.
@@ -1018,7 +1018,7 @@ library Transforms
     // The pose that undoes this one: p' = R^-1 (p - t).
     Inverse(pose: Pose3D): Pose3D {
         var invQ = pose.Orientation.Inverse;
-        return (pose.Position.PositionVector.Negative.Transform(invQ).ToPoint, invQ);
+        return ((-pose.Position.PositionVector).Transform(invQ).ToPoint, invQ);
     }
 
     // Interpolate position linearly and orientation spherically; t is unclamped.

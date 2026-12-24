@@ -17,7 +17,7 @@ library GeoSpatial
 
     // True when the coordinate lies outside the region.
     ExcludesCoordinate(self: IGeoRegion, coordinate: GeoCoordinate): Boolean
-        => self.ContainsCoordinate(coordinate).Not;
+        => !self.ContainsCoordinate(coordinate);
 
     //==
     // # MapTileIndex
@@ -74,14 +74,14 @@ library GeoSpatial
         var latitude = coordinate.Latitude.Radians;
         return count.Range.Reduce(false, (inside, i) =>
             EdgeCrossesRay(ring[i], ring[(i + 1) % count], longitude, latitude)
-                ? inside.Not
+                ? !inside
                 : inside);
     }
 
     // Inside the boundary ring and outside every hole.
     ContainsCoordinate(self: GeoPolygon, coordinate: GeoCoordinate): Boolean
         => self.Boundary.RingContainsCoordinate(coordinate)
-           && self.Holes.All(hole => hole.RingContainsCoordinate(coordinate).Not);
+           && self.Holes.All(hole => !hole.RingContainsCoordinate(coordinate));
 
     // The great-circle distance between two coordinates on a sphere of the given
     // radius, by the haversine formula — which, unlike the spherical law of

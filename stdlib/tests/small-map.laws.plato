@@ -14,7 +14,7 @@ library SmallMapLaws
     // An empty map can distinguish absence from a stored default.
     Law_CoreMapEmpty(): Boolean
     {
-        var a = SmallMap(SmallSet([0].Take(0)), ["x"].Take(0));
+        var a = SmallMap(SmallSet([]), []);
         var b = a.Put(7, "");
         var c = b.Remove(7);
         return !a.ContainsKey(7) && a.ValueAtOr(7, "missing") == "missing"

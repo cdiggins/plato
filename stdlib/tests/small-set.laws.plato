@@ -14,7 +14,7 @@ library SmallSetLaws
     // Empty sets accept the first element and return to empty after removal.
     Law_CoreSetEmpty(): Boolean
     {
-        var a = SmallSet(["x"].Take(0));
+        var a = SmallSet([]);
         var b = a.Add("x").Add("x");
         return a.Count == 0 && !a.Contains("x") && b.Count == 1
             && b.Contains("x") && b.Remove("x").Count == 0;

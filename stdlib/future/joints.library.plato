@@ -78,7 +78,7 @@ library Joints
     DistanceError(joint: DistanceJoint, separation: Number): Number
         => separation > joint.MaxLength.Amount
             ? separation - joint.MaxLength.Amount
-            : (separation < joint.MinLength.Amount ? separation - joint.MinLength.Amount : 0.0);
+            : separation < joint.MinLength.Amount ? separation - joint.MinLength.Amount : 0.0;
 
     // The two bodies after one visit to a distance joint. `stiffness` is the
     // fraction of the length error removed per step, in [0, 1].
@@ -95,7 +95,7 @@ library Joints
         var anchorB = WorldAnchor(b, joint.AnchorB);
         var span = anchorA.Between(anchorB);
         var separation = span.Magnitude;
-        var axis = separation > 0.0 ? span / separation : Vector3D(0.0, 0.0, 1.0);
+        var axis = separation > 0.0 ? span / separation : Vector3D.UnitZ;
         var error = DistanceError(joint, separation);
         var raw = ImpulseFor(
             JointBias(error, stiffness, seconds),
@@ -105,7 +105,7 @@ library Joints
         // negative. Too short: push, so it must be positive.
         var impulse = separation <= 0.0 || error == 0.0
             ? 0.0
-            : (error > 0.0 ? raw.Min(0.0) : raw.Max(0.0));
+            : error > 0.0 ? raw.Min(0.0) : raw.Max(0.0);
         return ReplacedAt(
             ReplacedAt(bodies, joint.BodyA.Value, ApplyImpulse(a, axis * -impulse, anchorA)),
             joint.BodyB.Value,
@@ -156,9 +156,9 @@ library Joints
     SolveJoint(bodies: Array<SolverBody3D>, joint: BallSocketJoint, stiffness: Number,
         seconds: Number): Array<SolverBody3D>
     {
-        var afterX = SolveBallSocketAxis(bodies, joint, Vector3D(1.0, 0.0, 0.0), stiffness, seconds);
-        var afterY = SolveBallSocketAxis(afterX, joint, Vector3D(0.0, 1.0, 0.0), stiffness, seconds);
-        return SolveBallSocketAxis(afterY, joint, Vector3D(0.0, 0.0, 1.0), stiffness, seconds);
+        var afterX = SolveBallSocketAxis(bodies, joint, Vector3D.UnitX, stiffness, seconds);
+        var afterY = SolveBallSocketAxis(afterX, joint, Vector3D.UnitY, stiffness, seconds);
+        return SolveBallSocketAxis(afterY, joint, Vector3D.UnitZ, stiffness, seconds);
     }
 
     //==
@@ -191,7 +191,7 @@ library Joints
         var anchorB = WorldAnchor(b, joint.AnchorB);
         var span = anchorA.Between(anchorB);
         var separation = span.Magnitude;
-        var axis = separation > 0.0 ? span / separation : Vector3D(0.0, 0.0, 1.0);
+        var axis = separation > 0.0 ? span / separation : Vector3D.UnitZ;
         var impulse = separation <= 0.0
             ? 0.0
             : SpringForce(joint, separation - joint.RestLength.Amount,

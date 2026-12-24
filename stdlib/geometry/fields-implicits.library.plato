@@ -174,7 +174,7 @@ library FieldsImplicits
     // The direction of steepest decrease, unit length: the negated gradient.
     // Precondition: the gradient is non-zero at the point.
     SteepestDescentDirectionAt(self: IDifferentiableScalarField2D, point: Point2D): Vector2D
-        => self.GradientAt(point).Normalize.Negative;
+        => -self.GradientAt(point).Normalize;
 
     // The unit outward normal to the level curve through the point: the unit
     // gradient. For an EXACT signed distance field this is the boundary normal.
@@ -204,7 +204,7 @@ library FieldsImplicits
     // The direction of steepest decrease, unit length: the negated gradient.
     // Precondition: the gradient is non-zero at the point.
     SteepestDescentDirectionAt(self: IDifferentiableScalarField3D, point: Point3D): Vector3D
-        => self.GradientAt(point).Normalize.Negative;
+        => -self.GradientAt(point).Normalize;
 
     // The outward surface normal at the point: the unit gradient. The true normal
     // only for an EXACT signed distance field; a field that merely bounds the
@@ -327,7 +327,7 @@ library FieldsImplicits
     // How far the point lies inside the boundary: positive within, zero or
     // negative outside. The negated signed distance.
     PenetrationDepthAt(self: ISignedDistanceField2D, point: Point2D): Number
-        => self.Eval(point).Negative;
+        => -self.Eval(point);
 
     //==
     // # ISignedDistanceField3D
@@ -366,7 +366,7 @@ library FieldsImplicits
     // How far the point lies inside the surface: positive within, zero or
     // negative outside. The negated signed distance.
     DepthBelowSurfaceAt(self: ISignedDistanceField3D, point: Point3D): Number
-        => self.Eval(point).Negative;
+        => -self.Eval(point);
 
     //==
     // # IImplicitRegion2D
@@ -385,7 +385,7 @@ library FieldsImplicits
 
     // True when the point is outside the region.
     IsOutside(self: IImplicitRegion2D, point: Point2D): Boolean
-        => self.Eval(point).Not;
+        => !self.Eval(point);
 
     //==
     // # IImplicitVolume3D
@@ -404,7 +404,7 @@ library FieldsImplicits
 
     // True when the point is outside the volume.
     IsOutside(self: IImplicitVolume3D, point: Point3D): Boolean
-        => self.Eval(point).Not;
+        => !self.Eval(point);
 
     //==
     // # Constant and function-valued field algebra
@@ -562,12 +562,12 @@ library FieldsImplicits
     // The first field with the second carved out of it: a against the negated b.
     // A lower bound.
     Difference(a: ScalarFunctionField2D, b: ScalarFunctionField2D): ScalarFunctionField2D
-        => a.Combine(b, (x, y) => x.Max(y.Negative));
+        => a.Combine(b, (x, y) => x.Max(-y));
 
     // The first field with the second carved out of it: a against the negated b.
     // A lower bound.
     Difference(a: ScalarFunctionField3D, b: ScalarFunctionField3D): ScalarFunctionField3D
-        => a.Combine(b, (x, y) => x.Max(y.Negative));
+        => a.Combine(b, (x, y) => x.Max(-y));
 
     // The union of two spatial distance fields blended over blendRadius: the
     // polynomial smooth minimum. A lower bound.
@@ -589,11 +589,11 @@ library FieldsImplicits
     // The complement of a distance field: inside and outside swapped. Exact — only
     // the sign changes.
     Complement(self: ScalarFunctionField2D): ScalarFunctionField2D
-        => self.MapValue(x => x.Negative);
+        => self.MapValue(x => -x);
 
     // The complement of a distance field: inside and outside swapped. Exact.
     Complement(self: ScalarFunctionField3D): ScalarFunctionField3D
-        => self.MapValue(x => x.Negative);
+        => self.MapValue(x => -x);
 
     //==
     // # Metaball influence and summation
@@ -770,11 +770,11 @@ library FieldsImplicits
 
     // The first shape with the second carved out of it. A lower bound.
     Difference(a: FunctionSdf2D, b: FunctionSdf2D): FunctionSdf2D
-        => FunctionSdf2D(p => a.Eval(p).Max(b.Eval(p).Negative));
+        => FunctionSdf2D(p => a.Eval(p).Max(-b.Eval(p)));
 
     // The first shape with the second carved out of it. A lower bound.
     Difference(a: FunctionSdf3D, b: FunctionSdf3D): FunctionSdf3D
-        => FunctionSdf3D(p => a.Eval(p).Max(b.Eval(p).Negative));
+        => FunctionSdf3D(p => a.Eval(p).Max(-b.Eval(p)));
 
     // Everything the planar shape is not: inside and outside exchanged. Exact.
     // Carries no bounded form — the complement of a bounded region is unbounded.
@@ -906,11 +906,11 @@ library FieldsImplicits
 
     // The first region with the second removed: inside a and not inside b.
     Difference(a: FunctionRegion2D, b: FunctionRegion2D): FunctionRegion2D
-        => FunctionRegion2D(p => a.Eval(p) && b.Eval(p).Not);
+        => FunctionRegion2D(p => a.Eval(p) && !b.Eval(p));
 
     // Everything outside the region.
     Complement(self: FunctionRegion2D): FunctionRegion2D
-        => FunctionRegion2D(p => self.Eval(p).Not);
+        => FunctionRegion2D(p => !self.Eval(p));
 
     // The union of two spatial volumes: inside either one.
     Union(a: FunctionVolume3D, b: FunctionVolume3D): FunctionVolume3D
@@ -922,11 +922,11 @@ library FieldsImplicits
 
     // The first volume with the second removed: inside a and not inside b.
     Difference(a: FunctionVolume3D, b: FunctionVolume3D): FunctionVolume3D
-        => FunctionVolume3D(p => a.Eval(p) && b.Eval(p).Not);
+        => FunctionVolume3D(p => a.Eval(p) && !b.Eval(p));
 
     // Everything outside the volume.
     Complement(self: FunctionVolume3D): FunctionVolume3D
-        => FunctionVolume3D(p => self.Eval(p).Not);
+        => FunctionVolume3D(p => !self.Eval(p));
 
     //==
     // # Concrete shapes as signed distance fields
@@ -1218,7 +1218,7 @@ library FieldsImplicits
 
     // How many segments the case table lists for configuration c: 0, 1 or 2.
     MarchingSquaresSegmentCount(table: Array<Integer>, c: Integer): Integer
-        => table[c * 4] < 0 ? 0 : (table[c * 4 + 2] < 0 ? 1 : 2);
+        => table[c * 4] < 0 ? 0 : table[c * 4 + 2] < 0 ? 1 : 2;
 
     // Where the contour crosses cell edge e: the linear interpolation of the
     // edge's two corner positions at the parameter where the corner values reach

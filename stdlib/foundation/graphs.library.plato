@@ -19,7 +19,7 @@ library Graphs
 
     // True when the graph is undirected.
     IsUndirected(self: IGraph): Boolean
-        => self.IsDirected.Not;
+        => !self.IsDirected;
 
     // True when the graph has no vertices.
     IsEmpty(self: IGraph): Boolean

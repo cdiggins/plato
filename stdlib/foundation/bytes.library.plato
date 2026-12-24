@@ -84,6 +84,6 @@ library BytesText
             return IntegerParse(acc, true);
         if (acc == Integer.MinValue)
             return IntegerParse(0, false);
-        return IntegerParse(0 - acc, true);
+        return (0 - acc, true);
     }
 }

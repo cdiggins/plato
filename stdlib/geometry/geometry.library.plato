@@ -839,11 +839,11 @@ library GeometryTraits
 
     // True when the point is NOT a member of the shape.
     Excludes(self: IContainsPoint2D, point: Point2D): Boolean
-        => self.Contains(point).Not;
+        => !self.Contains(point);
 
     // True when the point is NOT a member of the shape.
     Excludes(self: IContainsPoint3D, point: Point3D): Boolean
-        => self.Contains(point).Not;
+        => !self.Contains(point);
 
     //==
     // # INearestPoint2D / INearestPoint3D

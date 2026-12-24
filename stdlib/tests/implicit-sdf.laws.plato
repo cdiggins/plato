@@ -154,7 +154,7 @@ library ImplicitSdfLaws
     // Subtraction is intersection against the complement, which is what makes the
     // sign convention of Difference consistent with Intersection.
     Law_SubtractIsIntersectWithComplement(a: Number, b: Number): Boolean
-        => SubtractDistance(a, b).LawEq(IntersectionDistance(a, b.Negative));
+        => SubtractDistance(a, b).LawEq(IntersectionDistance(a, -b));
 
     // Union and intersection are commutative.
     Law_UnionIsCommutative(a: Number, b: Number): Boolean
@@ -203,7 +203,7 @@ library ImplicitSdfLaws
     Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Number): Boolean
         => blendRadius <= 0.0
         || SmoothIntersectionDistance(a, b, blendRadius)
-            .LawEq(SmoothUnionDistance(a.Negative, b.Negative, blendRadius).Negative);
+            .LawEq(-SmoothUnionDistance(-a, -b, blendRadius));
 
     //==
     // Chamfered, circular and exponential joins against the sharp operators.
@@ -225,7 +225,7 @@ library ImplicitSdfLaws
     Law_ChamferDifferenceIsIntersectWithComplement(a: Number, b: Number, width: Number): Boolean
         => width <= 0.0
         || ChamferDifferenceDistance(a, b, width)
-            .LawEq(ChamferIntersectionDistance(a, b.Negative, width));
+            .LawEq(ChamferIntersectionDistance(a, -b, width));
 
     // The exact circular fillet, like every union variant, is symmetric.
     Law_CircularUnionIsCommutative(a: Number, b: Number, radius: Number): Boolean
@@ -300,7 +300,7 @@ library ImplicitSdfLaws
     // outside land at the same shell distance.
     Law_ShellIsSymmetricAboutSurface(thickness: Number, distance: Number): Boolean
         => SdfShellModifier(thickness).ApplyToDistance(distance)
-            .LawEq(SdfShellModifier(thickness).ApplyToDistance(distance.Negative));
+            .LawEq(SdfShellModifier(thickness).ApplyToDistance(-distance));
 
     // An onion of one layer reaches exactly one thickness inward.
     Law_SingleOnionDepthIsThickness(thickness: Number): Boolean
@@ -345,10 +345,10 @@ library ImplicitSdfLaws
         => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
         || DistanceToQuad(
                 p,
-                Point2D(halfExtents.X.Negative, halfExtents.Y.Negative),
-                Point2D(halfExtents.X, halfExtents.Y.Negative),
+                Point2D(-halfExtents.X, -halfExtents.Y),
+                Point2D(halfExtents.X, -halfExtents.Y),
                 Point2D(halfExtents.X, halfExtents.Y),
-                Point2D(halfExtents.X.Negative, halfExtents.Y))
+                Point2D(-halfExtents.X, halfExtents.Y))
             .LawEq(DistanceToBox(p, halfExtents));
 
     // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -358,10 +358,10 @@ library ImplicitSdfLaws
         => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
         || UnsignedDistanceToQuad(
                 p,
-                Point3D(halfExtents.X.Negative, halfExtents.Y.Negative, 0.0),
-                Point3D(halfExtents.X, halfExtents.Y.Negative, 0.0),
+                Point3D(-halfExtents.X, -halfExtents.Y, 0.0),
+                Point3D(halfExtents.X, -halfExtents.Y, 0.0),
                 Point3D(halfExtents.X, halfExtents.Y, 0.0),
-                Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
+                Point3D(-halfExtents.X, halfExtents.Y, 0.0))
             .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
 
     //==

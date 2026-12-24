@@ -646,9 +646,9 @@ library Splines
     SecondDerivativeAt(self: NaturalCubicSpline1D, j: Integer): Number
         => j <= 0 || j >= self.KnotCount - 1
             ? 0.0
-            : (j >= self.KnotCount - 2
+            : j >= self.KnotCount - 2
                 ? self.SweepValue(j)
-                : self.SweepValue(j) - self.SweepRatio(j) * self.SecondDerivativeAt(j + 1));
+                : self.SweepValue(j) - self.SweepRatio(j) * self.SecondDerivativeAt(j + 1);
 
     // The index of the span containing parameter u, clamped to a real span.
     SpanContaining(self: NaturalCubicSpline1D, u: Number): Integer

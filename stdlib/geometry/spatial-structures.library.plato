@@ -42,7 +42,7 @@ library SpatialStructures
     CellCandidates(self: SpatialHashGrid2D, bounds: Bounds2D, i: Integer): Array<ItemIndex>
         => self.CellBounds(i).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[i], self.BucketOffsets[i + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 
     // Every item binned into a cell that meets the query bounds.
     CandidatesInBounds(self: SpatialHashGrid2D, bounds: Bounds2D): Array<ItemIndex>
@@ -64,7 +64,7 @@ library SpatialStructures
     CellCandidates(self: SpatialHashGrid3D, bounds: Bounds3D, i: Integer): Array<ItemIndex>
         => self.CellBounds(i).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[i], self.BucketOffsets[i + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 
     // Every item binned into a cell that meets the query bounds.
     CandidatesInBounds(self: SpatialHashGrid3D, bounds: Bounds3D): Array<ItemIndex>
@@ -102,7 +102,7 @@ library SpatialStructures
     BucketCandidates(self: BinningGrid2D, bounds: Bounds2D, b: Integer): Array<ItemIndex>
         => self.BucketBounds(b).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[b], self.BucketOffsets[b + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 
     // Every item binned into a cell that meets the query bounds.
     CandidatesInBounds(self: BinningGrid2D, bounds: Bounds2D): Array<ItemIndex>
@@ -138,7 +138,7 @@ library SpatialStructures
     BucketCandidates(self: BinningGrid3D, bounds: Bounds3D, b: Integer): Array<ItemIndex>
         => self.BucketBounds(b).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[b], self.BucketOffsets[b + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 
     // Every item binned into a cell that meets the query bounds.
     CandidatesInBounds(self: BinningGrid3D, bounds: Bounds3D): Array<ItemIndex>
@@ -201,7 +201,7 @@ library SpatialStructures
     // The points under `node` inside the query bounds; -1 contributes nothing.
     KdCandidates(self: KdTree2D, bounds: Bounds2D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdNodeCandidates(bounds, self.Nodes[node.Value]);
 
     // The query box's low edge on the node's splitting axis (0 = X, 1 = Y).
@@ -222,13 +222,13 @@ library SpatialStructures
                     : self.PointIndices.Take(0))
               .Concatenate(SplitHigh(n, bounds) >= n.SplitValue
                     ? self.KdCandidates(bounds, n.RightChild)
-                    : self.PointIndices.Take(0));
+                    : []);
 
     // Every stored point in a leaf the query box reaches, with false positives:
     // a leaf is reported whole.
     CandidatesInBounds(self: KdTree2D, bounds: Bounds2D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdCandidates(bounds, SpatialNodeIndex(0));
 
     //==
@@ -283,16 +283,16 @@ library SpatialStructures
     // The points under `node` inside the query bounds; -1 contributes nothing.
     KdCandidates(self: KdTree3D, bounds: Bounds3D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdNodeCandidates(bounds, self.Nodes[node.Value]);
 
     // The query box's low edge on the node's splitting axis (0 = X, 1 = Y, 2 = Z).
     SplitLow(n: KdTreeNode3D, bounds: Bounds3D): Number
-        => n.SplitAxis == 0 ? bounds.Min.X : (n.SplitAxis == 1 ? bounds.Min.Y : bounds.Min.Z);
+        => n.SplitAxis == 0 ? bounds.Min.X : n.SplitAxis == 1 ? bounds.Min.Y : bounds.Min.Z;
 
     // The query box's high edge on the node's splitting axis.
     SplitHigh(n: KdTreeNode3D, bounds: Bounds3D): Number
-        => n.SplitAxis == 0 ? bounds.Max.X : (n.SplitAxis == 1 ? bounds.Max.Y : bounds.Max.Z);
+        => n.SplitAxis == 0 ? bounds.Max.X : n.SplitAxis == 1 ? bounds.Max.Y : bounds.Max.Z;
 
     // One node's contribution: a leaf reports its whole item range, an internal
     // node descends only into the half-spaces the query box actually reaches.
@@ -304,12 +304,12 @@ library SpatialStructures
                     : self.PointIndices.Take(0))
               .Concatenate(SplitHigh(n, bounds) >= n.SplitValue
                     ? self.KdCandidates(bounds, n.RightChild)
-                    : self.PointIndices.Take(0));
+                    : []);
 
     // Every stored point in a leaf the query box reaches, with false positives.
     CandidatesInBounds(self: KdTree3D, bounds: Bounds3D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdCandidates(bounds, SpatialNodeIndex(0));
 
     //==
@@ -417,7 +417,7 @@ library SpatialStructures
 
     // True when the query strikes nothing.
     Missed(self: IRaycast2D, query: RayQuery2D): Boolean
-        => self.DidHit(query).Not;
+        => !self.DidHit(query);
 
     // The distance from the ray origin to the first hit. Precondition: the query hits.
     HitDistance(self: IRaycast2D, query: RayQuery2D): Number
@@ -457,7 +457,7 @@ library SpatialStructures
 
     // True when the query strikes nothing.
     Missed(self: IRaycast3D, query: RayQuery3D): Boolean
-        => self.DidHit(query).Not;
+        => !self.DidHit(query);
 
     // The distance from the ray origin to the first hit. Precondition: the query hits.
     HitDistance(self: IRaycast3D, query: RayQuery3D): Number
@@ -580,23 +580,23 @@ library SpatialStructures
     // traversal in this library has the same shape for the same reason.
     BvhCandidates(self: Bvh2D, bounds: Bounds2D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhNodeCandidates(bounds, self.Nodes[node.Value]);
 
     // The primitives under one node, once it is known to exist.
     BvhNodeCandidates(self: Bvh2D, bounds: Bounds2D, n: BvhNode2D): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.PrimitiveIndices.Take(0)
-            : (n.LeftChild.Value < 0 && n.RightChild.Value < 0
+            ? []
+            : n.LeftChild.Value < 0 && n.RightChild.Value < 0
                 ? self.PrimitiveIndices.Slice(n.Primitives.Start, n.Primitives.End)
                 : self.BvhCandidates(bounds, n.LeftChild)
-                      .Concatenate(self.BvhCandidates(bounds, n.RightChild)));
+                      .Concatenate(self.BvhCandidates(bounds, n.RightChild));
 
     // Every primitive in a leaf whose bounds meet the query bounds, with false
     // positives: a leaf is reported whole.
     CandidatesInBounds(self: Bvh2D, bounds: Bounds2D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhCandidates(bounds, SpatialNodeIndex(0));
 
     //==
@@ -609,22 +609,22 @@ library SpatialStructures
     // The primitives under `node` whose subtree meets the query bounds.
     BvhCandidates(self: Bvh3D, bounds: Bounds3D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhNodeCandidates(bounds, self.Nodes[node.Value]);
 
     // The primitives under one node, once it is known to exist.
     BvhNodeCandidates(self: Bvh3D, bounds: Bounds3D, n: BvhNode3D): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.PrimitiveIndices.Take(0)
-            : (n.LeftChild.Value < 0 && n.RightChild.Value < 0
+            ? []
+            : n.LeftChild.Value < 0 && n.RightChild.Value < 0
                 ? self.PrimitiveIndices.Slice(n.Primitives.Start, n.Primitives.End)
                 : self.BvhCandidates(bounds, n.LeftChild)
-                      .Concatenate(self.BvhCandidates(bounds, n.RightChild)));
+                      .Concatenate(self.BvhCandidates(bounds, n.RightChild));
 
     // Every primitive in a leaf whose bounds meet the query bounds.
     CandidatesInBounds(self: Bvh3D, bounds: Bounds3D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhCandidates(bounds, SpatialNodeIndex(0));
 
     //==
@@ -693,10 +693,10 @@ library SpatialStructures
     NearestLeafEntryOf(self: Bvh3D, query: RayQuery3D, n: BvhNode3D): Number
         => RayBoxEntry(query.Ray, n.Bounds, RayReach(query)) >= MissDistance()
             ? MissDistance()
-            : (n.LeftChild.Value < 0 && n.RightChild.Value < 0
+            : n.LeftChild.Value < 0 && n.RightChild.Value < 0
                 ? RayBoxEntry(query.Ray, n.Bounds, RayReach(query))
                 : self.NearestLeafEntry(query, n.LeftChild)
-                      .Min(self.NearestLeafEntry(query, n.RightChild)));
+                      .Min(self.NearestLeafEntry(query, n.RightChild));
 
     // The broad-phase ray answer: whether the ray reaches any leaf box within the
     // query's reach, and where. ISurface attributes are left empty (see above).
@@ -729,22 +729,22 @@ library SpatialStructures
     // whose bounds meet the query.
     QuadtreeCandidates(self: Quadtree2D, bounds: Bounds2D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.QuadtreeNodeCandidates(bounds, self.Nodes[node.Value]);
 
     // The items of one node and its subtrees, once the node is known to exist.
     QuadtreeNodeCandidates(self: Quadtree2D, bounds: Bounds2D, n: QuadtreeNode): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.ItemIndices.Slice(n.Items.Start, n.Items.End).Concatenate(
                 n.FirstChild.Value < 0
-                    ? self.ItemIndices.Take(0)
+                    ? []
                     : 4.Range.FlatMap(c => self.QuadtreeCandidates(bounds, SpatialNodeIndex(n.FirstChild.Value + c))));
 
     // Every item held by a node whose bounds meet the query bounds.
     CandidatesInBounds(self: Quadtree2D, bounds: Bounds2D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.QuadtreeCandidates(bounds, SpatialNodeIndex(0));
 
     //==
@@ -763,22 +763,22 @@ library SpatialStructures
     // whose bounds meet the query.
     OctreeCandidates(self: Octree3D, bounds: Bounds3D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.OctreeNodeCandidates(bounds, self.Nodes[node.Value]);
 
     // The items of one node and its subtrees, once the node is known to exist.
     OctreeNodeCandidates(self: Octree3D, bounds: Bounds3D, n: OctreeNode): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.ItemIndices.Slice(n.Items.Start, n.Items.End).Concatenate(
                 n.FirstChild.Value < 0
-                    ? self.ItemIndices.Take(0)
+                    ? []
                     : 8.Range.FlatMap(c => self.OctreeCandidates(bounds, SpatialNodeIndex(n.FirstChild.Value + c))));
 
     // Every item held by a node whose bounds meet the query bounds.
     CandidatesInBounds(self: Octree3D, bounds: Bounds3D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.OctreeCandidates(bounds, SpatialNodeIndex(0));
 
     // The wrapped octree's item count.
@@ -829,7 +829,7 @@ library SpatialStructures
         var dx = b.Max.X - b.Min.X;
         var dy = b.Max.Y - b.Min.Y;
         var dz = b.Max.Z - b.Min.Z;
-        return dx >= dy && dx >= dz ? 0 : (dy >= dz ? 1 : 2);
+        return dx >= dy && dx >= dz ? 0 : dy >= dz ? 1 : 2;
     }
 
     // Builds a binary BVH over primitive bounds by median split: each node

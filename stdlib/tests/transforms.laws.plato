@@ -15,7 +15,7 @@ library TransformLaws
             (scale.X.Abs * 0.2 + 0.5, scale.Y.Abs * 0.2 + 0.5, scale.Z.Abs * 0.2 + 0.5));
 
     AxisOr(v: Vector3D): Vector3D
-        => v.Length < 0.1 ? Vector3D(0.0, 0.0, 1.0) : v.Normalize;
+        => v.Length < 0.1 ? Vector3D.UnitZ : v.Normalize;
 
     Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
     {
@@ -129,7 +129,7 @@ library TransformLaws
     Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
     {
         var angle = 0.0002 + size.Abs * 0.0001;
-        var a = Vector3D(1.0, 0.0, 0.0);
+        var a = Vector3D.UnitX;
         var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
         return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
     }

@@ -61,7 +61,7 @@ library Core
 
     // True when the two values are not equal.
     NotEquals(a: IEquatable, b: IEquatable): Boolean
-        => !a.Equals(b);
+        => !(a == b);
 
     // True when a is strictly less than b.
     LessThan(a: IOrderable, b: IOrderable): Boolean
@@ -69,7 +69,7 @@ library Core
 
     // True when a is strictly greater than b.
     GreaterThan(a: IOrderable, b: IOrderable): Boolean
-        => b.LessThan(a);
+        => b < a;
 
     // True when a is greater than or equal to b.
     GreaterThanOrEquals(a: IOrderable, b: IOrderable): Boolean
@@ -104,7 +104,7 @@ library Core
     // zero when equal, positive when a > b. Declared as a member on IComparable,
     // but derivable from IOrderable alone, so it lives here on the base interface.
     Compare(a: IOrderable, b: IOrderable): Integer
-        => a == b ? 0 : (a <= b ? -1 : 1);
+        => a == b ? 0 : a <= b ? -1 : 1;
 
     //==
     // # Core logic
@@ -118,16 +118,16 @@ library Core
 
     // Negated conjunction: not (a and b). (https://en.wikipedia.org/wiki/NAND_gate)
     Nand(a: ILogical, b: ILogical): ILogical
-        => a.And(b).Not;
+        => !(a && b);
 
     // Negated disjunction: not (a or b). (https://en.wikipedia.org/wiki/NOR_gate)
     Nor(a: ILogical, b: ILogical): ILogical
-        => a.Or(b).Not;
+        => !(a || b);
 
     // Material implication: a implies b, i.e. (not a) or b.
     // (https://en.wikipedia.org/wiki/Material_conditional)
     Implies(a: ILogical, b: ILogical): ILogical
-        => a.Not.Or(b);
+        => !a || b;
 
     //==
     // IBooleanAlgebra
@@ -135,7 +135,7 @@ library Core
     // ILogical equivalence (XNOR): true when a and b have the same truth value.
     // (https://en.wikipedia.org/wiki/XNOR_gate)
     Equivalent(a: IBooleanAlgebra, b: IBooleanAlgebra): IBooleanAlgebra
-        => a.ExclusiveOr(b).Not;
+        => !a.ExclusiveOr(b);
 
     //==
     // IBitwise
