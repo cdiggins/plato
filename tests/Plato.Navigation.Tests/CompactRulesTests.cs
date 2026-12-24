@@ -103,6 +103,14 @@ public static class CompactRulesTests
     public static void AChainOfConditionsIsATable(string before, string after)
         => Assert.That(Fixed(Condition.Replace("): Boolean", "): Integer"), $"=> {before};"), Is.EqualTo($"=> {after};"));
 
+    [TestCase("a\n    && b\n        && c", "a\n    && b\n    && c")]
+    [TestCase("a\n        && b\n    && c", "a\n        && b\n        && c")]
+    [TestCase("a && b\n    || G(b,\n        c)\n        || G(c,\n            // why\n            a)\n            || b", "a && b\n    || G(b,\n        c)\n    || G(c,\n        // why\n        a)\n    || b")]
+    [TestCase("a\n    || b\n        && c\n            && a", "a\n    || b\n        && c\n        && a")]
+    [TestCase("a\n    ? (b\n        ? c\n        : false)\n    : false", "a\n    && b\n    && c")]
+    public static void TheRowsOfAChainStartInOneColumn(string before, string after)
+        => Assert.That(Fixed(Condition, $"=> {before};"), Is.EqualTo($"=> {after};"));
+
     [TestCase("a ? true : b ? n == 1 : c ? n == 2 : n == 3")]
     [TestCase("a ? true : match (n) { X => b; Y => c; }")]
     public static void ATableOrMatchStaysABranch(string body)

@@ -14,6 +14,7 @@ public static class CompactRules
         ConditionRules.NamedOperator,
         ConditionRules.SubtractionFromZero,
         ConditionRules.NestedLastBranch,
+        ConditionRules.StaggeredRows,
         ArrayRules.EmptyArray,
         ArrayRules.Filter,
         ArrayRules.Fold,

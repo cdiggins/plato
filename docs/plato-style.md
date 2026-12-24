@@ -95,7 +95,7 @@ a < 0 || b < 0 ? -1
     : a * b
 ```
 
-**Not when** the nested condition is in the middle (`a ? (b ? x : y) : z`): keep those parentheses. When the conditions ask which case a sum type holds, use `match`, which reports a missing case.
+**Not when** the nested condition is in the middle (`a ? (b ? x : y) : z`): keep those parentheses. The rows of an `&&` or `||` chain also start in one column. When the conditions ask which case a sum type holds, use `match`, which reports a missing case.
 
 ## 5. Write an empty array as `[]`
 

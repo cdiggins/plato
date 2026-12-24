@@ -83,6 +83,31 @@ public static class ConditionRules
             site.Node.Begin, site.Node.End, Shifted(source[inner], shift));
     }
 
+    /// <summary>Moves the rows of an `&amp;&amp;` or `||` chain to one column, that of the first row. A row is an operand
+    /// whose operator starts its line, and what is nested in it moves along. Conditionals that become a chain leave
+    /// their rows as a staircase.</summary>
+    public static Rewrite? StaggeredRows(Site site)
+    {
+        if (site.Node is not { Kind: ExprKind.Binary, Text: "&&" or "||" } chain
+            || site.Parent is { Node.Kind: ExprKind.Binary } outer && outer.Node.Text == chain.Text)
+            return null;
+        var source = site.Source;
+        var rows = Operands(chain, chain.Text).Skip(1)
+            .Select(o => source.Text.LastIndexOf(chain.Text, o.Begin - 1, StringComparison.Ordinal))
+            .Where(source.StartsLine).ToList();
+        if (rows.Select(source.Column).Distinct().Count() < 2)
+            return null;
+        var moved = rows.Zip(rows.Skip(1).Append(chain.End))
+            .Select(r => Shifted(source[r.First, r.Second], source.Column(rows[0]) - source.Column(r.First)));
+        // Each piece ends with the indentation of the row after it, so a row is moved by the end of the piece before.
+        var text = string.Concat(moved.Zip(rows.Skip(1).Select(source.Column).Append(0), (t, column) => column == 0 ? t
+            : t.TrimEnd(' ') + new string(' ', source.Column(rows[0]) - 1)));
+        return new(Simplifier.NestedLastBranch, $"the rows of one '{chain.Text}' chain start in one column", rows[0], chain.End, text);
+    }
+
+    private static IEnumerable<Expr> Operands(Expr e, string op)
+        => e.Kind == ExprKind.Binary && e.Text == op ? e.Parts.SelectMany(p => Operands(p, op)) : new[] { e };
+
     private static bool? Literal(Expr e) => e.IsLiteral("true") ? true : e.IsLiteral("false") ? false : null;
 
     private static bool IsTable(Expr branch)
