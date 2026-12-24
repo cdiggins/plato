@@ -44,6 +44,10 @@ public class PreludeFragmentsTests
             "        return Array<T>{ p, n };" + NL +
             "    }" + NL + NL +
             "    template <class T> inline int32_t ToCount(Array<T> xs) { return xs.count; }");
+        // plato-brep TKT-1301: Slice took a count after the start; it takes the exclusive end, as Plato defines it.
+        const string sliceStart = "    inline Array<T> Slice(Array<T> xs, int32_t ", take = "    template <class T> inline Array<T> Take(";
+        text = Patch(text, Span(text, sliceStart, take),
+            Span(CppCpuPrelude.FilesFor(o).Single(f => f.Key == "plato_array.hpp").Value, sliceStart, take));
         // String became a view (a pointer and a length) after the split; the old text has std::u16string. Each span the
         // change touched is taken from the fragments as they are now, so the comparison still gates everything else:
         // the type and its operators, UTF-8 decoding into the arena, the arena string functions, and the bodies that
@@ -67,6 +71,19 @@ public class PreludeFragmentsTests
         text = Patch(text, Through(text, "        const auto text = StringFromUtf8(j.s);", "        v = text[0];"),
             Through(json, "        char16_t units[3];", "        v = units[0];"));
         text = Patch(text, "StringToUtf8(String(1, v))", "StringToUtf8(String(&v, 1))");
+        // ParallelMapRange came after the split: its fragment sits between the arrays and the builders, with the
+        // standard headers it needs, and arena_rollback stops at the current block (the chain is long after rows
+        // that ran on other threads hand their blocks over). The fragment and the loop are taken as they are now.
+        text = Patch(text, "#include <cassert>", "#include <atomic>" + NL + "#include <cassert>");
+        text = Patch(text, "#include <cmath>", "#include <chrono>" + NL + "#include <cmath>");
+        text = Patch(text, "#include <new>", "#include <memory>" + NL + "#include <new>");
+        text = Patch(text, "#include <vector>", "#include <utility>" + NL + "#include <vector>" + NL
+            + Span(now["plato_cpu.hpp"], "#if defined(_M_X64)", "#ifndef PLATO_ASSERT"));
+        const string builders = "    // ---- Builders (unique List<T> and Buffer<T>)";
+        text = Patch(text, builders, now["plato_parallel.hpp"] + NL + builders);
+        const string rollbackLoop = "        for (auto* block = mark.block ? mark.block->next : s.head; block; block = block->next)";
+        text = Patch(text, Through(text, rollbackLoop, "block->used = 0;"),
+            Through(now["plato_arena.hpp"], "        if (mark.block != s.cur)", "if (block == s.cur) break;") + NL + "            }");
         return text;
     }
 

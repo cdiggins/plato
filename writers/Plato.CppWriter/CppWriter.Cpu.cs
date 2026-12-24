@@ -476,7 +476,7 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>Array operations plato_cpu.hpp defines as templates on Array&lt;T&gt;; emitting the Plato body would collide.</summary>
         private static readonly HashSet<string> CpuPreludeArrayNames = new HashSet<string>
         {
-            "Slice", "Zip", "IndexOf", "Freeze", "Take", "Skip", "Reverse", "Reduce", "Range", "Prepend", "MapRange", "Map",
+            "Slice", "Zip", "IndexOf", "Freeze", "Take", "Skip", "Reverse", "Reduce", "Range", "Prepend", "MapRange", "ParallelMapRange", "Map", "ParallelMap",
             "GetHashCode", "FlatMap", "EmptyList", "Count", "Contains", "Concatenate", "At", "Append", "Any", "All", "AddRange",
         };
 
@@ -485,7 +485,7 @@ namespace Ara3D.Geometry.CppWriter
 
         internal static bool IsPreludeArrayTemplate(string name, IReadOnlyList<string> paramTypes)
             => CpuPreludeArrayNames.Contains(name)
-               && (paramTypes.Any(t => t.StartsWith("Array<")) || name == "Range" || name == "MapRange" || name == "EmptyList");
+               && (paramTypes.Any(t => t.StartsWith("Array<")) || name == "Range" || name == "MapRange" || name == "ParallelMapRange" || name == "EmptyList");
 
         // ---- bodiless functions --------------------------------------------------
 

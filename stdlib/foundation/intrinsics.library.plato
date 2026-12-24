@@ -311,6 +311,18 @@ library Intrinsics
     Count(xs: Array<$T>): Integer;
     At(xs: Array<$T>, n: Integer): $T;
     MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;
+
+    // The array MapRange(n, f) builds, element for element, for an f that is a function
+    // of its index alone; the host may compute the elements on several threads and in
+    // any order. In value it is MapRange, and so expressible in Plato. It is declared
+    // here because what it adds is not a value: no Plato expression says "these may run
+    // at once", and a body `=> MapRange(n, f)` is inlined and lowered to the very loop
+    // this exists to replace. The interpreter and the C# runtime compute it as MapRange;
+    // the C++ prelude decides from the count and the measured cost of the first
+    // elements whether to use threads (plato_parallel.hpp). A call made while computing
+    // an element of another call stays on that element's thread.
+    // Witness: 4.ParallelMapRange(i => i * i) == 4.MapRange(i => i * i).
+    ParallelMapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;
     Reduce(xs: Array<$T>, acc: $U, f: Function2<$U, $T, $U>): $U;
     FlatMap(xs: Array<$T1>, f: Function1<$T1, Array<$T2>>): Array<$T2>;
 

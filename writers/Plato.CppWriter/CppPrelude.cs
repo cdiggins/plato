@@ -279,6 +279,13 @@ PLATO_FN auto MapRange(int n, F f) -> Array<decltype(f(0))>
     return r;
 }
 
+// MapRange: this dialect has no threads to give it.
+template <typename F>
+PLATO_FN auto ParallelMapRange(int n, F f) -> Array<decltype(f(0))>
+{
+    return MapRange(n, f);
+}
+
 template <typename T, typename F>
 PLATO_FN auto Map(Array<T> xs, F f) -> Array<decltype(f(xs.data[0]))>
 {

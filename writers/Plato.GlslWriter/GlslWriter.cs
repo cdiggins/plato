@@ -128,7 +128,7 @@ namespace Ara3D.Geometry.GlslWriter
             "FieldNames", "FieldValues", "TypeName",
             "Equals", "NotEquals", "GetHashCode", "ToString", "GetType",
             "Components", "CreateFromComponents", "CreateFromComponent", "NumComponents",
-            "Range", "MakeArray2D", "MapRange",
+            "Range", "MakeArray2D", "MapRange", "ParallelMapRange",
         };
 
         public static HashSet<string> GlslKeywords = new HashSet<string>()

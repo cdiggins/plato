@@ -202,15 +202,17 @@
         return Array<T>{ p, xs.count + 1 };
     }
 
-    // Slice, Take and Skip share the storage (the view is immutable); out-of-range bounds clamp.
+    // Slice: the half-open window [from, exclusiveTo), as Plato defines it; the count form is SubArray. Slice, Take and
+    // Skip share the storage (the view is immutable). An empty or reversed range gives the empty array. A window that
+    // reads outside xs breaks the precondition, as in At: debug asserts; release returns the part inside xs.
     template <class T>
-    inline Array<T> Slice(Array<T> xs, int32_t start, int32_t count)
+    inline Array<T> Slice(Array<T> xs, int32_t from, int32_t exclusiveTo)
     {
-        if (start < 0) start = 0;
-        if (start > xs.count) start = xs.count;
-        if (count < 0) count = 0;
-        if (count > xs.count - start) count = xs.count - start;
-        return Array<T>{ xs.data + start, count };
+        if (exclusiveTo <= from) return make_array_empty<T>();
+        PLATO_ASSERT(from >= 0 && exclusiveTo <= xs.count);
+        if (from < 0) from = 0;
+        if (exclusiveTo > xs.count) exclusiveTo = xs.count;
+        return exclusiveTo <= from ? make_array_empty<T>() : Array<T>{ xs.data + from, exclusiveTo - from };
     }
     template <class T> inline Array<T> Take(Array<T> xs, int32_t n) { return Slice(xs, 0, n); }
     template <class T> inline Array<T> Skip(Array<T> xs, int32_t n) { return Slice(xs, n, xs.count); }
