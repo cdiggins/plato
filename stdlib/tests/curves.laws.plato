@@ -225,4 +225,57 @@ library CurveLaws
         return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
             && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
     }
+
+    //==
+    // Planar shapes.
+
+    Premise_Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+        => start.CurveOrdinary && sweep.CurveOrdinary && along.CurveOrdinary;
+
+    Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+    {
+        if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+        var centre = Point2D(3.0, -2.0);
+        var from = start.Turns;
+        var sector = CircularSector(Circle(centre, 2.0),
+            AngleInterval(from, from + (sweep.Abs % 1.0 * 0.9).Turns));
+        var reach = 2.0 * (along.Abs % 1.0) * 0.99;
+        return sector.Contains(centre)
+            && sector.Contains(centre + Vector2D(sector.Sweep.Start.Cos, sector.Sweep.Start.Sin) * reach);
+    }
+
+    // A triangle with collinear corners is the segment they cover, not its line.
+    Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+    {
+        var s = k.CurveSide;
+        var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+        return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+            && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+            && !flat.Contains(Point2D(s, 2.0 * s))
+            && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+    }
+
+    // The circumcentre of a right triangle is the middle of its hypotenuse,
+    // wherever the triangle is.
+    Law_CircumcentreSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+    {
+        var side = k.CurveSide;
+        var corner = m.CurveShift;
+        var at = Point2D(corner + 0.3, corner + 0.7);
+        var centre = Triangle2D(at, at + Vector2D(side, 0.0), at + Vector2D(0.0, side)).Circumcenter;
+        var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+        return (centre.X - (at.X + side * 0.5)).Abs <= slack && (centre.Y - (at.Y + side * 0.5)).Abs <= slack;
+    }
+
+    // A circular segment's centroid lies between its chord and its arc.
+    Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+    {
+        var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+        var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+        var distance = segment.Centroid.Distance((0.0, 0.0));
+        var chord = (turns * 0.5).Turns.Cos;
+        var slack = (1.0).RoundingErrorAt;
+        return distance >= chord - slack && distance <= 1.0 + slack
+            && segment.Area >= 0.0;
+    }
 }

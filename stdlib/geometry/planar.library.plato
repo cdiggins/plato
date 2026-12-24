@@ -321,8 +321,13 @@ library Planar
         var v = s.Circle.Center.Between(point);
         var offset = (v.Y.Atan2(v.X) - s.Sweep.Start).Turns;
         var wrapped = offset - offset.Floor;
+        // The apex has no bearing, and a point on the starting radius may have one
+        // a rounding step below the start, which wraps to almost a full turn.
+        var slack = (1.0).RoundingErrorAt;
         return v.MagnitudeSquared <= s.Circle.Radius.Square
-            && wrapped <= s.Sweep.Extent.Turns;
+            && (v.MagnitudeSquared == 0.0
+                || wrapped <= s.Sweep.Extent.Turns + slack
+                || wrapped >= 1.0 - slack);
     }
 
     //==
@@ -341,9 +346,20 @@ library Planar
         => s.Circle.Center
             + Vector2D(s.Sweep.End.Cos, s.Sweep.End.Sin) * s.Circle.Radius;
 
+    // theta - sin theta. Below a quarter radian the two terms cancel, so their
+    // series is summed instead.
+    ArcMinusSine(theta: Angle): Number
+    {
+        var x = theta.Radians;
+        var x2 = x * x;
+        return x.Abs >= 0.25
+            ? x - theta.Sin
+            : x * x2 / 6.0 * (1.0 - x2 / 20.0 * (1.0 - x2 / 42.0));
+    }
+
     // (1/2) * r^2 * (theta - sin theta): the sector minus the triangle on the chord.
     Area(s: CircularSegment): Number
-        => 0.5 * s.Circle.Radius.Square * (s.Sweep.Extent.Radians - s.Sweep.Extent.Sin);
+        => 0.5 * s.Circle.Radius.Square * s.Sweep.Extent.ArcMinusSine;
 
     // The arc r*theta plus the chord 2*r*sin(theta/2).
     Perimeter(s: CircularSegment): Number
@@ -352,15 +368,15 @@ library Planar
 
     // On the bisector, at 4*r*sin^3(theta/2) / (3*(theta - sin theta)) from the
     // circle's centre. Checks out against the standard semicircle result 4r/(3pi)
-    // at theta = pi. Degenerate (division by zero) as theta approaches 0, where the
-    // segment itself vanishes. https://en.wikipedia.org/wiki/Circular_segment
+    // at theta = pi, and tends to r as theta approaches 0, where the segment itself
+    // vanishes. https://en.wikipedia.org/wiki/Circular_segment
     Centroid(s: CircularSegment): Point2D
     {
         var theta = s.Sweep.Extent;
         var halfSin = (theta * 0.5).Sin;
-        var denominator = 3.0 * (theta.Radians - theta.Sin);
+        var denominator = 3.0 * theta.ArcMinusSine;
         var distance = denominator == 0.0
-            ? 0.0
+            ? s.Circle.Radius
             : 4.0 * s.Circle.Radius * halfSin * halfSin * halfSin / denominator;
         return s.Circle.Center + SweepBisector(s.Sweep) * distance;
     }
@@ -681,10 +697,19 @@ library Planar
 
     // True when `point` lies in the closed triangle: the three edge orientation
     // tests agree in sign (a zero means the point is on that edge's line, so the
-    // boundary is included). Winding-agnostic — it accepts either orientation.
+    // boundary is included). Winding-agnostic — it accepts either orientation. A
+    // triangle with collinear corners contains only the segments between them.
     // https://en.wikipedia.org/wiki/Point_in_polygon
     Contains(t: Triangle2D, point: Point2D): Boolean
     {
+        var size = t.A.Distance(t.B).Max(t.B.Distance(t.C)).Max(t.C.Distance(t.A));
+        if (TwiceSignedArea(t.A, t.B, t.C).IsNegligible(size * size))
+        {
+            var near = (size + t.A.Distance(point)).RoundingErrorAt;
+            return point.Distance(ClosestPointOnSegment(t.A, t.B, point)) <= near
+                || point.Distance(ClosestPointOnSegment(t.B, t.C, point)) <= near
+                || point.Distance(ClosestPointOnSegment(t.C, t.A, point)) <= near;
+        }
         var ab = TwiceSignedArea(t.A, t.B, point);
         var bc = TwiceSignedArea(t.B, t.C, point);
         var ca = TwiceSignedArea(t.C, t.A, point);
@@ -739,15 +764,10 @@ library Planar
         => (b.U * t.A.X + b.V * t.B.X + b.W * t.C.X,
             b.U * t.A.Y + b.V * t.B.Y + b.W * t.C.Y);
 
-    // True when `point` lies in the closed triangle, tested via its barycentric
-    // coordinates: all three weights non-negative. Equivalent to `Contains` but
-    // written in the barycentric vocabulary the lessons teach, which fixes the
-    // membership test to the same "boundary counts as inside" (>= 0) policy.
+    // `Contains`, under the name the barycentric lessons use: a point is inside
+    // exactly when its three weights are non-negative.
     IsInside(t: Triangle2D, point: Point2D): Boolean
-    {
-        var b = t.Barycentric(point);
-        return b.U >= 0.0 && b.V >= 0.0 && b.W >= 0.0;
-    }
+        => t.Contains(point);
 
     // The circumcenter: the point equidistant from all three vertices (the center
     // of the circumscribed circle), the intersection of the perpendicular
@@ -755,15 +775,14 @@ library Planar
     // https://en.wikipedia.org/wiki/Circumscribed_circle#Cartesian_coordinates
     Circumcenter(t: Triangle2D): Point2D
     {
-        var a2 = t.A.X.Square + t.A.Y.Square;
-        var b2 = t.B.X.Square + t.B.Y.Square;
-        var c2 = t.C.X.Square + t.C.Y.Square;
-        var d = 2.0 * (t.A.X * (t.B.Y - t.C.Y)
-            + t.B.X * (t.C.Y - t.A.Y)
-            + t.C.X * (t.A.Y - t.B.Y));
-        var ux = (a2 * (t.B.Y - t.C.Y) + b2 * (t.C.Y - t.A.Y) + c2 * (t.A.Y - t.B.Y)) / d;
-        var uy = (a2 * (t.C.X - t.B.X) + b2 * (t.A.X - t.C.X) + c2 * (t.B.X - t.A.X)) / d;
-        return (ux, uy);
+        // Solved relative to A: squaring absolute coordinates loses a small
+        // triangle far from the origin.
+        var b = t.A.Between(t.B);
+        var c = t.A.Between(t.C);
+        var d = 2.0 * b.Cross(c);
+        return t.A + Vector2D(
+            (c.Y * b.MagnitudeSquared - b.Y * c.MagnitudeSquared) / d,
+            (b.X * c.MagnitudeSquared - c.X * b.MagnitudeSquared) / d);
     }
 
     // The incenter: the point equidistant from all three sides (the center of the
