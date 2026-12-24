@@ -159,6 +159,12 @@ implemented for C# in `src/Plato.Intrinsics/ArrayIntrinsics.cs`:
 | `Reduce(xs, acc, f)` | the only sequential fold | a `for` loop over `xs` |
 | `FlatMap(xs, f)` | the only length-varying producer | appends every element of each `f(x)` to a `List<T>` |
 
+`ParallelMapRange(n, f)` is declared beside them. In value it is `MapRange(n, f)`; what it adds is leave for the host
+to compute the elements on several threads, for an `f` that is a function of its index alone. The C# runtime and the
+interpreter run it as `MapRange`. The C++ CPU prelude (`writers/Plato.CppWriter/prelude/plato_parallel.hpp`) decides
+from the row count and a clock whether to use the threads a host has given it. No pass inlines, fuses or lowers a
+call to it: it has no body, so it reaches the writer as written. `ParallelMap(xs, f)` is its Plato body over an array.
+
 Everything else (`Map`, `Zip`, `MapPairs`, `Take`, `Skip`, `TakeLast`, `Slice`, `SubArray`, `Reverse`,
 `EveryNth`, `Repeat`, `All`, `Any`, ...) is a Plato body in `stdlib/foundation/primitives.library.plato`,
 written over those five. Derived producers implemented with `MapRange` allocate and fill a new array
