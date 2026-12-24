@@ -1,6 +1,6 @@
 # A Plato interpreter for WebGPU
 
-**Proposal for [plato-604](../../tracker/issues/plato-604.md).** Start implementation only
+**Proposal for [plato-627](../../tracker/issues/plato-627.md).** Start implementation only
 when the tracker marks the work ready or in progress. The paths and commands introduced
 below are proposed interfaces. Neither a working shader nor a speedup is assumed.
 

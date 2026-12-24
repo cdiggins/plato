@@ -1,5 +1,5 @@
 ---
-id: plato-605
+id: plato-628
 title: Convert planar STEP solids from ASCII to triangles entirely on CUDA
 type: feature
 status: done
@@ -23,3 +23,5 @@ The [implementation plan](../../experiments/step-cuda/README.md) defines the fir
 - [x] Document shared buffers, ownership, tests and follow-on work.
 - [x] Run the original cube from bytes to shared vertices and triangles on CUDA.
 - [x] Verify winding, closure, volume, changed coordinates and rejected inputs on hardware.
+
+Renumbered on 2026-12-24: this issue was plato-605 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-605.

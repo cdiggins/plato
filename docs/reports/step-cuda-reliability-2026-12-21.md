@@ -57,7 +57,7 @@ The fourth remained active when the probe stopped at 85 s. The cause of that
 growth remains unknown. CUDA passed unit decoding on c211 after excluding an
 unassigned metre definition and then rejected the geometry.
 
-[Remaining work](../../tracker/issues/plato-610.md) includes source-edge
+[Remaining work](../../tracker/issues/plato-633.md) includes source-edge
 correspondence, periodic trims and the c211 refinement problem.
 
 ## Where to look for speed

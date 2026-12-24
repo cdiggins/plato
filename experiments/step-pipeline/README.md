@@ -1,6 +1,6 @@
 # Generating STEP conversion from Plato
 
-[plato-612](../../tracker/issues/plato-612.md) uses one Plato program for a
+[plato-635](../../tracker/issues/plato-635.md) uses one Plato program for a
 serial C++ control and a CUDA device pipeline. The application contains no
 handwritten kernels. [The writer](../../writers/Plato.CppWriter/CppWriter.Segments.cs)
 generates the runtime, host entry point and stage launches. Python supplies

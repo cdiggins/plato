@@ -3,12 +3,12 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
-- 2026-12-21 — [plato-612](issues/plato-612.md) — Generate the remaining STEP entity and tessellation stages from Plato — done (48667036)
-- 2026-12-21 — [plato-611](issues/plato-611.md) — Generate native batch kernels and ordered scans from Plato functions — done (9eb5de3b)
-- 2026-12-21 — [plato-609](issues/plato-609.md) — Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark — done (da978fdc)
-- 2026-12-21 — [plato-608](issues/plato-608.md) — Tessellate trimmed STEP faces, splines and assemblies on CUDA and benchmark the u-blox corpus — done (633240fe)
-- 2026-12-20 — [plato-606](issues/plato-606.md) — Parallelize CUDA STEP scanning, mesh cylinders and spheres and compare with native C++ — done (243f9ee8)
-- 2026-12-20 — [plato-605](issues/plato-605.md) — Convert planar STEP solids from ASCII to triangles entirely on CUDA — done (2e2945f4)
+- 2026-12-21 — [plato-635](issues/plato-635.md) — Generate the remaining STEP entity and tessellation stages from Plato — done (48667036)
+- 2026-12-21 — [plato-634](issues/plato-634.md) — Generate native batch kernels and ordered scans from Plato functions — done (9eb5de3b)
+- 2026-12-21 — [plato-632](issues/plato-632.md) — Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark — done (da978fdc)
+- 2026-12-21 — [plato-631](issues/plato-631.md) — Tessellate trimmed STEP faces, splines and assemblies on CUDA and benchmark the u-blox corpus — done (633240fe)
+- 2026-12-20 — [plato-629](issues/plato-629.md) — Parallelize CUDA STEP scanning, mesh cylinders and spheres and compare with native C++ — done (243f9ee8)
+- 2026-12-20 — [plato-628](issues/plato-628.md) — Convert planar STEP solids from ASCII to triangles entirely on CUDA — done (2e2945f4)
 - 2026-12-20 — [plato-601](issues/plato-601.md) — Compose typed Pulse components, motion behaviors and keyed collections — done (05ce9ab8)
 - 2026-12-20 — [plato-596](issues/plato-596.md) — Compose Pulse layouts, theme tokens and control actions in Plato — done (97219f6a)
 - 2026-12-20 — [plato-076](issues/plato-076.md) — Port Gratify to Plato (feasibility: kernel vs framework) — done (ec375374)

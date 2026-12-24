@@ -34,7 +34,7 @@ one reverse edge for each directed edge, with no duplicates. Six files failed
 these checks on CUDA alone, five on native alone and four on both. Open surfaces
 can legitimately fail the edge check. The remaining 34 also agreed within
 0.1 mm on every coordinate of the bounding box and within 2% of native on
-surface area and signed volume. [Follow-up work](../../tracker/issues/plato-609.md)
+surface area and signed volume. [Follow-up work](../../tracker/issues/plato-632.md)
 covers the failed conversions and mesh checks.
 
 ## Method and replay

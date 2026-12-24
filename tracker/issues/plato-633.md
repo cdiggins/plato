@@ -1,5 +1,5 @@
 ---
-id: plato-610
+id: plato-633
 title: Recover remaining rejected u-blox STEP trims and verify source-to-mesh boundary correspondence
 type: problem
 status: idea
@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-21
 closed:
-links: [plato-609, docs/reports/step-cuda-reliability-2026-12-21.md]
+links: [plato-632, docs/reports/step-cuda-reliability-2026-12-21.md]
 ---
 
 ## Problem
@@ -23,3 +23,5 @@ Some STEP solids fail closed edge checks or still exceed the supported trim doma
 - [ ] Recover the SAM trims without weakening incidence checks. Reduce remaining periodic trims, disconnected edge uses and spline failures from the recorded comparison.
 - [ ] Measure refinement growth on the c211 native face and determine what drives the fourth pass.
 - [ ] Rerun the full corpus and compare coverage and geometric agreement against the archived reliability run.
+
+Renumbered on 2026-12-24: this issue was plato-610 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-610.

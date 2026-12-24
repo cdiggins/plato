@@ -1,5 +1,5 @@
 ---
-id: plato-609
+id: plato-632
 title: Resolve failed conversions and mesh discrepancies in the u-blox STEP benchmark
 type: problem
 status: done
@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-21
 closed: 2026-12-21
-links: [plato-608, docs/reports/step-cuda-ublox-2026-12-21.md]
+links: [plato-631, docs/reports/step-cuda-ublox-2026-12-21.md]
 ---
 
 ## Problem
@@ -22,3 +22,5 @@ The general CUDA prototype rejects some industrial models and some exports have 
 - [x] Reduce examples covering oversized trims, degenerate loops, unsupported geometry and mixed units. Handle valid cases and document invalid inputs.
 - [x] Isolate missing or duplicate directed edges by engine and distinguish intentional open surfaces from cracks.
 - [x] Determine where the native c211 run stalls and repeat the full comparison with matching settings and per-file outcomes.
+
+Renumbered on 2026-12-24: this issue was plato-609 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-609.

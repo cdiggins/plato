@@ -1,9 +1,9 @@
 # STEP bytes to triangles on CUDA
 
-[plato-605](../../tracker/issues/plato-605.md) starts with an unmodified Part 21 file
+[plato-628](../../tracker/issues/plato-628.md) starts with an unmodified Part 21 file
 containing a single solid bounded by planar convex faces with one straight-edged loop
-each. [plato-606](../../tracker/issues/plato-606.md) adds parallel scanning, capped
-right circular cylinders and full spheres. [plato-608](../../tracker/issues/plato-608.md)
+each. [plato-629](../../tracker/issues/plato-629.md) adds parallel scanning, capped
+right circular cylinders and full spheres. [plato-631](../../tracker/issues/plato-631.md)
 adds the general path for trimmed faces, splines and assemblies. The host supplies bytes and bounded storage. Only CUDA kernels interpret the file,
 resolve references, choose the faces and produce indexed triangles. Read the final result
 only for validation or export. The specialized modes keep file units. General mode uses millimetres.

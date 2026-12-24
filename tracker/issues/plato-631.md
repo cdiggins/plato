@@ -1,5 +1,5 @@
 ---
-id: plato-608
+id: plato-631
 title: Tessellate trimmed STEP faces, splines and assemblies on CUDA and benchmark the u-blox corpus
 type: feature
 status: done
@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-20
 closed: 2026-12-21
-links: [plato-606, experiments/step-cuda/README.md]
+links: [plato-629, experiments/step-cuda/README.md]
 ---
 
 ## Problem
@@ -23,3 +23,5 @@ Measure actual coverage on the complete u-blox corpus, including every failure.
 - [x] Support trimmed faces and B-spline curves and surfaces with GPU tests.
 - [x] Expand placed assemblies and verify transformed geometry on hardware.
 - [x] Attempt all 88 inputs on CUDA and native C++ and record timing, supported scope, quality and failures.
+
+Renumbered on 2026-12-24: this issue was plato-608 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-608.

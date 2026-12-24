@@ -1,5 +1,5 @@
 ---
-id: plato-607
+id: plato-630
 title: Investigate the native STEP sphere radial error above the requested chord tolerance
 type: problem
 status: idea
@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-20
 closed:
-links: [plato-606, experiments/step-cuda/benchmark.py]
+links: [plato-629, experiments/step-cuda/benchmark.py]
 ---
 
 ## Problem
@@ -32,3 +32,5 @@ check uses the nearest point of each inscribed triangle to the sphere center.
 
 - [ ] Confirm the worst triangle against the native mesh and the intended chordal contract.
 - [ ] Explain any semantic difference or capture a focused regression in the B-rep project.
+
+Renumbered on 2026-12-24: this issue was plato-607 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-607.
