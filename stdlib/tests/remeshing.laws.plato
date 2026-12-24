@@ -100,4 +100,33 @@ library RemeshingLaws
             corner.Between(p).Dot(normal).Abs <= slack
             && corner.Distance(p) <= reach + slack);
     }
+
+    //==
+    // Edge counts. Three faces drawn from the ordered triples of four vertices
+    // give inconsistent windings and edges with three faces.
+
+    // The k-th of the 24 ordered triples of distinct vertices among four.
+    MeshFace(k: Integer): Array<Integer>
+    {
+        var r = (k % 24).Abs;
+        var a = r / 6;
+        var b = (a + 1 + r / 2 % 3) % 4;
+        return [a, b, MeshThird(a, b, r % 2)];
+    }
+
+    // The first or second of the two vertices that are neither a nor b.
+    MeshThird(a: Integer, b: Integer, which: Integer): Integer
+        => 4.MapRange(i => i).Filter(i => i != a && i != b)[which];
+
+    Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+    {
+        var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+        var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+        var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+        var triangles = polygons.ToTriangleMesh;
+        var census = triangles.UndirectedEdgeCount;
+        return triangles.TopologyOf.EdgeCount == census
+            && polygons.UndirectedEdgeCount == census
+            && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+    }
 }

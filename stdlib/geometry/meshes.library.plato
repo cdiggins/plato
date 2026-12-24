@@ -197,13 +197,17 @@ library Meshes
     DirectedEdges(faces: Array<QuadFace>): Array<VertexPair>
         => faces.FlatMap(f => f.Edges);
 
+    // The position of the first directed edge with the same unordered endpoints as
+    // the one at `index`, which is `index` itself when there is no earlier one.
+    // Precondition: index in [0, Count).
+    FirstUndirectedOccurrence(edges: Array<VertexPair>, index: Integer): Integer
+        => index.MapRange(d => d).Reduce(index, (first, d) =>
+            first == index && edges[d].SameUndirectedEdge(edges[index]) ? d : first);
+
     // True when no earlier directed edge carries the same unordered endpoints.
     // Precondition: index in [0, Count).
     IsFirstUndirectedOccurrence(edges: Array<VertexPair>, index: Integer): Boolean
-    {
-        var e = edges[index];
-        return index.MapRange(d => edges[d]).All(d => d.SameUndirectedEdge(e).Not);
-    }
+        => edges.FirstUndirectedOccurrence(index) == index;
 
     // The number of deduplicated undirected edges in a directed edge list:
     // one per first occurrence. Quadratic in the edge count — a census for

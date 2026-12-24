@@ -113,10 +113,12 @@ library Remeshing
     // is done once per pass and thrown away, which is what removes the incremental
     // bookkeeping from every algorithm below.
     //
-    // An undirected edge is a twin pair of corners named by the lower of the two
-    // (a boundary corner names its own edge), and its number is the RANK of that
-    // naming corner among all naming corners — the same canonical-corner rule
-    // `meshes-polygon.library.plato` uses for `PolygonMesh3D`.
+    // An undirected edge is every corner running between one pair of vertices,
+    // named by the lowest of them, and its number is the RANK of that naming
+    // corner among all naming corners — the same canonical-corner rule
+    // `meshes-polygon.library.plato` uses for `PolygonMesh3D`, and the same count
+    // as `UndirectedEdgeCount`. An edge whose two faces run it the same way has no
+    // twin, so every pass treats it as a border.
     //
     // Cost: quadratic in the corner count, and it dominates every pass built on it.
 
@@ -136,11 +138,13 @@ library Remeshing
     {
         var twins = self.CornerTwinTable;
         var n = twins.Count;
-        var naming = n.MapRange(c => NamesItsEdge(twins, c));
+        var directed = self.Faces.DirectedEdges;
+        var first = n.MapRange(c => directed.FirstUndirectedOccurrence(c));
+        var naming = n.MapRange(c => first[c] == c);
         var rank = n.MapRange(c =>
             c.MapRange(d => naming[d] ? 1 : 0).Reduce(0, (acc, hit) => acc + hit));
         var cornerEdges = n.MapRange(c =>
-            UndirectedEdgeIndex(naming[c] ? rank[c] : rank[twins[c].Value]));
+            UndirectedEdgeIndex(rank[first[c]]));
         var edgeCorners = n.MapRange(c => c).Reduce(Repeat(0, CornerIndex(0)),
             (acc, c) => naming[c] ? acc.Append(CornerIndex(c)) : acc);
         return (cornerEdges,
@@ -157,8 +161,8 @@ library Remeshing
     EdgeEndpoints(self: TriangleMeshTopology, edge: UndirectedEdgeIndex): VertexPair
         => self.UndirectedEdges[edge.Value];
 
-    // True when an undirected edge borders only one triangle: its naming corner
-    // has no twin.
+    // True when an undirected edge has no second triangle running it the opposite
+    // way from its naming corner: a border, or an edge of inconsistent winding.
     IsBoundaryEdge(self: TriangleMeshTopology, edge: UndirectedEdgeIndex): Boolean
         => self.CornerTwins[self.EdgeCorners[edge.Value].Value].IsNone;
 

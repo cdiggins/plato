@@ -37,10 +37,9 @@ library MeshesPolygon
     FaceCount(self: PolygonMesh3D): Integer
         => self.Faces.RowCount;
 
-    // The number of undirected edges: one per canonical corner. An interior edge
-    // is named by the lower half of its twin pair, a boundary edge by its only
-    // corner, so no edge is double-counted and none is missed. The canonical rule
-    // itself is `IsCanonicalCorner`, below.
+    // The number of undirected edges: one per canonical corner, the first corner
+    // on each pair of vertices, however the faces there are wound and however many
+    // they are. The canonical rule itself is `IsCanonicalCorner`, below.
     UndirectedEdgeCount(self: PolygonMesh3D): Integer
         => self.CornerCount
             .MapRange(c => self.IsCanonicalCorner(CornerIndex(c)) ? 1 : 0)
@@ -275,32 +274,38 @@ library MeshesPolygon
     //==
     // Numbering the undirected edges.
     //
-    // An undirected edge is a twin pair, named by its lower corner. Numbering
+    // An undirected edge is every corner running between one pair of vertices (a
+    // twin pair, on a consistently wound manifold), named by the lowest. Numbering
     // edges by the rank of that corner among all such "canonical" corners gives
     // a dense edge numbering derived entirely from the packing — which is what
     // the ambo operator needs to place one new vertex per edge.
 
-    // True when this corner names its undirected edge: the lower half of a twin
-    // pair, or a boundary corner, which has no twin to share the naming with.
-    // Convention: see CONVENTIONS.md - Typed indices - -1 means none.
-    IsCanonicalCorner(self: PolygonMesh3D, corner: CornerIndex): Boolean
+    // The two vertices a corner runs between, in the direction it runs them.
+    CornerPair(self: PolygonMesh3D, corner: CornerIndex): VertexPair
+        => (self.CornerVertex(corner), self.CornerDestination(corner));
+
+    // The lowest corner on the same pair of vertices as this one.
+    FirstCornerOfEdge(self: PolygonMesh3D, corner: CornerIndex): CornerIndex
     {
-        var twin = self.TwinCorner(corner);
-        return twin.IsNone.Or(corner.Value < twin.Value);
+        var pair = self.CornerPair(corner);
+        return CornerIndex(corner.Value.MapRange(c => c).Reduce(corner.Value, (first, c) =>
+            first == corner.Value && self.CornerPair(CornerIndex(c)).SameUndirectedEdge(pair)
+                ? c
+                : first));
     }
 
+    // True when this corner names its undirected edge: no lower corner runs
+    // between the same two vertices.
+    IsCanonicalCorner(self: PolygonMesh3D, corner: CornerIndex): Boolean
+        => self.FirstCornerOfEdge(corner).Value == corner.Value;
+
     // The dense index of a corner's undirected edge: how many canonical corners
-    // precede this edge's own canonical corner. Both halves of a twin pair give
-    // the same answer, a boundary corner names its own edge, and the results
-    // cover [0, UndirectedEdgeCount) on open and closed meshes alike.
+    // precede this edge's own canonical corner. Every corner of an edge gives the
+    // same answer, and the results cover [0, UndirectedEdgeCount).
     CornerUndirectedEdge(self: PolygonMesh3D, corner: CornerIndex): UndirectedEdgeIndex
-    {
-        var twin = self.TwinCorner(corner);
-        var canonical = twin.IsNone ? corner.Value : corner.Value.Min(twin.Value);
-        return UndirectedEdgeIndex(canonical
+        => UndirectedEdgeIndex(self.FirstCornerOfEdge(corner).Value
             .MapRange(c => self.IsCanonicalCorner(CornerIndex(c)) ? 1 : 0)
             .Reduce(0, (acc, hit) => acc + hit));
-    }
 
     //==
     // # The IMeshIncidence rung for PolygonMesh3D
@@ -312,18 +317,13 @@ library MeshesPolygon
     // stored half-edge structure.
     //
     // Unlike the ring walks above, nothing here
-    // requires a closed manifold: every body is a corner scan, and a boundary edge —
-    // whose corner has no twin — is reported as an edge with one incident face.
+    // requires a closed manifold: every body is a corner scan, and an edge is
+    // reported with every face that runs along it, in either direction.
     //
     // Cost: `CornerUndirectedEdge` is already quadratic in corner count, so the
     // scans that call it per corner are cubic. That is the accepted trade for the
     // catalog solids this representation serves (a truncated icosahedron has 180
     // corners); a stored side table is separate work.
-    //
-    // Non-manifold limitation: `TwinCorner` resolves to a single opposite corner, so
-    // an edge shared by three or more faces cannot be represented faithfully and
-    // `FacesOfUndirectedEdge` reports at most two. `IsNonManifoldUndirectedEdge`
-    // (`meshes.library.plato`) therefore never fires for this type.
 
     //==
     // Locating an edge's naming corner.
@@ -396,15 +396,14 @@ library MeshesPolygon
         return a.Value <= b.Value ? (a, b) : (b, a);
     }
 
-    // The faces meeting at an undirected edge: two for an interior edge, one for
-    // a boundary edge. Read from the naming corner and its twin rather than by
-    // scanning, which keeps this quadratic instead of cubic.
+    // The faces meeting at an undirected edge, in ascending corner order: two for
+    // an interior edge of a manifold, one for a boundary edge.
     FacesOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): Array<FaceIndex>
     {
-        var corner = self.CanonicalCornerOfUndirectedEdge(edge);
-        var twin = self.TwinCorner(corner);
-        return twin.IsNone
-            ? [self.CornerFace(corner)]
-            : [self.CornerFace(corner), self.CornerFace(twin)];
+        var pair = self.VerticesOfUndirectedEdge(edge);
+        return self.CornerCount
+            .MapRange(c => CornerIndex(c))
+            .Filter(c => self.CornerPair(c).SameUndirectedEdge(pair))
+            .Map(c => self.CornerFace(c));
     }
 }
