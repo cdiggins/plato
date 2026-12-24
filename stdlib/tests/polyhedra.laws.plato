@@ -19,4 +19,20 @@ library PolyhedraLaws
 
     Law_CatalanDualIsInvolution(k: CatalanSolid): Boolean
         => k.Dual.Dual == k;
+
+    //==
+    // The Archimedean solids made by truncation have edges of one length.
+
+    PolyhedraEdgesAreEqual(mesh: PolygonMesh3D): Boolean
+    {
+        var lengths = mesh.FaceCount.MapRange(f => f).FlatMap(f => mesh.FaceArity(f).MapRange(s =>
+            mesh.Positions[mesh.Faces.Row(f)[s].Value]
+                .Distance(mesh.Positions[mesh.Faces.Row(f)[(s + 1) % mesh.FaceArity(f)].Value])));
+        return lengths.All(x => (x - lengths.First).Abs <= 0.001 * lengths.First);
+    }
+
+    // The truncated dodecahedron is left out: the interpreter recomputes its seed
+    // on every access and takes minutes.
+    Law_TruncatedCubeAndTetrahedronHaveEqualEdges(cube: Boolean): Boolean
+        => PolyhedraEdgesAreEqual(cube ? PolygonMesh3D.TruncatedCube : PolygonMesh3D.TruncatedTetrahedron);
 }

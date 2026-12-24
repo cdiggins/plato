@@ -57,7 +57,7 @@ library Polyhedra
     // 8 triangles + 6 octagons on 24 vertices
     // (https://en.wikipedia.org/wiki/Truncated_cube).
     TruncatedCube(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Cube.Truncate;
+        => PolygonMesh3D.Cube.Truncate(1.0 / (2.0 + 2.0.Sqrt));
 
     // 6 squares + 8 hexagons on 24 vertices
     // (https://en.wikipedia.org/wiki/Truncated_octahedron).
@@ -67,7 +67,7 @@ library Polyhedra
     // 20 triangles + 12 decagons on 60 vertices
     // (https://en.wikipedia.org/wiki/Truncated_dodecahedron).
     TruncatedDodecahedron(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Dodecahedron.Truncate;
+        => PolygonMesh3D.Dodecahedron.Truncate(1.0 / (2.0 + (1.0 + 5.0.Sqrt) * 0.5));
 
     // 12 pentagons + 20 hexagons on 60 vertices: the football
     // (https://en.wikipedia.org/wiki/Truncated_icosahedron).
@@ -325,15 +325,21 @@ library Polyhedra
                     self.VertexCount.MapRange(v => self.AmboFaceOfVertex(VertexIndex(v)))));
 
     //==
-    // Truncate — cut each vertex off a third of the way along its edges, so
-    // every original n-gon becomes a 2n-gon and every vertex becomes a face of
+    // Truncate — cut each vertex off a given fraction of the way along its edges,
+    // so every original n-gon becomes a 2n-gon and every vertex becomes a face of
     // its own degree (https://en.wikipedia.org/wiki/Truncation_(geometry)).
-    // Cube -> truncated cube, icosahedron -> truncated icosahedron.
+    // Cube -> truncated cube, icosahedron -> truncated icosahedron. A third gives
+    // equal edges on triangular faces; a regular n-gon needs
+    // 1 / (2 + 2 cos(pi / n)).
 
-    // One new vertex per corner, a third of the way along that corner's edge.
+    // One new vertex per corner, the fraction of the way along that corner's edge.
     // The corner numbering therefore IS the truncated mesh's vertex numbering.
+    TruncationPoints(self: PolygonMesh3D, fraction: Number): Array<Point3D>
+        => self.CornerCount.MapRange(c => self.CornerLerp(CornerIndex(c), fraction));
+
+    // The same a third of the way along.
     TruncationPoints(self: PolygonMesh3D): Array<Point3D>
-        => self.CornerCount.MapRange(c => self.CornerLerp(CornerIndex(c), 1.0 / 3.0));
+        => self.TruncationPoints(1.0 / 3.0);
 
     // The widened copy of an original face: each of its edges contributes two
     // new vertices — the near one from the corner itself, the far one from that
@@ -351,12 +357,17 @@ library Polyhedra
         => self.ReversedVertexCornerRing(vertex).Map(c => VertexIndex(c.Value));
 
     // One vertex per corner; one face per original face plus one per original vertex.
-    Truncate(self: PolygonMesh3D): PolygonMesh3D
+    // The cut fraction must be above 0 and below a half.
+    Truncate(self: PolygonMesh3D, fraction: Number): PolygonMesh3D
         => PolygonMeshOfFaces(
-                self.TruncationPoints,
+                self.TruncationPoints(fraction),
                 Concatenate(
                     self.FaceCount.MapRange(f => self.TruncateFaceOfFace(f)),
                     self.VertexCount.MapRange(v => self.TruncateFaceOfVertex(VertexIndex(v)))));
+
+    // Truncation a third of the way along each edge.
+    Truncate(self: PolygonMesh3D): PolygonMesh3D
+        => self.Truncate(1.0 / 3.0);
 
     //==
     // # Expand, snub and bevel on polygon meshes
@@ -536,7 +547,7 @@ library Polyhedra
     // Kis — raise a pyramid on every face
     // (https://en.wikipedia.org/wiki/Kleetope). Every face of arity n becomes n
     // triangles meeting at its apex. Tetrahedron -> triakis tetrahedron,
-    // octahedron -> tetrakis hexahedron at the right height. The Conway identity
+    // octahedron -> triakis octahedron at the right height. The Conway identity
     // is k = dtd, but the direct construction below needs no dual and so stays
     // exact on a mesh whose face planes pass near the origin.
     // V' = V + F, E' = E + C, F' = C.
