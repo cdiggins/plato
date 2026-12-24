@@ -82,7 +82,7 @@ public partial class TirCSharpBodyWriter
         // A bare nullary call reads the callee, which caches its own closed body.
         if (call.Args.Count == 0 || !IsClosedConstant(call) || !call.Descendants().Any(d => d is TirCall { Callee.Body: not null }))
             return false;
-        var type = CSharpTypeName(call.Type);
+        var type = HolderType(call);
         if (type == null || type.Contains("Func<") || type.Contains('$') || type.Contains("<>"))
             return false;
 
@@ -96,6 +96,16 @@ public partial class TirCSharpBodyWriter
         _tw.Writer.CachedConstantSites++;
         Write($"{holder}.Value");
         return true;
+    }
+
+    // A tuple is held as a C# value tuple: the site then converts to the record the context asks for, just as
+    // the tuple written in place does. TupleN converts to no record.
+    private string HolderType(TirCall call)
+    {
+        if (call.Args.Count < 2 || call.Name?.StartsWith("Tuple") != true)
+            return CSharpTypeName(call.Type);
+        var parts = call.Args.Select(a => a?.Type == null ? null : CSharpTypeName(a.Type)).ToList();
+        return parts.Contains(null) ? null : $"({string.Join(", ", parts)})";
     }
 
     // Structural key of a closed expression: equal keys are the same expression.

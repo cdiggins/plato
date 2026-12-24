@@ -157,6 +157,10 @@ public static class SmallSwitchTests
         }
     }
 
+    [Test]
+    public static void AClosedTupleIsHeldAsAValueTuple()
+        => Assert.That(Emit("loops+cache").Files["SmallSwitchProbe.g.cs"], Does.Match(@"static readonly \(Number, Number\) Value = \("));
+
     // The wrappers' own definitions: LessThanOrEquals is `<=` on the values, Equals is
     // double.Equals, LessThan is `a <= b && !a.Equals(b)`, and the Greater forms swap the operands.
     private static bool Expected(string comparison, double a, double b) => comparison switch

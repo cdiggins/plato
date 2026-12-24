@@ -14,6 +14,9 @@ library SmallSwitchProbe
     Shifted(x: Number): Number => x * (QuarterSquare() + PlainHalf()) + (QuarterSquare() + PlainHalf());
     ShiftedAll(xs: Array<Number>): Array<Number> => xs.Map(x => x + (QuarterSquare() + PlainHalf()));
 
+    // A closed tuple is held so that it still converts to the record the function returns.
+    ClosedPair(x: Number): NumberInterval => x > 0.0 ? NumberInterval(x, x) : (QuarterSquare(), PlainHalf());
+
     // --primitive-compare: each comparison on Number and on Integer, and one across a conversion.
     NumberLess(a: Number, b: Number): Boolean => a < b;
     NumberLessOrEqual(a: Number, b: Number): Boolean => a <= b;
