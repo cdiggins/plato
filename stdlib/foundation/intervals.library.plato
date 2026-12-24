@@ -93,27 +93,32 @@ library Intervals
 
     // True when `other` lies entirely within this box (both its corners inside).
     Contains(self: Bounds2D, other: Bounds2D): Boolean
-        => self.Contains(other.Min) && self.Contains(other.Max);
+        => other.IsEmpty || self.Contains(other.Min) && self.Contains(other.Max);
 
     // True when the two boxes share any point (closed overlap on every axis).
     Overlaps(self: Bounds2D, other: Bounds2D): Boolean
-        => self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
+        => !self.IsEmpty && !other.IsEmpty
+        && self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
         && self.Min.Y <= other.Max.Y && other.Min.Y <= self.Max.Y;
 
     // The smallest box containing both operands (component-wise Min of mins, Max of
     // maxs). Union with Empty() returns the other operand unchanged.
     Union(self: Bounds2D, other: Bounds2D): Bounds2D
-        => (Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
+        => self.IsEmpty ? other
+        : other.IsEmpty ? self
+        : (Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
             Point2D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y)));
 
     // The box grown to also contain `p` (the grow-from-Empty accumulation step).
     Union(self: Bounds2D, p: Point2D): Bounds2D
-        => (Point2D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y)),
+        => self.IsEmpty ? (p, p)
+        : (Point2D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y)),
             Point2D(self.Max.X.Max(p.X), self.Max.Y.Max(p.Y)));
 
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds2D, amount: Number): Bounds2D
-        => (Point2D(self.Min.X - amount, self.Min.Y - amount),
+        => self.IsEmpty ? self
+        : (Point2D(self.Min.X - amount, self.Min.Y - amount),
             Point2D(self.Max.X + amount, self.Max.Y + amount));
 
     // The canonical empty box in 3D: Min at +infinity, Max at -infinity.
@@ -133,27 +138,32 @@ library Intervals
 
     // True when `other` lies entirely within this box (both its corners inside).
     Contains(self: Bounds3D, other: Bounds3D): Boolean
-        => self.Contains(other.Min) && self.Contains(other.Max);
+        => other.IsEmpty || self.Contains(other.Min) && self.Contains(other.Max);
 
     // True when the two boxes share any point (closed overlap on every axis).
     Overlaps(self: Bounds3D, other: Bounds3D): Boolean
-        => self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
+        => !self.IsEmpty && !other.IsEmpty
+        && self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
         && self.Min.Y <= other.Max.Y && other.Min.Y <= self.Max.Y
         && self.Min.Z <= other.Max.Z && other.Min.Z <= self.Max.Z;
 
     // The smallest box containing both operands. Union with Empty() is the identity.
     Union(self: Bounds3D, other: Bounds3D): Bounds3D
-        => (Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
+        => self.IsEmpty ? other
+        : other.IsEmpty ? self
+        : (Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
             Point3D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y), self.Max.Z.Max(other.Max.Z)));
 
     // The box grown to also contain `p` (the grow-from-Empty accumulation step).
     Union(self: Bounds3D, p: Point3D): Bounds3D
-        => (Point3D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y), self.Min.Z.Min(p.Z)),
+        => self.IsEmpty ? (p, p)
+        : (Point3D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y), self.Min.Z.Min(p.Z)),
             Point3D(self.Max.X.Max(p.X), self.Max.Y.Max(p.Y), self.Max.Z.Max(p.Z)));
 
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds3D, amount: Number): Bounds3D
-        => (Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
+        => self.IsEmpty ? self
+        : (Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
             Point3D(self.Max.X + amount, self.Max.Y + amount, self.Max.Z + amount));
 
     // Corner enumeration is left out: it needs an 8- (or 4-) element array
@@ -209,6 +219,15 @@ library Intervals
     IsReversed(self: IInterval<$T>): Boolean
         => self.IsForward.Not;
 
+    // True when the interval holds no values: it is stored reversed. Union, Overlaps,
+    // ContainsInterval and Grow treat every such interval as the empty one.
+    IsEmpty(self: IInterval<$T>): Boolean
+        => self.IsReversed;
+
+    // An arc is never empty: an End below Start crosses the seam.
+    IsEmpty(self: AngleInterval): Boolean
+        => false;
+
     // The point a fraction `t` of the way from Start to End. t is unclamped:
     // 0 yields Start, 1 yields End, values outside [0,1] extrapolate
     // (https://en.wikipedia.org/wiki/Linear_interpolation).
@@ -227,13 +246,14 @@ library Intervals
     // True when `other` lies entirely within this closed interval (endpoints
     // inclusive). Forward orientation on both.
     ContainsInterval(self: IInterval<$T>, other: IInterval<$T>): Boolean
-        => self.Contains(other.Start) && self.Contains(other.End);
+        => other.IsEmpty || (self.Contains(other.Start) && self.Contains(other.End));
 
     // True when the two closed intervals share any point, endpoints inclusive
     // (touching at a single endpoint counts). Closed-form; assumes forward
     // orientation on both.
     Overlaps(self: IInterval<$T>, other: IInterval<$T>): Boolean
-        => self.Start <= other.End && other.Start <= self.End;
+        => !self.IsEmpty && !other.IsEmpty
+        && self.Start <= other.End && other.Start <= self.End;
 
     // Restrict `value` to the closed interval [Start, End]. Assumes forward
     // orientation. Uses P1's Clamp(IOrderable, lower, upper).
@@ -243,7 +263,12 @@ library Intervals
     // The smallest interval containing both operands (the convex hull of the two).
     // Forward orientation: start at the lesser start, end at the greater end.
     Union(self: IInterval<$T>, other: IInterval<$T>): Self
-        => (self.Start.Lesser(other.Start), self.End.Greater(other.End));
+        => (self.IsEmpty ? other.Start
+            : other.IsEmpty ? self.Start
+            : self.Start.Lesser(other.Start),
+            self.IsEmpty ? other.End
+            : other.IsEmpty ? self.End
+            : self.End.Greater(other.End));
 
     // The overlapping interval common to both. Forward orientation: start at the
     // greater start, end at the lesser end. Empty (Start > End) when they are
@@ -264,8 +289,10 @@ library Intervals
         => (self.Start + delta, self.End + delta);
 
     // The interval grown symmetrically by `amount` at each end (negative shrinks).
+    // An empty interval stays empty.
     Grow(self: IInterval<$T>, amount: $T): Self
-        => (self.Start - amount, self.End + amount);
+        => (self.IsEmpty ? self.Start : self.Start - amount,
+            self.IsEmpty ? self.End : self.End + amount);
 
     // The leading sub-span from Start up to fraction `t`.
     Prefix(self: IInterval<$T>, t: Number): Self
