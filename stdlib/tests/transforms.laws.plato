@@ -115,4 +115,50 @@ library TransformLaws
         var a = AffineTransform3D(Trs(t, axis, turns, scale));
         return a.CanInvert && p.Transform(a).Transform(a.Inverse).Near(p);
     }
+
+    // Angles of a few ten-thousandths of a radian survive.
+    Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
+    {
+        var angle = 0.0002 + size.Abs * 0.0001;
+        var aa = Quaternion.CreateFromAxisAngle(AxisOr(axis), Angle(angle)).AxisAngle;
+        return (aa.Angle.Radians - angle).Abs <= angle * 0.01
+            && (aa.Axis.Vector.Length - 1.0).Abs <= 0.001
+            && aa.Axis.Vector.Dot(AxisOr(axis)) > 0.999;
+    }
+
+    Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
+    {
+        var angle = 0.0002 + size.Abs * 0.0001;
+        var a = Vector3D(1.0, 0.0, 0.0);
+        var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
+        return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
+    }
+
+    Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
+    {
+        var angle = (turns - turns.Floor) * 0.5;
+        var a = Vector2D(2.0, 0.0);
+        var b = Vector2D(angle.Turns.Cos * 3.0, angle.Turns.Sin * 3.0);
+        return (a.AngleBetween(b).Turns - angle.Min(1.0 - angle)).Abs <= 0.001;
+    }
+
+    // A motor scaled by any non-zero factor is the same motion, on points and vectors.
+    Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+    {
+        var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+        var m = pose.Motor3D;
+        var factor = k.Abs * 0.3 + 1.5;
+        var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+        return p.Transform(scaled).Near(p.Transform(pose))
+            && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+    }
+
+    // Normalize also removes the part of Dual along Real.
+    Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+    {
+        var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+        var m = Pose3D(t.ToPoint, q).Motor3D;
+        var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+        return n.Real.Dot(n.Dual).Abs <= 0.001;
+    }
 }
