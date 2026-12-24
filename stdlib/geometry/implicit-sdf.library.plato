@@ -321,24 +321,35 @@ library ImplicitSdf
     SdfGradientStep(_: Number): Number
         => 0.0001;
 
+    // The offset to difference a coordinate by: `step`, or more where the
+    // Numbers beside x are too far apart for that. In 32 bits x + 0.0001 is x
+    // from 2048 up.
+    DifferenceStep(step: Number, x: Number): Number
+        => step.Max(x.RoundingErrorAt * 2.0);
+
+    // The central difference of f at x, over the two arguments actually passed.
+    CentralDifference(f: Function1<Number, Number>, x: Number, step: Number): Number
+    {
+        var h = step.DifferenceStep(x);
+        var lo = x - h;
+        var hi = x + h;
+        return (f(hi) - f(lo)) / (hi - lo);
+    }
+
     // The gradient of a planar SDF by central differences: one forward and one
     // backward evaluation per axis, which cancels the first-order error term.
     // Precondition: step is positive.
     // (https://en.wikipedia.org/wiki/Finite_difference)
     NumericGradientAt(self: ISignedDistanceField2D, point: Point2D, step: Number): Vector2D
-        => Vector2D(
-            self.Eval(Point2D(point.X + step, point.Y)) - self.Eval(Point2D(point.X - step, point.Y)),
-            self.Eval(Point2D(point.X, point.Y + step)) - self.Eval(Point2D(point.X, point.Y - step)))
-           / (2.0 * step);
+        => (CentralDifference(x => self.Eval(Point2D(x, point.Y)), point.X, step),
+            CentralDifference(y => self.Eval(Point2D(point.X, y)), point.Y, step));
 
     // The gradient of a spatial SDF by central differences.
     // Precondition: step is positive.
     NumericGradientAt(self: ISignedDistanceField3D, point: Point3D, step: Number): Vector3D
-        => Vector3D(
-            self.Eval(Point3D(point.X + step, point.Y, point.Z)) - self.Eval(Point3D(point.X - step, point.Y, point.Z)),
-            self.Eval(Point3D(point.X, point.Y + step, point.Z)) - self.Eval(Point3D(point.X, point.Y - step, point.Z)),
-            self.Eval(Point3D(point.X, point.Y, point.Z + step)) - self.Eval(Point3D(point.X, point.Y, point.Z - step)))
-           / (2.0 * step);
+        => (CentralDifference(x => self.Eval(Point3D(x, point.Y, point.Z)), point.X, step),
+            CentralDifference(y => self.Eval(Point3D(point.X, y, point.Z)), point.Y, step),
+            CentralDifference(z => self.Eval(Point3D(point.X, point.Y, z)), point.Z, step));
 
     // The gradient of a stored planar distance function, differenced numerically:
     // a lambda cannot be differentiated symbolically.
@@ -413,12 +424,14 @@ library ImplicitSdf
 
     // The ray parameter where sphere tracing converges, or `MissDistance` when the
     // budget runs out or the march passes `reach`. Recurses one step per advance.
+    // Each step is the unsigned distance, so a ray that starts inside a solid
+    // goes forward to where it leaves it.
     // Precondition: the ray direction is unit length; tolerance and reach are
     // positive; the field is exact or a lower bound — one that is not a bound
     // tunnels.
     MarchFrom(self: ISignedDistanceField3D, ray: Ray3D, t: Number, budget: Integer, tolerance: Number, reach: Number): Number {
         var distance = self.Eval(ray.PointAt(t));
-        var next = t + distance;
+        var next = t + distance.Abs;
         return distance.Abs <= tolerance
             ? t
             : (budget <= 0 || next > reach
@@ -587,20 +600,32 @@ library ImplicitSdf
 
     // The untwisted position for a shape twisted about the Z axis: each slice is
     // rotated back by AnglePerUnit times its height before the source is sampled.
-    // NOT a bound: the untwisting map stretches by sqrt(1 + (AnglePerUnit *
-    // radius)^2), so the sampled distance can EXCEED the true distance to the
-    // twisted shape and a sphere tracer stepping by it tunnels. Dividing by that
-    // factor over the radius reached recovers a lower bound. (IQ: opTwist.)
+    // NOT a bound: the sampled distance can EXCEED the true distance to the
+    // twisted shape, so a sphere tracer stepping by it tunnels. Dividing by
+    // LipschitzFactor over the radius reached recovers a lower bound.
+    // (IQ: opTwist.)
     ApplyToDomain(self: SdfTwistModifier3D, point: Point3D): Point3D
-        => RotatedAboutZ(point, self.AnglePerUnit * point.Z);
+        => RotatedAboutZ(point, -(self.AnglePerUnit * point.Z));
+
+    // The most the untwisting map stretches a length within `radius` of the Z
+    // axis: the largest singular value of a shear by AnglePerUnit * radius.
+    LipschitzFactor(self: SdfTwistModifier3D, radius: Number): Number
+    {
+        var s = (self.AnglePerUnit.Radians * radius).Abs;
+        return (s + (s * s + 4.0).Sqrt) * 0.5;
+    }
 
     // The unbent position for a shape bent about the Y axis: the turn accumulates
     // with distance along X at the given curvature. NOT a bound, for the same
-    // reason as the twist: the unbending map stretches by sqrt(1 + (Curvature *
-    // radius)^2), so the result can EXCEED the true distance and tunnels a sphere
-    // tracer until divided by that factor. (IQ: opCheapBend.)
+    // reason as the twist: the result can EXCEED the true distance and tunnels a
+    // sphere tracer until divided by LipschitzFactor. (IQ: opCheapBend.)
     ApplyToDomain(self: SdfBendModifier3D, point: Point3D): Point3D
-        => RotatedAboutZ(point, (self.Curvature * point.X).Angle);
+        => RotatedAboutZ(point, -(self.Curvature * point.X).Angle);
+
+    // An upper bound on how much the unbending map stretches a length within
+    // `radius` of the origin.
+    LipschitzFactor(self: SdfBendModifier3D, radius: Number): Number
+        => 1.0 + (self.Curvature * radius).Abs;
 
     //==
     // # Distance operators
@@ -734,8 +759,8 @@ library ImplicitSdf
     // its operand weights sum to one. Precondition: blendRadius is positive.
     // (https://iquilezles.org/articles/smin/)
     ExponentialSmoothUnionDistance(a: Number, b: Number, blendRadius: Number): Number
-        => ((a.Negative / blendRadius).Exp + (b.Negative / blendRadius).Exp).NaturalLog
-           * blendRadius.Negative;
+        => a.Min(b)
+           - (1.0 + ((a - b).Abs.Negative / blendRadius).Exp).NaturalLog * blendRadius;
 
     //==
     // Joints between two surfaces.

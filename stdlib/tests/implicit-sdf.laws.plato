@@ -363,4 +363,60 @@ library ImplicitSdfLaws
                 Point3D(halfExtents.X, halfExtents.Y, 0.0),
                 Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
             .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
+
+    //==
+    // Numeric gradients and sphere tracing.
+
+    // The gradient of a unit sphere is the outward radial, also where 32-bit
+    // coordinates are too coarse for a fixed step.
+    Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+    {
+        var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+        var n = direction.NormalizeOr(Vector3D.UnitX);
+        var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+        return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+    }
+
+    // A ray starting inside a solid hits where it leaves, ahead of its origin.
+    Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+    {
+        var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+        var n = direction.NormalizeOr(Vector3D.UnitX);
+        var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+        var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+        return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+            || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+    }
+
+    // The blend adds at most blendRadius * ln 2, at every distance.
+    Law_ExponentialSmoothUnionStaysNearTheUnion(a: Number, b: Number, blendRadius: Number): Boolean
+    {
+        var x = a * 30.0;
+        var y = b * 30.0;
+        var result = ExponentialSmoothUnionDistance(x, y, blendRadius);
+        return blendRadius < 0.05
+            || result <= x.Min(y) + 0.001 && result >= x.Min(y) - blendRadius * 0.694 - 0.001;
+    }
+
+    //==
+    // Deformations of the domain.
+
+    // A twist turns the slice at height z by AnglePerUnit times z, the same way
+    // round as the angle: the source point is sampled at its turned image.
+    Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
+    {
+        var twist = SdfTwistModifier3D((turnsPerUnit * 0.1).Turns);
+        var image = p.RotatedAboutZ((turnsPerUnit * 0.1 * p.Z).Turns);
+        return twist.ApplyToDomain(image).Distance(p) <= 0.001;
+    }
+
+    // No short step grows by more than the Lipschitz factor.
+    Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+    {
+        var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+        var q = p + step * 0.01;
+        var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+        return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+            <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+    }
 }
