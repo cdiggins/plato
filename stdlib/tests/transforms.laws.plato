@@ -34,4 +34,33 @@ library TransformLaws
         var half = 0.5.Sqrt;
         return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
     }
+
+    // Two quaternions rotate alike when they move the three axes alike.
+    SameRotation(a: Quaternion, b: Quaternion): Boolean
+        => Point3D(1.0, 0.0, 0.0).Transform(a).Near(Point3D(1.0, 0.0, 0.0).Transform(b))
+        && Point3D(0.0, 1.0, 0.0).Transform(a).Near(Point3D(0.0, 1.0, 0.0).Transform(b))
+        && Point3D(0.0, 0.0, 1.0).Transform(a).Near(Point3D(0.0, 0.0, 1.0).Transform(b));
+
+    EulerRoundTrips(q: Quaternion): Boolean
+        => SameRotation(EulerAngles(q).Quaternion, q);
+
+    Law_EulerAnglesKeepTheRotation(axis: Vector3D, turns: Number): Boolean
+        => EulerRoundTrips(Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+
+    // At and beside pitch = +-90 degrees, for any yaw and roll.
+    Law_EulerAnglesKeepTheRotationAtThePoles(yaw: Number, roll: Number): Boolean
+        => RoundTripsAtPitch(yaw, 90.0, roll) && RoundTripsAtPitch(yaw, -90.0, roll)
+        && RoundTripsAtPitch(yaw, 89.99, roll) && RoundTripsAtPitch(yaw, -89.99, roll);
+
+    RoundTripsAtPitch(yaw: Number, pitch: Number, roll: Number): Boolean
+        => EulerRoundTrips(Quaternion.CreateFromYawPitchRoll(
+            (yaw * 37.0).Degrees, pitch.Degrees, (roll * 53.0).Degrees));
+
+    // At a pole the yaw is the whole turn about the vertical and roll is 0.
+    Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
+    {
+        var e = EulerAngles(Quaternion.CreateFromYawPitchRoll(120.0.Degrees, 90.0.Degrees, 0.0.Degrees));
+        return (e.Yaw.Degrees - 120.0).Abs <= 0.1 && (e.Pitch.Degrees - 90.0).Abs <= 0.1
+            && e.Roll.Degrees.Abs <= 0.1;
+    }
 }
