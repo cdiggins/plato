@@ -187,4 +187,42 @@ library CurveLaws
         var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
         return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
     }
+
+    //==
+    // Polygon sets and regions with holes.
+
+    Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+        => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+
+    CurveBox(x: Number, side: Number): Polygon2D
+        => Polygon2D([Point2D(x, x), Point2D(x + side, x), Point2D(x + side, x + side), Point2D(x, x + side)]);
+
+    // A 2 x 2 hole inside a 6 x 6 hole of a 10 x 10 square, in either order, is
+    // no region; the same hole beside it is one.
+    Law_HolesMayNotNest(swap: Boolean): Boolean
+    {
+        var outer = CurveBox(1.0, 6.0);
+        var inner = CurveBox(2.0, 2.0);
+        var nested = PolygonWithHoles2D(CurveBox(0.0, 10.0), swap ? [outer, inner] : [inner, outer]);
+        var apart = PolygonWithHoles2D(CurveBox(0.0, 10.0), [inner, CurveBox(6.0, 2.0)]);
+        return !nested.IsValid && apart.IsValid;
+    }
+
+    Law_CollinearRingReducesToNothing(k: Integer): Boolean
+    {
+        var step = k.CurveSide;
+        return Polygon2D([Point2D(0.0, 0.0), Point2D(step, 0.0), Point2D(step * 2.0, 0.0)])
+            .Canonical.Points.Count == 0;
+    }
+
+    Premise_Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
+        => normal.CurveOrdinary && normal.Magnitude >= 0.1;
+
+    Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
+    {
+        if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+        var t = normal.PlaneTangent;
+        return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
+            && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
+    }
 }
