@@ -149,11 +149,11 @@ library Angles
     LerpShortest(a: Angle, b: Angle, t: Number): Angle
         => Angle(a.Radians + (b - a).Normalize.Radians * t);
 
-    // True when a and b denote the same direction modulo a full turn, i.e. their
-    // canonical (normalized) forms coincide. IPeriodic equality that is stable
-    // across the 0 / 2*pi seam, unlike a raw radians comparison.
+    // True when a and b denote the same direction modulo a full turn: their
+    // shortest signed difference is within rounding of 0 at the size of the
+    // angles. Stable across the seams.
     EquivalentAngle(a: Angle, b: Angle): Boolean
-        => a.Normalize.Radians == b.Normalize.Radians;
+        => (b - a).Normalize.Radians.IsNegligible(a.Radians.Abs.Max(b.Radians.Abs).Max(Number.Tau));
 
     //==
     // # The public trigonometric surface on `Angle`

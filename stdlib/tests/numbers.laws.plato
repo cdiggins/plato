@@ -180,4 +180,28 @@ library NumbersLaws
             || ((RegularizedGammaP(1.0, u) - (1.0 - (-u).Exp)).Abs <= Number.UnitRoundoff * 256.0
                 && (RegularizedGammaQ(1.0, u) - (-u).Exp).Abs <= Number.UnitRoundoff * 256.0);
     }
+
+    //==
+    // Angles and collections.
+
+    Law_AWholeTurnIsAnEquivalentAngle(d: Integer): Boolean
+        => d.Abs > 100000
+        || (d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 360.0).Degrees)
+            && !d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 1.0).Degrees));
+
+    // Offsets are the running sum of the row lengths, ending at the value count.
+    Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+    {
+        var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+        return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+            && j.Offsets[ns.Count] == j.Values.Count
+            && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+                .All(ok => ok);
+    }
+
+    Law_LinearSpaceEndsOnItsBounds(a: Number, b: Number): Boolean
+    {
+        var xs = LinearSpace(a, b, 5);
+        return xs[0] == a && xs[4] == b;
+    }
 }

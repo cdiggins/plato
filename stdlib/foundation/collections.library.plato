@@ -356,13 +356,19 @@ library Collections
     // sum of the row lengths (hence Count + 1 entries, last equal to the total),
     // Values is the rows flattened in order.
     // C# oracle: `Ara3D.Geometry.Primitives.PolygonMesh3D`.
-    // The fold runs over integer row LENGTHS rather than over the rows: a lambda
-    // parameter that is itself a collection binds Count ambiguously (Array vs the
-    // unique List builder), which the checker rejects.
+    // The offsets are built as a running sum, one pass over the rows.
     FromRows(rows: Array<Array<$T>>): JaggedArray<$T>
     {
-        var offsets = (rows.Count + 1).MapRange(i => i.MapRange(j => rows[j].Count).Reduce(0, (acc, n) => acc + n));
-        return (offsets, rows.FlatMap(r => r));
+        var offsets = List<Integer>().Add(0);
+        var total = 0;
+        var i = 0;
+        while (i < rows.Count)
+        {
+            total = total + rows[i].Count;
+            offsets = offsets.Add(total);
+            i = i + 1;
+        }
+        return (offsets.Freeze(), rows.FlatMap(r => r));
     }
 
     //==
@@ -409,11 +415,14 @@ library Collections
     LinearSpaceExclusive(count: Integer): Array<Number>
         => count.FractionsExclusive;
 
-    // `count` evenly spaced values from a to b inclusive, for anything that can be
+    // `count` evenly spaced values from a to b inclusive (the last is b itself, which
+    // a Lerp at 1 can miss by a rounding step), for anything that can be
     // interpolated (numbers, points, vectors, colors, transforms).
     // Precondition: count >= 2.
     LinearSpace(a: IInterpolatable, b: IInterpolatable, count: Integer): Array<IInterpolatable>
-        => count.Fractions.Map(t => a.Lerp(b, t));
+        => count.Range.Map(i => i == count - 1
+            ? b
+            : a.Lerp(b, i.ToNumber / (count - 1).ToNumber));
 
     // `count` evenly spaced values from a (inclusive) to b (exclusive); the
     // periodic form. Precondition: count >= 1.
