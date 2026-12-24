@@ -190,19 +190,18 @@ library Lines
 
     // The mutually nearest points of two infinite lines. For PARALLEL lines the
     // connector is anchored at the first line's origin (any common perpendicular has
-    // the same length). Directions are unit, so the 2x2 normal system reduces to
-    // denom = 1 - Dot(d1, d2)^2.
+    // the same length). The lines are parallel when the cross product of their unit
+    // directions cannot be told from zero. Its squared length is the determinant of
+    // the 2x2 normal system.
     ClosestPoints(a: InfiniteLine3D, b: InfiniteLine3D): Line3D
     {
         var d1 = a.Direction.Vector;
         var d2 = b.Direction.Vector;
-        var r = b.Origin.Between(a.Origin);
-        var f = d1.Dot(d2);
-        var c = d1.Dot(r);
-        var e = d2.Dot(r);
-        var denom = 1.0 - f * f;
-        var s = denom == 0.0 ? 0.0 : (f * e - c) / denom;
-        var t = denom == 0.0 ? e : (e - f * c) / denom;
+        var across = d1.Cross(d2);
+        var s = across.Magnitude.IsNegligible(1.0)
+            ? 0.0
+            : a.Origin.Between(b.Origin).Cross(d2).Dot(across) / across.MagnitudeSquared;
+        var t = d2.Dot(b.Origin.Between(a.Origin)) + d1.Dot(d2) * s;
         return (a.Origin + d1 * s, b.Origin + d2 * t);
     }
 

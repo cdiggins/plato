@@ -1,0 +1,55 @@
+// Laws for the lines, splines and named curves of stdlib/geometry.
+library CurveLaws
+{
+    // A number of ordinary size. The runner also draws infinities, not-a-number
+    // and values whose squares overflow, about which these laws say nothing.
+    CurveOrdinary(x: Number): Boolean
+        => x.IsFinite && x.Abs <= 100.0;
+
+    CurveOrdinary(v: Vector3D): Boolean
+        => v.X.CurveOrdinary && v.Y.CurveOrdinary && v.Z.CurveOrdinary;
+
+    CurveOrdinary(p: Point3D): Boolean
+        => p.X.CurveOrdinary && p.Y.CurveOrdinary && p.Z.CurveOrdinary;
+
+    //==
+    // Nearest points of two infinite lines.
+
+    Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+        origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+        => origin.CurveOrdinary && direction.CurveOrdinary && offset.CurveOrdinary && scale.CurveOrdinary
+           && direction.Magnitude >= 0.1 && scale.Abs >= 0.1;
+
+    // Scaling before normalizing leaves the two unit directions equal only up to
+    // rounding, which is the case the parallel test has to recognize.
+    Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+        origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+    {
+        var u = direction.Normalize;
+        var a = InfiniteLine3D(origin, Direction3D(u));
+        var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
+        var nearest = ClosestPoints(a, b);
+        var expected = (offset - u * offset.Dot(u)).Magnitude;
+        var slack = 0.001 * (1.0 + offset.Magnitude);
+        return (nearest.A.Distance(nearest.B) - expected).Abs <= slack
+            && nearest.A.Distance(origin) <= slack;
+    }
+
+    Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(
+        crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
+        => crossing.CurveOrdinary && first.CurveOrdinary && second.CurveOrdinary && back.CurveOrdinary
+           && first.Magnitude >= 0.1 && second.Magnitude >= 0.1
+           && first.Normalize.Cross(second.Normalize).Magnitude >= 0.1;
+
+    Law_NearestPointsOfCrossingLinesAreTheCrossing(
+        crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
+    {
+        var u = first.Normalize;
+        var v = second.Normalize;
+        var nearest = ClosestPoints(
+            InfiniteLine3D(crossing - u * back, Direction3D(u)),
+            InfiniteLine3D(crossing + v * back, Direction3D(v)));
+        var slack = 0.001 * (1.0 + back.Abs);
+        return nearest.A.Distance(crossing) <= slack && nearest.B.Distance(crossing) <= slack;
+    }
+}
