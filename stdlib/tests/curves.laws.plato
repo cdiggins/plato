@@ -138,4 +138,46 @@ library CurveLaws
     Law_LemniscateReachesBothTips(scale: Number): Boolean
         => (Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
         && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs;
+
+    //==
+    // Rings far from the origin. A square with a known area and centre, moved
+    // along the diagonal by `shift` thousands, keeps both, and its winding.
+
+    CurveSquare(corner: Number, side: Number): Array<Point2D>
+        => [Point2D(corner + 0.3, corner + 0.7), Point2D(corner + 0.3 + side, corner + 0.7),
+            Point2D(corner + 0.3 + side, corner + 0.7 + side), Point2D(corner + 0.3, corner + 0.7 + side)];
+
+    CurveSide(k: Integer): Number
+        => ((k % 100).Abs + 1).ToNumber * 0.1;
+
+    CurveShift(k: Integer): Number
+        => (k % 101).ToNumber * 1000.0;
+
+    Law_RingAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+    {
+        var side = k.CurveSide;
+        var corner = m.CurveShift;
+        var area = CurveSquare(corner, side).ShoelaceArea;
+        var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+        return (area - side.Square).Abs <= slack && area > 0.0;
+    }
+
+    Law_RingCentroidSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+    {
+        var side = k.CurveSide;
+        var corner = m.CurveShift;
+        var centre = CurveSquare(corner, side).PolygonAreaCentroid;
+        var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+        return (centre.X - (corner + 0.3 + side * 0.5)).Abs <= slack
+            && (centre.Y - (corner + 0.7 + side * 0.5)).Abs <= slack;
+    }
+
+    Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+    {
+        var side = k.CurveSide;
+        var corner = m.CurveShift;
+        var area = CurveSquare(corner, side).Map(p => Point3D(p.X, p.Y, corner)).VectorArea;
+        var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+        return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
+    }
 }

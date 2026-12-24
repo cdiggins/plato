@@ -445,27 +445,28 @@ library GeometryTraits
     // formula: positive for counter-clockwise winding, negative for clockwise. For
     // a self-intersecting ring this is the winding-weighted area, not the area of
     // the point set; callers wanting a non-negative measure take the absolute
-    // value. https://en.wikipedia.org/wiki/Shoelace_formula
+    // value. The terms are the fan of triangles from the first vertex, so the
+    // products are of coordinates relative to the ring: multiplying absolute ones
+    // loses the area of a small ring far from the origin.
+    // https://en.wikipedia.org/wiki/Shoelace_formula
     ShoelaceArea(points: Array<Point2D>): Number
         => 0.5 * SumOf(points.Count.MapRange(i =>
-            points[i].X * points.AtModulo(i + 1).Y
-            - points.AtModulo(i + 1).X * points[i].Y));
+            TwiceSignedArea(points.First, points[i], points.AtModulo(i + 1))));
 
     // The centroid (center of mass under uniform density) of the region enclosed by
     // a closed ring: Cx = 1/(6A) * sum (x_i + x_i+1) * cross_i, and likewise for Cy,
-    // where cross_i is the shoelace term and A the signed area.
+    // where cross_i is the shoelace term and A the signed area. Coordinates are
+    // taken from the first vertex and added back, as in `ShoelaceArea`.
     // Precondition: non-zero signed area (a degenerate ring has no centroid).
     // https://en.wikipedia.org/wiki/Centroid#Of_a_polygon
     PolygonAreaCentroid(points: Array<Point2D>): Point2D
     {
         var n = points.Count;
-        var cross = n.MapRange(i =>
-            points[i].X * points.AtModulo(i + 1).Y
-            - points.AtModulo(i + 1).X * points[i].Y);
-        var twiceArea = SumOf(cross);
-        var cx = SumOf(n.MapRange(i => (points[i].X + points.AtModulo(i + 1).X) * cross[i]));
-        var cy = SumOf(n.MapRange(i => (points[i].Y + points.AtModulo(i + 1).Y) * cross[i]));
-        return (cx / (3.0 * twiceArea), cy / (3.0 * twiceArea));
+        var first = points.First;
+        var cross = n.MapRange(i => TwiceSignedArea(first, points[i], points.AtModulo(i + 1)));
+        var sum = n.MapRange(i => i).Reduce(Vector2D.Zero, (acc, i) =>
+            acc + (first.Between(points[i]) + first.Between(points.AtModulo(i + 1))) * cross[i]);
+        return first + sum / (3.0 * SumOf(cross));
     }
 
     // True when the horizontal ray from `point` towards +X crosses the edge
