@@ -44,6 +44,10 @@ public class PreludeFragmentsTests
             "        return Array<T>{ p, n };" + NL +
             "    }" + NL + NL +
             "    template <class T> inline int32_t ToCount(Array<T> xs) { return xs.count; }");
+        // plato-brep TKT-1301: Slice took a count after the start; it takes the exclusive end, as Plato defines it.
+        const string sliceStart = "    inline Array<T> Slice(Array<T> xs, int32_t ", take = "    template <class T> inline Array<T> Take(";
+        text = Patch(text, Span(text, sliceStart, take),
+            Span(CppCpuPrelude.FilesFor(o).Single(f => f.Key == "plato_array.hpp").Value, sliceStart, take));
         // String became a view (a pointer and a length) after the split; the old text has std::u16string. Each span the
         // change touched is taken from the fragments as they are now, so the comparison still gates everything else:
         // the type and its operators, UTF-8 decoding into the arena, the arena string functions, and the bodies that
