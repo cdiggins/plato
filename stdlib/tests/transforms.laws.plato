@@ -63,4 +63,30 @@ library TransformLaws
         return (e.Yaw.Degrees - 120.0).Abs <= 0.1 && (e.Pitch.Degrees - 90.0).Abs <= 0.1
             && e.Roll.Degrees.Abs <= 0.1;
     }
+
+    // Scales of one part in 100,000 decompose like any others.
+    Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
+    {
+        var k = exponent % 8;
+        var size = k == 0 ? 1.0 : k == 1 ? 0.01 : k == 2 ? 0.0001 : k == 3 ? 0.00005
+            : k == 4 ? 0.00001 : k == 5 ? 0.000001 : k == 6 ? 100.0 : 100000.0;
+        var d = Matrix4x4.CreateScale((size, size * 2.0, size * 3.0)).Decompose;
+        return d.X3 && SameRotation(d.X1, Quaternion.Identity) && (d.X0.Y / size - 2.0).Abs <= 0.001;
+    }
+
+    // What Decompose accepts, it rebuilds: the image of a point is kept.
+    Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+    {
+        var a = Trs(t, axis, turns, scale);
+        var d = a.Matrix4x4.Decompose;
+        return d.X3 && p.Transform(TrsTransform3D(d.X2, d.X1, d.X0)).Near(p.Transform(a));
+    }
+
+    // Three degrees of shear is not a rotation.
+    Law_ShearDoesNotDecompose(): Boolean
+    {
+        var sheared = Matrix4x4((1.0, 0.0, 0.0, 0.0), (0.05, 1.0, 0.0, 0.0),
+            (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0));
+        return !sheared.Decompose.X3;
+    }
 }
