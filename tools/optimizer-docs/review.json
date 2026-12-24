@@ -1,5 +1,5 @@
 {
-  "note": "The C# writer now holds a cached closed tuple as a C# value tuple, so it still converts to the record its function returns (35225c2f). No component guide made a claim about it; the pipeline reference gained section 7j, which documents --cache-constants, including the holder type.",
+  "note": "d50fe71b dropped the word new from one comment in intrinsics.library.plato. No code changed, and the C# and C++ generated from the library are byte-identical, so every guide stays accurate.",
   "inputs": {
     "src/Plato.CLI/GenerateCommand.cs": "3682034f13d215d807b061ec78a6dac3bdca63534bdcf08241f4341eb9d11d06",
     "src/Plato.CLI/GenerationArguments.cs": "92e3d929e6340c0b7752cce1bebd246b4335dea2f64ff75fcb953b9a4877f13a",
@@ -66,7 +66,7 @@
     "src/Plato.Optimizer/TirSumRefinement.cs": "cb48f54a24376cf16a3a9db3639e6cfc9243b173878255575a0c40335e8dc97b",
     "src/Plato.Optimizer/TirTempRef.cs": "f6be4000e82067fc3b17d2ee56b0b6a4d0a61c95da05a67aa68461ec8fc62afe",
     "src/Plato.Optimizer/TirUpdateFlow.cs": "0bd37b0d943c295ced8b04e45331e92b5acd31147b72606008b03f0a126ac636",
-    "stdlib/foundation/intrinsics.library.plato": "0518337cc5133f132a81a0d0136da08d0e264d82fbad943cb4607cb66ac0e8bc",
+    "stdlib/foundation/intrinsics.library.plato": "f844bc993af353ddf364ca5ee41a374fe28e0e99a25cb588148d4e73b3e31bbc",
     "stdlib/foundation/primitives.library.plato": "d672609d68e7426dff4666f1b34d7cb1c7457e2d46eb236a9f95290bc26c795f",
     "tests/Plato.Interpreter.Tests/FunctionFieldCallTests.cs": "1b96936fc36c53046cf3bd4f4c2270ed2b2b595273afedb6ba210a420b06b53c",
     "tests/Plato.Interpreter.Tests/FunctionFieldCollisionControls.cs": "30ab7cda35ad9073b45c4fc152794d3f716a5746c19948c5414317f7a0816326",
@@ -159,6 +159,6 @@
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.PrimitiveCompare.cs": "6751e6bc927b10f913a1639a60341e114888e1b85f16a5444853bc8f4d507efb",
     "writers/Plato.CSharpWriter/TirCSharpBodyWriter.Scalars.cs": "cabc465e5913b86c527d2416a80d63e95d9373a00f6b6ab7dbb0f2dda6c84f47"
   },
-  "evidence_hash": "7179e36d47949fa1bde30884324570896b5d3901b3dad8897dfe5fe09b8d3c05",
+  "evidence_hash": "8fa415f912473695cebdd64244721476f3223e3f618c9cbfaff0eb6bfe2aacee",
   "generator_hash": "3416b4da30a0ddc3f9aaf4c28a2690aedccae36a2479285b9d0a47c681eac16d"
 }
