@@ -340,38 +340,53 @@ library Intervals
     //==
     // AngleInterval — a directed angular range / arc sweep (items 11, 14).
     // Convention: endpoints are INCLUSIVE and the sweep is the CCW (increasing-angle)
-    // arc from Start to End, which MAY cross the +/-pi seam — an arc from 170 deg to
-    // -170 deg is the short 20 deg sweep across the seam, not the long way round. The
-    // wrap-aware helpers below reduce every offset into [0, one turn) via Angle.Wrap
-    // (angles.library.plato) before comparing, so they are stable across the seam,
-    // unlike the generic linear IInterval.Contains/Extent (which read Start<=End
-    // literally and are only correct for non-wrapping ranges). Union/Intersection are
-    // deliberately NOT specialized for angular ranges: the union of two circular arcs
-    // is not always an arc, so no sound closed form exists on this type; consumers
-    // that need a set operation must work in the reduced [0, tau) parameter space.
+    // arc from Start to End, which MAY cross the +/-pi seam: an arc from 170 deg to
+    // -170 deg is the 20 deg sweep across the seam. So an End that lies less than one
+    // turn below Start is read one turn higher. Any other difference is taken as
+    // stored: it may be a full turn, several turns (a helix), or a turn or more
+    // backwards (a clockwise winding). Union/Intersection/Clamp are NOT specialized
+    // for arcs (the union of two arcs need not be an arc), so the inherited ones
+    // read Start <= End literally.
 
-    // The CCW angular width of the arc, reduced to [0, one turn). Unlike the generic
-    // Extent (raw End - Start, which can be negative or exceed a turn), Span is the
-    // seam-stable sweep magnitude: a full-turn arc (Start == End) reads as 0.
+    // End raised by one turn when the arc crosses the seam, otherwise End.
+    UnwrappedEnd(self: AngleInterval): Angle
+    {
+        var d = self.End - self.Start;
+        return d < 0.0.Turns && d > (-1.0).Turns ? self.End + 1.0.Turns : self.End;
+    }
+
+    // The signed sweep a parameter runs through from t = 0 to t = 1.
+    Extent(self: AngleInterval): Angle
+        => self.UnwrappedEnd - self.Start;
+
+    // The angle a fraction `t` of the way along the sweep; t is unclamped.
+    Lerp(self: AngleInterval, t: Number): Angle
+        => self.Start.Lerp(self.UnwrappedEnd, t);
+
+    // The angular width of the set of directions the arc covers, in [0, one turn].
+    // Zero when Start == End; one turn when the stored difference is a turn or more.
     Span(self: AngleInterval): Angle
-        => (self.End - self.Start).Wrap(1.0.Turns);
+    {
+        var e = self.Extent;
+        return e < 0.0.Turns || e > 1.0.Turns ? 1.0.Turns : e;
+    }
 
-    // True when `a` lies on the CCW arc from Start to End, endpoints inclusive and
-    // seam-crossing handled: `a`'s CCW offset from Start (reduced to [0, one turn))
-    // must not exceed the arc's Span. Correct across the +/-pi seam, where the linear
-    // IInterval.Contains is not.
+    // True when the direction `a` lies on the arc, endpoints inclusive: its CCW offset
+    // from Start, reduced to [0, one turn), does not exceed the Span.
     Contains(self: AngleInterval, a: Angle): Boolean
-        => (a - self.Start).Wrap(1.0.Turns) <= (self.End - self.Start).Wrap(1.0.Turns);
+        => (a - self.Start).Wrap(1.0.Turns) <= self.Span;
 
-    // The angle half way ALONG the arc: Start advanced by half the Span. This is the
-    // seam-aware partner of Contains above, and it is deliberately not the generic
-    // IInterval.Center (Lerp(0.5), the arithmetic mean of the stored endpoints).
-    // The two agree exactly whenever the raw End - Start lies in [0, one turn), which
-    // is the regime every arc consumer works in; they diverge only once the stored
-    // extent wraps, and there the arithmetic mean is not on the arc at all. For
-    // Start = -6.988 rad, End = 2 rad the sweep is Span = 2.705 rad, whose midpoint
-    // is -5.636 rad, while the arithmetic mean -2.494 rad sits 4.494 rad along a
-    // 2.705 rad arc -- outside the very arc that Span and Contains measure.
+    // True when every direction of `other` lies on this arc.
+    ContainsInterval(self: AngleInterval, other: AngleInterval): Boolean
+        => self.Span >= 1.0.Turns
+        || (other.Start - self.Start).Wrap(1.0.Turns) + other.Span <= self.Span;
+
+    // True when the two arcs share a direction: one then holds the other's start.
+    Overlaps(self: AngleInterval, other: AngleInterval): Boolean
+        => self.Contains(other.Start) || other.Contains(self.Start);
+
+    // The angle half way along the covered directions; unlike the mean of the stored
+    // endpoints it lies on the arc.
     Center(self: AngleInterval): Angle
         => self.Start + self.Span * 0.5;
 

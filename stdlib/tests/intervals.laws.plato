@@ -1,0 +1,54 @@
+// Laws for foundation/intervals: arcs across the +/-pi seam, and empty regions.
+// Each holds at both widths of Number.
+library IntervalLaws
+{
+    NearPoint(a: Point2D, b: Point2D): Boolean
+        => a.Distance(b) <= 0.001;
+
+    Fraction(x: Number): Number
+        => x - x.Floor;
+
+    // An arc with a start in (-pi, pi] and a width in [0, one turn), the end stored in
+    // (-pi, pi] as Normalize returns it, so about half of them cross the seam.
+    SeamArc(start: Number, width: Number): AngleInterval
+    {
+        var a = start.Turns.Normalize;
+        return (a, (a + width.Turns).Normalize);
+    }
+
+    Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
+    {
+        var w = Fraction(width * 0.37);
+        var u = Fraction(t * 0.29);
+        var arc = CircularArc2D((0.0, 0.0), 1.0, SeamArc(start, w));
+        var expected = start.Turns.Normalize + (w * u).Turns;
+        return w < 0.01 || w > 0.99
+            || (arc.Eval(u).NearPoint((expected.Cos, expected.Sin))
+                && arc.Angles.Contains(expected));
+    }
+
+    Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
+    {
+        var w = Fraction(width * 0.37);
+        return w < 0.01 || w > 0.99
+            || (CircularSector(Circle((0.0, 0.0), 1.0), SeamArc(start, w)).Area
+                - Number.Pi * w).Abs <= 0.001;
+    }
+
+    // A sweep of several turns is kept: the parameter runs through all of them.
+    Law_ArcKeepsWholeWindings(t: Number): Boolean
+        => (AngleInterval(0.0.Turns, 3.0.Turns).Lerp(t).Turns - t * 3.0).Abs <= 0.001;
+
+    Law_FullTurnArcContainsEveryDirection(a: Angle): Boolean
+        => AngleInterval(0.0.Turns, 1.0.Turns).Contains(a)
+        && AngleInterval(0.0.Turns, 1.0.Turns).Span.Turns == 1.0;
+
+    Law_SeamArcOverlapsAndContains(): Boolean
+    {
+        var seam = AngleInterval(170.0.Degrees, (-170.0).Degrees);
+        var inner = AngleInterval(175.0.Degrees, 178.0.Degrees);
+        var away = AngleInterval(0.0.Degrees, 10.0.Degrees);
+        return seam.Overlaps(inner) && inner.Overlaps(seam) && seam.ContainsInterval(inner)
+            && !inner.ContainsInterval(seam) && !seam.Overlaps(away);
+    }
+}
