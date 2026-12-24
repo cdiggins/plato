@@ -224,7 +224,11 @@ library Algebra
     // The fractional part of x: x minus its floor, always in [0, 1). For negative
     // x this is the periodic fraction (e.g. FractionalPart(-0.25) = 0.75), matching Floor.
     FractionalPart(x: IReal): IReal
-        => x - x.Floor;
+    {
+        var f = x - x.Floor;
+        // A negative x within rounding of 0 gives f = 1, which is the whole value 0.
+        return f < x.One ? f : x.Zero;
+    }
 
     // x rounded to the nearest whole value, halves rounding up (toward +infinity),
     // via Floor(x + 1/2). Note: deliberately half-up, unlike the host intrinsic

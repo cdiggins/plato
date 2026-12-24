@@ -134,14 +134,14 @@ library Angles
     // this is the canonical representative of a direction.
     Normalize(self: Angle): Angle {
         var tau = Number.Tau;
-        var m = self.Radians - tau * (self.Radians / tau).Floor;
+        var m = self.Radians.WrapInto(tau);
         return Angle(m > Number.Pi ? m - tau : m);
     }
 
     // The angle reduced into the half-open range [0, period) by removing whole
     // multiples of period. Assumes period is a positive (non-zero) span.
     Wrap(self: Angle, period: Angle): Angle
-        => Angle(self.Radians - period.Radians * (self.Radians / period.Radians).Floor);
+        => Angle(self.Radians.WrapInto(period.Radians));
 
     // Interpolates from a to b along the SHORTEST arc: the signed difference is
     // normalized to (-pi, pi] before scaling, so headings blend the short way

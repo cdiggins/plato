@@ -69,7 +69,7 @@
     "src/Plato.Optimizer/TirTempRef.cs": "f6be4000e82067fc3b17d2ee56b0b6a4d0a61c95da05a67aa68461ec8fc62afe",
     "src/Plato.Optimizer/TirUpdateFlow.cs": "0bd37b0d943c295ced8b04e45331e92b5acd31147b72606008b03f0a126ac636",
     "stdlib/foundation/intrinsics.library.plato": "f844bc993af353ddf364ca5ee41a374fe28e0e99a25cb588148d4e73b3e31bbc",
-    "stdlib/foundation/primitives.library.plato": "d672609d68e7426dff4666f1b34d7cb1c7457e2d46eb236a9f95290bc26c795f",
+    "stdlib/foundation/primitives.library.plato": "dd2fe2949ed7e702cbe528873aa876a3748495e625452a6fff3f94917a0c0ced",
     "tests/Plato.Interpreter.Tests/FunctionFieldCallTests.cs": "1b96936fc36c53046cf3bd4f4c2270ed2b2b595273afedb6ba210a420b06b53c",
     "tests/Plato.Interpreter.Tests/FunctionFieldCollisionControls.cs": "30ab7cda35ad9073b45c4fc152794d3f716a5746c19948c5414317f7a0816326",
     "tests/PlatoTests/Emission/InlinedExpressionEmissionTests.cs": "705a58610962bef638da86fe734c977235c2a1f0a297fff4f69e3c6631e55ea6",

@@ -2,14 +2,14 @@
 id: stdlib-575
 title: stdlib Angle.Wrap (and Normalize) can return the period itself: add a guarded Wrap(t: Number, period: Number) and route the Angle form through it
 type: bug
-status: idea
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: stdlib
 sprint: 
 created: 2026-11-28
-closed:
+closed: 2026-12-24
 links: [plato-brep TKT-1269, plato-brep TKT-1262]
 ---
 

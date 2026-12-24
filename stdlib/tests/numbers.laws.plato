@@ -1,0 +1,87 @@
+// Law library for the scalar functions of `foundation/`: hyperbolics, periodic
+// reduction, Gamma and the incomplete forms, Rational, and unit constants.
+//
+// Same conventions as `foundation.laws.plato`: `Law_*` Boolean functions hold for
+// all values of their parameters. A law guards its own domain; a `Premise_*`
+// function repeats the guard so a law whose domain is never drawn is reported.
+library NumbersLaws
+{
+    // True when a and b differ by no more than `ulps` unit roundoffs of the
+    // larger one, at either width of Number.
+    NumbersClose(a: Number, b: Number, ulps: Number): Boolean
+        => (a - b).Abs <= a.Abs.Max(b.Abs) * Number.UnitRoundoff * ulps;
+
+    //==
+    // Hyperbolics.
+
+    // The range is [-1, 1] however large the argument.
+    Law_TanhIsBounded(x: Number): Boolean
+        => x.Tanh.Abs <= 1.0 && (x * 1000.0).Tanh.Abs <= 1.0;
+
+    Law_TanhSaturates(): Boolean
+        => 720.0.Tanh == 1.0 && (-720.0).Tanh == -1.0 && 100.0.Tanh == 1.0;
+
+    Law_TanhIsSinhOverCosh(x: Number): Boolean
+        => x.Tanh.NumbersClose(x.Sinh / x.Cosh, 16.0);
+
+    // Near zero sinh t is t + t^3/6 and tanh t is t - t^3/3 to every digit.
+    Law_SinhAndTanhOfSmallAreTheirSeries(x: Number): Boolean
+    {
+        var t = x * 0.00001;
+        return x.Abs > 10.0 || t.Sinh.NumbersClose(t + t * t * t / 6.0, 8.0)
+            && t.Tanh.NumbersClose(t - t * t * t / 3.0, 8.0);
+    }
+
+    Premise_SinhAndTanhOfSmallAreTheirSeries(x: Number): Boolean
+        => x.Abs <= 10.0;
+
+    Law_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+        => x.Abs > 10.0 || (x.Cosh.Square - x.Sinh.Square - 1.0).Abs <= x.Cosh.Square * Number.UnitRoundoff * 16.0;
+
+    Premise_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+        => x.Abs <= 10.0;
+
+    // Sinh inverts Asinh, including for large negative arguments.
+    Law_SinhInvertsAsinh(x: Number): Boolean
+    {
+        var y = x * 10000000.0;
+        return x.Abs > 10.0 || (y.AsinhRadians.Sinh - y).Abs <= (1.0 + y.Abs) * Number.UnitRoundoff * 256.0;
+    }
+
+    Premise_SinhInvertsAsinh(x: Number): Boolean
+        => x.Abs <= 10.0;
+
+    Law_AsinhIsOdd(x: Number): Boolean
+        => (-x).AsinhRadians == -(x.AsinhRadians);
+
+    // Where x^2 overflows 32 bits, asinh x is ln(2x).
+    Law_AsinhOfHugeIsLogOfTwice(): Boolean
+        => 1000000000000000000000000000000.0.AsinhRadians
+            .NumbersClose(30.0 * Number.Ln10 + Number.Ln2, 16.0);
+
+    //==
+    // Periodic reduction.
+
+    Law_WrapIntoIsHalfOpenAndCongruent(t: Number, period: Number): Boolean
+    {
+        var r = t.WrapInto(period);
+        var turns = (t - r) / period;
+        return period < 0.001 || period > 1000.0 || t.Abs > 1000.0
+            || (r >= 0.0 && r < period && (turns - (turns + 0.5).Floor).Abs <= 0.01);
+    }
+
+    Premise_WrapIntoIsHalfOpenAndCongruent(t: Number, period: Number): Boolean
+        => period >= 0.001 && period <= 1000.0 && t.Abs <= 1000.0;
+
+    // t / period floors to -1 and t + period rounds to the period itself.
+    Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
+        => (-0.000000000000000000001).WrapInto(Number.Tau) == 0.0
+        && Angle(-0.000000000000000000001).Wrap(Angle(Number.Tau)).Radians < Number.Tau
+        && (-0.000000000000000000001).FractionalPart < 1.0;
+
+    Law_FractionalPartIsBelowOne(x: Number): Boolean
+        => x.Abs > 1000000.0 || (x.FractionalPart >= 0.0 && x.FractionalPart < 1.0);
+
+    Premise_FractionalPartIsBelowOne(x: Number): Boolean
+        => x.Abs <= 1000000.0;
+}

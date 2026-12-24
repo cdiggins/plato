@@ -42,8 +42,8 @@ library Primitives
     Inverse(self: Number): Number
         => 1.0 / self;
 
-    // Linear interpolation; t is unclamped, so 0 yields a, 1 yields b, and values
-    // outside [0, 1] extrapolate.
+    // Linear interpolation; t is unclamped, so 0 yields a, 1 yields b to within a
+    // rounding step (not always b itself), and values outside [0, 1] extrapolate.
     Lerp(a: Number, b: Number, t: Number): Number
         => a + (b - a) * t;
 
@@ -453,12 +453,6 @@ library Primitives
     Reciprocal(self: Number): Number
         => 1.0 / self;
 
-    // The real cube root, defined for negative input by odd symmetry —
-    // Pow alone would return NaN there.
-    // (https://en.wikipedia.org/wiki/Cube_root)
-    Cbrt(self: Number): Number
-        => 0.0 <= self ? self.Pow(1.0 / 3.0) : -((-self).Pow(1.0 / 3.0));
-
     //==
     // # Rounding
     //
@@ -473,6 +467,20 @@ library Primitives
         => 0.0 <= self ? self.Floor : self.Ceiling;
 
     //==
+    // # Periodic reduction
+
+    // t reduced by whole periods into [0, period). Rounding can leave
+    // t - period * floor(t / period) just below 0 or equal to the period (a t
+    // just below 0 rounds to a full period), so both are corrected.
+    // Precondition: period > 0.
+    WrapInto(t: Number, period: Number): Number
+    {
+        var r = t - period * (t / period).Floor;
+        var s = r < 0.0 ? r + period : r;
+        return s >= period ? s - period : s;
+    }
+
+    //==
     // # Logarithms
     //
     // (https://en.wikipedia.org/wiki/Logarithm)
@@ -485,7 +493,8 @@ library Primitives
     Log2(self: Number): Number
         => self.NaturalLog / Number.Ln2;
 
-    // The base-ten logarithm.
+    // The base-ten logarithm. This quotient can fall one rounding step below the
+    // integer at an exact power of ten (1000.0.Log10.Floor is 2 in 64 bits).
     Log10(self: Number): Number
         => self.NaturalLog / Number.Ln10;
 
@@ -499,17 +508,28 @@ library Primitives
     Tan(self: Number): Number
         => self.Sin / self.Cos;
 
-    // The hyperbolic sine. (https://en.wikipedia.org/wiki/Hyperbolic_functions)
+    // The hyperbolic sine. Near zero the two exponentials cancel, so the Taylor
+    // series is summed there instead; its first omitted term is below 1e-17.
+    // (https://en.wikipedia.org/wiki/Hyperbolic_functions)
     Sinh(self: Number): Number
-        => (self.Exp - (-self).Exp) / 2.0;
+    {
+        var s = self * self;
+        return self.Abs < 1.0
+            ? self * (1.0 + s / 6.0 * (1.0 + s / 20.0 * (1.0 + s / 42.0 * (1.0 + s / 72.0
+                * (1.0 + s / 110.0 * (1.0 + s / 156.0 * (1.0 + s / 210.0 * (1.0 + s / 272.0))))))))
+            : (self.Exp - (-self).Exp) / 2.0;
+    }
 
     // The hyperbolic cosine.
     Cosh(self: Number): Number
         => (self.Exp + (-self).Exp) / 2.0;
 
-    // The hyperbolic tangent.
+    // The hyperbolic tangent. Away from zero it is 1 - 2 / (exp(2|x|) + 1) with
+    // the sign restored, which reaches 1 where Sinh / Cosh is infinity over infinity.
     Tanh(self: Number): Number
-        => self.Sinh / self.Cosh;
+        => self.Abs < 1.0
+            ? self.Sinh / self.Cosh
+            : (1.0 - 2.0 / ((2.0 * self.Abs).Exp + 1.0)).CopySign(self);
 
     // The arccosine in radians: atan2(sqrt(1 - x^2), x). Precondition: |x| <= 1.
     AcosRadians(self: Number): Number
@@ -527,9 +547,16 @@ library Primitives
     AcoshRadians(self: Number): Number
         => (self + (self * self - 1.0).Sqrt).NaturalLog;
 
-    // The inverse hyperbolic sine, defined for every real x.
+    // The inverse hyperbolic sine, defined for every real x. It is computed on |x|,
+    // because x + sqrt(x^2 + 1) cancels to 0 for large negative x. Where x^2
+    // absorbs the 1 the sum is 2|x|, taken as two logarithms so it cannot overflow.
     AsinhRadians(self: Number): Number
-        => (self + (self * self + 1.0).Sqrt).NaturalLog;
+    {
+        var a = self.Abs;
+        return (a * a * Number.UnitRoundoff > 1.0
+            ? a.NaturalLog + Number.Ln2
+            : (a + (a * a + 1.0).Sqrt).NaturalLog).CopySign(self);
+    }
 
     // The inverse hyperbolic tangent. Precondition: |x| < 1.
     AtanhRadians(self: Number): Number
