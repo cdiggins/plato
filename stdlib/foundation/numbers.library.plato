@@ -2,6 +2,7 @@
 // # Numbers
 //
 // Sections, in order:
+//  - Floating-point resolution
 //  - Extended-number arithmetic
 //  - Dual-number arithmetic (forward-mode automatic differentiation)
 //  - Modified Bessel functions I0 and I1
@@ -12,6 +13,39 @@
 
 library Numbers
 {
+    //==
+    // # Floating-point resolution
+    //
+    // The rule for "small" (CONVENTIONS.md, "When is a value small?"): judge a
+    // computed value against the size of the operands it came from, never
+    // against zero, Number.Epsilon (the smallest positive Number, not a rounding
+    // unit) or a constant in model units. Each function holds at both widths of
+    // Number.
+
+    // The unit roundoff: the largest relative error of one rounded operation,
+    // 2^-53 for a 64-bit Number and 2^-24 for a 32-bit one. MaxValue * Epsilon is
+    // exactly 8u(1 - u); a quarter of it added to 1 rounds to 1 + 2u.
+    UnitRoundoff(_: Number): Number
+        => (1.0 + Number.MaxValue * Number.Epsilon * 0.25 - 1.0) * 0.5;
+
+    // The smallest positive Number of full precision: 2^-1022 in 64 bits,
+    // 2^-126 in 32.
+    MinNormal(_: Number): Number
+        => Number.Epsilon / (Number.UnitRoundoff * 2.0);
+
+    // The largest error to expect in a short computation whose operands and
+    // intermediate results are no larger than `magnitude`: 32 unit roundoffs of
+    // it, and never less than MinNormal. At 1e5 it is 3.6e-10 in 64 bits and
+    // 0.19 in 32.
+    RoundingErrorAt(magnitude: Number): Number
+        => (magnitude.Abs * Number.UnitRoundoff * 32.0).Max(Number.MinNormal);
+
+    // True when x cannot be told from the rounding error of a computation on
+    // operands of the given magnitude. A product of two lengths a and b has the
+    // magnitude a * b. False when either argument is not-a-number.
+    IsNegligible(x: Number, magnitude: Number): Boolean
+        => x.Abs <= magnitude.RoundingErrorAt;
+
     //==
     // # Extended-number arithmetic
     //

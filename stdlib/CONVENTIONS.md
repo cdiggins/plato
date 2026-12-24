@@ -247,6 +247,25 @@ files already imply it.
 *Owners:* `points.types.plato` (UvCoordinate, UvwCoordinate); cited from
 `meshes.types.plato`, `images.types.plato`, `texturing.types.plato`.
 
+## When is a value small?
+
+**Judge a computed value against the size of its operands.** `x.IsNegligible(magnitude)`
+(`numbers.library.plato`) is true when `x` is within the rounding error of a short
+computation on values of that magnitude, at either width of `Number`.
+
+- **A product carries the product of the sizes.** `u.Cross(v)` is negligible beside
+  `u.Length * v.Length`, and an n x n determinant beside the product of its row lengths.
+- **Do not compare a computed value with `0.0`.** A unit vector dotted with itself is often one
+  rounding step away from 1, so `1 - d * d == 0.0` misses parallel directions. Comparing an
+  input that is meant to be exactly zero is fine.
+- **Do not use `Number.Epsilon`.** It is the smallest positive number, not the rounding unit,
+  so `x.Abs >= Number.Epsilon` only means "x is not exactly zero".
+- **Do not use a constant in model units**, such as `1e-9`. It is wrong for a model in
+  kilometres or micrometres, and below the rounding error in 32 bits.
+- **Subtract a nearby origin before multiplying coordinates.** A 0.1 square near 1,000 has
+  area 0 in 32 bits when its raw coordinates are multiplied, and the right area when the first
+  corner is subtracted from the others.
+
 ## Floating-point comparison — one epsilon policy
 
 Numerical near-equality uses a single record, **`ComparisonTolerance`**

@@ -41,9 +41,18 @@ library SurfacesShapesLaws
     SurfaceEq(a: Number, b: Number): Boolean
         => SurfaceEqNear(a, b, a.Abs.Greater(b.Abs));
 
-    // Component-wise near-equality of two samples.
+    // The largest coordinate of a sample, in magnitude.
+    LargestCoordinate(p: Point3D): Number
+        => p.X.Abs.Max(p.Y.Abs).Max(p.Z.Abs);
+
+    // Component-wise near-equality of two samples. The tolerance follows the whole
+    // point: a coordinate that should be 0 carries the rounding error of a full
+    // turn times the radius, which is the size of the other coordinates.
     SurfaceNear(a: Point3D, b: Point3D): Boolean
-        => SurfaceEq(a.X, b.X) && SurfaceEq(a.Y, b.Y) && SurfaceEq(a.Z, b.Z);
+    {
+        var size = a.LargestCoordinate.Max(b.LargestCoordinate);
+        return SurfaceEqNear(a.X, b.X, size) && SurfaceEqNear(a.Y, b.Y, size) && SurfaceEqNear(a.Z, b.Z, size);
+    }
 
     // True when the sample is an actual point: a degenerate instance evaluates to a
     // NaN or an infinity, and no law claims anything about one.

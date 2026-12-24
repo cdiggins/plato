@@ -5,45 +5,43 @@ using Ara3D.Geometry.Interpreter;
 namespace Plato.Interpreter.Tests;
 
 /// <summary>Runs every Law_* of stdlib foundation, geometry, graphics and the law packet
-/// stdlib/tests through the interpreter under cpu64. An Error is an interpreter defect and fails
-/// the test; a Fail is a law the stdlib itself breaks and is listed in the output; obligations
-/// and skips are counted and listed.</summary>
+/// stdlib/tests through the interpreter, at both widths of Number. A law that is false, faults
+/// or never had its premise met fails the test, unless <see cref="KnownFailures"/> names a
+/// ticket for it. Obligations and skips are listed.</summary>
 [TestFixture, Category("Slow")]
 public class StdlibLawsTests
 {
-    /// <summary>Laws that fault in the stdlib itself, not in the interpreter: the generated
-    /// input breaks a documented precondition of a function the law reaches. The C# build
-    /// throws the same way. Each entry names the precondition.</summary>
-    private static readonly Dictionary<string, string> KnownStdlibFaults = new()
-    {
-        ["TriangulationLaws.Law_HoledTriangulationFacesIndexInputPoints"] = "LeftmostOfRange requires a non-empty ring; a generated hole can be empty",
-        ["TriangulationLaws.Law_HoledTriangulationPreservesPositions"] = "LeftmostOfRange requires a non-empty ring; a generated hole can be empty",
-        ["TriangulationLaws.Law_HoledTriangulationFacesHaveDistinctCorners"] = "LeftmostOfRange requires a non-empty ring; a generated hole can be empty",
-    };
+    private static readonly LawStatus[] Failures = { LawStatus.Fail, LawStatus.Error, LawStatus.Vacuous, LawStatus.Differs };
 
-    [Test]
-    public void No_law_errors_under_cpu64()
+    /// <summary>Laws that do not hold today, by "profile law name", each with the ticket that
+    /// will mend it. An entry whose law passes fails the test too, so the list cannot go stale.</summary>
+    private static readonly Dictionary<string, string> KnownFailures = new();
+
+    [TestCase("cpu64")]
+    [TestCase("gpu32")]
+    public void Every_law_holds(string profileName)
     {
-        var interp = new Ara3D.Geometry.Interpreter.Interpreter(TestSupport.FullStdlib, NumberProfile.Cpu64);
+        var profile = profileName == "cpu64" ? NumberProfile.Cpu64 : NumberProfile.Gpu32;
+        var interp = new Ara3D.Geometry.Interpreter.Interpreter(TestSupport.FullStdlib, profile);
         var results = RunOnBigStack(() => new LawRunner(interp).RunAll());
 
-        var byStatus = results.GroupBy(r => r.Status).ToDictionary(g => g.Key, g => g.ToList());
-        foreach (var status in Enum.GetValues<LawStatus>())
-            TestContext.Out.WriteLine($"{status,-10} {byStatus.GetValueOrDefault(status)?.Count ?? 0}");
+        foreach (var group in results.GroupBy(r => r.Status))
+            TestContext.Out.WriteLine($"{group.Key,-10} {group.Count()}");
         TestContext.Out.WriteLine($"{results.Count} laws, {interp.ElaboratedCount} bodies elaborated");
-        TestContext.Out.WriteLine();
+        foreach (var r in results.Where(r => r.Status != LawStatus.Pass))
+            TestContext.Out.WriteLine(r.ToString());
 
-        foreach (var status in new[] { LawStatus.Error, LawStatus.Fail, LawStatus.Obligation, LawStatus.Skipped })
-            foreach (var r in byStatus.GetValueOrDefault(status) ?? new List<LawResult>())
-                TestContext.Out.WriteLine(r.ToString());
-
-        var errors = byStatus.GetValueOrDefault(LawStatus.Error) ?? new List<LawResult>();
-        var interpreterErrors = errors.Where(r => !KnownStdlibFaults.ContainsKey(r.Name)).Select(r => r.ToString()).ToList();
-        foreach (var r in errors.Where(r => KnownStdlibFaults.ContainsKey(r.Name)))
-            TestContext.Out.WriteLine($"known stdlib fault: {r.Name}: {KnownStdlibFaults[r.Name]}");
+        var failing = results.Where(r => Failures.Contains(r.Status)).ToList();
+        var names = failing.Select(r => $"{profileName} {r.Name}").ToHashSet();
+        var unexpected = failing.Where(r => !KnownFailures.ContainsKey($"{profileName} {r.Name}")).Select(r => r.ToString());
+        var mended = KnownFailures.Keys.Where(k => k.StartsWith(profileName + " ") && !names.Contains(k));
 
         Assert.That(results, Is.Not.Empty);
-        Assert.That(interpreterErrors, Is.Empty, "laws that faulted in the interpreter");
+        Assert.Multiple(() =>
+        {
+            Assert.That(unexpected, Is.Empty, "laws that do not hold");
+            Assert.That(mended, Is.Empty, "laws listed in KnownFailures that hold now: remove them");
+        });
     }
 
     /// <summary>Deep Plato recursion needs more stack than the test thread has.</summary>

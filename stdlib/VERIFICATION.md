@@ -72,6 +72,22 @@ regenerates and compiles clean, which `tools\regen-foundation.ps1` runs end to e
 output); the tiers above it generate C# that does not yet compile. Rung 6 is the only rung that
 runs a function body, and it is still being brought up
 ([plato-308](../tracker/issues/plato-308.md) / [plato-323](../tracker/issues/plato-323.md)).
+**The interpreter runs the laws today, without rung 5.**
+`tests/Plato.Interpreter.Tests/StdlibLawsTests.cs` runs every law at both widths of `Number` and fails
+on one that is false, faults or is vacuous. It is in category `Slow`, which `tests/default.runsettings`
+leaves out, so name it:
+
+```bash
+dotnet test tests/Plato.Interpreter.Tests -c Release -- RunConfiguration.TestCaseFilter="FullyQualifiedName~StdlibLawsTests"
+```
+
+For the inner loop, run the laws alone, at each width (about 9 seconds each):
+
+```bash
+dotnet src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --profile=cpu64
+dotnet src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/tests --laws --profile=gpu32
+```
+
 **Until rung 6 is routinely green, every behavioural claim about `stdlib/` — that a formula is
 correct, that a sign is right — is backed by human inspection, not by a test.** That is the single
 most important thing this document has to say.

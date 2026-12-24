@@ -98,12 +98,26 @@ library TextLaws
     Law_ParseNumberRejectsLetters(s: String): Boolean
         => s.Count == 0 || !ParseNumber(s).Ok;
 
-    // Correct rounding: a decimal exactly halfway between two Numbers rounds to even, and the
-    // nearest Number to 0.1 is the one the literal 0.1 denotes.
+    // True when Number has 64 bits. A witness about the exact digits or range of one width
+    // says nothing about the other.
+    NumberHas64Bits(): Boolean
+        => Number.UnitRoundoff < 1e-10;
+
+    // Correct rounding: the nearest Number to 0.1 is the one the literal 0.1 denotes, and a
+    // decimal below every positive Number is zero.
     Law_ParseNumberIsCorrectlyRounded(): Boolean
-        => ParseNumber("0.1").Value == 0.1 && ParseNumber("9007199254740993").Value == 9007199254740992.0
-        && ParseNumber("9007199254740995").Value == 9007199254740996.0 && ParseNumber("1e-400").Value == 0.0
-        && ParseNumber("4.9e-324").Value > 0.0;
+        => ParseNumber("0.1").Value == 0.1 && ParseNumber("1e-400").Value == 0.0;
+
+    // A decimal exactly halfway between two Numbers rounds to even: 2^n + 1 and 2^n + 3, where
+    // 2^n is the first Number whose neighbours are 2 apart. The smallest Number is not zero.
+    Law_ParseNumberRoundsHalfToEven(): Boolean
+        => NumberHas64Bits()
+            ? ParseNumber("9007199254740993").Value == 9007199254740992.0
+                && ParseNumber("9007199254740995").Value == 9007199254740996.0
+                && ParseNumber("4.9e-324").Value > 0.0
+            : ParseNumber("16777217").Value == 16777216.0
+                && ParseNumber("16777219").Value == 16777220.0
+                && ParseNumber("1.4e-45").Value > 0.0;
 
     // Negative zero survives: 1 / ParseNumber("-0") is negative infinity.
     Law_ParseNumberKeepsNegativeZero(): Boolean
@@ -144,8 +158,8 @@ library TextLaws
     // The same round trip for values the generator does not draw: tiny, huge, repeating, and
     // sums that are not exactly their decimal.
     Law_ParseNumberRoundTripsHardNumbers(): Boolean
-        => RoundTrips(0.1 + 0.2) && RoundTrips(1.0 / 3.0) && RoundTrips(5e-324) && RoundTrips(-2.5e-300)
-        && RoundTrips(1.7976931348623157e308) && RoundTrips(123456789.123456789) && RoundTrips(9007199254740993.0)
+        => RoundTrips(0.1 + 0.2) && RoundTrips(1.0 / 3.0) && RoundTrips(Number.Epsilon) && RoundTrips(Number.MinNormal)
+        && RoundTrips(Number.MaxValue) && RoundTrips(123456789.123456789) && RoundTrips(9007199254740993.0)
         && RoundTrips(1e15) && RoundTrips(1e-5) && RoundTrips(4.35) && RoundTrips(-1e22);
 
     RoundTrips(x: Number): Boolean
@@ -153,7 +167,7 @@ library TextLaws
 
     // Two-line witness: the layout of the text, and that the non-finite values are not numbers.
     Law_NumberToShortestStringWitness(): Boolean
-        => NumberToShortestString(0.5) == "0.5" && NumberToShortestString(100.0) == "100" && NumberToShortestString(1e16) == "10000000000000000"
+        => NumberToShortestString(0.5) == "0.5" && NumberToShortestString(100.0) == "100" && (!NumberHas64Bits() || NumberToShortestString(1e16) == "10000000000000000")
         && NumberToShortestString(1e17) == "1E+17" && NumberToShortestString(1e-5) == "1E-05" && NumberToShortestString(-1.5) == "-1.5" && NumberToShortestString(0.1) == "0.1";
 
     Law_NonFiniteNumbersHaveTextThatIsNotANumber(): Boolean

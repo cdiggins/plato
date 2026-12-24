@@ -1,0 +1,27 @@
+// Laws for the floating-point resolution functions of foundation/numbers.library.plato.
+// Each holds at both widths of Number.
+library FloatingPointLaws
+{
+    // UnitRoundoff is the largest power of two that 1 absorbs.
+    Law_UnitRoundoffIsAbsorbedByOne(): Boolean
+        => 1.0 + Number.UnitRoundoff == 1.0 && 1.0 + Number.UnitRoundoff * 2.0 > 1.0;
+
+    // MinNormal has full precision and its half does not.
+    Law_MinNormalIsTheSmallestOfFullPrecision(): Boolean
+    {
+        var step = Number.UnitRoundoff * 2.0;
+        var half = Number.MinNormal * 0.5;
+        return Number.MinNormal * (1.0 + step) > Number.MinNormal && half * (1.0 + step) == half;
+    }
+
+    // A difference of a few rounding steps is negligible beside its operands, and a relative
+    // difference of a thousand unit roundoffs is not.
+    Law_RoundingStepsAreNegligible(x: Number): Boolean
+        => !x.IsFinite || x.Abs < 1.0 || x.Abs > 1000000.0
+        || ((x * (1.0 + Number.UnitRoundoff * 4.0) - x).IsNegligible(x)
+            && !(x * (1.0 + Number.UnitRoundoff * 1000.0) - x).IsNegligible(x));
+
+    // Zero is negligible beside anything, and not-a-number beside nothing.
+    Law_IsNegligibleAtZeroAndNotANumber(): Boolean
+        => (0.0).IsNegligible(0.0) && !(0.0 / 0.0).IsNegligible(1.0) && !(1.0).IsNegligible(0.0 / 0.0);
+}

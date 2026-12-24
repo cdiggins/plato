@@ -140,9 +140,9 @@ Tested on 2026-10-17, commit f256b068 and the three commits after it:
   over `var` locals, block bodies with `while` and `if`, both builders, Integer and Number
   mixing, interface dispatch through a generic body, `_`-receiver statics, `default`,
   recursion, the host-obligation report, and both Number profiles.
-- The forward standard library's law packet (`stdlib/tests`) under cpu64, with the laws
-  that fail traced to laws unguarded against generated inputs rather than to the
-  interpreter (`tests/Plato.Interpreter.Tests/StdlibLawsTests.cs` lists them).
+- The forward standard library's law packet (`stdlib/tests`) under cpu64 and gpu32. Since
+  2026-12-24 `tests/Plato.Interpreter.Tests/StdlibLawsTests.cs` fails on a law that is false,
+  faults or is vacuous, unless its `KnownFailures` list names a ticket for it.
 
 Untested or in progress on 2026-10-17: the differential comparison against the C# backend
 under both profiles (being built in `tests/Plato.Interpreter.Tests/Differential*.cs`); the
