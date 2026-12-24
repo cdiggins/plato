@@ -55,7 +55,7 @@ public class SumRefinementTests
 
     private static string Emit(bool refine) => Emit(refine, null, out _);
 
-    private static string Emit(bool refine, string split, out CppWriter writer)
+    private static string Emit(bool refine, string split, out CppWriter writer, int? budget = null)
     {
         var output = Path.Combine(Path.GetTempPath(), $"plato-refine-sums-{Guid.NewGuid():N}");
         Directory.CreateDirectory(output);
@@ -69,6 +69,7 @@ public class SumRefinementTests
         if (refine)
             switches.Add(TirSumRefinement.Switch);
         var values = split == null ? null : new Dictionary<string, string> { [TirSumRefinement.SplitSwitch] = split };
+        if (budget.HasValue) values[TirSumRefinement.ClonesSwitch] = budget.Value.ToString();
         var options = new CppCpuOptions(false, false, false, false, Roots) { Switches = new SwitchSet(switches.ToArray(), values) };
         writer = compilation.ToCpp(new DirectoryPath(output), CppDialect.Cpu, true, options);
         Assert.That(writer.Skipped.Where(l => Roots.Any(r => l.Contains(r))), Is.Empty, "every root is emitted");
@@ -108,6 +109,18 @@ public class SumRefinementTests
             Assert.That(body, Does.Not.Contain("Measure("), clone.Name + " holds its case's measure in place");
         }
         Assert.That(Body(split, "Helper"), Is.EqualTo(Body(plain, "Helper")), "the original Helper stays for other callers");
+    }
+
+    [TestCase(1)]
+    [TestCase(3)]
+    public void Initial_specializations_have_stable_emission_order(int budget)
+    {
+        var first = Emit(true, "Outer", out var writer, budget);
+        var names = writer.SumClones.Select(c => c.Name).ToArray();
+        Assert.That(names.Length, Is.EqualTo(budget));
+        Assert.That(names, Is.EqualTo(names.OrderBy(n => n, StringComparer.Ordinal)));
+        Assert.That(writer.SumClonesRefused, Is.EqualTo(3 - budget));
+        Assert.That(Emit(true, "Outer", out _, budget), Is.EqualTo(first));
     }
 
     [Test]

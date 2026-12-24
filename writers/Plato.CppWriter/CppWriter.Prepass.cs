@@ -28,6 +28,16 @@ namespace Ara3D.Geometry.CppWriter
                 .ToList();
             CpuPipeline.Context(this);
             var optimized = OrderedParallel.Map(bodies, b => TryOptimize(b.Tir, b.Owner));
+            // Sorting cannot recover which specializations won a saturated budget. Only in that
+            // case replay in source order, before any optimized body or clone is published.
+            if (_cloneBudgetExceeded)
+            {
+                _sumClones.Clear();
+                _sumClonesByKey.Clear();
+                SumClonesRefused = 0;
+                optimized = OrderedParallel.Map(bodies, b => TryOptimize(b.Tir, b.Owner), maxWorkers: 1);
+            }
+            OrderInitialClones();
             for (var i = 0; i < bodies.Count; i++)
             {
                 if (optimized[i].Tir != null)
