@@ -47,6 +47,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-516](issues/compiler-516.md) | CLI parser stack overflow on frozen mesher input | bug | p2 | M | med | compiler | ready |  |
 | [compiler-536](issues/compiler-536.md) | Attribute full optimizer recipe edge allocation regression | problem | p2 | M | med | compiler | ready |  |
 | [compiler-537](issues/compiler-537.md) | Preserve captured fields in nested statement lambda lowering | bug | p2 | M | med | compiler | ready |  |
+| [compiler-637](issues/compiler-637.md) | C++ writer runs out of memory on a second derivative that rebuilds the curve sum it is an arm of | bug | p2 | M | med | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
@@ -64,6 +65,11 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-465](issues/plato-465.md) | Warm server: a renamed or deleted declaration stays alive at a compiled path; plato_check reports a phantom CHK203 | bug | p2 | M | med | plato | ready |  |
 | [plato-466](issues/plato-466.md) | plato_laws: a parse or compile failure answers ok=false with errors that a client reading typeErrors and results never sees (0 laws, 0 type errors) | bug | p2 | S | low | plato | ready |  |
 | [repo-512](issues/repo-512.md) | C# build recorder project mode calls missing run_build | bug | p2 | S | low | repo | ready |  |
+| [stdlib-639](issues/stdlib-639.md) | Give each stdlib algorithm one home: edge table, B-spline evaluation, frame transforms, running sums, bounds | debt | p2 | L | med | stdlib | ready |  |
+| [stdlib-640](issues/stdlib-640.md) | Replace the quadratic stdlib algorithms whose comments say Plato has no loop, builder or sort | debt | p2 | M | med | stdlib | ready |  |
+| [stdlib-641](issues/stdlib-641.md) | Move unused vocabulary out of the shipping stdlib tiers | debt | p2 | M | med | stdlib | ready |  |
+| [stdlib-643](issues/stdlib-643.md) | Say in the type when a stdlib operation refuses or loses something | debt | p2 | M | med | stdlib | ready |  |
+| [stdlib-644](issues/stdlib-644.md) | Write stdlib laws over interfaces, with inputs large enough to reach the code | debt | p2 | M | low | stdlib | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |
@@ -71,6 +77,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-433](issues/plato-433.md) | TpmsSheet3D thickness is not portable between families and silently yields an empty solid | bug | p3 | S | low | plato | ready |  |
 | [plato-467](issues/plato-467.md) | plato_laws does not run the Linter, so a missing interface function (LINT001) passes the warm server and fails the CLI lint | bug | p3 | S | low | plato | ready |  |
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
+| [stdlib-645](issues/stdlib-645.md) | Smaller defects left by the library review of 2026-12-24 | bug | p3 | M | low | stdlib | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
 | [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |
 | [plato-364](issues/plato-364.md) | Navigation index does not model sum types (match arms, case constructors) | bug | 2 | M | low | plato | ready |  |
@@ -116,6 +123,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-531](issues/repo-531.md) | Test fixture discovery mistakes isolated output for source tree | bug | p2 | S | low | repo | idea |  |
 | [repo-532](issues/repo-532.md) | Studio frozen runtime tripwire differs from recorded baseline | problem | p2 | S | med | repo | idea |  |
 | [stdlib-526](issues/stdlib-526.md) | Audit source-documented standard-library algorithm limitations | debt | p2 | L | med | stdlib | idea |  |
+| [stdlib-638](issues/stdlib-638.md) | Composing a pose, affine map or homography with * is not associative with applying it to a point | problem | p2 | M | med | stdlib | idea |  |
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
 | [plato-024](issues/plato-024.md) | Plato.RustWriter — generate working Rust | feature | p3 | L | med | plato | idea |  |
@@ -132,6 +140,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-414](issues/plato-414.md) | SdfBendModifier3D doc says it bends about the Y axis; the code rotates about Z | bug | p3 | S | low | plato | idea |  |
 | [plato-417](issues/plato-417.md) | Ear-clipping pass is O(n^2); a sound ear cache must invalidate on the reflex/convex flip | debt | p3 | M | med | plato | idea |  |
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
+| [stdlib-642](issues/stdlib-642.md) | Replace hand-written stdlib families with one generic each | debt | p3 | L | med | stdlib | idea |  |
+| [stdlib-646](issues/stdlib-646.md) | Split the four largest stdlib files along the cuts the library review gives | debt | p3 | S | low | stdlib | idea |  |
 | [compiler-533](issues/compiler-533.md) | Typed tables, scoped construction, and acyclic folds | idea | ? | ? | ? | compiler | idea |  |
 | [compiler-565](issues/compiler-565.md) | find and facts verbs: machine-readable registry listing (find --list --json), JSON report mode, facts --quiet (plato-brep run.py parses text today) | debt | ? | ? | ? | compiler | idea |  |
 | [compiler-567](issues/compiler-567.md) | tools/propose-merged-types-index.py matches the keyword concept, which the index no longer writes: stale, retire or repair | debt | ? | ? | ? | compiler | idea |  |
