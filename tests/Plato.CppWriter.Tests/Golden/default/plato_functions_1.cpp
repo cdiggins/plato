@@ -4,8 +4,6 @@
 
 namespace plato {
 
-Acceleration MidPoint(Acceleration a, Acceleration b) { return Lerp(a, b, 0.5); }
-
 Acceleration LerpClamped(Acceleration a, Acceleration b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Acceleration SmoothLerp(Acceleration a, Acceleration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }

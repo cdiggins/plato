@@ -844,6 +844,9 @@ namespace Ara3D.Geometry.Compiler.Symbols
 
             CheckSealedBy();
             Phases.Mark("resolve: sealed-by check");
+
+            CheckConstructorDuplicates();
+            Phases.Mark("resolve: constructor-duplicate check");
             return TypeDefs;
         }
 
@@ -954,6 +957,17 @@ namespace Ara3D.Geometry.Compiler.Symbols
                     LogResolutionError(
                         $"Type '{typeDef.Name}' is sealed by '{name}', but no function named '{name}' returns '{typeDef.Name}'",
                         SymbolsToNodes[typeDef]);
+        }
+
+        /// <summary>A function that takes what its type's constructor takes would hide the constructor
+        /// (<see cref="ConstructorDuplicates"/>). Halts compilation like any resolution error.</summary>
+        private void CheckConstructorDuplicates()
+        {
+            foreach (var (function, type) in ConstructorDuplicates.Find(TypeDefs))
+                LogResolutionError(
+                    $"Function '{function.Name}({string.Join(", ", function.Parameters.Select(p => p.Type))})' has the same name and " +
+                    $"argument types as the constructor of type '{type.Name}'; delete it to use the constructor, or give it another name",
+                    SymbolsToNodes[function.OwnerType.Methods.First(m => m.Function == function)]);
         }
 
         public void AddCompilerGeneratedFunction(TypeDef typeDef, FunctionDef f)

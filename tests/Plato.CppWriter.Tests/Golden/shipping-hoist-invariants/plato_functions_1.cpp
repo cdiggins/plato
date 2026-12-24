@@ -4,8 +4,6 @@
 
 namespace plato {
 
-double Tan(Angle self) { return (Sin(self.Radians) / Cos(self.Radians)); }
-
 Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(self.Radians), Cos(self.Radians) }; }
 
 double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
@@ -5003,5 +5001,7 @@ Quaternion Square(Quaternion x) { return Multiply(x, x); }
 Quaternion Cube(Quaternion x) { return Multiply(Multiply(x, x), x); }
 
 Quaternion Pow4(Quaternion x) { return Square(Square(x)); }
+
+Quaternion Pow5(Quaternion x) { return Multiply(Square(Square(x)), x); }
 
 } // namespace plato

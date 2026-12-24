@@ -124,7 +124,7 @@ library Quantities
 
     // Angle <-> a raw amount in radians.
     Amount(x: Angle): Number => x.Radians;
-    FromAmount(_: Angle, x: Number): Angle => new Angle(x);
+    FromAmount(_: Angle, x: Number): Angle => Angle(x);
 
     // SolidAngle <-> a raw amount in steradians.
     Amount(x: SolidAngle): Number => x.Steradians;

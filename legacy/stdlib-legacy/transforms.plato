@@ -383,7 +383,7 @@ library Transforms
         => Matrix4x4.CreateScale(s.Amount.X, s.Amount.Y, s.Amount.Z);           
 
     UniformScaling3D(x: Number): Scaling3D
-        => new Scaling3D(new Vector3(x));
+        => new Scaling3D(new Vector3(x, x, x));
 
     Identity(_: Scaling3D): Scaling3D
         => new Scaling3D(Vector3.One);

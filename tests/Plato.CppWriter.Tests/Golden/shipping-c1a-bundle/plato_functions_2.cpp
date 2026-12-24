@@ -4,8 +4,6 @@
 
 namespace plato {
 
-double Pdf(StudentTDistribution x, double value) { std::abort(); }
-
 double Cdf(StudentTDistribution x, double value) { std::abort(); }
 
 double Mean(BernoulliDistribution x) { std::abort(); }

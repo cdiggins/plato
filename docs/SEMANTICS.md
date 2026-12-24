@@ -101,6 +101,11 @@ hashing, and immutable per-field setters (`c.WithRadius(2.0)` returns a new `Cir
 be generic (`type Tuple2<T0, T1> { X0: T0; X1: T1; }`), and a generic type's parameters may carry
 `where` bounds (§5).
 
+`Circle(c, r)` calls the constructor. Type arguments that have to be written go after the name:
+`List<Number>()`, `Buffer<Number>(3)`. `new T(...)` means the same, and both are checked against the
+fields. A function may share a type's name but not its constructor's argument types, which is a
+resolution error (`Symbols/ConstructorDuplicates.cs`).
+
 The `implements` list names interfaces the type satisfies (§4), and is what makes every
 interface-generic function available on the type. Note the obligation is enforced *softly*: a
 missing member is a linter finding (LINT001) and the generated member throws at runtime — it is

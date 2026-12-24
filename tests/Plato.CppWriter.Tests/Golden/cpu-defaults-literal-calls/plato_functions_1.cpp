@@ -4,8 +4,6 @@
 
 namespace plato {
 
-Inductance Lesser(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? a : b); }
-
 Inductance Greater(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? b : a); }
 
 bool Between(ReadOnlyParameter<Inductance> x, ReadOnlyParameter<Inductance> lower, ReadOnlyParameter<Inductance> upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
@@ -5002,5 +5000,7 @@ double Variance(NormalDistribution x) { std::abort(); }
 double Pdf(NormalDistribution x, double value) { std::abort(); }
 
 double Cdf(NormalDistribution x, double value) { std::abort(); }
+
+double Mean(LogNormalDistribution x) { std::abort(); }
 
 } // namespace plato

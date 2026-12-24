@@ -4,8 +4,6 @@
 
 namespace plato {
 
-Vector2D UnitY(Vector2D _) { return Vector2D{ 0.0, 1.0 }; }
-
 bool IsZero(Vector2D x) { return (x == Zero(x)); }
 
 bool IsOne(Vector2D x) { return (x == One(x)); }

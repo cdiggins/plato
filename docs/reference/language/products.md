@@ -72,6 +72,22 @@ product fields defaulted recursively, and the first sum case with default payloa
 A function default can contain an internal null representation. Host collection
 defaults need their own parity checks. A default is not a checked constructor.
 
+## Constructor calls
+
+`Point2D(1.0, 2.0)` calls the constructor the compiler derives from the fields. When the type arguments
+have to be written, put them after the name: `List<Number>()`, `Buffer<Number>(3)`, `Box<Number>(x)`.
+The name must begin with a capital letter, so that `F(a < b, c > (d))` stays two comparisons.
+`new T(...)` is accepted and means the same. Every form is checked against the fields: a wrong type is
+CHK101, a wrong number of arguments CHK201, and a wrong number of type arguments CHK102.
+
+A function may be named after a type, but it may not take the argument types of that type's constructor.
+With `type Wrapper { Value: Number; }`, declaring `Wrapper(x: Number): Wrapper` is an error that stops
+compilation, because `Wrapper(x)` could then mean either one. `Wrapper(s: String): Wrapper` is legal.
+Type variables count by position: `Box(x: $T)` repeats the constructor of `Box<T> { Value: T; }`, and
+`Box(x: Number)` does not. The rule is in
+[ConstructorDuplicates](../../../src/Plato.Compiler/Symbols/ConstructorDuplicates.cs), and
+[its tests](../../../tests/PlatoTests/Checking/ConstructionCheckerTests.cs) cover both parts.
+
 ## Sealed construction and proof-like values
 
 ```plato

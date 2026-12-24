@@ -1,8 +1,10 @@
 // Translates normalized function bodies into type and overload constraints.
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Ara3D.Geometry.AST;
 using Ara3D.Geometry.Compiler.Symbols;
+using Ara3D.Geometry.Compiler.Types;
 
 namespace Ara3D.Geometry.Compiler.Checking
 {
@@ -76,7 +78,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 case null:
                     break;
                 case Expression e: // expression-bodied function
-                    CheckReturn(e, returnType);
+                    CheckConverts(e, returnType);
                     break;
                 default:
                     CheckStatement(body, returnType);
@@ -84,21 +86,21 @@ namespace Ara3D.Geometry.Compiler.Checking
             }
         }
 
-        /// <summary>Check an expression in RETURN position. Unlike <see cref="Check"/> this emits a
-        /// coercion constraint rather than a hard equality: Plato (like the generated C#) admits an
-        /// implicit conversion at the return boundary — a tuple result for a same-shape struct
+        /// <summary>Check an expression in RETURN position, or as a field of a construction. Unlike
+        /// <see cref="Check"/> this emits a coercion constraint rather than a hard equality: Plato (like the
+        /// generated C#) admits an implicit conversion at that boundary — a tuple result for a same-shape struct
         /// (<c>(a, b)</c> for a <c>Line2D</c>), a cast relation (<c>Vector3</c> for <c>Point3D</c>),
         /// or a value for an interface it implements.</summary>
-        private void CheckReturn(Expression e, TypeExpression returnType)
+        private void CheckConverts(Expression e, TypeExpression expected)
         {
             if (IsDefaultCall(e))
             {
-                System.ExprTypes[e] = returnType;
+                System.ExprTypes[e] = expected;
                 return;
             }
             var t = Synthesize(e);
-            if (t != null && returnType != null)
-                System.Add(new CoercionConstraint(t, returnType, e));
+            if (t != null && expected != null)
+                System.Add(new CoercionConstraint(t, expected, e));
         }
 
         private void CheckStatement(Symbol s, TypeExpression returnType)
@@ -106,7 +108,7 @@ namespace Ara3D.Geometry.Compiler.Checking
             switch (s)
             {
                 case ReturnStatement r when r.Expression is Expression e:
-                    CheckReturn(e, returnType);
+                    CheckConverts(e, returnType);
                     break;
                 case ReturnStatement r:
                     CheckBody(r.Expression, returnType);
@@ -212,7 +214,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 }
 
                 case NewExpression n:
-                    foreach (var a in n.Args) Synthesize(a);
+                    CheckConstruction(n);
                     r = n.Type;
                     break;
 
@@ -290,6 +292,47 @@ namespace Ara3D.Geometry.Compiler.Checking
             foreach (var arm in match.Arms)
                 foreach (var binder in arm.Binders)
                     _localVarTypes[binder] = payload.Apply(binder.Type);
+        }
+
+        /// <summary>Check the arguments of `new T(...)` or `T&lt;A&gt;(...)` against what T is built from. A
+        /// wrong number of them is a call no constructor accepts, reported as any other such call (CHK201).</summary>
+        private void CheckConstruction(NewExpression n)
+        {
+            // `Box<Number, Number>(x)` for a one-parameter Box: say so (CHK102) by matching the declaration.
+            if (n.Type?.Def != null && n.Type.TypeArgs.Count > 0)
+                System.Equate(n.Type, new TypeExpression(n.Type.Def, n.Type.Def.TypeParameters.Select(_ => Vars.Fresh("G")).ToArray()), n);
+
+            var expected = ConstructionTypes(n.Type, n.Args.Count);
+            if (expected != null && expected.Count == n.Args.Count)
+            {
+                for (var i = 0; i < expected.Count; i++)
+                    CheckConverts(n.Args[i], expected[i]);
+                return;
+            }
+
+            var argTypes = n.Args.Select(Synthesize).ToList();
+            if (expected != null)
+                System.Add(new OverloadConstraint(null, n.Type.Name, Vars.Fresh("New"), argTypes,
+                    Array.Empty<FunctionDef>(), n));
+        }
+
+        /// <summary>The types a construction of <paramref name="type"/> takes: its fields, with the written type
+        /// arguments in place of its parameters; for the two builders, which have no fields, a capacity that may be
+        /// left out (List) or a size (Buffer). Null where they are not known: `Self`, a type variable, a sum, a host type.</summary>
+        private IReadOnlyList<TypeExpression> ConstructionTypes(TypeExpression type, int count)
+        {
+            var def = type?.Def;
+            if (def == null || !def.IsConcrete() || def.IsSum)
+                return null;
+            if (def.IsUnique)
+                return def.Name == "List" && count == 0 ? Array.Empty<TypeExpression>() : new[] { Named("Integer") };
+            if (def.Fields.Count == 0)
+                return null;
+
+            var parameters = new TypeSubstitution(def.TypeParameters
+                .Select((p, i) => (p.Name, Type: i < type.TypeArgs.Count ? type.TypeArgs[i] : Vars.Fresh("G")))
+                .ToDictionary(p => p.Name, p => p.Type));
+            return def.Fields.Select(f => parameters.Apply(f.Type)).ToList();
         }
 
         private TypeExpression SynthesizeCall(FunctionCall fc)

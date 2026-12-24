@@ -34,6 +34,7 @@ Statement    = Block | "return", Expression, ";"
              | "if", "(", Expression, ")", Statement, ["else", Statement]
              | "while", "(", Expression, ")", Statement
              | Expression, ";" ;
+Construction = ["new"], TypeExpr, "(", [Expression, {",", Expression}], ")" ;
 ```
 
 The actual parser also recognizes compound type expressions, C#-style array rank suffixes, typed local declaration spellings, do/for/foreach forms, and deliberately unsupported C# constructs. Consult the source for those productions. The safe core above omits them on purpose.

@@ -1593,7 +1593,6 @@ Angle Degrees(double x);
 Angle Gradians(double x);
 Angle ArcMinutes(double x);
 Angle ArcSeconds(double x);
-Angle ToAngle(double x);
 Angle Multiply(double x, Angle a);
 Angle Acos(double self);
 Angle Acosh(double self);

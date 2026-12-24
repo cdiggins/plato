@@ -36,7 +36,7 @@ An immutable `Array<T>` is convenient to consume. It cannot expose arbitrary in-
 
 ```plato
 RangeValues(n: Integer): Array<Integer> {
-    var xs = new List<Integer>();
+    var xs = List<Integer>();
     var i = 0;
     while (i < n) {
         xs = xs.Add(i);
@@ -60,7 +60,7 @@ Observe reads a builder, Mutate returns a builder to rebind, and Consume produce
 | Mutate | `Add`, `AddRange`, `Set` | Rebind the returned builder or chain the next operation |
 | Consume | `Freeze` | Produce immutable array and invalidate the builder |
 
-Rebind a mutating result: `xs = xs.Add(value)`. Do not ignore the builder a mutator returns. Write `Freeze()` with parentheses. Do not store a builder in a product field or inside a generic container, and do not capture a builder in a lambda. For a generic element type, use the declared `EmptyList` convention. `new List<$T>()` is not accepted everywhere.
+Rebind a mutating result: `xs = xs.Add(value)`. Do not ignore the builder a mutator returns. Write `Freeze()` with parentheses. Do not store a builder in a product field or inside a generic container, and do not capture a builder in a lambda. For a generic element type, use the declared `EmptyList` convention. `List<$T>()` is not accepted everywhere.
 
 ```mermaid
 stateDiagram-v2

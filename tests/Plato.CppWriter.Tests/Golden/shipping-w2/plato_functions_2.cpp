@@ -4,8 +4,6 @@
 
 namespace plato {
 
-AffineTransform2D ToAffineTransform2D(Translation2D x) { std::abort(); }
-
 Pose2D ToPose2D(Translation2D x) { std::abort(); }
 
 AffineTransform3D ToAffineTransform3D(Translation3D x) { std::abort(); }

@@ -13,8 +13,8 @@ library Angles
     // Unit constructors and accessors for `Angle` (`quantities.types.plato`), plus the
     // reciprocal trigonometric functions (https://en.wikipedia.org/wiki/Trigonometric_functions).
     //
-    // `Angle` stores radians and the only intrinsic way to build one is the
-    // radians cast `Angle(x: Number)` (`intrinsics.library.plato`). This library supplies
+    // `Angle` stores radians and its constructor, `Angle(x)`, takes them. A bare
+    // number never converts to an `Angle` by itself. This library supplies
     // the other units, in both directions, so that the README rule "angles are
     // `Angle`, never raw `Number`" is actually usable: write `0.25.Turns` or
     // `90.Degrees`, never a bare number of degrees.
@@ -180,10 +180,8 @@ library Angles
     //==
     // # Construction
 
-    // The angle of the given number of radians. The one cast into `Angle`;
-    // other units go through the conversions below (`Turns`, `Degrees`, ...).
-    Angle(x: Number): Angle
-        => new Angle(x);
+    // `Angle(x)` is the angle of x radians; other units go through the
+    // conversions below (`Turns`, `Degrees`, ...).
 
     //==
     // # Circular trigonometric functions
@@ -232,27 +230,27 @@ library Angles
 
     // The sum of two angles. Not normalized.
     Add(a: Angle, b: Angle): Angle
-        => new Angle(a.Radians + b.Radians);
+        => Angle(a.Radians + b.Radians);
 
     // The difference of two angles. Not normalized.
     Subtract(a: Angle, b: Angle): Angle
-        => new Angle(a.Radians - b.Radians);
+        => Angle(a.Radians - b.Radians);
 
     // The angle scaled by a unitless factor.
     Multiply(a: Angle, x: Number): Angle
-        => new Angle(a.Radians * x);
+        => Angle(a.Radians * x);
 
     // The angle scaled by a unitless factor, with the factor on the left.
     Multiply(x: Number, a: Angle): Angle
-        => new Angle(x * a.Radians);
+        => Angle(x * a.Radians);
 
     // The angle divided by a unitless factor.
     Divide(a: Angle, x: Number): Angle
-        => new Angle(a.Radians / x);
+        => Angle(a.Radians / x);
 
     // The additive inverse: the same magnitude, the opposite sense of rotation.
     Negative(n: Angle): Angle
-        => new Angle(-n.Radians);
+        => Angle(-n.Radians);
 
     // Total order by radians. Raw, not periodic: two angles a full turn apart
     // compare as different (see `EquivalentAngle` for periodic equality).
@@ -274,30 +272,30 @@ library Angles
 
     // The angle whose cosine is `self`, in [0, pi]. Precondition: -1 <= self <= 1.
     Acos(self: Number): Angle
-        => new Angle(self.AcosRadians);
+        => Angle(self.AcosRadians);
 
     // The inverse hyperbolic cosine. Precondition: self >= 1.
     Acosh(self: Number): Angle
-        => new Angle(self.AcoshRadians);
+        => Angle(self.AcoshRadians);
 
     // The angle whose sine is `self`, in [-pi/2, pi/2]. Precondition: -1 <= self <= 1.
     Asin(self: Number): Angle
-        => new Angle(self.AsinRadians);
+        => Angle(self.AsinRadians);
 
     // The inverse hyperbolic sine. Defined for every number.
     Asinh(self: Number): Angle
-        => new Angle(self.AsinhRadians);
+        => Angle(self.AsinhRadians);
 
     // The angle whose tangent is `self`, in (-pi/2, pi/2).
     Atan(self: Number): Angle
-        => new Angle(self.AtanRadians);
+        => Angle(self.AtanRadians);
 
     // The angle of the point (x, self) from the positive x axis, in (-pi, pi];
     // quadrant-correct, unlike `Atan`. The receiver is the y coordinate.
     Atan2(self: Number, x: Number): Angle
-        => new Angle(self.Atan2Radians(x));
+        => Angle(self.Atan2Radians(x));
 
     // The inverse hyperbolic tangent. Precondition: -1 < self < 1.
     Atanh(self: Number): Angle
-        => new Angle(self.AtanhRadians);
+        => Angle(self.AtanhRadians);
 }

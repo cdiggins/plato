@@ -3469,8 +3469,6 @@ Angle ArcMinutes(double x) { return Angle{ (((x / 60.0) / 360.0) * (2.0 * Pi(0.0
 
 Angle ArcSeconds(double x) { return Angle{ ((((x / 60.0) / 60.0) / 360.0) * (2.0 * Pi(0.0))) }; }
 
-Angle ToAngle(double x) { return Angle{ x }; }
-
 Angle Multiply(double x, ReadOnlyParameter<Angle> a) { return Angle{ (x * a.Radians) }; }
 
 Angle Acos(double self) { return Angle{ Atan2Radians(Sqrt((1.0 - (self * self))), self) }; }
@@ -5003,5 +5001,7 @@ SolidAngle Sixteenth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 16.0); 
 SolidAngle Tenth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 10.0); }
 
 SolidAngle Hundredth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 100.0); }
+
+SolidAngle Thousandth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000.0); }
 
 } // namespace plato

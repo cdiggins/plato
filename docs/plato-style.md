@@ -66,7 +66,7 @@ This works for the whole `=>` body and for a `return`. It also works for an argu
 - the type has one field: write `VertexIndex(i)`
 - the function called is overloaded: `F((1.0, 2.0))` silently picks one overload
 
-Where the name is needed, write `T(x)`, not `new T(x)`. Keep `new` in two places: `new List<T>()` and `new Buffer<T>(n)`; and wherever a function named `T` takes the same number of arguments, since `T(x)` would call it.
+Where the name is needed, write `T(x)`, not `new T(x)`. That includes `List<T>()` and `Buffer<T>(n)`. A function named `T` never hides the constructor: one with the constructor's argument types is an error. SIM001 is more careful and leaves `new` wherever a function named `T` takes as many arguments.
 
 ## 3. Use operators, not their method names
 

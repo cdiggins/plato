@@ -393,6 +393,13 @@ namespace Ara3D.Geometry.AST
 
                 return new AstNew(expr.NewOperation.Node, (AstTypeNode)typeAsExpr, args.ToArray());
             }
+            if (expr.GenericConstruction.Present)
+            {
+                // `List<Number>()` is `new List<Number>()`: the written type arguments already say it constructs.
+                var construction = expr.GenericConstruction.Node;
+                return new AstNew(construction, (AstTypeNode)ToAst(construction.TypeExpr),
+                    construction.FunctionArgs.Node.FunctionArg.Nodes.Select(ToAst).ToArray());
+            }
             if (expr.ParenthesizedExpression.Present)
             {
                 return ToAst(expr.ParenthesizedExpression.Node);

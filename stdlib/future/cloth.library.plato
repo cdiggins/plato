@@ -345,7 +345,7 @@ library Cloth
     // `ClothBendConstraint.NoBendConstraints`.
     NoBendConstraints(_: ClothBendConstraint): Array<ClothBendConstraint>
         => Repeat(0, ClothBendConstraint(
-            VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), new Angle(0.0), 0.0));
+            VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), Angle(0.0), 0.0));
 
     //==
     // # Collision — sphere, plane, and any signed distance field

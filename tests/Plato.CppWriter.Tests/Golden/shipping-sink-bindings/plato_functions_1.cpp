@@ -4,8 +4,6 @@
 
 namespace plato {
 
-SolidAngle Subtract(SolidAngle a, SolidAngle b) { std::abort(); }
-
 SolidAngle Negative(SolidAngle x) { std::abort(); }
 
 SolidAngle Zero(SolidAngle x) { std::abort(); }
@@ -5003,5 +5001,7 @@ Vector2D CreateFromComponent(Vector2D _, double x) { return Vector2D{ x, x }; }
 Vector2D Reverse(Vector2D self) { return Vector2D{ self.Y, self.X }; }
 
 Vector2D UnitX(Vector2D _) { return Vector2D{ 1.0, 0.0 }; }
+
+Vector2D UnitY(Vector2D _) { return Vector2D{ 0.0, 1.0 }; }
 
 } // namespace plato

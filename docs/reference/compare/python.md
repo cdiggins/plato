@@ -80,7 +80,7 @@ follow the library convention described in [syntax](../language/syntax.md).
 | `while cond:` | `while (cond) { ... }` | Supported. |
 | `for i in range(n):` | `for (var i = 0; i < n; i = i + 1) { ... }` | The C-style `for` is supported. `foreach` parses but is not usable as a library feature. See [loop forms](../language/state-and-builders.md). |
 | `break`, `continue` | none | Put the exit test in the condition, `return`, or use an array function. See [state and builders](../language/state-and-builders.md). |
-| `xs = []`, `xs.append(v)` | `var xs = new List<Integer>(); xs = xs.Add(v);`, then `xs.Freeze()` | A builder: each mutator returns the builder and you rebind it; `Freeze()` yields an immutable array. See [builders](../language/state-and-builders.md). |
+| `xs = []`, `xs.append(v)` | `var xs = List<Integer>(); xs = xs.Add(v);`, then `xs.Freeze()` | A builder: each mutator returns the builder and you rebind it; `Freeze()` yields an immutable array. See [builders](../language/state-and-builders.md). |
 | change a list the caller passed in | none | Ordinary values are immutable; a function cannot change what its caller holds. See [model](../language/model.md). |
 
 ## Numbers

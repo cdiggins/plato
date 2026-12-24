@@ -4,8 +4,6 @@
 
 namespace plato {
 
-Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lower), upper); }
-
 Length Min3(Length a, Length b, Length c) { return Lesser(Lesser(a, b), c); }
 
 Length Max3(Length a, Length b, Length c) { return Greater(Greater(a, b), c); }
@@ -5003,5 +5001,7 @@ Vector2D Millionth(Vector2D x) { return Divide(x, 1000000.0); }
 Vector2D Billionth(Vector2D x) { return Divide(x, 1000000000.0); }
 
 Vector2D Million(Vector2D x) { return Multiply(x, 1000000.0); }
+
+Vector2D Billion(Vector2D x) { return Multiply(x, 1000000000.0); }
 
 } // namespace plato

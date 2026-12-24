@@ -3557,8 +3557,6 @@ Angle ArcMinutes(double x) { return Angle{ (((x / 60.0) / 360.0) * (2.0 * Pi(0.0
 
 Angle ArcSeconds(double x) { return Angle{ ((((x / 60.0) / 60.0) / 360.0) * (2.0 * Pi(0.0))) }; }
 
-Angle ToAngle(double x) { return Angle{ x }; }
-
 Angle Multiply(double x, ReadOnlyParameter<Angle> a) { return Angle{ (x * a.Radians) }; }
 
 Angle Acos(double self) { return Angle{ Atan2Radians(Sqrt((1.0 - (self * self))), self) }; }
@@ -5003,5 +5001,7 @@ bool LessThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) 
 bool GreaterThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return LessThan(b, a); }
 
 bool GreaterThanOrEquals(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return LessThanOrEquals(b, a); }
+
+Inductance Lesser(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? a : b); }
 
 } // namespace plato

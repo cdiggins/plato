@@ -3525,8 +3525,6 @@ Angle ArcMinutes(double x) { return Angle{ (((x / 60.0) / 360.0) * (2.0 * Pi(0.0
 
 Angle ArcSeconds(double x) { return Angle{ ((((x / 60.0) / 60.0) / 360.0) * (2.0 * Pi(0.0))) }; }
 
-Angle ToAngle(double x) { return Angle{ x }; }
-
 Angle Multiply(double x, Angle a) { return Angle{ (x * a.Radians) }; }
 
 Angle Acos(double self) { return Angle{ Atan2Radians(Sqrt((1.0 - (self * self))), self) }; }
@@ -5003,5 +5001,7 @@ Inductance Subtract(Inductance a, Inductance b) { std::abort(); }
 Inductance Negative(Inductance x) { std::abort(); }
 
 Inductance Zero(Inductance x) { std::abort(); }
+
+int32_t Hash(Inductance x) { std::abort(); }
 
 } // namespace plato

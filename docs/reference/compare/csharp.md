@@ -88,7 +88,7 @@ code costs no run-time dispatch. See [model](../language/model.md).
 | `while`, `do ... while`, C-style `for` | the same | Supported; `do` and `for` are rewritten to the `while` form. See [loop forms](../language/state-and-builders.md). |
 | `foreach` | none usable | It parses, but is not a library-authoring feature. Use `Map`, `Reduce`, and similar. See [loop forms](../language/state-and-builders.md). |
 | `break`, `continue` | none | Put the exit test in the condition, `return`, or use an array function. See [state and builders](../language/state-and-builders.md). |
-| `List<T>`, `Add`, then use | `var xs = new List<Integer>(); xs = xs.Add(v);` then `xs.Freeze()` | A unique builder: a mutator returns the builder and you rebind it, and `Freeze()` produces an immutable array. The discipline is lint- and runtime-checked, not statically proven. See [builders](../language/state-and-builders.md). |
+| `List<T>`, `Add`, then use | `var xs = List<Integer>(); xs = xs.Add(v);` then `xs.Freeze()` | A unique builder: a mutator returns the builder and you rebind it, and `Freeze()` produces an immutable array. The discipline is lint- and runtime-checked, not statically proven. See [builders](../language/state-and-builders.md). |
 | `T[] a = new T[n]; a[i] = v;` | `Buffer<T>` with `Set` | Fixed slots for indexed writes during construction. See [builders](../language/state-and-builders.md). |
 | shared mutable objects | none | A function cannot change a value its caller holds. See [model](../language/model.md). |
 

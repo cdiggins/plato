@@ -3437,8 +3437,6 @@ Angle ArcMinutes(double x) { return Angle{ (((x / 60.0) / 360.0) * (2.0 * Pi(0.0
 
 Angle ArcSeconds(double x) { return Angle{ ((((x / 60.0) / 60.0) / 360.0) * (2.0 * Pi(0.0))) }; }
 
-Angle ToAngle(double x) { return Angle{ x }; }
-
 Angle Multiply(double x, Angle a) { return Angle{ (x * a.Radians) }; }
 
 Angle Acos(double self) { return Angle{ Atan2Radians(Sqrt((1.0 - (self * self))), self) }; }
@@ -5002,5 +5000,7 @@ Length Lesser(Length a, Length b) { return (LessThanOrEquals(a, b) ? a : b); }
 Length Greater(Length a, Length b) { return (LessThanOrEquals(a, b) ? b : a); }
 
 bool Between(Length x, Length lower, Length upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+Length Clamp(Length x, Length lower, Length upper) { return Lesser(Greater(x, lower), upper); }
 
 } // namespace plato

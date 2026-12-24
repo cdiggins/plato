@@ -4,8 +4,6 @@
 
 namespace plato {
 
-double Mean(LogNormalDistribution x) { std::abort(); }
-
 double Variance(LogNormalDistribution x) { std::abort(); }
 
 double Pdf(LogNormalDistribution x, double value) { std::abort(); }

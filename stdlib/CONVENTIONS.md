@@ -96,7 +96,7 @@ from a type's shape rather than from any declaration: a single-field type
 UNWRAPS implicitly to its field's type. It does not wrap. Nothing coerces a
 `Number` into a `Length`, an `Integer` into a `VertexIndex`, or a `Vector2D`
 into a `Direction2D` — those constructions assert an invariant the source value
-was never checked against, so they stay visible as `new T(f)` or as a named
+was never checked against, so they stay visible as `T(f)` or as a named
 function (`FromVector` normalizes, `FromVectorUnchecked` asserts). The language
 agrees: a one-field type's wrap is a constructor, not a cast relation. Decision:
 [`tracker/decisions/2026-08-02-single-field-mirror-unwraps-only.md`](../tracker/decisions/2026-08-02-single-field-mirror-unwraps-only.md).

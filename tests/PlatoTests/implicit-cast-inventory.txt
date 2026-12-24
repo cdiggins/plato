@@ -87,7 +87,6 @@ MotionBlurParameters -> Angle
 Motor3D -> AffineTransform3D
 Motor3D -> Matrix4x4
 Motor3D -> Pose3D
-Number -> Angle
 Oscillator -> Frequency
 Path2D -> FillRule
 PathTracingSettings -> Denoiser

@@ -4,8 +4,6 @@
 
 namespace plato {
 
-int32_t Compare(Length a, Length b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
 Length Double(Length x) { return Add(x, x); }
 
 Length Half(Length x) { return Divide(x, 2.0); }
@@ -5003,5 +5001,7 @@ Vector2D Billion(Vector2D x) { return Multiply(x, 1000000000.0); }
 Vector2D ToPercent(Vector2D x, double percent) { return Multiply(x, (percent / 100.0)); }
 
 Vector2D MidPoint(Vector2D a, Vector2D b) { return Lerp(a, b, 0.5); }
+
+Vector2D LerpClamped(Vector2D a, Vector2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 } // namespace plato

@@ -166,7 +166,7 @@ library Particles
             self.Lifetime,
             self.Size,
             self.Color,
-            self.Rotation + new Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
+            self.Rotation + Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
             self.AngularVelocity,
             self.Mass);
     }
@@ -182,7 +182,7 @@ library Particles
             self.Lifetime,
             self.Size,
             self.Color,
-            self.Rotation + new Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
+            self.Rotation + Angle(self.AngularVelocity.RadiansPerSecond * dt.Seconds),
             self.AngularVelocity,
             self.Mass);
     }

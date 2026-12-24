@@ -1,0 +1,45 @@
+// Constructions that write their type's arguments, without `new`.
+type ConstructionBox<T>
+{
+    Value: T;
+}
+
+library TypedConstructionRepro
+{
+    Doubled(xs: Array<$T>): Array<$T>
+    {
+        var ys = List<$T>();
+        var i = 0;
+        while (i < xs.Count)
+        {
+            ys = ys.Add(xs[i]);
+            ys = ys.Add(xs[i]);
+            i = i + 1;
+        }
+        return ys.Freeze();
+    }
+
+    Law_TypedConstruction_List(): Boolean
+        => [1, 2].Doubled == [1, 1, 2, 2] && ["a"].Doubled.Count == 2;
+
+    Law_TypedConstruction_ListMember(): Boolean
+        => List<Integer>().Add(7).Freeze()[0] == 7;
+
+    Law_TypedConstruction_Buffer(): Boolean
+    {
+        var xs = Buffer<Integer>(3);
+        xs = xs.Set(1, 5);
+        return xs.Freeze() == [0, 5, 0];
+    }
+
+    Law_TypedConstruction_Record(): Boolean
+        => ConstructionBox<Integer>(4).Value == 4;
+
+    // A capitalised constructor name does not change what `<` means between values.
+    Law_TypedConstruction_Comparison(): Boolean
+    {
+        var a = 1;
+        var b = 2;
+        return a < b && b > (a);
+    }
+}

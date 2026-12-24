@@ -105,6 +105,12 @@ public sealed class ExprReader
             var type = Range(made.TypeExpr.Node);
             return Make(ExprKind.New, _source[type.Begin, type.End], Arguments(made.FunctionArgs.Node));
         }
+        if (leaf.GenericConstruction.Node is { } generic)
+        {
+            var type = Range(generic.TypeExpr.Node);
+            var callee = new Expr(ExprKind.Name, type.Begin, type.End, _source[type.Begin, type.End], Array.Empty<Expr>());
+            return Make(ExprKind.Call, "", Arguments(generic.FunctionArgs.Node).Prepend(callee).ToArray());
+        }
         var parts = Below(leaf);
         return Make(leaf.ParenthesizedExpression.Present ? parts.Length == 1 ? ExprKind.Paren : ExprKind.Tuple
             : leaf.ArrayExpression.Present ? ExprKind.Array

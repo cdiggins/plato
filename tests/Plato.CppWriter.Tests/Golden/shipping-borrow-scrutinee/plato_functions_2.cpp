@@ -4,8 +4,6 @@
 
 namespace plato {
 
-Vector2D Billion(Vector2D x) { return Multiply(x, 1000000000.0); }
-
 Vector2D ToPercent(Vector2D x, double percent) { return Multiply(x, (percent / 100.0)); }
 
 Vector2D MidPoint(Vector2D a, Vector2D b) { return Lerp(a, b, 0.5); }

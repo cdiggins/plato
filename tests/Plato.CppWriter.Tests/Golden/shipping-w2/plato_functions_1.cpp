@@ -4,8 +4,6 @@
 
 namespace plato {
 
-SolidAngle Thousandth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000.0); }
-
 SolidAngle Millionth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000000.0); }
 
 SolidAngle Billionth(ReadOnlyParameter<SolidAngle> x) { return Divide(x, 1000000000.0); }
@@ -5003,5 +5001,7 @@ Pose3D Lerp(Pose3D a, Pose3D b, double t) { std::abort(); }
 AffineTransform2D ToAffineTransform2D(TrsTransform2D x) { std::abort(); }
 
 AffineTransform3D ToAffineTransform3D(TrsTransform3D x) { std::abort(); }
+
+AffineTransform2D ToAffineTransform2D(Translation2D x) { std::abort(); }
 
 } // namespace plato
