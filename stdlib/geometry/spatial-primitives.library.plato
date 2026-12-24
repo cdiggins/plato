@@ -636,7 +636,7 @@ library SpatialPrimitives
     //
     // Measured through the A-B-C / A-C-D TRIANGULATION. Exact for the planar case
     // the declaration calls ideal; for a genuinely non-planar bilinear patch the
-    // triangulated area UNDERSTATES the curved surface area (the two flat triangles
+    // triangulated area differs from the curved surface area (the two flat triangles
     // are the chordal approximation of it) and the centroid is that of the two
     // triangles rather than of the patch. TODO(content): the bilinear patch's own
     // area is an elliptic integral with no closed form; a quadrature helper would

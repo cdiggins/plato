@@ -419,4 +419,33 @@ library ImplicitSdfLaws
         return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
             <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
     }
+
+    //==
+    // Patches and tilings.
+
+    // An arrowhead, reflex at its third corner, taken from each corner in turn:
+    // a point between its barbs lies on the patch, one in the notch does not.
+    Law_ConcaveQuadDistanceIsZeroOnThePatch(start: Integer): Boolean
+    {
+        var ring = [Point3D(0.0, 2.0, 0.0), Point3D(-2.0, -1.0, 0.0), Point3D(0.0, 0.0, 0.0), Point3D(2.0, -1.0, 0.0)];
+        var s = (start % 4 + 4) % 4;
+        var a = ring[s];
+        var b = ring[(s + 1) % 4];
+        var c = ring[(s + 2) % 4];
+        var d = ring[(s + 3) % 4];
+        return UnsignedDistanceToQuad(Point3D(-1.0, 0.0, 0.0), a, b, c, d) <= 0.001
+            && UnsignedDistanceToQuad(Point3D(0.0, 1.0, 0.0), a, b, c, d) <= 0.001
+            && UnsignedDistanceToQuad(Point3D(0.0, -0.5, 0.0), a, b, c, d) > 0.2;
+    }
+
+    // RepetitionExtent is the outer face of the last cell: half a period past
+    // that cell's centre.
+    Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
+    {
+        var n = (count % 20).Abs + 1;
+        var tiling = SdfRepetitionModifier2D(Vector2D(2.0, 3.0), IntegerVector2(n, n));
+        var face = tiling.RepetitionExtent;
+        var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
+        return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+    }
 }

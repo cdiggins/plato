@@ -187,7 +187,7 @@ library SpatialStructures
     // descent. A correct branch-and-bound descent needs a running k-th-best bound —
     // mutable state carried across a traversal — which this vocabulary has no way to
     // express, and an incorrect descent is worse than a slow correct one. Rank
-    // selection costs O(n^2 + k n) against the descent's O(k log n); it is a
+    // selection costs O(k n^2) against the descent's O(k log n); it is a
     // reference body, and a backend is free to substitute a real descent. The
     // worklist entry is plato-321.
 
