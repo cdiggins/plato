@@ -84,4 +84,36 @@ library NumbersLaws
 
     Premise_FractionalPartIsBelowOne(x: Number): Boolean
         => x.Abs <= 1000000.0;
+
+    //==
+    // Orders.
+
+    // Exactly one of less, greater and same-value holds, hand-built ratios included.
+    Law_RationalOrderAgreesWithValue(a: Integer, b: Integer, c: Integer, d: Integer): Boolean
+    {
+        var p = Rational(a, b);
+        var q = Rational(c, d);
+        var same = a * d == c * b;
+        return b == 0 || d == 0
+            || (!(p < q && q < p) && same == (!(p < q) && !(q < p))
+                && same == (p.Compare(q) == 0) && (p < q) == (q > p));
+    }
+
+    Law_RationalOfTwiceTheTermsRanksEqual(): Boolean
+        => !(Rational(1, 2) < Rational(2, 4)) && !(Rational(2, 4) < Rational(1, 2))
+        && Rational(1, 2).Compare(Rational(2, 4)) == 0;
+
+    Law_RationalArithmeticIsInLowestTerms(a: Integer, b: Integer): Boolean
+        => b == 0
+        || (Rational(a, b) + Rational(0, 1) == Rational(a * 2, b * 2) - Rational(0, 3)
+            && (Rational(a, b) * Rational(1, 1)).Denominator > 0);
+
+    // Frame 10 at 30 fps comes before frame 10 at 24 fps, and never the reverse.
+    Law_FrameTimeOrdersByInstant(f: Integer, g: Integer): Boolean
+    {
+        var a = FrameTime(f, FrameRate(24.0));
+        var b = FrameTime(g, FrameRate(30.0));
+        return (a < b) == (f * 30 < g * 24 || (f * 30 == g * 24 && f <= g))
+            && (a < b) != (b < a);
+    }
 }

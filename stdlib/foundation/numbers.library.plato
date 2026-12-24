@@ -118,33 +118,46 @@ library Numbers
     //==
     // Rational â€” exact ratio arithmetic and order.
     // https://en.wikipedia.org/wiki/Rational_number
-    // Results are not reduced; callers that need a canonical form should
-    // divide out the GCD separately when that helper exists.
+    // Arithmetic returns results in lowest terms with a positive denominator.
+    // A Rational built directly may not be, and == compares the two fields, so
+    // 1/2 and 2/4 are unequal values that the order below ranks as neither less.
+
+    // The largest Integer dividing both a and b; 0 when both are 0.
+    GreatestCommonDivisor(a: Integer, b: Integer): Integer
+        => b == 0 ? a.Abs : GreatestCommonDivisor(b, a % b);
+
+    // The same ratio in lowest terms with a positive denominator. 0/0 is unchanged.
+    Reduced(r: Rational): Rational
+    {
+        var g = GreatestCommonDivisor(r.Numerator, r.Denominator);
+        var d = r.Denominator < 0 ? -g : g;
+        return g == 0 ? r : (r.Numerator / d, r.Denominator / d);
+    }
 
     // a/b + c/d = (ad + bc) / (bd). Precondition: neither denominator is zero.
     Add(a: Rational, b: Rational): Rational
         => Rational(
             a.Numerator * b.Denominator + b.Numerator * a.Denominator,
-            a.Denominator * b.Denominator);
+            a.Denominator * b.Denominator).Reduced;
 
     // a/b - c/d = (ad - bc) / (bd). Precondition: neither denominator is zero.
     Subtract(a: Rational, b: Rational): Rational
         => Rational(
             a.Numerator * b.Denominator - b.Numerator * a.Denominator,
-            a.Denominator * b.Denominator);
+            a.Denominator * b.Denominator).Reduced;
 
     // IAdditive inverse: -a/b.
     Negative(r: Rational): Rational
-        => Rational(-r.Numerator, r.Denominator);
+        => Rational(-r.Numerator, r.Denominator).Reduced;
 
     // (a/b)(c/d) = (ac)/(bd). Precondition: neither denominator is zero.
     Multiply(a: Rational, b: Rational): Rational
-        => Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator);
+        => Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator).Reduced;
 
     // (a/b) / (c/d) = (ad)/(bc). Precondition: neither denominator is zero,
     // and b's numerator is non-zero.
     Divide(a: Rational, b: Rational): Rational
-        => Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
+        => Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator).Reduced;
 
     // Cross-multiply order, accounting for the sign of the product of
     // denominators so negative denominators do not reverse the relation.
@@ -155,6 +168,14 @@ library Numbers
             ? left <= right
             : left >= right;
     }
+
+    // The generic bodies take "a <= b and a != b" to mean a < b, which calls 1/2
+    // and 2/4 each less than the other.
+    LessThan(a: Rational, b: Rational): Boolean
+        => !(b <= a);
+
+    Compare(a: Rational, b: Rational): Integer
+        => a <= b ? (b <= a ? 0 : -1) : 1;
 
     //==
     // Proportion â€” unitless scalar in [0, 1]; INumerical + IComparable on IValue.

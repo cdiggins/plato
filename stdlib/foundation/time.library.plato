@@ -57,15 +57,18 @@ library Time
     //==
     // # FrameTime and BeatTime — the IComparable fills
     //
-    // Both order along their own time line, so both compare on their count. For
-    // FrameTime that is the FRAME NUMBER, not the wall-clock instant: comparing
-    // two frame times under different rates would need a common time line, and
-    // silently converting would make the order depend on a field the caller may
-    // not have meant to vary. Convert to Instant first if that is the question.
+    // FrameTime orders by the instant it names, frame / rate, so two rates compare
+    // correctly. Different frame times naming one instant are not equal values;
+    // they are ordered by frame number, then rate, which keeps the order total.
 
-    // Frame positions order by frame number. Precondition: both share a rate.
+    // Precondition: both rates are positive.
     LessThanOrEquals(a: FrameTime, b: FrameTime): Boolean
-        => a.Frame <= b.Frame;
+    {
+        var left = a.Frame.ToNumber * b.Rate.FramesPerSecond;
+        var right = b.Frame.ToNumber * a.Rate.FramesPerSecond;
+        return left < right || (left == right && (a.Frame < b.Frame
+            || (a.Frame == b.Frame && a.Rate.FramesPerSecond <= b.Rate.FramesPerSecond)));
+    }
 
     // Beat positions order by beat count.
     LessThanOrEquals(a: BeatTime, b: BeatTime): Boolean
