@@ -284,7 +284,7 @@
   "docs/reference/api/geometry/meshes.types/002-uvseam": "docs/reference/api/geometry/meshes.types/uvseam",
   "docs/reference/api/geometry/meshes.types/003-segmentedmesh3d": "docs/reference/api/geometry/meshes.types/segmentedmesh3d",
   "docs/reference/api/geometry/noise.library/001-noisemix": "docs/reference/api/geometry/noise.library/noisemix",
-  "docs/reference/api/geometry/noise.library/002-nearestdistance": "docs/reference/api/geometry/noise.library/nearestdistance",
+  "docs/reference/api/geometry/noise.library/002-nearestdistance": "docs/reference/api/geometry/noise.library/twonearestdistances",
   "docs/reference/api/geometry/noise.library/003-eval": "docs/reference/api/geometry/noise.library/eval",
   "docs/reference/api/geometry/noise.library/004-worleyneighbour3d": "docs/reference/api/geometry/noise.library/worleyneighbour3d",
   "docs/reference/api/geometry/noise.library/005-eval": "docs/reference/api/geometry/noise.library/eval",
