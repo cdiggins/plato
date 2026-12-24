@@ -159,15 +159,13 @@ library Noise
             F1PlusF2 => f1 + f2;
         };
 
-    // The smallest of an array of distances.
-    NearestDistance(distances: Array<Number>): Number
-        => distances.Reduce(Number.MaxValue, (acc, d) => acc.Min(d));
-
-    // The smallest distance strictly greater than `nearest` — the second feature
-    // distance, given the first. Ties with `nearest` are skipped, so a point
-    // equidistant from two features reports the next distinct feature.
-    SecondNearestDistance(distances: Array<Number>, nearest: Number): Number
-        => distances.Reduce(Number.MaxValue, (acc, d) => d <= nearest ? acc : acc.Min(d));
+    // The smallest and second smallest of the distances, in X and Y. They are
+    // equal when two features are equally near, as on a cell border.
+    TwoNearestDistances(distances: Array<Number>): Vector2D
+        => distances.Reduce(Vector2D(Number.MaxValue, Number.MaxValue), (acc, d) =>
+            d < acc.X ? Vector2D(d, acc.X)
+            : d < acc.Y ? Vector2D(acc.X, d)
+            : acc);
 
     //==
     // # Basis dispatch
@@ -433,9 +431,10 @@ library Noise
     // # Worley (cellular) noise
     //
     // One feature point per lattice cell; the value combines the distances to the
-    // nearest feature points. The 3x3 (3x3x3) neighbourhood is enough because a
-    // jittered feature point never leaves its own cell, so nothing outside the
-    // ring can be nearer than something inside it.
+    // nearest feature points. Only the 3x3 (3x3x3) neighbourhood is searched.
+    // That is not always enough: a feature two cells away is occasionally
+    // nearer than the second one found, and with the Manhattan metric nearer
+    // than the first.
     // https://en.wikipedia.org/wiki/Worley_noise
 
     // The distance from the query offset to the feature point of the k-th cell of
@@ -457,8 +456,8 @@ library Noise
         var fx = x - x.Floor;
         var fy = y - y.Floor;
         var distances = 9.MapRange(k => self.WorleyNeighbour2D(i, j, fx, fy, k));
-        var f1 = NearestDistance(distances);
-        return WorleyCombine(f1, SecondNearestDistance(distances, f1), self.Feature);
+        var nearest = TwoNearestDistances(distances);
+        return WorleyCombine(nearest.X, nearest.Y, self.Feature);
     }
 
     // The distance from the query offset to the feature point of the k-th cell of
@@ -486,8 +485,8 @@ library Noise
         var fy = y - y.Floor;
         var fz = z - z.Floor;
         var distances = 27.MapRange(n => self.WorleyNeighbour3D(i, j, k, fx, fy, fz, n));
-        var f1 = NearestDistance(distances);
-        return WorleyCombine(f1, SecondNearestDistance(distances, f1), self.Feature);
+        var nearest = TwoNearestDistances(distances);
+        return WorleyCombine(nearest.X, nearest.Y, self.Feature);
     }
 
     //==
@@ -497,8 +496,20 @@ library Noise
     // wave — per lattice cell, summed over the neighbourhood. Bandwidth is the
     // envelope's decay rate, so a large bandwidth localizes each kernel and
     // widens the spectrum; Anisotropy blends each kernel's own random orientation
-    // (0) toward the field's stated one (1).
+    // (0) toward the field's stated one (1). Each envelope is windowed to reach
+    // zero one cell from its impulse, so that the field has no step where the
+    // neighbourhood changes. The sum is not bounded by 1.
     // https://en.wikipedia.org/wiki/Gabor_filter
+
+    // A kernel's signed weight, drawn from a part of the cell's hash chain that
+    // neither its position nor its orientation reads.
+    GaborWeight(h: Integer): Number
+        => HashToSigned(NoiseMix(NoiseMix(NoiseMix(h))));
+
+    // The Gaussian of decay Bandwidth at the squared distance, times a window
+    // that reaches zero, with zero slope, at distance 1.
+    GaborEnvelope(bandwidth: Number, squared: Number): Number
+        => (-Number.Pi * bandwidth * squared).Exp * (1.0 - squared).Max(0.0).Square;
 
     // One cell's kernel, evaluated at the query offset.
     GaborKernel2D(self: GaborNoise2D, i: Integer, j: Integer, fx: Number, fy: Number, k: Integer): Number {
@@ -510,14 +521,14 @@ library Noise
         var impulse = FeatureOffset2D(self.Seed, ci, cj, 1.0);
         var vx = dx.ToNumber + impulse.X - fx;
         var vy = dy.ToNumber + impulse.Y - fy;
-        var envelope = (-Number.Pi * self.Bandwidth * (vx * vx + vy * vy)).Exp;
+        var envelope = GaborEnvelope(self.Bandwidth, vx * vx + vy * vy);
         // The kernel's wave direction: its own random orientation dragged toward
         // the field's by Anisotropy.
-        var own = HashToUnit(NoiseMix(h)).Turns;
+        var own = HashToUnit(NoiseMix(NoiseMix(NoiseMix(NoiseMix(h))))).Turns;
         var direction = Vector2D(own.Cos.Lerp(self.Orientation.Cos, self.Anisotropy),
                                  own.Sin.Lerp(self.Orientation.Sin, self.Anisotropy)).Normalize;
         var phase = Angle((vx * direction.X + vy * direction.Y) * Number.Tau);
-        return HashToSigned(h) * envelope * phase.Cos;
+        return GaborWeight(h) * envelope * phase.Cos;
     }
 
     // The summed kernel response over the 3x3 neighbourhood.
@@ -544,11 +555,11 @@ library Noise
         var v = Vector3D(dx.ToNumber + impulse.X - fx,
                          dy.ToNumber + impulse.Y - fy,
                          dz.ToNumber + impulse.Z - fz);
-        var envelope = (-Number.Pi * self.Bandwidth * v.LengthSquared).Exp;
+        var envelope = GaborEnvelope(self.Bandwidth, v.LengthSquared);
         var own = LatticeGradient3D(self.Seed, ck, ci, cj);
         var direction = own.Lerp(self.Direction.Vector, self.Anisotropy).Normalize;
         var phase = Angle(v.Dot(direction) * Number.Tau);
-        return HashToSigned(h) * envelope * phase.Cos;
+        return GaborWeight(h) * envelope * phase.Cos;
     }
 
     // The summed kernel response over the 3x3x3 neighbourhood.
@@ -767,11 +778,13 @@ library Noise
     // Perlin noise is the potential in both dimensions: it is smooth enough that
     // the difference quotient is meaningful, unlike value or Worley noise.
 
-    // The finite-difference step, in the field's input units.
-    CurlStep(self: CurlNoise2D): Number => 0.001;
+    // The finite-difference step in input units: a thousandth of a lattice cell.
+    CurlStep(self: CurlNoise2D): Number
+        => 0.001 / self.Frequency.Abs.Max(0.000001);
 
-    // The finite-difference step, in the field's input units.
-    CurlStep(self: CurlNoise3D): Number => 0.001;
+    // The finite-difference step in input units: a thousandth of a lattice cell.
+    CurlStep(self: CurlNoise3D): Number
+        => 0.001 / self.Frequency.Abs.Max(0.000001);
 
     // The scalar potential whose rotated gradient is the field.
     CurlPotential(self: CurlNoise2D, p: Point2D): Number
@@ -781,10 +794,8 @@ library Noise
     // quarter turn: (dPsi/dy, -dPsi/dx).
     Eval(self: CurlNoise2D, p: Point2D): Vector2D {
         var h = self.CurlStep;
-        var dpsiDx = (self.CurlPotential(Point2D(p.X + h, p.Y))
-                    - self.CurlPotential(Point2D(p.X - h, p.Y))) / (2.0 * h);
-        var dpsiDy = (self.CurlPotential(Point2D(p.X, p.Y + h))
-                    - self.CurlPotential(Point2D(p.X, p.Y - h))) / (2.0 * h);
+        var dpsiDx = CentralDifference(x => self.CurlPotential(Point2D(x, p.Y)), p.X, h);
+        var dpsiDy = CentralDifference(y => self.CurlPotential(Point2D(p.X, y)), p.Y, h);
         return (dpsiDy, -dpsiDx);
     }
 
@@ -795,12 +806,12 @@ library Noise
 
     // The partial derivative of potential component `component` along axis
     // `axis` (0 = X, 1 = Y, 2 = Z), by central difference.
-    CurlDerivative(self: CurlNoise3D, p: Point3D, component: Integer, axis: Integer): Number {
-        var h = self.CurlStep;
-        var step = Vector3D(axis == 0 ? h : 0.0, axis == 1 ? h : 0.0, axis == 2 ? h : 0.0);
-        return (self.CurlPotential(p + step, component)
-              - self.CurlPotential(p - step, component)) / (2.0 * h);
-    }
+    CurlDerivative(self: CurlNoise3D, p: Point3D, component: Integer, axis: Integer): Number
+        => CentralDifference(
+            t => self.CurlPotential(Point3D(
+                axis == 0 ? t : p.X, axis == 1 ? t : p.Y, axis == 2 ? t : p.Z), component),
+            axis == 0 ? p.X : axis == 1 ? p.Y : p.Z,
+            self.CurlStep);
 
     // The curl of the vector potential:
     // (dPsi3/dy - dPsi2/dz, dPsi1/dz - dPsi3/dx, dPsi2/dx - dPsi1/dy).

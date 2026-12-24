@@ -59,4 +59,42 @@ library FieldLaws
         var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
         return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
     }
+
+    //==
+    // Noise.
+
+    // On the border between two cells of a regular grid, two features are
+    // equally near.
+    Law_WorleyBorderHasEqualNearestDistances(seed: Integer, i: Integer, j: Integer): Boolean
+    {
+        var noise = WorleyNoise2D(seed, 1.0, 0.0, WorleyDistance.Euclidean, WorleyFeature.F2MinusF1);
+        var p = Point2D((i % 50).ToNumber + 1.0, (j % 50).ToNumber + 0.5);
+        return noise.Eval(p).Abs <= 0.001;
+    }
+
+    // Gabor noise has no step at a cell border, however wide its kernels.
+    Law_GaborNoiseIsContinuousAcrossCells(seed: Integer, i: Integer, t: Number): Boolean
+    {
+        var noise = GaborNoise2D(seed, 1.0, 0.0.Turns, 0.1, 0.0);
+        var x = (i % 50).ToNumber;
+        return (noise.Eval(Point2D(x - 0.0005, t)) - noise.Eval(Point2D(x + 0.0005, t))).Abs <= 0.03;
+    }
+
+    // Kernel weights are independent of kernel positions, so the mean is zero
+    // at every place in the cell, here a quarter of the way across it.
+    Law_GaborNoiseHasNoLatticeBias(): Boolean
+    {
+        var noise = GaborNoise2D(7, 1.0, 0.0.Turns, 1.0, 0.0);
+        var mean = 1500.MapRange(i => noise.Eval(Point2D(
+            (i % 40).ToNumber + 0.25, (i / 40).ToNumber + 0.37))).SumOf / 1500.0;
+        return mean.Abs <= 0.04;
+    }
+
+    // Scaling the frequency scales the curl field, at every frequency.
+    Law_CurlNoiseScalesWithFrequency(seed: Integer, q: Point2D): Boolean
+    {
+        var fine = CurlNoise2D(seed, 1024.0).Eval(Point2D(q.X / 1024.0, q.Y / 1024.0));
+        var coarse = CurlNoise2D(seed, 1.0).Eval(q);
+        return (fine * (1.0 / 1024.0) - coarse).Magnitude <= 0.02;
+    }
 }
