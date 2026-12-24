@@ -94,13 +94,13 @@ public static class SimplifierTests
                 Shifted(p: Point2D): Point2D
                 {
                     var dx = 1.0;
-                    return Point2D(p.X + dx, p.Y);
+                    return Point2D(p.X + dx, p.Y + dx);
                 }
             }
             """;
         var edits = CheckWithLibrary(text);
         Assert.That(edits.Select(e => e.Code), Is.EqualTo(new[] { "SIM001" }));
-        Assert.That(Simplify(text), Does.Contain("return (p.X + dx, p.Y);"));
+        Assert.That(Simplify(text), Does.Contain("return (p.X + dx, p.Y + dx);"));
     }
 
     /// <summary>plato-404: a match arm is unified with its sibling arms, not with the declared

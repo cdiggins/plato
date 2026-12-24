@@ -17,7 +17,8 @@ namespace Ara3D.Geometry.Navigation;
 ///            unified with its siblings instead, and a bare `TupleN` does not unify with the named
 ///            type they carry (plato-404). Also requires the argument count to equal the field count
 ///            of a concrete `T` in the corpus, so a same-named conversion overload is never mistaken
-///            for the field-wise constructor. The corpus must declare the matching generic TupleN;
+///            for the field-wise constructor, and that no function named `T` takes that many arguments:
+///            `T(a, b)` would call it, and a tuple would not. The corpus must declare the matching generic TupleN;
 ///            otherwise removing the constructor name would introduce an unresolved tuple call.
 ///   SIM002 - an expression that re-spells a constant the vocabulary already names. Any occurrence
 ///            of a literal constructor call that is the whole body of a `Name(_: T): T` constant
@@ -34,6 +35,14 @@ namespace Ara3D.Geometry.Navigation;
 ///            an interface-typed parameter re-resolves its inner calls against that interface
 ///            (compiler-408), so some families cannot be collapsed at all.
 ///
+///   SIM005 to SIM013 - the compact forms of docs/plato-style.md, one function each in
+///            <see cref="CompactRules"/>. SIM005 `c ? x : false`; SIM006 `x.Not`, `a.And(b)`, `0 - x`; SIM007 a
+///            parenthesized last branch; SIM008 a long empty array; SIM009 `new T(...)`; SIM010 a FlatMap that
+///            filters. SIM011 (a fold with a name), SIM012 (a record copied to change one field) and SIM013 (a
+///            block that is one expression) are REPORT ONLY.
+///
+/// An edit can uncover another, so <see cref="Fix"/> repeats the check until nothing is left to apply.
+///
 /// SIM002 wins where both apply: naming the constant beats shortening the literal. A declaration
 /// SIM003 removes is claimed whole, so no other rule proposes an edit inside it.</summary>
 public static class Simplifier
@@ -42,18 +51,43 @@ public static class Simplifier
     public const string NamedConstant = "SIM002";
     public const string DerivedBody = "SIM003";
     public const string SharedBody = "SIM004";
+    public const string LiteralBranch = "SIM005";
+    public const string NamedOperator = "SIM006";
+    public const string NestedLastBranch = "SIM007";
+    public const string EmptyArray = "SIM008";
+    public const string NewOperator = "SIM009";
+    public const string LibraryFold = "SIM010";
+    public const string LibraryFoldReport = "SIM011";
+    public const string FieldCopy = "SIM012";
+    public const string OneExpression = "SIM013";
+
+    public static readonly IReadOnlyList<string> Codes = new[]
+    {
+        RedundantConstructor, NamedConstant, DerivedBody, SharedBody, LiteralBranch, NamedOperator, NestedLastBranch,
+        EmptyArray, NewOperator, LibraryFold, LibraryFoldReport, FieldCopy, OneExpression
+    };
 
     /// <summary>How many spellings of one body make a family worth a SIM004 report. Two identical
     /// one-liners are a coincidence; the families found by hand were seven, seven and twelve.</summary>
     public const int FamilySize = 3;
 
-    public static List<SimplifyEdit> Check(IReadOnlyList<ParsedFile> files)
+    public static List<SimplifyEdit> Check(IReadOnlyList<ParsedFile> files) => Check(files, null);
+
+    /// <summary>The edits in the files whose paths are in <paramref name="only"/> (all when null), judged against the
+    /// vocabulary of every file.</summary>
+    private static List<SimplifyEdit> Check(IReadOnlyList<ParsedFile> files, IReadOnlySet<string>? only)
     {
         var parsed = files.Where(f => f.Ast != null).ToList();
         var vocabulary = Vocabulary.Read(parsed);
+        var declarations = new Declarations(parsed);
         var edits = new List<SimplifyEdit>();
-        foreach (var file in parsed)
-            Check(edits, file, vocabulary);
+        foreach (var file in parsed.Where(f => only == null || only.Contains(f.File.Path.ToString()!)))
+        {
+            Check(edits, file, vocabulary, declarations);
+            var removed = edits.Where(e => e.Code == DerivedBody && e.File == file.File.Path.ToString()).ToList();
+            edits.AddRange(CompactRules.Check(file, declarations)
+                .Where(e => !removed.Any(d => e.Begin >= d.Begin && e.End <= d.End)));
+        }
         Families(edits, vocabulary);
         edits.Sort((a, b) => a.File == b.File ? a.Begin.CompareTo(b.Begin) : string.CompareOrdinal(a.File, b.File));
         return edits;
@@ -83,7 +117,59 @@ public static class Simplifier
         return sb.ToString();
     }
 
-    private static void Check(List<SimplifyEdit> edits, ParsedFile file, Vocabulary vocabulary)
+    /// <summary>The most rounds <see cref="Fix"/> runs. Each one removes a level of nesting.</summary>
+    public const int MaxRounds = 50;
+
+    /// <summary>Applies the edits that <paramref name="wanted"/> accepts, checks again, and stops when none is left.
+    /// Returns the new text of each file that changed. <paramref name="wanted"/> gets the edit and the current text
+    /// of its file; <paramref name="applied"/> is told of each file's edits as they are made.</summary>
+    public static IReadOnlyDictionary<string, string> Fix(IReadOnlyList<ParsedFile> files,
+        Func<SimplifyEdit, string, bool>? wanted = null, Action<string, IReadOnlyList<SimplifyEdit>>? applied = null)
+    {
+        var current = files.ToList();
+        var cache = new ParseCache();
+        var changed = new Dictionary<string, string>();
+        IReadOnlySet<string>? recheck = null;
+        for (var round = 0; round < MaxRounds; round++)
+        {
+            var texts = current.ToDictionary(f => f.File.Path.ToString()!, f => f.File);
+            var chosen = Check(current, recheck).Where(e => e.Applicable && wanted?.Invoke(e, texts[e.File].Text) != false)
+                .GroupBy(e => e.File).ToDictionary(g => g.Key, g => Disjoint(g));
+            if (chosen.Count == 0)
+            {
+                // Only the files of the last round were looked at; an edit there can still matter elsewhere.
+                if (recheck == null)
+                    return changed;
+                recheck = null;
+                continue;
+            }
+            foreach (var (path, edits) in chosen)
+            {
+                changed[path] = Apply(texts[path].Text, edits);
+                applied?.Invoke(path, edits);
+            }
+            var parsed = cache.ParseAll(chosen.Keys.Select(path => new SourceFile(texts[path].Id, texts[path].Path, changed[path])).ToList())
+                .ToDictionary(f => f.File.Path.ToString()!);
+            if (parsed.Values.FirstOrDefault(f => !f.Parsed) is { } broken)
+                throw new InvalidOperationException($"{broken.File.Path} no longer parses after a simplification: {broken.ParseErrors.FirstOrDefault()}");
+            current = current.Select(f => parsed.GetValueOrDefault(f.File.Path.ToString()!) ?? f).ToList();
+            recheck = parsed.Keys.ToHashSet();
+        }
+        throw new InvalidOperationException($"the simplifications did not settle in {MaxRounds} rounds");
+    }
+
+    /// <summary>The edits <see cref="Apply"/> makes: from the last to the first, without those that overlap one
+    /// already taken.</summary>
+    private static IReadOnlyList<SimplifyEdit> Disjoint(IEnumerable<SimplifyEdit> edits)
+    {
+        var taken = new List<SimplifyEdit>();
+        foreach (var e in edits.OrderByDescending(e => e.Begin))
+            if (taken.Count == 0 || e.End <= taken[^1].Begin)
+                taken.Add(e);
+        return taken;
+    }
+
+    private static void Check(List<SimplifyEdit> edits, ParsedFile file, Vocabulary vocabulary, Declarations declarations)
     {
         var text = file.File.Text;
         var path = file.File.Path.ToString()!;
@@ -108,7 +194,7 @@ public static class Simplifier
 
             var returns = method.Type?.Name.Text;
             if (returns == null || !vocabulary.Arity.TryGetValue(returns, out var fields) || fields < 2
-                || !vocabulary.TupleArities.Contains(fields))
+                || !vocabulary.TupleArities.Contains(fields) || declarations.HasFunction(returns, fields))
                 continue;
 
             foreach (var result in Results(method.Body))
@@ -133,7 +219,7 @@ public static class Simplifier
         Vocabulary vocabulary, string path, string text)
     {
         var removed = new List<(int, int)>();
-        foreach (var fn in vocabulary.Functions.Where(f => ReferenceEquals(f.File, file)))
+        foreach (var fn in vocabulary.InFile[file])
         {
             var covering = Covering(vocabulary, fn);
             if (covering == null)
@@ -162,10 +248,7 @@ public static class Simplifier
         var closure = vocabulary.Closure(fn.Receiver);
         if (closure.Count == 0)
             return null;
-        return vocabulary.Functions.FirstOrDefault(g => !ReferenceEquals(g, fn)
-            && g.Name == fn.Name
-            && g.Returns == fn.Returns
-            && g.Body == fn.Body
+        return vocabulary.Alike[(fn.Name, fn.Returns, fn.Body)].FirstOrDefault(g => !ReferenceEquals(g, fn)
             && closure.Contains(g.Receiver)
             && Substitutable(vocabulary, fn.Rest, g.Rest));
     }
@@ -410,7 +493,7 @@ public static class Simplifier
         => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
 
     private static int LineOf(string text, int offset)
-        => text.Take(offset).Count(c => c == '\n') + 1;
+        => text.AsSpan(0, offset).Count('\n') + 1;
 
     private static int ColumnOf(string text, int offset)
         => offset - (text.LastIndexOf('\n', Math.Max(0, offset - 1)) + 1) + 1;
@@ -443,7 +526,16 @@ public static class Simplifier
         public IReadOnlyDictionary<string, string> Constants { get; private init; } = new Dictionary<string, string>();
         public IReadOnlyDictionary<string, List<(int Begin, int End)>> Definitions { get; private init; }
             = new Dictionary<string, List<(int, int)>>();
-        public IReadOnlyList<Fn> Functions { get; private init; } = Array.Empty<Fn>();
+        public IReadOnlyList<Fn> Functions { get; }
+        public ILookup<ParsedFile, Fn> InFile { get; }
+        public ILookup<(string Name, string Returns, string Body), Fn> Alike { get; }
+
+        private Vocabulary(IReadOnlyList<Fn> functions)
+        {
+            Functions = functions;
+            InFile = functions.ToLookup(f => f.File);
+            Alike = functions.ToLookup(f => (f.Name, f.Returns, f.Body));
+        }
 
         private IReadOnlyDictionary<string, IReadOnlyList<string>> Interfaces { get; init; }
             = new Dictionary<string, IReadOnlyList<string>>();
@@ -456,7 +548,7 @@ public static class Simplifier
         {
             var types = files.SelectMany(f => f.Ast!.Types).ToList();
             var constants = ReadConstants(files, out var definitions);
-            return new Vocabulary
+            return new Vocabulary(files.SelectMany(ReadFunctions).ToList())
             {
                 Arity = types.Where(t => t.Kind == TypeKind.ConcreteType)
                     .GroupBy(t => t.Name.Text)
@@ -467,8 +559,7 @@ public static class Simplifier
                     .Select(t => t.TypeParameters.Count).ToHashSet(),
                 Interfaces = Closures(types),
                 Constants = constants,
-                Definitions = definitions,
-                Functions = files.SelectMany(ReadFunctions).ToList()
+                Definitions = definitions
             };
         }
 

@@ -20,42 +20,70 @@ public static class SimplifierCorpusTests
     /// growth or consolidation never trips it.</summary>
     private const int MinCorpusFiles = 100;
 
-    private static (int ParseFailures, int ResolutionErrors) Compile(SourceSnapshot snapshot)
+    private static readonly Lazy<IReadOnlyList<ParsedFile>> Parsed
+        = new(() => CheckSupport.Parse(Corpus.Index.Snapshot, new ParseCache()));
+
+    private static IReadOnlyList<ParsedFile> Fixed(params string[] codes)
     {
-        var parsed = CheckSupport.Parse(snapshot, new ParseCache());
-        var comp = CheckSupport.Compile(parsed);
-        if (comp.SymbolFactory != null)
-            foreach (var error in comp.SymbolFactory.Errors)
-            {
-                var range = error.Node?.GetRange();
-                TestContext.WriteLine($"{range?.FilePath}:{range}: {error.Message}");
-            }
-        return (parsed.Count(f => !f.Parsed), comp.SymbolFactory?.Errors.Count ?? 0);
+        var texts = Simplifier.Fix(Parsed.Value, (e, _) => codes.Length == 0 || codes.Contains(e.Code));
+        return new ParseCache().ParseAll(Parsed.Value.Select(f => texts.TryGetValue(f.File.Path.ToString()!, out var text)
+            ? new SourceFile(f.File.Id, f.File.Path, text) : f.File).ToList());
     }
 
+    private static IReadOnlyList<string> Problems(IReadOnlyList<ParsedFile> files)
+    {
+        var compilation = CheckSupport.Compile(files);
+        return compilation.SymbolFactory.Errors.Select(e => e.Message)
+            .Concat(compilation.CompletedCompilation
+                ? TypeFindings.Check(compilation).Select(t => $"{t.File} {t.Function} {t.Code} {t.Message}")
+                : new[] { "the compilation did not complete" }).ToList();
+    }
+
+    /// <summary>Applies every edit until none is left, then resolves and type-checks the result.</summary>
     [Test, Category("Slow")]
     public static void SimplifiedCorpusStillCompiles()
     {
-        var snapshot = Corpus.Index.Snapshot;
-        var before = Compile(snapshot);
-
-        Assert.That(snapshot.Files.Count, Is.GreaterThan(MinCorpusFiles),
-            "the corpus collapsed; every assertion below would pass vacuously");
-
-        var edits = Simplifier.Check(CheckSupport.Parse(snapshot, new ParseCache()));
-
-        var byFile = edits.GroupBy(e => e.File).ToDictionary(g => g.Key, g => (IReadOnlyList<SimplifyEdit>)g.ToList());
-        var texts = snapshot.Files.ToDictionary(
-            f => f.Path,
-            f => byFile.TryGetValue(f.Path.ToString()!, out var es) ? Simplifier.Apply(f.Text, es) : f.Text);
-
-        var after = Compile(SourceSnapshot.FromTexts(texts));
-        Assert.Multiple(() =>
-        {
-            Assert.That(after.ParseFailures, Is.EqualTo(before.ParseFailures), "simplification broke parsing");
-            Assert.That(after.ResolutionErrors, Is.LessThanOrEqualTo(before.ResolutionErrors), "simplification broke resolution");
-        });
+        Assert.That(Parsed.Value.Count, Is.GreaterThan(MinCorpusFiles), "the corpus collapsed; every assertion below would pass vacuously");
+        var after = Fixed();
+        Assert.That(Problems(after), Is.EqualTo(Problems(Parsed.Value)));
+        Assert.That(Simplifier.Check(after).Where(e => e.Applicable), Is.Empty, "a second run must find nothing to apply");
     }
+
+    /// <summary>An operator and its name parse to the same call, and parentheses are not part of the program, so
+    /// these two rules must leave the syntax tree as it was. This also holds <see cref="ExprReader"/> to the
+    /// compiler's own grouping of operators.</summary>
+    [Test]
+    public static void OperatorsAndTablesKeepTheSyntaxTree()
+    {
+        var after = Fixed(Simplifier.NamedOperator, Simplifier.NestedLastBranch);
+        foreach (var (a, b) in after.Zip(Parsed.Value))
+            Assert.That(Bodies(a), Is.EqualTo(Bodies(b)), a.File.Path);
+    }
+
+    private static IReadOnlyList<string> Bodies(ParsedFile file)
+        => file.Ast!.Types.SelectMany(t => t.Members.OfType<AstMethodDeclaration>()).Select(m => $"{m.Name.Text}: {Shape(m.Body)}").ToList();
+
+    /// <summary>The tree as text, without parentheses, with operators as the calls they stand for, and with the
+    /// identities the rules rely on taken: `!(a == b)` is `a != b`, `!!a` is `a`, and `0 - n` is `-n`.</summary>
+    private static string Shape(AstNode? node)
+        => node switch
+        {
+            null => "",
+            AstParenthesized p => Shape(p.Inner),
+            AstBinaryOp { Op: "-", Left: AstConstant { TypeEnum: LiteralTypesEnum.Integer } zero } b when $"{zero.Value}" == "0" => $"Negative({Shape(b.Right)})",
+            AstBinaryOp b => Call(Operators.BinaryOperatorToName(b.Op), Shape(b.Left), Shape(b.Right)),
+            AstInvoke i => Call(Shape(i.Function), i.Arguments.Select(Shape).ToArray()),
+            AstArrayLiteral a => Call("[]", a.Nodes.Select(Shape).ToArray()),
+            AstLeaf l => l.Text,
+            AstConstant c => c.ToString()!,
+            _ => $"{node.GetType().Name}({string.Join(",", node.Children.Select(Shape))})"
+        };
+
+    private static string Call(string name, params string[] arguments)
+        => name == "Not" && arguments[0].StartsWith("Equals(") ? "Not" + arguments[0]
+            : name == "Not" && arguments[0].StartsWith("NotEquals(") ? arguments[0][3..]
+            : name == "Not" && arguments[0].StartsWith("Not(") ? arguments[0][4..^1]
+            : $"{name}({string.Join(",", arguments)})";
 
     /// <summary>plato-404: SIM001 once stripped the type name from tuples in match arms and
     /// conditional branches, which type-check against their SIBLINGS rather than against the declared
@@ -65,7 +93,7 @@ public static class SimplifierCorpusTests
     [Test]
     public static void ConstructorNamesAreOnlyDroppedInResultPosition()
     {
-        var parsed = CheckSupport.Parse(Corpus.Index.Snapshot, new ParseCache());
+        var parsed = Parsed.Value;
         var branches = parsed.Where(f => f.Ast != null)
             .ToDictionary(f => f.File.Path.ToString()!, f => Branches(f.Ast!).ToList());
 

@@ -17,9 +17,6 @@ public static class Program
           def <file> <line> <col>        definitions of the symbol at a position (0-based)
           refs <file> <line> <col>       references to the symbol at a position (0-based)
           export <out.json>              write the whole index, sources included, as JSON
-          simplify [--code C] [--write]  propose (or apply) redundancy-removing rewrites
-          simplify [--code C] --detail summary|auto|full [--top N] [--budget CHARS] [--style]
-                                         the same proposals as a budgeted findings report (--style adds the STY checks)
           facts --root [label=]dir ... --out <dir> [--plato-commit H] [--consumer-commit H] [--shape-floor N] [--shape-repeated]
                                          export the index as flat JSON-lines fact tables (no --root = error)
           find --facts <dir> [--detector CODE,...] [--detail summary|auto|full] [--top N] [--budget CHARS]
@@ -58,6 +55,7 @@ public static class Program
         if (args.Length == 0 || args[0] is "-h" or "--help")
         {
             Console.Error.WriteLine(Usage);
+            Console.Error.WriteLine(SimplifyVerb.Usage);
             return 1;
         }
 
@@ -87,7 +85,7 @@ public static class Program
         if (verb == "bodybench")
             return BodyBench.Run(args, roots, name => Option(args, name), name => Options(args, name));
         if (verb == "simplify")
-            return Simplify(roots, Option(args, "--code"), args.Contains("--write"), SimplifyReport(args), args.Contains("--style"));
+            return SimplifyVerb.Run(args, roots, Console.Out);
 
         var index = NavigationIndex.Build(SourceSnapshot.FromDirectories(roots));
         return verb switch
@@ -320,57 +318,6 @@ public static class Program
         Console.WriteLine($"{positional[0]}: {json.Length} bytes, {index.Defs.Count} defs, {index.Refs.Count} refs");
         return 0;
     }
-
-    /// <summary>Preview by default; <c>--write</c> rewrites the files in place. Every edit is
-    /// re-validated against the text read back from disk, so a stale offset throws rather than
-    /// corrupting a file. Verify with the check gates afterwards.</summary>
-    private static int Simplify(IReadOnlyList<DirectoryPath> roots, string? code, bool write, ReportOptions? report, bool style)
-    {
-        var parsed = CheckSupport.Parse(SourceSnapshot.FromDirectories(roots), new ParseCache());
-        var edits = Simplifier.Check(parsed)
-            .Where(e => code == null || string.Equals(e.Code, code, StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        if (report != null)
-        {
-            var labelled = AnalysisFindings.RootsOf(roots.Select(r => r.Value));
-            var findings = edits.ToFindings(labelled).ToList();
-            if (style)
-                findings.AddRange(StyleChecker.Check(parsed)
-                    .Where(f => code == null || string.Equals(f.Code, code, StringComparison.OrdinalIgnoreCase))
-                    .ToFindings(labelled));
-            Console.WriteLine(BudgetedReport.Build(findings, report).ToText());
-        }
-
-        foreach (var e in report == null ? edits : new List<SimplifyEdit>())
-            Console.WriteLine(e.Applicable
-                ? $"{e.File}:{e.Line}:{e.Column}\t{e.Code}\t{OneLine(e.Before)}\t=>\t{OneLine(e.After)}"
-                : $"{e.File}:{e.Line}:{e.Column}\t{e.Code}\t{OneLine(e.Before)}\treport\t{e.Message}");
-
-        if (write)
-            foreach (var group in edits.GroupBy(e => e.File))
-            {
-                var text = File.ReadAllText(group.Key);
-                var next = Simplifier.Apply(text, group.ToList());
-                if (next != text)
-                    File.WriteAllText(group.Key, next);
-            }
-
-        var reports = edits.Count(e => !e.Applicable);
-        Console.WriteLine($"{edits.Count - reports} edit(s) and {reports} report(s) in {edits.Select(e => e.File).Distinct().Count()} file(s)"
-                          + (write ? ", edits written" : ", preview only (--write applies the edits; reports are never applied)"));
-        return 0;
-    }
-
-    /// <summary>A budgeted report is asked for by any of --detail, --top, --budget or --style; otherwise null.</summary>
-    private static ReportOptions? SimplifyReport(IReadOnlyList<string> args)
-        => new[] { "--detail", "--top", "--budget", "--style" }.Any(args.Contains)
-            ? new ReportOptions(ReportOptions.ParseDetail(Option(args, "--detail")),
-                int.Parse(Option(args, "--budget") ?? "12000"), int.Parse(Option(args, "--top") ?? "50"))
-            : null;
-
-    private static string OneLine(string text)
-        => string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static SymbolHit? HitAt(NavigationIndex index, IReadOnlyList<string> positional)
         => positional.Count < 3
