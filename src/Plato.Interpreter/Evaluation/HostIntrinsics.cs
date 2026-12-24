@@ -176,7 +176,7 @@ public sealed class HostIntrinsics
         // Array: the five-function kernel.
         Add("Count(Array)", (_, a) => Boxes.Of((long)((PlatoArray)a[0]).Count));
         Add("At(Array, Integer)", (_, a) => ((PlatoArray)a[0]).Items[(int)L(a[1])]);
-        Add("MapRange(Integer, Function1)", (interp, a) =>
+        static object MapRange(IReadOnlyList<object> a)
         {
             var count = (int)L(a[0]);
             var f = (PlatoFunction)a[1];
@@ -184,7 +184,10 @@ public sealed class HostIntrinsics
             for (var i = 0; i < count; i++)
                 items[i] = f.Invoke(new object[] { Boxes.Of((long)i) });
             return new PlatoArray(ElementTypeOf(f.Type, 1), items);
-        });
+        }
+        Add("MapRange(Integer, Function1)", (interp, a) => MapRange(a));
+        // The same array; the interpreter takes no leave to use threads.
+        Add("ParallelMapRange(Integer, Function1)", (interp, a) => MapRange(a));
         Add("Reduce(Array, $U, Function2)", (interp, a) =>
         {
             var xs = (PlatoArray)a[0];

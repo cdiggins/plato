@@ -12,7 +12,7 @@ namespace Ara3D.Geometry.CppWriter
         /// Slice, Take, Skip, At, Count, Reduce, Any, All, Contains and IndexOf do not.</summary>
         internal static readonly HashSet<string> AllocatingPreludeNames = new HashSet<string>
         {
-            "Map", "Zip", "MapRange", "Range", "FlatMap", "Append", "Prepend", "Concatenate", "Reverse", "Freeze", "EmptyList", "AddRange",
+            "Map", "ParallelMap", "Zip", "MapRange", "ParallelMapRange", "Range", "FlatMap", "Append", "Prepend", "Concatenate", "Reverse", "Freeze", "EmptyList", "AddRange",
         };
 
         private readonly Dictionary<FunctionDef, bool> _mayAllocate = new Dictionary<FunctionDef, bool>();

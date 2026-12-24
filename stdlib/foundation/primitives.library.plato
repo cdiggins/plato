@@ -112,6 +112,12 @@ library Primitives
     Map(xs: Array<$T1>, f: Function1<$T1, $T2>): Array<$T2>
         => MapRange(xs.Count, i => f(xs[i]));
 
+    // The array xs.Map(f) builds, with leave for the host to compute the elements on
+    // several threads (ParallelMapRange, intrinsics.library.plato). For an f whose
+    // elements each cost enough to matter; a cheap f is as fast under Map.
+    ParallelMap(xs: Array<$T1>, f: Function1<$T1, $T2>): Array<$T2>
+        => ParallelMapRange(xs.Count, i => f(xs[i]));
+
     // f applied to each disjoint adjacent PAIR: elements 0-1, 2-3, and so on.
     // Trailing elements that do not fill a pair are dropped.
     MapPairs(xs: Array<$T>, f: Function2<$T, $T, $TR>): Array<$TR>

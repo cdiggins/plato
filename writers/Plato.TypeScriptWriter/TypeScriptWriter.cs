@@ -123,6 +123,7 @@ namespace Ara3D.Geometry.TypeScriptWriter
             "Range",
             "MakeArray2D",
             "MapRange",
+            "ParallelMapRange",
         };
 
         /// <summary>
@@ -291,6 +292,7 @@ declare global {
     interface Number {
         Range(): IArray<number>;
         MapRange<T>(f: (i: number) => T): IArray<T>;
+        ParallelMapRange<T>(f: (i: number) => T): IArray<T>;
         MakeArray2D<T>(rows: number, f: (column: number, row: number) => T): IArray2D<T>;
         Equals(b: number): boolean;
         NotEquals(b: number): boolean;
@@ -314,6 +316,10 @@ Intrinsics.Install(Number.prototype, 'Range', function(this: number): IArray<num
     return Intrinsics.Range(this.valueOf());
 });
 Intrinsics.Install(Number.prototype, 'MapRange', function<T>(this: number, f: (i: number) => T): IArray<T> {
+    return Intrinsics.Range(this.valueOf()).Map(f);
+});
+// MapRange: one thread here.
+Intrinsics.Install(Number.prototype, 'ParallelMapRange', function<T>(this: number, f: (i: number) => T): IArray<T> {
     return Intrinsics.Range(this.valueOf()).Map(f);
 });
 // Row-major, matching Collections.FlattenIndex: Elements[row * ColumnCount + column].

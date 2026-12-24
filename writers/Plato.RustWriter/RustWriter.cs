@@ -134,6 +134,7 @@ namespace Ara3D.Geometry.RustWriter
             "Range",
             "MakeArray2D",
             "MapRange",
+            "ParallelMapRange",
         };
 
         /// <summary>

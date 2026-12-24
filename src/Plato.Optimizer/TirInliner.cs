@@ -631,7 +631,7 @@ public static partial class TirInliner
         "Components", "NumComponents", "Count", "At",
         "Equals", "NotEquals", "ToString", "GetHashCode",
         "FieldNames", "FieldValues", "TypeName", "Deconstruct",
-        "Range", "MakeArray2D", "MapRange",
+        "Range", "MakeArray2D", "MapRange", "ParallelMapRange",
     };
 
     /// <summary>Whether a member call renders to something that exists on its receiver's type:

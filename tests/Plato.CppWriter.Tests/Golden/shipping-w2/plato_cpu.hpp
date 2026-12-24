@@ -10,20 +10,32 @@
 #define PLATO_ARENA_LIFETIMES 1
 #include "plato_config.hpp"
 
+#include <atomic>
 #include <cassert>
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <memory>
 #include <new>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 #if PLATO_SIMD
 #include <immintrin.h>
+#endif
+// The time stamp counter, for plato_parallel.hpp.
+#if defined(_M_X64) || defined(__x86_64__)
+#ifdef _MSC_VER
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
 #endif
 
 #ifndef PLATO_ASSERT
@@ -35,6 +47,7 @@ namespace plato
 #include "plato_core.hpp"
 #include "plato_arena.hpp"
 #include "plato_array.hpp"
+#include "plato_parallel.hpp"
 #include "plato_builders.hpp"
 #include "plato_scalar.hpp"
 #include "plato_simd.hpp"

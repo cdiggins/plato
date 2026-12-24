@@ -24,6 +24,14 @@ public static class ArrayIntrinsicsTests
     }
 
     [Test]
+    public static void ParallelMapRangeIsMapRangeHere()
+    {
+        Assert.That(5.ParallelMapRange(i => i.Value * i.Value), Is.EqualTo(5.MapRange(i => i.Value * i.Value)));
+        Assert.That(((Integer)4).ParallelMapRange(i => i.Value + 1), Is.EqualTo(new[] { 1, 2, 3, 4 }));
+        Assert.That(0.ParallelMapRange(i => i.Value).Count, Is.EqualTo(0));
+    }
+
+    [Test]
     public static void MapRangeOfZeroIsEmpty()
         => Assert.That(0.MapRange(i => i.Value).Count, Is.EqualTo(0));
 

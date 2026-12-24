@@ -262,8 +262,14 @@
         arena_note_peak(s);
 #endif
         s.destroy_from(mark.cleanups);
-        for (auto* block = mark.block ? mark.block->next : s.head; block; block = block->next)
-            block->used = 0;
+        // Every block after the current one is empty already (allocation fills only the current block; rollback
+        // and reset empty the rest), so the walk ends there: a rollback costs the blocks it empties, not the chain.
+        if (mark.block != s.cur)
+            for (auto* block = mark.block ? mark.block->next : s.head; block; block = block->next)
+            {
+                block->used = 0;
+                if (block == s.cur) break;
+            }
         if (mark.block) mark.block->used = mark.used;
         s.cur = mark.block ? mark.block : s.head;
         s.bytes = mark.bytes;

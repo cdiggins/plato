@@ -67,6 +67,19 @@ public class PreludeFragmentsTests
         text = Patch(text, Through(text, "        const auto text = StringFromUtf8(j.s);", "        v = text[0];"),
             Through(json, "        char16_t units[3];", "        v = units[0];"));
         text = Patch(text, "StringToUtf8(String(1, v))", "StringToUtf8(String(&v, 1))");
+        // ParallelMapRange came after the split: its fragment sits between the arrays and the builders, with the
+        // standard headers it needs, and arena_rollback stops at the current block (the chain is long after rows
+        // that ran on other threads hand their blocks over). The fragment and the loop are taken as they are now.
+        text = Patch(text, "#include <cassert>", "#include <atomic>" + NL + "#include <cassert>");
+        text = Patch(text, "#include <cmath>", "#include <chrono>" + NL + "#include <cmath>");
+        text = Patch(text, "#include <new>", "#include <memory>" + NL + "#include <new>");
+        text = Patch(text, "#include <vector>", "#include <utility>" + NL + "#include <vector>" + NL
+            + Span(now["plato_cpu.hpp"], "#if defined(_M_X64)", "#ifndef PLATO_ASSERT"));
+        const string builders = "    // ---- Builders (unique List<T> and Buffer<T>)";
+        text = Patch(text, builders, now["plato_parallel.hpp"] + NL + builders);
+        const string rollbackLoop = "        for (auto* block = mark.block ? mark.block->next : s.head; block; block = block->next)";
+        text = Patch(text, Through(text, rollbackLoop, "block->used = 0;"),
+            Through(now["plato_arena.hpp"], "        if (mark.block != s.cur)", "if (block == s.cur) break;") + NL + "            }");
         return text;
     }
 
