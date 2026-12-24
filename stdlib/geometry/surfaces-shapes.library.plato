@@ -207,7 +207,7 @@ library SurfacesShapes
         var d = s.Offset;
         var c = (a * a - b * b).Sqrt;
         var denominator = a - c * u.Cos * v.Cos;
-        return ((d * denominator + b * b * u.Cos) / denominator,
+        return ((d * (c - a * u.Cos * v.Cos) + b * b * u.Cos) / denominator,
                 b * u.Sin * (a - d * v.Cos) / denominator,
                 b * v.Sin * (c * u.Cos - d) / denominator);
     }

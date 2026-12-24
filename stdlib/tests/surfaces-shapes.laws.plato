@@ -363,4 +363,24 @@ library SurfacesShapesLaws
             || (SurfaceEq((inner.X * inner.X + inner.Y * inner.Y).Sqrt, s.Radii.Start.Abs)
                 && SurfaceEq((outer.X * outer.X + outer.Y * outer.Y).Sqrt, s.Radii.End.Abs));
     }
+
+    //==
+    // The ring cyclide lies on its quartic,
+    // (x^2 + y^2 + z^2 + b^2 - d^2)^2 = 4 (a x - c d)^2 + 4 b^2 y^2.
+    // https://en.wikipedia.org/wiki/Dupin_cyclide
+
+    Law_DupinCyclideSatisfiesItsQuartic(s: DupinCyclide, u: Number, v: Number): Boolean {
+        var a = s.MajorRadius;
+        var b = s.MinorRadius;
+        var d = s.Offset;
+        if (b <= 0.0 || a <= b) { return true; }
+        var c = (a * a - b * b).Sqrt;
+        var p = s.Eval((u.SurfaceParameter, v.SurfaceParameter));
+        var squares = p.X * p.X + p.Y * p.Y + p.Z * p.Z + b * b;
+        var q = squares - d * d;
+        var x = a * p.X - c * d;
+        var y = b * p.Y;
+        return p.SurfaceFinite.Not
+            || SurfaceEqNear(q * q, 4.0 * (x * x + y * y), (squares + d * d) * (squares + d * d));
+    }
 }
