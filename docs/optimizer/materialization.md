@@ -1,38 +1,25 @@
-# Materialization: an eager-name rewrite with a runtime mismatch
+# Materialization: a retained scheduler slot
 
 [Overview](README.md) · [Pipeline runtime contract](../csharp-optimizer-pipeline.md) · [Loop lowering](loops.md)
 
-## Idea and original motivation
+## What the pass does
 
-Materializing a lazy sequence once can avoid repeated evaluation when a collection is stored or
-reused. [TirArrayMaterializer](../../writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs)
-was designed around that idea: recognize materialization positions and rename `Map`/`MapRange`
-to eager variants. [LINQ materialization](references.md#materialization) is a related concept,
-not evidence that Plato's arrays are lazy.
+[`TirArrayMaterializer.Rewrite`](../../writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs)
+returns the function it was given. `--optimize-arrays` is still accepted, and
+`CSharpWriter.RunOptimizerPasses` still calls this pass. This pass does not rename calls.
+The old rename existed because `Map` used to be lazy.
 
-The live [ArrayIntrinsics](../../src/Plato.Intrinsics/ArrayIntrinsics.cs) implementation already
-makes `MapRange` eager. The eager helper names emitted by this pass are absent from that runtime.
-Consequently this pass does not establish an additional caching benefit for those calls and can
-produce C# that fails to compile. The [pipeline reference](../csharp-optimizer-pipeline.md)
-documents the runtime mismatch in detail.
+`Map` and `MapRange` are eager in the live runtime. `MapEager` and `MapRangeEager` are absent
+from the compiled `src/Plato.Intrinsics` sources. The loop lowerer still recognizes an
+already-present `MapEager` or `MapRangeEager` name. Pass order and that recognition are the
+[pipeline reference](../csharp-optimizer-pipeline.md).
 
-## Implementation and boundaries
+[LINQ materialization](references.md#materialization) describes a related idea about sequences.
+Plato's array intrinsics allocate when they build an array.
 
-The rewrite recognizes direct constructor or tuple arguments, looking through coercions, and
-selected `let` values that are reused or referenced beneath a lambda/loop. It changes call names,
-not the array representation or the surrounding algorithm. A producer buried inside an ordinary
-function argument is not a direct materialization position.
+## Tests
 
-The subsequent loop lowerer accepts eager spellings at supported sites and may eliminate them.
-Its refusals mean that adding `--loops` cannot guarantee removal of every renamed call.
-
-## Usage, tests and effectiveness
-
-`--optimize-arrays` enables the pass, but it should not be selected as an independently useful
-optimization against the live runtime. [ArrayMaterializerTests](../../tests/PlatoTests/Optimization/ArrayMaterializerTests.cs)
-checks the rename and its positions. Passing a text-shape test does not establish that the
-renamed calls link to runtime methods.
-
-Any experiment involving this flag must compile the emitted artifact as well as inspect it.
-There is no supported performance claim here. Retirement or redesign is a separate behavior
-change; this handbook records the mismatch instead of silently changing the compiler.
+[ArrayMaterializerTests](../../tests/PlatoTests/Optimization/ArrayMaterializerTests.cs)
+checks that canonical emitted text with the flag on equals the flag off, that the flag-on
+output contains neither `MapEager` nor `MapRangeEager`, and that `Rewrite` returns the same
+function when the flag is on and when it is off. There is no performance claim for this flag.

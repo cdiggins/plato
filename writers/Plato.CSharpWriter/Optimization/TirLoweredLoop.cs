@@ -21,14 +21,14 @@ public class TirLoweredLoop : TirNode
     // loop; no intermediate array exists. With IndexSource, Sources[0] is a COUNT and the base
     // element is the index itself (the receiver was a MapRange, the form TirFusion leaves for
     // n.Range and xs.Take(k)); otherwise it is Sources[0][i] (the receiver was a Map chain).
-    public IReadOnlyList<TirNode> SourceStages { get; set; } = System.Array.Empty<TirNode>();
-    public bool IndexSource { get; set; }
+    public IReadOnlyList<TirNode> SourceStages { get; init; } = System.Array.Empty<TirNode>();
+    public bool IndexSource { get; init; }
     public string TempName { get; }
     public int Id { get; }
     public FunctionDef SourceFunction { get; }
     // The RESULT element type, taken from the producing function's own type (the call's zonked
     // return type can be looser than the produced elements).
-    public TypeExpression ElemType { get; set; }
+    public TypeExpression ElemType { get; init; }
 
     public TirLoweredLoop(string kind, IReadOnlyList<TirNode> sources, TirNode fn, TirNode seed,
         TirNode includeFirst, string tempName, int id, TypeExpression type, Symbol origin, FunctionDef sourceFunction = null)
@@ -51,13 +51,19 @@ public class TirLoweredLoop : TirNode
     {
         var i = Sources.Count;
         TirNode Next(TirNode original) => original == null ? null : children[i++];
-        var rebuilt = new TirLoweredLoop(Kind, children.Take(Sources.Count).ToList(),
-            Next(Fn), Next(Seed), Next(IncludeFirst), TempName, Id, Type, Origin, SourceFunction)
-            { ElemType = ElemType, IndexSource = IndexSource };
-        rebuilt.SourceStages = children.Skip(i).ToList();
-        return rebuilt;
+        var fn = Next(Fn);
+        var seed = Next(Seed);
+        var includeFirst = Next(IncludeFirst);
+        return new TirLoweredLoop(Kind, children.Take(Sources.Count).ToList(),
+            fn, seed, includeFirst, TempName, Id, Type, Origin, SourceFunction)
+        {
+            ElemType = ElemType,
+            IndexSource = IndexSource,
+            SourceStages = children.Skip(i).ToList()
+        };
     }
 
-    public override string ToString() => $"loop:{Kind} -> {TempName}";
+    public override string ToString()
+        => $"loop:{Kind}({string.Join(", ", Sources.Select(s => s?.ToString()))}) index={IndexSource} stages={SourceStages.Count} -> {TempName}";
 }
 

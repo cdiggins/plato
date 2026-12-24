@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Ara3D.Geometry.AST;
+using Ara3D.Geometry.Compiler;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
 
@@ -73,6 +74,10 @@ public static class TirFusion
     {
         if (c.Name == null)
             return null;
+        // MapEager and MapRangeEager are spellings of Map and MapRange. Range and Take keep their names.
+        var canonical = c.Name == "MapEager" ? "Map" : c.Name == "MapRangeEager" ? "MapRange" : c.Name;
+        if (!CalleeAllows(c, ctx.Compilation, canonical))
+            return null;
         switch (c.Name)
         {
             case "Range":
@@ -114,7 +119,7 @@ public static class TirFusion
         if (c.Args.Count != 2 || !IsInteger(c.Args[1]) || !TirRewrite.IsListType(c.Type))
             return null;
         var xs = TirRewrite.StripCoerce(c.Args[0]);
-        if (IsMapRange(xs, out var mr))
+        if (IsMapRange(xs, out var mr, ctx.Compilation))
             return ctx.MapRange(c.Args[1], mr.Args[1], c.Type, c.Origin);
         if (!TirRewrite.IsCheap(xs) || !TirRewrite.IsListType(xs.Type))
             return null;
@@ -220,11 +225,21 @@ public static class TirFusion
         return !uses.TryGetValue(p, out var u) || (u.Count <= 1 && !u.UnderLambda);
     }
 
-    public static bool IsMapRange(TirNode n, out TirCall call)
+    /// <summary>A two-argument <c>MapRange</c> or <c>MapRangeEager</c> call. When the callee and
+    /// <paramref name="compilation"/> are both present, the callee must be the library
+    /// <c>MapRange</c>. A null callee or a null compilation keeps the name check.</summary>
+    public static bool IsMapRange(TirNode n, out TirCall call, Compilation compilation = null)
     {
         call = TirRewrite.StripCoerce(n) as TirCall;
-        return call != null && (call.Name == "MapRange" || call.Name == "MapRangeEager") && call.Args.Count == 2;
+        return call != null && (call.Name == "MapRange" || call.Name == "MapRangeEager") && call.Args.Count == 2
+               && CalleeAllows(call, compilation, "MapRange");
     }
+
+    /// <summary>A null callee or a null compilation keeps the caller's name check. When both are
+    /// present, the callee must be <paramref name="name"/> on Intrinsics, Primitives, or Collections.</summary>
+    private static bool CalleeAllows(TirCall call, Compilation compilation, string name)
+        => call.Callee == null || compilation == null
+           || TirCombinatorMatch.IsArrayLibraryFunction(call.Callee, compilation, name);
 
     public static bool IsInteger(TirNode n)
         => TirRewrite.StripCoerce(n)?.Type?.Name == "Integer";
@@ -250,6 +265,7 @@ public sealed class FusionContext
     private readonly CSharpWriter _writer;
     public TypeExpression IntegerType { get; }
     public TypeExpression BooleanType { get; }
+    public Compilation Compilation => _writer.Compilation;
 
     public FusionContext(CSharpWriter writer)
     {

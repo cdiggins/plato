@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Ara3D.Geometry.Compiler;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
 
@@ -8,9 +9,9 @@ namespace Ara3D.Geometry.CSharpWriter;
 
 public static partial class TirLoopLowerer
 {
-    private static TirFunction RewriteScoped(TirFunction function)
+    private static TirFunction RewriteScoped(TirFunction function, Compilation compilation)
     {
-        var lowering = new ScopedLoopLowering(function);
+        var lowering = new ScopedLoopLowering(function, compilation);
         var body = lowering.Body(function.Body);
         return new TirFunction(function.Original, function.Parameters, function.ReturnType, body,
             function.ZonkedParameterTypes, function.ZonkedReturnType);
@@ -18,12 +19,14 @@ public static partial class TirLoopLowerer
 
     private sealed class ScopedLoopLowering
     {
+        private readonly Compilation _compilation;
         private readonly HashSet<string> _names;
         private readonly HashSet<int> _reservedIds;
         private int _next;
 
-        public ScopedLoopLowering(TirFunction function)
+        public ScopedLoopLowering(TirFunction function, Compilation compilation)
         {
+            _compilation = compilation;
             _names = function.AllNodes.Select(n => n switch
             {
                 TirVariable v => v.Def?.Name, TirParameter p => p.Def?.Name,
@@ -73,7 +76,7 @@ public static partial class TirLoopLowerer
             if (node is not (TirCall or TirCoerce or TirInvoke or TirNew or TirArray
                 or TirConstructorCall or TirComponentAccess))
                 return node;
-            var chain = node is TirCall c && IsChainConsumer(c);
+            var chain = node is TirCall c && IsChainConsumer(c, _compilation);
             var operands = node.Children.Select((n, i) => TirEvaluation.Capture(n,
                 chain && i == 0 ? Chain : Value)).ToArray();
             var values = TirEvaluation.Sequence(operands, before, Bind);
@@ -92,7 +95,7 @@ public static partial class TirLoopLowerer
         {
             while (_reservedIds.Contains(NextId)) NextId++;
             var loops = new List<TirNode>();
-            var value = TryLower(call, loops);
+            var value = TryLower(call, loops, _compilation);
             before.AddRange(loops.Cast<TirLoweredLoop>().Select(l => TirLoopCallbacks.Freshen(l, Fresh, Callback)));
             return value;
         }
@@ -108,9 +111,11 @@ public static partial class TirLoopLowerer
 
         private TirNode Chain(TirNode node, List<TirNode> before)
         {
-            if (!IsProducer(node) || TirRewrite.StripCoerce(node) is not TirCall call)
+            if (!IsProducer(node, _compilation) || TirRewrite.StripCoerce(node) is not TirCall call)
                 return Value(node, before);
-            var source = call.Name == "Map" ? Chain(call.Args[0], before) : Value(call.Args[0], before);
+            var source = call.Name == "Map" && CalleeAllows(call, _compilation, "Map")
+                ? Chain(call.Args[0], before)
+                : Value(call.Args[0], before);
             var rebuilt = call.WithChildren(new[] { source, call.Args[1] });
             return node is TirCoerce coerce ? coerce.WithChildren(new[] { rebuilt }) : rebuilt;
         }

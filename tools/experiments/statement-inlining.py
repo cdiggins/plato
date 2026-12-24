@@ -19,6 +19,7 @@ spec = importlib.util.spec_from_file_location("brep_inlining", Path(__file__).wi
 common = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(common)
 POLICIES = {"baseline": [], "default": ["--inline"],
+            "scope-control": ["--inline", "--inline-policy=statements", "--inline-growth=1"],
             "statements": ["--inline", "--inline-policy=statements"],
             "lambdas": ["--inline", "--inline-policy=lambdas"],
             "iterative": ["--inline", "--inline-policy=iterative"],
@@ -80,6 +81,9 @@ def generate(work, variants):
         result["source_bytes"] = sum(p.stat().st_size for p in output.glob("*.g.cs"))
         log = (dest / "generate.log").read_text(encoding="utf-8", errors="replace")
         result["inlining_totals"] = re.findall(r"(?:calls inlined|beta reductions|statement calls inlined|known lambdas inlined):\s+\d+", log)
+        if name == "scope-control" and any(int(value) for value in re.findall(
+                r"(?:statement calls inlined|known lambdas inlined):\s+(\d+)", log)):
+            raise RuntimeError("The scope control must admit no new expansion")
         common.build_host(work, name, result)
         if result["host_build"]["exit"] or result["stub_check"]["exit"]:
             raise RuntimeError(f"Invalid variant {name}; no source fallback is allowed")
@@ -135,11 +139,14 @@ public sealed class ProfilePhases : EventSource {
             p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in binary.glob("*.dll")})
     trace = Path.home() / ".dotnet/tools/dotnet-trace.exe"
     reader = ROOT / "tools/experiments/AllocationProfile/bin/Release/net8.0/AllocationProfile.dll"
+    env = common.os.environ.copy()
+    env.update(DOTNET_TieredCompilation="1", DOTNET_ReadyToRun="1")
     common.write_json(folder / "configuration.json", {
         "tool": subprocess.check_output([trace, "--version"], text=True).strip(),
         "profile": "gc-verbose", "provider": "Plato-Experiment-Phases",
         "analysis": "GC allocation tick bytes, second run, tables/edges/faces/refine/assemble",
         "reader_sha256": hashlib.sha256(reader.read_bytes()).hexdigest(),
+        "DOTNET_TieredCompilation": "1", "DOTNET_ReadyToRun": "1",
         "timings": "Traced runs excluded from performance samples"})
     results = json.loads((folder / "results.json").read_text()) if (folder / "results.json").exists() else []
     for case in ("ODIN-W160.STEP", "ELLA-W1.STEP", "JODY-W3.STEP"):
@@ -153,7 +160,7 @@ public sealed class ProfilePhases : EventSource {
             result = common.run([trace, "collect", "--profile", "gc-verbose",
                 "--providers", "Plato-Experiment-Phases", "--output", nettrace,
                 "--", "dotnet", dest / "bin/step-corpus-harness.dll", "time", source,
-                prefix, "--warmup"], prefix.with_suffix(".trace.log"), timeout=600)
+                prefix, "--warmup"], prefix.with_suffix(".trace.log"), timeout=600, env=env)
             result.update(variant=name, case=case)
             if result["exit"]:
                 raise RuntimeError(f"Trace failed: {name}/{case}")

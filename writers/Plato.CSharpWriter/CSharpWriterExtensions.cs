@@ -33,8 +33,8 @@ namespace Ara3D.Geometry.CSharpWriter
         // distinct types. Erasure to native primitives was retired 2026-08-01 (see that day's ADR).
         // Function bodies emit from the monomorphized TIR (Elaborate → Monomorphize → Emit) — the
         // sole C# body writer since the legacy CSharpFunctionBodyWriter was retired (C4).
-        // optimizeArrays = true: loop-into-buffer lowering of multi-consumed Map/MapRange results
-        //                (--optimize-arrays, optimizer stage 2 increment 1; see TirArrayMaterializer).
+        // optimizeArrays = true: accepted scheduler slot. TirArrayMaterializer returns its input,
+        //                so the flag currently does not change the tree.
         // The emitted C# is always property-free: a no-arg member emits as a METHOD unless the
         // handwritten runtime spells it as a struct field/property (see the 2026-08-01 ADR).
         public static CSharpWriter ToCSharp(this Compiler.Compilation compilation, DirectoryPath outputFolder, bool extensionStyle = false, bool optimize = false, bool optimizeArrays = false, bool inlineCalls = false, bool lowerLoops = false, string tirDumpDir = null, bool inlineReport = false, bool staticAbstract = false, Compiler.Types.NumberProfile profile = null, bool fuseCombinators = false, StatementInliningOptions statementInlining = null, LoopOptimizationOptions loopOptimizations = null)

@@ -15,8 +15,8 @@ namespace Ara3D.Geometry.Compiler.Checking
     /// implicit conversion becomes an explicit <see cref="TirCoerce"/> node.
     ///
     /// It is TOTAL: a call the solver could not resolve becomes a <see cref="TirUnresolved"/> node
-    /// plus an <c>ELB001</c> info diagnostic — the pass never throws. It runs in shadow mode; the
-    /// TIR it produces feeds no writer yet.
+    /// plus an <c>ELB001</c> info diagnostic — the pass never throws. The resulting tree is what
+    /// the interpreter and the writers consume.
     /// </summary>
     public class Elaborator
     {

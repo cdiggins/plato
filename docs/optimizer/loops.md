@@ -41,6 +41,8 @@ inlining policy.
 
 [TirLoopLowerer](../../writers/Plato.CSharpWriter/Optimization/TirLoopLowerer.cs) replaces a
 recognized expression with `TirTempRef` and inserts a `TirLoweredLoop` statement for its result.
+Recognition goes through `TirCombinatorMatch`: a resolved callee must belong to `Intrinsics`,
+`Primitives`, or `Collections`, and a null callee is still accepted by shape.
 The [loop emitter](../../writers/Plato.CSharpWriter/TirCSharpBodyWriter.Loops.cs) renders that
 marker. Kinds include map, indexed map, map-range, zip, reduce, Boolean consumers, flat-map and
 supported adjacent-window operations; the complete mapping is in the [pipeline reference](../csharp-optimizer-pipeline.md).
@@ -75,7 +77,8 @@ index access use the same parenthesized receiver rendering as ordinary member ca
 
 Enable `--loops`; use `--dump-tir` to distinguish a lowered marker from a surviving runtime call.
 [LoopLowererArrayTypeTests](../../tests/PlatoTests/Optimization/LoopLowererArrayTypeTests.cs)
-covers array recognition and emitted loops. [CombinatorFusionTests](../../tests/PlatoTests/Optimization/CombinatorFusionTests.cs)
+covers array recognition and emitted loops. [CombinatorIdentityTests](../../tests/PlatoTests/Optimization/CombinatorIdentityTests.cs)
+covers a user-library `Map` that stays a call and the same signature on `Intrinsics` that lowers. [CombinatorFusionTests](../../tests/PlatoTests/Optimization/CombinatorFusionTests.cs)
 covers direct chains and reused stage values. [FlatMapFilterTests](../../tests/PlatoTests/Optimization/FlatMapFilterTests.cs)
 compiles and executes accepted/refused singleton-arm cases.
 

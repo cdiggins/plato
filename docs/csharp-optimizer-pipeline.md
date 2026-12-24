@@ -50,7 +50,8 @@ an optimization flag. Behavioral coverage lives in
 [FunctionFieldCollisionControls](../tests/Plato.Interpreter.Tests/FunctionFieldCollisionControls.cs).
 
 Each pass returns its input unchanged when its flag is off or nothing matched, so any subset of these
-baseline flags is valid and with no flag the output is the unoptimized C#. The new
+baseline flags is valid and with no flag the output is the unoptimized C#. Pass 3 returns its input
+when `--optimize-arrays` is on as well (section 6). The new
 `--fuse-consumers` and `--exact-output` generation flags require C# output and `--loops`;
 the CLI rejects incompatible combinations. Both are independently disabled by default.
 The flags are parsed in
@@ -63,9 +64,9 @@ both `LowerLoops` and `FuseCombinators`; `plato run --backend=csharp --loops --f
 `LoopOptimizationOptions` carries the additional default-off options through `ToCSharp`
 and the compiled-law `CSharpProgram.Build` API. These two options are generation CLI flags;
 they are not currently exposed by `plato run`. `FuseConsumers` combines only contiguous
-independent Number folds over a completed owned local array, before materialization changes
-producer spelling. See [consumer fusion](optimizer/consumer-fusion.md) for the exact legality
-boundary. `ExactOutputAllocation` specializes canonical FlatMap loop emission when a raw
+independent Number folds over a completed owned local array, and it runs before the materialization
+slot. That slot returns its input (section 6). See [consumer fusion](optimizer/consumer-fusion.md)
+for the exact legality boundary. `ExactOutputAllocation` specializes canonical FlatMap loop emission when a raw
 literal callback proves output width, guarded by a runtime array source and capacity check.
 See [exact allocation](optimizer/exact-output.md) for callback preservation and fallback.
 
@@ -114,9 +115,10 @@ that says `Map` returns a lazy view, or that `Take`/`Skip`/`Slice`/`Concatenate`
 pre-TKT-350 runtime in `src/Plato.Intrinsics/bonepile/` and is corrected or dated in the files listed in
 section 9.
 
-`MapEager` and `MapRangeEager`, the names the array materializer (pass 3) writes, exist only under
+`MapEager` and `MapRangeEager` exist only under
 `src/Plato.Intrinsics/bonepile/ArrayExtensions.cs`. `Plato.Intrinsics.projitems` does not compile that
-folder. See pass 3 for what this means.
+folder. Pass 3 returns its input and does not write those names. The loop lowerer still recognizes
+an already-present `MapEager` or `MapRangeEager` name (section 7).
 
 ## 3. Pass 0: short-circuit `&&` and `||` (compiler, always on)
 
@@ -209,6 +211,10 @@ The fusion pass runs immediately after inlining, before component unrolling or m
 
 **Consumes / produces:** expressions rewritten in place. It traverses lambda bodies and conditionals
 without moving expressions out of their scope; this is distinct from emitting loops there.
+When the resolved callee and the compilation are both present, the call is rewritten only if
+`TirCombinatorMatch` finds that callee on the `Intrinsics`, `Primitives`, or `Collections` library.
+`MapEager` is checked as `Map`, and `MapRangeEager` as `MapRange`. A null callee is still recognized
+by name and shape. `TirCombinatorMatchTests` and `CombinatorIdentityTests` pin that split.
 
 | Recognised expression | Rewrite |
 |---|---|
@@ -280,45 +286,19 @@ The scratch program in section 8 has no fixed-arity type, so this pass is a no-o
 ## 6. Pass 3: `TirArrayMaterializer` (`--optimize-arrays`)
 
 File `writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs`. Pinned by `tests/PlatoTests/Optimization/ArrayMaterializerTests.cs`
-(`FlagOnlyRenamesMapCallSitesInMaterializationPositions`: with the flag on, the standard library's emitted
-text differs from flag-off only by `Map` to `MapEager` and `MapRange` to `MapRangeEager` renames, and at
-least one occurs).
+(`FlagOnEmitsTheSameTextAsFlagOff`: canonical emitted text with the flag on equals the flag off, and the
+flag-on text contains no `MapEager` or `MapRangeEager`; `RewriteReturnsTheSameFunction`: `Rewrite` returns
+the same function when `OptimizeArrays` is true and when it is false).
 
-**Consumes** a TIR body. **Produces** the same body with the *name* of certain two-argument `Map` and
-`MapRange` calls changed to `MapEager` and `MapRangeEager`. Nothing else changes.
+**Consumes** a TIR function. **Produces** that same function. `Rewrite` returns the function it was given
+when the writer is null, when the flag is off, and when the flag is on. `--optimize-arrays` is still
+accepted, and `CSharpWriter.RunOptimizerPasses` still calls this pass. This pass does not rename calls.
 
-**Recognised.** The call must sit in a materialization position:
+The old rename existed because `Map` used to be lazy. `Map` and `MapRange` are eager in the runtime, and
+`MapEager` / `MapRangeEager` are not compiled into `src/Plato.Intrinsics` (section 2). The loop lowerer
+still recognizes an already-present `MapEager` or `MapRangeEager` name (section 7).
 
-1. a direct argument of a constructor (`TirNew`) or of a `TupleN` call (a tuple that builds a struct), looking
-   through a `TirCoerce`; or
-2. the value of a `let` whose variable is referenced more than once, or referenced under a lambda or loop.
-
-```plato
-type Grid { Values: Array<Number>; }
-MakeGrid(n: Integer): Grid => new Grid(MapRange(n, i => i.ToNumber));
-```
-
-emits, with `--optimize-arrays`:
-
-```csharp
-public static Grid MakeGrid(this Integer n) => new Grid(n.MapRangeEager((i) => i.ToNumber()));
-```
-
-**Refused:** a `Map` that is the argument of an ordinary call. `Scale(MapRange(n, ...), k)` inside
-`new Grid(...)` stays `MapRange(...).Scale(k)`, because the position test looks at the direct argument only
-(`MakeGrid2` in the scratch run).
-
-**Runtime intrinsic:** `MapEager` and `MapRangeEager`, which exist only in `bonepile/` (section 2).
-**Known defect, as of 2026-10-23:** since TKT-350 made `MapRange` eager, this pass no longer changes
-behaviour, and the names it writes are not defined by the compiled runtime, so output generated with the
-flag on and not later lowered by pass 4 refers to methods `Plato.Intrinsics` does not define (not built
-here; read from the project file). Pass 4 accepts the
-eager names at supported lowering sites. Adding `--loops` removes those calls only where its guards
-allow lowering; it does not guarantee every renamed call disappears. Do not use `--optimize-arrays`
-alone on a program you intend to build. The flag is kept because
-`ArrayMaterializerTests` still runs it; whether to retire the pass is a decision for its own ticket.
-
-The file header formerly said that `Map` and `MapRange` return lazy views. That is corrected in section 9.
+**Runtime intrinsic:** none.
 
 ## 7. Pass 4: `TirLoopLowerer` (`--loops`)
 
@@ -347,6 +327,9 @@ stays an expression. The ids come from `TirLoopLowerer.NextId`, reset per genera
 | `All`, `Any` | `All` / `Any` | loop that stops early |
 | `FlatMap` | `FlatMap` | append each returned collection to one result `List<T>` |
 | `Reverse`, `WithNext`, `MapPairs`, `MapTriplets`, `MapQuartets` | same name | fill |
+
+`MapEager` and `MapRangeEager` in that table are names the lowerer recognizes when the name is already
+on the call. Pass 3 returns its input and does not write them (section 6).
 
 The result array is bound as `IReadOnlyList<T> _lp<id> = _a<id>;` because every Plato array is an
 `IReadOnlyList<T>` in the emitted C# (a `T[]` temp gave compile errors in TKT-505).
@@ -402,12 +385,12 @@ from the implementation, not a captured CLI transcript. `MapRange` is already ex
 |---|---|---|
 | none | none | `n.MapRange((i) => i.ToNumber()).Scale(k).Total(zero)` |
 | `--inline` | 1 | `var _var1 = k; return n.MapRange(...).Map((x) => x.Mul(_var1)).Reduce(zero, (a, b) => a.Add(b));` |
-| `--inline --optimize-arrays` | 1 (3 finds no materialization position) | same as `--inline` |
+| `--inline --optimize-arrays` | 1 (pass 3 returns the input) | same as `--inline` |
 | `--loops` | 4, on the one visible call | fill a `MapRange` result array, then call `Scale` and `Total`, which the lowerer does not recognise |
 | `--inline --loops` | 1, then 4 | one index loop applies each producer stage into a local and folds into the accumulator; no intermediate array |
 | `--inline --fuse` | 1, then 1b | compose `MapRange` and `Map`; the resulting `MapRange(...).Reduce(...)` still uses runtime calls and a producer array |
 | `--inline --fuse --loops` | 1, then 1b, then 4 | one index loop with a composed producer stage feeding the fold; no intermediate array |
-| `--inline --optimize --optimize-arrays --loops` | 1, then 4 (pass 2 finds no fixed-arity type, pass 3 no position) | the same loop shape as `--inline --loops` |
+| `--inline --optimize --optimize-arrays --loops` | 1, then 4 (pass 2 finds no fixed-arity type; pass 3 returns the input) | the same loop shape as `--inline --loops` |
 
 The `--inline --loops` row is conceptually the following C#, with descriptive local names rather
 than the emitter's generated identifiers:
@@ -437,7 +420,7 @@ elaborated tree, so a call written as a library method (`Scale`) appears as itse
 
 | File | Old statement | Now |
 |---|---|---|
-| `writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs` header | `Map`/`MapRange` return lazy views; the eager rename avoids re-evaluation | dated 2026-10-23: `MapRange` is eager (TKT-350); the rename is a no-op for behaviour, and the eager names live in `bonepile/` |
+| `writers/Plato.CSharpWriter/Optimization/TirArrayMaterializer.cs` header | `Map`/`MapRange` return lazy views; the eager rename avoids re-evaluation | the pass returns its input; `--optimize-arrays` stays accepted; the old rename existed because `Map` used to be lazy |
 | `docs/design/optimizer-stage2-plan.md` | "LAZY views" in the problem statement; fusion, struct functors and consumer-side lowering as plain future work | a dated note points here; fusion and consumer-chain lowering shipped, while the plan's original problem statement remains historical |
 | `stdlib/foundation/primitives.library.plato` sub-range section | "None copies" | each sub-range function is a `MapRange` and so copies its window; the note says so and is dated |
 
@@ -455,7 +438,6 @@ elaborated tree, so a call written as a library method (`Scale`) appears as itse
   conditional branches, but does not descend into every surviving lambda. Unknown delegate targets
   remain calls. Statement inlining is experimental and requires an explicit policy; the existing
   expression inliner still refuses statement callees.
-- **`--optimize-arrays` against the live runtime** (section 6).
 
 ## 11. Where each fact lives
 

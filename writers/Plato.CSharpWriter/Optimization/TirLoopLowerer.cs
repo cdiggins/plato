@@ -1,6 +1,7 @@
 // Replaces supported array combinators with loop markers and temporary references.
 using System.Collections.Generic;
 using System.Linq;
+using Ara3D.Geometry.Compiler;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
 
@@ -18,19 +19,34 @@ public static partial class TirLoopLowerer
     {
         if (!writer.LowerLoops || tir?.Body == null)
             return tir;
-        return RewriteScoped(tir);
+        return RewriteScoped(tir, writer.Compilation);
     }
 
     /// <summary>Whether a call is a single-source consumer whose receiver chain the lowerer walks
-    /// inside its own loop (see <see cref="TirLoweredLoop.SourceStages"/>).</summary>
-    private static bool IsChainConsumer(TirCall c)
-        => c.Name != null && c.Args.Count >= 2 && IndexSourceKinds.Contains(c.Name == "MapEager" ? "Map" : c.Name)
-           && IsListTyped(c.Args[0]) && IsProducer(c.Args[0]);
+    /// inside its own loop (see <see cref="TirLoweredLoop.SourceStages"/>). A resolved callee must
+    /// be that library function.</summary>
+    private static bool IsChainConsumer(TirCall c, Compilation compilation)
+    {
+        if (c.Name == null || c.Args.Count < 2)
+            return false;
+        var name = c.Name == "MapEager" ? "Map" : c.Name;
+        return IndexSourceKinds.Contains(name)
+               && CalleeAllows(c, compilation, name)
+               && IsListTyped(c.Args[0]) && IsProducer(c.Args[0], compilation);
+    }
 
-    /// <summary>Whether a node is a Map over a list or a MapRange, with an inlinable function.</summary>
-    private static bool IsProducer(TirNode n)
+    /// <summary>Whether a node is a Map over a list or a MapRange, with an inlinable function.
+    /// A resolved callee must be that library function.</summary>
+    private static bool IsProducer(TirNode n, Compilation compilation)
         => TirRewrite.StripCoerce(n) is TirCall p && p.Args.Count == 2 && FnOk(p.Args[1], 1)
-           && ((p.Name == "Map" && IsListTyped(p.Args[0])) || p.Name == "MapRange" || p.Name == "MapRangeEager");
+           && ((p.Name == "Map" && IsListTyped(p.Args[0]) && CalleeAllows(p, compilation, "Map"))
+               || ((p.Name == "MapRange" || p.Name == "MapRangeEager") && CalleeAllows(p, compilation, "MapRange")));
+
+    /// <summary>A null callee or a null compilation keeps the caller's name check. When both are
+    /// present, the callee must be <paramref name="name"/> on Intrinsics, Primitives, or Collections.</summary>
+    private static bool CalleeAllows(TirCall call, Compilation compilation, string name)
+        => call.Callee == null || compilation == null
+           || TirCombinatorMatch.IsArrayLibraryFunction(call.Callee, compilation, name);
 
     private static bool IsListTyped(TirNode node)
         => TirRewrite.IsListType(TirRewrite.StripCoerce(node)?.Type);
@@ -50,60 +66,16 @@ public static partial class TirLoopLowerer
     }
 
     /// <summary>The lowered marker + temp reference for a recognized combinator call, or null.</summary>
-    private static TirNode TryLower(TirCall c, List<TirNode> hoists)
+    private static TirNode TryLower(TirCall c, List<TirNode> hoists, Compilation compilation)
     {
-        if (c.Name == null || c.Args.Count == 0)
+        if (!TirCombinatorMatch.TryMatch(c, compilation, out var match))
             return null;
 
-        string kind = null;
-        List<TirNode> sources = null;
-        TirNode fn = null, seed = null, includeFirst = null;
-
-        switch (c.Name)
-        {
-            case "Map" or "MapEager" when c.Args.Count == 2 && IsListTyped(c.Args[0]) && ResultIsList(c):
-                if (FnOk(c.Args[1], 1)) { kind = "Map"; }
-                else if (FnOk(c.Args[1], 2)) { kind = "MapIdx"; }
-                else return null;
-                sources = new List<TirNode> { c.Args[0] };
-                fn = c.Args[1];
-                break;
-            case "MapRange" or "MapRangeEager" when c.Args.Count == 2 && ResultIsList(c) && FnOk(c.Args[1], 1):
-                kind = "MapRange"; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1];
-                break;
-            case "Zip" when c.Args.Count == 3 && IsListTyped(c.Args[0]) && IsListTyped(c.Args[1]) && ResultIsList(c) && FnOk(c.Args[2], 2):
-                kind = "Zip2"; sources = new List<TirNode> { c.Args[0], c.Args[1] }; fn = c.Args[2];
-                break;
-            case "Zip" when c.Args.Count == 4 && IsListTyped(c.Args[0]) && IsListTyped(c.Args[1]) && IsListTyped(c.Args[2]) && ResultIsList(c) && FnOk(c.Args[3], 3):
-                kind = "Zip3"; sources = new List<TirNode> { c.Args[0], c.Args[1], c.Args[2] }; fn = c.Args[3];
-                break;
-            case "Reduce" when c.Args.Count == 3 && IsListTyped(c.Args[0]) && FnOk(c.Args[2], 2):
-                kind = "Reduce"; sources = new List<TirNode> { c.Args[0] }; seed = c.Args[1]; fn = c.Args[2];
-                break;
-            case "All" or "Any" when c.Args.Count == 2 && IsListTyped(c.Args[0]) && FnOk(c.Args[1], 1):
-                kind = c.Name; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1];
-                break;
-            case "FlatMap" when c.Args.Count == 2 && IsListTyped(c.Args[0]) && ResultIsList(c) && FnOk(c.Args[1], 1):
-                kind = "FlatMap"; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1];
-                break;
-            case "Reverse" when c.Args.Count == 1 && IsListTyped(c.Args[0]) && ResultIsList(c):
-                kind = "Reverse"; sources = new List<TirNode> { c.Args[0] };
-                break;
-            case "WithNext" when c.Args.Count == 3 && IsListTyped(c.Args[0]) && ResultIsList(c) && FnOk(c.Args[1], 2):
-                kind = "WithNext"; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1]; includeFirst = c.Args[2];
-                break;
-            case "MapPairs" when c.Args.Count == 2 && IsListTyped(c.Args[0]) && ResultIsList(c) && FnOk(c.Args[1], 2):
-                kind = "MapPairs"; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1];
-                break;
-            case "MapTriplets" when c.Args.Count == 2 && IsListTyped(c.Args[0]) && ResultIsList(c) && FnOk(c.Args[1], 3):
-                kind = "MapTriplets"; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1];
-                break;
-            case "MapQuartets" when c.Args.Count == 2 && IsListTyped(c.Args[0]) && ResultIsList(c) && FnOk(c.Args[1], 4):
-                kind = "MapQuartets"; sources = new List<TirNode> { c.Args[0] }; fn = c.Args[1];
-                break;
-            default:
-                return null;
-        }
+        var kind = match.Kind.ToString();
+        var sources = match.Sources.ToList();
+        var fn = match.Function;
+        var seed = match.Seed;
+        var includeFirst = match.IncludeFirst;
 
         // The result element type. The producing FUNCTION's type is the most reliable source
         // (Function{N}<..., R>); the call's zonked IArray<T> argument and (for Reverse) the
@@ -148,12 +120,13 @@ public static partial class TirLoopLowerer
         if (IndexSourceKinds.Contains(kind) && sources.Count == 1)
         {
             var src = TirRewrite.StripCoerce(sources[0]);
-            while (src is TirCall sc && sc.Name == "Map" && sc.Args.Count == 2 && IsListTyped(sc.Args[0]) && FnOk(sc.Args[1], 1))
+            while (src is TirCall sc && sc.Name == "Map" && sc.Args.Count == 2 && IsListTyped(sc.Args[0])
+                   && FnOk(sc.Args[1], 1) && CalleeAllows(sc, compilation, "Map"))
             {
                 stages.Insert(0, sc.Args[1]);
                 src = TirRewrite.StripCoerce(sc.Args[0]);
             }
-            if (TirFusion.IsMapRange(src, out var range) && FnOk(range.Args[1], 1))
+            if (TirFusion.IsMapRange(src, out var range, compilation) && FnOk(range.Args[1], 1))
             {
                 stages.Insert(0, range.Args[1]);
                 src = range.Args[0];
@@ -210,10 +183,5 @@ public static partial class TirLoopLowerer
             ? t.TypeArgs[t.TypeArgs.Count - 1]
             : null;
     }
-
-    /// <summary>Whether the call produces a ONE-dimensional list with a resolvable element type
-    /// (a concrete type or a type variable that renders as a C# generic parameter).</summary>
-    private static bool ResultIsList(TirCall c)
-        => TirRewrite.ListElementType(c.Type)?.Name != null;
 
 }

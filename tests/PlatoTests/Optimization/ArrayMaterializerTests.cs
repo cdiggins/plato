@@ -1,17 +1,16 @@
-// Checks when array optimization materializes intermediate arrays.
+// Checks that --optimize-arrays leaves emitted text and the function unchanged.
 using System.Collections.Generic;
 using System.Linq;
+using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.CSharpWriter;
 using NUnit.Framework;
 
 namespace PlatoTests
 {
     /// <summary>
-    /// Optimizer stage 2 increment 1 (--optimize-arrays, TirArrayMaterializer): generates the
-    /// default-style library with the flag off and on, and asserts the ONLY differences are
-    /// Map → MapEager / MapRange → MapRangeEager call-site renames (and that some actually
-    /// happened). Semantics are covered by the Opt conformance suite, which now runs with the
-    /// flag; this test pins the transform's footprint.
+    /// Optimizer slot <c>--optimize-arrays</c> (<see cref="TirArrayMaterializer"/>). Emitted text
+    /// with the flag on matches the flag off, and <see cref="TirArrayMaterializer.Rewrite"/> returns
+    /// the same function.
     /// </summary>
     [TestFixture]
     public static class ArrayMaterializerTests
@@ -20,8 +19,20 @@ namespace PlatoTests
             => string.Join("\n", (s ?? "").Replace("\r\n", "\n").Split('\n')
                 .Where(line => !line.StartsWith("// Created on ")));
 
+        private static int Occurrences(string text, string name)
+        {
+            var count = 0;
+            var start = 0;
+            while ((start = text.IndexOf(name, start, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                start += name.Length;
+            }
+            return count;
+        }
+
         [Test]
-        public static void FlagOnlyRenamesMapCallSitesInMaterializationPositions()
+        public static void FlagOnEmitsTheSameTextAsFlagOff()
         {
             var off = new CSharpWriter(CheckerTestSupport.CompileStdLib(), "unused-off");
             off.WriteAll();
@@ -31,32 +42,34 @@ namespace PlatoTests
 
             Assert.AreEqual(off.Files.Count, on.Files.Count);
 
-            var renames = 0;
-            var unexpected = new List<string>();
             foreach (var kv in off.Files)
             {
-                var a = Canonical(kv.Value.ToString()).Split('\n');
-                var b = Canonical(on.Files[kv.Key].ToString()).Split('\n');
-                Assert.AreEqual(a.Length, b.Length, $"{kv.Key}: line count changed");
-                for (var i = 0; i < a.Length; i++)
-                {
-                    if (a[i] == b[i])
-                        continue;
-                    // The only permitted difference: eager renames on this line.
-                    var undone = b[i].Replace("MapRangeEager(", "MapRange(").Replace("MapEager(", "Map(");
-                    if (undone == a[i])
-                        renames++;
-                    else
-                        unexpected.Add($"{kv.Key}:{i + 1}\n  off: {a[i]}\n  on : {b[i]}");
-                }
+                var offText = Canonical(kv.Value.ToString());
+                var onText = Canonical(on.Files[kv.Key].ToString());
+                Assert.AreEqual(offText, onText, kv.Key);
+                Assert.AreEqual(0, Occurrences(onText, "MapRangeEager"), kv.Key);
+                Assert.AreEqual(0, Occurrences(onText, "MapEager"), kv.Key);
             }
+        }
 
-            TestContext.WriteLine($"lines with eager renames: {renames}");
-            foreach (var u in unexpected.Take(10))
-                TestContext.WriteLine("UNEXPECTED DIFF: " + u);
+        [Test]
+        public static void RewriteReturnsTheSameFunction()
+        {
+            // A Map call in a constructor argument is a shape a rename walk would replace.
+            var map = new TirCall(null, EmissionKind.InstanceMethod, null, null,
+                new List<TirNode>
+                {
+                    new TirName("xs", null, null),
+                    new TirName("f", null, null)
+                },
+                null, null, "Map");
+            var tir = new TirFunction(null, null, null, new TirNew(null, new List<TirNode> { map }, null, null));
+            var off = new CSharpWriter(null, "unused-rewrite-off");
+            var on = new CSharpWriter(null, "unused-rewrite-on") { OptimizeArrays = true };
 
-            Assert.IsEmpty(unexpected, "--optimize-arrays changed something other than Map/MapRange renames");
-            Assert.Greater(renames, 0, "the materializer never fired on the stdlib");
+            Assert.AreSame(tir, TirArrayMaterializer.Rewrite(tir, null), "null writer");
+            Assert.AreSame(tir, TirArrayMaterializer.Rewrite(tir, off), "flag off");
+            Assert.AreSame(tir, TirArrayMaterializer.Rewrite(tir, on), "flag on");
         }
     }
 }

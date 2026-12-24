@@ -192,15 +192,20 @@ namespace Ara3D.Geometry.CSharpWriter
 
         // --dump-tir=<dir> (null = off): write the per-phase TIR of every emitted body to
         // <dir>, one file per owner type. Records the elaborated/monomorphized INPUT and then
-        // each optimizer pass (inline -> component-unroll -> array-materialize -> loop-lower)
-        // that CHANGED the tree, so the dump shows exactly what each phase did. A development
-        // aid for the optimizer passes; has no effect on the emitted C#.
+        // each optimizer pass (experimental statement expansion when enabled, inline, fusion,
+        // component unroll, consumer fusion, array materialize, loop lower) that CHANGED the
+        // tree, so the dump shows exactly what each phase did. A development aid for the
+        // optimizer passes; has no effect on the emitted C#.
         public string TirDumpDir;
         private readonly Dictionary<string, StringBuilder> _tirDumps = new Dictionary<string, StringBuilder>();
 
         // --inline-report (null = off): per-generation aggregation of inliner refusals + success
         // totals, printed after WriteAll. A diagnostic; no effect on emitted C#. See InlineReport.
         public InlineReport InlineReport { get; set; }
+
+        // Off unless a caller sets it. WriteAll does not. When set, a pass that adds a
+        // TirUnresolved node throws from RunOptimizerPasses.
+        public bool CheckPhases { get; set; }
 
         /// <summary>The ONE place the pass order is written. Applies the optimizer TIR passes in order (inline → fusion/literal-unroll →
         /// component-unroll → consumer-fusion → array-materialize → loop-lower; see docs/csharp-optimizer-pipeline.md) and returns the transformed function. Shared by every
@@ -221,8 +226,11 @@ namespace Ara3D.Geometry.CSharpWriter
                 sb.AppendLine("-- input (elaborated / monomorphized) --");
                 sb.AppendLine(prev);
             }
-            void Phase(string name)
+            void Phase(string name, TirNode previousBody)
             {
+                if (CheckPhases && TirOptimizerCheck.IntroducedUnresolved(previousBody, tir?.Body))
+                    throw new InvalidOperationException(
+                        $"Optimizer phase '{name}' introduced a TirUnresolved node.");
                 if (sb == null)
                     return;
                 var value = tir?.Body?.ToString() ?? "<null>";
@@ -233,23 +241,30 @@ namespace Ara3D.Geometry.CSharpWriter
                     prev = value;
                 }
             }
+            var bodyBeforePass = tir?.Body;
             if (InlineStatements)
             {
                 tir = TirInliner.InlineStatements(tir, this, fi?.OwnerType?.Name, EliminateKnownLambdas, SimplifyInlineStatements, fi);
-                Phase("experimental statement / callable expansion");
+                Phase("experimental statement / callable expansion", bodyBeforePass);
             }
+            bodyBeforePass = tir?.Body;
             tir = TirInliner.Inline(tir, this, fi?.OwnerType?.Name, out _);
-            Phase("inline (layer 7)");
+            Phase("inline (layer 7)", bodyBeforePass);
+            bodyBeforePass = tir?.Body;
             tir = TirFusion.Rewrite(tir, this);
-            Phase("fuse / combinator fusion (layer 7b)");
+            Phase("fuse / combinator fusion (layer 7b)", bodyBeforePass);
+            bodyBeforePass = tir?.Body;
             tir = TirComponentUnroller.UnrollFunction(tir, fi, this);
-            Phase("optimize / component-unroll (layer 8)");
+            Phase("optimize / component-unroll (layer 8)", bodyBeforePass);
+            bodyBeforePass = tir?.Body;
             tir = TirMultiConsumerFusion.Rewrite(tir, this);
-            Phase("fuse-consumers / independent reductions");
+            Phase("fuse-consumers / independent reductions", bodyBeforePass);
+            bodyBeforePass = tir?.Body;
             tir = TirArrayMaterializer.Rewrite(tir, this);
-            Phase("optimize-arrays / materialize (layer 9)");
+            Phase("optimize-arrays / materialize (layer 9)", bodyBeforePass);
+            bodyBeforePass = tir?.Body;
             tir = TirLoopLowerer.Rewrite(tir, this);
-            Phase("loops / lower (layer 10)");
+            Phase("loops / lower (layer 10)", bodyBeforePass);
             sb?.AppendLine();
             return tir;
         }
@@ -452,12 +467,9 @@ namespace Ara3D.Geometry.CSharpWriter
         public int StatementModuleNodeBudget { get; set; } = 1000000;
         internal int RemainingStatementGrowth = 1000000;
 
-        // When true (--optimize-arrays, optimizer stage 2 increment 1), Map/MapRange call sites in
-        // MATERIALIZATION positions (constructor / tuple arguments — results stored into structs —
-        // and multi-referenced local bindings) are rewritten to the eager MapEager/MapRangeEager
-        // intrinsics, so multi-consumed pipelines evaluate each element once instead of per access
-        // (see TirArrayMaterializer + docs/design/optimizer-stage2-plan.md). TIR-path only; sound for the
-        // pure language, gated on profitability shape. Default (false) output is unchanged.
+        // When true (--optimize-arrays), the scheduler still runs TirArrayMaterializer. That pass
+        // returns its input. Map and MapRange are already eager, and the old eager helper names
+        // are not in the compiled runtime. Default (false) output is unchanged.
         public bool OptimizeArrays;
 
         // When true, applies the component-op unrolling optimization (--optimize, roadmap P3.1):

@@ -24,7 +24,7 @@ precedence over both documents.
 | [Literal expansion](literal-expansion.md) | Evaluate the structure of a small, statically bounded traversal at compile time | Part of `--fuse` |
 | [Component expansion](component-expansion.md) | Replace fixed-size collection plumbing with field expressions | `--optimize` |
 | [Multiple-consumer fusion](consumer-fusion.md) | Traverse a completed array once for adjacent independent Number folds | `--loops --fuse-consumers` |
-| [Materialization](materialization.md) | Mark selected array construction boundaries with eager helper names | `--optimize-arrays`; runtime incompatibility documented |
+| [Materialization](materialization.md) | Retained scheduler slot; the pass returns its input | `--optimize-arrays` |
 | [Loop lowering and emission](loops.md) | Turn recognized dynamic combinators into local loops | `--loops` |
 | [Exact output allocation](exact-output.md) | Allocate fixed-width FlatMap results directly for runtime array sources | `--loops --exact-output` |
 | [Rewrite infrastructure](rewrite-infrastructure.md) | Rebuild typed trees and substitute parameters consistently | Used by passes |

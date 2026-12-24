@@ -16,8 +16,8 @@ namespace Ara3D.Geometry.Compiler.Checking
     /// <see cref="Types.ReifiedType"/> / <see cref="Compilation.ReifiedFunctions"/>) — that set is
     /// the correctness oracle for the count, shape, and ground signature of every instantiation.
     ///
-    /// It is TOTAL — <see cref="Specialize"/> never throws — and runs in shadow mode: the
-    /// monomorphized TIR feeds no writer, so off-flag output stays byte-identical.
+    /// It is TOTAL — <see cref="Specialize"/> never throws. Instance-method emission uses the
+    /// specialized tree; open generic bodies can still emit the elaborated one.
     /// </summary>
     public class Monomorphizer
     {
