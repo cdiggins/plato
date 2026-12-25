@@ -15,7 +15,8 @@
 // seconds; angular quantities are in radians.
 
 // A zero-based index of a body within an external body array (the simulation
-// world's body list). -1 means "none" / "the static environment".
+// world's body list). -1 means "none". The solvers need valid indices: the
+// static environment is an ordinary body with zero inverse mass.
 type BodyIndex
     implements IValue, IHashable, IComparable, IIndex
 {

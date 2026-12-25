@@ -29,7 +29,8 @@
 //     (CONVENTIONS.md - Typed indices), and it is also the honest shape for a
 //     test like box-versus-plane whose answer is naturally several points.
 //   * THE CONTACT POSITION SITS ON THE B-SIDE SURFACE where the two disagree,
-//     because that is the surface a penetration is measured back from. The
+//     because that is the surface a penetration is measured back from (box
+//     against plane is the exception and returns the box's corners). The
 //     difference is at most the penetration depth and is invisible for shallow
 //     contacts, which is the regime a solver is meant to stay in.
 
