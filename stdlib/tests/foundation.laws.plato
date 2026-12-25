@@ -91,8 +91,11 @@ library FoundationLaws
         => b.IsEmpty || b.Expand(1.0).Contains(b);
 
     // A box is contained in its union with any other box.
-    Law_Bounds2DUnionContainsSelf(b: Bounds2D, o: Bounds2D): Boolean
-        => b.IsEmpty || b.Union(o).Contains(b);
+    Law_Bounds2DUnionContainsSelf(p: Point2D, d: Vector2D, o: Bounds2D): Boolean
+    {
+        var b = Bounds2D(p, (p.X + d.X.Abs, p.Y + d.Y.Abs));
+        return b.Union(o).Contains(b);
+    }
 
     // The other operand is contained in the union too.
     Law_Bounds2DUnionContainsOther(b: Bounds2D, o: Bounds2D): Boolean
@@ -101,14 +104,27 @@ library FoundationLaws
     //==
     // Bounds3D AABB operations.
 
-    Law_Bounds3DContainsCenter(b: Bounds3D): Boolean
-        => b.IsEmpty || b.Contains(b.Center);
+    Law_Bounds3DContainsCenter(p: Point3D, d: Vector3D): Boolean
+    {
+        var b = SizedBounds(p, d);
+        return b.Contains(b.Center);
+    }
 
-    Law_Bounds3DExpandContainsSelf(b: Bounds3D): Boolean
-        => b.IsEmpty || b.Expand(1.0).Contains(b);
+    Law_Bounds3DExpandContainsSelf(p: Point3D, d: Vector3D): Boolean
+    {
+        var b = SizedBounds(p, d);
+        return b.Expand(1.0).Contains(b);
+    }
 
-    Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
-        => b.IsEmpty || b.Union(o).Contains(b);
+    Law_Bounds3DUnionContainsSelf(p: Point3D, d: Vector3D, o: Bounds3D): Boolean
+    {
+        var b = SizedBounds(p, d);
+        return b.Union(o).Contains(b);
+    }
+
+    // The box from p spanning the size of d on each axis: never empty.
+    SizedBounds(p: Point3D, d: Vector3D): Bounds3D
+        => (p, (p.X + d.X.Abs, p.Y + d.Y.Abs, p.Z + d.Z.Abs));
 
     //==
     // Affine positions: the IDifference / IOriginBased contract (plato-306).
