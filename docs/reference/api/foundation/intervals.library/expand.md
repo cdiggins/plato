@@ -90,7 +90,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds2D, amount: Number): Bounds2D
         => self.IsEmpty ? self
-        : (Point2D(self.Min.X - amount, self.Min.Y - amount),
+        : Bounds2D(Point2D(self.Min.X - amount, self.Min.Y - amount),
             Point2D(self.Max.X + amount, self.Max.Y + amount));
 ```
 
@@ -103,7 +103,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds3D, amount: Number): Bounds3D
         => self.IsEmpty ? self
-        : (Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
+        : Bounds3D(Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
             Point3D(self.Max.X + amount, self.Max.Y + amount, self.Max.Z + amount));
 ```
 

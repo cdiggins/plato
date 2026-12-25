@@ -106,7 +106,7 @@ library Intervals
     Union(self: Bounds2D, other: Bounds2D): Bounds2D
         => self.IsEmpty ? other
         : other.IsEmpty ? self
-        : (Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
+        : Bounds2D(Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
             Point2D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y)));
 
     // The box grown to also contain `p` (the grow-from-Empty accumulation step).
@@ -118,7 +118,7 @@ library Intervals
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds2D, amount: Number): Bounds2D
         => self.IsEmpty ? self
-        : (Point2D(self.Min.X - amount, self.Min.Y - amount),
+        : Bounds2D(Point2D(self.Min.X - amount, self.Min.Y - amount),
             Point2D(self.Max.X + amount, self.Max.Y + amount));
 
     // The canonical empty box in 3D: Min at MaxValue, Max at MinValue.
@@ -151,7 +151,7 @@ library Intervals
     Union(self: Bounds3D, other: Bounds3D): Bounds3D
         => self.IsEmpty ? other
         : other.IsEmpty ? self
-        : (Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
+        : Bounds3D(Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
             Point3D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y), self.Max.Z.Max(other.Max.Z)));
 
     // The box grown to also contain `p` (the grow-from-Empty accumulation step).
@@ -163,7 +163,7 @@ library Intervals
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds3D, amount: Number): Bounds3D
         => self.IsEmpty ? self
-        : (Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
+        : Bounds3D(Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
             Point3D(self.Max.X + amount, self.Max.Y + amount, self.Max.Z + amount));
 
     // Corner enumeration is left out: it needs an 8- (or 4-) element array

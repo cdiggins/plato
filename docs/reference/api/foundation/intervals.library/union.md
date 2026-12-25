@@ -125,7 +125,7 @@ Copied from source, comments included. A comment records intent. The body is the
     Union(self: Bounds2D, other: Bounds2D): Bounds2D
         => self.IsEmpty ? other
         : other.IsEmpty ? self
-        : (Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
+        : Bounds2D(Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
             Point2D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y)));
 ```
 
@@ -152,7 +152,7 @@ Copied from source, comments included. A comment records intent. The body is the
     Union(self: Bounds3D, other: Bounds3D): Bounds3D
         => self.IsEmpty ? other
         : other.IsEmpty ? self
-        : (Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
+        : Bounds3D(Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
             Point3D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y), self.Max.Z.Max(other.Max.Z)));
 ```
 

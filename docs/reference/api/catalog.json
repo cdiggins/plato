@@ -4163,7 +4163,7 @@
     },
     {
       "source": "stdlib/foundation/intervals.library.plato",
-      "sha256": "7aa1495aad3b700a4cb430a8b45ab379a6582e51e1bdc5e559e9f5951ca85a45",
+      "sha256": "130889741248d3daa80981beec14d72de56eedf880f085a8a16bd6e0718e4a58",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/intervals.library.md",
       "entries": [
@@ -4194,16 +4194,16 @@
         {
           "name": "Center",
           "kind": "function",
-          "start": 11850,
-          "end": 11951,
+          "start": 11882,
+          "end": 11983,
           "line": 236,
           "page": "docs/reference/api/foundation/intervals.library/center.md"
         },
         {
           "name": "Center",
           "kind": "function",
-          "start": 20664,
-          "end": 20868,
+          "start": 20696,
+          "end": 20900,
           "line": 414,
           "page": "docs/reference/api/foundation/intervals.library/center.md"
         },
@@ -4218,16 +4218,16 @@
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 11554,
-          "end": 11850,
+          "start": 11586,
+          "end": 11882,
           "line": 230,
           "page": "docs/reference/api/foundation/intervals.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 19437,
-          "end": 19612,
+          "start": 19469,
+          "end": 19644,
           "line": 388,
           "page": "docs/reference/api/foundation/intervals.library/lerp.md"
         },
@@ -4242,16 +4242,16 @@
         {
           "name": "Extent",
           "kind": "function",
-          "start": 8192,
-          "end": 10894,
+          "start": 8224,
+          "end": 10926,
           "line": 168,
           "page": "docs/reference/api/foundation/intervals.library/extent.md"
         },
         {
           "name": "Extent",
           "kind": "function",
-          "start": 19284,
-          "end": 19437,
+          "start": 19316,
+          "end": 19469,
           "line": 384,
           "page": "docs/reference/api/foundation/intervals.library/extent.md"
         },
@@ -4274,8 +4274,8 @@
         {
           "name": "Empty",
           "kind": "function",
-          "start": 5776,
-          "end": 6027,
+          "start": 5792,
+          "end": 6043,
           "line": 123,
           "page": "docs/reference/api/foundation/intervals.library/empty.md"
         },
@@ -4290,24 +4290,24 @@
         {
           "name": "IsEmpty",
           "kind": "function",
-          "start": 6027,
-          "end": 6213,
+          "start": 6043,
+          "end": 6229,
           "line": 128,
           "page": "docs/reference/api/foundation/intervals.library/isempty.md"
         },
         {
           "name": "IsEmpty",
           "kind": "function",
-          "start": 11191,
-          "end": 11426,
+          "start": 11223,
+          "end": 11458,
           "line": 221,
           "page": "docs/reference/api/foundation/intervals.library/isempty.md"
         },
         {
           "name": "IsEmpty",
           "kind": "function",
-          "start": 11426,
-          "end": 11554,
+          "start": 11458,
+          "end": 11586,
           "line": 226,
           "page": "docs/reference/api/foundation/intervals.library/isempty.md"
         },
@@ -4330,32 +4330,32 @@
         {
           "name": "Contains",
           "kind": "function",
-          "start": 6213,
-          "end": 6501,
+          "start": 6229,
+          "end": 6517,
           "line": 132,
           "page": "docs/reference/api/foundation/intervals.library/contains.md"
         },
         {
           "name": "Contains",
           "kind": "function",
-          "start": 6501,
-          "end": 6721,
+          "start": 6517,
+          "end": 6737,
           "line": 138,
           "page": "docs/reference/api/foundation/intervals.library/contains.md"
         },
         {
           "name": "Contains",
           "kind": "function",
-          "start": 11951,
-          "end": 12218,
+          "start": 11983,
+          "end": 12250,
           "line": 240,
           "page": "docs/reference/api/foundation/intervals.library/contains.md"
         },
         {
           "name": "Contains",
           "kind": "function",
-          "start": 19924,
-          "end": 20195,
+          "start": 19956,
+          "end": 20227,
           "line": 400,
           "page": "docs/reference/api/foundation/intervals.library/contains.md"
         },
@@ -4370,24 +4370,24 @@
         {
           "name": "Overlaps",
           "kind": "function",
-          "start": 6721,
-          "end": 7098,
+          "start": 6737,
+          "end": 7114,
           "line": 142,
           "page": "docs/reference/api/foundation/intervals.library/overlaps.md"
         },
         {
           "name": "Overlaps",
           "kind": "function",
-          "start": 12504,
-          "end": 12859,
+          "start": 12536,
+          "end": 12891,
           "line": 250,
           "page": "docs/reference/api/foundation/intervals.library/overlaps.md"
         },
         {
           "name": "Overlaps",
           "kind": "function",
-          "start": 20446,
-          "end": 20664,
+          "start": 20478,
+          "end": 20696,
           "line": 410,
           "page": "docs/reference/api/foundation/intervals.library/overlaps.md"
         },
@@ -4395,375 +4395,375 @@
           "name": "Union",
           "kind": "function",
           "start": 4755,
-          "end": 5185,
+          "end": 5193,
           "line": 103,
           "page": "docs/reference/api/foundation/intervals.library/union.md"
         },
         {
           "name": "Union",
           "kind": "function",
-          "start": 5185,
-          "end": 5475,
+          "start": 5193,
+          "end": 5483,
           "line": 111,
           "page": "docs/reference/api/foundation/intervals.library/union.md"
         },
         {
           "name": "Union",
           "kind": "function",
-          "start": 7098,
-          "end": 7517,
+          "start": 7114,
+          "end": 7541,
           "line": 149,
           "page": "docs/reference/api/foundation/intervals.library/union.md"
         },
         {
           "name": "Union",
           "kind": "function",
-          "start": 7517,
-          "end": 7849,
+          "start": 7541,
+          "end": 7873,
           "line": 156,
           "page": "docs/reference/api/foundation/intervals.library/union.md"
         },
         {
           "name": "Union",
           "kind": "function",
-          "start": 13092,
-          "end": 13561,
+          "start": 13124,
+          "end": 13593,
           "line": 262,
           "page": "docs/reference/api/foundation/intervals.library/union.md"
         },
         {
           "name": "Expand",
           "kind": "function",
-          "start": 5475,
-          "end": 5776,
+          "start": 5483,
+          "end": 5792,
           "line": 117,
           "page": "docs/reference/api/foundation/intervals.library/expand.md"
         },
         {
           "name": "Expand",
           "kind": "function",
-          "start": 7849,
-          "end": 8192,
+          "start": 7873,
+          "end": 8224,
           "line": 162,
           "page": "docs/reference/api/foundation/intervals.library/expand.md"
         },
         {
           "name": "IsForward",
           "kind": "function",
-          "start": 10894,
-          "end": 11053,
+          "start": 10926,
+          "end": 11085,
           "line": 213,
           "page": "docs/reference/api/foundation/intervals.library/isforward.md"
         },
         {
           "name": "IsReversed",
           "kind": "function",
-          "start": 11053,
-          "end": 11191,
+          "start": 11085,
+          "end": 11223,
           "line": 217,
           "page": "docs/reference/api/foundation/intervals.library/isreversed.md"
         },
         {
           "name": "ContainsInterval",
           "kind": "function",
-          "start": 12218,
-          "end": 12504,
+          "start": 12250,
+          "end": 12536,
           "line": 245,
           "page": "docs/reference/api/foundation/intervals.library/containsinterval.md"
         },
         {
           "name": "ContainsInterval",
           "kind": "function",
-          "start": 20195,
-          "end": 20446,
+          "start": 20227,
+          "end": 20478,
           "line": 405,
           "page": "docs/reference/api/foundation/intervals.library/containsinterval.md"
         },
         {
           "name": "Clamp",
           "kind": "function",
-          "start": 12859,
-          "end": 13092,
+          "start": 12891,
+          "end": 13124,
           "line": 257,
           "page": "docs/reference/api/foundation/intervals.library/clamp.md"
         },
         {
           "name": "Intersection",
           "kind": "function",
-          "start": 13561,
-          "end": 13902,
+          "start": 13593,
+          "end": 13934,
           "line": 272,
           "page": "docs/reference/api/foundation/intervals.library/intersection.md"
         },
         {
           "name": "Reverse",
           "kind": "function",
-          "start": 13902,
-          "end": 14055,
+          "start": 13934,
+          "end": 14087,
           "line": 278,
           "page": "docs/reference/api/foundation/intervals.library/reverse.md"
         },
         {
           "name": "StartAt",
           "kind": "function",
-          "start": 14055,
-          "end": 14225,
+          "start": 14087,
+          "end": 14257,
           "line": 282,
           "page": "docs/reference/api/foundation/intervals.library/startat.md"
         },
         {
           "name": "Translate",
           "kind": "function",
-          "start": 14225,
-          "end": 14404,
+          "start": 14257,
+          "end": 14436,
           "line": 286,
           "page": "docs/reference/api/foundation/intervals.library/translate.md"
         },
         {
           "name": "Grow",
           "kind": "function",
-          "start": 14404,
-          "end": 14694,
+          "start": 14436,
+          "end": 14726,
           "line": 290,
           "page": "docs/reference/api/foundation/intervals.library/grow.md"
         },
         {
           "name": "Prefix",
           "kind": "function",
-          "start": 14694,
-          "end": 14842,
+          "start": 14726,
+          "end": 14874,
           "line": 296,
           "page": "docs/reference/api/foundation/intervals.library/prefix.md"
         },
         {
           "name": "Suffix",
           "kind": "function",
-          "start": 14842,
-          "end": 14984,
+          "start": 14874,
+          "end": 15016,
           "line": 300,
           "page": "docs/reference/api/foundation/intervals.library/suffix.md"
         },
         {
           "name": "FirstHalf",
           "kind": "function",
-          "start": 14984,
-          "end": 15094,
+          "start": 15016,
+          "end": 15126,
           "line": 304,
           "page": "docs/reference/api/foundation/intervals.library/firsthalf.md"
         },
         {
           "name": "SecondHalf",
           "kind": "function",
-          "start": 15094,
-          "end": 15206,
+          "start": 15126,
+          "end": 15238,
           "line": 308,
           "page": "docs/reference/api/foundation/intervals.library/secondhalf.md"
         },
         {
           "name": "Subinterval",
           "kind": "function",
-          "start": 15206,
-          "end": 15444,
+          "start": 15238,
+          "end": 15476,
           "line": 312,
           "page": "docs/reference/api/foundation/intervals.library/subinterval.md"
         },
         {
           "name": "SplitAt",
           "kind": "function",
-          "start": 15444,
-          "end": 15624,
+          "start": 15476,
+          "end": 15656,
           "line": 316,
           "page": "docs/reference/api/foundation/intervals.library/splitat.md"
         },
         {
           "name": "Split",
           "kind": "function",
-          "start": 15624,
-          "end": 15742,
+          "start": 15656,
+          "end": 15774,
           "line": 320,
           "page": "docs/reference/api/foundation/intervals.library/split.md"
         },
         {
           "name": "At",
           "kind": "function",
-          "start": 15742,
-          "end": 16903,
+          "start": 15774,
+          "end": 16935,
           "line": 324,
           "page": "docs/reference/api/foundation/intervals.library/at.md"
         },
         {
           "name": "ParameterOf",
           "kind": "function",
-          "start": 16903,
-          "end": 17257,
+          "start": 16935,
+          "end": 17289,
           "line": 344,
           "page": "docs/reference/api/foundation/intervals.library/parameterof.md"
         },
         {
           "name": "Remap",
           "kind": "function",
-          "start": 17257,
-          "end": 17696,
+          "start": 17289,
+          "end": 17728,
           "line": 350,
           "page": "docs/reference/api/foundation/intervals.library/remap.md"
         },
         {
           "name": "Overlap",
           "kind": "function",
-          "start": 17696,
-          "end": 18316,
+          "start": 17728,
+          "end": 18348,
           "line": 357,
           "page": "docs/reference/api/foundation/intervals.library/overlap.md"
         },
         {
           "name": "UnwrappedEnd",
           "kind": "function",
-          "start": 18316,
-          "end": 19284,
+          "start": 18348,
+          "end": 19316,
           "line": 366,
           "page": "docs/reference/api/foundation/intervals.library/unwrappedend.md"
         },
         {
           "name": "Span",
           "kind": "function",
-          "start": 19612,
-          "end": 19924,
+          "start": 19644,
+          "end": 19956,
           "line": 392,
           "page": "docs/reference/api/foundation/intervals.library/span.md"
         },
         {
           "name": "ThenTransform",
           "kind": "function",
-          "start": 20868,
-          "end": 22002,
+          "start": 20900,
+          "end": 22034,
           "line": 419,
           "page": "docs/reference/api/foundation/intervals.library/thentransform.md"
         },
         {
           "name": "ThenTransform",
           "kind": "function",
-          "start": 22002,
-          "end": 22221,
+          "start": 22034,
+          "end": 22253,
           "line": 440,
           "page": "docs/reference/api/foundation/intervals.library/thentransform.md"
         },
         {
           "name": "ThenTransform",
           "kind": "function",
-          "start": 22221,
-          "end": 22424,
+          "start": 22253,
+          "end": 22456,
           "line": 444,
           "page": "docs/reference/api/foundation/intervals.library/thentransform.md"
         },
         {
           "name": "ThenTransform",
           "kind": "function",
-          "start": 22424,
-          "end": 22643,
+          "start": 22456,
+          "end": 22675,
           "line": 448,
           "page": "docs/reference/api/foundation/intervals.library/thentransform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 22643,
-          "end": 23802,
+          "start": 22675,
+          "end": 23834,
           "line": 452,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 23802,
-          "end": 23973,
+          "start": 23834,
+          "end": 24005,
           "line": 471,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 23973,
-          "end": 24147,
+          "start": 24005,
+          "end": 24179,
           "line": 475,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 24147,
-          "end": 24334,
+          "start": 24179,
+          "end": 24366,
           "line": 479,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 24334,
-          "end": 24558,
+          "start": 24366,
+          "end": 24590,
           "line": 483,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 24558,
-          "end": 24782,
+          "start": 24590,
+          "end": 24814,
           "line": 488,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 24782,
-          "end": 24943,
+          "start": 24814,
+          "end": 24975,
           "line": 493,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 24943,
-          "end": 25114,
+          "start": 24975,
+          "end": 25146,
           "line": 497,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 25114,
-          "end": 25288,
+          "start": 25146,
+          "end": 25320,
           "line": 501,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 25288,
-          "end": 25464,
+          "start": 25320,
+          "end": 25496,
           "line": 505,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 25464,
-          "end": 25651,
+          "start": 25496,
+          "end": 25683,
           "line": 509,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 25651,
-          "end": 25814,
+          "start": 25683,
+          "end": 25846,
           "line": 513,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 25814,
-          "end": 26871,
+          "start": 25846,
+          "end": 26903,
           "line": 517,
           "page": "docs/reference/api/foundation/intervals.library/transform.md"
         }
