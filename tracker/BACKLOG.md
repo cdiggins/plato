@@ -48,6 +48,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-536](issues/compiler-536.md) | Attribute full optimizer recipe edge allocation regression | problem | p2 | M | med | compiler | ready |  |
 | [compiler-537](issues/compiler-537.md) | Preserve captured fields in nested statement lambda lowering | bug | p2 | M | med | compiler | ready |  |
 | [compiler-637](issues/compiler-637.md) | C++ writer runs out of memory on a second derivative that rebuilds the curve sum it is an arm of | bug | p2 | M | med | compiler | ready |  |
+| [compiler-649](issues/compiler-649.md) | A lambda parameter takes the first type with the field it reads, before the expected type decides it | bug | p2 | S | low | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
