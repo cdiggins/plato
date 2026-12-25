@@ -966,8 +966,29 @@ library FiniteElements
             solved.Iterations, solved.Residual, solved.Converged);
     }
 
-    // The largest deflection anywhere along the discretised beam, in meters — the
-    // one number a serviceability check compares against a span-over-N limit.
-    MaximumDeflection(solution: BeamSolution): Number
-        => solution.Deflections.Reduce(0.0, (worst, d) => d.Abs.Max(worst));
+    // The largest deflection anywhere along the discretised beam, between the
+    // nodes as well as at them: the one number a serviceability check compares
+    // against a span-over-N limit.
+    MaximumDeflection(solution: BeamSolution): Length
+        => Length((solution.Positions.Count - 1).Range.Reduce(0.0, (worst, i) =>
+            worst.Max(HermitePeak(
+                solution.Deflections[i], solution.Rotations[i],
+                solution.Deflections[i + 1], solution.Rotations[i + 1],
+                solution.Positions[i + 1].Meters - solution.Positions[i].Meters))));
+
+    // The largest size of the cubic with end values w0 and w1 and end slopes r0
+    // and r1 over an element of length h.
+    HermitePeak(w0: Number, r0: Number, w1: Number, r1: Number, h: Number): Number
+    {
+        var a1 = h * r0;
+        var a2 = 3.0 * (w1 - w0) - h * (2.0 * r0 + r1);
+        var a3 = h * (r0 + r1) - 2.0 * (w1 - w0);
+        var root = (a2 * a2 - 3.0 * a3 * a1).Max(0.0).Sqrt;
+        var q = a2 < 0.0 ? root - a2 : -(a2 + root);
+        var first = SafeDivide(q, 3.0 * a3, 0.0).Clamp(0.0, 1.0);
+        var second = SafeDivide(a1, q, 0.0).Clamp(0.0, 1.0);
+        return w0.Abs.Max(w1.Abs)
+            .Max((w0 + first * (a1 + first * (a2 + first * a3))).Abs)
+            .Max((w0 + second * (a1 + second * (a2 + second * a3))).Abs);
+    }
 }

@@ -45,4 +45,21 @@ library FiniteElementLaws
         return CollinearTriangles([face], flat).Count == 1 && CollinearTriangles([face], sound).Count == 0
             && FlatTetrahedra([cell], plane).Count == 1 && FlatTetrahedra([cell], solid).Count == 0;
     }
+
+    // The maximum deflection is the largest of the element's Hermite cubic, sampled
+    // densely.
+    Law_MaximumDeflectionReadsBetweenTheNodes(w0: Number, r0: Number, w1: Number, r1: Number): Boolean
+    {
+        if (!(w0.Abs <= 10.0 && r0.Abs <= 10.0 && w1.Abs <= 10.0 && r1.Abs <= 10.0))
+            return true;
+        var solution = BeamSolution([Length(0.0), Length(2.0)], [w0, w1], [r0, r1], 0, 0.0, true);
+        var sampled = 101.Range.Reduce(0.0, (worst, i) => worst.Max(ElementLawCubic(w0, r0, w1, r1, i.ToNumber / 100.0).Abs));
+        var peak = MaximumDeflection(solution).Meters;
+        return peak >= sampled - 0.0001 && peak <= sampled + 0.01;
+    }
+
+    // The Hermite basis on an element of length 2.
+    ElementLawCubic(w0: Number, r0: Number, w1: Number, r1: Number, s: Number): Number
+        => w0 * (1.0 - 3.0 * s * s + 2.0 * s * s * s) + 2.0 * r0 * (s - 2.0 * s * s + s * s * s)
+            + w1 * (3.0 * s * s - 2.0 * s * s * s) + 2.0 * r1 * (s * s * s - s * s);
 }
