@@ -25,6 +25,32 @@ library TransformLaws
         return p.Transform(a.Compose(b)).Near(expected) && p.Transform(a * b).Near(expected);
     }
 
+    // p * a * b applies a and then b, however it is bracketed.
+    Law_ApplyingSpaceTransformsIsAssociative(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+    {
+        var a = Trs(t, axis, turns, scale);
+        var b = Trs(axis, t, turns * 0.7, t);
+        var poseA = Pose3D(a.Translation.ToPoint, a.Rotation);
+        var poseB = Pose3D(b.Translation.ToPoint, b.Rotation);
+        var v = p.PositionVector;
+        return (p * (a * b)).Near(p * a * b)
+            && (p * (poseA * poseB)).Near(p * poseA * poseB)
+            && (p * (a.AffineTransform3D * b.AffineTransform3D)).Near(p * a.AffineTransform3D * b.AffineTransform3D)
+            && (p * (a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D))
+                .Near(p * a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D)
+            && (v * (a.Matrix4x4 * b.Matrix4x4)).ToPoint.Near((v * a.Matrix4x4 * b.Matrix4x4).ToPoint);
+    }
+
+    Law_ApplyingPlaneTransformsIsAssociative(p: Point2D, s: Point2D, t: Point2D, turns: Number): Boolean
+    {
+        var a = Pose2D(s, Rotation2D(turns.Turns));
+        var b = Pose2D(t, Rotation2D((turns * 0.7).Turns));
+        return (p * (a * b)).Near(p * a * b)
+            && (p * (a.AffineTransform2D * b.AffineTransform2D)).Near(p * a.AffineTransform2D * b.AffineTransform2D)
+            && (p * (a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D))
+                .Near(p * a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D);
+    }
+
     // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
     Law_RotationThenScaleKeepsTheRotation(): Boolean
     {

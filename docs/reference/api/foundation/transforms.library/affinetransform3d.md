@@ -30,9 +30,31 @@ AffineTransform3D(x: IRigid3D): AffineTransform3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ApplyingSpaceTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// p * a * b applies a and then b, however it is bracketed.
+Law_ApplyingSpaceTransformsIsAssociative(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var poseA = Pose3D(a.Translation.ToPoint, a.Rotation);
+    var poseB = Pose3D(b.Translation.ToPoint, b.Rotation);
+    var v = p.PositionVector;
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (poseA * poseB)).Near(p * poseA * poseB)
+        && (p * (a.AffineTransform3D * b.AffineTransform3D)).Near(p * a.AffineTransform3D * b.AffineTransform3D)
+        && (p * (a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D))
+            .Near(p * a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D)
+        && (v * (a.Matrix4x4 * b.Matrix4x4)).ToPoint.Near((v * a.Matrix4x4 * b.Matrix4x4).ToPoint);
+}
+```
+
 ### Law_FarAndSmallMatricesInvert
 
-[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+[stdlib/tests/transforms.laws.plato, line 131](../../../../../stdlib/tests/transforms.laws.plato#L131)
 
 ```plato
 // A far translation or a small uniform scale does not make a matrix singular.
@@ -47,7 +69,7 @@ Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
 
 ### Law_AffineInverseUndoes
 
-[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+[stdlib/tests/transforms.laws.plato, line 139](../../../../../stdlib/tests/transforms.laws.plato#L139)
 
 ```plato
 Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
@@ -234,9 +256,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Number3(0.0, 0.0, 0.0)));
 ```
 
-### Line 1084
+### Line 1076
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1084](../../../../../stdlib/foundation/transforms.library.plato#L1084).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1076](../../../../../stdlib/foundation/transforms.library.plato#L1076).
 
 ```plato
 

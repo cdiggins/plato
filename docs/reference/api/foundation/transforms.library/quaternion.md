@@ -14,7 +14,6 @@
 Quaternion(aa: AxisAngle): Quaternion
 Quaternion(e: EulerAngles): Quaternion
 Quaternion(r: Rotor3D): Quaternion
-Quaternion(m: Matrix4x4): Quaternion
 ```
 
 ## Laws
@@ -50,13 +49,13 @@ Law_BoxMeshFacesOutward(center: Point3D, w: Number, h: Number, d: Number): Boole
 
 ## Source
 
-**File:** [transforms.library](../transforms.library.md). Kind: function. 4 declarations in source order.
+**File:** [transforms.library](../transforms.library.md). Kind: function. 3 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1219
+### Line 1211
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1219](../../../../../stdlib/foundation/transforms.library.plato#L1219).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1211](../../../../../stdlib/foundation/transforms.library.plato#L1211).
 
 ```plato
 
@@ -66,9 +65,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Quaternion.CreateFromAxisAngle(aa.Axis.Vector, aa.Angle);
 ```
 
-### Line 1249
+### Line 1241
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1249](../../../../../stdlib/foundation/transforms.library.plato#L1249).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1241](../../../../../stdlib/foundation/transforms.library.plato#L1241).
 
 ```plato
 
@@ -81,9 +80,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Quaternion.CreateRotationZ(e.Roll));
 ```
 
-### Line 1278
+### Line 1270
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1278](../../../../../stdlib/foundation/transforms.library.plato#L1278).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1270](../../../../../stdlib/foundation/transforms.library.plato#L1270).
 
 ```plato
 
@@ -92,18 +91,6 @@ Copied from source, comments included. A comment records intent. The body is the
     // whose axis is perpendicular to it.
     Quaternion(r: Rotor3D): Quaternion
         => (r.Bivector.YZ, r.Bivector.ZX, r.Bivector.XY, r.Scalar);
-```
-
-### Line 1355
-
-**Source:** [stdlib/foundation/transforms.library.plato, line 1355](../../../../../stdlib/foundation/transforms.library.plato#L1355).
-
-```plato
-
-    // The quaternion of a rotation matrix. Precondition: the upper 3x3 block
-    // is orthonormal (a pure rotation, no scale or shear).
-    Quaternion(m: Matrix4x4): Quaternion
-        => Quaternion.CreateFromRotationMatrix(m);
 ```
 
 See also: [Library guide](../../../library/README.md).

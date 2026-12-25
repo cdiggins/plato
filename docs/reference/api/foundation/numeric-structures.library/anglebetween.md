@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmallAngleBetweenVectorsSurvives
 
-[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+[stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)
 
 ```plato
 Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
@@ -36,7 +36,7 @@ Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
 
 ### Law_AngleBetweenIsTheTurnBetween
 
-[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+[stdlib/tests/transforms.laws.plato, line 163](../../../../../stdlib/tests/transforms.laws.plato#L163)
 
 ```plato
 Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean

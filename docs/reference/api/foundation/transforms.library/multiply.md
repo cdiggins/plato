@@ -5,59 +5,57 @@
 
 ## Summary
 
-> Alias for Transform with transform-on-left (\* operator): a \* p.
+> Alias for Transform, enabling the \* operator: p \* a.
 
 ## Signature
 
 ```plato
-Multiply(a: AffineTransform2D, p: Point2D): Point2D
-Multiply(a: AffineTransform2D, v: Vector2D): Vector2D
+Multiply(p: Point2D, a: AffineTransform2D): Point2D
+Multiply(v: Vector2D, a: AffineTransform2D): Vector2D
 Multiply(a: AffineTransform2D, b: AffineTransform2D): AffineTransform2D
-Multiply(a: AffineTransform3D, p: Point3D): Point3D
-Multiply(a: AffineTransform3D, v: Vector3D): Vector3D
+Multiply(p: Point3D, a: AffineTransform3D): Point3D
+Multiply(v: Vector3D, a: AffineTransform3D): Vector3D
 Multiply(a: AffineTransform3D, b: AffineTransform3D): AffineTransform3D
 Multiply(a: Matrix3x3, b: Matrix3x3): Matrix3x3
-Multiply(t: Transform2D, p: Point2D): Point2D
+Multiply(p: Point2D, t: Transform2D): Point2D
 Multiply(a: Transform2D, b: Transform2D): Transform2D
-Multiply(t: Transform3D, p: Point3D): Point3D
+Multiply(p: Point3D, t: Transform3D): Point3D
 Multiply(a: Transform3D, b: Transform3D): Transform3D
-Multiply(t: Translation2D, p: Point2D): Point2D
-Multiply(t: Translation2D, v: Vector2D): Vector2D
-Multiply(t: Translation3D, p: Point3D): Point3D
-Multiply(t: Translation3D, v: Vector3D): Vector3D
-Multiply(s: Scaling2D, p: Point2D): Point2D
-Multiply(s: Scaling2D, v: Vector2D): Vector2D
-Multiply(s: Scaling3D, p: Point3D): Point3D
-Multiply(s: Scaling3D, v: Vector3D): Vector3D
-Multiply(s: UniformScaling2D, p: Point2D): Point2D
-Multiply(s: UniformScaling2D, v: Vector2D): Vector2D
-Multiply(s: UniformScaling3D, p: Point3D): Point3D
-Multiply(s: UniformScaling3D, v: Vector3D): Vector3D
-Multiply(r: Reflection2D, p: Point2D): Point2D
-Multiply(r: Reflection2D, v: Vector2D): Vector2D
-Multiply(r: Reflection3D, p: Point3D): Point3D
-Multiply(r: Reflection3D, v: Vector3D): Vector3D
-Multiply(r: RotationAbout2D, p: Point2D): Point2D
-Multiply(r: RotationAbout2D, v: Vector2D): Vector2D
-Multiply(r: RotationAbout3D, p: Point3D): Point3D
-Multiply(r: RotationAbout3D, v: Vector3D): Vector3D
-Multiply(s: ScalingAbout2D, p: Point2D): Point2D
-Multiply(s: ScalingAbout2D, v: Vector2D): Vector2D
-Multiply(s: ScalingAbout3D, p: Point3D): Point3D
-Multiply(s: ScalingAbout3D, v: Vector3D): Vector3D
+Multiply(p: Point2D, t: Translation2D): Point2D
+Multiply(v: Vector2D, t: Translation2D): Vector2D
+Multiply(p: Point3D, t: Translation3D): Point3D
+Multiply(v: Vector3D, t: Translation3D): Vector3D
+Multiply(p: Point2D, s: Scaling2D): Point2D
+Multiply(v: Vector2D, s: Scaling2D): Vector2D
+Multiply(p: Point3D, s: Scaling3D): Point3D
+Multiply(v: Vector3D, s: Scaling3D): Vector3D
+Multiply(p: Point2D, s: UniformScaling2D): Point2D
+Multiply(v: Vector2D, s: UniformScaling2D): Vector2D
+Multiply(p: Point3D, s: UniformScaling3D): Point3D
+Multiply(v: Vector3D, s: UniformScaling3D): Vector3D
+Multiply(p: Point2D, r: Reflection2D): Point2D
+Multiply(v: Vector2D, r: Reflection2D): Vector2D
+Multiply(p: Point3D, r: Reflection3D): Point3D
+Multiply(v: Vector3D, r: Reflection3D): Vector3D
+Multiply(p: Point2D, r: RotationAbout2D): Point2D
+Multiply(v: Vector2D, r: RotationAbout2D): Vector2D
+Multiply(p: Point3D, r: RotationAbout3D): Point3D
+Multiply(v: Vector3D, r: RotationAbout3D): Vector3D
+Multiply(p: Point2D, s: ScalingAbout2D): Point2D
+Multiply(v: Vector2D, s: ScalingAbout2D): Vector2D
+Multiply(p: Point3D, s: ScalingAbout3D): Point3D
+Multiply(v: Vector3D, s: ScalingAbout3D): Vector3D
 Multiply(a: Motor3D, b: Motor3D): Motor3D
-Multiply(m: Motor3D, p: Point3D): Point3D
-Multiply(m: Motor3D, v: Vector3D): Vector3D
-Multiply(pose: Pose2D, p: Point2D): Point2D
-Multiply(pose: Pose2D, v: Vector2D): Vector2D
+Multiply(p: Point2D, pose: Pose2D): Point2D
+Multiply(v: Vector2D, pose: Pose2D): Vector2D
 Multiply(a: Pose2D, b: Pose2D): Pose2D
-Multiply(pose: Pose3D, p: Point3D): Point3D
-Multiply(pose: Pose3D, v: Vector3D): Vector3D
+Multiply(p: Point3D, pose: Pose3D): Point3D
+Multiply(v: Vector3D, pose: Pose3D): Vector3D
 Multiply(a: Pose3D, b: Pose3D): Pose3D
 Multiply(a: Rotation2D, b: Rotation2D): Rotation2D
-Multiply(r: Rotation2D, v: Vector2D): Vector2D
-Multiply(r: Rotation2D, p: Point2D): Point2D
-Multiply(r: Rotation2D, d: Direction2D): Direction2D
+Multiply(v: Vector2D, r: Rotation2D): Vector2D
+Multiply(p: Point2D, r: Rotation2D): Point2D
+Multiply(d: Direction2D, r: Rotation2D): Direction2D
 Multiply(a: Rotor2D, b: Rotor2D): Rotor2D
 Multiply(r: Rotor2D, v: Vector2D): Vector2D
 Multiply(r: Rotor2D, p: Point2D): Point2D
@@ -66,11 +64,11 @@ Multiply(r: Rotor3D, v: Vector3D): Vector3D
 Multiply(r: Rotor3D, p: Point3D): Point3D
 Multiply(q: Quaternion, p: Point3D): Point3D
 Multiply(q: Quaternion, d: Direction3D): Direction3D
-Multiply(t: TrsTransform2D, p: Point2D): Point2D
-Multiply(t: TrsTransform2D, v: Vector2D): Vector2D
+Multiply(p: Point2D, t: TrsTransform2D): Point2D
+Multiply(v: Vector2D, t: TrsTransform2D): Vector2D
 Multiply(a: TrsTransform2D, b: TrsTransform2D): AffineTransform2D
-Multiply(t: TrsTransform3D, p: Point3D): Point3D
-Multiply(t: TrsTransform3D, v: Vector3D): Vector3D
+Multiply(p: Point3D, t: TrsTransform3D): Point3D
+Multiply(v: Vector3D, t: TrsTransform3D): Vector3D
 Multiply(a: TrsTransform3D, b: TrsTransform3D): AffineTransform3D
 ```
 
@@ -82,7 +80,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1110](../../../../../stdlib/foundation/transforms.library.plato#L1110): form (a unit complex number built from the half angle).
+- [Line 1102](../../../../../stdlib/foundation/transforms.library.plato#L1102): form (a unit complex number built from the half angle).
 
 ## Used by
 
@@ -91,7 +89,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 ## Source
 
-**File:** [transforms.library](../transforms.library.md). Kind: function. 62 declarations in source order.
+**File:** [transforms.library](../transforms.library.md). Kind: function. 60 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -101,8 +99,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): a * p.
-    Multiply(a: AffineTransform2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * a.
+    Multiply(p: Point2D, a: AffineTransform2D): Point2D
         => Transform(p, a);
 ```
 
@@ -112,8 +110,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): a * v.
-    Multiply(a: AffineTransform2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * a.
+    Multiply(v: Vector2D, a: AffineTransform2D): Vector2D
         => Transform(v, a);
 ```
 
@@ -134,8 +132,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): a * p.
-    Multiply(a: AffineTransform3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * a.
+    Multiply(p: Point3D, a: AffineTransform3D): Point3D
         => Transform(p, a);
 ```
 
@@ -145,8 +143,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): a * v.
-    Multiply(a: AffineTransform3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * a.
+    Multiply(v: Vector3D, a: AffineTransform3D): Vector3D
         => Transform(v, a);
 ```
 
@@ -190,8 +188,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Transform2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point2D, t: Transform2D): Point2D
         => Transform(p, t);
 ```
 
@@ -212,8 +210,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Transform3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point3D, t: Transform3D): Point3D
         => Transform(p, t);
 ```
 
@@ -234,8 +232,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Translation2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point2D, t: Translation2D): Point2D
         => Transform(p, t);
 ```
 
@@ -245,8 +243,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: Translation2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector2D, t: Translation2D): Vector2D
         => Transform(v, t);
 ```
 
@@ -256,8 +254,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Translation3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point3D, t: Translation3D): Point3D
         => Transform(p, t);
 ```
 
@@ -267,8 +265,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: Translation3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector3D, t: Translation3D): Vector3D
         => Transform(v, t);
 ```
 
@@ -278,8 +276,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: Scaling2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point2D, s: Scaling2D): Point2D
         => Transform(p, s);
 ```
 
@@ -289,8 +287,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: Scaling2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector2D, s: Scaling2D): Vector2D
         => Transform(v, s);
 ```
 
@@ -300,8 +298,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: Scaling3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point3D, s: Scaling3D): Point3D
         => Transform(p, s);
 ```
 
@@ -311,8 +309,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: Scaling3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector3D, s: Scaling3D): Vector3D
         => Transform(v, s);
 ```
 
@@ -322,8 +320,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: UniformScaling2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point2D, s: UniformScaling2D): Point2D
         => Transform(p, s);
 ```
 
@@ -333,8 +331,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: UniformScaling2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector2D, s: UniformScaling2D): Vector2D
         => Transform(v, s);
 ```
 
@@ -344,8 +342,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: UniformScaling3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point3D, s: UniformScaling3D): Point3D
         => Transform(p, s);
 ```
 
@@ -355,8 +353,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: UniformScaling3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector3D, s: UniformScaling3D): Vector3D
         => Transform(v, s);
 ```
 
@@ -366,8 +364,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: Reflection2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point2D, r: Reflection2D): Point2D
         => Transform(p, r);
 ```
 
@@ -377,8 +375,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: Reflection2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector2D, r: Reflection2D): Vector2D
         => Transform(v, r);
 ```
 
@@ -388,8 +386,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: Reflection3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point3D, r: Reflection3D): Point3D
         => Transform(p, r);
 ```
 
@@ -399,8 +397,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: Reflection3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector3D, r: Reflection3D): Vector3D
         => Transform(v, r);
 ```
 
@@ -410,8 +408,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: RotationAbout2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point2D, r: RotationAbout2D): Point2D
         => Transform(p, r);
 ```
 
@@ -421,8 +419,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: RotationAbout2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector2D, r: RotationAbout2D): Vector2D
         => Transform(v, r);
 ```
 
@@ -432,8 +430,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: RotationAbout3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point3D, r: RotationAbout3D): Point3D
         => Transform(p, r);
 ```
 
@@ -443,8 +441,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: RotationAbout3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector3D, r: RotationAbout3D): Vector3D
         => Transform(v, r);
 ```
 
@@ -454,8 +452,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: ScalingAbout2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point2D, s: ScalingAbout2D): Point2D
         => Transform(p, s);
 ```
 
@@ -465,8 +463,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: ScalingAbout2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector2D, s: ScalingAbout2D): Vector2D
         => Transform(v, s);
 ```
 
@@ -476,8 +474,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: ScalingAbout3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point3D, s: ScalingAbout3D): Point3D
         => Transform(p, s);
 ```
 
@@ -487,8 +485,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: ScalingAbout3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector3D, s: ScalingAbout3D): Vector3D
         => Transform(v, s);
 ```
 
@@ -505,37 +503,26 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Real * b.Real, a.Real * b.Dual + a.Dual * b.Real);
 ```
 
-### Line 851
+### Line 945
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 851](../../../../../stdlib/foundation/transforms.library.plato#L851).
-
-```plato
-
-    // Alias for Transform with transform-on-left (* operator): m * p.
-    Multiply(m: Motor3D, p: Point3D): Point3D
-        => Transform(p, m);
-```
-
-### Line 860
-
-**Source:** [stdlib/foundation/transforms.library.plato, line 860](../../../../../stdlib/foundation/transforms.library.plato#L860).
+**Source:** [stdlib/foundation/transforms.library.plato, line 945](../../../../../stdlib/foundation/transforms.library.plato#L945).
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): m * v.
-    Multiply(m: Motor3D, v: Vector3D): Vector3D
-        => Transform(v, m);
-```
-
-### Line 953
-
-**Source:** [stdlib/foundation/transforms.library.plato, line 953](../../../../../stdlib/foundation/transforms.library.plato#L953).
-
-```plato
-
-    // Alias for Transform with transform-on-left (* operator): pose * p.
-    Multiply(pose: Pose2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * pose.
+    Multiply(p: Point2D, pose: Pose2D): Point2D
         => Transform(p, pose);
+```
+
+### Line 954
+
+**Source:** [stdlib/foundation/transforms.library.plato, line 954](../../../../../stdlib/foundation/transforms.library.plato#L954).
+
+```plato
+
+    // Alias for Transform, enabling the * operator: v * pose.
+    Multiply(v: Vector2D, pose: Pose2D): Vector2D
+        => Transform(v, pose);
 ```
 
 ### Line 962
@@ -544,20 +531,20 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): pose * v.
-    Multiply(pose: Pose2D, v: Vector2D): Vector2D
-        => Transform(v, pose);
-```
-
-### Line 970
-
-**Source:** [stdlib/foundation/transforms.library.plato, line 970](../../../../../stdlib/foundation/transforms.library.plato#L970).
-
-```plato
-
     // Alias for Compose, enabling the * operator: a * b applies a first.
     Multiply(a: Pose2D, b: Pose2D): Pose2D
         => a.Compose(b);
+```
+
+### Line 989
+
+**Source:** [stdlib/foundation/transforms.library.plato, line 989](../../../../../stdlib/foundation/transforms.library.plato#L989).
+
+```plato
+
+    // Alias for Transform, enabling the * operator: p * pose.
+    Multiply(p: Point3D, pose: Pose3D): Point3D
+        => Transform(p, pose);
 ```
 
 ### Line 997
@@ -566,9 +553,9 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): pose * p.
-    Multiply(pose: Pose3D, p: Point3D): Point3D
-        => Transform(p, pose);
+    // Alias for Transform, enabling the * operator: v * pose.
+    Multiply(v: Vector3D, pose: Pose3D): Vector3D
+        => Transform(v, pose);
 ```
 
 ### Line 1005
@@ -577,25 +564,14 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): pose * v.
-    Multiply(pose: Pose3D, v: Vector3D): Vector3D
-        => Transform(v, pose);
-```
-
-### Line 1013
-
-**Source:** [stdlib/foundation/transforms.library.plato, line 1013](../../../../../stdlib/foundation/transforms.library.plato#L1013).
-
-```plato
-
     // Alias for Compose, enabling the * operator: a * b applies a first.
     Multiply(a: Pose3D, b: Pose3D): Pose3D
         => a.Compose(b);
 ```
 
-### Line 1098
+### Line 1090
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1098](../../../../../stdlib/foundation/transforms.library.plato#L1098).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1090](../../../../../stdlib/foundation/transforms.library.plato#L1090).
 
 ```plato
 
@@ -618,15 +594,26 @@ Copied from source, comments included. A comment records intent. The body is the
         => Rotation2D(a.Angle + b.Angle);
 ```
 
+### Line 1126
+
+**Source:** [stdlib/foundation/transforms.library.plato, line 1126](../../../../../stdlib/foundation/transforms.library.plato#L1126).
+
+```plato
+
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector2D, r: Rotation2D): Vector2D
+        => Transform(v, r);
+```
+
 ### Line 1134
 
 **Source:** [stdlib/foundation/transforms.library.plato, line 1134](../../../../../stdlib/foundation/transforms.library.plato#L1134).
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: Rotation2D, v: Vector2D): Vector2D
-        => Transform(v, r);
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point2D, r: Rotation2D): Point2D
+        => Transform(p, r);
 ```
 
 ### Line 1142
@@ -635,25 +622,14 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: Rotation2D, p: Point2D): Point2D
-        => Transform(p, r);
-```
-
-### Line 1150
-
-**Source:** [stdlib/foundation/transforms.library.plato, line 1150](../../../../../stdlib/foundation/transforms.library.plato#L1150).
-
-```plato
-
-    // Alias for Transform with transform-on-left (* operator): r * d.
-    Multiply(r: Rotation2D, d: Direction2D): Direction2D
+    // Alias for Transform, enabling the * operator: d * r.
+    Multiply(d: Direction2D, r: Rotation2D): Direction2D
         => Transform(d, r);
 ```
 
-### Line 1165
+### Line 1157
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1165](../../../../../stdlib/foundation/transforms.library.plato#L1165).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1157](../../../../../stdlib/foundation/transforms.library.plato#L1157).
 
 ```plato
 
@@ -663,9 +639,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Scalar * b.Scalar - a.XY * b.XY, a.Scalar * b.XY + a.XY * b.Scalar);
 ```
 
-### Line 1190
+### Line 1182
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1190](../../../../../stdlib/foundation/transforms.library.plato#L1190).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1182](../../../../../stdlib/foundation/transforms.library.plato#L1182).
 
 ```plato
 
@@ -674,9 +650,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, r);
 ```
 
-### Line 1198
+### Line 1190
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1198](../../../../../stdlib/foundation/transforms.library.plato#L1198).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1190](../../../../../stdlib/foundation/transforms.library.plato#L1190).
 
 ```plato
 
@@ -685,9 +661,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, r);
 ```
 
-### Line 1292
+### Line 1284
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1292](../../../../../stdlib/foundation/transforms.library.plato#L1292).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1284](../../../../../stdlib/foundation/transforms.library.plato#L1284).
 
 ```plato
 
@@ -697,9 +673,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Quaternion * b.Quaternion).Rotor3D;
 ```
 
-### Line 1311
+### Line 1303
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1311](../../../../../stdlib/foundation/transforms.library.plato#L1311).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1303](../../../../../stdlib/foundation/transforms.library.plato#L1303).
 
 ```plato
 
@@ -708,9 +684,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, r);
 ```
 
-### Line 1319
+### Line 1311
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1319](../../../../../stdlib/foundation/transforms.library.plato#L1319).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1311](../../../../../stdlib/foundation/transforms.library.plato#L1311).
 
 ```plato
 
@@ -719,9 +695,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, r);
 ```
 
-### Line 1327
+### Line 1319
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1327](../../../../../stdlib/foundation/transforms.library.plato#L1327).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1319](../../../../../stdlib/foundation/transforms.library.plato#L1319).
 
 ```plato
 
@@ -730,9 +706,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, q);
 ```
 
-### Line 1335
+### Line 1327
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1335](../../../../../stdlib/foundation/transforms.library.plato#L1335).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1327](../../../../../stdlib/foundation/transforms.library.plato#L1327).
 
 ```plato
 
@@ -741,31 +717,31 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(d, q);
 ```
 
-### Line 1387
+### Line 1380
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1387](../../../../../stdlib/foundation/transforms.library.plato#L1387).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1380](../../../../../stdlib/foundation/transforms.library.plato#L1380).
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: TrsTransform2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point2D, t: TrsTransform2D): Point2D
         => Transform(p, t);
 ```
 
-### Line 1396
+### Line 1389
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1396](../../../../../stdlib/foundation/transforms.library.plato#L1396).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1389](../../../../../stdlib/foundation/transforms.library.plato#L1389).
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: TrsTransform2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector2D, t: TrsTransform2D): Vector2D
         => Transform(v, t);
 ```
 
-### Line 1410
+### Line 1403
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1410](../../../../../stdlib/foundation/transforms.library.plato#L1410).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1403](../../../../../stdlib/foundation/transforms.library.plato#L1403).
 
 ```plato
 
@@ -775,31 +751,31 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Compose(b);
 ```
 
-### Line 1428
+### Line 1421
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1428](../../../../../stdlib/foundation/transforms.library.plato#L1428).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1421](../../../../../stdlib/foundation/transforms.library.plato#L1421).
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: TrsTransform3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point3D, t: TrsTransform3D): Point3D
         => Transform(p, t);
 ```
 
-### Line 1436
+### Line 1429
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1436](../../../../../stdlib/foundation/transforms.library.plato#L1436).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1429](../../../../../stdlib/foundation/transforms.library.plato#L1429).
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: TrsTransform3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector3D, t: TrsTransform3D): Vector3D
         => Transform(v, t);
 ```
 
-### Line 1450
+### Line 1443
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1450](../../../../../stdlib/foundation/transforms.library.plato#L1450).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1443](../../../../../stdlib/foundation/transforms.library.plato#L1443).
 
 ```plato
 

@@ -28,7 +28,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmallScalesDecomposeWithoutRotation
 
-[stdlib/tests/transforms.laws.plato, line 68](../../../../../stdlib/tests/transforms.laws.plato#L68)
+[stdlib/tests/transforms.laws.plato, line 94](../../../../../stdlib/tests/transforms.laws.plato#L94)
 
 ```plato
 // Scales of one part in 100,000 decompose like any others.
@@ -44,7 +44,7 @@ Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
 
 ### Law_DecomposedTrsKeepsTheImage
 
-[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+[stdlib/tests/transforms.laws.plato, line 104](../../../../../stdlib/tests/transforms.laws.plato#L104)
 
 ```plato
 // What Decompose accepts, it rebuilds: the image of a point is kept.
@@ -58,7 +58,7 @@ Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_ShearDoesNotDecompose
 
-[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
+[stdlib/tests/transforms.laws.plato, line 112](../../../../../stdlib/tests/transforms.laws.plato#L112)
 
 ```plato
 // Three degrees of shear is not a rotation.

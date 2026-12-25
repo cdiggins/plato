@@ -120,7 +120,7 @@ Law_BvhRayInABoxFaceHits(corner: Point3D, width: Number, height: Number): Boolea
 
 ### Law_SmallAngleBetweenVectorsSurvives
 
-[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+[stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)
 
 ```plato
 Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean

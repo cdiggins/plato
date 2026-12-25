@@ -37,9 +37,9 @@ Implemented in this tier by: [AxisAngle](../rotations.types/axisangle.md), [Eule
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 127
+### Line 132
 
-**Source:** [stdlib/foundation/transforms.concepts.plato, line 127](../../../../../stdlib/foundation/transforms.concepts.plato#L127).
+**Source:** [stdlib/foundation/transforms.concepts.plato, line 132](../../../../../stdlib/foundation/transforms.concepts.plato#L132).
 
 ```plato
 

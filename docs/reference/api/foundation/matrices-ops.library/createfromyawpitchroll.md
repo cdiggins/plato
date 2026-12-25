@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_EulerAnglesAtThePoleHaveNoRoll
 
-[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
 
 ```plato
 // At a pole the yaw is the whole turn about the vertical and roll is 0.

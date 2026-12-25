@@ -37,9 +37,9 @@ Implemented in this tier by: [Quaternion](../rotations.types/quaternion.md), [Fr
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 117
+### Line 122
 
-**Source:** [stdlib/foundation/transforms.concepts.plato, line 117](../../../../../stdlib/foundation/transforms.concepts.plato#L117).
+**Source:** [stdlib/foundation/transforms.concepts.plato, line 122](../../../../../stdlib/foundation/transforms.concepts.plato#L122).
 
 ```plato
 

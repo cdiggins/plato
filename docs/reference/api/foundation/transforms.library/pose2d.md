@@ -20,7 +20,23 @@ Pose2D(r: RotationAbout2D): Pose2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ApplyingPlaneTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 44](../../../../../stdlib/tests/transforms.laws.plato#L44)
+
+```plato
+Law_ApplyingPlaneTransformsIsAssociative(p: Point2D, s: Point2D, t: Point2D, turns: Number): Boolean
+{
+    var a = Pose2D(s, Rotation2D(turns.Turns));
+    var b = Pose2D(t, Rotation2D((turns * 0.7).Turns));
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (a.AffineTransform2D * b.AffineTransform2D)).Near(p * a.AffineTransform2D * b.AffineTransform2D)
+        && (p * (a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D))
+            .Near(p * a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D);
+}
+```
 
 ## Used by
 
@@ -45,9 +61,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => f.Matrix3x2.Pose2D;
 ```
 
-### Line 988
+### Line 980
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 988](../../../../../stdlib/foundation/transforms.library.plato#L988).
+**Source:** [stdlib/foundation/transforms.library.plato, line 980](../../../../../stdlib/foundation/transforms.library.plato#L980).
 
 ```plato
 
@@ -57,9 +73,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Point2D(m.Row3.X, m.Row3.Y), Rotation2D(m.Row1.Y.Atan2(m.Row1.X)));
 ```
 
-### Line 1036
+### Line 1028
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1036](../../../../../stdlib/foundation/transforms.library.plato#L1036).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1028](../../../../../stdlib/foundation/transforms.library.plato#L1028).
 
 ```plato
 
@@ -76,9 +92,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (t.Vector.ToPoint, Rotation2D.Identity);
 ```
 
-### Line 1052
+### Line 1044
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1052](../../../../../stdlib/foundation/transforms.library.plato#L1052).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1044](../../../../../stdlib/foundation/transforms.library.plato#L1044).
 
 ```plato
 
@@ -87,9 +103,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Point2D.Origin, r);
 ```
 
-### Line 1065
+### Line 1057
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1065](../../../../../stdlib/foundation/transforms.library.plato#L1065).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1057](../../../../../stdlib/foundation/transforms.library.plato#L1057).
 
 ```plato
 

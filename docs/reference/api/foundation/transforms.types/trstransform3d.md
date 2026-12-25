@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RotationThenScaleKeepsTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+[stdlib/tests/transforms.laws.plato, line 55](../../../../../stdlib/tests/transforms.laws.plato#L55)
 
 ```plato
 // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
@@ -37,7 +37,7 @@ Law_RotationThenScaleKeepsTheRotation(): Boolean
 
 ### Law_DecomposedTrsKeepsTheImage
 
-[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+[stdlib/tests/transforms.laws.plato, line 104](../../../../../stdlib/tests/transforms.laws.plato#L104)
 
 ```plato
 // What Decompose accepts, it rebuilds: the image of a point is kept.

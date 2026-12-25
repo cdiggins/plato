@@ -35,9 +35,9 @@ Implemented in this tier by: [AffineTransform2D](../transforms.types/affinetrans
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 75
+### Line 80
 
-**Source:** [stdlib/foundation/transforms.concepts.plato, line 75](../../../../../stdlib/foundation/transforms.concepts.plato#L75).
+**Source:** [stdlib/foundation/transforms.concepts.plato, line 80](../../../../../stdlib/foundation/transforms.concepts.plato#L80).
 
 ```plato
 

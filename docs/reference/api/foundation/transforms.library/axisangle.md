@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmallRotationKeepsItsAngleAndAxis
 
-[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
 
 ```plato
 // Angles of a few ten-thousandths of a radian survive.
@@ -46,9 +46,9 @@ Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1224
+### Line 1216
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1224](../../../../../stdlib/foundation/transforms.library.plato#L1224).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1216](../../../../../stdlib/foundation/transforms.library.plato#L1216).
 
 ```plato
 

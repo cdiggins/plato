@@ -83,9 +83,9 @@ Law_DupinCyclideSatisfiesItsQuartic(s: DupinCyclide, u: Number, v: Number): Bool
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 868
+### Line 860
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 868](../../../../../stdlib/foundation/transforms.library.plato#L868).
+**Source:** [stdlib/foundation/transforms.library.plato, line 860](../../../../../stdlib/foundation/transforms.library.plato#L860).
 
 ```plato
 
@@ -113,9 +113,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (p.X, p.Y);
 ```
 
-### Line 895
+### Line 887
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 895](../../../../../stdlib/foundation/transforms.library.plato#L895).
+**Source:** [stdlib/foundation/transforms.library.plato, line 887](../../../../../stdlib/foundation/transforms.library.plato#L887).
 
 ```plato
 
@@ -124,9 +124,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (p.X, p.Y, p.Z);
 ```
 
-### Line 903
+### Line 895
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 903](../../../../../stdlib/foundation/transforms.library.plato#L903).
+**Source:** [stdlib/foundation/transforms.library.plato, line 895](../../../../../stdlib/foundation/transforms.library.plato#L895).
 
 ```plato
 

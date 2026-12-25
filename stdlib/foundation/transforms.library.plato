@@ -31,8 +31,8 @@ library Transforms
     Transform(p: Point2D, a: AffineTransform2D): Point2D
         => p.PositionVector.Transform(a.Matrix).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): a * p.
-    Multiply(a: AffineTransform2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * a.
+    Multiply(p: Point2D, a: AffineTransform2D): Point2D
         => Transform(p, a);
 
     // Apply the linear part to a displacement (translation does not act on
@@ -40,8 +40,8 @@ library Transforms
     Transform(v: Vector2D, a: AffineTransform2D): Vector2D
         => v.TransformNormal(a.Matrix);
 
-    // Alias for Transform with transform-on-left (* operator): a * v.
-    Multiply(a: AffineTransform2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * a.
+    Multiply(v: Vector2D, a: AffineTransform2D): Vector2D
         => Transform(v, a);
 
     // The affine transform that applies `first`, then `second` (row-vector
@@ -99,8 +99,8 @@ library Transforms
         return (v.X, v.Y, v.Z);
     }
 
-    // Alias for Transform with transform-on-left (* operator): a * p.
-    Multiply(a: AffineTransform3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * a.
+    Multiply(p: Point3D, a: AffineTransform3D): Point3D
         => Transform(p, a);
 
     // Apply the linear part to a displacement (the translation row is skipped).
@@ -110,8 +110,8 @@ library Transforms
         return (r.X, r.Y, r.Z);
     }
 
-    // Alias for Transform with transform-on-left (* operator): a * v.
-    Multiply(a: AffineTransform3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * a.
+    Multiply(v: Vector3D, a: AffineTransform3D): Vector3D
         => Transform(v, a);
 
     // The affine transform that applies `first`, then `second`, computed
@@ -177,8 +177,8 @@ library Transforms
         return (v.X / v.Z, v.Y / v.Z);
     }
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Transform2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point2D, t: Transform2D): Point2D
         => Transform(p, t);
 
     // The homography that applies `first`, then `second` (row-vector product).
@@ -201,8 +201,8 @@ library Transforms
         return (v.X / v.W, v.Y / v.W, v.Z / v.W);
     }
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Transform3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point3D, t: Transform3D): Point3D
         => Transform(p, t);
 
     // The homography that applies `first`, then `second` (row-vector product).
@@ -235,16 +235,16 @@ library Transforms
     Transform(p: Point2D, t: Translation2D): Point2D
         => p + t.Vector;
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Translation2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point2D, t: Translation2D): Point2D
         => Transform(p, t);
 
     // A translation does not act on displacements.
     Transform(v: Vector2D, t: Translation2D): Vector2D
         => v;
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: Translation2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector2D, t: Translation2D): Vector2D
         => Transform(v, t);
 
     // The translation that undoes this one (the opposite displacement).
@@ -263,16 +263,16 @@ library Transforms
     Transform(p: Point3D, t: Translation3D): Point3D
         => p + t.Vector;
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: Translation3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point3D, t: Translation3D): Point3D
         => Transform(p, t);
 
     // A translation does not act on displacements.
     Transform(v: Vector3D, t: Translation3D): Vector3D
         => v;
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: Translation3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector3D, t: Translation3D): Vector3D
         => Transform(v, t);
 
     // The translation that undoes this one (the opposite displacement).
@@ -296,16 +296,16 @@ library Transforms
     Transform(p: Point2D, s: Scaling2D): Point2D
         => (p.PositionVector * s.Amount).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: Scaling2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point2D, s: Scaling2D): Point2D
         => Transform(p, s);
 
     // Scale the displacement per axis.
     Transform(v: Vector2D, s: Scaling2D): Vector2D
         => v * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: Scaling2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector2D, s: Scaling2D): Vector2D
         => Transform(v, s);
 
     // The reciprocal scaling. Precondition: no component of Amount is zero.
@@ -324,16 +324,16 @@ library Transforms
     Transform(p: Point3D, s: Scaling3D): Point3D
         => (p.PositionVector * s.Amount).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: Scaling3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point3D, s: Scaling3D): Point3D
         => Transform(p, s);
 
     // Scale the displacement per axis.
     Transform(v: Vector3D, s: Scaling3D): Vector3D
         => v * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: Scaling3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector3D, s: Scaling3D): Vector3D
         => Transform(v, s);
 
     // The reciprocal scaling. Precondition: no component of Amount is zero.
@@ -352,16 +352,16 @@ library Transforms
     Transform(p: Point2D, s: UniformScaling2D): Point2D
         => (p.PositionVector * s.Amount).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: UniformScaling2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point2D, s: UniformScaling2D): Point2D
         => Transform(p, s);
 
     // Scale the displacement.
     Transform(v: Vector2D, s: UniformScaling2D): Vector2D
         => v * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: UniformScaling2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector2D, s: UniformScaling2D): Vector2D
         => Transform(v, s);
 
     // The reciprocal scaling. Precondition: Amount is not zero.
@@ -380,16 +380,16 @@ library Transforms
     Transform(p: Point3D, s: UniformScaling3D): Point3D
         => (p.PositionVector * s.Amount).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: UniformScaling3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point3D, s: UniformScaling3D): Point3D
         => Transform(p, s);
 
     // Scale the displacement.
     Transform(v: Vector3D, s: UniformScaling3D): Vector3D
         => v * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: UniformScaling3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector3D, s: UniformScaling3D): Vector3D
         => Transform(v, s);
 
     // The reciprocal scaling. Precondition: Amount is not zero.
@@ -426,8 +426,8 @@ library Transforms
     Transform(p: Point2D, r: Reflection2D): Point2D
         => r.Origin + r.Origin.Between(p).Transform(r);
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: Reflection2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point2D, r: Reflection2D): Point2D
         => Transform(p, r);
 
     // Mirror the displacement in the line's direction (a reflection is linear,
@@ -435,8 +435,8 @@ library Transforms
     Transform(v: Vector2D, r: Reflection2D): Vector2D
         => v.Reflect(Vector2D(-r.Direction.Vector.Y, r.Direction.Vector.X));
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: Reflection2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector2D, r: Reflection2D): Vector2D
         => Transform(v, r);
 
     // A reflection is an involution: it undoes itself.
@@ -465,8 +465,8 @@ library Transforms
     Transform(p: Point3D, r: Reflection3D): Point3D
         => r.Origin + r.Origin.Between(p).Transform(r);
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: Reflection3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point3D, r: Reflection3D): Point3D
         => Transform(p, r);
 
     // Mirror the displacement in the plane's normal (a reflection is linear, so
@@ -474,8 +474,8 @@ library Transforms
     Transform(v: Vector3D, r: Reflection3D): Vector3D
         => v.Reflect(r.Normal.Vector);
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: Reflection3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector3D, r: Reflection3D): Vector3D
         => Transform(v, r);
 
     // A reflection is an involution: it undoes itself.
@@ -495,16 +495,16 @@ library Transforms
     Transform(p: Point2D, r: RotationAbout2D): Point2D
         => r.Center + r.Center.Between(p).Transform(r.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: RotationAbout2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point2D, r: RotationAbout2D): Point2D
         => Transform(p, r);
 
     // Rotate the displacement (the centre does not act on displacements).
     Transform(v: Vector2D, r: RotationAbout2D): Vector2D
         => v.Transform(r.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: RotationAbout2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector2D, r: RotationAbout2D): Vector2D
         => Transform(v, r);
 
     // The opposite rotation about the same centre.
@@ -528,16 +528,16 @@ library Transforms
     Transform(p: Point3D, r: RotationAbout3D): Point3D
         => r.Center + r.Center.Between(p).Transform(r.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: RotationAbout3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point3D, r: RotationAbout3D): Point3D
         => Transform(p, r);
 
     // Rotate the displacement (the centre does not act on displacements).
     Transform(v: Vector3D, r: RotationAbout3D): Vector3D
         => v.Transform(r.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: RotationAbout3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector3D, r: RotationAbout3D): Vector3D
         => Transform(v, r);
 
     // The opposite rotation about the same centre.
@@ -556,8 +556,8 @@ library Transforms
     Transform(p: Point2D, s: ScalingAbout2D): Point2D
         => s.Center + s.Center.Between(p) * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: ScalingAbout2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point2D, s: ScalingAbout2D): Point2D
         => Transform(p, s);
 
     // Scale the displacement per axis (the centre does not act on
@@ -565,8 +565,8 @@ library Transforms
     Transform(v: Vector2D, s: ScalingAbout2D): Vector2D
         => v * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: ScalingAbout2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector2D, s: ScalingAbout2D): Vector2D
         => Transform(v, s);
 
     // The reciprocal scaling about the same centre. Precondition: no component
@@ -591,8 +591,8 @@ library Transforms
     Transform(p: Point3D, s: ScalingAbout3D): Point3D
         => s.Center + s.Center.Between(p) * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * p.
-    Multiply(s: ScalingAbout3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * s.
+    Multiply(p: Point3D, s: ScalingAbout3D): Point3D
         => Transform(p, s);
 
     // Scale the displacement per axis (the centre does not act on
@@ -600,8 +600,8 @@ library Transforms
     Transform(v: Vector3D, s: ScalingAbout3D): Vector3D
         => v * s.Amount;
 
-    // Alias for Transform with transform-on-left (* operator): s * v.
-    Multiply(s: ScalingAbout3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * s.
+    Multiply(v: Vector3D, s: ScalingAbout3D): Vector3D
         => Transform(v, s);
 
     // The reciprocal scaling about the same centre. Precondition: no component
@@ -622,7 +622,7 @@ library Transforms
     // handedness is stated in exactly one place. Preconditions (unchecked):
     // `forward` and `up` are not parallel.
     LookRotation(forward: Direction3D, up: Direction3D): Quaternion
-        => Matrix4x4.CreateWorld(Point3D.Origin, forward.Vector, up.Vector).Quaternion;
+        => Matrix4x4.CreateWorld(Point3D.Origin, forward.Vector, up.Vector).ToQuaternion;
 
     //==
     // # Frame and basis operations
@@ -849,18 +849,10 @@ library Transforms
     Transform(p: Point3D, m: Motor3D): Point3D
         => p.Transform(m.Pose3D);
 
-    // Alias for Transform with transform-on-left (* operator): m * p.
-    Multiply(m: Motor3D, p: Point3D): Point3D
-        => Transform(p, m);
-
     // Rotate a displacement by the motor's rotation (translation does not act
     // on vectors).
     Transform(v: Vector3D, m: Motor3D): Vector3D
         => v.Transform(m.Real.Normalize);
-
-    // Alias for Transform with transform-on-left (* operator): m * v.
-    Multiply(m: Motor3D, v: Vector3D): Vector3D
-        => Transform(v, m);
 
     // The homogeneous matrix of the motor's rigid motion.
     Matrix4x4(m: Motor3D): Matrix4x4
@@ -951,8 +943,8 @@ library Transforms
     Transform(p: Point2D, pose: Pose2D): Point2D
         => pose.Position + p.PositionVector.Transform(pose.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): pose * p.
-    Multiply(pose: Pose2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * pose.
+    Multiply(p: Point2D, pose: Pose2D): Point2D
         => Transform(p, pose);
 
     // Rotate a displacement by the pose's rotation (translation does not act
@@ -960,8 +952,8 @@ library Transforms
     Transform(v: Vector2D, pose: Pose2D): Vector2D
         => v.Transform(pose.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): pose * v.
-    Multiply(pose: Pose2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * pose.
+    Multiply(v: Vector2D, pose: Pose2D): Vector2D
         => Transform(v, pose);
 
     // The pose that applies `first`, then `second`.
@@ -995,16 +987,16 @@ library Transforms
     Transform(p: Point3D, pose: Pose3D): Point3D
         => pose.Position + p.PositionVector.Transform(pose.Orientation);
 
-    // Alias for Transform with transform-on-left (* operator): pose * p.
-    Multiply(pose: Pose3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * pose.
+    Multiply(p: Point3D, pose: Pose3D): Point3D
         => Transform(p, pose);
 
     // Rotate a displacement by the pose's orientation.
     Transform(v: Vector3D, pose: Pose3D): Vector3D
         => v.Transform(pose.Orientation);
 
-    // Alias for Transform with transform-on-left (* operator): pose * v.
-    Multiply(pose: Pose3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * pose.
+    Multiply(v: Vector3D, pose: Pose3D): Vector3D
         => Transform(v, pose);
 
     // The pose that applies `first`, then `second`.
@@ -1132,24 +1124,24 @@ library Transforms
         return (v.X * c - v.Y * s, v.X * s + v.Y * c);
     }
 
-    // Alias for Transform with transform-on-left (* operator): r * v.
-    Multiply(r: Rotation2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * r.
+    Multiply(v: Vector2D, r: Rotation2D): Vector2D
         => Transform(v, r);
 
     // Rotate a point about the origin.
     Transform(p: Point2D, r: Rotation2D): Point2D
         => p.PositionVector.Transform(r).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): r * p.
-    Multiply(r: Rotation2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * r.
+    Multiply(p: Point2D, r: Rotation2D): Point2D
         => Transform(p, r);
 
     // Rotate a unit direction.
     Transform(d: Direction2D, r: Rotation2D): Direction2D
         => Direction2D(d.Vector.Transform(r));
 
-    // Alias for Transform with transform-on-left (* operator): r * d.
-    Multiply(r: Rotation2D, d: Direction2D): Direction2D
+    // Alias for Transform, enabling the * operator: d * r.
+    Multiply(d: Direction2D, r: Rotation2D): Direction2D
         => Transform(d, r);
 
     // The rotor of a plane rotation: R = cos(a/2) + sin(a/2) e12.
@@ -1354,8 +1346,9 @@ library Transforms
         => Matrix4x4.CreateFromQuaternion(q);
 
     // The quaternion of a rotation matrix. Precondition: the upper 3x3 block
-    // is orthonormal (a pure rotation, no scale or shear).
-    Quaternion(m: Matrix4x4): Quaternion
+    // is orthonormal (a pure rotation, no scale or shear). Named To because it drops
+    // the translation.
+    ToQuaternion(m: Matrix4x4): Quaternion
         => Quaternion.CreateFromRotationMatrix(m);
 
     // The homogeneous matrix of an axis-angle rotation.
@@ -1385,8 +1378,8 @@ library Transforms
     Transform(p: Point2D, t: TrsTransform2D): Point2D
         => ((p.PositionVector * t.Scale).Transform(t.Rotation) + t.Translation).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: TrsTransform2D, p: Point2D): Point2D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point2D, t: TrsTransform2D): Point2D
         => Transform(p, t);
 
     // Apply the scale and rotation to a displacement (translation does not act
@@ -1394,8 +1387,8 @@ library Transforms
     Transform(v: Vector2D, t: TrsTransform2D): Vector2D
         => (v * t.Scale).Transform(t.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: TrsTransform2D, v: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector2D, t: TrsTransform2D): Vector2D
         => Transform(v, t);
 
     // The affine matrix of the transform: S * R * T in row-vector order.
@@ -1426,16 +1419,16 @@ library Transforms
     Transform(p: Point3D, t: TrsTransform3D): Point3D
         => ((p.PositionVector * t.Scale).Transform(t.Rotation) + t.Translation).ToPoint;
 
-    // Alias for Transform with transform-on-left (* operator): t * p.
-    Multiply(t: TrsTransform3D, p: Point3D): Point3D
+    // Alias for Transform, enabling the * operator: p * t.
+    Multiply(p: Point3D, t: TrsTransform3D): Point3D
         => Transform(p, t);
 
     // Apply the scale and rotation to a displacement.
     Transform(v: Vector3D, t: TrsTransform3D): Vector3D
         => (v * t.Scale).Transform(t.Rotation);
 
-    // Alias for Transform with transform-on-left (* operator): t * v.
-    Multiply(t: TrsTransform3D, v: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: v * t.
+    Multiply(v: Vector3D, t: TrsTransform3D): Vector3D
         => Transform(v, t);
 
     // The homogeneous matrix of the transform: S * R * T in row-vector order.

@@ -79,7 +79,6 @@ LayoutedGraph -> Graph
 Matrix3x2 -> Pose2D
 Matrix4x4 -> AffineTransform3D
 Matrix4x4 -> Pose3D
-Matrix4x4 -> Quaternion
 Matrix4x4 -> TrsTransform3D
 MetaBallSystem2D -> ScalarFunctionField2D
 MetaBallSystem3D -> ScalarFunctionField3D

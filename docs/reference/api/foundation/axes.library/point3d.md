@@ -532,7 +532,7 @@ Law_HelicalTubeHasNoJumps(u: Number): Boolean {
 
 ### Law_RotationThenScaleKeepsTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+[stdlib/tests/transforms.laws.plato, line 55](../../../../../stdlib/tests/transforms.laws.plato#L55)
 
 ```plato
 // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.

@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FlattenedMatrixHasNoInverse
 
-[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+[stdlib/tests/transforms.laws.plato, line 121](../../../../../stdlib/tests/transforms.laws.plato#L121)
 
 ```plato
 // A plane has no inverse: the third row is a combination of the other two, so
@@ -37,7 +37,7 @@ Law_FlattenedMatrixHasNoInverse(a: Vector3D, b: Vector3D, s: Number, t: Number):
 
 ### Law_FarAndSmallMatricesInvert
 
-[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+[stdlib/tests/transforms.laws.plato, line 131](../../../../../stdlib/tests/transforms.laws.plato#L131)
 
 ```plato
 // A far translation or a small uniform scale does not make a matrix singular.
@@ -52,7 +52,7 @@ Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
 
 ### Law_AffineInverseUndoes
 
-[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+[stdlib/tests/transforms.laws.plato, line 139](../../../../../stdlib/tests/transforms.laws.plato#L139)
 
 ```plato
 Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean

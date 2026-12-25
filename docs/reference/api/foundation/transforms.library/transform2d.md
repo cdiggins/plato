@@ -15,7 +15,23 @@ Transform2D(a: AffineTransform2D): Transform2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ApplyingPlaneTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 44](../../../../../stdlib/tests/transforms.laws.plato#L44)
+
+```plato
+Law_ApplyingPlaneTransformsIsAssociative(p: Point2D, s: Point2D, t: Point2D, turns: Number): Boolean
+{
+    var a = Pose2D(s, Rotation2D(turns.Turns));
+    var b = Pose2D(t, Rotation2D((turns * 0.7).Turns));
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (a.AffineTransform2D * b.AffineTransform2D)).Near(p * a.AffineTransform2D * b.AffineTransform2D)
+        && (p * (a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D))
+            .Near(p * a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D);
+}
+```
 
 ## Used by
 

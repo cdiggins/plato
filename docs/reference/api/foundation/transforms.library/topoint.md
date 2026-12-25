@@ -18,9 +18,31 @@ ToPoint(v: Vector3D): Point3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ApplyingSpaceTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// p * a * b applies a and then b, however it is bracketed.
+Law_ApplyingSpaceTransformsIsAssociative(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var poseA = Pose3D(a.Translation.ToPoint, a.Rotation);
+    var poseB = Pose3D(b.Translation.ToPoint, b.Rotation);
+    var v = p.PositionVector;
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (poseA * poseB)).Near(p * poseA * poseB)
+        && (p * (a.AffineTransform3D * b.AffineTransform3D)).Near(p * a.AffineTransform3D * b.AffineTransform3D)
+        && (p * (a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D))
+            .Near(p * a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D)
+        && (v * (a.Matrix4x4 * b.Matrix4x4)).ToPoint.Near((v * a.Matrix4x4 * b.Matrix4x4).ToPoint);
+}
+```
+
 ### Law_ScaledMotorIsTheSameMotion
 
-[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+[stdlib/tests/transforms.laws.plato, line 172](../../../../../stdlib/tests/transforms.laws.plato#L172)
 
 ```plato
 // A motor scaled by any non-zero factor is the same motion, on points and vectors.
@@ -37,7 +59,7 @@ Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.
@@ -62,9 +84,9 @@ Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 931
+### Line 923
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 931](../../../../../stdlib/foundation/transforms.library.plato#L931).
+**Source:** [stdlib/foundation/transforms.library.plato, line 923](../../../../../stdlib/foundation/transforms.library.plato#L923).
 
 ```plato
 
@@ -73,9 +95,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (v.X, v.Y);
 ```
 
-### Line 935
+### Line 927
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 935](../../../../../stdlib/foundation/transforms.library.plato#L935).
+**Source:** [stdlib/foundation/transforms.library.plato, line 927](../../../../../stdlib/foundation/transforms.library.plato#L927).
 
 ```plato
 

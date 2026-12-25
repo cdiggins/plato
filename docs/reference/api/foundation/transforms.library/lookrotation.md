@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // handedness is stated in exactly one place. Preconditions (unchecked):
     // `forward` and `up` are not parallel.
     LookRotation(forward: Direction3D, up: Direction3D): Quaternion
-        => Matrix4x4.CreateWorld(Point3D.Origin, forward.Vector, up.Vector).Quaternion;
+        => Matrix4x4.CreateWorld(Point3D.Origin, forward.Vector, up.Vector).ToQuaternion;
 ```
 
 See also: [Library guide](../../../library/README.md).

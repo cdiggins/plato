@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmallScalesDecomposeWithoutRotation
 
-[stdlib/tests/transforms.laws.plato, line 68](../../../../../stdlib/tests/transforms.laws.plato#L68)
+[stdlib/tests/transforms.laws.plato, line 94](../../../../../stdlib/tests/transforms.laws.plato#L94)
 
 ```plato
 // Scales of one part in 100,000 decompose like any others.
@@ -39,7 +39,7 @@ Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
 
 ### Law_FarAndSmallMatricesInvert
 
-[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+[stdlib/tests/transforms.laws.plato, line 131](../../../../../stdlib/tests/transforms.laws.plato#L131)
 
 ```plato
 // A far translation or a small uniform scale does not make a matrix singular.

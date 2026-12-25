@@ -13667,7 +13667,7 @@
     },
     {
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "sha256": "79566072dc921dd6411f84d4d6e0b71dab54af56aadb7e200f428be9fea0ba2a",
+      "sha256": "fd35ae07808f21570a4f7e2a6ae247df6edf1951f1b338c79b91664026eacb10",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/transforms.concepts.md",
       "entries": [
@@ -13675,79 +13675,79 @@
           "name": "ITransformable2D",
           "kind": "interface",
           "start": 0,
-          "end": 2529,
+          "end": 2902,
           "line": 1,
           "page": "docs/reference/api/foundation/transforms.concepts/itransformable2d.md"
         },
         {
           "name": "ITransformable3D",
           "kind": "interface",
-          "start": 2529,
-          "end": 2831,
-          "line": 49,
+          "start": 2902,
+          "end": 3204,
+          "line": 54,
           "page": "docs/reference/api/foundation/transforms.concepts/itransformable3d.md"
         },
         {
           "name": "IDeformable2D",
           "kind": "interface",
-          "start": 2831,
-          "end": 3229,
-          "line": 57,
+          "start": 3204,
+          "end": 3602,
+          "line": 62,
           "page": "docs/reference/api/foundation/transforms.concepts/ideformable2d.md"
         },
         {
           "name": "IDeformable3D",
           "kind": "interface",
-          "start": 3229,
-          "end": 3508,
-          "line": 67,
+          "start": 3602,
+          "end": 3881,
+          "line": 72,
           "page": "docs/reference/api/foundation/transforms.concepts/ideformable3d.md"
         },
         {
           "name": "IAffine2D",
           "kind": "interface",
-          "start": 3508,
-          "end": 4614,
-          "line": 75,
+          "start": 3881,
+          "end": 4987,
+          "line": 80,
           "page": "docs/reference/api/foundation/transforms.concepts/iaffine2d.md"
         },
         {
           "name": "IAffine3D",
           "kind": "interface",
-          "start": 4614,
-          "end": 4862,
-          "line": 99,
+          "start": 4987,
+          "end": 5235,
+          "line": 104,
           "page": "docs/reference/api/foundation/transforms.concepts/iaffine3d.md"
         },
         {
           "name": "IRigid2D",
           "kind": "interface",
-          "start": 4862,
-          "end": 5205,
-          "line": 107,
+          "start": 5235,
+          "end": 5578,
+          "line": 112,
           "page": "docs/reference/api/foundation/transforms.concepts/irigid2d.md"
         },
         {
           "name": "IRigid3D",
           "kind": "interface",
-          "start": 5205,
-          "end": 5529,
-          "line": 117,
+          "start": 5578,
+          "end": 5902,
+          "line": 122,
           "page": "docs/reference/api/foundation/transforms.concepts/irigid3d.md"
         },
         {
           "name": "IRotational3D",
           "kind": "interface",
-          "start": 5529,
-          "end": 5882,
-          "line": 127,
+          "start": 5902,
+          "end": 6255,
+          "line": 132,
           "page": "docs/reference/api/foundation/transforms.concepts/irotational3d.md"
         }
       ]
     },
     {
       "source": "stdlib/foundation/transforms.library.plato",
-      "sha256": "d090a61be041963fc17cf09d39c316b8c1c78128a05b978954b2d0d225494780",
+      "sha256": "4c3802e440a318c4c001cc2ef6da3939dfa77afd12c4d61466643b2f572d88d6",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/transforms.library.md",
       "entries": [
@@ -13762,2121 +13762,2105 @@
         {
           "name": "Transform",
           "kind": "function",
-          "start": 1260,
-          "end": 1453,
+          "start": 1249,
+          "end": 1442,
           "line": 37,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 3618,
-          "end": 3915,
+          "start": 3596,
+          "end": 3893,
           "line": 93,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 4071,
-          "end": 4338,
+          "start": 4038,
+          "end": 4305,
           "line": 105,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 6790,
-          "end": 7172,
+          "start": 6746,
+          "end": 7128,
           "line": 170,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 7810,
-          "end": 8189,
+          "start": 7755,
+          "end": 8134,
           "line": 195,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 9534,
-          "end": 9671,
+          "start": 9468,
+          "end": 9605,
           "line": 233,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 9823,
-          "end": 9945,
+          "start": 9746,
+          "end": 9868,
           "line": 241,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 10564,
-          "end": 10701,
+          "start": 10476,
+          "end": 10613,
           "line": 261,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 10853,
-          "end": 10975,
+          "start": 10754,
+          "end": 10876,
           "line": 269,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 11789,
-          "end": 11947,
+          "start": 11679,
+          "end": 11837,
           "line": 294,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 12095,
-          "end": 12212,
+          "start": 11974,
+          "end": 12091,
           "line": 302,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 12807,
-          "end": 12965,
+          "start": 12675,
+          "end": 12833,
           "line": 322,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 13113,
-          "end": 13230,
+          "start": 12970,
+          "end": 13087,
           "line": 330,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 13850,
-          "end": 14006,
+          "start": 13696,
+          "end": 13852,
           "line": 350,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 14161,
-          "end": 14276,
+          "start": 13996,
+          "end": 14111,
           "line": 358,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 14877,
-          "end": 15033,
+          "start": 14701,
+          "end": 14857,
           "line": 378,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 15188,
-          "end": 15303,
+          "start": 15001,
+          "end": 15116,
           "line": 386,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 16801,
-          "end": 16990,
+          "start": 16603,
+          "end": 16792,
           "line": 424,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 17141,
-          "end": 17394,
+          "start": 16932,
+          "end": 17185,
           "line": 432,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 18449,
-          "end": 18640,
+          "start": 18229,
+          "end": 18420,
           "line": 463,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 18791,
-          "end": 19004,
+          "start": 18560,
+          "end": 18773,
           "line": 471,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 19702,
-          "end": 19865,
+          "start": 19460,
+          "end": 19623,
           "line": 493,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 20019,
-          "end": 20188,
+          "start": 19766,
+          "end": 19935,
           "line": 501,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 21060,
-          "end": 21223,
+          "start": 20796,
+          "end": 20959,
           "line": 526,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 21377,
-          "end": 21546,
+          "start": 21102,
+          "end": 21271,
           "line": 534,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 22179,
-          "end": 22346,
+          "start": 21893,
+          "end": 22060,
           "line": 554,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 22499,
-          "end": 22671,
+          "start": 22202,
+          "end": 22374,
           "line": 562,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 23626,
-          "end": 23793,
+          "start": 23318,
+          "end": 23485,
           "line": 589,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 23946,
-          "end": 24118,
+          "start": 23627,
+          "end": 23799,
           "line": 597,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 33808,
-          "end": 33940,
+          "start": 33480,
+          "end": 33612,
           "line": 847,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 34086,
-          "end": 34277,
-          "line": 855,
+          "start": 33612,
+          "end": 33803,
+          "line": 851,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 37516,
-          "end": 38057,
-          "line": 939,
+          "start": 36894,
+          "end": 37435,
+          "line": 931,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 38211,
-          "end": 38400,
-          "line": 957,
+          "start": 37578,
+          "end": 37767,
+          "line": 949,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 39785,
-          "end": 39984,
+          "start": 39141,
+          "end": 39340,
+          "line": 985,
+          "page": "docs/reference/api/foundation/transforms.library/transform.md"
+        },
+        {
+          "name": "Transform",
+          "kind": "function",
+          "start": 39483,
+          "end": 39633,
           "line": 993,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 40138,
-          "end": 40288,
-          "line": 1001,
+          "start": 44915,
+          "end": 45200,
+          "line": 1118,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 45581,
-          "end": 45866,
-          "line": 1126,
+          "start": 45340,
+          "end": 45481,
+          "line": 1130,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 46017,
-          "end": 46158,
+          "start": 45619,
+          "end": 45757,
           "line": 1138,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 46307,
-          "end": 46445,
-          "line": 1146,
+          "start": 47020,
+          "end": 47372,
+          "line": 1174,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 47719,
-          "end": 48071,
-          "line": 1182,
+          "start": 47520,
+          "end": 47671,
+          "line": 1186,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 48219,
-          "end": 48370,
-          "line": 1194,
+          "start": 53042,
+          "end": 53180,
+          "line": 1299,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 53741,
-          "end": 53879,
+          "start": 53328,
+          "end": 53490,
           "line": 1307,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 54027,
-          "end": 54189,
+          "start": 53636,
+          "end": 53795,
           "line": 1315,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 54335,
-          "end": 54494,
+          "start": 53944,
+          "end": 54082,
           "line": 1323,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 54643,
-          "end": 54781,
-          "line": 1331,
+          "start": 55519,
+          "end": 56147,
+          "line": 1365,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 56166,
-          "end": 56794,
-          "line": 1372,
+          "start": 56289,
+          "end": 56494,
+          "line": 1384,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 56947,
-          "end": 57152,
-          "line": 1391,
+          "start": 57854,
+          "end": 58057,
+          "line": 1417,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 58523,
-          "end": 58726,
-          "line": 1424,
-          "page": "docs/reference/api/foundation/transforms.library/transform.md"
-        },
-        {
-          "name": "Transform",
-          "kind": "function",
-          "start": 58879,
-          "end": 59039,
-          "line": 1432,
+          "start": 58199,
+          "end": 58359,
+          "line": 1425,
           "page": "docs/reference/api/foundation/transforms.library/transform.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
           "start": 1104,
-          "end": 1260,
+          "end": 1249,
           "line": 33,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 1453,
-          "end": 1611,
+          "start": 1442,
+          "end": 1589,
           "line": 42,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 1856,
-          "end": 2032,
+          "start": 1834,
+          "end": 2010,
           "line": 51,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 3915,
-          "end": 4071,
+          "start": 3893,
+          "end": 4038,
           "line": 101,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 4338,
-          "end": 4496,
+          "start": 4305,
+          "end": 4452,
           "line": 112,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 4760,
-          "end": 4936,
+          "start": 4716,
+          "end": 4892,
           "line": 121,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 5677,
-          "end": 6455,
+          "start": 5633,
+          "end": 6411,
           "line": 145,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 7172,
-          "end": 7322,
+          "start": 7128,
+          "end": 7267,
           "line": 179,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 7523,
-          "end": 7681,
+          "start": 7468,
+          "end": 7626,
           "line": 187,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 8189,
-          "end": 8339,
+          "start": 8134,
+          "end": 8273,
           "line": 203,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 8540,
-          "end": 8698,
+          "start": 8474,
+          "end": 8632,
           "line": 211,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 9671,
-          "end": 9823,
+          "start": 9605,
+          "end": 9746,
           "line": 237,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 9945,
-          "end": 10099,
+          "start": 9868,
+          "end": 10011,
           "line": 245,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 10701,
-          "end": 10853,
+          "start": 10613,
+          "end": 10754,
           "line": 265,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 10975,
-          "end": 11129,
+          "start": 10876,
+          "end": 11019,
           "line": 273,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 11947,
-          "end": 12095,
+          "start": 11837,
+          "end": 11974,
           "line": 298,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 12212,
-          "end": 12362,
+          "start": 12091,
+          "end": 12230,
           "line": 306,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 12965,
-          "end": 13113,
+          "start": 12833,
+          "end": 12970,
           "line": 326,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 13230,
-          "end": 13380,
+          "start": 13087,
+          "end": 13226,
           "line": 334,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 14006,
-          "end": 14161,
+          "start": 13852,
+          "end": 13996,
           "line": 354,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 14276,
-          "end": 14433,
+          "start": 14111,
+          "end": 14257,
           "line": 362,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 15033,
-          "end": 15188,
+          "start": 14857,
+          "end": 15001,
           "line": 382,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 15303,
-          "end": 15460,
+          "start": 15116,
+          "end": 15262,
           "line": 390,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 16990,
-          "end": 17141,
+          "start": 16792,
+          "end": 16932,
           "line": 428,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 17394,
-          "end": 17547,
+          "start": 17185,
+          "end": 17327,
           "line": 437,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 18640,
-          "end": 18791,
+          "start": 18420,
+          "end": 18560,
           "line": 467,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 19004,
-          "end": 19157,
+          "start": 18773,
+          "end": 18915,
           "line": 476,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 19865,
-          "end": 20019,
+          "start": 19623,
+          "end": 19766,
           "line": 497,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 20188,
-          "end": 20344,
+          "start": 19935,
+          "end": 20080,
           "line": 505,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 21223,
-          "end": 21377,
+          "start": 20959,
+          "end": 21102,
           "line": 530,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 21546,
-          "end": 21702,
+          "start": 21271,
+          "end": 21416,
           "line": 538,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 22346,
-          "end": 22499,
+          "start": 22060,
+          "end": 22202,
           "line": 558,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 22671,
-          "end": 22826,
+          "start": 22374,
+          "end": 22518,
           "line": 567,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 23793,
-          "end": 23946,
+          "start": 23485,
+          "end": 23627,
           "line": 593,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 24118,
-          "end": 24273,
+          "start": 23799,
+          "end": 23943,
           "line": 602,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 32827,
-          "end": 33116,
+          "start": 32499,
+          "end": 32788,
           "line": 823,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 33940,
-          "end": 34086,
-          "line": 851,
+          "start": 37435,
+          "end": 37578,
+          "line": 945,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 34277,
-          "end": 34425,
-          "line": 860,
+          "start": 37767,
+          "end": 37912,
+          "line": 954,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 38057,
-          "end": 38211,
-          "line": 953,
-          "page": "docs/reference/api/foundation/transforms.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 38400,
-          "end": 38556,
+          "start": 38098,
+          "end": 38241,
           "line": 962,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 38742,
-          "end": 38885,
-          "line": 970,
+          "start": 39340,
+          "end": 39483,
+          "line": 989,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 39984,
-          "end": 40138,
+          "start": 39633,
+          "end": 39778,
           "line": 997,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 40288,
-          "end": 40444,
+          "start": 39981,
+          "end": 40124,
           "line": 1005,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 40647,
-          "end": 40790,
-          "line": 1013,
+          "start": 43635,
+          "end": 44486,
+          "line": 1090,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 44301,
-          "end": 45152,
-          "line": 1098,
+          "start": 45200,
+          "end": 45340,
+          "line": 1126,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 45866,
-          "end": 46017,
+          "start": 45481,
+          "end": 45619,
           "line": 1134,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 46158,
-          "end": 46307,
+          "start": 45757,
+          "end": 45903,
           "line": 1142,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 46445,
-          "end": 46602,
-          "line": 1150,
+          "start": 46302,
+          "end": 46563,
+          "line": 1157,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 47001,
-          "end": 47262,
-          "line": 1165,
+          "start": 47372,
+          "end": 47520,
+          "line": 1182,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 48071,
-          "end": 48219,
+          "start": 47671,
+          "end": 47817,
           "line": 1190,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 48370,
-          "end": 48516,
-          "line": 1198,
+          "start": 52391,
+          "end": 52641,
+          "line": 1284,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 53090,
-          "end": 53340,
-          "line": 1292,
+          "start": 53180,
+          "end": 53328,
+          "line": 1303,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 53879,
-          "end": 54027,
+          "start": 53490,
+          "end": 53636,
           "line": 1311,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 54189,
-          "end": 54335,
+          "start": 53795,
+          "end": 53944,
           "line": 1319,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 54494,
-          "end": 54643,
+          "start": 54082,
+          "end": 54239,
           "line": 1327,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 54781,
-          "end": 54938,
-          "line": 1335,
+          "start": 56147,
+          "end": 56289,
+          "line": 1380,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 56794,
-          "end": 56947,
-          "line": 1387,
+          "start": 56494,
+          "end": 56638,
+          "line": 1389,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 57152,
-          "end": 57307,
-          "line": 1396,
+          "start": 57185,
+          "end": 57433,
+          "line": 1403,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 57854,
-          "end": 58102,
-          "line": 1410,
+          "start": 58057,
+          "end": 58199,
+          "line": 1421,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 58726,
-          "end": 58879,
-          "line": 1428,
+          "start": 58359,
+          "end": 58503,
+          "line": 1429,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 59039,
-          "end": 59194,
-          "line": 1436,
-          "page": "docs/reference/api/foundation/transforms.library/multiply.md"
-        },
-        {
-          "name": "Multiply",
-          "kind": "function",
-          "start": 59746,
-          "end": 59916,
-          "line": 1450,
+          "start": 59055,
+          "end": 59225,
+          "line": 1443,
           "page": "docs/reference/api/foundation/transforms.library/multiply.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 1611,
-          "end": 1856,
+          "start": 1589,
+          "end": 1834,
           "line": 46,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 4496,
-          "end": 4760,
+          "start": 4452,
+          "end": 4716,
           "line": 116,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 7322,
-          "end": 7523,
+          "start": 7267,
+          "end": 7468,
           "line": 183,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 8339,
-          "end": 8540,
+          "start": 8273,
+          "end": 8474,
           "line": 207,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 33116,
-          "end": 33252,
+          "start": 32788,
+          "end": 32924,
           "line": 829,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 38556,
-          "end": 38742,
-          "line": 966,
+          "start": 37912,
+          "end": 38098,
+          "line": 958,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 40444,
-          "end": 40647,
-          "line": 1009,
+          "start": 39778,
+          "end": 39981,
+          "line": 1001,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 43853,
-          "end": 44106,
-          "line": 1088,
+          "start": 43187,
+          "end": 43440,
+          "line": 1080,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 44106,
-          "end": 44301,
-          "line": 1093,
+          "start": 43440,
+          "end": 43635,
+          "line": 1085,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 57549,
-          "end": 57854,
-          "line": 1405,
+          "start": 56880,
+          "end": 57185,
+          "line": 1398,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Compose",
           "kind": "function",
-          "start": 59441,
-          "end": 59746,
-          "line": 1445,
+          "start": 58750,
+          "end": 59055,
+          "line": 1438,
           "page": "docs/reference/api/foundation/transforms.library/compose.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 2032,
-          "end": 2210,
+          "start": 2010,
+          "end": 2188,
           "line": 55,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 4936,
-          "end": 5113,
+          "start": 4892,
+          "end": 5069,
           "line": 125,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 10099,
-          "end": 10255,
+          "start": 10011,
+          "end": 10167,
           "line": 249,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 11129,
-          "end": 11285,
+          "start": 11019,
+          "end": 11175,
           "line": 277,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 12362,
-          "end": 12544,
+          "start": 12230,
+          "end": 12412,
           "line": 310,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 13380,
-          "end": 13580,
+          "start": 13226,
+          "end": 13426,
           "line": 338,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 14433,
-          "end": 14595,
+          "start": 14257,
+          "end": 14419,
           "line": 366,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 15460,
-          "end": 15622,
+          "start": 15262,
+          "end": 15424,
           "line": 394,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 17547,
-          "end": 17661,
+          "start": 17327,
+          "end": 17441,
           "line": 441,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 19157,
-          "end": 19271,
+          "start": 18915,
+          "end": 19029,
           "line": 480,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 20344,
-          "end": 20489,
+          "start": 20080,
+          "end": 20225,
           "line": 509,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 21702,
-          "end": 21847,
+          "start": 21416,
+          "end": 21561,
           "line": 542,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 22826,
-          "end": 23048,
+          "start": 22518,
+          "end": 22740,
           "line": 571,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 24273,
-          "end": 24513,
+          "start": 23943,
+          "end": 24183,
           "line": 606,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 33252,
-          "end": 33441,
+          "start": 32924,
+          "end": 33113,
           "line": 833,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 38885,
-          "end": 39113,
-          "line": 974,
+          "start": 38241,
+          "end": 38469,
+          "line": 966,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 40790,
-          "end": 41015,
-          "line": 1017,
+          "start": 40124,
+          "end": 40349,
+          "line": 1009,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 45152,
-          "end": 45255,
-          "line": 1116,
+          "start": 44486,
+          "end": 44589,
+          "line": 1108,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 47262,
-          "end": 47435,
-          "line": 1170,
+          "start": 46563,
+          "end": 46736,
+          "line": 1162,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "Inverse",
           "kind": "function",
-          "start": 53340,
-          "end": 53566,
-          "line": 1297,
+          "start": 52641,
+          "end": 52867,
+          "line": 1289,
           "page": "docs/reference/api/foundation/transforms.library/inverse.md"
         },
         {
           "name": "CanInvert",
           "kind": "function",
-          "start": 2210,
-          "end": 2357,
+          "start": 2188,
+          "end": 2335,
           "line": 59,
           "page": "docs/reference/api/foundation/transforms.library/caninvert.md"
         },
         {
           "name": "CanInvert",
           "kind": "function",
-          "start": 5113,
-          "end": 5263,
+          "start": 5069,
+          "end": 5219,
           "line": 129,
           "page": "docs/reference/api/foundation/transforms.library/caninvert.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 2357,
-          "end": 2497,
+          "start": 2335,
+          "end": 2475,
           "line": 63,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 2497,
-          "end": 2632,
+          "start": 2475,
+          "end": 2610,
           "line": 67,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 2632,
-          "end": 2769,
+          "start": 2610,
+          "end": 2747,
           "line": 71,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 8698,
-          "end": 9534,
+          "start": 8632,
+          "end": 9468,
           "line": 215,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 11402,
-          "end": 11789,
+          "start": 11292,
+          "end": 11679,
           "line": 285,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 13679,
-          "end": 13850,
+          "start": 13525,
+          "end": 13696,
           "line": 346,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 15734,
-          "end": 16801,
+          "start": 15536,
+          "end": 16603,
           "line": 402,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 19271,
-          "end": 19702,
+          "start": 19029,
+          "end": 19460,
           "line": 484,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 21991,
-          "end": 22179,
+          "start": 21705,
+          "end": 21893,
           "line": 550,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 26419,
-          "end": 26595,
+          "start": 26091,
+          "end": 26267,
           "line": 655,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "AffineTransform2D",
           "kind": "function",
-          "start": 43452,
-          "end": 43694,
-          "line": 1079,
+          "start": 42786,
+          "end": 43028,
+          "line": 1071,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform2d.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 2769,
-          "end": 3173,
+          "start": 2747,
+          "end": 3151,
           "line": 75,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 26595,
-          "end": 27035,
+          "start": 26267,
+          "end": 26707,
           "line": 659,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 34425,
-          "end": 34553,
-          "line": 864,
+          "start": 33803,
+          "end": 33931,
+          "line": 856,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 41232,
-          "end": 41443,
-          "line": 1027,
+          "start": 40566,
+          "end": 40777,
+          "line": 1019,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 55359,
-          "end": 55504,
-          "line": 1351,
+          "start": 54660,
+          "end": 54805,
+          "line": 1343,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 55735,
-          "end": 55901,
-          "line": 1360,
+          "start": 55088,
+          "end": 55254,
+          "line": 1353,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 55901,
-          "end": 56040,
-          "line": 1364,
+          "start": 55254,
+          "end": 55393,
+          "line": 1357,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 56040,
-          "end": 56166,
-          "line": 1368,
+          "start": 55393,
+          "end": 55519,
+          "line": 1361,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "Matrix4x4",
           "kind": "function",
-          "start": 59194,
-          "end": 59441,
-          "line": 1440,
+          "start": 58503,
+          "end": 58750,
+          "line": 1433,
           "page": "docs/reference/api/foundation/transforms.library/matrix4x4.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 3173,
-          "end": 3618,
+          "start": 3151,
+          "end": 3596,
           "line": 84,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 5263,
-          "end": 5402,
+          "start": 5219,
+          "end": 5358,
           "line": 133,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 5402,
-          "end": 5536,
+          "start": 5358,
+          "end": 5492,
           "line": 137,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 5536,
-          "end": 5677,
+          "start": 5492,
+          "end": 5633,
           "line": 141,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 10372,
-          "end": 10564,
+          "start": 10284,
+          "end": 10476,
           "line": 257,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 12643,
-          "end": 12807,
+          "start": 12511,
+          "end": 12675,
           "line": 318,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 14707,
-          "end": 14877,
+          "start": 14531,
+          "end": 14701,
           "line": 374,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 17661,
-          "end": 18449,
+          "start": 17441,
+          "end": 18229,
           "line": 445,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 20633,
-          "end": 21060,
+          "start": 20369,
+          "end": 20796,
           "line": 517,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 23181,
-          "end": 23626,
+          "start": 22873,
+          "end": 23318,
           "line": 580,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 27596,
-          "end": 27771,
+          "start": 27268,
+          "end": 27443,
           "line": 686,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 28084,
-          "end": 28481,
+          "start": 27756,
+          "end": 28153,
           "line": 697,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "AffineTransform3D",
           "kind": "function",
-          "start": 43694,
-          "end": 43853,
-          "line": 1084,
+          "start": 43028,
+          "end": 43187,
+          "line": 1076,
           "page": "docs/reference/api/foundation/transforms.library/affinetransform3d.md"
         },
         {
           "name": "Transform2D",
           "kind": "function",
-          "start": 6455,
-          "end": 6790,
+          "start": 6411,
+          "end": 6746,
           "line": 161,
           "page": "docs/reference/api/foundation/transforms.library/transform2d.md"
         },
         {
           "name": "Transform3D",
           "kind": "function",
-          "start": 7681,
-          "end": 7810,
+          "start": 7626,
+          "end": 7755,
           "line": 191,
           "page": "docs/reference/api/foundation/transforms.library/transform3d.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 10255,
-          "end": 10372,
+          "start": 10167,
+          "end": 10284,
           "line": 253,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 11285,
-          "end": 11402,
+          "start": 11175,
+          "end": 11292,
           "line": 281,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 12544,
-          "end": 12643,
+          "start": 12412,
+          "end": 12511,
           "line": 314,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 13580,
-          "end": 13679,
+          "start": 13426,
+          "end": 13525,
           "line": 342,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 14595,
-          "end": 14707,
+          "start": 14419,
+          "end": 14531,
           "line": 370,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 15622,
-          "end": 15734,
+          "start": 15424,
+          "end": 15536,
           "line": 398,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 20489,
-          "end": 20633,
+          "start": 20225,
+          "end": 20369,
           "line": 513,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 21847,
-          "end": 21991,
+          "start": 21561,
+          "end": 21705,
           "line": 546,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 23048,
-          "end": 23181,
+          "start": 22740,
+          "end": 22873,
           "line": 576,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 24513,
-          "end": 24646,
+          "start": 24183,
+          "end": 24316,
           "line": 611,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 28481,
-          "end": 29040,
+          "start": 28153,
+          "end": 28712,
           "line": 706,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29040,
-          "end": 29154,
+          "start": 28712,
+          "end": 28826,
           "line": 721,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29154,
-          "end": 29273,
+          "start": 28826,
+          "end": 28945,
           "line": 725,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29273,
-          "end": 29409,
+          "start": 28945,
+          "end": 29081,
           "line": 729,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29409,
-          "end": 29575,
+          "start": 29081,
+          "end": 29247,
           "line": 733,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29575,
-          "end": 29706,
+          "start": 29247,
+          "end": 29378,
           "line": 737,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29706,
-          "end": 29837,
+          "start": 29378,
+          "end": 29509,
           "line": 741,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 29837,
-          "end": 30007,
+          "start": 29509,
+          "end": 29679,
           "line": 745,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 30007,
-          "end": 30177,
+          "start": 29679,
+          "end": 29849,
           "line": 749,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 30177,
-          "end": 30321,
+          "start": 29849,
+          "end": 29993,
           "line": 753,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 30321,
-          "end": 30477,
+          "start": 29993,
+          "end": 30149,
           "line": 757,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 30477,
-          "end": 30660,
+          "start": 30149,
+          "end": 30332,
           "line": 761,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 30660,
-          "end": 30860,
+          "start": 30332,
+          "end": 30532,
           "line": 765,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 30860,
-          "end": 31006,
+          "start": 30532,
+          "end": 30678,
           "line": 769,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 31006,
-          "end": 31152,
+          "start": 30678,
+          "end": 30824,
           "line": 773,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 31152,
-          "end": 31284,
+          "start": 30824,
+          "end": 30956,
           "line": 777,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "Identity",
           "kind": "function",
-          "start": 31284,
-          "end": 31416,
+          "start": 30956,
+          "end": 31088,
           "line": 781,
           "page": "docs/reference/api/foundation/transforms.library/identity.md"
         },
         {
           "name": "LookRotation",
           "kind": "function",
-          "start": 24646,
-          "end": 25219,
+          "start": 24316,
+          "end": 24891,
           "line": 615,
           "page": "docs/reference/api/foundation/transforms.library/lookrotation.md"
         },
         {
           "name": "Matrix3x2",
           "kind": "function",
-          "start": 25219,
-          "end": 25948,
+          "start": 24891,
+          "end": 25620,
           "line": 626,
           "page": "docs/reference/api/foundation/transforms.library/matrix3x2.md"
         },
         {
           "name": "Matrix3x2",
           "kind": "function",
-          "start": 39313,
-          "end": 39516,
-          "line": 984,
+          "start": 38669,
+          "end": 38872,
+          "line": 976,
           "page": "docs/reference/api/foundation/transforms.library/matrix3x2.md"
         },
         {
           "name": "Matrix3x2",
           "kind": "function",
-          "start": 54938,
-          "end": 55238,
+          "start": 54239,
+          "end": 54539,
+          "line": 1331,
+          "page": "docs/reference/api/foundation/transforms.library/matrix3x2.md"
+        },
+        {
+          "name": "Matrix3x2",
+          "kind": "function",
+          "start": 54539,
+          "end": 54660,
           "line": 1339,
           "page": "docs/reference/api/foundation/transforms.library/matrix3x2.md"
         },
         {
           "name": "Matrix3x2",
           "kind": "function",
-          "start": 55238,
-          "end": 55359,
-          "line": 1347,
-          "page": "docs/reference/api/foundation/transforms.library/matrix3x2.md"
-        },
-        {
-          "name": "Matrix3x2",
-          "kind": "function",
-          "start": 57307,
-          "end": 57549,
-          "line": 1400,
+          "start": 56638,
+          "end": 56880,
+          "line": 1393,
           "page": "docs/reference/api/foundation/transforms.library/matrix3x2.md"
         },
         {
           "name": "Frame2D",
           "kind": "function",
-          "start": 25948,
-          "end": 26258,
+          "start": 25620,
+          "end": 25930,
           "line": 643,
           "page": "docs/reference/api/foundation/transforms.library/frame2d.md"
         },
         {
           "name": "Pose2D",
           "kind": "function",
-          "start": 26258,
-          "end": 26419,
+          "start": 25930,
+          "end": 26091,
           "line": 650,
           "page": "docs/reference/api/foundation/transforms.library/pose2d.md"
         },
         {
           "name": "Pose2D",
           "kind": "function",
-          "start": 39516,
-          "end": 39785,
-          "line": 988,
+          "start": 38872,
+          "end": 39141,
+          "line": 980,
           "page": "docs/reference/api/foundation/transforms.library/pose2d.md"
         },
         {
           "name": "Pose2D",
           "kind": "function",
-          "start": 41685,
-          "end": 42292,
-          "line": 1036,
+          "start": 41019,
+          "end": 41626,
+          "line": 1028,
           "page": "docs/reference/api/foundation/transforms.library/pose2d.md"
         },
         {
           "name": "Pose2D",
           "kind": "function",
-          "start": 42448,
-          "end": 42585,
-          "line": 1052,
+          "start": 41782,
+          "end": 41919,
+          "line": 1044,
           "page": "docs/reference/api/foundation/transforms.library/pose2d.md"
         },
         {
           "name": "Pose2D",
           "kind": "function",
-          "start": 42940,
-          "end": 43196,
-          "line": 1065,
+          "start": 42274,
+          "end": 42530,
+          "line": 1057,
           "page": "docs/reference/api/foundation/transforms.library/pose2d.md"
         },
         {
           "name": "Frame3D",
           "kind": "function",
-          "start": 27035,
-          "end": 27435,
+          "start": 26707,
+          "end": 27107,
           "line": 672,
           "page": "docs/reference/api/foundation/transforms.library/frame3d.md"
         },
         {
           "name": "Pose3D",
           "kind": "function",
-          "start": 27435,
-          "end": 27596,
+          "start": 27107,
+          "end": 27268,
           "line": 681,
           "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
         },
         {
           "name": "Pose3D",
           "kind": "function",
-          "start": 32069,
-          "end": 32384,
+          "start": 31741,
+          "end": 32056,
           "line": 803,
           "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
         },
         {
           "name": "Pose3D",
           "kind": "function",
-          "start": 41443,
-          "end": 41685,
-          "line": 1031,
+          "start": 40777,
+          "end": 41019,
+          "line": 1023,
           "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
         },
         {
           "name": "Pose3D",
           "kind": "function",
-          "start": 42292,
-          "end": 42448,
+          "start": 41626,
+          "end": 41782,
+          "line": 1040,
+          "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
+        },
+        {
+          "name": "Pose3D",
+          "kind": "function",
+          "start": 41919,
+          "end": 42055,
           "line": 1048,
           "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
         },
         {
           "name": "Pose3D",
           "kind": "function",
-          "start": 42585,
-          "end": 42721,
-          "line": 1056,
+          "start": 42055,
+          "end": 42274,
+          "line": 1052,
           "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
         },
         {
           "name": "Pose3D",
           "kind": "function",
-          "start": 42721,
-          "end": 42940,
-          "line": 1060,
-          "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
-        },
-        {
-          "name": "Pose3D",
-          "kind": "function",
-          "start": 43196,
-          "end": 43452,
-          "line": 1072,
+          "start": 42530,
+          "end": 42786,
+          "line": 1064,
           "page": "docs/reference/api/foundation/transforms.library/pose3d.md"
         },
         {
           "name": "Basis3D",
           "kind": "function",
-          "start": 27771,
-          "end": 28084,
+          "start": 27443,
+          "end": 27756,
           "line": 690,
           "page": "docs/reference/api/foundation/transforms.library/basis3d.md"
         },
         {
           "name": "Motor3D",
           "kind": "function",
-          "start": 31416,
-          "end": 32069,
+          "start": 31088,
+          "end": 31741,
           "line": 785,
           "page": "docs/reference/api/foundation/transforms.library/motor3d.md"
         },
         {
           "name": "Motor3D",
           "kind": "function",
-          "start": 32384,
-          "end": 32523,
+          "start": 32056,
+          "end": 32195,
           "line": 811,
           "page": "docs/reference/api/foundation/transforms.library/motor3d.md"
         },
         {
           "name": "Motor3D",
           "kind": "function",
-          "start": 32523,
-          "end": 32628,
+          "start": 32195,
+          "end": 32300,
           "line": 815,
           "page": "docs/reference/api/foundation/transforms.library/motor3d.md"
         },
         {
           "name": "CreateTranslation",
           "kind": "function",
-          "start": 32628,
-          "end": 32827,
+          "start": 32300,
+          "end": 32499,
           "line": 819,
           "page": "docs/reference/api/foundation/transforms.library/createtranslation.md"
         },
         {
           "name": "Normalize",
           "kind": "function",
-          "start": 33441,
-          "end": 33808,
+          "start": 33113,
+          "end": 33480,
           "line": 838,
           "page": "docs/reference/api/foundation/transforms.library/normalize.md"
         },
         {
           "name": "Normalize",
           "kind": "function",
-          "start": 47435,
-          "end": 47719,
-          "line": 1175,
+          "start": 46736,
+          "end": 47020,
+          "line": 1167,
           "page": "docs/reference/api/foundation/transforms.library/normalize.md"
         },
         {
           "name": "Normalize",
           "kind": "function",
-          "start": 53566,
-          "end": 53741,
-          "line": 1302,
+          "start": 52867,
+          "end": 53042,
+          "line": 1294,
           "page": "docs/reference/api/foundation/transforms.library/normalize.md"
         },
         {
           "name": "Offset",
           "kind": "function",
-          "start": 34553,
-          "end": 35543,
-          "line": 868,
+          "start": 33931,
+          "end": 34921,
+          "line": 860,
           "page": "docs/reference/api/foundation/transforms.library/offset.md"
         },
         {
           "name": "Offset",
           "kind": "function",
-          "start": 35676,
-          "end": 35787,
+          "start": 35054,
+          "end": 35165,
+          "line": 887,
+          "page": "docs/reference/api/foundation/transforms.library/offset.md"
+        },
+        {
+          "name": "Offset",
+          "kind": "function",
+          "start": 35303,
+          "end": 35772,
           "line": 895,
-          "page": "docs/reference/api/foundation/transforms.library/offset.md"
-        },
-        {
-          "name": "Offset",
-          "kind": "function",
-          "start": 35925,
-          "end": 36394,
-          "line": 903,
           "page": "docs/reference/api/foundation/transforms.library/offset.md"
         },
         {
           "name": "FromOffset",
           "kind": "function",
-          "start": 35543,
-          "end": 35676,
+          "start": 34921,
+          "end": 35054,
+          "line": 883,
+          "page": "docs/reference/api/foundation/transforms.library/fromoffset.md"
+        },
+        {
+          "name": "FromOffset",
+          "kind": "function",
+          "start": 35165,
+          "end": 35303,
           "line": 891,
           "page": "docs/reference/api/foundation/transforms.library/fromoffset.md"
         },
         {
           "name": "FromOffset",
           "kind": "function",
-          "start": 35787,
-          "end": 35925,
-          "line": 899,
-          "page": "docs/reference/api/foundation/transforms.library/fromoffset.md"
-        },
-        {
-          "name": "FromOffset",
-          "kind": "function",
-          "start": 36394,
-          "end": 36556,
-          "line": 911,
+          "start": 35772,
+          "end": 35934,
+          "line": 903,
           "page": "docs/reference/api/foundation/transforms.library/fromoffset.md"
         },
         {
           "name": "PositionVector",
           "kind": "function",
-          "start": 36556,
-          "end": 37149,
-          "line": 915,
+          "start": 35934,
+          "end": 36527,
+          "line": 907,
           "page": "docs/reference/api/foundation/transforms.library/positionvector.md"
         },
         {
           "name": "PositionVector",
           "kind": "function",
-          "start": 37149,
-          "end": 37261,
+          "start": 36527,
+          "end": 36639,
+          "line": 919,
+          "page": "docs/reference/api/foundation/transforms.library/positionvector.md"
+        },
+        {
+          "name": "ToPoint",
+          "kind": "function",
+          "start": 36639,
+          "end": 36764,
+          "line": 923,
+          "page": "docs/reference/api/foundation/transforms.library/topoint.md"
+        },
+        {
+          "name": "ToPoint",
+          "kind": "function",
+          "start": 36764,
+          "end": 36894,
           "line": 927,
-          "page": "docs/reference/api/foundation/transforms.library/positionvector.md"
-        },
-        {
-          "name": "ToPoint",
-          "kind": "function",
-          "start": 37261,
-          "end": 37386,
-          "line": 931,
-          "page": "docs/reference/api/foundation/transforms.library/topoint.md"
-        },
-        {
-          "name": "ToPoint",
-          "kind": "function",
-          "start": 37386,
-          "end": 37516,
-          "line": 935,
           "page": "docs/reference/api/foundation/transforms.library/topoint.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 39113,
-          "end": 39313,
-          "line": 980,
+          "start": 38469,
+          "end": 38669,
+          "line": 972,
           "page": "docs/reference/api/foundation/transforms.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 41015,
-          "end": 41232,
-          "line": 1023,
+          "start": 40349,
+          "end": 40566,
+          "line": 1015,
           "page": "docs/reference/api/foundation/transforms.library/lerp.md"
         },
         {
           "name": "Lerp",
           "kind": "function",
-          "start": 45255,
-          "end": 45581,
-          "line": 1120,
+          "start": 44589,
+          "end": 44915,
+          "line": 1112,
           "page": "docs/reference/api/foundation/transforms.library/lerp.md"
         },
         {
           "name": "Rotor2D",
           "kind": "function",
-          "start": 46602,
-          "end": 46833,
-          "line": 1154,
+          "start": 45903,
+          "end": 46134,
+          "line": 1146,
           "page": "docs/reference/api/foundation/transforms.library/rotor2d.md"
         },
         {
           "name": "Rotation2D",
           "kind": "function",
-          "start": 46833,
-          "end": 47001,
-          "line": 1161,
+          "start": 46134,
+          "end": 46302,
+          "line": 1153,
           "page": "docs/reference/api/foundation/transforms.library/rotation2d.md"
         },
         {
           "name": "CreateRotationX",
           "kind": "function",
-          "start": 48516,
-          "end": 48935,
-          "line": 1202,
+          "start": 47817,
+          "end": 48236,
+          "line": 1194,
           "page": "docs/reference/api/foundation/transforms.library/createrotationx.md"
         },
         {
           "name": "CreateRotationY",
           "kind": "function",
-          "start": 48935,
-          "end": 49117,
-          "line": 1211,
+          "start": 48236,
+          "end": 48418,
+          "line": 1203,
           "page": "docs/reference/api/foundation/transforms.library/createrotationy.md"
         },
         {
           "name": "CreateRotationZ",
           "kind": "function",
-          "start": 49117,
-          "end": 49299,
-          "line": 1215,
+          "start": 48418,
+          "end": 48600,
+          "line": 1207,
           "page": "docs/reference/api/foundation/transforms.library/createrotationz.md"
         },
         {
           "name": "Quaternion",
           "kind": "function",
-          "start": 49299,
-          "end": 49531,
-          "line": 1219,
+          "start": 48600,
+          "end": 48832,
+          "line": 1211,
           "page": "docs/reference/api/foundation/transforms.library/quaternion.md"
         },
         {
           "name": "Quaternion",
           "kind": "function",
-          "start": 50860,
-          "end": 51234,
-          "line": 1249,
+          "start": 50161,
+          "end": 50535,
+          "line": 1241,
           "page": "docs/reference/api/foundation/transforms.library/quaternion.md"
         },
         {
           "name": "Quaternion",
           "kind": "function",
-          "start": 52522,
-          "end": 52820,
-          "line": 1278,
-          "page": "docs/reference/api/foundation/transforms.library/quaternion.md"
-        },
-        {
-          "name": "Quaternion",
-          "kind": "function",
-          "start": 55504,
-          "end": 55735,
-          "line": 1355,
+          "start": 51823,
+          "end": 52121,
+          "line": 1270,
           "page": "docs/reference/api/foundation/transforms.library/quaternion.md"
         },
         {
           "name": "AxisAngle",
           "kind": "function",
-          "start": 49531,
-          "end": 50029,
-          "line": 1224,
+          "start": 48832,
+          "end": 49330,
+          "line": 1216,
           "page": "docs/reference/api/foundation/transforms.library/axisangle.md"
         },
         {
           "name": "ChainRotations",
           "kind": "function",
-          "start": 50029,
-          "end": 50860,
-          "line": 1235,
+          "start": 49330,
+          "end": 50161,
+          "line": 1227,
           "page": "docs/reference/api/foundation/transforms.library/chainrotations.md"
         },
         {
           "name": "EulerAngles",
           "kind": "function",
-          "start": 51234,
-          "end": 52522,
-          "line": 1257,
+          "start": 50535,
+          "end": 51823,
+          "line": 1249,
           "page": "docs/reference/api/foundation/transforms.library/eulerangles.md"
         },
         {
           "name": "Rotor3D",
           "kind": "function",
-          "start": 52820,
-          "end": 52975,
-          "line": 1284,
+          "start": 52121,
+          "end": 52276,
+          "line": 1276,
           "page": "docs/reference/api/foundation/transforms.library/rotor3d.md"
         },
         {
           "name": "Rotor3D",
           "kind": "function",
-          "start": 52975,
-          "end": 53090,
-          "line": 1288,
+          "start": 52276,
+          "end": 52391,
+          "line": 1280,
           "page": "docs/reference/api/foundation/transforms.library/rotor3d.md"
+        },
+        {
+          "name": "ToQuaternion",
+          "kind": "function",
+          "start": 54805,
+          "end": 55088,
+          "line": 1347,
+          "page": "docs/reference/api/foundation/transforms.library/toquaternion.md"
         },
         {
           "name": "TrsTransform2D",
           "kind": "function",
-          "start": 58102,
-          "end": 58287,
-          "line": 1415,
+          "start": 57433,
+          "end": 57618,
+          "line": 1408,
           "page": "docs/reference/api/foundation/transforms.library/trstransform2d.md"
         },
         {
           "name": "Pose",
           "kind": "function",
-          "start": 58287,
-          "end": 58523,
-          "line": 1419,
+          "start": 57618,
+          "end": 57854,
+          "line": 1412,
           "page": "docs/reference/api/foundation/transforms.library/pose.md"
         },
         {
           "name": "Pose",
           "kind": "function",
-          "start": 60413,
-          "end": 60651,
-          "line": 1466,
+          "start": 59722,
+          "end": 59960,
+          "line": 1459,
           "page": "docs/reference/api/foundation/transforms.library/pose.md"
         },
         {
           "name": "TrsTransform3D",
           "kind": "function",
-          "start": 59916,
-          "end": 60225,
-          "line": 1454,
+          "start": 59225,
+          "end": 59534,
+          "line": 1447,
           "page": "docs/reference/api/foundation/transforms.library/trstransform3d.md"
         },
         {
           "name": "TrsTransform3D",
           "kind": "function",
-          "start": 60225,
-          "end": 60413,
-          "line": 1462,
+          "start": 59534,
+          "end": 59722,
+          "line": 1455,
           "page": "docs/reference/api/foundation/transforms.library/trstransform3d.md"
         }
       ]
@@ -16123,7 +16107,7 @@
     },
     {
       "source": "stdlib/foundation/vectors.library.plato",
-      "sha256": "de5277972d0d06dabaeb2eade57ff441d12a7afd85bc6d9a746195b2649aa22a",
+      "sha256": "f1f68183c4ea52d4a45228ddb5149ddf2b1c45a6d69e63991ae6dccf9f5c68e0",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/vectors.library.md",
       "entries": [
@@ -16138,32 +16122,32 @@
         {
           "name": "Length",
           "kind": "function",
-          "start": 5689,
-          "end": 5897,
+          "start": 5667,
+          "end": 5875,
           "line": 136,
           "page": "docs/reference/api/foundation/vectors.library/length.md"
         },
         {
           "name": "Length",
           "kind": "function",
-          "start": 12665,
-          "end": 12765,
+          "start": 12632,
+          "end": 12732,
           "line": 292,
           "page": "docs/reference/api/foundation/vectors.library/length.md"
         },
         {
           "name": "Length",
           "kind": "function",
-          "start": 15291,
-          "end": 15391,
+          "start": 15258,
+          "end": 15358,
           "line": 364,
           "page": "docs/reference/api/foundation/vectors.library/length.md"
         },
         {
           "name": "Length",
           "kind": "function",
-          "start": 18257,
-          "end": 18357,
+          "start": 18224,
+          "end": 18324,
           "line": 438,
           "page": "docs/reference/api/foundation/vectors.library/length.md"
         },
@@ -16178,32 +16162,32 @@
         {
           "name": "LengthSquared",
           "kind": "function",
-          "start": 5897,
-          "end": 6074,
+          "start": 5875,
+          "end": 6052,
           "line": 143,
           "page": "docs/reference/api/foundation/vectors.library/lengthsquared.md"
         },
         {
           "name": "LengthSquared",
           "kind": "function",
-          "start": 11265,
-          "end": 12665,
+          "start": 11232,
+          "end": 12632,
           "line": 263,
           "page": "docs/reference/api/foundation/vectors.library/lengthsquared.md"
         },
         {
           "name": "LengthSquared",
           "kind": "function",
-          "start": 15097,
-          "end": 15291,
+          "start": 15064,
+          "end": 15258,
           "line": 357,
           "page": "docs/reference/api/foundation/vectors.library/lengthsquared.md"
         },
         {
           "name": "LengthSquared",
           "kind": "function",
-          "start": 18045,
-          "end": 18257,
+          "start": 18012,
+          "end": 18224,
           "line": 431,
           "page": "docs/reference/api/foundation/vectors.library/lengthsquared.md"
         },
@@ -16218,8 +16202,8 @@
         {
           "name": "Normalize",
           "kind": "function",
-          "start": 6074,
-          "end": 6288,
+          "start": 6052,
+          "end": 6266,
           "line": 147,
           "page": "docs/reference/api/foundation/vectors.library/normalize.md"
         },
@@ -16234,40 +16218,40 @@
         {
           "name": "Add",
           "kind": "function",
-          "start": 6288,
-          "end": 6434,
+          "start": 6266,
+          "end": 6412,
           "line": 152,
           "page": "docs/reference/api/foundation/vectors.library/add.md"
         },
         {
           "name": "Add",
           "kind": "function",
-          "start": 13021,
-          "end": 13146,
+          "start": 12988,
+          "end": 13113,
           "line": 304,
           "page": "docs/reference/api/foundation/vectors.library/add.md"
         },
         {
           "name": "Add",
           "kind": "function",
-          "start": 15672,
-          "end": 15815,
+          "start": 15639,
+          "end": 15782,
           "line": 376,
           "page": "docs/reference/api/foundation/vectors.library/add.md"
         },
         {
           "name": "Add",
           "kind": "function",
-          "start": 18663,
-          "end": 18824,
+          "start": 18630,
+          "end": 18791,
           "line": 450,
           "page": "docs/reference/api/foundation/vectors.library/add.md"
         },
         {
           "name": "Add",
           "kind": "function",
-          "start": 23923,
-          "end": 24364,
+          "start": 23890,
+          "end": 24331,
           "line": 560,
           "page": "docs/reference/api/foundation/vectors.library/add.md"
         },
@@ -16282,40 +16266,40 @@
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 6434,
-          "end": 6592,
+          "start": 6412,
+          "end": 6570,
           "line": 156,
           "page": "docs/reference/api/foundation/vectors.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 13146,
-          "end": 13283,
+          "start": 13113,
+          "end": 13250,
           "line": 308,
           "page": "docs/reference/api/foundation/vectors.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 15815,
-          "end": 15970,
+          "start": 15782,
+          "end": 15937,
           "line": 380,
           "page": "docs/reference/api/foundation/vectors.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 18824,
-          "end": 18997,
+          "start": 18791,
+          "end": 18964,
           "line": 454,
           "page": "docs/reference/api/foundation/vectors.library/subtract.md"
         },
         {
           "name": "Subtract",
           "kind": "function",
-          "start": 24364,
-          "end": 24639,
+          "start": 24331,
+          "end": 24606,
           "line": 571,
           "page": "docs/reference/api/foundation/vectors.library/subtract.md"
         },
@@ -16347,175 +16331,175 @@
           "name": "Multiply",
           "kind": "function",
           "start": 3360,
-          "end": 3533,
+          "end": 3522,
           "line": 87,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 3884,
-          "end": 4057,
+          "start": 3873,
+          "end": 4035,
           "line": 97,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 4809,
-          "end": 4989,
+          "start": 4787,
+          "end": 4967,
           "line": 117,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 6592,
-          "end": 6734,
+          "start": 6570,
+          "end": 6712,
           "line": 160,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 6734,
-          "end": 6908,
+          "start": 6712,
+          "end": 6886,
           "line": 164,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 6908,
-          "end": 7085,
+          "start": 6886,
+          "end": 7063,
           "line": 168,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 8843,
-          "end": 9016,
+          "start": 8821,
+          "end": 8983,
           "line": 208,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 9982,
-          "end": 10162,
+          "start": 9949,
+          "end": 10129,
           "line": 233,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 13283,
-          "end": 13447,
+          "start": 13250,
+          "end": 13414,
           "line": 312,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 13447,
-          "end": 13591,
+          "start": 13414,
+          "end": 13558,
           "line": 316,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 13591,
-          "end": 13758,
+          "start": 13558,
+          "end": 13725,
           "line": 320,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 15970,
-          "end": 16161,
+          "start": 15937,
+          "end": 16128,
           "line": 384,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 16161,
-          "end": 16322,
+          "start": 16128,
+          "end": 16289,
           "line": 388,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 16322,
-          "end": 16507,
+          "start": 16289,
+          "end": 16474,
           "line": 392,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 18997,
-          "end": 19197,
+          "start": 18964,
+          "end": 19164,
           "line": 458,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 19197,
-          "end": 19375,
+          "start": 19164,
+          "end": 19342,
           "line": 462,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 19375,
-          "end": 19578,
+          "start": 19342,
+          "end": 19545,
           "line": 466,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 22346,
-          "end": 22637,
+          "start": 22313,
+          "end": 22604,
           "line": 525,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 23745,
-          "end": 23923,
+          "start": 23712,
+          "end": 23890,
           "line": 556,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 24639,
-          "end": 24911,
+          "start": 24606,
+          "end": 24878,
           "line": 576,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 24911,
-          "end": 25179,
+          "start": 24878,
+          "end": 25146,
           "line": 581,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
         {
           "name": "Multiply",
           "kind": "function",
-          "start": 25179,
-          "end": 25476,
+          "start": 25146,
+          "end": 25443,
           "line": 586,
           "page": "docs/reference/api/foundation/vectors.library/multiply.md"
         },
@@ -16530,72 +16514,72 @@
         {
           "name": "Divide",
           "kind": "function",
-          "start": 7085,
-          "end": 7280,
+          "start": 7063,
+          "end": 7258,
           "line": 172,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 13758,
-          "end": 13936,
+          "start": 13725,
+          "end": 13903,
           "line": 324,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 13936,
-          "end": 14113,
+          "start": 13903,
+          "end": 14080,
           "line": 328,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 16507,
-          "end": 16703,
+          "start": 16474,
+          "end": 16670,
           "line": 396,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 16703,
-          "end": 16897,
+          "start": 16670,
+          "end": 16864,
           "line": 400,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 19578,
-          "end": 19792,
+          "start": 19545,
+          "end": 19759,
           "line": 470,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 19792,
-          "end": 20003,
+          "start": 19759,
+          "end": 19970,
           "line": 474,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 25476,
-          "end": 25787,
+          "start": 25443,
+          "end": 25754,
           "line": 591,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
         {
           "name": "Divide",
           "kind": "function",
-          "start": 25787,
-          "end": 26088,
+          "start": 25754,
+          "end": 26055,
           "line": 596,
           "page": "docs/reference/api/foundation/vectors.library/divide.md"
         },
@@ -16610,40 +16594,40 @@
         {
           "name": "Negative",
           "kind": "function",
-          "start": 7280,
-          "end": 7409,
+          "start": 7258,
+          "end": 7387,
           "line": 176,
           "page": "docs/reference/api/foundation/vectors.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 14113,
-          "end": 14232,
+          "start": 14080,
+          "end": 14199,
           "line": 332,
           "page": "docs/reference/api/foundation/vectors.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 16897,
-          "end": 17026,
+          "start": 16864,
+          "end": 16993,
           "line": 404,
           "page": "docs/reference/api/foundation/vectors.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 20003,
-          "end": 20142,
+          "start": 19970,
+          "end": 20109,
           "line": 478,
           "page": "docs/reference/api/foundation/vectors.library/negative.md"
         },
         {
           "name": "Negative",
           "kind": "function",
-          "start": 26088,
-          "end": 26289,
+          "start": 26055,
+          "end": 26256,
           "line": 601,
           "page": "docs/reference/api/foundation/vectors.library/negative.md"
         },
@@ -16658,40 +16642,40 @@
         {
           "name": "Dot",
           "kind": "function",
-          "start": 7409,
-          "end": 7592,
+          "start": 7387,
+          "end": 7570,
           "line": 180,
           "page": "docs/reference/api/foundation/vectors.library/dot.md"
         },
         {
           "name": "Dot",
           "kind": "function",
-          "start": 14232,
-          "end": 14405,
+          "start": 14199,
+          "end": 14372,
           "line": 336,
           "page": "docs/reference/api/foundation/vectors.library/dot.md"
         },
         {
           "name": "Dot",
           "kind": "function",
-          "start": 17026,
-          "end": 17218,
+          "start": 16993,
+          "end": 17185,
           "line": 408,
           "page": "docs/reference/api/foundation/vectors.library/dot.md"
         },
         {
           "name": "Dot",
           "kind": "function",
-          "start": 20142,
-          "end": 20353,
+          "start": 20109,
+          "end": 20320,
           "line": 482,
           "page": "docs/reference/api/foundation/vectors.library/dot.md"
         },
         {
           "name": "Dot",
           "kind": "function",
-          "start": 26734,
-          "end": 27041,
+          "start": 26701,
+          "end": 27008,
           "line": 616,
           "page": "docs/reference/api/foundation/vectors.library/dot.md"
         },
@@ -16706,8 +16690,8 @@
         {
           "name": "Reflect",
           "kind": "function",
-          "start": 7986,
-          "end": 8292,
+          "start": 7964,
+          "end": 8270,
           "line": 192,
           "page": "docs/reference/api/foundation/vectors.library/reflect.md"
         },
@@ -16722,304 +16706,304 @@
         {
           "name": "Transform",
           "kind": "function",
-          "start": 3533,
-          "end": 3884,
+          "start": 3522,
+          "end": 3873,
           "line": 91,
           "page": "docs/reference/api/foundation/vectors.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 4057,
-          "end": 4809,
+          "start": 4035,
+          "end": 4787,
           "line": 101,
           "page": "docs/reference/api/foundation/vectors.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 8292,
-          "end": 8843,
+          "start": 8270,
+          "end": 8821,
           "line": 198,
           "page": "docs/reference/api/foundation/vectors.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 9016,
-          "end": 9982,
+          "start": 8983,
+          "end": 9949,
           "line": 212,
           "page": "docs/reference/api/foundation/vectors.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 21334,
-          "end": 22346,
+          "start": 21301,
+          "end": 22313,
           "line": 508,
           "page": "docs/reference/api/foundation/vectors.library/transform.md"
         },
         {
           "name": "Transform",
           "kind": "function",
-          "start": 22637,
-          "end": 23745,
+          "start": 22604,
+          "end": 23712,
           "line": 531,
           "page": "docs/reference/api/foundation/vectors.library/transform.md"
         },
         {
           "name": "TransformNormal",
           "kind": "function",
-          "start": 4989,
-          "end": 5316,
+          "start": 4967,
+          "end": 5294,
           "line": 121,
           "page": "docs/reference/api/foundation/vectors.library/transformnormal.md"
         },
         {
           "name": "TransformNormal",
           "kind": "function",
-          "start": 5316,
-          "end": 5561,
+          "start": 5294,
+          "end": 5539,
           "line": 127,
           "page": "docs/reference/api/foundation/vectors.library/transformnormal.md"
         },
         {
           "name": "TransformNormal",
           "kind": "function",
-          "start": 10162,
-          "end": 10627,
+          "start": 10129,
+          "end": 10594,
           "line": 237,
           "page": "docs/reference/api/foundation/vectors.library/transformnormal.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 5561,
-          "end": 5689,
+          "start": 5539,
+          "end": 5667,
           "line": 132,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 10627,
-          "end": 10780,
+          "start": 10594,
+          "end": 10747,
           "line": 244,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 10780,
-          "end": 11030,
+          "start": 10747,
+          "end": 10997,
           "line": 248,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 11030,
-          "end": 11137,
+          "start": 10997,
+          "end": 11104,
           "line": 257,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 11137,
-          "end": 11265,
+          "start": 11104,
+          "end": 11232,
           "line": 260,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 14941,
-          "end": 15097,
+          "start": 14908,
+          "end": 15064,
           "line": 353,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 17864,
-          "end": 18045,
+          "start": 17831,
+          "end": 18012,
           "line": 427,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 21128,
-          "end": 21334,
+          "start": 21095,
+          "end": 21301,
           "line": 504,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Hash",
           "kind": "function",
-          "start": 27725,
-          "end": 28084,
+          "start": 27692,
+          "end": 28051,
           "line": 635,
           "page": "docs/reference/api/foundation/vectors.library/hash.md"
         },
         {
           "name": "Cross",
           "kind": "function",
-          "start": 7592,
-          "end": 7986,
+          "start": 7570,
+          "end": 7964,
           "line": 184,
           "page": "docs/reference/api/foundation/vectors.library/cross.md"
         },
         {
           "name": "Abs",
           "kind": "function",
-          "start": 12765,
-          "end": 12873,
+          "start": 12732,
+          "end": 12840,
           "line": 296,
           "page": "docs/reference/api/foundation/vectors.library/abs.md"
         },
         {
           "name": "Abs",
           "kind": "function",
-          "start": 15391,
-          "end": 15511,
+          "start": 15358,
+          "end": 15478,
           "line": 368,
           "page": "docs/reference/api/foundation/vectors.library/abs.md"
         },
         {
           "name": "Abs",
           "kind": "function",
-          "start": 18357,
-          "end": 18489,
+          "start": 18324,
+          "end": 18456,
           "line": 442,
           "page": "docs/reference/api/foundation/vectors.library/abs.md"
         },
         {
           "name": "Abs",
           "kind": "function",
-          "start": 26289,
-          "end": 26491,
+          "start": 26256,
+          "end": 26458,
           "line": 606,
           "page": "docs/reference/api/foundation/vectors.library/abs.md"
         },
         {
           "name": "Sqrt",
           "kind": "function",
-          "start": 12873,
-          "end": 13021,
+          "start": 12840,
+          "end": 12988,
           "line": 300,
           "page": "docs/reference/api/foundation/vectors.library/sqrt.md"
         },
         {
           "name": "Sqrt",
           "kind": "function",
-          "start": 15511,
-          "end": 15672,
+          "start": 15478,
+          "end": 15639,
           "line": 372,
           "page": "docs/reference/api/foundation/vectors.library/sqrt.md"
         },
         {
           "name": "Sqrt",
           "kind": "function",
-          "start": 18489,
-          "end": 18663,
+          "start": 18456,
+          "end": 18630,
           "line": 446,
           "page": "docs/reference/api/foundation/vectors.library/sqrt.md"
         },
         {
           "name": "Sqrt",
           "kind": "function",
-          "start": 26491,
-          "end": 26734,
+          "start": 26458,
+          "end": 26701,
           "line": 611,
           "page": "docs/reference/api/foundation/vectors.library/sqrt.md"
         },
         {
           "name": "Clamp",
           "kind": "function",
-          "start": 14405,
-          "end": 14657,
+          "start": 14372,
+          "end": 14624,
           "line": 340,
           "page": "docs/reference/api/foundation/vectors.library/clamp.md"
         },
         {
           "name": "Clamp",
           "kind": "function",
-          "start": 17218,
-          "end": 17536,
+          "start": 17185,
+          "end": 17503,
           "line": 412,
           "page": "docs/reference/api/foundation/vectors.library/clamp.md"
         },
         {
           "name": "Clamp",
           "kind": "function",
-          "start": 20353,
-          "end": 20718,
+          "start": 20320,
+          "end": 20685,
           "line": 486,
           "page": "docs/reference/api/foundation/vectors.library/clamp.md"
         },
         {
           "name": "Max",
           "kind": "function",
-          "start": 14657,
-          "end": 14799,
+          "start": 14624,
+          "end": 14766,
           "line": 345,
           "page": "docs/reference/api/foundation/vectors.library/max.md"
         },
         {
           "name": "Max",
           "kind": "function",
-          "start": 17536,
-          "end": 17700,
+          "start": 17503,
+          "end": 17667,
           "line": 419,
           "page": "docs/reference/api/foundation/vectors.library/max.md"
         },
         {
           "name": "Max",
           "kind": "function",
-          "start": 20718,
-          "end": 20923,
+          "start": 20685,
+          "end": 20890,
           "line": 494,
           "page": "docs/reference/api/foundation/vectors.library/max.md"
         },
         {
           "name": "Max",
           "kind": "function",
-          "start": 27041,
-          "end": 27383,
+          "start": 27008,
+          "end": 27350,
           "line": 621,
           "page": "docs/reference/api/foundation/vectors.library/max.md"
         },
         {
           "name": "Min",
           "kind": "function",
-          "start": 14799,
-          "end": 14941,
+          "start": 14766,
+          "end": 14908,
           "line": 349,
           "page": "docs/reference/api/foundation/vectors.library/min.md"
         },
         {
           "name": "Min",
           "kind": "function",
-          "start": 17700,
-          "end": 17864,
+          "start": 17667,
+          "end": 17831,
           "line": 423,
           "page": "docs/reference/api/foundation/vectors.library/min.md"
         },
         {
           "name": "Min",
           "kind": "function",
-          "start": 20923,
-          "end": 21128,
+          "start": 20890,
+          "end": 21095,
           "line": 499,
           "page": "docs/reference/api/foundation/vectors.library/min.md"
         },
         {
           "name": "Min",
           "kind": "function",
-          "start": 27383,
-          "end": 27725,
+          "start": 27350,
+          "end": 27692,
           "line": 628,
           "page": "docs/reference/api/foundation/vectors.library/min.md"
         }

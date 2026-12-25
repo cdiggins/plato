@@ -136,7 +136,7 @@ Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): B
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.

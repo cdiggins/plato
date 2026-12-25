@@ -999,7 +999,7 @@ Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Numb
 
 ### Law_EulerAnglesAtThePoleHaveNoRoll
 
-[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
 
 ```plato
 // At a pole the yaw is the whole turn about the vertical and roll is 0.
@@ -1013,7 +1013,7 @@ Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
 
 ### Law_SmallScalesDecomposeWithoutRotation
 
-[stdlib/tests/transforms.laws.plato, line 68](../../../../../stdlib/tests/transforms.laws.plato#L68)
+[stdlib/tests/transforms.laws.plato, line 94](../../../../../stdlib/tests/transforms.laws.plato#L94)
 
 ```plato
 // Scales of one part in 100,000 decompose like any others.
@@ -1029,7 +1029,7 @@ Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
 
 ### Law_SmallRotationKeepsItsAngleAndAxis
 
-[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
 
 ```plato
 // Angles of a few ten-thousandths of a radian survive.
@@ -1045,7 +1045,7 @@ Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
 
 ### Law_SmallAngleBetweenVectorsSurvives
 
-[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+[stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)
 
 ```plato
 Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
@@ -1059,7 +1059,7 @@ Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
 
 ### Law_AngleBetweenIsTheTurnBetween
 
-[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+[stdlib/tests/transforms.laws.plato, line 163](../../../../../stdlib/tests/transforms.laws.plato#L163)
 
 ```plato
 Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
@@ -1073,7 +1073,7 @@ Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
 
 ### Law_ScaledMotorIsTheSameMotion
 
-[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+[stdlib/tests/transforms.laws.plato, line 172](../../../../../stdlib/tests/transforms.laws.plato#L172)
 
 ```plato
 // A motor scaled by any non-zero factor is the same motion, on points and vectors.
@@ -1090,7 +1090,7 @@ Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.

@@ -38,7 +38,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FarAndSmallMatricesInvert
 
-[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+[stdlib/tests/transforms.laws.plato, line 131](../../../../../stdlib/tests/transforms.laws.plato#L131)
 
 ```plato
 // A far translation or a small uniform scale does not make a matrix singular.
@@ -53,7 +53,7 @@ Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
 
 ### Law_AffineInverseUndoes
 
-[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+[stdlib/tests/transforms.laws.plato, line 139](../../../../../stdlib/tests/transforms.laws.plato#L139)
 
 ```plato
 Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
@@ -242,9 +242,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (m.Real.Conjugate, m.Dual.Conjugate);
 ```
 
-### Line 974
+### Line 966
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 974](../../../../../stdlib/foundation/transforms.library.plato#L974).
+**Source:** [stdlib/foundation/transforms.library.plato, line 966](../../../../../stdlib/foundation/transforms.library.plato#L966).
 
 ```plato
 
@@ -255,9 +255,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1017
+### Line 1009
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1017](../../../../../stdlib/foundation/transforms.library.plato#L1017).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1009](../../../../../stdlib/foundation/transforms.library.plato#L1009).
 
 ```plato
 
@@ -268,9 +268,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1116
+### Line 1108
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1116](../../../../../stdlib/foundation/transforms.library.plato#L1116).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1108](../../../../../stdlib/foundation/transforms.library.plato#L1108).
 
 ```plato
 
@@ -279,9 +279,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Rotation2D(-a.Angle);
 ```
 
-### Line 1170
+### Line 1162
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1170](../../../../../stdlib/foundation/transforms.library.plato#L1170).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1162](../../../../../stdlib/foundation/transforms.library.plato#L1162).
 
 ```plato
 
@@ -291,9 +291,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (r.Scalar, -r.XY);
 ```
 
-### Line 1297
+### Line 1289
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1297](../../../../../stdlib/foundation/transforms.library.plato#L1297).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1289](../../../../../stdlib/foundation/transforms.library.plato#L1289).
 
 ```plato
 

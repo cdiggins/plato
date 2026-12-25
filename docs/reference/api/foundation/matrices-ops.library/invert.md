@@ -25,7 +25,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FlattenedMatrixHasNoInverse
 
-[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+[stdlib/tests/transforms.laws.plato, line 121](../../../../../stdlib/tests/transforms.laws.plato#L121)
 
 ```plato
 // A plane has no inverse: the third row is a combination of the other two, so

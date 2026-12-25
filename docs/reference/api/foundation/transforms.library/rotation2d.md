@@ -15,7 +15,23 @@ Rotation2D(r: Rotor2D): Rotation2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ApplyingPlaneTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 44](../../../../../stdlib/tests/transforms.laws.plato#L44)
+
+```plato
+Law_ApplyingPlaneTransformsIsAssociative(p: Point2D, s: Point2D, t: Point2D, turns: Number): Boolean
+{
+    var a = Pose2D(s, Rotation2D(turns.Turns));
+    var b = Pose2D(t, Rotation2D((turns * 0.7).Turns));
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (a.AffineTransform2D * b.AffineTransform2D)).Near(p * a.AffineTransform2D * b.AffineTransform2D)
+        && (p * (a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D))
+            .Near(p * a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D);
+}
+```
 
 ## Used by
 
@@ -28,9 +44,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1161
+### Line 1153
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1161](../../../../../stdlib/foundation/transforms.library.plato#L1161).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1153](../../../../../stdlib/foundation/transforms.library.plato#L1153).
 
 ```plato
 

@@ -25,9 +25,31 @@ Matrix4x4(t: TrsTransform3D): Matrix4x4
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ApplyingSpaceTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// p * a * b applies a and then b, however it is bracketed.
+Law_ApplyingSpaceTransformsIsAssociative(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var poseA = Pose3D(a.Translation.ToPoint, a.Rotation);
+    var poseB = Pose3D(b.Translation.ToPoint, b.Rotation);
+    var v = p.PositionVector;
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (poseA * poseB)).Near(p * poseA * poseB)
+        && (p * (a.AffineTransform3D * b.AffineTransform3D)).Near(p * a.AffineTransform3D * b.AffineTransform3D)
+        && (p * (a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D))
+            .Near(p * a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D)
+        && (v * (a.Matrix4x4 * b.Matrix4x4)).ToPoint.Near((v * a.Matrix4x4 * b.Matrix4x4).ToPoint);
+}
+```
+
 ### Law_DecomposedTrsKeepsTheImage
 
-[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+[stdlib/tests/transforms.laws.plato, line 104](../../../../../stdlib/tests/transforms.laws.plato#L104)
 
 ```plato
 // What Decompose accepts, it rebuilds: the image of a point is kept.
@@ -41,7 +63,7 @@ Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_ShearDoesNotDecompose
 
-[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
+[stdlib/tests/transforms.laws.plato, line 112](../../../../../stdlib/tests/transforms.laws.plato#L112)
 
 ```plato
 // Three degrees of shear is not a rotation.
@@ -55,7 +77,7 @@ Law_ShearDoesNotDecompose(): Boolean
 
 ### Law_FlattenedMatrixHasNoInverse
 
-[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+[stdlib/tests/transforms.laws.plato, line 121](../../../../../stdlib/tests/transforms.laws.plato#L121)
 
 ```plato
 // A plane has no inverse: the third row is a combination of the other two, so
@@ -117,9 +139,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 864
+### Line 856
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 864](../../../../../stdlib/foundation/transforms.library.plato#L864).
+**Source:** [stdlib/foundation/transforms.library.plato, line 856](../../../../../stdlib/foundation/transforms.library.plato#L856).
 
 ```plato
 
@@ -128,9 +150,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => m.Pose3D.Matrix4x4;
 ```
 
-### Line 1027
+### Line 1019
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1027](../../../../../stdlib/foundation/transforms.library.plato#L1027).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1019](../../../../../stdlib/foundation/transforms.library.plato#L1019).
 
 ```plato
 
@@ -139,9 +161,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => pose.Orientation.Matrix4x4 * Matrix4x4.CreateTranslation(pose.Position.PositionVector);
 ```
 
-### Line 1351
+### Line 1343
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1351](../../../../../stdlib/foundation/transforms.library.plato#L1351).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1343](../../../../../stdlib/foundation/transforms.library.plato#L1343).
 
 ```plato
 
@@ -150,9 +172,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Matrix4x4.CreateFromQuaternion(q);
 ```
 
-### Line 1360
+### Line 1353
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1360](../../../../../stdlib/foundation/transforms.library.plato#L1360).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1353](../../../../../stdlib/foundation/transforms.library.plato#L1353).
 
 ```plato
 
@@ -161,9 +183,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Matrix4x4.CreateFromAxisAngle(aa.Axis.Vector, aa.Angle);
 ```
 
-### Line 1364
+### Line 1357
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1364](../../../../../stdlib/foundation/transforms.library.plato#L1364).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1357](../../../../../stdlib/foundation/transforms.library.plato#L1357).
 
 ```plato
 
@@ -172,9 +194,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => e.Quaternion.Matrix4x4;
 ```
 
-### Line 1368
+### Line 1361
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1368](../../../../../stdlib/foundation/transforms.library.plato#L1368).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1361](../../../../../stdlib/foundation/transforms.library.plato#L1361).
 
 ```plato
 
@@ -183,9 +205,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Quaternion.Matrix4x4;
 ```
 
-### Line 1440
+### Line 1433
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1440](../../../../../stdlib/foundation/transforms.library.plato#L1440).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1433](../../../../../stdlib/foundation/transforms.library.plato#L1433).
 
 ```plato
 

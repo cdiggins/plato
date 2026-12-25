@@ -59,9 +59,9 @@ Law_ArcKeepsWholeWindings(t: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 980
+### Line 972
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 980](../../../../../stdlib/foundation/transforms.library.plato#L980).
+**Source:** [stdlib/foundation/transforms.library.plato, line 972](../../../../../stdlib/foundation/transforms.library.plato#L972).
 
 ```plato
 
@@ -70,9 +70,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Position.Lerp(b.Position, t), a.Rotation.Lerp(b.Rotation, t));
 ```
 
-### Line 1023
+### Line 1015
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1023](../../../../../stdlib/foundation/transforms.library.plato#L1023).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1015](../../../../../stdlib/foundation/transforms.library.plato#L1015).
 
 ```plato
 
@@ -81,9 +81,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Position.Lerp(b.Position, t), a.Orientation.Slerp(b.Orientation, t));
 ```
 
-### Line 1120
+### Line 1112
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1120](../../../../../stdlib/foundation/transforms.library.plato#L1120).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1112](../../../../../stdlib/foundation/transforms.library.plato#L1112).
 
 ```plato
 

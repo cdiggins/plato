@@ -48,6 +48,7 @@ See also: [Library guide](../../library/README.md).
 - [ChainRotations](transforms.library/chainrotations.md)
 - [EulerAngles](transforms.library/eulerangles.md)
 - [Rotor3D](transforms.library/rotor3d.md)
+- [ToQuaternion](transforms.library/toquaternion.md)
 - [TrsTransform2D](transforms.library/trstransform2d.md)
 - [Pose](transforms.library/pose.md)
 - [TrsTransform3D](transforms.library/trstransform3d.md)

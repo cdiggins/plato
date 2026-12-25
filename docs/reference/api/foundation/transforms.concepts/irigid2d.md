@@ -37,9 +37,9 @@ Implemented in this tier by: [Rotation2D](../rotations.types/rotation2d.md), [Fr
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 107
+### Line 112
 
-**Source:** [stdlib/foundation/transforms.concepts.plato, line 107](../../../../../stdlib/foundation/transforms.concepts.plato#L107).
+**Source:** [stdlib/foundation/transforms.concepts.plato, line 112](../../../../../stdlib/foundation/transforms.concepts.plato#L112).
 
 ```plato
 

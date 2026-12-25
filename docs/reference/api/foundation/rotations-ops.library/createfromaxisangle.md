@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RotationThenScaleKeepsTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+[stdlib/tests/transforms.laws.plato, line 55](../../../../../stdlib/tests/transforms.laws.plato#L55)
 
 ```plato
 // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
@@ -37,7 +37,7 @@ Law_RotationThenScaleKeepsTheRotation(): Boolean
 
 ### Law_EulerAnglesKeepTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 47](../../../../../stdlib/tests/transforms.laws.plato#L47)
+[stdlib/tests/transforms.laws.plato, line 73](../../../../../stdlib/tests/transforms.laws.plato#L73)
 
 ```plato
 Law_EulerAnglesKeepTheRotation(axis: Vector3D, turns: Number): Boolean
@@ -46,7 +46,7 @@ Law_EulerAnglesKeepTheRotation(axis: Vector3D, turns: Number): Boolean
 
 ### Law_SmallRotationKeepsItsAngleAndAxis
 
-[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
 
 ```plato
 // Angles of a few ten-thousandths of a radian survive.
@@ -62,7 +62,7 @@ Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
 
 ### Law_ScaledMotorIsTheSameMotion
 
-[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+[stdlib/tests/transforms.laws.plato, line 172](../../../../../stdlib/tests/transforms.laws.plato#L172)
 
 ```plato
 // A motor scaled by any non-zero factor is the same motion, on points and vectors.
@@ -79,7 +79,7 @@ Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.

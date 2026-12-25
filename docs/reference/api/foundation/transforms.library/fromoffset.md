@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 891
+### Line 883
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 891](../../../../../stdlib/foundation/transforms.library.plato#L891).
+**Source:** [stdlib/foundation/transforms.library.plato, line 883](../../../../../stdlib/foundation/transforms.library.plato#L883).
 
 ```plato
 
@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (v.X, v.Y);
 ```
 
-### Line 899
+### Line 891
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 899](../../../../../stdlib/foundation/transforms.library.plato#L899).
+**Source:** [stdlib/foundation/transforms.library.plato, line 891](../../../../../stdlib/foundation/transforms.library.plato#L891).
 
 ```plato
 
@@ -52,9 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (v.X, v.Y, v.Z);
 ```
 
-### Line 911
+### Line 903
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 911](../../../../../stdlib/foundation/transforms.library.plato#L911).
+**Source:** [stdlib/foundation/transforms.library.plato, line 903](../../../../../stdlib/foundation/transforms.library.plato#L903).
 
 ```plato
 

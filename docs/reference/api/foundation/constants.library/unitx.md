@@ -108,7 +108,7 @@ Law_HelicalTubeHasNoJumps(u: Number): Boolean {
 
 ### Law_SmallAngleBetweenVectorsSurvives
 
-[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+[stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)
 
 ```plato
 Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean

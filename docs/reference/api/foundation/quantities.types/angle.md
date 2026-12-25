@@ -104,7 +104,7 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 ### Law_SmallRotationKeepsItsAngleAndAxis
 
-[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
 
 ```plato
 // Angles of a few ten-thousandths of a radian survive.
@@ -120,7 +120,7 @@ Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
 
 ### Law_SmallAngleBetweenVectorsSurvives
 
-[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+[stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)
 
 ```plato
 Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean

@@ -13,13 +13,13 @@
 Multiply(left: Vector2D, scalar: Number): Vector2D
 Multiply(scalar: Number, right: Vector2D): Vector2D
 Multiply(left: Vector2D, factors: Number2): Vector2D
-Multiply(matrix: Matrix3x2, self: Vector2D): Vector2D
-Multiply(matrix: Matrix4x4, self: Vector2D): Vector2D
+Multiply(self: Vector2D, matrix: Matrix3x2): Vector2D
+Multiply(self: Vector2D, matrix: Matrix4x4): Vector2D
 Multiply(rotation: Quaternion, self: Vector2D): Vector2D
 Multiply(left: Vector3D, scalar: Number): Vector3D
 Multiply(scalar: Number, right: Vector3D): Vector3D
 Multiply(left: Vector3D, factors: Number3): Vector3D
-Multiply(matrix: Matrix4x4, self: Vector3D): Vector3D
+Multiply(self: Vector3D, matrix: Matrix4x4): Vector3D
 Multiply(rotation: Quaternion, self: Vector3D): Vector3D
 Multiply(left: Number2, right: Number2): Number2
 Multiply(left: Number2, scalar: Number): Number2
@@ -90,8 +90,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): matrix * self.
-    Multiply(matrix: Matrix3x2, self: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: self * matrix.
+    Multiply(self: Vector2D, matrix: Matrix3x2): Vector2D
         => self.Transform(matrix);
 ```
 
@@ -101,8 +101,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): matrix * self.
-    Multiply(matrix: Matrix4x4, self: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: self * matrix.
+    Multiply(self: Vector2D, matrix: Matrix4x4): Vector2D
         => self.Transform(matrix);
 ```
 
@@ -156,8 +156,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // Alias for Transform with transform-on-left (* operator): matrix * self.
-    Multiply(matrix: Matrix4x4, self: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: self * matrix.
+    Multiply(self: Vector3D, matrix: Matrix4x4): Vector3D
         => self.Transform(matrix);
 ```
 

@@ -136,7 +136,7 @@ Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): B
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.
@@ -176,9 +176,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1175
+### Line 1167
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1175](../../../../../stdlib/foundation/transforms.library.plato#L1175).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1167](../../../../../stdlib/foundation/transforms.library.plato#L1167).
 
 ```plato
 
@@ -190,9 +190,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1302
+### Line 1294
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1302](../../../../../stdlib/foundation/transforms.library.plato#L1302).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1294](../../../../../stdlib/foundation/transforms.library.plato#L1294).
 
 ```plato
 

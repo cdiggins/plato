@@ -35,9 +35,9 @@ Implemented in this tier by: [Point3D](../points.types/point3d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 49
+### Line 54
 
-**Source:** [stdlib/foundation/transforms.concepts.plato, line 49](../../../../../stdlib/foundation/transforms.concepts.plato#L49).
+**Source:** [stdlib/foundation/transforms.concepts.plato, line 54](../../../../../stdlib/foundation/transforms.concepts.plato#L54).
 
 ```plato
 

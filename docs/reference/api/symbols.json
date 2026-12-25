@@ -19623,11 +19623,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 49,
+      "line": 54,
       "page": "docs/reference/api/foundation/transforms.concepts/itransformable3d",
       "declarations": [
         {
-          "line": 49,
+          "line": 54,
           "declaration": "interface ITransformable3D"
         }
       ]
@@ -19638,11 +19638,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 57,
+      "line": 62,
       "page": "docs/reference/api/foundation/transforms.concepts/ideformable2d",
       "declarations": [
         {
-          "line": 57,
+          "line": 62,
           "declaration": "interface IDeformable2D"
         }
       ]
@@ -19653,11 +19653,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 67,
+      "line": 72,
       "page": "docs/reference/api/foundation/transforms.concepts/ideformable3d",
       "declarations": [
         {
-          "line": 67,
+          "line": 72,
           "declaration": "interface IDeformable3D"
         }
       ]
@@ -19668,11 +19668,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 75,
+      "line": 80,
       "page": "docs/reference/api/foundation/transforms.concepts/iaffine2d",
       "declarations": [
         {
-          "line": 75,
+          "line": 80,
           "declaration": "interface IAffine2D"
         }
       ]
@@ -19683,11 +19683,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 99,
+      "line": 104,
       "page": "docs/reference/api/foundation/transforms.concepts/iaffine3d",
       "declarations": [
         {
-          "line": 99,
+          "line": 104,
           "declaration": "interface IAffine3D"
         }
       ]
@@ -19698,11 +19698,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 107,
+      "line": 112,
       "page": "docs/reference/api/foundation/transforms.concepts/irigid2d",
       "declarations": [
         {
-          "line": 107,
+          "line": 112,
           "declaration": "interface IRigid2D"
         }
       ]
@@ -19713,11 +19713,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 117,
+      "line": 122,
       "page": "docs/reference/api/foundation/transforms.concepts/irigid3d",
       "declarations": [
         {
-          "line": 117,
+          "line": 122,
           "declaration": "interface IRigid3D"
         }
       ]
@@ -19728,11 +19728,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.concepts.plato",
-      "line": 127,
+      "line": 132,
       "page": "docs/reference/api/foundation/transforms.concepts/irotational3d",
       "declarations": [
         {
-          "line": 127,
+          "line": 132,
           "declaration": "interface IRotational3D"
         }
       ]
@@ -19871,75 +19871,75 @@
           "declaration": "Transform(p: Point3D, m: Motor3D): Point3D"
         },
         {
-          "line": 855,
+          "line": 851,
           "declaration": "Transform(v: Vector3D, m: Motor3D): Vector3D"
         },
         {
-          "line": 939,
+          "line": 931,
           "declaration": "Transform(p: Point2D, pose: Pose2D): Point2D"
         },
         {
-          "line": 957,
+          "line": 949,
           "declaration": "Transform(v: Vector2D, pose: Pose2D): Vector2D"
         },
         {
-          "line": 993,
+          "line": 985,
           "declaration": "Transform(p: Point3D, pose: Pose3D): Point3D"
         },
         {
-          "line": 1001,
+          "line": 993,
           "declaration": "Transform(v: Vector3D, pose: Pose3D): Vector3D"
         },
         {
-          "line": 1126,
+          "line": 1118,
           "declaration": "Transform(v: Vector2D, r: Rotation2D): Vector2D {"
         },
         {
-          "line": 1138,
+          "line": 1130,
           "declaration": "Transform(p: Point2D, r: Rotation2D): Point2D"
         },
         {
-          "line": 1146,
+          "line": 1138,
           "declaration": "Transform(d: Direction2D, r: Rotation2D): Direction2D"
         },
         {
-          "line": 1182,
+          "line": 1174,
           "declaration": "Transform(v: Vector2D, r: Rotor2D): Vector2D {"
         },
         {
-          "line": 1194,
+          "line": 1186,
           "declaration": "Transform(p: Point2D, r: Rotor2D): Point2D"
         },
         {
-          "line": 1307,
+          "line": 1299,
           "declaration": "Transform(v: Vector3D, r: Rotor3D): Vector3D"
         },
         {
-          "line": 1315,
+          "line": 1307,
           "declaration": "Transform(p: Point3D, r: Rotor3D): Point3D"
         },
         {
-          "line": 1323,
+          "line": 1315,
           "declaration": "Transform(p: Point3D, q: Quaternion): Point3D"
         },
         {
-          "line": 1331,
+          "line": 1323,
           "declaration": "Transform(d: Direction3D, q: Quaternion): Direction3D"
         },
         {
-          "line": 1372,
+          "line": 1365,
           "declaration": "Transform(p: Point2D, t: TrsTransform2D): Point2D"
         },
         {
-          "line": 1391,
+          "line": 1384,
           "declaration": "Transform(v: Vector2D, t: TrsTransform2D): Vector2D"
         },
         {
-          "line": 1424,
+          "line": 1417,
           "declaration": "Transform(p: Point3D, t: TrsTransform3D): Point3D"
         },
         {
-          "line": 1432,
+          "line": 1425,
           "declaration": "Transform(v: Vector3D, t: TrsTransform3D): Vector3D"
         }
       ]
@@ -19955,11 +19955,11 @@
       "declarations": [
         {
           "line": 33,
-          "declaration": "Multiply(a: AffineTransform2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, a: AffineTransform2D): Point2D"
         },
         {
           "line": 42,
-          "declaration": "Multiply(a: AffineTransform2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, a: AffineTransform2D): Vector2D"
         },
         {
           "line": 51,
@@ -19967,11 +19967,11 @@
         },
         {
           "line": 101,
-          "declaration": "Multiply(a: AffineTransform3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, a: AffineTransform3D): Point3D"
         },
         {
           "line": 112,
-          "declaration": "Multiply(a: AffineTransform3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, a: AffineTransform3D): Vector3D"
         },
         {
           "line": 121,
@@ -19983,7 +19983,7 @@
         },
         {
           "line": 179,
-          "declaration": "Multiply(t: Transform2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, t: Transform2D): Point2D"
         },
         {
           "line": 187,
@@ -19991,7 +19991,7 @@
         },
         {
           "line": 203,
-          "declaration": "Multiply(t: Transform3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, t: Transform3D): Point3D"
         },
         {
           "line": 211,
@@ -19999,206 +19999,198 @@
         },
         {
           "line": 237,
-          "declaration": "Multiply(t: Translation2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, t: Translation2D): Point2D"
         },
         {
           "line": 245,
-          "declaration": "Multiply(t: Translation2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, t: Translation2D): Vector2D"
         },
         {
           "line": 265,
-          "declaration": "Multiply(t: Translation3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, t: Translation3D): Point3D"
         },
         {
           "line": 273,
-          "declaration": "Multiply(t: Translation3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, t: Translation3D): Vector3D"
         },
         {
           "line": 298,
-          "declaration": "Multiply(s: Scaling2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, s: Scaling2D): Point2D"
         },
         {
           "line": 306,
-          "declaration": "Multiply(s: Scaling2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, s: Scaling2D): Vector2D"
         },
         {
           "line": 326,
-          "declaration": "Multiply(s: Scaling3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, s: Scaling3D): Point3D"
         },
         {
           "line": 334,
-          "declaration": "Multiply(s: Scaling3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, s: Scaling3D): Vector3D"
         },
         {
           "line": 354,
-          "declaration": "Multiply(s: UniformScaling2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, s: UniformScaling2D): Point2D"
         },
         {
           "line": 362,
-          "declaration": "Multiply(s: UniformScaling2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, s: UniformScaling2D): Vector2D"
         },
         {
           "line": 382,
-          "declaration": "Multiply(s: UniformScaling3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, s: UniformScaling3D): Point3D"
         },
         {
           "line": 390,
-          "declaration": "Multiply(s: UniformScaling3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, s: UniformScaling3D): Vector3D"
         },
         {
           "line": 428,
-          "declaration": "Multiply(r: Reflection2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, r: Reflection2D): Point2D"
         },
         {
           "line": 437,
-          "declaration": "Multiply(r: Reflection2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, r: Reflection2D): Vector2D"
         },
         {
           "line": 467,
-          "declaration": "Multiply(r: Reflection3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, r: Reflection3D): Point3D"
         },
         {
           "line": 476,
-          "declaration": "Multiply(r: Reflection3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, r: Reflection3D): Vector3D"
         },
         {
           "line": 497,
-          "declaration": "Multiply(r: RotationAbout2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, r: RotationAbout2D): Point2D"
         },
         {
           "line": 505,
-          "declaration": "Multiply(r: RotationAbout2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, r: RotationAbout2D): Vector2D"
         },
         {
           "line": 530,
-          "declaration": "Multiply(r: RotationAbout3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, r: RotationAbout3D): Point3D"
         },
         {
           "line": 538,
-          "declaration": "Multiply(r: RotationAbout3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, r: RotationAbout3D): Vector3D"
         },
         {
           "line": 558,
-          "declaration": "Multiply(s: ScalingAbout2D, p: Point2D): Point2D"
+          "declaration": "Multiply(p: Point2D, s: ScalingAbout2D): Point2D"
         },
         {
           "line": 567,
-          "declaration": "Multiply(s: ScalingAbout2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(v: Vector2D, s: ScalingAbout2D): Vector2D"
         },
         {
           "line": 593,
-          "declaration": "Multiply(s: ScalingAbout3D, p: Point3D): Point3D"
+          "declaration": "Multiply(p: Point3D, s: ScalingAbout3D): Point3D"
         },
         {
           "line": 602,
-          "declaration": "Multiply(s: ScalingAbout3D, v: Vector3D): Vector3D"
+          "declaration": "Multiply(v: Vector3D, s: ScalingAbout3D): Vector3D"
         },
         {
           "line": 823,
           "declaration": "Multiply(a: Motor3D, b: Motor3D): Motor3D"
         },
         {
-          "line": 851,
-          "declaration": "Multiply(m: Motor3D, p: Point3D): Point3D"
+          "line": 945,
+          "declaration": "Multiply(p: Point2D, pose: Pose2D): Point2D"
         },
         {
-          "line": 860,
-          "declaration": "Multiply(m: Motor3D, v: Vector3D): Vector3D"
-        },
-        {
-          "line": 953,
-          "declaration": "Multiply(pose: Pose2D, p: Point2D): Point2D"
+          "line": 954,
+          "declaration": "Multiply(v: Vector2D, pose: Pose2D): Vector2D"
         },
         {
           "line": 962,
-          "declaration": "Multiply(pose: Pose2D, v: Vector2D): Vector2D"
-        },
-        {
-          "line": 970,
           "declaration": "Multiply(a: Pose2D, b: Pose2D): Pose2D"
         },
         {
+          "line": 989,
+          "declaration": "Multiply(p: Point3D, pose: Pose3D): Point3D"
+        },
+        {
           "line": 997,
-          "declaration": "Multiply(pose: Pose3D, p: Point3D): Point3D"
+          "declaration": "Multiply(v: Vector3D, pose: Pose3D): Vector3D"
         },
         {
           "line": 1005,
-          "declaration": "Multiply(pose: Pose3D, v: Vector3D): Vector3D"
-        },
-        {
-          "line": 1013,
           "declaration": "Multiply(a: Pose3D, b: Pose3D): Pose3D"
         },
         {
-          "line": 1098,
+          "line": 1090,
           "declaration": "Multiply(a: Rotation2D, b: Rotation2D): Rotation2D"
         },
         {
+          "line": 1126,
+          "declaration": "Multiply(v: Vector2D, r: Rotation2D): Vector2D"
+        },
+        {
           "line": 1134,
-          "declaration": "Multiply(r: Rotation2D, v: Vector2D): Vector2D"
+          "declaration": "Multiply(p: Point2D, r: Rotation2D): Point2D"
         },
         {
           "line": 1142,
-          "declaration": "Multiply(r: Rotation2D, p: Point2D): Point2D"
+          "declaration": "Multiply(d: Direction2D, r: Rotation2D): Direction2D"
         },
         {
-          "line": 1150,
-          "declaration": "Multiply(r: Rotation2D, d: Direction2D): Direction2D"
-        },
-        {
-          "line": 1165,
+          "line": 1157,
           "declaration": "Multiply(a: Rotor2D, b: Rotor2D): Rotor2D"
         },
         {
-          "line": 1190,
+          "line": 1182,
           "declaration": "Multiply(r: Rotor2D, v: Vector2D): Vector2D"
         },
         {
-          "line": 1198,
+          "line": 1190,
           "declaration": "Multiply(r: Rotor2D, p: Point2D): Point2D"
         },
         {
-          "line": 1292,
+          "line": 1284,
           "declaration": "Multiply(a: Rotor3D, b: Rotor3D): Rotor3D"
         },
         {
-          "line": 1311,
+          "line": 1303,
           "declaration": "Multiply(r: Rotor3D, v: Vector3D): Vector3D"
         },
         {
-          "line": 1319,
+          "line": 1311,
           "declaration": "Multiply(r: Rotor3D, p: Point3D): Point3D"
         },
         {
-          "line": 1327,
+          "line": 1319,
           "declaration": "Multiply(q: Quaternion, p: Point3D): Point3D"
         },
         {
-          "line": 1335,
+          "line": 1327,
           "declaration": "Multiply(q: Quaternion, d: Direction3D): Direction3D"
         },
         {
-          "line": 1387,
-          "declaration": "Multiply(t: TrsTransform2D, p: Point2D): Point2D"
+          "line": 1380,
+          "declaration": "Multiply(p: Point2D, t: TrsTransform2D): Point2D"
         },
         {
-          "line": 1396,
-          "declaration": "Multiply(t: TrsTransform2D, v: Vector2D): Vector2D"
+          "line": 1389,
+          "declaration": "Multiply(v: Vector2D, t: TrsTransform2D): Vector2D"
         },
         {
-          "line": 1410,
+          "line": 1403,
           "declaration": "Multiply(a: TrsTransform2D, b: TrsTransform2D): AffineTransform2D"
         },
         {
-          "line": 1428,
-          "declaration": "Multiply(t: TrsTransform3D, p: Point3D): Point3D"
+          "line": 1421,
+          "declaration": "Multiply(p: Point3D, t: TrsTransform3D): Point3D"
         },
         {
-          "line": 1436,
-          "declaration": "Multiply(t: TrsTransform3D, v: Vector3D): Vector3D"
+          "line": 1429,
+          "declaration": "Multiply(v: Vector3D, t: TrsTransform3D): Vector3D"
         },
         {
-          "line": 1450,
+          "line": 1443,
           "declaration": "Multiply(a: TrsTransform3D, b: TrsTransform3D): AffineTransform3D"
         }
       ]
@@ -20233,27 +20225,27 @@
           "declaration": "Compose(first: Motor3D, second: Motor3D): Motor3D"
         },
         {
-          "line": 966,
+          "line": 958,
           "declaration": "Compose(first: Pose2D, second: Pose2D): Pose2D"
         },
         {
-          "line": 1009,
+          "line": 1001,
           "declaration": "Compose(first: Pose3D, second: Pose3D): Pose3D"
         },
         {
-          "line": 1088,
+          "line": 1080,
           "declaration": "Compose(first: IRigid2D, second: IRigid2D): Pose2D"
         },
         {
-          "line": 1093,
+          "line": 1085,
           "declaration": "Compose(first: IRigid3D, second: IRigid3D): Pose3D"
         },
         {
-          "line": 1405,
+          "line": 1398,
           "declaration": "Compose(first: TrsTransform2D, second: TrsTransform2D): AffineTransform2D"
         },
         {
-          "line": 1445,
+          "line": 1438,
           "declaration": "Compose(first: TrsTransform3D, second: TrsTransform3D): AffineTransform3D"
         }
       ]
@@ -20328,23 +20320,23 @@
           "declaration": "Inverse(m: Motor3D): Motor3D"
         },
         {
-          "line": 974,
+          "line": 966,
           "declaration": "Inverse(pose: Pose2D): Pose2D {"
         },
         {
-          "line": 1017,
+          "line": 1009,
           "declaration": "Inverse(pose: Pose3D): Pose3D {"
         },
         {
-          "line": 1116,
+          "line": 1108,
           "declaration": "Inverse(a: Rotation2D): Rotation2D"
         },
         {
-          "line": 1170,
+          "line": 1162,
           "declaration": "Inverse(r: Rotor2D): Rotor2D"
         },
         {
-          "line": 1297,
+          "line": 1289,
           "declaration": "Inverse(r: Rotor3D): Rotor3D"
         }
       ]
@@ -20418,7 +20410,7 @@
           "declaration": "AffineTransform2D(f: Frame2D): AffineTransform2D"
         },
         {
-          "line": 1079,
+          "line": 1071,
           "declaration": "AffineTransform2D(x: IRigid2D): AffineTransform2D"
         }
       ]
@@ -20441,31 +20433,31 @@
           "declaration": "Matrix4x4(f: Frame3D): Matrix4x4 {"
         },
         {
-          "line": 864,
+          "line": 856,
           "declaration": "Matrix4x4(m: Motor3D): Matrix4x4"
         },
         {
-          "line": 1027,
+          "line": 1019,
           "declaration": "Matrix4x4(pose: Pose3D): Matrix4x4"
         },
         {
-          "line": 1351,
+          "line": 1343,
           "declaration": "Matrix4x4(q: Quaternion): Matrix4x4"
         },
         {
-          "line": 1360,
+          "line": 1353,
           "declaration": "Matrix4x4(aa: AxisAngle): Matrix4x4"
         },
         {
-          "line": 1364,
+          "line": 1357,
           "declaration": "Matrix4x4(e: EulerAngles): Matrix4x4"
         },
         {
-          "line": 1368,
+          "line": 1361,
           "declaration": "Matrix4x4(r: Rotor3D): Matrix4x4"
         },
         {
-          "line": 1440,
+          "line": 1433,
           "declaration": "Matrix4x4(t: TrsTransform3D): Matrix4x4"
         }
       ]
@@ -20528,7 +20520,7 @@
           "declaration": "AffineTransform3D(b: Basis3D): AffineTransform3D"
         },
         {
-          "line": 1084,
+          "line": 1076,
           "declaration": "AffineTransform3D(x: IRigid3D): AffineTransform3D"
         }
       ]
@@ -20711,19 +20703,19 @@
           "declaration": "Matrix3x2(f: Frame2D): Matrix3x2"
         },
         {
-          "line": 984,
+          "line": 976,
           "declaration": "Matrix3x2(pose: Pose2D): Matrix3x2"
         },
         {
-          "line": 1339,
+          "line": 1331,
           "declaration": "Matrix3x2(r: Rotation2D): Matrix3x2"
         },
         {
-          "line": 1347,
+          "line": 1339,
           "declaration": "Matrix3x2(r: Rotor2D): Matrix3x2"
         },
         {
-          "line": 1400,
+          "line": 1393,
           "declaration": "Matrix3x2(t: TrsTransform2D): Matrix3x2"
         }
       ]
@@ -20757,19 +20749,19 @@
           "declaration": "Pose2D(f: Frame2D): Pose2D"
         },
         {
-          "line": 988,
+          "line": 980,
           "declaration": "Pose2D(m: Matrix3x2): Pose2D"
         },
         {
-          "line": 1036,
+          "line": 1028,
           "declaration": "Pose2D(t: Translation2D): Pose2D"
         },
         {
-          "line": 1052,
+          "line": 1044,
           "declaration": "Pose2D(r: Rotation2D): Pose2D"
         },
         {
-          "line": 1065,
+          "line": 1057,
           "declaration": "Pose2D(r: RotationAbout2D): Pose2D {"
         }
       ]
@@ -20807,23 +20799,23 @@
           "declaration": "Pose3D(m: Motor3D): Pose3D {"
         },
         {
-          "line": 1031,
+          "line": 1023,
           "declaration": "Pose3D(m: Matrix4x4): Pose3D"
         },
         {
-          "line": 1048,
+          "line": 1040,
           "declaration": "Pose3D(t: Translation3D): Pose3D"
         },
         {
-          "line": 1056,
+          "line": 1048,
           "declaration": "Pose3D(q: Quaternion): Pose3D"
         },
         {
-          "line": 1060,
+          "line": 1052,
           "declaration": "Pose3D(r: IRotational3D): Pose3D"
         },
         {
-          "line": 1072,
+          "line": 1064,
           "declaration": "Pose3D(r: RotationAbout3D): Pose3D {"
         }
       ]
@@ -20895,11 +20887,11 @@
           "declaration": "Normalize(m: Motor3D): Motor3D {"
         },
         {
-          "line": 1175,
+          "line": 1167,
           "declaration": "Normalize(r: Rotor2D): Rotor2D {"
         },
         {
-          "line": 1302,
+          "line": 1294,
           "declaration": "Normalize(r: Rotor3D): Rotor3D"
         }
       ]
@@ -20910,19 +20902,19 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 868,
+      "line": 860,
       "page": "docs/reference/api/foundation/transforms.library/offset",
       "declarations": [
         {
-          "line": 868,
+          "line": 860,
           "declaration": "Offset(p: Point2D): Vector2D"
         },
         {
-          "line": 895,
+          "line": 887,
           "declaration": "Offset(p: Point3D): Vector3D"
         },
         {
-          "line": 903,
+          "line": 895,
           "declaration": "Offset(p: PointN): VectorN"
         }
       ]
@@ -20933,19 +20925,19 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 891,
+      "line": 883,
       "page": "docs/reference/api/foundation/transforms.library/fromoffset",
       "declarations": [
         {
-          "line": 891,
+          "line": 883,
           "declaration": "FromOffset(_: Point2D, v: Vector2D): Point2D"
         },
         {
-          "line": 899,
+          "line": 891,
           "declaration": "FromOffset(_: Point3D, v: Vector3D): Point3D"
         },
         {
-          "line": 911,
+          "line": 903,
           "declaration": "FromOffset(_: PointN, v: VectorN): PointN"
         }
       ]
@@ -20956,15 +20948,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 915,
+      "line": 907,
       "page": "docs/reference/api/foundation/transforms.library/positionvector",
       "declarations": [
         {
-          "line": 915,
+          "line": 907,
           "declaration": "PositionVector(p: Point2D): Vector2D"
         },
         {
-          "line": 927,
+          "line": 919,
           "declaration": "PositionVector(p: Point3D): Vector3D"
         }
       ]
@@ -20975,15 +20967,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 931,
+      "line": 923,
       "page": "docs/reference/api/foundation/transforms.library/topoint",
       "declarations": [
         {
-          "line": 931,
+          "line": 923,
           "declaration": "ToPoint(v: Vector2D): Point2D"
         },
         {
-          "line": 935,
+          "line": 927,
           "declaration": "ToPoint(v: Vector3D): Point3D"
         }
       ]
@@ -20994,19 +20986,19 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 980,
+      "line": 972,
       "page": "docs/reference/api/foundation/transforms.library/lerp",
       "declarations": [
         {
-          "line": 980,
+          "line": 972,
           "declaration": "Lerp(a: Pose2D, b: Pose2D, t: Number): Pose2D"
         },
         {
-          "line": 1023,
+          "line": 1015,
           "declaration": "Lerp(a: Pose3D, b: Pose3D, t: Number): Pose3D"
         },
         {
-          "line": 1120,
+          "line": 1112,
           "declaration": "Lerp(a: Rotation2D, b: Rotation2D, t: Number): Rotation2D"
         }
       ]
@@ -21017,11 +21009,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1154,
+      "line": 1146,
       "page": "docs/reference/api/foundation/transforms.library/rotor2d",
       "declarations": [
         {
-          "line": 1154,
+          "line": 1146,
           "declaration": "Rotor2D(r: Rotation2D): Rotor2D {"
         }
       ]
@@ -21032,11 +21024,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1161,
+      "line": 1153,
       "page": "docs/reference/api/foundation/transforms.library/rotation2d",
       "declarations": [
         {
-          "line": 1161,
+          "line": 1153,
           "declaration": "Rotation2D(r: Rotor2D): Rotation2D"
         }
       ]
@@ -21047,11 +21039,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1202,
+      "line": 1194,
       "page": "docs/reference/api/foundation/transforms.library/createrotationx",
       "declarations": [
         {
-          "line": 1202,
+          "line": 1194,
           "declaration": "CreateRotationX(_: Quaternion, angle: Angle): Quaternion"
         }
       ]
@@ -21062,11 +21054,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1211,
+      "line": 1203,
       "page": "docs/reference/api/foundation/transforms.library/createrotationy",
       "declarations": [
         {
-          "line": 1211,
+          "line": 1203,
           "declaration": "CreateRotationY(_: Quaternion, angle: Angle): Quaternion"
         }
       ]
@@ -21077,11 +21069,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1215,
+      "line": 1207,
       "page": "docs/reference/api/foundation/transforms.library/createrotationz",
       "declarations": [
         {
-          "line": 1215,
+          "line": 1207,
           "declaration": "CreateRotationZ(_: Quaternion, angle: Angle): Quaternion"
         }
       ]
@@ -21092,24 +21084,20 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1219,
+      "line": 1211,
       "page": "docs/reference/api/foundation/transforms.library/quaternion",
       "declarations": [
         {
-          "line": 1219,
+          "line": 1211,
           "declaration": "Quaternion(aa: AxisAngle): Quaternion"
         },
         {
-          "line": 1249,
+          "line": 1241,
           "declaration": "Quaternion(e: EulerAngles): Quaternion =>"
         },
         {
-          "line": 1278,
+          "line": 1270,
           "declaration": "Quaternion(r: Rotor3D): Quaternion"
-        },
-        {
-          "line": 1355,
-          "declaration": "Quaternion(m: Matrix4x4): Quaternion"
         }
       ]
     },
@@ -21119,11 +21107,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1224,
+      "line": 1216,
       "page": "docs/reference/api/foundation/transforms.library/axisangle",
       "declarations": [
         {
-          "line": 1224,
+          "line": 1216,
           "declaration": "AxisAngle(q: Quaternion): AxisAngle {"
         }
       ]
@@ -21134,11 +21122,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1235,
+      "line": 1227,
       "page": "docs/reference/api/foundation/transforms.library/chainrotations",
       "declarations": [
         {
-          "line": 1235,
+          "line": 1227,
           "declaration": "ChainRotations(order: RotationOrder, aboutX: Quaternion, aboutY: Quaternion, aboutZ: Quaternion): Quaternion =>"
         }
       ]
@@ -21149,11 +21137,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1257,
+      "line": 1249,
       "page": "docs/reference/api/foundation/transforms.library/eulerangles",
       "declarations": [
         {
-          "line": 1257,
+          "line": 1249,
           "declaration": "EulerAngles(q: Quaternion): EulerAngles {"
         }
       ]
@@ -21164,16 +21152,31 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1284,
+      "line": 1276,
       "page": "docs/reference/api/foundation/transforms.library/rotor3d",
       "declarations": [
         {
-          "line": 1284,
+          "line": 1276,
           "declaration": "Rotor3D(q: Quaternion): Rotor3D"
         },
         {
-          "line": 1288,
+          "line": 1280,
           "declaration": "Rotor3D(aa: AxisAngle): Rotor3D"
+        }
+      ]
+    },
+    {
+      "name": "ToQuaternion",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/transforms.library.plato",
+      "line": 1347,
+      "page": "docs/reference/api/foundation/transforms.library/toquaternion",
+      "declarations": [
+        {
+          "line": 1347,
+          "declaration": "ToQuaternion(m: Matrix4x4): Quaternion"
         }
       ]
     },
@@ -21183,11 +21186,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1415,
+      "line": 1408,
       "page": "docs/reference/api/foundation/transforms.library/trstransform2d",
       "declarations": [
         {
-          "line": 1415,
+          "line": 1408,
           "declaration": "TrsTransform2D(pose: Pose2D): TrsTransform2D"
         }
       ]
@@ -21198,15 +21201,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1419,
+      "line": 1412,
       "page": "docs/reference/api/foundation/transforms.library/pose",
       "declarations": [
         {
-          "line": 1419,
+          "line": 1412,
           "declaration": "Pose(t: TrsTransform2D): Pose2D"
         },
         {
-          "line": 1466,
+          "line": 1459,
           "declaration": "Pose(t: TrsTransform3D): Pose3D"
         }
       ]
@@ -21217,15 +21220,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/transforms.library.plato",
-      "line": 1454,
+      "line": 1447,
       "page": "docs/reference/api/foundation/transforms.library/trstransform3d",
       "declarations": [
         {
-          "line": 1454,
+          "line": 1447,
           "declaration": "TrsTransform3D(m: Matrix4x4): TrsTransform3D {"
         },
         {
-          "line": 1462,
+          "line": 1455,
           "declaration": "TrsTransform3D(pose: Pose3D): TrsTransform3D"
         }
       ]
@@ -21809,11 +21812,11 @@
         },
         {
           "line": 87,
-          "declaration": "Multiply(matrix: Matrix3x2, self: Vector2D): Vector2D"
+          "declaration": "Multiply(self: Vector2D, matrix: Matrix3x2): Vector2D"
         },
         {
           "line": 97,
-          "declaration": "Multiply(matrix: Matrix4x4, self: Vector2D): Vector2D"
+          "declaration": "Multiply(self: Vector2D, matrix: Matrix4x4): Vector2D"
         },
         {
           "line": 117,
@@ -21833,7 +21836,7 @@
         },
         {
           "line": 208,
-          "declaration": "Multiply(matrix: Matrix4x4, self: Vector3D): Vector3D"
+          "declaration": "Multiply(self: Vector3D, matrix: Matrix4x4): Vector3D"
         },
         {
           "line": 233,

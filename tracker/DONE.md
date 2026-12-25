@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-24 — [stdlib-638](issues/stdlib-638.md) — Composing a pose, affine map or homography with * is not associative with applying it to a point — done: p * t replaces t * p
 - 2026-12-24 — [stdlib-575](issues/stdlib-575.md) — stdlib Angle.Wrap (and Normalize) can return the period itself: add a guarded Wrap(t: Number, period: Number) and route the Angle form through it — done: WrapInto(t, period), used by Angle.Wrap and Normalize
 - 2026-12-21 — [plato-635](issues/plato-635.md) — Generate the remaining STEP entity and tessellation stages from Plato — done (48667036)
 - 2026-12-21 — [plato-634](issues/plato-634.md) — Generate native batch kernels and ordered scans from Plato functions — done (9eb5de3b)

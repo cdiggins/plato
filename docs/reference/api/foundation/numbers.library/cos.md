@@ -94,7 +94,7 @@ Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
 
 ### Law_SmallAngleBetweenVectorsSurvives
 
-[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+[stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)
 
 ```plato
 Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
@@ -108,7 +108,7 @@ Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
 
 ### Law_AngleBetweenIsTheTurnBetween
 
-[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+[stdlib/tests/transforms.laws.plato, line 163](../../../../../stdlib/tests/transforms.laws.plato#L163)
 
 ```plato
 Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean

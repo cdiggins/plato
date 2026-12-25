@@ -223,9 +223,25 @@ Law_HelicalTubeHasNoJumps(u: Number): Boolean {
 }
 ```
 
+### Law_ApplyingPlaneTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 44](../../../../../stdlib/tests/transforms.laws.plato#L44)
+
+```plato
+Law_ApplyingPlaneTransformsIsAssociative(p: Point2D, s: Point2D, t: Point2D, turns: Number): Boolean
+{
+    var a = Pose2D(s, Rotation2D(turns.Turns));
+    var b = Pose2D(t, Rotation2D((turns * 0.7).Turns));
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (a.AffineTransform2D * b.AffineTransform2D)).Near(p * a.AffineTransform2D * b.AffineTransform2D)
+        && (p * (a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D))
+            .Near(p * a.AffineTransform2D.Transform2D * b.AffineTransform2D.Transform2D);
+}
+```
+
 ### Law_EulerAnglesKeepTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 47](../../../../../stdlib/tests/transforms.laws.plato#L47)
+[stdlib/tests/transforms.laws.plato, line 73](../../../../../stdlib/tests/transforms.laws.plato#L73)
 
 ```plato
 Law_EulerAnglesKeepTheRotation(axis: Vector3D, turns: Number): Boolean
@@ -234,7 +250,7 @@ Law_EulerAnglesKeepTheRotation(axis: Vector3D, turns: Number): Boolean
 
 ### Law_AngleBetweenIsTheTurnBetween
 
-[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+[stdlib/tests/transforms.laws.plato, line 163](../../../../../stdlib/tests/transforms.laws.plato#L163)
 
 ```plato
 Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
@@ -248,7 +264,7 @@ Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
 
 ### Law_ScaledMotorIsTheSameMotion
 
-[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+[stdlib/tests/transforms.laws.plato, line 172](../../../../../stdlib/tests/transforms.laws.plato#L172)
 
 ```plato
 // A motor scaled by any non-zero factor is the same motion, on points and vectors.
@@ -265,7 +281,7 @@ Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.

@@ -44,7 +44,7 @@ Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns:
 
 ### Law_RotationThenScaleKeepsTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+[stdlib/tests/transforms.laws.plato, line 55](../../../../../stdlib/tests/transforms.laws.plato#L55)
 
 ```plato
 // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
@@ -126,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => second * first;
 ```
 
-### Line 966
+### Line 958
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 966](../../../../../stdlib/foundation/transforms.library.plato#L966).
+**Source:** [stdlib/foundation/transforms.library.plato, line 958](../../../../../stdlib/foundation/transforms.library.plato#L958).
 
 ```plato
 
@@ -137,9 +137,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (first.Position.Transform(second), first.Rotation * second.Rotation);
 ```
 
-### Line 1009
+### Line 1001
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1009](../../../../../stdlib/foundation/transforms.library.plato#L1009).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1001](../../../../../stdlib/foundation/transforms.library.plato#L1001).
 
 ```plato
 
@@ -148,9 +148,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (first.Position.Transform(second), first.Orientation.Concatenate(second.Orientation));
 ```
 
-### Line 1088
+### Line 1080
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1088](../../../../../stdlib/foundation/transforms.library.plato#L1088).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1080](../../../../../stdlib/foundation/transforms.library.plato#L1080).
 
 ```plato
 
@@ -160,9 +160,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => first.Pose2D.Compose(second.Pose2D);
 ```
 
-### Line 1093
+### Line 1085
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1093](../../../../../stdlib/foundation/transforms.library.plato#L1093).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1085](../../../../../stdlib/foundation/transforms.library.plato#L1085).
 
 ```plato
 
@@ -172,9 +172,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => first.Pose3D.Compose(second.Pose3D);
 ```
 
-### Line 1405
+### Line 1398
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1405](../../../../../stdlib/foundation/transforms.library.plato#L1405).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1398](../../../../../stdlib/foundation/transforms.library.plato#L1398).
 
 ```plato
 
@@ -184,9 +184,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => AffineTransform2D(first).Compose(AffineTransform2D(second));
 ```
 
-### Line 1445
+### Line 1438
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1445](../../../../../stdlib/foundation/transforms.library.plato#L1445).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1438](../../../../../stdlib/foundation/transforms.library.plato#L1438).
 
 ```plato
 

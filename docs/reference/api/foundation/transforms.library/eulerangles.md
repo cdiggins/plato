@@ -25,7 +25,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_EulerAnglesAtThePoleHaveNoRoll
 
-[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
 
 ```plato
 // At a pole the yaw is the whole turn about the vertical and roll is 0.
@@ -48,9 +48,9 @@ Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1257
+### Line 1249
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1257](../../../../../stdlib/foundation/transforms.library.plato#L1257).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1249](../../../../../stdlib/foundation/transforms.library.plato#L1249).
 
 ```plato
 

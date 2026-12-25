@@ -85,8 +85,8 @@ library Vectors
         => (self.X * matrix.Row1.X + self.Y * matrix.Row2.X + matrix.Row3.X,
             self.X * matrix.Row1.Y + self.Y * matrix.Row2.Y + matrix.Row3.Y);
 
-    // Alias for Transform with transform-on-left (* operator): matrix * self.
-    Multiply(matrix: Matrix3x2, self: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: self * matrix.
+    Multiply(self: Vector2D, matrix: Matrix3x2): Vector2D
         => self.Transform(matrix);
 
     // Apply the 2D part of a homogeneous map, including the translation row
@@ -95,8 +95,8 @@ library Vectors
         => (self.X * matrix.Row1.X + self.Y * matrix.Row2.X + matrix.Row4.X,
             self.X * matrix.Row1.Y + self.Y * matrix.Row2.Y + matrix.Row4.Y);
 
-    // Alias for Transform with transform-on-left (* operator): matrix * self.
-    Multiply(matrix: Matrix4x4, self: Vector2D): Vector2D
+    // Alias for Transform, enabling the * operator: self * matrix.
+    Multiply(self: Vector2D, matrix: Matrix4x4): Vector2D
         => self.Transform(matrix);
 
     // Rotate the vector by a quaternion, treating it as the z = 0 vector and
@@ -206,8 +206,8 @@ library Vectors
             self.X * matrix.Row1.Y + self.Y * matrix.Row2.Y + self.Z * matrix.Row3.Y + matrix.Row4.Y,
             self.X * matrix.Row1.Z + self.Y * matrix.Row2.Z + self.Z * matrix.Row3.Z + matrix.Row4.Z);
 
-    // Alias for Transform with transform-on-left (* operator): matrix * self.
-    Multiply(matrix: Matrix4x4, self: Vector3D): Vector3D
+    // Alias for Transform, enabling the * operator: self * matrix.
+    Multiply(self: Vector3D, matrix: Matrix4x4): Vector3D
         => self.Transform(matrix);
 
     // Rotate the vector by a quaternion: the doubled-component expansion of the

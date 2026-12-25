@@ -39,7 +39,7 @@ Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns:
 
 ### Law_RotationThenScaleKeepsTheRotation
 
-[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+[stdlib/tests/transforms.laws.plato, line 55](../../../../../stdlib/tests/transforms.laws.plato#L55)
 
 ```plato
 // The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
@@ -55,7 +55,7 @@ Law_RotationThenScaleKeepsTheRotation(): Boolean
 
 ### Law_DecomposedTrsKeepsTheImage
 
-[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+[stdlib/tests/transforms.laws.plato, line 104](../../../../../stdlib/tests/transforms.laws.plato#L104)
 
 ```plato
 // What Decompose accepts, it rebuilds: the image of a point is kept.
@@ -69,7 +69,7 @@ Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_FarAndSmallMatricesInvert
 
-[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+[stdlib/tests/transforms.laws.plato, line 131](../../../../../stdlib/tests/transforms.laws.plato#L131)
 
 ```plato
 // A far translation or a small uniform scale does not make a matrix singular.
@@ -84,7 +84,7 @@ Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
 
 ### Law_AffineInverseUndoes
 
-[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+[stdlib/tests/transforms.laws.plato, line 139](../../../../../stdlib/tests/transforms.laws.plato#L139)
 
 ```plato
 Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
@@ -96,7 +96,7 @@ Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, 
 
 ### Law_ScaledMotorIsTheSameMotion
 
-[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+[stdlib/tests/transforms.laws.plato, line 172](../../../../../stdlib/tests/transforms.laws.plato#L172)
 
 ```plato
 // A motor scaled by any non-zero factor is the same motion, on points and vectors.

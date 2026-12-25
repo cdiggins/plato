@@ -123,7 +123,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [repo-531](issues/repo-531.md) | Test fixture discovery mistakes isolated output for source tree | bug | p2 | S | low | repo | idea |  |
 | [repo-532](issues/repo-532.md) | Studio frozen runtime tripwire differs from recorded baseline | problem | p2 | S | med | repo | idea |  |
 | [stdlib-526](issues/stdlib-526.md) | Audit source-documented standard-library algorithm limitations | debt | p2 | L | med | stdlib | idea |  |
-| [stdlib-638](issues/stdlib-638.md) | Composing a pose, affine map or homography with * is not associative with applying it to a point | problem | p2 | M | med | stdlib | idea |  |
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
 | [plato-024](issues/plato-024.md) | Plato.RustWriter — generate working Rust | feature | p3 | L | med | plato | idea |  |

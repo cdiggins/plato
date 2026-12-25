@@ -37,9 +37,9 @@ No type in this tier lists it in `implements`.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 57
+### Line 62
 
-**Source:** [stdlib/foundation/transforms.concepts.plato, line 57](../../../../../stdlib/foundation/transforms.concepts.plato#L57).
+**Source:** [stdlib/foundation/transforms.concepts.plato, line 62](../../../../../stdlib/foundation/transforms.concepts.plato#L62).
 
 ```plato
 

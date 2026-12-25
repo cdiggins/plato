@@ -24,9 +24,31 @@ Pose3D(r: RotationAbout3D): Pose3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ApplyingSpaceTransformsIsAssociative
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// p * a * b applies a and then b, however it is bracketed.
+Law_ApplyingSpaceTransformsIsAssociative(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var poseA = Pose3D(a.Translation.ToPoint, a.Rotation);
+    var poseB = Pose3D(b.Translation.ToPoint, b.Rotation);
+    var v = p.PositionVector;
+    return (p * (a * b)).Near(p * a * b)
+        && (p * (poseA * poseB)).Near(p * poseA * poseB)
+        && (p * (a.AffineTransform3D * b.AffineTransform3D)).Near(p * a.AffineTransform3D * b.AffineTransform3D)
+        && (p * (a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D))
+            .Near(p * a.AffineTransform3D.Transform3D * b.AffineTransform3D.Transform3D)
+        && (v * (a.Matrix4x4 * b.Matrix4x4)).ToPoint.Near((v * a.Matrix4x4 * b.Matrix4x4).ToPoint);
+}
+```
+
 ### Law_ScaledMotorIsTheSameMotion
 
-[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+[stdlib/tests/transforms.laws.plato, line 172](../../../../../stdlib/tests/transforms.laws.plato#L172)
 
 ```plato
 // A motor scaled by any non-zero factor is the same motion, on points and vectors.
@@ -43,7 +65,7 @@ Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: N
 
 ### Law_NormalizedMotorIsOrthogonal
 
-[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+[stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)
 
 ```plato
 // Normalize also removes the part of Dual along Real.
@@ -94,9 +116,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1031
+### Line 1023
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1031](../../../../../stdlib/foundation/transforms.library.plato#L1031).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1023](../../../../../stdlib/foundation/transforms.library.plato#L1023).
 
 ```plato
 
@@ -106,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (m.Translation.ToPoint, m.Rotation);
 ```
 
-### Line 1048
+### Line 1040
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1048](../../../../../stdlib/foundation/transforms.library.plato#L1048).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1040](../../../../../stdlib/foundation/transforms.library.plato#L1040).
 
 ```plato
 
@@ -117,9 +139,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (t.Vector.ToPoint, Quaternion.Identity);
 ```
 
-### Line 1056
+### Line 1048
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1056](../../../../../stdlib/foundation/transforms.library.plato#L1056).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1048](../../../../../stdlib/foundation/transforms.library.plato#L1048).
 
 ```plato
 
@@ -128,9 +150,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Point3D.Origin, q);
 ```
 
-### Line 1060
+### Line 1052
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1060](../../../../../stdlib/foundation/transforms.library.plato#L1060).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1052](../../../../../stdlib/foundation/transforms.library.plato#L1052).
 
 ```plato
 
@@ -140,9 +162,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Quaternion.Pose3D;
 ```
 
-### Line 1072
+### Line 1064
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1072](../../../../../stdlib/foundation/transforms.library.plato#L1072).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1064](../../../../../stdlib/foundation/transforms.library.plato#L1064).
 
 ```plato
 

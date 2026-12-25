@@ -132,6 +132,17 @@ basis vector. Composition reads left to right: in `v (M1 * M2)`, `M1` applies
 first. Textbook column-vector `M v` is **not** the convention here; determinant
 and "column images" discussions must be read against this row-major layout.
 
+**A transform is applied on the right: `p * t`.** This holds for matrices, poses,
+affine maps, homographies and every other transform, so `p * (a * b)` equals
+`(p * a) * b`: `a` applies first. There is no `t * p`; it would make
+`(a * b) * p` differ from `a * (b * p)`. `p.Transform(t)` is the same function.
+
+**Quaternions and rotors run the other way**, as they do in `System.Numerics`:
+`q1 * q2` applies `q2` first, and they stand on the left, `q * p`. So `q1 * q2` and
+`q1.Pose3D * q2.Pose3D` are different rotations. Code that mixes the two kinds calls
+`Compose(first, second)`, which reads the same on every type. A motor composes like
+a quaternion and is applied with `p.Transform(m)`.
+
 This is the **same layout and multiplication model as `System.Numerics.Matrix4x4`**
 (and the other System.Numerics matrix types): C# interop and mental models should
 treat Plato `Matrix4x4` as Numerics-compatible, not as a column-major/OpenGL

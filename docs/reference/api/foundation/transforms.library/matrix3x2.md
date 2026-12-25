@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FlattenedMatrixHasNoInverse
 
-[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+[stdlib/tests/transforms.laws.plato, line 121](../../../../../stdlib/tests/transforms.laws.plato#L121)
 
 ```plato
 // A plane has no inverse: the third row is a combination of the other two, so
@@ -80,9 +80,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Number2(f.Origin.X, f.Origin.Y));
 ```
 
-### Line 984
+### Line 976
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 984](../../../../../stdlib/foundation/transforms.library.plato#L984).
+**Source:** [stdlib/foundation/transforms.library.plato, line 976](../../../../../stdlib/foundation/transforms.library.plato#L976).
 
 ```plato
 
@@ -91,9 +91,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => pose.Rotation.Matrix3x2 * Matrix3x2.CreateTranslation(pose.Position.PositionVector);
 ```
 
-### Line 1339
+### Line 1331
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1339](../../../../../stdlib/foundation/transforms.library.plato#L1339).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1331](../../../../../stdlib/foundation/transforms.library.plato#L1331).
 
 ```plato
 
@@ -106,9 +106,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Matrix3x2.CreateRotation(r.Angle);
 ```
 
-### Line 1347
+### Line 1339
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1347](../../../../../stdlib/foundation/transforms.library.plato#L1347).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1339](../../../../../stdlib/foundation/transforms.library.plato#L1339).
 
 ```plato
 
@@ -117,9 +117,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Rotation2D.Matrix3x2;
 ```
 
-### Line 1400
+### Line 1393
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1400](../../../../../stdlib/foundation/transforms.library.plato#L1400).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1393](../../../../../stdlib/foundation/transforms.library.plato#L1393).
 
 ```plato
 

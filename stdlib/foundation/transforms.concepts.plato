@@ -26,9 +26,14 @@
 // Conventions used throughout:
 // - Matrices are row-vector style (v * M), matching System.Numerics: the product
 //   a.Multiply(b) applies a first, then b.
+// - p * t applies a matrix, pose, affine map or any other transform t to p, so
+//   p * a * b applies a and then b, however it is bracketed. There is no t * p.
 // - Quaternion Multiply is the Hamilton product (a.Multiply(b) applies b first);
 //   Concatenate(a, b) applies a first, then b. Rotors and motors follow the
-//   quaternion convention through their isomorphisms.
+//   quaternion convention through their isomorphisms. Quaternions and rotors
+//   therefore stand on the left of what they rotate: q * p. A motor is applied
+//   with p.Transform(m) only, because a pose converts to a motor and m * p would
+//   let pose * p compile.
 // - Compose(first, second) means "apply first, then second" on EVERY type, so
 //   users never need to remember which product order a representation uses.
 // - A function named after a type is an implicit conversion and must be
