@@ -274,10 +274,14 @@ library SurfacesShapesLaws
     }
 
     Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Number): Boolean {
-        var p = s.Eval((u.SurfaceParameter, 0.0));
-        return !p.SurfaceFinite
-            || (SurfaceEqNear(p.X, 0.0, p.Z) && SurfaceEqNear(p.Y, 0.0, p.Z));
+        var south = s.Eval((u.SurfaceParameter, 0.0));
+        var north = s.Eval((u.SurfaceParameter, 1.0));
+        return south.IsOnTheAxisOrDegenerate && north.IsOnTheAxisOrDegenerate;
     }
+
+    IsOnTheAxisOrDegenerate(p: Point3D): Boolean
+        => !p.SurfaceFinite
+        || (SurfaceEqNear(p.X, 0.0, p.Z) && SurfaceEqNear(p.Y, 0.0, p.Z));
 
     //==
     // Rise laws.

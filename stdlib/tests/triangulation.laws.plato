@@ -38,7 +38,8 @@ library TriangulationLaws
     // The mesh triangulation is over the polygon's own vertices: the positions come back
     // unchanged and in order, which is what makes the face indices meaningful to the caller.
     Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
-        => p.Triangulate.Positions.Count == p.Points.Count;
+        => p.Triangulate.Positions.Count == p.Points.Count
+        && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
 
     // A face never repeats a vertex: the three corners of a clipped ear are three distinct
     // slots of the ring. (Two of them may still coincide in POSITION, where a bridge duplicated
@@ -55,7 +56,8 @@ library TriangulationLaws
         => r.Triangulate.Faces.All(f => r.PointPool.FaceIsInRange(f));
 
     Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
-        => r.Triangulate.Positions.Count == r.PointPool.Count;
+        => r.Triangulate.Positions.Count == r.PointPool.Count
+        && r.PointPool.Count.Range.All(i => r.Triangulate.Positions[i] == r.PointPool[i]);
 
     Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
         => r.Triangulate.Faces.All(f => f.HasDistinctCorners);
