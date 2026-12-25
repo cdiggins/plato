@@ -61,6 +61,24 @@ library ScientificData
     TimeAt(self: TimeSeries, index: Integer): Instant
         => self.Start + self.SamplePeriod * index.ToNumber;
 
+    // An Instant holds seconds since an epoch as one Number, so in 32 bits the
+    // times of a wall-clock epoch are minutes apart and `TimeAt` collapses
+    // neighbouring samples; take offsets from Start instead. A wall-clock epoch
+    // needs a 64-bit Number.
+    OffsetAt(self: TimeSeries, index: Integer): Duration
+        => self.SamplePeriod * index.ToNumber;
+
+    OffsetAt(self: Vector3DTimeSeries, index: Integer): Duration
+        => self.SamplePeriod * index.ToNumber;
+
+    // The span of a uniform series, from its period alone. Precondition: the
+    // series is not empty.
+    TimeSpan(self: TimeSeries): Duration
+        => self.OffsetAt(self.LastSampleIndex);
+
+    TimeSpan(self: Vector3DTimeSeries): Duration
+        => self.OffsetAt(self.LastSampleIndex);
+
     // One time per stored value; Times and Values are parallel.
     SampleCount(self: IrregularTimeSeries): Integer
         => self.Values.Count;

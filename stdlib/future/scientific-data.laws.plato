@@ -1,0 +1,15 @@
+// Laws for scientific-data.library.plato. They live here because the law suite does not
+// load `future`; run them with stdlib/future on the command line.
+
+library ScientificDataLaws
+{
+    // The span of a uniform series does not depend on how late it starts.
+    Law_UniformSpanDoesNotDependOnTheStart(n: Integer): Boolean
+    {
+        var count = 2 + (n % 60).Abs;
+        var unit = UnitOfMeasure("one", "1", Dimension(0, 0, 0, 0, 0, 0, 0), 1.0, 0.0);
+        var series = TimeSeries(Instant(1750000000.0), Duration(1.0), count.MapRange(i => 0.0), unit);
+        var vectors = Vector3DTimeSeries(Instant(1750000000.0), Duration(1.0), count.MapRange(i => Vector3D.Zero), unit);
+        return series.TimeSpan.Seconds == (count - 1).ToNumber && vectors.TimeSpan.Seconds == (count - 1).ToNumber;
+    }
+}
