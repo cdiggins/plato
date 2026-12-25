@@ -37,7 +37,7 @@
       "test": "IntrinsicContractSizeTests.IntrinsicContractDoesNotGrow"
     },
     "compact": {
-      "ceiling": 75,
+      "ceiling": 0,
       "unit": "edits the simplifier would make in stdlib, the law packet included (reports excluded)",
       "test": "SimplifierCorpusTests.CompactEditsDoNotGrow"
     }

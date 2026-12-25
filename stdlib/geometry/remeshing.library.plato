@@ -85,7 +85,7 @@ library Remeshing
         return CornerIndex(self.CornerCount
             .MapRange(c => CornerIndex(c))
             .Reduce(-1, (found, other) =>
-                self.CornerVertex(other).Equals(to).And(self.CornerDestination(other).Equals(from))
+                self.CornerVertex(other) == to && self.CornerDestination(other) == from
                     ? other.Value
                     : found));
     }
@@ -97,7 +97,7 @@ library Remeshing
 
     // True when either endpoint of an undirected edge is the given vertex number.
     PairTouches(pair: VertexPair, vertex: Integer): Boolean
-        => (pair.A.Value == vertex).Or(pair.B.Value == vertex);
+        => pair.A.Value == vertex || pair.B.Value == vertex;
 
     // The endpoint of an undirected edge that is not the given vertex number.
     // Precondition: the vertex is one of the two endpoints.
@@ -128,7 +128,7 @@ library Remeshing
     // True when corner c names its undirected edge: it has no twin, or it is the
     // lower half of the twin pair.
     NamesItsEdge(twins: Array<CornerIndex>, c: Integer): Boolean
-        => twins[c].IsNone.Or(c < twins[c].Value);
+        => twins[c].IsNone || c < twins[c].Value;
 
     // The full derived connectivity of a triangle mesh. Every pass below starts
     // here, and a caller running several passes should build this once and pass it
@@ -203,8 +203,7 @@ library Remeshing
     BoundaryVertexFlags(self: TriangleMesh3D, topology: TriangleMeshTopology): Array<Boolean>
         => self.Positions.Count.MapRange(v =>
             topology.UndirectedEdges.Count.MapRange(e => e).Reduce(false, (found, e) =>
-                found.Or(topology.IsBoundaryEdge(UndirectedEdgeIndex(e))
-                    .And(PairTouches(topology.UndirectedEdges[e], v)))));
+                found || (topology.IsBoundaryEdge(UndirectedEdgeIndex(e)) && PairTouches(topology.UndirectedEdges[e], v))));
 
     // The valence of every vertex: how many undirected edges meet at it.
     VertexValences(self: TriangleMesh3D, topology: TriangleMeshTopology): Array<Integer>
@@ -256,19 +255,14 @@ library Remeshing
     // True when a face no longer names three distinct present vertices, which is
     // exactly the face a merge has collapsed to a segment or a point.
     IsDegenerateFace(face: TriangleFace): Boolean
-        => face.A.IsNone
-            .Or(face.B.IsNone)
-            .Or(face.C.IsNone)
-            .Or(face.A.Value == face.B.Value)
-            .Or(face.B.Value == face.C.Value)
-            .Or(face.C.Value == face.A.Value);
+        => face.A.IsNone || face.B.IsNone || face.C.IsNone || face.A.Value == face.B.Value || face.B.Value == face.C.Value || face.C.Value == face.A.Value;
 
     // The remapped face, or no face at all where the merge degenerated it. The
     // empty / singleton pair is how a filter is written over `FlatMap`.
     SurvivingFaces(remap: VertexRemap, face: TriangleFace): Array<TriangleFace>
     {
         var moved = RemappedFace(remap, face);
-        return IsDegenerateFace(moved) ? Repeat(0, moved) : [moved];
+        return IsDegenerateFace(moved) ? [] : [moved];
     }
 
     // The mesh rebuilt through a remap: the remap's positions, and the face table
@@ -379,19 +373,19 @@ library Remeshing
         var s0 = m0.IsPresent;
         var s1 = m1.IsPresent;
         var s2 = m2.IsPresent;
-        return s0.And(s1).And(s2)
+        return s0 && s1 && s2
             ? [TriangleFace(v0, m0, m2), TriangleFace(m0, v1, m1),
                TriangleFace(m2, m1, v2), TriangleFace(m0, m1, m2)]
-            : (s0.And(s1)
+            : s0 && s1
             ? [TriangleFace(m0, v1, m1), TriangleFace(v0, m0, m1), TriangleFace(v0, m1, v2)]
-            : (s1.And(s2)
+            : s1 && s2
             ? [TriangleFace(m1, v2, m2), TriangleFace(v0, v1, m1), TriangleFace(v0, m1, m2)]
-            : (s0.And(s2)
+            : s0 && s2
             ? [TriangleFace(v0, m0, m2), TriangleFace(m0, v1, v2), TriangleFace(m0, v2, m2)]
-            : (s0 ? [TriangleFace(v0, m0, v2), TriangleFace(m0, v1, v2)]
-            : (s1 ? [TriangleFace(v0, v1, m1), TriangleFace(v0, m1, v2)]
-            : (s2 ? [TriangleFace(v0, v1, m2), TriangleFace(m2, v1, v2)]
-            : [TriangleFace(v0, v1, v2)]))))));
+            : s0 ? [TriangleFace(v0, m0, v2), TriangleFace(m0, v1, v2)]
+            : s1 ? [TriangleFace(v0, v1, m1), TriangleFace(v0, m1, v2)]
+            : s2 ? [TriangleFace(v0, v1, m2), TriangleFace(m2, v1, v2)]
+            : [TriangleFace(v0, v1, v2)];
     }
 
     // Every masked edge split at once. Old vertices keep their numbers and the
@@ -504,7 +498,7 @@ library Remeshing
 
     // True when a vertex and every one of its neighbours is still free.
     HasFreeNeighborhood(state: Array<Integer>, neighbors: Array<Array<VertexIndex>>, vertex: Integer): Boolean
-        => (state[vertex] == -1).And(neighbors[vertex].All(n => state[n.Value] == -1));
+        => state[vertex] == -1 && neighbors[vertex].All(n => state[n.Value] == -1);
 
     // The merge state after accepting every masked edge whose two endpoints AND
     // all their neighbours are still free. Entry v is -1 while vertex v is free,
@@ -514,9 +508,7 @@ library Remeshing
     CollapseClaims(edges: Array<VertexPair>, neighbors: Array<Array<VertexIndex>>,
                    collapseMask: Array<Boolean>, vertexCount: Integer): Array<Integer>
         => edges.Count.MapRange(e => e).Reduce(Repeat(vertexCount, -1), (state, e) =>
-            collapseMask[e]
-                .And(HasFreeNeighborhood(state, neighbors, edges[e].A.Value))
-                .And(HasFreeNeighborhood(state, neighbors, edges[e].B.Value))
+            collapseMask[e] && HasFreeNeighborhood(state, neighbors, edges[e].A.Value) && HasFreeNeighborhood(state, neighbors, edges[e].B.Value)
                     ? ClaimedByCollapse(state, neighbors, edges[e])
                     : state);
 
@@ -524,19 +516,16 @@ library Remeshing
     // every other vertex of their two rings blocked for the rest of the pass.
     ClaimedByCollapse(state: Array<Integer>, neighbors: Array<Array<VertexIndex>>, edge: VertexPair): Array<Integer>
         => state.Count.MapRange(v =>
-            (v == edge.A.Value).Or(v == edge.B.Value)
+            v == edge.A.Value || v == edge.B.Value
                 ? edge.A.Value
-                : (RowContains(neighbors[edge.A.Value], VertexIndex(v))
-                    .Or(RowContains(neighbors[edge.B.Value], VertexIndex(v)))
+                : RowContains(neighbors[edge.A.Value], VertexIndex(v)) || RowContains(neighbors[edge.B.Value], VertexIndex(v))
                         ? -2
-                        : state[v]));
+                        : state[v]);
 
     // True when edge e was accepted by `CollapseClaims`: its B end points at its A
     // end, and its A end points at itself.
     IsAcceptedCollapse(edges: Array<VertexPair>, state: Array<Integer>, e: Integer): Boolean
-        => (edges[e].A.Value != edges[e].B.Value)
-            .And(state[edges[e].A.Value] == edges[e].A.Value)
-            .And(state[edges[e].B.Value] == edges[e].A.Value);
+        => edges[e].A.Value != edges[e].B.Value && state[edges[e].A.Value] == edges[e].A.Value && state[edges[e].B.Value] == edges[e].A.Value;
 
     // The positions after every accepted collapse has moved its surviving endpoint
     // to the point `placement` chooses for that edge.
@@ -598,8 +587,7 @@ library Remeshing
         var topology = self.TopologyOf;
         var boundary = self.BoundaryVertexFlags(topology);
         return self.CollapseEdges(topology, topology.EdgeCount.MapRange(e =>
-            (self.EdgeLength(topology, UndirectedEdgeIndex(e)) < minLength)
-                .And(CrossesBoundary(boundary, topology.UndirectedEdges[e]).Not)),
+            self.EdgeLength(topology, UndirectedEdgeIndex(e)) < minLength && !CrossesBoundary(boundary, topology.UndirectedEdges[e])),
             e => self.EdgeMidpoint(topology, UndirectedEdgeIndex(e)));
     }
 
@@ -625,8 +613,7 @@ library Remeshing
     // True when the two vertices are already joined by an undirected edge.
     AreAdjacent(edges: Array<VertexPair>, a: VertexIndex, b: VertexIndex): Boolean
         => edges.Any(pair =>
-            (pair.A.Value == a.Value).And(pair.B.Value == b.Value)
-                .Or((pair.A.Value == b.Value).And(pair.B.Value == a.Value)));
+            (pair.A.Value == a.Value && pair.B.Value == b.Value) || (pair.A.Value == b.Value && pair.B.Value == a.Value));
 
     // The claim entry of a vertex, reading the "none" index as unclaimed, which
     // keeps a boundary edge's absent far apex off the subscript.
@@ -664,12 +651,7 @@ library Remeshing
     // and otherwise the number of the edge whose flip claimed it.
     FlipVertexClaims(self: TriangleMesh3D, topology: TriangleMeshTopology, flipMask: Array<Boolean>): Array<Integer>
         => topology.EdgeCount.MapRange(e => e).Reduce(Repeat(self.Positions.Count, -1), (claims, e) =>
-            flipMask[e]
-                .And(self.IsFlipCandidate(topology, e))
-                .And(ClaimAt(claims, topology.UndirectedEdges[e].A) < 0)
-                .And(ClaimAt(claims, topology.UndirectedEdges[e].B) < 0)
-                .And(ClaimAt(claims, self.EdgeApex(topology, UndirectedEdgeIndex(e))) < 0)
-                .And(ClaimAt(claims, self.EdgeFarApex(topology, UndirectedEdgeIndex(e))) < 0)
+            flipMask[e] && self.IsFlipCandidate(topology, e) && ClaimAt(claims, topology.UndirectedEdges[e].A) < 0 && ClaimAt(claims, topology.UndirectedEdges[e].B) < 0 && ClaimAt(claims, self.EdgeApex(topology, UndirectedEdgeIndex(e))) < 0 && ClaimAt(claims, self.EdgeFarApex(topology, UndirectedEdgeIndex(e))) < 0
                     ? self.ClaimedByFlip(topology, claims, e)
                     : claims);
 
@@ -680,7 +662,7 @@ library Remeshing
         var near = self.EdgeApex(topology, UndirectedEdgeIndex(e));
         var far = self.EdgeFarApex(topology, UndirectedEdgeIndex(e));
         return claims.Count.MapRange(v =>
-            (v == pair.A.Value).Or(v == pair.B.Value).Or(v == near.Value).Or(v == far.Value)
+            v == pair.A.Value || v == pair.B.Value || v == near.Value || v == far.Value
                 ? e
                 : claims[v]);
     }
@@ -691,22 +673,17 @@ library Remeshing
         var pair = topology.UndirectedEdges[e];
         var near = self.EdgeApex(topology, UndirectedEdgeIndex(e));
         var far = self.EdgeFarApex(topology, UndirectedEdgeIndex(e));
-        return far.IsPresent
-            .And(claims[pair.A.Value] == e)
-            .And(claims[pair.B.Value] == e)
-            .And(claims[near.Value] == e)
-            .And(ClaimAt(claims, far) == e);
+        return far.IsPresent && claims[pair.A.Value] == e && claims[pair.B.Value] == e && claims[near.Value] == e && ClaimAt(claims, far) == e;
     }
 
     // True when one of the two triangles of edge e is face f.
     FlipTouchesFace(topology: TriangleMeshTopology, e: Integer, f: Integer): Boolean
-        => (topology.EdgeCorners[e].Value / 3 == f)
-            .Or(topology.CornerTwins[topology.EdgeCorners[e].Value].Value / 3 == f);
+        => topology.EdgeCorners[e].Value / 3 == f || topology.CornerTwins[topology.EdgeCorners[e].Value].Value / 3 == f;
 
     // The accepted flip that rewrites face f, or -1 when the face is untouched.
     FlipOfFace(self: TriangleMesh3D, topology: TriangleMeshTopology, claims: Array<Integer>, f: Integer): Integer
         => topology.EdgeCount.MapRange(e => e).Reduce(-1, (found, e) =>
-            self.IsAcceptedFlip(topology, claims, e).And(FlipTouchesFace(topology, e, f))
+            self.IsAcceptedFlip(topology, claims, e) && FlipTouchesFace(topology, e, f)
                 ? e
                 : found);
 
@@ -839,7 +816,7 @@ library Remeshing
                 * (ring.Count.ToNumber * beta);
         var edge = self.BoundaryNeighborSum(topology, boundary, v);
         return ring.Count < 3 ? p
-            : (boundary[v] ? (p.PositionVector * 0.75 + edge * 0.125).ToPoint : interior.ToPoint);
+            : boundary[v] ? (p.PositionVector * 0.75 + edge * 0.125).ToPoint : interior.ToPoint;
     }
 
     // The sum of the positions of the boundary neighbours of a boundary vertex, as
@@ -847,7 +824,7 @@ library Remeshing
     // rule reads it directly.
     BoundaryNeighborSum(self: TriangleMesh3D, topology: TriangleMeshTopology, boundary: Array<Boolean>, v: Integer): Vector3D
         => topology.EdgeCount.MapRange(e => e).Reduce(Vector3D(0.0, 0.0, 0.0), (acc, e) =>
-            topology.IsBoundaryEdge(UndirectedEdgeIndex(e)).And(PairTouches(topology.UndirectedEdges[e], v))
+            topology.IsBoundaryEdge(UndirectedEdgeIndex(e)) && PairTouches(topology.UndirectedEdges[e], v)
                 ? acc + self.Positions[PairOtherEnd(topology.UndirectedEdges[e], v).Value].PositionVector
                 : acc);
 
@@ -908,11 +885,7 @@ library Remeshing
     {
         var corner = topology.EdgeCorners[e];
         var twin = topology.CornerTwins[corner.Value];
-        return twin.IsPresent
-            .And(self.WingAcross(topology, NextCorner(corner)).IsPresent)
-            .And(self.WingAcross(topology, PreviousCorner(corner)).IsPresent)
-            .And(self.WingAcross(topology, NextCorner(twin)).IsPresent)
-            .And(self.WingAcross(topology, PreviousCorner(twin)).IsPresent);
+        return twin.IsPresent && self.WingAcross(topology, NextCorner(corner)).IsPresent && self.WingAcross(topology, PreviousCorner(corner)).IsPresent && self.WingAcross(topology, NextCorner(twin)).IsPresent && self.WingAcross(topology, PreviousCorner(twin)).IsPresent;
     }
 
     // Butterfly's new point on one edge: 1/2 to each endpoint, 1/8 to each apex and
@@ -990,8 +963,7 @@ library Remeshing
         => vertices.Count.MapRange(c => CornerIndex(vertices.Count
             .MapRange(d => d)
             .Reduce(-1, (found, d) =>
-                (vertices[d].Value == destinations[c].Value)
-                    .And(destinations[d].Value == vertices[c].Value)
+                vertices[d].Value == destinations[c].Value && destinations[d].Value == vertices[c].Value
                         ? d
                         : found)));
 
@@ -1136,8 +1108,8 @@ library Remeshing
         var faceFaces = self.FaceCount.MapRange(f =>
             self.FaceArity(f).MapRange(s => VertexIndex(self.FaceCorner(f, s).Value)));
         var edgeFaces = self.CornerCount.MapRange(c => c)
-            .Reduce(Repeat(0, Repeat(0, VertexIndex(0))), (acc, c) =>
-                twins[c].IsPresent.And(c < twins[c].Value)
+            .Reduce(Repeat(0, []), (acc, c) =>
+                twins[c].IsPresent && c < twins[c].Value
                     ? acc.Append(DooSabinEdgeFace(nextCorners, twins, c))
                     : acc);
         var vertexFaces = self.VertexCount.MapRange(v =>
@@ -1485,7 +1457,7 @@ library Remeshing
     // Quadratic in the edge count.
     CostRank(costs: Array<Number>, i: Integer): Integer
         => costs.Count.MapRange(j =>
-            (costs[j] < costs[i]).Or((costs[j] == costs[i]).And(j < i)) ? 1 : 0)
+            costs[j] < costs[i] || (costs[j] == costs[i] && j < i) ? 1 : 0)
             .Reduce(0, (acc, hit) => acc + hit);
 
     // One decimation pass: rank by quadric error the edges that may be collapsed
@@ -1537,8 +1509,7 @@ library Remeshing
         var boundary = self.BoundaryVertexFlags(topology);
         return self.CollapseEdges(topology,
             topology.EdgeCount.MapRange(e =>
-                (self.EdgeCollapseCost(topology, quadrics, e) <= maxError)
-                    .And(CrossesBoundary(boundary, topology.UndirectedEdges[e]).Not)),
+                self.EdgeCollapseCost(topology, quadrics, e) <= maxError && !CrossesBoundary(boundary, topology.UndirectedEdges[e])),
             e => self.EdgeCollapseTarget(topology, quadrics, e));
     }
 
