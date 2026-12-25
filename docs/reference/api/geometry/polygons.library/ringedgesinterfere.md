@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 519
+### Line 521
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 519](../../../../../stdlib/geometry/polygons.library.plato#L519).
+**Source:** [stdlib/geometry/polygons.library.plato, line 521](../../../../../stdlib/geometry/polygons.library.plato#L521).
 
 ```plato
 

@@ -60,7 +60,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the point is outside the region.
     IsOutside(self: IImplicitRegion2D, point: Point2D): Boolean
-        => self.Eval(point).Not;
+        => !self.Eval(point);
 ```
 
 ### Line 404
@@ -71,7 +71,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the point is outside the volume.
     IsOutside(self: IImplicitVolume3D, point: Point3D): Boolean
-        => self.Eval(point).Not;
+        => !self.Eval(point);
 ```
 
 See also: [Library guide](../../../library/README.md).

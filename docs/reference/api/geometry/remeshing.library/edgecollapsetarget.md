@@ -6,8 +6,9 @@
 ## Summary
 
 > Where the collapse of an edge should put its surviving vertex: the minimizer
-> of the summed quadric, falling back to the midpoint where the system is
-> singular.
+> of the summed quadric. The midpoint is used where there is no unique one, and
+> where the minimizer is farther from the midpoint than the edge is long, which
+> an ill-conditioned system of nearly parallel planes produces.
 
 ## Signature
 
@@ -23,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1384](../../../../../stdlib/geometry/remeshing.library.plato#L1384): Coarsening driven by the error quadrics above: an edge's cost is the value
+- [Line 1421](../../../../../stdlib/geometry/remeshing.library.plato#L1421): Coarsening driven by the error quadrics above: an edge's cost is the value
 
 ## Used by
 
@@ -35,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1380
+### Line 1417
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1380](../../../../../stdlib/geometry/remeshing.library.plato#L1380).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1417](../../../../../stdlib/geometry/remeshing.library.plato#L1417).
 
 ```plato
 
@@ -55,13 +56,17 @@ Copied from source, comments included. A comment records intent. The body is the
     // no lazy invalidation and no re-heapification.
 
     // Where the collapse of an edge should put its surviving vertex: the minimizer
-    // of the summed quadric, falling back to the midpoint where the system is
-    // singular.
+    // of the summed quadric. The midpoint is used where there is no unique one, and
+    // where the minimizer is farther from the midpoint than the edge is long, which
+    // an ill-conditioned system of nearly parallel planes produces.
     EdgeCollapseTarget(self: TriangleMesh3D, topology: TriangleMeshTopology, quadrics: Array<Quadric>, e: Integer): Point3D
     {
         var pair = topology.UndirectedEdges[e];
         var midpoint = self.EdgeMidpoint(topology, UndirectedEdgeIndex(e));
-        return quadrics[pair.A.Value].Add(quadrics[pair.B.Value]).QuadricMinimizer(midpoint);
+        var best = quadrics[pair.A.Value].Add(quadrics[pair.B.Value]).QuadricMinimizer(midpoint);
+        return best.Distance(midpoint) <= self.EdgeLength(topology, UndirectedEdgeIndex(e))
+            ? best
+            : midpoint;
     }
 ```
 

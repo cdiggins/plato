@@ -24,7 +24,137 @@ type Direction3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParallelLinesAreTheirPerpendicularDistanceApart
+
+[stdlib/tests/curves.laws.plato, line 25](../../../../../stdlib/tests/curves.laws.plato#L25)
+
+```plato
+// Scaling before normalizing leaves the two unit directions equal only up to
+// rounding, which is the case the parallel test has to recognize.
+Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+    origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+{
+    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    var u = direction.Normalize;
+    var a = InfiniteLine3D(origin, Direction3D(u));
+    var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
+    var nearest = ClosestPoints(a, b);
+    var expected = (offset - u * offset.Dot(u)).Magnitude;
+    var slack = 0.001 * (1.0 + offset.Magnitude);
+    return (nearest.A.Distance(nearest.B) - expected).Abs <= slack
+        && nearest.A.Distance(origin) <= slack;
+}
+```
+
+### Law_NearestPointsOfCrossingLinesAreTheCrossing
+
+[stdlib/tests/curves.laws.plato, line 45](../../../../../stdlib/tests/curves.laws.plato#L45)
+
+```plato
+Law_NearestPointsOfCrossingLinesAreTheCrossing(
+    crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
+{
+    if (!Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
+    var u = first.Normalize;
+    var v = second.Normalize;
+    var nearest = ClosestPoints(
+        InfiniteLine3D(crossing - u * back, Direction3D(u)),
+        InfiniteLine3D(crossing + v * back, Direction3D(v)));
+    var slack = 0.001 * (1.0 + back.Abs);
+    return nearest.A.Distance(crossing) <= slack && nearest.B.Distance(crossing) <= slack;
+}
+```
+
+### Law_VivianiCurveLiesOnItsSphereAndCylinder
+
+[stdlib/tests/curves.laws.plato, line 106](../../../../../stdlib/tests/curves.laws.plato#L106)
+
+```plato
+// The sphere of the radius about the origin, and the cylinder of half that
+// radius whose axis is parallel to Z through (radius / 2, 0, 0).
+Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+{
+    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
+        .Eval(t.Clamp(0.0, 1.0));
+    var slack = 0.001 * radius.Square;
+    return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
+        && ((p.X - radius * 0.5).Square + p.Y.Square - radius.Square * 0.25).Abs <= slack;
+}
+```
+
+### Law_VivianiCurveIsAWholeFigureEight
+
+[stdlib/tests/curves.laws.plato, line 119](../../../../../stdlib/tests/curves.laws.plato#L119)
+
+```plato
+// A figure eight passes above and below the plane, and through the point
+// where the cylinder touches the sphere twice.
+Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
+{
+    var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), 2.0);
+    return (curve.Eval(0.25).Z - 2.0).Abs <= 0.001
+        && (curve.Eval(0.75).Z + 2.0).Abs <= 0.001
+        && curve.Eval(0.0).Distance((2.0, 0.0, 0.0)) <= 0.001
+        && curve.Eval(0.5).Distance((2.0, 0.0, 0.0)) <= 0.001;
+}
+```
+
+### Law_RayFromInsideHitsAhead
+
+[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+
+```plato
+// A ray starting inside a solid hits where it leaves, ahead of its origin.
+Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+{
+    var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+    var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+    return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+        || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
+```
 
 ## Concepts
 

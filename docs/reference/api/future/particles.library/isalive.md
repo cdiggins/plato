@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 195
+### Line 203
 
-**Source:** [stdlib/future/particles.library.plato, line 195](../../../../../stdlib/future/particles.library.plato#L195).
+**Source:** [stdlib/future/particles.library.plato, line 203](../../../../../stdlib/future/particles.library.plato#L203).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Age.Seconds < self.Lifetime.Seconds;
 ```
 
-### Line 199
+### Line 207
 
-**Source:** [stdlib/future/particles.library.plato, line 199](../../../../../stdlib/future/particles.library.plato#L199).
+**Source:** [stdlib/future/particles.library.plato, line 207](../../../../../stdlib/future/particles.library.plato#L207).
 
 ```plato
 

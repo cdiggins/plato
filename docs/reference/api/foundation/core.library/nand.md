@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // Negated conjunction: not (a and b). (https://en.wikipedia.org/wiki/NAND_gate)
     Nand(a: ILogical, b: ILogical): ILogical
-        => a.And(b).Not;
+        => !(a && b);
 ```
 
 See also: [Library guide](../../../library/README.md).

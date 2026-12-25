@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The world position of lattice node (i, j, k) of a sampled SDF, whose
     // nodes span Bounds inclusively.
     NodePosition(self: SampledSdf3D, i: Integer, j: Integer, k: Integer): Point3D
-        => Point3D(
+        => (
             LatticeNodeCoordinate(self.Bounds.Min.X, self.Bounds.Max.X, i, self.Values.ColumnCount),
             LatticeNodeCoordinate(self.Bounds.Min.Y, self.Bounds.Max.Y, j, self.Values.RowCount),
             LatticeNodeCoordinate(self.Bounds.Min.Z, self.Bounds.Max.Z, k, self.Values.LayerCount));

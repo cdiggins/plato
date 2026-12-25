@@ -179,6 +179,26 @@ Law_StringLiteralKeepsBackslashAndNonAscii(): Boolean
     && "André\x" == FromCharacters([65.ToCharacter, 110.ToCharacter, 100.ToCharacter, 114.ToCharacter, 233.ToCharacter, 92.ToCharacter, 120.ToCharacter]);
 ```
 
+### Law_ParseNumberRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 98](../../../../../stdlib/tests/text.laws.plato#L98)
+
+```plato
+// A text of letters, the runner's String, is never a number.
+Law_ParseNumberRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseNumber(s).Ok;
+```
+
+### Law_ParseIntegerRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 144](../../../../../stdlib/tests/text.laws.plato#L144)
+
+```plato
+// A text of letters, the runner's String, is never an integer.
+Law_ParseIntegerRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
+```
+
 ## Source
 
 **File:** [intrinsics.library](../intrinsics.library.md). Kind: function. 2 declarations in source order.

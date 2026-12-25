@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1031
+### Line 1064
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1031](../../../../../stdlib/geometry/remeshing.library.plato#L1031).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1064](../../../../../stdlib/geometry/remeshing.library.plato#L1064).
 
 ```plato
 
@@ -49,7 +49,8 @@ Copied from source, comments included. A comment records intent. The body is the
         var p = self.Positions[self.Faces.Values[corner].Value];
         var ahead = self.Positions[destinations[corner].Value];
         var behind = self.Positions[self.Faces.Values[back.Value].Value];
-        return ((p.PositionVector * 2.0 + ahead.PositionVector + behind.PositionVector) * 0.25
+        // p/2 + ahead/8 + behind/8 + centroid/4: each midpoint is half the corner.
+        return (p.PositionVector * 0.5 + (ahead.PositionVector + behind.PositionVector) * 0.125
                 + self.FaceCentroid(face).PositionVector * 0.25).ToPoint;
     }
 ```

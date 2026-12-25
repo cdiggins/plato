@@ -7,6 +7,7 @@
 
 > The index of the bin containing value, or -1 when value lies outside
 > Range. The Range End belongs to the final bin, per the type's convention.
+> A value just below End can round to the bin count, hence the Min.
 
 ## Signature
 
@@ -16,7 +17,32 @@ BinIndexOf(self: Histogram, value: Number): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BinIndexIsValidInRange
+
+[stdlib/tests/random.laws.plato, line 95](../../../../../stdlib/tests/random.laws.plato#L95)
+
+```plato
+// Every value in the range has a bin, the last one below End included.
+Law_BinIndexIsValidInRange(n: Integer, x: Number): Boolean
+{
+    var h = Histogram(NumberInterval(-1.0, 1.0), n.MapRange(i => 0));
+    var v = x.Clamp(-1.0, 1.0);
+    var i = h.BinIndexOf(v);
+    return n < 1 || n > 16 || (i >= 0 && i < n);
+}
+```
+
+### Law_BinIndexJustBelowTheEnd
+
+[stdlib/tests/random.laws.plato, line 103](../../../../../stdlib/tests/random.laws.plato#L103)
+
+```plato
+Law_BinIndexJustBelowTheEnd(): Boolean
+    => Histogram(NumberInterval(-1.0, 1.0), [0, 0])
+        .BinIndexOf(1.0 - Number.UnitRoundoff) == 1;
+```
 
 ## Used by
 
@@ -30,20 +56,20 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 59
+### Line 58
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 59](../../../../../stdlib/foundation/statistics.library.plato#L59).
+**Source:** [stdlib/foundation/statistics.library.plato, line 58](../../../../../stdlib/foundation/statistics.library.plato#L58).
 
 ```plato
 
     // The index of the bin containing value, or -1 when value lies outside
     // Range. The Range End belongs to the final bin, per the type's convention.
+    // A value just below End can round to the bin count, hence the Min.
     BinIndexOf(self: Histogram, value: Number): Integer
         => value < self.Range.Start || value > self.Range.End
             ? -1
-            : value == self.Range.End
-                ? self.Counts.Count - 1
-                : ((value - self.Range.Start) / self.BinWidth).Floor.ToInteger;
+            : ((value - self.Range.Start) / self.BinWidth).Floor.ToInteger
+                .Min(self.Counts.Count - 1);
 ```
 
 See also: [Library guide](../../../library/README.md).

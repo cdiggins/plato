@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // 20 triangles + 12 decagons on 60 vertices
     // (https://en.wikipedia.org/wiki/Truncated_dodecahedron).
     TruncatedDodecahedron(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Dodecahedron.Truncate;
+        => PolygonMesh3D.Dodecahedron.Truncate(1.0 / (2.0 + (1.0 + 5.0.Sqrt) * 0.5));
 ```
 
 See also: [Library guide](../../../library/README.md).

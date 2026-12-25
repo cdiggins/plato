@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_AddBetweenAreInverse2D
 
-[stdlib/tests/foundation.laws.plato, line 126](../../../../../stdlib/tests/foundation.laws.plato#L126)
+[stdlib/tests/foundation.laws.plato, line 142](../../../../../stdlib/tests/foundation.laws.plato#L142)
 
 ```plato
 // The orientation contract, stated exactly as the interface documents it:
@@ -30,7 +30,7 @@ Law_AddBetweenAreInverse2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_AddBetweenAreInverse3D
 
-[stdlib/tests/foundation.laws.plato, line 129](../../../../../stdlib/tests/foundation.laws.plato#L129)
+[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
 
 ```plato
 Law_AddBetweenAreInverse3D(a: Point3D, b: Point3D): Boolean
@@ -39,7 +39,7 @@ Law_AddBetweenAreInverse3D(a: Point3D, b: Point3D): Boolean
 
 ### Law_AddBetweenAreInverseInstant
 
-[stdlib/tests/foundation.laws.plato, line 133](../../../../../stdlib/tests/foundation.laws.plato#L133)
+[stdlib/tests/foundation.laws.plato, line 149](../../../../../stdlib/tests/foundation.laws.plato#L149)
 
 ```plato
 // The same law on the time line, where the delta is a Duration rather than a vector.
@@ -49,7 +49,7 @@ Law_AddBetweenAreInverseInstant(a: Instant, b: Instant): Boolean
 
 ### Law_SubtractIsReversedBetween2D
 
-[stdlib/tests/foundation.laws.plato, line 140](../../../../../stdlib/tests/foundation.laws.plato#L140)
+[stdlib/tests/foundation.laws.plato, line 156](../../../../../stdlib/tests/foundation.laws.plato#L156)
 
 ```plato
 // The `-` spelling agrees with Between: a - b is the displacement from b to a.
@@ -58,6 +58,42 @@ Law_AddBetweenAreInverseInstant(a: Instant, b: Instant): Boolean
 // between Points, not between displacements.
 Law_SubtractIsReversedBetween2D(a: Point2D, b: Point2D): Boolean
     => ((a - b) - b.Between(a)).Magnitude <= 1e-4;
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
 ```
 
 ## Used by

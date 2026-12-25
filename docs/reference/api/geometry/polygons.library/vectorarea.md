@@ -5,10 +5,11 @@
 
 ## Summary
 
-> The vector area of a closed ring: (1/2) \* sum of Pi x Pi+1 over the position
-> vectors. Its magnitude is the enclosed area and its direction is the
-> right-hand-rule normal, both independent of where the origin sits (the
-> origin-dependent terms cancel around a closed loop). Newell's method.
+> The vector area of a closed ring: (1/2) \* sum of Pi x Pi+1, with each Pi
+> taken from the first vertex. Its magnitude is the enclosed area and its
+> direction is the right-hand-rule normal. The choice of origin does not
+> change the exact value, but taking it on the ring keeps the rounding error
+> that of the ring's size rather than of its position. Newell's method.
 > https://en.wikipedia.org/wiki/Polygon#Area
 
 ## Signature
@@ -19,7 +20,22 @@ VectorArea(points: Array<Point3D>): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RingVectorAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 182](../../../../../stdlib/tests/curves.laws.plato#L182)
+
+```plato
+Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).Map(p => Point3D(p.X, p.Y, corner)).VectorArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
+}
+```
 
 ## Used by
 
@@ -31,9 +47,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 216
+### Line 215
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 216](../../../../../stdlib/geometry/polygons.library.plato#L216).
+**Source:** [stdlib/geometry/polygons.library.plato, line 215](../../../../../stdlib/geometry/polygons.library.plato#L215).
 
 ```plato
 
@@ -50,14 +66,16 @@ Copied from source, comments included. A comment records intent. The body is the
     //==
     // # Planar-polygon kernels in space
 
-    // The vector area of a closed ring: (1/2) * sum of Pi x Pi+1 over the position
-    // vectors. Its magnitude is the enclosed area and its direction is the
-    // right-hand-rule normal, both independent of where the origin sits (the
-    // origin-dependent terms cancel around a closed loop). Newell's method.
+    // The vector area of a closed ring: (1/2) * sum of Pi x Pi+1, with each Pi
+    // taken from the first vertex. Its magnitude is the enclosed area and its
+    // direction is the right-hand-rule normal. The choice of origin does not
+    // change the exact value, but taking it on the ring keeps the rounding error
+    // that of the ring's size rather than of its position. Newell's method.
     // https://en.wikipedia.org/wiki/Polygon#Area
     VectorArea(points: Array<Point3D>): Vector3D
         => points.Count
-            .MapRange(i => points[i].PositionVector.Cross(points.AtModulo(i + 1).PositionVector))
+            .MapRange(i => points.First.Between(points[i])
+                .Cross(points.First.Between(points.AtModulo(i + 1))))
             .Reduce(Vector3D.Zero, (acc, c) => acc + c)
             * 0.5;
 ```

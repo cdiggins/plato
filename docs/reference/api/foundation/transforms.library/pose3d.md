@@ -22,7 +22,39 @@ Pose3D(r: RotationAbout3D): Pose3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
+
+### Law_NormalizedMotorIsOrthogonal
+
+[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+
+```plato
+// Normalize also removes the part of Dual along Real.
+Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+    var m = Pose3D(t.ToPoint, q).Motor3D;
+    var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+    return n.Real.Dot(n.Dual).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -54,17 +86,17 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     // The pose of a motor: rotation from the real part, translation
-    // t = 2 * Dual * conjugate(IReal).
+    // t = 2 * Dual * conjugate(Real), after rescaling the motor to unit Real.
     Pose3D(m: Motor3D): Pose3D {
-        var q = m.Real.Normalize;
-        var t = m.Dual * 2.0 * q.Conjugate;
-        return (Point3D(t.X, t.Y, t.Z), q);
+        var n = m.Normalize;
+        var t = n.Dual * 2.0 * n.Real.Conjugate;
+        return (Point3D(t.X, t.Y, t.Z), n.Real);
     }
 ```
 
-### Line 1030
+### Line 1031
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1030](../../../../../stdlib/foundation/transforms.library.plato#L1030).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1031](../../../../../stdlib/foundation/transforms.library.plato#L1031).
 
 ```plato
 
@@ -74,9 +106,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (m.Translation.ToPoint, m.Rotation);
 ```
 
-### Line 1047
+### Line 1048
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1047](../../../../../stdlib/foundation/transforms.library.plato#L1047).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1048](../../../../../stdlib/foundation/transforms.library.plato#L1048).
 
 ```plato
 
@@ -85,9 +117,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (t.Vector.ToPoint, Quaternion.Identity);
 ```
 
-### Line 1055
+### Line 1056
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1055](../../../../../stdlib/foundation/transforms.library.plato#L1055).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1056](../../../../../stdlib/foundation/transforms.library.plato#L1056).
 
 ```plato
 
@@ -96,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Point3D.Origin, q);
 ```
 
-### Line 1059
+### Line 1060
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1059](../../../../../stdlib/foundation/transforms.library.plato#L1059).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1060](../../../../../stdlib/foundation/transforms.library.plato#L1060).
 
 ```plato
 
@@ -108,9 +140,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Quaternion.Pose3D;
 ```
 
-### Line 1071
+### Line 1072
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1071](../../../../../stdlib/foundation/transforms.library.plato#L1071).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1072](../../../../../stdlib/foundation/transforms.library.plato#L1072).
 
 ```plato
 

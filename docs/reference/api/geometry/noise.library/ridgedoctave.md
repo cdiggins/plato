@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 663
+### Line 674
 
-**Source:** [stdlib/geometry/noise.library.plato, line 663](../../../../../stdlib/geometry/noise.library.plato#L663).
+**Source:** [stdlib/geometry/noise.library.plato, line 674](../../../../../stdlib/geometry/noise.library.plato#L674).
 
 ```plato
 
@@ -50,9 +50,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 678
+### Line 689
 
-**Source:** [stdlib/geometry/noise.library.plato, line 678](../../../../../stdlib/geometry/noise.library.plato#L678).
+**Source:** [stdlib/geometry/noise.library.plato, line 689](../../../../../stdlib/geometry/noise.library.plato#L689).
 
 ```plato
 

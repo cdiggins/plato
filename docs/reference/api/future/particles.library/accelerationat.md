@@ -21,7 +21,24 @@ AccelerationAt(self: ParticleForces3D, position: Point2D, velocity: Vector2D, ti
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TurbulenceStrengthDoesNotGrowWithFrequency
+
+[stdlib/future/particles.laws.plato, line 7](../../../../../stdlib/future/particles.laws.plato#L7)
+
+```plato
+// Turbulence at a higher frequency is the same field drawn smaller, no stronger.
+Law_TurbulenceStrengthDoesNotGrowWithFrequency(x: Number, y: Number, n: Integer): Boolean
+{
+    if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+        return true;
+    var f = 2.0 + (n % 7).Abs.ToNumber;
+    var at = Point3D(x / 3.0, y / 3.0, 0.3);
+    var fine = AccelerationAt(ParticleTurbulence(f, 2.0, 5), Point3D(at.X / f, at.Y / f, at.Z / f));
+    return (fine - AccelerationAt(ParticleTurbulence(1.0, 2.0, 5), at)).Magnitude <= 0.05;
+}
+```
 
 ## Used by
 
@@ -83,8 +100,8 @@ library Particles
     // particle at rest in a gale feels nothing.
     // (https://en.wikipedia.org/wiki/Drag_(physics))
     AccelerationAt(self: ParticleDrag, relativeVelocity: Vector3D): Vector3D
-        => (relativeVelocity * self.LinearCoefficient
-            + relativeVelocity * (self.QuadraticCoefficient * relativeVelocity.Magnitude)).Negative;
+        => -(relativeVelocity * self.LinearCoefficient
+            + relativeVelocity * (self.QuadraticCoefficient * relativeVelocity.Magnitude));
 ```
 
 ### Line 41
@@ -134,13 +151,17 @@ library Particles
     // Curl-noise turbulence: the curl of a smooth vector potential, so the
     // field is divergence free and particles swirl without piling up.
     // (https://en.wikipedia.org/wiki/Curl_(mathematics))
+    // A curl is a derivative, so its size grows with the frequency; dividing by
+    // the frequency leaves Strength to set the size. Zero frequency is a constant
+    // potential and pushes nothing.
     AccelerationAt(self: ParticleTurbulence, position: Point3D): Vector3D
-        => CurlNoise3D(self.Seed, self.SpatialFrequency).Eval(position) * self.Strength;
+        => CurlNoise3D(self.Seed, self.SpatialFrequency).Eval(position)
+            * SafeDivide(self.Strength, self.SpatialFrequency.Abs, 0.0);
 ```
 
-### Line 99
+### Line 103
 
-**Source:** [stdlib/future/particles.library.plato, line 99](../../../../../stdlib/future/particles.library.plato#L99).
+**Source:** [stdlib/future/particles.library.plato, line 103](../../../../../stdlib/future/particles.library.plato#L103).
 
 ```plato
 
@@ -164,9 +185,9 @@ library Particles
     }
 ```
 
-### Line 118
+### Line 122
 
-**Source:** [stdlib/future/particles.library.plato, line 118](../../../../../stdlib/future/particles.library.plato#L118).
+**Source:** [stdlib/future/particles.library.plato, line 122](../../../../../stdlib/future/particles.library.plato#L122).
 
 ```plato
 
@@ -180,7 +201,7 @@ library Particles
             Point3D(position.X, position.Y, 0.0),
             Vector3D(velocity.X, velocity.Y, 0.0),
             time);
-        return Vector2D(spatial.X, spatial.Y);
+        return (spatial.X, spatial.Y);
     }
 ```
 

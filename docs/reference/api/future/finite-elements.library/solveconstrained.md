@@ -17,13 +17,48 @@ SolveConstrained(m: SparseMatrix, loads: Array<Number>,
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SolveStopsOnANumberThatIsNotOne
+
+[stdlib/future/finite-elements.laws.plato, line 26](../../../../../stdlib/future/finite-elements.laws.plato#L26)
+
+```plato
+// A system holding a value that is not a number stops at once and keeps its
+// starting iterate.
+Law_SolveStopsOnANumberThatIsNotOne(x: Number): Boolean
+{
+    var bad = (x - x) / (x - x);
+    var matrix = SparseMatrix(2, 2, [SparseMatrixEntry(0, 0, bad), SparseMatrixEntry(1, 1, 1.0)]);
+    var solved = SolveConstrained(matrix, [1.0, 1.0], [], (100, 0.000001));
+    return !solved.Converged && solved.Iterations == 0 && solved.Solution[0] == 0.0 && solved.Solution[1] == 0.0;
+}
+```
+
+### Law_ConvergedMeansTheTrueResidualIsSmall
+
+[stdlib/future/finite-elements.laws.plato, line 68](../../../../../stdlib/future/finite-elements.laws.plato#L68)
+
+```plato
+// A solve that says it converged has a small true residual: an 8 element
+// cantilever with a tip load, where the updated residual drifts in 32 bits.
+Law_ConvergedMeansTheTrueResidualIsSmall(): Boolean
+{
+    var beam = ElementLawBeam(1.0, [BeamSupport(BeamRestraint.Fixed, Length(0.0))], [BeamLoad.PointForce(Length(1.0), 1.0)]);
+    var matrix = SparseMatrix(18, 18, beam.BeamStiffnessEntries(8));
+    var loads = beam.BeamLoadVector(8);
+    var constraints = beam.BeamConstraints(8);
+    var solved = SolveConstrained(matrix, loads, constraints, (100, 0.000001));
+    var trueNorm = SystemNorm(SystemProduct(SystemSubtract(loads, matrix.Multiply(solved.Solution)), FreeDofMultipliers(18, constraints)));
+    return !solved.Converged || trueNorm <= 0.000002;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 243](../../../../../stdlib/future/finite-elements.library.plato#L243): definite: an unrestrained rigid-body motion, or a degenerate
+- [Line 244](../../../../../stdlib/future/finite-elements.library.plato#L244): divide. A degenerate element never gets here: its entries are
 
 ## Used by
 
@@ -81,8 +116,11 @@ Copied from source, comments included. A comment records intent. The body is the
             if (denominator <= 0.0)
             {
                 // A non-positive curvature means the free block is not positive
-                // definite: an unrestrained rigid-body motion, or a degenerate
-                // element. Stop rather than divide.
+                // definite: an unrestrained rigid-body motion. Stop rather than
+                // divide. A degenerate element never gets here: its entries are
+                // not numbers, so neither is the initial residual, and the loop
+                // does not start. `FlatTetrahedra` and `CollinearTriangles` name
+                // those elements.
                 running = false;
             }
             else
@@ -92,6 +130,13 @@ Copied from source, comments included. A comment records intent. The body is the
                 residual = SystemAddScaled(residual, curvature, -step);
                 norm = SystemNorm(residual);
                 iteration = iteration + 1;
+                // The updated residual drifts from the true one, far so in 32
+                // bits, so convergence is judged on a residual recomputed from
+                // the iterate, and the search restarts from it when it is not
+                // small.
+                var claimed = norm <= settings.Tolerance * initialNorm;
+                residual = claimed ? SystemProduct(SystemSubtract(loads, m.Multiply(u)), free) : residual;
+                norm = claimed ? SystemNorm(residual) : norm;
                 if (norm <= settings.Tolerance * initialNorm)
                 {
                     running = false;
@@ -100,12 +145,12 @@ Copied from source, comments included. A comment records intent. The body is the
                 {
                     applied = SystemProduct(SystemProduct(preconditioner, residual), free);
                     var next = SystemDot(residual, applied);
-                    direction = SystemAddScaled(applied, direction, next / projected);
+                    direction = claimed ? applied : SystemAddScaled(applied, direction, next / projected);
                     projected = next;
                 }
             }
         }
-        return LinearSolveResult(u, iteration,
+        return (u, iteration,
             initialNorm > 0.0 ? norm / initialNorm : 0.0,
             initialNorm == 0.0 || norm <= settings.Tolerance * initialNorm);
     }

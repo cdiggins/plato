@@ -28,26 +28,26 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 806
+### Line 833
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 806](../../../../../stdlib/geometry/implicit-sdf.library.plato#L806).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 833](../../../../../stdlib/geometry/implicit-sdf.library.plato#L833).
 
 ```plato
 
     // The position folded onto the +Y half-space: mirrored about the XZ plane.
     MirroredY(p: Point3D): Point3D
-        => Point3D(p.X, p.Y.Abs, p.Z);
+        => (p.X, p.Y.Abs, p.Z);
 ```
 
-### Line 824
+### Line 851
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 824](../../../../../stdlib/geometry/implicit-sdf.library.plato#L824).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 851](../../../../../stdlib/geometry/implicit-sdf.library.plato#L851).
 
 ```plato
 
     // The planar position folded onto the +Y half-plane: mirrored about the X axis.
     MirroredY(p: Point2D): Point2D
-        => Point2D(p.X, p.Y.Abs);
+        => (p.X, p.Y.Abs);
 ```
 
 See also: [Library guide](../../../library/README.md).

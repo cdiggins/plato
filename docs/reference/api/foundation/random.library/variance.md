@@ -33,13 +33,44 @@ Variance(self: DiscreteDistribution): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TriangularVarianceSurvivesAShift
+
+[stdlib/tests/random.laws.plato, line 79](../../../../../stdlib/tests/random.laws.plato#L79)
+
+```plato
+// Moving a distribution does not change its variance.
+Law_TriangularVarianceSurvivesAShift(): Boolean
+    => TriangularDistribution(10000.0, 10001.0, 10003.0).Variance.RandomClose(7.0 / 18.0);
+```
+
+### Law_DiscreteVarianceAtLargeIndices
+
+[stdlib/tests/random.laws.plato, line 82](../../../../../stdlib/tests/random.laws.plato#L82)
+
+```plato
+Law_DiscreteVarianceAtLargeIndices(): Boolean
+    => DiscreteDistribution(5002.MapRange(i => i == 5000 ? 0.3 : i == 5001 ? 0.7 : 0.0))
+        .Variance.RandomClose(0.21);
+```
+
+### Law_InfiniteMomentsArePositive
+
+[stdlib/tests/random.laws.plato, line 86](../../../../../stdlib/tests/random.laws.plato#L86)
+
+```plato
+Law_InfiniteMomentsArePositive(): Boolean
+    => StudentTDistribution(1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 0.5).Mean > Number.MaxValue;
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 153](../../../../../stdlib/foundation/random.library.plato#L153): NOT sigma squared. Precondition: StandardDeviation > 0. `Mean` is already
+- [Line 143](../../../../../stdlib/foundation/random.library.plato#L143): NOT sigma squared. Precondition: StandardDeviation > 0. `Mean` is already
 
 ## Used by
 
@@ -53,9 +84,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 133
+### Line 123
 
-**Source:** [stdlib/foundation/random.library.plato, line 133](../../../../../stdlib/foundation/random.library.plato#L133).
+**Source:** [stdlib/foundation/random.library.plato, line 123](../../../../../stdlib/foundation/random.library.plato#L123).
 
 ```plato
 
@@ -64,9 +95,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.Max - self.Min).Square / 12.0;
 ```
 
-### Line 148
+### Line 138
 
-**Source:** [stdlib/foundation/random.library.plato, line 148](../../../../../stdlib/foundation/random.library.plato#L148).
+**Source:** [stdlib/foundation/random.library.plato, line 138](../../../../../stdlib/foundation/random.library.plato#L138).
 
 ```plato
 
@@ -83,9 +114,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.StandardDeviation.Square;
 ```
 
-### Line 183
+### Line 173
 
-**Source:** [stdlib/foundation/random.library.plato, line 183](../../../../../stdlib/foundation/random.library.plato#L183).
+**Source:** [stdlib/foundation/random.library.plato, line 173](../../../../../stdlib/foundation/random.library.plato#L173).
 
 ```plato
 
@@ -96,9 +127,9 @@ Copied from source, comments included. A comment records intent. The body is the
          * (2.0 * self.LogMean + self.LogStandardDeviation.Square).Exp;
 ```
 
-### Line 215
+### Line 205
 
-**Source:** [stdlib/foundation/random.library.plato, line 215](../../../../../stdlib/foundation/random.library.plato#L215).
+**Source:** [stdlib/foundation/random.library.plato, line 205](../../../../../stdlib/foundation/random.library.plato#L205).
 
 ```plato
 
@@ -107,9 +138,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 1.0 / self.Rate.Square;
 ```
 
-### Line 256
+### Line 246
 
-**Source:** [stdlib/foundation/random.library.plato, line 256](../../../../../stdlib/foundation/random.library.plato#L256).
+**Source:** [stdlib/foundation/random.library.plato, line 246](../../../../../stdlib/foundation/random.library.plato#L246).
 
 ```plato
 
@@ -118,9 +149,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Shape * self.Scale.Square;
 ```
 
-### Line 287
+### Line 278
 
-**Source:** [stdlib/foundation/random.library.plato, line 287](../../../../../stdlib/foundation/random.library.plato#L287).
+**Source:** [stdlib/foundation/random.library.plato, line 278](../../../../../stdlib/foundation/random.library.plato#L278).
 
 ```plato
 
@@ -130,9 +161,9 @@ Copied from source, comments included. A comment records intent. The body is the
          / ((self.Alpha + self.Beta).Square * (self.Alpha + self.Beta + 1.0));
 ```
 
-### Line 321
+### Line 314
 
-**Source:** [stdlib/foundation/random.library.plato, line 321](../../../../../stdlib/foundation/random.library.plato#L321).
+**Source:** [stdlib/foundation/random.library.plato, line 314](../../../../../stdlib/foundation/random.library.plato#L314).
 
 ```plato
 
@@ -141,21 +172,23 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * self.DegreesOfFreedom;
 ```
 
-### Line 356
+### Line 342
 
-**Source:** [stdlib/foundation/random.library.plato, line 356](../../../../../stdlib/foundation/random.library.plato#L356).
+**Source:** [stdlib/foundation/random.library.plato, line 342](../../../../../stdlib/foundation/random.library.plato#L342).
 
 ```plato
 
-    // The variance: nu / (nu - 2). Precondition: DegreesOfFreedom > 2; the
-    // variance is infinite on (1, 2] and undefined at or below 1.
+    // The variance: nu / (nu - 2), and positive infinity at 2 degrees of freedom
+    // or fewer (at 1 or fewer it is undefined, and reads the same).
     Variance(self: StudentTDistribution): Number
-        => self.DegreesOfFreedom / (self.DegreesOfFreedom - 2.0);
+        => self.DegreesOfFreedom > 2.0
+            ? self.DegreesOfFreedom / (self.DegreesOfFreedom - 2.0)
+            : 1.0 / 0.0;
 ```
 
-### Line 408
+### Line 396
 
-**Source:** [stdlib/foundation/random.library.plato, line 408](../../../../../stdlib/foundation/random.library.plato#L408).
+**Source:** [stdlib/foundation/random.library.plato, line 396](../../../../../stdlib/foundation/random.library.plato#L396).
 
 ```plato
 
@@ -170,9 +203,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 1.0 / 0.0;
 ```
 
-### Line 441
+### Line 429
 
-**Source:** [stdlib/foundation/random.library.plato, line 441](../../../../../stdlib/foundation/random.library.plato#L441).
+**Source:** [stdlib/foundation/random.library.plato, line 429](../../../../../stdlib/foundation/random.library.plato#L429).
 
 ```plato
 
@@ -181,9 +214,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * self.Scale.Square;
 ```
 
-### Line 468
+### Line 456
 
-**Source:** [stdlib/foundation/random.library.plato, line 468](../../../../../stdlib/foundation/random.library.plato#L468).
+**Source:** [stdlib/foundation/random.library.plato, line 456](../../../../../stdlib/foundation/random.library.plato#L456).
 
 ```plato
 
@@ -193,35 +226,38 @@ Copied from source, comments included. A comment records intent. The body is the
          * (Gamma(1.0 + 2.0 / self.Shape) - Gamma(1.0 + 1.0 / self.Shape).Square);
 ```
 
-### Line 502
+### Line 494
 
-**Source:** [stdlib/foundation/random.library.plato, line 502](../../../../../stdlib/foundation/random.library.plato#L502).
+**Source:** [stdlib/foundation/random.library.plato, line 494](../../../../../stdlib/foundation/random.library.plato#L494).
 
 ```plato
 
-    // The variance: x_m^2 * alpha / ((alpha-1)^2 * (alpha-2)). Precondition:
-    // Shape > 2 — the variance is infinite for Shape <= 2.
+    // The variance: x_m^2 * alpha / ((alpha-1)^2 * (alpha-2)), and positive
+    // infinity for Shape <= 2.
     Variance(self: ParetoDistribution): Number
-        => self.MinimumValue.Square * self.Shape
-         / ((self.Shape - 1.0).Square * (self.Shape - 2.0));
+        => self.Shape > 2.0
+            ? self.MinimumValue.Square * self.Shape
+                / ((self.Shape - 1.0).Square * (self.Shape - 2.0))
+            : 1.0 / 0.0;
 ```
 
-### Line 534
+### Line 528
 
-**Source:** [stdlib/foundation/random.library.plato, line 534](../../../../../stdlib/foundation/random.library.plato#L534).
+**Source:** [stdlib/foundation/random.library.plato, line 528](../../../../../stdlib/foundation/random.library.plato#L528).
 
 ```plato
 
-    // The variance: (a^2 + b^2 + c^2 - ab - ac - bc) / 18.
+    // The variance: ((b-a)^2 + (c-a)^2 + (b-c)^2) / 36. It is formed from the
+    // differences, because squares of the limits themselves cancel.
     Variance(self: TriangularDistribution): Number
-        => (self.Min.Square + self.Max.Square + self.Mode.Square
-            - self.Min * self.Max - self.Min * self.Mode - self.Max * self.Mode)
-         / 18.0;
+        => ((self.Max - self.Min).Square + (self.Mode - self.Min).Square
+            + (self.Max - self.Mode).Square)
+         / 36.0;
 ```
 
-### Line 580
+### Line 575
 
-**Source:** [stdlib/foundation/random.library.plato, line 580](../../../../../stdlib/foundation/random.library.plato#L580).
+**Source:** [stdlib/foundation/random.library.plato, line 575](../../../../../stdlib/foundation/random.library.plato#L575).
 
 ```plato
 
@@ -232,9 +268,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 1.0 - BesselI1(self.Concentration) / BesselI0(self.Concentration);
 ```
 
-### Line 655
+### Line 647
 
-**Source:** [stdlib/foundation/random.library.plato, line 655](../../../../../stdlib/foundation/random.library.plato#L655).
+**Source:** [stdlib/foundation/random.library.plato, line 647](../../../../../stdlib/foundation/random.library.plato#L647).
 
 ```plato
 
@@ -243,9 +279,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.SuccessProbability.Value * (1.0 - self.SuccessProbability.Value);
 ```
 
-### Line 687
+### Line 679
 
-**Source:** [stdlib/foundation/random.library.plato, line 687](../../../../../stdlib/foundation/random.library.plato#L687).
+**Source:** [stdlib/foundation/random.library.plato, line 679](../../../../../stdlib/foundation/random.library.plato#L679).
 
 ```plato
 
@@ -255,9 +291,9 @@ Copied from source, comments included. A comment records intent. The body is the
          * (1.0 - self.SuccessProbability.Value);
 ```
 
-### Line 735
+### Line 724
 
-**Source:** [stdlib/foundation/random.library.plato, line 735](../../../../../stdlib/foundation/random.library.plato#L735).
+**Source:** [stdlib/foundation/random.library.plato, line 724](../../../../../stdlib/foundation/random.library.plato#L724).
 
 ```plato
 
@@ -267,9 +303,9 @@ Copied from source, comments included. A comment records intent. The body is the
          / self.SuccessProbability.Value.Square;
 ```
 
-### Line 767
+### Line 756
 
-**Source:** [stdlib/foundation/random.library.plato, line 767](../../../../../stdlib/foundation/random.library.plato#L767).
+**Source:** [stdlib/foundation/random.library.plato, line 756](../../../../../stdlib/foundation/random.library.plato#L756).
 
 ```plato
 
@@ -278,19 +314,22 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Rate;
 ```
 
-### Line 815
+### Line 801
 
-**Source:** [stdlib/foundation/random.library.plato, line 815](../../../../../stdlib/foundation/random.library.plato#L815).
+**Source:** [stdlib/foundation/random.library.plato, line 801](../../../../../stdlib/foundation/random.library.plato#L801).
 
 ```plato
 
-    // The variance of the outcome index, as E[i^2] - E[i]^2.
+    // The variance of the outcome index, as E[(i - mean)^2]. The form
+    // E[i^2] - E[i]^2 cancels for large indices.
     Variance(self: DiscreteDistribution): Number
-        => self.Weights.Count.Range
-            .Map(i => i.ToNumber.Square * self.Weights[i])
+    {
+        var mean = self.Mean;
+        return self.Weights.Count.Range
+            .Map(i => (i.ToNumber - mean).Square * self.Weights[i])
             .Reduce(0.0, (total, term) => total + term)
-         / self.TotalWeight
-         - self.Mean.Square;
+         / self.TotalWeight;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

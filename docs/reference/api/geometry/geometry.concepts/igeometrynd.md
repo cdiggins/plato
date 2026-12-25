@@ -5,7 +5,7 @@
 
 ## Summary
 
-> IGeometry embedded in an N-dimensional space whose dimension is known only at
+> Geometry embedded in an N-dimensional space whose dimension is known only at
 > runtime.
 
 ## Signature
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-// IGeometry embedded in an N-dimensional space whose dimension is known only at
+// Geometry embedded in an N-dimensional space whose dimension is known only at
 // runtime.
 interface IGeometryND
     inherits IGeometry

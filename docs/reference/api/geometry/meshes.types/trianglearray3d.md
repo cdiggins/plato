@@ -6,7 +6,7 @@
 ## Summary
 
 > Independent triangles in space, each carrying its own three corner positions.
-> IFace order is authored order; `ToTriangleMesh` welds nothing, it only supplies
+> Face order is authored order; `ToTriangleMesh` welds nothing, it only supplies
 > the identity index table.
 
 ## Signature
@@ -57,7 +57,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // Convention: see CONVENTIONS.md - Winding, handedness, and normals.
 
 // Independent triangles in space, each carrying its own three corner positions.
-// IFace order is authored order; `ToTriangleMesh` welds nothing, it only supplies
+// Face order is authored order; `ToTriangleMesh` welds nothing, it only supplies
 // the identity index table.
 type TriangleArray3D
     implements IValue, ITriangleGeometry3D

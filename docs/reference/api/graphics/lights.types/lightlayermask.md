@@ -6,7 +6,7 @@
 ## Summary
 
 > A bitmask selecting which render layers a light illuminates: bit i set means
-> the light affects the RenderLayer with IIndex i (`scene3d.types.plato`). All bits set means
+> the light affects the RenderLayer with index i (`scene3d.types.plato`). All bits set means
 > all layers.
 
 ## Signature
@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 // A bitmask selecting which render layers a light illuminates: bit i set means
-// the light affects the RenderLayer with IIndex i (`scene3d.types.plato`). All bits set means
+// the light affects the RenderLayer with index i (`scene3d.types.plato`). All bits set means
 // all layers.
 type LightLayerMask
 {

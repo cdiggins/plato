@@ -5,14 +5,14 @@
 
 ## Summary
 
-> One distance constraint projected: both ends displaced along the line
-> between them, each by its inverse-mass share of the correction, in a
-> single rebuild of the vertex array.
+> The first projection of one distance constraint, before it has accumulated
+> anything.
 
 ## Signature
 
 ```plato
 ProjectDistance(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, stiffness: Number, dt: Duration): Array<ClothVertex>
+ProjectDistance(solve: ClothSolve, c: ClothDistanceConstraint, k: Integer, stiffness: Number, dt: Duration): ClothSolve
 ```
 
 ## Laws
@@ -25,27 +25,35 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [cloth.library](../cloth.library.md). Kind: function. 1 declaration in source order.
+**File:** [cloth.library](../cloth.library.md). Kind: function. 2 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 185
+### Line 196
 
-**Source:** [stdlib/future/cloth.library.plato, line 185](../../../../../stdlib/future/cloth.library.plato#L185).
+**Source:** [stdlib/future/cloth.library.plato, line 196](../../../../../stdlib/future/cloth.library.plato#L196).
 
 ```plato
 
-    // One distance constraint projected: both ends displaced along the line
-    // between them, each by its inverse-mass share of the correction, in a
-    // single rebuild of the vertex array.
+    // The first projection of one distance constraint, before it has accumulated
+    // anything.
     ProjectDistance(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, stiffness: Number, dt: Duration): Array<ClothVertex>
+        => vertices.ApplyDistance(c, DistanceMultiplierChange(vertices, c, 0.0, stiffness, dt));
+```
+
+### Line 201
+
+**Source:** [stdlib/future/cloth.library.plato, line 201](../../../../../stdlib/future/cloth.library.plato#L201).
+
+```plato
+
+    // The projection of constraint `k` within a solve. A rigid constraint never
+    // reads its multiplier, so none is stored for it.
+    ProjectDistance(solve: ClothSolve, c: ClothDistanceConstraint, k: Integer, stiffness: Number, dt: Duration): ClothSolve
     {
-        var a = vertices[c.VertexA.Value];
-        var b = vertices[c.VertexB.Value];
-        var correction = DistanceCorrection(vertices, c, stiffness, dt);
-        return vertices.WithTwoVertices(c,
-            a.Displaced(correction * a.SolverInverseMass),
-            b.Displaced(correction * b.SolverInverseMass.Negative));
+        var change = DistanceMultiplierChange(solve.Vertices, c, solve.Multipliers[k], stiffness, dt);
+        return (solve.Vertices.ApplyDistance(c, change),
+            c.Compliance > 0.0 ? solve.Multipliers.SetAt(k, solve.Multipliers[k] + change) : solve.Multipliers);
     }
 ```
 

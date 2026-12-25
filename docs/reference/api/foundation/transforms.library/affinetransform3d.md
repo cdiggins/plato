@@ -28,7 +28,34 @@ AffineTransform3D(x: IRigid3D): AffineTransform3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
+
+### Law_AffineInverseUndoes
+
+[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+
+```plato
+Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = AffineTransform3D(Trs(t, axis, turns, scale));
+    return a.CanInvert && p.Transform(a).Transform(a.Inverse).Near(p);
+}
+```
 
 ## Used by
 
@@ -207,9 +234,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Number3(0.0, 0.0, 0.0)));
 ```
 
-### Line 1083
+### Line 1084
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1083](../../../../../stdlib/foundation/transforms.library.plato#L1083).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1084](../../../../../stdlib/foundation/transforms.library.plato#L1084).
 
 ```plato
 

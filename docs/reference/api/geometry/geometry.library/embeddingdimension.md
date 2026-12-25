@@ -58,7 +58,7 @@ library GeometryTraits
     // point-list formulas and the two PointSet obligations all follow below.
 
     //==
-    // # IGeometry classification
+    // # Geometry classification
     //
     // IGeometry2D / 3D / 4D mark the dimension of the *embedding* space. The one
     // derivable fact is that dimension itself. IGeometryND's embedding dimension is

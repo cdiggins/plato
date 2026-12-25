@@ -20,9 +20,128 @@ Distance(a: IVector, b: IVector): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ParallelLinesAreTheirPerpendicularDistanceApart
+
+[stdlib/tests/curves.laws.plato, line 25](../../../../../stdlib/tests/curves.laws.plato#L25)
+
+```plato
+// Scaling before normalizing leaves the two unit directions equal only up to
+// rounding, which is the case the parallel test has to recognize.
+Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+    origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+{
+    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    var u = direction.Normalize;
+    var a = InfiniteLine3D(origin, Direction3D(u));
+    var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
+    var nearest = ClosestPoints(a, b);
+    var expected = (offset - u * offset.Dot(u)).Magnitude;
+    var slack = 0.001 * (1.0 + offset.Magnitude);
+    return (nearest.A.Distance(nearest.B) - expected).Abs <= slack
+        && nearest.A.Distance(origin) <= slack;
+}
+```
+
+### Law_NearestPointsOfCrossingLinesAreTheCrossing
+
+[stdlib/tests/curves.laws.plato, line 45](../../../../../stdlib/tests/curves.laws.plato#L45)
+
+```plato
+Law_NearestPointsOfCrossingLinesAreTheCrossing(
+    crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
+{
+    if (!Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
+    var u = first.Normalize;
+    var v = second.Normalize;
+    var nearest = ClosestPoints(
+        InfiniteLine3D(crossing - u * back, Direction3D(u)),
+        InfiniteLine3D(crossing + v * back, Direction3D(v)));
+    var slack = 0.001 * (1.0 + back.Abs);
+    return nearest.A.Distance(crossing) <= slack && nearest.B.Distance(crossing) <= slack;
+}
+```
+
+### Law_VivianiCurveIsAWholeFigureEight
+
+[stdlib/tests/curves.laws.plato, line 119](../../../../../stdlib/tests/curves.laws.plato#L119)
+
+```plato
+// A figure eight passes above and below the plane, and through the point
+// where the cylinder touches the sphere twice.
+Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
+{
+    var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), 2.0);
+    return (curve.Eval(0.25).Z - 2.0).Abs <= 0.001
+        && (curve.Eval(0.75).Z + 2.0).Abs <= 0.001
+        && curve.Eval(0.0).Distance((2.0, 0.0, 0.0)) <= 0.001
+        && curve.Eval(0.5).Distance((2.0, 0.0, 0.0)) <= 0.001;
+}
+```
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_ClothoidFollowsALongArc
+
+[stdlib/tests/curves.laws.plato, line 283](../../../../../stdlib/tests/curves.laws.plato#L283)
+
+```plato
+// Fresnel integrals at arc lengths 15 and 25, from an independent quadrature.
+Law_ClothoidFollowsALongArc(k: Integer): Boolean
+    => Clothoid2D(1.0, NumberInterval(0.0, 15.0)).Eval(1.0).Distance((0.848488, 0.831274)) <= 0.01
+    && Clothoid2D(1.0, NumberInterval(0.0, 25.0)).Eval(1.0).Distance((0.846389, 0.889825)) <= 0.01;
+```
+
+### Law_TpmsSheetIsALowerBound
+
+[stdlib/tests/fields.laws.plato, line 45](../../../../../stdlib/tests/fields.laws.plato#L45)
+
+```plato
+// The value never grows faster than the distance.
+Law_TpmsSheetIsALowerBound(family: TpmsFamily, p: Point3D, step: Vector3D, thickness: Number): Boolean
+{
+    var sheet = TpmsSheet3D(family, 10.0, 0.0, thickness.Abs);
+    var q = p + step * 0.05;
+    return (sheet.Eval(p) - sheet.Eval(q)).Abs <= p.Distance(q) + 0.0001;
+}
+```
+
 ### Law_AddBetweenAreInverse2D
 
-[stdlib/tests/foundation.laws.plato, line 126](../../../../../stdlib/tests/foundation.laws.plato#L126)
+[stdlib/tests/foundation.laws.plato, line 142](../../../../../stdlib/tests/foundation.laws.plato#L142)
 
 ```plato
 // The orientation contract, stated exactly as the interface documents it:
@@ -33,7 +152,7 @@ Law_AddBetweenAreInverse2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_AddBetweenAreInverse3D
 
-[stdlib/tests/foundation.laws.plato, line 129](../../../../../stdlib/tests/foundation.laws.plato#L129)
+[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
 
 ```plato
 Law_AddBetweenAreInverse3D(a: Point3D, b: Point3D): Boolean
@@ -42,7 +161,7 @@ Law_AddBetweenAreInverse3D(a: Point3D, b: Point3D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
-[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
+[stdlib/tests/foundation.laws.plato, line 161](../../../../../stdlib/tests/foundation.laws.plato#L161)
 
 ```plato
 // Displacing by a delta and back is the identity: (p + d) - d == p. Exercises the
@@ -53,7 +172,7 @@ Law_AddThenSubtractDeltaIsIdentity2D(p: Point2D, d: Vector2D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity3D
 
-[stdlib/tests/foundation.laws.plato, line 148](../../../../../stdlib/tests/foundation.laws.plato#L148)
+[stdlib/tests/foundation.laws.plato, line 164](../../../../../stdlib/tests/foundation.laws.plato#L164)
 
 ```plato
 Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
@@ -62,7 +181,7 @@ Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
 
 ### Law_OriginPlusOffsetRecoversPosition2D
 
-[stdlib/tests/foundation.laws.plato, line 154](../../../../../stdlib/tests/foundation.laws.plato#L154)
+[stdlib/tests/foundation.laws.plato, line 170](../../../../../stdlib/tests/foundation.laws.plato#L170)
 
 ```plato
 // A position is its origin displaced by its own offset. This is the IOriginBased
@@ -74,7 +193,7 @@ Law_OriginPlusOffsetRecoversPosition2D(p: Point2D): Boolean
 
 ### Law_OriginPlusOffsetRecoversPosition3D
 
-[stdlib/tests/foundation.laws.plato, line 157](../../../../../stdlib/tests/foundation.laws.plato#L157)
+[stdlib/tests/foundation.laws.plato, line 173](../../../../../stdlib/tests/foundation.laws.plato#L173)
 
 ```plato
 Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
@@ -83,7 +202,7 @@ Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
 
 ### Law_LerpAtZeroIsStart2D
 
-[stdlib/tests/foundation.laws.plato, line 166](../../../../../stdlib/tests/foundation.laws.plato#L166)
+[stdlib/tests/foundation.laws.plato, line 182](../../../../../stdlib/tests/foundation.laws.plato#L182)
 
 ```plato
 // Lerp endpoints, now derived from Add + Between rather than written per type.
@@ -93,11 +212,199 @@ Law_LerpAtZeroIsStart2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_LerpAtOneIsEnd2D
 
-[stdlib/tests/foundation.laws.plato, line 169](../../../../../stdlib/tests/foundation.laws.plato#L169)
+[stdlib/tests/foundation.laws.plato, line 185](../../../../../stdlib/tests/foundation.laws.plato#L185)
 
 ```plato
 Law_LerpAtOneIsEnd2D(a: Point2D, b: Point2D): Boolean
     => a.Lerp(b, 1.0).Distance(b) <= 1e-4;
+```
+
+### Law_GradientIsRadialFarFromTheOrigin
+
+[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+
+```plato
+// The gradient of a unit sphere is the outward radial, also where 32-bit
+// coordinates are too coarse for a fixed step.
+Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+{
+    var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+    return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+}
+```
+
+### Law_RayFromInsideHitsAhead
+
+[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+
+```plato
+// A ray starting inside a solid hits where it leaves, ahead of its origin.
+Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+{
+    var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+    var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+    return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+        || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_TwistTurnsTheShapeByItsAngle
+
+[stdlib/tests/implicit-sdf.laws.plato, line 415](../../../../../stdlib/tests/implicit-sdf.laws.plato#L415)
+
+```plato
+// A twist turns the slice at height z by AnglePerUnit times z, the same way
+// round as the angle: the source point is sampled at its turned image.
+Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.1).Turns);
+    var image = p.RotatedAboutZ((turnsPerUnit * 0.1 * p.Z).Turns);
+    return twist.ApplyToDomain(image).Distance(p) <= 0.001;
+}
+```
+
+### Law_TwistStretchIsWithinItsFactor
+
+[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+
+```plato
+// No short step grows by more than the Lipschitz factor.
+Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+    var q = p + step * 0.01;
+    var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+    return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+        <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_QuadricMinimizerFindsTheCorner
+
+[stdlib/tests/remeshing.laws.plato, line 65](../../../../../stdlib/tests/remeshing.laws.plato#L65)
+
+```plato
+Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vector3D): Boolean
+    => !Premise_Law_QuadricMinimizerFindsTheCorner(p, a, b, c)
+    || (MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b)).Add(MeshPlaneQuadric(p, c))
+        .QuadricMinimizer((0.0, 0.0, 0.0))
+        .Distance(Point3D(0.0, 0.0, 0.0) + p) <= 0.01 * (1.0 + p.Magnitude));
+```
+
+### Law_QuadricMinimizerFallsBackWithoutACorner
+
+[stdlib/tests/remeshing.laws.plato, line 76](../../../../../stdlib/tests/remeshing.laws.plato#L76)
+
+```plato
+// One plane taken twice, and two planes: a flat patch and a straight crease.
+Law_QuadricMinimizerFallsBackWithoutACorner(p: Vector3D, a: Vector3D, b: Vector3D): Boolean
+{
+    if (!Premise_Law_QuadricMinimizerFallsBackWithoutACorner(p, a, b)) { return true; }
+    var fallback = Point3D(1.0, 2.0, 3.0);
+    var flat = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, a * 3.0));
+    var crease = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b));
+    return flat.QuadricMinimizer(fallback).Distance(fallback) <= 0.0
+        && crease.QuadricMinimizer(fallback).Distance(fallback) <= 0.0;
+}
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_CapsuleWithOneCentreIsABall
+
+[stdlib/tests/solids.laws.plato, line 86](../../../../../stdlib/tests/solids.laws.plato#L86)
+
+```plato
+// A capsule whose ends coincide is a ball.
+Law_CapsuleWithOneCentreIsABall(a: Point3D, radius: Number, u: Number, v: Number): Boolean
+    => (Capsule3D(a, a, radius.SolidSize)
+        .Eval((u.SurfaceParameter, v.SurfaceParameter)).Distance(a) - radius.SolidSize).Abs <= 0.001;
+```
+
+### Law_KdNearestNamesTheNearestPoint
+
+[stdlib/tests/spatial-structures.laws.plato, line 173](../../../../../stdlib/tests/spatial-structures.laws.plato#L173)
+
+```plato
+// The index of the nearest neighbour names the point its distance was
+// measured to, whatever order the permutation is in.
+Law_KdNearestNamesTheNearestPoint(points: Array<Point3D>, center: Point3D): Boolean
+{
+    var reversed = points.Count.MapRange(i => ItemIndex(points.Count - 1 - i));
+    var tree = KdTree3D(points, [], reversed);
+    var found = tree.FindNearest(KNearestQuery3D(center, 1, 0.0));
+    return points.Count == 0
+        || points[found.Indices[0].Value].Distance(center) == found.Distances[0]
+        && points.All(p => p.Distance(center) >= found.Distances[0]);
+}
+```
+
+### Law_OffsetSphereIsTheGrownSphere
+
+[stdlib/tests/surfaces.laws.plato, line 37](../../../../../stdlib/tests/surfaces.laws.plato#L37)
+
+```plato
+// The offset of a sphere is the sphere of the grown radius, poles included.
+Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+    var r = radius.Abs + 1.0;
+    var d = distance.Abs * 0.1;
+    var s = Sphere(center, r);
+    var t = u.SurfaceParameter;
+    return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+}
 ```
 
 ## Notes from the source

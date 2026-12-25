@@ -303,6 +303,26 @@ Law_SubstringCharactersAreTheSourceCharacters(s: String, start: Integer, count: 
         Substring(s, start, count).At(i) == s.At(start.Max(0) + i));
 ```
 
+### Law_ParseNumberRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 98](../../../../../stdlib/tests/text.laws.plato#L98)
+
+```plato
+// A text of letters, the runner's String, is never a number.
+Law_ParseNumberRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseNumber(s).Ok;
+```
+
+### Law_ParseIntegerRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 144](../../../../../stdlib/tests/text.laws.plato#L144)
+
+```plato
+// A text of letters, the runner's String, is never an integer.
+Law_ParseIntegerRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
+```
+
 ### Law_PrefixPrecedesExtension
 
 [stdlib/tests/text.laws.plato, line 203](../../../../../stdlib/tests/text.laws.plato#L203)
@@ -318,7 +338,7 @@ Law_PrefixPrecedesExtension(s: String, a: Integer): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 301](../../../../../stdlib/foundation/intervals.library.plato#L301): The NumberInterval-specialized ParameterOf below fills exactly this gap.
+- [Line 328](../../../../../stdlib/foundation/intervals.library.plato#L328): The NumberInterval-specialized ParameterOf below fills exactly this gap.
 
 ## Used by
 
@@ -330,9 +350,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 297
+### Line 324
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 297](../../../../../stdlib/foundation/intervals.library.plato#L297).
+**Source:** [stdlib/foundation/intervals.library.plato, line 324](../../../../../stdlib/foundation/intervals.library.plato#L324).
 
 ```plato
 

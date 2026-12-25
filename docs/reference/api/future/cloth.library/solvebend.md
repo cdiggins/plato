@@ -10,13 +10,66 @@
 ## Signature
 
 ```plato
-SolveBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, iterations: Integer, stiffness: Number)
+SolveBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, iterations: Integer, stiffness: Number, dt: Duration)
     : Array<ClothVertex>
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BendSweepReducesTheAngleError
+
+[stdlib/future/cloth.laws.plato, line 24](../../../../../stdlib/future/cloth.laws.plato#L24)
+
+```plato
+// One sweep at full stiffness removes at least half of a small angle error.
+Law_BendSweepReducesTheAngleError(x: Number, y: Number): Boolean
+{
+    if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+        return true;
+    var fold = 1.5 + x / 20.0;
+    var rest = fold + y / 40.0;
+    var after = SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 1, 1.0, Duration(1.0));
+    return ClothHingeError(after, rest) <= 0.5 * ClothHingeError(ClothHinge(fold), rest) + 0.001;
+}
+```
+
+### Law_BendSweepsReachTheRestAngle
+
+[stdlib/future/cloth.laws.plato, line 35](../../../../../stdlib/future/cloth.laws.plato#L35)
+
+```plato
+// Twenty sweeps reach the rest angle.
+Law_BendSweepsReachTheRestAngle(x: Number, y: Number): Boolean
+{
+    if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+        return true;
+    var fold = 1.5 + x / 20.0;
+    var rest = fold + y / 20.0;
+    return ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 20, 1.0, Duration(1.0)), rest) <= 0.001;
+}
+```
+
+### Law_BendComplianceSoftensTheFold
+
+[stdlib/future/cloth.laws.plato, line 62](../../../../../stdlib/future/cloth.laws.plato#L62)
+
+```plato
+// A compliant fold settles short of its rest angle, and softer folds settle
+// shorter.
+Law_BendComplianceSoftensTheFold(x: Number): Boolean
+{
+    if (!(x.Abs <= 10.0))
+        return true;
+    var fold = 1.5 + x / 40.0;
+    var rest = fold + 0.3;
+    var rigid = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 10, 1.0, Duration(1.0)), rest);
+    var soft = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 1.0)], 10, 1.0, Duration(1.0)), rest);
+    var softer = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 100.0)], 10, 1.0, Duration(1.0)), rest);
+    return rigid < 0.001 && soft > 0.01 && softer > soft;
+}
+```
 
 ## Used by
 
@@ -28,17 +81,18 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 335
+### Line 353
 
-**Source:** [stdlib/future/cloth.library.plato, line 335](../../../../../stdlib/future/cloth.library.plato#L335).
+**Source:** [stdlib/future/cloth.library.plato, line 353](../../../../../stdlib/future/cloth.library.plato#L353).
 
 ```plato
 
     // `iterations` bend sweeps.
-    SolveBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, iterations: Integer, stiffness: Number)
+    SolveBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, iterations: Integer, stiffness: Number, dt: Duration)
         : Array<ClothVertex>
         => iterations.MapRange(i => i)
-            .Reduce(vertices, (current, i) => SweepBend(current, constraints, stiffness));
+            .Reduce(ClothSolve(vertices, constraints.Count.Repeat(0.0)), (current, i) => SweepBend(current, constraints, stiffness, dt))
+            .Vertices;
 ```
 
 See also: [Library guide](../../../library/README.md).

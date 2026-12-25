@@ -5,8 +5,8 @@
 
 ## Summary
 
-> The canonical empty box: Min at +infinity, Max at -infinity, so it contains no
-> point and is absorbed by Union with any real box (the empty sentinel).
+> The canonical empty box: Min at MaxValue, Max at MinValue, so it contains no
+> point and is absorbed by Union with any real box.
 
 ## Signature
 
@@ -56,19 +56,19 @@ Copied from source, comments included. A comment records intent. The body is the
     // "grow from Empty()" correct (Convention: see CONVENTIONS.md - Bounds). Endpoints
     // reached via the Number Min/Max lattice ops, exactly as BoundsOfPoints does.
 
-    // The canonical empty box: Min at +infinity, Max at -infinity, so it contains no
-    // point and is absorbed by Union with any real box (the empty sentinel).
+    // The canonical empty box: Min at MaxValue, Max at MinValue, so it contains no
+    // point and is absorbed by Union with any real box.
     Empty(_: Bounds2D): Bounds2D
         => (Point2D(Number.MaxValue, Number.MaxValue), Point2D(Number.MinValue, Number.MinValue));
 ```
 
-### Line 118
+### Line 123
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 118](../../../../../stdlib/foundation/intervals.library.plato#L118).
+**Source:** [stdlib/foundation/intervals.library.plato, line 123](../../../../../stdlib/foundation/intervals.library.plato#L123).
 
 ```plato
 
-    // The canonical empty box in 3D: Min at +infinity, Max at -infinity.
+    // The canonical empty box in 3D: Min at MaxValue, Max at MinValue.
     Empty(_: Bounds3D): Bounds3D
         => (Point3D(Number.MaxValue, Number.MaxValue, Number.MaxValue),
             Point3D(Number.MinValue, Number.MinValue, Number.MinValue));

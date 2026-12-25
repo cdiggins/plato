@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 454](../../../../../stdlib/future/cloth.library.plato#L454):    constraint, because the pattern is regular enough for it and it costs
+- [Line 476](../../../../../stdlib/future/cloth.library.plato#L476):    constraint, because the pattern is regular enough for it and it costs
 
 ## Used by
 
@@ -33,9 +33,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 441
+### Line 463
 
-**Source:** [stdlib/future/cloth.library.plato, line 441](../../../../../stdlib/future/cloth.library.plato#L441).
+**Source:** [stdlib/future/cloth.library.plato, line 463](../../../../../stdlib/future/cloth.library.plato#L463).
 
 ```plato
 

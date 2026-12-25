@@ -5,9 +5,7 @@
 
 ## Summary
 
-> The remap that merges every group of vertices within `tolerance`. The raw
-> representatives can chain (a is within tolerance of b, b of c, but not a of
-> c), so they are resolved to fixed points before compaction.
+> The remap that merges every group of vertices within `tolerance`.
 
 ## Signature
 
@@ -29,20 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 305
+### Line 321
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 305](../../../../../stdlib/geometry/remeshing.library.plato#L305).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 321](../../../../../stdlib/geometry/remeshing.library.plato#L321).
 
 ```plato
 
-    // The remap that merges every group of vertices within `tolerance`. The raw
-    // representatives can chain (a is within tolerance of b, b of c, but not a of
-    // c), so they are resolved to fixed points before compaction.
+    // The remap that merges every group of vertices within `tolerance`.
     WeldRemap(positions: Array<Point3D>, tolerance: Number): VertexRemap
-    {
-        var raw = positions.Count.MapRange(i => WeldRepresentative(positions, i, tolerance));
-        return CompactMerge(ResolvedRepresentatives(raw), i => positions[i]);
-    }
+        => CompactMerge(WeldRepresentatives(positions, tolerance), i => positions[i]);
 ```
 
 See also: [Library guide](../../../library/README.md).

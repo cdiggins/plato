@@ -19,7 +19,18 @@ type Clothoid2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ClothoidFollowsALongArc
+
+[stdlib/tests/curves.laws.plato, line 283](../../../../../stdlib/tests/curves.laws.plato#L283)
+
+```plato
+// Fresnel integrals at arc lengths 15 and 25, from an independent quadrature.
+Law_ClothoidFollowsALongArc(k: Integer): Boolean
+    => Clothoid2D(1.0, NumberInterval(0.0, 15.0)).Eval(1.0).Distance((0.848488, 0.831274)) <= 0.01
+    && Clothoid2D(1.0, NumberInterval(0.0, 25.0)).Eval(1.0).Distance((0.846389, 0.889825)) <= 0.01;
+```
 
 ## Concepts
 
@@ -35,9 +46,9 @@ Implements: [ICurve2D](../curves.concepts/icurve2d.md), [IArcLengthParameterized
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 304
+### Line 305
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 304](../../../../../stdlib/geometry/curves-shapes.types.plato#L304).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 305](../../../../../stdlib/geometry/curves-shapes.types.plato#L305).
 
 ```plato
 

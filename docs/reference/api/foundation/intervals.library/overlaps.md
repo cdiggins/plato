@@ -13,11 +13,70 @@
 Overlaps(self: Bounds2D, other: Bounds2D): Boolean
 Overlaps(self: Bounds3D, other: Bounds3D): Boolean
 Overlaps(self: IInterval<$T>, other: IInterval<$T>): Boolean
+Overlaps(self: AngleInterval, other: AngleInterval): Boolean
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SeamArcOverlapsAndContains
+
+[stdlib/tests/intervals.laws.plato, line 46](../../../../../stdlib/tests/intervals.laws.plato#L46)
+
+```plato
+Law_SeamArcOverlapsAndContains(): Boolean
+{
+    var seam = AngleInterval(170.0.Degrees, (-170.0).Degrees);
+    var inner = AngleInterval(175.0.Degrees, 178.0.Degrees);
+    var away = AngleInterval(0.0.Degrees, 10.0.Degrees);
+    return seam.Overlaps(inner) && inner.Overlaps(seam) && seam.ContainsInterval(inner)
+        && !inner.ContainsInterval(seam) && !seam.Overlaps(away);
+}
+```
+
+### Law_EmptyIntervalOverlapsNothingAndStaysEmpty
+
+[stdlib/tests/intervals.laws.plato, line 69](../../../../../stdlib/tests/intervals.laws.plato#L69)
+
+```plato
+Law_EmptyIntervalOverlapsNothingAndStaysEmpty(x: NumberInterval, a: Number): Boolean
+{
+    var e = NumberInterval(a + 2.0, a);
+    return !x.Overlaps(e) && !e.Overlaps(x) && x.ContainsInterval(e) && Typed(e.Grow(5.0)).IsEmpty;
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
 
 ## Used by
 
@@ -25,7 +84,7 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [intervals.library](../intervals.library.md). Kind: function. 3 declarations in source order.
+**File:** [intervals.library](../intervals.library.md). Kind: function. 4 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -37,26 +96,28 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the two boxes share any point (closed overlap on every axis).
     Overlaps(self: Bounds2D, other: Bounds2D): Boolean
-        => self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
+        => !self.IsEmpty && !other.IsEmpty
+        && self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
         && self.Min.Y <= other.Max.Y && other.Min.Y <= self.Max.Y;
 ```
 
-### Line 137
+### Line 142
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 137](../../../../../stdlib/foundation/intervals.library.plato#L137).
+**Source:** [stdlib/foundation/intervals.library.plato, line 142](../../../../../stdlib/foundation/intervals.library.plato#L142).
 
 ```plato
 
     // True when the two boxes share any point (closed overlap on every axis).
     Overlaps(self: Bounds3D, other: Bounds3D): Boolean
-        => self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
+        => !self.IsEmpty && !other.IsEmpty
+        && self.Min.X <= other.Max.X && other.Min.X <= self.Max.X
         && self.Min.Y <= other.Max.Y && other.Min.Y <= self.Max.Y
         && self.Min.Z <= other.Max.Z && other.Min.Z <= self.Max.Z;
 ```
 
-### Line 231
+### Line 250
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 231](../../../../../stdlib/foundation/intervals.library.plato#L231).
+**Source:** [stdlib/foundation/intervals.library.plato, line 250](../../../../../stdlib/foundation/intervals.library.plato#L250).
 
 ```plato
 
@@ -64,7 +125,19 @@ Copied from source, comments included. A comment records intent. The body is the
     // (touching at a single endpoint counts). Closed-form; assumes forward
     // orientation on both.
     Overlaps(self: IInterval<$T>, other: IInterval<$T>): Boolean
-        => self.Start <= other.End && other.Start <= self.End;
+        => !self.IsEmpty && !other.IsEmpty
+        && self.Start <= other.End && other.Start <= self.End;
+```
+
+### Line 410
+
+**Source:** [stdlib/foundation/intervals.library.plato, line 410](../../../../../stdlib/foundation/intervals.library.plato#L410).
+
+```plato
+
+    // True when the two arcs share a direction: one then holds the other's start.
+    Overlaps(self: AngleInterval, other: AngleInterval): Boolean
+        => self.Contains(other.Start) || other.Contains(self.Start);
 ```
 
 See also: [Library guide](../../../library/README.md).

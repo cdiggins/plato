@@ -19,7 +19,21 @@ type CurlNoise2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CurlNoiseScalesWithFrequency
+
+[stdlib/tests/fields.laws.plato, line 94](../../../../../stdlib/tests/fields.laws.plato#L94)
+
+```plato
+// Scaling the frequency scales the curl field, at every frequency.
+Law_CurlNoiseScalesWithFrequency(seed: Integer, q: Point2D): Boolean
+{
+    var fine = CurlNoise2D(seed, 1024.0).Eval(Point2D(q.X / 1024.0, q.Y / 1024.0));
+    var coarse = CurlNoise2D(seed, 1.0).Eval(q);
+    return (fine * (1.0 / 1024.0) - coarse).Magnitude <= 0.02;
+}
+```
 
 ## Concepts
 

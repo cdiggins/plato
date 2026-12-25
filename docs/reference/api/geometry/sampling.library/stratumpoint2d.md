@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var j = s / strataCounts.X;
         var u = SampleUnit(seed, s, k * 2);
         var v = SampleUnit(seed, s, k * 2 + 1);
-        return Point2D(
+        return (
             region.Min.X + (i.ToNumber + u) * (region.Max.X - region.Min.X) / strataCounts.X.ToNumber,
             region.Min.Y + (j.ToNumber + v) * (region.Max.Y - region.Min.Y) / strataCounts.Y.ToNumber);
     }

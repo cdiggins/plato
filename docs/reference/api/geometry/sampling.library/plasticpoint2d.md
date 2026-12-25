@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
     PlasticPoint2D(index: Integer, offset: Number): Point2D {
         var p = GeneralizedGoldenRatio(2);
         var n = index.ToNumber;
-        return Point2D(UnitFraction(offset + n / p), UnitFraction(offset + n / (p * p)));
+        return (UnitFraction(offset + n / p), UnitFraction(offset + n / (p * p)));
     }
 ```
 

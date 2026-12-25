@@ -17,7 +17,21 @@ CreateFromYawPitchRoll(_: Matrix4x4, yaw: Angle, pitch: Angle, roll: Angle): Mat
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EulerAnglesAtThePoleHaveNoRoll
+
+[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+
+```plato
+// At a pole the yaw is the whole turn about the vertical and roll is 0.
+Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
+{
+    var e = EulerAngles(Quaternion.CreateFromYawPitchRoll(120.0.Degrees, 90.0.Degrees, 0.0.Degrees));
+    return (e.Yaw.Degrees - 120.0).Abs <= 0.1 && (e.Pitch.Degrees - 90.0).Abs <= 0.1
+        && e.Roll.Degrees.Abs <= 0.1;
+}
+```
 
 ## Used by
 
@@ -29,9 +43,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 517
+### Line 533
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 517](../../../../../stdlib/foundation/matrices-ops.library.plato#L517).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 533](../../../../../stdlib/foundation/matrices-ops.library.plato#L533).
 
 ```plato
 

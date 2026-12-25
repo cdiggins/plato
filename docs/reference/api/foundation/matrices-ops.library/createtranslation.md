@@ -16,7 +16,22 @@ CreateTranslation(_: Matrix4x4, position: Vector3D): Matrix4x4
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
 
 ## Used by
 
@@ -28,9 +43,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 124
+### Line 126
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 124](../../../../../stdlib/foundation/matrices-ops.library.plato#L124).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 126](../../../../../stdlib/foundation/matrices-ops.library.plato#L126).
 
 ```plato
 
@@ -42,9 +57,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number2(1.0, 0.0), Number2(0.0, 1.0), Number2(position.X, position.Y));
 ```
 
-### Line 426
+### Line 442
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 426](../../../../../stdlib/foundation/matrices-ops.library.plato#L426).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 442](../../../../../stdlib/foundation/matrices-ops.library.plato#L442).
 
 ```plato
 

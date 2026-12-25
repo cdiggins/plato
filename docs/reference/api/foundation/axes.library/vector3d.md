@@ -18,9 +18,23 @@ Vector3D(self: SignedAxis3D): Vector3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_PlaneTangentIsAUnitPerpendicular
+
+[stdlib/tests/curves.laws.plato, line 221](../../../../../stdlib/tests/curves.laws.plato#L221)
+
+```plato
+Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
+{
+    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    var t = normal.PlaneTangent;
+    return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
+        && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
+}
+```
+
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+[stdlib/tests/implicit-sdf.laws.plato, line 136](../../../../../stdlib/tests/implicit-sdf.laws.plato#L136)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
@@ -38,7 +52,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_LineIsPlaneSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 141](../../../../../stdlib/tests/implicit-sdf.laws.plato#L141)
+[stdlib/tests/implicit-sdf.laws.plato, line 146](../../../../../stdlib/tests/implicit-sdf.laws.plato#L146)
 
 ```plato
 // A line is the z = 0 slice of the plane with the same in-plane normal.
@@ -52,7 +66,7 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
+[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -62,11 +76,60 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
     => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
     || UnsignedDistanceToQuad(
             p,
-            Point3D(halfExtents.X.Negative, halfExtents.Y.Negative, 0.0),
-            Point3D(halfExtents.X, halfExtents.Y.Negative, 0.0),
+            Point3D(-halfExtents.X, -halfExtents.Y, 0.0),
+            Point3D(halfExtents.X, -halfExtents.Y, 0.0),
             Point3D(halfExtents.X, halfExtents.Y, 0.0),
-            Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
+            Point3D(-halfExtents.X, halfExtents.Y, 0.0))
         .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
+
+### Law_BvhRayInABoxFaceHits
+
+[stdlib/tests/spatial-structures.laws.plato, line 188](../../../../../stdlib/tests/spatial-structures.laws.plato#L188)
+
+```plato
+// A ray travelling in a face of the box reaches it; one beside the box,
+// parallel to that face, does not.
+Law_BvhRayInABoxFaceHits(corner: Point3D, width: Number, height: Number): Boolean
+{
+    var size = Vector3D(width.Abs + 0.5, height.Abs + 0.5, 1.0);
+    var tree = [Bounds3D(corner, corner + size)].BuildBvh(1);
+    return tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y, corner.Z + 0.5))
+        && tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y + size.Y, corner.Z + 0.5))
+        && !tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y - 0.25, corner.Z + 0.5));
+}
+```
+
+### Law_SmallAngleBetweenVectorsSurvives
+
+[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+
+```plato
+Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var a = Vector3D.UnitX;
+    var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
+    return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
+}
 ```
 
 ## Used by

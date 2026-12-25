@@ -18,7 +18,25 @@ type Helix
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
+```
 
 ## Concepts
 
@@ -34,9 +52,9 @@ Implements: [ICurve3D](../curves.concepts/icurve3d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 442
+### Line 443
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 442](../../../../../stdlib/geometry/curves-shapes.types.plato#L442).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 443](../../../../../stdlib/geometry/curves-shapes.types.plato#L443).
 
 ```plato
 

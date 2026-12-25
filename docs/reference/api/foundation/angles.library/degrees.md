@@ -20,9 +20,33 @@ Degrees(x: Angle): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_HueWrapsAroundTheWheel
+
+[stdlib/tests/easing.laws.plato, line 97](../../../../../stdlib/tests/easing.laws.plato#L97)
+
+```plato
+// A hue a whole turn back names the same colour, and reading it is never negative.
+Law_HueWrapsAroundTheWheel(): Boolean
+{
+    var green = ColorHSV((-240.0).Degrees, 1.0, 1.0).ToColor;
+    return green.R.LawEq(0.0) && green.G.LawEq(1.0) && green.B.LawEq(0.0)
+        && Color(1.0, 0.0, 0.5, 1.0).ToColorHSV.Hue.Degrees.LawEq(330.0);
+}
+```
+
+### Law_PanoramaAspectIsArcOverHeight
+
+[stdlib/tests/easing.laws.plato, line 110](../../../../../stdlib/tests/easing.laws.plato#L110)
+
+```plato
+// A full turn over a 90 degree field of view is pi to one.
+Law_PanoramaAspectIsArcOverHeight(p: Pose3D): Boolean
+    => PanoramicCamera(p, 1.0.Turns, 90.0.Degrees, 0.1, 100.0).AspectRatio.LawEq(Number.Pi);
+```
+
 ### Law_ConeAxisAndRim
 
-[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+[stdlib/tests/implicit-sdf.laws.plato, line 92](../../../../../stdlib/tests/implicit-sdf.laws.plato#L92)
 
 ```plato
 // The origin is the apex. Halfway up, the axis lies inside the cone.
@@ -30,6 +54,62 @@ Law_ConeAxisAndRim(): Boolean
     => DistanceToCone(Point3D(0.0, 0.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0)
     && DistanceToCone(Point3D(0.0, 1.0, 0.0), 45.0.Degrees, 2.0) < 0.0
     && DistanceToCone(Point3D(2.0, 2.0, 0.0), 45.0.Degrees, 2.0).LawEq(0.0);
+```
+
+### Law_SeamArcOverlapsAndContains
+
+[stdlib/tests/intervals.laws.plato, line 46](../../../../../stdlib/tests/intervals.laws.plato#L46)
+
+```plato
+Law_SeamArcOverlapsAndContains(): Boolean
+{
+    var seam = AngleInterval(170.0.Degrees, (-170.0).Degrees);
+    var inner = AngleInterval(175.0.Degrees, 178.0.Degrees);
+    var away = AngleInterval(0.0.Degrees, 10.0.Degrees);
+    return seam.Overlaps(inner) && inner.Overlaps(seam) && seam.ContainsInterval(inner)
+        && !inner.ContainsInterval(seam) && !seam.Overlaps(away);
+}
+```
+
+### Law_AWholeTurnIsAnEquivalentAngle
+
+[stdlib/tests/numbers.laws.plato, line 187](../../../../../stdlib/tests/numbers.laws.plato#L187)
+
+```plato
+Law_AWholeTurnIsAnEquivalentAngle(d: Integer): Boolean
+    => d.Abs > 100000
+    || (d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 360.0).Degrees)
+        && !d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 1.0).Degrees));
+```
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
+
+### Law_EulerAnglesAtThePoleHaveNoRoll
+
+[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+
+```plato
+// At a pole the yaw is the whole turn about the vertical and roll is 0.
+Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
+{
+    var e = EulerAngles(Quaternion.CreateFromYawPitchRoll(120.0.Degrees, 90.0.Degrees, 0.0.Degrees));
+    return (e.Yaw.Degrees - 120.0).Abs <= 0.1 && (e.Pitch.Degrees - 90.0).Abs <= 0.1
+        && e.Roll.Degrees.Abs <= 0.1;
+}
 ```
 
 ## Used by

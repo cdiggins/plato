@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var rayX = Number.MinValue;
         var slot = head;
         var stepped = false;
-        while (stepped.Not || slot != head)
+        while (!stepped || slot != head)
         {
             stepped = true;
             var next = nodes.At(slot).Next;

@@ -29,9 +29,57 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
         == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
 ```
 
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
+
+### Law_BezierMapsItsXToItsY
+
+[stdlib/tests/easing.laws.plato, line 60](../../../../../stdlib/tests/easing.laws.plato#L60)
+
+```plato
+// At the time X(s) the progress is Y(s).
+Law_BezierMapsItsXToItsY(a: Number, b: Number, c: Number, d: Number, u: Number): Boolean
+{
+    var e = CubicBezierEasing((0.1 + a.Abs.Min(10.0) * 0.08, b), (0.1 + c.Abs.Min(10.0) * 0.08, d));
+    var s = u.Abs.Min(10.0) / 10.0;
+    var x = 0.0.CubicBezier(e.P1.X, e.P2.X, 1.0, s);
+    return b.Abs > 10.0 || d.Abs > 10.0
+        || (e.Eval(x) - 0.0.CubicBezier(e.P1.Y, e.P2.Y, 1.0, s)).Abs
+            <= Number.UnitRoundoff * 4096.0;
+}
+```
+
+### Law_ConeIsDegenerateCappedCone
+
+[stdlib/tests/implicit-sdf.laws.plato, line 79](../../../../../stdlib/tests/implicit-sdf.laws.plato#L79)
+
+```plato
+// A cone with its apex at the origin opening along +Y is the capped cone that
+// tapers to nothing, once the capped cone's centred frame is shifted onto the
+// cone's apex-at-origin frame. Guarded to the body's own precondition: the half
+// angle must be strictly between zero and a quarter turn.
+Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+{
+    var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+    var height = 0.1 + y.Abs;
+    return DistanceToCone(p, halfAngle, height)
+        .LawEq(DistanceToCappedCone(
+            Point3D(p.X, p.Y - height * 0.5, p.Z),
+            height * 0.5,
+            0.0,
+            height * halfAngle.Sin / halfAngle.Cos));
+}
+```
+
 ### Law_ZeroDepthGrooveIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 280](../../../../../stdlib/tests/implicit-sdf.laws.plato#L280)
+[stdlib/tests/implicit-sdf.laws.plato, line 289](../../../../../stdlib/tests/implicit-sdf.laws.plato#L289)
 
 ```plato
 // A groove of zero depth removes nothing.
@@ -41,12 +89,59 @@ Law_ZeroDepthGrooveIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
 
 ### Law_ZeroHeightTongueIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 284](../../../../../stdlib/tests/implicit-sdf.laws.plato#L284)
+[stdlib/tests/implicit-sdf.laws.plato, line 293](../../../../../stdlib/tests/implicit-sdf.laws.plato#L293)
 
 ```plato
 // A tongue of zero height adds nothing.
 Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
     => TongueDistance(a, b, 0.0, halfWidth).LawEq(a.Min(a.Max(b.Abs - halfWidth)));
+```
+
+### Law_ExponentialSmoothUnionStaysNearTheUnion
+
+[stdlib/tests/implicit-sdf.laws.plato, line 401](../../../../../stdlib/tests/implicit-sdf.laws.plato#L401)
+
+```plato
+// The blend adds at most blendRadius * ln 2, at every distance.
+Law_ExponentialSmoothUnionStaysNearTheUnion(a: Number, b: Number, blendRadius: Number): Boolean
+{
+    var x = a * 30.0;
+    var y = b * 30.0;
+    var result = ExponentialSmoothUnionDistance(x, y, blendRadius);
+    return blendRadius < 0.05
+        || result <= x.Min(y) + 0.001 && result >= x.Min(y) - blendRadius * 0.694 - 0.001;
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ### Law_HyperbolicParaboloidCoversItsDomain
@@ -119,6 +214,20 @@ Law_WhitneyUmbrellaCoversItsDomain(s: WhitneyUmbrella): Boolean {
 Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): Boolean
     => Substring(s, start, count).Count
         == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
+```
+
+### Law_AngleBetweenIsTheTurnBetween
+
+[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+
+```plato
+Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
+{
+    var angle = (turns - turns.Floor) * 0.5;
+    var a = Vector2D(2.0, 0.0);
+    var b = Vector2D(angle.Turns.Cos * 3.0, angle.Turns.Sin * 3.0);
+    return (a.AngleBetween(b).Turns - angle.Min(1.0 - angle)).Abs <= 0.001;
+}
 ```
 
 ## Used by

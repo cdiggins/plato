@@ -10,7 +10,7 @@
 > t = z + g + 1/2; for x \< 0.5 it is the reflection formula, which also
 > extends the function to negative non-integer arguments with the correct
 > sign. Precondition: x is not zero or a negative integer (the poles).
-> Expected accuracy: ~1e-12 relative. Overflows for x > ~171.6.
+> Expected accuracy: ~1e-12 relative. Overflows where Gamma does: x > ~171.6 (64 bits), ~35 (32).
 > https://en.wikipedia.org/wiki/Gamma\_function
 
 ## Signature
@@ -21,7 +21,35 @@ Gamma(x: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GammaRecurrenceAndLog
+
+[stdlib/tests/numbers.laws.plato, line 133](../../../../../stdlib/tests/numbers.laws.plato#L133)
+
+```plato
+// Gamma(x + 1) = x Gamma(x), and it agrees with the separate log-space body.
+Law_GammaRecurrenceAndLog(x: Number): Boolean
+{
+    var y = x.Abs + 1.0;
+    return x.Abs > 10.0
+        || (Gamma(y + 1.0).NumbersClose(y * Gamma(y), 2048.0)
+            && Gamma(y).NumbersClose(LogGamma(y).Exp, 2048.0));
+}
+```
+
+### Law_GammaIsFiniteWhereItsValueIs
+
+[stdlib/tests/numbers.laws.plato, line 142](../../../../../stdlib/tests/numbers.laws.plato#L142)
+
+```plato
+// 29! in both widths, and in 64 bits 143 and 150, which are still finite.
+Law_GammaIsFiniteWhereItsValueIs(): Boolean
+    => Gamma(30.0).NumbersClose(8841761993739701954543616000000.0, 2048.0)
+    && (Number.UnitRoundoff > 0.0000000001
+        || (Gamma(143.0).NumbersClose(142.0 * Gamma(142.0), 4096.0)
+            && Gamma(150.0) < Number.MaxValue));
+```
 
 ## Used by
 
@@ -36,9 +64,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 647
+### Line 693
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 647](../../../../../stdlib/foundation/numbers.library.plato#L647).
+**Source:** [stdlib/foundation/numbers.library.plato, line 693](../../../../../stdlib/foundation/numbers.library.plato#L693).
 
 ```plato
 
@@ -47,7 +75,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // t = z + g + 1/2; for x < 0.5 it is the reflection formula, which also
     // extends the function to negative non-integer arguments with the correct
     // sign. Precondition: x is not zero or a negative integer (the poles).
-    // Expected accuracy: ~1e-12 relative. Overflows for x > ~171.6.
+    // Expected accuracy: ~1e-12 relative. Overflows where Gamma does: x > ~171.6 (64 bits), ~35 (32).
     // https://en.wikipedia.org/wiki/Gamma_function
     Gamma(x: Number): Number
     {
@@ -55,7 +83,10 @@ Copied from source, comments included. A comment records intent. The body is the
         var t = z + 7.5;
         return x < 0.5
             ? Number.Pi / (Angle(Number.Pi * x).Sin * Gamma(1.0 - x))
-            : Number.Tau.Sqrt * t.Pow(z + 0.5) * (-t).Exp * LanczosSum(z);
+            // The power is split around the exponential: whole, it overflows
+            // long before Gamma does.
+            : Number.Tau.Sqrt * t.Pow(0.5 * (z + 0.5)) * (-t).Exp * t.Pow(0.5 * (z + 0.5))
+              * LanczosSum(z);
     }
 ```
 

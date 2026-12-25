@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IGeometry point queries
+// # Geometry point queries
 //
 // What a geometric entity answers about a GIVEN POINT: point membership, the point
 // of itself nearest a query, and — for convex shapes — the support mapping that

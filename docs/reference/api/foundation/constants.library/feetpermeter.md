@@ -5,7 +5,7 @@
 
 ## Summary
 
-> Feet in one metre.
+> Feet in one metre (a foot is 0.3048 m by definition).
 
 ## Signature
 
@@ -15,7 +15,19 @@ FeetPerMeter(_: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_UnitConstantsCountAInOneB
+
+[stdlib/tests/numbers.laws.plato, line 123](../../../../../stdlib/tests/numbers.laws.plato#L123)
+
+```plato
+Law_UnitConstantsCountAInOneB(): Boolean
+    => Number.KilogramsPerPound.NumbersClose(1.0 / 2.2046226218487757, 8.0)
+    && Number.GramsPerOunce.NumbersClose(453.59237 / 16.0, 8.0)
+    && Number.GramsPerTroyOunce.NumbersClose(31.1034768, 8.0)
+    && Number.FeetPerMeter.NumbersClose(5280.0 / 1609.344, 8.0);
+```
 
 ## Notes from the source
 
@@ -47,9 +59,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // Each is named `<A>Per<B>`: the number of A in one B. Exact where the
     // definition is exact (pound, ounce, troy ounce, mile, ton).
 
-    // Feet in one metre.
+    // Feet in one metre (a foot is 0.3048 m by definition).
     FeetPerMeter(_: Number): Number
-        => 3.280839895;
+        => 1.0 / 0.3048;
 ```
 
 See also: [Library guide](../../../library/README.md).

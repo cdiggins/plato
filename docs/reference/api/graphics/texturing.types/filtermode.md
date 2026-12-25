@@ -41,9 +41,9 @@ Its declaration lists no implemented interface.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 135
+### Line 134
 
-**Source:** [stdlib/graphics/texturing.types.plato, line 135](../../../../../stdlib/graphics/texturing.types.plato#L135).
+**Source:** [stdlib/graphics/texturing.types.plato, line 134](../../../../../stdlib/graphics/texturing.types.plato#L134).
 
 ```plato
 

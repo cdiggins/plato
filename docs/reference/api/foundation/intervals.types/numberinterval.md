@@ -16,7 +16,71 @@ type NumberInterval
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ClothoidFollowsALongArc
+
+[stdlib/tests/curves.laws.plato, line 283](../../../../../stdlib/tests/curves.laws.plato#L283)
+
+```plato
+// Fresnel integrals at arc lengths 15 and 25, from an independent quadrature.
+Law_ClothoidFollowsALongArc(k: Integer): Boolean
+    => Clothoid2D(1.0, NumberInterval(0.0, 15.0)).Eval(1.0).Distance((0.848488, 0.831274)) <= 0.01
+    && Clothoid2D(1.0, NumberInterval(0.0, 25.0)).Eval(1.0).Distance((0.846389, 0.889825)) <= 0.01;
+```
+
+### Law_EveryEmptyIntervalIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 60](../../../../../stdlib/tests/intervals.laws.plato#L60)
+
+```plato
+// Any inverted interval, such as the intersection of two disjoint ones, is empty.
+Law_EveryEmptyIntervalIsTheUnionIdentity(x: NumberInterval, a: Number, gap: Number): Boolean
+{
+    var e = Typed(NumberInterval(a, a + 1.0).Intersection(NumberInterval(a + gap.Abs + 2.0, a + gap.Abs + 3.0)));
+    var u = Typed(e.Union(x));
+    var v = Typed(x.Union(e));
+    return e.IsEmpty && (x.IsEmpty || (u.Start == x.Start && u.End == x.End
+        && v.Start == x.Start && v.End == x.End));
+}
+```
+
+### Law_EmptyIntervalOverlapsNothingAndStaysEmpty
+
+[stdlib/tests/intervals.laws.plato, line 69](../../../../../stdlib/tests/intervals.laws.plato#L69)
+
+```plato
+Law_EmptyIntervalOverlapsNothingAndStaysEmpty(x: NumberInterval, a: Number): Boolean
+{
+    var e = NumberInterval(a + 2.0, a);
+    return !x.Overlaps(e) && !e.Overlaps(x) && x.ContainsInterval(e) && Typed(e.Grow(5.0)).IsEmpty;
+}
+```
+
+### Law_BinIndexIsValidInRange
+
+[stdlib/tests/random.laws.plato, line 95](../../../../../stdlib/tests/random.laws.plato#L95)
+
+```plato
+// Every value in the range has a bin, the last one below End included.
+Law_BinIndexIsValidInRange(n: Integer, x: Number): Boolean
+{
+    var h = Histogram(NumberInterval(-1.0, 1.0), n.MapRange(i => 0));
+    var v = x.Clamp(-1.0, 1.0);
+    var i = h.BinIndexOf(v);
+    return n < 1 || n > 16 || (i >= 0 && i < n);
+}
+```
+
+### Law_BinIndexJustBelowTheEnd
+
+[stdlib/tests/random.laws.plato, line 103](../../../../../stdlib/tests/random.laws.plato#L103)
+
+```plato
+Law_BinIndexJustBelowTheEnd(): Boolean
+    => Histogram(NumberInterval(-1.0, 1.0), [0, 0])
+        .BinIndexOf(1.0 - Number.UnitRoundoff) == 1;
+```
 
 ## Concepts
 

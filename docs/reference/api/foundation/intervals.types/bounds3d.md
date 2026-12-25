@@ -20,7 +20,54 @@ type Bounds3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_UniformLatticeHasTheAskedDivisions
+
+[stdlib/tests/fields.laws.plato, line 57](../../../../../stdlib/tests/fields.laws.plato#L57)
+
+```plato
+// The longest axis of a unit box is divided as many times as asked, at
+// every count up to 110.
+Law_UniformLatticeHasTheAskedDivisions(cell: LatticeUnitCell): Boolean
+{
+    var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
+    return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_BvhRayInABoxFaceHits
+
+[stdlib/tests/spatial-structures.laws.plato, line 188](../../../../../stdlib/tests/spatial-structures.laws.plato#L188)
+
+```plato
+// A ray travelling in a face of the box reaches it; one beside the box,
+// parallel to that face, does not.
+Law_BvhRayInABoxFaceHits(corner: Point3D, width: Number, height: Number): Boolean
+{
+    var size = Vector3D(width.Abs + 0.5, height.Abs + 0.5, 1.0);
+    var tree = [Bounds3D(corner, corner + size)].BuildBvh(1);
+    return tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y, corner.Z + 0.5))
+        && tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y + size.Y, corner.Z + 0.5))
+        && !tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y - 0.25, corner.Z + 0.5));
+}
+```
 
 ## Concepts
 

@@ -17,9 +17,45 @@ Vector2D(self: Axis2D): Vector2D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SectorContainsItsApexAndRadii
+
+[stdlib/tests/curves.laws.plato, line 235](../../../../../stdlib/tests/curves.laws.plato#L235)
+
+```plato
+Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+{
+    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    var centre = Point2D(3.0, -2.0);
+    var from = start.Turns;
+    var sector = CircularSector(Circle(centre, 2.0),
+        AngleInterval(from, from + (sweep.Abs % 1.0 * 0.9).Turns));
+    var reach = 2.0 * (along.Abs % 1.0) * 0.99;
+    return sector.Contains(centre)
+        && sector.Contains(centre + Vector2D(sector.Sweep.Start.Cos, sector.Sweep.Start.Sin) * reach);
+}
+```
+
+### Law_CircumcentreSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 260](../../../../../stdlib/tests/curves.laws.plato#L260)
+
+```plato
+// The circumcentre of a right triangle is the middle of its hypotenuse,
+// wherever the triangle is.
+Law_CircumcentreSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var at = Point2D(corner + 0.3, corner + 0.7);
+    var centre = Triangle2D(at, at + Vector2D(side, 0.0), at + Vector2D(0.0, side)).Circumcenter;
+    var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (centre.X - (at.X + side * 0.5)).Abs <= slack && (centre.Y - (at.Y + side * 0.5)).Abs <= slack;
+}
+```
+
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+[stdlib/tests/implicit-sdf.laws.plato, line 136](../../../../../stdlib/tests/implicit-sdf.laws.plato#L136)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
@@ -32,6 +68,53 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
         .LawEq(DistanceToBox(
             Point3D(p.X, p.Y, 0.0),
             Vector3D(size.X, size.Y, depth)));
+}
+```
+
+### Law_TwistStretchIsWithinItsFactor
+
+[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+
+```plato
+// No short step grows by more than the Lipschitz factor.
+Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+    var q = p + step * 0.01;
+    var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+    return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+        <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+}
+```
+
+### Law_RepetitionExtentIsTheLastCellsFace
+
+[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+
+```plato
+// RepetitionExtent is the outer face of the last cell: half a period past
+// that cell's centre.
+Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
+{
+    var n = (count % 20).Abs + 1;
+    var tiling = SdfRepetitionModifier2D(Vector2D(2.0, 3.0), IntegerVector2(n, n));
+    var face = tiling.RepetitionExtent;
+    var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
+    return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+}
+```
+
+### Law_AngleBetweenIsTheTurnBetween
+
+[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+
+```plato
+Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
+{
+    var angle = (turns - turns.Floor) * 0.5;
+    var a = Vector2D(2.0, 0.0);
+    var b = Vector2D(angle.Turns.Cos * 3.0, angle.Turns.Sin * 3.0);
+    return (a.AngleBetween(b).Turns - angle.Min(1.0 - angle)).Abs <= 0.001;
 }
 ```
 

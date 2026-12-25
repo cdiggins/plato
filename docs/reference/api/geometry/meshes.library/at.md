@@ -304,6 +304,26 @@ Law_SubstringCharactersAreTheSourceCharacters(s: String, start: Integer, count: 
         Substring(s, start, count).At(i) == s.At(start.Max(0) + i));
 ```
 
+### Law_ParseNumberRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 98](../../../../../stdlib/tests/text.laws.plato#L98)
+
+```plato
+// A text of letters, the runner's String, is never a number.
+Law_ParseNumberRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseNumber(s).Ok;
+```
+
+### Law_ParseIntegerRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 144](../../../../../stdlib/tests/text.laws.plato#L144)
+
+```plato
+// A text of letters, the runner's String, is never an integer.
+Law_ParseIntegerRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
+```
+
 ### Law_PrefixPrecedesExtension
 
 [stdlib/tests/text.laws.plato, line 203](../../../../../stdlib/tests/text.laws.plato#L203)
@@ -335,7 +355,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // outside [0, 3) reads the corner array, which refuses it, so an
     // off-by-one is an error instead of a silent read of C.
     At(self: TriangleFace, index: Integer): VertexIndex
-        => index == 0 ? self.A : (index == 1 ? self.B : (index == 2 ? self.C : self.Vertices[index]));
+        => index == 0 ? self.A : index == 1 ? self.B : index == 2 ? self.C : self.Vertices[index];
 ```
 
 ### Line 143
@@ -348,7 +368,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // outside [0, 4) reads the corner array, which refuses it, so an
     // off-by-one is an error instead of a silent read of D.
     At(self: QuadFace, index: Integer): VertexIndex
-        => index == 0 ? self.A : (index == 1 ? self.B : (index == 2 ? self.C : (index == 3 ? self.D : self.Vertices[index])));
+        => index == 0 ? self.A : index == 1 ? self.B : index == 2 ? self.C : index == 3 ? self.D : self.Vertices[index];
 ```
 
 See also: [Library guide](../../../library/README.md).

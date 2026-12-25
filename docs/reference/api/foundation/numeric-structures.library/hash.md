@@ -109,9 +109,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.X.Hash.CombineHash(self.Y.Hash).CombineHash(self.Z.Hash);
 ```
 
-### Line 861
+### Line 866
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 861](../../../../../stdlib/foundation/numeric-structures.library.plato#L861).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 866](../../../../../stdlib/foundation/numeric-structures.library.plato#L866).
 
 ```plato
 

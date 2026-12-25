@@ -17,9 +17,83 @@ Magnitude(self: IVector): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ParallelLinesAreTheirPerpendicularDistanceApart
+
+[stdlib/tests/curves.laws.plato, line 25](../../../../../stdlib/tests/curves.laws.plato#L25)
+
+```plato
+// Scaling before normalizing leaves the two unit directions equal only up to
+// rounding, which is the case the parallel test has to recognize.
+Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+    origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+{
+    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    var u = direction.Normalize;
+    var a = InfiniteLine3D(origin, Direction3D(u));
+    var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
+    var nearest = ClosestPoints(a, b);
+    var expected = (offset - u * offset.Dot(u)).Magnitude;
+    var slack = 0.001 * (1.0 + offset.Magnitude);
+    return (nearest.A.Distance(nearest.B) - expected).Abs <= slack
+        && nearest.A.Distance(origin) <= slack;
+}
+```
+
+### Law_PlaneTangentIsAUnitPerpendicular
+
+[stdlib/tests/curves.laws.plato, line 221](../../../../../stdlib/tests/curves.laws.plato#L221)
+
+```plato
+Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
+{
+    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    var t = normal.PlaneTangent;
+    return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
+        && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_TpmsSheetHasItsThickness
+
+[stdlib/tests/fields.laws.plato, line 28](../../../../../stdlib/tests/fields.laws.plato#L28)
+
+```plato
+// Along the normal of the surface the sheet ends half a Thickness away, on
+// both sides. Stated for a thin wall, away from the flat points of the field.
+Law_TpmsSheetHasItsThickness(family: TpmsFamily, start: Point3D): Boolean
+{
+    var period = 10.0;
+    var thickness = 0.1;
+    var sheet = TpmsSheet3D(family, period, 0.0, thickness);
+    var p = OntoTpms(family, period, start, 8);
+    var g = DifferencedTpmsGradient(family, period, p);
+    var n = g.Normalize;
+    return TpmsNodalValue(family, period, p).Abs > 0.001
+        || g.Magnitude < 0.5
+        || sheet.Eval(p + n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p - n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p + n * (thickness * 0.6)) > 0.0
+        && sheet.Eval(p - n * (thickness * 0.6)) > 0.0;
+}
+```
+
+### Law_CurlNoiseScalesWithFrequency
+
+[stdlib/tests/fields.laws.plato, line 94](../../../../../stdlib/tests/fields.laws.plato#L94)
+
+```plato
+// Scaling the frequency scales the curl field, at every frequency.
+Law_CurlNoiseScalesWithFrequency(seed: Integer, q: Point2D): Boolean
+{
+    var fine = CurlNoise2D(seed, 1024.0).Eval(Point2D(q.X / 1024.0, q.Y / 1024.0));
+    var coarse = CurlNoise2D(seed, 1.0).Eval(q);
+    return (fine * (1.0 / 1024.0) - coarse).Magnitude <= 0.02;
+}
+```
+
 ### Law_SubtractIsReversedBetween2D
 
-[stdlib/tests/foundation.laws.plato, line 140](../../../../../stdlib/tests/foundation.laws.plato#L140)
+[stdlib/tests/foundation.laws.plato, line 156](../../../../../stdlib/tests/foundation.laws.plato#L156)
 
 ```plato
 // The `-` spelling agrees with Between: a - b is the displacement from b to a.
@@ -28,6 +102,97 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // between Points, not between displacements.
 Law_SubtractIsReversedBetween2D(a: Point2D, b: Point2D): Boolean
     => ((a - b) - b.Between(a)).Magnitude <= 1e-4;
+```
+
+### Law_GradientIsRadialFarFromTheOrigin
+
+[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+
+```plato
+// The gradient of a unit sphere is the outward radial, also where 32-bit
+// coordinates are too coarse for a fixed step.
+Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+{
+    var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+    return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+}
+```
+
+### Law_TwistStretchIsWithinItsFactor
+
+[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+
+```plato
+// No short step grows by more than the Lipschitz factor.
+Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+    var q = p + step * 0.01;
+    var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+    return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+        <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+}
+```
+
+### Law_QuadricMinimizerFindsTheCorner
+
+[stdlib/tests/remeshing.laws.plato, line 65](../../../../../stdlib/tests/remeshing.laws.plato#L65)
+
+```plato
+Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vector3D): Boolean
+    => !Premise_Law_QuadricMinimizerFindsTheCorner(p, a, b, c)
+    || (MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b)).Add(MeshPlaneQuadric(p, c))
+        .QuadricMinimizer((0.0, 0.0, 0.0))
+        .Distance(Point3D(0.0, 0.0, 0.0) + p) <= 0.01 * (1.0 + p.Magnitude));
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_FlatTriangleContainsNothing
+
+[stdlib/tests/spatial-structures.laws.plato, line 204](../../../../../stdlib/tests/spatial-structures.laws.plato#L204)
+
+```plato
+// Three collinear points bound no area, so no point is inside their triangle.
+Law_FlatTriangleContainsNothing(a: Point3D, along: Vector3D, t: Number, q: Point3D): Boolean
+    => along.Magnitude < 1.0 || t.Abs < 1.0 || (t - 1.0).Abs < 1.0
+    || !Triangle3D(a, a + along, a + along * t).ContainsCoplanar(q);
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
 ```
 
 ## Used by

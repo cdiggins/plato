@@ -6,7 +6,8 @@
 ## Summary
 
 > True when `point`, ASSUMED ALREADY IN THE TRIANGLE'S PLANE, lies inside it:
-> all three edge cross products agree with the triangle's own normal.
+> all three edge cross products agree with the triangle's own normal. False
+> for a collinear triangle, which has no normal to agree with.
 
 ## Signature
 
@@ -16,7 +17,18 @@ ContainsCoplanar(t: Triangle3D, point: Point3D): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlatTriangleContainsNothing
+
+[stdlib/tests/spatial-structures.laws.plato, line 204](../../../../../stdlib/tests/spatial-structures.laws.plato#L204)
+
+```plato
+// Three collinear points bound no area, so no point is inside their triangle.
+Law_FlatTriangleContainsNothing(a: Point3D, along: Vector3D, t: Number, q: Point3D): Boolean
+    => along.Magnitude < 1.0 || t.Abs < 1.0 || (t - 1.0).Abs < 1.0
+    || !Triangle3D(a, a + along, a + along * t).ContainsCoplanar(q);
+```
 
 ## Used by
 
@@ -35,11 +47,13 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     // True when `point`, ASSUMED ALREADY IN THE TRIANGLE'S PLANE, lies inside it:
-    // all three edge cross products agree with the triangle's own normal.
+    // all three edge cross products agree with the triangle's own normal. False
+    // for a collinear triangle, which has no normal to agree with.
     ContainsCoplanar(t: Triangle3D, point: Point3D): Boolean
     {
         var n = t.TwiceVectorArea;
-        return t.A.Between(t.B).Cross(t.A.Between(point)).Dot(n) >= 0.0
+        return !n.Magnitude.IsNegligible(t.A.Distance(t.B) * t.A.Distance(t.C))
+            && t.A.Between(t.B).Cross(t.A.Between(point)).Dot(n) >= 0.0
             && t.B.Between(t.C).Cross(t.B.Between(point)).Dot(n) >= 0.0
             && t.C.Between(t.A).Cross(t.C.Between(point)).Dot(n) >= 0.0;
     }

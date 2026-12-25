@@ -21,7 +21,42 @@ Decimated(self: TriangleMesh3D, targetFaceCount: Integer, passes: Integer): Tria
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_DecimationSpendsItsBudgetOnLegalEdges
+
+[stdlib/tests/remeshing.laws.plato, line 215](../../../../../stdlib/tests/remeshing.laws.plato#L215)
+
+```plato
+// The cheapest edge of this flat grid runs from the border to the interior, so
+// it may not be collapsed; the pass takes the next one instead.
+Law_DecimationSpendsItsBudgetOnLegalEdges(k: Integer): Boolean
+{
+    var grid = MeshGrid(4, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0));
+    var turned = TriangleMesh3D(grid.Positions, grid.Faces.Count.MapRange(f => f == 0
+        ? TriangleFace(grid.Faces[0].B, grid.Faces[0].C, grid.Faces[0].A)
+        : grid.Faces[f]));
+    return turned.Decimated(16, 1).Faces.Count < 18;
+}
+```
 
 ## Used by
 
@@ -33,9 +68,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1439
+### Line 1484
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1439](../../../../../stdlib/geometry/remeshing.library.plato#L1439).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1484](../../../../../stdlib/geometry/remeshing.library.plato#L1484).
 
 ```plato
 

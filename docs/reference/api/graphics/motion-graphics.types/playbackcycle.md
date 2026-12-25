@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - Motion graphics composition
-//  - IProcedural motion and paths
+//  - Procedural motion and paths
 //  - Motion timing and exposure
 
 //==

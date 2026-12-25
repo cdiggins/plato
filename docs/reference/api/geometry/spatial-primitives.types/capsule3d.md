@@ -18,7 +18,30 @@ type Capsule3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CapsuleMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 65](../../../../../stdlib/tests/solids.laws.plato#L65)
+
+```plato
+Law_CapsuleMeshEnclosesItsVolume(a: Point3D, along: Vector3D, radius: Number): Boolean
+{
+    var s = Capsule3D(a, a + along, radius.SolidSize);
+    return s.MeshVolume(a + along * 0.5).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_CapsuleWithOneCentreIsABall
+
+[stdlib/tests/solids.laws.plato, line 86](../../../../../stdlib/tests/solids.laws.plato#L86)
+
+```plato
+// A capsule whose ends coincide is a ball.
+Law_CapsuleWithOneCentreIsABall(a: Point3D, radius: Number, u: Number, v: Number): Boolean
+    => (Capsule3D(a, a, radius.SolidSize)
+        .Eval((u.SurfaceParameter, v.SurfaceParameter)).Distance(a) - radius.SolidSize).Abs <= 0.001;
+```
 
 ## Concepts
 

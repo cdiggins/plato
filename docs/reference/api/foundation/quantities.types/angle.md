@@ -17,6 +17,51 @@ type Angle implements IQuantity
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SawtoothCrossesZeroRisingAtPhaseZero
+
+[stdlib/tests/easing.laws.plato, line 105](../../../../../stdlib/tests/easing.laws.plato#L105)
+
+```plato
+// Every waveform but the noise leaves zero rising, so none starts at an extreme.
+Law_SawtoothCrossesZeroRisingAtPhaseZero(): Boolean
+    => WaveformValue(OscillatorWaveform.Sawtooth, Angle(0.0)).LawEq(0.0)
+    && WaveformValue(OscillatorWaveform.Sawtooth, 0.25.Turns).LawEq(0.5);
+```
+
+### Law_ConeIsDegenerateCappedCone
+
+[stdlib/tests/implicit-sdf.laws.plato, line 79](../../../../../stdlib/tests/implicit-sdf.laws.plato#L79)
+
+```plato
+// A cone with its apex at the origin opening along +Y is the capped cone that
+// tapers to nothing, once the capped cone's centred frame is shifted onto the
+// cone's apex-at-origin frame. Guarded to the body's own precondition: the half
+// angle must be strictly between zero and a quarter turn.
+Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+{
+    var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+    var height = 0.1 + y.Abs;
+    return DistanceToCone(p, halfAngle, height)
+        .LawEq(DistanceToCappedCone(
+            Point3D(p.X, p.Y - height * 0.5, p.Z),
+            height * 0.5,
+            0.0,
+            height * halfAngle.Sin / halfAngle.Cos));
+}
+```
+
+### Law_WrapOfTinyNegativeExcludesThePeriod
+
+[stdlib/tests/numbers.laws.plato, line 77](../../../../../stdlib/tests/numbers.laws.plato#L77)
+
+```plato
+// t / period floors to -1 and t + period rounds to the period itself.
+Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
+    => (-0.000000000000000000001).WrapInto(Number.Tau) == 0.0
+    && Angle(-0.000000000000000000001).Wrap(Angle(Number.Tau)).Radians < Number.Tau
+    && (-0.000000000000000000001).FractionalPart < 1.0;
+```
+
 ### Law_VonMisesCdfZeroKappaIsUniform
 
 [stdlib/tests/special-numerics.laws.plato, line 46](../../../../../stdlib/tests/special-numerics.laws.plato#L46)
@@ -43,7 +88,7 @@ Law_SuperEllipseUnitCirclePerimeter(t: Number): Boolean
 
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 224](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L224)
+[stdlib/tests/surfaces-shapes.laws.plato, line 220](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L220)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -51,9 +96,39 @@ Law_SuperEllipseUnitCirclePerimeter(t: Number): Boolean
 Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var r = s.WaistRadius * (p.Z / s.WaistRadius).Angle.Cosh;
-    return p.SurfaceFinite.Not
-        || r.IsFinite.Not
+    return !p.SurfaceFinite
+        || !r.IsFinite
         || SurfaceEqNear(p.X * p.X + p.Y * p.Y, r * r, r * r);
+}
+```
+
+### Law_SmallRotationKeepsItsAngleAndAxis
+
+[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+
+```plato
+// Angles of a few ten-thousandths of a radian survive.
+Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var aa = Quaternion.CreateFromAxisAngle(AxisOr(axis), Angle(angle)).AxisAngle;
+    return (aa.Angle.Radians - angle).Abs <= angle * 0.01
+        && (aa.Axis.Vector.Length - 1.0).Abs <= 0.001
+        && aa.Axis.Vector.Dot(AxisOr(axis)) > 0.999;
+}
+```
+
+### Law_SmallAngleBetweenVectorsSurvives
+
+[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+
+```plato
+Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var a = Vector3D.UnitX;
+    var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
+    return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
 }
 ```
 

@@ -31,7 +31,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 190](../../../../../stdlib/geometry/spatial-structures.library.plato#L190): selection costs O(n^2 + k n) against the descent's O(k log n); it is a
+- [Line 190](../../../../../stdlib/geometry/spatial-structures.library.plato#L190): selection costs O(k n^2) against the descent's O(k log n); it is a
 - [Line 559](../../../../../stdlib/geometry/spatial-structures.library.plato#L559): miss the query prunes its entire subtree, so the cost is the size of the
 
 ## Used by
@@ -110,7 +110,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // descent. A correct branch-and-bound descent needs a running k-th-best bound —
     // mutable state carried across a traversal — which this vocabulary has no way to
     // express, and an incorrect descent is worse than a slow correct one. Rank
-    // selection costs O(n^2 + k n) against the descent's O(k log n); it is a
+    // selection costs O(k n^2) against the descent's O(k log n); it is a
     // reference body, and a backend is free to substitute a real descent. The
     // worklist entry is plato-321.
 
@@ -181,9 +181,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.PrimitiveIndices.Count;
 ```
 
-### Line 705
+### Line 716
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 705](../../../../../stdlib/geometry/spatial-structures.library.plato#L705).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 716](../../../../../stdlib/geometry/spatial-structures.library.plato#L716).
 
 ```plato
 
@@ -199,9 +199,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.ItemIndices.Count;
 ```
 
-### Line 738
+### Line 749
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 738](../../../../../stdlib/geometry/spatial-structures.library.plato#L738).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 749](../../../../../stdlib/geometry/spatial-structures.library.plato#L749).
 
 ```plato
 
@@ -218,9 +218,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.ItemIndices.Count;
 ```
 
-### Line 772
+### Line 783
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 772](../../../../../stdlib/geometry/spatial-structures.library.plato#L772).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 783](../../../../../stdlib/geometry/spatial-structures.library.plato#L783).
 
 ```plato
 

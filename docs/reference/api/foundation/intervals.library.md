@@ -43,6 +43,7 @@ See also: [Library guide](../../library/README.md).
 - [ParameterOf](intervals.library/parameterof.md)
 - [Remap](intervals.library/remap.md)
 - [Overlap](intervals.library/overlap.md)
+- [UnwrappedEnd](intervals.library/unwrappedend.md)
 - [Span](intervals.library/span.md)
 - [ThenTransform](intervals.library/thentransform.md)
 - [Transform](intervals.library/transform.md)

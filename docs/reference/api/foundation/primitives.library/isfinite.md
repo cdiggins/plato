@@ -33,7 +33,7 @@ Law_RoundingStepsAreNegligible(x: Number): Boolean
 
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 224](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L224)
+[stdlib/tests/surfaces-shapes.laws.plato, line 220](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L220)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -41,8 +41,8 @@ Law_RoundingStepsAreNegligible(x: Number): Boolean
 Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var r = s.WaistRadius * (p.Z / s.WaistRadius).Angle.Cosh;
-    return p.SurfaceFinite.Not
-        || r.IsFinite.Not
+    return !p.SurfaceFinite
+        || !r.IsFinite
         || SurfaceEqNear(p.X * p.X + p.Y * p.Y, r * r, r * r);
 }
 ```
@@ -60,9 +60,9 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 560
+### Line 587
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 560](../../../../../stdlib/foundation/primitives.library.plato#L560).
+**Source:** [stdlib/foundation/primitives.library.plato, line 587](../../../../../stdlib/foundation/primitives.library.plato#L587).
 
 ```plato
 

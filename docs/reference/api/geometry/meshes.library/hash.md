@@ -67,8 +67,8 @@ Law_HashDistinguishesWitness(): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 222](../../../../../stdlib/geometry/meshes.library.plato#L222): differently here, because they are different values and IHashable must
-- [Line 879](../../../../../stdlib/geometry/meshes.library.plato#L879): face records above: IHashable must agree with
+- [Line 226](../../../../../stdlib/geometry/meshes.library.plato#L226): differently here, because they are different values and IHashable must
+- [Line 883](../../../../../stdlib/geometry/meshes.library.plato#L883): face records above: IHashable must agree with
 
 ## Used by
 
@@ -80,9 +80,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 216
+### Line 220
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 216](../../../../../stdlib/geometry/meshes.library.plato#L216).
+**Source:** [stdlib/geometry/meshes.library.plato, line 220](../../../../../stdlib/geometry/meshes.library.plato#L220).
 
 ```plato
 
@@ -100,9 +100,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.A.Value.Hash.CombineHash(self.B.Value.Hash).CombineHash(self.C.Value.Hash);
 ```
 
-### Line 229
+### Line 233
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 229](../../../../../stdlib/geometry/meshes.library.plato#L229).
+**Source:** [stdlib/geometry/meshes.library.plato, line 233](../../../../../stdlib/geometry/meshes.library.plato#L233).
 
 ```plato
 
@@ -112,9 +112,9 @@ Copied from source, comments included. A comment records intent. The body is the
             .CombineHash(self.C.Value.Hash).CombineHash(self.D.Value.Hash);
 ```
 
-### Line 874
+### Line 878
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 874](../../../../../stdlib/geometry/meshes.library.plato#L874).
+**Source:** [stdlib/geometry/meshes.library.plato, line 878](../../../../../stdlib/geometry/meshes.library.plato#L878).
 
 ```plato
 
@@ -132,9 +132,9 @@ Copied from source, comments included. A comment records intent. The body is the
             .CombineHash(self.C.Value.Hash).CombineHash(self.D.Value.Hash);
 ```
 
-### Line 887
+### Line 891
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 887](../../../../../stdlib/geometry/meshes.library.plato#L887).
+**Source:** [stdlib/geometry/meshes.library.plato, line 891](../../../../../stdlib/geometry/meshes.library.plato#L891).
 
 ```plato
 

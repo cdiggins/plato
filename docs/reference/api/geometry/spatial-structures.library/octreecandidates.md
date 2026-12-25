@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 750
+### Line 761
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 750](../../../../../stdlib/geometry/spatial-structures.library.plato#L750).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 761](../../../../../stdlib/geometry/spatial-structures.library.plato#L761).
 
 ```plato
 
@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // whose bounds meet the query.
     OctreeCandidates(self: Octree3D, bounds: Bounds3D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.OctreeNodeCandidates(bounds, self.Nodes[node.Value]);
 ```
 

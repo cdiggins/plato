@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # ISurface patches and control nets
+// # Surface patches and control nets
 //
 // The rectangular surface pieces: corner-interpolated and control-net patches
 // (Bezier, B-spline, NURBS), the flat and spherical windows, and the Coons blend

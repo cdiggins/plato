@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         : Array<ClothVertex>
         => self.Count.MapRange(i =>
             i == c.VertexA.Value ? a
-            : (i == c.VertexB.Value ? b
-            : (i == c.VertexC.Value ? wingC
-            : (i == c.VertexD.Value ? wingD : self[i]))));
+            : i == c.VertexB.Value ? b
+            : i == c.VertexC.Value ? wingC
+            : i == c.VertexD.Value ? wingD : self[i]);
 ```
 
 See also: [Library guide](../../../library/README.md).

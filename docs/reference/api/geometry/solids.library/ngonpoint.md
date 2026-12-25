@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 48
+### Line 49
 
-**Source:** [stdlib/geometry/solids.library.plato, line 48](../../../../../stdlib/geometry/solids.library.plato#L48).
+**Source:** [stdlib/geometry/solids.library.plato, line 49](../../../../../stdlib/geometry/solids.library.plato#L49).
 
 ```plato
 

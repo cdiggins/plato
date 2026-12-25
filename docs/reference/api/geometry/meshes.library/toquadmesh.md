@@ -33,9 +33,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 389
+### Line 393
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 389](../../../../../stdlib/geometry/meshes.library.plato#L389).
+**Source:** [stdlib/geometry/meshes.library.plato, line 393](../../../../../stdlib/geometry/meshes.library.plato#L393).
 
 ```plato
 
@@ -50,9 +50,9 @@ Copied from source, comments included. A comment records intent. The body is the
             AllQuadFaceIndices(nCols, nRows, self.ClosedU, self.ClosedV).Elements);
 ```
 
-### Line 425
+### Line 429
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 425](../../../../../stdlib/geometry/meshes.library.plato#L425).
+**Source:** [stdlib/geometry/meshes.library.plato, line 429](../../../../../stdlib/geometry/meshes.library.plato#L429).
 
 ```plato
 

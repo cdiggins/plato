@@ -21,12 +21,42 @@ Compose(first: Pose3D, second: Pose3D): Pose3D
 Compose(first: IRigid2D, second: IRigid2D): Pose2D
 Compose(first: IRigid3D, second: IRigid3D): Pose3D
 Compose(first: TrsTransform2D, second: TrsTransform2D): AffineTransform2D
-Compose(first: TrsTransform3D, second: TrsTransform3D): TrsTransform3D
+Compose(first: TrsTransform3D, second: TrsTransform3D): AffineTransform3D
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ComposedTrsAppliesBothInTurn
+
+[stdlib/tests/transforms.laws.plato, line 20](../../../../../stdlib/tests/transforms.laws.plato#L20)
+
+```plato
+Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var expected = p.Transform(a).Transform(b);
+    return p.Transform(a.Compose(b)).Near(expected) && p.Transform(a * b).Near(expected);
+}
+```
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
 
 ## Used by
 
@@ -96,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => second * first;
 ```
 
-### Line 965
+### Line 966
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 965](../../../../../stdlib/foundation/transforms.library.plato#L965).
+**Source:** [stdlib/foundation/transforms.library.plato, line 966](../../../../../stdlib/foundation/transforms.library.plato#L966).
 
 ```plato
 
@@ -107,9 +137,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (first.Position.Transform(second), first.Rotation * second.Rotation);
 ```
 
-### Line 1008
+### Line 1009
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1008](../../../../../stdlib/foundation/transforms.library.plato#L1008).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1009](../../../../../stdlib/foundation/transforms.library.plato#L1009).
 
 ```plato
 
@@ -118,9 +148,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (first.Position.Transform(second), first.Orientation.Concatenate(second.Orientation));
 ```
 
-### Line 1087
+### Line 1088
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1087](../../../../../stdlib/foundation/transforms.library.plato#L1087).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1088](../../../../../stdlib/foundation/transforms.library.plato#L1088).
 
 ```plato
 
@@ -130,9 +160,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => first.Pose2D.Compose(second.Pose2D);
 ```
 
-### Line 1092
+### Line 1093
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1092](../../../../../stdlib/foundation/transforms.library.plato#L1092).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1093](../../../../../stdlib/foundation/transforms.library.plato#L1093).
 
 ```plato
 
@@ -142,31 +172,28 @@ Copied from source, comments included. A comment records intent. The body is the
         => first.Pose3D.Compose(second.Pose3D);
 ```
 
-### Line 1396
+### Line 1405
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1396](../../../../../stdlib/foundation/transforms.library.plato#L1396).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1405](../../../../../stdlib/foundation/transforms.library.plato#L1405).
 
 ```plato
 
-    // Compose through the affine closure. TRS is not closed under composition
-    // (rotating a non-uniform scale leaves the TRS family); the product is the
-    // matrix form of first-then-second, re-read as TRS with unit shear assumed.
-    // Prefer AffineTransform2D.Compose when the result must stay exact.
+    // The affine transform that applies `first`, then `second`. It is not a TRS
+    // transform: a rotation followed by a non-uniform scale is a shear.
     Compose(first: TrsTransform2D, second: TrsTransform2D): AffineTransform2D
         => AffineTransform2D(first).Compose(AffineTransform2D(second));
 ```
 
-### Line 1438
+### Line 1445
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1438](../../../../../stdlib/foundation/transforms.library.plato#L1438).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1445](../../../../../stdlib/foundation/transforms.library.plato#L1445).
 
 ```plato
 
-    // Compose through the matrix product, then re-decompose into TRS.
-    // Precondition: the product is a scale-rotate-translate composition
-    // (Decompose succeeds); shear is not representable as TrsTransform3D.
-    Compose(first: TrsTransform3D, second: TrsTransform3D): TrsTransform3D
-        => TrsTransform3D(first.Matrix4x4 * second.Matrix4x4);
+    // The affine transform that applies `first`, then `second`. It is not a TRS
+    // transform: a rotation followed by a non-uniform scale is a shear.
+    Compose(first: TrsTransform3D, second: TrsTransform3D): AffineTransform3D
+        => AffineTransform3D(first).Compose(AffineTransform3D(second));
 ```
 
 See also: [Library guide](../../../library/README.md).

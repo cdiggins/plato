@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmoothIntersectionIsDualOfSmoothUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
+[stdlib/tests/implicit-sdf.laws.plato, line 208](../../../../../stdlib/tests/implicit-sdf.laws.plato#L208)
 
 ```plato
 // Smooth intersection is the De Morgan dual of smooth union, which is how the
@@ -30,7 +30,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Number): Boolean
     => blendRadius <= 0.0
     || SmoothIntersectionDistance(a, b, blendRadius)
-        .LawEq(SmoothUnionDistance(a.Negative, b.Negative, blendRadius).Negative);
+        .LawEq(-SmoothUnionDistance(-a, -b, blendRadius));
 ```
 
 ## Used by
@@ -43,9 +43,9 @@ Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Num
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 647
+### Line 674
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 647](../../../../../stdlib/geometry/implicit-sdf.library.plato#L647).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 674](../../../../../stdlib/geometry/implicit-sdf.library.plato#L674).
 
 ```plato
 
@@ -54,7 +54,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // smooth union. Precondition: blendRadius is positive.
     // (IQ: opSmoothIntersection.)
     SmoothIntersectionDistance(a: Number, b: Number, blendRadius: Number): Number
-        => SmoothUnionDistance(a.Negative, b.Negative, blendRadius).Negative;
+        => -SmoothUnionDistance(-a, -b, blendRadius);
 ```
 
 See also: [Library guide](../../../library/README.md).

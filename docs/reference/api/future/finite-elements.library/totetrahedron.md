@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 353
+### Line 363
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 353](../../../../../stdlib/future/finite-elements.library.plato#L353).
+**Source:** [stdlib/future/finite-elements.library.plato, line 363](../../../../../stdlib/future/finite-elements.library.plato#L363).
 
 ```plato
 
     // The cell as a standalone solid over a point pool.
     ToTetrahedron(c: TetrahedronCell, positions: Array<Point3D>): Tetrahedron
-        => Tetrahedron(positions[c.A.Value], positions[c.B.Value],
+        => (positions[c.A.Value], positions[c.B.Value],
             positions[c.C.Value], positions[c.D.Value]);
 ```
 

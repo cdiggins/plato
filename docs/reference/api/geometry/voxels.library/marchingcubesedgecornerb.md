@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MarchingCubesEdgeCornerB(e: Integer): Integer
         => e < 4
             ? (e + 1) % 4
-            : (e < 8 ? (e + 1) % 4 + 4 : e - 4);
+            : e < 8 ? (e + 1) % 4 + 4 : e - 4;
 ```
 
 See also: [Library guide](../../../library/README.md).

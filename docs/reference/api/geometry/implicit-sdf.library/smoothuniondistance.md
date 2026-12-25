@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
+[stdlib/tests/implicit-sdf.laws.plato, line 197](../../../../../stdlib/tests/implicit-sdf.laws.plato#L197)
 
 ```plato
 // Smoothing a union only ever rounds material ON: the blended distance is never
@@ -36,7 +36,7 @@ Law_SmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius: Number): 
 
 ### Law_SmoothUnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 197](../../../../../stdlib/tests/implicit-sdf.laws.plato#L197)
+[stdlib/tests/implicit-sdf.laws.plato, line 202](../../../../../stdlib/tests/implicit-sdf.laws.plato#L202)
 
 ```plato
 // Smooth union is symmetric, like the sharp form it blends.
@@ -47,7 +47,7 @@ Law_SmoothUnionIsCommutative(a: Number, b: Number, blendRadius: Number): Boolean
 
 ### Law_SmoothIntersectionIsDualOfSmoothUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
+[stdlib/tests/implicit-sdf.laws.plato, line 208](../../../../../stdlib/tests/implicit-sdf.laws.plato#L208)
 
 ```plato
 // Smooth intersection is the De Morgan dual of smooth union, which is how the
@@ -55,7 +55,7 @@ Law_SmoothUnionIsCommutative(a: Number, b: Number, blendRadius: Number): Boolean
 Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Number): Boolean
     => blendRadius <= 0.0
     || SmoothIntersectionDistance(a, b, blendRadius)
-        .LawEq(SmoothUnionDistance(a.Negative, b.Negative, blendRadius).Negative);
+        .LawEq(-SmoothUnionDistance(-a, -b, blendRadius));
 ```
 
 ## Used by
@@ -68,9 +68,9 @@ Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Num
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 637
+### Line 664
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 637](../../../../../stdlib/geometry/implicit-sdf.library.plato#L637).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 664](../../../../../stdlib/geometry/implicit-sdf.library.plato#L664).
 
 ```plato
 

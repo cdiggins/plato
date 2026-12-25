@@ -36,9 +36,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 86
+### Line 88
 
-**Source:** [stdlib/future/joints.types.plato, line 86](../../../../../stdlib/future/joints.types.plato#L86).
+**Source:** [stdlib/future/joints.types.plato, line 88](../../../../../stdlib/future/joints.types.plato#L88).
 
 ```plato
 

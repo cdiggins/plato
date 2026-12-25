@@ -51,9 +51,10 @@ Copied from source, comments included. A comment records intent. The body is the
 // # 2D joints
 //
 // The planar joint zoo: revolute, prismatic, and distance joints. BodyA and
-// BodyB are zero-based indices into the simulation's body array; -1 attaches
-// that side to the static world. Anchors and axes are expressed in the owning
-// body's local frame, in meters.
+// BodyB are zero-based indices into the simulation's body array, and both must
+// be valid: the static world is an ordinary body with zero inverse mass, not the
+// index -1. Anchors and axes are expressed in the owning body's local frame, in
+// meters.
 
 // A planar one-degree-of-freedom rotational joint: the bodies rotate about
 // the out-of-plane axis through the coinciding anchors.

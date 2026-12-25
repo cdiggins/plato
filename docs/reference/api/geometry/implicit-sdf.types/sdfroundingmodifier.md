@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RoundingSubtractsRadius
 
-[stdlib/tests/implicit-sdf.laws.plato, line 296](../../../../../stdlib/tests/implicit-sdf.laws.plato#L296)
+[stdlib/tests/implicit-sdf.laws.plato, line 305](../../../../../stdlib/tests/implicit-sdf.laws.plato#L305)
 
 ```plato
 // Rounding inflates: a positive radius moves every distance inward by exactly

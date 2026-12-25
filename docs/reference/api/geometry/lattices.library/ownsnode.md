@@ -37,9 +37,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // True when this cell emits the node. A node on the far face of an axis
     // belongs to the next cell along, which describes it on its near face.
     OwnsNode(self: StrutLattice3D, cell: IntegerVector3, node: Point3D): Boolean
-        => (OnFarFace(node.X) && cell.X + 1 < self.Counts.X).Not
-        && (OnFarFace(node.Y) && cell.Y + 1 < self.Counts.Y).Not
-        && (OnFarFace(node.Z) && cell.Z + 1 < self.Counts.Z).Not;
+        => !(OnFarFace(node.X) && cell.X + 1 < self.Counts.X)
+        && !(OnFarFace(node.Y) && cell.Y + 1 < self.Counts.Y)
+        && !(OnFarFace(node.Z) && cell.Z + 1 < self.Counts.Z);
 ```
 
 See also: [Library guide](../../../library/README.md).

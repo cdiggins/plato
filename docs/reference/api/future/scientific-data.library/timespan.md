@@ -12,11 +12,29 @@
 
 ```plato
 TimeSpan(self: ITimeSampled): Duration
+TimeSpan(self: TimeSeries): Duration
+TimeSpan(self: Vector3DTimeSeries): Duration
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_UniformSpanDoesNotDependOnTheStart
+
+[stdlib/future/scientific-data.laws.plato, line 7](../../../../../stdlib/future/scientific-data.laws.plato#L7)
+
+```plato
+// The span of a uniform series does not depend on how late it starts.
+Law_UniformSpanDoesNotDependOnTheStart(n: Integer): Boolean
+{
+    var count = 2 + (n % 60).Abs;
+    var unit = UnitOfMeasure("one", "1", Dimension(0, 0, 0, 0, 0, 0, 0), 1.0, 0.0);
+    var series = TimeSeries(Instant(1750000000.0), Duration(1.0), count.MapRange(i => 0.0), unit);
+    var vectors = Vector3DTimeSeries(Instant(1750000000.0), Duration(1.0), count.MapRange(i => Vector3D.Zero), unit);
+    return series.TimeSpan.Seconds == (count - 1).ToNumber && vectors.TimeSpan.Seconds == (count - 1).ToNumber;
+}
+```
 
 ## Used by
 
@@ -24,7 +42,7 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [scientific-data.library](../scientific-data.library.md). Kind: function. 1 declaration in source order.
+**File:** [scientific-data.library](../scientific-data.library.md). Kind: function. 3 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -38,6 +56,28 @@ Copied from source, comments included. A comment records intent. The body is the
     // collection is not empty.
     TimeSpan(self: ITimeSampled): Duration
         => self.TimeAt(0).Between(self.TimeAt(self.SampleCount - 1));
+```
+
+### Line 73
+
+**Source:** [stdlib/future/scientific-data.library.plato, line 73](../../../../../stdlib/future/scientific-data.library.plato#L73).
+
+```plato
+
+    // The span of a uniform series, from its period alone. Precondition: the
+    // series is not empty.
+    TimeSpan(self: TimeSeries): Duration
+        => self.OffsetAt(self.LastSampleIndex);
+```
+
+### Line 78
+
+**Source:** [stdlib/future/scientific-data.library.plato, line 78](../../../../../stdlib/future/scientific-data.library.plato#L78).
+
+```plato
+
+    TimeSpan(self: Vector3DTimeSeries): Duration
+        => self.OffsetAt(self.LastSampleIndex);
 ```
 
 See also: [Library guide](../../../library/README.md).

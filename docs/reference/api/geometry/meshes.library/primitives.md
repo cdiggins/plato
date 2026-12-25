@@ -31,9 +31,24 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // The leaves partition the permutation: every position of it lies in
 // exactly one leaf range, and internal ranges are empty.
 Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
-    => bounds.BuildBvh(4).Nodes.LeavesPartition(
+    => bounds.BuildBvh(1).Nodes.LeavesPartition(
         bounds.Count, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0,
         n2 => n2.Primitives);
+```
+
+### Law_LargeBvhPartitionsItsPrimitives
+
+[stdlib/tests/spatial-structures.laws.plato, line 131](../../../../../stdlib/tests/spatial-structures.laws.plato#L131)
+
+```plato
+Law_LargeBvhPartitionsItsPrimitives(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredBounds.BuildBvh(2);
+    return tree.Nodes.Count > 1
+        && tree.PrimitiveIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(
+            60, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0, n2 => n2.Primitives);
+}
 ```
 
 ## Used by
@@ -68,9 +83,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Quads;
 ```
 
-### Line 523
+### Line 527
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 523](../../../../../stdlib/geometry/meshes.library.plato#L523).
+**Source:** [stdlib/geometry/meshes.library.plato, line 527](../../../../../stdlib/geometry/meshes.library.plato#L527).
 
 ```plato
 
@@ -82,9 +97,9 @@ Copied from source, comments included. A comment records intent. The body is the
                                           self.Positions[f.C.Value]));
 ```
 
-### Line 563
+### Line 567
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 563](../../../../../stdlib/geometry/meshes.library.plato#L563).
+**Source:** [stdlib/geometry/meshes.library.plato, line 567](../../../../../stdlib/geometry/meshes.library.plato#L567).
 
 ```plato
 
@@ -96,9 +111,9 @@ Copied from source, comments included. A comment records intent. The body is the
                                           self.Positions[f.C.Value]));
 ```
 
-### Line 603
+### Line 607
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 603](../../../../../stdlib/geometry/meshes.library.plato#L603).
+**Source:** [stdlib/geometry/meshes.library.plato, line 607](../../../../../stdlib/geometry/meshes.library.plato#L607).
 
 ```plato
 
@@ -111,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
                                       self.Positions[f.D.Value]));
 ```
 
-### Line 666
+### Line 670
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 666](../../../../../stdlib/geometry/meshes.library.plato#L666).
+**Source:** [stdlib/geometry/meshes.library.plato, line 670](../../../../../stdlib/geometry/meshes.library.plato#L670).
 
 ```plato
 
@@ -124,9 +139,9 @@ Copied from source, comments included. A comment records intent. The body is the
                                       self.Positions[e.B.Value]));
 ```
 
-### Line 678
+### Line 682
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 678](../../../../../stdlib/geometry/meshes.library.plato#L678).
+**Source:** [stdlib/geometry/meshes.library.plato, line 682](../../../../../stdlib/geometry/meshes.library.plato#L682).
 
 ```plato
 

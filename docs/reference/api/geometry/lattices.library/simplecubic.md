@@ -63,7 +63,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // here, because nothing triangulates its square faces.
     // (https://en.wikipedia.org/wiki/Cubic_crystal_system)
     SimpleCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(LatticeUnitCell.CubeCorners, LatticeUnitCell.CubeEdges);
+        => (LatticeUnitCell.CubeCorners, LatticeUnitCell.CubeEdges);
 ```
 
 See also: [Library guide](../../../library/README.md).

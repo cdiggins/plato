@@ -608,7 +608,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     //==
-    // # IQuantity types declared outside the `quantities-*.plato` files
+    // # Quantity types declared outside the `quantities-*.plato` files
     //
     // `Duration` (`time.types.plato`) is the fiftieth `IQuantity` implementor. Its pair
     // lives here rather than in a time library because the pattern is one thing and

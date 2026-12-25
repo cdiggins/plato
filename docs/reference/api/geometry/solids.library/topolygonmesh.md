@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 434
+### Line 448
 
-**Source:** [stdlib/geometry/solids.library.plato, line 434](../../../../../stdlib/geometry/solids.library.plato#L434).
+**Source:** [stdlib/geometry/solids.library.plato, line 448](../../../../../stdlib/geometry/solids.library.plato#L448).
 
 ```plato
 
@@ -53,9 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 449
+### Line 463
 
-**Source:** [stdlib/geometry/solids.library.plato, line 449](../../../../../stdlib/geometry/solids.library.plato#L449).
+**Source:** [stdlib/geometry/solids.library.plato, line 463](../../../../../stdlib/geometry/solids.library.plato#L463).
 
 ```plato
 
@@ -74,9 +74,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 463
+### Line 477
 
-**Source:** [stdlib/geometry/solids.library.plato, line 463](../../../../../stdlib/geometry/solids.library.plato#L463).
+**Source:** [stdlib/geometry/solids.library.plato, line 477](../../../../../stdlib/geometry/solids.library.plato#L477).
 
 ```plato
 
@@ -94,9 +94,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 476
+### Line 490
 
-**Source:** [stdlib/geometry/solids.library.plato, line 476](../../../../../stdlib/geometry/solids.library.plato#L476).
+**Source:** [stdlib/geometry/solids.library.plato, line 490](../../../../../stdlib/geometry/solids.library.plato#L490).
 
 ```plato
 

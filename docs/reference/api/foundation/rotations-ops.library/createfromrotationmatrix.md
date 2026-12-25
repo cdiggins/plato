@@ -46,11 +46,11 @@ Copied from source, comments included. A comment records intent. The body is the
         var m33 = matrix.Row3.Z;
         return m11 + m22 + m33 > 0.0
             ? matrix.QuaternionFromTrace
-            : (m11 >= m22 && m11 >= m33
+            : m11 >= m22 && m11 >= m33
                 ? matrix.QuaternionFromLargestX
-                : (m22 > m33
+                : m22 > m33
                     ? matrix.QuaternionFromLargestY
-                    : matrix.QuaternionFromLargestZ));
+                    : matrix.QuaternionFromLargestZ;
     }
 ```
 

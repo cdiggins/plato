@@ -5,9 +5,9 @@
 
 ## Summary
 
-> True when a and b denote the same direction modulo a full turn, i.e. their
-> canonical (normalized) forms coincide. IPeriodic equality that is stable
-> across the 0 / 2\*pi seam, unlike a raw radians comparison.
+> True when a and b denote the same direction modulo a full turn: their
+> shortest signed difference is within rounding of 0 at the size of the
+> angles. Stable across the seams.
 
 ## Signature
 
@@ -17,7 +17,18 @@ EquivalentAngle(a: Angle, b: Angle): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_AWholeTurnIsAnEquivalentAngle
+
+[stdlib/tests/numbers.laws.plato, line 187](../../../../../stdlib/tests/numbers.laws.plato#L187)
+
+```plato
+Law_AWholeTurnIsAnEquivalentAngle(d: Integer): Boolean
+    => d.Abs > 100000
+    || (d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 360.0).Degrees)
+        && !d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 1.0).Degrees));
+```
 
 ## Used by
 
@@ -36,11 +47,11 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // True when a and b denote the same direction modulo a full turn, i.e. their
-    // canonical (normalized) forms coincide. IPeriodic equality that is stable
-    // across the 0 / 2*pi seam, unlike a raw radians comparison.
+    // True when a and b denote the same direction modulo a full turn: their
+    // shortest signed difference is within rounding of 0 at the size of the
+    // angles. Stable across the seams.
     EquivalentAngle(a: Angle, b: Angle): Boolean
-        => a.Normalize.Radians == b.Normalize.Radians;
+        => (b - a).Normalize.Radians.IsNegligible(a.Radians.Abs.Max(b.Radians.Abs).Max(Number.Tau));
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -15,7 +15,28 @@ FractionalPart(self: IVector): IVector
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WrapOfTinyNegativeExcludesThePeriod
+
+[stdlib/tests/numbers.laws.plato, line 77](../../../../../stdlib/tests/numbers.laws.plato#L77)
+
+```plato
+// t / period floors to -1 and t + period rounds to the period itself.
+Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
+    => (-0.000000000000000000001).WrapInto(Number.Tau) == 0.0
+    && Angle(-0.000000000000000000001).Wrap(Angle(Number.Tau)).Radians < Number.Tau
+    && (-0.000000000000000000001).FractionalPart < 1.0;
+```
+
+### Law_FractionalPartIsBelowOne
+
+[stdlib/tests/numbers.laws.plato, line 82](../../../../../stdlib/tests/numbers.laws.plato#L82)
+
+```plato
+Law_FractionalPartIsBelowOne(x: Number): Boolean
+    => x.Abs > 1000000.0 || (x.FractionalPart >= 0.0 && x.FractionalPart < 1.0);
+```
 
 ## Used by
 

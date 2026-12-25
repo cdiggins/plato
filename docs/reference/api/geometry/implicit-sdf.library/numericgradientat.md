@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 323
+### Line 338
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 323](../../../../../stdlib/geometry/implicit-sdf.library.plato#L323).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 338](../../../../../stdlib/geometry/implicit-sdf.library.plato#L338).
 
 ```plato
 
@@ -42,26 +42,22 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: step is positive.
     // (https://en.wikipedia.org/wiki/Finite_difference)
     NumericGradientAt(self: ISignedDistanceField2D, point: Point2D, step: Number): Vector2D
-        => Vector2D(
-            self.Eval(Point2D(point.X + step, point.Y)) - self.Eval(Point2D(point.X - step, point.Y)),
-            self.Eval(Point2D(point.X, point.Y + step)) - self.Eval(Point2D(point.X, point.Y - step)))
-           / (2.0 * step);
+        => (CentralDifference(x => self.Eval(Point2D(x, point.Y)), point.X, step),
+            CentralDifference(y => self.Eval(Point2D(point.X, y)), point.Y, step));
 ```
 
-### Line 333
+### Line 346
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 333](../../../../../stdlib/geometry/implicit-sdf.library.plato#L333).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 346](../../../../../stdlib/geometry/implicit-sdf.library.plato#L346).
 
 ```plato
 
     // The gradient of a spatial SDF by central differences.
     // Precondition: step is positive.
     NumericGradientAt(self: ISignedDistanceField3D, point: Point3D, step: Number): Vector3D
-        => Vector3D(
-            self.Eval(Point3D(point.X + step, point.Y, point.Z)) - self.Eval(Point3D(point.X - step, point.Y, point.Z)),
-            self.Eval(Point3D(point.X, point.Y + step, point.Z)) - self.Eval(Point3D(point.X, point.Y - step, point.Z)),
-            self.Eval(Point3D(point.X, point.Y, point.Z + step)) - self.Eval(Point3D(point.X, point.Y, point.Z - step)))
-           / (2.0 * step);
+        => (CentralDifference(x => self.Eval(Point3D(x, point.Y, point.Z)), point.X, step),
+            CentralDifference(y => self.Eval(Point3D(point.X, y, point.Z)), point.Y, step),
+            CentralDifference(z => self.Eval(Point3D(point.X, point.Y, z)), point.Z, step));
 ```
 
 See also: [Library guide](../../../library/README.md).

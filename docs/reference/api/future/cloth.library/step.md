@@ -19,7 +19,25 @@ Step(self: ClothMesh3D, forces: ParticleForces3D, settings: ClothSolverSettings,
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovablePlanarBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 30](../../../../../stdlib/future/rigid-dynamics.laws.plato#L30)
+
+```plato
+// The same for planar bodies: a static one does not even drift.
+Law_ImmovablePlanarBodiesAreNotDamped(v: Vector2D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce2D(Vector2D.Zero, Torque(0.0));
+    var gravity = UniformGravity2D((0.0, -10.0));
+    var kinematic = Step(DynamicsLawBody2D(BodyMotion.Kinematic, v), none, gravity, Duration(1.0));
+    var static = Step(DynamicsLawBody2D(BodyMotion.Static, v), none, gravity, Duration(1.0));
+    return kinematic.LinearVelocity == v && static.Pose.Position == Point2D(0.0, 0.0);
+}
+```
 
 ## Used by
 
@@ -31,9 +49,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 695
+### Line 717
 
-**Source:** [stdlib/future/cloth.library.plato, line 695](../../../../../stdlib/future/cloth.library.plato#L695).
+**Source:** [stdlib/future/cloth.library.plato, line 717](../../../../../stdlib/future/cloth.library.plato#L717).
 
 ```plato
 
@@ -50,16 +68,16 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 707
+### Line 729
 
-**Source:** [stdlib/future/cloth.library.plato, line 707](../../../../../stdlib/future/cloth.library.plato#L707).
+**Source:** [stdlib/future/cloth.library.plato, line 729](../../../../../stdlib/future/cloth.library.plato#L729).
 
 ```plato
 
     // One whole step of a mesh-bound cloth; the face table is carried through
     // untouched.
     Step(self: ClothMesh3D, forces: ParticleForces3D, settings: ClothSolverSettings, time: Number): ClothMesh3D
-        => ClothMesh3D(self.Cloth.Step(forces, settings, time), self.Faces);
+        => (self.Cloth.Step(forces, settings, time), self.Faces);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -29,14 +29,14 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 120
+### Line 119
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 120](../../../../../stdlib/geometry/meshes-polygon.library.plato#L120).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 119](../../../../../stdlib/geometry/meshes-polygon.library.plato#L119).
 
 ```plato
 
     //==
-    // IWhole-mesh position maps. Connectivity is untouched, so these are the
+    // Whole-mesh position maps. Connectivity is untouched, so these are the
     // cheap way to place a mesh: the packing is shared, only positions differ.
 
     // Every vertex pushed out onto the unit sphere. For a polyhedron built from

@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ComplementIsInvolution
 
-[stdlib/tests/implicit-sdf.laws.plato, line 260](../../../../../stdlib/tests/implicit-sdf.laws.plato#L260)
+[stdlib/tests/implicit-sdf.laws.plato, line 269](../../../../../stdlib/tests/implicit-sdf.laws.plato#L269)
 
 ```plato
 // Complementing twice is the identity.
@@ -34,7 +34,7 @@ Law_ComplementIsInvolution(a: Number): Boolean
 
 ### Law_SubtractIsIntersectWithComplementOperator
 
-[stdlib/tests/implicit-sdf.laws.plato, line 265](../../../../../stdlib/tests/implicit-sdf.laws.plato#L265)
+[stdlib/tests/implicit-sdf.laws.plato, line 274](../../../../../stdlib/tests/implicit-sdf.laws.plato#L274)
 
 ```plato
 // Difference is intersection against a complement, stated through the operator
@@ -53,9 +53,9 @@ Law_SubtractIsIntersectWithComplementOperator(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 660
+### Line 687
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 660](../../../../../stdlib/geometry/implicit-sdf.library.plato#L660).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 687](../../../../../stdlib/geometry/implicit-sdf.library.plato#L687).
 
 ```plato
 
@@ -66,7 +66,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // which is why there is no Complement beside the Union / Intersection /
     // Difference wrappers above.
     ComplementDistance(a: Number): Number
-        => a.Negative;
+        => -a;
 ```
 
 See also: [Library guide](../../../library/README.md).

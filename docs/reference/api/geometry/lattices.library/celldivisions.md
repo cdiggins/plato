@@ -5,7 +5,8 @@
 
 ## Summary
 
-> How many cells of the given target size fit along an extent; at least one.
+> The whole number of cells of the given target size nearest to an extent;
+> at least one. Rounding keeps extent / (extent / n) at n.
 
 ## Signature
 
@@ -33,9 +34,10 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // How many cells of the given target size fit along an extent; at least one.
+    // The whole number of cells of the given target size nearest to an extent;
+    // at least one. Rounding keeps extent / (extent / n) at n.
     CellDivisions(extent: Number, size: Number): Integer
-        => (extent / size).ToInteger.Max(1);
+        => (extent / size + 0.5).Floor.ToInteger.Max(1);
 ```
 
 See also: [Library guide](../../../library/README.md).

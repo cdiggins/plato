@@ -26,7 +26,70 @@ ClosedU(s: Box3D): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ClosedUMeansTheUEdgesCoincide
+
+[stdlib/tests/surfaces.laws.plato, line 10](../../../../../stdlib/tests/surfaces.laws.plato#L10)
+
+```plato
+Law_ClosedUMeansTheUEdgesCoincide(s: IParametricSurface, v: Number): Boolean
+    => !s.ClosedU
+    || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+```
+
+### Law_KleinBottleIsNotWeldedInU
+
+[stdlib/tests/surfaces.laws.plato, line 19](../../../../../stdlib/tests/surfaces.laws.plato#L19)
+
+```plato
+// These two close in U with V reversed, which ClosedU cannot say.
+Law_KleinBottleIsNotWeldedInU(s: KleinBottle): Boolean
+    => !s.ClosedU;
+```
+
+### Law_MobiusStripIsWeldedOnlyWithAnEvenTwist
+
+[stdlib/tests/surfaces.laws.plato, line 22](../../../../../stdlib/tests/surfaces.laws.plato#L22)
+
+```plato
+Law_MobiusStripIsWeldedOnlyWithAnEvenTwist(s: MobiusStrip): Boolean
+    => s.ClosedU == (s.HalfTwistCount % 2 == 0);
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
+
+### Law_OffsetSphereIsTheGrownSphere
+
+[stdlib/tests/surfaces.laws.plato, line 37](../../../../../stdlib/tests/surfaces.laws.plato#L37)
+
+```plato
+// The offset of a sphere is the sphere of the grown radius, poles included.
+Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+    var r = radius.Abs + 1.0;
+    var d = distance.Abs * 0.1;
+    var s = Sphere(center, r);
+    var t = u.SurfaceParameter;
+    return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+}
+```
 
 ## Used by
 
@@ -38,97 +101,97 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 116
+### Line 118
 
-**Source:** [stdlib/geometry/solids.library.plato, line 116](../../../../../stdlib/geometry/solids.library.plato#L116).
+**Source:** [stdlib/geometry/solids.library.plato, line 118](../../../../../stdlib/geometry/solids.library.plato#L118).
 
 ```plato
     ClosedU(s: Sphere): Boolean => true;
 ```
 
-### Line 127
+### Line 129
 
-**Source:** [stdlib/geometry/solids.library.plato, line 127](../../../../../stdlib/geometry/solids.library.plato#L127).
+**Source:** [stdlib/geometry/solids.library.plato, line 129](../../../../../stdlib/geometry/solids.library.plato#L129).
 
 ```plato
     ClosedU(s: Ellipsoid): Boolean => true;
 ```
 
-### Line 140
+### Line 142
 
-**Source:** [stdlib/geometry/solids.library.plato, line 140](../../../../../stdlib/geometry/solids.library.plato#L140).
+**Source:** [stdlib/geometry/solids.library.plato, line 142](../../../../../stdlib/geometry/solids.library.plato#L142).
 
 ```plato
     ClosedU(s: Torus): Boolean => true;
 ```
 
-### Line 151
+### Line 153
 
-**Source:** [stdlib/geometry/solids.library.plato, line 151](../../../../../stdlib/geometry/solids.library.plato#L151).
+**Source:** [stdlib/geometry/solids.library.plato, line 153](../../../../../stdlib/geometry/solids.library.plato#L153).
 
 ```plato
     ClosedU(s: Cylinder): Boolean => true;
 ```
 
-### Line 162
+### Line 166
 
-**Source:** [stdlib/geometry/solids.library.plato, line 162](../../../../../stdlib/geometry/solids.library.plato#L162).
+**Source:** [stdlib/geometry/solids.library.plato, line 166](../../../../../stdlib/geometry/solids.library.plato#L166).
 
 ```plato
     ClosedU(s: Cone): Boolean => true;
 ```
 
-### Line 173
+### Line 177
 
-**Source:** [stdlib/geometry/solids.library.plato, line 173](../../../../../stdlib/geometry/solids.library.plato#L173).
+**Source:** [stdlib/geometry/solids.library.plato, line 177](../../../../../stdlib/geometry/solids.library.plato#L177).
 
 ```plato
     ClosedU(s: ConicalFrustum): Boolean => true;
 ```
 
-### Line 195
+### Line 199
 
-**Source:** [stdlib/geometry/solids.library.plato, line 195](../../../../../stdlib/geometry/solids.library.plato#L195).
+**Source:** [stdlib/geometry/solids.library.plato, line 199](../../../../../stdlib/geometry/solids.library.plato#L199).
 
 ```plato
     ClosedU(s: Capsule3D): Boolean => true;
 ```
 
-### Line 209
+### Line 223
 
-**Source:** [stdlib/geometry/solids.library.plato, line 209](../../../../../stdlib/geometry/solids.library.plato#L209).
+**Source:** [stdlib/geometry/solids.library.plato, line 223](../../../../../stdlib/geometry/solids.library.plato#L223).
 
 ```plato
     ClosedU(s: CylindricalShell): Boolean => true;
 ```
 
-### Line 225
+### Line 239
 
-**Source:** [stdlib/geometry/solids.library.plato, line 225](../../../../../stdlib/geometry/solids.library.plato#L225).
+**Source:** [stdlib/geometry/solids.library.plato, line 239](../../../../../stdlib/geometry/solids.library.plato#L239).
 
 ```plato
     ClosedU(s: RegularPrism): Boolean => true;
 ```
 
-### Line 236
+### Line 250
 
-**Source:** [stdlib/geometry/solids.library.plato, line 236](../../../../../stdlib/geometry/solids.library.plato#L236).
+**Source:** [stdlib/geometry/solids.library.plato, line 250](../../../../../stdlib/geometry/solids.library.plato#L250).
 
 ```plato
     ClosedU(s: RegularPyramid): Boolean => true;
 ```
 
-### Line 247
+### Line 261
 
-**Source:** [stdlib/geometry/solids.library.plato, line 247](../../../../../stdlib/geometry/solids.library.plato#L247).
+**Source:** [stdlib/geometry/solids.library.plato, line 261](../../../../../stdlib/geometry/solids.library.plato#L261).
 
 ```plato
     ClosedU(s: SquarePyramid): Boolean => true;
 ```
 
-### Line 261
+### Line 275
 
-**Source:** [stdlib/geometry/solids.library.plato, line 261](../../../../../stdlib/geometry/solids.library.plato#L261).
+**Source:** [stdlib/geometry/solids.library.plato, line 275](../../../../../stdlib/geometry/solids.library.plato#L275).
 
 ```plato
     ClosedU(s: Box3D): Boolean => true;

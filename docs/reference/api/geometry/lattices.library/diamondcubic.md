@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // once tiled all eight are the same welded node.
     // (https://en.wikipedia.org/wiki/Diamond_cubic)
     DiamondCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners
                 .Concatenate(LatticeUnitCell.CubeFaceCenters)
                 .Concatenate([

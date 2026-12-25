@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the item is not a member.
     DoesNotContain(self: ISet<$T>, item: $T): Boolean
-        => self.Contains(item).Not;
+        => !self.Contains(item);
 ```
 
 See also: [Library guide](../../../library/README.md).

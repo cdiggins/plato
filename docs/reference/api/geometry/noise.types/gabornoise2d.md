@@ -20,7 +20,37 @@ type GaborNoise2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GaborNoiseIsContinuousAcrossCells
+
+[stdlib/tests/fields.laws.plato, line 76](../../../../../stdlib/tests/fields.laws.plato#L76)
+
+```plato
+// Gabor noise has no step at a cell border, however wide its kernels.
+Law_GaborNoiseIsContinuousAcrossCells(seed: Integer, i: Integer, t: Number): Boolean
+{
+    var noise = GaborNoise2D(seed, 1.0, 0.0.Turns, 0.1, 0.0);
+    var x = (i % 50).ToNumber;
+    return (noise.Eval(Point2D(x - 0.0005, t)) - noise.Eval(Point2D(x + 0.0005, t))).Abs <= 0.03;
+}
+```
+
+### Law_GaborNoiseHasNoLatticeBias
+
+[stdlib/tests/fields.laws.plato, line 85](../../../../../stdlib/tests/fields.laws.plato#L85)
+
+```plato
+// Kernel weights are independent of kernel positions, so the mean is zero
+// at every place in the cell, here a quarter of the way across it.
+Law_GaborNoiseHasNoLatticeBias(): Boolean
+{
+    var noise = GaborNoise2D(7, 1.0, 0.0.Turns, 1.0, 0.0);
+    var mean = 1500.MapRange(i => noise.Eval(Point2D(
+        (i % 40).ToNumber + 0.25, (i / 40).ToNumber + 0.37))).SumOf / 1500.0;
+    return mean.Abs <= 0.04;
+}
+```
 
 ## Concepts
 

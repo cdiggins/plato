@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The node with a new successor.
     WithNext(n: EarClipNode, next: Integer): EarClipNode
-        => EarClipNode(n.Vertex, n.Prev, next, n.Active);
+        => (n.Vertex, n.Prev, next, n.Active);
 ```
 
 See also: [Library guide](../../../library/README.md).

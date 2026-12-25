@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The lattice built from a different unit cell, keeping its placement.
     WithCell(self: StrutLattice3D, cell: LatticeUnitCell): StrutLattice3D
-        => StrutLattice3D(cell, self.Bounds, self.Counts, self.Radius);
+        => (cell, self.Bounds, self.Counts, self.Radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

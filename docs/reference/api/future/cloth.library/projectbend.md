@@ -5,10 +5,10 @@
 
 ## Summary
 
-> One bend constraint projected: all four vertices displaced along their
-> own gradients, each by its inverse-mass share, in a single rebuild.
-> The leading 4 is the coefficient of the cited derivation; callers who
-> tune bending by feel fold it into `stiffness`.
+> The projection of constraint `k` within a solve: all four vertices displaced
+> along their own gradients, each by its inverse-mass share, in a single
+> rebuild. Compliance is in radians per newton-meter. A rigid fold with
+> `stiffness` 1 takes one Newton step on the angle error.
 >
 > A configuration exactly folded flat (cosine = -1 or +1) has a vanishing
 > gradient and asks for nothing, which is correct: the constraint has no
@@ -17,7 +17,7 @@
 ## Signature
 
 ```plato
-ProjectBend(vertices: Array<ClothVertex>, c: ClothBendConstraint, stiffness: Number): Array<ClothVertex>
+ProjectBend(solve: ClothSolve, c: ClothBendConstraint, k: Integer, stiffness: Number, dt: Duration): ClothSolve
 ```
 
 ## Laws
@@ -34,22 +34,24 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 290
+### Line 303
 
-**Source:** [stdlib/future/cloth.library.plato, line 290](../../../../../stdlib/future/cloth.library.plato#L290).
+**Source:** [stdlib/future/cloth.library.plato, line 303](../../../../../stdlib/future/cloth.library.plato#L303).
 
 ```plato
 
-    // One bend constraint projected: all four vertices displaced along their
-    // own gradients, each by its inverse-mass share, in a single rebuild.
-    // The leading 4 is the coefficient of the cited derivation; callers who
-    // tune bending by feel fold it into `stiffness`.
+    // The projection of constraint `k` within a solve: all four vertices displaced
+    // along their own gradients, each by its inverse-mass share, in a single
+    // rebuild. Compliance is in radians per newton-meter. A rigid fold with
+    // `stiffness` 1 takes one Newton step on the angle error.
     //
     // A configuration exactly folded flat (cosine = -1 or +1) has a vanishing
     // gradient and asks for nothing, which is correct: the constraint has no
     // preferred direction to unfold in.
-    ProjectBend(vertices: Array<ClothVertex>, c: ClothBendConstraint, stiffness: Number): Array<ClothVertex>
+    ProjectBend(solve: ClothSolve, c: ClothBendConstraint, k: Integer, stiffness: Number, dt: Duration): ClothSolve
     {
+        var vertices = solve.Vertices;
+        var multiplier = solve.Multipliers[k];
         var v1 = vertices[c.VertexA.Value];
         var v2 = vertices[c.VertexB.Value];
         var v3 = vertices[c.VertexC.Value];
@@ -62,22 +64,24 @@ Copied from source, comments included. A comment records intent. The body is the
         var cosine = n1.Dot(n2).Clamp(-1.0, 1.0);
         var q3 = BendWingGradient(edge, wingC, n1, n2, cosine);
         var q4 = BendWingGradient(edge, wingD, n2, n1, cosine);
-        var q2 = (BendEdgeGradientTerm(edge, wingC, n1, n2, cosine)
-                + BendEdgeGradientTerm(edge, wingD, n2, n1, cosine)).Negative;
-        var q1 = (q2 + q3 + q4).Negative;
+        var q2 = -(BendEdgeGradientTerm(edge, wingC, n1, n2, cosine)
+                + BendEdgeGradientTerm(edge, wingD, n2, n1, cosine));
+        var q1 = -(q2 + q3 + q4);
         var share = v1.SolverInverseMass * q1.Dot(q1)
                   + v2.SolverInverseMass * q2.Dot(q2)
                   + v3.SolverInverseMass * q3.Dot(q3)
                   + v4.SolverInverseMass * q4.Dot(q4);
         var error = (cosine.Acos - c.RestAngle).Radians;
-        var scale = SafeDivide(
-            4.0 * (1.0 - cosine * cosine).Greater(0.0).Sqrt * error * stiffness,
-            share, 0.0).Negative;
-        return vertices.WithFourVertices(c,
+        var alpha = SafeDivide(c.Compliance, dt.Seconds * dt.Seconds, 0.0);
+        var sine = (1.0 - cosine * cosine).Greater(0.0).Sqrt;
+        var scale = -SafeDivide((error + alpha * multiplier) * sine * stiffness, share + alpha * sine * sine, 0.0);
+        var projected = vertices.WithFourVertices(c,
             v1.Displaced(q1 * (scale * v1.SolverInverseMass)),
             v2.Displaced(q2 * (scale * v2.SolverInverseMass)),
             v3.Displaced(q3 * (scale * v3.SolverInverseMass)),
             v4.Displaced(q4 * (scale * v4.SolverInverseMass)));
+        return (projected,
+            c.Compliance > 0.0 ? solve.Multipliers.SetAt(k, multiplier + scale * sine) : solve.Multipliers);
     }
 ```
 

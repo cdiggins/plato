@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 432](../../../../../stdlib/future/finite-elements.library.plato#L432): "which degrees of freedom does this load touch" separate from "add it up"
+- [Line 461](../../../../../stdlib/future/finite-elements.library.plato#L461): "which degrees of freedom does this load touch" separate from "add it up"
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 426
+### Line 455
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 426](../../../../../stdlib/future/finite-elements.library.plato#L426).
+**Source:** [stdlib/future/finite-elements.library.plato, line 455](../../../../../stdlib/future/finite-elements.library.plato#L455).
 
 ```plato
 
@@ -53,9 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => model.Mesh.Positions.Count * 3;
 ```
 
-### Line 511
+### Line 540
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 511](../../../../../stdlib/future/finite-elements.library.plato#L511).
+**Source:** [stdlib/future/finite-elements.library.plato, line 540](../../../../../stdlib/future/finite-elements.library.plato#L540).
 
 ```plato
 

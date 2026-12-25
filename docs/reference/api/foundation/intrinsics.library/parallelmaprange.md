@@ -43,7 +43,7 @@ Law_ParallelMapRangeIsMapRange(xs: Array<Number>): Boolean
 ```plato
 // A count of zero or less gives the empty array, as it does for MapRange.
 Law_ParallelMapRangeOfNothingIsEmpty(): Boolean
-    => 0.ParallelMapRange(i => i).Count == 0 && (0 - 3).ParallelMapRange(i => i).Count == 0;
+    => 0.ParallelMapRange(i => i).Count == 0 && (-3).ParallelMapRange(i => i).Count == 0;
 ```
 
 ### Law_ParallelMapRangeNestsAsMapRange

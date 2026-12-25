@@ -68,9 +68,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (r.Boundary.Deform(mapping), r.Holes.Map(h => h.Deform(mapping)));
 ```
 
-### Line 172
+### Line 171
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 172](../../../../../stdlib/geometry/polygons.library.plato#L172).
+**Source:** [stdlib/geometry/polygons.library.plato, line 171](../../../../../stdlib/geometry/polygons.library.plato#L171).
 
 ```plato
 
@@ -79,9 +79,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => PolygonSet2D(s.Polygons.Map(p => p.Deform(mapping)));
 ```
 
-### Line 317
+### Line 318
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 317](../../../../../stdlib/geometry/polygons.library.plato#L317).
+**Source:** [stdlib/geometry/polygons.library.plato, line 318](../../../../../stdlib/geometry/polygons.library.plato#L318).
 
 ```plato
 
@@ -90,9 +90,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (p.Points.Map(mapping), p.Closed);
 ```
 
-### Line 321
+### Line 322
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 321](../../../../../stdlib/geometry/polygons.library.plato#L321).
+**Source:** [stdlib/geometry/polygons.library.plato, line 322](../../../../../stdlib/geometry/polygons.library.plato#L322).
 
 ```plato
 
@@ -101,9 +101,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (p.Points.Map(mapping), p.Closed);
 ```
 
-### Line 361
+### Line 362
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 361](../../../../../stdlib/geometry/polygons.library.plato#L361).
+**Source:** [stdlib/geometry/polygons.library.plato, line 362](../../../../../stdlib/geometry/polygons.library.plato#L362).
 
 ```plato
 
@@ -116,9 +116,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Polygon3D(p.Points.Map(mapping));
 ```
 
-### Line 453
+### Line 454
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 453](../../../../../stdlib/geometry/polygons.library.plato#L453).
+**Source:** [stdlib/geometry/polygons.library.plato, line 454](../../../../../stdlib/geometry/polygons.library.plato#L454).
 
 ```plato
 

@@ -17,7 +17,45 @@ type ParetoDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParetoAndWeibullDensityAtLargeShape
+
+[stdlib/tests/random.laws.plato, line 38](../../../../../stdlib/tests/random.laws.plato#L38)
+
+```plato
+Law_ParetoAndWeibullDensityAtLargeShape(): Boolean
+    => ParetoDistribution(100.0, 19.0).Pdf(100.0).RandomClose(0.19)
+    && WeibullDistribution(100.0, 1.0).Pdf(10.0) == 0.0;
+```
+
+### Law_DensitiesAreFiniteAndNotNegative
+
+[stdlib/tests/random.laws.plato, line 42](../../../../../stdlib/tests/random.laws.plato#L42)
+
+```plato
+Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+{
+    var shape = n.ToNumber.Abs + 0.5;
+    var v = x.Abs * 100.0;
+    return n.Abs > 1000 || x.Abs > 10.0
+        || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+            && IsDensity(PoissonDistribution(shape).Pdf(v))
+            && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+            && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+}
+```
+
+### Law_InfiniteMomentsArePositive
+
+[stdlib/tests/random.laws.plato, line 86](../../../../../stdlib/tests/random.laws.plato#L86)
+
+```plato
+Law_InfiniteMomentsArePositive(): Boolean
+    => StudentTDistribution(1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 0.5).Mean > Number.MaxValue;
+```
 
 ## Concepts
 

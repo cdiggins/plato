@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var pa = points.NodePoint(nodes, a);
         var pb = points.NodePoint(nodes, b);
         var pc = points.NodePoint(nodes, c);
-        return q.IsSamePoint(pa).Not && q.IsSamePoint(pb).Not && q.IsSamePoint(pc).Not
+        return !q.IsSamePoint(pa) && !q.IsSamePoint(pb) && !q.IsSamePoint(pc)
             && Triangle2D(pa, pb, pc).Contains(q);
     }
 ```

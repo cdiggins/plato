@@ -6,7 +6,7 @@
 ## Summary
 
 > A standalone list of variable-length rows in CSR form: the concrete carrier
-> of the IJagged packing (invariant stated once on the `IJagged` interface in
+> of the jagged packing (invariant stated once on the `IJagged` interface in
 > `collections.concepts.plato`). Builders such as FromRows return this
 > type, and a domain type that HAS ragged rows holds one as a field
 > (PolygonMesh3D.Faces); only a type whose own storage already names the rows
@@ -43,13 +43,13 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 //==
-// # IJagged arrays
+// # Jagged arrays
 //
 // The standalone noun for ragged row data, for callers that have no domain type
 // of their own to project onto the IJagged interface.
 
 // A standalone list of variable-length rows in CSR form: the concrete carrier
-// of the IJagged packing (invariant stated once on the `IJagged` interface in
+// of the jagged packing (invariant stated once on the `IJagged` interface in
 // `collections.concepts.plato`). Builders such as FromRows return this
 // type, and a domain type that HAS ragged rows holds one as a field
 // (PolygonMesh3D.Faces); only a type whose own storage already names the rows

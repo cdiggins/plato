@@ -22,8 +22,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 718](../../../../../stdlib/geometry/noise.library.plato#L718): 1e-3 in the field's own input units: small enough that the second-order error
-- [Line 720](../../../../../stdlib/geometry/noise.library.plato#L720): catastrophic cancellation in single precision.
+- [Line 729](../../../../../stdlib/geometry/noise.library.plato#L729): 1e-3 in the field's own input units: small enough that the second-order error
+- [Line 731](../../../../../stdlib/geometry/noise.library.plato#L731): catastrophic cancellation in single precision.
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 703
+### Line 714
 
-**Source:** [stdlib/geometry/noise.library.plato, line 703](../../../../../stdlib/geometry/noise.library.plato#L703).
+**Source:** [stdlib/geometry/noise.library.plato, line 714](../../../../../stdlib/geometry/noise.library.plato#L714).
 
 ```plato
 
@@ -77,9 +77,9 @@ Copied from source, comments included. A comment records intent. The body is the
                 remaining - 1);
 ```
 
-### Line 738
+### Line 749
 
-**Source:** [stdlib/geometry/noise.library.plato, line 738](../../../../../stdlib/geometry/noise.library.plato#L738).
+**Source:** [stdlib/geometry/noise.library.plato, line 749](../../../../../stdlib/geometry/noise.library.plato#L749).
 
 ```plato
 

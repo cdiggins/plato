@@ -26,7 +26,25 @@ Step(body: RigidBody2D, wrench: SpatialForce2D, gravity: UniformGravity2D,
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovablePlanarBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 30](../../../../../stdlib/future/rigid-dynamics.laws.plato#L30)
+
+```plato
+// The same for planar bodies: a static one does not even drift.
+Law_ImmovablePlanarBodiesAreNotDamped(v: Vector2D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce2D(Vector2D.Zero, Torque(0.0));
+    var gravity = UniformGravity2D((0.0, -10.0));
+    var kinematic = Step(DynamicsLawBody2D(BodyMotion.Kinematic, v), none, gravity, Duration(1.0));
+    var static = Step(DynamicsLawBody2D(BodyMotion.Static, v), none, gravity, Duration(1.0));
+    return kinematic.LinearVelocity == v && static.Pose.Position == Point2D(0.0, 0.0);
+}
+```
 
 ## Used by
 
@@ -38,9 +56,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 870
+### Line 912
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 870](../../../../../stdlib/future/rigid-dynamics.library.plato#L870).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 912](../../../../../stdlib/future/rigid-dynamics.library.plato#L912).
 
 ```plato
 
@@ -60,21 +78,24 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1002
+### Line 1044
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 1002](../../../../../stdlib/future/rigid-dynamics.library.plato#L1002).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 1044](../../../../../stdlib/future/rigid-dynamics.library.plato#L1044).
 
 ```plato
 
     // A planar body advanced one step by semi-implicit Euler under a wrench and
     // gravity: velocity first, then pose from the new velocity. A body that is not
-    // dynamic keeps its state exactly, including its velocity — a kinematic planar
-    // body is driven by whoever set that velocity, not by this function.
+    // dynamic keeps its velocity: no force, gravity or damping reaches it. A static
+    // body is returned unchanged; a kinematic one moves at the velocity whoever
+    // drives it has set.
     Step(body: RigidBody2D, wrench: SpatialForce2D, gravity: UniformGravity2D,
         step: Duration): RigidBody2D
     {
         var seconds = step.Seconds;
         var mobility = MobilityScale(body.Motion);
+        var linearDamping = mobility > 0.0 ? DampingFactor(body.LinearDamping, seconds) : 1.0;
+        var angularDamping = mobility > 0.0 ? DampingFactor(body.AngularDamping, seconds) : 1.0;
         var mass = body.MassProperties.Mass.Amount;
         var moment = body.MassProperties.MomentOfInertia.Amount;
         var inverseMass = mass > 0.0 ? mobility / mass : 0.0;
@@ -82,11 +103,11 @@ Copied from source, comments included. A comment records intent. The body is the
         var linear = (body.LinearVelocity
                 + (wrench.Force * inverseMass
                     + gravity.Acceleration * (body.GravityScale * mobility)) * seconds)
-            * DampingFactor(body.LinearDamping, seconds);
+            * linearDamping;
         var angular = (body.AngularVelocity.Amount
                 + wrench.Torque.Amount * inverseMoment * seconds)
-            * DampingFactor(body.AngularDamping, seconds);
-        return RigidBody2D(
+            * angularDamping;
+        return IsStatic(body.Motion) ? body : RigidBody2D(
             Pose2D(
                 body.Pose.Position + linear * seconds,
                 Rotation2D(Angle.FromAmount(body.Pose.Rotation.Angle.Amount + angular * seconds))),

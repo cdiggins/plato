@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 484
+### Line 514
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 484](../../../../../stdlib/geometry/remeshing.library.plato#L484).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 514](../../../../../stdlib/geometry/remeshing.library.plato#L514).
 
 ```plato
 
@@ -38,12 +38,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // every other vertex of their two rings blocked for the rest of the pass.
     ClaimedByCollapse(state: Array<Integer>, neighbors: Array<Array<VertexIndex>>, edge: VertexPair): Array<Integer>
         => state.Count.MapRange(v =>
-            (v == edge.A.Value).Or(v == edge.B.Value)
+            v == edge.A.Value || v == edge.B.Value
                 ? edge.A.Value
-                : (RowContains(neighbors[edge.A.Value], VertexIndex(v))
-                    .Or(RowContains(neighbors[edge.B.Value], VertexIndex(v)))
+                : RowContains(neighbors[edge.A.Value], VertexIndex(v)) || RowContains(neighbors[edge.B.Value], VertexIndex(v))
                         ? -2
-                        : state[v]));
+                        : state[v]);
 ```
 
 See also: [Library guide](../../../library/README.md).

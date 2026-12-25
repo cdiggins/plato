@@ -5,7 +5,7 @@
 
 ## Summary
 
-> IWhole-number semantics: exact, ordered, arithmetic without a multiplicative
+> Whole-number semantics: exact, ordered, arithmetic without a multiplicative
 > inverse (division truncates). (https://en.wikipedia.org/wiki/Integer)
 
 ## Signature
@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-// IWhole-number semantics: exact, ordered, arithmetic without a multiplicative
+// Whole-number semantics: exact, ordered, arithmetic without a multiplicative
 // inverse (division truncates). (https://en.wikipedia.org/wiki/Integer)
 interface IWhole
     inherits IValue, IComparable, IHashable, IArithmetic, IInterpolatable, INumericalLimits

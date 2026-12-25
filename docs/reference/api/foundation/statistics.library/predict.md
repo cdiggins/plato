@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 234
+### Line 230
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 234](../../../../../stdlib/foundation/statistics.library.plato#L234).
+**Source:** [stdlib/foundation/statistics.library.plato, line 230](../../../../../stdlib/foundation/statistics.library.plato#L230).
 
 ```plato
 
@@ -47,15 +47,14 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Slope * x + self.Intercept;
 ```
 
-### Line 262
+### Line 258
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 262](../../../../../stdlib/foundation/statistics.library.plato#L262).
+**Source:** [stdlib/foundation/statistics.library.plato, line 258](../../../../../stdlib/foundation/statistics.library.plato#L258).
 
 ```plato
 
-    // The fitted value at x, by Horner evaluation of the ASCENDING-power
-    // coefficient array (Coefficients[k] multiplies x^k).
-    // https://en.wikipedia.org/wiki/Horner%27s_method
+    // The fitted value at x: the sum of the ASCENDING-power terms
+    // (Coefficients[k] multiplies x^k).
     Predict(self: PolynomialFit, x: Number): Number
         => self.Coefficients.Count.Range
             .Map(k => self.Coefficients[k] * x.Pow(k.ToNumber))

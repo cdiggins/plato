@@ -53,7 +53,7 @@ library Graphs
 
     // True when the graph is undirected.
     IsUndirected(self: IGraph): Boolean
-        => self.IsDirected.Not;
+        => !self.IsDirected;
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -17,6 +17,18 @@ Tau(_: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_WrapOfTinyNegativeExcludesThePeriod
+
+[stdlib/tests/numbers.laws.plato, line 77](../../../../../stdlib/tests/numbers.laws.plato#L77)
+
+```plato
+// t / period floors to -1 and t + period rounds to the period itself.
+Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
+    => (-0.000000000000000000001).WrapInto(Number.Tau) == 0.0
+    && Angle(-0.000000000000000000001).Wrap(Angle(Number.Tau)).Radians < Number.Tau
+    && (-0.000000000000000000001).FractionalPart < 1.0;
+```
+
 ### Law_VonMisesCdfZeroKappaIsUniform
 
 [stdlib/tests/special-numerics.laws.plato, line 46](../../../../../stdlib/tests/special-numerics.laws.plato#L46)
@@ -54,9 +66,9 @@ Law_SuperEllipseUnitCirclePerimeter(t: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 551
+### Line 578
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 551](../../../../../stdlib/foundation/primitives.library.plato#L551).
+**Source:** [stdlib/foundation/primitives.library.plato, line 578](../../../../../stdlib/foundation/primitives.library.plato#L578).
 
 ```plato
 

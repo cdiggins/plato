@@ -5,8 +5,7 @@
 
 ## Summary
 
-> A two-color checkerboard; Tiling is the number of A/B cell pairs across
-> each UV axis. (https://en.wikipedia.org/wiki/Checkerboard)
+> A two-color checkerboard; Tiling is the number of cells across each UV axis. (https://en.wikipedia.org/wiki/Checkerboard)
 
 ## Signature
 
@@ -41,10 +40,9 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// ## IProcedural textures
+// ## Procedural textures
 
-// A two-color checkerboard; Tiling is the number of A/B cell pairs across
-// each UV axis. (https://en.wikipedia.org/wiki/Checkerboard)
+// A two-color checkerboard; Tiling is the number of cells across each UV axis. (https://en.wikipedia.org/wiki/Checkerboard)
 type CheckerTexture
     implements IProceduralTexture
 {

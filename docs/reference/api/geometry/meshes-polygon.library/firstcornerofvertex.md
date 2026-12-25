@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 244
+### Line 243
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 244](../../../../../stdlib/geometry/meshes-polygon.library.plato#L244).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 243](../../../../../stdlib/geometry/meshes-polygon.library.plato#L243).
 
 ```plato
 
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     FirstCornerOfVertex(self: PolygonMesh3D, vertex: VertexIndex): CornerIndex
         => CornerIndex(self.CornerCount
             .MapRange(i => self.CornerCount - 1 - i)
-            .Reduce(-1, (found, c) => self.Faces.Values[c].Equals(vertex) ? c : found));
+            .Reduce(-1, (found, c) => self.Faces.Values[c] == vertex ? c : found));
 ```
 
 See also: [Library guide](../../../library/README.md).

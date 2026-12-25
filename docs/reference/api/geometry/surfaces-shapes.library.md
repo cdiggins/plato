@@ -17,3 +17,4 @@ See also: [Library guide](../../library/README.md).
 - [Eval](surfaces-shapes.library/eval.md)
 - [ClosedU](surfaces-shapes.library/closedu.md)
 - [ClosedV](surfaces-shapes.library/closedv.md)
+- [LapAngle](surfaces-shapes.library/lapangle.md)

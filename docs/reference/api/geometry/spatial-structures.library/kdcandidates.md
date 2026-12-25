@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The points under `node` inside the query bounds; -1 contributes nothing.
     KdCandidates(self: KdTree2D, bounds: Bounds2D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdNodeCandidates(bounds, self.Nodes[node.Value]);
 ```
 
@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The points under `node` inside the query bounds; -1 contributes nothing.
     KdCandidates(self: KdTree3D, bounds: Bounds3D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdNodeCandidates(bounds, self.Nodes[node.Value]);
 ```
 

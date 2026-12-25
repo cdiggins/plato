@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     NodePosition(self: StrutLattice3D, cell: IntegerVector3, node: Point3D): Point3D
     {
         var size = self.CellSize;
-        return Point3D(
+        return (
             self.Bounds.Min.X + (cell.X.ToNumber + node.X) * size.X,
             self.Bounds.Min.Y + (cell.Y.ToNumber + node.Y) * size.Y,
             self.Bounds.Min.Z + (cell.Z.ToNumber + node.Z) * size.Z);

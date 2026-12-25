@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // Sections, in order:
 //  - Constant fields
 //  - Function-valued fields
-//  - IField expression graphs
+//  - Field expression graphs
 
 //==
 // # Constant fields

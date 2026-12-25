@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 67
+### Line 68
 
-**Source:** [stdlib/graphics/cameras.library.plato, line 67](../../../../../stdlib/graphics/cameras.library.plato#L67).
+**Source:** [stdlib/graphics/cameras.library.plato, line 68](../../../../../stdlib/graphics/cameras.library.plato#L68).
 
 ```plato
 

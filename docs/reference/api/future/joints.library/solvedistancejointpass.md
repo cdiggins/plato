@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 204
+### Line 208
 
-**Source:** [stdlib/future/joints.library.plato, line 204](../../../../../stdlib/future/joints.library.plato#L204).
+**Source:** [stdlib/future/joints.library.plato, line 208](../../../../../stdlib/future/joints.library.plato#L208).
 
 ```plato
 

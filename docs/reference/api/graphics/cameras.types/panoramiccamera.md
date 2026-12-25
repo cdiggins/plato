@@ -18,7 +18,17 @@ type PanoramicCamera
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PanoramaAspectIsArcOverHeight
+
+[stdlib/tests/easing.laws.plato, line 110](../../../../../stdlib/tests/easing.laws.plato#L110)
+
+```plato
+// A full turn over a 90 degree field of view is pi to one.
+Law_PanoramaAspectIsArcOverHeight(p: Pose3D): Boolean
+    => PanoramicCamera(p, 1.0.Turns, 90.0.Degrees, 0.1, 100.0).AspectRatio.LawEq(Number.Pi);
+```
 
 ## Concepts
 

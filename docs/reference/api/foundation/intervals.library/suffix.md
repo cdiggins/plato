@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 273
+### Line 300
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 273](../../../../../stdlib/foundation/intervals.library.plato#L273).
+**Source:** [stdlib/foundation/intervals.library.plato, line 300](../../../../../stdlib/foundation/intervals.library.plato#L300).
 
 ```plato
 

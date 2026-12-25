@@ -91,6 +91,20 @@ Law_ToTextCoversTheFullByteRange(): Boolean
     && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
 ```
 
+### Law_UniformLatticeHasTheAskedDivisions
+
+[stdlib/tests/fields.laws.plato, line 57](../../../../../stdlib/tests/fields.laws.plato#L57)
+
+```plato
+// The longest axis of a unit box is divided as many times as asked, at
+// every count up to 110.
+Law_UniformLatticeHasTheAskedDivisions(cell: LatticeUnitCell): Boolean
+{
+    var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
+    return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
+}
+```
+
 ### Law_InternGrowth
 
 [stdlib/tests/interning.laws.plato, line 36](../../../../../stdlib/tests/interning.laws.plato#L36)
@@ -104,6 +118,74 @@ Law_InternGrowth(): Boolean
     return table.Spellings.Count == 64 && table.Indices.Count == inputs.Count
         && inputs.Count.Range.All(i => table.Indices.At(i).Value == i % 64
             && table.Spelling(table.Indices.At(i)) == inputs.At(i));
+}
+```
+
+### Law_FromRowsOffsetsAreTheRunningRowLengths
+
+[stdlib/tests/numbers.laws.plato, line 193](../../../../../stdlib/tests/numbers.laws.plato#L193)
+
+```plato
+// Offsets are the running sum of the row lengths, ending at the value count.
+Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+{
+    var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+    return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+        && j.Offsets[ns.Count] == j.Values.Count
+        && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+            .All(ok => ok);
+}
+```
+
+### Law_DooSabinCubeMovesWithTheCube
+
+[stdlib/tests/remeshing.laws.plato, line 47](../../../../../stdlib/tests/remeshing.laws.plato#L47)
+
+```plato
+Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
+{
+    if (!Premise_Law_DooSabinCubeMovesWithTheCube(offset)) { return true; }
+    return MeshCube(offset).DooSabinSubdivided.Positions.All(p => p.IsDooSabinCubeVertex(offset));
+}
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_AFlipNeverInvertsATriangle
+
+[stdlib/tests/remeshing.laws.plato, line 187](../../../../../stdlib/tests/remeshing.laws.plato#L187)
+
+```plato
+// Two triangles on the edge from (0,0) to (1,0), with apexes at (x, 1) and
+// (x, -1): the flipped diagonal stays inside the quadrilateral only for x
+// between 0 and 1, and elsewhere the flip is refused.
+Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
+{
+    var x = (k % 9).ToNumber * 0.5;
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(x, 1.0, 0.0), Point3D(x, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var flipped = mesh.FlipEdge(UndirectedEdgeIndex(0));
+    return flipped.Faces.All(f => (flipped.Positions[f.B.Value] - flipped.Positions[f.A.Value])
+            .Cross(flipped.Positions[f.C.Value] - flipped.Positions[f.A.Value]).Z > 0.0)
+        && (x != 0.5 || flipped.Faces.All(f => f.HasVertex(VertexIndex(2)) && f.HasVertex(VertexIndex(3))));
 }
 ```
 
@@ -169,9 +251,63 @@ Law_HullIsConvexAndCounterClockwise(points: Array<Point2D>): Boolean
 // Every internal node's eight children exist in the node array.
 Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
 {
-    var tree = points.BuildOctree(8, 4);
+    var tree = points.BuildOctree(8, 1);
     return tree.Nodes.All(n => n.FirstChild.Value < 0
         || (n.FirstChild.Value > 0 && n.FirstChild.Value + 8 <= tree.Nodes.Count));
+}
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
+
+### Law_KdNearestNamesTheNearestPoint
+
+[stdlib/tests/spatial-structures.laws.plato, line 173](../../../../../stdlib/tests/spatial-structures.laws.plato#L173)
+
+```plato
+// The index of the nearest neighbour names the point its distance was
+// measured to, whatever order the permutation is in.
+Law_KdNearestNamesTheNearestPoint(points: Array<Point3D>, center: Point3D): Boolean
+{
+    var reversed = points.Count.MapRange(i => ItemIndex(points.Count - 1 - i));
+    var tree = KdTree3D(points, [], reversed);
+    var found = tree.FindNearest(KNearestQuery3D(center, 1, 0.0));
+    return points.Count == 0
+        || points[found.Indices[0].Value].Distance(center) == found.Distances[0]
+        && points.All(p => p.Distance(center) >= found.Distances[0]);
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
 }
 ```
 
@@ -197,6 +333,26 @@ Law_SubstringCharactersAreTheSourceCharacters(s: String, start: Integer, count: 
         Substring(s, start, count).At(i) == s.At(start.Max(0) + i));
 ```
 
+### Law_ParseNumberRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 98](../../../../../stdlib/tests/text.laws.plato#L98)
+
+```plato
+// A text of letters, the runner's String, is never a number.
+Law_ParseNumberRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseNumber(s).Ok;
+```
+
+### Law_ParseIntegerRejectsLetters
+
+[stdlib/tests/text.laws.plato, line 144](../../../../../stdlib/tests/text.laws.plato#L144)
+
+```plato
+// A text of letters, the runner's String, is never an integer.
+Law_ParseIntegerRejectsLetters(s: String): Boolean
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
+```
+
 ### Law_TriangulationFacesIndexInputPoints
 
 [stdlib/tests/triangulation.laws.plato, line 29](../../../../../stdlib/tests/triangulation.laws.plato#L29)
@@ -209,9 +365,21 @@ Law_TriangulationFacesIndexInputPoints(p: Polygon2D): Boolean
     => p.Triangulate.Faces.All(f => p.Points.FaceIsInRange(f));
 ```
 
+### Law_TriangulationPreservesPositions
+
+[stdlib/tests/triangulation.laws.plato, line 40](../../../../../stdlib/tests/triangulation.laws.plato#L40)
+
+```plato
+// The mesh triangulation is over the polygon's own vertices: the positions come back
+// unchanged and in order, which is what makes the face indices meaningful to the caller.
+Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
+    => p.Triangulate.Positions.Count == p.Points.Count
+    && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
+```
+
 ### Law_TriangulationFacesHaveDistinctCorners
 
-[stdlib/tests/triangulation.laws.plato, line 46](../../../../../stdlib/tests/triangulation.laws.plato#L46)
+[stdlib/tests/triangulation.laws.plato, line 47](../../../../../stdlib/tests/triangulation.laws.plato#L47)
 
 ```plato
 // A face never repeats a vertex: the three corners of a clipped ear are three distinct
@@ -223,16 +391,26 @@ Law_TriangulationFacesHaveDistinctCorners(p: Polygon2D): Boolean
 
 ### Law_HoledTriangulationFacesIndexInputPoints
 
-[stdlib/tests/triangulation.laws.plato, line 54](../../../../../stdlib/tests/triangulation.laws.plato#L54)
+[stdlib/tests/triangulation.laws.plato, line 55](../../../../../stdlib/tests/triangulation.laws.plato#L55)
 
 ```plato
 Law_HoledTriangulationFacesIndexInputPoints(r: PolygonWithHoles2D): Boolean
     => r.Triangulate.Faces.All(f => r.PointPool.FaceIsInRange(f));
 ```
 
+### Law_HoledTriangulationPreservesPositions
+
+[stdlib/tests/triangulation.laws.plato, line 58](../../../../../stdlib/tests/triangulation.laws.plato#L58)
+
+```plato
+Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
+    => r.Triangulate.Positions.Count == r.PointPool.Count
+    && r.PointPool.Count.Range.All(i => r.Triangulate.Positions[i] == r.PointPool[i]);
+```
+
 ### Law_HoledTriangulationFacesHaveDistinctCorners
 
-[stdlib/tests/triangulation.laws.plato, line 60](../../../../../stdlib/tests/triangulation.laws.plato#L60)
+[stdlib/tests/triangulation.laws.plato, line 62](../../../../../stdlib/tests/triangulation.laws.plato#L62)
 
 ```plato
 Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
@@ -249,9 +427,9 @@ Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 311
+### Line 325
 
-**Source:** [stdlib/geometry/solids.library.plato, line 311](../../../../../stdlib/geometry/solids.library.plato#L311).
+**Source:** [stdlib/geometry/solids.library.plato, line 325](../../../../../stdlib/geometry/solids.library.plato#L325).
 
 ```plato
 
@@ -269,9 +447,9 @@ Copied from source, comments included. A comment records intent. The body is the
             PlatonicSolid.Icosahedron];
 ```
 
-### Line 324
+### Line 338
 
-**Source:** [stdlib/geometry/solids.library.plato, line 324](../../../../../stdlib/geometry/solids.library.plato#L324).
+**Source:** [stdlib/geometry/solids.library.plato, line 338](../../../../../stdlib/geometry/solids.library.plato#L338).
 
 ```plato
 
@@ -292,9 +470,9 @@ Copied from source, comments included. A comment records intent. The body is the
             ArchimedeanSolid.SnubDodecahedron];
 ```
 
-### Line 340
+### Line 354
 
-**Source:** [stdlib/geometry/solids.library.plato, line 340](../../../../../stdlib/geometry/solids.library.plato#L340).
+**Source:** [stdlib/geometry/solids.library.plato, line 354](../../../../../stdlib/geometry/solids.library.plato#L354).
 
 ```plato
 

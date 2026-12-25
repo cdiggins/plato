@@ -6,8 +6,8 @@
 ## Summary
 
 > The signed distance from a point to an axis-aligned box with the given
-> half-extents whose edges are rounded by radius. The rounding grows the box,
-> so halfExtents describes the box before rounding. Exact. (IQ: sdRoundBox.)
+> half-extents whose edges are rounded by radius. The rounding stays inside
+> the box: halfExtents describes the rounded result. Exact. (IQ: sdRoundBox.)
 
 ## Signature
 
@@ -51,15 +51,15 @@ Law_RoundedBox2DAtZeroRadiusIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 859
+### Line 886
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 859](../../../../../stdlib/geometry/implicit-sdf.library.plato#L859).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 886](../../../../../stdlib/geometry/implicit-sdf.library.plato#L886).
 
 ```plato
 
     // The signed distance from a point to an axis-aligned box with the given
-    // half-extents whose edges are rounded by radius. The rounding grows the box,
-    // so halfExtents describes the box before rounding. Exact. (IQ: sdRoundBox.)
+    // half-extents whose edges are rounded by radius. The rounding stays inside
+    // the box: halfExtents describes the rounded result. Exact. (IQ: sdRoundBox.)
     DistanceToRoundedBox(p: Point3D, halfExtents: Vector3D, radius: Number): Number {
         var q = Vector3D(
             p.X.Abs - halfExtents.X + radius,
@@ -71,15 +71,15 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1060
+### Line 1074
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1060](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1060).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1074](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1074).
 
 ```plato
 
     // The signed distance from a point to an axis-aligned rectangle whose corners
     // are rounded by radius. As in the spatial form, halfExtents describes the
-    // rectangle before rounding. Exact. (IQ: sdRoundedBox.)
+    // rounded result. Exact. (IQ: sdRoundedBox.)
     DistanceToRoundedBox(p: Point2D, halfExtents: Vector2D, radius: Number): Number {
         var q = Vector2D(
             p.X.Abs - halfExtents.X + radius,

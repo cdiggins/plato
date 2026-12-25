@@ -17,6 +17,52 @@ Pi(_: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_PanoramaAspectIsArcOverHeight
+
+[stdlib/tests/easing.laws.plato, line 110](../../../../../stdlib/tests/easing.laws.plato#L110)
+
+```plato
+// A full turn over a 90 degree field of view is pi to one.
+Law_PanoramaAspectIsArcOverHeight(p: Pose3D): Boolean
+    => PanoramicCamera(p, 1.0.Turns, 90.0.Degrees, 0.1, 100.0).AspectRatio.LawEq(Number.Pi);
+```
+
+### Law_SectorAreaIsTheSweptFraction
+
+[stdlib/tests/intervals.laws.plato, line 30](../../../../../stdlib/tests/intervals.laws.plato#L30)
+
+```plato
+Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    return w < 0.01 || w > 0.99
+        || (CircularSector(Circle((0.0, 0.0), 1.0), SeamArc(start, w)).Area
+            - Number.Pi * w).Abs <= 0.001;
+}
+```
+
+### Law_BinomialMassAtLargeTrialCount
+
+[stdlib/tests/random.laws.plato, line 24](../../../../../stdlib/tests/random.laws.plato#L24)
+
+```plato
+// C(n, n/2) / 2^n is about sqrt(2 / (pi n)) (1 - 1 / (4 n)).
+Law_BinomialMassAtLargeTrialCount(): Boolean
+    => BinomialDistribution(1100, Probability(0.5)).Pdf(550.0)
+        .RandomClose((2.0 / (Number.Pi * 1100.0)).Sqrt * (1.0 - 1.0 / 4400.0));
+```
+
+### Law_BetaDensityAtLargeShapes
+
+[stdlib/tests/random.laws.plato, line 34](../../../../../stdlib/tests/random.laws.plato#L34)
+
+```plato
+// Beta(a, a) at its middle is about 2 sqrt(a / pi) (1 - 1 / (8 a)).
+Law_BetaDensityAtLargeShapes(): Boolean
+    => BetaDistribution(200.0, 200.0).Pdf(0.5)
+        .RandomClose(2.0 * (200.0 / Number.Pi).Sqrt * (1.0 - 1.0 / 1600.0));
+```
+
 ### Law_VonMisesCdfStartsAtZero
 
 [stdlib/tests/special-numerics.laws.plato, line 65](../../../../../stdlib/tests/special-numerics.laws.plato#L65)

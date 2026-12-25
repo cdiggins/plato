@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1457
+### Line 1503
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1457](../../../../../stdlib/geometry/remeshing.library.plato#L1457).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1503](../../../../../stdlib/geometry/remeshing.library.plato#L1503).
 
 ```plato
 
@@ -41,8 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var boundary = self.BoundaryVertexFlags(topology);
         return self.CollapseEdges(topology,
             topology.EdgeCount.MapRange(e =>
-                (self.EdgeCollapseCost(topology, quadrics, e) <= maxError)
-                    .And(CrossesBoundary(boundary, topology.UndirectedEdges[e]).Not)),
+                self.EdgeCollapseCost(topology, quadrics, e) <= maxError && !CrossesBoundary(boundary, topology.UndirectedEdges[e])),
             e => self.EdgeCollapseTarget(topology, quadrics, e));
     }
 ```

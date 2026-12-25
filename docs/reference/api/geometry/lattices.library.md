@@ -71,4 +71,6 @@ See also: [Library guide](../../library/README.md).
 - [TpmsNodalValue](lattices.library/tpmsnodalvalue.md)
 - [TpmsPartialBound](lattices.library/tpmspartialbound.md)
 - [TpmsGradientBound](lattices.library/tpmsgradientbound.md)
+- [TpmsHessianBound](lattices.library/tpmshessianbound.md)
+- [TpmsNodalGradient](lattices.library/tpmsnodalgradient.md)
 - [TpmsNormalizedValue](lattices.library/tpmsnormalizedvalue.md)

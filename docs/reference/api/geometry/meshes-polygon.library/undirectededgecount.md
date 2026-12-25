@@ -5,10 +5,9 @@
 
 ## Summary
 
-> The number of undirected edges: one per canonical corner. An interior edge
-> is named by the lower half of its twin pair, a boundary edge by its only
-> corner, so no edge is double-counted and none is missed. The canonical rule
-> itself is `IsCanonicalCorner`, below.
+> The number of undirected edges: one per canonical corner, the first corner
+> on each pair of vertices, however the faces there are wound and however many
+> they are. The canonical rule itself is `IsCanonicalCorner`, below.
 
 ## Signature
 
@@ -18,7 +17,25 @@ UndirectedEdgeCount(self: PolygonMesh3D): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
 
 ## Used by
 
@@ -36,10 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // The number of undirected edges: one per canonical corner. An interior edge
-    // is named by the lower half of its twin pair, a boundary edge by its only
-    // corner, so no edge is double-counted and none is missed. The canonical rule
-    // itself is `IsCanonicalCorner`, below.
+    // The number of undirected edges: one per canonical corner, the first corner
+    // on each pair of vertices, however the faces there are wound and however many
+    // they are. The canonical rule itself is `IsCanonicalCorner`, below.
     UndirectedEdgeCount(self: PolygonMesh3D): Integer
         => self.CornerCount
             .MapRange(c => self.IsCanonicalCorner(CornerIndex(c)) ? 1 : 0)

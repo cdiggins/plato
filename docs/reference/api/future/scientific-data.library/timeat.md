@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Start + self.SamplePeriod * index.ToNumber;
 ```
 
-### Line 67
+### Line 85
 
-**Source:** [stdlib/future/scientific-data.library.plato, line 67](../../../../../stdlib/future/scientific-data.library.plato#L67).
+**Source:** [stdlib/future/scientific-data.library.plato, line 85](../../../../../stdlib/future/scientific-data.library.plato#L85).
 
 ```plato
 
@@ -52,9 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Times[index];
 ```
 
-### Line 75
+### Line 93
 
-**Source:** [stdlib/future/scientific-data.library.plato, line 75](../../../../../stdlib/future/scientific-data.library.plato#L75).
+**Source:** [stdlib/future/scientific-data.library.plato, line 93](../../../../../stdlib/future/scientific-data.library.plato#L93).
 
 ```plato
 
@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Start + self.SamplePeriod * index.ToNumber;
 ```
 
-### Line 83
+### Line 101
 
-**Source:** [stdlib/future/scientific-data.library.plato, line 83](../../../../../stdlib/future/scientific-data.library.plato#L83).
+**Source:** [stdlib/future/scientific-data.library.plato, line 101](../../../../../stdlib/future/scientific-data.library.plato#L101).
 
 ```plato
 

@@ -36,18 +36,18 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when x is strictly greater than zero.
     IsPositive(x: IReal): Boolean
-        => x.Zero.LessThan(x);
+        => x.Zero < x;
 ```
 
-### Line 304
+### Line 308
 
-**Source:** [stdlib/foundation/algebra.library.plato, line 304](../../../../../stdlib/foundation/algebra.library.plato#L304).
+**Source:** [stdlib/foundation/algebra.library.plato, line 308](../../../../../stdlib/foundation/algebra.library.plato#L308).
 
 ```plato
 
     // True when x is strictly greater than zero.
     IsPositive(x: IWhole): Boolean
-        => x.Zero.LessThan(x);
+        => x.Zero < x;
 ```
 
 See also: [Library guide](../../../library/README.md).

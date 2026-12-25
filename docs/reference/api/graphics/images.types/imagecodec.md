@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IImage containers
+// # Image containers
 //
 // Images that hold something other than one plain 2D pixel grid: compressed
 // file payloads, mip pyramids, tile grids, frame sequences, regions of

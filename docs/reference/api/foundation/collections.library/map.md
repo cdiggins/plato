@@ -18,6 +18,37 @@ Map(xs: IIndexable<$T>, f: Function1<$T, $U>): Array<$U>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_RingVectorAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 182](../../../../../stdlib/tests/curves.laws.plato#L182)
+
+```plato
+Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).Map(p => Point3D(p.X, p.Y, corner)).VectorArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
+}
+```
+
+### Law_FromRowsOffsetsAreTheRunningRowLengths
+
+[stdlib/tests/numbers.laws.plato, line 193](../../../../../stdlib/tests/numbers.laws.plato#L193)
+
+```plato
+// Offsets are the running sum of the row lengths, ending at the value count.
+Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+{
+    var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+    return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+        && j.Offsets[ns.Count] == j.Values.Count
+        && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+            .All(ok => ok);
+}
+```
+
 ### Law_ParallelMapIsMap
 
 [stdlib/tests/parallel-map.laws.plato, line 16](../../../../../stdlib/tests/parallel-map.laws.plato#L16)

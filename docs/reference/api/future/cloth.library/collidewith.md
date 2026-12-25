@@ -20,7 +20,26 @@ CollideWith(self: ClothMesh3D, field: ISignedDistanceField3D, epsilon: Number): 
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ContactsLeavePinnedVerticesAlone
+
+[stdlib/future/cloth.laws.plato, line 75](../../../../../stdlib/future/cloth.laws.plato#L75)
+
+```plato
+// No contact moves a pinned vertex, wherever it is.
+Law_ContactsLeavePinnedVerticesAlone(p: Point3D): Boolean
+{
+    if (!(p.PositionVector.Magnitude <= 100.0))
+        return true;
+    var pinned = ClothVertex(p, p, 1.0, true);
+    var cloth = Cloth3D([pinned], [], [], [], Length(0.5));
+    var ball = Sphere((0.0, 0.0, 0.0), 8.0);
+    return cloth.CollideWith(ball).Vertices[0].Position == p
+        && cloth.CollideWith(Plane(Direction3D(Vector3D.UnitZ), 3.0)).Vertices[0].Position == p
+        && cloth.CollideWith(StrutSdf3D([Line3D((0.0, 0.0, 0.0), (0.0, 0.0, 1.0))], 8.0), 0.001).Vertices[0].Position == p;
+}
+```
 
 ## Used by
 
@@ -32,21 +51,21 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 413
+### Line 435
 
-**Source:** [stdlib/future/cloth.library.plato, line 413](../../../../../stdlib/future/cloth.library.plato#L413).
+**Source:** [stdlib/future/cloth.library.plato, line 435](../../../../../stdlib/future/cloth.library.plato#L435).
 
 ```plato
 
     // Every cloth vertex pushed out of a sphere, by the cloth's own thickness.
     CollideWith(self: Cloth3D, sphere: Sphere): Cloth3D
         => self.WithVertices(self.Vertices.Map(v =>
-            v.MovedTo(sphere.ProjectOutOf(v.Position, self.Thickness.Meters))));
+            v.ContactedAt(sphere.ProjectOutOf(v.Position, self.Thickness.Meters))));
 ```
 
-### Line 418
+### Line 440
 
-**Source:** [stdlib/future/cloth.library.plato, line 418](../../../../../stdlib/future/cloth.library.plato#L418).
+**Source:** [stdlib/future/cloth.library.plato, line 440](../../../../../stdlib/future/cloth.library.plato#L440).
 
 ```plato
 
@@ -54,52 +73,52 @@ Copied from source, comments included. A comment records intent. The body is the
     // own thickness. A ground plane is Normal = +Z with Distance the height.
     CollideWith(self: Cloth3D, plane: Plane): Cloth3D
         => self.WithVertices(self.Vertices.Map(v =>
-            v.MovedTo(plane.ProjectOutOf(v.Position, self.Thickness.Meters))));
+            v.ContactedAt(plane.ProjectOutOf(v.Position, self.Thickness.Meters))));
 ```
 
-### Line 424
+### Line 446
 
-**Source:** [stdlib/future/cloth.library.plato, line 424](../../../../../stdlib/future/cloth.library.plato#L424).
+**Source:** [stdlib/future/cloth.library.plato, line 446](../../../../../stdlib/future/cloth.library.plato#L446).
 
 ```plato
 
     // Every cloth vertex pushed out of a signed distance field.
     CollideWith(self: Cloth3D, field: ISignedDistanceField3D, epsilon: Number): Cloth3D
         => self.WithVertices(self.Vertices.Map(v =>
-            v.MovedTo(field.ProjectOutOf(v.Position, self.Thickness.Meters, epsilon))));
+            v.ContactedAt(field.ProjectOutOf(v.Position, self.Thickness.Meters, epsilon))));
 ```
 
-### Line 429
+### Line 451
 
-**Source:** [stdlib/future/cloth.library.plato, line 429](../../../../../stdlib/future/cloth.library.plato#L429).
+**Source:** [stdlib/future/cloth.library.plato, line 451](../../../../../stdlib/future/cloth.library.plato#L451).
 
 ```plato
 
     // The mesh-bound forms: the face table is untouched by a contact.
     CollideWith(self: ClothMesh3D, sphere: Sphere): ClothMesh3D
-        => ClothMesh3D(self.Cloth.CollideWith(sphere), self.Faces);
+        => (self.Cloth.CollideWith(sphere), self.Faces);
 ```
 
-### Line 433
+### Line 455
 
-**Source:** [stdlib/future/cloth.library.plato, line 433](../../../../../stdlib/future/cloth.library.plato#L433).
+**Source:** [stdlib/future/cloth.library.plato, line 455](../../../../../stdlib/future/cloth.library.plato#L455).
 
 ```plato
 
     // The mesh-bound plane contact.
     CollideWith(self: ClothMesh3D, plane: Plane): ClothMesh3D
-        => ClothMesh3D(self.Cloth.CollideWith(plane), self.Faces);
+        => (self.Cloth.CollideWith(plane), self.Faces);
 ```
 
-### Line 437
+### Line 459
 
-**Source:** [stdlib/future/cloth.library.plato, line 437](../../../../../stdlib/future/cloth.library.plato#L437).
+**Source:** [stdlib/future/cloth.library.plato, line 459](../../../../../stdlib/future/cloth.library.plato#L459).
 
 ```plato
 
     // The mesh-bound signed-distance-field contact.
     CollideWith(self: ClothMesh3D, field: ISignedDistanceField3D, epsilon: Number): ClothMesh3D
-        => ClothMesh3D(self.Cloth.CollideWith(field, epsilon), self.Faces);
+        => (self.Cloth.CollideWith(field, epsilon), self.Faces);
 ```
 
 See also: [Library guide](../../../library/README.md).

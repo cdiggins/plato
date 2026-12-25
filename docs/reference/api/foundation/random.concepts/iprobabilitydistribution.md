@@ -8,7 +8,8 @@
 > A univariate probability distribution over the real line
 > (https://en.wikipedia.org/wiki/Probability\_distribution). Pdf is the
 > probability density (or mass, for discrete distributions) at a value;
-> Cdf is the cumulative probability of drawing at most that value.
+> Cdf is the cumulative probability of drawing at most that value. An infinite
+> moment is reported as positive infinity.
 
 ## Signature
 
@@ -54,7 +55,8 @@ Copied from source, comments included. A comment records intent. The body is the
 // A univariate probability distribution over the real line
 // (https://en.wikipedia.org/wiki/Probability_distribution). Pdf is the
 // probability density (or mass, for discrete distributions) at a value;
-// Cdf is the cumulative probability of drawing at most that value.
+// Cdf is the cumulative probability of drawing at most that value. An infinite
+// moment is reported as positive infinity.
 interface IProbabilityDistribution
     inherits IValue
 {

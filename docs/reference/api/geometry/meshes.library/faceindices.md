@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 520
+### Line 524
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 520](../../../../../stdlib/geometry/meshes.library.plato#L520).
+**Source:** [stdlib/geometry/meshes.library.plato, line 524](../../../../../stdlib/geometry/meshes.library.plato#L524).
 
 ```plato
 
@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Faces;
 ```
 
-### Line 560
+### Line 564
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 560](../../../../../stdlib/geometry/meshes.library.plato#L560).
+**Source:** [stdlib/geometry/meshes.library.plato, line 564](../../../../../stdlib/geometry/meshes.library.plato#L564).
 
 ```plato
 
@@ -51,9 +51,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Faces;
 ```
 
-### Line 600
+### Line 604
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 600](../../../../../stdlib/geometry/meshes.library.plato#L600).
+**Source:** [stdlib/geometry/meshes.library.plato, line 604](../../../../../stdlib/geometry/meshes.library.plato#L604).
 
 ```plato
 
@@ -61,9 +61,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Faces;
 ```
 
-### Line 663
+### Line 667
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 663](../../../../../stdlib/geometry/meshes.library.plato#L663).
+**Source:** [stdlib/geometry/meshes.library.plato, line 667](../../../../../stdlib/geometry/meshes.library.plato#L667).
 
 ```plato
 
@@ -71,9 +71,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Lines;
 ```
 
-### Line 675
+### Line 679
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 675](../../../../../stdlib/geometry/meshes.library.plato#L675).
+**Source:** [stdlib/geometry/meshes.library.plato, line 679](../../../../../stdlib/geometry/meshes.library.plato#L679).
 
 ```plato
 

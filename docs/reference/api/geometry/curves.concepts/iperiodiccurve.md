@@ -46,7 +46,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # ICurve capability interfaces
+// # Curve capability interfaces
 //
 // The optional capabilities a curve may satisfy on top of the `ICurve<TRange>`
 // root declared above: an explicit period, first and second

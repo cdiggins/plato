@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 857](../../../../../stdlib/foundation/random.library.plato#L857): numerical approximations they need) stay in the `random*.library.plato`
+- [Line 846](../../../../../stdlib/foundation/random.library.plato#L846): numerical approximations they need) stay in the `random*.library.plato`
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 848
+### Line 837
 
-**Source:** [stdlib/foundation/random.library.plato, line 848](../../../../../stdlib/foundation/random.library.plato#L848).
+**Source:** [stdlib/foundation/random.library.plato, line 837](../../../../../stdlib/foundation/random.library.plato#L837).
 
 ```plato
 

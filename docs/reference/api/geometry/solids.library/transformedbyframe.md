@@ -22,9 +22,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 267](../../../../../stdlib/geometry/solids.library.plato#L267): The Kind dispatch and Frame/Radius placement that turn the value types of
-- [Line 269](../../../../../stdlib/geometry/solids.library.plato#L269): unit-circumradius mesh (the catalog factories of
-- [Line 271](../../../../../stdlib/geometry/solids.library.plato#L271): maps it into the solid's frame. The parametric prism / pyramid / antiprism
+- [Line 281](../../../../../stdlib/geometry/solids.library.plato#L281): The Kind dispatch and Frame/Radius placement that turn the value types of
+- [Line 283](../../../../../stdlib/geometry/solids.library.plato#L283): unit-circumradius mesh (the catalog factories of
+- [Line 285](../../../../../stdlib/geometry/solids.library.plato#L285): maps it into the solid's frame. The parametric prism / pyramid / antiprism
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 263
+### Line 277
 
-**Source:** [stdlib/geometry/solids.library.plato, line 263](../../../../../stdlib/geometry/solids.library.plato#L263).
+**Source:** [stdlib/geometry/solids.library.plato, line 277](../../../../../stdlib/geometry/solids.library.plato#L277).
 
 ```plato
 

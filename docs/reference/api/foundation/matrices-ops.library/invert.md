@@ -7,8 +7,9 @@
 
 > The inverse affine map, paired with whether one exists. The linear block is
 > inverted by the 2x2 adjugate and the translation row carried back through
-> it. When the determinant is smaller than Number.Epsilon the matrix is
-> singular: the all-NaN matrix and `false` are returned.
+> it. When the determinant is negligible beside the product of the lengths of
+> the two linear rows the matrix is singular: the all-NaN matrix and `false`
+> are returned.
 > https://en.wikipedia.org/wiki/Invertible\_matrix
 
 ## Signature
@@ -20,7 +21,24 @@ Invert(self: Matrix4x4): Matrix4x4
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlattenedMatrixHasNoInverse
+
+[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+
+```plato
+// A plane has no inverse: the third row is a combination of the other two, so
+// the determinant is rounding noise and not exactly zero.
+Law_FlattenedMatrixHasNoInverse(a: Vector3D, b: Vector3D, s: Number, t: Number): Boolean
+{
+    var c = a * (s * 0.1 + 0.3) + b * (t * 0.1 + 0.7);
+    var m = Matrix4x4((a.X, a.Y, a.Z, 0.0), (b.X, b.Y, b.Z, 0.0), (c.X, c.Y, c.Z, 0.0),
+        (1.0, 2.0, 3.0, 1.0));
+    return !m.CanInvert
+        && !Matrix3x2((a.X, a.Y), (a.X * 0.3, a.Y * 0.3), (1.0, 2.0)).Invert.X1;
+}
+```
 
 ## Used by
 
@@ -40,8 +58,9 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The inverse affine map, paired with whether one exists. The linear block is
     // inverted by the 2x2 adjugate and the translation row carried back through
-    // it. When the determinant is smaller than Number.Epsilon the matrix is
-    // singular: the all-NaN matrix and `false` are returned.
+    // it. When the determinant is negligible beside the product of the lengths of
+    // the two linear rows the matrix is singular: the all-NaN matrix and `false`
+    // are returned.
     // https://en.wikipedia.org/wiki/Invertible_matrix
     Invert(self: Matrix3x2): Tuple2<Matrix3x2, Boolean> {
         var m11 = self.Row1.X;
@@ -56,14 +75,15 @@ Copied from source, comments included. A comment records intent. The body is the
             Number2(m22 * invDet, -m12 * invDet),
             Number2(-m21 * invDet, m11 * invDet),
             Number2((m21 * m32 - m31 * m22) * invDet, (m31 * m12 - m11 * m32) * invDet));
-        var ok = det.Abs >= Number.Epsilon;
+        var rowProduct = self.Row1.Length * self.Row2.Length;
+        var ok = !det.IsNaN && !det.IsNegligible(rowProduct);
         return (ok ? inverse : Matrix3x2.NotANumber, ok);
     }
 ```
 
-### Line 314
+### Line 327
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 314](../../../../../stdlib/foundation/matrices-ops.library.plato#L314).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 327](../../../../../stdlib/foundation/matrices-ops.library.plato#L327).
 
 ```plato
 

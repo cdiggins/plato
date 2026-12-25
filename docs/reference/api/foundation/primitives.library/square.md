@@ -17,6 +17,79 @@ Square(self: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_VivianiCurveLiesOnItsSphereAndCylinder
+
+[stdlib/tests/curves.laws.plato, line 106](../../../../../stdlib/tests/curves.laws.plato#L106)
+
+```plato
+// The sphere of the radius about the origin, and the cylinder of half that
+// radius whose axis is parallel to Z through (radius / 2, 0, 0).
+Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+{
+    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
+        .Eval(t.Clamp(0.0, 1.0));
+    var slack = 0.001 * radius.Square;
+    return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
+        && ((p.X - radius * 0.5).Square + p.Y.Square - radius.Square * 0.25).Abs <= slack;
+}
+```
+
+### Law_LemniscateSatisfiesItsEquation
+
+[stdlib/tests/curves.laws.plato, line 133](../../../../../stdlib/tests/curves.laws.plato#L133)
+
+```plato
+// (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
+Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
+{
+    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
+    return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
+        <= 0.001 * scale.Square.Square;
+}
+```
+
+### Law_RingAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 163](../../../../../stdlib/tests/curves.laws.plato#L163)
+
+```plato
+Law_RingAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).ShoelaceArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area - side.Square).Abs <= slack && area > 0.0;
+}
+```
+
+### Law_RingVectorAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 182](../../../../../stdlib/tests/curves.laws.plato#L182)
+
+```plato
+Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).Map(p => Point3D(p.X, p.Y, corner)).VectorArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
+}
+```
+
+### Law_CoshSquaredLessSinhSquaredIsOne
+
+[stdlib/tests/numbers.laws.plato, line 38](../../../../../stdlib/tests/numbers.laws.plato#L38)
+
+```plato
+Law_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+    => x.Abs > 10.0 || (x.Cosh.Square - x.Sinh.Square - 1.0).Abs <= x.Cosh.Square * Number.UnitRoundoff * 16.0;
+```
+
 ### Law_SuperEllipseExponentOnePerimeterIsDiamond
 
 [stdlib/tests/special-numerics.laws.plato, line 107](../../../../../stdlib/tests/special-numerics.laws.plato#L107)

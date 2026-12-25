@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - MotionGraphics — sampling a tween
-//  - IProcedural motion evaluation
+//  - Procedural motion evaluation
 
 library MotionGraphics
 {
@@ -70,9 +70,9 @@ library MotionGraphics
     }
 ```
 
-### Line 71
+### Line 72
 
-**Source:** [stdlib/graphics/motion-graphics.library.plato, line 71](../../../../../stdlib/graphics/motion-graphics.library.plato#L71).
+**Source:** [stdlib/graphics/motion-graphics.library.plato, line 72](../../../../../stdlib/graphics/motion-graphics.library.plato#L72).
 
 ```plato
 

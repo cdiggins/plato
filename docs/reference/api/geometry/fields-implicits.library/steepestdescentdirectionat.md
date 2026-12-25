@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The direction of steepest decrease, unit length: the negated gradient.
     // Precondition: the gradient is non-zero at the point.
     SteepestDescentDirectionAt(self: IDifferentiableScalarField2D, point: Point2D): Vector2D
-        => self.GradientAt(point).Normalize.Negative;
+        => -self.GradientAt(point).Normalize;
 ```
 
 ### Line 203
@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The direction of steepest decrease, unit length: the negated gradient.
     // Precondition: the gradient is non-zero at the point.
     SteepestDescentDirectionAt(self: IDifferentiableScalarField3D, point: Point3D): Vector3D
-        => self.GradientAt(point).Normalize.Negative;
+        => -self.GradientAt(point).Normalize;
 ```
 
 See also: [Library guide](../../../library/README.md).

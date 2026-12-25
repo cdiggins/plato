@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 73
+### Line 72
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 73](../../../../../stdlib/foundation/statistics.library.plato#L73).
+**Source:** [stdlib/foundation/statistics.library.plato, line 72](../../../../../stdlib/foundation/statistics.library.plato#L72).
 
 ```plato
 

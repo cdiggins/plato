@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (z.Real.Modulo(scalar), z.Imaginary.Modulo(scalar));
 ```
 
-### Line 176
+### Line 197
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 176](../../../../../stdlib/foundation/numbers.library.plato#L176).
+**Source:** [stdlib/foundation/numbers.library.plato, line 197](../../../../../stdlib/foundation/numbers.library.plato#L197).
 
 ```plato
 
@@ -55,9 +55,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(x.Value.Modulo(scalar));
 ```
 
-### Line 215
+### Line 236
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 215](../../../../../stdlib/foundation/numbers.library.plato#L215).
+**Source:** [stdlib/foundation/numbers.library.plato, line 236](../../../../../stdlib/foundation/numbers.library.plato#L236).
 
 ```plato
 
@@ -65,9 +65,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(x.Value.Modulo(scalar));
 ```
 
-### Line 254
+### Line 275
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 254](../../../../../stdlib/foundation/numbers.library.plato#L254).
+**Source:** [stdlib/foundation/numbers.library.plato, line 275](../../../../../stdlib/foundation/numbers.library.plato#L275).
 
 ```plato
 
@@ -75,9 +75,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(x.Value.Modulo(scalar));
 ```
 
-### Line 359
+### Line 380
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 359](../../../../../stdlib/foundation/numbers.library.plato#L359).
+**Source:** [stdlib/foundation/numbers.library.plato, line 380](../../../../../stdlib/foundation/numbers.library.plato#L380).
 
 ```plato
 

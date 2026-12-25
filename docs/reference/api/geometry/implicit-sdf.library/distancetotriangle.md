@@ -28,7 +28,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PlanarTriangleAgreesWithSpatialPatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 322](../../../../../stdlib/tests/implicit-sdf.laws.plato#L322)
+[stdlib/tests/implicit-sdf.laws.plato, line 331](../../../../../stdlib/tests/implicit-sdf.laws.plato#L331)
 
 ```plato
 // The planar triangle and the spatial triangle patch describe the same shape
@@ -47,7 +47,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_CollinearTriangleIsSegmentDistance
 
-[stdlib/tests/implicit-sdf.laws.plato, line 333](../../../../../stdlib/tests/implicit-sdf.laws.plato#L333)
+[stdlib/tests/implicit-sdf.laws.plato, line 342](../../../../../stdlib/tests/implicit-sdf.laws.plato#L342)
 
 ```plato
 // A collinear triangle has no interior, so its field must be the unsigned
@@ -59,7 +59,7 @@ Law_CollinearTriangleIsSegmentDistance(p: Point2D, a: Point2D, b: Point2D): Bool
 
 ### Law_DegenerateQuadIsTriangle
 
-[stdlib/tests/implicit-sdf.laws.plato, line 338](../../../../../stdlib/tests/implicit-sdf.laws.plato#L338)
+[stdlib/tests/implicit-sdf.laws.plato, line 347](../../../../../stdlib/tests/implicit-sdf.laws.plato#L347)
 
 ```plato
 // Repeating a vertex turns the quad into the triangle on its other three, so the
@@ -78,9 +78,9 @@ Law_DegenerateQuadIsTriangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D): Bo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1090
+### Line 1104
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1090](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1090).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1104](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1104).
 
 ```plato
 
@@ -103,7 +103,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var unsigned = DistanceToSegment(a, b, p)
             .Min(DistanceToSegment(b, c, p))
             .Min(DistanceToSegment(c, a, p));
-        return inside ? unsigned.Negative : unsigned;
+        return inside ? -unsigned : unsigned;
     }
 ```
 

@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 589
+### Line 605
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 589](../../../../../stdlib/foundation/matrices-ops.library.plato#L589).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 605](../../../../../stdlib/foundation/matrices-ops.library.plato#L605).
 
 ```plato
 

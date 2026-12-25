@@ -18,7 +18,16 @@ type PolygonSet2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
 
 ## Concepts
 

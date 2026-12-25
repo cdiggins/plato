@@ -18,7 +18,42 @@ type Triangle2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
+
+### Law_CircumcentreSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 260](../../../../../stdlib/tests/curves.laws.plato#L260)
+
+```plato
+// The circumcentre of a right triangle is the middle of its hypotenuse,
+// wherever the triangle is.
+Law_CircumcentreSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var at = Point2D(corner + 0.3, corner + 0.7);
+    var centre = Triangle2D(at, at + Vector2D(side, 0.0), at + Vector2D(0.0, side)).Circumcenter;
+    var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (centre.X - (at.X + side * 0.5)).Abs <= slack && (centre.Y - (at.Y + side * 0.5)).Abs <= slack;
+}
+```
 
 ## Concepts
 

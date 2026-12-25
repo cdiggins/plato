@@ -55,8 +55,7 @@ library Statistics
     // closed-form evaluation of a fitted model. The *estimators* (computing a
     // SummaryStatistics or a Histogram FROM a sample, quantile interpolation,
     // Spearman/Kendall correlation, the moving-average and outlier rules) are
-    // deliberately absent: each depends on a sorting or accumulation surface this
-    // vocabulary does not yet declare, and each has several defensible
+    // deliberately absent: none is written yet, and each has several defensible
     // conventions. See the TODO(content) notes at the end of the block.
 
     //==

@@ -19,7 +19,32 @@ type Histogram
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BinIndexIsValidInRange
+
+[stdlib/tests/random.laws.plato, line 95](../../../../../stdlib/tests/random.laws.plato#L95)
+
+```plato
+// Every value in the range has a bin, the last one below End included.
+Law_BinIndexIsValidInRange(n: Integer, x: Number): Boolean
+{
+    var h = Histogram(NumberInterval(-1.0, 1.0), n.MapRange(i => 0));
+    var v = x.Clamp(-1.0, 1.0);
+    var i = h.BinIndexOf(v);
+    return n < 1 || n > 16 || (i >= 0 && i < n);
+}
+```
+
+### Law_BinIndexJustBelowTheEnd
+
+[stdlib/tests/random.laws.plato, line 103](../../../../../stdlib/tests/random.laws.plato#L103)
+
+```plato
+Law_BinIndexJustBelowTheEnd(): Boolean
+    => Histogram(NumberInterval(-1.0, 1.0), [0, 0])
+        .BinIndexOf(1.0 - Number.UnitRoundoff) == 1;
+```
 
 ## Concepts
 

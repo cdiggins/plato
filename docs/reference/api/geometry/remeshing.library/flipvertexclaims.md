@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 599
+### Line 648
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 599](../../../../../stdlib/geometry/remeshing.library.plato#L599).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 648](../../../../../stdlib/geometry/remeshing.library.plato#L648).
 
 ```plato
 
@@ -40,12 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // and otherwise the number of the edge whose flip claimed it.
     FlipVertexClaims(self: TriangleMesh3D, topology: TriangleMeshTopology, flipMask: Array<Boolean>): Array<Integer>
         => topology.EdgeCount.MapRange(e => e).Reduce(Repeat(self.Positions.Count, -1), (claims, e) =>
-            flipMask[e]
-                .And(self.IsFlipCandidate(topology, e))
-                .And(ClaimAt(claims, topology.UndirectedEdges[e].A) < 0)
-                .And(ClaimAt(claims, topology.UndirectedEdges[e].B) < 0)
-                .And(ClaimAt(claims, self.EdgeApex(topology, UndirectedEdgeIndex(e))) < 0)
-                .And(ClaimAt(claims, self.EdgeFarApex(topology, UndirectedEdgeIndex(e))) < 0)
+            flipMask[e] && self.IsFlipCandidate(topology, e) && ClaimAt(claims, topology.UndirectedEdges[e].A) < 0 && ClaimAt(claims, topology.UndirectedEdges[e].B) < 0 && ClaimAt(claims, self.EdgeApex(topology, UndirectedEdgeIndex(e))) < 0 && ClaimAt(claims, self.EdgeFarApex(topology, UndirectedEdgeIndex(e))) < 0
                     ? self.ClaimedByFlip(topology, claims, e)
                     : claims);
 ```

@@ -6,8 +6,9 @@
 ## Summary
 
 > Curl-noise turbulence applied to particles. SpatialFrequency is the noise
-> frequency in cycles per meter; Strength is the peak acceleration in meters
-> per second squared; Seed selects the noise realization.
+> frequency in cycles per meter; Strength is the typical size of the
+> acceleration in meters per second squared, at any frequency; Seed selects the
+> noise realization.
 
 ## Signature
 
@@ -18,7 +19,24 @@ type ParticleTurbulence
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TurbulenceStrengthDoesNotGrowWithFrequency
+
+[stdlib/future/particles.laws.plato, line 7](../../../../../stdlib/future/particles.laws.plato#L7)
+
+```plato
+// Turbulence at a higher frequency is the same field drawn smaller, no stronger.
+Law_TurbulenceStrengthDoesNotGrowWithFrequency(x: Number, y: Number, n: Integer): Boolean
+{
+    if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+        return true;
+    var f = 2.0 + (n % 7).Abs.ToNumber;
+    var at = Point3D(x / 3.0, y / 3.0, 0.3);
+    var fine = AccelerationAt(ParticleTurbulence(f, 2.0, 5), Point3D(at.X / f, at.Y / f, at.Z / f));
+    return (fine - AccelerationAt(ParticleTurbulence(1.0, 2.0, 5), at)).Magnitude <= 0.05;
+}
+```
 
 ## Concepts
 
@@ -41,8 +59,9 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 // Curl-noise turbulence applied to particles. SpatialFrequency is the noise
-// frequency in cycles per meter; Strength is the peak acceleration in meters
-// per second squared; Seed selects the noise realization.
+// frequency in cycles per meter; Strength is the typical size of the
+// acceleration in meters per second squared, at any frequency; Seed selects the
+// noise realization.
 type ParticleTurbulence
     implements IValue
 {

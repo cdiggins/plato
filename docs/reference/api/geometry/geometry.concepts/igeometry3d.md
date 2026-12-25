@@ -5,7 +5,7 @@
 
 ## Summary
 
-> IGeometry embedded in 3D Cartesian space.
+> Geometry embedded in 3D Cartesian space.
 > (https://en.wikipedia.org/wiki/Three-dimensional\_space)
 
 ## Signature
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-// IGeometry embedded in 3D Cartesian space.
+// Geometry embedded in 3D Cartesian space.
 // (https://en.wikipedia.org/wiki/Three-dimensional_space)
 interface IGeometry3D
     inherits IGeometry

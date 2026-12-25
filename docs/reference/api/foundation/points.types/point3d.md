@@ -81,6 +81,35 @@ Law_NegativeRadiusOffsetPreserved(_: Boolean): Boolean
     && DistanceToVerticalCapsule(Point3D(0.0, 0.0, 0.0), -2.0, -1.0) == 1.0;
 ```
 
+### Law_RingVectorAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 182](../../../../../stdlib/tests/curves.laws.plato#L182)
+
+```plato
+Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).Map(p => Point3D(p.X, p.Y, corner)).VectorArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
+}
+```
+
+### Law_UniformLatticeHasTheAskedDivisions
+
+[stdlib/tests/fields.laws.plato, line 57](../../../../../stdlib/tests/fields.laws.plato#L57)
+
+```plato
+// The longest axis of a unit box is divided as many times as asked, at
+// every count up to 110.
+Law_UniformLatticeHasTheAskedDivisions(cell: LatticeUnitCell): Boolean
+{
+    var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
+    return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
+}
+```
+
 ### Law_DegenerateCapsuleIsSphere
 
 [stdlib/tests/implicit-sdf.laws.plato, line 38](../../../../../stdlib/tests/implicit-sdf.laws.plato#L38)
@@ -124,19 +153,22 @@ Law_FlatCappedConeIsDisk(): Boolean
 // tapers to nothing, once the capped cone's centred frame is shifted onto the
 // cone's apex-at-origin frame. Guarded to the body's own precondition: the half
 // angle must be strictly between zero and a quarter turn.
-Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Boolean
-    => halfAngle.Sin <= 0.0 || halfAngle.Cos <= 0.0 || height <= 0.0
-    || DistanceToCone(p, halfAngle, height)
+Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+{
+    var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+    var height = 0.1 + y.Abs;
+    return DistanceToCone(p, halfAngle, height)
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
             0.0,
             height * halfAngle.Sin / halfAngle.Cos));
+}
 ```
 
 ### Law_ConeAxisAndRim
 
-[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+[stdlib/tests/implicit-sdf.laws.plato, line 92](../../../../../stdlib/tests/implicit-sdf.laws.plato#L92)
 
 ```plato
 // The origin is the apex. Halfway up, the axis lies inside the cone.
@@ -148,7 +180,7 @@ Law_ConeAxisAndRim(): Boolean
 
 ### Law_ExtrudedCircleIsCappedCylinder
 
-[stdlib/tests/implicit-sdf.laws.plato, line 99](../../../../../stdlib/tests/implicit-sdf.laws.plato#L99)
+[stdlib/tests/implicit-sdf.laws.plato, line 102](../../../../../stdlib/tests/implicit-sdf.laws.plato#L102)
 
 ```plato
 // Extruding a circle along Z is a capped cylinder about Z — the same solid the
@@ -160,7 +192,7 @@ Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Numbe
 
 ### Law_CircleIsSphereSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 125](../../../../../stdlib/tests/implicit-sdf.laws.plato#L125)
+[stdlib/tests/implicit-sdf.laws.plato, line 130](../../../../../stdlib/tests/implicit-sdf.laws.plato#L130)
 
 ```plato
 // A circle is the z = 0 slice of the sphere of the same radius.
@@ -170,7 +202,7 @@ Law_CircleIsSphereSlice(p: Point2D, radius: Number): Boolean
 
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+[stdlib/tests/implicit-sdf.laws.plato, line 136](../../../../../stdlib/tests/implicit-sdf.laws.plato#L136)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
@@ -188,7 +220,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_LineIsPlaneSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 141](../../../../../stdlib/tests/implicit-sdf.laws.plato#L141)
+[stdlib/tests/implicit-sdf.laws.plato, line 146](../../../../../stdlib/tests/implicit-sdf.laws.plato#L146)
 
 ```plato
 // A line is the z = 0 slice of the plane with the same in-plane normal.
@@ -202,7 +234,7 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 ### Law_PlanarTriangleAgreesWithSpatialPatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 322](../../../../../stdlib/tests/implicit-sdf.laws.plato#L322)
+[stdlib/tests/implicit-sdf.laws.plato, line 331](../../../../../stdlib/tests/implicit-sdf.laws.plato#L331)
 
 ```plato
 // The planar triangle and the spatial triangle patch describe the same shape
@@ -221,7 +253,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
+[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -231,11 +263,288 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
     => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
     || UnsignedDistanceToQuad(
             p,
-            Point3D(halfExtents.X.Negative, halfExtents.Y.Negative, 0.0),
-            Point3D(halfExtents.X, halfExtents.Y.Negative, 0.0),
+            Point3D(-halfExtents.X, -halfExtents.Y, 0.0),
+            Point3D(halfExtents.X, -halfExtents.Y, 0.0),
             Point3D(halfExtents.X, halfExtents.Y, 0.0),
-            Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
+            Point3D(-halfExtents.X, halfExtents.Y, 0.0))
         .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
+```
+
+### Law_GradientIsRadialFarFromTheOrigin
+
+[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+
+```plato
+// The gradient of a unit sphere is the outward radial, also where 32-bit
+// coordinates are too coarse for a fixed step.
+Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+{
+    var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+    return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+}
+```
+
+### Law_RayFromInsideHitsAhead
+
+[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+
+```plato
+// A ray starting inside a solid hits where it leaves, ahead of its origin.
+Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+{
+    var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+    var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+    return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+        || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_ConcaveQuadDistanceIsZeroOnThePatch
+
+[stdlib/tests/implicit-sdf.laws.plato, line 437](../../../../../stdlib/tests/implicit-sdf.laws.plato#L437)
+
+```plato
+// An arrowhead, reflex at its third corner, taken from each corner in turn:
+// a point between its barbs lies on the patch, one in the notch does not.
+Law_ConcaveQuadDistanceIsZeroOnThePatch(start: Integer): Boolean
+{
+    var ring = [Point3D(0.0, 2.0, 0.0), Point3D(-2.0, -1.0, 0.0), Point3D(0.0, 0.0, 0.0), Point3D(2.0, -1.0, 0.0)];
+    var s = (start % 4 + 4) % 4;
+    var a = ring[s];
+    var b = ring[(s + 1) % 4];
+    var c = ring[(s + 2) % 4];
+    var d = ring[(s + 3) % 4];
+    return UnsignedDistanceToQuad(Point3D(-1.0, 0.0, 0.0), a, b, c, d) <= 0.001
+        && UnsignedDistanceToQuad(Point3D(0.0, 1.0, 0.0), a, b, c, d) <= 0.001
+        && UnsignedDistanceToQuad(Point3D(0.0, -0.5, 0.0), a, b, c, d) > 0.2;
+}
+```
+
+### Law_QuadricMinimizerFindsTheCorner
+
+[stdlib/tests/remeshing.laws.plato, line 65](../../../../../stdlib/tests/remeshing.laws.plato#L65)
+
+```plato
+Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vector3D): Boolean
+    => !Premise_Law_QuadricMinimizerFindsTheCorner(p, a, b, c)
+    || (MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b)).Add(MeshPlaneQuadric(p, c))
+        .QuadricMinimizer((0.0, 0.0, 0.0))
+        .Distance(Point3D(0.0, 0.0, 0.0) + p) <= 0.01 * (1.0 + p.Magnitude));
+```
+
+### Law_QuadricMinimizerFallsBackWithoutACorner
+
+[stdlib/tests/remeshing.laws.plato, line 76](../../../../../stdlib/tests/remeshing.laws.plato#L76)
+
+```plato
+// One plane taken twice, and two planes: a flat patch and a straight crease.
+Law_QuadricMinimizerFallsBackWithoutACorner(p: Vector3D, a: Vector3D, b: Vector3D): Boolean
+{
+    if (!Premise_Law_QuadricMinimizerFallsBackWithoutACorner(p, a, b)) { return true; }
+    var fallback = Point3D(1.0, 2.0, 3.0);
+    var flat = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, a * 3.0));
+    var crease = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b));
+    return flat.QuadricMinimizer(fallback).Distance(fallback) <= 0.0
+        && crease.QuadricMinimizer(fallback).Distance(fallback) <= 0.0;
+}
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
+
+### Law_CollapsingATetrahedronEdgeLeavesIt
+
+[stdlib/tests/remeshing.laws.plato, line 159](../../../../../stdlib/tests/remeshing.laws.plato#L159)
+
+```plato
+// Contracting an edge of a tetrahedron would leave one triangle twice.
+Law_CollapsingATetrahedronEdgeLeavesIt(k: Integer): Boolean
+{
+    var solid = PolygonMeshOfVertexNumbers(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(0.0, 0.0, 1.0)],
+        [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]).ToTriangleMesh;
+    return solid.CollapseEdge(UndirectedEdgeIndex((k % 6).Abs)).Faces.Count == 4;
+}
+```
+
+### Law_WeldingDoesNotDependOnVertexOrder
+
+[stdlib/tests/remeshing.laws.plato, line 172](../../../../../stdlib/tests/remeshing.laws.plato#L172)
+
+```plato
+// Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+// their numbering.
+Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+    var swapped = TriangleMesh3D(
+        [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+    return mesh.Welded(1.0).Positions.Count == 1
+        && swapped.Welded(1.0).Positions.Count == 1
+        && mesh.Welded(0.5).Positions.Count == 3;
+}
+```
+
+### Law_AFlipNeverInvertsATriangle
+
+[stdlib/tests/remeshing.laws.plato, line 187](../../../../../stdlib/tests/remeshing.laws.plato#L187)
+
+```plato
+// Two triangles on the edge from (0,0) to (1,0), with apexes at (x, 1) and
+// (x, -1): the flipped diagonal stays inside the quadrilateral only for x
+// between 0 and 1, and elsewhere the flip is refused.
+Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
+{
+    var x = (k % 9).ToNumber * 0.5;
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(x, 1.0, 0.0), Point3D(x, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var flipped = mesh.FlipEdge(UndirectedEdgeIndex(0));
+    return flipped.Faces.All(f => (flipped.Positions[f.B.Value] - flipped.Positions[f.A.Value])
+            .Cross(flipped.Positions[f.C.Value] - flipped.Positions[f.A.Value]).Z > 0.0)
+        && (x != 0.5 || flipped.Faces.All(f => f.HasVertex(VertexIndex(2)) && f.HasVertex(VertexIndex(3))));
+}
+```
+
+### Law_ValenceFlipsLeaveBorderApexesAlone
+
+[stdlib/tests/remeshing.laws.plato, line 201](../../../../../stdlib/tests/remeshing.laws.plato#L201)
+
+```plato
+// Either apex on the border leaves the edge alone.
+Law_ValenceFlipsLeaveBorderApexesAlone(apex: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.5, 1.0, 0.0), Point3D(0.5, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var valences = [8, 8, 4, 4];
+    var onBorder = 2 + (apex % 2).Abs;
+    return mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => false), 0)
+        && !mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => v == onBorder), 0);
+}
+```
+
+### Law_BvhRayInABoxFaceHits
+
+[stdlib/tests/spatial-structures.laws.plato, line 188](../../../../../stdlib/tests/spatial-structures.laws.plato#L188)
+
+```plato
+// A ray travelling in a face of the box reaches it; one beside the box,
+// parallel to that face, does not.
+Law_BvhRayInABoxFaceHits(corner: Point3D, width: Number, height: Number): Boolean
+{
+    var size = Vector3D(width.Abs + 0.5, height.Abs + 0.5, 1.0);
+    var tree = [Bounds3D(corner, corner + size)].BuildBvh(1);
+    return tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y, corner.Z + 0.5))
+        && tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y + size.Y, corner.Z + 0.5))
+        && !tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y - 0.25, corner.Z + 0.5));
+}
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
+```
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
 ```
 
 ## Concepts

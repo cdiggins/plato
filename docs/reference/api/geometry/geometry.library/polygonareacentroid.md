@@ -7,7 +7,8 @@
 
 > The centroid (center of mass under uniform density) of the region enclosed by
 > a closed ring: Cx = 1/(6A) \* sum (x\_i + x\_i+1) \* cross\_i, and likewise for Cy,
-> where cross\_i is the shoelace term and A the signed area.
+> where cross\_i is the shoelace term and A the signed area. Coordinates are
+> taken from the first vertex and added back, as in `ShoelaceArea`.
 > Precondition: non-zero signed area (a degenerate ring has no centroid).
 > https://en.wikipedia.org/wiki/Centroid#Of\_a\_polygon
 
@@ -19,7 +20,23 @@ PolygonAreaCentroid(points: Array<Point2D>): Point2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RingCentroidSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 172](../../../../../stdlib/tests/curves.laws.plato#L172)
+
+```plato
+Law_RingCentroidSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var centre = CurveSquare(corner, side).PolygonAreaCentroid;
+    var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (centre.X - (corner + 0.3 + side * 0.5)).Abs <= slack
+        && (centre.Y - (corner + 0.7 + side * 0.5)).Abs <= slack;
+}
+```
 
 ## Used by
 
@@ -31,27 +48,26 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 453
+### Line 454
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 453](../../../../../stdlib/geometry/geometry.library.plato#L453).
+**Source:** [stdlib/geometry/geometry.library.plato, line 454](../../../../../stdlib/geometry/geometry.library.plato#L454).
 
 ```plato
 
     // The centroid (center of mass under uniform density) of the region enclosed by
     // a closed ring: Cx = 1/(6A) * sum (x_i + x_i+1) * cross_i, and likewise for Cy,
-    // where cross_i is the shoelace term and A the signed area.
+    // where cross_i is the shoelace term and A the signed area. Coordinates are
+    // taken from the first vertex and added back, as in `ShoelaceArea`.
     // Precondition: non-zero signed area (a degenerate ring has no centroid).
     // https://en.wikipedia.org/wiki/Centroid#Of_a_polygon
     PolygonAreaCentroid(points: Array<Point2D>): Point2D
     {
         var n = points.Count;
-        var cross = n.MapRange(i =>
-            points[i].X * points.AtModulo(i + 1).Y
-            - points.AtModulo(i + 1).X * points[i].Y);
-        var twiceArea = SumOf(cross);
-        var cx = SumOf(n.MapRange(i => (points[i].X + points.AtModulo(i + 1).X) * cross[i]));
-        var cy = SumOf(n.MapRange(i => (points[i].Y + points.AtModulo(i + 1).Y) * cross[i]));
-        return (cx / (3.0 * twiceArea), cy / (3.0 * twiceArea));
+        var first = points.First;
+        var cross = n.MapRange(i => TwiceSignedArea(first, points[i], points.AtModulo(i + 1)));
+        var sum = n.MapRange(i => i).Reduce(Vector2D.Zero, (acc, i) =>
+            acc + (first.Between(points[i]) + first.Between(points.AtModulo(i + 1))) * cross[i]);
+        return first + sum / (3.0 * SumOf(cross));
     }
 ```
 

@@ -75,7 +75,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // position in the node array, which is already a valid evaluation order.
 
     //==
-    // # IField expression graphs
+    // # Field expression graphs
     //
     // The same flat-graph shape over scalar fields.
 

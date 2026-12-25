@@ -18,7 +18,19 @@ type Ellipsoid
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EllipsoidMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 34](../../../../../stdlib/tests/solids.laws.plato#L34)
+
+```plato
+Law_EllipsoidMeshEnclosesItsVolume(center: Point3D, a: Number, b: Number, c: Number): Boolean
+{
+    var s = Ellipsoid(center, Number3(a.SolidSize, b.SolidSize, c.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0));
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
 
 ## Concepts
 

@@ -28,7 +28,91 @@ Volume(t: Torus): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SphereMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 28](../../../../../stdlib/tests/solids.laws.plato#L28)
+
+```plato
+Law_SphereMeshEnclosesItsVolume(center: Point3D, radius: Number): Boolean
+{
+    var s = Sphere(center, radius.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_EllipsoidMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 34](../../../../../stdlib/tests/solids.laws.plato#L34)
+
+```plato
+Law_EllipsoidMeshEnclosesItsVolume(center: Point3D, a: Number, b: Number, c: Number): Boolean
+{
+    var s = Ellipsoid(center, Number3(a.SolidSize, b.SolidSize, c.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0));
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_TorusMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 40](../../../../../stdlib/tests/solids.laws.plato#L40)
+
+```plato
+Law_TorusMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, major: Number, minor: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_ConeMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 47](../../../../../stdlib/tests/solids.laws.plato#L47)
+
+```plato
+// The lateral wall alone, so about the base centre it encloses the whole cone.
+Law_ConeMeshEnclosesItsVolume(apex: Point3D, axis: Vector3D, height: Number, radius: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    return s.MeshVolume(s.BaseCenter).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_CapsuleMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 65](../../../../../stdlib/tests/solids.laws.plato#L65)
+
+```plato
+Law_CapsuleMeshEnclosesItsVolume(a: Point3D, along: Vector3D, radius: Number): Boolean
+{
+    var s = Capsule3D(a, a + along, radius.SolidSize);
+    return s.MeshVolume(a + along * 0.5).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_CylindricalShellMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 79](../../../../../stdlib/tests/solids.laws.plato#L79)
+
+```plato
+// The four sides of the shell's section close into a tube wall.
+Law_CylindricalShellMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_TetrahedronContainsItsCentroid
+
+[stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
+
+```plato
+// A tetrahedron with volume contains its centroid.
+Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
+    => t.Volume < 1.0 || t.Contains(t.Centroid);
+```
 
 ## Notes from the source
 
@@ -36,7 +120,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 - [Line 100](../../../../../stdlib/geometry/spatial-primitives.library.plato#L100): bodies for the types declared in `spatial-primitives.types.plato`. The frame helpers,
 - [Line 325](../../../../../stdlib/geometry/spatial-primitives.library.plato#L325): bodies are in the capsule section; the frame and disk-extent helpers, and the
-- [Line 792](../../../../../stdlib/geometry/spatial-primitives.library.plato#L792): bodies for the types declared in `spatial-primitives.types.plato`. The frame and disk-extent
+- [Line 796](../../../../../stdlib/geometry/spatial-primitives.library.plato#L796): bodies for the types declared in `spatial-primitives.types.plato`. The frame and disk-extent
 
 ## Used by
 
@@ -164,9 +248,9 @@ Copied from source, comments included. A comment records intent. The body is the
         * (f.BottomRadius.Square + f.BottomRadius * f.TopRadius + f.TopRadius.Square) / 3.0;
 ```
 
-### Line 698
+### Line 700
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 698](../../../../../stdlib/geometry/spatial-primitives.library.plato#L698).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 700](../../../../../stdlib/geometry/spatial-primitives.library.plato#L700).
 
 ```plato
 
@@ -175,9 +259,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => t.SignedVolume.Abs;
 ```
 
-### Line 733
+### Line 737
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 733](../../../../../stdlib/geometry/spatial-primitives.library.plato#L733).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 737](../../../../../stdlib/geometry/spatial-primitives.library.plato#L737).
 
 ```plato
 
@@ -192,9 +276,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => w.Base.TwiceVectorArea.Dot(w.Offset).Abs * 0.5;
 ```
 
-### Line 787
+### Line 791
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 787](../../../../../stdlib/geometry/spatial-primitives.library.plato#L787).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 791](../../../../../stdlib/geometry/spatial-primitives.library.plato#L791).
 
 ```plato
 
@@ -216,9 +300,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 4.0 / 3.0 * Number.Pi * s.Radius.Cube;
 ```
 
-### Line 828
+### Line 832
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 828](../../../../../stdlib/geometry/spatial-primitives.library.plato#L828).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 832](../../../../../stdlib/geometry/spatial-primitives.library.plato#L832).
 
 ```plato
 
@@ -230,9 +314,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 4.0 / 3.0 * Number.Pi * (s.OuterRadius.Cube - s.InnerRadius.Cube);
 ```
 
-### Line 868
+### Line 872
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 868](../../../../../stdlib/geometry/spatial-primitives.library.plato#L868).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 872](../../../../../stdlib/geometry/spatial-primitives.library.plato#L872).
 
 ```plato
 
@@ -241,9 +325,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Number.Pi * c.CapHeight.Square * (3.0 * c.Sphere.Radius - c.CapHeight) / 3.0;
 ```
 
-### Line 907
+### Line 911
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 907](../../../../../stdlib/geometry/spatial-primitives.library.plato#L907).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 911](../../../../../stdlib/geometry/spatial-primitives.library.plato#L911).
 
 ```plato
 
@@ -257,9 +341,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 4.0 / 3.0 * Number.Pi * e.SemiAxes.X * e.SemiAxes.Y * e.SemiAxes.Z;
 ```
 
-### Line 976
+### Line 980
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 976](../../../../../stdlib/geometry/spatial-primitives.library.plato#L976).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 980](../../../../../stdlib/geometry/spatial-primitives.library.plato#L980).
 
 ```plato
 

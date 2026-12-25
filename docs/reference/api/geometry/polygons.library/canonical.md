@@ -19,7 +19,20 @@ Canonical(r: PolygonWithHoles2D): PolygonWithHoles2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollinearRingReducesToNothing
+
+[stdlib/tests/curves.laws.plato, line 211](../../../../../stdlib/tests/curves.laws.plato#L211)
+
+```plato
+Law_CollinearRingReducesToNothing(k: Integer): Boolean
+{
+    var step = k.CurveSide;
+    return Polygon2D([Point2D(0.0, 0.0), Point2D(step, 0.0), Point2D(step * 2.0, 0.0)])
+        .Canonical.Points.Count == 0;
+}
+```
 
 ## Used by
 
@@ -31,9 +44,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 640
+### Line 642
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 640](../../../../../stdlib/geometry/polygons.library.plato#L640).
+**Source:** [stdlib/geometry/polygons.library.plato, line 642](../../../../../stdlib/geometry/polygons.library.plato#L642).
 
 ```plato
 
@@ -46,9 +59,9 @@ Copied from source, comments included. A comment records intent. The body is the
             .RingWithoutCollinearVertices.CounterClockwiseRing);
 ```
 
-### Line 672
+### Line 684
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 672](../../../../../stdlib/geometry/polygons.library.plato#L672).
+**Source:** [stdlib/geometry/polygons.library.plato, line 684](../../../../../stdlib/geometry/polygons.library.plato#L684).
 
 ```plato
 

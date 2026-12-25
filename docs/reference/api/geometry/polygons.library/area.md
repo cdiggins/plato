@@ -20,14 +20,46 @@ Area(p: Polygon3D): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_SectorAreaIsTheSweptFraction
+
+[stdlib/tests/intervals.laws.plato, line 30](../../../../../stdlib/tests/intervals.laws.plato#L30)
+
+```plato
+Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    return w < 0.01 || w > 0.99
+        || (CircularSector(Circle((0.0, 0.0), 1.0), SeamArc(start, w)).Area
+            - Number.Pi * w).Abs <= 0.001;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 335](../../../../../stdlib/geometry/polygons.library.plato#L335):   \* Polygon3D is assumed PLANAR (its declaration says so) and SIMPLE.
-- [Line 337](../../../../../stdlib/geometry/polygons.library.plato#L337):     plane, so a point exactly on a boundary edge is not classified reliably. The
+- [Line 336](../../../../../stdlib/geometry/polygons.library.plato#L336):   \* Polygon3D is assumed PLANAR (its declaration says so) and SIMPLE.
+- [Line 338](../../../../../stdlib/geometry/polygons.library.plato#L338):     plane, so a point exactly on a boundary edge is not classified reliably. The
 
 ## Used by
 
@@ -93,9 +125,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => SumOf(s.Polygons.Map(p => p.Area));
 ```
 
-### Line 191
+### Line 190
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 191](../../../../../stdlib/geometry/polygons.library.plato#L191).
+**Source:** [stdlib/geometry/polygons.library.plato, line 190](../../../../../stdlib/geometry/polygons.library.plato#L190).
 
 ```plato
 
@@ -106,9 +138,9 @@ Copied from source, comments included. A comment records intent. The body is the
         * (0.5 / s.PointCount.ToNumber).Turns.Sin;
 ```
 
-### Line 325
+### Line 326
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 325](../../../../../stdlib/geometry/polygons.library.plato#L325).
+**Source:** [stdlib/geometry/polygons.library.plato, line 326](../../../../../stdlib/geometry/polygons.library.plato#L326).
 
 ```plato
 

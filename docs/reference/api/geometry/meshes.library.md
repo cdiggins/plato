@@ -26,6 +26,7 @@ See also: [Library guide](../../library/README.md).
 - [FanTriangles](meshes.library/fantriangles.md)
 - [SameUndirectedEdge](meshes.library/sameundirectededge.md)
 - [DirectedEdges](meshes.library/directededges.md)
+- [FirstUndirectedOccurrence](meshes.library/firstundirectedoccurrence.md)
 - [IsFirstUndirectedOccurrence](meshes.library/isfirstundirectedoccurrence.md)
 - [UndirectedEdgeCount](meshes.library/undirectededgecount.md)
 - [Hash](meshes.library/hash.md)

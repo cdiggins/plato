@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var a = self.StrutEndpointA(s);
         var b = self.StrutEndpointB(s);
-        return CellOwnsStrut(a, b).Not
+        return !CellOwnsStrut(a, b)
             ? 0
             : (SameLatticeNode(a, node) ? 1 : 0) + (SameLatticeNode(b, node) ? 1 : 0);
     }

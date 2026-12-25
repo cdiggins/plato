@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 812
+### Line 854
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 812](../../../../../stdlib/future/rigid-dynamics.library.plato#L812).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 854](../../../../../stdlib/future/rigid-dynamics.library.plato#L854).
 
 ```plato
 

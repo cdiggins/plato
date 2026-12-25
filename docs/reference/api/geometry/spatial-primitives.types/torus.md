@@ -18,7 +18,19 @@ type Torus
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TorusMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 40](../../../../../stdlib/tests/solids.laws.plato#L40)
+
+```plato
+Law_TorusMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, major: Number, minor: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
 
 ## Concepts
 

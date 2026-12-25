@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IField expression graphs
+// # Field expression graphs
 //
 // Flat, index-based combinator graphs over scalar fields. Each node is one
 // operation carrying exactly the operands it consumes: operand nodes referenced

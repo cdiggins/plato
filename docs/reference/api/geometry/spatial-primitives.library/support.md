@@ -121,9 +121,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 824
+### Line 828
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 824](../../../../../stdlib/geometry/spatial-primitives.library.plato#L824).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 828](../../../../../stdlib/geometry/spatial-primitives.library.plato#L828).
 
 ```plato
 
@@ -132,9 +132,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => s.Center + direction.Vector * s.Radius;
 ```
 
-### Line 957
+### Line 961
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 957](../../../../../stdlib/geometry/spatial-primitives.library.plato#L957).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 961](../../../../../stdlib/geometry/spatial-primitives.library.plato#L961).
 
 ```plato
 

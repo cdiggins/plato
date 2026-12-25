@@ -18,6 +18,19 @@ Points(q: Quad2D): Array<Point2D>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_CollinearRingReducesToNothing
+
+[stdlib/tests/curves.laws.plato, line 211](../../../../../stdlib/tests/curves.laws.plato#L211)
+
+```plato
+Law_CollinearRingReducesToNothing(k: Integer): Boolean
+{
+    var step = k.CurveSide;
+    return Polygon2D([Point2D(0.0, 0.0), Point2D(step, 0.0), Point2D(step * 2.0, 0.0)])
+        .Canonical.Points.Count == 0;
+}
+```
+
 ### Law_HullVerticesComeFromTheInput
 
 [stdlib/tests/spatial-structures.laws.plato, line 24](../../../../../stdlib/tests/spatial-structures.laws.plato#L24)
@@ -87,47 +100,13 @@ Law_TriangulationFaceCountIsBounded(p: Polygon2D): Boolean
 // The mesh triangulation is over the polygon's own vertices: the positions come back
 // unchanged and in order, which is what makes the face indices meaningful to the caller.
 Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
-    => p.Triangulate.Positions.Count == p.Points.Count;
-```
-
-### Law_CollapsedBoundaryHasNoFaces
-
-[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
-
-```plato
-// A live hole cannot replace an empty or collinear boundary.
-Law_CollapsedBoundaryHasNoFaces(): Boolean {
-    var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-    var empty = Polygon2D(hole.Points.Take(0));
-    var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
-    var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
-    return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
-        && PolygonWithHoles2D(flat, [hole]).Triangulate.Faces.Count == 0;
-}
-```
-
-### Law_SquareWithSquareHoleHasEightFaces
-
-[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
-
-```plato
-// Two squares joined by a bridge form a ten-corner ring.
-Law_SquareWithSquareHoleHasEightFaces(): Boolean {
-    var boundary = Polygon2D([Point2D(0.0, 0.0), Point2D(4.0, 0.0),
-        Point2D(4.0, 4.0), Point2D(0.0, 4.0)]);
-    var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
-        Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
-    var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-    var empty = Polygon2D(hole.Points.Take(0));
-    var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
-    return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
-        && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;
-}
+    => p.Triangulate.Positions.Count == p.Points.Count
+    && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
 ```
 
 ### Law_ConvexTriangulationIsAFullFan
 
-[stdlib/tests/triangulation.laws.plato, line 91](../../../../../stdlib/tests/triangulation.laws.plato#L91)
+[stdlib/tests/triangulation.laws.plato, line 93](../../../../../stdlib/tests/triangulation.laws.plato#L93)
 
 ```plato
 Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
@@ -138,11 +117,11 @@ Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 631](../../../../../stdlib/geometry/planar.library.plato#L631):     endpoints; no body assumes the origin.
-- [Line 636](../../../../../stdlib/geometry/planar.library.plato#L636):   \* SELF-INTERSECTION: `Quad2D` is documented "assumed simple". For a
-- [Line 642](../../../../../stdlib/geometry/planar.library.plato#L642):     point exactly on an edge falls whichever way the floating point comparison
-- [Line 647](../../../../../stdlib/geometry/planar.library.plato#L647): local-frame helpers in `lines.library.plato`; neither is respelled here.
-- [Line 786](../../../../../stdlib/geometry/planar.library.plato#L786): applied to `Points`. Precondition (from the declaration): the quad is simple.
+- [Line 647](../../../../../stdlib/geometry/planar.library.plato#L647):     endpoints; no body assumes the origin.
+- [Line 652](../../../../../stdlib/geometry/planar.library.plato#L652):   \* SELF-INTERSECTION: `Quad2D` is documented "assumed simple". For a
+- [Line 658](../../../../../stdlib/geometry/planar.library.plato#L658):     point exactly on an edge falls whichever way the floating point comparison
+- [Line 663](../../../../../stdlib/geometry/planar.library.plato#L663): local-frame helpers in `lines.library.plato`; neither is respelled here.
+- [Line 805](../../../../../stdlib/geometry/planar.library.plato#L805): applied to `Points`. Precondition (from the declaration): the quad is simple.
 
 ## Used by
 
@@ -154,9 +133,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 618
+### Line 634
 
-**Source:** [stdlib/geometry/planar.library.plato, line 618](../../../../../stdlib/geometry/planar.library.plato#L618).
+**Source:** [stdlib/geometry/planar.library.plato, line 634](../../../../../stdlib/geometry/planar.library.plato#L634).
 
 ```plato
 
@@ -198,9 +177,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => [t.A, t.B, t.C];
 ```
 
-### Line 781
+### Line 800
 
-**Source:** [stdlib/geometry/planar.library.plato, line 781](../../../../../stdlib/geometry/planar.library.plato#L781).
+**Source:** [stdlib/geometry/planar.library.plato, line 800](../../../../../stdlib/geometry/planar.library.plato#L800).
 
 ```plato
 

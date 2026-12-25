@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_LerpAtZeroIsStart2D
 
-[stdlib/tests/foundation.laws.plato, line 166](../../../../../stdlib/tests/foundation.laws.plato#L166)
+[stdlib/tests/foundation.laws.plato, line 182](../../../../../stdlib/tests/foundation.laws.plato#L182)
 
 ```plato
 // Lerp endpoints, now derived from Add + Between rather than written per type.
@@ -31,11 +31,21 @@ Law_LerpAtZeroIsStart2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_LerpAtOneIsEnd2D
 
-[stdlib/tests/foundation.laws.plato, line 169](../../../../../stdlib/tests/foundation.laws.plato#L169)
+[stdlib/tests/foundation.laws.plato, line 185](../../../../../stdlib/tests/foundation.laws.plato#L185)
 
 ```plato
 Law_LerpAtOneIsEnd2D(a: Point2D, b: Point2D): Boolean
     => a.Lerp(b, 1.0).Distance(b) <= 1e-4;
+```
+
+### Law_ArcKeepsWholeWindings
+
+[stdlib/tests/intervals.laws.plato, line 39](../../../../../stdlib/tests/intervals.laws.plato#L39)
+
+```plato
+// A sweep of several turns is kept: the parameter runs through all of them.
+Law_ArcKeepsWholeWindings(t: Number): Boolean
+    => (AngleInterval(0.0.Turns, 3.0.Turns).Lerp(t).Turns - t * 3.0).Abs <= 0.001;
 ```
 
 ## Used by
@@ -49,9 +59,9 @@ Law_LerpAtOneIsEnd2D(a: Point2D, b: Point2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 979
+### Line 980
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 979](../../../../../stdlib/foundation/transforms.library.plato#L979).
+**Source:** [stdlib/foundation/transforms.library.plato, line 980](../../../../../stdlib/foundation/transforms.library.plato#L980).
 
 ```plato
 
@@ -60,9 +70,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Position.Lerp(b.Position, t), a.Rotation.Lerp(b.Rotation, t));
 ```
 
-### Line 1022
+### Line 1023
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1022](../../../../../stdlib/foundation/transforms.library.plato#L1022).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1023](../../../../../stdlib/foundation/transforms.library.plato#L1023).
 
 ```plato
 
@@ -71,9 +81,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Position.Lerp(b.Position, t), a.Orientation.Slerp(b.Orientation, t));
 ```
 
-### Line 1119
+### Line 1120
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1119](../../../../../stdlib/foundation/transforms.library.plato#L1119).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1120](../../../../../stdlib/foundation/transforms.library.plato#L1120).
 
 ```plato
 

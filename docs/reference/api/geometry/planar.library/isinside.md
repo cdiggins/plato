@@ -5,10 +5,8 @@
 
 ## Summary
 
-> True when `point` lies in the closed triangle, tested via its barycentric
-> coordinates: all three weights non-negative. Equivalent to `Contains` but
-> written in the barycentric vocabulary the lessons teach, which fixes the
-> membership test to the same "boundary counts as inside" (>= 0) policy.
+> `Contains`, under the name the barycentric lessons use: a point is inside
+> exactly when its three weights are non-negative.
 
 ## Signature
 
@@ -30,21 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 741
+### Line 766
 
-**Source:** [stdlib/geometry/planar.library.plato, line 741](../../../../../stdlib/geometry/planar.library.plato#L741).
+**Source:** [stdlib/geometry/planar.library.plato, line 766](../../../../../stdlib/geometry/planar.library.plato#L766).
 
 ```plato
 
-    // True when `point` lies in the closed triangle, tested via its barycentric
-    // coordinates: all three weights non-negative. Equivalent to `Contains` but
-    // written in the barycentric vocabulary the lessons teach, which fixes the
-    // membership test to the same "boundary counts as inside" (>= 0) policy.
+    // `Contains`, under the name the barycentric lessons use: a point is inside
+    // exactly when its three weights are non-negative.
     IsInside(t: Triangle2D, point: Point2D): Boolean
-    {
-        var b = t.Barycentric(point);
-        return b.U >= 0.0 && b.V >= 0.0 && b.W >= 0.0;
-    }
+        => t.Contains(point);
 ```
 
 See also: [Library guide](../../../library/README.md).

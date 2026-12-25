@@ -27,16 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 638
+### Line 678
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 638](../../../../../stdlib/geometry/remeshing.library.plato#L638).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 678](../../../../../stdlib/geometry/remeshing.library.plato#L678).
 
 ```plato
 
     // True when one of the two triangles of edge e is face f.
     FlipTouchesFace(topology: TriangleMeshTopology, e: Integer, f: Integer): Boolean
-        => (topology.EdgeCorners[e].Value / 3 == f)
-            .Or(topology.CornerTwins[topology.EdgeCorners[e].Value].Value / 3 == f);
+        => topology.EdgeCorners[e].Value / 3 == f || topology.CornerTwins[topology.EdgeCorners[e].Value].Value / 3 == f;
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 404
+### Line 408
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 404](../../../../../stdlib/geometry/meshes.library.plato#L404).
+**Source:** [stdlib/geometry/meshes.library.plato, line 408](../../../../../stdlib/geometry/meshes.library.plato#L408).
 
 ```plato
 
@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // One point of a field's graph: the sample position carrying the field's value
     // there as its elevation.
     GraphPoint(self: IScalarField2D, xy: Point2D): Point3D
-        => Point3D(xy.X, xy.Y, self.Eval(xy));
+        => (xy.X, xy.Y, self.Eval(xy));
 ```
 
 See also: [Library guide](../../../library/README.md).

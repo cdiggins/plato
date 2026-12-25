@@ -35,9 +35,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 148
+### Line 161
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 148](../../../../../stdlib/foundation/numbers.library.plato#L148).
+**Source:** [stdlib/foundation/numbers.library.plato, line 161](../../../../../stdlib/foundation/numbers.library.plato#L161).
 
 ```plato
 
@@ -52,9 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 194
+### Line 215
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 194](../../../../../stdlib/foundation/numbers.library.plato#L194).
+**Source:** [stdlib/foundation/numbers.library.plato, line 215](../../../../../stdlib/foundation/numbers.library.plato#L215).
 
 ```plato
 
@@ -62,9 +62,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Value <= b.Value;
 ```
 
-### Line 233
+### Line 254
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 233](../../../../../stdlib/foundation/numbers.library.plato#L233).
+**Source:** [stdlib/foundation/numbers.library.plato, line 254](../../../../../stdlib/foundation/numbers.library.plato#L254).
 
 ```plato
 
@@ -72,9 +72,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Value <= b.Value;
 ```
 
-### Line 272
+### Line 293
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 272](../../../../../stdlib/foundation/numbers.library.plato#L272).
+**Source:** [stdlib/foundation/numbers.library.plato, line 293](../../../../../stdlib/foundation/numbers.library.plato#L293).
 
 ```plato
 
@@ -82,9 +82,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Value <= b.Value;
 ```
 
-### Line 275
+### Line 296
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 275](../../../../../stdlib/foundation/numbers.library.plato#L275).
+**Source:** [stdlib/foundation/numbers.library.plato, line 296](../../../../../stdlib/foundation/numbers.library.plato#L296).
 
 ```plato
 

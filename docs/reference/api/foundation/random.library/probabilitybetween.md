@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 886
+### Line 875
 
-**Source:** [stdlib/foundation/random.library.plato, line 886](../../../../../stdlib/foundation/random.library.plato#L886).
+**Source:** [stdlib/foundation/random.library.plato, line 875](../../../../../stdlib/foundation/random.library.plato#L875).
 
 ```plato
 

@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 648
+### Line 650
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 648](../../../../../stdlib/geometry/polygons.library.plato#L648).
+**Source:** [stdlib/geometry/polygons.library.plato, line 650](../../../../../stdlib/geometry/polygons.library.plato#L650).
 
 ```plato
 
@@ -38,8 +38,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when no edge of either ring meets an edge of the other.
     RingsAreDisjoint(a: Array<Point2D>, b: Array<Point2D>): Boolean
-        => a.Count.Range.Any(i => b.Count.Range.Any(j =>
-            SegmentsIntersect(a[i], a.AtModulo(i + 1), b[j], b.AtModulo(j + 1)))).Not;
+        => !a.Count.Range.Any(i => b.Count.Range.Any(j =>
+            SegmentsIntersect(a[i], a.AtModulo(i + 1), b[j], b.AtModulo(j + 1))));
 ```
 
 See also: [Library guide](../../../library/README.md).

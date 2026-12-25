@@ -26,7 +26,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // The leaves partition the permutation: every position of it lies in
 // exactly one leaf range, and internal ranges are empty.
 Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
-    => bounds.BuildBvh(4).Nodes.LeavesPartition(
+    => bounds.BuildBvh(1).Nodes.LeavesPartition(
         bounds.Count, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0,
         n2 => n2.Primitives);
 ```
@@ -40,7 +40,7 @@ Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
 // 2L - 1 nodes for L leaves.
 Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 {
-    var tree = bounds.BuildBvh(4);
+    var tree = bounds.BuildBvh(1);
     var leafCount = tree.Nodes.Reduce(0, (acc, n) =>
         n.LeftChild.Value < 0 && n.RightChild.Value < 0 ? acc + 1 : acc);
     return tree.Nodes.Count == (bounds.Count == 0 ? 0 : leafCount * 2 - 1);
@@ -54,7 +54,7 @@ Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 ```plato
 // The leaves partition the permutation; internal ranges are empty.
 Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
-    => points.BuildOctree(8, 4).Nodes.LeavesPartition(
+    => points.BuildOctree(8, 1).Nodes.LeavesPartition(
         points.Count, n => n.FirstChild.Value < 0, n2 => n2.Items);
 ```
 
@@ -66,9 +66,56 @@ Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
 // Every internal node's eight children exist in the node array.
 Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
 {
-    var tree = points.BuildOctree(8, 4);
+    var tree = points.BuildOctree(8, 1);
     return tree.Nodes.All(n => n.FirstChild.Value < 0
         || (n.FirstChild.Value > 0 && n.FirstChild.Value + 8 <= tree.Nodes.Count));
+}
+```
+
+### Law_LargeBvhPartitionsItsPrimitives
+
+[stdlib/tests/spatial-structures.laws.plato, line 131](../../../../../stdlib/tests/spatial-structures.laws.plato#L131)
+
+```plato
+Law_LargeBvhPartitionsItsPrimitives(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredBounds.BuildBvh(2);
+    return tree.Nodes.Count > 1
+        && tree.PrimitiveIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(
+            60, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0, n2 => n2.Primitives);
+}
+```
+
+### Law_LargeOctreePartitionsItsPoints
+
+[stdlib/tests/spatial-structures.laws.plato, line 140](../../../../../stdlib/tests/spatial-structures.laws.plato#L140)
+
+```plato
+Law_LargeOctreePartitionsItsPoints(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredPoints.BuildOctree(3, 1);
+    return tree.Nodes.Count > 1
+        && tree.ItemIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(60, n => n.FirstChild.Value < 0, n2 => n2.Items);
+}
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
 }
 ```
 

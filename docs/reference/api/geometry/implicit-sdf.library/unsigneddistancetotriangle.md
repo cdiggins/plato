@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PlanarTriangleAgreesWithSpatialPatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 322](../../../../../stdlib/tests/implicit-sdf.laws.plato#L322)
+[stdlib/tests/implicit-sdf.laws.plato, line 331](../../../../../stdlib/tests/implicit-sdf.laws.plato#L331)
 
 ```plato
 // The planar triangle and the spatial triangle patch describe the same shape
@@ -44,8 +44,8 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 971](../../../../../stdlib/geometry/implicit-sdf.library.plato#L971): zero exactly on it — and the name says so. Subtract a half-thickness to get a
-- [Line 973](../../../../../stdlib/geometry/implicit-sdf.library.plato#L973): plate whose distance is exact.
+- [Line 998](../../../../../stdlib/geometry/implicit-sdf.library.plato#L998): zero exactly on it — and the name says so. Subtract a half-thickness to get a
+- [Line 1000](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1000): plate whose distance is exact.
 
 ## Used by
 
@@ -57,9 +57,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 964
+### Line 991
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 964](../../../../../stdlib/geometry/implicit-sdf.library.plato#L964).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 991](../../../../../stdlib/geometry/implicit-sdf.library.plato#L991).
 
 ```plato
 

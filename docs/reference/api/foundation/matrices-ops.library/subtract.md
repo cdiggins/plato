@@ -31,7 +31,7 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
 
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
-[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
+[stdlib/tests/foundation.laws.plato, line 161](../../../../../stdlib/tests/foundation.laws.plato#L161)
 
 ```plato
 // Displacing by a delta and back is the identity: (p + d) - d == p. Exercises the
@@ -42,7 +42,7 @@ Law_AddThenSubtractDeltaIsIdentity2D(p: Point2D, d: Vector2D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity3D
 
-[stdlib/tests/foundation.laws.plato, line 148](../../../../../stdlib/tests/foundation.laws.plato#L148)
+[stdlib/tests/foundation.laws.plato, line 164](../../../../../stdlib/tests/foundation.laws.plato#L164)
 
 ```plato
 Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
@@ -70,9 +70,9 @@ Law_SubstringCountIsTheClampedRange(s: String, start: Integer, count: Integer): 
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 75
+### Line 77
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 75](../../../../../stdlib/foundation/matrices-ops.library.plato#L75).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 77](../../../../../stdlib/foundation/matrices-ops.library.plato#L77).
 
 ```plato
 
@@ -83,9 +83,9 @@ Copied from source, comments included. A comment records intent. The body is the
             value1.Row3 - value2.Row3);
 ```
 
-### Line 207
+### Line 209
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 207](../../../../../stdlib/foundation/matrices-ops.library.plato#L207).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 209](../../../../../stdlib/foundation/matrices-ops.library.plato#L209).
 
 ```plato
 

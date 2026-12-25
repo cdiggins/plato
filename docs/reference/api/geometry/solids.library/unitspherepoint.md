@@ -6,7 +6,8 @@
 ## Summary
 
 > The latitude/longitude point on the unit sphere: U wraps around the equator,
-> V runs from the north pole (V = 0) to the south pole (V = 1).
+> V runs up from the south pole (V = 0) to the north pole (V = 1), so that
+> dU x dV points outward.
 
 ## Signature
 
@@ -28,18 +29,19 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 75
+### Line 76
 
-**Source:** [stdlib/geometry/solids.library.plato, line 75](../../../../../stdlib/geometry/solids.library.plato#L75).
+**Source:** [stdlib/geometry/solids.library.plato, line 76](../../../../../stdlib/geometry/solids.library.plato#L76).
 
 ```plato
 
     // The latitude/longitude point on the unit sphere: U wraps around the equator,
-    // V runs from the north pole (V = 0) to the south pole (V = 1).
+    // V runs up from the south pole (V = 0) to the north pole (V = 1), so that
+    // dU x dV points outward.
     UnitSpherePoint(uv: UvCoordinate): Vector3D
     {
         var theta = uv.U.Turns;
-        var phi = (uv.V * 0.5).Turns;
+        var phi = ((1.0 - uv.V) * 0.5).Turns;
         return (phi.Sin * theta.Cos, phi.Sin * theta.Sin, phi.Cos);
     }
 ```

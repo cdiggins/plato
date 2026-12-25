@@ -13,11 +13,17 @@ See also: [Library guide](../../library/README.md).
 ## Declarations
 
 - [AnyPerpendicular](surfaces.library/anyperpendicular.md)
+- [SweepSteps](surfaces.library/sweepsteps.md)
+- [PathTangent](surfaces.library/pathtangent.md)
+- [Transported](surfaces.library/transported.md)
+- [SweepNormal](surfaces.library/sweepnormal.md)
 - [ParameterStep](surfaces.library/parameterstep.md)
 - [Eval](surfaces.library/eval.md)
 - [ClosedU](surfaces.library/closedu.md)
 - [ClosedV](surfaces.library/closedv.md)
 - [SectionPoint](surfaces.library/sectionpoint.md)
+- [OffsetPoint](surfaces.library/offsetpoint.md)
+- [NeighborParameter](surfaces.library/neighborparameter.md)
 - [SampleAt](surfaces.library/sampleat.md)
 - [PointAt](surfaces.library/pointat.md)
 - [CornerPoint00](surfaces.library/cornerpoint00.md)

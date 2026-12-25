@@ -25,7 +25,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ExponentialSmoothUnionIsAssociative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 245](../../../../../stdlib/tests/implicit-sdf.laws.plato#L245)
+[stdlib/tests/implicit-sdf.laws.plato, line 254](../../../../../stdlib/tests/implicit-sdf.laws.plato#L254)
 
 ```plato
 // The exponential smooth minimum is ASSOCIATIVE, which is the property that
@@ -40,7 +40,7 @@ Law_ExponentialSmoothUnionIsAssociative(a: Number, b: Number, c: Number, blendRa
 
 ### Law_ExponentialSmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 252](../../../../../stdlib/tests/implicit-sdf.laws.plato#L252)
+[stdlib/tests/implicit-sdf.laws.plato, line 261](../../../../../stdlib/tests/implicit-sdf.laws.plato#L261)
 
 ```plato
 // Exponential smoothing, like the polynomial form, never exceeds the sharp
@@ -48,6 +48,22 @@ Law_ExponentialSmoothUnionIsAssociative(a: Number, b: Number, c: Number, blendRa
 Law_ExponentialSmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius: Number): Boolean
     => blendRadius <= 0.0
     || ExponentialSmoothUnionDistance(a, b, blendRadius) <= UnionDistance(a, b) + 1e-4;
+```
+
+### Law_ExponentialSmoothUnionStaysNearTheUnion
+
+[stdlib/tests/implicit-sdf.laws.plato, line 401](../../../../../stdlib/tests/implicit-sdf.laws.plato#L401)
+
+```plato
+// The blend adds at most blendRadius * ln 2, at every distance.
+Law_ExponentialSmoothUnionStaysNearTheUnion(a: Number, b: Number, blendRadius: Number): Boolean
+{
+    var x = a * 30.0;
+    var y = b * 30.0;
+    var result = ExponentialSmoothUnionDistance(x, y, blendRadius);
+    return blendRadius < 0.05
+        || result <= x.Min(y) + 0.001 && result >= x.Min(y) - blendRadius * 0.694 - 0.001;
+}
 ```
 
 ## Used by
@@ -60,9 +76,9 @@ Law_ExponentialSmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 728
+### Line 755
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 728](../../../../../stdlib/geometry/implicit-sdf.library.plato#L728).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 755](../../../../../stdlib/geometry/implicit-sdf.library.plato#L755).
 
 ```plato
 
@@ -74,8 +90,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // its operand weights sum to one. Precondition: blendRadius is positive.
     // (https://iquilezles.org/articles/smin/)
     ExponentialSmoothUnionDistance(a: Number, b: Number, blendRadius: Number): Number
-        => ((a.Negative / blendRadius).Exp + (b.Negative / blendRadius).Exp).NaturalLog
-           * blendRadius.Negative;
+        => a.Min(b)
+           - (1.0 + (-(a - b).Abs / blendRadius).Exp).NaturalLog * blendRadius;
 ```
 
 See also: [Library guide](../../../library/README.md).

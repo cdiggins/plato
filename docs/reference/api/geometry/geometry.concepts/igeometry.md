@@ -44,13 +44,13 @@ Copied from source, comments included. A comment records intent. The body is the
 // # IGeometry
 //
 // Sections, in order:
-//  - IGeometry classification and topological markers
+//  - Geometry classification and topological markers
 //  - IFitted-shape interface
 //  - IGeometry bounds, point sets, measures, and centroids
-//  - IGeometry point queries
+//  - Geometry point queries
 
 //==
-// # IGeometry classification and topological markers
+// # Geometry classification and topological markers
 //
 // What a geometric entity IS: the root marker, the embedding-dimension family
 // (IGeometry2D / IGeometry3D / IGeometryND), and the pure structural markers a shape

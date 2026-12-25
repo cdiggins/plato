@@ -7,7 +7,7 @@
 
 > The truncated asymptotic sum for I\_nu at large x, in mu = 4\*nu^2:
 > term(k+1) = term(k) \* ((2k+1)^2 - mu) / (8 (k+1) x). Seed with k = 0,
-> term = 1. Fixed 14 terms, near optimal truncation at x = 15.
+> term = 1. Fixed 30 terms, about the optimal truncation at x = 15.
 
 ## Signature
 
@@ -32,17 +32,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 477
+### Line 497
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 477](../../../../../stdlib/foundation/numbers.library.plato#L477).
+**Source:** [stdlib/foundation/numbers.library.plato, line 497](../../../../../stdlib/foundation/numbers.library.plato#L497).
 
 ```plato
 
     // The truncated asymptotic sum for I_nu at large x, in mu = 4*nu^2:
     // term(k+1) = term(k) * ((2k+1)^2 - mu) / (8 (k+1) x). Seed with k = 0,
-    // term = 1. Fixed 14 terms, near optimal truncation at x = 15.
+    // term = 1. Fixed 30 terms, about the optimal truncation at x = 15.
     BesselIAsymptoticSum(mu: Number, x: Number, k: Integer, term: Number): Number
-        => k >= 14
+        => k >= 30
             ? term
             : term + BesselIAsymptoticSum(mu, x, k + 1,
                   term * ((2.0 * k.ToNumber + 1.0).Square - mu)

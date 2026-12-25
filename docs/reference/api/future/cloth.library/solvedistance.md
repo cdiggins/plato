@@ -17,7 +17,29 @@ SolveDistance(vertices: Array<ClothVertex>, constraints: Array<ClothDistanceCons
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CompliantStretchDoesNotDependOnTheIterationCount
+
+[stdlib/future/cloth.laws.plato, line 46](../../../../../stdlib/future/cloth.laws.plato#L46)
+
+```plato
+// A compliant spring between two unit masses settles with the share
+// alpha / (2 + alpha) of its stretch left, however many sweeps run.
+Law_CompliantStretchDoesNotDependOnTheIterationCount(x: Number, y: Number, n: Integer): Boolean
+{
+    if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+        return true;
+    var alpha = y.Abs;
+    var stretch = 1.0 + x.Abs;
+    var iterations = 1 + (n % 10).Abs;
+    var spring = ClothDistanceConstraint(VertexIndex(0), VertexIndex(1), Length(1.0), alpha);
+    var vertices = [ClothLawVertex((0.0, 0.0, 0.0)), ClothLawVertex((1.0 + stretch, 0.0, 0.0))];
+    var after = SolveDistance(vertices, [spring], iterations, 1.0, Duration(1.0));
+    var left = after[0].Position.Distance(after[1].Position) - 1.0;
+    return (left - stretch * alpha / (2.0 + alpha)).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -29,9 +51,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 224
+### Line 236
 
-**Source:** [stdlib/future/cloth.library.plato, line 224](../../../../../stdlib/future/cloth.library.plato#L224).
+**Source:** [stdlib/future/cloth.library.plato, line 236](../../../../../stdlib/future/cloth.library.plato#L236).
 
 ```plato
 
@@ -40,7 +62,8 @@ Copied from source, comments included. A comment records intent. The body is the
     SolveDistance(vertices: Array<ClothVertex>, constraints: Array<ClothDistanceConstraint>, iterations: Integer, stiffness: Number, dt: Duration)
         : Array<ClothVertex>
         => iterations.MapRange(i => i)
-            .Reduce(vertices, (current, i) => SweepDistance(current, constraints, stiffness, dt));
+            .Reduce(ClothSolve(vertices, constraints.Count.Repeat(0.0)), (current, i) => SweepDistance(current, constraints, stiffness, dt))
+            .Vertices;
 ```
 
 See also: [Library guide](../../../library/README.md).

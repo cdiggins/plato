@@ -44,7 +44,7 @@ Law_RoundedBox2DAtZeroRadiusIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+[stdlib/tests/implicit-sdf.laws.plato, line 136](../../../../../stdlib/tests/implicit-sdf.laws.plato#L136)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
@@ -62,7 +62,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_AxisAlignedQuadIsBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 344](../../../../../stdlib/tests/implicit-sdf.laws.plato#L344)
+[stdlib/tests/implicit-sdf.laws.plato, line 353](../../../../../stdlib/tests/implicit-sdf.laws.plato#L353)
 
 ```plato
 // The quad on the four corners of an axis-aligned rectangle is that rectangle,
@@ -72,16 +72,16 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
     => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
     || DistanceToQuad(
             p,
-            Point2D(halfExtents.X.Negative, halfExtents.Y.Negative),
-            Point2D(halfExtents.X, halfExtents.Y.Negative),
+            Point2D(-halfExtents.X, -halfExtents.Y),
+            Point2D(halfExtents.X, -halfExtents.Y),
             Point2D(halfExtents.X, halfExtents.Y),
-            Point2D(halfExtents.X.Negative, halfExtents.Y))
+            Point2D(-halfExtents.X, halfExtents.Y))
         .LawEq(DistanceToBox(p, halfExtents));
 ```
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
+[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -91,10 +91,10 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
     => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
     || UnsignedDistanceToQuad(
             p,
-            Point3D(halfExtents.X.Negative, halfExtents.Y.Negative, 0.0),
-            Point3D(halfExtents.X, halfExtents.Y.Negative, 0.0),
+            Point3D(-halfExtents.X, -halfExtents.Y, 0.0),
+            Point3D(halfExtents.X, -halfExtents.Y, 0.0),
             Point3D(halfExtents.X, halfExtents.Y, 0.0),
-            Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
+            Point3D(-halfExtents.X, halfExtents.Y, 0.0))
         .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
 ```
 
@@ -108,9 +108,9 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 846
+### Line 873
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 846](../../../../../stdlib/geometry/implicit-sdf.library.plato#L846).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 873](../../../../../stdlib/geometry/implicit-sdf.library.plato#L873).
 
 ```plato
 
@@ -128,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1051
+### Line 1065
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1051](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1051).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1065](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1065).
 
 ```plato
 

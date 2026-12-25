@@ -17,7 +17,38 @@ type SdfTwistModifier3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TwistTurnsTheShapeByItsAngle
+
+[stdlib/tests/implicit-sdf.laws.plato, line 415](../../../../../stdlib/tests/implicit-sdf.laws.plato#L415)
+
+```plato
+// A twist turns the slice at height z by AnglePerUnit times z, the same way
+// round as the angle: the source point is sampled at its turned image.
+Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.1).Turns);
+    var image = p.RotatedAboutZ((turnsPerUnit * 0.1 * p.Z).Turns);
+    return twist.ApplyToDomain(image).Distance(p) <= 0.001;
+}
+```
+
+### Law_TwistStretchIsWithinItsFactor
+
+[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+
+```plato
+// No short step grows by more than the Lipschitz factor.
+Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+    var q = p + step * 0.01;
+    var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+    return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+        <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+}
+```
 
 ## Concepts
 

@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // conservative domain: safe to skip for solid queries under the enclosure
     // invariant.
     IsCulledBy(self: IBoundedSignedDistanceField2D, query: Bounds2D): Boolean
-        => self.MayIntersect(query).Not;
+        => !self.MayIntersect(query);
 ```
 
 ### Line 97
@@ -51,7 +51,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the query box lies entirely outside this field's domain.
     IsCulledBy(self: IBoundedSignedDistanceField3D, query: Bounds3D): Boolean
-        => self.MayIntersect(query).Not;
+        => !self.MayIntersect(query);
 ```
 
 See also: [Library guide](../../../library/README.md).

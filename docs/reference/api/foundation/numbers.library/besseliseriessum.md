@@ -24,10 +24,10 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 452](../../../../../stdlib/foundation/numbers.library.plato#L452): (which is entire and fully double-accurate for small arguments) below the
-- [Line 455](../../../../../stdlib/foundation/numbers.library.plato#L455): series is summed to a fixed 60 terms (saturated well past double precision
-- [Line 458](../../../../../stdlib/foundation/numbers.library.plato#L458): improving as x grows. Overall expected accuracy: ~1e-15 relative for
-- [Line 459](../../../../../stdlib/foundation/numbers.library.plato#L459): |x| \<= 15, ~1e-13 relative beyond. Both overflow with exp(x) past
+- [Line 473](../../../../../stdlib/foundation/numbers.library.plato#L473): (which is entire and fully double-accurate for small arguments) below the
+- [Line 476](../../../../../stdlib/foundation/numbers.library.plato#L476): series is summed to a fixed 60 terms (saturated well past double precision
+- [Line 478](../../../../../stdlib/foundation/numbers.library.plato#L478): truncation point at the split. Expected accuracy: ~1e-14 relative in 64
+- [Line 479](../../../../../stdlib/foundation/numbers.library.plato#L479): bits. Both overflow with exp(x) past
 
 ## Used by
 
@@ -42,9 +42,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 446
+### Line 467
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 446](../../../../../stdlib/foundation/numbers.library.plato#L446).
+**Source:** [stdlib/foundation/numbers.library.plato, line 467](../../../../../stdlib/foundation/numbers.library.plato#L467).
 
 ```plato
 
@@ -57,10 +57,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // split, and the large-argument asymptotic expansion
     // I_nu(x) ~ exp(x)/sqrt(2*pi*x) * sum_k (-1)^k a_k(nu)/x^k above it. The
     // series is summed to a fixed 60 terms (saturated well past double precision
-    // at x = 15); the asymptotic sum is truncated at 14 terms, near its optimal
-    // truncation point at the split, giving ~1e-13 relative error there and
-    // improving as x grows. Overall expected accuracy: ~1e-15 relative for
-    // |x| <= 15, ~1e-13 relative beyond. Both overflow with exp(x) past
+    // at x = 15); the asymptotic sum is truncated at 30 terms, about its optimal
+    // truncation point at the split. Expected accuracy: ~1e-14 relative in 64
+    // bits. Both overflow with exp(x) past
     // x ~ 713. Higher orders I_nu are NOT provided: the stable route is
     // downward recurrence, a different structure than these two closed forms.
     //

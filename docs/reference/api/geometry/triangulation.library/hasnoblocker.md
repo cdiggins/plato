@@ -74,13 +74,13 @@ Copied from source, comments included. A comment records intent. The body is the
         var c = nodes.At(slot).Next;
         var q = nodes.At(c).Next;
         var blocked = false;
-        while (q != a && blocked.Not)
+        while (q != a && !blocked)
         {
             blocked = points.CornerTurn(nodes, q) <= 0.0
                 && points.BlocksEar(nodes, q, a, slot, c);
             q = nodes.At(q).Next;
         }
-        return blocked.Not;
+        return !blocked;
     }
 ```
 

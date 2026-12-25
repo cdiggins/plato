@@ -6,10 +6,11 @@
 ## Summary
 
 > The cylindrical billboard at `objectPosition`: the object turns toward the
-> camera about `rotateAxis` only, so the axis is preserved exactly. When the
-> facing direction is within a tenth of a degree of the axis the turn is
-> undefined, and the object's own forward — or, failing that, a fixed world
-> axis — is substituted.
+> camera about `rotateAxis` only, so the axis is preserved exactly. Within
+> about 3.4 degrees of the axis (a cosine beyond 1 minus a tenth of a degree
+> in radians, the System.Numerics threshold) the turn is treated as undefined,
+> and the object's own forward, or failing that a fixed world axis, is
+> substituted.
 
 ## Signature
 
@@ -25,7 +26,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 651](../../../../../stdlib/foundation/matrices-ops.library.plato#L651): The cosine beyond which two unit vectors count as parallel.
+- [Line 670](../../../../../stdlib/foundation/matrices-ops.library.plato#L670): The cosine beyond which two unit vectors count as parallel.
 
 ## Used by
 
@@ -37,17 +38,18 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 643
+### Line 661
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 643](../../../../../stdlib/foundation/matrices-ops.library.plato#L643).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 661](../../../../../stdlib/foundation/matrices-ops.library.plato#L661).
 
 ```plato
 
     // The cylindrical billboard at `objectPosition`: the object turns toward the
-    // camera about `rotateAxis` only, so the axis is preserved exactly. When the
-    // facing direction is within a tenth of a degree of the axis the turn is
-    // undefined, and the object's own forward — or, failing that, a fixed world
-    // axis — is substituted.
+    // camera about `rotateAxis` only, so the axis is preserved exactly. Within
+    // about 3.4 degrees of the axis (a cosine beyond 1 minus a tenth of a degree
+    // in radians, the System.Numerics threshold) the turn is treated as undefined,
+    // and the object's own forward, or failing that a fixed world axis, is
+    // substituted.
     CreateConstrainedBillboard(_: Matrix4x4, objectPosition: Point3D, cameraPosition: Point3D, rotateAxis: Vector3D, cameraForwardVector: Vector3D, objectForwardVector: Vector3D): Matrix4x4 {
         var eps = 0.0001;
         // The cosine beyond which two unit vectors count as parallel.

@@ -17,7 +17,17 @@ type WeibullDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParetoAndWeibullDensityAtLargeShape
+
+[stdlib/tests/random.laws.plato, line 38](../../../../../stdlib/tests/random.laws.plato#L38)
+
+```plato
+Law_ParetoAndWeibullDensityAtLargeShape(): Boolean
+    => ParetoDistribution(100.0, 19.0).Pdf(100.0).RandomClose(0.19)
+    && WeibullDistribution(100.0, 1.0).Pdf(10.0) == 0.0;
+```
 
 ## Concepts
 

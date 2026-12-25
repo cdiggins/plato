@@ -53,7 +53,7 @@ library SolidsCsg
     // A's faces cut by B's planes (so no fragment straddles B's boundary — see the
     // clipping section) and kept by whether the fragment's
     // centroid lies inside or outside B, plus the symmetric fragments of B against
-    // A. Correct-over-fast: a boolean costs O(|A|^2 |B| + |B|^2 |A|); a BSP-tree
+    // A. Correct-over-fast: a boolean costs O(|A| |B|^3 + |B| |A|^3) in the worst case; a BSP-tree
     // variant is a later, separate pass.
     // (https://en.wikipedia.org/wiki/Constructive_solid_geometry)
     //
@@ -66,7 +66,7 @@ library SolidsCsg
     // interior to it, so it classifies the whole fragment.
     KeptFragments(a: PolygonSoup3D, b: PolygonSoup3D, keepInside: Boolean): Array<Polygon3D>
         => a.Fragments(b.Planes, Number.CsgPlaneTolerance)
-            .FlatMap(f => KeepPolygon(b.Contains(f.Centroid).ExclusiveOr(keepInside).Not, f));
+            .FlatMap(f => KeepPolygon(!b.Contains(f.Centroid).ExclusiveOr(keepInside), f));
 ```
 
 See also: [Library guide](../../../library/README.md).

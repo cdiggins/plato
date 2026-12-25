@@ -18,7 +18,20 @@ type Cone
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ConeMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 47](../../../../../stdlib/tests/solids.laws.plato#L47)
+
+```plato
+// The lateral wall alone, so about the base centre it encloses the whole cone.
+Law_ConeMeshEnclosesItsVolume(apex: Point3D, axis: Vector3D, height: Number, radius: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    return s.MeshVolume(s.BaseCenter).IsNearlyTheVolume(s.Volume);
+}
+```
 
 ## Concepts
 

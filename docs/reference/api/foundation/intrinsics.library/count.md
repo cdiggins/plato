@@ -189,6 +189,19 @@ Law_HashIgnoresArrayAndOffset(s: String): Boolean
     => Padded(s).Slice(2, 2 + s.Count).Hash == s.ToBytes.Hash;
 ```
 
+### Law_CollinearRingReducesToNothing
+
+[stdlib/tests/curves.laws.plato, line 211](../../../../../stdlib/tests/curves.laws.plato#L211)
+
+```plato
+Law_CollinearRingReducesToNothing(k: Integer): Boolean
+{
+    var step = k.CurveSide;
+    return Polygon2D([Point2D(0.0, 0.0), Point2D(step, 0.0), Point2D(step * 2.0, 0.0)])
+        .Canonical.Points.Count == 0;
+}
+```
+
 ### Law_InternEmpty
 
 [stdlib/tests/interning.laws.plato, line 5](../../../../../stdlib/tests/interning.laws.plato#L5)
@@ -306,6 +319,22 @@ Law_CoreJsonUnicode(): Boolean
 }
 ```
 
+### Law_FromRowsOffsetsAreTheRunningRowLengths
+
+[stdlib/tests/numbers.laws.plato, line 193](../../../../../stdlib/tests/numbers.laws.plato#L193)
+
+```plato
+// Offsets are the running sum of the row lengths, ending at the value count.
+Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+{
+    var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+    return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+        && j.Offsets[ns.Count] == j.Values.Count
+        && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+            .All(ok => ok);
+}
+```
+
 ### Law_ParallelMapRangeIsMapRange
 
 [stdlib/tests/parallel-map.laws.plato, line 12](../../../../../stdlib/tests/parallel-map.laws.plato#L12)
@@ -323,7 +352,7 @@ Law_ParallelMapRangeIsMapRange(xs: Array<Number>): Boolean
 ```plato
 // A count of zero or less gives the empty array, as it does for MapRange.
 Law_ParallelMapRangeOfNothingIsEmpty(): Boolean
-    => 0.ParallelMapRange(i => i).Count == 0 && (0 - 3).ParallelMapRange(i => i).Count == 0;
+    => 0.ParallelMapRange(i => i).Count == 0 && (-3).ParallelMapRange(i => i).Count == 0;
 ```
 
 ### Law_ParallelMapRangeNestsAsMapRange
@@ -336,6 +365,58 @@ Law_ParallelMapRangeOfNothingIsEmpty(): Boolean
 Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
     => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
         .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
+### Law_CollapsingATetrahedronEdgeLeavesIt
+
+[stdlib/tests/remeshing.laws.plato, line 159](../../../../../stdlib/tests/remeshing.laws.plato#L159)
+
+```plato
+// Contracting an edge of a tetrahedron would leave one triangle twice.
+Law_CollapsingATetrahedronEdgeLeavesIt(k: Integer): Boolean
+{
+    var solid = PolygonMeshOfVertexNumbers(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(0.0, 0.0, 1.0)],
+        [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]).ToTriangleMesh;
+    return solid.CollapseEdge(UndirectedEdgeIndex((k % 6).Abs)).Faces.Count == 4;
+}
+```
+
+### Law_WeldingDoesNotDependOnVertexOrder
+
+[stdlib/tests/remeshing.laws.plato, line 172](../../../../../stdlib/tests/remeshing.laws.plato#L172)
+
+```plato
+// Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+// their numbering.
+Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+    var swapped = TriangleMesh3D(
+        [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+    return mesh.Welded(1.0).Positions.Count == 1
+        && swapped.Welded(1.0).Positions.Count == 1
+        && mesh.Welded(0.5).Positions.Count == 3;
+}
+```
+
+### Law_DecimationSpendsItsBudgetOnLegalEdges
+
+[stdlib/tests/remeshing.laws.plato, line 215](../../../../../stdlib/tests/remeshing.laws.plato#L215)
+
+```plato
+// The cheapest edge of this flat grid runs from the border to the interior, so
+// it may not be collapsed; the pass takes the next one instead.
+Law_DecimationSpendsItsBudgetOnLegalEdges(k: Integer): Boolean
+{
+    var grid = MeshGrid(4, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0));
+    var turned = TriangleMesh3D(grid.Positions, grid.Faces.Count.MapRange(f => f == 0
+        ? TriangleFace(grid.Faces[0].B, grid.Faces[0].C, grid.Faces[0].A)
+        : grid.Faces[f]));
+    return turned.Decimated(16, 1).Faces.Count < 18;
+}
 ```
 
 ### Law_CoreMapUpdates
@@ -362,7 +443,7 @@ Law_CoreMapUpdates(): Boolean
 // An empty map can distinguish absence from a stored default.
 Law_CoreMapEmpty(): Boolean
 {
-    var a = SmallMap(SmallSet([0].Take(0)), ["x"].Take(0));
+    var a = SmallMap(SmallSet([]), []);
     var b = a.Put(7, "");
     var c = b.Remove(7);
     return !a.ContainsKey(7) && a.ValueAtOr(7, "missing") == "missing"
@@ -410,7 +491,7 @@ Law_CoreSetUpdates(): Boolean
 // Empty sets accept the first element and return to empty after removal.
 Law_CoreSetEmpty(): Boolean
 {
-    var a = SmallSet(["x"].Take(0));
+    var a = SmallSet([]);
     var b = a.Add("x").Add("x");
     return a.Count == 0 && !a.Contains("x") && b.Count == 1
         && b.Contains("x") && b.Remove("x").Count == 0;
@@ -490,7 +571,7 @@ Law_HullIsNoBiggerThanItsInput(points: Array<Point2D>): Boolean
 ```plato
 // The permutation names every primitive exactly once.
 Law_BvhPermutationIsComplete(bounds: Array<Bounds3D>): Boolean
-    => bounds.BuildBvh(4).PrimitiveIndices.IsItemPermutation(bounds.Count);
+    => bounds.BuildBvh(1).PrimitiveIndices.IsItemPermutation(bounds.Count);
 ```
 
 ### Law_BvhLeavesPartitionThePermutation
@@ -501,7 +582,7 @@ Law_BvhPermutationIsComplete(bounds: Array<Bounds3D>): Boolean
 // The leaves partition the permutation: every position of it lies in
 // exactly one leaf range, and internal ranges are empty.
 Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
-    => bounds.BuildBvh(4).Nodes.LeavesPartition(
+    => bounds.BuildBvh(1).Nodes.LeavesPartition(
         bounds.Count, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0,
         n2 => n2.Primitives);
 ```
@@ -515,7 +596,7 @@ Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
 // 2L - 1 nodes for L leaves.
 Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 {
-    var tree = bounds.BuildBvh(4);
+    var tree = bounds.BuildBvh(1);
     var leafCount = tree.Nodes.Reduce(0, (acc, n) =>
         n.LeftChild.Value < 0 && n.RightChild.Value < 0 ? acc + 1 : acc);
     return tree.Nodes.Count == (bounds.Count == 0 ? 0 : leafCount * 2 - 1);
@@ -529,7 +610,7 @@ Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 ```plato
 // The permutation names every point exactly once.
 Law_OctreePermutationIsComplete(points: Array<Point3D>): Boolean
-    => points.BuildOctree(8, 4).ItemIndices.IsItemPermutation(points.Count);
+    => points.BuildOctree(8, 1).ItemIndices.IsItemPermutation(points.Count);
 ```
 
 ### Law_OctreeLeavesPartitionThePermutation
@@ -539,7 +620,7 @@ Law_OctreePermutationIsComplete(points: Array<Point3D>): Boolean
 ```plato
 // The leaves partition the permutation; internal ranges are empty.
 Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
-    => points.BuildOctree(8, 4).Nodes.LeavesPartition(
+    => points.BuildOctree(8, 1).Nodes.LeavesPartition(
         points.Count, n => n.FirstChild.Value < 0, n2 => n2.Items);
 ```
 
@@ -551,9 +632,56 @@ Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
 // Every internal node's eight children exist in the node array.
 Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
 {
-    var tree = points.BuildOctree(8, 4);
+    var tree = points.BuildOctree(8, 1);
     return tree.Nodes.All(n => n.FirstChild.Value < 0
         || (n.FirstChild.Value > 0 && n.FirstChild.Value + 8 <= tree.Nodes.Count));
+}
+```
+
+### Law_LargeBvhPartitionsItsPrimitives
+
+[stdlib/tests/spatial-structures.laws.plato, line 131](../../../../../stdlib/tests/spatial-structures.laws.plato#L131)
+
+```plato
+Law_LargeBvhPartitionsItsPrimitives(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredBounds.BuildBvh(2);
+    return tree.Nodes.Count > 1
+        && tree.PrimitiveIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(
+            60, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0, n2 => n2.Primitives);
+}
+```
+
+### Law_LargeOctreePartitionsItsPoints
+
+[stdlib/tests/spatial-structures.laws.plato, line 140](../../../../../stdlib/tests/spatial-structures.laws.plato#L140)
+
+```plato
+Law_LargeOctreePartitionsItsPoints(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredPoints.BuildOctree(3, 1);
+    return tree.Nodes.Count > 1
+        && tree.ItemIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(60, n => n.FirstChild.Value < 0, n2 => n2.Items);
+}
+```
+
+### Law_KdNearestNamesTheNearestPoint
+
+[stdlib/tests/spatial-structures.laws.plato, line 173](../../../../../stdlib/tests/spatial-structures.laws.plato#L173)
+
+```plato
+// The index of the nearest neighbour names the point its distance was
+// measured to, whatever order the permutation is in.
+Law_KdNearestNamesTheNearestPoint(points: Array<Point3D>, center: Point3D): Boolean
+{
+    var reversed = points.Count.MapRange(i => ItemIndex(points.Count - 1 - i));
+    var tree = KdTree3D(points, [], reversed);
+    var found = tree.FindNearest(KNearestQuery3D(center, 1, 0.0));
+    return points.Count == 0
+        || points[found.Indices[0].Value].Distance(center) == found.Distances[0]
+        && points.All(p => p.Distance(center) >= found.Distances[0]);
 }
 ```
 
@@ -656,7 +784,7 @@ Law_SubstringOfTheWholeRangeIsIdentity(s: String): Boolean
 ```plato
 // A text of letters, the runner's String, is never a number.
 Law_ParseNumberRejectsLetters(s: String): Boolean
-    => s.Count == 0 || !ParseNumber(s).Ok;
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseNumber(s).Ok;
 ```
 
 ### Law_ParseIntegerRejectsLetters
@@ -666,7 +794,7 @@ Law_ParseNumberRejectsLetters(s: String): Boolean
 ```plato
 // A text of letters, the runner's String, is never an integer.
 Law_ParseIntegerRejectsLetters(s: String): Boolean
-    => s.Count == 0 || !ParseInteger(s).Ok;
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
 ```
 
 ### Law_PrefixPrecedesExtension
@@ -700,27 +828,29 @@ Law_TriangulationFaceCountIsBounded(p: Polygon2D): Boolean
 // The mesh triangulation is over the polygon's own vertices: the positions come back
 // unchanged and in order, which is what makes the face indices meaningful to the caller.
 Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
-    => p.Triangulate.Positions.Count == p.Points.Count;
+    => p.Triangulate.Positions.Count == p.Points.Count
+    && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
 ```
 
 ### Law_HoledTriangulationPreservesPositions
 
-[stdlib/tests/triangulation.laws.plato, line 57](../../../../../stdlib/tests/triangulation.laws.plato#L57)
+[stdlib/tests/triangulation.laws.plato, line 58](../../../../../stdlib/tests/triangulation.laws.plato#L58)
 
 ```plato
 Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
-    => r.Triangulate.Positions.Count == r.PointPool.Count;
+    => r.Triangulate.Positions.Count == r.PointPool.Count
+    && r.PointPool.Count.Range.All(i => r.Triangulate.Positions[i] == r.PointPool[i]);
 ```
 
 ### Law_CollapsedBoundaryHasNoFaces
 
-[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
+[stdlib/tests/triangulation.laws.plato, line 66](../../../../../stdlib/tests/triangulation.laws.plato#L66)
 
 ```plato
 // A live hole cannot replace an empty or collinear boundary.
 Law_CollapsedBoundaryHasNoFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
     var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
     return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
@@ -730,7 +860,7 @@ Law_CollapsedBoundaryHasNoFaces(): Boolean {
 
 ### Law_SquareWithSquareHoleHasEightFaces
 
-[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
+[stdlib/tests/triangulation.laws.plato, line 76](../../../../../stdlib/tests/triangulation.laws.plato#L76)
 
 ```plato
 // Two squares joined by a bridge form a ten-corner ring.
@@ -740,7 +870,7 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
         Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
     var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
     return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
         && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;
@@ -749,7 +879,7 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
 
 ### Law_ConvexTriangulationIsAFullFan
 
-[stdlib/tests/triangulation.laws.plato, line 91](../../../../../stdlib/tests/triangulation.laws.plato#L91)
+[stdlib/tests/triangulation.laws.plato, line 93](../../../../../stdlib/tests/triangulation.laws.plato#L93)
 
 ```plato
 Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean

@@ -19,7 +19,17 @@ type ConicalFrustum
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FrustumMeshFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 57](../../../../../stdlib/tests/solids.laws.plato#L57)
+
+```plato
+Law_FrustumMeshFacesOutward(center: Point3D, axis: Vector3D, height: Number, bottom: Number, top: Number): Boolean
+    => ConicalFrustum(center, axis.SolidAxis, height.SolidSize, bottom.SolidSize, top.SolidSize)
+        .MeshVolume(center) > 0.0;
+```
 
 ## Concepts
 

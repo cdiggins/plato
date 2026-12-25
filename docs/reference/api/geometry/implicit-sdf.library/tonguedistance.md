@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ZeroHeightTongueIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 284](../../../../../stdlib/tests/implicit-sdf.laws.plato#L284)
+[stdlib/tests/implicit-sdf.laws.plato, line 293](../../../../../stdlib/tests/implicit-sdf.laws.plato#L293)
 
 ```plato
 // A tongue of zero height adds nothing.
@@ -38,9 +38,9 @@ Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolea
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 763
+### Line 790
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 763](../../../../../stdlib/geometry/implicit-sdf.library.plato#L763).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 790](../../../../../stdlib/geometry/implicit-sdf.library.plato#L790).
 
 ```plato
 

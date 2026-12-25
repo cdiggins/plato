@@ -17,7 +17,28 @@ Bitangent(normal: Direction3D, tangent: Direction3D): Direction3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WarmStartKeepsTheFrictionImpulse
+
+[stdlib/future/collision.laws.plato, line 29](../../../../../stdlib/future/collision.laws.plato#L29)
+
+```plato
+// Warm starting keeps the world friction impulse, up to its part along the new normal.
+Law_WarmStartKeepsTheFrictionImpulse(n: Vector3D, m: Vector3D, s: Number, t: Number): Boolean
+{
+    if (!(n.Magnitude >= 0.1 && n.Magnitude <= 100.0 && m.Magnitude >= 0.1 && m.Magnitude <= 100.0
+        && s.Abs <= 10.0 && t.Abs <= 10.0))
+        return true;
+    var old = ContactLawRow(n.Normalize.FromVectorUnchecked, s, t);
+    var next = m.Normalize.FromVectorUnchecked;
+    var row = WarmStartFrom([ContactLawRow(next, 0.0, 0.0)], [old], Length(1.0))[0];
+    var before = old.Tangent.Vector * s + old.Bitangent.Vector * t;
+    var after = row.Tangent.Vector * row.TangentImpulse.NewtonSeconds
+        + row.Bitangent.Vector * row.BitangentImpulse.NewtonSeconds;
+    return (after - (before - next.Vector * before.Dot(next.Vector))).Magnitude <= 0.001;
+}
+```
 
 ## Used by
 
@@ -29,9 +50,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 91
+### Line 92
 
-**Source:** [stdlib/future/collision.library.plato, line 91](../../../../../stdlib/future/collision.library.plato#L91).
+**Source:** [stdlib/future/collision.library.plato, line 92](../../../../../stdlib/future/collision.library.plato#L92).
 
 ```plato
 

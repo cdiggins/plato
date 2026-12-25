@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 126
+### Line 127
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 126](../../../../../stdlib/geometry/remeshing.library.plato#L126).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 127](../../../../../stdlib/geometry/remeshing.library.plato#L127).
 
 ```plato
 
     // True when corner c names its undirected edge: it has no twin, or it is the
     // lower half of the twin pair.
     NamesItsEdge(twins: Array<CornerIndex>, c: Integer): Boolean
-        => twins[c].IsNone.Or(c < twins[c].Value);
+        => twins[c].IsNone || c < twins[c].Value;
 ```
 
 See also: [Library guide](../../../library/README.md).

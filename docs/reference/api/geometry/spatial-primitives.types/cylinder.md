@@ -18,7 +18,17 @@ type Cylinder
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CylinderMeshFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 54](../../../../../stdlib/tests/solids.laws.plato#L54)
+
+```plato
+// The open walls of a cylinder, frustum and box still face away from the centre.
+Law_CylinderMeshFacesOutward(center: Point3D, axis: Vector3D, radius: Number, height: Number): Boolean
+    => Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize).MeshVolume(center) > 0.0;
+```
 
 ## Concepts
 

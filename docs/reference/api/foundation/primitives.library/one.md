@@ -54,9 +54,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 1;
 ```
 
-### Line 547
+### Line 574
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 547](../../../../../stdlib/foundation/primitives.library.plato#L547).
+**Source:** [stdlib/foundation/primitives.library.plato, line 574](../../../../../stdlib/foundation/primitives.library.plato#L574).
 
 ```plato
 

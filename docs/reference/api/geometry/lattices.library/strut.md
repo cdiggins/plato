@@ -64,7 +64,7 @@ library Lattices
     // A strut between two nodes of a cell, by their positions in the node array.
     // The spelling the cell tables below are written in.
     Strut(a: Integer, b: Integer): LatticeStrut
-        => LatticeStrut(ItemIndex(a), ItemIndex(b));
+        => (ItemIndex(a), ItemIndex(b));
 ```
 
 See also: [Library guide](../../../library/README.md).

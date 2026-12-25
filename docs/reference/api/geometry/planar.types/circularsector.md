@@ -19,7 +19,39 @@ type CircularSector
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SectorContainsItsApexAndRadii
+
+[stdlib/tests/curves.laws.plato, line 235](../../../../../stdlib/tests/curves.laws.plato#L235)
+
+```plato
+Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+{
+    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    var centre = Point2D(3.0, -2.0);
+    var from = start.Turns;
+    var sector = CircularSector(Circle(centre, 2.0),
+        AngleInterval(from, from + (sweep.Abs % 1.0 * 0.9).Turns));
+    var reach = 2.0 * (along.Abs % 1.0) * 0.99;
+    return sector.Contains(centre)
+        && sector.Contains(centre + Vector2D(sector.Sweep.Start.Cos, sector.Sweep.Start.Sin) * reach);
+}
+```
+
+### Law_SectorAreaIsTheSweptFraction
+
+[stdlib/tests/intervals.laws.plato, line 30](../../../../../stdlib/tests/intervals.laws.plato#L30)
+
+```plato
+Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    return w < 0.01 || w > 0.99
+        || (CircularSector(Circle((0.0, 0.0), 1.0), SeamArc(start, w)).Area
+            - Number.Pi * w).Abs <= 0.001;
+}
+```
 
 ## Concepts
 

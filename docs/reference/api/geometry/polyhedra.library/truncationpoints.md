@@ -5,12 +5,13 @@
 
 ## Summary
 
-> One new vertex per corner, a third of the way along that corner's edge.
+> One new vertex per corner, the fraction of the way along that corner's edge.
 > The corner numbering therefore IS the truncated mesh's vertex numbering.
 
 ## Signature
 
 ```plato
+TruncationPoints(self: PolygonMesh3D, fraction: Number): Array<Point3D>
 TruncationPoints(self: PolygonMesh3D): Array<Point3D>
 ```
 
@@ -30,7 +31,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 ## Source
 
-**File:** [polyhedra.library](../polyhedra.library.md). Kind: function. 1 declaration in source order.
+**File:** [polyhedra.library](../polyhedra.library.md). Kind: function. 2 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -41,15 +42,28 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     //==
-    // Truncate — cut each vertex off a third of the way along its edges, so
-    // every original n-gon becomes a 2n-gon and every vertex becomes a face of
+    // Truncate — cut each vertex off a given fraction of the way along its edges,
+    // so every original n-gon becomes a 2n-gon and every vertex becomes a face of
     // its own degree (https://en.wikipedia.org/wiki/Truncation_(geometry)).
-    // Cube -> truncated cube, icosahedron -> truncated icosahedron.
+    // Cube -> truncated cube, icosahedron -> truncated icosahedron. A third gives
+    // equal edges on triangular faces; a regular n-gon needs
+    // 1 / (2 + 2 cos(pi / n)).
 
-    // One new vertex per corner, a third of the way along that corner's edge.
+    // One new vertex per corner, the fraction of the way along that corner's edge.
     // The corner numbering therefore IS the truncated mesh's vertex numbering.
+    TruncationPoints(self: PolygonMesh3D, fraction: Number): Array<Point3D>
+        => self.CornerCount.MapRange(c => self.CornerLerp(CornerIndex(c), fraction));
+```
+
+### Line 339
+
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 339](../../../../../stdlib/geometry/polyhedra.library.plato#L339).
+
+```plato
+
+    // The same a third of the way along.
     TruncationPoints(self: PolygonMesh3D): Array<Point3D>
-        => self.CornerCount.MapRange(c => self.CornerLerp(CornerIndex(c), 1.0 / 3.0));
+        => self.TruncationPoints(1.0 / 3.0);
 ```
 
 See also: [Library guide](../../../library/README.md).

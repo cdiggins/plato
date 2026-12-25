@@ -9,7 +9,10 @@
 > formula: positive for counter-clockwise winding, negative for clockwise. For
 > a self-intersecting ring this is the winding-weighted area, not the area of
 > the point set; callers wanting a non-negative measure take the absolute
-> value. https://en.wikipedia.org/wiki/Shoelace\_formula
+> value. The terms are the fan of triangles from the first vertex, so the
+> products are of coordinates relative to the ring: multiplying absolute ones
+> loses the area of a small ring far from the origin.
+> https://en.wikipedia.org/wiki/Shoelace\_formula
 
 ## Signature
 
@@ -19,7 +22,22 @@ ShoelaceArea(points: Array<Point2D>): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RingAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 163](../../../../../stdlib/tests/curves.laws.plato#L163)
+
+```plato
+Law_RingAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).ShoelaceArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area - side.Square).Abs <= slack && area > 0.0;
+}
+```
 
 ## Used by
 
@@ -31,9 +49,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 443
+### Line 442
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 443](../../../../../stdlib/geometry/geometry.library.plato#L443).
+**Source:** [stdlib/geometry/geometry.library.plato, line 442](../../../../../stdlib/geometry/geometry.library.plato#L442).
 
 ```plato
 
@@ -41,11 +59,13 @@ Copied from source, comments included. A comment records intent. The body is the
     // formula: positive for counter-clockwise winding, negative for clockwise. For
     // a self-intersecting ring this is the winding-weighted area, not the area of
     // the point set; callers wanting a non-negative measure take the absolute
-    // value. https://en.wikipedia.org/wiki/Shoelace_formula
+    // value. The terms are the fan of triangles from the first vertex, so the
+    // products are of coordinates relative to the ring: multiplying absolute ones
+    // loses the area of a small ring far from the origin.
+    // https://en.wikipedia.org/wiki/Shoelace_formula
     ShoelaceArea(points: Array<Point2D>): Number
         => 0.5 * SumOf(points.Count.MapRange(i =>
-            points[i].X * points.AtModulo(i + 1).Y
-            - points.AtModulo(i + 1).X * points[i].Y));
+            TwiceSignedArea(points.First, points[i], points.AtModulo(i + 1))));
 ```
 
 See also: [Library guide](../../../library/README.md).

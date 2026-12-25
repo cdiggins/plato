@@ -19,7 +19,20 @@ type CylindricalShell
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CylindricalShellMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 79](../../../../../stdlib/tests/solids.laws.plato#L79)
+
+```plato
+// The four sides of the shell's section close into a tube wall.
+Law_CylindricalShellMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
 
 ## Concepts
 

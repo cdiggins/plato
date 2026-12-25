@@ -6,9 +6,7 @@
 ## Summary
 
 > The parameter at which the ray enters the box, by the slab method, or
-> the miss value when it misses or enters beyond `reach`. A ray parallel to
-> a slab yields infinities that the min/max pair absorbs; a ray exactly IN
-> the plane of a slab yields NaN, and the comparison then reports a miss.
+> the miss value when it misses or enters beyond `reach`.
 > https://en.wikipedia.org/wiki/Slab\_method
 
 ## Signature
@@ -31,28 +29,23 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 653
+### Line 669
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 653](../../../../../stdlib/geometry/spatial-structures.library.plato#L653).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 669](../../../../../stdlib/geometry/spatial-structures.library.plato#L669).
 
 ```plato
 
     // The parameter at which the ray enters the box, by the slab method, or
-    // the miss value when it misses or enters beyond `reach`. A ray parallel to
-    // a slab yields infinities that the min/max pair absorbs; a ray exactly IN
-    // the plane of a slab yields NaN, and the comparison then reports a miss.
+    // the miss value when it misses or enters beyond `reach`.
     // https://en.wikipedia.org/wiki/Slab_method
     RayBoxEntry(ray: Ray3D, box: Bounds3D, reach: Number): Number {
         var o = ray.Origin;
         var d = ray.Direction.Vector;
-        var ax = (box.Min.X - o.X) / d.X;
-        var bx = (box.Max.X - o.X) / d.X;
-        var ay = (box.Min.Y - o.Y) / d.Y;
-        var by = (box.Max.Y - o.Y) / d.Y;
-        var az = (box.Min.Z - o.Z) / d.Z;
-        var bz = (box.Max.Z - o.Z) / d.Z;
-        var enter = ax.Min(bx).Max(ay.Min(by)).Max(az.Min(bz)).Max(0.0);
-        var exit = ax.Max(bx).Min(ay.Max(by)).Min(az.Max(bz));
+        var x = SlabInterval(box.Min.X, box.Max.X, o.X, d.X);
+        var y = SlabInterval(box.Min.Y, box.Max.Y, o.Y, d.Y);
+        var z = SlabInterval(box.Min.Z, box.Max.Z, o.Z, d.Z);
+        var enter = x.X.Max(y.X).Max(z.X).Max(0.0);
+        var exit = x.Y.Min(y.Y).Min(z.Y);
         return enter <= exit && enter <= reach ? enter : MissDistance();
     }
 ```

@@ -31,7 +31,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 // The permutation names every point exactly once.
 Law_OctreePermutationIsComplete(points: Array<Point3D>): Boolean
-    => points.BuildOctree(8, 4).ItemIndices.IsItemPermutation(points.Count);
+    => points.BuildOctree(8, 1).ItemIndices.IsItemPermutation(points.Count);
 ```
 
 ### Law_OctreeLeavesPartitionThePermutation
@@ -41,7 +41,7 @@ Law_OctreePermutationIsComplete(points: Array<Point3D>): Boolean
 ```plato
 // The leaves partition the permutation; internal ranges are empty.
 Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
-    => points.BuildOctree(8, 4).Nodes.LeavesPartition(
+    => points.BuildOctree(8, 1).Nodes.LeavesPartition(
         points.Count, n => n.FirstChild.Value < 0, n2 => n2.Items);
 ```
 
@@ -53,9 +53,23 @@ Law_OctreeLeavesPartitionThePermutation(points: Array<Point3D>): Boolean
 // Every internal node's eight children exist in the node array.
 Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
 {
-    var tree = points.BuildOctree(8, 4);
+    var tree = points.BuildOctree(8, 1);
     return tree.Nodes.All(n => n.FirstChild.Value < 0
         || (n.FirstChild.Value > 0 && n.FirstChild.Value + 8 <= tree.Nodes.Count));
+}
+```
+
+### Law_LargeOctreePartitionsItsPoints
+
+[stdlib/tests/spatial-structures.laws.plato, line 140](../../../../../stdlib/tests/spatial-structures.laws.plato#L140)
+
+```plato
+Law_LargeOctreePartitionsItsPoints(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredPoints.BuildOctree(3, 1);
+    return tree.Nodes.Count > 1
+        && tree.ItemIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(60, n => n.FirstChild.Value < 0, n2 => n2.Items);
 }
 ```
 
@@ -63,7 +77,7 @@ Law_OctreeChildrenAreConsecutiveAndPresent(points: Array<Point3D>): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 963](../../../../../stdlib/geometry/spatial-structures.library.plato#L963): The union with the exact extents absorbs the floating-point dust the
+- [Line 974](../../../../../stdlib/geometry/spatial-structures.library.plato#L974): The union with the exact extents absorbs the floating-point dust the
 
 ## Used by
 
@@ -75,9 +89,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 933
+### Line 944
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 933](../../../../../stdlib/geometry/spatial-structures.library.plato#L933).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 944](../../../../../stdlib/geometry/spatial-structures.library.plato#L944).
 
 ```plato
 

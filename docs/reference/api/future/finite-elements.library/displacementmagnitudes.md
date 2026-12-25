@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 725
+### Line 754
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 725](../../../../../stdlib/future/finite-elements.library.plato#L725).
+**Source:** [stdlib/future/finite-elements.library.plato, line 754](../../../../../stdlib/future/finite-elements.library.plato#L754).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => solution.Displacements.Map(v => Length(v.Magnitude));
 ```
 
-### Line 729
+### Line 758
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 729](../../../../../stdlib/future/finite-elements.library.plato#L729).
+**Source:** [stdlib/future/finite-elements.library.plato, line 758](../../../../../stdlib/future/finite-elements.library.plato#L758).
 
 ```plato
 

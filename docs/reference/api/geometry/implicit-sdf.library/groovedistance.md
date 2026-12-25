@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ZeroDepthGrooveIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 280](../../../../../stdlib/tests/implicit-sdf.laws.plato#L280)
+[stdlib/tests/implicit-sdf.laws.plato, line 289](../../../../../stdlib/tests/implicit-sdf.laws.plato#L289)
 
 ```plato
 // A groove of zero depth removes nothing.
@@ -38,9 +38,9 @@ Law_ZeroDepthGrooveIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 758
+### Line 785
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 758](../../../../../stdlib/geometry/implicit-sdf.library.plato#L758).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 785](../../../../../stdlib/geometry/implicit-sdf.library.plato#L785).
 
 ```plato
 

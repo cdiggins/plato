@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 572
+### Line 594
 
-**Source:** [stdlib/future/cloth.library.plato, line 572](../../../../../stdlib/future/cloth.library.plato#L572).
+**Source:** [stdlib/future/cloth.library.plato, line 594](../../../../../stdlib/future/cloth.library.plato#L594).
 
 ```plato
 
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // the same mass and every spring the same compliance; pin the ones that
     // should hang with `WithPinnedGridRow`.
     ClothFromGrid(self: ClothGrid3D, vertexMass: Mass, compliance: Number, thickness: Length): ClothMesh3D
-        => ClothMesh3D(
+        => (
             Cloth3D(
                 self.GridVertices(vertexMass),
                 self.GridSprings(compliance),

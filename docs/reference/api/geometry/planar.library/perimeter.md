@@ -161,9 +161,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => s.Circle.Radius * s.Sweep.Extent.Radians + 2.0 * s.Circle.Radius;
 ```
 
-### Line 347
+### Line 363
 
-**Source:** [stdlib/geometry/planar.library.plato, line 347](../../../../../stdlib/geometry/planar.library.plato#L347).
+**Source:** [stdlib/geometry/planar.library.plato, line 363](../../../../../stdlib/geometry/planar.library.plato#L363).
 
 ```plato
 
@@ -173,9 +173,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + 2.0 * s.Circle.Radius * (s.Sweep.Extent * 0.5).Sin;
 ```
 
-### Line 394
+### Line 410
 
-**Source:** [stdlib/geometry/planar.library.plato, line 394](../../../../../stdlib/geometry/planar.library.plato#L394).
+**Source:** [stdlib/geometry/planar.library.plato, line 410](../../../../../stdlib/geometry/planar.library.plato#L410).
 
 ```plato
 
@@ -184,9 +184,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * Number.Pi * c.Radius + 2.0 * c.SpineLength;
 ```
 
-### Line 459
+### Line 475
 
-**Source:** [stdlib/geometry/planar.library.plato, line 459](../../../../../stdlib/geometry/planar.library.plato#L459).
+**Source:** [stdlib/geometry/planar.library.plato, line 475](../../../../../stdlib/geometry/planar.library.plato#L475).
 
 ```plato
 
@@ -211,9 +211,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 566
+### Line 582
 
-**Source:** [stdlib/geometry/planar.library.plato, line 566](../../../../../stdlib/geometry/planar.library.plato#L566).
+**Source:** [stdlib/geometry/planar.library.plato, line 582](../../../../../stdlib/geometry/planar.library.plato#L582).
 
 ```plato
 
@@ -230,9 +230,9 @@ Copied from source, comments included. A comment records intent. The body is the
                 + SuperEllipseArcSegment(se.SemiAxes.Y, se.SemiAxes.X, se.Exponent));
 ```
 
-### Line 670
+### Line 686
 
-**Source:** [stdlib/geometry/planar.library.plato, line 670](../../../../../stdlib/geometry/planar.library.plato#L670).
+**Source:** [stdlib/geometry/planar.library.plato, line 686](../../../../../stdlib/geometry/planar.library.plato#L686).
 
 ```plato
 
@@ -243,9 +243,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + t.C.Between(t.A).Magnitude;
 ```
 
-### Line 796
+### Line 815
 
-**Source:** [stdlib/geometry/planar.library.plato, line 796](../../../../../stdlib/geometry/planar.library.plato#L796).
+**Source:** [stdlib/geometry/planar.library.plato, line 815](../../../../../stdlib/geometry/planar.library.plato#L815).
 
 ```plato
 
@@ -254,9 +254,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => q.Points.ChainLength(true);
 ```
 
-### Line 829
+### Line 848
 
-**Source:** [stdlib/geometry/planar.library.plato, line 829](../../../../../stdlib/geometry/planar.library.plato#L829).
+**Source:** [stdlib/geometry/planar.library.plato, line 848](../../../../../stdlib/geometry/planar.library.plato#L848).
 
 ```plato
 

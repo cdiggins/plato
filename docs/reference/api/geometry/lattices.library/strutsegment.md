@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The world-space segment a strut of the cell occupies in a given cell.
     StrutSegment(self: StrutLattice3D, cell: IntegerVector3, s: LatticeStrut): Line3D
-        => Line3D(
+        => (
             self.NodePosition(cell, self.Cell.StrutEndpointA(s)),
             self.NodePosition(cell, self.Cell.StrutEndpointB(s)));
 ```

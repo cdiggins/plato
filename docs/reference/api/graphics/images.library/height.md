@@ -19,13 +19,13 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 246](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L246)
+[stdlib/tests/surfaces-shapes.laws.plato, line 242](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L242)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
 Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || ((p.X * p.X + p.Y * p.Y).Sqrt <= s.Radius.Abs + 1e-4
             && p.Z.Abs <= s.Height.Abs + 1e-4);
 }

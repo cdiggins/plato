@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 752
+### Line 763
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 752](../../../../../stdlib/geometry/polyhedra.library.plato#L752).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 763](../../../../../stdlib/geometry/polyhedra.library.plato#L763).
 
 ```plato
 

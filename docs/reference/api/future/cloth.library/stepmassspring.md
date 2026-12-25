@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 772
+### Line 794
 
-**Source:** [stdlib/future/cloth.library.plato, line 772](../../../../../stdlib/future/cloth.library.plato#L772).
+**Source:** [stdlib/future/cloth.library.plato, line 794](../../../../../stdlib/future/cloth.library.plato#L794).
 
 ```plato
 
@@ -48,15 +48,15 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 783
+### Line 805
 
-**Source:** [stdlib/future/cloth.library.plato, line 783](../../../../../stdlib/future/cloth.library.plato#L783).
+**Source:** [stdlib/future/cloth.library.plato, line 805](../../../../../stdlib/future/cloth.library.plato#L805).
 
 ```plato
 
     // One whole explicit step of a mesh-bound cloth.
     StepMassSpring(self: ClothMesh3D, forces: ParticleForces3D, settings: MassSpringSettings, time: Number): ClothMesh3D
-        => ClothMesh3D(self.Cloth.StepMassSpring(forces, settings, time), self.Faces);
+        => (self.Cloth.StepMassSpring(forces, settings, time), self.Faces);
 ```
 
 See also: [Library guide](../../../library/README.md).

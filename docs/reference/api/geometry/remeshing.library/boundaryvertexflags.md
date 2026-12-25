@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 196
+### Line 199
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 196](../../../../../stdlib/geometry/remeshing.library.plato#L196).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 199](../../../../../stdlib/geometry/remeshing.library.plato#L199).
 
 ```plato
 
@@ -41,8 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     BoundaryVertexFlags(self: TriangleMesh3D, topology: TriangleMeshTopology): Array<Boolean>
         => self.Positions.Count.MapRange(v =>
             topology.UndirectedEdges.Count.MapRange(e => e).Reduce(false, (found, e) =>
-                found.Or(topology.IsBoundaryEdge(UndirectedEdgeIndex(e))
-                    .And(PairTouches(topology.UndirectedEdges[e], v)))));
+                found || (topology.IsBoundaryEdge(UndirectedEdgeIndex(e)) && PairTouches(topology.UndirectedEdges[e], v))));
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -51,7 +51,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The unit-square coordinate carried onto the region: (0, 0) lands on Min and
     // (1, 1) on Max.
     FromUnitSquare(region: Bounds2D, u: Point2D): Point2D
-        => Point2D(region.Min.X.Lerp(region.Max.X, u.X), region.Min.Y.Lerp(region.Max.Y, u.Y));
+        => (region.Min.X.Lerp(region.Max.X, u.X), region.Min.Y.Lerp(region.Max.Y, u.Y));
 ```
 
 See also: [Library guide](../../../library/README.md).

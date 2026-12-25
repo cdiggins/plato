@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 372](../../../../../stdlib/foundation/collections.library.plato#L372): spaced parameters" helper: evenly spaced fractions of the unit interval and
+- [Line 378](../../../../../stdlib/foundation/collections.library.plato#L378): spaced parameters" helper: evenly spaced fractions of the unit interval and
 
 ## Used by
 
@@ -39,9 +39,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 367
+### Line 373
 
-**Source:** [stdlib/foundation/collections.library.plato, line 367](../../../../../stdlib/foundation/collections.library.plato#L367).
+**Source:** [stdlib/foundation/collections.library.plato, line 373](../../../../../stdlib/foundation/collections.library.plato#L373).
 
 ```plato
 

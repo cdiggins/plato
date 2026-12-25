@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 294](../../../../../stdlib/foundation/numbers.library.plato#L294): result's Derivative is the exact partial derivative with respect to the seed.
+- [Line 315](../../../../../stdlib/foundation/numbers.library.plato#L315): result's Derivative is the exact partial derivative with respect to the seed.
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 282
+### Line 303
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 282](../../../../../stdlib/foundation/numbers.library.plato#L282).
+**Source:** [stdlib/foundation/numbers.library.plato, line 303](../../../../../stdlib/foundation/numbers.library.plato#L303).
 
 ```plato
 
@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
     //
     // The INumerical obligations of `DualNumber` plus the elementary functions,
     // each carrying its own differentiation rule. Every body is the textbook rule
-    // applied to the pair: the IValue component is the ordinary computation, the
+    // applied to the pair: the value component is the ordinary computation, the
     // Derivative component is that rule times the incoming derivative (the chain
     // rule). https://en.wikipedia.org/wiki/Automatic_differentiation
     //
@@ -56,7 +56,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // result's Derivative is the exact partial derivative with respect to the seed.
     //
     // Preconditions match the underlying real functions (no division by a zero
-    // IValue, no Sqrt or NaturalLog of a non-positive IValue); a derivative rule
+    // value, no Sqrt or NaturalLog of a non-positive value); a derivative rule
     // that divides by the IValue inherits that restriction and is noted where the
     // rule is more restrictive than the function itself.
 

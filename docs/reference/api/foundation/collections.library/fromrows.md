@@ -9,9 +9,7 @@
 > sum of the row lengths (hence Count + 1 entries, last equal to the total),
 > Values is the rows flattened in order.
 > C# oracle: `Ara3D.Geometry.Primitives.PolygonMesh3D`.
-> The fold runs over integer row LENGTHS rather than over the rows: a lambda
-> parameter that is itself a collection binds Count ambiguously (Array vs the
-> unique List builder), which the checker rejects.
+> The offsets are built as a running sum, one pass over the rows.
 
 ## Signature
 
@@ -21,7 +19,23 @@ FromRows(rows: Array<Array<$T>>): JaggedArray<$T>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FromRowsOffsetsAreTheRunningRowLengths
+
+[stdlib/tests/numbers.laws.plato, line 193](../../../../../stdlib/tests/numbers.laws.plato#L193)
+
+```plato
+// Offsets are the running sum of the row lengths, ending at the value count.
+Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+{
+    var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+    return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+        && j.Offsets[ns.Count] == j.Values.Count
+        && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+            .All(ok => ok);
+}
+```
 
 ## Used by
 
@@ -52,13 +66,19 @@ Copied from source, comments included. A comment records intent. The body is the
     // sum of the row lengths (hence Count + 1 entries, last equal to the total),
     // Values is the rows flattened in order.
     // C# oracle: `Ara3D.Geometry.Primitives.PolygonMesh3D`.
-    // The fold runs over integer row LENGTHS rather than over the rows: a lambda
-    // parameter that is itself a collection binds Count ambiguously (Array vs the
-    // unique List builder), which the checker rejects.
+    // The offsets are built as a running sum, one pass over the rows.
     FromRows(rows: Array<Array<$T>>): JaggedArray<$T>
     {
-        var offsets = (rows.Count + 1).MapRange(i => i.MapRange(j => rows[j].Count).Reduce(0, (acc, n) => acc + n));
-        return (offsets, rows.FlatMap(r => r));
+        var offsets = List<Integer>().Add(0);
+        var total = 0;
+        var i = 0;
+        while (i < rows.Count)
+        {
+            total = total + rows[i].Count;
+            offsets = offsets.Add(total);
+            i = i + 1;
+        }
+        return (offsets.Freeze(), rows.FlatMap(r => r));
     }
 ```
 

@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 420
+### Line 419
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 420](../../../../../stdlib/geometry/geometry.library.plato#L420).
+**Source:** [stdlib/geometry/geometry.library.plato, line 419](../../../../../stdlib/geometry/geometry.library.plato#L419).
 
 ```plato
 
@@ -42,9 +42,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Point2D(b.Max.X + amount, b.Max.Y + amount));
 ```
 
-### Line 426
+### Line 425
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 426](../../../../../stdlib/geometry/geometry.library.plato#L426).
+**Source:** [stdlib/geometry/geometry.library.plato, line 425](../../../../../stdlib/geometry/geometry.library.plato#L425).
 
 ```plato
 

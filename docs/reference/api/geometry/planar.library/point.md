@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 734
+### Line 759
 
-**Source:** [stdlib/geometry/planar.library.plato, line 734](../../../../../stdlib/geometry/planar.library.plato#L734).
+**Source:** [stdlib/geometry/planar.library.plato, line 759](../../../../../stdlib/geometry/planar.library.plato#L759).
 
 ```plato
 

@@ -19,7 +19,24 @@ ClosestPoint(t: Triangle2D, point: Point2D): Point2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
 
 ## Used by
 
@@ -63,9 +80,9 @@ Copied from source, comments included. A comment records intent. The body is the
         : c.Center + c.Center.Between(point).Normalize * c.Radius;
 ```
 
-### Line 412
+### Line 428
 
-**Source:** [stdlib/geometry/planar.library.plato, line 412](../../../../../stdlib/geometry/planar.library.plato#L412).
+**Source:** [stdlib/geometry/planar.library.plato, line 428](../../../../../stdlib/geometry/planar.library.plato#L428).
 
 ```plato
 
@@ -81,9 +98,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 695
+### Line 720
 
-**Source:** [stdlib/geometry/planar.library.plato, line 695](../../../../../stdlib/geometry/planar.library.plato#L695).
+**Source:** [stdlib/geometry/planar.library.plato, line 720](../../../../../stdlib/geometry/planar.library.plato#L720).
 
 ```plato
 

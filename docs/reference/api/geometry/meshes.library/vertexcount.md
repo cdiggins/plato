@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 466
+### Line 470
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 466](../../../../../stdlib/geometry/meshes.library.plato#L466).
+**Source:** [stdlib/geometry/meshes.library.plato, line 470](../../../../../stdlib/geometry/meshes.library.plato#L470).
 
 ```plato
 
@@ -53,9 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Positions.Count;
 ```
 
-### Line 530
+### Line 534
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 530](../../../../../stdlib/geometry/meshes.library.plato#L530).
+**Source:** [stdlib/geometry/meshes.library.plato, line 534](../../../../../stdlib/geometry/meshes.library.plato#L534).
 
 ```plato
 
@@ -67,9 +67,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Positions.Count;
 ```
 
-### Line 570
+### Line 574
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 570](../../../../../stdlib/geometry/meshes.library.plato#L570).
+**Source:** [stdlib/geometry/meshes.library.plato, line 574](../../../../../stdlib/geometry/meshes.library.plato#L574).
 
 ```plato
 

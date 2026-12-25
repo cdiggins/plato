@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MirrorXZIsBothFolds
 
-[stdlib/tests/implicit-sdf.laws.plato, line 113](../../../../../stdlib/tests/implicit-sdf.laws.plato#L113)
+[stdlib/tests/implicit-sdf.laws.plato, line 118](../../../../../stdlib/tests/implicit-sdf.laws.plato#L118)
 
 ```plato
 // Folding both axes at once is folding each in turn.
@@ -38,15 +38,15 @@ Law_MirrorXZIsBothFolds(p: Point3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 810
+### Line 837
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 810](../../../../../stdlib/geometry/implicit-sdf.library.plato#L810).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 837](../../../../../stdlib/geometry/implicit-sdf.library.plato#L837).
 
 ```plato
 
     // The position folded onto the +Z half-space: mirrored about the XY plane.
     MirroredZ(p: Point3D): Point3D
-        => Point3D(p.X, p.Y, p.Z.Abs);
+        => (p.X, p.Y, p.Z.Abs);
 ```
 
 See also: [Library guide](../../../library/README.md).

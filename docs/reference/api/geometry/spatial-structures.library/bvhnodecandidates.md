@@ -37,11 +37,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // The primitives under one node, once it is known to exist.
     BvhNodeCandidates(self: Bvh2D, bounds: Bounds2D, n: BvhNode2D): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.PrimitiveIndices.Take(0)
-            : (n.LeftChild.Value < 0 && n.RightChild.Value < 0
+            ? []
+            : n.LeftChild.Value < 0 && n.RightChild.Value < 0
                 ? self.PrimitiveIndices.Slice(n.Primitives.Start, n.Primitives.End)
                 : self.BvhCandidates(bounds, n.LeftChild)
-                      .Concatenate(self.BvhCandidates(bounds, n.RightChild)));
+                      .Concatenate(self.BvhCandidates(bounds, n.RightChild));
 ```
 
 ### Line 614
@@ -53,11 +53,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // The primitives under one node, once it is known to exist.
     BvhNodeCandidates(self: Bvh3D, bounds: Bounds3D, n: BvhNode3D): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.PrimitiveIndices.Take(0)
-            : (n.LeftChild.Value < 0 && n.RightChild.Value < 0
+            ? []
+            : n.LeftChild.Value < 0 && n.RightChild.Value < 0
                 ? self.PrimitiveIndices.Slice(n.Primitives.Start, n.Primitives.End)
                 : self.BvhCandidates(bounds, n.LeftChild)
-                      .Concatenate(self.BvhCandidates(bounds, n.RightChild)));
+                      .Concatenate(self.BvhCandidates(bounds, n.RightChild));
 ```
 
 See also: [Library guide](../../../library/README.md).

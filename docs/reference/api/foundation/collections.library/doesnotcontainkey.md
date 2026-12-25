@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the map has no entry for the given key.
     DoesNotContainKey(self: IMap<$TKey, $TValue>, key: $TKey): Boolean
-        => self.ContainsKey(key).Not;
+        => !self.ContainsKey(key);
 ```
 
 See also: [Library guide](../../../library/README.md).

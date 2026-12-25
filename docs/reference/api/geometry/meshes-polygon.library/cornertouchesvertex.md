@@ -35,8 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when either end of the directed edge a corner runs is this vertex.
     CornerTouchesVertex(self: PolygonMesh3D, corner: CornerIndex, vertex: VertexIndex): Boolean
-        => self.CornerVertex(corner).Equals(vertex)
-            .Or(self.CornerDestination(corner).Equals(vertex));
+        => self.CornerVertex(corner) == vertex || self.CornerDestination(corner) == vertex;
 ```
 
 See also: [Library guide](../../../library/README.md).

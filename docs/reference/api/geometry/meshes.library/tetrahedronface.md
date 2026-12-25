@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 900](../../../../../stdlib/geometry/meshes.library.plato#L900): faces belonging to exactly ONE cell. An interior face is shared by two
+- [Line 904](../../../../../stdlib/geometry/meshes.library.plato#L904): faces belonging to exactly ONE cell. An interior face is shared by two
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 895
+### Line 899
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 895](../../../../../stdlib/geometry/meshes.library.plato#L895).
+**Source:** [stdlib/geometry/meshes.library.plato, line 899](../../../../../stdlib/geometry/meshes.library.plato#L899).
 
 ```plato
 
@@ -48,18 +48,16 @@ Copied from source, comments included. A comment records intent. The body is the
     // tetrahedra and appears twice; a boundary face appears once.
     //
     // The multiplicity test is a scan of every candidate face against every
-    // other, so extraction is quadratic in the cell count. A hash-grouped pass
-    // would be linear, but grouping needs a keyed container this vocabulary does
-    // not have (see LINT013 on IMap). Correct and slow beats fast and absent;
-    // the worklist entry is plato-321.
+    // other, so extraction is quadratic in the cell count. Sorting the faces by
+    // their corners would group them; correct and slow beats fast and absent.
 
     // The k-th face of a tetrahedron (k in 0..3), wound so its normal points OUT
     // of a positively oriented cell.
     TetrahedronFace(cell: TetrahedronCell, k: Integer): TriangleFace
         => k == 0 ? (cell.A, cell.C, cell.B)
-         : (k == 1 ? (cell.A, cell.B, cell.D)
-         : (k == 2 ? (cell.B, cell.C, cell.D)
-                   : (cell.C, cell.A, cell.D)));
+         : k == 1 ? (cell.A, cell.B, cell.D)
+         : k == 2 ? (cell.B, cell.C, cell.D)
+         : (cell.C, cell.A, cell.D);
 ```
 
 See also: [Library guide](../../../library/README.md).

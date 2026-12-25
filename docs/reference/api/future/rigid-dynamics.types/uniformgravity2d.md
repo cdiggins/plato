@@ -17,7 +17,25 @@ type UniformGravity2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovablePlanarBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 30](../../../../../stdlib/future/rigid-dynamics.laws.plato#L30)
+
+```plato
+// The same for planar bodies: a static one does not even drift.
+Law_ImmovablePlanarBodiesAreNotDamped(v: Vector2D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce2D(Vector2D.Zero, Torque(0.0));
+    var gravity = UniformGravity2D((0.0, -10.0));
+    var kinematic = Step(DynamicsLawBody2D(BodyMotion.Kinematic, v), none, gravity, Duration(1.0));
+    var static = Step(DynamicsLawBody2D(BodyMotion.Static, v), none, gravity, Duration(1.0));
+    return kinematic.LinearVelocity == v && static.Pose.Position == Point2D(0.0, 0.0);
+}
+```
 
 ## Concepts
 
@@ -33,9 +51,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md), [IForceModel2D](
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 203
+### Line 204
 
-**Source:** [stdlib/future/rigid-dynamics.types.plato, line 203](../../../../../stdlib/future/rigid-dynamics.types.plato#L203).
+**Source:** [stdlib/future/rigid-dynamics.types.plato, line 204](../../../../../stdlib/future/rigid-dynamics.types.plato#L204).
 
 ```plato
 

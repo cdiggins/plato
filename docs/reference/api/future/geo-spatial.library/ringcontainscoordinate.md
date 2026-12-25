@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var latitude = coordinate.Latitude.Radians;
         return count.Range.Reduce(false, (inside, i) =>
             EdgeCrossesRay(ring[i], ring[(i + 1) % count], longitude, latitude)
-                ? inside.Not
+                ? !inside
                 : inside);
     }
 ```

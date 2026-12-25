@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SingleOnionDepthIsThickness
 
-[stdlib/tests/implicit-sdf.laws.plato, line 306](../../../../../stdlib/tests/implicit-sdf.laws.plato#L306)
+[stdlib/tests/implicit-sdf.laws.plato, line 315](../../../../../stdlib/tests/implicit-sdf.laws.plato#L315)
 
 ```plato
 // An onion of one layer reaches exactly one thickness inward.
@@ -38,9 +38,9 @@ Law_SingleOnionDepthIsThickness(thickness: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 497
+### Line 510
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 497](../../../../../stdlib/geometry/implicit-sdf.library.plato#L497).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 510](../../../../../stdlib/geometry/implicit-sdf.library.plato#L510).
 
 ```plato
 

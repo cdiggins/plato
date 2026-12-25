@@ -6,8 +6,8 @@
 ## Summary
 
 > The sum of the positions of the boundary neighbours of a boundary vertex, as
-> a vector. There are exactly two on a well-formed border, so the Loop and
-> Catmull-Clark crease rules read it directly.
+> a vector. There are exactly two on a well-formed border, so the Loop border
+> rule reads it directly.
 
 ## Signature
 
@@ -29,18 +29,18 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 783
+### Line 821
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 783](../../../../../stdlib/geometry/remeshing.library.plato#L783).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 821](../../../../../stdlib/geometry/remeshing.library.plato#L821).
 
 ```plato
 
     // The sum of the positions of the boundary neighbours of a boundary vertex, as
-    // a vector. There are exactly two on a well-formed border, so the Loop and
-    // Catmull-Clark crease rules read it directly.
+    // a vector. There are exactly two on a well-formed border, so the Loop border
+    // rule reads it directly.
     BoundaryNeighborSum(self: TriangleMesh3D, topology: TriangleMeshTopology, boundary: Array<Boolean>, v: Integer): Vector3D
         => topology.EdgeCount.MapRange(e => e).Reduce(Vector3D(0.0, 0.0, 0.0), (acc, e) =>
-            topology.IsBoundaryEdge(UndirectedEdgeIndex(e)).And(PairTouches(topology.UndirectedEdges[e], v))
+            topology.IsBoundaryEdge(UndirectedEdgeIndex(e)) && PairTouches(topology.UndirectedEdges[e], v)
                 ? acc + self.Positions[PairOtherEnd(topology.UndirectedEdges[e], v).Value].PositionVector
                 : acc);
 ```

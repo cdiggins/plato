@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 604
+### Line 626
 
-**Source:** [stdlib/future/cloth.library.plato, line 604](../../../../../stdlib/future/cloth.library.plato#L604).
+**Source:** [stdlib/future/cloth.library.plato, line 626](../../../../../stdlib/future/cloth.library.plato#L626).
 
 ```plato
 
@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MeshSpring(self: PolygonMesh3D, edge: UndirectedEdgeIndex, compliance: Number): ClothDistanceConstraint
     {
         var ends = self.VerticesOfUndirectedEdge(edge);
-        return ClothDistanceConstraint(ends.A, ends.B,
+        return (ends.A, ends.B,
             Length(self.Positions[ends.A.Value].Distance(self.Positions[ends.B.Value])),
             compliance);
     }

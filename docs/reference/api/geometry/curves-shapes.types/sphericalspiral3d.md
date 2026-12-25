@@ -5,10 +5,10 @@
 
 ## Summary
 
-> A loxodrome: a spiral on a sphere of radius Radius crossing every meridian
-> at a constant angle, running pole to pole along the frame's Z axis and
-> completing TurnCount revolutions
-> (https://en.wikipedia.org/wiki/Rhumb\_line).
+> A spherical spiral on a sphere of radius Radius: the inclination grows
+> linearly from one pole of the frame's Z axis to the other while the azimuth
+> completes TurnCount revolutions. It is not a loxodrome, which would cross
+> every meridian at one angle (https://en.wikipedia.org/wiki/Spiral#Spherical\_spirals).
 
 ## Signature
 
@@ -35,16 +35,16 @@ Implements: [ICurve3D](../curves.concepts/icurve3d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 469
+### Line 470
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 469](../../../../../stdlib/geometry/curves-shapes.types.plato#L469).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 470](../../../../../stdlib/geometry/curves-shapes.types.plato#L470).
 
 ```plato
 
-// A loxodrome: a spiral on a sphere of radius Radius crossing every meridian
-// at a constant angle, running pole to pole along the frame's Z axis and
-// completing TurnCount revolutions
-// (https://en.wikipedia.org/wiki/Rhumb_line).
+// A spherical spiral on a sphere of radius Radius: the inclination grows
+// linearly from one pole of the frame's Z axis to the other while the azimuth
+// completes TurnCount revolutions. It is not a loxodrome, which would cross
+// every meridian at one angle (https://en.wikipedia.org/wiki/Spiral#Spherical_spirals).
 type SphericalSpiral3D
     implements ICurve3D
 {

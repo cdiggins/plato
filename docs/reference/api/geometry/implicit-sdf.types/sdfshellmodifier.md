@@ -21,14 +21,14 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ShellIsSymmetricAboutSurface
 
-[stdlib/tests/implicit-sdf.laws.plato, line 301](../../../../../stdlib/tests/implicit-sdf.laws.plato#L301)
+[stdlib/tests/implicit-sdf.laws.plato, line 310](../../../../../stdlib/tests/implicit-sdf.laws.plato#L310)
 
 ```plato
 // A shell is symmetric about the source surface: points equidistant inside and
 // outside land at the same shell distance.
 Law_ShellIsSymmetricAboutSurface(thickness: Number, distance: Number): Boolean
     => SdfShellModifier(thickness).ApplyToDistance(distance)
-        .LawEq(SdfShellModifier(thickness).ApplyToDistance(distance.Negative));
+        .LawEq(SdfShellModifier(thickness).ApplyToDistance(-distance));
 ```
 
 ## Concepts

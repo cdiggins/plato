@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     //
     // Pure markers carry no members of their own; the only derivable operation is a
     // constant reflector that lets generic code query the promised structural fact.
-    // See https://en.wikipedia.org/wiki/IManifold and
+    // See https://en.wikipedia.org/wiki/Manifold and
     // https://en.wikipedia.org/wiki/Convex_set for the geometric meanings of those
     // markers.
     // True when the curve or surface is closed (start meets end).

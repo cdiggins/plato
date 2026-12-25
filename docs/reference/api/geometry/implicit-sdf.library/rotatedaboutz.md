@@ -16,7 +16,22 @@ RotatedAboutZ(point: Point3D, angle: Angle): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TwistTurnsTheShapeByItsAngle
+
+[stdlib/tests/implicit-sdf.laws.plato, line 415](../../../../../stdlib/tests/implicit-sdf.laws.plato#L415)
+
+```plato
+// A twist turns the slice at height z by AnglePerUnit times z, the same way
+// round as the angle: the source point is sampled at its turned image.
+Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.1).Turns);
+    var image = p.RotatedAboutZ((turnsPerUnit * 0.1 * p.Z).Turns);
+    return twist.ApplyToDomain(image).Distance(p) <= 0.001;
+}
+```
 
 ## Used by
 
@@ -28,9 +43,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 579
+### Line 594
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 579](../../../../../stdlib/geometry/implicit-sdf.library.plato#L579).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 594](../../../../../stdlib/geometry/implicit-sdf.library.plato#L594).
 
 ```plato
 

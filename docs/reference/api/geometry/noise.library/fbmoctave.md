@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 602
+### Line 613
 
-**Source:** [stdlib/geometry/noise.library.plato, line 602](../../../../../stdlib/geometry/noise.library.plato#L602).
+**Source:** [stdlib/geometry/noise.library.plato, line 613](../../../../../stdlib/geometry/noise.library.plato#L613).
 
 ```plato
 
@@ -46,9 +46,9 @@ Copied from source, comments included. A comment records intent. The body is the
            * OctaveWeight(gain, k);
 ```
 
-### Line 613
+### Line 624
 
-**Source:** [stdlib/geometry/noise.library.plato, line 613](../../../../../stdlib/geometry/noise.library.plato#L613).
+**Source:** [stdlib/geometry/noise.library.plato, line 624](../../../../../stdlib/geometry/noise.library.plato#L624).
 
 ```plato
 

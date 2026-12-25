@@ -6,8 +6,10 @@
 ## Summary
 
 > The spherical billboard at `objectPosition`: the object's +Z is turned to
-> face the camera outright. When the camera sits on the object (within 1e-4
-> squared units) the camera's own forward direction is used instead.
+> point from the camera to the object, as System.Numerics does. When the camera
+> sits on the object (within 1e-4 squared units) the reverse of the camera's
+> forward direction is used, which points the other way for a camera that
+> looks at the object.
 
 ## Signature
 
@@ -29,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 623
+### Line 639
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 623](../../../../../stdlib/foundation/matrices-ops.library.plato#L623).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 639](../../../../../stdlib/foundation/matrices-ops.library.plato#L639).
 
 ```plato
 
@@ -41,8 +43,10 @@ Copied from source, comments included. A comment records intent. The body is the
     // Placements that keep a flat object turned toward the camera.
 
     // The spherical billboard at `objectPosition`: the object's +Z is turned to
-    // face the camera outright. When the camera sits on the object (within 1e-4
-    // squared units) the camera's own forward direction is used instead.
+    // point from the camera to the object, as System.Numerics does. When the camera
+    // sits on the object (within 1e-4 squared units) the reverse of the camera's
+    // forward direction is used, which points the other way for a camera that
+    // looks at the object.
     CreateBillboard(_: Matrix4x4, objectPosition: Point3D, cameraPosition: Point3D, cameraUpVector: Vector3D, cameraForwardVector: Vector3D): Matrix4x4 {
         var eps = 0.0001;
         var toObject = cameraPosition.Between(objectPosition);

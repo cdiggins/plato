@@ -30,7 +30,34 @@ Bounds(t: Torus): Bounds3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
 
 ## Used by
 
@@ -170,9 +197,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => DiskBounds(d.Center, d.Normal.Vector, d.Radius);
 ```
 
-### Line 756
+### Line 760
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 756](../../../../../stdlib/geometry/spatial-primitives.library.plato#L756).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 760](../../../../../stdlib/geometry/spatial-primitives.library.plato#L760).
 
 ```plato
 
@@ -181,9 +208,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => UnionOfBounds(w.Base.Bounds, w.Base.Bounds.TranslateBounds(w.Offset));
 ```
 
-### Line 808
+### Line 812
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 808](../../../../../stdlib/geometry/spatial-primitives.library.plato#L808).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 812](../../../../../stdlib/geometry/spatial-primitives.library.plato#L812).
 
 ```plato
 
@@ -193,9 +220,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => CenteredBounds(s.Center, s.Radius, s.Radius, s.Radius);
 ```
 
-### Line 840
+### Line 844
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 840](../../../../../stdlib/geometry/spatial-primitives.library.plato#L840).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 844](../../../../../stdlib/geometry/spatial-primitives.library.plato#L844).
 
 ```plato
 
@@ -205,9 +232,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => CenteredBounds(s.Center, s.OuterRadius, s.OuterRadius, s.OuterRadius);
 ```
 
-### Line 890
+### Line 894
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 890](../../../../../stdlib/geometry/spatial-primitives.library.plato#L890).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 894](../../../../../stdlib/geometry/spatial-primitives.library.plato#L894).
 
 ```plato
 
@@ -219,9 +246,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => c.Sphere.Bounds;
 ```
 
-### Line 935
+### Line 939
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 935](../../../../../stdlib/geometry/spatial-primitives.library.plato#L935).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 939](../../../../../stdlib/geometry/spatial-primitives.library.plato#L939).
 
 ```plato
 
@@ -239,9 +266,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1006
+### Line 1010
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1006](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1006).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1010](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1010).
 
 ```plato
 

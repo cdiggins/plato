@@ -18,7 +18,33 @@ type Lemniscate2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_LemniscateSatisfiesItsEquation
+
+[stdlib/tests/curves.laws.plato, line 133](../../../../../stdlib/tests/curves.laws.plato#L133)
+
+```plato
+// (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
+Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
+{
+    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
+    return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
+        <= 0.001 * scale.Square.Square;
+}
+```
+
+### Law_LemniscateReachesBothTips
+
+[stdlib/tests/curves.laws.plato, line 144](../../../../../stdlib/tests/curves.laws.plato#L144)
+
+```plato
+Law_LemniscateReachesBothTips(scale: Number): Boolean
+    => !Premise_Law_LemniscateReachesBothTips(scale)
+    || ((Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
+    && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs);
+```
 
 ## Concepts
 
@@ -34,9 +60,9 @@ Implements: [IClosedCurve2D](../curves.concepts/iclosedcurve2d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 152
+### Line 153
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 152](../../../../../stdlib/geometry/curves-shapes.types.plato#L152).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 153](../../../../../stdlib/geometry/curves-shapes.types.plato#L153).
 
 ```plato
 

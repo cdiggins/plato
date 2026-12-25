@@ -6,8 +6,9 @@
 ## Summary
 
 > The solver's view of an authored body, with its shape's principal moments
-> supplied by the caller (from `PrincipalMoments`) and its principal
-> orientation folded into the pose. A static or kinematic body loses both
+> supplied by the caller (from `PrincipalMoments`). The pose's orientation is
+> taken as the principal frame and the body's `InertiaTensor` is not read, so a
+> body with a non-diagonal tensor must be authored in its principal frame. A static or kinematic body loses both
 > inverses, which is the whole of how the solver knows not to move it.
 
 ## Signature
@@ -18,7 +19,26 @@ SolverBody(body: RigidBody3D, principalMoments: Vector3D): SolverBody3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovableBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 18](../../../../../stdlib/future/rigid-dynamics.laws.plato#L18)
+
+```plato
+// Damping and gravity reach neither a kinematic body, which keeps its velocity,
+// nor a static one, which has none.
+Law_ImmovableBodiesAreNotDamped(v: Vector3D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
+    var kinematic = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Kinematic, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    var static = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Static, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    return kinematic.Velocity.Linear == v && kinematic.Velocity.Angular == v
+        && static.Velocity.Linear == Vector3D.Zero && static.Velocity.Angular == Vector3D.Zero;
+}
+```
 
 ## Used by
 
@@ -30,24 +50,27 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 444
+### Line 452
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 444](../../../../../stdlib/future/rigid-dynamics.library.plato#L444).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 452](../../../../../stdlib/future/rigid-dynamics.library.plato#L452).
 
 ```plato
 
     // The solver's view of an authored body, with its shape's principal moments
-    // supplied by the caller (from `PrincipalMoments`) and its principal
-    // orientation folded into the pose. A static or kinematic body loses both
+    // supplied by the caller (from `PrincipalMoments`). The pose's orientation is
+    // taken as the principal frame and the body's `InertiaTensor` is not read, so a
+    // body with a non-diagonal tensor must be authored in its principal frame. A static or kinematic body loses both
     // inverses, which is the whole of how the solver knows not to move it.
     SolverBody(body: RigidBody3D, principalMoments: Vector3D): SolverBody3D
     {
         var mobility = MobilityScale(body.Motion);
         var mass = body.MassProperties.Mass.Amount;
-        return SolverBody3D(
+        return (
             body.Pose.Position + body.MassProperties.CenterOfMass.Offset.Transform(body.Pose.Orientation),
             body.Pose.Orientation,
-            SpatialVelocity3D(body.LinearVelocity, body.AngularVelocity),
+            IsStatic(body.Motion)
+                ? SpatialVelocity3D(Vector3D.Zero, Vector3D.Zero)
+                : SpatialVelocity3D(body.LinearVelocity, body.AngularVelocity),
             mass > 0.0 ? mobility / mass : 0.0,
             InverseMoments(principalMoments) * mobility,
             body.LinearDamping,

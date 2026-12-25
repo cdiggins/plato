@@ -16,7 +16,51 @@ CanInvert(a: AffineTransform3D): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlattenedMatrixHasNoInverse
+
+[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+
+```plato
+// A plane has no inverse: the third row is a combination of the other two, so
+// the determinant is rounding noise and not exactly zero.
+Law_FlattenedMatrixHasNoInverse(a: Vector3D, b: Vector3D, s: Number, t: Number): Boolean
+{
+    var c = a * (s * 0.1 + 0.3) + b * (t * 0.1 + 0.7);
+    var m = Matrix4x4((a.X, a.Y, a.Z, 0.0), (b.X, b.Y, b.Z, 0.0), (c.X, c.Y, c.Z, 0.0),
+        (1.0, 2.0, 3.0, 1.0));
+    return !m.CanInvert
+        && !Matrix3x2((a.X, a.Y), (a.X * 0.3, a.Y * 0.3), (1.0, 2.0)).Invert.X1;
+}
+```
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
+
+### Law_AffineInverseUndoes
+
+[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+
+```plato
+Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = AffineTransform3D(Trs(t, axis, turns, scale));
+    return a.CanInvert && p.Transform(a).Transform(a.Inverse).Near(p);
+}
+```
 
 ## Used by
 

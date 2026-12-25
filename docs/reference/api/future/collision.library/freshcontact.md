@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 126
+### Line 127
 
-**Source:** [stdlib/future/collision.library.plato, line 126](../../../../../stdlib/future/collision.library.plato#L126).
+**Source:** [stdlib/future/collision.library.plato, line 127](../../../../../stdlib/future/collision.library.plato#L127).
 
 ```plato
 
     // A fresh contact point: the solver's accumulated impulses start at zero, and
     // `WarmStartFrom` is what puts a previous frame's values back.
     FreshContact(position: Point3D, normal: Direction3D, penetration: Number): ContactPoint3D
-        => ContactPoint3D(position, normal, Length.FromAmount(penetration),
+        => (position, normal, Length.FromAmount(penetration),
             Impulse.FromAmount(0.0), Vector3D.Zero);
 ```
 

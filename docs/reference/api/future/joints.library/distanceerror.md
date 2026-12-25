@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 65
+### Line 66
 
-**Source:** [stdlib/future/joints.library.plato, line 65](../../../../../stdlib/future/joints.library.plato#L65).
+**Source:** [stdlib/future/joints.library.plato, line 66](../../../../../stdlib/future/joints.library.plato#L66).
 
 ```plato
 
@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
     DistanceError(joint: DistanceJoint, separation: Number): Number
         => separation > joint.MaxLength.Amount
             ? separation - joint.MaxLength.Amount
-            : (separation < joint.MinLength.Amount ? separation - joint.MinLength.Amount : 0.0);
+            : separation < joint.MinLength.Amount ? separation - joint.MinLength.Amount : 0.0;
 ```
 
 See also: [Library guide](../../../library/README.md).

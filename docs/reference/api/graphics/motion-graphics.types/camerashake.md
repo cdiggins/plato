@@ -5,7 +5,7 @@
 
 ## Summary
 
-> IProcedural camera shake: seeded noise applied to the camera pose. Amplitude
+> Procedural camera shake: seeded noise applied to the camera pose. Amplitude
 > is the peak displacement in scene units; Damping is the exponential decay
 > rate per second (0 shakes indefinitely).
 
@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-// IProcedural camera shake: seeded noise applied to the camera pose. Amplitude
+// Procedural camera shake: seeded noise applied to the camera pose. Amplitude
 // is the peak displacement in scene units; Damping is the exponential decay
 // rate per second (0 shakes indefinitely).
 type CameraShake

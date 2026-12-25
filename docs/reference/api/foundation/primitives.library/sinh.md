@@ -5,7 +5,9 @@
 
 ## Summary
 
-> The hyperbolic sine. (https://en.wikipedia.org/wiki/Hyperbolic\_functions)
+> The hyperbolic sine. Near zero the two exponentials cancel, so the Taylor
+> series is summed there instead; its first omitted term is below 1e-17.
+> (https://en.wikipedia.org/wiki/Hyperbolic\_functions)
 
 ## Signature
 
@@ -15,7 +17,52 @@ Sinh(self: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TanhIsSinhOverCosh
+
+[stdlib/tests/numbers.laws.plato, line 24](../../../../../stdlib/tests/numbers.laws.plato#L24)
+
+```plato
+Law_TanhIsSinhOverCosh(x: Number): Boolean
+    => x.Tanh.NumbersClose(x.Sinh / x.Cosh, 16.0);
+```
+
+### Law_SinhAndTanhOfSmallAreTheirSeries
+
+[stdlib/tests/numbers.laws.plato, line 28](../../../../../stdlib/tests/numbers.laws.plato#L28)
+
+```plato
+// Near zero sinh t is t + t^3/6 and tanh t is t - t^3/3 to every digit.
+Law_SinhAndTanhOfSmallAreTheirSeries(x: Number): Boolean
+{
+    var t = x * 0.00001;
+    return x.Abs > 10.0 || t.Sinh.NumbersClose(t + t * t * t / 6.0, 8.0)
+        && t.Tanh.NumbersClose(t - t * t * t / 3.0, 8.0);
+}
+```
+
+### Law_CoshSquaredLessSinhSquaredIsOne
+
+[stdlib/tests/numbers.laws.plato, line 38](../../../../../stdlib/tests/numbers.laws.plato#L38)
+
+```plato
+Law_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+    => x.Abs > 10.0 || (x.Cosh.Square - x.Sinh.Square - 1.0).Abs <= x.Cosh.Square * Number.UnitRoundoff * 16.0;
+```
+
+### Law_SinhInvertsAsinh
+
+[stdlib/tests/numbers.laws.plato, line 45](../../../../../stdlib/tests/numbers.laws.plato#L45)
+
+```plato
+// Sinh inverts Asinh, including for large negative arguments.
+Law_SinhInvertsAsinh(x: Number): Boolean
+{
+    var y = x * 10000000.0;
+    return x.Abs > 10.0 || (y.AsinhRadians.Sinh - y).Abs <= (1.0 + y.Abs) * Number.UnitRoundoff * 256.0;
+}
+```
 
 ## Used by
 
@@ -30,15 +77,23 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 501
+### Line 510
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 501](../../../../../stdlib/foundation/primitives.library.plato#L501).
+**Source:** [stdlib/foundation/primitives.library.plato, line 510](../../../../../stdlib/foundation/primitives.library.plato#L510).
 
 ```plato
 
-    // The hyperbolic sine. (https://en.wikipedia.org/wiki/Hyperbolic_functions)
+    // The hyperbolic sine. Near zero the two exponentials cancel, so the Taylor
+    // series is summed there instead; its first omitted term is below 1e-17.
+    // (https://en.wikipedia.org/wiki/Hyperbolic_functions)
     Sinh(self: Number): Number
-        => (self.Exp - (-self).Exp) / 2.0;
+    {
+        var s = self * self;
+        return self.Abs < 1.0
+            ? self * (1.0 + s / 6.0 * (1.0 + s / 20.0 * (1.0 + s / 42.0 * (1.0 + s / 72.0
+                * (1.0 + s / 110.0 * (1.0 + s / 156.0 * (1.0 + s / 210.0 * (1.0 + s / 272.0))))))))
+            : (self.Exp - (-self).Exp) / 2.0;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

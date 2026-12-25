@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1412
+### Line 1453
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1412](../../../../../stdlib/geometry/remeshing.library.plato#L1412).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1453](../../../../../stdlib/geometry/remeshing.library.plato#L1453).
 
 ```plato
 
@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Quadratic in the edge count.
     CostRank(costs: Array<Number>, i: Integer): Integer
         => costs.Count.MapRange(j =>
-            (costs[j] < costs[i]).Or((costs[j] == costs[i]).And(j < i)) ? 1 : 0)
+            costs[j] < costs[i] || (costs[j] == costs[i] && j < i) ? 1 : 0)
             .Reduce(0, (acc, hit) => acc + hit);
 ```
 

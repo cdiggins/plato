@@ -52,6 +52,7 @@ See also: [Library guide](../../library/README.md).
 - [BvhNodeCandidates](spatial-structures.library/bvhnodecandidates.md)
 - [MissDistance](spatial-structures.library/missdistance.md)
 - [RayReach](spatial-structures.library/rayreach.md)
+- [SlabInterval](spatial-structures.library/slabinterval.md)
 - [RayBoxEntry](spatial-structures.library/rayboxentry.md)
 - [NearestLeafEntry](spatial-structures.library/nearestleafentry.md)
 - [NearestLeafEntryOf](spatial-structures.library/nearestleafentryof.md)
@@ -67,3 +68,4 @@ See also: [Library guide](../../library/README.md).
 - [OctantBounds](spatial-structures.library/octantbounds.md)
 - [BuildOctree](spatial-structures.library/buildoctree.md)
 - [BuildLooseOctree](spatial-structures.library/buildlooseoctree.md)
+- [Loosened](spatial-structures.library/loosened.md)

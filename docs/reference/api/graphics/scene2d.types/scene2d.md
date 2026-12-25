@@ -8,7 +8,7 @@
 > A complete 2D scene: the parent-indexed node array plus the content pools
 > nodes address by index. ImageReferences holds opaque integer handles into
 > an external image/texture table owned by the host asset system; a node
-> with IImage content stores an index into this array.
+> with image content stores an index into this array.
 > (https://en.wikipedia.org/wiki/Scene\_graph)
 
 ## Signature
@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // A complete 2D scene: the parent-indexed node array plus the content pools
 // nodes address by index. ImageReferences holds opaque integer handles into
 // an external image/texture table owned by the host asset system; a node
-// with IImage content stores an index into this array.
+// with image content stores an index into this array.
 // (https://en.wikipedia.org/wiki/Scene_graph)
 type Scene2D
     implements IValue

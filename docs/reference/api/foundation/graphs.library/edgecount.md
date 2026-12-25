@@ -16,7 +16,39 @@ EdgeCount(self: WeightedGraph): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
 
 ## Used by
 

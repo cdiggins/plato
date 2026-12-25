@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IIndexable collection interfaces
+// # Indexable collection interfaces
 //
 // Counting, typed positions, and random access by index in one to four
 // dimensions. All collections are immutable; operations that "modify" return new

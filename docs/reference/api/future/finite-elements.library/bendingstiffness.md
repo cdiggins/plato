@@ -24,12 +24,12 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 759](../../../../../stdlib/future/finite-elements.library.plato#L759): the exact deflected shape of a segment carrying no load between its ends,
-- [Line 760](../../../../../stdlib/future/finite-elements.library.plato#L760): so the deflections it reports AT THE NODES are exact — not converged-to,
-- [Line 761](../../../../../stdlib/future/finite-elements.library.plato#L761): exact — for point loads sitting on nodes, and for distributed loads too,
-- [Line 766](../../../../../stdlib/future/finite-elements.library.plato#L766): The model carries two degrees of freedom per node, transverse deflection
-- [Line 767](../../../../../stdlib/future/finite-elements.library.plato#L767): then rotation, and NO axial degree of freedom. Two consequences worth
-- [Line 769](../../../../../stdlib/future/finite-elements.library.plato#L769): restrain exactly the same thing here, since what distinguishes a roller is
+- [Line 788](../../../../../stdlib/future/finite-elements.library.plato#L788): the exact deflected shape of a segment carrying no load between its ends,
+- [Line 789](../../../../../stdlib/future/finite-elements.library.plato#L789): so the deflections it reports AT THE NODES are exact — not converged-to,
+- [Line 790](../../../../../stdlib/future/finite-elements.library.plato#L790): exact — for point loads sitting on nodes, and for distributed loads too,
+- [Line 795](../../../../../stdlib/future/finite-elements.library.plato#L795): The model carries two degrees of freedom per node, transverse deflection
+- [Line 796](../../../../../stdlib/future/finite-elements.library.plato#L796): then rotation, and NO axial degree of freedom. Two consequences worth
+- [Line 798](../../../../../stdlib/future/finite-elements.library.plato#L798): restrain exactly the same thing here, since what distinguishes a roller is
 
 ## Used by
 
@@ -41,9 +41,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 751
+### Line 780
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 751](../../../../../stdlib/future/finite-elements.library.plato#L751).
+**Source:** [stdlib/future/finite-elements.library.plato, line 780](../../../../../stdlib/future/finite-elements.library.plato#L780).
 
 ```plato
 

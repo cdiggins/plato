@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 371](../../../../../stdlib/geometry/meshes.library.plato#L371): UV is the unit square, U the column direction and V the row direction,
+- [Line 375](../../../../../stdlib/geometry/meshes.library.plato#L375): UV is the unit square, U the column direction and V the row direction,
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 366
+### Line 370
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 366](../../../../../stdlib/geometry/meshes.library.plato#L366).
+**Source:** [stdlib/geometry/meshes.library.plato, line 370](../../../../../stdlib/geometry/meshes.library.plato#L370).
 
 ```plato
 

@@ -17,6 +17,95 @@ Positions(self: Cloth3D): Array<Point3D>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DooSabinCubeMovesWithTheCube
+
+[stdlib/tests/remeshing.laws.plato, line 47](../../../../../stdlib/tests/remeshing.laws.plato#L47)
+
+```plato
+Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
+{
+    if (!Premise_Law_DooSabinCubeMovesWithTheCube(offset)) { return true; }
+    return MeshCube(offset).DooSabinSubdivided.Positions.All(p => p.IsDooSabinCubeVertex(offset));
+}
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_WeldingDoesNotDependOnVertexOrder
+
+[stdlib/tests/remeshing.laws.plato, line 172](../../../../../stdlib/tests/remeshing.laws.plato#L172)
+
+```plato
+// Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+// their numbering.
+Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+    var swapped = TriangleMesh3D(
+        [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+    return mesh.Welded(1.0).Positions.Count == 1
+        && swapped.Welded(1.0).Positions.Count == 1
+        && mesh.Welded(0.5).Positions.Count == 3;
+}
+```
+
+### Law_AFlipNeverInvertsATriangle
+
+[stdlib/tests/remeshing.laws.plato, line 187](../../../../../stdlib/tests/remeshing.laws.plato#L187)
+
+```plato
+// Two triangles on the edge from (0,0) to (1,0), with apexes at (x, 1) and
+// (x, -1): the flipped diagonal stays inside the quadrilateral only for x
+// between 0 and 1, and elsewhere the flip is refused.
+Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
+{
+    var x = (k % 9).ToNumber * 0.5;
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(x, 1.0, 0.0), Point3D(x, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var flipped = mesh.FlipEdge(UndirectedEdgeIndex(0));
+    return flipped.Faces.All(f => (flipped.Positions[f.B.Value] - flipped.Positions[f.A.Value])
+            .Cross(flipped.Positions[f.C.Value] - flipped.Positions[f.A.Value]).Z > 0.0)
+        && (x != 0.5 || flipped.Faces.All(f => f.HasVertex(VertexIndex(2)) && f.HasVertex(VertexIndex(3))));
+}
+```
+
+### Law_DecimationSpendsItsBudgetOnLegalEdges
+
+[stdlib/tests/remeshing.laws.plato, line 215](../../../../../stdlib/tests/remeshing.laws.plato#L215)
+
+```plato
+// The cheapest edge of this flat grid runs from the border to the interior, so
+// it may not be collapsed; the pass takes the next one instead.
+Law_DecimationSpendsItsBudgetOnLegalEdges(k: Integer): Boolean
+{
+    var grid = MeshGrid(4, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0));
+    var turned = TriangleMesh3D(grid.Positions, grid.Faces.Count.MapRange(f => f == 0
+        ? TriangleFace(grid.Faces[0].B, grid.Faces[0].C, grid.Faces[0].A)
+        : grid.Faces[f]));
+    return turned.Decimated(16, 1).Faces.Count < 18;
+}
+```
+
 ### Law_TriangulationPreservesPositions
 
 [stdlib/tests/triangulation.laws.plato, line 40](../../../../../stdlib/tests/triangulation.laws.plato#L40)
@@ -25,27 +114,29 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // The mesh triangulation is over the polygon's own vertices: the positions come back
 // unchanged and in order, which is what makes the face indices meaningful to the caller.
 Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
-    => p.Triangulate.Positions.Count == p.Points.Count;
+    => p.Triangulate.Positions.Count == p.Points.Count
+    && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
 ```
 
 ### Law_HoledTriangulationPreservesPositions
 
-[stdlib/tests/triangulation.laws.plato, line 57](../../../../../stdlib/tests/triangulation.laws.plato#L57)
+[stdlib/tests/triangulation.laws.plato, line 58](../../../../../stdlib/tests/triangulation.laws.plato#L58)
 
 ```plato
 Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
-    => r.Triangulate.Positions.Count == r.PointPool.Count;
+    => r.Triangulate.Positions.Count == r.PointPool.Count
+    && r.PointPool.Count.Range.All(i => r.Triangulate.Positions[i] == r.PointPool[i]);
 ```
 
 ### Law_CollapsedBoundaryHasNoFaces
 
-[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
+[stdlib/tests/triangulation.laws.plato, line 66](../../../../../stdlib/tests/triangulation.laws.plato#L66)
 
 ```plato
 // A live hole cannot replace an empty or collinear boundary.
 Law_CollapsedBoundaryHasNoFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
     var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
     return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
@@ -55,7 +146,7 @@ Law_CollapsedBoundaryHasNoFaces(): Boolean {
 
 ### Law_SquareWithSquareHoleHasEightFaces
 
-[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
+[stdlib/tests/triangulation.laws.plato, line 76](../../../../../stdlib/tests/triangulation.laws.plato#L76)
 
 ```plato
 // Two squares joined by a bridge form a ten-corner ring.
@@ -65,7 +156,7 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
         Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
     var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
     return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
         && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;
@@ -83,9 +174,9 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 787
+### Line 809
 
-**Source:** [stdlib/future/cloth.library.plato, line 787](../../../../../stdlib/future/cloth.library.plato#L787).
+**Source:** [stdlib/future/cloth.library.plato, line 809](../../../../../stdlib/future/cloth.library.plato#L809).
 
 ```plato
 

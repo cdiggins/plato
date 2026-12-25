@@ -32,19 +32,22 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // tapers to nothing, once the capped cone's centred frame is shifted onto the
 // cone's apex-at-origin frame. Guarded to the body's own precondition: the half
 // angle must be strictly between zero and a quarter turn.
-Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Boolean
-    => halfAngle.Sin <= 0.0 || halfAngle.Cos <= 0.0 || height <= 0.0
-    || DistanceToCone(p, halfAngle, height)
+Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+{
+    var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+    var height = 0.1 + y.Abs;
+    return DistanceToCone(p, halfAngle, height)
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
             0.0,
             height * halfAngle.Sin / halfAngle.Cos));
+}
 ```
 
 ### Law_ConeAxisAndRim
 
-[stdlib/tests/implicit-sdf.laws.plato, line 89](../../../../../stdlib/tests/implicit-sdf.laws.plato#L89)
+[stdlib/tests/implicit-sdf.laws.plato, line 92](../../../../../stdlib/tests/implicit-sdf.laws.plato#L92)
 
 ```plato
 // The origin is the apex. Halfway up, the axis lies inside the cone.
@@ -64,9 +67,9 @@ Law_ConeAxisAndRim(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 910
+### Line 937
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 910](../../../../../stdlib/geometry/implicit-sdf.library.plato#L910).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 937](../../../../../stdlib/geometry/implicit-sdf.library.plato#L937).
 
 ```plato
 
@@ -78,8 +81,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // with a half-space. Precondition: halfAngle lies strictly between zero and a
     // quarter turn; height is positive. (IQ: sdCone.)
     DistanceToCone(p: Point3D, halfAngle: Angle, height: Number): Number {
-        var slope = Vector2D(height * halfAngle.Sin / halfAngle.Cos, height.Negative);
-        var w = Vector2D(Vector2D(p.X, p.Z).Magnitude, p.Y.Negative);
+        var slope = Vector2D(height * halfAngle.Sin / halfAngle.Cos, -height);
+        var w = Vector2D(Vector2D(p.X, p.Z).Magnitude, -p.Y);
         var toSide = w - slope * (w.Dot(slope) / slope.LengthSquared).Clamp(0.0, 1.0);
         var toBase = w - Vector2D(slope.X * (w.X / slope.X).Clamp(0.0, 1.0), slope.Y);
         var orientation = slope.Y.Sign.ToNumber;

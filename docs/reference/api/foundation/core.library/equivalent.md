@@ -5,7 +5,7 @@
 
 ## Summary
 
-> ILogical equivalence (XNOR): true when a and b have the same truth value.
+> Logical equivalence (XNOR): true when a and b have the same truth value.
 > (https://en.wikipedia.org/wiki/XNOR\_gate)
 
 ## Signature
@@ -37,10 +37,10 @@ Copied from source, comments included. A comment records intent. The body is the
     //==
     // IBooleanAlgebra
 
-    // ILogical equivalence (XNOR): true when a and b have the same truth value.
+    // Logical equivalence (XNOR): true when a and b have the same truth value.
     // (https://en.wikipedia.org/wiki/XNOR_gate)
     Equivalent(a: IBooleanAlgebra, b: IBooleanAlgebra): IBooleanAlgebra
-        => a.ExclusiveOr(b).Not;
+        => !a.ExclusiveOr(b);
 ```
 
 See also: [Library guide](../../../library/README.md).

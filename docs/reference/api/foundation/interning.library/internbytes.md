@@ -133,7 +133,7 @@ library Interning
             indices = indices.Set(i, SpellingIndex(slot));
             i = i + 1;
         }
-        return InternedBytes(spellings.Freeze(), indices.Freeze());
+        return (spellings.Freeze(), indices.Freeze());
     }
 ```
 

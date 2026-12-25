@@ -81,7 +81,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Inside the boundary ring and outside every hole.
     ContainsCoordinate(self: GeoPolygon, coordinate: GeoCoordinate): Boolean
         => self.Boundary.RingContainsCoordinate(coordinate)
-           && self.Holes.All(hole => hole.RingContainsCoordinate(coordinate).Not);
+           && self.Holes.All(hole => !hole.RingContainsCoordinate(coordinate));
 ```
 
 ### Line 105

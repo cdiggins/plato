@@ -24,6 +24,7 @@ See also: [Library guide](../../library/README.md).
 - [SweepBisector](planar.library/sweepbisector.md)
 - [ChordStart](planar.library/chordstart.md)
 - [ChordEnd](planar.library/chordend.md)
+- [ArcMinusSine](planar.library/arcminussine.md)
 - [SpineLength](planar.library/spinelength.md)
 - [UnitCircle](planar.library/unitcircle.md)
 - [SuperEllipseArcIntegrand](planar.library/superellipsearcintegrand.md)

@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 300
+### Line 304
 
-**Source:** [stdlib/foundation/algebra.library.plato, line 300](../../../../../stdlib/foundation/algebra.library.plato#L300).
+**Source:** [stdlib/foundation/algebra.library.plato, line 304](../../../../../stdlib/foundation/algebra.library.plato#L304).
 
 ```plato
 
     // True when x is not evenly divisible by two.
     IsOdd(x: IWhole): Boolean
-        => x.IsEven.Not;
+        => !x.IsEven;
 ```
 
 See also: [Library guide](../../../library/README.md).

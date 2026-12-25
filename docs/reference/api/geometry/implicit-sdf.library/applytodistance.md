@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RoundingSubtractsRadius
 
-[stdlib/tests/implicit-sdf.laws.plato, line 296](../../../../../stdlib/tests/implicit-sdf.laws.plato#L296)
+[stdlib/tests/implicit-sdf.laws.plato, line 305](../../../../../stdlib/tests/implicit-sdf.laws.plato#L305)
 
 ```plato
 // Rounding inflates: a positive radius moves every distance inward by exactly
@@ -34,21 +34,21 @@ Law_RoundingSubtractsRadius(radius: Number, distance: Number): Boolean
 
 ### Law_ShellIsSymmetricAboutSurface
 
-[stdlib/tests/implicit-sdf.laws.plato, line 301](../../../../../stdlib/tests/implicit-sdf.laws.plato#L301)
+[stdlib/tests/implicit-sdf.laws.plato, line 310](../../../../../stdlib/tests/implicit-sdf.laws.plato#L310)
 
 ```plato
 // A shell is symmetric about the source surface: points equidistant inside and
 // outside land at the same shell distance.
 Law_ShellIsSymmetricAboutSurface(thickness: Number, distance: Number): Boolean
     => SdfShellModifier(thickness).ApplyToDistance(distance)
-        .LawEq(SdfShellModifier(thickness).ApplyToDistance(distance.Negative));
+        .LawEq(SdfShellModifier(thickness).ApplyToDistance(-distance));
 ```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 475](../../../../../stdlib/geometry/implicit-sdf.library.plato#L475): does not STRETCH: rounding, shells, onions and elongation preserve exact
+- [Line 488](../../../../../stdlib/geometry/implicit-sdf.library.plato#L488): does not STRETCH: rounding, shells, onions and elongation preserve exact
 
 ## Used by
 
@@ -60,9 +60,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 465
+### Line 478
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 465](../../../../../stdlib/geometry/implicit-sdf.library.plato#L465).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 478](../../../../../stdlib/geometry/implicit-sdf.library.plato#L478).
 
 ```plato
 
@@ -87,9 +87,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => distance - self.Radius;
 ```
 
-### Line 485
+### Line 498
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 485](../../../../../stdlib/geometry/implicit-sdf.library.plato#L485).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 498](../../../../../stdlib/geometry/implicit-sdf.library.plato#L498).
 
 ```plato
 
@@ -100,9 +100,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => distance.Abs - self.Thickness * 0.5;
 ```
 
-### Line 491
+### Line 504
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 491](../../../../../stdlib/geometry/implicit-sdf.library.plato#L491).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 504](../../../../../stdlib/geometry/implicit-sdf.library.plato#L504).
 
 ```plato
 
@@ -113,9 +113,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => distance.Abs - self.Thickness;
 ```
 
-### Line 502
+### Line 515
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 502](../../../../../stdlib/geometry/implicit-sdf.library.plato#L502).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 515](../../../../../stdlib/geometry/implicit-sdf.library.plato#L515).
 
 ```plato
 

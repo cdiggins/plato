@@ -21,18 +21,18 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SubtractIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 156](../../../../../stdlib/tests/implicit-sdf.laws.plato#L156)
+[stdlib/tests/implicit-sdf.laws.plato, line 161](../../../../../stdlib/tests/implicit-sdf.laws.plato#L161)
 
 ```plato
 // Subtraction is intersection against the complement, which is what makes the
 // sign convention of Difference consistent with Intersection.
 Law_SubtractIsIntersectWithComplement(a: Number, b: Number): Boolean
-    => SubtractDistance(a, b).LawEq(IntersectionDistance(a, b.Negative));
+    => SubtractDistance(a, b).LawEq(IntersectionDistance(a, -b));
 ```
 
 ### Law_IntersectionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 163](../../../../../stdlib/tests/implicit-sdf.laws.plato#L163)
+[stdlib/tests/implicit-sdf.laws.plato, line 168](../../../../../stdlib/tests/implicit-sdf.laws.plato#L168)
 
 ```plato
 Law_IntersectionIsCommutative(a: Number, b: Number): Boolean
@@ -41,7 +41,7 @@ Law_IntersectionIsCommutative(a: Number, b: Number): Boolean
 
 ### Law_IntersectionIsIdempotent
 
-[stdlib/tests/implicit-sdf.laws.plato, line 170](../../../../../stdlib/tests/implicit-sdf.laws.plato#L170)
+[stdlib/tests/implicit-sdf.laws.plato, line 175](../../../../../stdlib/tests/implicit-sdf.laws.plato#L175)
 
 ```plato
 Law_IntersectionIsIdempotent(a: Number): Boolean
@@ -50,7 +50,7 @@ Law_IntersectionIsIdempotent(a: Number): Boolean
 
 ### Law_IntersectionIsNoLessThanOperands
 
-[stdlib/tests/implicit-sdf.laws.plato, line 179](../../../../../stdlib/tests/implicit-sdf.laws.plato#L179)
+[stdlib/tests/implicit-sdf.laws.plato, line 184](../../../../../stdlib/tests/implicit-sdf.laws.plato#L184)
 
 ```plato
 // Intersection is the dual: no less than either operand.
@@ -60,7 +60,7 @@ Law_IntersectionIsNoLessThanOperands(a: Number, b: Number): Boolean
 
 ### Law_SubtractIsIntersectWithComplementOperator
 
-[stdlib/tests/implicit-sdf.laws.plato, line 265](../../../../../stdlib/tests/implicit-sdf.laws.plato#L265)
+[stdlib/tests/implicit-sdf.laws.plato, line 274](../../../../../stdlib/tests/implicit-sdf.laws.plato#L274)
 
 ```plato
 // Difference is intersection against a complement, stated through the operator
@@ -79,9 +79,9 @@ Law_SubtractIsIntersectWithComplementOperator(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 620
+### Line 647
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 620](../../../../../stdlib/geometry/implicit-sdf.library.plato#L620).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 647](../../../../../stdlib/geometry/implicit-sdf.library.plato#L647).
 
 ```plato
 

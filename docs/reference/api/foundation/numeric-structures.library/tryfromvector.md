@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 836
+### Line 841
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 836](../../../../../stdlib/foundation/numeric-structures.library.plato#L836).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 841](../../../../../stdlib/foundation/numeric-structures.library.plato#L841).
 
 ```plato
 
@@ -40,9 +40,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => v.MagnitudeSquared > 0.0 ? Direction2D(v.Normalize) : fallback;
 ```
 
-### Line 851
+### Line 856
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 851](../../../../../stdlib/foundation/numeric-structures.library.plato#L851).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 856](../../../../../stdlib/foundation/numeric-structures.library.plato#L856).
 
 ```plato
 

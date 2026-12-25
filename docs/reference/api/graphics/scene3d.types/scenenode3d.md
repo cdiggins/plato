@@ -7,10 +7,10 @@
 
 > A node in the scene hierarchy. Parent is the index of the parent node in
 > Scene3D.Nodes (-1 = a root); Transform is relative to the parent. Mesh,
-> Material, Light, and ICamera attach resources by index (-1 = none); a node's
+> Material, Light, and Camera attach resources by index (-1 = none); a node's
 > Material overrides the attached mesh's default. LayerMask is a bitmask over
 > RenderLayer indices: bit i set means the node belongs to the layer with
-> IIndex i.
+> index i.
 
 ## Signature
 
@@ -54,8 +54,8 @@ Copied from source, comments included. A comment records intent. The body is the
 // # 3D scenes
 //
 // A retained scene description: a node hierarchy plus flat resource pools.
-// All cross-references are zero-based Integer indices with -1 meaning "none".
-// IIndex spaces: SceneNode3D.Mesh indexes SceneResources.Meshes;
+// All cross-references are zero-based typed indices with -1 meaning "none".
+// Index spaces: SceneNode3D.Mesh indexes SceneResources.Meshes;
 // SceneNode3D.Material indexes SceneResources.Materials; SceneNode3D.Light
 // indexes SceneResources.LightBindings; SceneNode3D.Camera indexes
 // SceneResources.CameraBindings. A binding then selects into the typed arrays
@@ -63,10 +63,10 @@ Copied from source, comments included. A comment records intent. The body is the
 
 // A node in the scene hierarchy. Parent is the index of the parent node in
 // Scene3D.Nodes (-1 = a root); Transform is relative to the parent. Mesh,
-// Material, Light, and ICamera attach resources by index (-1 = none); a node's
+// Material, Light, and Camera attach resources by index (-1 = none); a node's
 // Material overrides the attached mesh's default. LayerMask is a bitmask over
 // RenderLayer indices: bit i set means the node belongs to the layer with
-// IIndex i.
+// index i.
 type SceneNode3D
     implements IValue
 {

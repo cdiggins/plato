@@ -17,7 +17,136 @@ Normalize(self: Vector3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParallelLinesAreTheirPerpendicularDistanceApart
+
+[stdlib/tests/curves.laws.plato, line 25](../../../../../stdlib/tests/curves.laws.plato#L25)
+
+```plato
+// Scaling before normalizing leaves the two unit directions equal only up to
+// rounding, which is the case the parallel test has to recognize.
+Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+    origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+{
+    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    var u = direction.Normalize;
+    var a = InfiniteLine3D(origin, Direction3D(u));
+    var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
+    var nearest = ClosestPoints(a, b);
+    var expected = (offset - u * offset.Dot(u)).Magnitude;
+    var slack = 0.001 * (1.0 + offset.Magnitude);
+    return (nearest.A.Distance(nearest.B) - expected).Abs <= slack
+        && nearest.A.Distance(origin) <= slack;
+}
+```
+
+### Law_NearestPointsOfCrossingLinesAreTheCrossing
+
+[stdlib/tests/curves.laws.plato, line 45](../../../../../stdlib/tests/curves.laws.plato#L45)
+
+```plato
+Law_NearestPointsOfCrossingLinesAreTheCrossing(
+    crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
+{
+    if (!Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
+    var u = first.Normalize;
+    var v = second.Normalize;
+    var nearest = ClosestPoints(
+        InfiniteLine3D(crossing - u * back, Direction3D(u)),
+        InfiniteLine3D(crossing + v * back, Direction3D(v)));
+    var slack = 0.001 * (1.0 + back.Abs);
+    return nearest.A.Distance(crossing) <= slack && nearest.B.Distance(crossing) <= slack;
+}
+```
+
+### Law_PlaneTangentIsAUnitPerpendicular
+
+[stdlib/tests/curves.laws.plato, line 221](../../../../../stdlib/tests/curves.laws.plato#L221)
+
+```plato
+Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
+{
+    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    var t = normal.PlaneTangent;
+    return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
+        && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_TpmsSheetHasItsThickness
+
+[stdlib/tests/fields.laws.plato, line 28](../../../../../stdlib/tests/fields.laws.plato#L28)
+
+```plato
+// Along the normal of the surface the sheet ends half a Thickness away, on
+// both sides. Stated for a thin wall, away from the flat points of the field.
+Law_TpmsSheetHasItsThickness(family: TpmsFamily, start: Point3D): Boolean
+{
+    var period = 10.0;
+    var thickness = 0.1;
+    var sheet = TpmsSheet3D(family, period, 0.0, thickness);
+    var p = OntoTpms(family, period, start, 8);
+    var g = DifferencedTpmsGradient(family, period, p);
+    var n = g.Normalize;
+    return TpmsNodalValue(family, period, p).Abs > 0.001
+        || g.Magnitude < 0.5
+        || sheet.Eval(p + n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p - n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p + n * (thickness * 0.6)) > 0.0
+        && sheet.Eval(p - n * (thickness * 0.6)) > 0.0;
+}
+```
+
+### Law_ArcRunsItsShortStoredSweep
+
+[stdlib/tests/intervals.laws.plato, line 19](../../../../../stdlib/tests/intervals.laws.plato#L19)
+
+```plato
+Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    var u = Fraction(t * 0.29);
+    var arc = CircularArc2D((0.0, 0.0), 1.0, SeamArc(start, w));
+    var expected = start.Turns.Normalize + (w * u).Turns;
+    return w < 0.01 || w > 0.99
+        || (arc.Eval(u).NearPoint((expected.Cos, expected.Sin))
+            && arc.Angles.Contains(expected));
+}
+```
+
+### Law_DecimatingAFlatPatchStaysOnIt
+
+[stdlib/tests/remeshing.laws.plato, line 94](../../../../../stdlib/tests/remeshing.laws.plato#L94)
+
+```plato
+Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
+{
+    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    var normal = u.Cross(v).Normalize;
+    var reach = 2.0 * (u.Magnitude + v.Magnitude);
+    var slack = 0.001 * (1.0 + reach + origin.Magnitude);
+    var corner = Point3D(0.0, 0.0, 0.0) + origin;
+    return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
+        corner.Between(p).Dot(normal).Abs <= slack
+        && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_NormalizedMotorIsOrthogonal
+
+[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+
+```plato
+// Normalize also removes the part of Dual along Real.
+Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+    var m = Pose3D(t.ToPoint, q).Motor3D;
+    var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+    return n.Real.Dot(n.Dual).Abs <= 0.001;
+}
+```
 
 ## Used by
 

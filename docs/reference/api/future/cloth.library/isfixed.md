@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // True when the vertex must not move: explicitly pinned, or of infinite
     // mass (a non-positive inverse mass).
     IsFixed(self: ClothVertex): Boolean
-        => self.Pinned.Or(self.InverseMass <= 0.0);
+        => self.Pinned || self.InverseMass <= 0.0;
 ```
 
 See also: [Library guide](../../../library/README.md).

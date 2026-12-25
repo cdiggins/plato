@@ -30,11 +30,45 @@ Law_Bounds2DExpandContainsSelf(b: Bounds2D): Boolean
 
 ### Law_Bounds3DExpandContainsSelf
 
-[stdlib/tests/foundation.laws.plato, line 107](../../../../../stdlib/tests/foundation.laws.plato#L107)
+[stdlib/tests/foundation.laws.plato, line 113](../../../../../stdlib/tests/foundation.laws.plato#L113)
 
 ```plato
-Law_Bounds3DExpandContainsSelf(b: Bounds3D): Boolean
-    => b.IsEmpty || b.Expand(1.0).Contains(b);
+Law_Bounds3DExpandContainsSelf(p: Point3D, d: Vector3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Expand(1.0).Contains(b);
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ## Used by
@@ -47,27 +81,29 @@ Law_Bounds3DExpandContainsSelf(b: Bounds3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 113
+### Line 117
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 113](../../../../../stdlib/foundation/intervals.library.plato#L113).
+**Source:** [stdlib/foundation/intervals.library.plato, line 117](../../../../../stdlib/foundation/intervals.library.plato#L117).
 
 ```plato
 
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds2D, amount: Number): Bounds2D
-        => (Point2D(self.Min.X - amount, self.Min.Y - amount),
+        => self.IsEmpty ? self
+        : (Point2D(self.Min.X - amount, self.Min.Y - amount),
             Point2D(self.Max.X + amount, self.Max.Y + amount));
 ```
 
-### Line 153
+### Line 162
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 153](../../../../../stdlib/foundation/intervals.library.plato#L153).
+**Source:** [stdlib/foundation/intervals.library.plato, line 162](../../../../../stdlib/foundation/intervals.library.plato#L162).
 
 ```plato
 
     // The box grown outward by `amount` on every side (negative shrinks / can empty it).
     Expand(self: Bounds3D, amount: Number): Bounds3D
-        => (Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
+        => self.IsEmpty ? self
+        : (Point3D(self.Min.X - amount, self.Min.Y - amount, self.Min.Z - amount),
             Point3D(self.Max.X + amount, self.Max.Y + amount, self.Max.Z + amount));
 ```
 

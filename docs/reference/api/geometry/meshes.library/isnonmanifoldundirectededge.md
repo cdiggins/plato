@@ -6,7 +6,7 @@
 ## Summary
 
 > True when more than two faces meet along one undirected edge, which no
-> 2-manifold allows (https://en.wikipedia.org/wiki/IManifold).
+> 2-manifold allows (https://en.wikipedia.org/wiki/Manifold).
 
 ## Signature
 
@@ -28,14 +28,14 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 814
+### Line 818
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 814](../../../../../stdlib/geometry/meshes.library.plato#L814).
+**Source:** [stdlib/geometry/meshes.library.plato, line 818](../../../../../stdlib/geometry/meshes.library.plato#L818).
 
 ```plato
 
     // True when more than two faces meet along one undirected edge, which no
-    // 2-manifold allows (https://en.wikipedia.org/wiki/IManifold).
+    // 2-manifold allows (https://en.wikipedia.org/wiki/Manifold).
     IsNonManifoldUndirectedEdge(self: IMeshIncidence, edge: UndirectedEdgeIndex): Boolean
         => self.FaceCountOfUndirectedEdge(edge) > 2;
 ```

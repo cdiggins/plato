@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 627
+### Line 629
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 627](../../../../../stdlib/geometry/spatial-primitives.library.plato#L627).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 629](../../../../../stdlib/geometry/spatial-primitives.library.plato#L629).
 
 ```plato
 
@@ -40,9 +40,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(t.A), mapping(t.B), mapping(t.C));
 ```
 
-### Line 664
+### Line 666
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 664](../../../../../stdlib/geometry/spatial-primitives.library.plato#L664).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 666](../../../../../stdlib/geometry/spatial-primitives.library.plato#L666).
 
 ```plato
 
@@ -51,9 +51,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(q.A), mapping(q.B), mapping(q.C), mapping(q.D));
 ```
 
-### Line 729
+### Line 733
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 729](../../../../../stdlib/geometry/spatial-primitives.library.plato#L729).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 733](../../../../../stdlib/geometry/spatial-primitives.library.plato#L733).
 
 ```plato
 

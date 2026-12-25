@@ -28,19 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 199
+### Line 206
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 199](../../../../../stdlib/geometry/meshes.library.plato#L199).
+**Source:** [stdlib/geometry/meshes.library.plato, line 206](../../../../../stdlib/geometry/meshes.library.plato#L206).
 
 ```plato
 
     // True when no earlier directed edge carries the same unordered endpoints.
     // Precondition: index in [0, Count).
     IsFirstUndirectedOccurrence(edges: Array<VertexPair>, index: Integer): Boolean
-    {
-        var e = edges[index];
-        return index.MapRange(d => edges[d]).All(d => d.SameUndirectedEdge(e).Not);
-    }
+        => edges.FirstUndirectedOccurrence(index) == index;
 ```
 
 See also: [Library guide](../../../library/README.md).

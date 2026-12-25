@@ -7,8 +7,8 @@
 
 > The cumulative distribution function of the standard normal distribution.
 >
-> APPROXIMATION, NOT AN IDENTITY. There is no elementary closed form and
-> this tree declares no error function, so this is the Zelen & Severo
+> APPROXIMATION, NOT AN IDENTITY. There is no elementary closed form, and
+> this body, which predates `Erf`, is the Zelen & Severo
 > rational approximation, Abramowitz & Stegun "Handbook of Mathematical
 > Functions" formula 26.2.17: with t = 1 / (1 + 0.2316419\*|z|),
 >   Phi(|z|) = 1 - phi(|z|) \* (b1 t + b2 t^2 + b3 t^3 + b4 t^4 + b5 t^5)
@@ -38,16 +38,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 79
+### Line 69
 
-**Source:** [stdlib/foundation/random.library.plato, line 79](../../../../../stdlib/foundation/random.library.plato#L79).
+**Source:** [stdlib/foundation/random.library.plato, line 69](../../../../../stdlib/foundation/random.library.plato#L69).
 
 ```plato
 
     // The cumulative distribution function of the standard normal distribution.
     //
-    // APPROXIMATION, NOT AN IDENTITY. There is no elementary closed form and
-    // this tree declares no error function, so this is the Zelen & Severo
+    // APPROXIMATION, NOT AN IDENTITY. There is no elementary closed form, and
+    // this body, which predates `Erf`, is the Zelen & Severo
     // rational approximation, Abramowitz & Stegun "Handbook of Mathematical
     // Functions" formula 26.2.17: with t = 1 / (1 + 0.2316419*|z|),
     //   Phi(|z|) = 1 - phi(|z|) * (b1 t + b2 t^2 + b3 t^3 + b4 t^4 + b5 t^5)

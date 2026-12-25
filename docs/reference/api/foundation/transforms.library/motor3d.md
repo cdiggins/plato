@@ -17,7 +17,39 @@ Motor3D(r: Rotor3D): Motor3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
+
+### Law_NormalizedMotorIsOrthogonal
+
+[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+
+```plato
+// Normalize also removes the part of Dual along Real.
+Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+    var m = Pose3D(t.ToPoint, q).Motor3D;
+    var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+    return n.Real.Dot(n.Dual).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -43,8 +75,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // application for the rigid-motion motors of `transforms.types.plato`.
 
     //==
-    // Motors — rigid motions in dual-quaternion form. IReal carries the
-    // rotation; Dual = 0.5 * t * IReal carries the translation t (all products
+    // Motors — rigid motions in dual-quaternion form. Real carries the
+    // rotation; Dual = 0.5 * t * Real carries the translation t (all products
     // Hamilton). https://en.wikipedia.org/wiki/Dual_quaternion
 
     // The motor of a rigid pose.

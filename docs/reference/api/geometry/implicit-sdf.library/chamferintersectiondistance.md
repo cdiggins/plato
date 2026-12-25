@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ChamferDifferenceIsIntersectWithComplement
 
-[stdlib/tests/implicit-sdf.laws.plato, line 225](../../../../../stdlib/tests/implicit-sdf.laws.plato#L225)
+[stdlib/tests/implicit-sdf.laws.plato, line 230](../../../../../stdlib/tests/implicit-sdf.laws.plato#L230)
 
 ```plato
 // Chamfered difference is chamfered intersection against the complement — the
@@ -28,7 +28,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_ChamferDifferenceIsIntersectWithComplement(a: Number, b: Number, width: Number): Boolean
     => width <= 0.0
     || ChamferDifferenceDistance(a, b, width)
-        .LawEq(ChamferIntersectionDistance(a, b.Negative, width));
+        .LawEq(ChamferIntersectionDistance(a, -b, width));
 ```
 
 ## Used by
@@ -41,9 +41,9 @@ Law_ChamferDifferenceIsIntersectWithComplement(a: Number, b: Number, width: Numb
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 697
+### Line 724
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 697](../../../../../stdlib/geometry/implicit-sdf.library.plato#L697).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 724](../../../../../stdlib/geometry/implicit-sdf.library.plato#L724).
 
 ```plato
 

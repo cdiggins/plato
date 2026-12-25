@@ -6,9 +6,12 @@
 ## Summary
 
 > The yaw-pitch-roll decomposition of a quaternion, in ZXY order (roll,
-> then pitch, then yaw — the order CreateFromYawPitchRoll applies). At the
-> gimbal-lock poles (pitch = +-90 degrees) yaw and roll are not unique.
-> https://en.wikipedia.org/wiki/Conversion\_between\_quaternions\_and\_Euler\_angles
+> then pitch, then yaw: the order CreateFromYawPitchRoll applies). Pitch is
+> in \[-90, 90\] degrees. At the gimbal-lock poles (pitch = +-90 degrees) only
+> one combination of yaw and roll is determined, and roll is returned as 0.
+> Computed from the half sum and half difference of yaw and roll, which stays
+> accurate at and beside the poles (Bernardes and Viollet, 2022,
+> https://doi.org/10.1371/journal.pone.0276302).
 
 ## Signature
 
@@ -18,7 +21,21 @@ EulerAngles(q: Quaternion): EulerAngles
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EulerAnglesAtThePoleHaveNoRoll
+
+[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+
+```plato
+// At a pole the yaw is the whole turn about the vertical and roll is 0.
+Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
+{
+    var e = EulerAngles(Quaternion.CreateFromYawPitchRoll(120.0.Degrees, 90.0.Degrees, 0.0.Degrees));
+    return (e.Yaw.Degrees - 120.0).Abs <= 0.1 && (e.Pitch.Degrees - 90.0).Abs <= 0.1
+        && e.Roll.Degrees.Abs <= 0.1;
+}
+```
 
 ## Used by
 
@@ -38,15 +55,24 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     // The yaw-pitch-roll decomposition of a quaternion, in ZXY order (roll,
-    // then pitch, then yaw — the order CreateFromYawPitchRoll applies). At the
-    // gimbal-lock poles (pitch = +-90 degrees) yaw and roll are not unique.
-    // https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
+    // then pitch, then yaw: the order CreateFromYawPitchRoll applies). Pitch is
+    // in [-90, 90] degrees. At the gimbal-lock poles (pitch = +-90 degrees) only
+    // one combination of yaw and roll is determined, and roll is returned as 0.
+    // Computed from the half sum and half difference of yaw and roll, which stays
+    // accurate at and beside the poles (Bernardes and Viollet, 2022,
+    // https://doi.org/10.1371/journal.pone.0276302).
     EulerAngles(q: Quaternion): EulerAngles {
         var n = q.Normalize;
-        var pitch = (2.0 * (n.W * n.X - n.Y * n.Z)).Clamp(-1.0, 1.0).Asin;
-        var yaw = (2.0 * (n.X * n.Z + n.W * n.Y)).Atan2(1.0 - 2.0 * (n.X.Square + n.Y.Square));
-        var roll = (2.0 * (n.X * n.Y + n.W * n.Z)).Atan2(1.0 - 2.0 * (n.X.Square + n.Z.Square));
-        return (yaw, pitch, roll, RotationOrder.ZXY);
+        // Of length cos(pitch/2) + sin(pitch/2), at the angle (yaw - roll)/2.
+        var up = Vector2D(n.W + n.X, n.Y - n.Z);
+        // Of length cos(pitch/2) - sin(pitch/2), at the angle (yaw + roll)/2.
+        var down = Vector2D(n.W - n.X, n.Y + n.Z);
+        var halfDifference = up.Y.Atan2(up.X);
+        var halfSum = down.Y.Atan2(down.X);
+        var sum = down.Length.IsNegligible(1.0) ? halfDifference : halfSum;
+        var difference = up.Length.IsNegligible(1.0) ? halfSum : halfDifference;
+        var pitch = up.Length.Atan2(down.Length) * 2.0 - 0.25.Turns;
+        return ((sum + difference).Normalize, pitch, (sum - difference).Normalize, RotationOrder.ZXY);
     }
 ```
 

@@ -16,7 +16,34 @@ Bounds(self: IPointSet3D): Bounds3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
 
 ## Used by
 

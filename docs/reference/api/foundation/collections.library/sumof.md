@@ -16,7 +16,23 @@ SumOf(values: Array<Number>): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GaborNoiseHasNoLatticeBias
+
+[stdlib/tests/fields.laws.plato, line 85](../../../../../stdlib/tests/fields.laws.plato#L85)
+
+```plato
+// Kernel weights are independent of kernel positions, so the mean is zero
+// at every place in the cell, here a quarter of the way across it.
+Law_GaborNoiseHasNoLatticeBias(): Boolean
+{
+    var noise = GaborNoise2D(7, 1.0, 0.0.Turns, 1.0, 0.0);
+    var mean = 1500.MapRange(i => noise.Eval(Point2D(
+        (i % 40).ToNumber + 0.25, (i / 40).ToNumber + 0.37))).SumOf / 1500.0;
+    return mean.Abs <= 0.04;
+}
+```
 
 ## Used by
 
@@ -32,9 +48,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 422
+### Line 431
 
-**Source:** [stdlib/foundation/collections.library.plato, line 422](../../../../../stdlib/foundation/collections.library.plato#L422).
+**Source:** [stdlib/foundation/collections.library.plato, line 431](../../../../../stdlib/foundation/collections.library.plato#L431).
 
 ```plato
 

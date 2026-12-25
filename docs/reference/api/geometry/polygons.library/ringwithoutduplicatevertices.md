@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 559
+### Line 561
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 559](../../../../../stdlib/geometry/polygons.library.plato#L559).
+**Source:** [stdlib/geometry/polygons.library.plato, line 561](../../../../../stdlib/geometry/polygons.library.plato#L561).
 
 ```plato
 
@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var i = 0;
         while (i < points.Count)
         {
-            if (points[i].IsSamePoint(points.AtModulo(i + 1)).Not)
+            if (!points[i].IsSamePoint(points.AtModulo(i + 1)))
             {
                 kept = kept.Add(points[i]);
             }

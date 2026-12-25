@@ -33,9 +33,9 @@ Implements: [ICurve3D](../curves.concepts/icurve3d.md), [IDeformable3D](../../fo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 418
+### Line 419
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 418](../../../../../stdlib/geometry/curves-shapes.types.plato#L418).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 419](../../../../../stdlib/geometry/curves-shapes.types.plato#L419).
 
 ```plato
 

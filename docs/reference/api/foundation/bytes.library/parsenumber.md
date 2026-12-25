@@ -145,7 +145,7 @@ Law_ParseNumberRejectedForms(): Boolean
 ```plato
 // A text of letters, the runner's String, is never a number.
 Law_ParseNumberRejectsLetters(s: String): Boolean
-    => s.Count == 0 || !ParseNumber(s).Ok;
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseNumber(s).Ok;
 ```
 
 ### Law_ParseNumberIsCorrectlyRounded

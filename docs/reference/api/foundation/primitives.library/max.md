@@ -29,9 +29,18 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
         == (count <= 0 ? 0 : (start + count).Min(s.Count).Subtract(start.Max(0)).Max(0));
 ```
 
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
+
 ### Law_BoxIsBoxSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 131](../../../../../stdlib/tests/implicit-sdf.laws.plato#L131)
+[stdlib/tests/implicit-sdf.laws.plato, line 136](../../../../../stdlib/tests/implicit-sdf.laws.plato#L136)
 
 ```plato
 // A rectangle is the z = 0 slice of the box with the same half-extents in x and
@@ -49,7 +58,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_ZeroDepthGrooveIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 280](../../../../../stdlib/tests/implicit-sdf.laws.plato#L280)
+[stdlib/tests/implicit-sdf.laws.plato, line 289](../../../../../stdlib/tests/implicit-sdf.laws.plato#L289)
 
 ```plato
 // A groove of zero depth removes nothing.
@@ -59,7 +68,7 @@ Law_ZeroDepthGrooveIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
 
 ### Law_ZeroHeightTongueIsUnchanged
 
-[stdlib/tests/implicit-sdf.laws.plato, line 284](../../../../../stdlib/tests/implicit-sdf.laws.plato#L284)
+[stdlib/tests/implicit-sdf.laws.plato, line 293](../../../../../stdlib/tests/implicit-sdf.laws.plato#L293)
 
 ```plato
 // A tongue of zero height adds nothing.
@@ -69,7 +78,7 @@ Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolea
 
 ### Law_PlanarTriangleAgreesWithSpatialPatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 322](../../../../../stdlib/tests/implicit-sdf.laws.plato#L322)
+[stdlib/tests/implicit-sdf.laws.plato, line 331](../../../../../stdlib/tests/implicit-sdf.laws.plato#L331)
 
 ```plato
 // The planar triangle and the spatial triangle patch describe the same shape
@@ -84,6 +93,53 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
             Point3D(b.X, b.Y, 0.0),
             Point3D(c.X, c.Y, 0.0))
         .LawEq(DistanceToTriangle(p, a, b, c).Max(0.0));
+```
+
+### Law_TwistStretchIsWithinItsFactor
+
+[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+
+```plato
+// No short step grows by more than the Lipschitz factor.
+Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+    var q = p + step * 0.01;
+    var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+    return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+        <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ### Law_HyperbolicParaboloidCoversItsDomain

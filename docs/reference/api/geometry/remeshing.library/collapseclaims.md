@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 470
+### Line 502
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 470](../../../../../stdlib/geometry/remeshing.library.plato#L470).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 502](../../../../../stdlib/geometry/remeshing.library.plato#L502).
 
 ```plato
 
@@ -46,9 +46,7 @@ Copied from source, comments included. A comment records intent. The body is the
     CollapseClaims(edges: Array<VertexPair>, neighbors: Array<Array<VertexIndex>>,
                    collapseMask: Array<Boolean>, vertexCount: Integer): Array<Integer>
         => edges.Count.MapRange(e => e).Reduce(Repeat(vertexCount, -1), (state, e) =>
-            collapseMask[e]
-                .And(HasFreeNeighborhood(state, neighbors, edges[e].A.Value))
-                .And(HasFreeNeighborhood(state, neighbors, edges[e].B.Value))
+            collapseMask[e] && HasFreeNeighborhood(state, neighbors, edges[e].A.Value) && HasFreeNeighborhood(state, neighbors, edges[e].B.Value)
                     ? ClaimedByCollapse(state, neighbors, edges[e])
                     : state);
 ```

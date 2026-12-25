@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 249
+### Line 245
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 249](../../../../../stdlib/foundation/statistics.library.plato#L249).
+**Source:** [stdlib/foundation/statistics.library.plato, line 245](../../../../../stdlib/foundation/statistics.library.plato#L245).
 
 ```plato
 

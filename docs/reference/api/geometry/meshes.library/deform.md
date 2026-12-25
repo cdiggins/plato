@@ -33,7 +33,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 863](../../../../../stdlib/geometry/meshes.library.plato#L863): volume), exactly as it can flip the winding of a surface face.
+- [Line 867](../../../../../stdlib/geometry/meshes.library.plato#L867): volume), exactly as it can flip the winding of a surface face.
 
 ## Used by
 
@@ -56,7 +56,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // Sections, in order:
 //  - Deformation body for the attributed mesh
 //  - Bodies for the unwelded face arrays
-//  - The IFace corner surface and its derived loop walks
+//  - The face corner surface and its derived loop walks
 //  - Derived functionality for meshable and sampled geometry
 //  - Interface obligations of the indexed surface meshes
 //  - What the layered mesh vocabulary derives for free
@@ -114,9 +114,9 @@ library Meshes
         => QuadArray3D(a.Quads.Map(q => q.Deform(mapping)));
 ```
 
-### Line 511
+### Line 515
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 511](../../../../../stdlib/geometry/meshes.library.plato#L511).
+**Source:** [stdlib/geometry/meshes.library.plato, line 515](../../../../../stdlib/geometry/meshes.library.plato#L515).
 
 ```plato
 
@@ -126,9 +126,9 @@ library Meshes
         => (self.Positions.Map(mapping), self.Faces);
 ```
 
-### Line 551
+### Line 555
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 551](../../../../../stdlib/geometry/meshes.library.plato#L551).
+**Source:** [stdlib/geometry/meshes.library.plato, line 555](../../../../../stdlib/geometry/meshes.library.plato#L555).
 
 ```plato
 
@@ -138,9 +138,9 @@ library Meshes
         => (self.Positions.Map(mapping), self.Faces);
 ```
 
-### Line 591
+### Line 595
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 591](../../../../../stdlib/geometry/meshes.library.plato#L591).
+**Source:** [stdlib/geometry/meshes.library.plato, line 595](../../../../../stdlib/geometry/meshes.library.plato#L595).
 
 ```plato
 
@@ -150,9 +150,9 @@ library Meshes
         => (self.Positions.Map(mapping), self.Faces);
 ```
 
-### Line 630
+### Line 634
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 630](../../../../../stdlib/geometry/meshes.library.plato#L630).
+**Source:** [stdlib/geometry/meshes.library.plato, line 634](../../../../../stdlib/geometry/meshes.library.plato#L634).
 
 ```plato
 
@@ -170,9 +170,9 @@ library Meshes
         => (self.Positions.Map(mapping), self.Lines);
 ```
 
-### Line 643
+### Line 647
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 643](../../../../../stdlib/geometry/meshes.library.plato#L643).
+**Source:** [stdlib/geometry/meshes.library.plato, line 647](../../../../../stdlib/geometry/meshes.library.plato#L647).
 
 ```plato
 
@@ -182,9 +182,9 @@ library Meshes
         => (self.Positions.Map(mapping), self.Lines);
 ```
 
-### Line 648
+### Line 652
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 648](../../../../../stdlib/geometry/meshes.library.plato#L648).
+**Source:** [stdlib/geometry/meshes.library.plato, line 652](../../../../../stdlib/geometry/meshes.library.plato#L652).
 
 ```plato
 
@@ -193,9 +193,9 @@ library Meshes
         => PointCloud3D(self.Positions.Map(mapping));
 ```
 
-### Line 652
+### Line 656
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 652](../../../../../stdlib/geometry/meshes.library.plato#L652).
+**Source:** [stdlib/geometry/meshes.library.plato, line 656](../../../../../stdlib/geometry/meshes.library.plato#L656).
 
 ```plato
 
@@ -204,9 +204,9 @@ library Meshes
         => PointCloud2D(self.Positions.Map(mapping));
 ```
 
-### Line 683
+### Line 687
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 683](../../../../../stdlib/geometry/meshes.library.plato#L683).
+**Source:** [stdlib/geometry/meshes.library.plato, line 687](../../../../../stdlib/geometry/meshes.library.plato#L687).
 
 ```plato
 
@@ -223,9 +223,9 @@ library Meshes
         => (self.Mesh.Deform(mapping), self.Sections);
 ```
 
-### Line 855
+### Line 859
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 855](../../../../../stdlib/geometry/meshes.library.plato#L855).
+**Source:** [stdlib/geometry/meshes.library.plato, line 859](../../../../../stdlib/geometry/meshes.library.plato#L859).
 
 ```plato
 
@@ -244,9 +244,9 @@ library Meshes
         => (self.Positions.Map(mapping), self.Cells);
 ```
 
-### Line 869
+### Line 873
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 869](../../../../../stdlib/geometry/meshes.library.plato#L869).
+**Source:** [stdlib/geometry/meshes.library.plato, line 873](../../../../../stdlib/geometry/meshes.library.plato#L873).
 
 ```plato
 

@@ -17,7 +17,29 @@ type Quaternion
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EllipsoidMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 34](../../../../../stdlib/tests/solids.laws.plato#L34)
+
+```plato
+Law_EllipsoidMeshEnclosesItsVolume(center: Point3D, a: Number, b: Number, c: Number): Boolean
+{
+    var s = Ellipsoid(center, Number3(a.SolidSize, b.SolidSize, c.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0));
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_BoxMeshFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 61](../../../../../stdlib/tests/solids.laws.plato#L61)
+
+```plato
+Law_BoxMeshFacesOutward(center: Point3D, w: Number, h: Number, d: Number): Boolean
+    => Box3D(center, Size3D(w.SolidSize, h.SolidSize, d.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0))
+        .MeshVolume(center) > 0.0;
+```
 
 ## Concepts
 

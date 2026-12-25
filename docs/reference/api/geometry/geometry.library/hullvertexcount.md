@@ -97,9 +97,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Hull.Points.Count;
 ```
 
-### Line 293
+### Line 292
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 293](../../../../../stdlib/geometry/geometry.library.plato#L293).
+**Source:** [stdlib/geometry/geometry.library.plato, line 292](../../../../../stdlib/geometry/geometry.library.plato#L292).
 
 ```plato
 

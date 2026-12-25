@@ -5,7 +5,7 @@
 
 ## Summary
 
-> ISurface response properties of a body. StaticFriction and DynamicFriction
+> Surface response properties of a body. StaticFriction and DynamicFriction
 > are dimensionless Coulomb coefficients; Restitution is the bounciness in
 > \[0, 1\]; the combine kinds say how the two touching materials' values merge.
 > (https://en.wikipedia.org/wiki/Friction)
@@ -35,13 +35,13 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 102
+### Line 103
 
-**Source:** [stdlib/future/rigid-dynamics.types.plato, line 102](../../../../../stdlib/future/rigid-dynamics.types.plato#L102).
+**Source:** [stdlib/future/rigid-dynamics.types.plato, line 103](../../../../../stdlib/future/rigid-dynamics.types.plato#L103).
 
 ```plato
 
-// ISurface response properties of a body. StaticFriction and DynamicFriction
+// Surface response properties of a body. StaticFriction and DynamicFriction
 // are dimensionless Coulomb coefficients; Restitution is the bounciness in
 // [0, 1]; the combine kinds say how the two touching materials' values merge.
 // (https://en.wikipedia.org/wiki/Friction)

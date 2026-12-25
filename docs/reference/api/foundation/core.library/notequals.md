@@ -79,8 +79,8 @@ library Core
     //   - Instant / BeatTime (time) — single-field, order on SecondsSinceEpoch
     //     and Beats respectively; concrete bodies for the time domain.
     //   - FrameTime (time) — carries Frame AND Rate. Comparing on Frame alone is
-    //     WRONG whenever two FrameTimes carry different rates; a correct body
-    //     must convert both to seconds. Explicitly not mechanical.
+    //     wrong whenever two FrameTimes carry different rates, so its body orders
+    //     by the instant named. Not mechanical.
     //   - Boolean / String / Character (primitives) — host-intrinsic orders
     //     (false < true, lexicographic, code-point). Not expressible on an interface.
     // TODO(cross-package): fill the above in their owning packages.
@@ -95,7 +95,7 @@ library Core
 
     // True when the two values are not equal.
     NotEquals(a: IEquatable, b: IEquatable): Boolean
-        => !a.Equals(b);
+        => !(a == b);
 ```
 
 See also: [Library guide](../../../library/README.md).

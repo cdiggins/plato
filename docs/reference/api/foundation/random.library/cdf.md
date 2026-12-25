@@ -36,6 +36,34 @@ Cdf(self: DiscreteDistribution, value: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DiscreteCdfStepsByTheMass
+
+[stdlib/tests/random.laws.plato, line 60](../../../../../stdlib/tests/random.laws.plato#L60)
+
+```plato
+// The CDF steps by the mass at each whole number.
+Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
+{
+    var b = BinomialDistribution(n, Probability(0.3));
+    var p = PoissonDistribution(n.ToNumber + 0.5);
+    var v = k.ToNumber;
+    return n < 0 || n > 20 || k < 0 || k > 20
+        || ((b.Cdf(v) - b.Cdf(v - 1.0) - b.Pdf(v)).Abs <= 0.0001
+            && (p.Cdf(v) - p.Cdf(v - 1.0) - p.Pdf(v)).Abs <= 0.0001);
+}
+```
+
+### Law_BinomialWithCertainOutcome
+
+[stdlib/tests/random.laws.plato, line 70](../../../../../stdlib/tests/random.laws.plato#L70)
+
+```plato
+Law_BinomialWithCertainOutcome(): Boolean
+    => BinomialDistribution(5, Probability(0.0)).Cdf(0.0) == 1.0
+    && BinomialDistribution(5, Probability(1.0)).Cdf(4.0) == 0.0
+    && BinomialDistribution(5, Probability(1.0)).Pdf(5.0) == 1.0;
+```
+
 ### Law_VonMisesCdfAtMeanIsHalf
 
 [stdlib/tests/special-numerics.laws.plato, line 41](../../../../../stdlib/tests/special-numerics.laws.plato#L41)
@@ -107,9 +135,9 @@ Law_VonMisesCdfSymmetry(d: VonMisesDistribution, x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 143
+### Line 133
 
-**Source:** [stdlib/foundation/random.library.plato, line 143](../../../../../stdlib/foundation/random.library.plato#L143).
+**Source:** [stdlib/foundation/random.library.plato, line 133](../../../../../stdlib/foundation/random.library.plato#L133).
 
 ```plato
 
@@ -119,9 +147,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => ((value - self.Min) / (self.Max - self.Min)).Clamp(0.0, 1.0);
 ```
 
-### Line 166
+### Line 156
 
-**Source:** [stdlib/foundation/random.library.plato, line 166](../../../../../stdlib/foundation/random.library.plato#L166).
+**Source:** [stdlib/foundation/random.library.plato, line 156](../../../../../stdlib/foundation/random.library.plato#L156).
 
 ```plato
 
@@ -131,9 +159,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => StandardNormalCdf((value - self.Mean) / self.StandardDeviation);
 ```
 
-### Line 197
+### Line 187
 
-**Source:** [stdlib/foundation/random.library.plato, line 197](../../../../../stdlib/foundation/random.library.plato#L197).
+**Source:** [stdlib/foundation/random.library.plato, line 187](../../../../../stdlib/foundation/random.library.plato#L187).
 
 ```plato
 
@@ -145,9 +173,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : StandardNormalCdf((value.NaturalLog - self.LogMean) / self.LogStandardDeviation);
 ```
 
-### Line 225
+### Line 215
 
-**Source:** [stdlib/foundation/random.library.plato, line 225](../../../../../stdlib/foundation/random.library.plato#L225).
+**Source:** [stdlib/foundation/random.library.plato, line 215](../../../../../stdlib/foundation/random.library.plato#L215).
 
 ```plato
 
@@ -159,9 +187,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : 1.0 - (-self.Rate * value).Exp;
 ```
 
-### Line 269
+### Line 260
 
-**Source:** [stdlib/foundation/random.library.plato, line 269](../../../../../stdlib/foundation/random.library.plato#L269).
+**Source:** [stdlib/foundation/random.library.plato, line 260](../../../../../stdlib/foundation/random.library.plato#L260).
 
 ```plato
 
@@ -173,9 +201,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : RegularizedGammaP(self.Shape, value / self.Scale);
 ```
 
-### Line 301
+### Line 294
 
-**Source:** [stdlib/foundation/random.library.plato, line 301](../../../../../stdlib/foundation/random.library.plato#L301).
+**Source:** [stdlib/foundation/random.library.plato, line 294](../../../../../stdlib/foundation/random.library.plato#L294).
 
 ```plato
 
@@ -189,9 +217,9 @@ Copied from source, comments included. A comment records intent. The body is the
                 : RegularizedBeta(self.Alpha, self.Beta, value);
 ```
 
-### Line 336
+### Line 322
 
-**Source:** [stdlib/foundation/random.library.plato, line 336](../../../../../stdlib/foundation/random.library.plato#L336).
+**Source:** [stdlib/foundation/random.library.plato, line 322](../../../../../stdlib/foundation/random.library.plato#L322).
 
 ```plato
 
@@ -203,9 +231,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : RegularizedGammaP(0.5 * self.DegreesOfFreedom, 0.5 * value);
 ```
 
-### Line 369
+### Line 357
 
-**Source:** [stdlib/foundation/random.library.plato, line 369](../../../../../stdlib/foundation/random.library.plato#L369).
+**Source:** [stdlib/foundation/random.library.plato, line 357](../../../../../stdlib/foundation/random.library.plato#L357).
 
 ```plato
 
@@ -221,9 +249,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 424
+### Line 412
 
-**Source:** [stdlib/foundation/random.library.plato, line 424](../../../../../stdlib/foundation/random.library.plato#L424).
+**Source:** [stdlib/foundation/random.library.plato, line 412](../../../../../stdlib/foundation/random.library.plato#L412).
 
 ```plato
 
@@ -233,9 +261,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 0.5 + ((value - self.Location) / self.Scale).Atan.Radians / Number.Pi;
 ```
 
-### Line 449
+### Line 437
 
-**Source:** [stdlib/foundation/random.library.plato, line 449](../../../../../stdlib/foundation/random.library.plato#L449).
+**Source:** [stdlib/foundation/random.library.plato, line 437](../../../../../stdlib/foundation/random.library.plato#L437).
 
 ```plato
 
@@ -247,9 +275,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : 1.0 - 0.5 * (-(value - self.Location) / self.Scale).Exp;
 ```
 
-### Line 482
+### Line 473
 
-**Source:** [stdlib/foundation/random.library.plato, line 482](../../../../../stdlib/foundation/random.library.plato#L482).
+**Source:** [stdlib/foundation/random.library.plato, line 473](../../../../../stdlib/foundation/random.library.plato#L473).
 
 ```plato
 
@@ -261,9 +289,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : 1.0 - (-(value / self.Scale).Pow(self.Shape)).Exp;
 ```
 
-### Line 516
+### Line 510
 
-**Source:** [stdlib/foundation/random.library.plato, line 516](../../../../../stdlib/foundation/random.library.plato#L516).
+**Source:** [stdlib/foundation/random.library.plato, line 510](../../../../../stdlib/foundation/random.library.plato#L510).
 
 ```plato
 
@@ -275,9 +303,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : 1.0 - (self.MinimumValue / value).Pow(self.Shape);
 ```
 
-### Line 555
+### Line 550
 
-**Source:** [stdlib/foundation/random.library.plato, line 555](../../../../../stdlib/foundation/random.library.plato#L555).
+**Source:** [stdlib/foundation/random.library.plato, line 550](../../../../../stdlib/foundation/random.library.plato#L550).
 
 ```plato
 
@@ -295,9 +323,9 @@ Copied from source, comments included. A comment records intent. The body is the
                         / ((self.Max - self.Min) * (self.Max - self.Mode));
 ```
 
-### Line 605
+### Line 600
 
-**Source:** [stdlib/foundation/random.library.plato, line 605](../../../../../stdlib/foundation/random.library.plato#L605).
+**Source:** [stdlib/foundation/random.library.plato, line 600](../../../../../stdlib/foundation/random.library.plato#L600).
 
 ```plato
 
@@ -330,9 +358,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 667
+### Line 659
 
-**Source:** [stdlib/foundation/random.library.plato, line 667](../../../../../stdlib/foundation/random.library.plato#L667).
+**Source:** [stdlib/foundation/random.library.plato, line 659](../../../../../stdlib/foundation/random.library.plato#L659).
 
 ```plato
 
@@ -345,31 +373,27 @@ Copied from source, comments included. A comment records intent. The body is the
                 : 1.0;
 ```
 
-### Line 707
+### Line 700
 
-**Source:** [stdlib/foundation/random.library.plato, line 707](../../../../../stdlib/foundation/random.library.plato#L707).
+**Source:** [stdlib/foundation/random.library.plato, line 700](../../../../../stdlib/foundation/random.library.plato#L700).
 
 ```plato
 
-    // The cumulative mass at k = floor(value), by direct summation of the masses
-    // 0..k. Exact in form and O(k); the closed form is a regularized incomplete
-    // beta, which this tree cannot express.
+    // The cumulative mass at k = floor(value), as the regularized incomplete
+    // beta I_{1-p}(n - k, k + 1).
     Cdf(self: BinomialDistribution, value: Number): Number
     {
         var k = value.Floor.ToInteger;
-        return k < 0
-            ? 0.0
-            : k >= self.TrialCount
-                ? 1.0
-                : (k + 1).Range
-                    .Map(i => self.Pdf(i.ToNumber))
-                    .Reduce(0.0, (total, mass) => total + mass);
+        return k < 0 ? 0.0
+            : k >= self.TrialCount ? 1.0
+            : RegularizedBeta((self.TrialCount - k).ToNumber, k.ToNumber + 1.0,
+                  1.0 - self.SuccessProbability.Value);
     }
 ```
 
-### Line 747
+### Line 736
 
-**Source:** [stdlib/foundation/random.library.plato, line 747](../../../../../stdlib/foundation/random.library.plato#L747).
+**Source:** [stdlib/foundation/random.library.plato, line 736](../../../../../stdlib/foundation/random.library.plato#L736).
 
 ```plato
 
@@ -381,29 +405,26 @@ Copied from source, comments included. A comment records intent. The body is the
             : 1.0 - (1.0 - self.SuccessProbability.Value).Pow(value.Floor + 1.0);
 ```
 
-### Line 782
+### Line 771
 
-**Source:** [stdlib/foundation/random.library.plato, line 782](../../../../../stdlib/foundation/random.library.plato#L782).
+**Source:** [stdlib/foundation/random.library.plato, line 771](../../../../../stdlib/foundation/random.library.plato#L771).
 
 ```plato
 
-    // The cumulative mass at k = floor(value), by direct summation of the masses
-    // 0..k. Exact in form and O(k); the closed form is a regularized incomplete
-    // gamma, which this tree cannot express.
+    // The cumulative mass at k = floor(value), as the regularized upper
+    // incomplete gamma Q(k + 1, lambda).
     Cdf(self: PoissonDistribution, value: Number): Number
     {
         var k = value.Floor.ToInteger;
         return k < 0
             ? 0.0
-            : (k + 1).Range
-                .Map(i => self.Pdf(i.ToNumber))
-                .Reduce(0.0, (total, mass) => total + mass);
+            : RegularizedGammaQ(k.ToNumber + 1.0, self.Rate);
     }
 ```
 
-### Line 833
+### Line 822
 
-**Source:** [stdlib/foundation/random.library.plato, line 833](../../../../../stdlib/foundation/random.library.plato#L833).
+**Source:** [stdlib/foundation/random.library.plato, line 822](../../../../../stdlib/foundation/random.library.plato#L822).
 
 ```plato
 

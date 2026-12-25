@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 344
+### Line 338
 
-**Source:** [stdlib/foundation/matrices.library.plato, line 344](../../../../../stdlib/foundation/matrices.library.plato#L344).
+**Source:** [stdlib/foundation/matrices.library.plato, line 338](../../../../../stdlib/foundation/matrices.library.plato#L338).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Entries.All(e => e.IsDiagonal);
 ```
 
-### Line 390
+### Line 384
 
-**Source:** [stdlib/foundation/matrices.library.plato, line 390](../../../../../stdlib/foundation/matrices.library.plato#L390).
+**Source:** [stdlib/foundation/matrices.library.plato, line 384](../../../../../stdlib/foundation/matrices.library.plato#L384).
 
 ```plato
 

@@ -18,7 +18,37 @@ TrsTransform3D(pose: Pose3D): TrsTransform3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
+
+### Law_DecomposedTrsKeepsTheImage
+
+[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+
+```plato
+// What Decompose accepts, it rebuilds: the image of a point is kept.
+Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var d = a.Matrix4x4.Decompose;
+    return d.X3 && p.Transform(TrsTransform3D(d.X2, d.X1, d.X0)).Near(p.Transform(a));
+}
+```
 
 ## Used by
 
@@ -31,9 +61,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1448
+### Line 1454
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1448](../../../../../stdlib/foundation/transforms.library.plato#L1448).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1454](../../../../../stdlib/foundation/transforms.library.plato#L1454).
 
 ```plato
 
@@ -46,9 +76,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1456
+### Line 1462
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1456](../../../../../stdlib/foundation/transforms.library.plato#L1456).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1462](../../../../../stdlib/foundation/transforms.library.plato#L1462).
 
 ```plato
 

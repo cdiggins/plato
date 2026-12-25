@@ -32,7 +32,7 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
 
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
-[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
+[stdlib/tests/foundation.laws.plato, line 161](../../../../../stdlib/tests/foundation.laws.plato#L161)
 
 ```plato
 // Displacing by a delta and back is the identity: (p + d) - d == p. Exercises the
@@ -43,7 +43,7 @@ Law_AddThenSubtractDeltaIsIdentity2D(p: Point2D, d: Vector2D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity3D
 
-[stdlib/tests/foundation.laws.plato, line 148](../../../../../stdlib/tests/foundation.laws.plato#L148)
+[stdlib/tests/foundation.laws.plato, line 164](../../../../../stdlib/tests/foundation.laws.plato#L164)
 
 ```plato
 Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
@@ -98,7 +98,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The position displaced by the negation of delta. The `-` spelling of
     // Add(x, -delta).
     Subtract(x: IDifference<$D>, delta: $D): IDifference<$D>
-        => x.Add(delta.Negative);
+        => x.Add(-delta);
 ```
 
 ### Line 79

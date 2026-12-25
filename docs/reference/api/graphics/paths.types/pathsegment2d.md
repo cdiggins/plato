@@ -49,7 +49,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 //==
-// # IVector paths
+// # Vector paths
 //
 // Resolution-independent 2D outlines in the SVG/Skia/Canvas tradition: a path
 // is a list of contours, a contour is a connected run of segments, and a

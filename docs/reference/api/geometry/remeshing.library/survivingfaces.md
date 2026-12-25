@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 274
+### Line 259
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 274](../../../../../stdlib/geometry/remeshing.library.plato#L274).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 259](../../../../../stdlib/geometry/remeshing.library.plato#L259).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     SurvivingFaces(remap: VertexRemap, face: TriangleFace): Array<TriangleFace>
     {
         var moved = RemappedFace(remap, face);
-        return IsDegenerateFace(moved) ? Repeat(0, moved) : [moved];
+        return IsDegenerateFace(moved) ? [] : [moved];
     }
 ```
 

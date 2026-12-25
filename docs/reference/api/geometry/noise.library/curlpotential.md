@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 775
+### Line 788
 
-**Source:** [stdlib/geometry/noise.library.plato, line 775](../../../../../stdlib/geometry/noise.library.plato#L775).
+**Source:** [stdlib/geometry/noise.library.plato, line 788](../../../../../stdlib/geometry/noise.library.plato#L788).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => PerlinNoise2D(self.Seed, self.Frequency).Eval(p);
 ```
 
-### Line 790
+### Line 801
 
-**Source:** [stdlib/geometry/noise.library.plato, line 790](../../../../../stdlib/geometry/noise.library.plato#L790).
+**Source:** [stdlib/geometry/noise.library.plato, line 801](../../../../../stdlib/geometry/noise.library.plato#L801).
 
 ```plato
 

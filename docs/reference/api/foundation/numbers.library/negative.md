@@ -20,94 +20,7 @@ Negative(x: DualNumber): DualNumber
 
 ## Laws
 
-These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
-
-### Law_SubtractIsIntersectWithComplement
-
-[stdlib/tests/implicit-sdf.laws.plato, line 156](../../../../../stdlib/tests/implicit-sdf.laws.plato#L156)
-
-```plato
-// Subtraction is intersection against the complement, which is what makes the
-// sign convention of Difference consistent with Intersection.
-Law_SubtractIsIntersectWithComplement(a: Number, b: Number): Boolean
-    => SubtractDistance(a, b).LawEq(IntersectionDistance(a, b.Negative));
-```
-
-### Law_SmoothIntersectionIsDualOfSmoothUnion
-
-[stdlib/tests/implicit-sdf.laws.plato, line 203](../../../../../stdlib/tests/implicit-sdf.laws.plato#L203)
-
-```plato
-// Smooth intersection is the De Morgan dual of smooth union, which is how the
-// body is defined; asserting it here pins the negation from being dropped.
-Law_SmoothIntersectionIsDualOfSmoothUnion(a: Number, b: Number, blendRadius: Number): Boolean
-    => blendRadius <= 0.0
-    || SmoothIntersectionDistance(a, b, blendRadius)
-        .LawEq(SmoothUnionDistance(a.Negative, b.Negative, blendRadius).Negative);
-```
-
-### Law_ChamferDifferenceIsIntersectWithComplement
-
-[stdlib/tests/implicit-sdf.laws.plato, line 225](../../../../../stdlib/tests/implicit-sdf.laws.plato#L225)
-
-```plato
-// Chamfered difference is chamfered intersection against the complement — the
-// relation that keeps its sign convention consistent with the sharp operators.
-Law_ChamferDifferenceIsIntersectWithComplement(a: Number, b: Number, width: Number): Boolean
-    => width <= 0.0
-    || ChamferDifferenceDistance(a, b, width)
-        .LawEq(ChamferIntersectionDistance(a, b.Negative, width));
-```
-
-### Law_ShellIsSymmetricAboutSurface
-
-[stdlib/tests/implicit-sdf.laws.plato, line 301](../../../../../stdlib/tests/implicit-sdf.laws.plato#L301)
-
-```plato
-// A shell is symmetric about the source surface: points equidistant inside and
-// outside land at the same shell distance.
-Law_ShellIsSymmetricAboutSurface(thickness: Number, distance: Number): Boolean
-    => SdfShellModifier(thickness).ApplyToDistance(distance)
-        .LawEq(SdfShellModifier(thickness).ApplyToDistance(distance.Negative));
-```
-
-### Law_AxisAlignedQuadIsBox
-
-[stdlib/tests/implicit-sdf.laws.plato, line 344](../../../../../stdlib/tests/implicit-sdf.laws.plato#L344)
-
-```plato
-// The quad on the four corners of an axis-aligned rectangle is that rectangle,
-// whose distance the box primitive computes from half-extents alone. Guarded to
-// a non-degenerate rectangle. (Counter-clockwise, as Quad2D expects.)
-Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
-    => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
-    || DistanceToQuad(
-            p,
-            Point2D(halfExtents.X.Negative, halfExtents.Y.Negative),
-            Point2D(halfExtents.X, halfExtents.Y.Negative),
-            Point2D(halfExtents.X, halfExtents.Y),
-            Point2D(halfExtents.X.Negative, halfExtents.Y))
-        .LawEq(DistanceToBox(p, halfExtents));
-```
-
-### Law_FlatQuadPatchIsFlatBox
-
-[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
-
-```plato
-// The same rectangle as a patch in space is a box of zero depth, whose signed
-// distance is already the unsigned distance to the patch. Cross-checks the quad
-// patch's edge-vote branch against a formula with no votes in it.
-Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
-    => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
-    || UnsignedDistanceToQuad(
-            p,
-            Point3D(halfExtents.X.Negative, halfExtents.Y.Negative, 0.0),
-            Point3D(halfExtents.X, halfExtents.Y.Negative, 0.0),
-            Point3D(halfExtents.X, halfExtents.Y, 0.0),
-            Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
-        .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
-```
+No declared law names this symbol.
 
 ## Used by
 
@@ -133,20 +46,20 @@ Copied from source, comments included. A comment records intent. The body is the
         => (-z.Real, -z.Imaginary);
 ```
 
-### Line 135
+### Line 148
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 135](../../../../../stdlib/foundation/numbers.library.plato#L135).
+**Source:** [stdlib/foundation/numbers.library.plato, line 148](../../../../../stdlib/foundation/numbers.library.plato#L148).
 
 ```plato
 
     // IAdditive inverse: -a/b.
     Negative(r: Rational): Rational
-        => Rational(-r.Numerator, r.Denominator);
+        => Rational(-r.Numerator, r.Denominator).Reduced;
 ```
 
-### Line 167
+### Line 188
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 167](../../../../../stdlib/foundation/numbers.library.plato#L167).
+**Source:** [stdlib/foundation/numbers.library.plato, line 188](../../../../../stdlib/foundation/numbers.library.plato#L188).
 
 ```plato
 
@@ -154,9 +67,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(-x.Value);
 ```
 
-### Line 206
+### Line 227
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 206](../../../../../stdlib/foundation/numbers.library.plato#L206).
+**Source:** [stdlib/foundation/numbers.library.plato, line 227](../../../../../stdlib/foundation/numbers.library.plato#L227).
 
 ```plato
 
@@ -164,9 +77,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(-x.Value);
 ```
 
-### Line 245
+### Line 266
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 245](../../../../../stdlib/foundation/numbers.library.plato#L245).
+**Source:** [stdlib/foundation/numbers.library.plato, line 266](../../../../../stdlib/foundation/numbers.library.plato#L266).
 
 ```plato
 
@@ -174,9 +87,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(-x.Value);
 ```
 
-### Line 325
+### Line 346
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 325](../../../../../stdlib/foundation/numbers.library.plato#L325).
+**Source:** [stdlib/foundation/numbers.library.plato, line 346](../../../../../stdlib/foundation/numbers.library.plato#L346).
 
 ```plato
 

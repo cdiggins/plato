@@ -28,18 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 495
+### Line 524
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 495](../../../../../stdlib/geometry/remeshing.library.plato#L495).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 524](../../../../../stdlib/geometry/remeshing.library.plato#L524).
 
 ```plato
 
     // True when edge e was accepted by `CollapseClaims`: its B end points at its A
     // end, and its A end points at itself.
     IsAcceptedCollapse(edges: Array<VertexPair>, state: Array<Integer>, e: Integer): Boolean
-        => (edges[e].A.Value != edges[e].B.Value)
-            .And(state[edges[e].A.Value] == edges[e].A.Value)
-            .And(state[edges[e].B.Value] == edges[e].A.Value);
+        => edges[e].A.Value != edges[e].B.Value && state[edges[e].A.Value] == edges[e].A.Value && state[edges[e].B.Value] == edges[e].A.Value;
 ```
 
 See also: [Library guide](../../../library/README.md).

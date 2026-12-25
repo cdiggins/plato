@@ -35,9 +35,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 58
+### Line 59
 
-**Source:** [stdlib/future/joints.types.plato, line 58](../../../../../stdlib/future/joints.types.plato#L58).
+**Source:** [stdlib/future/joints.types.plato, line 59](../../../../../stdlib/future/joints.types.plato#L59).
 
 ```plato
 
@@ -47,9 +47,10 @@ Copied from source, comments included. A comment records intent. The body is the
 // The spatial joint zoo (hinges, ball-sockets, sliders, welds, ropes,
 // springs, pulleys, the configurable six-degree-of-freedom joint, and gear
 // coupling) plus the ragdoll wiring that groups them. BodyA and BodyB are
-// zero-based indices into the simulation's body array; -1 attaches that side
-// to the static world. Anchors, axes, and frames are expressed in the owning
-// body's local frame, in meters. (Skeletal animation owns the bare name Bone;
+// zero-based indices into the simulation's body array, and both must be valid:
+// the static world is an ordinary body with zero inverse mass, not the index -1.
+// Anchors, axes, and frames are expressed in the owning body's local frame, in
+// meters. (Skeletal animation owns the bare name Bone;
 // every type here is *Joint- or *Constraint-suffixed.)
 
 // A one-degree-of-freedom rotational joint (door hinge, wheel axle). The

@@ -20,7 +20,19 @@ DooSabinSubdivided(self: PolygonMesh3D): PolygonMesh3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DooSabinCubeMovesWithTheCube
+
+[stdlib/tests/remeshing.laws.plato, line 47](../../../../../stdlib/tests/remeshing.laws.plato#L47)
+
+```plato
+Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
+{
+    if (!Premise_Law_DooSabinCubeMovesWithTheCube(offset)) { return true; }
+    return MeshCube(offset).DooSabinSubdivided.Positions.All(p => p.IsDooSabinCubeVertex(offset));
+}
+```
 
 ## Used by
 
@@ -32,9 +44,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1061
+### Line 1095
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1061](../../../../../stdlib/geometry/remeshing.library.plato#L1061).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1095](../../../../../stdlib/geometry/remeshing.library.plato#L1095).
 
 ```plato
 
@@ -53,8 +65,8 @@ Copied from source, comments included. A comment records intent. The body is the
         var faceFaces = self.FaceCount.MapRange(f =>
             self.FaceArity(f).MapRange(s => VertexIndex(self.FaceCorner(f, s).Value)));
         var edgeFaces = self.CornerCount.MapRange(c => c)
-            .Reduce(Repeat(0, Repeat(0, VertexIndex(0))), (acc, c) =>
-                twins[c].IsPresent.And(c < twins[c].Value)
+            .Reduce(Repeat(0, []), (acc, c) =>
+                twins[c].IsPresent && c < twins[c].Value
                     ? acc.Append(DooSabinEdgeFace(nextCorners, twins, c))
                     : acc);
         var vertexFaces = self.VertexCount.MapRange(v =>

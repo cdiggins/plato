@@ -6,8 +6,9 @@
 ## Summary
 
 > True when collapsing an edge would drag a boundary vertex into the interior
-> or an interior vertex onto the boundary. Refusing those is what keeps an open
-> border where the author put it.
+> or an interior vertex onto the boundary. Refusing those keeps the border on
+> the border. An edge along the border is allowed, so a corner of the border
+> can be cut.
 
 ## Signature
 
@@ -29,15 +30,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 531
+### Line 565
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 531](../../../../../stdlib/geometry/remeshing.library.plato#L531).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 565](../../../../../stdlib/geometry/remeshing.library.plato#L565).
 
 ```plato
 
     // True when collapsing an edge would drag a boundary vertex into the interior
-    // or an interior vertex onto the boundary. Refusing those is what keeps an open
-    // border where the author put it.
+    // or an interior vertex onto the boundary. Refusing those keeps the border on
+    // the border. An edge along the border is allowed, so a corner of the border
+    // can be cut.
     CrossesBoundary(boundary: Array<Boolean>, pair: VertexPair): Boolean
         => boundary[pair.A.Value] != boundary[pair.B.Value];
 ```

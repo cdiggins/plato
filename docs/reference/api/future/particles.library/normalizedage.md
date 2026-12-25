@@ -6,13 +6,14 @@
 ## Summary
 
 > How far through its life a particle is, in \[0, 1\]: the parameter
-> `ParticleEmitter*.ColorOverLife` is sampled at. An immortal particle
-> (zero Lifetime) reads as fully aged.
+> `ParticleEmitter*.ColorOverLife` is sampled at. A particle with zero
+> Lifetime reads as fully aged, and `IsAlive` says it is dead.
 
 ## Signature
 
 ```plato
 NormalizedAge(self: Particle3D): Number
+NormalizedAge(self: Particle2D): Number
 ```
 
 ## Laws
@@ -25,20 +26,31 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [particles.library](../particles.library.md). Kind: function. 1 declaration in source order.
+**File:** [particles.library](../particles.library.md). Kind: function. 2 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 189
+### Line 193
 
-**Source:** [stdlib/future/particles.library.plato, line 189](../../../../../stdlib/future/particles.library.plato#L189).
+**Source:** [stdlib/future/particles.library.plato, line 193](../../../../../stdlib/future/particles.library.plato#L193).
 
 ```plato
 
     // How far through its life a particle is, in [0, 1]: the parameter
-    // `ParticleEmitter*.ColorOverLife` is sampled at. An immortal particle
-    // (zero Lifetime) reads as fully aged.
+    // `ParticleEmitter*.ColorOverLife` is sampled at. A particle with zero
+    // Lifetime reads as fully aged, and `IsAlive` says it is dead.
     NormalizedAge(self: Particle3D): Number
+        => SafeDivide(self.Age.Seconds, self.Lifetime.Seconds, 1.0).Saturate;
+```
+
+### Line 199
+
+**Source:** [stdlib/future/particles.library.plato, line 199](../../../../../stdlib/future/particles.library.plato#L199).
+
+```plato
+
+    // The planar particle's life fraction.
+    NormalizedAge(self: Particle2D): Number
         => SafeDivide(self.Age.Seconds, self.Lifetime.Seconds, 1.0).Saturate;
 ```
 

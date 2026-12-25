@@ -5,10 +5,10 @@
 
 ## Summary
 
-> Any unit vector perpendicular to `normal`. Crossed against whichever world
-> axis `normal` is least aligned with, so the construction never degenerates;
-> the resulting azimuth is arbitrary but stable, which is all a projection
-> basis needs. Precondition: normal is non-zero.
+> A unit vector perpendicular to `normal`: the world Z axis crossed with it, or
+> the X axis when the normal is near Z, so the construction never degenerates.
+> The resulting azimuth is arbitrary but stable, which is all a projection
+> basis needs. Precondition: normal is non-zero; it need not be unit.
 
 ## Signature
 
@@ -18,7 +18,21 @@ PlaneTangent(normal: Vector3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PlaneTangentIsAUnitPerpendicular
+
+[stdlib/tests/curves.laws.plato, line 221](../../../../../stdlib/tests/curves.laws.plato#L221)
+
+```plato
+Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
+{
+    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    var t = normal.PlaneTangent;
+    return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
+        && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -30,18 +44,18 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 240
+### Line 241
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 240](../../../../../stdlib/geometry/polygons.library.plato#L240).
+**Source:** [stdlib/geometry/polygons.library.plato, line 241](../../../../../stdlib/geometry/polygons.library.plato#L241).
 
 ```plato
 
-    // Any unit vector perpendicular to `normal`. Crossed against whichever world
-    // axis `normal` is least aligned with, so the construction never degenerates;
-    // the resulting azimuth is arbitrary but stable, which is all a projection
-    // basis needs. Precondition: normal is non-zero.
+    // A unit vector perpendicular to `normal`: the world Z axis crossed with it, or
+    // the X axis when the normal is near Z, so the construction never degenerates.
+    // The resulting azimuth is arbitrary but stable, which is all a projection
+    // basis needs. Precondition: normal is non-zero; it need not be unit.
     PlaneTangent(normal: Vector3D): Vector3D
-        => (normal.Z.Abs < 0.9 ? Vector3D(0.0, 0.0, 1.0) : Vector3D(1.0, 0.0, 0.0))
+        => (normal.Normalize.Z.Abs < 0.9 ? Vector3D(0.0, 0.0, 1.0) : Vector3D(1.0, 0.0, 0.0))
             .Cross(normal).Normalize;
 ```
 

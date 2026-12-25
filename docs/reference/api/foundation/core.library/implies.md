@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Material implication: a implies b, i.e. (not a) or b.
     // (https://en.wikipedia.org/wiki/Material_conditional)
     Implies(a: ILogical, b: ILogical): ILogical
-        => a.Not.Or(b);
+        => !a || b;
 ```
 
 See also: [Library guide](../../../library/README.md).

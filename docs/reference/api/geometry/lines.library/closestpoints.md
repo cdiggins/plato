@@ -7,8 +7,9 @@
 
 > The mutually nearest points of two infinite lines. For PARALLEL lines the
 > connector is anchored at the first line's origin (any common perpendicular has
-> the same length). Directions are unit, so the 2x2 normal system reduces to
-> denom = 1 - Dot(d1, d2)^2.
+> the same length). The lines are parallel when the cross product of their unit
+> directions cannot be told from zero. Its squared length is the determinant of
+> the 2x2 normal system.
 
 ## Signature
 
@@ -19,7 +20,48 @@ ClosestPoints(sa: Line3D, sb: Line3D): Line3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParallelLinesAreTheirPerpendicularDistanceApart
+
+[stdlib/tests/curves.laws.plato, line 25](../../../../../stdlib/tests/curves.laws.plato#L25)
+
+```plato
+// Scaling before normalizing leaves the two unit directions equal only up to
+// rounding, which is the case the parallel test has to recognize.
+Law_ParallelLinesAreTheirPerpendicularDistanceApart(
+    origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
+{
+    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    var u = direction.Normalize;
+    var a = InfiniteLine3D(origin, Direction3D(u));
+    var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
+    var nearest = ClosestPoints(a, b);
+    var expected = (offset - u * offset.Dot(u)).Magnitude;
+    var slack = 0.001 * (1.0 + offset.Magnitude);
+    return (nearest.A.Distance(nearest.B) - expected).Abs <= slack
+        && nearest.A.Distance(origin) <= slack;
+}
+```
+
+### Law_NearestPointsOfCrossingLinesAreTheCrossing
+
+[stdlib/tests/curves.laws.plato, line 45](../../../../../stdlib/tests/curves.laws.plato#L45)
+
+```plato
+Law_NearestPointsOfCrossingLinesAreTheCrossing(
+    crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
+{
+    if (!Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
+    var u = first.Normalize;
+    var v = second.Normalize;
+    var nearest = ClosestPoints(
+        InfiniteLine3D(crossing - u * back, Direction3D(u)),
+        InfiniteLine3D(crossing + v * back, Direction3D(v)));
+    var slack = 0.001 * (1.0 + back.Abs);
+    return nearest.A.Distance(crossing) <= slack && nearest.B.Distance(crossing) <= slack;
+}
+```
 
 ## Used by
 
@@ -47,26 +89,25 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The mutually nearest points of two infinite lines. For PARALLEL lines the
     // connector is anchored at the first line's origin (any common perpendicular has
-    // the same length). Directions are unit, so the 2x2 normal system reduces to
-    // denom = 1 - Dot(d1, d2)^2.
+    // the same length). The lines are parallel when the cross product of their unit
+    // directions cannot be told from zero. Its squared length is the determinant of
+    // the 2x2 normal system.
     ClosestPoints(a: InfiniteLine3D, b: InfiniteLine3D): Line3D
     {
         var d1 = a.Direction.Vector;
         var d2 = b.Direction.Vector;
-        var r = b.Origin.Between(a.Origin);
-        var f = d1.Dot(d2);
-        var c = d1.Dot(r);
-        var e = d2.Dot(r);
-        var denom = 1.0 - f * f;
-        var s = denom == 0.0 ? 0.0 : (f * e - c) / denom;
-        var t = denom == 0.0 ? e : (e - f * c) / denom;
+        var across = d1.Cross(d2);
+        var s = across.Magnitude.IsNegligible(1.0)
+            ? 0.0
+            : a.Origin.Between(b.Origin).Cross(d2).Dot(across) / across.MagnitudeSquared;
+        var t = d2.Dot(b.Origin.Between(a.Origin)) + d1.Dot(d2) * s;
         return (a.Origin + d1 * s, b.Origin + d2 * t);
     }
 ```
 
-### Line 208
+### Line 207
 
-**Source:** [stdlib/geometry/lines.library.plato, line 208](../../../../../stdlib/geometry/lines.library.plato#L208).
+**Source:** [stdlib/geometry/lines.library.plato, line 207](../../../../../stdlib/geometry/lines.library.plato#L207).
 
 ```plato
 

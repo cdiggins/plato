@@ -17,7 +17,21 @@ CreateFromYawPitchRoll(_: Quaternion, yaw: Angle, pitch: Angle, roll: Angle): Qu
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EulerAnglesAtThePoleHaveNoRoll
+
+[stdlib/tests/transforms.laws.plato, line 60](../../../../../stdlib/tests/transforms.laws.plato#L60)
+
+```plato
+// At a pole the yaw is the whole turn about the vertical and roll is 0.
+Law_EulerAnglesAtThePoleHaveNoRoll(): Boolean
+{
+    var e = EulerAngles(Quaternion.CreateFromYawPitchRoll(120.0.Degrees, 90.0.Degrees, 0.0.Degrees));
+    return (e.Yaw.Degrees - 120.0).Abs <= 0.1 && (e.Pitch.Degrees - 90.0).Abs <= 0.1
+        && e.Roll.Degrees.Abs <= 0.1;
+}
+```
 
 ## Used by
 

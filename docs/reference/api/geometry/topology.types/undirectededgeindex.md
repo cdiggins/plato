@@ -17,7 +17,58 @@ type UndirectedEdgeIndex
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
+
+### Law_CollapsingATetrahedronEdgeLeavesIt
+
+[stdlib/tests/remeshing.laws.plato, line 159](../../../../../stdlib/tests/remeshing.laws.plato#L159)
+
+```plato
+// Contracting an edge of a tetrahedron would leave one triangle twice.
+Law_CollapsingATetrahedronEdgeLeavesIt(k: Integer): Boolean
+{
+    var solid = PolygonMeshOfVertexNumbers(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(0.0, 0.0, 1.0)],
+        [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]).ToTriangleMesh;
+    return solid.CollapseEdge(UndirectedEdgeIndex((k % 6).Abs)).Faces.Count == 4;
+}
+```
+
+### Law_AFlipNeverInvertsATriangle
+
+[stdlib/tests/remeshing.laws.plato, line 187](../../../../../stdlib/tests/remeshing.laws.plato#L187)
+
+```plato
+// Two triangles on the edge from (0,0) to (1,0), with apexes at (x, 1) and
+// (x, -1): the flipped diagonal stays inside the quadrilateral only for x
+// between 0 and 1, and elsewhere the flip is refused.
+Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
+{
+    var x = (k % 9).ToNumber * 0.5;
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(x, 1.0, 0.0), Point3D(x, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var flipped = mesh.FlipEdge(UndirectedEdgeIndex(0));
+    return flipped.Faces.All(f => (flipped.Positions[f.B.Value] - flipped.Positions[f.A.Value])
+            .Cross(flipped.Positions[f.C.Value] - flipped.Positions[f.A.Value]).Z > 0.0)
+        && (x != 0.5 || flipped.Faces.All(f => f.HasVertex(VertexIndex(2)) && f.HasVertex(VertexIndex(3))));
+}
+```
 
 ## Concepts
 

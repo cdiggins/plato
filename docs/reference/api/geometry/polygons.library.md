@@ -52,3 +52,5 @@ See also: [Library guide](../../library/README.md).
 - [Canonical](polygons.library/canonical.md)
 - [RingsAreDisjoint](polygons.library/ringsaredisjoint.md)
 - [HolesLieInside](polygons.library/holeslieinside.md)
+- [HolesAreOutsideEachOther](polygons.library/holesareoutsideeachother.md)
+- [IsValid](polygons.library/isvalid.md)

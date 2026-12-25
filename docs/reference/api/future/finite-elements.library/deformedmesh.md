@@ -34,9 +34,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 733
+### Line 762
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 733](../../../../../stdlib/future/finite-elements.library.plato#L733).
+**Source:** [stdlib/future/finite-elements.library.plato, line 762](../../../../../stdlib/future/finite-elements.library.plato#L762).
 
 ```plato
 
@@ -46,14 +46,14 @@ Copied from source, comments included. A comment records intent. The body is the
     // geometry, and should say so.
     DeformedMesh(mesh: TetrahedralMesh3D, solution: ElasticSolution3D,
         scale: Number): TetrahedralMesh3D
-        => TetrahedralMesh3D(
+        => (
             mesh.Positions.Zip(solution.Displacements, (p, d) => p + d * scale),
             mesh.Cells);
 ```
 
-### Line 743
+### Line 772
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 743](../../../../../stdlib/future/finite-elements.library.plato#L743).
+**Source:** [stdlib/future/finite-elements.library.plato, line 772](../../../../../stdlib/future/finite-elements.library.plato#L772).
 
 ```plato
 
@@ -61,7 +61,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // by `scale`.
     DeformedMesh(mesh: TriangleMesh2D, solution: ElasticSolution2D,
         scale: Number): TriangleMesh2D
-        => TriangleMesh2D(
+        => (
             mesh.Positions.Zip(solution.Displacements, (p, d) => p + d * scale),
             mesh.Faces);
 ```

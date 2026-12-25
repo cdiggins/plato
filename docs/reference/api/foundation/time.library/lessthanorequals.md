@@ -23,8 +23,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 61](../../../../../stdlib/foundation/time.library.plato#L61): FrameTime that is the FRAME NUMBER, not the wall-clock instant: comparing
-- [Line 62](../../../../../stdlib/foundation/time.library.plato#L62): two frame times under different rates would need a common time line, and
+- [Line 60](../../../../../stdlib/foundation/time.library.plato#L60): FrameTime orders by the instant it names, frame / rate, so two rates compare
+- [Line 61](../../../../../stdlib/foundation/time.library.plato#L61): correctly. Different frame times naming one instant are not equal values;
+- [Line 62](../../../../../stdlib/foundation/time.library.plato#L62): they are ordered by frame number, then rate, which keeps the order total.
 
 ## Used by
 
@@ -56,20 +57,23 @@ Copied from source, comments included. A comment records intent. The body is the
     //==
     // # FrameTime and BeatTime — the IComparable fills
     //
-    // Both order along their own time line, so both compare on their count. For
-    // FrameTime that is the FRAME NUMBER, not the wall-clock instant: comparing
-    // two frame times under different rates would need a common time line, and
-    // silently converting would make the order depend on a field the caller may
-    // not have meant to vary. Convert to Instant first if that is the question.
+    // FrameTime orders by the instant it names, frame / rate, so two rates compare
+    // correctly. Different frame times naming one instant are not equal values;
+    // they are ordered by frame number, then rate, which keeps the order total.
 
-    // Frame positions order by frame number. Precondition: both share a rate.
+    // Precondition: both rates are positive.
     LessThanOrEquals(a: FrameTime, b: FrameTime): Boolean
-        => a.Frame <= b.Frame;
+    {
+        var left = a.Frame.ToNumber * b.Rate.FramesPerSecond;
+        var right = b.Frame.ToNumber * a.Rate.FramesPerSecond;
+        return left < right || (left == right && (a.Frame < b.Frame
+            || (a.Frame == b.Frame && a.Rate.FramesPerSecond <= b.Rate.FramesPerSecond)));
+    }
 ```
 
-### Line 69
+### Line 72
 
-**Source:** [stdlib/foundation/time.library.plato, line 69](../../../../../stdlib/foundation/time.library.plato#L69).
+**Source:** [stdlib/foundation/time.library.plato, line 72](../../../../../stdlib/foundation/time.library.plato#L72).
 
 ```plato
 

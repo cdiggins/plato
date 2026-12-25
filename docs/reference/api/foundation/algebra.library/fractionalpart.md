@@ -16,7 +16,28 @@ FractionalPart(x: IReal): IReal
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WrapOfTinyNegativeExcludesThePeriod
+
+[stdlib/tests/numbers.laws.plato, line 77](../../../../../stdlib/tests/numbers.laws.plato#L77)
+
+```plato
+// t / period floors to -1 and t + period rounds to the period itself.
+Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
+    => (-0.000000000000000000001).WrapInto(Number.Tau) == 0.0
+    && Angle(-0.000000000000000000001).Wrap(Angle(Number.Tau)).Radians < Number.Tau
+    && (-0.000000000000000000001).FractionalPart < 1.0;
+```
+
+### Law_FractionalPartIsBelowOne
+
+[stdlib/tests/numbers.laws.plato, line 82](../../../../../stdlib/tests/numbers.laws.plato#L82)
+
+```plato
+Law_FractionalPartIsBelowOne(x: Number): Boolean
+    => x.Abs > 1000000.0 || (x.FractionalPart >= 0.0 && x.FractionalPart < 1.0);
+```
 
 ## Used by
 
@@ -37,7 +58,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // The fractional part of x: x minus its floor, always in [0, 1). For negative
     // x this is the periodic fraction (e.g. FractionalPart(-0.25) = 0.75), matching Floor.
     FractionalPart(x: IReal): IReal
-        => x - x.Floor;
+    {
+        var f = x - x.Floor;
+        // A negative x within rounding of 0 gives f = 1, which is the whole value 0.
+        return f < x.One ? f : x.Zero;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

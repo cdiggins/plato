@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // How many segments the case table lists for configuration c: 0, 1 or 2.
     MarchingSquaresSegmentCount(table: Array<Integer>, c: Integer): Integer
-        => table[c * 4] < 0 ? 0 : (table[c * 4 + 2] < 0 ? 1 : 2);
+        => table[c * 4] < 0 ? 0 : table[c * 4 + 2] < 0 ? 1 : 2;
 ```
 
 See also: [Library guide](../../../library/README.md).

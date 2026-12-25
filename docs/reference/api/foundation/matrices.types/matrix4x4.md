@@ -17,7 +17,52 @@ type Matrix4x4
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DecomposedTrsKeepsTheImage
+
+[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+
+```plato
+// What Decompose accepts, it rebuilds: the image of a point is kept.
+Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var d = a.Matrix4x4.Decompose;
+    return d.X3 && p.Transform(TrsTransform3D(d.X2, d.X1, d.X0)).Near(p.Transform(a));
+}
+```
+
+### Law_ShearDoesNotDecompose
+
+[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
+
+```plato
+// Three degrees of shear is not a rotation.
+Law_ShearDoesNotDecompose(): Boolean
+{
+    var sheared = Matrix4x4((1.0, 0.0, 0.0, 0.0), (0.05, 1.0, 0.0, 0.0),
+        (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0));
+    return !sheared.Decompose.X3;
+}
+```
+
+### Law_FlattenedMatrixHasNoInverse
+
+[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+
+```plato
+// A plane has no inverse: the third row is a combination of the other two, so
+// the determinant is rounding noise and not exactly zero.
+Law_FlattenedMatrixHasNoInverse(a: Vector3D, b: Vector3D, s: Number, t: Number): Boolean
+{
+    var c = a * (s * 0.1 + 0.3) + b * (t * 0.1 + 0.7);
+    var m = Matrix4x4((a.X, a.Y, a.Z, 0.0), (b.X, b.Y, b.Z, 0.0), (c.X, c.Y, c.Z, 0.0),
+        (1.0, 2.0, 3.0, 1.0));
+    return !m.CanInvert
+        && !Matrix3x2((a.X, a.Y), (a.X * 0.3, a.Y * 0.3), (1.0, 2.0)).Invert.X1;
+}
+```
 
 ## Concepts
 

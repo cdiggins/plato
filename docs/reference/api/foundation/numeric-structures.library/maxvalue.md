@@ -48,6 +48,30 @@ Law_CoreDecimalLimits(): Boolean
 }
 ```
 
+### Law_GammaIsFiniteWhereItsValueIs
+
+[stdlib/tests/numbers.laws.plato, line 142](../../../../../stdlib/tests/numbers.laws.plato#L142)
+
+```plato
+// 29! in both widths, and in 64 bits 143 and 150, which are still finite.
+Law_GammaIsFiniteWhereItsValueIs(): Boolean
+    => Gamma(30.0).NumbersClose(8841761993739701954543616000000.0, 2048.0)
+    && (Number.UnitRoundoff > 0.0000000001
+        || (Gamma(143.0).NumbersClose(142.0 * Gamma(142.0), 4096.0)
+            && Gamma(150.0) < Number.MaxValue));
+```
+
+### Law_InfiniteMomentsArePositive
+
+[stdlib/tests/random.laws.plato, line 86](../../../../../stdlib/tests/random.laws.plato#L86)
+
+```plato
+Law_InfiniteMomentsArePositive(): Boolean
+    => StudentTDistribution(1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 0.5).Mean > Number.MaxValue;
+```
+
 ### Law_ParseNumberRoundTripsHardNumbers
 
 [stdlib/tests/text.laws.plato, line 160](../../../../../stdlib/tests/text.laws.plato#L160)

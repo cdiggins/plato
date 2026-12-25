@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 551
+### Line 573
 
-**Source:** [stdlib/future/cloth.library.plato, line 551](../../../../../stdlib/future/cloth.library.plato#L551).
+**Source:** [stdlib/future/cloth.library.plato, line 573](../../../../../stdlib/future/cloth.library.plato#L573).
 
 ```plato
 

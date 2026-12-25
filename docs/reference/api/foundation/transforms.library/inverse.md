@@ -34,7 +34,34 @@ Inverse(r: Rotor3D): Rotor3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
+
+### Law_AffineInverseUndoes
+
+[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+
+```plato
+Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = AffineTransform3D(Trs(t, axis, turns, scale));
+    return a.CanInvert && p.Transform(a).Transform(a.Inverse).Near(p);
+}
+```
 
 ## Used by
 
@@ -215,35 +242,35 @@ Copied from source, comments included. A comment records intent. The body is the
         => (m.Real.Conjugate, m.Dual.Conjugate);
 ```
 
-### Line 973
+### Line 974
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 973](../../../../../stdlib/foundation/transforms.library.plato#L973).
+**Source:** [stdlib/foundation/transforms.library.plato, line 974](../../../../../stdlib/foundation/transforms.library.plato#L974).
 
 ```plato
 
     // The pose that undoes this one: p' = R^-1 (p - t).
     Inverse(pose: Pose2D): Pose2D {
         var invRot = pose.Rotation.Inverse;
-        return (pose.Position.PositionVector.Negative.Transform(invRot).ToPoint, invRot);
+        return ((-pose.Position.PositionVector).Transform(invRot).ToPoint, invRot);
     }
 ```
 
-### Line 1016
+### Line 1017
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1016](../../../../../stdlib/foundation/transforms.library.plato#L1016).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1017](../../../../../stdlib/foundation/transforms.library.plato#L1017).
 
 ```plato
 
     // The pose that undoes this one: p' = R^-1 (p - t).
     Inverse(pose: Pose3D): Pose3D {
         var invQ = pose.Orientation.Inverse;
-        return (pose.Position.PositionVector.Negative.Transform(invQ).ToPoint, invQ);
+        return ((-pose.Position.PositionVector).Transform(invQ).ToPoint, invQ);
     }
 ```
 
-### Line 1115
+### Line 1116
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1115](../../../../../stdlib/foundation/transforms.library.plato#L1115).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1116](../../../../../stdlib/foundation/transforms.library.plato#L1116).
 
 ```plato
 
@@ -252,9 +279,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Rotation2D(-a.Angle);
 ```
 
-### Line 1169
+### Line 1170
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1169](../../../../../stdlib/foundation/transforms.library.plato#L1169).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1170](../../../../../stdlib/foundation/transforms.library.plato#L1170).
 
 ```plato
 
@@ -264,9 +291,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (r.Scalar, -r.XY);
 ```
 
-### Line 1288
+### Line 1297
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1288](../../../../../stdlib/foundation/transforms.library.plato#L1288).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1297](../../../../../stdlib/foundation/transforms.library.plato#L1297).
 
 ```plato
 

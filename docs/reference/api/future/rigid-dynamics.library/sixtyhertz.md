@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 921
+### Line 963
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 921](../../../../../stdlib/future/rigid-dynamics.library.plato#L921).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 963](../../../../../stdlib/future/rigid-dynamics.library.plato#L963).
 
 ```plato
 
@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // larger. MaxStepsPerFrame bounds catch-up after a long frame, which is what
     // stops a stalled tab from simulating a minute of physics on resume.
     SixtyHertz(_: TimeStepSettings): TimeStepSettings
-        => TimeStepSettings(Duration(1.0 / 60.0), 1, 8, 3, 4);
+        => (Duration(1.0 / 60.0), 1, 8, 3, 4);
 ```
 
 See also: [Library guide](../../../library/README.md).

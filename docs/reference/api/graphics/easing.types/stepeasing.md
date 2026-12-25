@@ -18,7 +18,33 @@ type StepEasing
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_JumpNoneAndJumpBothFollowCssSteps
+
+[stdlib/tests/easing.laws.plato, line 71](../../../../../stdlib/tests/easing.laws.plato#L71)
+
+```plato
+// CSS steps(): the middle of step k of n, and the end of the range.
+Law_JumpNoneAndJumpBothFollowCssSteps(n: Integer, k: Integer): Boolean
+{
+    var t = (k.ToNumber + 0.5) / n.ToNumber;
+    return n < 2 || n > 16 || k < 0 || k >= n
+        || (StepEasing(n, StepPosition.JumpNone).Eval(t).LawEq(k.ToNumber / (n - 1).ToNumber)
+            && StepEasing(n, StepPosition.JumpBoth).Eval(t).LawEq((k + 1).ToNumber / (n + 1).ToNumber)
+            && StepEasing(n, StepPosition.JumpNone).Eval(1.0) == 1.0
+            && StepEasing(n, StepPosition.JumpBoth).Eval(1.0) == 1.0);
+}
+```
+
+### Law_JumpBothWithOneStepIsOneHalf
+
+[stdlib/tests/easing.laws.plato, line 81](../../../../../stdlib/tests/easing.laws.plato#L81)
+
+```plato
+Law_JumpBothWithOneStepIsOneHalf(): Boolean
+    => StepEasing(1, StepPosition.JumpBoth).Eval(0.3) == 0.5;
+```
 
 ## Concepts
 

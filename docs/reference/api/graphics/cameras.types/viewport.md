@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # ICamera optics and output regions
+// # Camera optics and output regions
 //
 // The lens-side and image-side companions of the camera types in
 // the section above: the pixel region a camera renders into, lens distortion and

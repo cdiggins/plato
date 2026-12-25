@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 181
+### Line 180
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 181](../../../../../stdlib/foundation/statistics.library.plato#L181).
+**Source:** [stdlib/foundation/statistics.library.plato, line 180](../../../../../stdlib/foundation/statistics.library.plato#L180).
 
 ```plato
 
@@ -40,14 +40,11 @@ Copied from source, comments included. A comment records intent. The body is the
     //
     // TODO(content): the ESTIMATORS are not implemented here. Computing a
     // SummaryStatistics, FiveNumberSummary, Quantiles or BoxPlotStatistics from
-    // an Array<Number> needs a sort (this vocabulary declares none) and a choice
-    // among the nine standard quantile-interpolation conventions; building a
-    // Histogram from a sample needs the accumulation surface the affine builders
-    // now supply (`List.Freeze` in primitives.plato) plus a binning convention.
-    // Spearman and Kendall correlation need ranking, i.e. a
-    // sort. MovingAverage and OutlierDetection are sum types describing a rule,
-    // and applying a rule to a series again needs the accumulation surface.
-    // These are gaps of missing infrastructure, not of missing formulas.
+    // an Array<Number> needs a choice among the nine standard
+    // quantile-interpolation conventions, and a Histogram from a sample a binning
+    // convention. Spearman and Kendall correlation need ranking. MovingAverage
+    // and OutlierDetection are sum types describing a rule that nothing applies
+    // yet.
 
     //==
     // # Covariance, correlation, and fit bodies
@@ -58,7 +55,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // line or polynomial, and the derived readings of a CorrelationCoefficient. As
     // in the section above, only relations that follow from the field
     // definitions by identity appear here — the estimators that would *produce*
-    // these records need a sorting surface this vocabulary does not declare.
+    // these records are not written yet.
 
     //==
     // # Covariance

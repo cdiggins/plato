@@ -20,14 +20,32 @@ Step(self: ParticleSystem2D, dt: Duration): ParticleSystem2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovablePlanarBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 30](../../../../../stdlib/future/rigid-dynamics.laws.plato#L30)
+
+```plato
+// The same for planar bodies: a static one does not even drift.
+Law_ImmovablePlanarBodiesAreNotDamped(v: Vector2D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce2D(Vector2D.Zero, Torque(0.0));
+    var gravity = UniformGravity2D((0.0, -10.0));
+    var kinematic = Step(DynamicsLawBody2D(BodyMotion.Kinematic, v), none, gravity, Duration(1.0));
+    var static = Step(DynamicsLawBody2D(BodyMotion.Static, v), none, gravity, Duration(1.0));
+    return kinematic.LinearVelocity == v && static.Pose.Position == Point2D(0.0, 0.0);
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 148](../../../../../stdlib/future/particles.library.plato#L148): (https://en.wikipedia.org/wiki/Semi-implicit\_Euler\_method). It costs
-- [Line 149](../../../../../stdlib/future/particles.library.plato#L149): exactly what explicit Euler costs and reads almost the same, but it
+- [Line 152](../../../../../stdlib/future/particles.library.plato#L152): (https://en.wikipedia.org/wiki/Semi-implicit\_Euler\_method). It costs
+- [Line 153](../../../../../stdlib/future/particles.library.plato#L153): exactly what explicit Euler costs and reads almost the same, but it
 
 ## Used by
 
@@ -39,9 +57,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 142
+### Line 146
 
-**Source:** [stdlib/future/particles.library.plato, line 142](../../../../../stdlib/future/particles.library.plato#L142).
+**Source:** [stdlib/future/particles.library.plato, line 146](../../../../../stdlib/future/particles.library.plato#L146).
 
 ```plato
 
@@ -64,7 +82,7 @@ Copied from source, comments included. A comment records intent. The body is the
     Step(self: Particle3D, acceleration: Vector3D, dt: Duration): Particle3D
     {
         var velocity = self.Velocity + acceleration * dt.Seconds;
-        return Particle3D(
+        return (
             self.Position + velocity * dt.Seconds,
             velocity,
             self.Age + dt,
@@ -77,9 +95,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 173
+### Line 177
 
-**Source:** [stdlib/future/particles.library.plato, line 173](../../../../../stdlib/future/particles.library.plato#L173).
+**Source:** [stdlib/future/particles.library.plato, line 177](../../../../../stdlib/future/particles.library.plato#L177).
 
 ```plato
 
@@ -87,7 +105,7 @@ Copied from source, comments included. A comment records intent. The body is the
     Step(self: Particle2D, acceleration: Vector2D, dt: Duration): Particle2D
     {
         var velocity = self.Velocity + acceleration * dt.Seconds;
-        return Particle2D(
+        return (
             self.Position + velocity * dt.Seconds,
             velocity,
             self.Age + dt,
@@ -100,16 +118,16 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 218
+### Line 226
 
-**Source:** [stdlib/future/particles.library.plato, line 218](../../../../../stdlib/future/particles.library.plato#L218).
+**Source:** [stdlib/future/particles.library.plato, line 226](../../../../../stdlib/future/particles.library.plato#L226).
 
 ```plato
 
     // One step of a whole spatial system: every particle advanced under the
     // system's own force fields, and the clock advanced with them.
     Step(self: ParticleSystem3D, dt: Duration): ParticleSystem3D
-        => ParticleSystem3D(
+        => (
             StepParticles(self.Particles, self.Forces, self.Time.SecondsSinceEpoch, dt),
             self.Emitters,
             self.Gravities,
@@ -121,9 +139,9 @@ Copied from source, comments included. A comment records intent. The body is the
             self.Time + dt);
 ```
 
-### Line 232
+### Line 240
 
-**Source:** [stdlib/future/particles.library.plato, line 232](../../../../../stdlib/future/particles.library.plato#L232).
+**Source:** [stdlib/future/particles.library.plato, line 240](../../../../../stdlib/future/particles.library.plato#L240).
 
 ```plato
 
@@ -133,7 +151,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var forces = self.Forces;
         var time = self.Time.SecondsSinceEpoch;
-        return ParticleSystem2D(
+        return (
             self.Particles.Map(p => p.Step(forces.AccelerationAt(p.Position, p.Velocity, time), dt)),
             self.Emitters,
             self.Gravities,

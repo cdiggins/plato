@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 360](../../../../../stdlib/future/collision.library.plato#L360): of bodies, so its cost is the square of the body count. A broad phase (a
+- [Line 368](../../../../../stdlib/future/collision.library.plato#L368): of bodies, so its cost is the square of the body count. A broad phase (a
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 352
+### Line 360
 
-**Source:** [stdlib/future/collision.library.plato, line 352](../../../../../stdlib/future/collision.library.plato#L352).
+**Source:** [stdlib/future/collision.library.plato, line 360](../../../../../stdlib/future/collision.library.plato#L360).
 
 ```plato
 

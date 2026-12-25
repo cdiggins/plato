@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 716
+### Line 743
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 716](../../../../../stdlib/geometry/implicit-sdf.library.plato#L716).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 743](../../../../../stdlib/geometry/implicit-sdf.library.plato#L743).
 
 ```plato
 
@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: radius is positive. (hg_sdf: fOpIntersectionRound.)
     CircularIntersectionDistance(a: Number, b: Number, radius: Number): Number {
         var corner = Vector2D((radius + a).Max(0.0), (radius + b).Max(0.0));
-        return radius.Negative.Min(a.Max(b)) + corner.Magnitude;
+        return (-radius).Min(a.Max(b)) + corner.Magnitude;
     }
 ```
 

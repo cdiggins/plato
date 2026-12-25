@@ -16,7 +16,63 @@ type Probability
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BinomialMassAtLargeTrialCount
+
+[stdlib/tests/random.laws.plato, line 24](../../../../../stdlib/tests/random.laws.plato#L24)
+
+```plato
+// C(n, n/2) / 2^n is about sqrt(2 / (pi n)) (1 - 1 / (4 n)).
+Law_BinomialMassAtLargeTrialCount(): Boolean
+    => BinomialDistribution(1100, Probability(0.5)).Pdf(550.0)
+        .RandomClose((2.0 / (Number.Pi * 1100.0)).Sqrt * (1.0 - 1.0 / 4400.0));
+```
+
+### Law_DensitiesAreFiniteAndNotNegative
+
+[stdlib/tests/random.laws.plato, line 42](../../../../../stdlib/tests/random.laws.plato#L42)
+
+```plato
+Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+{
+    var shape = n.ToNumber.Abs + 0.5;
+    var v = x.Abs * 100.0;
+    return n.Abs > 1000 || x.Abs > 10.0
+        || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+            && IsDensity(PoissonDistribution(shape).Pdf(v))
+            && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+            && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+}
+```
+
+### Law_DiscreteCdfStepsByTheMass
+
+[stdlib/tests/random.laws.plato, line 60](../../../../../stdlib/tests/random.laws.plato#L60)
+
+```plato
+// The CDF steps by the mass at each whole number.
+Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
+{
+    var b = BinomialDistribution(n, Probability(0.3));
+    var p = PoissonDistribution(n.ToNumber + 0.5);
+    var v = k.ToNumber;
+    return n < 0 || n > 20 || k < 0 || k > 20
+        || ((b.Cdf(v) - b.Cdf(v - 1.0) - b.Pdf(v)).Abs <= 0.0001
+            && (p.Cdf(v) - p.Cdf(v - 1.0) - p.Pdf(v)).Abs <= 0.0001);
+}
+```
+
+### Law_BinomialWithCertainOutcome
+
+[stdlib/tests/random.laws.plato, line 70](../../../../../stdlib/tests/random.laws.plato#L70)
+
+```plato
+Law_BinomialWithCertainOutcome(): Boolean
+    => BinomialDistribution(5, Probability(0.0)).Cdf(0.0) == 1.0
+    && BinomialDistribution(5, Probability(1.0)).Cdf(4.0) == 0.0
+    && BinomialDistribution(5, Probability(1.0)).Pdf(5.0) == 1.0;
+```
 
 ## Concepts
 

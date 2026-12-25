@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 304
+### Line 318
 
-**Source:** [stdlib/geometry/solids.library.plato, line 304](../../../../../stdlib/geometry/solids.library.plato#L304).
+**Source:** [stdlib/geometry/solids.library.plato, line 318](../../../../../stdlib/geometry/solids.library.plato#L318).
 
 ```plato
 
@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Detect it with `MeshIsEmpty` or `VertexCount == 0`.
     EmptyPolygonMesh(_: PolygonMesh3D): PolygonMesh3D
         => PolygonMeshOfFaces(Repeat(0, Point3D.Origin),
-                              Repeat(0, Repeat(0, VertexIndex(0))));
+                              Repeat(0, []));
 ```
 
 See also: [Library guide](../../../library/README.md).

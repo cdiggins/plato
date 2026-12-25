@@ -25,7 +25,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 733](../../../../../stdlib/future/cloth.library.plato#L733): exactly what purity does not offer without a per-vertex adjacency table.
+- [Line 755](../../../../../stdlib/future/cloth.library.plato#L755): exactly what purity does not offer without a per-vertex adjacency table.
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 712
+### Line 734
 
-**Source:** [stdlib/future/cloth.library.plato, line 712](../../../../../stdlib/future/cloth.library.plato#L712).
+**Source:** [stdlib/future/cloth.library.plato, line 734](../../../../../stdlib/future/cloth.library.plato#L734).
 
 ```plato
 
@@ -81,7 +81,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var closing = (vertices[near.Value].Velocity(dt) - vertices[far.Value].Velocity(dt)).Dot(axis);
         var magnitude = settings.Stiffness.NewtonsPerMeter * stretch
                       + settings.Damping.NewtonSecondsPerMeter * closing;
-        return isEnd ? axis * magnitude.Negative : Vector3D.Zero;
+        return isEnd ? axis * -magnitude : Vector3D.Zero;
     }
 ```
 

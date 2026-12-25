@@ -8,8 +8,9 @@
 > A mesh remeshed toward uniform edges of the given length. One pass halves an
 > over-long edge and takes one non-adjacent round of short edges out, so a mesh
 > far from the target needs several: five iterations to refine, ten or more to
-> coarsen (collapses conflict where splits do not). The boundary is preserved
-> throughout.
+> coarsen (collapses conflict where splits do not). No vertex moves between
+> the border and the interior, but collapsing a border edge to its midpoint
+> cuts off a corner of the border.
 
 ## Signature
 
@@ -31,17 +32,18 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1492
+### Line 1537
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1492](../../../../../stdlib/geometry/remeshing.library.plato#L1492).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1537](../../../../../stdlib/geometry/remeshing.library.plato#L1537).
 
 ```plato
 
     // A mesh remeshed toward uniform edges of the given length. One pass halves an
     // over-long edge and takes one non-adjacent round of short edges out, so a mesh
     // far from the target needs several: five iterations to refine, ten or more to
-    // coarsen (collapses conflict where splits do not). The boundary is preserved
-    // throughout.
+    // coarsen (collapses conflict where splits do not). No vertex moves between
+    // the border and the interior, but collapsing a border edge to its midpoint
+    // cuts off a corner of the border.
     IsotropicRemeshed(self: TriangleMesh3D, targetEdgeLength: Number, iterations: Integer): TriangleMesh3D
         => Repeat(iterations, 0).Reduce(self, (mesh, pass) => mesh.IsotropicRemeshPass(targetEdgeLength));
 ```

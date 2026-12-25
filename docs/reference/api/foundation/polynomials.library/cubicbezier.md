@@ -16,7 +16,24 @@ CubicBezier(a: INumerical, b: INumerical, c: INumerical, d: INumerical, t: Numbe
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BezierMapsItsXToItsY
+
+[stdlib/tests/easing.laws.plato, line 60](../../../../../stdlib/tests/easing.laws.plato#L60)
+
+```plato
+// At the time X(s) the progress is Y(s).
+Law_BezierMapsItsXToItsY(a: Number, b: Number, c: Number, d: Number, u: Number): Boolean
+{
+    var e = CubicBezierEasing((0.1 + a.Abs.Min(10.0) * 0.08, b), (0.1 + c.Abs.Min(10.0) * 0.08, d));
+    var s = u.Abs.Min(10.0) / 10.0;
+    var x = 0.0.CubicBezier(e.P1.X, e.P2.X, 1.0, s);
+    return b.Abs > 10.0 || d.Abs > 10.0
+        || (e.Eval(x) - 0.0.CubicBezier(e.P1.Y, e.P2.Y, 1.0, s)).Abs
+            <= Number.UnitRoundoff * 4096.0;
+}
+```
 
 ## Used by
 

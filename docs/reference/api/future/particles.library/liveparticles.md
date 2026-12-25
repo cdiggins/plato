@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 250
+### Line 258
 
-**Source:** [stdlib/future/particles.library.plato, line 250](../../../../../stdlib/future/particles.library.plato#L250).
+**Source:** [stdlib/future/particles.library.plato, line 258](../../../../../stdlib/future/particles.library.plato#L258).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (kept, p) => p.IsAlive ? kept.Append(p) : kept);
 ```
 
-### Line 257
+### Line 265
 
-**Source:** [stdlib/future/particles.library.plato, line 257](../../../../../stdlib/future/particles.library.plato#L257).
+**Source:** [stdlib/future/particles.library.plato, line 265](../../../../../stdlib/future/particles.library.plato#L265).
 
 ```plato
 

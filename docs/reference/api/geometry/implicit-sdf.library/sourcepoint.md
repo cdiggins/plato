@@ -55,7 +55,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // the uniform scale undone. Precondition: Scale is positive.
     SourcePoint(self: PlacedSdf2D, point: Point2D): Point2D {
         var local = point.Transform(self.Pose.Inverse);
-        return Point2D(local.X / self.Scale, local.Y / self.Scale);
+        return (local.X / self.Scale, local.Y / self.Scale);
     }
 ```
 
@@ -69,7 +69,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // positive.
     SourcePoint(self: PlacedSdf3D, point: Point3D): Point3D {
         var local = point.Transform(self.Pose.Inverse);
-        return Point3D(local.X / self.Scale, local.Y / self.Scale, local.Z / self.Scale);
+        return (local.X / self.Scale, local.Y / self.Scale, local.Z / self.Scale);
     }
 ```
 

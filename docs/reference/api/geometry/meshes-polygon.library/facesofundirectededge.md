@@ -5,9 +5,8 @@
 
 ## Summary
 
-> The faces meeting at an undirected edge: two for an interior edge, one for
-> a boundary edge. Read from the naming corner and its twin rather than by
-> scanning, which keeps this quadratic instead of cubic.
+> The faces meeting at an undirected edge, in ascending corner order: two for
+> an interior edge of a manifold, one for a boundary edge.
 
 ## Signature
 
@@ -29,22 +28,21 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 398
+### Line 397
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 398](../../../../../stdlib/geometry/meshes-polygon.library.plato#L398).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 397](../../../../../stdlib/geometry/meshes-polygon.library.plato#L397).
 
 ```plato
 
-    // The faces meeting at an undirected edge: two for an interior edge, one for
-    // a boundary edge. Read from the naming corner and its twin rather than by
-    // scanning, which keeps this quadratic instead of cubic.
+    // The faces meeting at an undirected edge, in ascending corner order: two for
+    // an interior edge of a manifold, one for a boundary edge.
     FacesOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): Array<FaceIndex>
     {
-        var corner = self.CanonicalCornerOfUndirectedEdge(edge);
-        var twin = self.TwinCorner(corner);
-        return twin.IsNone
-            ? [self.CornerFace(corner)]
-            : [self.CornerFace(corner), self.CornerFace(twin)];
+        var pair = self.VerticesOfUndirectedEdge(edge);
+        return self.CornerCount
+            .MapRange(c => CornerIndex(c))
+            .Filter(c => self.CornerPair(c).SameUndirectedEdge(pair))
+            .Map(c => self.CornerFace(c));
     }
 }
 ```

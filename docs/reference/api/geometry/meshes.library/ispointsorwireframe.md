@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 750
+### Line 754
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 750](../../../../../stdlib/geometry/meshes.library.plato#L750).
+**Source:** [stdlib/geometry/meshes.library.plato, line 754](../../../../../stdlib/geometry/meshes.library.plato#L754).
 
 ```plato
 
     // True for a non-empty mesh that carries vertices but no faces: a point set
     // or wireframe. An empty mesh is neither, so it returns false.
     IsPointsOrWireframe(self: IMeshElementCounts): Boolean
-        => self.IsEmpty.Not.And(self.HasFaces.Not);
+        => !self.IsEmpty && !self.HasFaces;
 ```
 
 See also: [Library guide](../../../library/README.md).

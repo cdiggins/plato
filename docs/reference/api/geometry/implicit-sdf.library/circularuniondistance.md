@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_CircularUnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 231](../../../../../stdlib/tests/implicit-sdf.laws.plato#L231)
+[stdlib/tests/implicit-sdf.laws.plato, line 236](../../../../../stdlib/tests/implicit-sdf.laws.plato#L236)
 
 ```plato
 // The exact circular fillet, like every union variant, is symmetric.
@@ -32,14 +32,18 @@ Law_CircularUnionIsCommutative(a: Number, b: Number, radius: Number): Boolean
 
 ### Law_CircularUnionAwayFromSeamIsUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 237](../../../../../stdlib/tests/implicit-sdf.laws.plato#L237)
+[stdlib/tests/implicit-sdf.laws.plato, line 242](../../../../../stdlib/tests/implicit-sdf.laws.plato#L242)
 
 ```plato
 // Far from the seam — where both operands exceed the fillet radius — the exact
 // circular union has nothing to round and must agree with the sharp minimum.
-Law_CircularUnionAwayFromSeamIsUnion(a: Number, b: Number, radius: Number): Boolean
-    => radius <= 0.0 || a < radius || b < radius
-    || CircularUnionDistance(a, b, radius).LawEq(UnionDistance(a, b));
+Law_CircularUnionAwayFromSeamIsUnion(x: Number, y: Number, z: Number): Boolean
+{
+    var radius = z.Abs;
+    var a = radius + x.Abs;
+    var b = radius + y.Abs;
+    return radius <= 0.0 || CircularUnionDistance(a, b, radius).LawEq(UnionDistance(a, b));
+}
 ```
 
 ## Used by
@@ -52,9 +56,9 @@ Law_CircularUnionAwayFromSeamIsUnion(a: Number, b: Number, radius: Number): Bool
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 708
+### Line 735
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 708](../../../../../stdlib/geometry/implicit-sdf.library.plato#L708).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 735](../../../../../stdlib/geometry/implicit-sdf.library.plato#L735).
 
 ```plato
 

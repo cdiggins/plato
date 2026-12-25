@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.Row1 / scalar, self.Row2 / scalar, self.Row3 / scalar, self.Row4 / scalar);
 ```
 
-### Line 265
+### Line 259
 
-**Source:** [stdlib/foundation/matrices.library.plato, line 265](../../../../../stdlib/foundation/matrices.library.plato#L265).
+**Source:** [stdlib/foundation/matrices.library.plato, line 259](../../../../../stdlib/foundation/matrices.library.plato#L259).
 
 ```plato
 

@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 112
+### Line 111
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 112](../../../../../stdlib/foundation/statistics.library.plato#L112).
+**Source:** [stdlib/foundation/statistics.library.plato, line 111](../../../../../stdlib/foundation/statistics.library.plato#L111).
 
 ```plato
 
@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Variance * (self.Count - 1).ToNumber / self.Count.ToNumber;
 ```
 
-### Line 130
+### Line 129
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 130](../../../../../stdlib/foundation/statistics.library.plato#L130).
+**Source:** [stdlib/foundation/statistics.library.plato, line 129](../../../../../stdlib/foundation/statistics.library.plato#L129).
 
 ```plato
 

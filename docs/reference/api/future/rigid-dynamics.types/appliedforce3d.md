@@ -33,9 +33,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 164
+### Line 165
 
-**Source:** [stdlib/future/rigid-dynamics.types.plato, line 164](../../../../../stdlib/future/rigid-dynamics.types.plato#L164).
+**Source:** [stdlib/future/rigid-dynamics.types.plato, line 165](../../../../../stdlib/future/rigid-dynamics.types.plato#L165).
 
 ```plato
 

@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 605
+### Line 647
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 605](../../../../../stdlib/future/rigid-dynamics.library.plato#L605).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 647](../../../../../stdlib/future/rigid-dynamics.library.plato#L647).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // is not part of its motion: how the position pass's correction reaches the
     // pose without ever entering the body's real velocity.
     IntegratePoseWith(self: SolverBody3D, correction: SpatialVelocity3D, seconds: Number): SolverBody3D
-        => SolverBody3D(
+        => (
             self.Center + (self.Velocity.Linear + correction.Linear) * seconds,
             IntegrateOrientation(self.Orientation,
                 self.Velocity.Angular + correction.Angular, seconds),

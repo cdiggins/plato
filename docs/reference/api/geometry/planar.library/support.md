@@ -77,9 +77,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => c.Center + direction.Vector * c.Radius;
 ```
 
-### Line 423
+### Line 439
 
-**Source:** [stdlib/geometry/planar.library.plato, line 423](../../../../../stdlib/geometry/planar.library.plato#L423).
+**Source:** [stdlib/geometry/planar.library.plato, line 439](../../../../../stdlib/geometry/planar.library.plato#L439).
 
 ```plato
 

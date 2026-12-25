@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 813
+### Line 835
 
-**Source:** [stdlib/future/cloth.library.plato, line 813](../../../../../stdlib/future/cloth.library.plato#L813).
+**Source:** [stdlib/future/cloth.library.plato, line 835](../../../../../stdlib/future/cloth.library.plato#L835).
 
 ```plato
 
@@ -42,15 +42,15 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.WithVertices(self.Vertices.WithVertex(index, self.Vertices[index.Value].WithPinned(pinned)));
 ```
 
-### Line 820
+### Line 842
 
-**Source:** [stdlib/future/cloth.library.plato, line 820](../../../../../stdlib/future/cloth.library.plato#L820).
+**Source:** [stdlib/future/cloth.library.plato, line 842](../../../../../stdlib/future/cloth.library.plato#L842).
 
 ```plato
 
     // The mesh-bound cloth with one vertex pinned or released.
     WithPinnedVertex(self: ClothMesh3D, index: VertexIndex, pinned: Boolean): ClothMesh3D
-        => ClothMesh3D(self.Cloth.WithPinnedVertex(index, pinned), self.Faces);
+        => (self.Cloth.WithPinnedVertex(index, pinned), self.Faces);
 ```
 
 See also: [Library guide](../../../library/README.md).

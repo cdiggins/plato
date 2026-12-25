@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var cell = PoissonCellSize(radius);
         var h = LatticeHash(seed, i, j, a);
-        return Point2D(region.Min.X + (i.ToNumber + HashToUnit(h)) * cell,
+        return (region.Min.X + (i.ToNumber + HashToUnit(h)) * cell,
                        region.Min.Y + (j.ToNumber + HashToUnit(NoiseMix(h))) * cell);
     }
 ```

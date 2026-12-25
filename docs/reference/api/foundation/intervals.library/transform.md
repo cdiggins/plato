@@ -27,13 +27,101 @@ Transform(self: IDeformable3D, transform: Transform3D): Self
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ComposedTrsAppliesBothInTurn
+
+[stdlib/tests/transforms.laws.plato, line 20](../../../../../stdlib/tests/transforms.laws.plato#L20)
+
+```plato
+Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var expected = p.Transform(a).Transform(b);
+    return p.Transform(a.Compose(b)).Near(expected) && p.Transform(a * b).Near(expected);
+}
+```
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
+
+### Law_DecomposedTrsKeepsTheImage
+
+[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+
+```plato
+// What Decompose accepts, it rebuilds: the image of a point is kept.
+Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var d = a.Matrix4x4.Decompose;
+    return d.X3 && p.Transform(TrsTransform3D(d.X2, d.X1, d.X0)).Near(p.Transform(a));
+}
+```
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
+
+### Law_AffineInverseUndoes
+
+[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+
+```plato
+Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = AffineTransform3D(Trs(t, axis, turns, scale));
+    return a.CanInvert && p.Transform(a).Transform(a.Inverse).Near(p);
+}
+```
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 489](../../../../../stdlib/foundation/intervals.library.plato#L489): declaration: InfiniteLine2D/3D and Ray2D/3D store a Direction, Circle,
+- [Line 531](../../../../../stdlib/foundation/intervals.library.plato#L531): declaration: InfiniteLine2D/3D and Ray2D/3D store a Direction, Circle,
 
 ## Used by
 
@@ -45,9 +133,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 410
+### Line 452
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 410](../../../../../stdlib/foundation/intervals.library.plato#L410).
+**Source:** [stdlib/foundation/intervals.library.plato, line 452](../../../../../stdlib/foundation/intervals.library.plato#L452).
 
 ```plato
 
@@ -71,9 +159,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 429
+### Line 471
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 429](../../../../../stdlib/foundation/intervals.library.plato#L429).
+**Source:** [stdlib/foundation/intervals.library.plato, line 471](../../../../../stdlib/foundation/intervals.library.plato#L471).
 
 ```plato
 
@@ -82,9 +170,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 433
+### Line 475
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 433](../../../../../stdlib/foundation/intervals.library.plato#L433).
+**Source:** [stdlib/foundation/intervals.library.plato, line 475](../../../../../stdlib/foundation/intervals.library.plato#L475).
 
 ```plato
 
@@ -93,9 +181,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 437
+### Line 479
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 437](../../../../../stdlib/foundation/intervals.library.plato#L437).
+**Source:** [stdlib/foundation/intervals.library.plato, line 479](../../../../../stdlib/foundation/intervals.library.plato#L479).
 
 ```plato
 
@@ -104,9 +192,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 441
+### Line 483
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 441](../../../../../stdlib/foundation/intervals.library.plato#L441).
+**Source:** [stdlib/foundation/intervals.library.plato, line 483](../../../../../stdlib/foundation/intervals.library.plato#L483).
 
 ```plato
 
@@ -116,9 +204,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 446
+### Line 488
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 446](../../../../../stdlib/foundation/intervals.library.plato#L446).
+**Source:** [stdlib/foundation/intervals.library.plato, line 488](../../../../../stdlib/foundation/intervals.library.plato#L488).
 
 ```plato
 
@@ -128,9 +216,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 451
+### Line 493
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 451](../../../../../stdlib/foundation/intervals.library.plato#L451).
+**Source:** [stdlib/foundation/intervals.library.plato, line 493](../../../../../stdlib/foundation/intervals.library.plato#L493).
 
 ```plato
 
@@ -139,9 +227,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 455
+### Line 497
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 455](../../../../../stdlib/foundation/intervals.library.plato#L455).
+**Source:** [stdlib/foundation/intervals.library.plato, line 497](../../../../../stdlib/foundation/intervals.library.plato#L497).
 
 ```plato
 
@@ -150,9 +238,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 459
+### Line 501
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 459](../../../../../stdlib/foundation/intervals.library.plato#L459).
+**Source:** [stdlib/foundation/intervals.library.plato, line 501](../../../../../stdlib/foundation/intervals.library.plato#L501).
 
 ```plato
 
@@ -161,9 +249,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 463
+### Line 505
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 463](../../../../../stdlib/foundation/intervals.library.plato#L463).
+**Source:** [stdlib/foundation/intervals.library.plato, line 505](../../../../../stdlib/foundation/intervals.library.plato#L505).
 
 ```plato
 
@@ -172,9 +260,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 467
+### Line 509
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 467](../../../../../stdlib/foundation/intervals.library.plato#L467).
+**Source:** [stdlib/foundation/intervals.library.plato, line 509](../../../../../stdlib/foundation/intervals.library.plato#L509).
 
 ```plato
 
@@ -183,9 +271,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 471
+### Line 513
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 471](../../../../../stdlib/foundation/intervals.library.plato#L471).
+**Source:** [stdlib/foundation/intervals.library.plato, line 513](../../../../../stdlib/foundation/intervals.library.plato#L513).
 
 ```plato
 
@@ -194,9 +282,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Deform(p => p.Transform(transform));
 ```
 
-### Line 475
+### Line 517
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 475](../../../../../stdlib/foundation/intervals.library.plato#L475).
+**Source:** [stdlib/foundation/intervals.library.plato, line 517](../../../../../stdlib/foundation/intervals.library.plato#L517).
 
 ```plato
 

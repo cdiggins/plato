@@ -34,9 +34,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 592
+### Line 621
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 592](../../../../../stdlib/future/finite-elements.library.plato#L592).
+**Source:** [stdlib/future/finite-elements.library.plato, line 621](../../../../../stdlib/future/finite-elements.library.plato#L621).
 
 ```plato
 
@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 642
+### Line 671
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 642](../../../../../stdlib/future/finite-elements.library.plato#L642).
+**Source:** [stdlib/future/finite-elements.library.plato, line 671](../../../../../stdlib/future/finite-elements.library.plato#L671).
 
 ```plato
 
@@ -79,7 +79,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var nodes = f.Vertices;
         var nodal = 3.MapRange(i => Vector3D(displacements[nodes[i].Value].X,
             displacements[nodes[i].Value].Y, 0.0));
-        return StrainState2D(
+        return (
             DisplacementGradient(nodal, gradients, 0, 0),
             DisplacementGradient(nodal, gradients, 1, 1),
             DisplacementGradient(nodal, gradients, 0, 1)

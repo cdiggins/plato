@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 349
+### Line 353
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 349](../../../../../stdlib/geometry/meshes.library.plato#L349).
+**Source:** [stdlib/geometry/meshes.library.plato, line 353](../../../../../stdlib/geometry/meshes.library.plato#L353).
 
 ```plato
 
@@ -49,9 +49,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 360
+### Line 364
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 360](../../../../../stdlib/geometry/meshes.library.plato#L360).
+**Source:** [stdlib/geometry/meshes.library.plato, line 364](../../../../../stdlib/geometry/meshes.library.plato#L364).
 
 ```plato
 

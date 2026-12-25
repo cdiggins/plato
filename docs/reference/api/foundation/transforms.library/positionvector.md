@@ -16,7 +16,24 @@ PositionVector(p: Point3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
 
 ## Used by
 
@@ -30,9 +47,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 914
+### Line 915
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 914](../../../../../stdlib/foundation/transforms.library.plato#L914).
+**Source:** [stdlib/foundation/transforms.library.plato, line 915](../../../../../stdlib/foundation/transforms.library.plato#L915).
 
 ```plato
 
@@ -49,9 +66,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => p.Offset;
 ```
 
-### Line 926
+### Line 927
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 926](../../../../../stdlib/foundation/transforms.library.plato#L926).
+**Source:** [stdlib/foundation/transforms.library.plato, line 927](../../../../../stdlib/foundation/transforms.library.plato#L927).
 
 ```plato
 

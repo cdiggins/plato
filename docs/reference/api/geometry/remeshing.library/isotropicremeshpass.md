@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1482](../../../../../stdlib/geometry/remeshing.library.plato#L1482): costs four topology builds. That is the price of writing the loop as a
+- [Line 1527](../../../../../stdlib/geometry/remeshing.library.plato#L1527): costs four topology builds. That is the price of writing the loop as a
 
 ## Used by
 
@@ -33,9 +33,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1470
+### Line 1515
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1470](../../../../../stdlib/geometry/remeshing.library.plato#L1470).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1515](../../../../../stdlib/geometry/remeshing.library.plato#L1515).
 
 ```plato
 
@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // The Botsch-Kobbelt loop (https://doi.org/10.1145/1057432.1057457): given one
     // target edge length, repeatedly split what is too long, collapse what is too
     // short, flip toward valence six, and relax tangentially. The 4/3 and 4/5
-    // factors are theirs — splitting above 4/3 L and collapsing below 4/5 L is what
-    // keeps the two operations from undoing each other, since a split edge lands at
-    // 2/3 L and a collapse cannot then immediately re-shorten it.
+    // factors are theirs. Unlike the published loop, this collapse does not refuse
+    // to make an edge longer than 4/3 L, and the halves of an edge only just over
+    // 4/3 L are under 4/5 L, so one pass can split an edge and collapse a half.
     //
     // Every one of the four steps rebuilds the connectivity it needs, so a pass
     // costs four topology builds. That is the price of writing the loop as a

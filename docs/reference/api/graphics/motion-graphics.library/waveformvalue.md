@@ -15,7 +15,18 @@ WaveformValue(waveform: OscillatorWaveform, phase: Angle): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SawtoothCrossesZeroRisingAtPhaseZero
+
+[stdlib/tests/easing.laws.plato, line 105](../../../../../stdlib/tests/easing.laws.plato#L105)
+
+```plato
+// Every waveform but the noise leaves zero rising, so none starts at an extreme.
+Law_SawtoothCrossesZeroRisingAtPhaseZero(): Boolean
+    => WaveformValue(OscillatorWaveform.Sawtooth, Angle(0.0)).LawEq(0.0)
+    && WaveformValue(OscillatorWaveform.Sawtooth, 0.25.Turns).LawEq(0.5);
+```
 
 ## Used by
 
@@ -34,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     //==
-    // # IProcedural motion evaluation
+    // # Procedural motion evaluation
     //
     // The `ITimeVarying<Number>` obligation of `Oscillator`
     // (`motion-graphics.types.plato`): the signal
@@ -57,8 +68,9 @@ Copied from source, comments included. A comment records intent. The body is the
             // The sign of the sine: a hard edge at every zero crossing.
             Square => phase.Sin >= 0.0 ? 1.0 : -1.0;
             Triangle => 1.0 - 4.0 * (shifted - 0.5).Abs;
-            // A rising ramp: -1 at the start of the cycle, +1 at its end.
-            Sawtooth => 2.0 * cycle - 1.0;
+            // A rising ramp through 0 at phase zero, falling from +1 to -1 half
+            // a cycle later.
+            Sawtooth => 2.0 * (cycle + 0.5).FractionalPart - 1.0;
             // Smooth pseudo-random: one dimension of lattice value noise walked
             // along the phase, so successive cycles differ but the signal stays
             // continuous.

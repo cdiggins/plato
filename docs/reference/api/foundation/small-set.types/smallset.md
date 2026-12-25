@@ -42,7 +42,7 @@ Law_CoreMapUpdates(): Boolean
 // An empty map can distinguish absence from a stored default.
 Law_CoreMapEmpty(): Boolean
 {
-    var a = SmallMap(SmallSet([0].Take(0)), ["x"].Take(0));
+    var a = SmallMap(SmallSet([]), []);
     var b = a.Put(7, "");
     var c = b.Remove(7);
     return !a.ContainsKey(7) && a.ValueAtOr(7, "missing") == "missing"
@@ -90,7 +90,7 @@ Law_CoreSetUpdates(): Boolean
 // Empty sets accept the first element and return to empty after removal.
 Law_CoreSetEmpty(): Boolean
 {
-    var a = SmallSet(["x"].Take(0));
+    var a = SmallSet([]);
     var b = a.Add("x").Add("x");
     return a.Count == 0 && !a.Contains("x") && b.Count == 1
         && b.Contains("x") && b.Remove("x").Count == 0;

@@ -18,7 +18,26 @@ type DistanceJoint
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RodSetsTheSeparationSpeed
+
+[stdlib/future/joints.laws.plato, line 12](../../../../../stdlib/future/joints.laws.plato#L12)
+
+```plato
+// A rod resists motion along itself at any separation: after one visit the
+// ends separate at exactly the speed that corrects the length error.
+Law_RodSetsTheSeparationSpeed(x: Number, v: Number): Boolean
+{
+    if (!(x.Abs <= 10.0 && v.Abs <= 10.0))
+        return true;
+    var error = x / 100.0;
+    var rod = DistanceJoint(BodyIndex(0), BodyIndex(1), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), Length(1.0), Length(1.0));
+    var after = SolveJoint([JointLawBody(0.0, 0.0), JointLawBody(1.0 + error, v)], rod, 0.2, 0.1);
+    var speed = after[1].Velocity.Linear.X - after[0].Velocity.Linear.X;
+    return (speed + error * 0.2 / 0.1).Abs <= 0.001;
+}
+```
 
 ## Concepts
 
@@ -34,9 +53,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 128
+### Line 130
 
-**Source:** [stdlib/future/joints.types.plato, line 128](../../../../../stdlib/future/joints.types.plato#L128).
+**Source:** [stdlib/future/joints.types.plato, line 130](../../../../../stdlib/future/joints.types.plato#L130).
 
 ```plato
 

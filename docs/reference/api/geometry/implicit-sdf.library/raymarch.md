@@ -24,7 +24,24 @@ RayMarch(self: IDifferentiableSignedDistanceField3D, ray: Ray3D, budget: Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RayFromInsideHitsAhead
+
+[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+
+```plato
+// A ray starting inside a solid hits where it leaves, ahead of its origin.
+Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+{
+    var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+    var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+    return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+        || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -36,9 +53,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 428
+### Line 441
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 428](../../../../../stdlib/geometry/implicit-sdf.library.plato#L428).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 441](../../../../../stdlib/geometry/implicit-sdf.library.plato#L441).
 
 ```plato
 

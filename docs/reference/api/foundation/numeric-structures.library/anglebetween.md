@@ -5,8 +5,9 @@
 
 ## Summary
 
-> The unsigned angle between a and b, in \[0, Pi\]. The cosine similarity is
-> clamped to \[-1, 1\] before Acos so floating-point drift cannot produce a NaN.
+> The unsigned angle between a and b, in \[0, Pi\]. Computed from the
+> difference and the sum of the two unit vectors (W. Kahan), which keeps
+> small angles and angles near Pi that acos of the dot product rounds away.
 > Preconditions: a and b are non-zero.
 
 ## Signature
@@ -17,7 +18,35 @@ AngleBetween(a: IVector, b: IVector): Angle
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SmallAngleBetweenVectorsSurvives
+
+[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+
+```plato
+Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var a = Vector3D.UnitX;
+    var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
+    return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
+}
+```
+
+### Law_AngleBetweenIsTheTurnBetween
+
+[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+
+```plato
+Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
+{
+    var angle = (turns - turns.Floor) * 0.5;
+    var a = Vector2D(2.0, 0.0);
+    var b = Vector2D(angle.Turns.Cos * 3.0, angle.Turns.Sin * 3.0);
+    return (a.AngleBetween(b).Turns - angle.Min(1.0 - angle)).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -36,11 +65,16 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // The unsigned angle between a and b, in [0, Pi]. The cosine similarity is
-    // clamped to [-1, 1] before Acos so floating-point drift cannot produce a NaN.
+    // The unsigned angle between a and b, in [0, Pi]. Computed from the
+    // difference and the sum of the two unit vectors (W. Kahan), which keeps
+    // small angles and angles near Pi that acos of the dot product rounds away.
     // Preconditions: a and b are non-zero.
     AngleBetween(a: IVector, b: IVector): Angle
-        => a.CosineSimilarity(b).Clamp(-1.0, 1.0).Acos;
+    {
+        var u = a.Normalize;
+        var v = b.Normalize;
+        return (u - v).Magnitude.Atan2((u + v).Magnitude) * 2.0;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

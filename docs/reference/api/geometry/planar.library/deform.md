@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 700
+### Line 725
 
-**Source:** [stdlib/geometry/planar.library.plato, line 700](../../../../../stdlib/geometry/planar.library.plato#L700).
+**Source:** [stdlib/geometry/planar.library.plato, line 725](../../../../../stdlib/geometry/planar.library.plato#L725).
 
 ```plato
 
@@ -40,9 +40,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(t.A), mapping(t.B), mapping(t.C));
 ```
 
-### Line 810
+### Line 829
 
-**Source:** [stdlib/geometry/planar.library.plato, line 810](../../../../../stdlib/geometry/planar.library.plato#L810).
+**Source:** [stdlib/geometry/planar.library.plato, line 829](../../../../../stdlib/geometry/planar.library.plato#L829).
 
 ```plato
 
@@ -51,9 +51,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(q.A), mapping(q.B), mapping(q.C), mapping(q.D));
 ```
 
-### Line 854
+### Line 873
 
-**Source:** [stdlib/geometry/planar.library.plato, line 854](../../../../../stdlib/geometry/planar.library.plato#L854).
+**Source:** [stdlib/geometry/planar.library.plato, line 873](../../../../../stdlib/geometry/planar.library.plato#L873).
 
 ```plato
 

@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
                     : self.PointIndices.Take(0))
               .Concatenate(SplitHigh(n, bounds) >= n.SplitValue
                     ? self.KdCandidates(bounds, n.RightChild)
-                    : self.PointIndices.Take(0));
+                    : []);
 ```
 
 ### Line 296
@@ -64,7 +64,7 @@ Copied from source, comments included. A comment records intent. The body is the
                     : self.PointIndices.Take(0))
               .Concatenate(SplitHigh(n, bounds) >= n.SplitValue
                     ? self.KdCandidates(bounds, n.RightChild)
-                    : self.PointIndices.Take(0));
+                    : []);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -34,9 +34,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 81
+### Line 83
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 81](../../../../../stdlib/foundation/matrices-ops.library.plato#L81).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 83](../../../../../stdlib/foundation/matrices-ops.library.plato#L83).
 
 ```plato
 
@@ -52,9 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
                     value1.Row3.X * value2.Row1.Y + value1.Row3.Y * value2.Row2.Y + value2.Row3.Y));
 ```
 
-### Line 92
+### Line 94
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 92](../../../../../stdlib/foundation/matrices-ops.library.plato#L92).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 94](../../../../../stdlib/foundation/matrices-ops.library.plato#L94).
 
 ```plato
 
@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (value1.Row1 * scalar, value1.Row2 * scalar, value1.Row3 * scalar);
 ```
 
-### Line 96
+### Line 98
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 96](../../../../../stdlib/foundation/matrices-ops.library.plato#L96).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 98](../../../../../stdlib/foundation/matrices-ops.library.plato#L98).
 
 ```plato
 
@@ -74,9 +74,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => value1 * scalar;
 ```
 
-### Line 214
+### Line 216
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 214](../../../../../stdlib/foundation/matrices-ops.library.plato#L214).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 216](../../../../../stdlib/foundation/matrices-ops.library.plato#L216).
 
 ```plato
 
@@ -90,9 +90,9 @@ Copied from source, comments included. A comment records intent. The body is the
             value1.Row4.Transform(value2));
 ```
 
-### Line 223
+### Line 225
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 223](../../../../../stdlib/foundation/matrices-ops.library.plato#L223).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 225](../../../../../stdlib/foundation/matrices-ops.library.plato#L225).
 
 ```plato
 
@@ -101,9 +101,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (value1.Row1 * f, value1.Row2 * f, value1.Row3 * f, value1.Row4 * f);
 ```
 
-### Line 227
+### Line 229
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 227](../../../../../stdlib/foundation/matrices-ops.library.plato#L227).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 229](../../../../../stdlib/foundation/matrices-ops.library.plato#L229).
 
 ```plato
 

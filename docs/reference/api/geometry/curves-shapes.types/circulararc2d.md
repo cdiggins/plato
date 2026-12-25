@@ -18,7 +18,41 @@ type CircularArc2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ArcRunsItsShortStoredSweep
+
+[stdlib/tests/intervals.laws.plato, line 19](../../../../../stdlib/tests/intervals.laws.plato#L19)
+
+```plato
+Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    var u = Fraction(t * 0.29);
+    var arc = CircularArc2D((0.0, 0.0), 1.0, SeamArc(start, w));
+    var expected = start.Turns.Normalize + (w * u).Turns;
+    return w < 0.01 || w > 0.99
+        || (arc.Eval(u).NearPoint((expected.Cos, expected.Sin))
+            && arc.Angles.Contains(expected));
+}
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
 
 ## Concepts
 

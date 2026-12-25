@@ -19,7 +19,17 @@ AspectRatio(self: PanoramicCamera): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PanoramaAspectIsArcOverHeight
+
+[stdlib/tests/easing.laws.plato, line 110](../../../../../stdlib/tests/easing.laws.plato#L110)
+
+```plato
+// A full turn over a 90 degree field of view is pi to one.
+Law_PanoramaAspectIsArcOverHeight(p: Pose3D): Boolean
+    => PanoramicCamera(p, 1.0.Turns, 90.0.Degrees, 0.1, 100.0).AspectRatio.LawEq(Number.Pi);
+```
 
 ## Used by
 
@@ -75,10 +85,11 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // The aspect ratio of a cylindrical panorama: the horizontal sweep over the
-    // vertical field of view. Precondition: VerticalFov is non-degenerate.
+    // The aspect ratio of a cylindrical panorama: the arc length of the
+    // horizontal sweep over the cylinder height the vertical field of view spans,
+    // both at unit radius. Precondition: VerticalFov lies in (0, a half turn).
     AspectRatio(self: PanoramicCamera): Number
-        => self.HorizontalSweep.Radians / self.VerticalFov.Radians;
+        => self.HorizontalSweep.Radians / (2.0 * (self.VerticalFov * 0.5).Tan);
 ```
 
 See also: [Library guide](../../../library/README.md).

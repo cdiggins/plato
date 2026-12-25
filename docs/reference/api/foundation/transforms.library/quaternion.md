@@ -19,7 +19,29 @@ Quaternion(m: Matrix4x4): Quaternion
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EllipsoidMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 34](../../../../../stdlib/tests/solids.laws.plato#L34)
+
+```plato
+Law_EllipsoidMeshEnclosesItsVolume(center: Point3D, a: Number, b: Number, c: Number): Boolean
+{
+    var s = Ellipsoid(center, Number3(a.SolidSize, b.SolidSize, c.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0));
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_BoxMeshFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 61](../../../../../stdlib/tests/solids.laws.plato#L61)
+
+```plato
+Law_BoxMeshFacesOutward(center: Point3D, w: Number, h: Number, d: Number): Boolean
+    => Box3D(center, Size3D(w.SolidSize, h.SolidSize, d.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0))
+        .MeshVolume(center) > 0.0;
+```
 
 ## Used by
 
@@ -32,9 +54,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1218
+### Line 1219
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1218](../../../../../stdlib/foundation/transforms.library.plato#L1218).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1219](../../../../../stdlib/foundation/transforms.library.plato#L1219).
 
 ```plato
 
@@ -59,9 +81,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Quaternion.CreateRotationZ(e.Roll));
 ```
 
-### Line 1269
+### Line 1278
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1269](../../../../../stdlib/foundation/transforms.library.plato#L1269).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1278](../../../../../stdlib/foundation/transforms.library.plato#L1278).
 
 ```plato
 
@@ -72,9 +94,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (r.Bivector.YZ, r.Bivector.ZX, r.Bivector.XY, r.Scalar);
 ```
 
-### Line 1346
+### Line 1355
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1346](../../../../../stdlib/foundation/transforms.library.plato#L1346).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1355](../../../../../stdlib/foundation/transforms.library.plato#L1355).
 
 ```plato
 

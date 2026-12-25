@@ -55,9 +55,9 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var a = self.Cell.StrutEndpointA(s);
         var b = self.Cell.StrutEndpointB(s);
-        return (OnFarFace(a.X) && OnFarFace(b.X) && cell.X + 1 < self.Counts.X).Not
-            && (OnFarFace(a.Y) && OnFarFace(b.Y) && cell.Y + 1 < self.Counts.Y).Not
-            && (OnFarFace(a.Z) && OnFarFace(b.Z) && cell.Z + 1 < self.Counts.Z).Not;
+        return !(OnFarFace(a.X) && OnFarFace(b.X) && cell.X + 1 < self.Counts.X)
+            && !(OnFarFace(a.Y) && OnFarFace(b.Y) && cell.Y + 1 < self.Counts.Y)
+            && !(OnFarFace(a.Z) && OnFarFace(b.Z) && cell.Z + 1 < self.Counts.Z);
     }
 ```
 

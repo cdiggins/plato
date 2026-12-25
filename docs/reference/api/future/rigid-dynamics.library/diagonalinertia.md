@@ -56,7 +56,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // A diagonal inertia tensor from the three principal moments, in
     // kilogram-square-meters.
     DiagonalInertia(moments: Vector3D): SymmetricMatrix3x3
-        => SymmetricMatrix3x3(moments.X, 0.0, 0.0, moments.Y, 0.0, moments.Z);
+        => (moments.X, 0.0, 0.0, moments.Y, 0.0, moments.Z);
 ```
 
 See also: [Library guide](../../../library/README.md).

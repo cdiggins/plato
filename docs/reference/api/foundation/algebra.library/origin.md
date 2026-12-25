@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_OriginPlusOffsetRecoversPosition2D
 
-[stdlib/tests/foundation.laws.plato, line 154](../../../../../stdlib/tests/foundation.laws.plato#L154)
+[stdlib/tests/foundation.laws.plato, line 170](../../../../../stdlib/tests/foundation.laws.plato#L170)
 
 ```plato
 // A position is its origin displaced by its own offset. This is the IOriginBased
@@ -34,7 +34,7 @@ Law_OriginPlusOffsetRecoversPosition2D(p: Point2D): Boolean
 
 ### Law_OriginPlusOffsetRecoversPosition3D
 
-[stdlib/tests/foundation.laws.plato, line 157](../../../../../stdlib/tests/foundation.laws.plato#L157)
+[stdlib/tests/foundation.laws.plato, line 173](../../../../../stdlib/tests/foundation.laws.plato#L173)
 
 ```plato
 Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
@@ -43,7 +43,7 @@ Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
 
 ### Law_OriginIsEpoch
 
-[stdlib/tests/foundation.laws.plato, line 162](../../../../../stdlib/tests/foundation.laws.plato#L162)
+[stdlib/tests/foundation.laws.plato, line 178](../../../../../stdlib/tests/foundation.laws.plato#L178)
 
 ```plato
 // The epoch is the origin: an Instant's offset from the origin is its own

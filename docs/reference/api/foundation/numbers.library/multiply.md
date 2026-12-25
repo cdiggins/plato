@@ -60,20 +60,20 @@ Copied from source, comments included. A comment records intent. The body is the
         => (z.Real * scalar, z.Imaginary * scalar);
 ```
 
-### Line 139
+### Line 152
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 139](../../../../../stdlib/foundation/numbers.library.plato#L139).
+**Source:** [stdlib/foundation/numbers.library.plato, line 152](../../../../../stdlib/foundation/numbers.library.plato#L152).
 
 ```plato
 
     // (a/b)(c/d) = (ac)/(bd). Precondition: neither denominator is zero.
     Multiply(a: Rational, b: Rational): Rational
-        => Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator);
+        => Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator).Reduced;
 ```
 
-### Line 170
+### Line 191
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 170](../../../../../stdlib/foundation/numbers.library.plato#L170).
+**Source:** [stdlib/foundation/numbers.library.plato, line 191](../../../../../stdlib/foundation/numbers.library.plato#L191).
 
 ```plato
 
@@ -81,9 +81,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(x.Value * scalar);
 ```
 
-### Line 209
+### Line 230
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 209](../../../../../stdlib/foundation/numbers.library.plato#L209).
+**Source:** [stdlib/foundation/numbers.library.plato, line 230](../../../../../stdlib/foundation/numbers.library.plato#L230).
 
 ```plato
 
@@ -91,9 +91,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(x.Value * scalar);
 ```
 
-### Line 248
+### Line 269
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 248](../../../../../stdlib/foundation/numbers.library.plato#L248).
+**Source:** [stdlib/foundation/numbers.library.plato, line 269](../../../../../stdlib/foundation/numbers.library.plato#L269).
 
 ```plato
 
@@ -101,9 +101,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(x.Value * scalar);
 ```
 
-### Line 333
+### Line 354
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 333](../../../../../stdlib/foundation/numbers.library.plato#L333).
+**Source:** [stdlib/foundation/numbers.library.plato, line 354](../../../../../stdlib/foundation/numbers.library.plato#L354).
 
 ```plato
 
@@ -119,9 +119,9 @@ Copied from source, comments included. A comment records intent. The body is the
             a.Derivative * b.Value + a.Value * b.Derivative);
 ```
 
-### Line 344
+### Line 365
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 344](../../../../../stdlib/foundation/numbers.library.plato#L344).
+**Source:** [stdlib/foundation/numbers.library.plato, line 365](../../../../../stdlib/foundation/numbers.library.plato#L365).
 
 ```plato
 

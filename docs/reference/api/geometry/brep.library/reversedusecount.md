@@ -36,7 +36,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // How many times the shell cites an edge in its reversed direction.
     ReversedUseCount(b: Brep3D, e: UndirectedEdgeIndex): Integer
         => b.AllEdgeUses.Reduce(0, (acc, u) =>
-            acc + ((u.Edge.Value == e.Value && u.IsForward.Not) ? 1 : 0));
+            acc + ((u.Edge.Value == e.Value && !u.IsForward) ? 1 : 0));
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -71,9 +71,9 @@ Law_HashDistinguishesWitness(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 120
+### Line 122
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 120](../../../../../stdlib/foundation/matrices-ops.library.plato#L120).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 122](../../../../../stdlib/foundation/matrices-ops.library.plato#L122).
 
 ```plato
 
@@ -82,9 +82,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Row1.Hash.CombineHash(self.Row2.Hash).CombineHash(self.Row3.Hash);
 ```
 
-### Line 245
+### Line 247
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 245](../../../../../stdlib/foundation/matrices-ops.library.plato#L245).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 247](../../../../../stdlib/foundation/matrices-ops.library.plato#L247).
 
 ```plato
 

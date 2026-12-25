@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 203
+### Line 213
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 203](../../../../../stdlib/foundation/intervals.library.plato#L203).
+**Source:** [stdlib/foundation/intervals.library.plato, line 213](../../../../../stdlib/foundation/intervals.library.plato#L213).
 
 ```plato
 
     // True when the interval is stored in forward orientation (Start <= End).
     IsForward(self: IInterval<$T>): Boolean
-        => self.Start.LessThanOrEquals(self.End);
+        => self.Start <= self.End;
 ```
 
 See also: [Library guide](../../../library/README.md).

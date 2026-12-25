@@ -17,7 +17,23 @@ type TimeSeries
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_UniformSpanDoesNotDependOnTheStart
+
+[stdlib/future/scientific-data.laws.plato, line 7](../../../../../stdlib/future/scientific-data.laws.plato#L7)
+
+```plato
+// The span of a uniform series does not depend on how late it starts.
+Law_UniformSpanDoesNotDependOnTheStart(n: Integer): Boolean
+{
+    var count = 2 + (n % 60).Abs;
+    var unit = UnitOfMeasure("one", "1", Dimension(0, 0, 0, 0, 0, 0, 0), 1.0, 0.0);
+    var series = TimeSeries(Instant(1750000000.0), Duration(1.0), count.MapRange(i => 0.0), unit);
+    var vectors = Vector3DTimeSeries(Instant(1750000000.0), Duration(1.0), count.MapRange(i => Vector3D.Zero), unit);
+    return series.TimeSpan.Seconds == (count - 1).ToNumber && vectors.TimeSpan.Seconds == (count - 1).ToNumber;
+}
+```
 
 ## Concepts
 

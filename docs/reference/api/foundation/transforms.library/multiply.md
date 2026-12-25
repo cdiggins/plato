@@ -71,7 +71,7 @@ Multiply(t: TrsTransform2D, v: Vector2D): Vector2D
 Multiply(a: TrsTransform2D, b: TrsTransform2D): AffineTransform2D
 Multiply(t: TrsTransform3D, p: Point3D): Point3D
 Multiply(t: TrsTransform3D, v: Vector3D): Vector3D
-Multiply(a: TrsTransform3D, b: TrsTransform3D): TrsTransform3D
+Multiply(a: TrsTransform3D, b: TrsTransform3D): AffineTransform3D
 ```
 
 ## Laws
@@ -82,7 +82,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1109](../../../../../stdlib/foundation/transforms.library.plato#L1109): form (a unit complex number built from the half angle).
+- [Line 1110](../../../../../stdlib/foundation/transforms.library.plato#L1110): form (a unit complex number built from the half angle).
 
 ## Used by
 
@@ -505,9 +505,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Real * b.Real, a.Real * b.Dual + a.Dual * b.Real);
 ```
 
-### Line 850
+### Line 851
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 850](../../../../../stdlib/foundation/transforms.library.plato#L850).
+**Source:** [stdlib/foundation/transforms.library.plato, line 851](../../../../../stdlib/foundation/transforms.library.plato#L851).
 
 ```plato
 
@@ -516,9 +516,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, m);
 ```
 
-### Line 859
+### Line 860
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 859](../../../../../stdlib/foundation/transforms.library.plato#L859).
+**Source:** [stdlib/foundation/transforms.library.plato, line 860](../../../../../stdlib/foundation/transforms.library.plato#L860).
 
 ```plato
 
@@ -527,9 +527,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, m);
 ```
 
-### Line 952
+### Line 953
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 952](../../../../../stdlib/foundation/transforms.library.plato#L952).
+**Source:** [stdlib/foundation/transforms.library.plato, line 953](../../../../../stdlib/foundation/transforms.library.plato#L953).
 
 ```plato
 
@@ -538,9 +538,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, pose);
 ```
 
-### Line 961
+### Line 962
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 961](../../../../../stdlib/foundation/transforms.library.plato#L961).
+**Source:** [stdlib/foundation/transforms.library.plato, line 962](../../../../../stdlib/foundation/transforms.library.plato#L962).
 
 ```plato
 
@@ -549,9 +549,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, pose);
 ```
 
-### Line 969
+### Line 970
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 969](../../../../../stdlib/foundation/transforms.library.plato#L969).
+**Source:** [stdlib/foundation/transforms.library.plato, line 970](../../../../../stdlib/foundation/transforms.library.plato#L970).
 
 ```plato
 
@@ -560,9 +560,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Compose(b);
 ```
 
-### Line 996
+### Line 997
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 996](../../../../../stdlib/foundation/transforms.library.plato#L996).
+**Source:** [stdlib/foundation/transforms.library.plato, line 997](../../../../../stdlib/foundation/transforms.library.plato#L997).
 
 ```plato
 
@@ -571,9 +571,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, pose);
 ```
 
-### Line 1004
+### Line 1005
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1004](../../../../../stdlib/foundation/transforms.library.plato#L1004).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1005](../../../../../stdlib/foundation/transforms.library.plato#L1005).
 
 ```plato
 
@@ -582,9 +582,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, pose);
 ```
 
-### Line 1012
+### Line 1013
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1012](../../../../../stdlib/foundation/transforms.library.plato#L1012).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1013](../../../../../stdlib/foundation/transforms.library.plato#L1013).
 
 ```plato
 
@@ -593,9 +593,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Compose(b);
 ```
 
-### Line 1097
+### Line 1098
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1097](../../../../../stdlib/foundation/transforms.library.plato#L1097).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1098](../../../../../stdlib/foundation/transforms.library.plato#L1098).
 
 ```plato
 
@@ -618,9 +618,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Rotation2D(a.Angle + b.Angle);
 ```
 
-### Line 1133
+### Line 1134
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1133](../../../../../stdlib/foundation/transforms.library.plato#L1133).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1134](../../../../../stdlib/foundation/transforms.library.plato#L1134).
 
 ```plato
 
@@ -629,9 +629,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, r);
 ```
 
-### Line 1141
+### Line 1142
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1141](../../../../../stdlib/foundation/transforms.library.plato#L1141).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1142](../../../../../stdlib/foundation/transforms.library.plato#L1142).
 
 ```plato
 
@@ -640,9 +640,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, r);
 ```
 
-### Line 1149
+### Line 1150
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1149](../../../../../stdlib/foundation/transforms.library.plato#L1149).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1150](../../../../../stdlib/foundation/transforms.library.plato#L1150).
 
 ```plato
 
@@ -651,9 +651,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(d, r);
 ```
 
-### Line 1164
+### Line 1165
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1164](../../../../../stdlib/foundation/transforms.library.plato#L1164).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1165](../../../../../stdlib/foundation/transforms.library.plato#L1165).
 
 ```plato
 
@@ -663,9 +663,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Scalar * b.Scalar - a.XY * b.XY, a.Scalar * b.XY + a.XY * b.Scalar);
 ```
 
-### Line 1189
+### Line 1190
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1189](../../../../../stdlib/foundation/transforms.library.plato#L1189).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1190](../../../../../stdlib/foundation/transforms.library.plato#L1190).
 
 ```plato
 
@@ -674,9 +674,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, r);
 ```
 
-### Line 1197
+### Line 1198
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1197](../../../../../stdlib/foundation/transforms.library.plato#L1197).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1198](../../../../../stdlib/foundation/transforms.library.plato#L1198).
 
 ```plato
 
@@ -685,9 +685,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, r);
 ```
 
-### Line 1283
+### Line 1292
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1283](../../../../../stdlib/foundation/transforms.library.plato#L1283).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1292](../../../../../stdlib/foundation/transforms.library.plato#L1292).
 
 ```plato
 
@@ -697,9 +697,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Quaternion * b.Quaternion).Rotor3D;
 ```
 
-### Line 1302
+### Line 1311
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1302](../../../../../stdlib/foundation/transforms.library.plato#L1302).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1311](../../../../../stdlib/foundation/transforms.library.plato#L1311).
 
 ```plato
 
@@ -708,9 +708,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, r);
 ```
 
-### Line 1310
+### Line 1319
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1310](../../../../../stdlib/foundation/transforms.library.plato#L1310).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1319](../../../../../stdlib/foundation/transforms.library.plato#L1319).
 
 ```plato
 
@@ -719,9 +719,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, r);
 ```
 
-### Line 1318
+### Line 1327
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1318](../../../../../stdlib/foundation/transforms.library.plato#L1318).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1327](../../../../../stdlib/foundation/transforms.library.plato#L1327).
 
 ```plato
 
@@ -730,9 +730,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, q);
 ```
 
-### Line 1326
+### Line 1335
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1326](../../../../../stdlib/foundation/transforms.library.plato#L1326).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1335](../../../../../stdlib/foundation/transforms.library.plato#L1335).
 
 ```plato
 
@@ -741,9 +741,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(d, q);
 ```
 
-### Line 1378
+### Line 1387
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1378](../../../../../stdlib/foundation/transforms.library.plato#L1378).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1387](../../../../../stdlib/foundation/transforms.library.plato#L1387).
 
 ```plato
 
@@ -752,9 +752,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, t);
 ```
 
-### Line 1387
+### Line 1396
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1387](../../../../../stdlib/foundation/transforms.library.plato#L1387).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1396](../../../../../stdlib/foundation/transforms.library.plato#L1396).
 
 ```plato
 
@@ -763,9 +763,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, t);
 ```
 
-### Line 1403
+### Line 1410
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1403](../../../../../stdlib/foundation/transforms.library.plato#L1403).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1410](../../../../../stdlib/foundation/transforms.library.plato#L1410).
 
 ```plato
 
@@ -775,9 +775,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.Compose(b);
 ```
 
-### Line 1421
+### Line 1428
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1421](../../../../../stdlib/foundation/transforms.library.plato#L1421).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1428](../../../../../stdlib/foundation/transforms.library.plato#L1428).
 
 ```plato
 
@@ -786,9 +786,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(p, t);
 ```
 
-### Line 1429
+### Line 1436
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1429](../../../../../stdlib/foundation/transforms.library.plato#L1429).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1436](../../../../../stdlib/foundation/transforms.library.plato#L1436).
 
 ```plato
 
@@ -797,14 +797,14 @@ Copied from source, comments included. A comment records intent. The body is the
         => Transform(v, t);
 ```
 
-### Line 1444
+### Line 1450
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1444](../../../../../stdlib/foundation/transforms.library.plato#L1444).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1450](../../../../../stdlib/foundation/transforms.library.plato#L1450).
 
 ```plato
 
     // Alias for Compose, enabling the * operator: a * b applies a first.
-    Multiply(a: TrsTransform3D, b: TrsTransform3D): TrsTransform3D
+    Multiply(a: TrsTransform3D, b: TrsTransform3D): AffineTransform3D
         => a.Compose(b);
 ```
 

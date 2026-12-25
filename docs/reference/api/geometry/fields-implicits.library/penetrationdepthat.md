@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // How far the point lies inside the boundary: positive within, zero or
     // negative outside. The negated signed distance.
     PenetrationDepthAt(self: ISignedDistanceField2D, point: Point2D): Number
-        => self.Eval(point).Negative;
+        => -self.Eval(point);
 ```
 
 See also: [Library guide](../../../library/README.md).

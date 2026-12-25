@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The face at the corner `slot`, over pool indices.
     CornerFace(slot: Integer, nodes: Buffer<EarClipNode>): TriangleFace
-        => TriangleFace(nodes.At(nodes.At(slot).Prev).Vertex, nodes.At(slot).Vertex,
+        => (nodes.At(nodes.At(slot).Prev).Vertex, nodes.At(slot).Vertex,
             nodes.At(nodes.At(slot).Next).Vertex);
 ```
 

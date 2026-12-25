@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 694
+### Line 736
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 694](../../../../../stdlib/future/rigid-dynamics.library.plato#L694).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 736](../../../../../stdlib/future/rigid-dynamics.library.plato#L736).
 
 ```plato
 
@@ -48,10 +48,10 @@ Copied from source, comments included. A comment records intent. The body is the
         var stored = row.Normal.Vector * row.NormalImpulse.Amount
             + row.Tangent.Vector * row.TangentImpulse.Amount
             + row.Bitangent.Vector * row.BitangentImpulse.Amount;
-        return RigidWorld3D(
+        return (
             ReplacedAt(
                 ReplacedAt(world.Bodies, row.BodyA.Value,
-                    ApplyImpulse(world.Bodies[row.BodyA.Value], stored.Negative, row.Point)),
+                    ApplyImpulse(world.Bodies[row.BodyA.Value], -stored, row.Point)),
                 row.BodyB.Value,
                 ApplyImpulse(world.Bodies[row.BodyB.Value], stored, row.Point)),
             world.Constraints,

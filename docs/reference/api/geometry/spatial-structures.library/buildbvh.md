@@ -29,7 +29,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 // The permutation names every primitive exactly once.
 Law_BvhPermutationIsComplete(bounds: Array<Bounds3D>): Boolean
-    => bounds.BuildBvh(4).PrimitiveIndices.IsItemPermutation(bounds.Count);
+    => bounds.BuildBvh(1).PrimitiveIndices.IsItemPermutation(bounds.Count);
 ```
 
 ### Law_BvhLeavesPartitionThePermutation
@@ -40,7 +40,7 @@ Law_BvhPermutationIsComplete(bounds: Array<Bounds3D>): Boolean
 // The leaves partition the permutation: every position of it lies in
 // exactly one leaf range, and internal ranges are empty.
 Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
-    => bounds.BuildBvh(4).Nodes.LeavesPartition(
+    => bounds.BuildBvh(1).Nodes.LeavesPartition(
         bounds.Count, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0,
         n2 => n2.Primitives);
 ```
@@ -54,10 +54,42 @@ Law_BvhLeavesPartitionThePermutation(bounds: Array<Bounds3D>): Boolean
 // 2L - 1 nodes for L leaves.
 Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 {
-    var tree = bounds.BuildBvh(4);
+    var tree = bounds.BuildBvh(1);
     var leafCount = tree.Nodes.Reduce(0, (acc, n) =>
         n.LeftChild.Value < 0 && n.RightChild.Value < 0 ? acc + 1 : acc);
     return tree.Nodes.Count == (bounds.Count == 0 ? 0 : leafCount * 2 - 1);
+}
+```
+
+### Law_LargeBvhPartitionsItsPrimitives
+
+[stdlib/tests/spatial-structures.laws.plato, line 131](../../../../../stdlib/tests/spatial-structures.laws.plato#L131)
+
+```plato
+Law_LargeBvhPartitionsItsPrimitives(seed: Integer): Boolean
+{
+    var tree = seed.ScatteredBounds.BuildBvh(2);
+    return tree.Nodes.Count > 1
+        && tree.PrimitiveIndices.IsItemPermutation(60)
+        && tree.Nodes.LeavesPartition(
+            60, n => n.LeftChild.Value < 0 && n.RightChild.Value < 0, n2 => n2.Primitives);
+}
+```
+
+### Law_BvhRayInABoxFaceHits
+
+[stdlib/tests/spatial-structures.laws.plato, line 188](../../../../../stdlib/tests/spatial-structures.laws.plato#L188)
+
+```plato
+// A ray travelling in a face of the box reaches it; one beside the box,
+// parallel to that face, does not.
+Law_BvhRayInABoxFaceHits(corner: Point3D, width: Number, height: Number): Boolean
+{
+    var size = Vector3D(width.Abs + 0.5, height.Abs + 0.5, 1.0);
+    var tree = [Bounds3D(corner, corner + size)].BuildBvh(1);
+    return tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y, corner.Z + 0.5))
+        && tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y + size.Y, corner.Z + 0.5))
+        && !tree.HitsAlongX(Point3D(corner.X - 1.0, corner.Y - 0.25, corner.Z + 0.5));
 }
 ```
 
@@ -71,9 +103,9 @@ Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 823
+### Line 834
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 823](../../../../../stdlib/geometry/spatial-structures.library.plato#L823).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 834](../../../../../stdlib/geometry/spatial-structures.library.plato#L834).
 
 ```plato
 

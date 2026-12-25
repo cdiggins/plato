@@ -56,7 +56,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // by the repetition count. Cells are cubic only when the bounds are
     // proportional to the counts.
     CellSize(self: StrutLattice3D): Vector3D
-        => Vector3D(
+        => (
             (self.Bounds.Max.X - self.Bounds.Min.X) / self.Counts.X.ToNumber,
             (self.Bounds.Max.Y - self.Bounds.Min.Y) / self.Counts.Y.ToNumber,
             (self.Bounds.Max.Z - self.Bounds.Min.Z) / self.Counts.Z.ToNumber);

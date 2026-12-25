@@ -17,7 +17,54 @@ ToTriangleMesh(self: ClothMesh3D): TriangleMesh3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
+
+### Law_CollapsingATetrahedronEdgeLeavesIt
+
+[stdlib/tests/remeshing.laws.plato, line 159](../../../../../stdlib/tests/remeshing.laws.plato#L159)
+
+```plato
+// Contracting an edge of a tetrahedron would leave one triangle twice.
+Law_CollapsingATetrahedronEdgeLeavesIt(k: Integer): Boolean
+{
+    var solid = PolygonMeshOfVertexNumbers(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(0.0, 0.0, 1.0)],
+        [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]).ToTriangleMesh;
+    return solid.CollapseEdge(UndirectedEdgeIndex((k % 6).Abs)).Faces.Count == 4;
+}
+```
 
 ## Used by
 
@@ -29,9 +76,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 799
+### Line 821
 
-**Source:** [stdlib/future/cloth.library.plato, line 799](../../../../../stdlib/future/cloth.library.plato#L799).
+**Source:** [stdlib/future/cloth.library.plato, line 821](../../../../../stdlib/future/cloth.library.plato#L821).
 
 ```plato
 
@@ -41,9 +88,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.Positions, self.Faces);
 ```
 
-### Line 809
+### Line 831
 
-**Source:** [stdlib/future/cloth.library.plato, line 809](../../../../../stdlib/future/cloth.library.plato#L809).
+**Source:** [stdlib/future/cloth.library.plato, line 831](../../../../../stdlib/future/cloth.library.plato#L831).
 
 ```plato
 

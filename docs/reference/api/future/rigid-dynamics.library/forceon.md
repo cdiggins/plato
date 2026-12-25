@@ -107,7 +107,7 @@ Copied from source, comments included. A comment records intent. The body is the
     ForceOn(self: DragModel, body: RigidBody3D): Vector3D
     {
         var v = body.LinearVelocity;
-        return v.Negative * (self.LinearCoefficient + self.QuadraticCoefficient * v.Magnitude);
+        return -v * (self.LinearCoefficient + self.QuadraticCoefficient * v.Magnitude);
     }
 ```
 

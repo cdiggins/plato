@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 234
+### Line 233
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 234](../../../../../stdlib/geometry/meshes-polygon.library.plato#L234).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 233](../../../../../stdlib/geometry/meshes-polygon.library.plato#L233).
 
 ```plato
 
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // also its edge count: one outgoing corner per incident face.
     VertexDegree(self: PolygonMesh3D, vertex: VertexIndex): Integer
         => self.CornerCount
-            .MapRange(c => self.Faces.Values[c].Equals(vertex) ? 1 : 0)
+            .MapRange(c => self.Faces.Values[c] == vertex ? 1 : 0)
             .Reduce(0, (acc, hit) => acc + hit);
 ```
 

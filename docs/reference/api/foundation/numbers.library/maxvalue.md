@@ -52,6 +52,30 @@ Law_CoreDecimalLimits(): Boolean
 }
 ```
 
+### Law_GammaIsFiniteWhereItsValueIs
+
+[stdlib/tests/numbers.laws.plato, line 142](../../../../../stdlib/tests/numbers.laws.plato#L142)
+
+```plato
+// 29! in both widths, and in 64 bits 143 and 150, which are still finite.
+Law_GammaIsFiniteWhereItsValueIs(): Boolean
+    => Gamma(30.0).NumbersClose(8841761993739701954543616000000.0, 2048.0)
+    && (Number.UnitRoundoff > 0.0000000001
+        || (Gamma(143.0).NumbersClose(142.0 * Gamma(142.0), 4096.0)
+            && Gamma(150.0) < Number.MaxValue));
+```
+
+### Law_InfiniteMomentsArePositive
+
+[stdlib/tests/random.laws.plato, line 86](../../../../../stdlib/tests/random.laws.plato#L86)
+
+```plato
+Law_InfiniteMomentsArePositive(): Boolean
+    => StudentTDistribution(1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 0.5).Mean > Number.MaxValue;
+```
+
 ### Law_ParseNumberRoundTripsHardNumbers
 
 [stdlib/tests/text.laws.plato, line 160](../../../../../stdlib/tests/text.laws.plato#L160)
@@ -89,9 +113,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number.MaxValue, Number.MaxValue);
 ```
 
-### Line 191
+### Line 212
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 191](../../../../../stdlib/foundation/numbers.library.plato#L191).
+**Source:** [stdlib/foundation/numbers.library.plato, line 212](../../../../../stdlib/foundation/numbers.library.plato#L212).
 
 ```plato
 
@@ -99,9 +123,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(Number.MaxValue);
 ```
 
-### Line 230
+### Line 251
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 230](../../../../../stdlib/foundation/numbers.library.plato#L230).
+**Source:** [stdlib/foundation/numbers.library.plato, line 251](../../../../../stdlib/foundation/numbers.library.plato#L251).
 
 ```plato
 
@@ -109,9 +133,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(Number.MaxValue);
 ```
 
-### Line 269
+### Line 290
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 269](../../../../../stdlib/foundation/numbers.library.plato#L269).
+**Source:** [stdlib/foundation/numbers.library.plato, line 290](../../../../../stdlib/foundation/numbers.library.plato#L290).
 
 ```plato
 
@@ -119,9 +143,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(Number.MaxValue);
 ```
 
-### Line 382
+### Line 403
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 382](../../../../../stdlib/foundation/numbers.library.plato#L382).
+**Source:** [stdlib/foundation/numbers.library.plato, line 403](../../../../../stdlib/foundation/numbers.library.plato#L403).
 
 ```plato
 

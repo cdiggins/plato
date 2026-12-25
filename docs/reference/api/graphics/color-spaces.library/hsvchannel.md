@@ -59,7 +59,7 @@ library ColorSpaces
     // linearly to 0 two sectors away.
     HsvChannel(self: ColorHSV, shift: Number): Number
     {
-        var k = (shift + self.Hue.Turns * 6.0).Modulo(6.0);
+        var k = (shift + self.Hue.Turns * 6.0).WrapInto(6.0);
         return self.Value
             - self.Value * self.Saturation * k.Min(4.0 - k).Clamp(0.0, 1.0);
     }

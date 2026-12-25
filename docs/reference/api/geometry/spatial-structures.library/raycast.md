@@ -51,14 +51,14 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Raycast(self.UnboundedRayQuery(ray));
 ```
 
-### Line 689
+### Line 700
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 689](../../../../../stdlib/geometry/spatial-structures.library.plato#L689).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 700](../../../../../stdlib/geometry/spatial-structures.library.plato#L700).
 
 ```plato
 
     // The broad-phase ray answer: whether the ray reaches any leaf box within the
-    // query's reach, and where. ISurface attributes are left empty (see above).
+    // query's reach, and where. Surface attributes are left empty (see above).
     Raycast(self: Bvh3D, query: RayQuery3D): RayHit3D {
         var distance = self.Nodes.Count == 0
             ? MissDistance()

@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 384
+### Line 383
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 384](../../../../../stdlib/geometry/geometry.library.plato#L384).
+**Source:** [stdlib/geometry/geometry.library.plato, line 383](../../../../../stdlib/geometry/geometry.library.plato#L383).
 
 ```plato
 
@@ -46,9 +46,9 @@ Copied from source, comments included. A comment records intent. The body is the
             SumOf(points.Map(p => p.Y)) / points.Count.ToNumber);
 ```
 
-### Line 392
+### Line 391
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 392](../../../../../stdlib/geometry/geometry.library.plato#L392).
+**Source:** [stdlib/geometry/geometry.library.plato, line 391](../../../../../stdlib/geometry/geometry.library.plato#L391).
 
 ```plato
 

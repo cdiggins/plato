@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 941
+### Line 983
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 941](../../../../../stdlib/future/rigid-dynamics.library.plato#L941).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 983](../../../../../stdlib/future/rigid-dynamics.library.plato#L983).
 
 ```plato
 
     // A material that grips and barely bounces: wood, stone, most scenery.
     Wood(_: PhysicsMaterial): PhysicsMaterial
-        => PhysicsMaterial(0.5, 0.4, Proportion(0.1), MaterialCombine.Average,
+        => (0.5, 0.4, Proportion(0.1), MaterialCombine.Average,
             MaterialCombine.Max);
 ```
 

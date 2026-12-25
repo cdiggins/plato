@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 486
+### Line 497
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 486](../../../../../stdlib/future/rigid-dynamics.library.plato#L486).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 497](../../../../../stdlib/future/rigid-dynamics.library.plato#L497).
 
 ```plato
 
@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // itself, and the torque r x F it makes about the lever arm.
     // (https://en.wikipedia.org/wiki/Torque)
     WrenchAbout(applied: AppliedForce3D, centre: Point3D): SpatialForce3D
-        => SpatialForce3D(
+        => (
             applied.Force,
             centre.Between(applied.ApplicationPoint).Cross(applied.Force));
 ```

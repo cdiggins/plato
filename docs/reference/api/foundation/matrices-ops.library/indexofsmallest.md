@@ -6,7 +6,8 @@
 ## Summary
 
 > The index (0, 1 or 2) of the smallest of three numbers, ties going to the
-> earliest.
+> latest. Decompose needs that: with three equal numbers it must not return
+> the index IndexOfLargest returns.
 
 ## Signature
 
@@ -28,16 +29,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 339
+### Line 352
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 339](../../../../../stdlib/foundation/matrices-ops.library.plato#L339).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 352](../../../../../stdlib/foundation/matrices-ops.library.plato#L352).
 
 ```plato
 
     // The index (0, 1 or 2) of the smallest of three numbers, ties going to the
-    // earliest.
+    // latest. Decompose needs that: with three equal numbers it must not return
+    // the index IndexOfLargest returns.
     IndexOfSmallest(x: Number, y: Number, z: Number): Integer
-        => x < y ? (x < z ? 0 : 2) : (y < z ? 1 : 2);
+        => x < y ? (x < z ? 0 : 2) : y < z ? 1 : 2;
 ```
 
 See also: [Library guide](../../../library/README.md).

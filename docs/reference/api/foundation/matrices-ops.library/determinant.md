@@ -75,9 +75,9 @@ library MatricesOps
         => self.Row1.X * self.Row2.Y - self.Row2.X * self.Row1.Y;
 ```
 
-### Line 166
+### Line 168
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 166](../../../../../stdlib/foundation/matrices-ops.library.plato#L166).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 168](../../../../../stdlib/foundation/matrices-ops.library.plato#L168).
 
 ```plato
 

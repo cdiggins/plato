@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 116
+### Line 148
 
-**Source:** [stdlib/graphics/easing.library.plato, line 116](../../../../../stdlib/graphics/easing.library.plato#L116).
+**Source:** [stdlib/graphics/easing.library.plato, line 148](../../../../../stdlib/graphics/easing.library.plato#L148).
 
 ```plato
 

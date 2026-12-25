@@ -9,16 +9,14 @@
 > the FIRST half of a semi-implicit step. Gravity is an acceleration, so it is
 > added directly rather than through the inverse mass, and it is scaled by the
 > body's own multiplier; an immovable body has no inverse mass and so feels
-> neither the wrench nor, through the same zero, its own weight.
+> neither the wrench nor, through the same zero, its own weight, and is not
+> damped.
 >
-> The GYROSCOPIC term is omitted. Euler's equation has an extra
-> -I^-1 (omega x I omega) on the angular update, and it is what makes a
-> tumbling body with three different moments flip end over end. Integrated
-> EXPLICITLY, as it would have to be here, that term adds energy at every step
-> and a fast-spinning body diverges — which is why engines that want it solve
-> it implicitly, as its own small non-linear system. Omitting it is exact for
-> any body with two equal moments (every ball, cylinder and capsule here) and
-> costs a box its tumbling instability.
+> The GYROSCOPIC term is not applied here; `GyroscopicStep` applies it.
+> Leaving it out is exact for a ball (three equal moments) and for spin about a
+> principal axis. A tumbling cylinder or capsule then keeps a constant world
+> angular velocity instead of precessing, and a box loses its tumbling
+> instability.
 
 ## Signature
 
@@ -29,7 +27,26 @@ IntegrateVelocity(self: SolverBody3D, wrench: SpatialForce3D, gravity: Vector3D,
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovableBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 18](../../../../../stdlib/future/rigid-dynamics.laws.plato#L18)
+
+```plato
+// Damping and gravity reach neither a kinematic body, which keeps its velocity,
+// nor a static one, which has none.
+Law_ImmovableBodiesAreNotDamped(v: Vector3D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
+    var kinematic = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Kinematic, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    var static = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Static, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    return kinematic.Velocity.Linear == v && kinematic.Velocity.Angular == v
+        && static.Velocity.Linear == Vector3D.Zero && static.Velocity.Angular == Vector3D.Zero;
+}
+```
 
 ## Used by
 
@@ -41,9 +58,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 565
+### Line 576
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 565](../../../../../stdlib/future/rigid-dynamics.library.plato#L565).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 576](../../../../../stdlib/future/rigid-dynamics.library.plato#L576).
 
 ```plato
 
@@ -51,16 +68,14 @@ Copied from source, comments included. A comment records intent. The body is the
     // the FIRST half of a semi-implicit step. Gravity is an acceleration, so it is
     // added directly rather than through the inverse mass, and it is scaled by the
     // body's own multiplier; an immovable body has no inverse mass and so feels
-    // neither the wrench nor, through the same zero, its own weight.
+    // neither the wrench nor, through the same zero, its own weight, and is not
+    // damped.
     //
-    // The GYROSCOPIC term is omitted. Euler's equation has an extra
-    // -I^-1 (omega x I omega) on the angular update, and it is what makes a
-    // tumbling body with three different moments flip end over end. Integrated
-    // EXPLICITLY, as it would have to be here, that term adds energy at every step
-    // and a fast-spinning body diverges — which is why engines that want it solve
-    // it implicitly, as its own small non-linear system. Omitting it is exact for
-    // any body with two equal moments (every ball, cylinder and capsule here) and
-    // costs a box its tumbling instability.
+    // The GYROSCOPIC term is not applied here; `GyroscopicStep` applies it.
+    // Leaving it out is exact for a ball (three equal moments) and for spin about a
+    // principal axis. A tumbling cylinder or capsule then keeps a constant world
+    // angular velocity instead of precessing, and a box loses its tumbling
+    // instability.
     IntegrateVelocity(self: SolverBody3D, wrench: SpatialForce3D, gravity: Vector3D,
         seconds: Number): SolverBody3D
     {
@@ -70,8 +85,8 @@ Copied from source, comments included. A comment records intent. The body is the
                 + (accelerating ? gravity * self.GravityScale : Vector3D.Zero)) * seconds;
         var angular = self.Velocity.Angular + AngularResponse(self, wrench.Torque * seconds);
         return WithVelocity(self, SpatialVelocity3D(
-            linear * DampingFactor(self.LinearDamping, seconds),
-            angular * DampingFactor(self.AngularDamping, seconds)));
+            accelerating ? linear * DampingFactor(self.LinearDamping, seconds) : linear,
+            accelerating ? angular * DampingFactor(self.AngularDamping, seconds) : angular));
     }
 ```
 

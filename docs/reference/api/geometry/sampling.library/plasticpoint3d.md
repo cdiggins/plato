@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     PlasticPoint3D(index: Integer, offset: Number): Point3D {
         var p = GeneralizedGoldenRatio(3);
         var n = index.ToNumber;
-        return Point3D(UnitFraction(offset + n / p),
+        return (UnitFraction(offset + n / p),
                        UnitFraction(offset + n / (p * p)),
                        UnitFraction(offset + n / (p * p * p)));
     }

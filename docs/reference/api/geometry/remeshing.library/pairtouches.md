@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 98
+### Line 97
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 98](../../../../../stdlib/geometry/remeshing.library.plato#L98).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 97](../../../../../stdlib/geometry/remeshing.library.plato#L97).
 
 ```plato
 
     // True when either endpoint of an undirected edge is the given vertex number.
     PairTouches(pair: VertexPair, vertex: Integer): Boolean
-        => (pair.A.Value == vertex).Or(pair.B.Value == vertex);
+        => pair.A.Value == vertex || pair.B.Value == vertex;
 ```
 
 See also: [Library guide](../../../library/README.md).

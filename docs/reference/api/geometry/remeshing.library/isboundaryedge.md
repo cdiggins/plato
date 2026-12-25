@@ -5,8 +5,8 @@
 
 ## Summary
 
-> True when an undirected edge borders only one triangle: its naming corner
-> has no twin.
+> True when an undirected edge has no second triangle running it the opposite
+> way from its naming corner: a border, or an edge of inconsistent winding.
 
 ## Signature
 
@@ -28,14 +28,14 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 159
+### Line 162
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 159](../../../../../stdlib/geometry/remeshing.library.plato#L159).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 162](../../../../../stdlib/geometry/remeshing.library.plato#L162).
 
 ```plato
 
-    // True when an undirected edge borders only one triangle: its naming corner
-    // has no twin.
+    // True when an undirected edge has no second triangle running it the opposite
+    // way from its naming corner: a border, or an edge of inconsistent winding.
     IsBoundaryEdge(self: TriangleMeshTopology, edge: UndirectedEdgeIndex): Boolean
         => self.CornerTwins[self.EdgeCorners[edge.Value].Value].IsNone;
 ```

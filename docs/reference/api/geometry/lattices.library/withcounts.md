@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The lattice at a different repetition count.
     WithCounts(self: StrutLattice3D, counts: IntegerVector3): StrutLattice3D
-        => StrutLattice3D(self.Cell, self.Bounds, counts, self.Radius);
+        => (self.Cell, self.Bounds, counts, self.Radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

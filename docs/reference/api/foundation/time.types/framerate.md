@@ -16,7 +16,22 @@ type FrameRate
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FrameTimeOrdersByInstant
+
+[stdlib/tests/numbers.laws.plato, line 112](../../../../../stdlib/tests/numbers.laws.plato#L112)
+
+```plato
+// Frame 10 at 30 fps comes before frame 10 at 24 fps, and never the reverse.
+Law_FrameTimeOrdersByInstant(f: Integer, g: Integer): Boolean
+{
+    var a = FrameTime(f, FrameRate(24.0));
+    var b = FrameTime(g, FrameRate(30.0));
+    return (a < b) == (f * 30 < g * 24 || (f * 30 == g * 24 && f <= g))
+        && (a < b) != (b < a);
+}
+```
 
 ## Concepts
 

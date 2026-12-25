@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ExclusiveOrIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 183](../../../../../stdlib/tests/implicit-sdf.laws.plato#L183)
+[stdlib/tests/implicit-sdf.laws.plato, line 188](../../../../../stdlib/tests/implicit-sdf.laws.plato#L188)
 
 ```plato
 // Exclusive-or is symmetric in its operands.
@@ -39,9 +39,9 @@ Law_ExclusiveOrIsCommutative(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 631
+### Line 658
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 631](../../../../../stdlib/geometry/implicit-sdf.library.plato#L631).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 658](../../../../../stdlib/geometry/implicit-sdf.library.plato#L658).
 
 ```plato
 
@@ -49,7 +49,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // the two shapes. A lower bound — it is built from intersections.
     // (IQ: opXor.)
     ExclusiveOrDistance(a: Number, b: Number): Number
-        => a.Min(b).Max(a.Max(b).Negative);
+        => a.Min(b).Max(-a.Max(b));
 ```
 
 See also: [Library guide](../../../library/README.md).

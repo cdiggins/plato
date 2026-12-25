@@ -48,7 +48,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - ICurve interfaces
-//  - ICurve capability interfaces
+//  - Curve capability interfaces
 
 //==
 // # ICurve interfaces

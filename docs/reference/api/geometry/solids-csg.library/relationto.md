@@ -46,9 +46,9 @@ Copied from source, comments included. A comment records intent. The body is the
         var anyBack = p.Points.Any(q => pl.SignedDistance(q) < -tolerance);
         return anyFront && anyBack
             ? PlaneRelation3D.Spanning
-            : (anyFront
+            : anyFront
                 ? PlaneRelation3D.Front
-                : (anyBack ? PlaneRelation3D.Back : PlaneRelation3D.Coplanar));
+                : anyBack ? PlaneRelation3D.Back : PlaneRelation3D.Coplanar;
     }
 ```
 

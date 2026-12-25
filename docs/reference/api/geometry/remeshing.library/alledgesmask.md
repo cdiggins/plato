@@ -21,8 +21,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 747](../../../../../stdlib/geometry/remeshing.library.plato#L747): APPROXIMATING — old vertices move, and the limit surface is C2 away from
-- [Line 750](../../../../../stdlib/geometry/remeshing.library.plato#L750): vertices stay exactly where they are, so the control mesh is on the surface.
+- [Line 785](../../../../../stdlib/geometry/remeshing.library.plato#L785): APPROXIMATING — old vertices move, and the limit surface is C2 away from
+- [Line 788](../../../../../stdlib/geometry/remeshing.library.plato#L788): vertices stay exactly where they are, so the control mesh is on the surface.
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 736
+### Line 774
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 736](../../../../../stdlib/geometry/remeshing.library.plato#L736).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 774](../../../../../stdlib/geometry/remeshing.library.plato#L774).
 
 ```plato
 

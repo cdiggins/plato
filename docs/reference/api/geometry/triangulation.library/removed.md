@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The node marked dead. Its links are kept so a walk already standing on it can
     // still step off.
     Removed(n: EarClipNode): EarClipNode
-        => EarClipNode(n.Vertex, n.Prev, n.Next, false);
+        => (n.Vertex, n.Prev, n.Next, false);
 ```
 
 See also: [Library guide](../../../library/README.md).

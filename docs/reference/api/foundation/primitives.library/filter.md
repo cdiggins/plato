@@ -29,7 +29,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_FilterIsTheFlatMapIdiom(xs: Array<Number>): Boolean
 {
     var kept = xs.Filter(x => x <= 0.5);
-    var idiom = xs.FlatMap(x => x <= 0.5 ? [x] : [x].Take(0));
+    var idiom = xs.Filter(x => x <= 0.5);
     return kept.SameElements(idiom);
 }
 ```

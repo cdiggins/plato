@@ -64,15 +64,8 @@ library Random
     // `Gamma`/`LogGamma`, `Beta`/`LogBeta`, the regularized incomplete forms
     // `RegularizedGammaP`/`RegularizedGammaQ`/`RegularizedBeta`, the error
     // functions `Erf`/`Erfc`, and the modified Bessel functions
-    // `BesselI0`/`BesselI1`. The gamma-, beta- and Bessel-dependent distribution
-    // bodies (Gamma/Beta/ChiSquared/StudentT Pdf+Cdf, the Weibull moments, the
-    // von Mises Variance and Pdf) are implemented against them at their sites.
-    // Two deliberate exceptions remain:
-    //
-    // - VonMises: Cdf has no closed form (an infinite Bessel series) and is
-    //   omitted; see its site.
-    // - Poisson: Cdf is implemented by direct summation, which is exact-in-form but
-    //   O(k); it is not the incomplete-gamma closed form.
+    // `BesselI0`/`BesselI1`. The von Mises CDF has no closed form and is a
+    // truncated Bessel series; see its site.
     //
     // The normal CDF has no elementary closed form. It predates `Erf` and is
     // computed here with the *named* Zelen & Severo rational approximation
@@ -82,12 +75,9 @@ library Random
     // change.
 
     //==
-    // # INumerical helpers
+    // # Numerical helpers
     //
     // Small building blocks used by the discrete masses and the normal family.
-    // TODO(cross-package): summing an `Array<Number>` is spelled inline as
-    // `Reduce(0.0, (total, x) => total + x)` throughout this block; a generic
-    // `Sum(IIndexable<Number>)` belongs to the P2 collections package, not here.
 
     // n factorial (n! = 1*2*...*n) as a Number, with 0! = 1! = 1. Exact for
     // n <= 22 in IEEE double; larger n loses precision and eventually overflows.

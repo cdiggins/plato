@@ -30,6 +30,80 @@ Eval(self: FunctionVolume3D, point: Point3D): Boolean
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_VivianiCurveLiesOnItsSphereAndCylinder
+
+[stdlib/tests/curves.laws.plato, line 106](../../../../../stdlib/tests/curves.laws.plato#L106)
+
+```plato
+// The sphere of the radius about the origin, and the cylinder of half that
+// radius whose axis is parallel to Z through (radius / 2, 0, 0).
+Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+{
+    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
+        .Eval(t.Clamp(0.0, 1.0));
+    var slack = 0.001 * radius.Square;
+    return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
+        && ((p.X - radius * 0.5).Square + p.Y.Square - radius.Square * 0.25).Abs <= slack;
+}
+```
+
+### Law_VivianiCurveIsAWholeFigureEight
+
+[stdlib/tests/curves.laws.plato, line 119](../../../../../stdlib/tests/curves.laws.plato#L119)
+
+```plato
+// A figure eight passes above and below the plane, and through the point
+// where the cylinder touches the sphere twice.
+Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
+{
+    var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), 2.0);
+    return (curve.Eval(0.25).Z - 2.0).Abs <= 0.001
+        && (curve.Eval(0.75).Z + 2.0).Abs <= 0.001
+        && curve.Eval(0.0).Distance((2.0, 0.0, 0.0)) <= 0.001
+        && curve.Eval(0.5).Distance((2.0, 0.0, 0.0)) <= 0.001;
+}
+```
+
+### Law_LemniscateSatisfiesItsEquation
+
+[stdlib/tests/curves.laws.plato, line 133](../../../../../stdlib/tests/curves.laws.plato#L133)
+
+```plato
+// (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
+Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
+{
+    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
+    return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
+        <= 0.001 * scale.Square.Square;
+}
+```
+
+### Law_LemniscateReachesBothTips
+
+[stdlib/tests/curves.laws.plato, line 144](../../../../../stdlib/tests/curves.laws.plato#L144)
+
+```plato
+Law_LemniscateReachesBothTips(scale: Number): Boolean
+    => !Premise_Law_LemniscateReachesBothTips(scale)
+    || ((Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
+    && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs);
+```
+
+### Law_ClothoidFollowsALongArc
+
+[stdlib/tests/curves.laws.plato, line 283](../../../../../stdlib/tests/curves.laws.plato#L283)
+
+```plato
+// Fresnel integrals at arc lengths 15 and 25, from an independent quadrature.
+Law_ClothoidFollowsALongArc(k: Integer): Boolean
+    => Clothoid2D(1.0, NumberInterval(0.0, 15.0)).Eval(1.0).Distance((0.848488, 0.831274)) <= 0.01
+    && Clothoid2D(1.0, NumberInterval(0.0, 25.0)).Eval(1.0).Distance((0.846389, 0.889825)) <= 0.01;
+```
+
 ### Law_ProgressIsEval
 
 [stdlib/tests/easing.laws.plato, line 21](../../../../../stdlib/tests/easing.laws.plato#L21)
@@ -58,6 +132,223 @@ Law_ProgressAtMidpointIsEvalAtHalf(f: IEasingFunction): Boolean
 // Mirrored playback samples the same curve at the complementary time.
 Law_MirroredIsEvalOfComplementaryTime(f: IEasingFunction, t: Number): Boolean
     => f.EvaluateMirrored(t).LawEq(f.Eval(1.0 - t));
+```
+
+### Law_BezierOnTheDiagonalIsTheIdentity
+
+[stdlib/tests/easing.laws.plato, line 47](../../../../../stdlib/tests/easing.laws.plato#L47)
+
+```plato
+// Control points on the diagonal make the identity, however unevenly spaced.
+Law_BezierOnTheDiagonalIsTheIdentity(x: Number): Boolean
+{
+    var t = x.Abs / 10.0;
+    return t > 1.0
+        || (CubicBezierEasing((0.9, 0.9), (0.95, 0.95)).Eval(t) - t).Abs
+            <= Number.UnitRoundoff * 256.0;
+}
+```
+
+### Law_CssEaseAtHalfTime
+
+[stdlib/tests/easing.laws.plato, line 56](../../../../../stdlib/tests/easing.laws.plato#L56)
+
+```plato
+// The CSS "ease" curve at half time.
+Law_CssEaseAtHalfTime(): Boolean
+    => (CubicBezierEasing((0.25, 0.1), (0.25, 1.0)).Eval(0.5) - 0.8024033877).Abs <= 0.000001;
+```
+
+### Law_BezierMapsItsXToItsY
+
+[stdlib/tests/easing.laws.plato, line 60](../../../../../stdlib/tests/easing.laws.plato#L60)
+
+```plato
+// At the time X(s) the progress is Y(s).
+Law_BezierMapsItsXToItsY(a: Number, b: Number, c: Number, d: Number, u: Number): Boolean
+{
+    var e = CubicBezierEasing((0.1 + a.Abs.Min(10.0) * 0.08, b), (0.1 + c.Abs.Min(10.0) * 0.08, d));
+    var s = u.Abs.Min(10.0) / 10.0;
+    var x = 0.0.CubicBezier(e.P1.X, e.P2.X, 1.0, s);
+    return b.Abs > 10.0 || d.Abs > 10.0
+        || (e.Eval(x) - 0.0.CubicBezier(e.P1.Y, e.P2.Y, 1.0, s)).Abs
+            <= Number.UnitRoundoff * 4096.0;
+}
+```
+
+### Law_JumpNoneAndJumpBothFollowCssSteps
+
+[stdlib/tests/easing.laws.plato, line 71](../../../../../stdlib/tests/easing.laws.plato#L71)
+
+```plato
+// CSS steps(): the middle of step k of n, and the end of the range.
+Law_JumpNoneAndJumpBothFollowCssSteps(n: Integer, k: Integer): Boolean
+{
+    var t = (k.ToNumber + 0.5) / n.ToNumber;
+    return n < 2 || n > 16 || k < 0 || k >= n
+        || (StepEasing(n, StepPosition.JumpNone).Eval(t).LawEq(k.ToNumber / (n - 1).ToNumber)
+            && StepEasing(n, StepPosition.JumpBoth).Eval(t).LawEq((k + 1).ToNumber / (n + 1).ToNumber)
+            && StepEasing(n, StepPosition.JumpNone).Eval(1.0) == 1.0
+            && StepEasing(n, StepPosition.JumpBoth).Eval(1.0) == 1.0);
+}
+```
+
+### Law_JumpBothWithOneStepIsOneHalf
+
+[stdlib/tests/easing.laws.plato, line 81](../../../../../stdlib/tests/easing.laws.plato#L81)
+
+```plato
+Law_JumpBothWithOneStepIsOneHalf(): Boolean
+    => StepEasing(1, StepPosition.JumpBoth).Eval(0.3) == 0.5;
+```
+
+### Law_SmoothstepOfOrderThree
+
+[stdlib/tests/easing.laws.plato, line 84](../../../../../stdlib/tests/easing.laws.plato#L84)
+
+```plato
+Law_SmoothstepOfOrderThree(): Boolean
+    => SmoothstepEasing(3).Eval(0.25).LawEq(0.070556640625)
+    && SmoothstepEasing(3).Eval(1.0).LawEq(1.0);
+```
+
+### Law_SmoothstepIsSymmetric
+
+[stdlib/tests/easing.laws.plato, line 89](../../../../../stdlib/tests/easing.laws.plato#L89)
+
+```plato
+// Every order above 0 is symmetric about (1/2, 1/2).
+Law_SmoothstepIsSymmetric(n: Integer, x: Number): Boolean
+{
+    var t = x.Abs / 10.0;
+    return n < 1 || n > 5 || t > 1.0
+        || (SmoothstepEasing(n).Eval(t) + SmoothstepEasing(n).Eval(1.0 - t) - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_TpmsSheetHasItsThickness
+
+[stdlib/tests/fields.laws.plato, line 28](../../../../../stdlib/tests/fields.laws.plato#L28)
+
+```plato
+// Along the normal of the surface the sheet ends half a Thickness away, on
+// both sides. Stated for a thin wall, away from the flat points of the field.
+Law_TpmsSheetHasItsThickness(family: TpmsFamily, start: Point3D): Boolean
+{
+    var period = 10.0;
+    var thickness = 0.1;
+    var sheet = TpmsSheet3D(family, period, 0.0, thickness);
+    var p = OntoTpms(family, period, start, 8);
+    var g = DifferencedTpmsGradient(family, period, p);
+    var n = g.Normalize;
+    return TpmsNodalValue(family, period, p).Abs > 0.001
+        || g.Magnitude < 0.5
+        || sheet.Eval(p + n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p - n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p + n * (thickness * 0.6)) > 0.0
+        && sheet.Eval(p - n * (thickness * 0.6)) > 0.0;
+}
+```
+
+### Law_TpmsSheetIsALowerBound
+
+[stdlib/tests/fields.laws.plato, line 45](../../../../../stdlib/tests/fields.laws.plato#L45)
+
+```plato
+// The value never grows faster than the distance.
+Law_TpmsSheetIsALowerBound(family: TpmsFamily, p: Point3D, step: Vector3D, thickness: Number): Boolean
+{
+    var sheet = TpmsSheet3D(family, 10.0, 0.0, thickness.Abs);
+    var q = p + step * 0.05;
+    return (sheet.Eval(p) - sheet.Eval(q)).Abs <= p.Distance(q) + 0.0001;
+}
+```
+
+### Law_WorleyBorderHasEqualNearestDistances
+
+[stdlib/tests/fields.laws.plato, line 68](../../../../../stdlib/tests/fields.laws.plato#L68)
+
+```plato
+// On the border between two cells of a regular grid, two features are
+// equally near.
+Law_WorleyBorderHasEqualNearestDistances(seed: Integer, i: Integer, j: Integer): Boolean
+{
+    var noise = WorleyNoise2D(seed, 1.0, 0.0, WorleyDistance.Euclidean, WorleyFeature.F2MinusF1);
+    var p = Point2D((i % 50).ToNumber + 1.0, (j % 50).ToNumber + 0.5);
+    return noise.Eval(p).Abs <= 0.001;
+}
+```
+
+### Law_GaborNoiseIsContinuousAcrossCells
+
+[stdlib/tests/fields.laws.plato, line 76](../../../../../stdlib/tests/fields.laws.plato#L76)
+
+```plato
+// Gabor noise has no step at a cell border, however wide its kernels.
+Law_GaborNoiseIsContinuousAcrossCells(seed: Integer, i: Integer, t: Number): Boolean
+{
+    var noise = GaborNoise2D(seed, 1.0, 0.0.Turns, 0.1, 0.0);
+    var x = (i % 50).ToNumber;
+    return (noise.Eval(Point2D(x - 0.0005, t)) - noise.Eval(Point2D(x + 0.0005, t))).Abs <= 0.03;
+}
+```
+
+### Law_GaborNoiseHasNoLatticeBias
+
+[stdlib/tests/fields.laws.plato, line 85](../../../../../stdlib/tests/fields.laws.plato#L85)
+
+```plato
+// Kernel weights are independent of kernel positions, so the mean is zero
+// at every place in the cell, here a quarter of the way across it.
+Law_GaborNoiseHasNoLatticeBias(): Boolean
+{
+    var noise = GaborNoise2D(7, 1.0, 0.0.Turns, 1.0, 0.0);
+    var mean = 1500.MapRange(i => noise.Eval(Point2D(
+        (i % 40).ToNumber + 0.25, (i / 40).ToNumber + 0.37))).SumOf / 1500.0;
+    return mean.Abs <= 0.04;
+}
+```
+
+### Law_CurlNoiseScalesWithFrequency
+
+[stdlib/tests/fields.laws.plato, line 94](../../../../../stdlib/tests/fields.laws.plato#L94)
+
+```plato
+// Scaling the frequency scales the curl field, at every frequency.
+Law_CurlNoiseScalesWithFrequency(seed: Integer, q: Point2D): Boolean
+{
+    var fine = CurlNoise2D(seed, 1024.0).Eval(Point2D(q.X / 1024.0, q.Y / 1024.0));
+    var coarse = CurlNoise2D(seed, 1.0).Eval(q);
+    return (fine * (1.0 / 1024.0) - coarse).Magnitude <= 0.02;
+}
+```
+
+### Law_ArcRunsItsShortStoredSweep
+
+[stdlib/tests/intervals.laws.plato, line 19](../../../../../stdlib/tests/intervals.laws.plato#L19)
+
+```plato
+Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    var u = Fraction(t * 0.29);
+    var arc = CircularArc2D((0.0, 0.0), 1.0, SeamArc(start, w));
+    var expected = start.Turns.Normalize + (w * u).Turns;
+    return w < 0.01 || w > 0.99
+        || (arc.Eval(u).NearPoint((expected.Cos, expected.Sin))
+            && arc.Angles.Contains(expected));
+}
+```
+
+### Law_CapsuleWithOneCentreIsABall
+
+[stdlib/tests/solids.laws.plato, line 86](../../../../../stdlib/tests/solids.laws.plato#L86)
+
+```plato
+// A capsule whose ends coincide is a ball.
+Law_CapsuleWithOneCentreIsABall(a: Point3D, radius: Number, u: Number, v: Number): Boolean
+    => (Capsule3D(a, a, radius.SolidSize)
+        .Eval((u.SurfaceParameter, v.SurfaceParameter)).Distance(a) - radius.SolidSize).Abs <= 0.001;
 ```
 
 ### Law_HyperboloidOfOneSheetSeamsInU
@@ -167,14 +458,12 @@ Law_SuperellipsoidSeamsInU(s: Superellipsoid, v: Number): Boolean
 
 ```plato
 Law_SupertoroidSeamsInU(s: Supertoroid, v: Number): Boolean
-    => s.RingExponent < 1.0
-    || s.SectionExponent < 1.0
-    || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+    => SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
 ```
 
 ### Law_DupinCyclideSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 122](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L122)
+[stdlib/tests/surfaces-shapes.laws.plato, line 120](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L120)
 
 ```plato
 Law_DupinCyclideSeamsInV(s: DupinCyclide, u: Number): Boolean
@@ -183,7 +472,7 @@ Law_DupinCyclideSeamsInV(s: DupinCyclide, u: Number): Boolean
 
 ### Law_BohemianDomeSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 125](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L125)
+[stdlib/tests/surfaces-shapes.laws.plato, line 123](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L123)
 
 ```plato
 Law_BohemianDomeSeamsInV(s: BohemianDome, u: Number): Boolean
@@ -192,7 +481,7 @@ Law_BohemianDomeSeamsInV(s: BohemianDome, u: Number): Boolean
 
 ### Law_KleinBottleSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 128](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L128)
+[stdlib/tests/surfaces-shapes.laws.plato, line 126](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L126)
 
 ```plato
 Law_KleinBottleSeamsInV(s: KleinBottle, u: Number): Boolean
@@ -201,7 +490,7 @@ Law_KleinBottleSeamsInV(s: KleinBottle, u: Number): Boolean
 
 ### Law_BoySurfaceSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 131](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L131)
+[stdlib/tests/surfaces-shapes.laws.plato, line 129](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L129)
 
 ```plato
 Law_BoySurfaceSeamsInV(s: BoySurface, u: Number): Boolean
@@ -210,18 +499,16 @@ Law_BoySurfaceSeamsInV(s: BoySurface, u: Number): Boolean
 
 ### Law_SupertoroidSeamsInV
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 134](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L134)
+[stdlib/tests/surfaces-shapes.laws.plato, line 132](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L132)
 
 ```plato
 Law_SupertoroidSeamsInV(s: Supertoroid, u: Number): Boolean
-    => s.RingExponent < 1.0
-    || s.SectionExponent < 1.0
-    || SurfaceSeam(s.Eval((u.SurfaceParameter, 0.0)), s.Eval((u.SurfaceParameter, 1.0)));
+    => SurfaceSeam(s.Eval((u.SurfaceParameter, 0.0)), s.Eval((u.SurfaceParameter, 1.0)));
 ```
 
 ### Law_KleinBottleLapClosesReversed
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 146](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L146)
+[stdlib/tests/surfaces-shapes.laws.plato, line 142](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L142)
 
 ```plato
 // The lap DOES close, but with the section reversed, which is why ClosedU is
@@ -235,7 +522,7 @@ Law_KleinBottleLapClosesReversed(s: KleinBottle, v: Number): Boolean
 
 ### Law_HyperboloidOfOneSheetSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 168](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L168)
+[stdlib/tests/surfaces-shapes.laws.plato, line 164](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L164)
 
 ```plato
 // x^2/a^2 + y^2/b^2 - z^2/c^2 = 1, the one-sheet hyperboloid's own equation.
@@ -245,14 +532,14 @@ Law_HyperboloidOfOneSheetSatisfiesItsEquation(s: HyperboloidOfOneSheet, uv: UvCo
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
     var z = p.Z / s.SemiAxes.Z;
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || SurfaceEqNear(x * x + y * y - z * z, 1.0, x * x + y * y + z * z);
 }
 ```
 
 ### Law_HyperboloidOfTwoSheetsSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 179](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L179)
+[stdlib/tests/surfaces-shapes.laws.plato, line 175](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L175)
 
 ```plato
 // The same equation with -1 on the right: the two-sheet hyperboloid.
@@ -262,14 +549,14 @@ Law_HyperboloidOfTwoSheetsSatisfiesItsEquation(s: HyperboloidOfTwoSheets, uv: Uv
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
     var z = p.Z / s.SemiAxes.Z;
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || SurfaceEqNear(x * x + y * y - z * z, -1.0, x * x + y * y + z * z);
 }
 ```
 
 ### Law_HyperbolicParaboloidSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 190](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L190)
+[stdlib/tests/surfaces-shapes.laws.plato, line 186](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L186)
 
 ```plato
 // z = (x/a)^2 - (y/b)^2.
@@ -277,40 +564,40 @@ Law_HyperbolicParaboloidSatisfiesItsEquation(s: HyperbolicParaboloid, uv: UvCoor
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var x = p.X / s.SemiAxes.X;
     var y = p.Y / s.SemiAxes.Y;
-    return p.SurfaceFinite.Not || SurfaceEqNear(p.Z, x * x - y * y, x * x + y * y);
+    return !p.SurfaceFinite || SurfaceEqNear(p.Z, x * x - y * y, x * x + y * y);
 }
 ```
 
 ### Law_MonkeySaddleSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 198](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L198)
+[stdlib/tests/surfaces-shapes.laws.plato, line 194](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L194)
 
 ```plato
 // z = Scale (x^3 - 3 x y^2).
 Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var height = s.Scale * (p.X * p.X * p.X - 3.0 * p.X * p.Y * p.Y);
-    return p.SurfaceFinite.Not || SurfaceEq(p.Z, height);
+    return !p.SurfaceFinite || SurfaceEq(p.Z, height);
 }
 ```
 
 ### Law_WhitneyUmbrellaSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 206](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L206)
+[stdlib/tests/surfaces-shapes.laws.plato, line 202](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L202)
 
 ```plato
 // x^2 = y^2 z: Whitney's umbrella is the zero set of that cubic, and the pinch
 // point is where all three vanish together.
 Law_WhitneyUmbrellaSatisfiesItsEquation(s: WhitneyUmbrella, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || SurfaceEqNear(p.X * p.X, p.Y * p.Y * p.Z, p.X * p.X + p.Y * p.Y * p.Z);
 }
 ```
 
 ### Law_RomanSurfaceSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
+[stdlib/tests/surfaces-shapes.laws.plato, line 211](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L211)
 
 ```plato
 // x^2 y^2 + y^2 z^2 + z^2 x^2 = Scale x y z, the Steiner quartic. Follows from
@@ -319,14 +606,14 @@ Law_WhitneyUmbrellaSatisfiesItsEquation(s: WhitneyUmbrella, uv: UvCoordinate): B
 Law_RomanSurfaceSatisfiesItsEquation(s: RomanSurface, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var quartic = p.X * p.X * p.Y * p.Y + p.Y * p.Y * p.Z * p.Z + p.Z * p.Z * p.X * p.X;
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || SurfaceEqNear(quartic, s.Scale * p.X * p.Y * p.Z, quartic);
 }
 ```
 
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 224](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L224)
+[stdlib/tests/surfaces-shapes.laws.plato, line 220](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L220)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -334,34 +621,34 @@ Law_RomanSurfaceSatisfiesItsEquation(s: RomanSurface, uv: UvCoordinate): Boolean
 Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var r = s.WaistRadius * (p.Z / s.WaistRadius).Angle.Cosh;
-    return p.SurfaceFinite.Not
-        || r.IsFinite.Not
+    return !p.SurfaceFinite
+        || !r.IsFinite
         || SurfaceEqNear(p.X * p.X + p.Y * p.Y, r * r, r * r);
 }
 ```
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 239](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L239)
+[stdlib/tests/surfaces-shapes.laws.plato, line 235](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L235)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
 Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || (p.X * p.X + p.Y * p.Y).Sqrt <= s.Radius.Abs + 1e-4;
 }
 ```
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 246](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L246)
+[stdlib/tests/surfaces-shapes.laws.plato, line 242](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L242)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
 Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || ((p.X * p.X + p.Y * p.Y).Sqrt <= s.Radius.Abs + 1e-4
             && p.Z.Abs <= s.Height.Abs + 1e-4);
 }
@@ -369,7 +656,7 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 
 ### Law_SuperellipsoidPolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 260](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L260)
+[stdlib/tests/surfaces-shapes.laws.plato, line 256](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L256)
 
 ```plato
 Law_SuperellipsoidPolesAreOnTheAxis(s: Superellipsoid, u: Number): Boolean {
@@ -382,7 +669,7 @@ Law_SuperellipsoidPolesAreOnTheAxis(s: Superellipsoid, u: Number): Boolean {
 
 ### Law_Superformula3DPolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 267](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L267)
+[stdlib/tests/surfaces-shapes.laws.plato, line 263](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L263)
 
 ```plato
 Law_Superformula3DPolesAreOnTheAxis(s: Superformula3D, u: Number): Boolean {
@@ -394,7 +681,7 @@ Law_Superformula3DPolesAreOnTheAxis(s: Superformula3D, u: Number): Boolean {
 
 ### Law_FractionalSuperellipsoidHasExactPoles
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 273](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L273)
+[stdlib/tests/surfaces-shapes.laws.plato, line 269](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L269)
 
 ```plato
 Law_FractionalSuperellipsoidHasExactPoles(): Boolean {
@@ -407,13 +694,13 @@ Law_FractionalSuperellipsoidHasExactPoles(): Boolean {
 
 ### Law_SphericalHarmonicSurfacePolesAreOnTheAxis
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 280](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L280)
+[stdlib/tests/surfaces-shapes.laws.plato, line 276](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L276)
 
 ```plato
 Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Number): Boolean {
-    var p = s.Eval((u.SurfaceParameter, 0.0));
-    return p.SurfaceFinite.Not
-        || (SurfaceEqNear(p.X, 0.0, p.Z) && SurfaceEqNear(p.Y, 0.0, p.Z));
+    var south = s.Eval((u.SurfaceParameter, 0.0));
+    var north = s.Eval((u.SurfaceParameter, 1.0));
+    return south.IsOnTheAxisOrDegenerate && north.IsOnTheAxisOrDegenerate;
 }
 ```
 
@@ -426,8 +713,8 @@ Law_SphericalHarmonicSurfacePolesAreOnTheAxis(s: SphericalHarmonicSurface, u: Nu
 Law_HelicoidRisesByItsPitch(s: Helicoid, v: Number): Boolean {
     var bottom = s.Eval((0.0, v.SurfaceParameter));
     var top = s.Eval((1.0, v.SurfaceParameter));
-    return bottom.SurfaceFinite.Not
-        || top.SurfaceFinite.Not
+    return !bottom.SurfaceFinite
+        || !top.SurfaceFinite
         || SurfaceEq(top.Z - bottom.Z, s.Pitch * s.TurnCount);
 }
 ```
@@ -441,8 +728,8 @@ Law_HelicoidRisesByItsPitch(s: Helicoid, v: Number): Boolean {
 Law_DiniSurfaceRisesByItsTwist(s: DiniSurface, v: Number): Boolean {
     var bottom = s.Eval((0.0, v.SurfaceParameter));
     var top = s.Eval((1.0, v.SurfaceParameter));
-    return bottom.SurfaceFinite.Not
-        || top.SurfaceFinite.Not
+    return !bottom.SurfaceFinite
+        || !top.SurfaceFinite
         || SurfaceEq(top.Z - bottom.Z, s.Twist * s.TurnCount);
 }
 ```
@@ -518,10 +805,100 @@ Law_WhitneyUmbrellaCoversItsDomain(s: WhitneyUmbrella): Boolean {
 Law_HelicoidCoversItsRadii(s: Helicoid): Boolean {
     var inner = s.Eval((0.0, 0.0));
     var outer = s.Eval((0.0, 1.0));
-    return inner.SurfaceFinite.Not
-        || outer.SurfaceFinite.Not
+    return !inner.SurfaceFinite
+        || !outer.SurfaceFinite
         || (SurfaceEq((inner.X * inner.X + inner.Y * inner.Y).Sqrt, s.Radii.Start.Abs)
             && SurfaceEq((outer.X * outer.X + outer.Y * outer.Y).Sqrt, s.Radii.End.Abs));
+}
+```
+
+### Law_DupinCyclideSatisfiesItsQuartic
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 372](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L372)
+
+```plato
+Law_DupinCyclideSatisfiesItsQuartic(s: DupinCyclide, u: Number, v: Number): Boolean {
+    var a = s.MajorRadius;
+    var b = s.MinorRadius;
+    var d = s.Offset;
+    if (b <= 0.0 || a <= b) { return true; }
+    var c = (a * a - b * b).Sqrt;
+    var p = s.Eval((u.SurfaceParameter, v.SurfaceParameter));
+    var squares = p.X * p.X + p.Y * p.Y + p.Z * p.Z + b * b;
+    var q = squares - d * d;
+    var x = a * p.X - c * d;
+    var y = b * p.Y;
+    return !p.SurfaceFinite
+        || SurfaceEqNear(q * q, 4.0 * (x * x + y * y), (squares + d * d) * (squares + d * d));
+}
+```
+
+### Law_FractionalSupertoroidSeamsShut
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 388](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L388)
+
+```plato
+// Exponents below 1 magnify the residue of a whole turn.
+Law_FractionalSupertoroidSeamsShut(t: Number): Boolean {
+    var s = Supertoroid(3.0, 1.0, 0.125, 0.125);
+    var v = t.SurfaceParameter;
+    return SurfaceNear(s.Eval((0.0, v)), s.Eval((1.0, v)))
+        && SurfaceNear(s.Eval((v, 0.0)), s.Eval((v, 1.0)));
+}
+```
+
+### Law_ClosedUMeansTheUEdgesCoincide
+
+[stdlib/tests/surfaces.laws.plato, line 10](../../../../../stdlib/tests/surfaces.laws.plato#L10)
+
+```plato
+Law_ClosedUMeansTheUEdgesCoincide(s: IParametricSurface, v: Number): Boolean
+    => !s.ClosedU
+    || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+```
+
+### Law_ClosedVMeansTheVEdgesCoincide
+
+[stdlib/tests/surfaces.laws.plato, line 14](../../../../../stdlib/tests/surfaces.laws.plato#L14)
+
+```plato
+Law_ClosedVMeansTheVEdgesCoincide(s: IParametricSurface, u: Number): Boolean
+    => !s.ClosedV
+    || SurfaceSeam(s.Eval((u.SurfaceParameter, 0.0)), s.Eval((u.SurfaceParameter, 1.0)));
+```
+
+### Law_OffsetSphereIsTheGrownSphere
+
+[stdlib/tests/surfaces.laws.plato, line 37](../../../../../stdlib/tests/surfaces.laws.plato#L37)
+
+```plato
+// The offset of a sphere is the sphere of the grown radius, poles included.
+Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+    var r = radius.Abs + 1.0;
+    var d = distance.Abs * 0.1;
+    var s = Sphere(center, r);
+    var t = u.SurfaceParameter;
+    return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
 }
 ```
 

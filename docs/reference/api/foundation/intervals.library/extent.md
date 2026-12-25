@@ -13,6 +13,7 @@
 ```plato
 Extent(self: IBounds<$TPoint, $TDelta>): $TDelta
 Extent(self: IInterval<$T>): $T
+Extent(self: AngleInterval): Angle
 ```
 
 ## Laws
@@ -23,8 +24,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 170](../../../../../stdlib/foundation/intervals.library.plato#L170): T/T division) and the wrap-aware AngleInterval helpers (which must survive the
-- [Line 177](../../../../../stdlib/foundation/intervals.library.plato#L177):   \* Directed intervals: Contains/Overlaps/Union/Intersection/Clamp assume the
+- [Line 180](../../../../../stdlib/foundation/intervals.library.plato#L180): T/T division) and the wrap-aware AngleInterval helpers (which must survive the
+- [Line 187](../../../../../stdlib/foundation/intervals.library.plato#L187):   \* Directed intervals: Contains/Overlaps/Union/Intersection/Clamp assume the
 
 ## Used by
 
@@ -32,7 +33,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 ## Source
 
-**File:** [intervals.library](../intervals.library.md). Kind: function. 2 declarations in source order.
+**File:** [intervals.library](../intervals.library.md). Kind: function. 3 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -48,9 +49,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Min.Between(self.Max);
 ```
 
-### Line 158
+### Line 168
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 158](../../../../../stdlib/foundation/intervals.library.plato#L158).
+**Source:** [stdlib/foundation/intervals.library.plato, line 168](../../../../../stdlib/foundation/intervals.library.plato#L168).
 
 ```plato
 
@@ -98,6 +99,17 @@ Copied from source, comments included. A comment records intent. The body is the
     // interval. Named Extent to avoid confusion with area/volume Size.
     Extent(self: IInterval<$T>): $T
         => self.End - self.Start;
+```
+
+### Line 384
+
+**Source:** [stdlib/foundation/intervals.library.plato, line 384](../../../../../stdlib/foundation/intervals.library.plato#L384).
+
+```plato
+
+    // The signed sweep a parameter runs through from t = 0 to t = 1.
+    Extent(self: AngleInterval): Angle
+        => self.UnwrappedEnd - self.Start;
 ```
 
 See also: [Library guide](../../../library/README.md).

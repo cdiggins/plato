@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 438
+### Line 467
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 438](../../../../../stdlib/future/finite-elements.library.plato#L438).
+**Source:** [stdlib/future/finite-elements.library.plato, line 467](../../../../../stdlib/future/finite-elements.library.plato#L467).
 
 ```plato
 
@@ -43,14 +43,14 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var moduli = model.Material.ToLameParameters;
         var n = model.DofCount;
-        return SparseMatrix(n, n,
+        return (n, n,
             model.Mesh.Cells.FlatMap(c => c.StiffnessEntries(model.Mesh.Positions, moduli)));
     }
 ```
 
-### Line 525
+### Line 554
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 525](../../../../../stdlib/future/finite-elements.library.plato#L525).
+**Source:** [stdlib/future/finite-elements.library.plato, line 554](../../../../../stdlib/future/finite-elements.library.plato#L554).
 
 ```plato
 
@@ -59,7 +59,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var moduli = model.Moduli;
         var n = model.DofCount;
-        return SparseMatrix(n, n, model.Mesh.Faces.FlatMap(f =>
+        return (n, n, model.Mesh.Faces.FlatMap(f =>
             f.StiffnessEntries(model.Mesh.Positions, model.Thickness, moduli)));
     }
 ```

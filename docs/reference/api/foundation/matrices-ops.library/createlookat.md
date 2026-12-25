@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 523
+### Line 539
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 523](../../../../../stdlib/foundation/matrices-ops.library.plato#L523).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 539](../../../../../stdlib/foundation/matrices-ops.library.plato#L539).
 
 ```plato
 

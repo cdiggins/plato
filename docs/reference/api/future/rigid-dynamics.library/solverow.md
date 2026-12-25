@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 640
+### Line 682
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 640](../../../../../stdlib/future/rigid-dynamics.library.plato#L640).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 682](../../../../../stdlib/future/rigid-dynamics.library.plato#L682).
 
 ```plato
 
@@ -74,10 +74,10 @@ Copied from source, comments included. A comment records intent. The body is the
         var frictionApplied = t * (tangentTotal - row.TangentImpulse.Amount)
             + u * (bitangentTotal - row.BitangentImpulse.Amount);
 
-        return RigidWorld3D(
+        return (
             ReplacedAt(
                 ReplacedAt(world.Bodies, row.BodyA.Value,
-                    ApplyImpulse(a1, frictionApplied.Negative, row.Point)),
+                    ApplyImpulse(a1, -frictionApplied, row.Point)),
                 row.BodyB.Value,
                 ApplyImpulse(b1, frictionApplied, row.Point)),
             ReplacedAt(world.Constraints, index, WithImpulses(row,

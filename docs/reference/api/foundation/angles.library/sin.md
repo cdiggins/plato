@@ -17,6 +17,24 @@ Sin(self: Angle): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SectorContainsItsApexAndRadii
+
+[stdlib/tests/curves.laws.plato, line 235](../../../../../stdlib/tests/curves.laws.plato#L235)
+
+```plato
+Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+{
+    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    var centre = Point2D(3.0, -2.0);
+    var from = start.Turns;
+    var sector = CircularSector(Circle(centre, 2.0),
+        AngleInterval(from, from + (sweep.Abs % 1.0 * 0.9).Turns));
+    var reach = 2.0 * (along.Abs % 1.0) * 0.99;
+    return sector.Contains(centre)
+        && sector.Contains(centre + Vector2D(sector.Sweep.Start.Cos, sector.Sweep.Start.Sin) * reach);
+}
+```
+
 ### Law_ConeIsDegenerateCappedCone
 
 [stdlib/tests/implicit-sdf.laws.plato, line 79](../../../../../stdlib/tests/implicit-sdf.laws.plato#L79)
@@ -26,14 +44,62 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // tapers to nothing, once the capped cone's centred frame is shifted onto the
 // cone's apex-at-origin frame. Guarded to the body's own precondition: the half
 // angle must be strictly between zero and a quarter turn.
-Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Boolean
-    => halfAngle.Sin <= 0.0 || halfAngle.Cos <= 0.0 || height <= 0.0
-    || DistanceToCone(p, halfAngle, height)
+Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+{
+    var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+    var height = 0.1 + y.Abs;
+    return DistanceToCone(p, halfAngle, height)
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
             0.0,
             height * halfAngle.Sin / halfAngle.Cos));
+}
+```
+
+### Law_ArcRunsItsShortStoredSweep
+
+[stdlib/tests/intervals.laws.plato, line 19](../../../../../stdlib/tests/intervals.laws.plato#L19)
+
+```plato
+Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    var u = Fraction(t * 0.29);
+    var arc = CircularArc2D((0.0, 0.0), 1.0, SeamArc(start, w));
+    var expected = start.Turns.Normalize + (w * u).Turns;
+    return w < 0.01 || w > 0.99
+        || (arc.Eval(u).NearPoint((expected.Cos, expected.Sin))
+            && arc.Angles.Contains(expected));
+}
+```
+
+### Law_SmallAngleBetweenVectorsSurvives
+
+[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+
+```plato
+Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var a = Vector3D.UnitX;
+    var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
+    return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
+}
+```
+
+### Law_AngleBetweenIsTheTurnBetween
+
+[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+
+```plato
+Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
+{
+    var angle = (turns - turns.Floor) * 0.5;
+    var a = Vector2D(2.0, 0.0);
+    var b = Vector2D(angle.Turns.Cos * 3.0, angle.Turns.Sin * 3.0);
+    return (a.AngleBetween(b).Turns - angle.Min(1.0 - angle)).Abs <= 0.001;
+}
 ```
 
 ## Used by

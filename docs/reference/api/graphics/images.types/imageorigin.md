@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - Images
-//  - IImage containers
+//  - Image containers
 
 //==
 // # Images

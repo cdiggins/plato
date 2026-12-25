@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1312](../../../../../stdlib/geometry/remeshing.library.plato#L1312): That is exactly the `Quadric` of `spatial-structures.types.plato`, whose
+- [Line 1346](../../../../../stdlib/geometry/remeshing.library.plato#L1346): That is exactly the `Quadric` of `spatial-structures.types.plato`, whose
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1304
+### Line 1338
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1304](../../../../../stdlib/geometry/remeshing.library.plato#L1304).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1338](../../../../../stdlib/geometry/remeshing.library.plato#L1338).
 
 ```plato
 

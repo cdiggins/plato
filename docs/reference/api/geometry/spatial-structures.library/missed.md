@@ -36,7 +36,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the query strikes nothing.
     Missed(self: IRaycast2D, query: RayQuery2D): Boolean
-        => self.DidHit(query).Not;
+        => !self.DidHit(query);
 ```
 
 ### Line 457
@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the query strikes nothing.
     Missed(self: IRaycast3D, query: RayQuery3D): Boolean
-        => self.DidHit(query).Not;
+        => !self.DidHit(query);
 ```
 
 See also: [Library guide](../../../library/README.md).

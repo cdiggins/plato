@@ -55,9 +55,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => [self.A, self.B, self.C, self.D];
 ```
 
-### Line 516
+### Line 520
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 516](../../../../../stdlib/geometry/meshes.library.plato#L516).
+**Source:** [stdlib/geometry/meshes.library.plato, line 520](../../../../../stdlib/geometry/meshes.library.plato#L520).
 
 ```plato
 
@@ -66,9 +66,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Positions;
 ```
 
-### Line 556
+### Line 560
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 556](../../../../../stdlib/geometry/meshes.library.plato#L556).
+**Source:** [stdlib/geometry/meshes.library.plato, line 560](../../../../../stdlib/geometry/meshes.library.plato#L560).
 
 ```plato
 
@@ -77,9 +77,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Positions;
 ```
 
-### Line 596
+### Line 600
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 596](../../../../../stdlib/geometry/meshes.library.plato#L596).
+**Source:** [stdlib/geometry/meshes.library.plato, line 600](../../../../../stdlib/geometry/meshes.library.plato#L600).
 
 ```plato
 
@@ -88,9 +88,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Positions;
 ```
 
-### Line 656
+### Line 660
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 656](../../../../../stdlib/geometry/meshes.library.plato#L656).
+**Source:** [stdlib/geometry/meshes.library.plato, line 660](../../../../../stdlib/geometry/meshes.library.plato#L660).
 
 ```plato
 
@@ -102,9 +102,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Positions;
 ```
 
-### Line 672
+### Line 676
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 672](../../../../../stdlib/geometry/meshes.library.plato#L672).
+**Source:** [stdlib/geometry/meshes.library.plato, line 676](../../../../../stdlib/geometry/meshes.library.plato#L676).
 
 ```plato
 

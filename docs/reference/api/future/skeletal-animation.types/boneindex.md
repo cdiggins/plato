@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - Skeletal animation
-//  - IProcedural rig control
+//  - Procedural rig control
 
 //==
 // # Skeletal animation

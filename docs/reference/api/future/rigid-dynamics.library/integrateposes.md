@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 855
+### Line 897
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 855](../../../../../stdlib/future/rigid-dynamics.library.plato#L855).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 897](../../../../../stdlib/future/rigid-dynamics.library.plato#L897).
 
 ```plato
 
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     IntegratePoses(world: RigidWorld3D, corrections: Array<SolverBody3D>): RigidWorld3D
     {
         var seconds = world.TimeStep.FixedDeltaTime.Seconds;
-        return RigidWorld3D(
+        return (
             Indices(world.Bodies.Count).Map(i =>
                 IntegratePoseWith(world.Bodies[i], corrections[i].Velocity, seconds)),
             world.Constraints,

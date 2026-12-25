@@ -17,9 +17,27 @@ Cosh(self: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_TanhIsSinhOverCosh
+
+[stdlib/tests/numbers.laws.plato, line 24](../../../../../stdlib/tests/numbers.laws.plato#L24)
+
+```plato
+Law_TanhIsSinhOverCosh(x: Number): Boolean
+    => x.Tanh.NumbersClose(x.Sinh / x.Cosh, 16.0);
+```
+
+### Law_CoshSquaredLessSinhSquaredIsOne
+
+[stdlib/tests/numbers.laws.plato, line 38](../../../../../stdlib/tests/numbers.laws.plato#L38)
+
+```plato
+Law_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+    => x.Abs > 10.0 || (x.Cosh.Square - x.Sinh.Square - 1.0).Abs <= x.Cosh.Square * Number.UnitRoundoff * 16.0;
+```
+
 ### Law_CatenoidSatisfiesItsProfile
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 224](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L224)
+[stdlib/tests/surfaces-shapes.laws.plato, line 220](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L220)
 
 ```plato
 // x^2 + y^2 = (WaistRadius cosh(z / WaistRadius))^2: the catenary profile,
@@ -27,8 +45,8 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var r = s.WaistRadius * (p.Z / s.WaistRadius).Angle.Cosh;
-    return p.SurfaceFinite.Not
-        || r.IsFinite.Not
+    return !p.SurfaceFinite
+        || !r.IsFinite
         || SurfaceEqNear(p.X * p.X + p.Y * p.Y, r * r, r * r);
 }
 ```
@@ -46,9 +64,9 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 505
+### Line 522
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 505](../../../../../stdlib/foundation/primitives.library.plato#L505).
+**Source:** [stdlib/foundation/primitives.library.plato, line 522](../../../../../stdlib/foundation/primitives.library.plato#L522).
 
 ```plato
 

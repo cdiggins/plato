@@ -20,7 +20,26 @@ type ClothVertex
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ContactsLeavePinnedVerticesAlone
+
+[stdlib/future/cloth.laws.plato, line 75](../../../../../stdlib/future/cloth.laws.plato#L75)
+
+```plato
+// No contact moves a pinned vertex, wherever it is.
+Law_ContactsLeavePinnedVerticesAlone(p: Point3D): Boolean
+{
+    if (!(p.PositionVector.Magnitude <= 100.0))
+        return true;
+    var pinned = ClothVertex(p, p, 1.0, true);
+    var cloth = Cloth3D([pinned], [], [], [], Length(0.5));
+    var ball = Sphere((0.0, 0.0, 0.0), 8.0);
+    return cloth.CollideWith(ball).Vertices[0].Position == p
+        && cloth.CollideWith(Plane(Direction3D(Vector3D.UnitZ), 3.0)).Vertices[0].Position == p
+        && cloth.CollideWith(StrutSdf3D([Line3D((0.0, 0.0, 0.0), (0.0, 0.0, 1.0))], 8.0), 0.001).Vertices[0].Position == p;
+}
+```
 
 ## Concepts
 
@@ -36,9 +55,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 238
+### Line 239
 
-**Source:** [stdlib/future/particles.types.plato, line 238](../../../../../stdlib/future/particles.types.plato#L238).
+**Source:** [stdlib/future/particles.types.plato, line 239](../../../../../stdlib/future/particles.types.plato#L239).
 
 ```plato
 

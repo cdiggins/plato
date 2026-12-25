@@ -47,6 +47,38 @@ Law_CatalanDualIsInvolution(k: CatalanSolid): Boolean
     => k.Dual.Dual == k;
 ```
 
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
+
+### Law_NormalizedMotorIsOrthogonal
+
+[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+
+```plato
+// Normalize also removes the part of Dual along Real.
+Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+    var m = Pose3D(t.ToPoint, q).Motor3D;
+    var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+    return n.Real.Dot(n.Dual).Abs <= 0.001;
+}
+```
+
 ## Used by
 
 - [Solids, constructive geometry and boundary representation](../../../library/geometry/solids-brep.md)
@@ -70,9 +102,9 @@ Copied from source, comments included. A comment records intent. The body is the
             self.VertexCount.MapRange(v => self.DualFaceOfVertex(VertexIndex(v))));
 ```
 
-### Line 937
+### Line 942
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 937](../../../../../stdlib/geometry/polyhedra.library.plato#L937).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 942](../../../../../stdlib/geometry/polyhedra.library.plato#L942).
 
 ```plato
 
@@ -101,9 +133,9 @@ Copied from source, comments included. A comment records intent. The body is the
         };
 ```
 
-### Line 961
+### Line 966
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 961](../../../../../stdlib/geometry/polyhedra.library.plato#L961).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 966](../../../../../stdlib/geometry/polyhedra.library.plato#L966).
 
 ```plato
 
@@ -127,9 +159,9 @@ Copied from source, comments included. A comment records intent. The body is the
         };
 ```
 
-### Line 980
+### Line 985
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 980](../../../../../stdlib/geometry/polyhedra.library.plato#L980).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 985](../../../../../stdlib/geometry/polyhedra.library.plato#L985).
 
 ```plato
 

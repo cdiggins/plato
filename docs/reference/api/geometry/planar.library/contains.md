@@ -32,6 +32,41 @@ Contains(g: Parallelogram2D, point: Point2D): Boolean
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SectorContainsItsApexAndRadii
+
+[stdlib/tests/curves.laws.plato, line 235](../../../../../stdlib/tests/curves.laws.plato#L235)
+
+```plato
+Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+{
+    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    var centre = Point2D(3.0, -2.0);
+    var from = start.Turns;
+    var sector = CircularSector(Circle(centre, 2.0),
+        AngleInterval(from, from + (sweep.Abs % 1.0 * 0.9).Turns));
+    var reach = 2.0 * (along.Abs % 1.0) * 0.99;
+    return sector.Contains(centre)
+        && sector.Contains(centre + Vector2D(sector.Sweep.Start.Cos, sector.Sweep.Start.Sin) * reach);
+}
+```
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
+
 ### Law_ContainsStart
 
 [stdlib/tests/foundation.laws.plato, line 55](../../../../../stdlib/tests/foundation.laws.plato#L55)
@@ -110,13 +145,16 @@ Law_Bounds2DExpandContainsSelf(b: Bounds2D): Boolean
 
 ```plato
 // A box is contained in its union with any other box.
-Law_Bounds2DUnionContainsSelf(b: Bounds2D, o: Bounds2D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+Law_Bounds2DUnionContainsSelf(p: Point2D, d: Vector2D, o: Bounds2D): Boolean
+{
+    var b = Bounds2D(p, (p.X + d.X.Abs, p.Y + d.Y.Abs));
+    return b.Union(o).Contains(b);
+}
 ```
 
 ### Law_Bounds2DUnionContainsOther
 
-[stdlib/tests/foundation.laws.plato, line 98](../../../../../stdlib/tests/foundation.laws.plato#L98)
+[stdlib/tests/foundation.laws.plato, line 101](../../../../../stdlib/tests/foundation.laws.plato#L101)
 
 ```plato
 // The other operand is contained in the union too.
@@ -126,29 +164,96 @@ Law_Bounds2DUnionContainsOther(b: Bounds2D, o: Bounds2D): Boolean
 
 ### Law_Bounds3DContainsCenter
 
-[stdlib/tests/foundation.laws.plato, line 104](../../../../../stdlib/tests/foundation.laws.plato#L104)
+[stdlib/tests/foundation.laws.plato, line 107](../../../../../stdlib/tests/foundation.laws.plato#L107)
 
 ```plato
-Law_Bounds3DContainsCenter(b: Bounds3D): Boolean
-    => b.IsEmpty || b.Contains(b.Center);
+Law_Bounds3DContainsCenter(p: Point3D, d: Vector3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Contains(b.Center);
+}
 ```
 
 ### Law_Bounds3DExpandContainsSelf
 
-[stdlib/tests/foundation.laws.plato, line 107](../../../../../stdlib/tests/foundation.laws.plato#L107)
+[stdlib/tests/foundation.laws.plato, line 113](../../../../../stdlib/tests/foundation.laws.plato#L113)
 
 ```plato
-Law_Bounds3DExpandContainsSelf(b: Bounds3D): Boolean
-    => b.IsEmpty || b.Expand(1.0).Contains(b);
+Law_Bounds3DExpandContainsSelf(p: Point3D, d: Vector3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Expand(1.0).Contains(b);
+}
 ```
 
 ### Law_Bounds3DUnionContainsSelf
 
-[stdlib/tests/foundation.laws.plato, line 110](../../../../../stdlib/tests/foundation.laws.plato#L110)
+[stdlib/tests/foundation.laws.plato, line 119](../../../../../stdlib/tests/foundation.laws.plato#L119)
 
 ```plato
-Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+Law_Bounds3DUnionContainsSelf(p: Point3D, d: Vector3D, o: Bounds3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Union(o).Contains(b);
+}
+```
+
+### Law_ArcRunsItsShortStoredSweep
+
+[stdlib/tests/intervals.laws.plato, line 19](../../../../../stdlib/tests/intervals.laws.plato#L19)
+
+```plato
+Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    var u = Fraction(t * 0.29);
+    var arc = CircularArc2D((0.0, 0.0), 1.0, SeamArc(start, w));
+    var expected = start.Turns.Normalize + (w * u).Turns;
+    return w < 0.01 || w > 0.99
+        || (arc.Eval(u).NearPoint((expected.Cos, expected.Sin))
+            && arc.Angles.Contains(expected));
+}
+```
+
+### Law_FullTurnArcContainsEveryDirection
+
+[stdlib/tests/intervals.laws.plato, line 42](../../../../../stdlib/tests/intervals.laws.plato#L42)
+
+```plato
+Law_FullTurnArcContainsEveryDirection(a: Angle): Boolean
+    => AngleInterval(0.0.Turns, 1.0.Turns).Contains(a)
+    && AngleInterval(0.0.Turns, 1.0.Turns).Span.Turns == 1.0;
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ### Law_CoreSetUpdates
@@ -175,11 +280,31 @@ Law_CoreSetUpdates(): Boolean
 // Empty sets accept the first element and return to empty after removal.
 Law_CoreSetEmpty(): Boolean
 {
-    var a = SmallSet(["x"].Take(0));
+    var a = SmallSet([]);
     var b = a.Add("x").Add("x");
     return a.Count == 0 && !a.Contains("x") && b.Count == 1
         && b.Contains("x") && b.Remove("x").Count == 0;
 }
+```
+
+### Law_FlatTetrahedronContainsNothing
+
+[stdlib/tests/spatial-structures.laws.plato, line 209](../../../../../stdlib/tests/spatial-structures.laws.plato#L209)
+
+```plato
+// Four coplanar points bound no volume, so no point is inside their tetrahedron.
+Law_FlatTetrahedronContainsNothing(a: Point3D, u: Vector3D, v: Vector3D, q: Point3D): Boolean
+    => !Tetrahedron(a, a + u, a + v, a + u + v).Contains(q);
+```
+
+### Law_TetrahedronContainsItsCentroid
+
+[stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
+
+```plato
+// A tetrahedron with volume contains its centroid.
+Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
+    => t.Volume < 1.0 || t.Contains(t.Centroid);
 ```
 
 ## Used by
@@ -281,14 +406,19 @@ Copied from source, comments included. A comment records intent. The body is the
         var v = s.Circle.Center.Between(point);
         var offset = (v.Y.Atan2(v.X) - s.Sweep.Start).Turns;
         var wrapped = offset - offset.Floor;
+        // The apex has no bearing, and a point on the starting radius may have one
+        // a rounding step below the start, which wraps to almost a full turn.
+        var slack = (1.0).RoundingErrorAt;
         return v.MagnitudeSquared <= s.Circle.Radius.Square
-            && wrapped <= s.Sweep.Extent.Turns;
+            && (v.MagnitudeSquared == 0.0
+                || wrapped <= s.Sweep.Extent.Turns + slack
+                || wrapped >= 1.0 - slack);
     }
 ```
 
-### Line 372
+### Line 388
 
-**Source:** [stdlib/geometry/planar.library.plato, line 372](../../../../../stdlib/geometry/planar.library.plato#L372).
+**Source:** [stdlib/geometry/planar.library.plato, line 388](../../../../../stdlib/geometry/planar.library.plato#L388).
 
 ```plato
 
@@ -301,9 +431,9 @@ Copied from source, comments included. A comment records intent. The body is the
         && TwiceSignedArea(s.ChordStart, s.ChordEnd, point) <= 0.0;
 ```
 
-### Line 407
+### Line 423
 
-**Source:** [stdlib/geometry/planar.library.plato, line 407](../../../../../stdlib/geometry/planar.library.plato#L407).
+**Source:** [stdlib/geometry/planar.library.plato, line 423](../../../../../stdlib/geometry/planar.library.plato#L423).
 
 ```plato
 
@@ -313,9 +443,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => DistanceToSegment(c.A, c.B, point) <= c.Radius;
 ```
 
-### Line 496
+### Line 512
 
-**Source:** [stdlib/geometry/planar.library.plato, line 496](../../../../../stdlib/geometry/planar.library.plato#L496).
+**Source:** [stdlib/geometry/planar.library.plato, line 512](../../../../../stdlib/geometry/planar.library.plato#L512).
 
 ```plato
 
@@ -328,9 +458,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 525
+### Line 541
 
-**Source:** [stdlib/geometry/planar.library.plato, line 525](../../../../../stdlib/geometry/planar.library.plato#L525).
+**Source:** [stdlib/geometry/planar.library.plato, line 541](../../../../../stdlib/geometry/planar.library.plato#L541).
 
 ```plato
 
@@ -344,30 +474,39 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 681
+### Line 697
 
-**Source:** [stdlib/geometry/planar.library.plato, line 681](../../../../../stdlib/geometry/planar.library.plato#L681).
+**Source:** [stdlib/geometry/planar.library.plato, line 697](../../../../../stdlib/geometry/planar.library.plato#L697).
 
 ```plato
 
     // True when `point` lies in the closed triangle: the three edge orientation
     // tests agree in sign (a zero means the point is on that edge's line, so the
-    // boundary is included). Winding-agnostic — it accepts either orientation.
+    // boundary is included). Winding-agnostic — it accepts either orientation. A
+    // triangle with collinear corners contains only the segments between them.
     // https://en.wikipedia.org/wiki/Point_in_polygon
     Contains(t: Triangle2D, point: Point2D): Boolean
     {
+        var size = t.A.Distance(t.B).Max(t.B.Distance(t.C)).Max(t.C.Distance(t.A));
+        if (TwiceSignedArea(t.A, t.B, t.C).IsNegligible(size * size))
+        {
+            var near = (size + t.A.Distance(point)).RoundingErrorAt;
+            return point.Distance(ClosestPointOnSegment(t.A, t.B, point)) <= near
+                || point.Distance(ClosestPointOnSegment(t.B, t.C, point)) <= near
+                || point.Distance(ClosestPointOnSegment(t.C, t.A, point)) <= near;
+        }
         var ab = TwiceSignedArea(t.A, t.B, point);
         var bc = TwiceSignedArea(t.B, t.C, point);
         var ca = TwiceSignedArea(t.C, t.A, point);
         var anyNegative = ab < 0.0 || bc < 0.0 || ca < 0.0;
         var anyPositive = ab > 0.0 || bc > 0.0 || ca > 0.0;
-        return (anyNegative && anyPositive).Not;
+        return !(anyNegative && anyPositive);
     }
 ```
 
-### Line 806
+### Line 825
 
-**Source:** [stdlib/geometry/planar.library.plato, line 806](../../../../../stdlib/geometry/planar.library.plato#L806).
+**Source:** [stdlib/geometry/planar.library.plato, line 825](../../../../../stdlib/geometry/planar.library.plato#L825).
 
 ```plato
 
@@ -376,9 +515,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => q.Points.PolygonContainsPoint(point);
 ```
 
-### Line 841
+### Line 860
 
-**Source:** [stdlib/geometry/planar.library.plato, line 841](../../../../../stdlib/geometry/planar.library.plato#L841).
+**Source:** [stdlib/geometry/planar.library.plato, line 860](../../../../../stdlib/geometry/planar.library.plato#L860).
 
 ```plato
 

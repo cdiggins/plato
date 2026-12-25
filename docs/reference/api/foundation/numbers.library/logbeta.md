@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 519](../../../../../stdlib/foundation/numbers.library.plato#L519): INumerical Recipes' ITMAX budget. Expected accuracy: ~1e-13 relative for
+- [Line 538](../../../../../stdlib/foundation/numbers.library.plato#L538): Expected accuracy: ~1e-13 relative for moderate a and b (both \<= ~100).
 
 ## Used by
 
@@ -38,9 +38,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 509
+### Line 529
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 509](../../../../../stdlib/foundation/numbers.library.plato#L509).
+**Source:** [stdlib/foundation/numbers.library.plato, line 529](../../../../../stdlib/foundation/numbers.library.plato#L529).
 
 ```plato
 
@@ -48,13 +48,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // # Beta and regularized incomplete beta
     //
     // The (complete) beta function in direct and log form, and the regularized
-    // incomplete beta function I_x(a, b) via the classic INumerical Recipes
+    // incomplete beta function I_x(a, b) via the classic Numerical Recipes
     // `betacf` continued fraction with the symmetry transform
     // I_x(a, b) = 1 - I_{1-x}(b, a) applied when x is past the convergence split
-    // (a + 1) / (a + b + 2). The continued fraction is evaluated bottom-up to a
-    // fixed depth of 100 odd/even coefficient PAIRS (200 coefficients), double
-    // INumerical Recipes' ITMAX budget. Expected accuracy: ~1e-13 relative for
-    // moderate a and b (both <= ~100).
+    // (a + 1) / (a + b + 2). The fraction runs until it no longer changes.
+    // Expected accuracy: ~1e-13 relative for moderate a and b (both <= ~100).
     //
     // I_x(a, b) is the incomplete-beta function cited by the TODO(content)
     // markers on the beta and Student-t CDFs in

@@ -49,7 +49,7 @@ Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
 // 2L - 1 nodes for L leaves.
 Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 {
-    var tree = bounds.BuildBvh(4);
+    var tree = bounds.BuildBvh(1);
     var leafCount = tree.Nodes.Reduce(0, (acc, n) =>
         n.LeftChild.Value < 0 && n.RightChild.Value < 0 ? acc + 1 : acc);
     return tree.Nodes.Count == (bounds.Count == 0 ? 0 : leafCount * 2 - 1);

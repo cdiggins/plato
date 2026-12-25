@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 334
+### Line 347
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 334](../../../../../stdlib/foundation/matrices-ops.library.plato#L334).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 347](../../../../../stdlib/foundation/matrices-ops.library.plato#L347).
 
 ```plato
 
     // The index (0, 1 or 2) of the largest of three numbers, ties going to the
     // earliest.
     IndexOfLargest(x: Number, y: Number, z: Number): Integer
-        => x < y ? (y < z ? 2 : 1) : (x < z ? 2 : 0);
+        => x < y ? (y < z ? 2 : 1) : x < z ? 2 : 0;
 ```
 
 See also: [Library guide](../../../library/README.md).

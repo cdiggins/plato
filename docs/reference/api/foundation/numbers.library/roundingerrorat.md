@@ -18,7 +18,89 @@ RoundingErrorAt(magnitude: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RingAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 163](../../../../../stdlib/tests/curves.laws.plato#L163)
+
+```plato
+Law_RingAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).ShoelaceArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area - side.Square).Abs <= slack && area > 0.0;
+}
+```
+
+### Law_RingCentroidSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 172](../../../../../stdlib/tests/curves.laws.plato#L172)
+
+```plato
+Law_RingCentroidSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var centre = CurveSquare(corner, side).PolygonAreaCentroid;
+    var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (centre.X - (corner + 0.3 + side * 0.5)).Abs <= slack
+        && (centre.Y - (corner + 0.7 + side * 0.5)).Abs <= slack;
+}
+```
+
+### Law_RingVectorAreaSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 182](../../../../../stdlib/tests/curves.laws.plato#L182)
+
+```plato
+Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var area = CurveSquare(corner, side).Map(p => Point3D(p.X, p.Y, corner)).VectorArea;
+    var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
+}
+```
+
+### Law_CircumcentreSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 260](../../../../../stdlib/tests/curves.laws.plato#L260)
+
+```plato
+// The circumcentre of a right triangle is the middle of its hypotenuse,
+// wherever the triangle is.
+Law_CircumcentreSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var at = Point2D(corner + 0.3, corner + 0.7);
+    var centre = Triangle2D(at, at + Vector2D(side, 0.0), at + Vector2D(0.0, side)).Circumcenter;
+    var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (centre.X - (at.X + side * 0.5)).Abs <= slack && (centre.Y - (at.Y + side * 0.5)).Abs <= slack;
+}
+```
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
 
 ## Used by
 

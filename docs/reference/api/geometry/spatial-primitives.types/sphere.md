@@ -17,7 +17,49 @@ type Sphere
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SphereMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 28](../../../../../stdlib/tests/solids.laws.plato#L28)
+
+```plato
+Law_SphereMeshEnclosesItsVolume(center: Point3D, radius: Number): Boolean
+{
+    var s = Sphere(center, radius.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_SphericalPatchFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 71](../../../../../stdlib/tests/solids.laws.plato#L71)
+
+```plato
+Law_SphericalPatchFacesOutward(center: Point3D, radius: Number): Boolean
+{
+    var whole = AngleInterval(0.0.Turns, 1.0.Turns);
+    var s = SphericalPatch(Sphere(center, radius.SolidSize), whole, AngleInterval(0.0.Turns, 0.5.Turns));
+    return s.MeshVolume(center) > 0.0;
+}
+```
+
+### Law_OffsetSphereIsTheGrownSphere
+
+[stdlib/tests/surfaces.laws.plato, line 37](../../../../../stdlib/tests/surfaces.laws.plato#L37)
+
+```plato
+// The offset of a sphere is the sphere of the grown radius, poles included.
+Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+    var r = radius.Abs + 1.0;
+    var d = distance.Abs * 0.1;
+    var s = Sphere(center, r);
+    var t = u.SurfaceParameter;
+    return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+}
+```
 
 ## Concepts
 

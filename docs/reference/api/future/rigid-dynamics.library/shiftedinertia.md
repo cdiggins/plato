@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var m = mass.Amount;
         var d2 = offset.MagnitudeSquared;
-        return SymmetricMatrix3x3(
+        return (
             tensor.M11 + m * (d2 - offset.X * offset.X),
             tensor.M12 - m * offset.X * offset.Y,
             tensor.M13 - m * offset.X * offset.Z,

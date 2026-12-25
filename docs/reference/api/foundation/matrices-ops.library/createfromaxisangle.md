@@ -17,7 +17,80 @@ CreateFromAxisAngle(_: Matrix4x4, axis: Vector3D, angle: Angle): Matrix4x4
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
+
+### Law_EulerAnglesKeepTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 47](../../../../../stdlib/tests/transforms.laws.plato#L47)
+
+```plato
+Law_EulerAnglesKeepTheRotation(axis: Vector3D, turns: Number): Boolean
+    => EulerRoundTrips(Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+```
+
+### Law_SmallRotationKeepsItsAngleAndAxis
+
+[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+
+```plato
+// Angles of a few ten-thousandths of a radian survive.
+Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var aa = Quaternion.CreateFromAxisAngle(AxisOr(axis), Angle(angle)).AxisAngle;
+    return (aa.Angle.Radians - angle).Abs <= angle * 0.01
+        && (aa.Axis.Vector.Length - 1.0).Abs <= 0.001
+        && aa.Axis.Vector.Dot(AxisOr(axis)) > 0.999;
+}
+```
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
+
+### Law_NormalizedMotorIsOrthogonal
+
+[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+
+```plato
+// Normalize also removes the part of Dual along Real.
+Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+    var m = Pose3D(t.ToPoint, q).Motor3D;
+    var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+    return n.Real.Dot(n.Dual).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -29,9 +102,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 481
+### Line 497
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 481](../../../../../stdlib/foundation/matrices-ops.library.plato#L481).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 497](../../../../../stdlib/foundation/matrices-ops.library.plato#L497).
 
 ```plato
 

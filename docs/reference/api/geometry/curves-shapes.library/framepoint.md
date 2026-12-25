@@ -23,8 +23,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 400](../../../../../stdlib/geometry/curves-shapes.library.plato#L400):   \* Every formula is written in the curve's own frame and placed with
-- [Line 401](../../../../../stdlib/geometry/curves-shapes.library.plato#L401):     `FramePoint` below, so the declaration comment "winds about the frame's
+- [Line 409](../../../../../stdlib/geometry/curves-shapes.library.plato#L409):   \* Every formula is written in the curve's own frame and placed with
+- [Line 410](../../../../../stdlib/geometry/curves-shapes.library.plato#L410):     `FramePoint` below, so the declaration comment "winds about the frame's
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 389
+### Line 398
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 389](../../../../../stdlib/geometry/curves-shapes.library.plato#L389).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 398](../../../../../stdlib/geometry/curves-shapes.library.plato#L398).
 
 ```plato
 

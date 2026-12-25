@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 661
+### Line 662
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 661](../../../../../stdlib/geometry/lattices.library.plato#L661).
+**Source:** [stdlib/geometry/lattices.library.plato, line 662](../../../../../stdlib/geometry/lattices.library.plato#L662).
 
 ```plato
 

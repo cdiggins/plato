@@ -23,9 +23,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 760](../../../../../stdlib/future/rigid-dynamics.library.plato#L760):     which is what gives collision detection something to find next frame; a
-- [Line 761](../../../../../stdlib/future/rigid-dynamics.library.plato#L761):     solver that drives penetration to exactly zero loses the contact, regains
-- [Line 762](../../../../../stdlib/future/rigid-dynamics.library.plato#L762):     it after the body falls back, and buzzes at the frame rate.
+- [Line 802](../../../../../stdlib/future/rigid-dynamics.library.plato#L802):     which is what gives collision detection something to find next frame; a
+- [Line 803](../../../../../stdlib/future/rigid-dynamics.library.plato#L803):     solver that drives penetration to exactly zero loses the contact, regains
+- [Line 804](../../../../../stdlib/future/rigid-dynamics.library.plato#L804):     it after the body falls back, and buzzes at the frame rate.
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 745
+### Line 787
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 745](../../../../../stdlib/future/rigid-dynamics.library.plato#L745).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 787](../../../../../stdlib/future/rigid-dynamics.library.plato#L787).
 
 ```plato
 

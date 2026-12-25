@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when a is strictly greater than b.
     GreaterThan(a: IOrderable, b: IOrderable): Boolean
-        => b.LessThan(a);
+        => b < a;
 ```
 
 See also: [Library guide](../../../library/README.md).

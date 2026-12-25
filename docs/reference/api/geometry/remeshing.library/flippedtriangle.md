@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 650
+### Line 689
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 650](../../../../../stdlib/geometry/remeshing.library.plato#L650).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 689](../../../../../stdlib/geometry/remeshing.library.plato#L689).
 
 ```plato
 

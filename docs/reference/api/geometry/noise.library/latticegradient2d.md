@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     //==
-    // # ILattice gradients
+    // # Lattice gradients
     //
     // Gradient (Perlin-family) noise needs a unit vector per lattice cell rather
     // than a scalar. Both are drawn from the hash by inverse transform sampling,

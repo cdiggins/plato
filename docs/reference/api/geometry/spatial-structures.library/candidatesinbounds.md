@@ -91,7 +91,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // a leaf is reported whole.
     CandidatesInBounds(self: KdTree2D, bounds: Bounds2D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdCandidates(bounds, SpatialNodeIndex(0));
 ```
 
@@ -104,7 +104,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Every stored point in a leaf the query box reaches, with false positives.
     CandidatesInBounds(self: KdTree3D, bounds: Bounds3D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PointIndices.Take(0)
+            ? []
             : self.KdCandidates(bounds, SpatialNodeIndex(0));
 ```
 
@@ -118,7 +118,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // positives: a leaf is reported whole.
     CandidatesInBounds(self: Bvh2D, bounds: Bounds2D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhCandidates(bounds, SpatialNodeIndex(0));
 ```
 
@@ -131,39 +131,39 @@ Copied from source, comments included. A comment records intent. The body is the
     // Every primitive in a leaf whose bounds meet the query bounds.
     CandidatesInBounds(self: Bvh3D, bounds: Bounds3D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhCandidates(bounds, SpatialNodeIndex(0));
 ```
 
-### Line 732
+### Line 743
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 732](../../../../../stdlib/geometry/spatial-structures.library.plato#L732).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 743](../../../../../stdlib/geometry/spatial-structures.library.plato#L743).
 
 ```plato
 
     // Every item held by a node whose bounds meet the query bounds.
     CandidatesInBounds(self: Quadtree2D, bounds: Bounds2D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.QuadtreeCandidates(bounds, SpatialNodeIndex(0));
 ```
 
-### Line 766
+### Line 777
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 766](../../../../../stdlib/geometry/spatial-structures.library.plato#L766).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 777](../../../../../stdlib/geometry/spatial-structures.library.plato#L777).
 
 ```plato
 
     // Every item held by a node whose bounds meet the query bounds.
     CandidatesInBounds(self: Octree3D, bounds: Bounds3D): Array<ItemIndex>
         => self.Nodes.Count == 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.OctreeCandidates(bounds, SpatialNodeIndex(0));
 ```
 
-### Line 776
+### Line 787
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 776](../../../../../stdlib/geometry/spatial-structures.library.plato#L776).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 787](../../../../../stdlib/geometry/spatial-structures.library.plato#L787).
 
 ```plato
 

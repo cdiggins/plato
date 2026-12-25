@@ -18,7 +18,17 @@ type Tetrahedron
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlatTetrahedronContainsNothing
+
+[stdlib/tests/spatial-structures.laws.plato, line 209](../../../../../stdlib/tests/spatial-structures.laws.plato#L209)
+
+```plato
+// Four coplanar points bound no volume, so no point is inside their tetrahedron.
+Law_FlatTetrahedronContainsNothing(a: Point3D, u: Vector3D, v: Vector3D, q: Point3D): Boolean
+    => !Tetrahedron(a, a + u, a + v, a + u + v).Contains(q);
+```
 
 ## Concepts
 

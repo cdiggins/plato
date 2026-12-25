@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 563](../../../../../stdlib/foundation/matrices-ops.library.plato#L563): throw for degenerate arguments; here the preconditions are UNCHECKED (see
+- [Line 579](../../../../../stdlib/foundation/matrices-ops.library.plato#L579): throw for degenerate arguments; here the preconditions are UNCHECKED (see
 
 ## Used by
 
@@ -35,16 +35,16 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 557
+### Line 573
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 557](../../../../../stdlib/foundation/matrices-ops.library.plato#L557).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 573](../../../../../stdlib/foundation/matrices-ops.library.plato#L573).
 
 ```plato
 
     //==
     // # Matrix4x4 construction — projections
     //
-    // All of these map the view volume onto the [-1, 1] x [-1, 1] x [0, -1]
+    // All of these map the view volume onto the [-1, 1] x [-1, 1] x [0, 1]
     // clip box of the System.Numerics / DirectX convention. The C# originals
     // throw for degenerate arguments; here the preconditions are UNCHECKED (see
     // the file header). https://en.wikipedia.org/wiki/3D_projection

@@ -21,15 +21,28 @@ type Polygon2D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_CollinearRingReducesToNothing
+
+[stdlib/tests/curves.laws.plato, line 211](../../../../../stdlib/tests/curves.laws.plato#L211)
+
+```plato
+Law_CollinearRingReducesToNothing(k: Integer): Boolean
+{
+    var step = k.CurveSide;
+    return Polygon2D([Point2D(0.0, 0.0), Point2D(step, 0.0), Point2D(step * 2.0, 0.0)])
+        .Canonical.Points.Count == 0;
+}
+```
+
 ### Law_CollapsedBoundaryHasNoFaces
 
-[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
+[stdlib/tests/triangulation.laws.plato, line 66](../../../../../stdlib/tests/triangulation.laws.plato#L66)
 
 ```plato
 // A live hole cannot replace an empty or collinear boundary.
 Law_CollapsedBoundaryHasNoFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
     var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
     return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
@@ -39,7 +52,7 @@ Law_CollapsedBoundaryHasNoFaces(): Boolean {
 
 ### Law_SquareWithSquareHoleHasEightFaces
 
-[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
+[stdlib/tests/triangulation.laws.plato, line 76](../../../../../stdlib/tests/triangulation.laws.plato#L76)
 
 ```plato
 // Two squares joined by a bridge form a ten-corner ring.
@@ -49,7 +62,7 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
         Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
     var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
     return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
         && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;

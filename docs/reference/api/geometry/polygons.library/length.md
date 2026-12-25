@@ -17,7 +17,23 @@ Length(p: PolylineN): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SmallRotationKeepsItsAngleAndAxis
+
+[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+
+```plato
+// Angles of a few ten-thousandths of a radian survive.
+Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var aa = Quaternion.CreateFromAxisAngle(AxisOr(axis), Angle(angle)).AxisAngle;
+    return (aa.Angle.Radians - angle).Abs <= angle * 0.01
+        && (aa.Axis.Vector.Length - 1.0).Abs <= 0.001
+        && aa.Axis.Vector.Dot(AxisOr(axis)) > 0.999;
+}
+```
 
 ## Used by
 
@@ -29,9 +45,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 292
+### Line 293
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 292](../../../../../stdlib/geometry/polygons.library.plato#L292).
+**Source:** [stdlib/geometry/polygons.library.plato, line 293](../../../../../stdlib/geometry/polygons.library.plato#L293).
 
 ```plato
 
@@ -50,9 +66,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => p.Points.ChainLength(p.Closed);
 ```
 
-### Line 306
+### Line 307
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 306](../../../../../stdlib/geometry/polygons.library.plato#L306).
+**Source:** [stdlib/geometry/polygons.library.plato, line 307](../../../../../stdlib/geometry/polygons.library.plato#L307).
 
 ```plato
 
@@ -61,9 +77,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => p.Points.ChainLength(p.Closed);
 ```
 
-### Line 310
+### Line 311
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 310](../../../../../stdlib/geometry/polygons.library.plato#L310).
+**Source:** [stdlib/geometry/polygons.library.plato, line 311](../../../../../stdlib/geometry/polygons.library.plato#L311).
 
 ```plato
 

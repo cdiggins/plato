@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MassPropertiesOf(s: Sphere, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(s.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(s, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(s, mass)));
     }
 ```
 
@@ -57,7 +57,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MassPropertiesOf(b: Box3D, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(b.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(b, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(b, mass)));
     }
 ```
 
@@ -72,7 +72,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MassPropertiesOf(c: Cylinder, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(c.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
     }
 ```
 
@@ -87,7 +87,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MassPropertiesOf(c: Capsule3D, density: Density): MassProperties3D
     {
         var mass = MassOf(Volume.FromAmount(c.Volume), density);
-        return MassProperties3D(mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
+        return (mass, Point3D(0.0, 0.0, 0.0), DiagonalInertia(PrincipalMoments(c, mass)));
     }
 ```
 

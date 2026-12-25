@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // How far the point lies inside the surface: positive within, zero or
     // negative outside. The negated signed distance.
     DepthBelowSurfaceAt(self: ISignedDistanceField3D, point: Point3D): Number
-        => self.Eval(point).Negative;
+        => -self.Eval(point);
 ```
 
 See also: [Library guide](../../../library/README.md).

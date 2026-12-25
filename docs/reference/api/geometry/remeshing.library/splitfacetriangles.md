@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 353
+### Line 364
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 353](../../../../../stdlib/geometry/remeshing.library.plato#L353).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 364](../../../../../stdlib/geometry/remeshing.library.plato#L364).
 
 ```plato
 
@@ -49,19 +49,19 @@ Copied from source, comments included. A comment records intent. The body is the
         var s0 = m0.IsPresent;
         var s1 = m1.IsPresent;
         var s2 = m2.IsPresent;
-        return s0.And(s1).And(s2)
+        return s0 && s1 && s2
             ? [TriangleFace(v0, m0, m2), TriangleFace(m0, v1, m1),
                TriangleFace(m2, m1, v2), TriangleFace(m0, m1, m2)]
-            : (s0.And(s1)
+            : s0 && s1
             ? [TriangleFace(m0, v1, m1), TriangleFace(v0, m0, m1), TriangleFace(v0, m1, v2)]
-            : (s1.And(s2)
+            : s1 && s2
             ? [TriangleFace(m1, v2, m2), TriangleFace(v0, v1, m1), TriangleFace(v0, m1, m2)]
-            : (s0.And(s2)
+            : s0 && s2
             ? [TriangleFace(v0, m0, m2), TriangleFace(m0, v1, v2), TriangleFace(m0, v2, m2)]
-            : (s0 ? [TriangleFace(v0, m0, v2), TriangleFace(m0, v1, v2)]
-            : (s1 ? [TriangleFace(v0, v1, m1), TriangleFace(v0, m1, v2)]
-            : (s2 ? [TriangleFace(v0, v1, m2), TriangleFace(m2, v1, v2)]
-            : [TriangleFace(v0, v1, v2)]))))));
+            : s0 ? [TriangleFace(v0, m0, v2), TriangleFace(m0, v1, v2)]
+            : s1 ? [TriangleFace(v0, v1, m1), TriangleFace(v0, m1, v2)]
+            : s2 ? [TriangleFace(v0, v1, m2), TriangleFace(m2, v1, v2)]
+            : [TriangleFace(v0, v1, v2)];
     }
 ```
 

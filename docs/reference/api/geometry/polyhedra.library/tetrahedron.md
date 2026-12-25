@@ -16,13 +16,23 @@ Tetrahedron(_: PolygonMesh3D): PolygonMesh3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlatTetrahedronContainsNothing
+
+[stdlib/tests/spatial-structures.laws.plato, line 209](../../../../../stdlib/tests/spatial-structures.laws.plato#L209)
+
+```plato
+// Four coplanar points bound no volume, so no point is inside their tetrahedron.
+Law_FlatTetrahedronContainsNothing(a: Point3D, u: Vector3D, v: Vector3D, q: Point3D): Boolean
+    => !Tetrahedron(a, a + u, a + v, a + u + v).Contains(q);
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1005](../../../../../stdlib/geometry/polyhedra.library.plato#L1005): projected onto the unit sphere so the circumscribed radius is one. Read as
+- [Line 1010](../../../../../stdlib/geometry/polyhedra.library.plato#L1010): projected onto the unit sphere so the circumscribed radius is one. Read as
 
 ## Used by
 
@@ -34,9 +44,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 999
+### Line 1004
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 999](../../../../../stdlib/geometry/polyhedra.library.plato#L999).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 1004](../../../../../stdlib/geometry/polyhedra.library.plato#L1004).
 
 ```plato
 

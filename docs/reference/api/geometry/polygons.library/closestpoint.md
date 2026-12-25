@@ -18,7 +18,24 @@ ClosestPoint(p: Polygon3D, point: Point3D): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
 
 ## Used by
 
@@ -54,9 +71,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => p.Contains(point) ? point : p.Points.ClosestPointOnChain(true, point);
 ```
 
-### Line 369
+### Line 370
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 369](../../../../../stdlib/geometry/polygons.library.plato#L369).
+**Source:** [stdlib/geometry/polygons.library.plato, line 370](../../../../../stdlib/geometry/polygons.library.plato#L370).
 
 ```plato
 

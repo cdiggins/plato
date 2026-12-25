@@ -23,7 +23,27 @@ Collide(a: Box3D, b: Plane): Array<ContactPoint3D>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BallInsideACapsuleTouchesIt
+
+[stdlib/future/collision.laws.plato, line 8](../../../../../stdlib/future/collision.laws.plato#L8)
+
+```plato
+// A ball whose centre is inside a capsule, off its spine, is pushed straight back
+// out: the penetration is both radii less the distance to the spine.
+Law_BallInsideACapsuleTouchesIt(x: Number, y: Number): Boolean
+{
+    if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+        return true;
+    var off = 0.05 + x.Abs / 20.0;
+    var ball = Sphere((off, 0.0, y.Abs / 5.0), 0.5);
+    var hits = Collide(ball, Capsule3D((0.0, 0.0, 0.0), (0.0, 0.0, 2.0), 1.0));
+    return hits.Count == 1
+        && (hits[0].Penetration.Meters - (1.5 - off)).Abs <= 0.001
+        && (hits[0].Normal.Vector.X + 1.0).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -35,9 +55,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 132
+### Line 133
 
-**Source:** [stdlib/future/collision.library.plato, line 132](../../../../../stdlib/future/collision.library.plato#L132).
+**Source:** [stdlib/future/collision.library.plato, line 133](../../../../../stdlib/future/collision.library.plato#L133).
 
 ```plato
 
@@ -57,9 +77,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 147
+### Line 148
 
-**Source:** [stdlib/future/collision.library.plato, line 147](../../../../../stdlib/future/collision.library.plato#L147).
+**Source:** [stdlib/future/collision.library.plato, line 148](../../../../../stdlib/future/collision.library.plato#L148).
 
 ```plato
 
@@ -71,13 +91,13 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var penetration = a.Radius - b.SignedDistance(a.Center);
         return MaybeContact(penetration > 0.0, FreshContact(
-            b.ClosestPoint(a.Center), b.Normal.Vector.Negative.FromVectorUnchecked, penetration));
+            b.ClosestPoint(a.Center), (-b.Normal.Vector).FromVectorUnchecked, penetration));
     }
 ```
 
-### Line 158
+### Line 159
 
-**Source:** [stdlib/future/collision.library.plato, line 158](../../../../../stdlib/future/collision.library.plato#L158).
+**Source:** [stdlib/future/collision.library.plato, line 159](../../../../../stdlib/future/collision.library.plato#L159).
 
 ```plato
 
@@ -95,34 +115,33 @@ Copied from source, comments included. A comment records intent. The body is the
         var distance = d.Magnitude;
         var outward = b.Center.Between(a.Center);
         var fallback = outward.MagnitudeSquared > 0.0
-            ? outward.Normalize.Negative
-            : Vector3D(0.0, 0.0, 1.0);
+            ? -outward.Normalize
+            : Vector3D.UnitZ;
         var normal = (distance > 0.0 ? d / distance : fallback).FromVectorUnchecked;
         var penetration = distance > 0.0 ? a.Radius - distance : a.Radius;
         return MaybeContact(penetration > 0.0, FreshContact(nearest, normal, penetration));
     }
 ```
 
-### Line 179
+### Line 180
 
-**Source:** [stdlib/future/collision.library.plato, line 179](../../../../../stdlib/future/collision.library.plato#L179).
+**Source:** [stdlib/future/collision.library.plato, line 180](../../../../../stdlib/future/collision.library.plato#L180).
 
 ```plato
 
-    // The contact between a ball and a capsule, which is the ball-versus-ball test
-    // run against the capsule's surface: a capsule is the set of points within its
-    // radius of a segment, so the nearest capsule surface point already carries the
-    // whole shape. A ball centre inside the capsule has no separating direction and
-    // reports no contact rather than an arbitrary one.
+    // The contact between a ball and a capsule: the ball-versus-ball test against the
+    // capsule's ball centred on the nearest point of its spine, so it holds however
+    // deep the ball's centre is. The point is on the capsule's surface. A ball centre
+    // on the spine has no separating direction, and the normal falls back to +Z.
     Collide(a: Sphere, b: Capsule3D): Array<ContactPoint3D>
     {
-        var nearest = b.ClosestPoint(a.Center);
-        var d = a.Center.Between(nearest);
+        var spine = ClosestPointOnSegment(b.A, b.B, a.Center);
+        var d = a.Center.Between(spine);
         var distance = d.Magnitude;
-        var penetration = a.Radius - distance;
+        var penetration = a.Radius + b.Radius - distance;
         var normal = (distance > 0.0 ? d / distance : Vector3D(0.0, 0.0, 1.0)).FromVectorUnchecked;
-        return MaybeContact(distance > 0.0 && penetration > 0.0,
-            FreshContact(nearest, normal, penetration));
+        return MaybeContact(penetration > 0.0,
+            FreshContact(spine - normal.Vector * b.Radius, normal, penetration));
     }
 ```
 
@@ -145,7 +164,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // decision and not a detail of this test.
     Collide(a: Box3D, b: Plane): Array<ContactPoint3D>
     {
-        var normal = b.Normal.Vector.Negative.FromVectorUnchecked;
+        var normal = (-b.Normal.Vector).FromVectorUnchecked;
         return MapRange(8, i => BoxCorner(a, i)).FlatMap(corner =>
             MaybeContact(b.SignedDistance(corner) < 0.0,
                 FreshContact(corner, normal, -b.SignedDistance(corner))));

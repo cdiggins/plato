@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The same vertex pinned or released. A vertex pinned mid-simulation keeps
     // whatever velocity it had until the next `Integrate` collapses it.
     WithPinned(self: ClothVertex, pinned: Boolean): ClothVertex
-        => ClothVertex(self.Position, self.PreviousPosition, self.InverseMass, pinned);
+        => (self.Position, self.PreviousPosition, self.InverseMass, pinned);
 ```
 
 See also: [Library guide](../../../library/README.md).

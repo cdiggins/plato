@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 680
+### Line 691
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 680](../../../../../stdlib/geometry/spatial-structures.library.plato#L680).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 691](../../../../../stdlib/geometry/spatial-structures.library.plato#L691).
 
 ```plato
 
@@ -37,10 +37,10 @@ Copied from source, comments included. A comment records intent. The body is the
     NearestLeafEntryOf(self: Bvh3D, query: RayQuery3D, n: BvhNode3D): Number
         => RayBoxEntry(query.Ray, n.Bounds, RayReach(query)) >= MissDistance()
             ? MissDistance()
-            : (n.LeftChild.Value < 0 && n.RightChild.Value < 0
+            : n.LeftChild.Value < 0 && n.RightChild.Value < 0
                 ? RayBoxEntry(query.Ray, n.Bounds, RayReach(query))
                 : self.NearestLeafEntry(query, n.LeftChild)
-                      .Min(self.NearestLeafEntry(query, n.RightChild)));
+                      .Min(self.NearestLeafEntry(query, n.RightChild));
 ```
 
 See also: [Library guide](../../../library/README.md).

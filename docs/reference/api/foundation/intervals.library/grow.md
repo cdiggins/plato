@@ -6,6 +6,7 @@
 ## Summary
 
 > The interval grown symmetrically by `amount` at each end (negative shrinks).
+> An empty interval stays empty.
 
 ## Signature
 
@@ -15,7 +16,19 @@ Grow(self: IInterval<$T>, amount: $T): Self
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EmptyIntervalOverlapsNothingAndStaysEmpty
+
+[stdlib/tests/intervals.laws.plato, line 69](../../../../../stdlib/tests/intervals.laws.plato#L69)
+
+```plato
+Law_EmptyIntervalOverlapsNothingAndStaysEmpty(x: NumberInterval, a: Number): Boolean
+{
+    var e = NumberInterval(a + 2.0, a);
+    return !x.Overlaps(e) && !e.Overlaps(x) && x.ContainsInterval(e) && Typed(e.Grow(5.0)).IsEmpty;
+}
+```
 
 ## Used by
 
@@ -27,15 +40,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 265
+### Line 290
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 265](../../../../../stdlib/foundation/intervals.library.plato#L265).
+**Source:** [stdlib/foundation/intervals.library.plato, line 290](../../../../../stdlib/foundation/intervals.library.plato#L290).
 
 ```plato
 
     // The interval grown symmetrically by `amount` at each end (negative shrinks).
+    // An empty interval stays empty.
     Grow(self: IInterval<$T>, amount: $T): Self
-        => (self.Start - amount, self.End + amount);
+        => (self.IsEmpty ? self.Start : self.Start - amount,
+            self.IsEmpty ? self.End : self.End + amount);
 ```
 
 See also: [Library guide](../../../library/README.md).

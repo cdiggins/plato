@@ -72,9 +72,9 @@ Law_HashDistinguishesWitness(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 104
+### Line 94
 
-**Source:** [stdlib/foundation/random.library.plato, line 104](../../../../../stdlib/foundation/random.library.plato#L104).
+**Source:** [stdlib/foundation/random.library.plato, line 94](../../../../../stdlib/foundation/random.library.plato#L94).
 
 ```plato
 

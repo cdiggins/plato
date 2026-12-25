@@ -34,9 +34,9 @@ Implements: [IProceduralTexture](../texturing.concepts/iproceduraltexture.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 87
+### Line 86
 
-**Source:** [stdlib/graphics/texturing.types.plato, line 87](../../../../../stdlib/graphics/texturing.types.plato#L87).
+**Source:** [stdlib/graphics/texturing.types.plato, line 86](../../../../../stdlib/graphics/texturing.types.plato#L86).
 
 ```plato
 

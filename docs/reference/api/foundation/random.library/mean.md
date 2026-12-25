@@ -32,34 +32,44 @@ Mean(self: DiscreteDistribution): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_InfiniteMomentsArePositive
+
+[stdlib/tests/random.laws.plato, line 86](../../../../../stdlib/tests/random.laws.plato#L86)
+
+```plato
+Law_InfiniteMomentsArePositive(): Boolean
+    => StudentTDistribution(1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 1.5).Variance > Number.MaxValue
+    && ParetoDistribution(1.0, 0.5).Mean > Number.MaxValue;
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 120](../../../../../stdlib/foundation/random.library.plato#L120): Pdf and Mean here is exact; the Cdf of the two normal forms inherits the
-- [Line 127](../../../../../stdlib/foundation/random.library.plato#L127): Precondition: Min \< Max (the degenerate Min == Max case divides by zero).
-- [Line 177](../../../../../stdlib/foundation/random.library.plato#L177): of X. Support is x > 0. Precondition: LogStandardDeviation > 0.
-- [Line 209](../../../../../stdlib/foundation/random.library.plato#L209): Support is x >= 0. Precondition: Rate > 0.
-- [Line 242](../../../../../stdlib/foundation/random.library.plato#L242): The accuracy of each body is bounded by the accuracy stated on those
-- [Line 250](../../../../../stdlib/foundation/random.library.plato#L250): Precondition: Shape > 0 and Scale > 0.
-- [Line 281](../../../../../stdlib/foundation/random.library.plato#L281): interval \[0, 1\]. Precondition: Alpha > 0 and Beta > 0.
-- [Line 315](../../../../../stdlib/foundation/random.library.plato#L315): normals summed. Support is x > 0. Precondition: DegreesOfFreedom > 0.
-- [Line 349](../../../../../stdlib/foundation/random.library.plato#L349): Precondition: DegreesOfFreedom > 0.
-- [Line 389](../../../../../stdlib/foundation/random.library.plato#L389): here are exact closed forms except the von Mises CDF (which has no closed
-- [Line 393](../../../../../stdlib/foundation/random.library.plato#L393): their accuracy is bounded by the accuracy stated on those functions.
-- [Line 400](../../../../../stdlib/foundation/random.library.plato#L400): Cauchy distribution has none. Precondition: Scale > 0.
-- [Line 435](../../../../../stdlib/foundation/random.library.plato#L435): Precondition: Scale > 0.
-- [Line 461](../../../../../stdlib/foundation/random.library.plato#L461): Weibull with location 0, support x >= 0. Precondition: Shape > 0 and
-- [Line 495](../../../../../stdlib/foundation/random.library.plato#L495): x >= MinimumValue. Precondition: MinimumValue > 0 and Shape > 0.
-- [Line 528](../../../../../stdlib/foundation/random.library.plato#L528): support the closed interval \[a, b\]. Precondition: a \<= c \<= b and a \< b.
-- [Line 574](../../../../../stdlib/foundation/random.library.plato#L574): Pdf/Cdf take the angle in radians as a Number, per the type's doc comment.
-- [Line 640](../../../../../stdlib/foundation/random.library.plato#L640): CDFs sum the masses directly — exact in form and O(k) — because their closed
-- [Line 681](../../../../../stdlib/foundation/random.library.plato#L681): mass at the value rounded down. Precondition: TrialCount >= 0.
-- [Line 729](../../../../../stdlib/foundation/random.library.plato#L729): Precondition: SuccessProbability > 0.
-- [Line 759](../../../../../stdlib/foundation/random.library.plato#L759): window, not a per-unit-time rate to be multiplied by a duration. Support
-- [Line 761](../../../../../stdlib/foundation/random.library.plato#L761): Precondition: Rate > 0.
+- [Line 110](../../../../../stdlib/foundation/random.library.plato#L110): Pdf and Mean here is exact; the Cdf of the two normal forms inherits the
+- [Line 117](../../../../../stdlib/foundation/random.library.plato#L117): Precondition: Min \< Max (the degenerate Min == Max case divides by zero).
+- [Line 167](../../../../../stdlib/foundation/random.library.plato#L167): of X. Support is x > 0. Precondition: LogStandardDeviation > 0.
+- [Line 199](../../../../../stdlib/foundation/random.library.plato#L199): Support is x >= 0. Precondition: Rate > 0.
+- [Line 232](../../../../../stdlib/foundation/random.library.plato#L232): The accuracy of each body is bounded by the accuracy stated on those
+- [Line 240](../../../../../stdlib/foundation/random.library.plato#L240): Precondition: Shape > 0 and Scale > 0.
+- [Line 272](../../../../../stdlib/foundation/random.library.plato#L272): interval \[0, 1\]. Precondition: Alpha > 0 and Beta > 0.
+- [Line 308](../../../../../stdlib/foundation/random.library.plato#L308): normals summed. Support is x > 0. Precondition: DegreesOfFreedom > 0.
+- [Line 335](../../../../../stdlib/foundation/random.library.plato#L335): Precondition: DegreesOfFreedom > 0.
+- [Line 377](../../../../../stdlib/foundation/random.library.plato#L377): here are exact closed forms except the von Mises CDF (which has no closed
+- [Line 381](../../../../../stdlib/foundation/random.library.plato#L381): their accuracy is bounded by the accuracy stated on those functions.
+- [Line 388](../../../../../stdlib/foundation/random.library.plato#L388): Cauchy distribution has none. Precondition: Scale > 0.
+- [Line 423](../../../../../stdlib/foundation/random.library.plato#L423): Precondition: Scale > 0.
+- [Line 449](../../../../../stdlib/foundation/random.library.plato#L449): Weibull with location 0, support x >= 0. Precondition: Shape > 0 and
+- [Line 486](../../../../../stdlib/foundation/random.library.plato#L486): x >= MinimumValue. Precondition: MinimumValue > 0 and Shape > 0.
+- [Line 522](../../../../../stdlib/foundation/random.library.plato#L522): support the closed interval \[a, b\]. Precondition: a \<= c \<= b and a \< b.
+- [Line 569](../../../../../stdlib/foundation/random.library.plato#L569): Pdf/Cdf take the angle in radians as a Number, per the type's doc comment.
+- [Line 673](../../../../../stdlib/foundation/random.library.plato#L673): mass at the value rounded down. Precondition: TrialCount >= 0.
+- [Line 718](../../../../../stdlib/foundation/random.library.plato#L718): Precondition: SuccessProbability > 0.
+- [Line 748](../../../../../stdlib/foundation/random.library.plato#L748): window, not a per-unit-time rate to be multiplied by a duration. Support
+- [Line 750](../../../../../stdlib/foundation/random.library.plato#L750): Precondition: Rate > 0.
 
 ## Used by
 
@@ -72,9 +82,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 113
+### Line 103
 
-**Source:** [stdlib/foundation/random.library.plato, line 113](../../../../../stdlib/foundation/random.library.plato#L113).
+**Source:** [stdlib/foundation/random.library.plato, line 103](../../../../../stdlib/foundation/random.library.plato#L103).
 
 ```plato
 
@@ -99,9 +109,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.Min + self.Max) / 2.0;
 ```
 
-### Line 171
+### Line 161
 
-**Source:** [stdlib/foundation/random.library.plato, line 171](../../../../../stdlib/foundation/random.library.plato#L171).
+**Source:** [stdlib/foundation/random.library.plato, line 161](../../../../../stdlib/foundation/random.library.plato#L161).
 
 ```plato
 
@@ -118,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.LogMean + self.LogStandardDeviation.Square / 2.0).Exp;
 ```
 
-### Line 204
+### Line 194
 
-**Source:** [stdlib/foundation/random.library.plato, line 204](../../../../../stdlib/foundation/random.library.plato#L204).
+**Source:** [stdlib/foundation/random.library.plato, line 194](../../../../../stdlib/foundation/random.library.plato#L194).
 
 ```plato
 
@@ -136,9 +146,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 1.0 / self.Rate;
 ```
 
-### Line 232
+### Line 222
 
-**Source:** [stdlib/foundation/random.library.plato, line 232](../../../../../stdlib/foundation/random.library.plato#L232).
+**Source:** [stdlib/foundation/random.library.plato, line 222](../../../../../stdlib/foundation/random.library.plato#L222).
 
 ```plato
 
@@ -167,9 +177,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Shape * self.Scale;
 ```
 
-### Line 276
+### Line 267
 
-**Source:** [stdlib/foundation/random.library.plato, line 276](../../../../../stdlib/foundation/random.library.plato#L276).
+**Source:** [stdlib/foundation/random.library.plato, line 267](../../../../../stdlib/foundation/random.library.plato#L267).
 
 ```plato
 
@@ -185,9 +195,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Alpha / (self.Alpha + self.Beta);
 ```
 
-### Line 310
+### Line 303
 
-**Source:** [stdlib/foundation/random.library.plato, line 310](../../../../../stdlib/foundation/random.library.plato#L310).
+**Source:** [stdlib/foundation/random.library.plato, line 303](../../../../../stdlib/foundation/random.library.plato#L303).
 
 ```plato
 
@@ -203,9 +213,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.DegreesOfFreedom;
 ```
 
-### Line 343
+### Line 329
 
-**Source:** [stdlib/foundation/random.library.plato, line 343](../../../../../stdlib/foundation/random.library.plato#L343).
+**Source:** [stdlib/foundation/random.library.plato, line 329](../../../../../stdlib/foundation/random.library.plato#L329).
 
 ```plato
 
@@ -223,9 +233,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 0.0;
 ```
 
-### Line 380
+### Line 368
 
-**Source:** [stdlib/foundation/random.library.plato, line 380](../../../../../stdlib/foundation/random.library.plato#L380).
+**Source:** [stdlib/foundation/random.library.plato, line 368](../../../../../stdlib/foundation/random.library.plato#L368).
 
 ```plato
 
@@ -258,9 +268,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Location;
 ```
 
-### Line 429
+### Line 417
 
-**Source:** [stdlib/foundation/random.library.plato, line 429](../../../../../stdlib/foundation/random.library.plato#L429).
+**Source:** [stdlib/foundation/random.library.plato, line 417](../../../../../stdlib/foundation/random.library.plato#L417).
 
 ```plato
 
@@ -277,9 +287,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Location;
 ```
 
-### Line 456
+### Line 444
 
-**Source:** [stdlib/foundation/random.library.plato, line 456](../../../../../stdlib/foundation/random.library.plato#L456).
+**Source:** [stdlib/foundation/random.library.plato, line 444](../../../../../stdlib/foundation/random.library.plato#L444).
 
 ```plato
 
@@ -296,9 +306,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Scale * Gamma(1.0 + 1.0 / self.Shape);
 ```
 
-### Line 489
+### Line 480
 
-**Source:** [stdlib/foundation/random.library.plato, line 489](../../../../../stdlib/foundation/random.library.plato#L489).
+**Source:** [stdlib/foundation/random.library.plato, line 480](../../../../../stdlib/foundation/random.library.plato#L480).
 
 ```plato
 
@@ -310,15 +320,16 @@ Copied from source, comments included. A comment records intent. The body is the
     // x >= MinimumValue. Precondition: MinimumValue > 0 and Shape > 0.
     // https://en.wikipedia.org/wiki/Pareto_distribution
 
-    // The mean: alpha * x_m / (alpha - 1). Precondition: Shape > 1 — the mean is
-    // infinite for Shape <= 1, where this expression is not meaningful.
+    // The mean: alpha * x_m / (alpha - 1), and positive infinity for Shape <= 1.
     Mean(self: ParetoDistribution): Number
-        => self.Shape * self.MinimumValue / (self.Shape - 1.0);
+        => self.Shape > 1.0
+            ? self.Shape * self.MinimumValue / (self.Shape - 1.0)
+            : 1.0 / 0.0;
 ```
 
-### Line 523
+### Line 517
 
-**Source:** [stdlib/foundation/random.library.plato, line 523](../../../../../stdlib/foundation/random.library.plato#L523).
+**Source:** [stdlib/foundation/random.library.plato, line 517](../../../../../stdlib/foundation/random.library.plato#L517).
 
 ```plato
 
@@ -334,9 +345,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.Min + self.Mode + self.Max) / 3.0;
 ```
 
-### Line 568
+### Line 563
 
-**Source:** [stdlib/foundation/random.library.plato, line 568](../../../../../stdlib/foundation/random.library.plato#L568).
+**Source:** [stdlib/foundation/random.library.plato, line 563](../../../../../stdlib/foundation/random.library.plato#L563).
 
 ```plato
 
@@ -353,9 +364,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.MeanDirection.Radians;
 ```
 
-### Line 633
+### Line 628
 
-**Source:** [stdlib/foundation/random.library.plato, line 633](../../../../../stdlib/foundation/random.library.plato#L633).
+**Source:** [stdlib/foundation/random.library.plato, line 628](../../../../../stdlib/foundation/random.library.plato#L628).
 
 ```plato
 
@@ -365,10 +376,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The `IProbabilityDistribution` obligations for the types of
     // `random.types.plato`. Pdf reads the probability mass at the value rounded
     // down to a whole number, per that file's convention. The Binomial and Poisson
-    // CDFs sum the masses directly — exact in form and O(k) — because their closed
-    // forms are regularized incomplete beta and gamma functions, which this tree
-    // cannot express. Factorial and BinomialCoefficient come from the shared
-    // helpers at the top of this library.
+    // CDFs are the regularized incomplete beta and gamma functions.
 
     //==
     // # BernoulliDistribution
@@ -382,9 +390,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.SuccessProbability.Value;
 ```
 
-### Line 675
+### Line 667
 
-**Source:** [stdlib/foundation/random.library.plato, line 675](../../../../../stdlib/foundation/random.library.plato#L675).
+**Source:** [stdlib/foundation/random.library.plato, line 667](../../../../../stdlib/foundation/random.library.plato#L667).
 
 ```plato
 
@@ -401,9 +409,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.TrialCount.ToNumber * self.SuccessProbability.Value;
 ```
 
-### Line 722
+### Line 711
 
-**Source:** [stdlib/foundation/random.library.plato, line 722](../../../../../stdlib/foundation/random.library.plato#L722).
+**Source:** [stdlib/foundation/random.library.plato, line 711](../../../../../stdlib/foundation/random.library.plato#L711).
 
 ```plato
 
@@ -421,9 +429,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (1.0 - self.SuccessProbability.Value) / self.SuccessProbability.Value;
 ```
 
-### Line 754
+### Line 743
 
-**Source:** [stdlib/foundation/random.library.plato, line 754](../../../../../stdlib/foundation/random.library.plato#L754).
+**Source:** [stdlib/foundation/random.library.plato, line 743](../../../../../stdlib/foundation/random.library.plato#L743).
 
 ```plato
 
@@ -441,9 +449,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Rate;
 ```
 
-### Line 808
+### Line 794
 
-**Source:** [stdlib/foundation/random.library.plato, line 808](../../../../../stdlib/foundation/random.library.plato#L808).
+**Source:** [stdlib/foundation/random.library.plato, line 794](../../../../../stdlib/foundation/random.library.plato#L794).
 
 ```plato
 

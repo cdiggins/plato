@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // record because the grid rows below are plain point arrays and nothing
     // outside this section ever sees one.
     EmptyCellPoint(region: Bounds2D, radius: Number): Point2D
-        => Point2D(region.Min.X - 4.0 * radius, region.Min.Y - 4.0 * radius);
+        => (region.Min.X - 4.0 * radius, region.Min.Y - 4.0 * radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

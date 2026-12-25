@@ -43,9 +43,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 250
+### Line 252
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 250](../../../../../stdlib/foundation/matrices-ops.library.plato#L250).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 252](../../../../../stdlib/foundation/matrices-ops.library.plato#L252).
 
 ```plato
 

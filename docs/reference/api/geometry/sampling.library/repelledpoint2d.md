@@ -75,7 +75,7 @@ Copied from source, comments included. A comment records intent. The body is the
             }
             j = j + 1;
         }
-        return Point2D((p.X + strength * push.X).Clamp(region.Min.X, region.Max.X),
+        return ((p.X + strength * push.X).Clamp(region.Min.X, region.Max.X),
                        (p.Y + strength * push.Y).Clamp(region.Min.Y, region.Max.Y));
     }
 ```

@@ -16,7 +16,39 @@ ToPoint(v: Vector3D): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
+
+### Law_NormalizedMotorIsOrthogonal
+
+[stdlib/tests/transforms.laws.plato, line 157](../../../../../stdlib/tests/transforms.laws.plato#L157)
+
+```plato
+// Normalize also removes the part of Dual along Real.
+Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var q = Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns);
+    var m = Pose3D(t.ToPoint, q).Motor3D;
+    var n = Motor3D(m.Real, m.Dual + m.Real * 0.5).Normalize;
+    return n.Real.Dot(n.Dual).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -30,9 +62,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 930
+### Line 931
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 930](../../../../../stdlib/foundation/transforms.library.plato#L930).
+**Source:** [stdlib/foundation/transforms.library.plato, line 931](../../../../../stdlib/foundation/transforms.library.plato#L931).
 
 ```plato
 
@@ -41,9 +73,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (v.X, v.Y);
 ```
 
-### Line 934
+### Line 935
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 934](../../../../../stdlib/foundation/transforms.library.plato#L934).
+**Source:** [stdlib/foundation/transforms.library.plato, line 935](../../../../../stdlib/foundation/transforms.library.plato#L935).
 
 ```plato
 

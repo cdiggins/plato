@@ -19,7 +19,34 @@ Bounds(y: Pyramid3D): Bounds3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
 
 ## Used by
 
@@ -48,16 +75,15 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // The union of the component bounds. Precondition: at least one component (the
-    // declaration allows an empty set, for which there is no bounding rectangle).
+    // The union of the component bounds; the empty box for an empty set.
     Bounds(s: PolygonSet2D): Bounds2D
         => s.Polygons.Map(p => p.Bounds)
-            .Reduce(s.Polygons.First.Bounds, (acc, b) => UnionOfBounds(acc, b));
+            .Reduce(Bounds2D.Empty, (acc, b) => UnionOfBounds(acc, b));
 ```
 
-### Line 206
+### Line 205
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 206](../../../../../stdlib/geometry/polygons.library.plato#L206).
+**Source:** [stdlib/geometry/polygons.library.plato, line 205](../../../../../stdlib/geometry/polygons.library.plato#L205).
 
 ```plato
 
@@ -67,9 +93,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => s.RegularStarVertices.BoundsOfPoints;
 ```
 
-### Line 408
+### Line 409
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 408](../../../../../stdlib/geometry/polygons.library.plato#L408).
+**Source:** [stdlib/geometry/polygons.library.plato, line 409](../../../../../stdlib/geometry/polygons.library.plato#L409).
 
 ```plato
 
@@ -78,9 +104,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => UnionOfBounds(p.Base.Bounds, p.Base.Bounds.TranslateBounds(p.Offset));
 ```
 
-### Line 449
+### Line 450
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 449](../../../../../stdlib/geometry/polygons.library.plato#L449).
+**Source:** [stdlib/geometry/polygons.library.plato, line 450](../../../../../stdlib/geometry/polygons.library.plato#L450).
 
 ```plato
 

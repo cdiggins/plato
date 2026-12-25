@@ -15,7 +15,18 @@ Ln2(_: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_AsinhOfHugeIsLogOfTwice
+
+[stdlib/tests/numbers.laws.plato, line 58](../../../../../stdlib/tests/numbers.laws.plato#L58)
+
+```plato
+// Where x^2 overflows 32 bits, asinh x is ln(2x).
+Law_AsinhOfHugeIsLogOfTwice(): Boolean
+    => 1000000000000000000000000000000.0.AsinhRadians
+        .NumbersClose(30.0 * Number.Ln10 + Number.Ln2, 16.0);
+```
 
 ## Used by
 

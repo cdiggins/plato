@@ -29,7 +29,70 @@ ClosedU(s: MobiusStrip): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ClosedUMeansTheUEdgesCoincide
+
+[stdlib/tests/surfaces.laws.plato, line 10](../../../../../stdlib/tests/surfaces.laws.plato#L10)
+
+```plato
+Law_ClosedUMeansTheUEdgesCoincide(s: IParametricSurface, v: Number): Boolean
+    => !s.ClosedU
+    || SurfaceSeam(s.Eval((0.0, v.SurfaceParameter)), s.Eval((1.0, v.SurfaceParameter)));
+```
+
+### Law_KleinBottleIsNotWeldedInU
+
+[stdlib/tests/surfaces.laws.plato, line 19](../../../../../stdlib/tests/surfaces.laws.plato#L19)
+
+```plato
+// These two close in U with V reversed, which ClosedU cannot say.
+Law_KleinBottleIsNotWeldedInU(s: KleinBottle): Boolean
+    => !s.ClosedU;
+```
+
+### Law_MobiusStripIsWeldedOnlyWithAnEvenTwist
+
+[stdlib/tests/surfaces.laws.plato, line 22](../../../../../stdlib/tests/surfaces.laws.plato#L22)
+
+```plato
+Law_MobiusStripIsWeldedOnlyWithAnEvenTwist(s: MobiusStrip): Boolean
+    => s.ClosedU == (s.HalfTwistCount % 2 == 0);
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
+
+### Law_OffsetSphereIsTheGrownSphere
+
+[stdlib/tests/surfaces.laws.plato, line 37](../../../../../stdlib/tests/surfaces.laws.plato#L37)
+
+```plato
+// The offset of a sphere is the sphere of the grown radius, poles included.
+Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+    var r = radius.Abs + 1.0;
+    var d = distance.Abs * 0.1;
+    var s = Sphere(center, r);
+    var t = u.SurfaceParameter;
+    return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+}
+```
 
 ## Used by
 
@@ -41,57 +104,57 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 76
+### Line 114
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 76](../../../../../stdlib/geometry/surfaces.library.plato#L76).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 114](../../../../../stdlib/geometry/surfaces.library.plato#L114).
 
 ```plato
     ClosedU(s: BilinearPatch): Boolean => false;
 ```
 
-### Line 85
+### Line 123
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 85](../../../../../stdlib/geometry/surfaces.library.plato#L85).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 123](../../../../../stdlib/geometry/surfaces.library.plato#L123).
 
 ```plato
     ClosedU(s: BezierPatch): Boolean => false;
 ```
 
-### Line 103
+### Line 141
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 103](../../../../../stdlib/geometry/surfaces.library.plato#L103).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 141](../../../../../stdlib/geometry/surfaces.library.plato#L141).
 
 ```plato
     ClosedU(s: BSplineSurface): Boolean => false;
 ```
 
-### Line 128
+### Line 166
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 128](../../../../../stdlib/geometry/surfaces.library.plato#L128).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 166](../../../../../stdlib/geometry/surfaces.library.plato#L166).
 
 ```plato
     ClosedU(s: NurbsSurface): Boolean => false;
 ```
 
-### Line 137
+### Line 175
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 137](../../../../../stdlib/geometry/surfaces.library.plato#L137).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 175](../../../../../stdlib/geometry/surfaces.library.plato#L175).
 
 ```plato
     ClosedU(s: PlanarPatch): Boolean => false;
 ```
 
-### Line 153
+### Line 191
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 153](../../../../../stdlib/geometry/surfaces.library.plato#L153).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 191](../../../../../stdlib/geometry/surfaces.library.plato#L191).
 
 ```plato
     ClosedU(s: CoonsPatch): Boolean => false;
 ```
 
-### Line 167
+### Line 206
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 167](../../../../../stdlib/geometry/surfaces.library.plato#L167).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 206](../../../../../stdlib/geometry/surfaces.library.plato#L206).
 
 ```plato
     // A window, not a full lap: closed only if the caller supplied a whole turn,
@@ -99,19 +162,25 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: SphericalPatch): Boolean => false;
 ```
 
-### Line 192
+### Line 231
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 192](../../../../../stdlib/geometry/surfaces.library.plato#L192).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 231](../../../../../stdlib/geometry/surfaces.library.plato#L231).
 
 ```plato
-    // A sweep of a whole turn seams shut.
+    // A sweep of a whole number of turns seams shut: the two ends coincide.
     ClosedU(s: SurfaceOfRevolution): Boolean
-        => (s.Angles.End.Turns - s.Angles.Start.Turns).Abs >= 1.0;
+    {
+        var start = s.Angles.Start.Turns;
+        var end = s.Angles.End.Turns;
+        var sweep = (end - start).Abs;
+        var whole = (sweep + 0.5).Floor;
+        return whole >= 1.0 && (sweep - whole).IsNegligible(start.Abs + end.Abs);
+    }
 ```
 
-### Line 205
+### Line 250
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 205](../../../../../stdlib/geometry/surfaces.library.plato#L205).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 250](../../../../../stdlib/geometry/surfaces.library.plato#L250).
 
 ```plato
     // The profile's own closure is a property of the supplied curve, not of the
@@ -119,56 +188,57 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedU(s: ExtrudedSurface): Boolean => false;
 ```
 
-### Line 213
-
-**Source:** [stdlib/geometry/surfaces.library.plato, line 213](../../../../../stdlib/geometry/surfaces.library.plato#L213).
-
-```plato
-    ClosedU(s: RuledSurface): Boolean => false;
-```
-
-### Line 239
-
-**Source:** [stdlib/geometry/surfaces.library.plato, line 239](../../../../../stdlib/geometry/surfaces.library.plato#L239).
-
-```plato
-    ClosedU(s: LoftedSurface): Boolean => false;
-```
-
 ### Line 258
 
 **Source:** [stdlib/geometry/surfaces.library.plato, line 258](../../../../../stdlib/geometry/surfaces.library.plato#L258).
 
 ```plato
+    ClosedU(s: RuledSurface): Boolean => false;
+```
+
+### Line 284
+
+**Source:** [stdlib/geometry/surfaces.library.plato, line 284](../../../../../stdlib/geometry/surfaces.library.plato#L284).
+
+```plato
+    ClosedU(s: LoftedSurface): Boolean => false;
+```
+
+### Line 297
+
+**Source:** [stdlib/geometry/surfaces.library.plato, line 297](../../../../../stdlib/geometry/surfaces.library.plato#L297).
+
+```plato
     ClosedU(s: SweptSurface): Boolean => false;
 ```
 
-### Line 275
+### Line 309
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 275](../../../../../stdlib/geometry/surfaces.library.plato#L275).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 309](../../../../../stdlib/geometry/surfaces.library.plato#L309).
 
 ```plato
     // The circular cross-section always seams shut in U.
     ClosedU(s: TubeSurface): Boolean => true;
 ```
 
-### Line 292
+### Line 342
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 292](../../../../../stdlib/geometry/surfaces.library.plato#L292).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 342](../../../../../stdlib/geometry/surfaces.library.plato#L342).
 
 ```plato
+
     // Closure is inherited: offsetting along the normal preserves seams.
     ClosedU(s: OffsetSurface): Boolean => s.Base.ClosedU;
 ```
 
-### Line 337
+### Line 388
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 337](../../../../../stdlib/geometry/surfaces.library.plato#L337).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 388](../../../../../stdlib/geometry/surfaces.library.plato#L388).
 
 ```plato
-    // The lap closes in U (flipped when HalfTwistCount is odd); the strip has two
-    // free boundary edges in V.
-    ClosedU(s: MobiusStrip): Boolean => true;
+    // With an odd HalfTwistCount the lap returns reversed (Eval(1, v) is
+    // Eval(0, 1 - v)), which ClosedU cannot say. The V edges are free.
+    ClosedU(s: MobiusStrip): Boolean => s.HalfTwistCount % 2 == 0;
 ```
 
 See also: [Library guide](../../../library/README.md).

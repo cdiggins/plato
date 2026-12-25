@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The unit-cube coordinate carried onto the region.
     FromUnitCube(region: Bounds3D, u: Point3D): Point3D
-        => Point3D(region.Min.X.Lerp(region.Max.X, u.X),
+        => (region.Min.X.Lerp(region.Max.X, u.X),
                    region.Min.Y.Lerp(region.Max.Y, u.Y),
                    region.Min.Z.Lerp(region.Max.Z, u.Z));
 ```

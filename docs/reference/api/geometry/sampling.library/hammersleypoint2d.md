@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // along X and its radical inverse along Y. Better distributed than Halton,
     // at the price of needing the count in advance.
     HammersleyPoint2D(index: Integer, count: Integer, base: Integer): Point2D
-        => Point2D(count <= 0 ? 0.0 : index.ToNumber / count.ToNumber,
+        => (count <= 0 ? 0.0 : index.ToNumber / count.ToNumber,
             RadicalInverse(index, base));
 ```
 

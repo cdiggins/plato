@@ -22,9 +22,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 351](../../../../../stdlib/geometry/surfaces.library.plato#L351): A UV surface's canonical domain is the unit square and a volume's the unit
-- [Line 357](../../../../../stdlib/geometry/surfaces.library.plato#L357): A surface over the unit-square UV domain (IProcedural\<UvCoordinate,
-- [Line 461](../../../../../stdlib/geometry/surfaces.library.plato#L461): A volume over the unit-cube UVW domain (IProcedural\<UvwCoordinate,
+- [Line 402](../../../../../stdlib/geometry/surfaces.library.plato#L402): A UV surface's canonical domain is the unit square and a volume's the unit
+- [Line 408](../../../../../stdlib/geometry/surfaces.library.plato#L408): A surface over the unit-square UV domain (IProcedural\<UvCoordinate,
+- [Line 512](../../../../../stdlib/geometry/surfaces.library.plato#L512): A volume over the unit-cube UVW domain (IProcedural\<UvwCoordinate,
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 341
+### Line 392
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 341](../../../../../stdlib/geometry/surfaces.library.plato#L341).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 392](../../../../../stdlib/geometry/surfaces.library.plato#L392).
 
 ```plato
 
@@ -66,9 +66,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Eval(uv);
 ```
 
-### Line 457
+### Line 508
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 457](../../../../../stdlib/geometry/surfaces.library.plato#L457).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 508](../../../../../stdlib/geometry/surfaces.library.plato#L508).
 
 ```plato
 

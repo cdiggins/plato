@@ -21,7 +21,25 @@ UndirectedEdgeCount(self: QuadMesh3D): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
 
 ## Used by
 
@@ -33,9 +51,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 207
+### Line 211
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 207](../../../../../stdlib/geometry/meshes.library.plato#L207).
+**Source:** [stdlib/geometry/meshes.library.plato, line 211](../../../../../stdlib/geometry/meshes.library.plato#L211).
 
 ```plato
 
@@ -49,9 +67,9 @@ Copied from source, comments included. A comment records intent. The body is the
             .Reduce(0, (acc, hit) => acc + hit);
 ```
 
-### Line 487
+### Line 491
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 487](../../../../../stdlib/geometry/meshes.library.plato#L487).
+**Source:** [stdlib/geometry/meshes.library.plato, line 491](../../../../../stdlib/geometry/meshes.library.plato#L491).
 
 ```plato
 
@@ -61,9 +79,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Faces.DirectedEdges.UndirectedEdgeCount;
 ```
 
-### Line 541
+### Line 545
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 541](../../../../../stdlib/geometry/meshes.library.plato#L541).
+**Source:** [stdlib/geometry/meshes.library.plato, line 545](../../../../../stdlib/geometry/meshes.library.plato#L545).
 
 ```plato
 
@@ -73,9 +91,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Faces.DirectedEdges.UndirectedEdgeCount;
 ```
 
-### Line 581
+### Line 585
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 581](../../../../../stdlib/geometry/meshes.library.plato#L581).
+**Source:** [stdlib/geometry/meshes.library.plato, line 585](../../../../../stdlib/geometry/meshes.library.plato#L585).
 
 ```plato
 

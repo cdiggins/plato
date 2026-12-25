@@ -17,7 +17,20 @@ type SphericalPatch
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SphericalPatchFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 71](../../../../../stdlib/tests/solids.laws.plato#L71)
+
+```plato
+Law_SphericalPatchFacesOutward(center: Point3D, radius: Number): Boolean
+{
+    var whole = AngleInterval(0.0.Turns, 1.0.Turns);
+    var s = SphericalPatch(Sphere(center, radius.SolidSize), whole, AngleInterval(0.0.Turns, 0.5.Turns));
+    return s.MeshVolume(center) > 0.0;
+}
+```
 
 ## Concepts
 

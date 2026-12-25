@@ -29,7 +29,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 281](../../../../../stdlib/foundation/matrices.library.plato#L281): concatenating two entry lists is exactly matrix addition.
+- [Line 275](../../../../../stdlib/foundation/matrices.library.plato#L275): concatenating two entry lists is exactly matrix addition.
 
 ## Used by
 
@@ -52,7 +52,7 @@ Copied from source, comments included. A comment records intent. The body is the
     ElementAt(self: Matrix2x2, row: Integer, column: Integer): Number
         => row == 0
             ? (column == 0 ? self.Row1.X : self.Row1.Y)
-            : (column == 0 ? self.Row2.X : self.Row2.Y);
+            : column == 0 ? self.Row2.X : self.Row2.Y;
 ```
 
 ### Line 86
@@ -65,8 +65,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: 0 <= row < 3 and 0 <= column < 3.
     ElementAt(self: Matrix3x3, row: Integer, column: Integer): Number
         => row == 0 ? self.RowElement(self.Row1, column)
-         : (row == 1 ? self.RowElement(self.Row2, column)
-                     : self.RowElement(self.Row3, column));
+         : row == 1 ? self.RowElement(self.Row2, column)
+         : self.RowElement(self.Row3, column);
 ```
 
 ### Line 133
@@ -79,9 +79,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: 0 <= row < 4 and 0 <= column < 4.
     ElementAt(self: Matrix4x4, row: Integer, column: Integer): Number
         => row == 0 ? self.RowElement(self.Row1, column)
-         : (row == 1 ? self.RowElement(self.Row2, column)
-         : (row == 2 ? self.RowElement(self.Row3, column)
-                     : self.RowElement(self.Row4, column)));
+         : row == 1 ? self.RowElement(self.Row2, column)
+         : row == 2 ? self.RowElement(self.Row3, column)
+         : self.RowElement(self.Row4, column);
 ```
 
 ### Line 165
@@ -94,8 +94,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: 0 <= row < 3 and 0 <= column < 2.
     ElementAt(self: Matrix3x2, row: Integer, column: Integer): Number
         => row == 0 ? (column == 0 ? self.Row1.X : self.Row1.Y)
-         : (row == 1 ? (column == 0 ? self.Row2.X : self.Row2.Y)
-                     : (column == 0 ? self.Row3.X : self.Row3.Y));
+         : row == 1 ? (column == 0 ? self.Row2.X : self.Row2.Y)
+         : column == 0 ? self.Row3.X : self.Row3.Y;
 ```
 
 ### Line 189
@@ -108,9 +108,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // Precondition: 0 <= row < 4 and 0 <= column < 3.
     ElementAt(self: Matrix4x3, row: Integer, column: Integer): Number
         => row == 0 ? self.RowElement(self.Row1, column)
-         : (row == 1 ? self.RowElement(self.Row2, column)
-         : (row == 2 ? self.RowElement(self.Row3, column)
-                     : self.RowElement(self.Row4, column)));
+         : row == 1 ? self.RowElement(self.Row2, column)
+         : row == 2 ? self.RowElement(self.Row3, column)
+         : self.RowElement(self.Row4, column);
 ```
 
 ### Line 238
@@ -125,9 +125,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Components[row * self.NumColumns + column];
 ```
 
-### Line 273
+### Line 267
 
-**Source:** [stdlib/foundation/matrices.library.plato, line 273](../../../../../stdlib/foundation/matrices.library.plato#L273).
+**Source:** [stdlib/foundation/matrices.library.plato, line 267](../../../../../stdlib/foundation/matrices.library.plato#L267).
 
 ```plato
 
@@ -156,9 +156,9 @@ Copied from source, comments included. A comment records intent. The body is the
             total + (e.Row == row && e.Column == column ? e.Value : 0.0));
 ```
 
-### Line 374
+### Line 368
 
-**Source:** [stdlib/foundation/matrices.library.plato, line 374](../../../../../stdlib/foundation/matrices.library.plato#L374).
+**Source:** [stdlib/foundation/matrices.library.plato, line 368](../../../../../stdlib/foundation/matrices.library.plato#L368).
 
 ```plato
 

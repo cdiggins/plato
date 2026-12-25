@@ -147,7 +147,7 @@ Law_ParseIntegerRejectedForms(): Boolean
 ```plato
 // A text of letters, the runner's String, is never an integer.
 Law_ParseIntegerRejectsLetters(s: String): Boolean
-    => s.Count == 0 || !ParseInteger(s).Ok;
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
 ```
 
 ## Used by
@@ -172,7 +172,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // overflow is reported, never wrapped.
     // Witness: ParseInteger("-12") is (-12, true); ParseInteger("1.0") is (0, false).
     ParseInteger(s: String): IntegerParse
-        => IntegerParse(s.IntegerFromText, s.IsIntegerText);
+        => (s.IntegerFromText, s.IsIntegerText);
 }
 ```
 

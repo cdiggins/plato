@@ -38,10 +38,10 @@ Copied from source, comments included. A comment records intent. The body is the
     // found by the position of the terminating -1.
     MarchingCubesTriangleCount(table: Array<Integer>, c: Integer): Integer
         => table[c * 16] < 0 ? 0
-         : (table[c * 16 + 3] < 0 ? 1
-         : (table[c * 16 + 6] < 0 ? 2
-         : (table[c * 16 + 9] < 0 ? 3
-         : (table[c * 16 + 12] < 0 ? 4 : 5))));
+         : table[c * 16 + 3] < 0 ? 1
+         : table[c * 16 + 6] < 0 ? 2
+         : table[c * 16 + 9] < 0 ? 3
+         : table[c * 16 + 12] < 0 ? 4 : 5;
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SingleOnionDepthIsThickness
 
-[stdlib/tests/implicit-sdf.laws.plato, line 306](../../../../../stdlib/tests/implicit-sdf.laws.plato#L306)
+[stdlib/tests/implicit-sdf.laws.plato, line 315](../../../../../stdlib/tests/implicit-sdf.laws.plato#L315)
 
 ```plato
 // An onion of one layer reaches exactly one thickness inward.

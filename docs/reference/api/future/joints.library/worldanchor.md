@@ -79,7 +79,8 @@ Copied from source, comments included. A comment records intent. The body is the
 // sum and the accumulator would be bookkeeping with no consequence. The two
 // one-sided cases below — a rope at its limit, a distance joint at its minimum —
 // clamp their increment's SIGN, which is the correct one-sided treatment for a
-// constraint that is either active or absent rather than saturating.
+// constraint that is either active or absent rather than saturating. A distance
+// joint with equal bounds is an equality constraint and is not clamped.
 
 library Joints
 {

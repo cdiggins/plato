@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 76
+### Line 75
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 76](../../../../../stdlib/geometry/remeshing.library.plato#L76).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 75](../../../../../stdlib/geometry/remeshing.library.plato#L75).
 
 ```plato
 
@@ -49,7 +49,7 @@ Copied from source, comments included. A comment records intent. The body is the
         return CornerIndex(self.CornerCount
             .MapRange(c => CornerIndex(c))
             .Reduce(-1, (found, other) =>
-                self.CornerVertex(other).Equals(to).And(self.CornerDestination(other).Equals(from))
+                self.CornerVertex(other) == to && self.CornerDestination(other) == from
                     ? other.Value
                     : found));
     }

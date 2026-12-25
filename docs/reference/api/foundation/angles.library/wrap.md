@@ -16,7 +16,19 @@ Wrap(self: Angle, period: Angle): Angle
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WrapOfTinyNegativeExcludesThePeriod
+
+[stdlib/tests/numbers.laws.plato, line 77](../../../../../stdlib/tests/numbers.laws.plato#L77)
+
+```plato
+// t / period floors to -1 and t + period rounds to the period itself.
+Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
+    => (-0.000000000000000000001).WrapInto(Number.Tau) == 0.0
+    && Angle(-0.000000000000000000001).Wrap(Angle(Number.Tau)).Radians < Number.Tau
+    && (-0.000000000000000000001).FractionalPart < 1.0;
+```
 
 ## Used by
 
@@ -39,7 +51,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The angle reduced into the half-open range [0, period) by removing whole
     // multiples of period. Assumes period is a positive (non-zero) span.
     Wrap(self: Angle, period: Angle): Angle
-        => Angle(self.Radians - period.Radians * (self.Radians / period.Radians).Floor);
+        => Angle(self.Radians.WrapInto(period.Radians));
 ```
 
 See also: [Library guide](../../../library/README.md).

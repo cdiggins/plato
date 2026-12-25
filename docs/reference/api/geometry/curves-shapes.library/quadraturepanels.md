@@ -5,10 +5,10 @@
 
 ## Summary
 
-> The number of quadrature panels. Even, as Simpson requires; 64 holds the
-> error near machine precision over the arc lengths a transition curve uses
-> (the integrand oscillates faster as |s| grows, so a very long arc wants
-> more).
+> The number of quadrature panels, even as Simpson requires. The integrand
+> turns faster as |s| grows, so the count is 32 for each turn of the tangent
+> at the far end of the domain: at least 64, which covers the arc lengths of a
+> transition curve, and at most 4096, beyond which accuracy falls off.
 
 ## Signature
 
@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 349
+### Line 353
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 349](../../../../../stdlib/geometry/curves-shapes.library.plato#L349).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 353](../../../../../stdlib/geometry/curves-shapes.library.plato#L353).
 
 ```plato
 
@@ -47,11 +47,16 @@ Copied from source, comments included. A comment records intent. The body is the
     // interpolates, computed instead.
     // https://en.wikipedia.org/wiki/Euler_spiral
 
-    // The number of quadrature panels. Even, as Simpson requires; 64 holds the
-    // error near machine precision over the arc lengths a transition curve uses
-    // (the integrand oscillates faster as |s| grows, so a very long arc wants
-    // more).
-    QuadraturePanels(self: Clothoid2D): Integer => 64;
+    // The number of quadrature panels, even as Simpson requires. The integrand
+    // turns faster as |s| grows, so the count is 32 for each turn of the tangent
+    // at the far end of the domain: at least 64, which covers the arc lengths of a
+    // transition curve, and at most 4096, beyond which accuracy falls off.
+    QuadraturePanels(self: Clothoid2D): Integer
+    {
+        var reach = self.Domain.Start.Abs.Max(self.Domain.End.Abs);
+        var turns = self.TangentAngleAt(reach).Turns;
+        return 2 * (turns * 16.0).Clamp(32.0, 2048.0).Ceiling.ToInteger;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 843
+### Line 881
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 843](../../../../../stdlib/geometry/remeshing.library.plato#L843).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 881](../../../../../stdlib/geometry/remeshing.library.plato#L881).
 
 ```plato
 
@@ -40,11 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var corner = topology.EdgeCorners[e];
         var twin = topology.CornerTwins[corner.Value];
-        return twin.IsPresent
-            .And(self.WingAcross(topology, NextCorner(corner)).IsPresent)
-            .And(self.WingAcross(topology, PreviousCorner(corner)).IsPresent)
-            .And(self.WingAcross(topology, NextCorner(twin)).IsPresent)
-            .And(self.WingAcross(topology, PreviousCorner(twin)).IsPresent);
+        return twin.IsPresent && self.WingAcross(topology, NextCorner(corner)).IsPresent && self.WingAcross(topology, PreviousCorner(corner)).IsPresent && self.WingAcross(topology, NextCorner(twin)).IsPresent && self.WingAcross(topology, PreviousCorner(twin)).IsPresent;
     }
 ```
 

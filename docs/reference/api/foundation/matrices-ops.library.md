@@ -27,6 +27,7 @@ See also: [Library guide](../../library/README.md).
 - [CreateRotation](matrices-ops.library/createrotation.md)
 - [Transpose](matrices-ops.library/transpose.md)
 - [Adjugate](matrices-ops.library/adjugate.md)
+- [DeterminantScale](matrices-ops.library/determinantscale.md)
 - [CanInvert](matrices-ops.library/caninvert.md)
 - [AxisMatrix](matrices-ops.library/axismatrix.md)
 - [IndexOfLargest](matrices-ops.library/indexoflargest.md)

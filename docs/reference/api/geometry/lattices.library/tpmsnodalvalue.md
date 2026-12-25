@@ -17,7 +17,31 @@ TpmsNodalValue(family: TpmsFamily, period: Number, p: Point3D): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TpmsSheetHasItsThickness
+
+[stdlib/tests/fields.laws.plato, line 28](../../../../../stdlib/tests/fields.laws.plato#L28)
+
+```plato
+// Along the normal of the surface the sheet ends half a Thickness away, on
+// both sides. Stated for a thin wall, away from the flat points of the field.
+Law_TpmsSheetHasItsThickness(family: TpmsFamily, start: Point3D): Boolean
+{
+    var period = 10.0;
+    var thickness = 0.1;
+    var sheet = TpmsSheet3D(family, period, 0.0, thickness);
+    var p = OntoTpms(family, period, start, 8);
+    var g = DifferencedTpmsGradient(family, period, p);
+    var n = g.Normalize;
+    return TpmsNodalValue(family, period, p).Abs > 0.001
+        || g.Magnitude < 0.5
+        || sheet.Eval(p + n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p - n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p + n * (thickness * 0.6)) > 0.0
+        && sheet.Eval(p - n * (thickness * 0.6)) > 0.0;
+}
+```
 
 ## Used by
 
@@ -29,9 +53,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 629
+### Line 630
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 629](../../../../../stdlib/geometry/lattices.library.plato#L629).
+**Source:** [stdlib/geometry/lattices.library.plato, line 630](../../../../../stdlib/geometry/lattices.library.plato#L630).
 
 ```plato
 

@@ -40,9 +40,9 @@ Law_RemapToSelfIsIdentity(i: NumberInterval, x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 323
+### Line 350
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 323](../../../../../stdlib/foundation/intervals.library.plato#L323).
+**Source:** [stdlib/foundation/intervals.library.plato, line 350](../../../../../stdlib/foundation/intervals.library.plato#L350).
 
 ```plato
 

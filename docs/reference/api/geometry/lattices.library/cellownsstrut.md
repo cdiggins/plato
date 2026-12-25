@@ -47,9 +47,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // of the welding, and it is a decision about one strut in isolation — no
     // search, no vertex table, no tolerance on world positions.
     CellOwnsStrut(a: Point3D, b: Point3D): Boolean
-        => (OnFarFace(a.X) && OnFarFace(b.X)).Not
-        && (OnFarFace(a.Y) && OnFarFace(b.Y)).Not
-        && (OnFarFace(a.Z) && OnFarFace(b.Z)).Not;
+        => !(OnFarFace(a.X) && OnFarFace(b.X))
+        && !(OnFarFace(a.Y) && OnFarFace(b.Y))
+        && !(OnFarFace(a.Z) && OnFarFace(b.Z));
 ```
 
 See also: [Library guide](../../../library/README.md).

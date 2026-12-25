@@ -18,14 +18,14 @@ Some are historical. A file with no marker is not certified correct. Triage live
 
 ## stdlib/foundation/intervals.library.plato
 
-- [Line 298](../../../stdlib/foundation/intervals.library.plato#L298): // TODO(interface-gap): Normalize (inverse Lerp: value -> fraction) is not
+- [Line 325](../../../stdlib/foundation/intervals.library.plato#L325): // TODO(interface-gap): Normalize (inverse Lerp: value -> fraction) is not
 
 ## stdlib/foundation/numbers.library.plato
 
-- [Line 463](../../../stdlib/foundation/numbers.library.plato#L463): // I0/I1 are the modified Bessel functions cited by the TODO(content)
-- [Line 522](../../../stdlib/foundation/numbers.library.plato#L522): // I_x(a, b) is the incomplete-beta function cited by the TODO(content)
-- [Line 628](../../../stdlib/foundation/numbers.library.plato#L628): // TODO(content) markers in 'random.library.plato',
-- [Line 695](../../../stdlib/foundation/numbers.library.plato#L695): // the TODO(content) markers on the gamma, chi-squared and Poisson CDFs in
+- [Line 483](../../../stdlib/foundation/numbers.library.plato#L483): // I0/I1 are the modified Bessel functions cited by the TODO(content)
+- [Line 540](../../../stdlib/foundation/numbers.library.plato#L540): // I_x(a, b) is the incomplete-beta function cited by the TODO(content)
+- [Line 674](../../../stdlib/foundation/numbers.library.plato#L674): // TODO(content) markers in 'random.library.plato',
+- [Line 742](../../../stdlib/foundation/numbers.library.plato#L742): // the TODO(content) markers on the gamma, chi-squared and Poisson CDFs in
 
 ## stdlib/foundation/numeric-structures.library.plato
 
@@ -37,20 +37,16 @@ Some are historical. A file with no marker is not certified correct. Triage live
 
 - [Line 17](../../../stdlib/foundation/quantities.library.plato#L17): // compiler emits a throwing stub for each — 490 'NotImplementedException's.
 
-## stdlib/foundation/random.library.plato
-
-- [Line 51](../../../stdlib/foundation/random.library.plato#L51): // TODO(cross-package): summing an 'Array<Number>' is spelled inline as
-
 ## stdlib/foundation/statistics.library.plato
 
-- [Line 24](../../../stdlib/foundation/statistics.library.plato#L24): // conventions. See the TODO(content) notes at the end of the block.
-- [Line 185](../../../stdlib/foundation/statistics.library.plato#L185): // TODO(content): the ESTIMATORS are not implemented here. Computing a
+- [Line 23](../../../stdlib/foundation/statistics.library.plato#L23): // conventions. See the TODO(content) notes at the end of the block.
+- [Line 184](../../../stdlib/foundation/statistics.library.plato#L184): // TODO(content): the ESTIMATORS are not implemented here. Computing a
 
 ## stdlib/geometry/curves-shapes.library.plato
 
-- [Line 227](../../../stdlib/geometry/curves-shapes.library.plato#L227): // TODO(interface-gap): an angular curve interface — a curve whose
-- [Line 284](../../../stdlib/geometry/curves-shapes.library.plato#L284): // of the blockers the old TODO here recorded: quadrature of the tangent
-- [Line 404](../../../stdlib/geometry/curves-shapes.library.plato#L404): // TODO(interface-gap): an angular curve whose natural parameter is an 'Angle',
+- [Line 231](../../../stdlib/geometry/curves-shapes.library.plato#L231): // TODO(interface-gap): an angular curve interface — a curve whose
+- [Line 288](../../../stdlib/geometry/curves-shapes.library.plato#L288): // of the blockers the old TODO here recorded: quadrature of the tangent
+- [Line 413](../../../stdlib/geometry/curves-shapes.library.plato#L413): // TODO(interface-gap): an angular curve whose natural parameter is an 'Angle',
 
 ## stdlib/geometry/curves.library.plato
 
@@ -69,8 +65,8 @@ Some are historical. A file with no marker is not certified correct. Triage live
 ## stdlib/geometry/planar.library.plato
 
 - [Line 311](../../../stdlib/geometry/planar.library.plato#L311): // TODO(content): tighten to the arc's own extremes.
-- [Line 369](../../../stdlib/geometry/planar.library.plato#L369): // TODO(content): tighten to the chord and the arc's own extremes.
-- [Line 515](../../../stdlib/geometry/planar.library.plato#L515): // TODO(content): the tight support function of a superellipse is
+- [Line 385](../../../stdlib/geometry/planar.library.plato#L385): // TODO(content): tighten to the chord and the arc's own extremes.
+- [Line 531](../../../stdlib/geometry/planar.library.plato#L531): // TODO(content): the tight support function of a superellipse is
 
 ## stdlib/geometry/polygons.library.plato
 
@@ -78,8 +74,8 @@ Some are historical. A file with no marker is not certified correct. Triage live
 
 ## stdlib/geometry/spatial-primitives.library.plato
 
-- [Line 639](../../../stdlib/geometry/spatial-primitives.library.plato#L639): // triangles rather than of the patch. TODO(content): the bilinear patch's own
-- [Line 894](../../../stdlib/geometry/spatial-primitives.library.plato#L894): // TODO(content): tighten to the cap's own extremes.
+- [Line 641](../../../stdlib/geometry/spatial-primitives.library.plato#L641): // triangles rather than of the patch. TODO(content): the bilinear patch's own
+- [Line 898](../../../stdlib/geometry/spatial-primitives.library.plato#L898): // TODO(content): tighten to the cap's own extremes.
 
 ## stdlib/geometry/splines.library.plato
 

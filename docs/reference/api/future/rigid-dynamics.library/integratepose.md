@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 592
+### Line 634
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 592](../../../../../stdlib/future/rigid-dynamics.library.plato#L592).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 634](../../../../../stdlib/future/rigid-dynamics.library.plato#L634).
 
 ```plato
 
     // The body with its pose advanced by its current velocity — the SECOND half of
     // a semi-implicit step, which must run after the velocity is final.
     IntegratePose(self: SolverBody3D, seconds: Number): SolverBody3D
-        => SolverBody3D(
+        => (
             self.Center + self.Velocity.Linear * seconds,
             IntegrateOrientation(self.Orientation, self.Velocity.Angular, seconds),
             self.Velocity,

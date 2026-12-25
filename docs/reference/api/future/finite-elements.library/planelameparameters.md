@@ -33,9 +33,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 320
+### Line 330
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 320](../../../../../stdlib/future/finite-elements.library.plato#L320).
+**Source:** [stdlib/future/finite-elements.library.plato, line 330](../../../../../stdlib/future/finite-elements.library.plato#L330).
 
 ```plato
 

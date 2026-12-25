@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 182
+### Line 186
 
-**Source:** [stdlib/future/joints.library.plato, line 182](../../../../../stdlib/future/joints.library.plato#L182).
+**Source:** [stdlib/future/joints.library.plato, line 186](../../../../../stdlib/future/joints.library.plato#L186).
 
 ```plato
 
@@ -46,7 +46,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var anchorB = WorldAnchor(b, joint.AnchorB);
         var span = anchorA.Between(anchorB);
         var separation = span.Magnitude;
-        var axis = separation > 0.0 ? span / separation : Vector3D(0.0, 0.0, 1.0);
+        var axis = separation > 0.0 ? span / separation : Vector3D.UnitZ;
         var impulse = separation <= 0.0
             ? 0.0
             : SpringForce(joint, separation - joint.RestLength.Amount,

@@ -20,7 +20,22 @@ type WorleyNoise2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WorleyBorderHasEqualNearestDistances
+
+[stdlib/tests/fields.laws.plato, line 68](../../../../../stdlib/tests/fields.laws.plato#L68)
+
+```plato
+// On the border between two cells of a regular grid, two features are
+// equally near.
+Law_WorleyBorderHasEqualNearestDistances(seed: Integer, i: Integer, j: Integer): Boolean
+{
+    var noise = WorleyNoise2D(seed, 1.0, 0.0, WorleyDistance.Euclidean, WorleyFeature.F2MinusF1);
+    var p = Point2D((i % 50).ToNumber + 1.0, (j % 50).ToNumber + 0.5);
+    return noise.Eval(p).Abs <= 0.001;
+}
+```
 
 ## Concepts
 

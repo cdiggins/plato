@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The query box's low edge on the node's splitting axis (0 = X, 1 = Y, 2 = Z).
     SplitLow(n: KdTreeNode3D, bounds: Bounds3D): Number
-        => n.SplitAxis == 0 ? bounds.Min.X : (n.SplitAxis == 1 ? bounds.Min.Y : bounds.Min.Z);
+        => n.SplitAxis == 0 ? bounds.Min.X : n.SplitAxis == 1 ? bounds.Min.Y : bounds.Min.Z;
 ```
 
 See also: [Library guide](../../../library/README.md).

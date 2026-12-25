@@ -28,20 +28,20 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 795
+### Line 806
 
-**Source:** [stdlib/geometry/noise.library.plato, line 795](../../../../../stdlib/geometry/noise.library.plato#L795).
+**Source:** [stdlib/geometry/noise.library.plato, line 806](../../../../../stdlib/geometry/noise.library.plato#L806).
 
 ```plato
 
     // The partial derivative of potential component `component` along axis
     // `axis` (0 = X, 1 = Y, 2 = Z), by central difference.
-    CurlDerivative(self: CurlNoise3D, p: Point3D, component: Integer, axis: Integer): Number {
-        var h = self.CurlStep;
-        var step = Vector3D(axis == 0 ? h : 0.0, axis == 1 ? h : 0.0, axis == 2 ? h : 0.0);
-        return (self.CurlPotential(p + step, component)
-              - self.CurlPotential(p - step, component)) / (2.0 * h);
-    }
+    CurlDerivative(self: CurlNoise3D, p: Point3D, component: Integer, axis: Integer): Number
+        => CentralDifference(
+            t => self.CurlPotential(Point3D(
+                axis == 0 ? t : p.X, axis == 1 ? t : p.Y, axis == 2 ? t : p.Z), component),
+            axis == 0 ? p.X : axis == 1 ? p.Y : p.Z,
+            self.CurlStep);
 ```
 
 See also: [Library guide](../../../library/README.md).

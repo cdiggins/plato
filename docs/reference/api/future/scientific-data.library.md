@@ -21,3 +21,4 @@ See also: [Library guide](../../library/README.md).
 - [TimeSpan](scientific-data.library/timespan.md)
 - [SampleCount](scientific-data.library/samplecount.md)
 - [TimeAt](scientific-data.library/timeat.md)
+- [OffsetAt](scientific-data.library/offsetat.md)

@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 348](../../../../../stdlib/geometry/noise.library.plato#L348): unit vectors where his table holds vectors of length sqrt(2).
+- [Line 346](../../../../../stdlib/geometry/noise.library.plato#L346): unit vectors where his table holds vectors of length sqrt(2).
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 337
+### Line 335
 
-**Source:** [stdlib/geometry/noise.library.plato, line 337](../../../../../stdlib/geometry/noise.library.plato#L337).
+**Source:** [stdlib/geometry/noise.library.plato, line 335](../../../../../stdlib/geometry/noise.library.plato#L335).
 
 ```plato
 

@@ -190,9 +190,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => AffineTransform2D(f.Matrix3x2);
 ```
 
-### Line 1078
+### Line 1079
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1078](../../../../../stdlib/foundation/transforms.library.plato#L1078).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1079](../../../../../stdlib/foundation/transforms.library.plato#L1079).
 
 ```plato
 

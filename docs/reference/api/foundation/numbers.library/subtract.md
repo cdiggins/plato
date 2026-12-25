@@ -35,7 +35,7 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
 
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
-[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
+[stdlib/tests/foundation.laws.plato, line 161](../../../../../stdlib/tests/foundation.laws.plato#L161)
 
 ```plato
 // Displacing by a delta and back is the identity: (p + d) - d == p. Exercises the
@@ -46,7 +46,7 @@ Law_AddThenSubtractDeltaIsIdentity2D(p: Point2D, d: Vector2D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity3D
 
-[stdlib/tests/foundation.laws.plato, line 148](../../../../../stdlib/tests/foundation.laws.plato#L148)
+[stdlib/tests/foundation.laws.plato, line 164](../../../../../stdlib/tests/foundation.laws.plato#L164)
 
 ```plato
 Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
@@ -88,9 +88,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Real - b.Real, a.Imaginary - b.Imaginary);
 ```
 
-### Line 129
+### Line 142
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 129](../../../../../stdlib/foundation/numbers.library.plato#L129).
+**Source:** [stdlib/foundation/numbers.library.plato, line 142](../../../../../stdlib/foundation/numbers.library.plato#L142).
 
 ```plato
 
@@ -98,12 +98,12 @@ Copied from source, comments included. A comment records intent. The body is the
     Subtract(a: Rational, b: Rational): Rational
         => Rational(
             a.Numerator * b.Denominator - b.Numerator * a.Denominator,
-            a.Denominator * b.Denominator);
+            a.Denominator * b.Denominator).Reduced;
 ```
 
-### Line 164
+### Line 185
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 164](../../../../../stdlib/foundation/numbers.library.plato#L164).
+**Source:** [stdlib/foundation/numbers.library.plato, line 185](../../../../../stdlib/foundation/numbers.library.plato#L185).
 
 ```plato
 
@@ -111,9 +111,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(a.Value - b.Value);
 ```
 
-### Line 203
+### Line 224
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 203](../../../../../stdlib/foundation/numbers.library.plato#L203).
+**Source:** [stdlib/foundation/numbers.library.plato, line 224](../../../../../stdlib/foundation/numbers.library.plato#L224).
 
 ```plato
 
@@ -121,9 +121,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(a.Value - b.Value);
 ```
 
-### Line 242
+### Line 263
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 242](../../../../../stdlib/foundation/numbers.library.plato#L242).
+**Source:** [stdlib/foundation/numbers.library.plato, line 263](../../../../../stdlib/foundation/numbers.library.plato#L263).
 
 ```plato
 
@@ -131,9 +131,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(a.Value - b.Value);
 ```
 
-### Line 321
+### Line 342
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 321](../../../../../stdlib/foundation/numbers.library.plato#L321).
+**Source:** [stdlib/foundation/numbers.library.plato, line 342](../../../../../stdlib/foundation/numbers.library.plato#L342).
 
 ```plato
 

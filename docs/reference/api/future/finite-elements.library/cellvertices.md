@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 345](../../../../../stdlib/future/finite-elements.library.plato#L345): needs no numerical integration at all, which is exactly what makes it the
+- [Line 355](../../../../../stdlib/future/finite-elements.library.plato#L355): needs no numerical integration at all, which is exactly what makes it the
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 337
+### Line 347
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 337](../../../../../stdlib/future/finite-elements.library.plato#L337).
+**Source:** [stdlib/future/finite-elements.library.plato, line 347](../../../../../stdlib/future/finite-elements.library.plato#L347).
 
 ```plato
 

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 380
+### Line 431
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 380](../../../../../stdlib/geometry/surfaces.library.plato#L380).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 431](../../../../../stdlib/geometry/surfaces.library.plato#L431).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Eval((0.5, 0.5));
 ```
 
-### Line 475
+### Line 526
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 475](../../../../../stdlib/geometry/surfaces.library.plato#L475).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 526](../../../../../stdlib/geometry/surfaces.library.plato#L526).
 
 ```plato
 

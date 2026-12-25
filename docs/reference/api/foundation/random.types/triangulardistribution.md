@@ -16,7 +16,17 @@ type TriangularDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TriangularVarianceSurvivesAShift
+
+[stdlib/tests/random.laws.plato, line 79](../../../../../stdlib/tests/random.laws.plato#L79)
+
+```plato
+// Moving a distribution does not change its variance.
+Law_TriangularVarianceSurvivesAShift(): Boolean
+    => TriangularDistribution(10000.0, 10001.0, 10003.0).Variance.RandomClose(7.0 / 18.0);
+```
 
 ## Concepts
 

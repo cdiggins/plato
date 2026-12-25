@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ChamferUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 214](../../../../../stdlib/tests/implicit-sdf.laws.plato#L214)
+[stdlib/tests/implicit-sdf.laws.plato, line 219](../../../../../stdlib/tests/implicit-sdf.laws.plato#L219)
 
 ```plato
 // A chamfer only ever removes material from the sharp corner, never adds: the
@@ -35,7 +35,7 @@ Law_ChamferUnionIsNoGreaterThanUnion(a: Number, b: Number, width: Number): Boole
 
 ### Law_ChamferUnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 219](../../../../../stdlib/tests/implicit-sdf.laws.plato#L219)
+[stdlib/tests/implicit-sdf.laws.plato, line 224](../../../../../stdlib/tests/implicit-sdf.laws.plato#L224)
 
 ```plato
 // Chamfered union is symmetric.
@@ -48,9 +48,9 @@ Law_ChamferUnionIsCommutative(a: Number, b: Number, width: Number): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 678](../../../../../stdlib/geometry/implicit-sdf.library.plato#L678): Chamfered and exactly-filleted CSG.
-- [Line 682](../../../../../stdlib/geometry/implicit-sdf.library.plato#L682): a 45-degree bevel, and a true circular arc. `SmoothUnionDistance` is cheaper
-- [Line 683](../../../../../stdlib/geometry/implicit-sdf.library.plato#L683): than either but its blend is a polynomial approximation of an arc, not an arc.
+- [Line 705](../../../../../stdlib/geometry/implicit-sdf.library.plato#L705): Chamfered and exactly-filleted CSG.
+- [Line 709](../../../../../stdlib/geometry/implicit-sdf.library.plato#L709): a 45-degree bevel, and a true circular arc. `SmoothUnionDistance` is cheaper
+- [Line 710](../../../../../stdlib/geometry/implicit-sdf.library.plato#L710): than either but its blend is a polynomial approximation of an arc, not an arc.
 
 ## Used by
 
@@ -62,9 +62,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 676
+### Line 703
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 676](../../../../../stdlib/geometry/implicit-sdf.library.plato#L676).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 703](../../../../../stdlib/geometry/implicit-sdf.library.plato#L703).
 
 ```plato
 

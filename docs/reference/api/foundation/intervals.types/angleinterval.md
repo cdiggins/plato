@@ -8,10 +8,10 @@
 > A directed interval of angles: arc sweeps, angular ranges. Endpoints are
 > INCLUSIVE and the sweep is the CCW (increasing-angle) arc from Start to End,
 > which may CROSS the +/-pi seam: an arc from 170 deg to -170 deg is the short
-> 20 deg sweep across the seam, not the long way round. Arc consumers
-> (CircularArc2D, CircularSector) read it this way. Wrap-aware Span/Contains live
-> in intervals.library.plato; the generic linear IInterval helpers
-> are correct only for non-wrapping ranges. Convention: see CONVENTIONS.md - Angles.
+> 20 deg sweep across the seam. A difference of a turn or more is kept as stored.
+> Extent, Lerp, Span, Contains, ContainsInterval and Overlaps in
+> intervals.library.plato follow this reading; the other IInterval functions are
+> correct only when Start \<= End. Convention: see CONVENTIONS.md - Angles.
 
 ## Signature
 
@@ -22,7 +22,126 @@ type AngleInterval
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SectorContainsItsApexAndRadii
+
+[stdlib/tests/curves.laws.plato, line 235](../../../../../stdlib/tests/curves.laws.plato#L235)
+
+```plato
+Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
+{
+    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    var centre = Point2D(3.0, -2.0);
+    var from = start.Turns;
+    var sector = CircularSector(Circle(centre, 2.0),
+        AngleInterval(from, from + (sweep.Abs % 1.0 * 0.9).Turns));
+    var reach = 2.0 * (along.Abs % 1.0) * 0.99;
+    return sector.Contains(centre)
+        && sector.Contains(centre + Vector2D(sector.Sweep.Start.Cos, sector.Sweep.Start.Sin) * reach);
+}
+```
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_ArcKeepsWholeWindings
+
+[stdlib/tests/intervals.laws.plato, line 39](../../../../../stdlib/tests/intervals.laws.plato#L39)
+
+```plato
+// A sweep of several turns is kept: the parameter runs through all of them.
+Law_ArcKeepsWholeWindings(t: Number): Boolean
+    => (AngleInterval(0.0.Turns, 3.0.Turns).Lerp(t).Turns - t * 3.0).Abs <= 0.001;
+```
+
+### Law_FullTurnArcContainsEveryDirection
+
+[stdlib/tests/intervals.laws.plato, line 42](../../../../../stdlib/tests/intervals.laws.plato#L42)
+
+```plato
+Law_FullTurnArcContainsEveryDirection(a: Angle): Boolean
+    => AngleInterval(0.0.Turns, 1.0.Turns).Contains(a)
+    && AngleInterval(0.0.Turns, 1.0.Turns).Span.Turns == 1.0;
+```
+
+### Law_SeamArcOverlapsAndContains
+
+[stdlib/tests/intervals.laws.plato, line 46](../../../../../stdlib/tests/intervals.laws.plato#L46)
+
+```plato
+Law_SeamArcOverlapsAndContains(): Boolean
+{
+    var seam = AngleInterval(170.0.Degrees, (-170.0).Degrees);
+    var inner = AngleInterval(175.0.Degrees, 178.0.Degrees);
+    var away = AngleInterval(0.0.Degrees, 10.0.Degrees);
+    return seam.Overlaps(inner) && inner.Overlaps(seam) && seam.ContainsInterval(inner)
+        && !inner.ContainsInterval(seam) && !seam.Overlaps(away);
+}
+```
+
+### Law_SphericalPatchFacesOutward
+
+[stdlib/tests/solids.laws.plato, line 71](../../../../../stdlib/tests/solids.laws.plato#L71)
+
+```plato
+Law_SphericalPatchFacesOutward(center: Point3D, radius: Number): Boolean
+{
+    var whole = AngleInterval(0.0.Turns, 1.0.Turns);
+    var s = SphericalPatch(Sphere(center, radius.SolidSize), whole, AngleInterval(0.0.Turns, 0.5.Turns));
+    return s.MeshVolume(center) > 0.0;
+}
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
+```
 
 ## Concepts
 
@@ -47,10 +166,10 @@ Copied from source, comments included. A comment records intent. The body is the
 // A directed interval of angles: arc sweeps, angular ranges. Endpoints are
 // INCLUSIVE and the sweep is the CCW (increasing-angle) arc from Start to End,
 // which may CROSS the +/-pi seam: an arc from 170 deg to -170 deg is the short
-// 20 deg sweep across the seam, not the long way round. Arc consumers
-// (CircularArc2D, CircularSector) read it this way. Wrap-aware Span/Contains live
-// in intervals.library.plato; the generic linear IInterval helpers
-// are correct only for non-wrapping ranges. Convention: see CONVENTIONS.md - Angles.
+// 20 deg sweep across the seam. A difference of a turn or more is kept as stored.
+// Extent, Lerp, Span, Contains, ContainsInterval and Overlaps in
+// intervals.library.plato follow this reading; the other IInterval functions are
+// correct only when Start <= End. Convention: see CONVENTIONS.md - Angles.
 type AngleInterval
     implements IInterval<Angle>
 {

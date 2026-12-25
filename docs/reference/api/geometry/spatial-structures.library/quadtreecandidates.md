@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 716
+### Line 727
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 716](../../../../../stdlib/geometry/spatial-structures.library.plato#L716).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 727](../../../../../stdlib/geometry/spatial-structures.library.plato#L727).
 
 ```plato
 
@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // whose bounds meet the query.
     QuadtreeCandidates(self: Quadtree2D, bounds: Bounds2D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.QuadtreeNodeCandidates(bounds, self.Nodes[node.Value]);
 ```
 

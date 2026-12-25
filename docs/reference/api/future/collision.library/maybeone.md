@@ -29,7 +29,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 107](../../../../../stdlib/future/collision.library.plato#L107): refinements whose termination is a tolerance choice rather than a formula,
+- [Line 108](../../../../../stdlib/future/collision.library.plato#L108): refinements whose termination is a tolerance choice rather than a formula,
 
 ## Used by
 
@@ -41,9 +41,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 97
+### Line 98
 
-**Source:** [stdlib/future/collision.library.plato, line 97](../../../../../stdlib/future/collision.library.plato#L97).
+**Source:** [stdlib/future/collision.library.plato, line 98](../../../../../stdlib/future/collision.library.plato#L98).
 
 ```plato
 

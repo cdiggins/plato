@@ -52,6 +52,68 @@ Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
     => a <= FromIntegers(Concatenate(MapRange(a.Count, i => a.At(i)), MapRange(b.Count, i => b.At(i))));
 ```
 
+### Law_UnclampedBSplineBasisSumsToOne
+
+[stdlib/tests/curves.laws.plato, line 75](../../../../../stdlib/tests/curves.laws.plato#L75)
+
+```plato
+Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+{
+    if (!Premise_Law_UnclampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    var degree = k.CurveDegree;
+    var count = k.CurveControlCount(extra);
+    var knots = (count + degree + 1).MapRange(i => i.ToNumber);
+    return CurveReproducesPoint(p, degree, count, knots, t)
+        && CurveReproducesPoint(p, degree, count, knots, 1.0);
+}
+```
+
+### Law_ClampedBSplineBasisSumsToOne
+
+[stdlib/tests/curves.laws.plato, line 88](../../../../../stdlib/tests/curves.laws.plato#L88)
+
+```plato
+Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+{
+    if (!Premise_Law_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    var degree = k.CurveDegree;
+    var count = k.CurveControlCount(extra);
+    var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);
+    return CurveReproducesPoint(p, degree, count, knots, t)
+        && CurveReproducesPoint(p, degree, count, knots, 1.0);
+}
+```
+
+### Law_UniformLatticeHasTheAskedDivisions
+
+[stdlib/tests/fields.laws.plato, line 57](../../../../../stdlib/tests/fields.laws.plato#L57)
+
+```plato
+// The longest axis of a unit box is divided as many times as asked, at
+// every count up to 110.
+Law_UniformLatticeHasTheAskedDivisions(cell: LatticeUnitCell): Boolean
+{
+    var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
+    return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
+}
+```
+
+### Law_GaborNoiseHasNoLatticeBias
+
+[stdlib/tests/fields.laws.plato, line 85](../../../../../stdlib/tests/fields.laws.plato#L85)
+
+```plato
+// Kernel weights are independent of kernel positions, so the mean is zero
+// at every place in the cell, here a quarter of the way across it.
+Law_GaborNoiseHasNoLatticeBias(): Boolean
+{
+    var noise = GaborNoise2D(7, 1.0, 0.0.Turns, 1.0, 0.0);
+    var mean = 1500.MapRange(i => noise.Eval(Point2D(
+        (i % 40).ToNumber + 0.25, (i / 40).ToNumber + 0.37))).SumOf / 1500.0;
+    return mean.Abs <= 0.04;
+}
+```
+
 ### Law_InternEmpty
 
 [stdlib/tests/interning.laws.plato, line 5](../../../../../stdlib/tests/interning.laws.plato#L5)
@@ -84,6 +146,22 @@ Law_InternGrowth(): Boolean
 }
 ```
 
+### Law_FromRowsOffsetsAreTheRunningRowLengths
+
+[stdlib/tests/numbers.laws.plato, line 193](../../../../../stdlib/tests/numbers.laws.plato#L193)
+
+```plato
+// Offsets are the running sum of the row lengths, ending at the value count.
+Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+{
+    var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+    return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+        && j.Offsets[ns.Count] == j.Values.Count
+        && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+            .All(ok => ok);
+}
+```
+
 ### Law_ParallelMapRangeIsMapRange
 
 [stdlib/tests/parallel-map.laws.plato, line 12](../../../../../stdlib/tests/parallel-map.laws.plato#L12)
@@ -104,6 +182,119 @@ Law_ParallelMapRangeIsMapRange(xs: Array<Number>): Boolean
 Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
     => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
         .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
+### Law_DiscreteVarianceAtLargeIndices
+
+[stdlib/tests/random.laws.plato, line 82](../../../../../stdlib/tests/random.laws.plato#L82)
+
+```plato
+Law_DiscreteVarianceAtLargeIndices(): Boolean
+    => DiscreteDistribution(5002.MapRange(i => i == 5000 ? 0.3 : i == 5001 ? 0.7 : 0.0))
+        .Variance.RandomClose(0.21);
+```
+
+### Law_BinIndexIsValidInRange
+
+[stdlib/tests/random.laws.plato, line 95](../../../../../stdlib/tests/random.laws.plato#L95)
+
+```plato
+// Every value in the range has a bin, the last one below End included.
+Law_BinIndexIsValidInRange(n: Integer, x: Number): Boolean
+{
+    var h = Histogram(NumberInterval(-1.0, 1.0), n.MapRange(i => 0));
+    var v = x.Clamp(-1.0, 1.0);
+    var i = h.BinIndexOf(v);
+    return n < 1 || n > 16 || (i >= 0 && i < n);
+}
+```
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
+
+### Law_WeldingDoesNotDependOnVertexOrder
+
+[stdlib/tests/remeshing.laws.plato, line 172](../../../../../stdlib/tests/remeshing.laws.plato#L172)
+
+```plato
+// Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+// their numbering.
+Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+    var swapped = TriangleMesh3D(
+        [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+    return mesh.Welded(1.0).Positions.Count == 1
+        && swapped.Welded(1.0).Positions.Count == 1
+        && mesh.Welded(0.5).Positions.Count == 3;
+}
+```
+
+### Law_ValenceFlipsLeaveBorderApexesAlone
+
+[stdlib/tests/remeshing.laws.plato, line 201](../../../../../stdlib/tests/remeshing.laws.plato#L201)
+
+```plato
+// Either apex on the border leaves the edge alone.
+Law_ValenceFlipsLeaveBorderApexesAlone(apex: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.5, 1.0, 0.0), Point3D(0.5, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var valences = [8, 8, 4, 4];
+    var onBorder = 2 + (apex % 2).Abs;
+    return mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => false), 0)
+        && !mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => v == onBorder), 0);
+}
+```
+
+### Law_DecimationSpendsItsBudgetOnLegalEdges
+
+[stdlib/tests/remeshing.laws.plato, line 215](../../../../../stdlib/tests/remeshing.laws.plato#L215)
+
+```plato
+// The cheapest edge of this flat grid runs from the border to the interior, so
+// it may not be collapsed; the pass takes the next one instead.
+Law_DecimationSpendsItsBudgetOnLegalEdges(k: Integer): Boolean
+{
+    var grid = MeshGrid(4, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0));
+    var turned = TriangleMesh3D(grid.Positions, grid.Faces.Count.MapRange(f => f == 0
+        ? TriangleFace(grid.Faces[0].B, grid.Faces[0].C, grid.Faces[0].A)
+        : grid.Faces[f]));
+    return turned.Decimated(16, 1).Faces.Count < 18;
+}
 ```
 
 ### Law_SortedIndicesIsStable
@@ -157,6 +348,60 @@ Law_HullIsConvexAndCounterClockwise(points: Array<Point2D>): Boolean
             hull.Hull.Points[v],
             hull.Hull.Points[(v + 1) % m],
             hull.Hull.Points[(v + 2) % m]) > 0.0).All(b => b);
+}
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
+
+### Law_KdNearestNamesTheNearestPoint
+
+[stdlib/tests/spatial-structures.laws.plato, line 173](../../../../../stdlib/tests/spatial-structures.laws.plato#L173)
+
+```plato
+// The index of the nearest neighbour names the point its distance was
+// measured to, whatever order the permutation is in.
+Law_KdNearestNamesTheNearestPoint(points: Array<Point3D>, center: Point3D): Boolean
+{
+    var reversed = points.Count.MapRange(i => ItemIndex(points.Count - 1 - i));
+    var tree = KdTree3D(points, [], reversed);
+    var found = tree.FindNearest(KNearestQuery3D(center, 1, 0.0));
+    return points.Count == 0
+        || points[found.Indices[0].Value].Distance(center) == found.Distances[0]
+        && points.All(p => p.Distance(center) >= found.Distances[0]);
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
 }
 ```
 

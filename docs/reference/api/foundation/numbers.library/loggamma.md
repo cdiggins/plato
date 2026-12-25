@@ -20,7 +20,22 @@ LogGamma(x: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GammaRecurrenceAndLog
+
+[stdlib/tests/numbers.laws.plato, line 133](../../../../../stdlib/tests/numbers.laws.plato#L133)
+
+```plato
+// Gamma(x + 1) = x Gamma(x), and it agrees with the separate log-space body.
+Law_GammaRecurrenceAndLog(x: Number): Boolean
+{
+    var y = x.Abs + 1.0;
+    return x.Abs > 10.0
+        || (Gamma(y + 1.0).NumbersClose(y * Gamma(y), 2048.0)
+            && Gamma(y).NumbersClose(LogGamma(y).Exp, 2048.0));
+}
+```
 
 ## Used by
 
@@ -35,9 +50,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 663
+### Line 712
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 663](../../../../../stdlib/foundation/numbers.library.plato#L663).
+**Source:** [stdlib/foundation/numbers.library.plato, line 712](../../../../../stdlib/foundation/numbers.library.plato#L712).
 
 ```plato
 

@@ -80,13 +80,13 @@ library Utf8
             }
             else
             {
-                var width = lead < 224 ? 2 : (lead < 240 ? 3 : 4);
+                var width = lead < 224 ? 2 : lead < 240 ? 3 : 4;
                 valid = lead >= 194 && lead <= 244 && width <= n - i;
 
                 // E0 and F0 exclude overlong forms. ED excludes surrogates
                 // and F4 caps the scalar at U+10FFFF.
-                var low = lead == 224 ? 160 : (lead == 240 ? 144 : 128);
-                var high = lead == 237 ? 159 : (lead == 244 ? 143 : 191);
+                var low = lead == 224 ? 160 : lead == 240 ? 144 : 128;
+                var high = lead == 237 ? 159 : lead == 244 ? 143 : 191;
                 var j = 1;
                 while (j < width && valid)
                 {

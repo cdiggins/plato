@@ -20,7 +20,22 @@ RegularizedGammaP(a: Number, x: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RegularizedGammaOfShapeOne
+
+[stdlib/tests/numbers.laws.plato, line 176](../../../../../stdlib/tests/numbers.laws.plato#L176)
+
+```plato
+// P(1, x) = 1 - exp(-x) and Q = exp(-x), on both sides of the series split.
+Law_RegularizedGammaOfShapeOne(x: Number): Boolean
+{
+    var u = x.Abs;
+    return u > 30.0
+        || ((RegularizedGammaP(1.0, u) - (1.0 - (-u).Exp)).Abs <= Number.UnitRoundoff * 256.0
+            && (RegularizedGammaQ(1.0, u) - (-u).Exp).Abs <= Number.UnitRoundoff * 256.0);
+}
+```
 
 ## Used by
 
@@ -35,9 +50,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 722
+### Line 772
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 722](../../../../../stdlib/foundation/numbers.library.plato#L722).
+**Source:** [stdlib/foundation/numbers.library.plato, line 772](../../../../../stdlib/foundation/numbers.library.plato#L772).
 
 ```plato
 

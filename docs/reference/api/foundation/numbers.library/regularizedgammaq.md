@@ -9,7 +9,7 @@
 > the survival function of the unit-scale gamma distribution. Continued
 > fraction above the split x = a + 1 (so the far tail keeps RELATIVE
 > accuracy), complement of the series below it (so near-zero tails are
-> accurate only absolutely, as in INumerical Recipes). Precondition:
+> accurate only absolutely, as in Numerical Recipes). Precondition:
 > a > 0, x >= 0.
 
 ## Signature
@@ -20,7 +20,22 @@ RegularizedGammaQ(a: Number, x: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RegularizedGammaOfShapeOne
+
+[stdlib/tests/numbers.laws.plato, line 176](../../../../../stdlib/tests/numbers.laws.plato#L176)
+
+```plato
+// P(1, x) = 1 - exp(-x) and Q = exp(-x), on both sides of the series split.
+Law_RegularizedGammaOfShapeOne(x: Number): Boolean
+{
+    var u = x.Abs;
+    return u > 30.0
+        || ((RegularizedGammaP(1.0, u) - (1.0 - (-u).Exp)).Abs <= Number.UnitRoundoff * 256.0
+            && (RegularizedGammaQ(1.0, u) - (-u).Exp).Abs <= Number.UnitRoundoff * 256.0);
+}
+```
 
 ## Used by
 
@@ -35,9 +50,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 738
+### Line 788
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 738](../../../../../stdlib/foundation/numbers.library.plato#L738).
+**Source:** [stdlib/foundation/numbers.library.plato, line 788](../../../../../stdlib/foundation/numbers.library.plato#L788).
 
 ```plato
 
@@ -45,7 +60,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // the survival function of the unit-scale gamma distribution. Continued
     // fraction above the split x = a + 1 (so the far tail keeps RELATIVE
     // accuracy), complement of the series below it (so near-zero tails are
-    // accurate only absolutely, as in INumerical Recipes). Precondition:
+    // accurate only absolutely, as in Numerical Recipes). Precondition:
     // a > 0, x >= 0.
     RegularizedGammaQ(a: Number, x: Number): Number
     {

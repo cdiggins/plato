@@ -16,7 +16,35 @@ type GammaDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GammaAndChiSquaredDensityAtLargeShape
+
+[stdlib/tests/random.laws.plato, line 29](../../../../../stdlib/tests/random.laws.plato#L29)
+
+```plato
+// The gamma density of shape k at k is the Poisson mass at rate k, over the scale.
+Law_GammaAndChiSquaredDensityAtLargeShape(): Boolean
+    => GammaDistribution(200.0, 1.0).Pdf(200.0).RandomClose(200.0.ModalMass)
+    && ChiSquaredDistribution(400.0).Pdf(400.0).RandomClose(200.0.ModalMass / 2.0);
+```
+
+### Law_DensitiesAreFiniteAndNotNegative
+
+[stdlib/tests/random.laws.plato, line 42](../../../../../stdlib/tests/random.laws.plato#L42)
+
+```plato
+Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+{
+    var shape = n.ToNumber.Abs + 0.5;
+    var v = x.Abs * 100.0;
+    return n.Abs > 1000 || x.Abs > 10.0
+        || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+            && IsDensity(PoissonDistribution(shape).Pdf(v))
+            && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+            && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+}
+```
 
 ## Concepts
 

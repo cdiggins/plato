@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 121](../../../../../stdlib/geometry/remeshing.library.plato#L121): Cost: quadratic in the corner count, and it dominates every pass built on it.
+- [Line 122](../../../../../stdlib/geometry/remeshing.library.plato#L122): Cost: quadratic in the corner count, and it dominates every pass built on it.
 
 ## Used by
 
@@ -33,9 +33,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 107
+### Line 106
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 107](../../../../../stdlib/geometry/remeshing.library.plato#L107).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 106](../../../../../stdlib/geometry/remeshing.library.plato#L106).
 
 ```plato
 
@@ -47,10 +47,12 @@ Copied from source, comments included. A comment records intent. The body is the
     // is done once per pass and thrown away, which is what removes the incremental
     // bookkeeping from every algorithm below.
     //
-    // An undirected edge is a twin pair of corners named by the lower of the two
-    // (a boundary corner names its own edge), and its number is the RANK of that
-    // naming corner among all naming corners — the same canonical-corner rule
-    // `meshes-polygon.library.plato` uses for `PolygonMesh3D`.
+    // An undirected edge is every corner running between one pair of vertices,
+    // named by the lowest of them, and its number is the RANK of that naming
+    // corner among all naming corners — the same canonical-corner rule
+    // `meshes-polygon.library.plato` uses for `PolygonMesh3D`, and the same count
+    // as `UndirectedEdgeCount`. An edge whose two faces run it the same way has no
+    // twin, so every pass treats it as a border.
     //
     // Cost: quadratic in the corner count, and it dominates every pass built on it.
 

@@ -40,12 +40,12 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 //==
-// # IVector path interfaces
+// # Vector path interfaces
 //
 // The capability shared by everything that can hand back a vector outline.
-// Implemented by the primitive 2D shapes, by glyph outlines, and by the
-// results of dashing, offsetting, and boolean operations; the path types it
-// produces live in `paths.types.plato`.
+// Intended for the primitive 2D shapes, glyph outlines, and the results of
+// dashing, offsetting, and boolean operations; no type implements it yet. The
+// path types it produces live in `paths.types.plato`.
 
 // Anything that can present itself as a vector path: primitive shapes, glyph
 // outlines, dashed or offset results.

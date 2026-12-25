@@ -24,13 +24,16 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ```plato
 // A box is contained in its union with any other box.
-Law_Bounds2DUnionContainsSelf(b: Bounds2D, o: Bounds2D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+Law_Bounds2DUnionContainsSelf(p: Point2D, d: Vector2D, o: Bounds2D): Boolean
+{
+    var b = Bounds2D(p, (p.X + d.X.Abs, p.Y + d.Y.Abs));
+    return b.Union(o).Contains(b);
+}
 ```
 
 ### Law_Bounds2DUnionContainsOther
 
-[stdlib/tests/foundation.laws.plato, line 98](../../../../../stdlib/tests/foundation.laws.plato#L98)
+[stdlib/tests/foundation.laws.plato, line 101](../../../../../stdlib/tests/foundation.laws.plato#L101)
 
 ```plato
 // The other operand is contained in the union too.
@@ -40,11 +43,61 @@ Law_Bounds2DUnionContainsOther(b: Bounds2D, o: Bounds2D): Boolean
 
 ### Law_Bounds3DUnionContainsSelf
 
-[stdlib/tests/foundation.laws.plato, line 110](../../../../../stdlib/tests/foundation.laws.plato#L110)
+[stdlib/tests/foundation.laws.plato, line 119](../../../../../stdlib/tests/foundation.laws.plato#L119)
 
 ```plato
-Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+Law_Bounds3DUnionContainsSelf(p: Point3D, d: Vector3D, o: Bounds3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Union(o).Contains(b);
+}
+```
+
+### Law_EveryEmptyIntervalIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 60](../../../../../stdlib/tests/intervals.laws.plato#L60)
+
+```plato
+// Any inverted interval, such as the intersection of two disjoint ones, is empty.
+Law_EveryEmptyIntervalIsTheUnionIdentity(x: NumberInterval, a: Number, gap: Number): Boolean
+{
+    var e = Typed(NumberInterval(a, a + 1.0).Intersection(NumberInterval(a + gap.Abs + 2.0, a + gap.Abs + 3.0)));
+    var u = Typed(e.Union(x));
+    var v = Typed(x.Union(e));
+    return e.IsEmpty && (x.IsEmpty || (u.Start == x.Start && u.End == x.End
+        && v.Start == x.Start && v.End == x.End));
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ## Used by

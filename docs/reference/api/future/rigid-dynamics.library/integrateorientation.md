@@ -23,9 +23,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 544](../../../../../stdlib/future/rigid-dynamics.library.plato#L544): winding up. It costs exactly the same arithmetic. There is no case for
-- [Line 550](../../../../../stdlib/future/rigid-dynamics.library.plato#L550): accuracy those methods buy is spent on the smooth part of a simulation whose
-- [Line 555](../../../../../stdlib/future/rigid-dynamics.library.plato#L555): renormalization is what keeps repeated products on the unit sphere.
+- [Line 555](../../../../../stdlib/future/rigid-dynamics.library.plato#L555): winding up. It costs exactly the same arithmetic. There is no case for
+- [Line 561](../../../../../stdlib/future/rigid-dynamics.library.plato#L561): accuracy those methods buy is spent on the smooth part of a simulation whose
+- [Line 566](../../../../../stdlib/future/rigid-dynamics.library.plato#L566): renormalization is what keeps repeated products on the unit sphere.
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 528
+### Line 539
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 528](../../../../../stdlib/future/rigid-dynamics.library.plato#L528).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 539](../../../../../stdlib/future/rigid-dynamics.library.plato#L539).
 
 ```plato
 

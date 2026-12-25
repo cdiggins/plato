@@ -15,7 +15,24 @@ IsValid(v: BrepValidation): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_HolesMayNotNest
+
+[stdlib/tests/curves.laws.plato, line 202](../../../../../stdlib/tests/curves.laws.plato#L202)
+
+```plato
+// A 2 x 2 hole inside a 6 x 6 hole of a 10 x 10 square, in either order, is
+// no region; the same hole beside it is one.
+Law_HolesMayNotNest(swap: Boolean): Boolean
+{
+    var outer = CurveBox(1.0, 6.0);
+    var inner = CurveBox(2.0, 2.0);
+    var nested = PolygonWithHoles2D(CurveBox(0.0, 10.0), swap ? [outer, inner] : [inner, outer]);
+    var apart = PolygonWithHoles2D(CurveBox(0.0, 10.0), [inner, CurveBox(6.0, 2.0)]);
+    return !nested.IsValid && apart.IsValid;
+}
+```
 
 ## Used by
 

@@ -22,10 +22,10 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 580](../../../../../stdlib/geometry/planar.library.plato#L580): # Local-frame and centred-bounds helpers
-- [Line 583](../../../../../stdlib/geometry/planar.library.plato#L583): RegularPolygon) all share: a conversion into the frame rotated by `Rotation` about
-- [Line 588](../../../../../stdlib/geometry/planar.library.plato#L588): # Local-frame helpers
-- [Line 591](../../../../../stdlib/geometry/planar.library.plato#L591): all reduce to an axis-aligned test in a frame rotated by `Rotation` about
+- [Line 596](../../../../../stdlib/geometry/planar.library.plato#L596): # Local-frame and centred-bounds helpers
+- [Line 599](../../../../../stdlib/geometry/planar.library.plato#L599): RegularPolygon) all share: a conversion into the frame rotated by `Rotation` about
+- [Line 604](../../../../../stdlib/geometry/planar.library.plato#L604): # Local-frame helpers
+- [Line 607](../../../../../stdlib/geometry/planar.library.plato#L607): all reduce to an axis-aligned test in a frame rotated by `Rotation` about
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 578
+### Line 594
 
-**Source:** [stdlib/geometry/planar.library.plato, line 578](../../../../../stdlib/geometry/planar.library.plato#L578).
+**Source:** [stdlib/geometry/planar.library.plato, line 594](../../../../../stdlib/geometry/planar.library.plato#L594).
 
 ```plato
 

@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 344
+### Line 358
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 344](../../../../../stdlib/foundation/matrices-ops.library.plato#L344).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 358](../../../../../stdlib/foundation/matrices-ops.library.plato#L358).
 
 ```plato
 
@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     CanonicalAxis(index: Integer): Vector3D
         => index == 0
             ? Vector3D.UnitX
-            : (index == 1 ? Vector3D.UnitY : Vector3D.UnitZ);
+            : index == 1 ? Vector3D.UnitY : Vector3D.UnitZ;
 ```
 
 See also: [Library guide](../../../library/README.md).

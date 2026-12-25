@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 541](../../../../../stdlib/geometry/polyhedra.library.plato#L541): exact on a mesh whose face planes pass near the origin.
+- [Line 552](../../../../../stdlib/geometry/polyhedra.library.plato#L552): exact on a mesh whose face planes pass near the origin.
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 534
+### Line 545
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 534](../../../../../stdlib/geometry/polyhedra.library.plato#L534).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 545](../../../../../stdlib/geometry/polyhedra.library.plato#L545).
 
 ```plato
 
@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Kis — raise a pyramid on every face
     // (https://en.wikipedia.org/wiki/Kleetope). Every face of arity n becomes n
     // triangles meeting at its apex. Tetrahedron -> triakis tetrahedron,
-    // octahedron -> tetrakis hexahedron at the right height. The Conway identity
+    // octahedron -> triakis octahedron at the right height. The Conway identity
     // is k = dtd, but the direct construction below needs no dual and so stays
     // exact on a mesh whose face planes pass near the origin.
     // V' = V + F, E' = E + C, F' = C.

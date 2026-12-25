@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The first field with the second carved out of it: a against the negated b.
     // A lower bound.
     Difference(a: ScalarFunctionField2D, b: ScalarFunctionField2D): ScalarFunctionField2D
-        => a.Combine(b, (x, y) => x.Max(y.Negative));
+        => a.Combine(b, (x, y) => x.Max(-y));
 ```
 
 ### Line 566
@@ -54,7 +54,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The first field with the second carved out of it: a against the negated b.
     // A lower bound.
     Difference(a: ScalarFunctionField3D, b: ScalarFunctionField3D): ScalarFunctionField3D
-        => a.Combine(b, (x, y) => x.Max(y.Negative));
+        => a.Combine(b, (x, y) => x.Max(-y));
 ```
 
 ### Line 770
@@ -65,7 +65,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The first shape with the second carved out of it. A lower bound.
     Difference(a: FunctionSdf2D, b: FunctionSdf2D): FunctionSdf2D
-        => FunctionSdf2D(p => a.Eval(p).Max(b.Eval(p).Negative));
+        => FunctionSdf2D(p => a.Eval(p).Max(-b.Eval(p)));
 ```
 
 ### Line 774
@@ -76,7 +76,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The first shape with the second carved out of it. A lower bound.
     Difference(a: FunctionSdf3D, b: FunctionSdf3D): FunctionSdf3D
-        => FunctionSdf3D(p => a.Eval(p).Max(b.Eval(p).Negative));
+        => FunctionSdf3D(p => a.Eval(p).Max(-b.Eval(p)));
 ```
 
 ### Line 906
@@ -87,7 +87,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The first region with the second removed: inside a and not inside b.
     Difference(a: FunctionRegion2D, b: FunctionRegion2D): FunctionRegion2D
-        => FunctionRegion2D(p => a.Eval(p) && b.Eval(p).Not);
+        => FunctionRegion2D(p => a.Eval(p) && !b.Eval(p));
 ```
 
 ### Line 922
@@ -98,7 +98,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The first volume with the second removed: inside a and not inside b.
     Difference(a: FunctionVolume3D, b: FunctionVolume3D): FunctionVolume3D
-        => FunctionVolume3D(p => a.Eval(p) && b.Eval(p).Not);
+        => FunctionVolume3D(p => a.Eval(p) && !b.Eval(p));
 ```
 
 See also: [Library guide](../../../library/README.md).

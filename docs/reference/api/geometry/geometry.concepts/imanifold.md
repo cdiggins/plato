@@ -7,7 +7,7 @@
 
 > Marks a shape that is locally flat everywhere: every point has a neighborhood
 > like a line (for 1D shapes) or a disk (for 2D shapes). Excludes T-junctions
-> and self-intersections. (https://en.wikipedia.org/wiki/IManifold)
+> and self-intersections. (https://en.wikipedia.org/wiki/Manifold)
 
 ## Signature
 
@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 // Marks a shape that is locally flat everywhere: every point has a neighborhood
 // like a line (for 1D shapes) or a disk (for 2D shapes). Excludes T-junctions
-// and self-intersections. (https://en.wikipedia.org/wiki/IManifold)
+// and self-intersections. (https://en.wikipedia.org/wiki/Manifold)
 interface IManifold
 { }
 ```

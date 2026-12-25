@@ -6,10 +6,10 @@
 ## Summary
 
 > The unsigned distance from a point to the quadrilateral patch with the given
-> vertices in ring order. Exact for a planar quad. For a non-planar one the
-> plane branch measures against the plane through A, B and D, which the fourth
-> corner has left — that is NOT a bound, so prefer the two triangles of the
-> patch's triangulation when the corners are not coplanar. (IQ: udQuad.)
+> vertices in ring order: the nearer of its two triangles, split along the
+> diagonal from the reflex corner when there is one. Exact for a planar quad,
+> convex or concave. For a non-planar one it is the distance to those two
+> triangles.
 
 ## Signature
 
@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 357](../../../../../stdlib/tests/implicit-sdf.laws.plato#L357)
+[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -33,11 +33,32 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
     => halfExtents.X <= 0.0 || halfExtents.Y <= 0.0
     || UnsignedDistanceToQuad(
             p,
-            Point3D(halfExtents.X.Negative, halfExtents.Y.Negative, 0.0),
-            Point3D(halfExtents.X, halfExtents.Y.Negative, 0.0),
+            Point3D(-halfExtents.X, -halfExtents.Y, 0.0),
+            Point3D(halfExtents.X, -halfExtents.Y, 0.0),
             Point3D(halfExtents.X, halfExtents.Y, 0.0),
-            Point3D(halfExtents.X.Negative, halfExtents.Y, 0.0))
+            Point3D(-halfExtents.X, halfExtents.Y, 0.0))
         .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
+```
+
+### Law_ConcaveQuadDistanceIsZeroOnThePatch
+
+[stdlib/tests/implicit-sdf.laws.plato, line 437](../../../../../stdlib/tests/implicit-sdf.laws.plato#L437)
+
+```plato
+// An arrowhead, reflex at its third corner, taken from each corner in turn:
+// a point between its barbs lies on the patch, one in the notch does not.
+Law_ConcaveQuadDistanceIsZeroOnThePatch(start: Integer): Boolean
+{
+    var ring = [Point3D(0.0, 2.0, 0.0), Point3D(-2.0, -1.0, 0.0), Point3D(0.0, 0.0, 0.0), Point3D(2.0, -1.0, 0.0)];
+    var s = (start % 4 + 4) % 4;
+    var a = ring[s];
+    var b = ring[(s + 1) % 4];
+    var c = ring[(s + 2) % 4];
+    var d = ring[(s + 3) % 4];
+    return UnsignedDistanceToQuad(Point3D(-1.0, 0.0, 0.0), a, b, c, d) <= 0.001
+        && UnsignedDistanceToQuad(Point3D(0.0, 1.0, 0.0), a, b, c, d) <= 0.001
+        && UnsignedDistanceToQuad(Point3D(0.0, -0.5, 0.0), a, b, c, d) > 0.2;
+}
 ```
 
 ## Used by
@@ -50,37 +71,24 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1003
+### Line 1030
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1003](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1003).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1030](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1030).
 
 ```plato
 
     // The unsigned distance from a point to the quadrilateral patch with the given
-    // vertices in ring order. Exact for a planar quad. For a non-planar one the
-    // plane branch measures against the plane through A, B and D, which the fourth
-    // corner has left — that is NOT a bound, so prefer the two triangles of the
-    // patch's triangulation when the corners are not coplanar. (IQ: udQuad.)
+    // vertices in ring order: the nearer of its two triangles, split along the
+    // diagonal from the reflex corner when there is one. Exact for a planar quad,
+    // convex or concave. For a non-planar one it is the distance to those two
+    // triangles.
     UnsignedDistanceToQuad(p: Point3D, a: Point3D, b: Point3D, c: Point3D, d: Point3D): Number {
-        var ba = a.Between(b);
-        var cb = b.Between(c);
-        var dc = c.Between(d);
-        var ad = d.Between(a);
-        var pa = a.Between(p);
-        var pb = b.Between(p);
-        var pc = c.Between(p);
-        var pd = d.Between(p);
-        var normal = ba.Cross(ad);
-        var insideVotes = ba.Cross(normal).Dot(pa).Sign
-                        + cb.Cross(normal).Dot(pb).Sign
-                        + dc.Cross(normal).Dot(pc).Sign
-                        + ad.Cross(normal).Dot(pd).Sign;
-        var toEdges = EdgeOffset(ba, pa).LengthSquared
-            .Min(EdgeOffset(cb, pb).LengthSquared)
-            .Min(EdgeOffset(dc, pc).LengthSquared)
-            .Min(EdgeOffset(ad, pd).LengthSquared);
-        var toPlane = normal.Dot(pa) * normal.Dot(pa) / normal.LengthSquared;
-        return (insideVotes < 3 ? toEdges : toPlane).Sqrt;
+        var normal = a.Between(c).Cross(b.Between(d));
+        var reflexAtBOrD = a.Between(b).Cross(b.Between(c)).Dot(normal) < 0.0
+            || c.Between(d).Cross(d.Between(a)).Dot(normal) < 0.0;
+        return reflexAtBOrD
+            ? UnsignedDistanceToTriangle(p, a, b, d).Min(UnsignedDistanceToTriangle(p, b, c, d))
+            : UnsignedDistanceToTriangle(p, a, b, c).Min(UnsignedDistanceToTriangle(p, a, c, d));
     }
 ```
 

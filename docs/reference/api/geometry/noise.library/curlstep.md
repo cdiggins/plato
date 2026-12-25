@@ -5,7 +5,7 @@
 
 ## Summary
 
-> The finite-difference step, in the field's input units.
+> The finite-difference step in input units: a thousandth of a lattice cell.
 
 ## Signature
 
@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 763](../../../../../stdlib/geometry/noise.library.plato#L763): divergence of a curl is identically zero), which is exactly what advecting
+- [Line 774](../../../../../stdlib/geometry/noise.library.plato#L774): divergence of a curl is identically zero), which is exactly what advecting
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 758
+### Line 769
 
-**Source:** [stdlib/geometry/noise.library.plato, line 758](../../../../../stdlib/geometry/noise.library.plato#L758).
+**Source:** [stdlib/geometry/noise.library.plato, line 769](../../../../../stdlib/geometry/noise.library.plato#L769).
 
 ```plato
 
@@ -51,18 +51,20 @@ Copied from source, comments included. A comment records intent. The body is the
     // Perlin noise is the potential in both dimensions: it is smooth enough that
     // the difference quotient is meaningful, unlike value or Worley noise.
 
-    // The finite-difference step, in the field's input units.
-    CurlStep(self: CurlNoise2D): Number => 0.001;
+    // The finite-difference step in input units: a thousandth of a lattice cell.
+    CurlStep(self: CurlNoise2D): Number
+        => 0.001 / self.Frequency.Abs.Max(0.000001);
 ```
 
-### Line 772
+### Line 784
 
-**Source:** [stdlib/geometry/noise.library.plato, line 772](../../../../../stdlib/geometry/noise.library.plato#L772).
+**Source:** [stdlib/geometry/noise.library.plato, line 784](../../../../../stdlib/geometry/noise.library.plato#L784).
 
 ```plato
 
-    // The finite-difference step, in the field's input units.
-    CurlStep(self: CurlNoise3D): Number => 0.001;
+    // The finite-difference step in input units: a thousandth of a lattice cell.
+    CurlStep(self: CurlNoise3D): Number
+        => 0.001 / self.Frequency.Abs.Max(0.000001);
 ```
 
 See also: [Library guide](../../../library/README.md).

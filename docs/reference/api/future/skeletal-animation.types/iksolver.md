@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IProcedural rig control
+// # Procedural rig control
 //
 // The structures that adjust a skeleton's pose rather than store it:
 // inverse-kinematics chains and their goals, aim and twist constraints,

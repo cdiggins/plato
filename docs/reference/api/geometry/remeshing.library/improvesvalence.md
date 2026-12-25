@@ -19,7 +19,26 @@ ImprovesValence(self: TriangleMesh3D, topology: TriangleMeshTopology, valences: 
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ValenceFlipsLeaveBorderApexesAlone
+
+[stdlib/tests/remeshing.laws.plato, line 201](../../../../../stdlib/tests/remeshing.laws.plato#L201)
+
+```plato
+// Either apex on the border leaves the edge alone.
+Law_ValenceFlipsLeaveBorderApexesAlone(apex: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.5, 1.0, 0.0), Point3D(0.5, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var valences = [8, 8, 4, 4];
+    var onBorder = 2 + (apex % 2).Abs;
+    return mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => false), 0)
+        && !mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => v == onBorder), 0);
+}
+```
 
 ## Used by
 
@@ -31,9 +50,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 702
+### Line 740
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 702](../../../../../stdlib/geometry/remeshing.library.plato#L702).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 740](../../../../../stdlib/geometry/remeshing.library.plato#L740).
 
 ```plato
 
@@ -51,13 +70,13 @@ Copied from source, comments included. A comment records intent. The body is the
         var b = valences[pair.B.Value];
         var w = ValenceOrRegular(valences, near);
         var x = ValenceOrRegular(valences, far);
-        var touchesBoundary = boundary[pair.A.Value].Or(boundary[pair.B.Value])
-            .Or(far.IsNone).Or(boundary[near.Value]);
+        var touchesBoundary = boundary[pair.A.Value] || boundary[pair.B.Value]
+            || far.IsNone || boundary[near.Value] || boundary[far.Value];
         var before = ValenceDeviation(a) + ValenceDeviation(b)
             + ValenceDeviation(w) + ValenceDeviation(x);
         var after = ValenceDeviation(a - 1) + ValenceDeviation(b - 1)
             + ValenceDeviation(w + 1) + ValenceDeviation(x + 1);
-        return touchesBoundary.Not.And(after < before);
+        return !touchesBoundary && after < before;
     }
 ```
 

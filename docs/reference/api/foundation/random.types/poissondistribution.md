@@ -17,7 +17,51 @@ type PoissonDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PoissonMassAtLargeRate
+
+[stdlib/tests/random.laws.plato, line 19](../../../../../stdlib/tests/random.laws.plato#L19)
+
+```plato
+Law_PoissonMassAtLargeRate(): Boolean
+    => PoissonDistribution(30.0).Pdf(30.0).RandomClose(30.0.ModalMass)
+    && PoissonDistribution(200.0).Pdf(200.0).RandomClose(200.0.ModalMass);
+```
+
+### Law_DensitiesAreFiniteAndNotNegative
+
+[stdlib/tests/random.laws.plato, line 42](../../../../../stdlib/tests/random.laws.plato#L42)
+
+```plato
+Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+{
+    var shape = n.ToNumber.Abs + 0.5;
+    var v = x.Abs * 100.0;
+    return n.Abs > 1000 || x.Abs > 10.0
+        || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+            && IsDensity(PoissonDistribution(shape).Pdf(v))
+            && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+            && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+}
+```
+
+### Law_DiscreteCdfStepsByTheMass
+
+[stdlib/tests/random.laws.plato, line 60](../../../../../stdlib/tests/random.laws.plato#L60)
+
+```plato
+// The CDF steps by the mass at each whole number.
+Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
+{
+    var b = BinomialDistribution(n, Probability(0.3));
+    var p = PoissonDistribution(n.ToNumber + 0.5);
+    var v = k.ToNumber;
+    return n < 0 || n > 20 || k < 0 || k > 20
+        || ((b.Cdf(v) - b.Cdf(v - 1.0) - b.Pdf(v)).Abs <= 0.0001
+            && (p.Cdf(v) - p.Cdf(v - 1.0) - p.Pdf(v)).Abs <= 0.0001);
+}
+```
 
 ## Concepts
 

@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 352
+### Line 351
 
-**Source:** [stdlib/geometry/lines.library.plato, line 352](../../../../../stdlib/geometry/lines.library.plato#L352).
+**Source:** [stdlib/geometry/lines.library.plato, line 351](../../../../../stdlib/geometry/lines.library.plato#L351).
 
 ```plato
 
@@ -52,7 +52,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var t = m.W * inv;
         var inside = u >= 0.0 && v >= 0.0 && u + v <= 1.0;
         var n = tri.Normal;
-        var facing = n.Vector.Dot(r.Direction.Vector) <= 0.0 ? n : Direction3D(n.Vector.Negative);
+        var facing = n.Vector.Dot(r.Direction.Vector) <= 0.0 ? n : Direction3D(-n.Vector);
         return m.X == 0.0 || !inside || t < 0.0
             ? (false, 0.0, r.Origin, n, FaceIndex(-1), BarycentricCoordinate(0.0, 0.0, 0.0), UvCoordinate(0.0, 0.0))
             : (true, t, r.PointAt(t), facing, FaceIndex(0),

@@ -57,9 +57,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => x == x.Zero;
 ```
 
-### Line 277
+### Line 281
 
-**Source:** [stdlib/foundation/algebra.library.plato, line 277](../../../../../stdlib/foundation/algebra.library.plato#L277).
+**Source:** [stdlib/foundation/algebra.library.plato, line 281](../../../../../stdlib/foundation/algebra.library.plato#L281).
 
 ```plato
 

@@ -5,9 +5,9 @@
 
 ## Summary
 
-> The axis-angle form of a quaternion: angle = 2 acos(w), axis = the
-> normalized vector part. Near the identity the axis is arbitrary and the
-> world X axis is returned.
+> The axis-angle form of a quaternion: angle = 2 atan2(|v|, w), axis = v
+> normalized, where v is the vector part. Atan2 keeps small angles, which
+> acos(w) rounds away. At the identity the world X axis is returned.
 
 ## Signature
 
@@ -17,7 +17,23 @@ AxisAngle(q: Quaternion): AxisAngle
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SmallRotationKeepsItsAngleAndAxis
+
+[stdlib/tests/transforms.laws.plato, line 120](../../../../../stdlib/tests/transforms.laws.plato#L120)
+
+```plato
+// Angles of a few ten-thousandths of a radian survive.
+Law_SmallRotationKeepsItsAngleAndAxis(axis: Vector3D, size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var aa = Quaternion.CreateFromAxisAngle(AxisOr(axis), Angle(angle)).AxisAngle;
+    return (aa.Angle.Radians - angle).Abs <= angle * 0.01
+        && (aa.Axis.Vector.Length - 1.0).Abs <= 0.001
+        && aa.Axis.Vector.Dot(AxisOr(axis)) > 0.999;
+}
+```
 
 ## Used by
 
@@ -30,22 +46,21 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1223
+### Line 1224
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1223](../../../../../stdlib/foundation/transforms.library.plato#L1223).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1224](../../../../../stdlib/foundation/transforms.library.plato#L1224).
 
 ```plato
 
-    // The axis-angle form of a quaternion: angle = 2 acos(w), axis = the
-    // normalized vector part. Near the identity the axis is arbitrary and the
-    // world X axis is returned.
+    // The axis-angle form of a quaternion: angle = 2 atan2(|v|, w), axis = v
+    // normalized, where v is the vector part. Atan2 keeps small angles, which
+    // acos(w) rounds away. At the identity the world X axis is returned.
     AxisAngle(q: Quaternion): AxisAngle {
         var n = q.Normalize;
-        var s = (1.0 - n.W.Square).Max(0.0).Sqrt;
-        var axis = s < 0.000001
-            ? Vector3D.UnitX
-            : Vector3D(n.X / s, n.Y / s, n.Z / s);
-        return (Direction3D(axis), n.W.Clamp(-1.0, 1.0).Acos * 2.0);
+        var v = Vector3D(n.X, n.Y, n.Z);
+        var s = v.Length;
+        var axis = s < Number.MinNormal ? Vector3D.UnitX : v / s;
+        return (Direction3D(axis), s.Atan2(n.W) * 2.0);
     }
 ```
 

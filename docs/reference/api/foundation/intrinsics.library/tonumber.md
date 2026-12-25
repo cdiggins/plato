@@ -29,6 +29,129 @@ Law_ParseIntegerAgreesWithString(s: String, n: Integer): Boolean
     && ParseInteger(NumberToShortestString(n.ToNumber).ToBytes).Ok;
 ```
 
+### Law_UnclampedBSplineBasisSumsToOne
+
+[stdlib/tests/curves.laws.plato, line 75](../../../../../stdlib/tests/curves.laws.plato#L75)
+
+```plato
+Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+{
+    if (!Premise_Law_UnclampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    var degree = k.CurveDegree;
+    var count = k.CurveControlCount(extra);
+    var knots = (count + degree + 1).MapRange(i => i.ToNumber);
+    return CurveReproducesPoint(p, degree, count, knots, t)
+        && CurveReproducesPoint(p, degree, count, knots, 1.0);
+}
+```
+
+### Law_ClampedBSplineBasisSumsToOne
+
+[stdlib/tests/curves.laws.plato, line 88](../../../../../stdlib/tests/curves.laws.plato#L88)
+
+```plato
+Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+{
+    if (!Premise_Law_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    var degree = k.CurveDegree;
+    var count = k.CurveControlCount(extra);
+    var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);
+    return CurveReproducesPoint(p, degree, count, knots, t)
+        && CurveReproducesPoint(p, degree, count, knots, 1.0);
+}
+```
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_JumpNoneAndJumpBothFollowCssSteps
+
+[stdlib/tests/easing.laws.plato, line 71](../../../../../stdlib/tests/easing.laws.plato#L71)
+
+```plato
+// CSS steps(): the middle of step k of n, and the end of the range.
+Law_JumpNoneAndJumpBothFollowCssSteps(n: Integer, k: Integer): Boolean
+{
+    var t = (k.ToNumber + 0.5) / n.ToNumber;
+    return n < 2 || n > 16 || k < 0 || k >= n
+        || (StepEasing(n, StepPosition.JumpNone).Eval(t).LawEq(k.ToNumber / (n - 1).ToNumber)
+            && StepEasing(n, StepPosition.JumpBoth).Eval(t).LawEq((k + 1).ToNumber / (n + 1).ToNumber)
+            && StepEasing(n, StepPosition.JumpNone).Eval(1.0) == 1.0
+            && StepEasing(n, StepPosition.JumpBoth).Eval(1.0) == 1.0);
+}
+```
+
+### Law_WorleyBorderHasEqualNearestDistances
+
+[stdlib/tests/fields.laws.plato, line 68](../../../../../stdlib/tests/fields.laws.plato#L68)
+
+```plato
+// On the border between two cells of a regular grid, two features are
+// equally near.
+Law_WorleyBorderHasEqualNearestDistances(seed: Integer, i: Integer, j: Integer): Boolean
+{
+    var noise = WorleyNoise2D(seed, 1.0, 0.0, WorleyDistance.Euclidean, WorleyFeature.F2MinusF1);
+    var p = Point2D((i % 50).ToNumber + 1.0, (j % 50).ToNumber + 0.5);
+    return noise.Eval(p).Abs <= 0.001;
+}
+```
+
+### Law_GaborNoiseIsContinuousAcrossCells
+
+[stdlib/tests/fields.laws.plato, line 76](../../../../../stdlib/tests/fields.laws.plato#L76)
+
+```plato
+// Gabor noise has no step at a cell border, however wide its kernels.
+Law_GaborNoiseIsContinuousAcrossCells(seed: Integer, i: Integer, t: Number): Boolean
+{
+    var noise = GaborNoise2D(seed, 1.0, 0.0.Turns, 0.1, 0.0);
+    var x = (i % 50).ToNumber;
+    return (noise.Eval(Point2D(x - 0.0005, t)) - noise.Eval(Point2D(x + 0.0005, t))).Abs <= 0.03;
+}
+```
+
+### Law_GaborNoiseHasNoLatticeBias
+
+[stdlib/tests/fields.laws.plato, line 85](../../../../../stdlib/tests/fields.laws.plato#L85)
+
+```plato
+// Kernel weights are independent of kernel positions, so the mean is zero
+// at every place in the cell, here a quarter of the way across it.
+Law_GaborNoiseHasNoLatticeBias(): Boolean
+{
+    var noise = GaborNoise2D(7, 1.0, 0.0.Turns, 1.0, 0.0);
+    var mean = 1500.MapRange(i => noise.Eval(Point2D(
+        (i % 40).ToNumber + 0.25, (i / 40).ToNumber + 0.37))).SumOf / 1500.0;
+    return mean.Abs <= 0.04;
+}
+```
+
+### Law_AWholeTurnIsAnEquivalentAngle
+
+[stdlib/tests/numbers.laws.plato, line 187](../../../../../stdlib/tests/numbers.laws.plato#L187)
+
+```plato
+Law_AWholeTurnIsAnEquivalentAngle(d: Integer): Boolean
+    => d.Abs > 100000
+    || (d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 360.0).Degrees)
+        && !d.ToNumber.Degrees.EquivalentAngle((d.ToNumber + 1.0).Degrees));
+```
+
 ### Law_ParallelMapRangeNestsAsMapRange
 
 [stdlib/tests/parallel-map.laws.plato, line 25](../../../../../stdlib/tests/parallel-map.laws.plato#L25)
@@ -39,6 +162,149 @@ Law_ParseIntegerAgreesWithString(s: String, n: Integer): Boolean
 Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
     => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
         .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+```
+
+### Law_DensitiesAreFiniteAndNotNegative
+
+[stdlib/tests/random.laws.plato, line 42](../../../../../stdlib/tests/random.laws.plato#L42)
+
+```plato
+Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+{
+    var shape = n.ToNumber.Abs + 0.5;
+    var v = x.Abs * 100.0;
+    return n.Abs > 1000 || x.Abs > 10.0
+        || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+            && IsDensity(PoissonDistribution(shape).Pdf(v))
+            && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+            && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+}
+```
+
+### Law_DiscreteCdfStepsByTheMass
+
+[stdlib/tests/random.laws.plato, line 60](../../../../../stdlib/tests/random.laws.plato#L60)
+
+```plato
+// The CDF steps by the mass at each whole number.
+Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
+{
+    var b = BinomialDistribution(n, Probability(0.3));
+    var p = PoissonDistribution(n.ToNumber + 0.5);
+    var v = k.ToNumber;
+    return n < 0 || n > 20 || k < 0 || k > 20
+        || ((b.Cdf(v) - b.Cdf(v - 1.0) - b.Pdf(v)).Abs <= 0.0001
+            && (p.Cdf(v) - p.Cdf(v - 1.0) - p.Pdf(v)).Abs <= 0.0001);
+}
+```
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
+
+### Law_WeldingDoesNotDependOnVertexOrder
+
+[stdlib/tests/remeshing.laws.plato, line 172](../../../../../stdlib/tests/remeshing.laws.plato#L172)
+
+```plato
+// Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+// their numbering.
+Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+    var swapped = TriangleMesh3D(
+        [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+    return mesh.Welded(1.0).Positions.Count == 1
+        && swapped.Welded(1.0).Positions.Count == 1
+        && mesh.Welded(0.5).Positions.Count == 3;
+}
+```
+
+### Law_AFlipNeverInvertsATriangle
+
+[stdlib/tests/remeshing.laws.plato, line 187](../../../../../stdlib/tests/remeshing.laws.plato#L187)
+
+```plato
+// Two triangles on the edge from (0,0) to (1,0), with apexes at (x, 1) and
+// (x, -1): the flipped diagonal stays inside the quadrilateral only for x
+// between 0 and 1, and elsewhere the flip is refused.
+Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
+{
+    var x = (k % 9).ToNumber * 0.5;
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(x, 1.0, 0.0), Point3D(x, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var flipped = mesh.FlipEdge(UndirectedEdgeIndex(0));
+    return flipped.Faces.All(f => (flipped.Positions[f.B.Value] - flipped.Positions[f.A.Value])
+            .Cross(flipped.Positions[f.C.Value] - flipped.Positions[f.A.Value]).Z > 0.0)
+        && (x != 0.5 || flipped.Faces.All(f => f.HasVertex(VertexIndex(2)) && f.HasVertex(VertexIndex(3))));
+}
+```
+
+### Law_RevolutionClosesOnWholeTurns
+
+[stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)
+
+```plato
+// A sweep of a whole number of turns closes, from any start; one with half a
+// turn over does not.
+Law_RevolutionClosesOnWholeTurns(start: Integer, turns: Integer): Boolean {
+    var profile = CircularArc2D(Point2D(2.0, 0.0), 1.0, AngleInterval(0.0.Turns, 0.5.Turns));
+    var axis = InfiniteLine3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitZ));
+    var from = (start % 72).ToNumber / 72.0;
+    var whole = (turns % 3).Abs.ToNumber + 1.0;
+    return SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole).Turns)).ClosedU
+        && !SurfaceOfRevolution(profile, axis, AngleInterval(from.Turns, (from + whole + 0.5).Turns)).ClosedU;
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
 ```
 
 ### Law_CbrtOfExactCubeIsTheRootBitwise

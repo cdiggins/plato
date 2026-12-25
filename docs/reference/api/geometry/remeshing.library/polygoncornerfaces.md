@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 904](../../../../../stdlib/geometry/remeshing.library.plato#L904): Precondition for the vertex-side rules of both: a closed manifold. The
+- [Line 938](../../../../../stdlib/geometry/remeshing.library.plato#L938): Precondition for the vertex-side rules of both: a closed manifold. The
 
 ## Used by
 
@@ -33,9 +33,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 885
+### Line 919
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 885](../../../../../stdlib/geometry/remeshing.library.plato#L885).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 919](../../../../../stdlib/geometry/remeshing.library.plato#L919).
 
 ```plato
 

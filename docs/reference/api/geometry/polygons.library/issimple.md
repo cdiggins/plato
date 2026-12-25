@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 609
+### Line 611
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 609](../../../../../stdlib/geometry/polygons.library.plato#L609).
+**Source:** [stdlib/geometry/polygons.library.plato, line 611](../../../../../stdlib/geometry/polygons.library.plato#L611).
 
 ```plato
 
@@ -42,21 +42,21 @@ Copied from source, comments included. A comment records intent. The body is the
         => p.Points.IsSimpleRing;
 ```
 
-### Line 656
+### Line 658
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 656](../../../../../stdlib/geometry/polygons.library.plato#L656).
+**Source:** [stdlib/geometry/polygons.library.plato, line 658](../../../../../stdlib/geometry/polygons.library.plato#L658).
 
 ```plato
 
     // True when every ring of the region is simple and no two of them meet — the
-    // structural half of the declaration's invariants. The other half, that the holes
-    // lie inside the boundary, is `HolesLieInside`.
+    // structural part of the declaration's invariants. The others are
+    // `HolesLieInside` and `HolesAreOutsideEachOther`; `IsValid` checks all three.
     IsSimple(r: PolygonWithHoles2D): Boolean
         => r.Boundary.IsSimple
         && r.Holes.All(h => h.IsSimple)
         && r.Holes.All(h => RingsAreDisjoint(r.Boundary.Points, h.Points))
         && r.Holes.Count.Range.All(i => r.Holes.Count.Range.All(j =>
-            j > i ? RingsAreDisjoint(r.Holes[i].Points, r.Holes[j].Points) : true));
+            !(j > i) || RingsAreDisjoint(r.Holes[i].Points, r.Holes[j].Points)));
 ```
 
 See also: [Library guide](../../../library/README.md).

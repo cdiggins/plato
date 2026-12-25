@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 929
+### Line 958
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 929](../../../../../stdlib/future/finite-elements.library.plato#L929).
+**Source:** [stdlib/future/finite-elements.library.plato, line 958](../../../../../stdlib/future/finite-elements.library.plato#L958).
 
 ```plato
 
@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var solved = stiffness.SolveConstrained(b.BeamLoadVector(elementCount),
             b.BeamConstraints(elementCount), settings);
         var u = solved.Solution;
-        return BeamSolution(
+        return (
             b.BeamNodePositions(elementCount),
             (elementCount + 1).MapRange(i => u[i * 2]),
             (elementCount + 1).MapRange(i => u[i * 2 + 1]),

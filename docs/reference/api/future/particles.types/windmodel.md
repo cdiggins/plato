@@ -34,9 +34,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 71
+### Line 72
 
-**Source:** [stdlib/future/particles.types.plato, line 71](../../../../../stdlib/future/particles.types.plato#L71).
+**Source:** [stdlib/future/particles.types.plato, line 72](../../../../../stdlib/future/particles.types.plato#L72).
 
 ```plato
 

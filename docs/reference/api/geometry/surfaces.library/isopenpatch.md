@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 388
+### Line 439
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 388](../../../../../stdlib/geometry/surfaces.library.plato#L388).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 439](../../../../../stdlib/geometry/surfaces.library.plato#L439).
 
 ```plato
 
     // True when the surface has a free boundary in both directions (an open
     // patch).
     IsOpenPatch(self: IParametricSurface): Boolean
-        => self.ClosedU.Not && self.ClosedV.Not;
+        => !self.ClosedU && !self.ClosedV;
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -58,9 +58,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(self.P0), mapping(self.P1), mapping(self.P2), mapping(self.P3));
 ```
 
-### Line 471
+### Line 480
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 471](../../../../../stdlib/geometry/curves-shapes.library.plato#L471).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 480](../../../../../stdlib/geometry/curves-shapes.library.plato#L480).
 
 ```plato
 
@@ -70,9 +70,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(self.P0), mapping(self.P1), mapping(self.P2));
 ```
 
-### Line 476
+### Line 485
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 476](../../../../../stdlib/geometry/curves-shapes.library.plato#L476).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 485](../../../../../stdlib/geometry/curves-shapes.library.plato#L485).
 
 ```plato
 

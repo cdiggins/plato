@@ -52,12 +52,13 @@ Law_TriangulationFaceCountIsBounded(p: Polygon2D): Boolean
 // The mesh triangulation is over the polygon's own vertices: the positions come back
 // unchanged and in order, which is what makes the face indices meaningful to the caller.
 Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
-    => p.Triangulate.Positions.Count == p.Points.Count;
+    => p.Triangulate.Positions.Count == p.Points.Count
+    && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
 ```
 
 ### Law_TriangulationFacesHaveDistinctCorners
 
-[stdlib/tests/triangulation.laws.plato, line 46](../../../../../stdlib/tests/triangulation.laws.plato#L46)
+[stdlib/tests/triangulation.laws.plato, line 47](../../../../../stdlib/tests/triangulation.laws.plato#L47)
 
 ```plato
 // A face never repeats a vertex: the three corners of a clipped ear are three distinct
@@ -69,7 +70,7 @@ Law_TriangulationFacesHaveDistinctCorners(p: Polygon2D): Boolean
 
 ### Law_HoledTriangulationFacesIndexInputPoints
 
-[stdlib/tests/triangulation.laws.plato, line 54](../../../../../stdlib/tests/triangulation.laws.plato#L54)
+[stdlib/tests/triangulation.laws.plato, line 55](../../../../../stdlib/tests/triangulation.laws.plato#L55)
 
 ```plato
 Law_HoledTriangulationFacesIndexInputPoints(r: PolygonWithHoles2D): Boolean
@@ -78,16 +79,17 @@ Law_HoledTriangulationFacesIndexInputPoints(r: PolygonWithHoles2D): Boolean
 
 ### Law_HoledTriangulationPreservesPositions
 
-[stdlib/tests/triangulation.laws.plato, line 57](../../../../../stdlib/tests/triangulation.laws.plato#L57)
+[stdlib/tests/triangulation.laws.plato, line 58](../../../../../stdlib/tests/triangulation.laws.plato#L58)
 
 ```plato
 Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
-    => r.Triangulate.Positions.Count == r.PointPool.Count;
+    => r.Triangulate.Positions.Count == r.PointPool.Count
+    && r.PointPool.Count.Range.All(i => r.Triangulate.Positions[i] == r.PointPool[i]);
 ```
 
 ### Law_HoledTriangulationFacesHaveDistinctCorners
 
-[stdlib/tests/triangulation.laws.plato, line 60](../../../../../stdlib/tests/triangulation.laws.plato#L60)
+[stdlib/tests/triangulation.laws.plato, line 62](../../../../../stdlib/tests/triangulation.laws.plato#L62)
 
 ```plato
 Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
@@ -96,13 +98,13 @@ Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
 
 ### Law_CollapsedBoundaryHasNoFaces
 
-[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
+[stdlib/tests/triangulation.laws.plato, line 66](../../../../../stdlib/tests/triangulation.laws.plato#L66)
 
 ```plato
 // A live hole cannot replace an empty or collinear boundary.
 Law_CollapsedBoundaryHasNoFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
     var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
     return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
@@ -112,7 +114,7 @@ Law_CollapsedBoundaryHasNoFaces(): Boolean {
 
 ### Law_SquareWithSquareHoleHasEightFaces
 
-[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
+[stdlib/tests/triangulation.laws.plato, line 76](../../../../../stdlib/tests/triangulation.laws.plato#L76)
 
 ```plato
 // Two squares joined by a bridge form a ten-corner ring.
@@ -122,7 +124,7 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
     var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
         Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
     var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-    var empty = Polygon2D(hole.Points.Take(0));
+    var empty = Polygon2D([]);
     var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
     return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
         && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;
@@ -131,7 +133,7 @@ Law_SquareWithSquareHoleHasEightFaces(): Boolean {
 
 ### Law_ConvexTriangulationIsAFullFan
 
-[stdlib/tests/triangulation.laws.plato, line 91](../../../../../stdlib/tests/triangulation.laws.plato#L91)
+[stdlib/tests/triangulation.laws.plato, line 93](../../../../../stdlib/tests/triangulation.laws.plato#L93)
 
 ```plato
 Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
@@ -148,9 +150,9 @@ Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 588
+### Line 586
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 588](../../../../../stdlib/geometry/triangulation.library.plato#L588).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 586](../../../../../stdlib/geometry/triangulation.library.plato#L586).
 
 ```plato
 
@@ -165,9 +167,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (p.Points, p.Points.TriangulateRings(0.Range));
 ```
 
-### Line 598
+### Line 596
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 598](../../../../../stdlib/geometry/triangulation.library.plato#L598).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 596](../../../../../stdlib/geometry/triangulation.library.plato#L596).
 
 ```plato
 
@@ -179,9 +181,9 @@ Copied from source, comments included. A comment records intent. The body is the
             => TriangleFace(VertexIndex(0), VertexIndex(i + 1), VertexIndex(i + 2))));
 ```
 
-### Line 615
+### Line 613
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 615](../../../../../stdlib/geometry/triangulation.library.plato#L615).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 613](../../../../../stdlib/geometry/triangulation.library.plato#L613).
 
 ```plato
 
@@ -191,9 +193,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (r.PointPool, r.PointPool.TriangulateRings(r.HoleStarts));
 ```
 
-### Line 652
+### Line 650
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 652](../../../../../stdlib/geometry/triangulation.library.plato#L652).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 650](../../../../../stdlib/geometry/triangulation.library.plato#L650).
 
 ```plato
 

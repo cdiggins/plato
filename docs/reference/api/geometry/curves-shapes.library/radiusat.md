@@ -52,9 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Radius * (angle * self.PetalFrequency).Cos;
 ```
 
-### Line 168
+### Line 172
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 168](../../../../../stdlib/geometry/curves-shapes.library.plato#L168).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 172](../../../../../stdlib/geometry/curves-shapes.library.plato#L172).
 
 ```plato
 
@@ -66,9 +66,9 @@ Copied from source, comments included. A comment records intent. The body is the
            .Pow(-1.0 / self.Exponent1);
 ```
 
-### Line 175
+### Line 179
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 175](../../../../../stdlib/geometry/curves-shapes.library.plato#L175).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 179](../../../../../stdlib/geometry/curves-shapes.library.plato#L179).
 
 ```plato
 
@@ -81,9 +81,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Scale * (1.0 + 2.0 * (angle * 2.0).Cos);
 ```
 
-### Line 183
+### Line 187
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 183](../../../../../stdlib/geometry/curves-shapes.library.plato#L183).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 187](../../../../../stdlib/geometry/curves-shapes.library.plato#L187).
 
 ```plato
 
@@ -93,9 +93,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Scale * (angle / 3.0).Sec.Cube;
 ```
 
-### Line 188
+### Line 192
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 188](../../../../../stdlib/geometry/curves-shapes.library.plato#L188).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 192](../../../../../stdlib/geometry/curves-shapes.library.plato#L192).
 
 ```plato
 
@@ -105,9 +105,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => angle.Sec + self.Scale * angle.Cos;
 ```
 
-### Line 193
+### Line 197
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 193](../../../../../stdlib/geometry/curves-shapes.library.plato#L193).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 197](../../../../../stdlib/geometry/curves-shapes.library.plato#L197).
 
 ```plato
 
@@ -118,9 +118,9 @@ Copied from source, comments included. A comment records intent. The body is the
            .Pow(1.0 / self.Exponent);
 ```
 
-### Line 199
+### Line 203
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 199](../../../../../stdlib/geometry/curves-shapes.library.plato#L199).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 203](../../../../../stdlib/geometry/curves-shapes.library.plato#L203).
 
 ```plato
 
@@ -130,9 +130,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * self.Scale / (angle / 3.0).Cos;
 ```
 
-### Line 216
+### Line 220
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 216](../../../../../stdlib/geometry/curves-shapes.library.plato#L216).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 220](../../../../../stdlib/geometry/curves-shapes.library.plato#L220).
 
 ```plato
 
@@ -166,9 +166,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.StartRadius + self.GrowthRate * angle.Radians;
 ```
 
-### Line 249
+### Line 253
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 249](../../../../../stdlib/geometry/curves-shapes.library.plato#L249).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 253](../../../../../stdlib/geometry/curves-shapes.library.plato#L253).
 
 ```plato
 
@@ -178,9 +178,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.StartRadius * (self.GrowthRate * angle.Radians).Exp;
 ```
 
-### Line 258
+### Line 262
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 258](../../../../../stdlib/geometry/curves-shapes.library.plato#L258).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 262](../../../../../stdlib/geometry/curves-shapes.library.plato#L262).
 
 ```plato
 

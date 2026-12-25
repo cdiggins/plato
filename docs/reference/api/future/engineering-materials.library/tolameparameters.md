@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // not denote the same object the argument does.
     // Convention: see CONVENTIONS.md - Conversions.
     ToLameParameters(m: EngineeringMaterial): LameParameters
-        => LameParameters(m.FirstLameParameter, m.ShearModulus);
+        => (m.FirstLameParameter, m.ShearModulus);
 }
 ```
 

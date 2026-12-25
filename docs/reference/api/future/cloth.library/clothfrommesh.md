@@ -12,7 +12,7 @@
 ## Signature
 
 ```plato
-ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, compliance: Number, thickness: Length): ClothMesh3D
+ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, stretchCompliance: Number, bendCompliance: Number, thickness: Length): ClothMesh3D
 ```
 
 ## Laws
@@ -29,21 +29,21 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 653
+### Line 675
 
-**Source:** [stdlib/future/cloth.library.plato, line 653](../../../../../stdlib/future/cloth.library.plato#L653).
+**Source:** [stdlib/future/cloth.library.plato, line 675](../../../../../stdlib/future/cloth.library.plato#L675).
 
 ```plato
 
     // A cloth over any polygon mesh, with the mesh's own face table kept so the
     // result reads back out as the same mesh. Vertex numbering is the mesh's:
     // cloth vertex i is mesh position i.
-    ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, compliance: Number, thickness: Length): ClothMesh3D
-        => ClothMesh3D(
+    ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, stretchCompliance: Number, bendCompliance: Number, thickness: Length): ClothMesh3D
+        => (
             Cloth3D(
                 self.MeshClothVertices(vertexMass),
-                self.MeshSprings(compliance),
-                self.MeshBendConstraints(compliance),
+                self.MeshSprings(stretchCompliance),
+                self.MeshBendConstraints(bendCompliance),
                 self.ToTriangleMesh.Faces,
                 thickness),
             self.Faces);

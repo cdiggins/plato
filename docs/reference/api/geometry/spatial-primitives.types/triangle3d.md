@@ -18,7 +18,18 @@ type Triangle3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlatTriangleContainsNothing
+
+[stdlib/tests/spatial-structures.laws.plato, line 204](../../../../../stdlib/tests/spatial-structures.laws.plato#L204)
+
+```plato
+// Three collinear points bound no area, so no point is inside their triangle.
+Law_FlatTriangleContainsNothing(a: Point3D, along: Vector3D, t: Number, q: Point3D): Boolean
+    => along.Magnitude < 1.0 || t.Abs < 1.0 || (t - 1.0).Abs < 1.0
+    || !Triangle3D(a, a + along, a + along * t).ContainsCoplanar(q);
+```
 
 ## Concepts
 

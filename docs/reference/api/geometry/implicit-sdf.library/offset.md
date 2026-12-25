@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_OriginPlusOffsetRecoversPosition2D
 
-[stdlib/tests/foundation.laws.plato, line 154](../../../../../stdlib/tests/foundation.laws.plato#L154)
+[stdlib/tests/foundation.laws.plato, line 170](../../../../../stdlib/tests/foundation.laws.plato#L170)
 
 ```plato
 // A position is its origin displaced by its own offset. This is the IOriginBased
@@ -34,7 +34,7 @@ Law_OriginPlusOffsetRecoversPosition2D(p: Point2D): Boolean
 
 ### Law_OriginPlusOffsetRecoversPosition3D
 
-[stdlib/tests/foundation.laws.plato, line 157](../../../../../stdlib/tests/foundation.laws.plato#L157)
+[stdlib/tests/foundation.laws.plato, line 173](../../../../../stdlib/tests/foundation.laws.plato#L173)
 
 ```plato
 Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
@@ -43,13 +43,34 @@ Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
 
 ### Law_OriginIsEpoch
 
-[stdlib/tests/foundation.laws.plato, line 162](../../../../../stdlib/tests/foundation.laws.plato#L162)
+[stdlib/tests/foundation.laws.plato, line 178](../../../../../stdlib/tests/foundation.laws.plato#L178)
 
 ```plato
 // The epoch is the origin: an Instant's offset from the origin is its own
 // seconds-since-epoch. Ties the derived Origin back to the field it came from.
 Law_OriginIsEpoch(t: Instant): Boolean
     => t.Origin.Add(t.Offset).SecondsSinceEpoch.LawEq(t.SecondsSinceEpoch);
+```
+
+### Law_DupinCyclideSatisfiesItsQuartic
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 372](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L372)
+
+```plato
+Law_DupinCyclideSatisfiesItsQuartic(s: DupinCyclide, u: Number, v: Number): Boolean {
+    var a = s.MajorRadius;
+    var b = s.MinorRadius;
+    var d = s.Offset;
+    if (b <= 0.0 || a <= b) { return true; }
+    var c = (a * a - b * b).Sqrt;
+    var p = s.Eval((u.SurfaceParameter, v.SurfaceParameter));
+    var squares = p.X * p.X + p.Y * p.Y + p.Z * p.Z + b * b;
+    var q = squares - d * d;
+    var x = a * p.X - c * d;
+    var y = b * p.Y;
+    return !p.SurfaceFinite
+        || SurfaceEqNear(q * q, 4.0 * (x * x + y * y), (squares + d * d) * (squares + d * d));
+}
 ```
 
 ## Used by

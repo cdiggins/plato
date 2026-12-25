@@ -5,7 +5,9 @@
 
 ## Summary
 
-> The inverse hyperbolic sine, defined for every real x.
+> The inverse hyperbolic sine, defined for every real x. It is computed on |x|,
+> because x + sqrt(x^2 + 1) cancels to 0 for large negative x. Where x^2
+> absorbs the 1 the sum is 2|x|, taken as two logarithms so it cannot overflow.
 
 ## Signature
 
@@ -15,7 +17,40 @@ AsinhRadians(self: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SinhInvertsAsinh
+
+[stdlib/tests/numbers.laws.plato, line 45](../../../../../stdlib/tests/numbers.laws.plato#L45)
+
+```plato
+// Sinh inverts Asinh, including for large negative arguments.
+Law_SinhInvertsAsinh(x: Number): Boolean
+{
+    var y = x * 10000000.0;
+    return x.Abs > 10.0 || (y.AsinhRadians.Sinh - y).Abs <= (1.0 + y.Abs) * Number.UnitRoundoff * 256.0;
+}
+```
+
+### Law_AsinhIsOdd
+
+[stdlib/tests/numbers.laws.plato, line 54](../../../../../stdlib/tests/numbers.laws.plato#L54)
+
+```plato
+Law_AsinhIsOdd(x: Number): Boolean
+    => (-x).AsinhRadians == -(x.AsinhRadians);
+```
+
+### Law_AsinhOfHugeIsLogOfTwice
+
+[stdlib/tests/numbers.laws.plato, line 58](../../../../../stdlib/tests/numbers.laws.plato#L58)
+
+```plato
+// Where x^2 overflows 32 bits, asinh x is ln(2x).
+Law_AsinhOfHugeIsLogOfTwice(): Boolean
+    => 1000000000000000000000000000000.0.AsinhRadians
+        .NumbersClose(30.0 * Number.Ln10 + Number.Ln2, 16.0);
+```
 
 ## Used by
 
@@ -30,15 +65,22 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 529
+### Line 549
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 529](../../../../../stdlib/foundation/primitives.library.plato#L529).
+**Source:** [stdlib/foundation/primitives.library.plato, line 549](../../../../../stdlib/foundation/primitives.library.plato#L549).
 
 ```plato
 
-    // The inverse hyperbolic sine, defined for every real x.
+    // The inverse hyperbolic sine, defined for every real x. It is computed on |x|,
+    // because x + sqrt(x^2 + 1) cancels to 0 for large negative x. Where x^2
+    // absorbs the 1 the sum is 2|x|, taken as two logarithms so it cannot overflow.
     AsinhRadians(self: Number): Number
-        => (self + (self * self + 1.0).Sqrt).NaturalLog;
+    {
+        var a = self.Abs;
+        return (a * a * Number.UnitRoundoff > 1.0
+            ? a.NaturalLog + Number.Ln2
+            : (a + (a * a + 1.0).Sqrt).NaturalLog).CopySign(self);
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => x == x.One;
 ```
 
-### Line 284
+### Line 288
 
-**Source:** [stdlib/foundation/algebra.library.plato, line 284](../../../../../stdlib/foundation/algebra.library.plato#L284).
+**Source:** [stdlib/foundation/algebra.library.plato, line 288](../../../../../stdlib/foundation/algebra.library.plato#L288).
 
 ```plato
 

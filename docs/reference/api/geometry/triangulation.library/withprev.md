@@ -53,7 +53,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The node with a new predecessor.
     WithPrev(n: EarClipNode, prev: Integer): EarClipNode
-        => EarClipNode(n.Vertex, prev, n.Next, n.Active);
+        => (n.Vertex, prev, n.Next, n.Active);
 ```
 
 See also: [Library guide](../../../library/README.md).

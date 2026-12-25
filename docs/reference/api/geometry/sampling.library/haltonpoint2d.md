@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // must be coprime or the two coordinates correlate.
     // https://en.wikipedia.org/wiki/Halton_sequence
     HaltonPoint2D(index: Integer, baseX: Integer, baseY: Integer): Point2D
-        => Point2D(RadicalInverse(index, baseX), RadicalInverse(index, baseY));
+        => (RadicalInverse(index, baseX), RadicalInverse(index, baseY));
 ```
 
 See also: [Library guide](../../../library/README.md).

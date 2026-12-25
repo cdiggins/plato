@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 924
+### Line 958
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 924](../../../../../stdlib/geometry/remeshing.library.plato#L924).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 958](../../../../../stdlib/geometry/remeshing.library.plato#L958).
 
 ```plato
 
@@ -42,8 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
         => vertices.Count.MapRange(c => CornerIndex(vertices.Count
             .MapRange(d => d)
             .Reduce(-1, (found, d) =>
-                (vertices[d].Value == destinations[c].Value)
-                    .And(destinations[d].Value == vertices[c].Value)
+                vertices[d].Value == destinations[c].Value && destinations[d].Value == vertices[c].Value
                         ? d
                         : found)));
 ```

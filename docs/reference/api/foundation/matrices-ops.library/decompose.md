@@ -8,12 +8,12 @@
 > The scale, rotation and translation the matrix is the product of, paired
 > with whether the extraction succeeded. Ported from System.Numerics: the
 > three linear rows give the scales; the rows are then visited longest-first,
-> each degenerate one (scale below 1e-4) rebuilt from a canonical axis or a
-> cross product so the basis stays complete; a negative determinant means a
-> mirrored basis, so the dominant axis and its scale are flipped. Extraction
-> fails — returning the identity rotation and `false` — when the repaired
-> basis is still not orthonormal (its determinant is not 1), which is what a
-> sheared matrix produces.
+> each degenerate one (a length negligible beside the longest) rebuilt from a
+> canonical axis or a cross product so the basis stays complete; a negative
+> determinant means a mirrored basis, so the dominant axis and its scale are
+> flipped. Extraction fails, returning the identity rotation and `false`, when
+> two axes of the repaired basis are further from perpendicular than the
+> square root of the unit roundoff, which is what a sheared matrix produces.
 > https://en.wikipedia.org/wiki/Polar\_decomposition
 
 ## Signature
@@ -24,13 +24,58 @@ Decompose(self: Matrix4x4): Tuple4<Number3, Quaternion, Vector3D, Boolean>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SmallScalesDecomposeWithoutRotation
+
+[stdlib/tests/transforms.laws.plato, line 68](../../../../../stdlib/tests/transforms.laws.plato#L68)
+
+```plato
+// Scales of one part in 100,000 decompose like any others.
+Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
+{
+    var k = exponent % 8;
+    var size = k == 0 ? 1.0 : k == 1 ? 0.01 : k == 2 ? 0.0001 : k == 3 ? 0.00005
+        : k == 4 ? 0.00001 : k == 5 ? 0.000001 : k == 6 ? 100.0 : 100000.0;
+    var d = Matrix4x4.CreateScale((size, size * 2.0, size * 3.0)).Decompose;
+    return d.X3 && SameRotation(d.X1, Quaternion.Identity) && (d.X0.Y / size - 2.0).Abs <= 0.001;
+}
+```
+
+### Law_DecomposedTrsKeepsTheImage
+
+[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+
+```plato
+// What Decompose accepts, it rebuilds: the image of a point is kept.
+Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var d = a.Matrix4x4.Decompose;
+    return d.X3 && p.Transform(TrsTransform3D(d.X2, d.X1, d.X0)).Near(p.Transform(a));
+}
+```
+
+### Law_ShearDoesNotDecompose
+
+[stdlib/tests/transforms.laws.plato, line 86](../../../../../stdlib/tests/transforms.laws.plato#L86)
+
+```plato
+// Three degrees of shear is not a rotation.
+Law_ShearDoesNotDecompose(): Boolean
+{
+    var sheared = Matrix4x4((1.0, 0.0, 0.0, 0.0), (0.05, 1.0, 0.0, 0.0),
+        (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0));
+    return !sheared.Decompose.X3;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 388](../../../../../stdlib/foundation/matrices-ops.library.plato#L388): aligned with the dominant one, so the product cannot be degenerate.
+- [Line 401](../../../../../stdlib/foundation/matrices-ops.library.plato#L401): aligned with the dominant one, so the product cannot be degenerate.
+- [Line 413](../../../../../stdlib/foundation/matrices-ops.library.plato#L413): The axes are unit vectors, so their dot products are cosines.
 
 ## Used by
 
@@ -42,24 +87,23 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 362
+### Line 376
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 362](../../../../../stdlib/foundation/matrices-ops.library.plato#L362).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 376](../../../../../stdlib/foundation/matrices-ops.library.plato#L376).
 
 ```plato
 
     // The scale, rotation and translation the matrix is the product of, paired
     // with whether the extraction succeeded. Ported from System.Numerics: the
     // three linear rows give the scales; the rows are then visited longest-first,
-    // each degenerate one (scale below 1e-4) rebuilt from a canonical axis or a
-    // cross product so the basis stays complete; a negative determinant means a
-    // mirrored basis, so the dominant axis and its scale are flipped. Extraction
-    // fails — returning the identity rotation and `false` — when the repaired
-    // basis is still not orthonormal (its determinant is not 1), which is what a
-    // sheared matrix produces.
+    // each degenerate one (a length negligible beside the longest) rebuilt from a
+    // canonical axis or a cross product so the basis stays complete; a negative
+    // determinant means a mirrored basis, so the dominant axis and its scale are
+    // flipped. Extraction fails, returning the identity rotation and `false`, when
+    // two axes of the repaired basis are further from perpendicular than the
+    // square root of the unit roundoff, which is what a sheared matrix produces.
     // https://en.wikipedia.org/wiki/Polar_decomposition
     Decompose(self: Matrix4x4): Tuple4<Number3, Quaternion, Vector3D, Boolean> {
-        var eps = 0.0001;
         var translation = Vector3D(self.Row4.X, self.Row4.Y, self.Row4.Z);
         var row1 = Vector3D(self.Row1.X, self.Row1.Y, self.Row1.Z);
         var row2 = Vector3D(self.Row2.X, self.Row2.Y, self.Row2.Z);
@@ -70,23 +114,26 @@ Copied from source, comments included. A comment records intent. The body is the
         var b = 3 - a - c;
         var basis0 = [row1, row2, row3];
         // The dominant axis: a canonical axis stands in when the row has no length.
-        var axisA = (scales[a] < eps ? CanonicalAxis(a) : basis0[a]).Normalize;
+        var axisA = (scales[a].IsNegligible(scales[a]) ? CanonicalAxis(a) : basis0[a]).Normalize;
         var basis1 = basis0.ReplaceAxis(a, axisA);
         // The middle axis: crossed against whichever canonical axis is least
         // aligned with the dominant one, so the product cannot be degenerate.
-        var axisB = (scales[b] < eps
+        var axisB = (scales[b].IsNegligible(scales[a])
             ? axisA.Cross(CanonicalAxis(IndexOfSmallest(axisA.X.Abs, axisA.Y.Abs, axisA.Z.Abs)))
             : basis1[b]).Normalize;
         var basis2 = basis1.ReplaceAxis(b, axisB);
         // The last axis is determined by the other two.
-        var axisC = (scales[c] < eps ? axisA.Cross(axisB) : basis2[c]).Normalize;
+        var axisC = (scales[c].IsNegligible(scales[a]) ? axisA.Cross(axisB) : basis2[c]).Normalize;
         var basis3 = basis2.ReplaceAxis(c, axisC);
         var det = AxisMatrix(basis3[0], basis3[1], basis3[2]).Determinant;
         var mirrored = det < 0.0;
         var basis = mirrored ? basis3.ReplaceAxis(a, -basis3[a]) : basis3;
         var scale = mirrored ? scales.ReplaceElement(a, -scales[a]) : scales;
-        var absDet = mirrored ? -det : det;
-        var ok = (absDet - 1.0) * (absDet - 1.0) <= eps;
+        // The axes are unit vectors, so their dot products are cosines.
+        var skew = basis[0].Dot(basis[1]).Abs
+            .Max(basis[1].Dot(basis[2]).Abs)
+            .Max(basis[2].Dot(basis[0]).Abs);
+        var ok = skew <= Number.UnitRoundoff.Sqrt;
         var rotationMatrix = AxisMatrix(basis[0], basis[1], basis[2]);
         return (Number3(scale[0], scale[1], scale[2]),
                 ok ? Quaternion.CreateFromRotationMatrix(rotationMatrix) : Quaternion.Identity,

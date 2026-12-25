@@ -5,7 +5,7 @@
 
 ## Summary
 
-> IGeometry embedded in the 2D Cartesian plane.
+> Geometry embedded in the 2D Cartesian plane.
 > (https://en.wikipedia.org/wiki/Euclidean\_plane)
 
 ## Signature
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-// IGeometry embedded in the 2D Cartesian plane.
+// Geometry embedded in the 2D Cartesian plane.
 // (https://en.wikipedia.org/wiki/Euclidean_plane)
 interface IGeometry2D
     inherits IGeometry

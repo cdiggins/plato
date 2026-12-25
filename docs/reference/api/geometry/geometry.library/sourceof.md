@@ -59,9 +59,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.SourceIndices[vertex];
 ```
 
-### Line 304
+### Line 303
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 304](../../../../../stdlib/geometry/geometry.library.plato#L304).
+**Source:** [stdlib/geometry/geometry.library.plato, line 303](../../../../../stdlib/geometry/geometry.library.plato#L303).
 
 ```plato
 

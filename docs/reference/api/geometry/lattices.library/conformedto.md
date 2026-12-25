@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // the new bounds. Cell size follows the new extent, so this stretches rather
     // than re-tiles.
     ConformedTo(self: StrutLattice3D, bounds: Bounds3D): StrutLattice3D
-        => StrutLattice3D(self.Cell, bounds, self.Counts, self.Radius);
+        => (self.Cell, bounds, self.Counts, self.Radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -21,7 +21,36 @@ RegularizedBeta(a: Number, b: Number, x: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RegularizedBetaMedianOfEqualShapes
+
+[stdlib/tests/numbers.laws.plato, line 159](../../../../../stdlib/tests/numbers.laws.plato#L159)
+
+```plato
+// A beta distribution with equal shapes has its median at one half.
+Law_RegularizedBetaMedianOfEqualShapes(): Boolean
+    => (RegularizedBeta(1000.0, 1000.0, 0.5) - 0.5).Abs <= 0.01
+    && (Number.UnitRoundoff > 0.0000000001
+        || (RegularizedBeta(100000.0, 100000.0, 0.5) - 0.5).Abs <= 0.000001);
+```
+
+### Law_RegularizedBetaWithAUnitShape
+
+[stdlib/tests/numbers.laws.plato, line 165](../../../../../stdlib/tests/numbers.laws.plato#L165)
+
+```plato
+// I_x(1, b) = 1 - (1 - x)^b and I_x(a, 1) = x^a.
+Law_RegularizedBetaWithAUnitShape(t: Number, x: Number): Boolean
+{
+    var s = t.Abs + 0.5;
+    var u = x.Abs / 10.5;
+    return t.Abs > 10.0 || x.Abs > 10.0
+        || ((RegularizedBeta(1.0, s, u) - (1.0 - (1.0 - u).Pow(s))).Abs
+                <= Number.UnitRoundoff * 4096.0
+            && (RegularizedBeta(s, 1.0, u) - u.Pow(s)).Abs <= Number.UnitRoundoff * 4096.0);
+}
+```
 
 ## Used by
 
@@ -36,9 +65,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 559
+### Line 605
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 559](../../../../../stdlib/foundation/numbers.library.plato#L559).
+**Source:** [stdlib/foundation/numbers.library.plato, line 605](../../../../../stdlib/foundation/numbers.library.plato#L605).
 
 ```plato
 

@@ -16,7 +16,109 @@ UnitX(_: Vector3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_VivianiCurveLiesOnItsSphereAndCylinder
+
+[stdlib/tests/curves.laws.plato, line 106](../../../../../stdlib/tests/curves.laws.plato#L106)
+
+```plato
+// The sphere of the radius about the origin, and the cylinder of half that
+// radius whose axis is parallel to Z through (radius / 2, 0, 0).
+Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+{
+    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
+        .Eval(t.Clamp(0.0, 1.0));
+    var slack = 0.001 * radius.Square;
+    return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
+        && ((p.X - radius * 0.5).Square + p.Y.Square - radius.Square * 0.25).Abs <= slack;
+}
+```
+
+### Law_VivianiCurveIsAWholeFigureEight
+
+[stdlib/tests/curves.laws.plato, line 119](../../../../../stdlib/tests/curves.laws.plato#L119)
+
+```plato
+// A figure eight passes above and below the plane, and through the point
+// where the cylinder touches the sphere twice.
+Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
+{
+    var curve = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), 2.0);
+    return (curve.Eval(0.25).Z - 2.0).Abs <= 0.001
+        && (curve.Eval(0.75).Z + 2.0).Abs <= 0.001
+        && curve.Eval(0.0).Distance((2.0, 0.0, 0.0)) <= 0.001
+        && curve.Eval(0.5).Distance((2.0, 0.0, 0.0)) <= 0.001;
+}
+```
+
+### Law_GradientIsRadialFarFromTheOrigin
+
+[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+
+```plato
+// The gradient of a unit sphere is the outward radial, also where 32-bit
+// coordinates are too coarse for a fixed step.
+Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+{
+    var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+    return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+}
+```
+
+### Law_RayFromInsideHitsAhead
+
+[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+
+```plato
+// A ray starting inside a solid hits where it leaves, ahead of its origin.
+Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+{
+    var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+    var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+    return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+        || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+}
+```
+
+### Law_HelicalTubeHasNoJumps
+
+[stdlib/tests/surfaces.laws.plato, line 48](../../../../../stdlib/tests/surfaces.laws.plato#L48)
+
+```plato
+// The section of a tube round a helix turns gradually all along it.
+Law_HelicalTubeHasNoJumps(u: Number): Boolean {
+    var frame = Frame3D(Point3D(0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ));
+    var path = Helix(frame, 1.0, 3.14159, AngleInterval(0.0.Turns, 1.0.Turns));
+    var tube = TubeSurface(path, 0.25);
+    var around = u.SurfaceParameter;
+    var offsets = 41.MapRange(i => path.Eval(i.ToNumber / 40.0)
+        .Between(tube.Eval((around, i.ToNumber / 40.0))));
+    return 40.MapRange(i => (offsets[i + 1] - offsets[i]).Magnitude <= 0.1).All(b => b);
+}
+```
+
+### Law_SmallAngleBetweenVectorsSurvives
+
+[stdlib/tests/transforms.laws.plato, line 129](../../../../../stdlib/tests/transforms.laws.plato#L129)
+
+```plato
+Law_SmallAngleBetweenVectorsSurvives(size: Number): Boolean
+{
+    var angle = 0.0002 + size.Abs * 0.0001;
+    var a = Vector3D.UnitX;
+    var b = Vector3D(Angle(angle).Cos, Angle(angle).Sin, 0.0);
+    return (a.AngleBetween(b).Radians - angle).Abs <= angle * 0.01;
+}
+```
 
 ## Used by
 

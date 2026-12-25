@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 746
+### Line 751
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 746](../../../../../stdlib/foundation/numeric-structures.library.plato#L746).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 751](../../../../../stdlib/foundation/numeric-structures.library.plato#L751).
 
 ```plato
 

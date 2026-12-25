@@ -62,9 +62,7 @@ Copied from source, comments included. A comment records intent. The body is the
                 cursor = next;
             }
         }
-        // The nesting is load-bearing: `&&` is `And`, an ordinary function of two
-        // already-evaluated arguments, so it does NOT short-circuit. Written as one
-        // condition, the walk below would run even for an empty ring, where
+        // The count is tested before the ring is walked: for an empty ring
         // `cursor` is -1.
         if (remaining == 3)
         {

@@ -76,9 +76,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number.MinValue, Number.MinValue);
 ```
 
-### Line 188
+### Line 209
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 188](../../../../../stdlib/foundation/numbers.library.plato#L188).
+**Source:** [stdlib/foundation/numbers.library.plato, line 209](../../../../../stdlib/foundation/numbers.library.plato#L209).
 
 ```plato
 
@@ -86,9 +86,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(Number.MinValue);
 ```
 
-### Line 227
+### Line 248
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 227](../../../../../stdlib/foundation/numbers.library.plato#L227).
+**Source:** [stdlib/foundation/numbers.library.plato, line 248](../../../../../stdlib/foundation/numbers.library.plato#L248).
 
 ```plato
 
@@ -96,9 +96,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(Number.MinValue);
 ```
 
-### Line 266
+### Line 287
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 266](../../../../../stdlib/foundation/numbers.library.plato#L266).
+**Source:** [stdlib/foundation/numbers.library.plato, line 287](../../../../../stdlib/foundation/numbers.library.plato#L287).
 
 ```plato
 
@@ -106,9 +106,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(Number.MinValue);
 ```
 
-### Line 378
+### Line 399
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 378](../../../../../stdlib/foundation/numbers.library.plato#L378).
+**Source:** [stdlib/foundation/numbers.library.plato, line 399](../../../../../stdlib/foundation/numbers.library.plato#L399).
 
 ```plato
 

@@ -15,7 +15,24 @@ BeamNearestNode(b: Beam, elementCount: Integer, position: Length): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BeamNearestNodeIsNearest
+
+[stdlib/future/finite-elements.laws.plato, line 14](../../../../../stdlib/future/finite-elements.laws.plato#L14)
+
+```plato
+// No node is closer to a station than the one chosen for it.
+Law_BeamNearestNodeIsNearest(x: Number, n: Integer): Boolean
+{
+    if (!(x.Abs <= 10.0))
+        return true;
+    var count = 1 + (n % 100).Abs;
+    var position = x.Abs / 10.0 * 2.0;
+    var node = BeamNearestNode(ElementLawBeam(2.0, [], []), count, Length(position));
+    return (node.ToNumber * 2.0 / count.ToNumber - position).Abs <= 1.0 / count.ToNumber + 0.00001;
+}
+```
 
 ## Used by
 
@@ -27,16 +44,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 789
+### Line 818
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 789](../../../../../stdlib/future/finite-elements.library.plato#L789).
+**Source:** [stdlib/future/finite-elements.library.plato, line 818](../../../../../stdlib/future/finite-elements.library.plato#L818).
 
 ```plato
 
     // The node nearest a station along the beam, clamped to the ends.
     BeamNearestNode(b: Beam, elementCount: Integer, position: Length): Integer
-        => (position.Meters / b.Length.Meters * elementCount.ToNumber)
-            .ToInteger.Clamp(0, elementCount);
+        => ((position.Meters / b.Length.Meters * elementCount.ToNumber).Clamp(0.0, elementCount.ToNumber) + 0.5)
+            .ToInteger;
 ```
 
 See also: [Library guide](../../../library/README.md).

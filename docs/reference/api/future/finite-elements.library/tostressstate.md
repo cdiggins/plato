@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 614
+### Line 643
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 614](../../../../../stdlib/future/finite-elements.library.plato#L614).
+**Source:** [stdlib/future/finite-elements.library.plato, line 643](../../../../../stdlib/future/finite-elements.library.plato#L643).
 
 ```plato
 
@@ -53,9 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 659
+### Line 688
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 659](../../../../../stdlib/future/finite-elements.library.plato#L659).
+**Source:** [stdlib/future/finite-elements.library.plato, line 688](../../../../../stdlib/future/finite-elements.library.plato#L688).
 
 ```plato
 
@@ -64,7 +64,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var lambda = moduli.FirstParameter.Pascals;
         var twoMu = 2.0 * moduli.ShearModulus.Pascals;
-        return StressState2D(
+        return (
             Pressure((lambda + twoMu) * strain.NormalX + lambda * strain.NormalY),
             Pressure(lambda * strain.NormalX + (lambda + twoMu) * strain.NormalY),
             Pressure(twoMu * strain.ShearXY * 0.5));

@@ -16,7 +16,72 @@ Clamp(self: IVector, lo: IVector, hi: IVector): IVector
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ClampedBSplineBasisSumsToOne
+
+[stdlib/tests/curves.laws.plato, line 88](../../../../../stdlib/tests/curves.laws.plato#L88)
+
+```plato
+Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
+{
+    if (!Premise_Law_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    var degree = k.CurveDegree;
+    var count = k.CurveControlCount(extra);
+    var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);
+    return CurveReproducesPoint(p, degree, count, knots, t)
+        && CurveReproducesPoint(p, degree, count, knots, 1.0);
+}
+```
+
+### Law_VivianiCurveLiesOnItsSphereAndCylinder
+
+[stdlib/tests/curves.laws.plato, line 106](../../../../../stdlib/tests/curves.laws.plato#L106)
+
+```plato
+// The sphere of the radius about the origin, and the cylinder of half that
+// radius whose axis is parallel to Z through (radius / 2, 0, 0).
+Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
+{
+    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
+        Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
+        .Eval(t.Clamp(0.0, 1.0));
+    var slack = 0.001 * radius.Square;
+    return (p.X.Square + p.Y.Square + p.Z.Square - radius.Square).Abs <= slack
+        && ((p.X - radius * 0.5).Square + p.Y.Square - radius.Square * 0.25).Abs <= slack;
+}
+```
+
+### Law_LemniscateSatisfiesItsEquation
+
+[stdlib/tests/curves.laws.plato, line 133](../../../../../stdlib/tests/curves.laws.plato#L133)
+
+```plato
+// (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
+Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
+{
+    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
+    return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
+        <= 0.001 * scale.Square.Square;
+}
+```
+
+### Law_BinIndexIsValidInRange
+
+[stdlib/tests/random.laws.plato, line 95](../../../../../stdlib/tests/random.laws.plato#L95)
+
+```plato
+// Every value in the range has a bin, the last one below End included.
+Law_BinIndexIsValidInRange(n: Integer, x: Number): Boolean
+{
+    var h = Histogram(NumberInterval(-1.0, 1.0), n.MapRange(i => 0));
+    var v = x.Clamp(-1.0, 1.0);
+    var i = h.BinIndexOf(v);
+    return n < 1 || n > 16 || (i >= 0 && i < n);
+}
+```
 
 ## Used by
 
@@ -40,9 +105,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.MapComponents(x => x.Clamp(lo, hi));
 ```
 
-### Line 751
+### Line 756
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 751](../../../../../stdlib/foundation/numeric-structures.library.plato#L751).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 756](../../../../../stdlib/foundation/numeric-structures.library.plato#L756).
 
 ```plato
 

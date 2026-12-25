@@ -23,17 +23,19 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MirrorXIsIdempotent
 
-[stdlib/tests/implicit-sdf.laws.plato, line 109](../../../../../stdlib/tests/implicit-sdf.laws.plato#L109)
+[stdlib/tests/implicit-sdf.laws.plato, line 112](../../../../../stdlib/tests/implicit-sdf.laws.plato#L112)
 
 ```plato
 // Folding is idempotent: a position already in the +X half-space does not move.
 Law_MirrorXIsIdempotent(p: Point3D): Boolean
-    => MirroredX(MirroredX(p)).X.LawEq(MirroredX(p).X);
+    => MirroredX(MirroredX(p)).X.LawEq(MirroredX(p).X)
+    && MirroredX(MirroredX(p)).Y.LawEq(MirroredX(p).Y)
+    && MirroredX(MirroredX(p)).Z.LawEq(MirroredX(p).Z);
 ```
 
 ### Law_MirrorXZIsBothFolds
 
-[stdlib/tests/implicit-sdf.laws.plato, line 113](../../../../../stdlib/tests/implicit-sdf.laws.plato#L113)
+[stdlib/tests/implicit-sdf.laws.plato, line 118](../../../../../stdlib/tests/implicit-sdf.laws.plato#L118)
 
 ```plato
 // Folding both axes at once is folding each in turn.
@@ -52,9 +54,9 @@ Law_MirrorXZIsBothFolds(p: Point3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 799
+### Line 826
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 799](../../../../../stdlib/geometry/implicit-sdf.library.plato#L799).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 826](../../../../../stdlib/geometry/implicit-sdf.library.plato#L826).
 
 ```plato
 
@@ -63,18 +65,18 @@ Copied from source, comments included. A comment records intent. The body is the
     // is — a reflection preserves distance, and the folded copy is always the
     // nearer one. Shared by every Mirrored* fold. (IQ: opSymX.)
     MirroredX(p: Point3D): Point3D
-        => Point3D(p.X.Abs, p.Y, p.Z);
+        => (p.X.Abs, p.Y, p.Z);
 ```
 
-### Line 820
+### Line 847
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 820](../../../../../stdlib/geometry/implicit-sdf.library.plato#L820).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 847](../../../../../stdlib/geometry/implicit-sdf.library.plato#L847).
 
 ```plato
 
     // The planar position folded onto the +X half-plane: mirrored about the Y axis.
     MirroredX(p: Point2D): Point2D
-        => Point2D(p.X.Abs, p.Y);
+        => (p.X.Abs, p.Y);
 ```
 
 See also: [Library guide](../../../library/README.md).

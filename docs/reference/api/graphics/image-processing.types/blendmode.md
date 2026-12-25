@@ -58,7 +58,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IImage processing - compositing
+// # Image processing - compositing
 //
 // How two layers combine: the color-mixing blend modes familiar from image
 // editors and CSS, and the Porter-Duff operators that decide how source and

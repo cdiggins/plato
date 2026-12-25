@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Exclusive or: true when the two differ.
     // (https://en.wikipedia.org/wiki/Exclusive_or)
     ExclusiveOr(a: Boolean, b: Boolean): Boolean
-        => !a.Equals(b);
+        => !(a == b);
 ```
 
 See also: [Library guide](../../../library/README.md).

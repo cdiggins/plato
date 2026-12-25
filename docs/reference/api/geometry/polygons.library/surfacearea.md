@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 396
+### Line 397
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 396](../../../../../stdlib/geometry/polygons.library.plato#L396).
+**Source:** [stdlib/geometry/polygons.library.plato, line 397](../../../../../stdlib/geometry/polygons.library.plato#L397).
 
 ```plato
 
@@ -43,9 +43,9 @@ Copied from source, comments included. A comment records intent. The body is the
             .Between(p.Base.Points.AtModulo(i + 1)).Cross(p.Offset).Magnitude));
 ```
 
-### Line 435
+### Line 436
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 435](../../../../../stdlib/geometry/polygons.library.plato#L435).
+**Source:** [stdlib/geometry/polygons.library.plato, line 436](../../../../../stdlib/geometry/polygons.library.plato#L436).
 
 ```plato
 

@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // that is a query against the body's shape and the fluid half-space.
     // (https://en.wikipedia.org/wiki/Archimedes%27_principle)
     BuoyantForce(self: BuoyancyModel, submerged: Volume, gravity: Vector3D): Vector3D
-        => gravity.Negative * (self.FluidDensity.Amount * submerged.Amount);
+        => -gravity * (self.FluidDensity.Amount * submerged.Amount);
 ```
 
 See also: [Library guide](../../../library/README.md).

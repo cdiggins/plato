@@ -52,14 +52,17 @@ Law_FlatCappedConeIsDisk(): Boolean
 // tapers to nothing, once the capped cone's centred frame is shifted onto the
 // cone's apex-at-origin frame. Guarded to the body's own precondition: the half
 // angle must be strictly between zero and a quarter turn.
-Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Boolean
-    => halfAngle.Sin <= 0.0 || halfAngle.Cos <= 0.0 || height <= 0.0
-    || DistanceToCone(p, halfAngle, height)
+Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+{
+    var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+    var height = 0.1 + y.Abs;
+    return DistanceToCone(p, halfAngle, height)
         .LawEq(DistanceToCappedCone(
             Point3D(p.X, p.Y - height * 0.5, p.Z),
             height * 0.5,
             0.0,
             height * halfAngle.Sin / halfAngle.Cos));
+}
 ```
 
 ## Used by
@@ -72,9 +75,9 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Bo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 928
+### Line 955
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 928](../../../../../stdlib/geometry/implicit-sdf.library.plato#L928).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 955](../../../../../stdlib/geometry/implicit-sdf.library.plato#L955).
 
 ```plato
 

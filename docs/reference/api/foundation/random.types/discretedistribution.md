@@ -18,7 +18,17 @@ type DiscreteDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DiscreteVarianceAtLargeIndices
+
+[stdlib/tests/random.laws.plato, line 82](../../../../../stdlib/tests/random.laws.plato#L82)
+
+```plato
+Law_DiscreteVarianceAtLargeIndices(): Boolean
+    => DiscreteDistribution(5002.MapRange(i => i == 5000 ? 0.3 : i == 5001 ? 0.7 : 0.0))
+        .Variance.RandomClose(0.21);
+```
 
 ## Concepts
 

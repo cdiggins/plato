@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
     SecondDerivativeAt(self: NaturalCubicSpline1D, j: Integer): Number
         => j <= 0 || j >= self.KnotCount - 1
             ? 0.0
-            : (j >= self.KnotCount - 2
+            : j >= self.KnotCount - 2
                 ? self.SweepValue(j)
-                : self.SweepValue(j) - self.SweepRatio(j) * self.SecondDerivativeAt(j + 1));
+                : self.SweepValue(j) - self.SweepRatio(j) * self.SecondDerivativeAt(j + 1);
 ```
 
 See also: [Library guide](../../../library/README.md).

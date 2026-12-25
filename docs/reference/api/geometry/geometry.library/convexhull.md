@@ -112,9 +112,8 @@ Copied from source, comments included. A comment records intent. The body is the
         {
             var lowerPoint = points[order[i]];
             var popping = true;
-            // The nesting is load-bearing: `&&` is `And`, an ordinary function
-            // of two evaluated arguments, so it does not short-circuit — a
-            // combined guard would read chain slots that do not exist yet.
+            // The count is tested first: with fewer than two points the chain
+            // has no last edge to turn from.
             while (popping)
             {
                 if (k < 2) { popping = false; }

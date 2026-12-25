@@ -58,12 +58,9 @@ library Surfaces
     //
     // Every surface now evaluates. Two of them carry a documented approximation:
     //
-    //   * The sweeps (SweptSurface, TubeSurface) use a FIXED-UP frame — the tangent
-    //     plus a deterministically chosen perpendicular — not the rotation-minimizing
-    //     frame the type doc names. A rotation-minimizing frame is defined by
-    //     integrating along the path, which is sequential state this vocabulary has no
-    //     way to carry; the fixed-up frame agrees with it wherever the path does not
-    //     turn about its own tangent, and twists relative to it where it does.
+    //   * The sweeps (SweptSurface, TubeSurface) carry their cross-section frame
+    //     along the path by parallel transport in SweepSteps steps, the discrete
+    //     rotation-minimizing frame. Each Eval walks the path from its start.
     //   * OffsetSurface reads its base normal from central differences of
     //     `Base.Eval`, because `IParametricSurface` exposes no derivative (only
     //     `IDifferentiableSurface` does). Exact for a surface whose base IS
@@ -80,7 +77,7 @@ library Surfaces
     AnyPerpendicular(v: Vector3D): Vector3D {
         var axis = v.X.Abs <= v.Y.Abs && v.X.Abs <= v.Z.Abs
             ? Vector3D.UnitX
-            : (v.Y.Abs <= v.Z.Abs ? Vector3D(0.0, 1.0, 0.0) : Vector3D(0.0, 0.0, 1.0));
+            : v.Y.Abs <= v.Z.Abs ? Vector3D.UnitY : Vector3D.UnitZ;
         return v.Cross(axis).Normalize;
     }
 ```

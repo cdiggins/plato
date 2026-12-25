@@ -54,7 +54,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var r = reentrancy;
         var s = 1.0 - reentrancy;
-        return LatticeUnitCell(
+        return (
             LatticeUnitCell.CubeCorners.Concatenate([
                 Point3D(0.5, r, r), Point3D(s, 0.5, r),
                 Point3D(0.5, s, r), Point3D(r, 0.5, r),

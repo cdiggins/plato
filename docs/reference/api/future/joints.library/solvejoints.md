@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 224
+### Line 228
 
-**Source:** [stdlib/future/joints.library.plato, line 224](../../../../../stdlib/future/joints.library.plato#L224).
+**Source:** [stdlib/future/joints.library.plato, line 228](../../../../../stdlib/future/joints.library.plato#L228).
 
 ```plato
 

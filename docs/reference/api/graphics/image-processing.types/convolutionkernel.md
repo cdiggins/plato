@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IImage processing - filters and morphology
+// # Image processing - filters and morphology
 //
 // Neighborhood operations: convolution kernels and the blurs and sharpeners
 // built from them, edge detectors, mathematical morphology, and thresholding.

@@ -19,7 +19,38 @@ CreateScale(_: Matrix4x4, scales: Number3): Matrix4x4
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SmallScalesDecomposeWithoutRotation
+
+[stdlib/tests/transforms.laws.plato, line 68](../../../../../stdlib/tests/transforms.laws.plato#L68)
+
+```plato
+// Scales of one part in 100,000 decompose like any others.
+Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
+{
+    var k = exponent % 8;
+    var size = k == 0 ? 1.0 : k == 1 ? 0.01 : k == 2 ? 0.0001 : k == 3 ? 0.00005
+        : k == 4 ? 0.00001 : k == 5 ? 0.000001 : k == 6 ? 100.0 : 100000.0;
+    var d = Matrix4x4.CreateScale((size, size * 2.0, size * 3.0)).Decompose;
+    return d.X3 && SameRotation(d.X1, Quaternion.Identity) && (d.X0.Y / size - 2.0).Abs <= 0.001;
+}
+```
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
 
 ## Used by
 
@@ -31,9 +62,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 131
+### Line 133
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 131](../../../../../stdlib/foundation/matrices-ops.library.plato#L131).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 133](../../../../../stdlib/foundation/matrices-ops.library.plato#L133).
 
 ```plato
 
@@ -42,9 +73,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number2(scale, 0.0), Number2(0.0, scale), Number2(0.0, 0.0));
 ```
 
-### Line 135
+### Line 137
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 135](../../../../../stdlib/foundation/matrices-ops.library.plato#L135).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 137](../../../../../stdlib/foundation/matrices-ops.library.plato#L137).
 
 ```plato
 
@@ -53,9 +84,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Number2(scales.X, 0.0), Number2(0.0, scales.Y), Number2(0.0, 0.0));
 ```
 
-### Line 139
+### Line 141
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 139](../../../../../stdlib/foundation/matrices-ops.library.plato#L139).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 141](../../../../../stdlib/foundation/matrices-ops.library.plato#L141).
 
 ```plato
 
@@ -67,9 +98,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Number2(centerPoint.X * (1.0 - scales.X), centerPoint.Y * (1.0 - scales.Y)));
 ```
 
-### Line 436
+### Line 452
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 436](../../../../../stdlib/foundation/matrices-ops.library.plato#L436).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 452](../../../../../stdlib/foundation/matrices-ops.library.plato#L452).
 
 ```plato
 
@@ -81,9 +112,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Number4(0.0, 0.0, 0.0, 1.0));
 ```
 
-### Line 443
+### Line 459
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 443](../../../../../stdlib/foundation/matrices-ops.library.plato#L443).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 459](../../../../../stdlib/foundation/matrices-ops.library.plato#L459).
 
 ```plato
 

@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PipeIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 288](../../../../../stdlib/tests/implicit-sdf.laws.plato#L288)
+[stdlib/tests/implicit-sdf.laws.plato, line 297](../../../../../stdlib/tests/implicit-sdf.laws.plato#L297)
 
 ```plato
 // A pipe is radially symmetric in its two guiding surfaces.
@@ -38,9 +38,9 @@ Law_PipeIsCommutative(a: Number, b: Number, radius: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 739
+### Line 766
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 739](../../../../../stdlib/geometry/implicit-sdf.library.plato#L739).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 766](../../../../../stdlib/geometry/implicit-sdf.library.plato#L766).
 
 ```plato
 

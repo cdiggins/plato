@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 431
+### Line 430
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 431](../../../../../stdlib/geometry/geometry.library.plato#L431).
+**Source:** [stdlib/geometry/geometry.library.plato, line 430](../../../../../stdlib/geometry/geometry.library.plato#L430).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
             .MapRange(i => points[i].Between(points.AtModulo(i + 1)).Magnitude));
 ```
 
-### Line 438
+### Line 437
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 438](../../../../../stdlib/geometry/geometry.library.plato#L438).
+**Source:** [stdlib/geometry/geometry.library.plato, line 437](../../../../../stdlib/geometry/geometry.library.plato#L437).
 
 ```plato
 

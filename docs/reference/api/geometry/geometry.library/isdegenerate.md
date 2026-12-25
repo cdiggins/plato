@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.HullVertexCount < 3;
 ```
 
-### Line 314
+### Line 313
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 314](../../../../../stdlib/geometry/geometry.library.plato#L314).
+**Source:** [stdlib/geometry/geometry.library.plato, line 313](../../../../../stdlib/geometry/geometry.library.plato#L313).
 
 ```plato
 

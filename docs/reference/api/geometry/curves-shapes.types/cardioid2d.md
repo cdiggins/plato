@@ -7,7 +7,8 @@
 
 > The cardioid r = 2 \* Radius \* (1 + cos theta): the heart-shaped path traced
 > by a circle of radius Radius rolling around an equal fixed circle. Always
-> closed; total width is 4 \* Radius (https://en.wikipedia.org/wiki/Cardioid).
+> closed; its extent along the axis of symmetry is 4.5 \* Radius
+> (https://en.wikipedia.org/wiki/Cardioid).
 
 ## Signature
 
@@ -42,7 +43,8 @@ Copied from source, comments included. A comment records intent. The body is the
 
 // The cardioid r = 2 * Radius * (1 + cos theta): the heart-shaped path traced
 // by a circle of radius Radius rolling around an equal fixed circle. Always
-// closed; total width is 4 * Radius (https://en.wikipedia.org/wiki/Cardioid).
+// closed; its extent along the axis of symmetry is 4.5 * Radius
+// (https://en.wikipedia.org/wiki/Cardioid).
 type Cardioid2D
     implements IClosedCurve2D
 {

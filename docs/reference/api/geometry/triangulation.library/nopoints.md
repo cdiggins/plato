@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 633
+### Line 631
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 633](../../../../../stdlib/geometry/triangulation.library.plato#L633).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 631](../../../../../stdlib/geometry/triangulation.library.plato#L631).
 
 ```plato
 
     // An empty point list, for the same reason.
     NoPoints(_: Point2D): Array<Point2D>
-        => 0.MapRange(i => Point2D(0.0, 0.0));
+        => [];
 ```
 
 See also: [Library guide](../../../library/README.md).

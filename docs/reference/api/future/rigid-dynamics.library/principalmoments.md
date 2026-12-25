@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // diagonal is exact when the tensor IS diagonal — which is the case for every
     // shape in this section — and is the principal-frame approximation otherwise.
     PrincipalMoments(tensor: SymmetricMatrix3x3): Vector3D
-        => Vector3D(tensor.M11, tensor.M22, tensor.M33);
+        => (tensor.M11, tensor.M22, tensor.M33);
 ```
 
 ### Line 228
@@ -58,7 +58,7 @@ Copied from source, comments included. A comment records intent. The body is the
     PrincipalMoments(s: Sphere, mass: Mass): Vector3D
     {
         var i = 0.4 * mass.Amount * s.Radius.Square;
-        return Vector3D(i, i, i);
+        return (i, i, i);
     }
 ```
 
@@ -76,7 +76,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var w = b.Size.Width.Square;
         var h = b.Size.Height.Square;
         var d = b.Size.Depth.Square;
-        return Vector3D(k * (h + d), k * (w + d), k * (w + h));
+        return (k * (h + d), k * (w + d), k * (w + h));
     }
 ```
 
@@ -93,7 +93,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var m = mass.Amount;
         var across = m * (3.0 * c.Radius.Square + c.Height.Square) / 12.0;
-        return Vector3D(across, across, 0.5 * m * c.Radius.Square);
+        return (across, across, 0.5 * m * c.Radius.Square);
     }
 ```
 
@@ -120,7 +120,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var along = 0.5 * mc * r.Square + 2.0 * mh * 0.4 * r.Square;
         var across = mc * (h.Square / 12.0 + r.Square * 0.25)
             + 2.0 * mh * (0.4 * r.Square + h.Square * 0.25 + 0.375 * h * r);
-        return Vector3D(across, across, along);
+        return (across, across, along);
     }
 ```
 

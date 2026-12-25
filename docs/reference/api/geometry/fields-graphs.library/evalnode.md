@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 //==
-// # IField expression graph evaluation
+// # Field expression graph evaluation
 //
 // Recursive evaluation of the flat expression graphs declared in
 // `fields.types.plato`. Lives in its own `library` block, rather than in the
@@ -61,7 +61,7 @@ library FieldsGraphs
             Divide(left, right) => graph.EvalNodeAt(left, sources, point) / graph.EvalNodeAt(right, sources, point);
             Minimum(left, right) => graph.EvalNodeAt(left, sources, point).Min(graph.EvalNodeAt(right, sources, point));
             Maximum(left, right) => graph.EvalNodeAt(left, sources, point).Max(graph.EvalNodeAt(right, sources, point));
-            Negate(input) => graph.EvalNodeAt(input, sources, point).Negative;
+            Negate(input) => -graph.EvalNodeAt(input, sources, point);
             AbsoluteValue(input) => graph.EvalNodeAt(input, sources, point).Abs;
             Lerp(a, b, weight) => graph.EvalNodeAt(a, sources, point).Lerp(
                 graph.EvalNodeAt(b, sources, point),
@@ -94,7 +94,7 @@ library FieldsGraphs
             Divide(left, right) => graph.EvalNodeAt(left, sources, point) / graph.EvalNodeAt(right, sources, point);
             Minimum(left, right) => graph.EvalNodeAt(left, sources, point).Min(graph.EvalNodeAt(right, sources, point));
             Maximum(left, right) => graph.EvalNodeAt(left, sources, point).Max(graph.EvalNodeAt(right, sources, point));
-            Negate(input) => graph.EvalNodeAt(input, sources, point).Negative;
+            Negate(input) => -graph.EvalNodeAt(input, sources, point);
             AbsoluteValue(input) => graph.EvalNodeAt(input, sources, point).Abs;
             Lerp(a, b, weight) => graph.EvalNodeAt(a, sources, point).Lerp(
                 graph.EvalNodeAt(b, sources, point),

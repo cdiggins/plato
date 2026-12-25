@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     BucketCandidates(self: BinningGrid2D, bounds: Bounds2D, b: Integer): Array<ItemIndex>
         => self.BucketBounds(b).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[b], self.BucketOffsets[b + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 ```
 
 ### Line 136
@@ -51,7 +51,7 @@ Copied from source, comments included. A comment records intent. The body is the
     BucketCandidates(self: BinningGrid3D, bounds: Bounds3D, b: Integer): Array<ItemIndex>
         => self.BucketBounds(b).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[b], self.BucketOffsets[b + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 ```
 
 See also: [Library guide](../../../library/README.md).

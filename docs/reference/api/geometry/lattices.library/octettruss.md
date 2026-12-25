@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // stretch-dominated, which is why it is the default choice for stiffness at
     // low density. (https://en.wikipedia.org/wiki/Octet_truss)
     OctetTruss(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners.Concatenate(LatticeUnitCell.CubeFaceCenters),
             LatticeUnitCell.FaceDiagonalStruts.Concatenate([
                 Strut(8, 10), Strut(8, 11), Strut(8, 12), Strut(8, 13),

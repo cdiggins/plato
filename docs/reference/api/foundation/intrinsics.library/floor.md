@@ -17,7 +17,35 @@ Floor(self: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WrapIntoIsHalfOpenAndCongruent
+
+[stdlib/tests/numbers.laws.plato, line 65](../../../../../stdlib/tests/numbers.laws.plato#L65)
+
+```plato
+Law_WrapIntoIsHalfOpenAndCongruent(t: Number, period: Number): Boolean
+{
+    var r = t.WrapInto(period);
+    var turns = (t - r) / period;
+    return period < 0.001 || period > 1000.0 || t.Abs > 1000.0
+        || (r >= 0.0 && r < period && (turns - (turns + 0.5).Floor).Abs <= 0.01);
+}
+```
+
+### Law_AngleBetweenIsTheTurnBetween
+
+[stdlib/tests/transforms.laws.plato, line 137](../../../../../stdlib/tests/transforms.laws.plato#L137)
+
+```plato
+Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
+{
+    var angle = (turns - turns.Floor) * 0.5;
+    var a = Vector2D(2.0, 0.0);
+    var b = Vector2D(angle.Turns.Cos * 3.0, angle.Turns.Sin * 3.0);
+    return (a.AngleBetween(b).Turns - angle.Min(1.0 - angle)).Abs <= 0.001;
+}
+```
 
 ## Source
 

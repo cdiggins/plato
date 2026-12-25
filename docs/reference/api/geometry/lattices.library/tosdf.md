@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 577
+### Line 578
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 577](../../../../../stdlib/geometry/lattices.library.plato#L577).
+**Source:** [stdlib/geometry/lattices.library.plato, line 578](../../../../../stdlib/geometry/lattices.library.plato#L578).
 
 ```plato
 
@@ -41,30 +41,30 @@ Copied from source, comments included. A comment records intent. The body is the
     // rather than implicit, because it settles the radius and discards the cell
     // and the counts (Convention: see CONVENTIONS.md - Conversions).
     ToSdf(struts: Array<Line3D>, radius: Number): StrutSdf3D
-        => StrutSdf3D(struts, radius);
+        => (struts, radius);
 ```
 
-### Line 583
+### Line 584
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 583](../../../../../stdlib/geometry/lattices.library.plato#L583).
+**Source:** [stdlib/geometry/lattices.library.plato, line 584](../../../../../stdlib/geometry/lattices.library.plato#L584).
 
 ```plato
 
     // The struts as a graded solid: the union of capsules, one radius per strut.
     ToSdf(struts: Array<Line3D>, radii: Array<Number>): GradedStrutSdf3D
-        => GradedStrutSdf3D(struts, radii);
+        => (struts, radii);
 ```
 
-### Line 587
+### Line 588
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 587](../../../../../stdlib/geometry/lattices.library.plato#L587).
+**Source:** [stdlib/geometry/lattices.library.plato, line 588](../../../../../stdlib/geometry/lattices.library.plato#L588).
 
 ```plato
 
     // The whole lattice as a solid at its own uniform strut radius. Tiles once,
     // then evaluates against the resulting strut list.
     ToSdf(self: StrutLattice3D): StrutSdf3D
-        => StrutSdf3D(self.Struts, self.Radius);
+        => (self.Struts, self.Radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

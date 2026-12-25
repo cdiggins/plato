@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var c = 0;
         while (c < row.Count)
         {
-            if (IsEmptyCell(row[c], region, radius).Not)
+            if (!IsEmptyCell(row[c], region, radius))
             {
                 kept = kept.Append(row[c]);
             }

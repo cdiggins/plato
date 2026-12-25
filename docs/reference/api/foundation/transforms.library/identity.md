@@ -41,7 +41,39 @@ Identity(_: Transform3D): Transform3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
+
+### Law_SmallScalesDecomposeWithoutRotation
+
+[stdlib/tests/transforms.laws.plato, line 68](../../../../../stdlib/tests/transforms.laws.plato#L68)
+
+```plato
+// Scales of one part in 100,000 decompose like any others.
+Law_SmallScalesDecomposeWithoutRotation(exponent: Integer): Boolean
+{
+    var k = exponent % 8;
+    var size = k == 0 ? 1.0 : k == 1 ? 0.01 : k == 2 ? 0.0001 : k == 3 ? 0.00005
+        : k == 4 ? 0.00001 : k == 5 ? 0.000001 : k == 6 ? 100.0 : 100000.0;
+    var d = Matrix4x4.CreateScale((size, size * 2.0, size * 3.0)).Decompose;
+    return d.X3 && SameRotation(d.X1, Quaternion.Identity) && (d.X0.Y / size - 2.0).Abs <= 0.001;
+}
+```
 
 ## Used by
 

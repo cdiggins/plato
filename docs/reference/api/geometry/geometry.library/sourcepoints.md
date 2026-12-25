@@ -43,9 +43,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.SourceIndices.Map(i => points[i.Value]);
 ```
 
-### Line 309
+### Line 308
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 309](../../../../../stdlib/geometry/geometry.library.plato#L309).
+**Source:** [stdlib/geometry/geometry.library.plato, line 308](../../../../../stdlib/geometry/geometry.library.plato#L308).
 
 ```plato
 

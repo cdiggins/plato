@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 122
+### Line 123
 
-**Source:** [stdlib/future/collision.library.plato, line 122](../../../../../stdlib/future/collision.library.plato#L122).
+**Source:** [stdlib/future/collision.library.plato, line 123](../../../../../stdlib/future/collision.library.plato#L123).
 
 ```plato
 

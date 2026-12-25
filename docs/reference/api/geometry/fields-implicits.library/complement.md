@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The complement of a distance field: inside and outside swapped. Exact — only
     // the sign changes.
     Complement(self: ScalarFunctionField2D): ScalarFunctionField2D
-        => self.MapValue(x => x.Negative);
+        => self.MapValue(x => -x);
 ```
 
 ### Line 593
@@ -53,7 +53,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The complement of a distance field: inside and outside swapped. Exact.
     Complement(self: ScalarFunctionField3D): ScalarFunctionField3D
-        => self.MapValue(x => x.Negative);
+        => self.MapValue(x => -x);
 ```
 
 ### Line 778
@@ -87,7 +87,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // Everything outside the region.
     Complement(self: FunctionRegion2D): FunctionRegion2D
-        => FunctionRegion2D(p => self.Eval(p).Not);
+        => FunctionRegion2D(p => !self.Eval(p));
 ```
 
 ### Line 926
@@ -98,7 +98,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // Everything outside the volume.
     Complement(self: FunctionVolume3D): FunctionVolume3D
-        => FunctionVolume3D(p => self.Eval(p).Not);
+        => FunctionVolume3D(p => !self.Eval(p));
 ```
 
 See also: [Library guide](../../../library/README.md).

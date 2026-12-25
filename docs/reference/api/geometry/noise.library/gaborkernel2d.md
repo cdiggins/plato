@@ -27,21 +27,11 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 492
+### Line 513
 
-**Source:** [stdlib/geometry/noise.library.plato, line 492](../../../../../stdlib/geometry/noise.library.plato#L492).
+**Source:** [stdlib/geometry/noise.library.plato, line 513](../../../../../stdlib/geometry/noise.library.plato#L513).
 
 ```plato
-
-    //==
-    // # Gabor noise
-    //
-    // Sparse convolution: one Gabor kernel — a Gaussian envelope times a plane
-    // wave — per lattice cell, summed over the neighbourhood. Bandwidth is the
-    // envelope's decay rate, so a large bandwidth localizes each kernel and
-    // widens the spectrum; Anisotropy blends each kernel's own random orientation
-    // (0) toward the field's stated one (1).
-    // https://en.wikipedia.org/wiki/Gabor_filter
 
     // One cell's kernel, evaluated at the query offset.
     GaborKernel2D(self: GaborNoise2D, i: Integer, j: Integer, fx: Number, fy: Number, k: Integer): Number {
@@ -53,14 +43,14 @@ Copied from source, comments included. A comment records intent. The body is the
         var impulse = FeatureOffset2D(self.Seed, ci, cj, 1.0);
         var vx = dx.ToNumber + impulse.X - fx;
         var vy = dy.ToNumber + impulse.Y - fy;
-        var envelope = (-Number.Pi * self.Bandwidth * (vx * vx + vy * vy)).Exp;
+        var envelope = GaborEnvelope(self.Bandwidth, vx * vx + vy * vy);
         // The kernel's wave direction: its own random orientation dragged toward
         // the field's by Anisotropy.
-        var own = HashToUnit(NoiseMix(h)).Turns;
+        var own = HashToUnit(NoiseMix(NoiseMix(NoiseMix(NoiseMix(h))))).Turns;
         var direction = Vector2D(own.Cos.Lerp(self.Orientation.Cos, self.Anisotropy),
                                  own.Sin.Lerp(self.Orientation.Sin, self.Anisotropy)).Normalize;
         var phase = Angle((vx * direction.X + vy * direction.Y) * Number.Tau);
-        return HashToSigned(h) * envelope * phase.Cos;
+        return GaborWeight(h) * envelope * phase.Cos;
     }
 ```
 

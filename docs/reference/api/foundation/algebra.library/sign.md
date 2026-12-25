@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => x.Compare(x.Zero);
 ```
 
-### Line 292
+### Line 296
 
-**Source:** [stdlib/foundation/algebra.library.plato, line 292](../../../../../stdlib/foundation/algebra.library.plato#L292).
+**Source:** [stdlib/foundation/algebra.library.plato, line 296](../../../../../stdlib/foundation/algebra.library.plato#L296).
 
 ```plato
 

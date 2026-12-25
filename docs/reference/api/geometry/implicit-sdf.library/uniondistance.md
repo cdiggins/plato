@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_UnionIsCommutative
 
-[stdlib/tests/implicit-sdf.laws.plato, line 160](../../../../../stdlib/tests/implicit-sdf.laws.plato#L160)
+[stdlib/tests/implicit-sdf.laws.plato, line 165](../../../../../stdlib/tests/implicit-sdf.laws.plato#L165)
 
 ```plato
 // Union and intersection are commutative.
@@ -29,7 +29,7 @@ Law_UnionIsCommutative(a: Number, b: Number): Boolean
 
 ### Law_UnionIsIdempotent
 
-[stdlib/tests/implicit-sdf.laws.plato, line 167](../../../../../stdlib/tests/implicit-sdf.laws.plato#L167)
+[stdlib/tests/implicit-sdf.laws.plato, line 172](../../../../../stdlib/tests/implicit-sdf.laws.plato#L172)
 
 ```plato
 // Union with self changes nothing (idempotence), and likewise intersection.
@@ -39,7 +39,7 @@ Law_UnionIsIdempotent(a: Number): Boolean
 
 ### Law_UnionIsNoGreaterThanOperands
 
-[stdlib/tests/implicit-sdf.laws.plato, line 175](../../../../../stdlib/tests/implicit-sdf.laws.plato#L175)
+[stdlib/tests/implicit-sdf.laws.plato, line 180](../../../../../stdlib/tests/implicit-sdf.laws.plato#L180)
 
 ```plato
 // The union of two shapes is contained in each, so its distance is no greater
@@ -50,7 +50,7 @@ Law_UnionIsNoGreaterThanOperands(a: Number, b: Number): Boolean
 
 ### Law_SmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 192](../../../../../stdlib/tests/implicit-sdf.laws.plato#L192)
+[stdlib/tests/implicit-sdf.laws.plato, line 197](../../../../../stdlib/tests/implicit-sdf.laws.plato#L197)
 
 ```plato
 // Smoothing a union only ever rounds material ON: the blended distance is never
@@ -63,7 +63,7 @@ Law_SmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius: Number): 
 
 ### Law_ChamferUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 214](../../../../../stdlib/tests/implicit-sdf.laws.plato#L214)
+[stdlib/tests/implicit-sdf.laws.plato, line 219](../../../../../stdlib/tests/implicit-sdf.laws.plato#L219)
 
 ```plato
 // A chamfer only ever removes material from the sharp corner, never adds: the
@@ -76,19 +76,23 @@ Law_ChamferUnionIsNoGreaterThanUnion(a: Number, b: Number, width: Number): Boole
 
 ### Law_CircularUnionAwayFromSeamIsUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 237](../../../../../stdlib/tests/implicit-sdf.laws.plato#L237)
+[stdlib/tests/implicit-sdf.laws.plato, line 242](../../../../../stdlib/tests/implicit-sdf.laws.plato#L242)
 
 ```plato
 // Far from the seam — where both operands exceed the fillet radius — the exact
 // circular union has nothing to round and must agree with the sharp minimum.
-Law_CircularUnionAwayFromSeamIsUnion(a: Number, b: Number, radius: Number): Boolean
-    => radius <= 0.0 || a < radius || b < radius
-    || CircularUnionDistance(a, b, radius).LawEq(UnionDistance(a, b));
+Law_CircularUnionAwayFromSeamIsUnion(x: Number, y: Number, z: Number): Boolean
+{
+    var radius = z.Abs;
+    var a = radius + x.Abs;
+    var b = radius + y.Abs;
+    return radius <= 0.0 || CircularUnionDistance(a, b, radius).LawEq(UnionDistance(a, b));
+}
 ```
 
 ### Law_ExponentialSmoothUnionIsNoGreaterThanUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 252](../../../../../stdlib/tests/implicit-sdf.laws.plato#L252)
+[stdlib/tests/implicit-sdf.laws.plato, line 261](../../../../../stdlib/tests/implicit-sdf.laws.plato#L261)
 
 ```plato
 // Exponential smoothing, like the polynomial form, never exceeds the sharp
@@ -102,8 +106,8 @@ Law_ExponentialSmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 611](../../../../../stdlib/geometry/implicit-sdf.library.plato#L611): allocating a field.
-- [Line 614](../../../../../stdlib/geometry/implicit-sdf.library.plato#L614): exact operands; feed it a lower bound and the result is a lower bound, feed
+- [Line 638](../../../../../stdlib/geometry/implicit-sdf.library.plato#L638): allocating a field.
+- [Line 641](../../../../../stdlib/geometry/implicit-sdf.library.plato#L641): exact operands; feed it a lower bound and the result is a lower bound, feed
 
 ## Used by
 
@@ -115,9 +119,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 604
+### Line 631
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 604](../../../../../stdlib/geometry/implicit-sdf.library.plato#L604).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 631](../../../../../stdlib/geometry/implicit-sdf.library.plato#L631).
 
 ```plato
 

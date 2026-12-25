@@ -73,11 +73,14 @@ Law_Bounds2DContainsCenter(b: Bounds2D): Boolean
 
 ### Law_Bounds3DContainsCenter
 
-[stdlib/tests/foundation.laws.plato, line 104](../../../../../stdlib/tests/foundation.laws.plato#L104)
+[stdlib/tests/foundation.laws.plato, line 107](../../../../../stdlib/tests/foundation.laws.plato#L107)
 
 ```plato
-Law_Bounds3DContainsCenter(b: Bounds3D): Boolean
-    => b.IsEmpty || b.Contains(b.Center);
+Law_Bounds3DContainsCenter(p: Point3D, d: Vector3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Contains(b.Center);
+}
 ```
 
 ### Law_SuperEllipseExponentTwoPerimeterIsEllipse
@@ -158,9 +161,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Min.MidPoint(self.Max);
 ```
 
-### Line 217
+### Line 236
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 217](../../../../../stdlib/foundation/intervals.library.plato#L217).
+**Source:** [stdlib/foundation/intervals.library.plato, line 236](../../../../../stdlib/foundation/intervals.library.plato#L236).
 
 ```plato
 
@@ -169,21 +172,14 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Lerp(0.5);
 ```
 
-### Line 365
+### Line 414
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 365](../../../../../stdlib/foundation/intervals.library.plato#L365).
+**Source:** [stdlib/foundation/intervals.library.plato, line 414](../../../../../stdlib/foundation/intervals.library.plato#L414).
 
 ```plato
 
-    // The angle half way ALONG the arc: Start advanced by half the Span. This is the
-    // seam-aware partner of Contains above, and it is deliberately not the generic
-    // IInterval.Center (Lerp(0.5), the arithmetic mean of the stored endpoints).
-    // The two agree exactly whenever the raw End - Start lies in [0, one turn), which
-    // is the regime every arc consumer works in; they diverge only once the stored
-    // extent wraps, and there the arithmetic mean is not on the arc at all. For
-    // Start = -6.988 rad, End = 2 rad the sweep is Span = 2.705 rad, whose midpoint
-    // is -5.636 rad, while the arithmetic mean -2.494 rad sits 4.494 rad along a
-    // 2.705 rad arc -- outside the very arc that Span and Contains measure.
+    // The angle half way along the covered directions; unlike the mean of the stored
+    // endpoints it lies on the arc.
     Center(self: AngleInterval): Angle
         => self.Start + self.Span * 0.5;
 ```

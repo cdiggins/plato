@@ -35,9 +35,9 @@ Implements: [IPolarCurve2D](../curves.concepts/ipolarcurve2d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 208
+### Line 209
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 208](../../../../../stdlib/geometry/curves-shapes.types.plato#L208).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 209](../../../../../stdlib/geometry/curves-shapes.types.plato#L209).
 
 ```plato
 

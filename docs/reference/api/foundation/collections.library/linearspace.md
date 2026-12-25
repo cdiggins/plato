@@ -18,7 +18,19 @@ LinearSpace(a: IInterpolatable, b: IInterpolatable, count: Integer): Array<IInte
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_LinearSpaceEndsOnItsBounds
+
+[stdlib/tests/numbers.laws.plato, line 202](../../../../../stdlib/tests/numbers.laws.plato#L202)
+
+```plato
+Law_LinearSpaceEndsOnItsBounds(a: Number, b: Number): Boolean
+{
+    var xs = LinearSpace(a, b, 5);
+    return xs[0] == a && xs[4] == b;
+}
+```
 
 ## Used by
 
@@ -33,9 +45,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 401
+### Line 407
 
-**Source:** [stdlib/foundation/collections.library.plato, line 401](../../../../../stdlib/foundation/collections.library.plato#L401).
+**Source:** [stdlib/foundation/collections.library.plato, line 407](../../../../../stdlib/foundation/collections.library.plato#L407).
 
 ```plato
 
@@ -46,17 +58,20 @@ Copied from source, comments included. A comment records intent. The body is the
         => count.Fractions;
 ```
 
-### Line 411
+### Line 417
 
-**Source:** [stdlib/foundation/collections.library.plato, line 411](../../../../../stdlib/foundation/collections.library.plato#L411).
+**Source:** [stdlib/foundation/collections.library.plato, line 417](../../../../../stdlib/foundation/collections.library.plato#L417).
 
 ```plato
 
-    // `count` evenly spaced values from a to b inclusive, for anything that can be
+    // `count` evenly spaced values from a to b inclusive (the last is b itself, which
+    // a Lerp at 1 can miss by a rounding step), for anything that can be
     // interpolated (numbers, points, vectors, colors, transforms).
     // Precondition: count >= 2.
     LinearSpace(a: IInterpolatable, b: IInterpolatable, count: Integer): Array<IInterpolatable>
-        => count.Fractions.Map(t => a.Lerp(b, t));
+        => count.Range.Map(i => i == count - 1
+            ? b
+            : a.Lerp(b, i.ToNumber / (count - 1).ToNumber));
 ```
 
 See also: [Library guide](../../../library/README.md).

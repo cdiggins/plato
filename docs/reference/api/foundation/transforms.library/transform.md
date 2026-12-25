@@ -63,7 +63,95 @@ Transform(v: Vector3D, t: TrsTransform3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ComposedTrsAppliesBothInTurn
+
+[stdlib/tests/transforms.laws.plato, line 20](../../../../../stdlib/tests/transforms.laws.plato#L20)
+
+```plato
+Law_ComposedTrsAppliesBothInTurn(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var b = Trs(axis, t, turns * 0.7, t);
+    var expected = p.Transform(a).Transform(b);
+    return p.Transform(a.Compose(b)).Near(expected) && p.Transform(a * b).Near(expected);
+}
+```
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
+}
+```
+
+### Law_DecomposedTrsKeepsTheImage
+
+[stdlib/tests/transforms.laws.plato, line 78](../../../../../stdlib/tests/transforms.laws.plato#L78)
+
+```plato
+// What Decompose accepts, it rebuilds: the image of a point is kept.
+Law_DecomposedTrsKeepsTheImage(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = Trs(t, axis, turns, scale);
+    var d = a.Matrix4x4.Decompose;
+    return d.X3 && p.Transform(TrsTransform3D(d.X2, d.X1, d.X0)).Near(p.Transform(a));
+}
+```
+
+### Law_FarAndSmallMatricesInvert
+
+[stdlib/tests/transforms.laws.plato, line 105](../../../../../stdlib/tests/transforms.laws.plato#L105)
+
+```plato
+// A far translation or a small uniform scale does not make a matrix singular.
+Law_FarAndSmallMatricesInvert(p: Point3D): Boolean
+{
+    var far = AffineTransform3D(Matrix4x4.CreateTranslation((1000000.0, -1000000.0, 1000000.0)));
+    var small = AffineTransform3D(Matrix4x4.CreateScale((0.0001, 0.0001, 0.0001)));
+    return far.CanInvert && small.CanInvert
+        && p.Transform(small).Transform(small.Inverse).Near(p);
+}
+```
+
+### Law_AffineInverseUndoes
+
+[stdlib/tests/transforms.laws.plato, line 113](../../../../../stdlib/tests/transforms.laws.plato#L113)
+
+```plato
+Law_AffineInverseUndoes(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, scale: Vector3D): Boolean
+{
+    var a = AffineTransform3D(Trs(t, axis, turns, scale));
+    return a.CanInvert && p.Transform(a).Transform(a.Inverse).Near(p);
+}
+```
+
+### Law_ScaledMotorIsTheSameMotion
+
+[stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)
+
+```plato
+// A motor scaled by any non-zero factor is the same motion, on points and vectors.
+Law_ScaledMotorIsTheSameMotion(p: Point3D, t: Vector3D, axis: Vector3D, turns: Number, k: Number): Boolean
+{
+    var pose = Pose3D(t.ToPoint, Quaternion.CreateFromAxisAngle(AxisOr(axis), turns.Turns));
+    var m = pose.Motor3D;
+    var factor = k.Abs * 0.3 + 1.5;
+    var scaled = Motor3D(m.Real * factor, m.Dual * factor);
+    return p.Transform(scaled).Near(p.Transform(pose))
+        && p.PositionVector.Transform(scaled).ToPoint.Near(p.PositionVector.Transform(pose).ToPoint);
+}
+```
 
 ## Used by
 
@@ -455,9 +543,9 @@ library Transforms
         => v * s.Amount;
 ```
 
-### Line 846
+### Line 847
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 846](../../../../../stdlib/foundation/transforms.library.plato#L846).
+**Source:** [stdlib/foundation/transforms.library.plato, line 847](../../../../../stdlib/foundation/transforms.library.plato#L847).
 
 ```plato
 
@@ -466,21 +554,21 @@ library Transforms
         => p.Transform(m.Pose3D);
 ```
 
-### Line 854
+### Line 855
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 854](../../../../../stdlib/foundation/transforms.library.plato#L854).
+**Source:** [stdlib/foundation/transforms.library.plato, line 855](../../../../../stdlib/foundation/transforms.library.plato#L855).
 
 ```plato
 
     // Rotate a displacement by the motor's rotation (translation does not act
     // on vectors).
     Transform(v: Vector3D, m: Motor3D): Vector3D
-        => v.Transform(m.Real);
+        => v.Transform(m.Real.Normalize);
 ```
 
-### Line 938
+### Line 939
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 938](../../../../../stdlib/foundation/transforms.library.plato#L938).
+**Source:** [stdlib/foundation/transforms.library.plato, line 939](../../../../../stdlib/foundation/transforms.library.plato#L939).
 
 ```plato
 
@@ -499,9 +587,9 @@ library Transforms
         => pose.Position + p.PositionVector.Transform(pose.Rotation);
 ```
 
-### Line 956
+### Line 957
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 956](../../../../../stdlib/foundation/transforms.library.plato#L956).
+**Source:** [stdlib/foundation/transforms.library.plato, line 957](../../../../../stdlib/foundation/transforms.library.plato#L957).
 
 ```plato
 
@@ -511,9 +599,9 @@ library Transforms
         => v.Transform(pose.Rotation);
 ```
 
-### Line 992
+### Line 993
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 992](../../../../../stdlib/foundation/transforms.library.plato#L992).
+**Source:** [stdlib/foundation/transforms.library.plato, line 993](../../../../../stdlib/foundation/transforms.library.plato#L993).
 
 ```plato
 
@@ -522,9 +610,9 @@ library Transforms
         => pose.Position + p.PositionVector.Transform(pose.Orientation);
 ```
 
-### Line 1000
+### Line 1001
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1000](../../../../../stdlib/foundation/transforms.library.plato#L1000).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1001](../../../../../stdlib/foundation/transforms.library.plato#L1001).
 
 ```plato
 
@@ -533,9 +621,9 @@ library Transforms
         => v.Transform(pose.Orientation);
 ```
 
-### Line 1125
+### Line 1126
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1125](../../../../../stdlib/foundation/transforms.library.plato#L1125).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1126](../../../../../stdlib/foundation/transforms.library.plato#L1126).
 
 ```plato
 
@@ -548,9 +636,9 @@ library Transforms
     }
 ```
 
-### Line 1137
+### Line 1138
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1137](../../../../../stdlib/foundation/transforms.library.plato#L1137).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1138](../../../../../stdlib/foundation/transforms.library.plato#L1138).
 
 ```plato
 
@@ -559,9 +647,9 @@ library Transforms
         => p.PositionVector.Transform(r).ToPoint;
 ```
 
-### Line 1145
+### Line 1146
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1145](../../../../../stdlib/foundation/transforms.library.plato#L1145).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1146](../../../../../stdlib/foundation/transforms.library.plato#L1146).
 
 ```plato
 
@@ -570,9 +658,9 @@ library Transforms
         => Direction2D(d.Vector.Transform(r));
 ```
 
-### Line 1181
+### Line 1182
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1181](../../../../../stdlib/foundation/transforms.library.plato#L1181).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1182](../../../../../stdlib/foundation/transforms.library.plato#L1182).
 
 ```plato
 
@@ -585,9 +673,9 @@ library Transforms
     }
 ```
 
-### Line 1193
+### Line 1194
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1193](../../../../../stdlib/foundation/transforms.library.plato#L1193).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1194](../../../../../stdlib/foundation/transforms.library.plato#L1194).
 
 ```plato
 
@@ -596,9 +684,9 @@ library Transforms
         => p.PositionVector.Transform(r).ToPoint;
 ```
 
-### Line 1298
+### Line 1307
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1298](../../../../../stdlib/foundation/transforms.library.plato#L1298).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1307](../../../../../stdlib/foundation/transforms.library.plato#L1307).
 
 ```plato
 
@@ -607,9 +695,9 @@ library Transforms
         => v.Transform(r.Quaternion);
 ```
 
-### Line 1306
+### Line 1315
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1306](../../../../../stdlib/foundation/transforms.library.plato#L1306).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1315](../../../../../stdlib/foundation/transforms.library.plato#L1315).
 
 ```plato
 
@@ -618,9 +706,9 @@ library Transforms
         => p.PositionVector.Transform(r.Quaternion).ToPoint;
 ```
 
-### Line 1314
+### Line 1323
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1314](../../../../../stdlib/foundation/transforms.library.plato#L1314).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1323](../../../../../stdlib/foundation/transforms.library.plato#L1323).
 
 ```plato
 
@@ -629,9 +717,9 @@ library Transforms
         => p.PositionVector.Transform(q).ToPoint;
 ```
 
-### Line 1322
+### Line 1331
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1322](../../../../../stdlib/foundation/transforms.library.plato#L1322).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1331](../../../../../stdlib/foundation/transforms.library.plato#L1331).
 
 ```plato
 
@@ -640,9 +728,9 @@ library Transforms
         => Direction3D(d.Vector.Transform(q));
 ```
 
-### Line 1363
+### Line 1372
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1363](../../../../../stdlib/foundation/transforms.library.plato#L1363).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1372](../../../../../stdlib/foundation/transforms.library.plato#L1372).
 
 ```plato
 
@@ -662,9 +750,9 @@ library Transforms
         => ((p.PositionVector * t.Scale).Transform(t.Rotation) + t.Translation).ToPoint;
 ```
 
-### Line 1382
+### Line 1391
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1382](../../../../../stdlib/foundation/transforms.library.plato#L1382).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1391](../../../../../stdlib/foundation/transforms.library.plato#L1391).
 
 ```plato
 
@@ -674,9 +762,9 @@ library Transforms
         => (v * t.Scale).Transform(t.Rotation);
 ```
 
-### Line 1417
+### Line 1424
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1417](../../../../../stdlib/foundation/transforms.library.plato#L1417).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1424](../../../../../stdlib/foundation/transforms.library.plato#L1424).
 
 ```plato
 
@@ -685,9 +773,9 @@ library Transforms
         => ((p.PositionVector * t.Scale).Transform(t.Rotation) + t.Translation).ToPoint;
 ```
 
-### Line 1425
+### Line 1432
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1425](../../../../../stdlib/foundation/transforms.library.plato#L1425).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1432](../../../../../stdlib/foundation/transforms.library.plato#L1432).
 
 ```plato
 

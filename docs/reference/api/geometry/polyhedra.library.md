@@ -101,7 +101,6 @@ See also: [Library guide](../../library/README.md).
 - [FacePlanarityDeviation](polyhedra.library/faceplanaritydeviation.md)
 - [PlanarityDeviation](polyhedra.library/planaritydeviation.md)
 - [Sphericity](polyhedra.library/sphericity.md)
-- [EulerCharacteristic](polyhedra.library/eulercharacteristic.md)
 - [Tetrahedron](polyhedra.library/tetrahedron.md)
 - [Cube](polyhedra.library/cube.md)
 - [Octahedron](polyhedra.library/octahedron.md)

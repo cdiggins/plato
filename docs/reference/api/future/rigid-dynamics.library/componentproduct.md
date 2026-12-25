@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 352
+### Line 360
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 352](../../../../../stdlib/future/rigid-dynamics.library.plato#L352).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 360](../../../../../stdlib/future/rigid-dynamics.library.plato#L360).
 
 ```plato
 
     // The component-wise product of two vectors: the diagonal matrix product that
     // applying a principal inertia amounts to.
     ComponentProduct(a: Vector3D, b: Vector3D): Vector3D
-        => Vector3D(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
+        => (a.X * b.X, a.Y * b.Y, a.Z * b.Z);
 ```
 
 See also: [Library guide](../../../library/README.md).

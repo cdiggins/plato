@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 346
+### Line 345
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 346](../../../../../stdlib/geometry/meshes-polygon.library.plato#L346).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 345](../../../../../stdlib/geometry/meshes-polygon.library.plato#L345).
 
 ```plato
 

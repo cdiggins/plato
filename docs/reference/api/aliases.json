@@ -124,7 +124,7 @@
   "docs/reference/api/foundation/vectors.types/001-vector2d": "docs/reference/api/foundation/vectors.types/vector2d",
   "docs/reference/api/foundation/vectors.types/002-number4": "docs/reference/api/foundation/vectors.types/number4",
   "docs/reference/api/future/cloth.library/001-velocity": "docs/reference/api/future/cloth.library/velocity",
-  "docs/reference/api/future/cloth.library/002-distancecorrection": "docs/reference/api/future/cloth.library/distancecorrection",
+  "docs/reference/api/future/cloth.library/002-distancecorrection": "docs/reference/api/future/cloth.library/distancemultiplierchange",
   "docs/reference/api/future/cloth.library/003-projectbend": "docs/reference/api/future/cloth.library/projectbend",
   "docs/reference/api/future/cloth.library/004-gridvertexindex": "docs/reference/api/future/cloth.library/gridvertexindex",
   "docs/reference/api/future/cloth.library/005-meshclothvertices": "docs/reference/api/future/cloth.library/meshclothvertices",

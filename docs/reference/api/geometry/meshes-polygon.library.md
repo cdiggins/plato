@@ -40,6 +40,8 @@ See also: [Library guide](../../library/README.md).
 - [FirstCornerOfVertex](meshes-polygon.library/firstcornerofvertex.md)
 - [VertexCornerRing](meshes-polygon.library/vertexcornerring.md)
 - [ReversedVertexCornerRing](meshes-polygon.library/reversedvertexcornerring.md)
+- [CornerPair](meshes-polygon.library/cornerpair.md)
+- [FirstCornerOfEdge](meshes-polygon.library/firstcornerofedge.md)
 - [IsCanonicalCorner](meshes-polygon.library/iscanonicalcorner.md)
 - [CornerUndirectedEdge](meshes-polygon.library/cornerundirectededge.md)
 - [CanonicalCornerOfUndirectedEdge](meshes-polygon.library/canonicalcornerofundirectededge.md)

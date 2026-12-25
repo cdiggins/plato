@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_LerpAtZeroIsStart2D
 
-[stdlib/tests/foundation.laws.plato, line 166](../../../../../stdlib/tests/foundation.laws.plato#L166)
+[stdlib/tests/foundation.laws.plato, line 182](../../../../../stdlib/tests/foundation.laws.plato#L182)
 
 ```plato
 // Lerp endpoints, now derived from Add + Between rather than written per type.
@@ -34,11 +34,21 @@ Law_LerpAtZeroIsStart2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_LerpAtOneIsEnd2D
 
-[stdlib/tests/foundation.laws.plato, line 169](../../../../../stdlib/tests/foundation.laws.plato#L169)
+[stdlib/tests/foundation.laws.plato, line 185](../../../../../stdlib/tests/foundation.laws.plato#L185)
 
 ```plato
 Law_LerpAtOneIsEnd2D(a: Point2D, b: Point2D): Boolean
     => a.Lerp(b, 1.0).Distance(b) <= 1e-4;
+```
+
+### Law_ArcKeepsWholeWindings
+
+[stdlib/tests/intervals.laws.plato, line 39](../../../../../stdlib/tests/intervals.laws.plato#L39)
+
+```plato
+// A sweep of several turns is kept: the parameter runs through all of them.
+Law_ArcKeepsWholeWindings(t: Number): Boolean
+    => (AngleInterval(0.0.Turns, 3.0.Turns).Lerp(t).Turns - t * 3.0).Abs <= 0.001;
 ```
 
 ## Used by

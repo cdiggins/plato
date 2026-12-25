@@ -67,9 +67,9 @@ Law_SuperEllipseExponentOnePerimeterIsDiamond(se: SuperEllipse): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 408
+### Line 424
 
-**Source:** [stdlib/foundation/matrices-ops.library.plato, line 408](../../../../../stdlib/foundation/matrices-ops.library.plato#L408).
+**Source:** [stdlib/foundation/matrices-ops.library.plato, line 424](../../../../../stdlib/foundation/matrices-ops.library.plato#L424).
 
 ```plato
 

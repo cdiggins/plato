@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     WithTwoVertices(self: Array<ClothVertex>, c: ClothDistanceConstraint, a: ClothVertex, b: ClothVertex): Array<ClothVertex>
         => self.Count.MapRange(i =>
             i == c.VertexA.Value ? a
-            : (i == c.VertexB.Value ? b : self[i]));
+            : i == c.VertexB.Value ? b : self[i]);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -40,9 +40,9 @@ Law_ParameterOfInvertsAt(i: NumberInterval, x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 317
+### Line 344
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 317](../../../../../stdlib/foundation/intervals.library.plato#L317).
+**Source:** [stdlib/foundation/intervals.library.plato, line 344](../../../../../stdlib/foundation/intervals.library.plato#L344).
 
 ```plato
 

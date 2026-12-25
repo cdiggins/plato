@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 475
+### Line 486
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 475](../../../../../stdlib/future/rigid-dynamics.library.plato#L475).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 486](../../../../../stdlib/future/rigid-dynamics.library.plato#L486).
 
 ```plato
 
     // An immovable solver body at a pose: no inverse mass, no inverse inertia, and
     // therefore no response to any impulse. The ground, and every wall.
     StaticBody(pose: Pose3D): SolverBody3D
-        => SolverBody3D(
+        => (
             pose.Position,
             pose.Orientation,
             SpatialVelocity3D(Vector3D.Zero, Vector3D.Zero),

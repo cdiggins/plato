@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_HoledTriangulationFacesIndexInputPoints
 
-[stdlib/tests/triangulation.laws.plato, line 54](../../../../../stdlib/tests/triangulation.laws.plato#L54)
+[stdlib/tests/triangulation.laws.plato, line 55](../../../../../stdlib/tests/triangulation.laws.plato#L55)
 
 ```plato
 Law_HoledTriangulationFacesIndexInputPoints(r: PolygonWithHoles2D): Boolean
@@ -30,11 +30,12 @@ Law_HoledTriangulationFacesIndexInputPoints(r: PolygonWithHoles2D): Boolean
 
 ### Law_HoledTriangulationPreservesPositions
 
-[stdlib/tests/triangulation.laws.plato, line 57](../../../../../stdlib/tests/triangulation.laws.plato#L57)
+[stdlib/tests/triangulation.laws.plato, line 58](../../../../../stdlib/tests/triangulation.laws.plato#L58)
 
 ```plato
 Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
-    => r.Triangulate.Positions.Count == r.PointPool.Count;
+    => r.Triangulate.Positions.Count == r.PointPool.Count
+    && r.PointPool.Count.Range.All(i => r.Triangulate.Positions[i] == r.PointPool[i]);
 ```
 
 ## Used by
@@ -47,9 +48,9 @@ Law_HoledTriangulationPreservesPositions(r: PolygonWithHoles2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 605
+### Line 603
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 605](../../../../../stdlib/geometry/triangulation.library.plato#L605).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 603](../../../../../stdlib/geometry/triangulation.library.plato#L603).
 
 ```plato
 
@@ -59,9 +60,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Holes.Reduce(r.Boundary.Points, (pool, h) => pool.Concatenate(h.Points));
 ```
 
-### Line 637
+### Line 635
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 637](../../../../../stdlib/geometry/triangulation.library.plato#L637).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 635](../../../../../stdlib/geometry/triangulation.library.plato#L635).
 
 ```plato
 

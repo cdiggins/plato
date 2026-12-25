@@ -18,7 +18,21 @@ UniformLattice(cell: LatticeUnitCell, bounds: Bounds3D, divisions: Integer, radi
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_UniformLatticeHasTheAskedDivisions
+
+[stdlib/tests/fields.laws.plato, line 57](../../../../../stdlib/tests/fields.laws.plato#L57)
+
+```plato
+// The longest axis of a unit box is divided as many times as asked, at
+// every count up to 110.
+Law_UniformLatticeHasTheAskedDivisions(cell: LatticeUnitCell): Boolean
+{
+    var box = Bounds3D(Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.5, 0.25));
+    return 110.MapRange(i => UniformLattice(cell, box, i + 1, 0.1).Counts.X == i + 1).All(b => b);
+}
+```
 
 ## Used by
 
@@ -30,9 +44,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 561
+### Line 562
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 561](../../../../../stdlib/geometry/lattices.library.plato#L561).
+**Source:** [stdlib/geometry/lattices.library.plato, line 562](../../../../../stdlib/geometry/lattices.library.plato#L562).
 
 ```plato
 
@@ -46,7 +60,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var ey = bounds.Max.Y - bounds.Min.Y;
         var ez = bounds.Max.Z - bounds.Min.Z;
         var size = ex.Max(ey).Max(ez) / divisions.Max(1).ToNumber;
-        return StrutLattice3D(cell, bounds,
+        return (cell, bounds,
             IntegerVector3(
                 CellDivisions(ex, size), CellDivisions(ey, size), CellDivisions(ez, size)),
             radius);

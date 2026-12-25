@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 533
+### Line 544
 
-**Source:** [stdlib/geometry/noise.library.plato, line 533](../../../../../stdlib/geometry/noise.library.plato#L533).
+**Source:** [stdlib/geometry/noise.library.plato, line 544](../../../../../stdlib/geometry/noise.library.plato#L544).
 
 ```plato
 
@@ -46,11 +46,11 @@ Copied from source, comments included. A comment records intent. The body is the
         var v = Vector3D(dx.ToNumber + impulse.X - fx,
                          dy.ToNumber + impulse.Y - fy,
                          dz.ToNumber + impulse.Z - fz);
-        var envelope = (-Number.Pi * self.Bandwidth * v.LengthSquared).Exp;
+        var envelope = GaborEnvelope(self.Bandwidth, v.LengthSquared);
         var own = LatticeGradient3D(self.Seed, ck, ci, cj);
         var direction = own.Lerp(self.Direction.Vector, self.Anisotropy).Normalize;
         var phase = Angle(v.Dot(direction) * Number.Tau);
-        return HashToSigned(h) * envelope * phase.Cos;
+        return GaborWeight(h) * envelope * phase.Cos;
     }
 ```
 

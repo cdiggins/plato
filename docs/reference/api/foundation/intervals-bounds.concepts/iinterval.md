@@ -5,8 +5,9 @@
 
 ## Summary
 
-> A one-dimensional directed span from Start to End. Start may exceed End,
-> which encodes a reversed interval.
+> A one-dimensional directed span from Start to End. Start may exceed End: a
+> reversed interval, which the set operations read as empty (AngleInterval reads
+> it as an arc across the seam).
 
 ## Signature
 
@@ -51,8 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
 // Convention: see CONVENTIONS.md - Bounds (inclusive Min/Max; inverted
 // Start>End / Min>Max is the empty encoding and the Union identity).
 
-// A one-dimensional directed span from Start to End. Start may exceed End,
-// which encodes a reversed interval.
+// A one-dimensional directed span from Start to End. Start may exceed End: a
+// reversed interval, which the set operations read as empty (AngleInterval reads
+// it as an arc across the seam).
 interface IInterval<T>
     where T: IAdditive, T: IInterpolatable, T: IComparable
     inherits IValue

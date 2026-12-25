@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 281
+### Line 280
 
-**Source:** [stdlib/geometry/lines.library.plato, line 281](../../../../../stdlib/geometry/lines.library.plato#L281).
+**Source:** [stdlib/geometry/lines.library.plato, line 280](../../../../../stdlib/geometry/lines.library.plato#L280).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (Direction3D(pl.Normal.Vector * -1.0), -pl.Distance);
 ```
 
-### Line 287
+### Line 286
 
-**Source:** [stdlib/geometry/lines.library.plato, line 287](../../../../../stdlib/geometry/lines.library.plato#L287).
+**Source:** [stdlib/geometry/lines.library.plato, line 286](../../../../../stdlib/geometry/lines.library.plato#L286).
 
 ```plato
 

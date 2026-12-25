@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 505](../../../../../stdlib/geometry/solids.library.plato#L505): carries a placement frame, an axis or a path curve, and a point mapping
+- [Line 519](../../../../../stdlib/geometry/solids.library.plato#L519): carries a placement frame, an axis or a path curve, and a point mapping
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 494
+### Line 508
 
-**Source:** [stdlib/geometry/solids.library.plato, line 494](../../../../../stdlib/geometry/solids.library.plato#L494).
+**Source:** [stdlib/geometry/solids.library.plato, line 508](../../../../../stdlib/geometry/solids.library.plato#L508).
 
 ```plato
 

@@ -51,7 +51,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // traversal in this library has the same shape for the same reason.
     BvhCandidates(self: Bvh2D, bounds: Bounds2D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhNodeCandidates(bounds, self.Nodes[node.Value]);
 ```
 
@@ -64,7 +64,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The primitives under `node` whose subtree meets the query bounds.
     BvhCandidates(self: Bvh3D, bounds: Bounds3D, node: SpatialNodeIndex): Array<ItemIndex>
         => node.Value < 0
-            ? self.PrimitiveIndices.Take(0)
+            ? []
             : self.BvhNodeCandidates(bounds, self.Nodes[node.Value]);
 ```
 

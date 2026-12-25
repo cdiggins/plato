@@ -16,13 +16,46 @@ NormalizeOr(self: IVector, fallback: IVector): IVector
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GradientIsRadialFarFromTheOrigin
+
+[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+
+```plato
+// The gradient of a unit sphere is the outward radial, also where 32-bit
+// coordinates are too coarse for a fixed step.
+Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+{
+    var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+    return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+}
+```
+
+### Law_RayFromInsideHitsAhead
+
+[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+
+```plato
+// A ray starting inside a solid hits where it leaves, ahead of its origin.
+Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
+{
+    var origin = Point3D(start.X * 0.03, start.Y * 0.03, start.Z * 0.03);
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0);
+    var hit = sphere.RayMarch(Ray3D(origin, Direction3D(n)), 200, 0.0001, 10.0);
+    return origin.Distance(Point3D(0.0, 0.0, 0.0)) > 0.6
+        || hit.Hit && hit.Distance >= 0.0 && (hit.Position.Distance(Point3D(0.0, 0.0, 0.0)) - 1.0).Abs <= 0.001;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 767](../../../../../stdlib/foundation/numeric-structures.library.plato#L767): precondition; these give callers a total path so the IsZeroLength guard is
+- [Line 772](../../../../../stdlib/foundation/numeric-structures.library.plato#L772): precondition; these give callers a total path so the IsZeroLength guard is
 
 ## Used by
 
@@ -35,9 +68,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 761
+### Line 766
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 761](../../../../../stdlib/foundation/numeric-structures.library.plato#L761).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 766](../../../../../stdlib/foundation/numeric-structures.library.plato#L766).
 
 ```plato
 

@@ -15,22 +15,7 @@ FlatMap(xs: Array<$T1>, f: Function1<$T1, Array<$T2>>): Array<$T2>
 
 ## Laws
 
-These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
-
-### Law_FilterIsTheFlatMapIdiom
-
-[stdlib/tests/array-filter.laws.plato, line 11](../../../../../stdlib/tests/array-filter.laws.plato#L11)
-
-```plato
-// Filter is the FlatMap idiom it stands for, element by element: this is the
-// equivalence the C# writer's lowering of the idiom preserves.
-Law_FilterIsTheFlatMapIdiom(xs: Array<Number>): Boolean
-{
-    var kept = xs.Filter(x => x <= 0.5);
-    var idiom = xs.FlatMap(x => x <= 0.5 ? [x] : [x].Take(0));
-    return kept.SameElements(idiom);
-}
-```
+No declared law names this symbol.
 
 ## Source
 

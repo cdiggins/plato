@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The sum of two inertia tensors, which is how a compound body's tensor is
     // built: shift each part to the common centre of mass, then add.
     CombinedInertia(a: SymmetricMatrix3x3, b: SymmetricMatrix3x3): SymmetricMatrix3x3
-        => SymmetricMatrix3x3(
+        => (
             a.M11 + b.M11, a.M12 + b.M12, a.M13 + b.M13,
             a.M22 + b.M22, a.M23 + b.M23, a.M33 + b.M33);
 ```

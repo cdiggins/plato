@@ -24,7 +24,24 @@ ClosestPoint(h: HalfPlane2D, point: Point2D): Point2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
 
 ## Notes from the source
 
@@ -123,9 +140,9 @@ Copied from source, comments included. A comment records intent. The body is the
             * r.Origin.Between(point).Dot(r.Direction.Vector).Max(0.0);
 ```
 
-### Line 264
+### Line 263
 
-**Source:** [stdlib/geometry/lines.library.plato, line 264](../../../../../stdlib/geometry/lines.library.plato#L264).
+**Source:** [stdlib/geometry/lines.library.plato, line 263](../../../../../stdlib/geometry/lines.library.plato#L263).
 
 ```plato
 
@@ -134,9 +151,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => point - pl.Normal.Vector * pl.SignedDistance(point);
 ```
 
-### Line 378
+### Line 377
 
-**Source:** [stdlib/geometry/lines.library.plato, line 378](../../../../../stdlib/geometry/lines.library.plato#L378).
+**Source:** [stdlib/geometry/lines.library.plato, line 377](../../../../../stdlib/geometry/lines.library.plato#L377).
 
 ```plato
 
@@ -146,9 +163,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => h.Contains(point) ? point : h.Boundary.ClosestPoint(point);
 ```
 
-### Line 387
+### Line 386
 
-**Source:** [stdlib/geometry/lines.library.plato, line 387](../../../../../stdlib/geometry/lines.library.plato#L387).
+**Source:** [stdlib/geometry/lines.library.plato, line 386](../../../../../stdlib/geometry/lines.library.plato#L386).
 
 ```plato
 

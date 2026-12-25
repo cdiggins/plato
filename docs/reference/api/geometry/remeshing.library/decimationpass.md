@@ -5,11 +5,12 @@
 
 ## Summary
 
-> One decimation pass: rank every edge by quadric error and collapse the
-> `budget` cheapest of them that pass the collapse rules and do not cross the
-> boundary. Materially fewer than `budget` collapses land, because no two may
-> have adjacent endpoints; that is what makes several passes the normal way to
-> use this.
+> One decimation pass: rank by quadric error the edges that may be collapsed
+> -- contractible and not crossing the boundary -- and collapse the `budget`
+> cheapest of them. The others rank last, so that a cheap edge which can never
+> be collapsed does not use up the budget pass after pass. Materially fewer
+> than `budget` collapses land, because no two may have adjacent endpoints;
+> that is what makes several passes the normal way to use this.
 
 ## Signature
 
@@ -31,27 +32,31 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1421
+### Line 1462
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1421](../../../../../stdlib/geometry/remeshing.library.plato#L1421).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1462](../../../../../stdlib/geometry/remeshing.library.plato#L1462).
 
 ```plato
 
-    // One decimation pass: rank every edge by quadric error and collapse the
-    // `budget` cheapest of them that pass the collapse rules and do not cross the
-    // boundary. Materially fewer than `budget` collapses land, because no two may
-    // have adjacent endpoints; that is what makes several passes the normal way to
-    // use this.
+    // One decimation pass: rank by quadric error the edges that may be collapsed
+    // -- contractible and not crossing the boundary -- and collapse the `budget`
+    // cheapest of them. The others rank last, so that a cheap edge which can never
+    // be collapsed does not use up the budget pass after pass. Materially fewer
+    // than `budget` collapses land, because no two may have adjacent endpoints;
+    // that is what makes several passes the normal way to use this.
     DecimationPass(self: TriangleMesh3D, budget: Integer): TriangleMesh3D
     {
         var topology = self.TopologyOf;
         var quadrics = self.VertexQuadrics;
         var boundary = self.BoundaryVertexFlags(topology);
-        var costs = topology.EdgeCount.MapRange(e => self.EdgeCollapseCost(topology, quadrics, e));
+        var neighbors = self.VertexNeighborTable(topology);
+        var legal = topology.EdgeCount.MapRange(e =>
+            !CrossesBoundary(boundary, topology.UndirectedEdges[e])
+                && self.IsContractible(topology, neighbors, boundary, e));
+        var costs = topology.EdgeCount.MapRange(e =>
+            legal[e] ? self.EdgeCollapseCost(topology, quadrics, e) : Number.MaxValue);
         return self.CollapseEdges(topology,
-            topology.EdgeCount.MapRange(e =>
-                (CostRank(costs, e) < budget)
-                    .And(CrossesBoundary(boundary, topology.UndirectedEdges[e]).Not)),
+            topology.EdgeCount.MapRange(e => legal[e] && CostRank(costs, e) < budget),
             e => self.EdgeCollapseTarget(topology, quadrics, e));
     }
 ```

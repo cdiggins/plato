@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 859
+### Line 888
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 859](../../../../../stdlib/future/finite-elements.library.plato#L859).
+**Source:** [stdlib/future/finite-elements.library.plato, line 888](../../../../../stdlib/future/finite-elements.library.plato#L888).
 
 ```plato
 

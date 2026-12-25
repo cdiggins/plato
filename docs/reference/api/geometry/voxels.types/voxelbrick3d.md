@@ -6,7 +6,7 @@
 ## Summary
 
 > One dense block of a two-level sparse volume. ICoordinate is the brick's
-> position in brick units (world position = Origin + ICoordinate scaled by
+> position in brick units (world position = Origin + coordinate scaled by
 > brick size times cell size); Values is the brick's dense payload, cubic
 > with the owning map's BrickSize on each side.
 
@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 // One dense block of a two-level sparse volume. ICoordinate is the brick's
-// position in brick units (world position = Origin + ICoordinate scaled by
+// position in brick units (world position = Origin + coordinate scaled by
 // brick size times cell size); Values is the brick's dense payload, cubic
 // with the owning map's BrickSize on each side.
 type VoxelBrick3D

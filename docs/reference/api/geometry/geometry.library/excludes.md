@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the point is NOT a member of the shape.
     Excludes(self: IContainsPoint2D, point: Point2D): Boolean
-        => self.Contains(point).Not;
+        => !self.Contains(point);
 ```
 
 ### Line 842
@@ -61,7 +61,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the point is NOT a member of the shape.
     Excludes(self: IContainsPoint3D, point: Point3D): Boolean
-        => self.Contains(point).Not;
+        => !self.Contains(point);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -6,9 +6,8 @@
 ## Summary
 
 > The dense index of a corner's undirected edge: how many canonical corners
-> precede this edge's own canonical corner. Both halves of a twin pair give
-> the same answer, a boundary corner names its own edge, and the results
-> cover \[0, UndirectedEdgeCount) on open and closed meshes alike.
+> precede this edge's own canonical corner. Every corner of an edge gives the
+> same answer, and the results cover \[0, UndirectedEdgeCount).
 
 ## Signature
 
@@ -18,7 +17,25 @@ CornerUndirectedEdge(self: PolygonMesh3D, corner: CornerIndex): UndirectedEdgeIn
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
 
 ## Used by
 
@@ -30,24 +47,19 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 291
+### Line 301
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 291](../../../../../stdlib/geometry/meshes-polygon.library.plato#L291).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 301](../../../../../stdlib/geometry/meshes-polygon.library.plato#L301).
 
 ```plato
 
     // The dense index of a corner's undirected edge: how many canonical corners
-    // precede this edge's own canonical corner. Both halves of a twin pair give
-    // the same answer, a boundary corner names its own edge, and the results
-    // cover [0, UndirectedEdgeCount) on open and closed meshes alike.
+    // precede this edge's own canonical corner. Every corner of an edge gives the
+    // same answer, and the results cover [0, UndirectedEdgeCount).
     CornerUndirectedEdge(self: PolygonMesh3D, corner: CornerIndex): UndirectedEdgeIndex
-    {
-        var twin = self.TwinCorner(corner);
-        var canonical = twin.IsNone ? corner.Value : corner.Value.Min(twin.Value);
-        return UndirectedEdgeIndex(canonical
+        => UndirectedEdgeIndex(self.FirstCornerOfEdge(corner).Value
             .MapRange(c => self.IsCanonicalCorner(CornerIndex(c)) ? 1 : 0)
             .Reduce(0, (acc, hit) => acc + hit));
-    }
 ```
 
 See also: [Library guide](../../../library/README.md).

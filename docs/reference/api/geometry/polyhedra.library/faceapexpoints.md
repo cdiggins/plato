@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 518](../../../../../stdlib/geometry/polyhedra.library.plato#L518): normalizes the result onto the unit sphere.
+- [Line 529](../../../../../stdlib/geometry/polyhedra.library.plato#L529): normalizes the result onto the unit sphere.
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 500
+### Line 511
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 500](../../../../../stdlib/geometry/polyhedra.library.plato#L500).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 511](../../../../../stdlib/geometry/polyhedra.library.plato#L511).
 
 ```plato
 

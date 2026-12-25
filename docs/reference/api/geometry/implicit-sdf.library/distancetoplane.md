@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_LineIsPlaneSlice
 
-[stdlib/tests/implicit-sdf.laws.plato, line 141](../../../../../stdlib/tests/implicit-sdf.laws.plato#L141)
+[stdlib/tests/implicit-sdf.laws.plato, line 146](../../../../../stdlib/tests/implicit-sdf.laws.plato#L146)
 
 ```plato
 // A line is the z = 0 slice of the plane with the same in-plane normal.
@@ -43,9 +43,9 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 898
+### Line 925
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 898](../../../../../stdlib/geometry/implicit-sdf.library.plato#L898).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 925](../../../../../stdlib/geometry/implicit-sdf.library.plato#L925).
 
 ```plato
 

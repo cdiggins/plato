@@ -18,7 +18,25 @@ Circumcenter(t: Triangle2D): Point2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CircumcentreSurvivesDistanceFromTheOrigin
+
+[stdlib/tests/curves.laws.plato, line 260](../../../../../stdlib/tests/curves.laws.plato#L260)
+
+```plato
+// The circumcentre of a right triangle is the middle of its hypotenuse,
+// wherever the triangle is.
+Law_CircumcentreSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
+{
+    var side = k.CurveSide;
+    var corner = m.CurveShift;
+    var at = Point2D(corner + 0.3, corner + 0.7);
+    var centre = Triangle2D(at, at + Vector2D(side, 0.0), at + Vector2D(0.0, side)).Circumcenter;
+    var slack = (corner.Abs + side + 1.0).RoundingErrorAt;
+    return (centre.X - (at.X + side * 0.5)).Abs <= slack && (centre.Y - (at.Y + side * 0.5)).Abs <= slack;
+}
+```
 
 ## Used by
 
@@ -30,9 +48,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 751
+### Line 771
 
-**Source:** [stdlib/geometry/planar.library.plato, line 751](../../../../../stdlib/geometry/planar.library.plato#L751).
+**Source:** [stdlib/geometry/planar.library.plato, line 771](../../../../../stdlib/geometry/planar.library.plato#L771).
 
 ```plato
 
@@ -42,15 +60,14 @@ Copied from source, comments included. A comment records intent. The body is the
     // https://en.wikipedia.org/wiki/Circumscribed_circle#Cartesian_coordinates
     Circumcenter(t: Triangle2D): Point2D
     {
-        var a2 = t.A.X.Square + t.A.Y.Square;
-        var b2 = t.B.X.Square + t.B.Y.Square;
-        var c2 = t.C.X.Square + t.C.Y.Square;
-        var d = 2.0 * (t.A.X * (t.B.Y - t.C.Y)
-            + t.B.X * (t.C.Y - t.A.Y)
-            + t.C.X * (t.A.Y - t.B.Y));
-        var ux = (a2 * (t.B.Y - t.C.Y) + b2 * (t.C.Y - t.A.Y) + c2 * (t.A.Y - t.B.Y)) / d;
-        var uy = (a2 * (t.C.X - t.B.X) + b2 * (t.A.X - t.C.X) + c2 * (t.B.X - t.A.X)) / d;
-        return (ux, uy);
+        // Solved relative to A: squaring absolute coordinates loses a small
+        // triangle far from the origin.
+        var b = t.A.Between(t.B);
+        var c = t.A.Between(t.C);
+        var d = 2.0 * b.Cross(c);
+        return t.A + Vector2D(
+            (c.Y * b.MagnitudeSquared - b.Y * c.MagnitudeSquared) / d,
+            (b.X * c.MagnitudeSquared - c.X * b.MagnitudeSquared) / d);
     }
 ```
 

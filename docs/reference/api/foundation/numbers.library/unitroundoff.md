@@ -19,6 +19,38 @@ UnitRoundoff(_: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_BezierOnTheDiagonalIsTheIdentity
+
+[stdlib/tests/easing.laws.plato, line 47](../../../../../stdlib/tests/easing.laws.plato#L47)
+
+```plato
+// Control points on the diagonal make the identity, however unevenly spaced.
+Law_BezierOnTheDiagonalIsTheIdentity(x: Number): Boolean
+{
+    var t = x.Abs / 10.0;
+    return t > 1.0
+        || (CubicBezierEasing((0.9, 0.9), (0.95, 0.95)).Eval(t) - t).Abs
+            <= Number.UnitRoundoff * 256.0;
+}
+```
+
+### Law_BezierMapsItsXToItsY
+
+[stdlib/tests/easing.laws.plato, line 60](../../../../../stdlib/tests/easing.laws.plato#L60)
+
+```plato
+// At the time X(s) the progress is Y(s).
+Law_BezierMapsItsXToItsY(a: Number, b: Number, c: Number, d: Number, u: Number): Boolean
+{
+    var e = CubicBezierEasing((0.1 + a.Abs.Min(10.0) * 0.08, b), (0.1 + c.Abs.Min(10.0) * 0.08, d));
+    var s = u.Abs.Min(10.0) / 10.0;
+    var x = 0.0.CubicBezier(e.P1.X, e.P2.X, 1.0, s);
+    return b.Abs > 10.0 || d.Abs > 10.0
+        || (e.Eval(x) - 0.0.CubicBezier(e.P1.Y, e.P2.Y, 1.0, s)).Abs
+            <= Number.UnitRoundoff * 4096.0;
+}
+```
+
 ### Law_UnitRoundoffIsAbsorbedByOne
 
 [stdlib/tests/floating-point.laws.plato, line 6](../../../../../stdlib/tests/floating-point.laws.plato#L6)
@@ -54,6 +86,107 @@ Law_RoundingStepsAreNegligible(x: Number): Boolean
     => !x.IsFinite || x.Abs < 1.0 || x.Abs > 1000000.0
     || ((x * (1.0 + Number.UnitRoundoff * 4.0) - x).IsNegligible(x)
         && !(x * (1.0 + Number.UnitRoundoff * 1000.0) - x).IsNegligible(x));
+```
+
+### Law_CoshSquaredLessSinhSquaredIsOne
+
+[stdlib/tests/numbers.laws.plato, line 38](../../../../../stdlib/tests/numbers.laws.plato#L38)
+
+```plato
+Law_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+    => x.Abs > 10.0 || (x.Cosh.Square - x.Sinh.Square - 1.0).Abs <= x.Cosh.Square * Number.UnitRoundoff * 16.0;
+```
+
+### Law_SinhInvertsAsinh
+
+[stdlib/tests/numbers.laws.plato, line 45](../../../../../stdlib/tests/numbers.laws.plato#L45)
+
+```plato
+// Sinh inverts Asinh, including for large negative arguments.
+Law_SinhInvertsAsinh(x: Number): Boolean
+{
+    var y = x * 10000000.0;
+    return x.Abs > 10.0 || (y.AsinhRadians.Sinh - y).Abs <= (1.0 + y.Abs) * Number.UnitRoundoff * 256.0;
+}
+```
+
+### Law_GammaIsFiniteWhereItsValueIs
+
+[stdlib/tests/numbers.laws.plato, line 142](../../../../../stdlib/tests/numbers.laws.plato#L142)
+
+```plato
+// 29! in both widths, and in 64 bits 143 and 150, which are still finite.
+Law_GammaIsFiniteWhereItsValueIs(): Boolean
+    => Gamma(30.0).NumbersClose(8841761993739701954543616000000.0, 2048.0)
+    && (Number.UnitRoundoff > 0.0000000001
+        || (Gamma(143.0).NumbersClose(142.0 * Gamma(142.0), 4096.0)
+            && Gamma(150.0) < Number.MaxValue));
+```
+
+### Law_RegularizedGammaPAtLargeShape
+
+[stdlib/tests/numbers.laws.plato, line 149](../../../../../stdlib/tests/numbers.laws.plato#L149)
+
+```plato
+// P(a, a + 1/2) tends to 1/2 + 5 / (6 sqrt(2 pi a)) for large shapes.
+Law_RegularizedGammaPAtLargeShape(): Boolean
+    => GammaPNearMedian(1000.0, 0.005)
+    && (Number.UnitRoundoff > 0.0000000001
+        || (GammaPNearMedian(10000.0, 0.00001) && GammaPNearMedian(100000.0, 0.000001)));
+```
+
+### Law_RegularizedBetaMedianOfEqualShapes
+
+[stdlib/tests/numbers.laws.plato, line 159](../../../../../stdlib/tests/numbers.laws.plato#L159)
+
+```plato
+// A beta distribution with equal shapes has its median at one half.
+Law_RegularizedBetaMedianOfEqualShapes(): Boolean
+    => (RegularizedBeta(1000.0, 1000.0, 0.5) - 0.5).Abs <= 0.01
+    && (Number.UnitRoundoff > 0.0000000001
+        || (RegularizedBeta(100000.0, 100000.0, 0.5) - 0.5).Abs <= 0.000001);
+```
+
+### Law_RegularizedBetaWithAUnitShape
+
+[stdlib/tests/numbers.laws.plato, line 165](../../../../../stdlib/tests/numbers.laws.plato#L165)
+
+```plato
+// I_x(1, b) = 1 - (1 - x)^b and I_x(a, 1) = x^a.
+Law_RegularizedBetaWithAUnitShape(t: Number, x: Number): Boolean
+{
+    var s = t.Abs + 0.5;
+    var u = x.Abs / 10.5;
+    return t.Abs > 10.0 || x.Abs > 10.0
+        || ((RegularizedBeta(1.0, s, u) - (1.0 - (1.0 - u).Pow(s))).Abs
+                <= Number.UnitRoundoff * 4096.0
+            && (RegularizedBeta(s, 1.0, u) - u.Pow(s)).Abs <= Number.UnitRoundoff * 4096.0);
+}
+```
+
+### Law_RegularizedGammaOfShapeOne
+
+[stdlib/tests/numbers.laws.plato, line 176](../../../../../stdlib/tests/numbers.laws.plato#L176)
+
+```plato
+// P(1, x) = 1 - exp(-x) and Q = exp(-x), on both sides of the series split.
+Law_RegularizedGammaOfShapeOne(x: Number): Boolean
+{
+    var u = x.Abs;
+    return u > 30.0
+        || ((RegularizedGammaP(1.0, u) - (1.0 - (-u).Exp)).Abs <= Number.UnitRoundoff * 256.0
+            && (RegularizedGammaQ(1.0, u) - (-u).Exp).Abs <= Number.UnitRoundoff * 256.0);
+}
+```
+
+### Law_BinIndexJustBelowTheEnd
+
+[stdlib/tests/random.laws.plato, line 103](../../../../../stdlib/tests/random.laws.plato#L103)
+
+```plato
+Law_BinIndexJustBelowTheEnd(): Boolean
+    => Histogram(NumberInterval(-1.0, 1.0), [0, 0])
+        .BinIndexOf(1.0 - Number.UnitRoundoff) == 1;
 ```
 
 ## Used by

@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 496
+### Line 525
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 496](../../../../../stdlib/future/finite-elements.library.plato#L496).
+**Source:** [stdlib/future/finite-elements.library.plato, line 525](../../../../../stdlib/future/finite-elements.library.plato#L525).
 
 ```plato
 
@@ -46,16 +46,16 @@ Copied from source, comments included. A comment records intent. The body is the
         var solved = model.StiffnessMatrix.SolveConstrained(model.LoadVector,
             model.Constraints, settings);
         var u = solved.Solution;
-        return ElasticSolution3D(
+        return (
             model.Mesh.Positions.Count.MapRange(i =>
                 Vector3D(u[i * 3], u[i * 3 + 1], u[i * 3 + 2])),
             solved.Iterations, solved.Residual, solved.Converged);
     }
 ```
 
-### Line 564
+### Line 593
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 564](../../../../../stdlib/future/finite-elements.library.plato#L564).
+**Source:** [stdlib/future/finite-elements.library.plato, line 593](../../../../../stdlib/future/finite-elements.library.plato#L593).
 
 ```plato
 
@@ -65,7 +65,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var solved = model.StiffnessMatrix.SolveConstrained(model.LoadVector,
             model.Constraints, settings);
         var u = solved.Solution;
-        return ElasticSolution2D(
+        return (
             model.Mesh.Positions.Count.MapRange(i => Vector2D(u[i * 2], u[i * 2 + 1])),
             solved.Iterations, solved.Residual, solved.Converged);
     }

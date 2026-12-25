@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The world position of lattice node (i, j, k) of a lattice of nodeCounts
     // nodes spanning bounds inclusively.
     LatticeNodePosition(bounds: Bounds3D, nodeCounts: IntegerVector3, i: Integer, j: Integer, k: Integer): Point3D
-        => Point3D(
+        => (
             LatticeNodeCoordinate(bounds.Min.X, bounds.Max.X, i, nodeCounts.X),
             LatticeNodeCoordinate(bounds.Min.Y, bounds.Max.Y, j, nodeCounts.Y),
             LatticeNodeCoordinate(bounds.Min.Z, bounds.Max.Z, k, nodeCounts.Z));

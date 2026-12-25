@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 358
+### Line 368
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 358](../../../../../stdlib/future/finite-elements.library.plato#L358).
+**Source:** [stdlib/future/finite-elements.library.plato, line 368](../../../../../stdlib/future/finite-elements.library.plato#L368).
 
 ```plato
 
     // The face as a standalone triangle over a 3D point pool.
     ToTriangle3D(f: TriangleFace, positions: Array<Point3D>): Triangle3D
-        => Triangle3D(positions[f.A.Value], positions[f.B.Value], positions[f.C.Value]);
+        => (positions[f.A.Value], positions[f.B.Value], positions[f.C.Value]);
 ```
 
 See also: [Library guide](../../../library/README.md).

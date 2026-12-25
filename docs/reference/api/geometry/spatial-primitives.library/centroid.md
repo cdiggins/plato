@@ -25,7 +25,35 @@ Centroid(t: Torus): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_TetrahedronContainsItsCentroid
+
+[stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
+
+```plato
+// A tetrahedron with volume contains its centroid.
+Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
+    => t.Volume < 1.0 || t.Contains(t.Centroid);
+```
 
 ## Used by
 
@@ -106,9 +134,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (t.A.Z + t.B.Z + t.C.Z) / 3.0);
 ```
 
-### Line 654
+### Line 656
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 654](../../../../../stdlib/geometry/spatial-primitives.library.plato#L654).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 656](../../../../../stdlib/geometry/spatial-primitives.library.plato#L656).
 
 ```plato
 
@@ -123,9 +151,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 709
+### Line 711
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 709](../../../../../stdlib/geometry/spatial-primitives.library.plato#L709).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 711](../../../../../stdlib/geometry/spatial-primitives.library.plato#L711).
 
 ```plato
 
@@ -137,9 +165,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (t.A.Z + t.B.Z + t.C.Z + t.D.Z) * 0.25);
 ```
 
-### Line 751
+### Line 755
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 751](../../../../../stdlib/geometry/spatial-primitives.library.plato#L751).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 755](../../../../../stdlib/geometry/spatial-primitives.library.plato#L755).
 
 ```plato
 
@@ -149,9 +177,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => w.Base.Centroid + w.Offset * 0.5;
 ```
 
-### Line 879
+### Line 883
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 879](../../../../../stdlib/geometry/spatial-primitives.library.plato#L879).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 883](../../../../../stdlib/geometry/spatial-primitives.library.plato#L883).
 
 ```plato
 
@@ -167,9 +195,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 931
+### Line 935
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 931](../../../../../stdlib/geometry/spatial-primitives.library.plato#L931).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 935](../../../../../stdlib/geometry/spatial-primitives.library.plato#L935).
 
 ```plato
 
@@ -178,9 +206,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => e.Center;
 ```
 
-### Line 1002
+### Line 1006
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1002](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1002).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1006](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1006).
 
 ```plato
 

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 469
+### Line 491
 
-**Source:** [stdlib/future/cloth.library.plato, line 469](../../../../../stdlib/future/cloth.library.plato#L469).
+**Source:** [stdlib/future/cloth.library.plato, line 491](../../../../../stdlib/future/cloth.library.plato#L491).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     GridVertex(self: ClothGrid3D, n: Integer, vertexMass: Mass): ClothVertex
     {
         var position = self.GridPosition(n % self.ColumnCount, n / self.ColumnCount);
-        return ClothVertex(position, position, SafeDivide(1.0, vertexMass.Kilograms, 0.0), false);
+        return (position, position, SafeDivide(1.0, vertexMass.Kilograms, 0.0), false);
     }
 ```
 

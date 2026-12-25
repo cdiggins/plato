@@ -19,6 +19,19 @@ Points(t: Tetrahedron): Array<Point3D>
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_CollinearRingReducesToNothing
+
+[stdlib/tests/curves.laws.plato, line 211](../../../../../stdlib/tests/curves.laws.plato#L211)
+
+```plato
+Law_CollinearRingReducesToNothing(k: Integer): Boolean
+{
+    var step = k.CurveSide;
+    return Polygon2D([Point2D(0.0, 0.0), Point2D(step, 0.0), Point2D(step * 2.0, 0.0)])
+        .Canonical.Points.Count == 0;
+}
+```
+
 ### Law_HullVerticesComeFromTheInput
 
 [stdlib/tests/spatial-structures.laws.plato, line 24](../../../../../stdlib/tests/spatial-structures.laws.plato#L24)
@@ -88,47 +101,13 @@ Law_TriangulationFaceCountIsBounded(p: Polygon2D): Boolean
 // The mesh triangulation is over the polygon's own vertices: the positions come back
 // unchanged and in order, which is what makes the face indices meaningful to the caller.
 Law_TriangulationPreservesPositions(p: Polygon2D): Boolean
-    => p.Triangulate.Positions.Count == p.Points.Count;
-```
-
-### Law_CollapsedBoundaryHasNoFaces
-
-[stdlib/tests/triangulation.laws.plato, line 64](../../../../../stdlib/tests/triangulation.laws.plato#L64)
-
-```plato
-// A live hole cannot replace an empty or collinear boundary.
-Law_CollapsedBoundaryHasNoFaces(): Boolean {
-    var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 2.0), Point2D(2.0, 1.0)]);
-    var empty = Polygon2D(hole.Points.Take(0));
-    var flat = Polygon2D([Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(2.0, 0.0)]);
-    var mesh = PolygonWithHoles2D(empty, [hole]).Triangulate;
-    return mesh.Positions.Count == 3 && mesh.Faces.Count == 0
-        && PolygonWithHoles2D(flat, [hole]).Triangulate.Faces.Count == 0;
-}
-```
-
-### Law_SquareWithSquareHoleHasEightFaces
-
-[stdlib/tests/triangulation.laws.plato, line 74](../../../../../stdlib/tests/triangulation.laws.plato#L74)
-
-```plato
-// Two squares joined by a bridge form a ten-corner ring.
-Law_SquareWithSquareHoleHasEightFaces(): Boolean {
-    var boundary = Polygon2D([Point2D(0.0, 0.0), Point2D(4.0, 0.0),
-        Point2D(4.0, 4.0), Point2D(0.0, 4.0)]);
-    var hole = Polygon2D([Point2D(1.0, 1.0), Point2D(1.0, 3.0),
-        Point2D(3.0, 3.0), Point2D(3.0, 1.0)]);
-    var mesh = PolygonWithHoles2D(boundary, [hole]).Triangulate;
-    var empty = Polygon2D(hole.Points.Take(0));
-    var mixed = PolygonWithHoles2D(boundary, [empty, hole, empty]).Triangulate;
-    return mesh.Positions.Count == 8 && mesh.Faces.Count == 8
-        && mixed.Positions.Count == 8 && mixed.Faces.Count == 8;
-}
+    => p.Triangulate.Positions.Count == p.Points.Count
+    && p.Points.Count.Range.All(i => p.Triangulate.Positions[i] == p.Points[i]);
 ```
 
 ### Law_ConvexTriangulationIsAFullFan
 
-[stdlib/tests/triangulation.laws.plato, line 91](../../../../../stdlib/tests/triangulation.laws.plato#L91)
+[stdlib/tests/triangulation.laws.plato, line 93](../../../../../stdlib/tests/triangulation.laws.plato#L93)
 
 ```plato
 Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
@@ -139,8 +118,8 @@ Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 635](../../../../../stdlib/geometry/spatial-primitives.library.plato#L635): Measured through the A-B-C / A-C-D TRIANGULATION. Exact for the planar case
-- [Line 638](../../../../../stdlib/geometry/spatial-primitives.library.plato#L638): are the chordal approximation of it) and the centroid is that of the two
+- [Line 637](../../../../../stdlib/geometry/spatial-primitives.library.plato#L637): Measured through the A-B-C / A-C-D TRIANGULATION. Exact for the planar case
+- [Line 640](../../../../../stdlib/geometry/spatial-primitives.library.plato#L640): are the chordal approximation of it) and the centroid is that of the two
 
 ## Used by
 
@@ -166,9 +145,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => [t.A, t.B, t.C];
 ```
 
-### Line 631
+### Line 633
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 631](../../../../../stdlib/geometry/spatial-primitives.library.plato#L631).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 633](../../../../../stdlib/geometry/spatial-primitives.library.plato#L633).
 
 ```plato
 
@@ -177,7 +156,7 @@ Copied from source, comments included. A comment records intent. The body is the
     //
     // Measured through the A-B-C / A-C-D TRIANGULATION. Exact for the planar case
     // the declaration calls ideal; for a genuinely non-planar bilinear patch the
-    // triangulated area UNDERSTATES the curved surface area (the two flat triangles
+    // triangulated area differs from the curved surface area (the two flat triangles
     // are the chordal approximation of it) and the centroid is that of the two
     // triangles rather than of the patch. TODO(content): the bilinear patch's own
     // area is an elliptic integral with no closed form; a quadrature helper would
@@ -188,9 +167,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => [q.A, q.B, q.C, q.D];
 ```
 
-### Line 668
+### Line 670
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 668](../../../../../stdlib/geometry/spatial-primitives.library.plato#L668).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 670](../../../../../stdlib/geometry/spatial-primitives.library.plato#L670).
 
 ```plato
 

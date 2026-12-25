@@ -7,19 +7,38 @@
 
 > A loose octree over point ITEMS with a shared radius: the inner octree
 > is built over the points, then every stored node bound is enlarged about
-> its center by `looseness` (clamped to at least 1), which is what lets an
-> item of that radius live wholly inside one node.
+> its center by `looseness` (clamped to at least 1), and to at least
+> `itemRadius` beyond its own faces, so that each item's whole ball lies
+> inside the nodes above it.
 
 ## Signature
 
 ```plato
 BuildLooseOctree(points: Array<Point3D>, maxDepth: Integer, maxLeafSize: Integer,
-    looseness: Number): LooseOctree3D
+    looseness: Number, itemRadius: Number): LooseOctree3D
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
 
 ## Used by
 
@@ -31,33 +50,29 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1041
+### Line 1052
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 1041](../../../../../stdlib/geometry/spatial-structures.library.plato#L1041).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 1052](../../../../../stdlib/geometry/spatial-structures.library.plato#L1052).
 
 ```plato
 
     // A loose octree over point ITEMS with a shared radius: the inner octree
     // is built over the points, then every stored node bound is enlarged about
-    // its center by `looseness` (clamped to at least 1), which is what lets an
-    // item of that radius live wholly inside one node.
+    // its center by `looseness` (clamped to at least 1), and to at least
+    // `itemRadius` beyond its own faces, so that each item's whole ball lies
+    // inside the nodes above it.
     BuildLooseOctree(points: Array<Point3D>, maxDepth: Integer, maxLeafSize: Integer,
-        looseness: Number): LooseOctree3D
+        looseness: Number, itemRadius: Number): LooseOctree3D
     {
         var factor = looseness.Max(1.0);
+        var radius = itemRadius.Max(0.0);
         var octree = points.BuildOctree(maxDepth, maxLeafSize);
-        var half = factor * 0.5;
         var loosened = octree.Nodes.Map(nd => OctreeNode(
-            nd.Bounds.Center.CenteredBounds(
-                (nd.Bounds.Max.X - nd.Bounds.Min.X) * half,
-                (nd.Bounds.Max.Y - nd.Bounds.Min.Y) * half,
-                (nd.Bounds.Max.Z - nd.Bounds.Min.Z) * half),
-            nd.FirstChild, nd.Items));
+            nd.Bounds.Loosened(factor, radius), nd.FirstChild, nd.Items));
         // The inner constructor is named because a nested bare tuple does not
         // survive the TypeScript backend (it emits a TupleN, not an Octree3D).
-        return (Octree3D(octree.Bounds, loosened, octree.ItemIndices, octree.MaxDepth), factor);
+        return (Octree3D(octree.Bounds.Loosened(1.0, radius), loosened, octree.ItemIndices, octree.MaxDepth), factor);
     }
-}
 ```
 
 See also: [Library guide](../../../library/README.md).

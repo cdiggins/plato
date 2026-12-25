@@ -27,19 +27,19 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 723
+### Line 734
 
-**Source:** [stdlib/geometry/spatial-structures.library.plato, line 723](../../../../../stdlib/geometry/spatial-structures.library.plato#L723).
+**Source:** [stdlib/geometry/spatial-structures.library.plato, line 734](../../../../../stdlib/geometry/spatial-structures.library.plato#L734).
 
 ```plato
 
     // The items of one node and its subtrees, once the node is known to exist.
     QuadtreeNodeCandidates(self: Quadtree2D, bounds: Bounds2D, n: QuadtreeNode): Array<ItemIndex>
         => !n.Bounds.Overlaps(bounds)
-            ? self.ItemIndices.Take(0)
+            ? []
             : self.ItemIndices.Slice(n.Items.Start, n.Items.End).Concatenate(
                 n.FirstChild.Value < 0
-                    ? self.ItemIndices.Take(0)
+                    ? []
                     : 4.Range.FlatMap(c => self.QuadtreeCandidates(bounds, SpatialNodeIndex(n.FirstChild.Value + c))));
 ```
 

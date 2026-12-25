@@ -7,7 +7,7 @@
 
 > The butterfly curve over its full 12-pi period:
 >   x = sin u \* f(u), y = cos u \* f(u),
->   f(u) = exp(cos u) - 2 cos(4u) - sin(u / 12)^5,  u = 6 \* pi \* t.
+>   f(u) = exp(cos u) - 2 cos(4u) - sin(u / 12)^5,  u = 12 \* pi \* t.
 > https://en.wikipedia.org/wiki/Butterfly\_curve\_(transcendental)
 
 ## Signature
@@ -30,15 +30,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 204
+### Line 208
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 204](../../../../../stdlib/geometry/curves-shapes.library.plato#L204).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 208](../../../../../stdlib/geometry/curves-shapes.library.plato#L208).
 
 ```plato
 
     // The butterfly curve over its full 12-pi period:
     //   x = sin u * f(u), y = cos u * f(u),
-    //   f(u) = exp(cos u) - 2 cos(4u) - sin(u / 12)^5,  u = 6 * pi * t.
+    //   f(u) = exp(cos u) - 2 cos(4u) - sin(u / 12)^5,  u = 12 * pi * t.
     // https://en.wikipedia.org/wiki/Butterfly_curve_(transcendental)
     ButterflyFactor(u: Angle): Number
         => u.Cos.Exp - 2.0 * (u * 4.0).Cos - (u / 12.0).Sin.Pow(5.0);

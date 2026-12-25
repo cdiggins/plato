@@ -12,11 +12,39 @@
 
 ```plato
 ContainsInterval(self: IInterval<$T>, other: IInterval<$T>): Boolean
+ContainsInterval(self: AngleInterval, other: AngleInterval): Boolean
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SeamArcOverlapsAndContains
+
+[stdlib/tests/intervals.laws.plato, line 46](../../../../../stdlib/tests/intervals.laws.plato#L46)
+
+```plato
+Law_SeamArcOverlapsAndContains(): Boolean
+{
+    var seam = AngleInterval(170.0.Degrees, (-170.0).Degrees);
+    var inner = AngleInterval(175.0.Degrees, 178.0.Degrees);
+    var away = AngleInterval(0.0.Degrees, 10.0.Degrees);
+    return seam.Overlaps(inner) && inner.Overlaps(seam) && seam.ContainsInterval(inner)
+        && !inner.ContainsInterval(seam) && !seam.Overlaps(away);
+}
+```
+
+### Law_EmptyIntervalOverlapsNothingAndStaysEmpty
+
+[stdlib/tests/intervals.laws.plato, line 69](../../../../../stdlib/tests/intervals.laws.plato#L69)
+
+```plato
+Law_EmptyIntervalOverlapsNothingAndStaysEmpty(x: NumberInterval, a: Number): Boolean
+{
+    var e = NumberInterval(a + 2.0, a);
+    return !x.Overlaps(e) && !e.Overlaps(x) && x.ContainsInterval(e) && Typed(e.Grow(5.0)).IsEmpty;
+}
+```
 
 ## Used by
 
@@ -24,20 +52,32 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [intervals.library](../intervals.library.md). Kind: function. 1 declaration in source order.
+**File:** [intervals.library](../intervals.library.md). Kind: function. 2 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 226
+### Line 245
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 226](../../../../../stdlib/foundation/intervals.library.plato#L226).
+**Source:** [stdlib/foundation/intervals.library.plato, line 245](../../../../../stdlib/foundation/intervals.library.plato#L245).
 
 ```plato
 
     // True when `other` lies entirely within this closed interval (endpoints
     // inclusive). Forward orientation on both.
     ContainsInterval(self: IInterval<$T>, other: IInterval<$T>): Boolean
-        => self.Contains(other.Start) && self.Contains(other.End);
+        => other.IsEmpty || (self.Contains(other.Start) && self.Contains(other.End));
+```
+
+### Line 405
+
+**Source:** [stdlib/foundation/intervals.library.plato, line 405](../../../../../stdlib/foundation/intervals.library.plato#L405).
+
+```plato
+
+    // True when every direction of `other` lies on this arc.
+    ContainsInterval(self: AngleInterval, other: AngleInterval): Boolean
+        => self.Span >= 1.0.Turns
+        || (other.Start - self.Start).Wrap(1.0.Turns) + other.Span <= self.Span;
 ```
 
 See also: [Library guide](../../../library/README.md).

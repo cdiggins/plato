@@ -22,20 +22,20 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MonkeySaddleSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 198](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L198)
+[stdlib/tests/surfaces-shapes.laws.plato, line 194](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L194)
 
 ```plato
 // z = Scale (x^3 - 3 x y^2).
 Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var height = s.Scale * (p.X * p.X * p.X - 3.0 * p.X * p.Y * p.Y);
-    return p.SurfaceFinite.Not || SurfaceEq(p.Z, height);
+    return !p.SurfaceFinite || SurfaceEq(p.Z, height);
 }
 ```
 
 ### Law_RomanSurfaceSatisfiesItsEquation
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 215](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L215)
+[stdlib/tests/surfaces-shapes.laws.plato, line 211](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L211)
 
 ```plato
 // x^2 y^2 + y^2 z^2 + z^2 x^2 = Scale x y z, the Steiner quartic. Follows from
@@ -44,7 +44,7 @@ Law_MonkeySaddleSatisfiesItsEquation(s: MonkeySaddle, uv: UvCoordinate): Boolean
 Law_RomanSurfaceSatisfiesItsEquation(s: RomanSurface, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
     var quartic = p.X * p.X * p.Y * p.Y + p.Y * p.Y * p.Z * p.Z + p.Z * p.Z * p.X * p.X;
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || SurfaceEqNear(quartic, s.Scale * p.X * p.Y * p.Z, quartic);
 }
 ```

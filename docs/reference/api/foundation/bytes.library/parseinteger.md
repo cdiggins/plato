@@ -149,7 +149,7 @@ Law_ParseIntegerRejectedForms(): Boolean
 ```plato
 // A text of letters, the runner's String, is never an integer.
 Law_ParseIntegerRejectsLetters(s: String): Boolean
-    => s.Count == 0 || !ParseInteger(s).Ok;
+    => s.Count == 0 || !s.Count.Range.All(i => s.At(i).ToInteger.IsAsciiLetter) || !ParseInteger(s).Ok;
 ```
 
 ## Source
@@ -217,7 +217,7 @@ Copied from source, comments included. A comment records intent. The body is the
             return IntegerParse(acc, true);
         if (acc == Integer.MinValue)
             return IntegerParse(0, false);
-        return IntegerParse(0 - acc, true);
+        return (0 - acc, true);
     }
 }
 ```

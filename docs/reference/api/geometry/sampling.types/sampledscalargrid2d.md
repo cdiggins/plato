@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //==
 // # Sampled fields on grids
 //
-// IField values stored one per grid node (lattice point), so each Values
+// Field values stored one per grid node (lattice point), so each Values
 // extent equals the grid's cell count plus one along that axis. Evaluation
 // between nodes interpolates; outside the bounds, values clamp to the edge
 // unless a resampling descriptor says otherwise.

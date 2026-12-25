@@ -26,7 +26,34 @@ Bounds(g: Parallelogram2D): Bounds2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EmptyPolygonSetHasEmptyBounds
+
+[stdlib/tests/curves.laws.plato, line 194](../../../../../stdlib/tests/curves.laws.plato#L194)
+
+```plato
+Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
+    => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
+```
+
+### Law_LooseOctreeNodesHoldTheirItems
+
+[stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)
+
+```plato
+// Every node's bounds hold the whole ball of each item under it.
+Law_LooseOctreeNodesHoldTheirItems(points: Array<Point3D>, radius: Number, looseness: Number): Boolean
+{
+    var r = radius.Abs;
+    var loose = points.BuildLooseOctree(4, 1, looseness, r);
+    var half = Vector3D(r, r, r);
+    return loose.Octree.Nodes.All(n =>
+        (n.Items.End - n.Items.Start).MapRange(i =>
+            points[loose.Octree.ItemIndices[n.Items.Start + i].Value])
+        .All(p => n.Bounds.HoldsBox(p - half, p + half)));
+}
+```
 
 ## Used by
 
@@ -121,9 +148,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => s.Circle.Bounds;
 ```
 
-### Line 367
+### Line 383
 
-**Source:** [stdlib/geometry/planar.library.plato, line 367](../../../../../stdlib/geometry/planar.library.plato#L367).
+**Source:** [stdlib/geometry/planar.library.plato, line 383](../../../../../stdlib/geometry/planar.library.plato#L383).
 
 ```plato
 
@@ -133,9 +160,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => s.Circle.Bounds;
 ```
 
-### Line 402
+### Line 418
 
-**Source:** [stdlib/geometry/planar.library.plato, line 402](../../../../../stdlib/geometry/planar.library.plato#L402).
+**Source:** [stdlib/geometry/planar.library.plato, line 418](../../../../../stdlib/geometry/planar.library.plato#L418).
 
 ```plato
 
@@ -145,9 +172,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Point2D(c.A.X.Max(c.B.X) + c.Radius, c.A.Y.Max(c.B.Y) + c.Radius));
 ```
 
-### Line 483
+### Line 499
 
-**Source:** [stdlib/geometry/planar.library.plato, line 483](../../../../../stdlib/geometry/planar.library.plato#L483).
+**Source:** [stdlib/geometry/planar.library.plato, line 499](../../../../../stdlib/geometry/planar.library.plato#L499).
 
 ```plato
 
@@ -165,9 +192,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 504
+### Line 520
 
-**Source:** [stdlib/geometry/planar.library.plato, line 504](../../../../../stdlib/geometry/planar.library.plato#L504).
+**Source:** [stdlib/geometry/planar.library.plato, line 520](../../../../../stdlib/geometry/planar.library.plato#L520).
 
 ```plato
 
@@ -193,9 +220,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 837
+### Line 856
 
-**Source:** [stdlib/geometry/planar.library.plato, line 837](../../../../../stdlib/geometry/planar.library.plato#L837).
+**Source:** [stdlib/geometry/planar.library.plato, line 856](../../../../../stdlib/geometry/planar.library.plato#L856).
 
 ```plato
 

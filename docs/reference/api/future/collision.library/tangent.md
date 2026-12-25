@@ -16,14 +16,35 @@ Tangent(normal: Direction3D): Direction3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WarmStartKeepsTheFrictionImpulse
+
+[stdlib/future/collision.laws.plato, line 29](../../../../../stdlib/future/collision.laws.plato#L29)
+
+```plato
+// Warm starting keeps the world friction impulse, up to its part along the new normal.
+Law_WarmStartKeepsTheFrictionImpulse(n: Vector3D, m: Vector3D, s: Number, t: Number): Boolean
+{
+    if (!(n.Magnitude >= 0.1 && n.Magnitude <= 100.0 && m.Magnitude >= 0.1 && m.Magnitude <= 100.0
+        && s.Abs <= 10.0 && t.Abs <= 10.0))
+        return true;
+    var old = ContactLawRow(n.Normalize.FromVectorUnchecked, s, t);
+    var next = m.Normalize.FromVectorUnchecked;
+    var row = WarmStartFrom([ContactLawRow(next, 0.0, 0.0)], [old], Length(1.0))[0];
+    var before = old.Tangent.Vector * s + old.Bitangent.Vector * t;
+    var after = row.Tangent.Vector * row.TangentImpulse.NewtonSeconds
+        + row.Bitangent.Vector * row.BitangentImpulse.NewtonSeconds;
+    return (after - (before - next.Vector * before.Dot(next.Vector))).Magnitude <= 0.001;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 73](../../../../../stdlib/future/collision.library.plato#L73): unit vectors spanning that plane. Any two will do geometrically; what
-- [Line 78](../../../../../stdlib/future/collision.library.plato#L78): leans on least, which is never degenerate: a unit vector cannot have a
+- [Line 74](../../../../../stdlib/future/collision.library.plato#L74): unit vectors spanning that plane. Any two will do geometrically; what
+- [Line 79](../../../../../stdlib/future/collision.library.plato#L79): leans on least, which is never degenerate: a unit vector cannot have a
 
 ## Used by
 
@@ -35,9 +56,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 68
+### Line 69
 
-**Source:** [stdlib/future/collision.library.plato, line 68](../../../../../stdlib/future/collision.library.plato#L68).
+**Source:** [stdlib/future/collision.library.plato, line 69](../../../../../stdlib/future/collision.library.plato#L69).
 
 ```plato
 
@@ -59,8 +80,8 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var n = normal.Vector;
         var away = n.X.Abs <= n.Y.Abs && n.X.Abs <= n.Z.Abs
-            ? Vector3D(1.0, 0.0, 0.0)
-            : (n.Y.Abs <= n.Z.Abs ? Vector3D(0.0, 1.0, 0.0) : Vector3D(0.0, 0.0, 1.0));
+            ? Vector3D.UnitX
+            : n.Y.Abs <= n.Z.Abs ? Vector3D.UnitY : Vector3D.UnitZ;
         return n.Cross(away).Normalize.FromVectorUnchecked;
     }
 ```

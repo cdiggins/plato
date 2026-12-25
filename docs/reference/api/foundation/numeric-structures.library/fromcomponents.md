@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     //==
-    // # IVector construction, per concrete type
+    // # Vector construction, per concrete type
     //
     // FromComponents and Broadcast are the only primitives the generic bodies
     // above need; each implementing type supplies them once here through its

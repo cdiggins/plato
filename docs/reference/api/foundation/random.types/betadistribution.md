@@ -17,7 +17,18 @@ type BetaDistribution
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BetaDensityAtLargeShapes
+
+[stdlib/tests/random.laws.plato, line 34](../../../../../stdlib/tests/random.laws.plato#L34)
+
+```plato
+// Beta(a, a) at its middle is about 2 sqrt(a / pi) (1 - 1 / (8 a)).
+Law_BetaDensityAtLargeShapes(): Boolean
+    => BetaDistribution(200.0, 200.0).Pdf(0.5)
+        .RandomClose(2.0 * (200.0 / Number.Pi).Sqrt * (1.0 - 1.0 / 1600.0));
+```
 
 ## Concepts
 

@@ -6,7 +6,8 @@
 ## Summary
 
 > The half-extent of a bounded planar tiling: the distance from the origin to
-> the outer face of the last repeated cell on each axis. Meaningless on an
+> the outer face of the last repeated cell on each axis, which is centred at
+> Counts periods. Meaningless on an
 > axis whose count is non-positive (that axis repeats without limit).
 
 ## Signature
@@ -18,7 +19,24 @@ RepetitionExtent(self: SdfRepetitionModifier3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RepetitionExtentIsTheLastCellsFace
+
+[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+
+```plato
+// RepetitionExtent is the outer face of the last cell: half a period past
+// that cell's centre.
+Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
+{
+    var n = (count % 20).Abs + 1;
+    var tiling = SdfRepetitionModifier2D(Vector2D(2.0, 3.0), IntegerVector2(n, n));
+    var face = tiling.RepetitionExtent;
+    var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
+    return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -30,33 +48,34 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 564
+### Line 578
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 564](../../../../../stdlib/geometry/implicit-sdf.library.plato#L564).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 578](../../../../../stdlib/geometry/implicit-sdf.library.plato#L578).
 
 ```plato
 
     // The half-extent of a bounded planar tiling: the distance from the origin to
-    // the outer face of the last repeated cell on each axis. Meaningless on an
+    // the outer face of the last repeated cell on each axis, which is centred at
+    // Counts periods. Meaningless on an
     // axis whose count is non-positive (that axis repeats without limit).
     RepetitionExtent(self: SdfRepetitionModifier2D): Vector2D
         => (
-            self.Period.X * self.Counts.X.ToNumber,
-            self.Period.Y * self.Counts.Y.ToNumber);
+            self.Period.X * (self.Counts.X.ToNumber + 0.5),
+            self.Period.Y * (self.Counts.Y.ToNumber + 0.5));
 ```
 
-### Line 572
+### Line 587
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 572](../../../../../stdlib/geometry/implicit-sdf.library.plato#L572).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 587](../../../../../stdlib/geometry/implicit-sdf.library.plato#L587).
 
 ```plato
 
     // The half-extent of a bounded spatial tiling; see the planar form.
     RepetitionExtent(self: SdfRepetitionModifier3D): Vector3D
         => (
-            self.Period.X * self.Counts.X.ToNumber,
-            self.Period.Y * self.Counts.Y.ToNumber,
-            self.Period.Z * self.Counts.Z.ToNumber);
+            self.Period.X * (self.Counts.X.ToNumber + 0.5),
+            self.Period.Y * (self.Counts.Y.ToNumber + 0.5),
+            self.Period.Z * (self.Counts.Z.ToNumber + 0.5));
 ```
 
 See also: [Library guide](../../../library/README.md).

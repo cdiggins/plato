@@ -34,9 +34,9 @@ Implements: [IPlanarCurve3D](../curves.concepts/iplanarcurve3d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 407
+### Line 408
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 407](../../../../../stdlib/geometry/curves-shapes.types.plato#L407).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 408](../../../../../stdlib/geometry/curves-shapes.types.plato#L408).
 
 ```plato
 

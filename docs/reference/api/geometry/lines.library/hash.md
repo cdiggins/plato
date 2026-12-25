@@ -73,9 +73,9 @@ Law_HashDistinguishesWitness(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 508
+### Line 507
 
-**Source:** [stdlib/geometry/lines.library.plato, line 508](../../../../../stdlib/geometry/lines.library.plato#L508).
+**Source:** [stdlib/geometry/lines.library.plato, line 507](../../../../../stdlib/geometry/lines.library.plato#L507).
 
 ```plato
 

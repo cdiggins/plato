@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // is the additive-manufacturing FCC cell, which is the octet truss below
     // with the octahedron left out.
     FaceCenteredCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners.Concatenate(LatticeUnitCell.CubeFaceCenters),
             LatticeUnitCell.FaceDiagonalStruts);
 ```

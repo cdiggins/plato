@@ -5,9 +5,8 @@
 
 ## Summary
 
-> The claim entry of a vertex, reading the "none" index as unclaimed. `And` is
-> an ordinary function and does not short-circuit, so a boundary edge's absent
-> far apex has to be kept off the subscript rather than guarded ahead of it.
+> The claim entry of a vertex, reading the "none" index as unclaimed, which
+> keeps a boundary edge's absent far apex off the subscript.
 
 ## Signature
 
@@ -29,15 +28,14 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 584
+### Line 617
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 584](../../../../../stdlib/geometry/remeshing.library.plato#L584).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 617](../../../../../stdlib/geometry/remeshing.library.plato#L617).
 
 ```plato
 
-    // The claim entry of a vertex, reading the "none" index as unclaimed. `And` is
-    // an ordinary function and does not short-circuit, so a boundary edge's absent
-    // far apex has to be kept off the subscript rather than guarded ahead of it.
+    // The claim entry of a vertex, reading the "none" index as unclaimed, which
+    // keeps a boundary edge's absent far apex off the subscript.
     ClaimAt(claims: Array<Integer>, vertex: VertexIndex): Integer
         => vertex.IsNone ? -1 : claims[vertex.Value];
 ```

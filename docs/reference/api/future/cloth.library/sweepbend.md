@@ -11,7 +11,7 @@
 ## Signature
 
 ```plato
-SweepBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, stiffness: Number): Array<ClothVertex>
+SweepBend(solve: ClothSolve, constraints: Array<ClothBendConstraint>, stiffness: Number, dt: Duration): ClothSolve
 ```
 
 ## Laws
@@ -28,16 +28,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 330
+### Line 347
 
-**Source:** [stdlib/future/cloth.library.plato, line 330](../../../../../stdlib/future/cloth.library.plato#L330).
+**Source:** [stdlib/future/cloth.library.plato, line 347](../../../../../stdlib/future/cloth.library.plato#L347).
 
 ```plato
 
     // One Gauss-Seidel sweep over every bend constraint, folded exactly as the
     // distance sweep is.
-    SweepBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, stiffness: Number): Array<ClothVertex>
-        => constraints.Reduce(vertices, (current, c) => ProjectBend(current, c, stiffness));
+    SweepBend(solve: ClothSolve, constraints: Array<ClothBendConstraint>, stiffness: Number, dt: Duration): ClothSolve
+        => constraints.Count.MapRange(k => k)
+            .Reduce(solve, (current, k) => ProjectBend(current, constraints[k], k, stiffness, dt));
 ```
 
 See also: [Library guide](../../../library/README.md).

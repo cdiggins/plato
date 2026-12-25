@@ -16,7 +16,17 @@ Span(self: MeasurementSeries<$T>): Duration
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FullTurnArcContainsEveryDirection
+
+[stdlib/tests/intervals.laws.plato, line 42](../../../../../stdlib/tests/intervals.laws.plato#L42)
+
+```plato
+Law_FullTurnArcContainsEveryDirection(a: Angle): Boolean
+    => AngleInterval(0.0.Turns, 1.0.Turns).Contains(a)
+    && AngleInterval(0.0.Turns, 1.0.Turns).Span.Turns == 1.0;
+```
 
 ## Used by
 

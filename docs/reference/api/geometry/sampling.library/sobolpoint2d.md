@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // terms round together, and 2^23 is where its leading one starts.
     // https://en.wikipedia.org/wiki/Sobol_sequence
     SobolPoint2D(index: Integer): Point2D
-        => Point2D(RadicalInverse(index, 2),
+        => (RadicalInverse(index, 2),
             SobolGrayCode(index, 8388608, 0).ToNumber / 16777216.0);
 ```
 

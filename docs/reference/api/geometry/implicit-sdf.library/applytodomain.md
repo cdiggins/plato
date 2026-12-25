@@ -23,7 +23,55 @@ ApplyToDomain(self: SdfBendModifier3D, point: Point3D): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TwistTurnsTheShapeByItsAngle
+
+[stdlib/tests/implicit-sdf.laws.plato, line 415](../../../../../stdlib/tests/implicit-sdf.laws.plato#L415)
+
+```plato
+// A twist turns the slice at height z by AnglePerUnit times z, the same way
+// round as the angle: the source point is sampled at its turned image.
+Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.1).Turns);
+    var image = p.RotatedAboutZ((turnsPerUnit * 0.1 * p.Z).Turns);
+    return twist.ApplyToDomain(image).Distance(p) <= 0.001;
+}
+```
+
+### Law_TwistStretchIsWithinItsFactor
+
+[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+
+```plato
+// No short step grows by more than the Lipschitz factor.
+Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Number): Boolean
+{
+    var twist = SdfTwistModifier3D((turnsPerUnit * 0.02).Turns);
+    var q = p + step * 0.01;
+    var radius = Vector2D(p.X, p.Y).Magnitude.Max(Vector2D(q.X, q.Y).Magnitude);
+    return twist.ApplyToDomain(p).Distance(twist.ApplyToDomain(q))
+        <= p.Distance(q) * twist.LipschitzFactor(radius) * 1.01 + 0.001;
+}
+```
+
+### Law_RepetitionExtentIsTheLastCellsFace
+
+[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+
+```plato
+// RepetitionExtent is the outer face of the last cell: half a period past
+// that cell's centre.
+Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
+{
+    var n = (count % 20).Abs + 1;
+    var tiling = SdfRepetitionModifier2D(Vector2D(2.0, 3.0), IntegerVector2(n, n));
+    var face = tiling.RepetitionExtent;
+    var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
+    return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+}
+```
 
 ## Used by
 
@@ -35,9 +83,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 516
+### Line 529
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 516](../../../../../stdlib/geometry/implicit-sdf.library.plato#L516).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 529](../../../../../stdlib/geometry/implicit-sdf.library.plato#L529).
 
 ```plato
 
@@ -47,13 +95,13 @@ Copied from source, comments included. A comment records intent. The body is the
     // translation, so this is exact when the source is. (IQ: opElongate.)
     ApplyToDomain(self: SdfElongationModifier2D, point: Point2D): Point2D
         => (
-            point.X - point.X.Clamp(self.Amount.X.Negative, self.Amount.X),
-            point.Y - point.Y.Clamp(self.Amount.Y.Negative, self.Amount.Y));
+            point.X - point.X.Clamp(-self.Amount.X, self.Amount.X),
+            point.Y - point.Y.Clamp(-self.Amount.Y, self.Amount.Y));
 ```
 
-### Line 525
+### Line 538
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 525](../../../../../stdlib/geometry/implicit-sdf.library.plato#L525).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 538](../../../../../stdlib/geometry/implicit-sdf.library.plato#L538).
 
 ```plato
 
@@ -61,21 +109,22 @@ Copied from source, comments included. A comment records intent. The body is the
     // is. (IQ: opElongate.)
     ApplyToDomain(self: SdfElongationModifier3D, point: Point3D): Point3D
         => (
-            point.X - point.X.Clamp(self.Amount.X.Negative, self.Amount.X),
-            point.Y - point.Y.Clamp(self.Amount.Y.Negative, self.Amount.Y),
-            point.Z - point.Z.Clamp(self.Amount.Z.Negative, self.Amount.Z));
+            point.X - point.X.Clamp(-self.Amount.X, self.Amount.X),
+            point.Y - point.Y.Clamp(-self.Amount.Y, self.Amount.Y),
+            point.Z - point.Z.Clamp(-self.Amount.Z, self.Amount.Z));
 ```
 
-### Line 544
+### Line 557
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 544](../../../../../stdlib/geometry/implicit-sdf.library.plato#L544).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 557](../../../../../stdlib/geometry/implicit-sdf.library.plato#L557).
 
 ```plato
 
     // The position within its lattice cell for a planar tiling: the source is
     // sampled once per cell of the given period, bounded by Counts per axis.
-    // Exact when the source is AND it fits inside one cell, so that a point's
-    // nearest copy is always the one in its own cell; otherwise NOT a bound —
+    // Exact when the source is, fits inside one cell AND is symmetric about the
+    // cell's centre planes, so that a point's nearest copy is always the one in
+    // its own cell; otherwise NOT a bound —
     // the value is the distance to the own-cell copy, which can exceed the
     // distance to a neighbour's.
     ApplyToDomain(self: SdfRepetitionModifier2D, point: Point2D): Point2D
@@ -84,9 +133,9 @@ Copied from source, comments included. A comment records intent. The body is the
             RepeatedCoordinate(point.Y, self.Period.Y, self.Counts.Y));
 ```
 
-### Line 555
+### Line 569
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 555](../../../../../stdlib/geometry/implicit-sdf.library.plato#L555).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 569](../../../../../stdlib/geometry/implicit-sdf.library.plato#L569).
 
 ```plato
 
@@ -100,35 +149,34 @@ Copied from source, comments included. A comment records intent. The body is the
             RepeatedCoordinate(point.Z, self.Period.Z, self.Counts.Z));
 ```
 
-### Line 587
+### Line 602
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 587](../../../../../stdlib/geometry/implicit-sdf.library.plato#L587).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 602](../../../../../stdlib/geometry/implicit-sdf.library.plato#L602).
 
 ```plato
 
     // The untwisted position for a shape twisted about the Z axis: each slice is
     // rotated back by AnglePerUnit times its height before the source is sampled.
-    // NOT a bound: the untwisting map stretches by sqrt(1 + (AnglePerUnit *
-    // radius)^2), so the sampled distance can EXCEED the true distance to the
-    // twisted shape and a sphere tracer stepping by it tunnels. Dividing by that
-    // factor over the radius reached recovers a lower bound. (IQ: opTwist.)
+    // NOT a bound: the sampled distance can EXCEED the true distance to the
+    // twisted shape, so a sphere tracer stepping by it tunnels. Dividing by
+    // LipschitzFactor over the radius reached recovers a lower bound.
+    // (IQ: opTwist.)
     ApplyToDomain(self: SdfTwistModifier3D, point: Point3D): Point3D
-        => RotatedAboutZ(point, self.AnglePerUnit * point.Z);
+        => RotatedAboutZ(point, -(self.AnglePerUnit * point.Z));
 ```
 
-### Line 596
+### Line 619
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 596](../../../../../stdlib/geometry/implicit-sdf.library.plato#L596).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 619](../../../../../stdlib/geometry/implicit-sdf.library.plato#L619).
 
 ```plato
 
     // The unbent position for a shape bent about the Y axis: the turn accumulates
     // with distance along X at the given curvature. NOT a bound, for the same
-    // reason as the twist: the unbending map stretches by sqrt(1 + (Curvature *
-    // radius)^2), so the result can EXCEED the true distance and tunnels a sphere
-    // tracer until divided by that factor. (IQ: opCheapBend.)
+    // reason as the twist: the result can EXCEED the true distance and tunnels a
+    // sphere tracer until divided by LipschitzFactor. (IQ: opCheapBend.)
     ApplyToDomain(self: SdfBendModifier3D, point: Point3D): Point3D
-        => RotatedAboutZ(point, (self.Curvature * point.X).Angle);
+        => RotatedAboutZ(point, -(self.Curvature * point.X).Angle);
 ```
 
 See also: [Library guide](../../../library/README.md).

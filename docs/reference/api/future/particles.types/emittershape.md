@@ -38,9 +38,9 @@ Its declaration lists no implemented interface.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 149
+### Line 150
 
-**Source:** [stdlib/future/particles.types.plato, line 149](../../../../../stdlib/future/particles.types.plato#L149).
+**Source:** [stdlib/future/particles.types.plato, line 150](../../../../../stdlib/future/particles.types.plato#L150).
 
 ```plato
 

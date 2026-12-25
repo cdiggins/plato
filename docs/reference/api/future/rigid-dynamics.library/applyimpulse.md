@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 379
+### Line 387
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 379](../../../../../stdlib/future/rigid-dynamics.library.plato#L379).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 387](../../../../../stdlib/future/rigid-dynamics.library.plato#L387).
 
 ```plato
 
@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // only, and an immovable body changes not at all.
     // (https://en.wikipedia.org/wiki/Impulse_(physics))
     ApplyImpulse(self: SolverBody3D, impulse: Vector3D, point: Point3D): SolverBody3D
-        => SolverBody3D(
+        => (
             self.Center,
             self.Orientation,
             SpatialVelocity3D(
@@ -57,9 +57,9 @@ Copied from source, comments included. A comment records intent. The body is the
             self.GravityScale);
 ```
 
-### Line 502
+### Line 513
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 502](../../../../../stdlib/future/rigid-dynamics.library.plato#L502).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 513](../../../../../stdlib/future/rigid-dynamics.library.plato#L513).
 
 ```plato
 
@@ -68,9 +68,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => ApplyImpulse(self, applied.Impulse, applied.ApplicationPoint);
 ```
 
-### Line 506
+### Line 517
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 506](../../../../../stdlib/future/rigid-dynamics.library.plato#L506).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 517](../../../../../stdlib/future/rigid-dynamics.library.plato#L517).
 
 ```plato
 

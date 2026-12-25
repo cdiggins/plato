@@ -5,12 +5,7 @@
 
 ## Summary
 
-> The INumerical Recipes `betacf` continued fraction, evaluated bottom-up
-> one odd/even coefficient pair per level: this returns
-> F(m) = 1 + d(2m+1) / (1 + d(2m+2) / F(m+1)) with the standard
->   d(2m+1) = -(a+m)(a+b+m) x / ((a+2m)(a+2m+1))
->   d(2m)   =  m(b-m) x / ((a+2m-1)(a+2m))
-> truncated at 100 pairs. I\_x(a, b) then equals
+> The `betacf` fraction from coefficient pair m onward. I\_x(a, b) equals
 > exp(a\*ln(x) + b\*ln(1-x) - LogBeta(a, b)) / (a \* F(0)). Converges
 > rapidly for x \< (a + 1) / (a + b + 2), the only region it is used in.
 
@@ -37,31 +32,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 539
+### Line 599
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 539](../../../../../stdlib/foundation/numbers.library.plato#L539).
+**Source:** [stdlib/foundation/numbers.library.plato, line 599](../../../../../stdlib/foundation/numbers.library.plato#L599).
 
 ```plato
 
-    // The INumerical Recipes `betacf` continued fraction, evaluated bottom-up
-    // one odd/even coefficient pair per level: this returns
-    // F(m) = 1 + d(2m+1) / (1 + d(2m+2) / F(m+1)) with the standard
-    //   d(2m+1) = -(a+m)(a+b+m) x / ((a+2m)(a+2m+1))
-    //   d(2m)   =  m(b-m) x / ((a+2m-1)(a+2m))
-    // truncated at 100 pairs. I_x(a, b) then equals
+    // The `betacf` fraction from coefficient pair m onward. I_x(a, b) equals
     // exp(a*ln(x) + b*ln(1-x) - LogBeta(a, b)) / (a * F(0)). Converges
     // rapidly for x < (a + 1) / (a + b + 2), the only region it is used in.
     BetaContinuedFraction(a: Number, b: Number, x: Number, m: Integer): Number
-    {
-        var mm = m.ToNumber;
-        var dOdd = -((a + mm) * (a + b + mm) * x)
-                 / ((a + 2.0 * mm) * (a + 2.0 * mm + 1.0));
-        var dEven = (mm + 1.0) * (b - mm - 1.0) * x
-                  / ((a + 2.0 * mm + 1.0) * (a + 2.0 * mm + 2.0));
-        return m >= 100
-            ? 1.0
-            : 1.0 + dOdd / (1.0 + dEven / BetaContinuedFraction(a, b, x, m + 1));
-    }
+        => LentzContinuedFraction(1.0, i => BetaFractionNumerator(a, b, x, i + 2 * m), i => 1.0);
 ```
 
 See also: [Library guide](../../../library/README.md).

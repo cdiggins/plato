@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // True when the light casts no shadows.
     IsShadowless(self: ILightSource): Boolean
-        => self.CastsShadows.Not;
+        => !self.CastsShadows;
 }
 ```
 

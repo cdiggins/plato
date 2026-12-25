@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 781
+### Line 785
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 781](../../../../../stdlib/geometry/meshes.library.plato#L781).
+**Source:** [stdlib/geometry/meshes.library.plato, line 785](../../../../../stdlib/geometry/meshes.library.plato#L785).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     OtherEndOfUndirectedEdge(self: IMeshIncidence, edge: UndirectedEdgeIndex, vertex: VertexIndex): VertexIndex
     {
         var endpoints = self.VerticesOfUndirectedEdge(edge);
-        return endpoints.A.Equals(vertex) ? endpoints.B : endpoints.A;
+        return endpoints.A == vertex ? endpoints.B : endpoints.A;
     }
 ```
 

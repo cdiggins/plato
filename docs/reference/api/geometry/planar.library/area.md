@@ -28,7 +28,39 @@ Area(g: Parallelogram2D): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_SectorAreaIsTheSweptFraction
+
+[stdlib/tests/intervals.laws.plato, line 30](../../../../../stdlib/tests/intervals.laws.plato#L30)
+
+```plato
+Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
+{
+    var w = Fraction(width * 0.37);
+    return w < 0.01 || w > 0.99
+        || (CircularSector(Circle((0.0, 0.0), 1.0), SeamArc(start, w)).Area
+            - Number.Pi * w).Abs <= 0.001;
+}
+```
 
 ## Notes from the source
 
@@ -36,9 +68,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 - [Line 198](../../../../../stdlib/geometry/planar.library.plato#L198):     body assumes the origin.
 - [Line 209](../../../../../stdlib/geometry/planar.library.plato#L209): Shared kernels live in `geometry.library.plato` and the local-frame
-- [Line 440](../../../../../stdlib/geometry/planar.library.plato#L440): `planar.types.plato`. Both shapes reduce to an axis-aligned test in the frame
-- [Line 447](../../../../../stdlib/geometry/planar.library.plato#L447): out on the body: the ellipse perimeter is Ramanujan's second approximation, and
-- [Line 449](../../../../../stdlib/geometry/planar.library.plato#L449): area is exact via `Gamma`).
+- [Line 456](../../../../../stdlib/geometry/planar.library.plato#L456): `planar.types.plato`. Both shapes reduce to an axis-aligned test in the frame
+- [Line 463](../../../../../stdlib/geometry/planar.library.plato#L463): out on the body: the ellipse perimeter is Ramanujan's second approximation, and
+- [Line 465](../../../../../stdlib/geometry/planar.library.plato#L465): area is exact via `Gamma`).
 
 ## Used by
 
@@ -161,20 +193,20 @@ Copied from source, comments included. A comment records intent. The body is the
         => 0.5 * s.Circle.Radius.Square * s.Sweep.Extent.Radians;
 ```
 
-### Line 343
+### Line 359
 
-**Source:** [stdlib/geometry/planar.library.plato, line 343](../../../../../stdlib/geometry/planar.library.plato#L343).
+**Source:** [stdlib/geometry/planar.library.plato, line 359](../../../../../stdlib/geometry/planar.library.plato#L359).
 
 ```plato
 
     // (1/2) * r^2 * (theta - sin theta): the sector minus the triangle on the chord.
     Area(s: CircularSegment): Number
-        => 0.5 * s.Circle.Radius.Square * (s.Sweep.Extent.Radians - s.Sweep.Extent.Sin);
+        => 0.5 * s.Circle.Radius.Square * s.Sweep.Extent.ArcMinusSine;
 ```
 
-### Line 390
+### Line 406
 
-**Source:** [stdlib/geometry/planar.library.plato, line 390](../../../../../stdlib/geometry/planar.library.plato#L390).
+**Source:** [stdlib/geometry/planar.library.plato, line 406](../../../../../stdlib/geometry/planar.library.plato#L406).
 
 ```plato
 
@@ -183,9 +215,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Number.Pi * c.Radius.Square + 2.0 * c.Radius * c.SpineLength;
 ```
 
-### Line 435
+### Line 451
 
-**Source:** [stdlib/geometry/planar.library.plato, line 435](../../../../../stdlib/geometry/planar.library.plato#L435).
+**Source:** [stdlib/geometry/planar.library.plato, line 451](../../../../../stdlib/geometry/planar.library.plato#L451).
 
 ```plato
 
@@ -214,9 +246,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Number.Pi * e.SemiAxes.X * e.SemiAxes.Y;
 ```
 
-### Line 534
+### Line 550
 
-**Source:** [stdlib/geometry/planar.library.plato, line 534](../../../../../stdlib/geometry/planar.library.plato#L534).
+**Source:** [stdlib/geometry/planar.library.plato, line 550](../../../../../stdlib/geometry/planar.library.plato#L550).
 
 ```plato
 
@@ -230,9 +262,9 @@ Copied from source, comments included. A comment records intent. The body is the
          / Gamma(1.0 + 2.0 / se.Exponent);
 ```
 
-### Line 655
+### Line 671
 
-**Source:** [stdlib/geometry/planar.library.plato, line 655](../../../../../stdlib/geometry/planar.library.plato#L655).
+**Source:** [stdlib/geometry/planar.library.plato, line 671](../../../../../stdlib/geometry/planar.library.plato#L671).
 
 ```plato
 
@@ -243,9 +275,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => TwiceSignedArea(t.A, t.B, t.C).Abs * 0.5;
 ```
 
-### Line 791
+### Line 810
 
-**Source:** [stdlib/geometry/planar.library.plato, line 791](../../../../../stdlib/geometry/planar.library.plato#L791).
+**Source:** [stdlib/geometry/planar.library.plato, line 810](../../../../../stdlib/geometry/planar.library.plato#L810).
 
 ```plato
 
@@ -255,9 +287,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => q.Points.ShoelaceArea.Abs;
 ```
 
-### Line 824
+### Line 843
 
-**Source:** [stdlib/geometry/planar.library.plato, line 824](../../../../../stdlib/geometry/planar.library.plato#L824).
+**Source:** [stdlib/geometry/planar.library.plato, line 843](../../../../../stdlib/geometry/planar.library.plato#L843).
 
 ```plato
 

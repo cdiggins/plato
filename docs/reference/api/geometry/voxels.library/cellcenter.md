@@ -62,7 +62,7 @@ library Voxels
     // The world position of the center of cell (i, j, k) of a grid with this
     // origin and cell size. Shared by every dense grid type.
     CellCenter(origin: Point3D, cellSize: Number, i: Integer, j: Integer, k: Integer): Point3D
-        => Point3D(
+        => (
             origin.X + (i.ToNumber + 0.5) * cellSize,
             origin.Y + (j.ToNumber + 0.5) * cellSize,
             origin.Z + (k.ToNumber + 0.5) * cellSize);

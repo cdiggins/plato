@@ -30,7 +30,7 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
 
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
-[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
+[stdlib/tests/foundation.laws.plato, line 161](../../../../../stdlib/tests/foundation.laws.plato#L161)
 
 ```plato
 // Displacing by a delta and back is the identity: (p + d) - d == p. Exercises the
@@ -41,7 +41,7 @@ Law_AddThenSubtractDeltaIsIdentity2D(p: Point2D, d: Vector2D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity3D
 
-[stdlib/tests/foundation.laws.plato, line 148](../../../../../stdlib/tests/foundation.laws.plato#L148)
+[stdlib/tests/foundation.laws.plato, line 164](../../../../../stdlib/tests/foundation.laws.plato#L164)
 
 ```plato
 Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean

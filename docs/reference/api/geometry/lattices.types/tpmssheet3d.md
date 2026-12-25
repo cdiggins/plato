@@ -18,7 +18,45 @@ type TpmsSheet3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TpmsSheetHasItsThickness
+
+[stdlib/tests/fields.laws.plato, line 28](../../../../../stdlib/tests/fields.laws.plato#L28)
+
+```plato
+// Along the normal of the surface the sheet ends half a Thickness away, on
+// both sides. Stated for a thin wall, away from the flat points of the field.
+Law_TpmsSheetHasItsThickness(family: TpmsFamily, start: Point3D): Boolean
+{
+    var period = 10.0;
+    var thickness = 0.1;
+    var sheet = TpmsSheet3D(family, period, 0.0, thickness);
+    var p = OntoTpms(family, period, start, 8);
+    var g = DifferencedTpmsGradient(family, period, p);
+    var n = g.Normalize;
+    return TpmsNodalValue(family, period, p).Abs > 0.001
+        || g.Magnitude < 0.5
+        || sheet.Eval(p + n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p - n * (thickness * 0.4)) < 0.0
+        && sheet.Eval(p + n * (thickness * 0.6)) > 0.0
+        && sheet.Eval(p - n * (thickness * 0.6)) > 0.0;
+}
+```
+
+### Law_TpmsSheetIsALowerBound
+
+[stdlib/tests/fields.laws.plato, line 45](../../../../../stdlib/tests/fields.laws.plato#L45)
+
+```plato
+// The value never grows faster than the distance.
+Law_TpmsSheetIsALowerBound(family: TpmsFamily, p: Point3D, step: Vector3D, thickness: Number): Boolean
+{
+    var sheet = TpmsSheet3D(family, 10.0, 0.0, thickness.Abs);
+    var q = p + step * 0.05;
+    return (sheet.Eval(p) - sheet.Eval(q)).Abs <= p.Distance(q) + 0.0001;
+}
+```
 
 ## Concepts
 

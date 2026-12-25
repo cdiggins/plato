@@ -76,7 +76,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MarchingCubes(self: LevelSetGrid3D): TriangleArray3D
         => MarchingCubesLattice(
             IntegerVector3(self.Distances.ColumnCount, self.Distances.RowCount, self.Distances.LayerCount),
-            (i, j, k) => self.Distances.At(i, j, k).Negative,
+            (i, j, k) => -self.Distances.At(i, j, k),
             (i, j, k) => self.CellCenter(i, j, k),
             0.0);
 ```
@@ -93,7 +93,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MarchingCubes(self: SampledSdf3D): TriangleArray3D
         => MarchingCubesLattice(
             IntegerVector3(self.Values.ColumnCount, self.Values.RowCount, self.Values.LayerCount),
-            (i, j, k) => self.Values.At(i, j, k).Negative,
+            (i, j, k) => -self.Values.At(i, j, k),
             (i, j, k) => self.NodePosition(i, j, k),
             0.0);
 ```
@@ -128,7 +128,7 @@ Copied from source, comments included. A comment records intent. The body is the
     MarchingCubes(self: ISignedDistanceField3D, bounds: Bounds3D, nodeCounts: IntegerVector3): TriangleArray3D
         => MarchingCubesLattice(
             nodeCounts,
-            (i, j, k) => self.Eval(LatticeNodePosition(bounds, nodeCounts, i, j, k)).Negative,
+            (i, j, k) => -self.Eval(LatticeNodePosition(bounds, nodeCounts, i, j, k)),
             (i, j, k) => LatticeNodePosition(bounds, nodeCounts, i, j, k),
             0.0);
 ```

@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 972](../../../../../stdlib/future/rigid-dynamics.library.plato#L972): moment, not a vector and a diagonal) rather than a degenerate use of the
+- [Line 1014](../../../../../stdlib/future/rigid-dynamics.library.plato#L1014): moment, not a vector and a diagonal) rather than a degenerate use of the
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 965
+### Line 1007
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 965](../../../../../stdlib/future/rigid-dynamics.library.plato#L965).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 1007](../../../../../stdlib/future/rigid-dynamics.library.plato#L1007).
 
 ```plato
 
@@ -56,9 +56,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => MomentOfInertia.FromAmount(0.5 * mass.Amount * c.Radius.Square);
 ```
 
-### Line 979
+### Line 1021
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 979](../../../../../stdlib/future/rigid-dynamics.library.plato#L979).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 1021](../../../../../stdlib/future/rigid-dynamics.library.plato#L1021).
 
 ```plato
 
@@ -69,9 +69,9 @@ Copied from source, comments included. A comment records intent. The body is the
             mass.Amount * (b.Size.Width.Square + b.Size.Height.Square) / 12.0);
 ```
 
-### Line 985
+### Line 1027
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 985](../../../../../stdlib/future/rigid-dynamics.library.plato#L985).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 1027](../../../../../stdlib/future/rigid-dynamics.library.plato#L1027).
 
 ```plato
 

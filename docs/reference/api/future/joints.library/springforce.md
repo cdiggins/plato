@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 173](../../../../../stdlib/future/joints.library.plato#L173): step sizes a real-time simulation uses; a joint that must be rigid should be
+- [Line 177](../../../../../stdlib/future/joints.library.plato#L177): step sizes a real-time simulation uses; a joint that must be rigid should be
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 163
+### Line 167
 
-**Source:** [stdlib/future/joints.library.plato, line 163](../../../../../stdlib/future/joints.library.plato#L163).
+**Source:** [stdlib/future/joints.library.plato, line 167](../../../../../stdlib/future/joints.library.plato#L167).
 
 ```plato
 

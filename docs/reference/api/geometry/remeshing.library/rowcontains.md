@@ -21,8 +21,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 429](../../../../../stdlib/geometry/remeshing.library.plato#L429): the cost of accepting fewer collapses per pass.
-- [Line 431](../../../../../stdlib/geometry/remeshing.library.plato#L431): On top of that, every candidate must satisfy the LINK CONDITION, which is
+- [Line 440](../../../../../stdlib/geometry/remeshing.library.plato#L440): the cost of accepting fewer collapses per pass.
+- [Line 442](../../../../../stdlib/geometry/remeshing.library.plato#L442): On top of that, every candidate must satisfy the LINK CONDITION, which is
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 411
+### Line 422
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 411](../../../../../stdlib/geometry/remeshing.library.plato#L411).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 422](../../../../../stdlib/geometry/remeshing.library.plato#L422).
 
 ```plato
 

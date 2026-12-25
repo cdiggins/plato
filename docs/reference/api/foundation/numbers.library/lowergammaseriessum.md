@@ -5,12 +5,10 @@
 
 ## Summary
 
-> The tail of the lower-gamma power series from term index n onward,
-> where `term` carries the current term value x^n / (a \* (a+1) \* ... \*
-> (a+n)). Seed with n = 0, term = 1/a; the full series then satisfies
-> P(a, x) = exp(a\*ln(x) - x - LogGamma(a)) \* sum. Converges geometrically
-> once n exceeds x, so 200 terms is far past double-precision saturation
-> for the x \< a + 1 region this is used in.
+> The lower-gamma power series from term index n onward, where `term` is the
+> value of term n, x^n / (a \* (a+1) \* ... \* (a+n)). Seed with n = 0,
+> term = 1/a; then P(a, x) = exp(a\*ln(x) - x - LogGamma(a)) \* sum. Terms are
+> added until one is below the rounding of the sum, at most 100000.
 
 ## Signature
 
@@ -26,9 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 687](../../../../../stdlib/foundation/numbers.library.plato#L687): Both evaluations are run to a FIXED depth instead of an epsilon exit —
-- [Line 690](../../../../../stdlib/foundation/numbers.library.plato#L690): for either region. Expected accuracy: ~1e-13 relative for moderate a
-- [Line 691](../../../../../stdlib/foundation/numbers.library.plato#L691): (a \<= ~100); for very large a the split point x = a + 1 costs a few more
+- [Line 737](../../../../../stdlib/foundation/numbers.library.plato#L737): the split the count grows like sqrt(a). Expected accuracy: ~1e-13 relative
 
 ## Used by
 
@@ -43,42 +39,46 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 679
+### Line 728
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 679](../../../../../stdlib/foundation/numbers.library.plato#L679).
+**Source:** [stdlib/foundation/numbers.library.plato, line 728](../../../../../stdlib/foundation/numbers.library.plato#L728).
 
 ```plato
 
     //==
     // # Regularized incomplete gamma functions
     //
-    // P(a, x) and Q(a, x) = 1 - P(a, x), following the classic INumerical Recipes
+    // P(a, x) and Q(a, x) = 1 - P(a, x), following the classic Numerical Recipes
     // `gammp`/`gammq` structure: the power series for the lower function when
     // x < a + 1 (where it converges fastest) and the continued fraction for the
     // upper function when x >= a + 1, each complemented to give the other half.
-    // Both evaluations are run to a FIXED depth instead of an epsilon exit —
-    // 200 series terms and a 120-level continued fraction — which comfortably
-    // exceeds the worst-case term counts INumerical Recipes budgets (ITMAX = 100)
-    // for either region. Expected accuracy: ~1e-13 relative for moderate a
-    // (a <= ~100); for very large a the split point x = a + 1 costs a few more
-    // digits, as in every implementation of this structure.
+    // Both evaluations stop when a further term no longer changes the value; near
+    // the split the count grows like sqrt(a). Expected accuracy: ~1e-13 relative
+    // for moderate a (a <= ~100). For large a the prefactor cancels terms of size
+    // a * ln(a), and loses that many roundings.
     //
     // These are the regularized lower/upper incomplete gamma functions cited by
     // the TODO(content) markers on the gamma, chi-squared and Poisson CDFs in
     // `random.library.plato` and `random.library.plato`.
     // https://en.wikipedia.org/wiki/Incomplete_gamma_function
 
-    // The tail of the lower-gamma power series from term index n onward,
-    // where `term` carries the current term value x^n / (a * (a+1) * ... *
-    // (a+n)). Seed with n = 0, term = 1/a; the full series then satisfies
-    // P(a, x) = exp(a*ln(x) - x - LogGamma(a)) * sum. Converges geometrically
-    // once n exceeds x, so 200 terms is far past double-precision saturation
-    // for the x < a + 1 region this is used in.
+    // The lower-gamma power series from term index n onward, where `term` is the
+    // value of term n, x^n / (a * (a+1) * ... * (a+n)). Seed with n = 0,
+    // term = 1/a; then P(a, x) = exp(a*ln(x) - x - LogGamma(a)) * sum. Terms are
+    // added until one is below the rounding of the sum, at most 100000.
     LowerGammaSeriesSum(a: Number, x: Number, n: Integer, term: Number): Number
-        => n >= 200
-            ? term
-            : term + LowerGammaSeriesSum(a, x, n + 1,
-                  term * x / (a + n.ToNumber + 1.0));
+    {
+        var sum = term;
+        var t = term;
+        var k = n;
+        while (k < 100000 && t.Abs > sum.Abs * Number.UnitRoundoff)
+        {
+            k = k + 1;
+            t = t * x / (a + k.ToNumber);
+            sum = sum + t;
+        }
+        return sum;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

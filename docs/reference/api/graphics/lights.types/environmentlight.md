@@ -5,10 +5,10 @@
 
 ## Summary
 
-> IImage-based lighting from a cube map (`texturing.types.plato`). Rotation spins the
+> Image-based lighting from a cube map (`texturing.types.plato`). Rotation spins the
 > environment about the world up axis. Intensity is a dimensionless scale on
 > stored texel radiance; Tint multiplies it per channel (white = unchanged).
-> (https://en.wikipedia.org/wiki/IImage-based\_lighting)
+> (https://en.wikipedia.org/wiki/Image-based\_lighting)
 
 ## Signature
 
@@ -44,10 +44,10 @@ Copied from source, comments included. A comment records intent. The body is the
 //==
 // # Environment and ambient lighting
 
-// IImage-based lighting from a cube map (`texturing.types.plato`). Rotation spins the
+// Image-based lighting from a cube map (`texturing.types.plato`). Rotation spins the
 // environment about the world up axis. Intensity is a dimensionless scale on
 // stored texel radiance; Tint multiplies it per channel (white = unchanged).
-// (https://en.wikipedia.org/wiki/IImage-based_lighting)
+// (https://en.wikipedia.org/wiki/Image-based_lighting)
 type EnvironmentLight
     implements IValue
 {

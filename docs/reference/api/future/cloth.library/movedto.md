@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // on the next step, which is the response position-based dynamics wants
     // from both a constraint and a contact.
     MovedTo(self: ClothVertex, position: Point3D): ClothVertex
-        => ClothVertex(position, self.PreviousPosition, self.InverseMass, self.Pinned);
+        => (position, self.PreviousPosition, self.InverseMass, self.Pinned);
 ```
 
 See also: [Library guide](../../../library/README.md).

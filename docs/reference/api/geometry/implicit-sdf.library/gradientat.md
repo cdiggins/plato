@@ -23,7 +23,23 @@ GradientAt(self: PlacedSdf3D, point: Point3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GradientIsRadialFarFromTheOrigin
+
+[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+
+```plato
+// The gradient of a unit sphere is the outward radial, also where 32-bit
+// coordinates are too coarse for a fixed step.
+Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boolean
+{
+    var centre = Point3D(3000.0, -5000.0, 2100.0) + offset;
+    var n = direction.NormalizeOr(Vector3D.UnitX);
+    var sphere = FunctionSdf3D(p => p.Distance(centre) - 1.0);
+    return (sphere.GradientAt(centre + n) - n).Magnitude <= 0.05;
+}
+```
 
 ## Used by
 
@@ -35,9 +51,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 342
+### Line 353
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 342](../../../../../stdlib/geometry/implicit-sdf.library.plato#L342).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 353](../../../../../stdlib/geometry/implicit-sdf.library.plato#L353).
 
 ```plato
 
@@ -47,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.NumericGradientAt(point, Number.SdfGradientStep);
 ```
 
-### Line 347
+### Line 358
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 347](../../../../../stdlib/geometry/implicit-sdf.library.plato#L347).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 358](../../../../../stdlib/geometry/implicit-sdf.library.plato#L358).
 
 ```plato
 
@@ -58,9 +74,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.NumericGradientAt(point, Number.SdfGradientStep);
 ```
 
-### Line 351
+### Line 362
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 351](../../../../../stdlib/geometry/implicit-sdf.library.plato#L351).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 362](../../../../../stdlib/geometry/implicit-sdf.library.plato#L362).
 
 ```plato
 
@@ -69,9 +85,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Sdf.GradientAt(point);
 ```
 
-### Line 355
+### Line 366
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 355](../../../../../stdlib/geometry/implicit-sdf.library.plato#L355).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 366](../../../../../stdlib/geometry/implicit-sdf.library.plato#L366).
 
 ```plato
 
@@ -80,9 +96,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Sdf.GradientAt(point);
 ```
 
-### Line 359
+### Line 370
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 359](../../../../../stdlib/geometry/implicit-sdf.library.plato#L359).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 370](../../../../../stdlib/geometry/implicit-sdf.library.plato#L370).
 
 ```plato
 
@@ -93,9 +109,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.NumericGradientAt(point, Number.SdfGradientStep);
 ```
 
-### Line 365
+### Line 376
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 365](../../../../../stdlib/geometry/implicit-sdf.library.plato#L365).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 376](../../../../../stdlib/geometry/implicit-sdf.library.plato#L376).
 
 ```plato
 
@@ -105,9 +121,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.NumericGradientAt(point, Number.SdfGradientStep);
 ```
 
-### Line 370
+### Line 381
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 370](../../../../../stdlib/geometry/implicit-sdf.library.plato#L370).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 381](../../../../../stdlib/geometry/implicit-sdf.library.plato#L381).
 
 ```plato
 
@@ -118,9 +134,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Source.GradientAt(self.SourcePoint(point)).Transform(self.Pose);
 ```
 
-### Line 376
+### Line 387
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 376](../../../../../stdlib/geometry/implicit-sdf.library.plato#L376).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 387](../../../../../stdlib/geometry/implicit-sdf.library.plato#L387).
 
 ```plato
 

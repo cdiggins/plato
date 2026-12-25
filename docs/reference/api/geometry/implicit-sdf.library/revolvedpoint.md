@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RevolvedCircleIsSphere
 
-[stdlib/tests/implicit-sdf.laws.plato, line 105](../../../../../stdlib/tests/implicit-sdf.laws.plato#L105)
+[stdlib/tests/implicit-sdf.laws.plato, line 108](../../../../../stdlib/tests/implicit-sdf.laws.plato#L108)
 
 ```plato
 // Revolving about the Y axis with no offset sends a point to its distance from
@@ -43,9 +43,9 @@ Law_RevolvedCircleIsSphere(p: Point3D, radius: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 790
+### Line 817
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 790](../../../../../stdlib/geometry/implicit-sdf.library.plato#L790).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 817](../../../../../stdlib/geometry/implicit-sdf.library.plato#L817).
 
 ```plato
 
@@ -56,7 +56,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // when the source is: the map is a rotation of the sampling plane.
     // (IQ: opRevolution.)
     RevolvedPoint(p: Point3D, offset: Number): Point2D
-        => Point2D(Vector2D(p.X, p.Z).Magnitude - offset, p.Y);
+        => (Vector2D(p.X, p.Z).Magnitude - offset, p.Y);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 590](../../../../../stdlib/geometry/noise.library.plato#L590): 1 / (1 - Gain), so a high octave count costs weight but not range.
+- [Line 601](../../../../../stdlib/geometry/noise.library.plato#L601): 1 / (1 - Gain), so a high octave count costs weight but not range.
 
 ## Used by
 
@@ -33,9 +33,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 567
+### Line 578
 
-**Source:** [stdlib/geometry/noise.library.plato, line 567](../../../../../stdlib/geometry/noise.library.plato#L567).
+**Source:** [stdlib/geometry/noise.library.plato, line 578](../../../../../stdlib/geometry/noise.library.plato#L578).
 
 ```plato
 

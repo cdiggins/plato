@@ -18,7 +18,21 @@ ToColorHSV(self: Color): ColorHSV
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_HueWrapsAroundTheWheel
+
+[stdlib/tests/easing.laws.plato, line 97](../../../../../stdlib/tests/easing.laws.plato#L97)
+
+```plato
+// A hue a whole turn back names the same colour, and reading it is never negative.
+Law_HueWrapsAroundTheWheel(): Boolean
+{
+    var green = ColorHSV((-240.0).Degrees, 1.0, 1.0).ToColor;
+    return green.R.LawEq(0.0) && green.G.LawEq(1.0) && green.B.LawEq(0.0)
+        && Color(1.0, 0.0, 0.5, 1.0).ToColorHSV.Hue.Degrees.LawEq(330.0);
+}
+```
 
 ## Used by
 
@@ -47,10 +61,10 @@ Copied from source, comments included. A comment records intent. The body is the
         var spread = value - self.R.Min(self.G).Min(self.B);
         var sector =
             spread == 0.0 ? 0.0
-            : value == self.R ? ((self.G - self.B) / spread).Modulo(6.0)
+            : value == self.R ? ((self.G - self.B) / spread).WrapInto(6.0)
             : value == self.G ? (self.B - self.R) / spread + 2.0
             : (self.R - self.G) / spread + 4.0;
-        return ColorHSV(
+        return (
             (sector / 6.0).Turns,
             value == 0.0 ? 0.0 : spread / value,
             value);

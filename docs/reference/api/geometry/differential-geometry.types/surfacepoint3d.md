@@ -49,7 +49,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // are per squared parameter unit.
 
 //==
-// # ISurface point data
+// # Surface point data
 
 // An evaluated point of a parametric surface: position, unit normal, and the
 // (generally non-unit) tangent partial derivatives at parameter Uv.

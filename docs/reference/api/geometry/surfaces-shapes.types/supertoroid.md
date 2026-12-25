@@ -19,7 +19,21 @@ type Supertoroid
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FractionalSupertoroidSeamsShut
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 388](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L388)
+
+```plato
+// Exponents below 1 magnify the residue of a whole turn.
+Law_FractionalSupertoroidSeamsShut(t: Number): Boolean {
+    var s = Supertoroid(3.0, 1.0, 0.125, 0.125);
+    var v = t.SurfaceParameter;
+    return SurfaceNear(s.Eval((0.0, v)), s.Eval((1.0, v)))
+        && SurfaceNear(s.Eval((v, 0.0)), s.Eval((v, 1.0)));
+}
+```
 
 ## Concepts
 

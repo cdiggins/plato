@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 374
+### Line 382
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 374](../../../../../stdlib/future/rigid-dynamics.library.plato#L374).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 382](../../../../../stdlib/future/rigid-dynamics.library.plato#L382).
 
 ```plato
 

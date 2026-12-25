@@ -43,7 +43,7 @@ Law_HullIsConvexAndCounterClockwise(points: Array<Point2D>): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 356](../../../../../stdlib/geometry/geometry.library.plato#L356):   \* Containment is the even-odd (crossing) rule and is exact only for a
+- [Line 355](../../../../../stdlib/geometry/geometry.library.plato#L355):   \* Containment is the even-odd (crossing) rule and is exact only for a
 
 ## Used by
 
@@ -55,9 +55,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 327
+### Line 326
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 327](../../../../../stdlib/geometry/geometry.library.plato#L327).
+**Source:** [stdlib/geometry/geometry.library.plato, line 326](../../../../../stdlib/geometry/geometry.library.plato#L326).
 
 ```plato
 

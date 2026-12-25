@@ -15,7 +15,91 @@ type Volume implements IQuantity
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SphereMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 28](../../../../../stdlib/tests/solids.laws.plato#L28)
+
+```plato
+Law_SphereMeshEnclosesItsVolume(center: Point3D, radius: Number): Boolean
+{
+    var s = Sphere(center, radius.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_EllipsoidMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 34](../../../../../stdlib/tests/solids.laws.plato#L34)
+
+```plato
+Law_EllipsoidMeshEnclosesItsVolume(center: Point3D, a: Number, b: Number, c: Number): Boolean
+{
+    var s = Ellipsoid(center, Number3(a.SolidSize, b.SolidSize, c.SolidSize), Quaternion(0.0, 0.0, 0.0, 1.0));
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_TorusMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 40](../../../../../stdlib/tests/solids.laws.plato#L40)
+
+```plato
+Law_TorusMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, major: Number, minor: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_ConeMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 47](../../../../../stdlib/tests/solids.laws.plato#L47)
+
+```plato
+// The lateral wall alone, so about the base centre it encloses the whole cone.
+Law_ConeMeshEnclosesItsVolume(apex: Point3D, axis: Vector3D, height: Number, radius: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    return s.MeshVolume(s.BaseCenter).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_CapsuleMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 65](../../../../../stdlib/tests/solids.laws.plato#L65)
+
+```plato
+Law_CapsuleMeshEnclosesItsVolume(a: Point3D, along: Vector3D, radius: Number): Boolean
+{
+    var s = Capsule3D(a, a + along, radius.SolidSize);
+    return s.MeshVolume(a + along * 0.5).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_CylindricalShellMeshEnclosesItsVolume
+
+[stdlib/tests/solids.laws.plato, line 79](../../../../../stdlib/tests/solids.laws.plato#L79)
+
+```plato
+// The four sides of the shell's section close into a tube wall.
+Law_CylindricalShellMeshEnclosesItsVolume(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    return s.MeshVolume(center).IsNearlyTheVolume(s.Volume);
+}
+```
+
+### Law_TetrahedronContainsItsCentroid
+
+[stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
+
+```plato
+// A tetrahedron with volume contains its centroid.
+Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
+    => t.Volume < 1.0 || t.Contains(t.Centroid);
+```
 
 ## Concepts
 

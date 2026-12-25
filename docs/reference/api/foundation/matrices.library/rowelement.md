@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // One component of a three-component row, by column index.
     RowElement(self: Matrix3x3, row: Number3, column: Integer): Number
-        => column == 0 ? row.X : (column == 1 ? row.Y : row.Z);
+        => column == 0 ? row.X : column == 1 ? row.Y : row.Z;
 ```
 
 ### Line 141
@@ -48,7 +48,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // One component of a four-component row, by column index.
     RowElement(self: Matrix4x4, row: Number4, column: Integer): Number
-        => column == 0 ? row.X : (column == 1 ? row.Y : (column == 2 ? row.Z : row.W));
+        => column == 0 ? row.X : column == 1 ? row.Y : column == 2 ? row.Z : row.W;
 ```
 
 ### Line 197
@@ -59,7 +59,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // One component of a three-component row, by column index.
     RowElement(self: Matrix4x3, row: Number3, column: Integer): Number
-        => column == 0 ? row.X : (column == 1 ? row.Y : row.Z);
+        => column == 0 ? row.X : column == 1 ? row.Y : row.Z;
 ```
 
 See also: [Library guide](../../../library/README.md).

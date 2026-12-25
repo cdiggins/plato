@@ -8,9 +8,11 @@
 > The two bodies after one visit to a distance joint. `stiffness` is the
 > fraction of the length error removed per step, in \[0, 1\].
 >
-> The impulse's sign is clamped to match the violation: a joint that is too
-> long may only pull and a joint that is too short may only push. Without that
-> clamp a rope would hold its ends apart as well as together, which is a rod.
+> A rod (equal bounds) is an equality constraint: it takes the impulse in
+> either direction, at every visit, whatever the error. Otherwise the sign is
+> clamped to match the violation: a joint that is too long may only pull and
+> one that is too short may only push. That clamp is on the increment, so
+> within one solve it cannot take back an earlier over-correction.
 
 ## Signature
 
@@ -24,14 +26,33 @@ SolveJoint(bodies: Array<SolverBody3D>, joint: BallSocketJoint, stiffness: Numbe
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RodSetsTheSeparationSpeed
+
+[stdlib/future/joints.laws.plato, line 12](../../../../../stdlib/future/joints.laws.plato#L12)
+
+```plato
+// A rod resists motion along itself at any separation: after one visit the
+// ends separate at exactly the speed that corrects the length error.
+Law_RodSetsTheSeparationSpeed(x: Number, v: Number): Boolean
+{
+    if (!(x.Abs <= 10.0 && v.Abs <= 10.0))
+        return true;
+    var error = x / 100.0;
+    var rod = DistanceJoint(BodyIndex(0), BodyIndex(1), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), Length(1.0), Length(1.0));
+    var after = SolveJoint([JointLawBody(0.0, 0.0), JointLawBody(1.0 + error, v)], rod, 0.2, 0.1);
+    var speed = after[1].Velocity.Linear.X - after[0].Velocity.Linear.X;
+    return (speed + error * 0.2 / 0.1).Abs <= 0.001;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 104](../../../../../stdlib/future/joints.library.plato#L104): Too long: pull, so the impulse on B must run back along -axis, i.e. be
-- [Line 105](../../../../../stdlib/future/joints.library.plato#L105): negative. Too short: push, so it must be positive.
+- [Line 107](../../../../../stdlib/future/joints.library.plato#L107): Too long: pull, so the impulse on B must run back along -axis, i.e. be
+- [Line 108](../../../../../stdlib/future/joints.library.plato#L108): negative. Too short: push, so it must be positive.
 
 ## Used by
 
@@ -43,18 +64,20 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 82
+### Line 83
 
-**Source:** [stdlib/future/joints.library.plato, line 82](../../../../../stdlib/future/joints.library.plato#L82).
+**Source:** [stdlib/future/joints.library.plato, line 83](../../../../../stdlib/future/joints.library.plato#L83).
 
 ```plato
 
     // The two bodies after one visit to a distance joint. `stiffness` is the
     // fraction of the length error removed per step, in [0, 1].
     //
-    // The impulse's sign is clamped to match the violation: a joint that is too
-    // long may only pull and a joint that is too short may only push. Without that
-    // clamp a rope would hold its ends apart as well as together, which is a rod.
+    // A rod (equal bounds) is an equality constraint: it takes the impulse in
+    // either direction, at every visit, whatever the error. Otherwise the sign is
+    // clamped to match the violation: a joint that is too long may only pull and
+    // one that is too short may only push. That clamp is on the increment, so
+    // within one solve it cannot take back an earlier over-correction.
     SolveJoint(bodies: Array<SolverBody3D>, joint: DistanceJoint, stiffness: Number,
         seconds: Number): Array<SolverBody3D>
     {
@@ -64,7 +87,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var anchorB = WorldAnchor(b, joint.AnchorB);
         var span = anchorA.Between(anchorB);
         var separation = span.Magnitude;
-        var axis = separation > 0.0 ? span / separation : Vector3D(0.0, 0.0, 1.0);
+        var axis = separation > 0.0 ? span / separation : Vector3D.UnitZ;
         var error = DistanceError(joint, separation);
         var raw = ImpulseFor(
             JointBias(error, stiffness, seconds),
@@ -72,9 +95,10 @@ Copied from source, comments included. A comment records intent. The body is the
             DirectionalMass(a, b, anchorA, anchorB, axis));
         // Too long: pull, so the impulse on B must run back along -axis, i.e. be
         // negative. Too short: push, so it must be positive.
-        var impulse = separation <= 0.0 || error == 0.0
-            ? 0.0
-            : (error > 0.0 ? raw.Min(0.0) : raw.Max(0.0));
+        var impulse = separation <= 0.0 ? 0.0
+            : joint.MinLength.Amount == joint.MaxLength.Amount ? raw
+            : error == 0.0 ? 0.0
+            : error > 0.0 ? raw.Min(0.0) : raw.Max(0.0);
         return ReplacedAt(
             ReplacedAt(bodies, joint.BodyA.Value, ApplyImpulse(a, axis * -impulse, anchorA)),
             joint.BodyB.Value,
@@ -82,9 +106,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 151
+### Line 155
 
-**Source:** [stdlib/future/joints.library.plato, line 151](../../../../../stdlib/future/joints.library.plato#L151).
+**Source:** [stdlib/future/joints.library.plato, line 155](../../../../../stdlib/future/joints.library.plato#L155).
 
 ```plato
 
@@ -95,9 +119,9 @@ Copied from source, comments included. A comment records intent. The body is the
     SolveJoint(bodies: Array<SolverBody3D>, joint: BallSocketJoint, stiffness: Number,
         seconds: Number): Array<SolverBody3D>
     {
-        var afterX = SolveBallSocketAxis(bodies, joint, Vector3D(1.0, 0.0, 0.0), stiffness, seconds);
-        var afterY = SolveBallSocketAxis(afterX, joint, Vector3D(0.0, 1.0, 0.0), stiffness, seconds);
-        return SolveBallSocketAxis(afterY, joint, Vector3D(0.0, 0.0, 1.0), stiffness, seconds);
+        var afterX = SolveBallSocketAxis(bodies, joint, Vector3D.UnitX, stiffness, seconds);
+        var afterY = SolveBallSocketAxis(afterX, joint, Vector3D.UnitY, stiffness, seconds);
+        return SolveBallSocketAxis(afterY, joint, Vector3D.UnitZ, stiffness, seconds);
     }
 ```
 

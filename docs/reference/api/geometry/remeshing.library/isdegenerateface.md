@@ -28,21 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 264
+### Line 254
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 264](../../../../../stdlib/geometry/remeshing.library.plato#L264).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 254](../../../../../stdlib/geometry/remeshing.library.plato#L254).
 
 ```plato
 
     // True when a face no longer names three distinct present vertices, which is
     // exactly the face a merge has collapsed to a segment or a point.
     IsDegenerateFace(face: TriangleFace): Boolean
-        => face.A.IsNone
-            .Or(face.B.IsNone)
-            .Or(face.C.IsNone)
-            .Or(face.A.Value == face.B.Value)
-            .Or(face.B.Value == face.C.Value)
-            .Or(face.C.Value == face.A.Value);
+        => face.A.IsNone || face.B.IsNone || face.C.IsNone || face.A.Value == face.B.Value || face.B.Value == face.C.Value || face.C.Value == face.A.Value;
 ```
 
 See also: [Library guide](../../../library/README.md).

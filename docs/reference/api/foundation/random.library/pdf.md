@@ -33,7 +33,105 @@ Pdf(self: DiscreteDistribution, value: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PoissonMassAtLargeRate
+
+[stdlib/tests/random.laws.plato, line 19](../../../../../stdlib/tests/random.laws.plato#L19)
+
+```plato
+Law_PoissonMassAtLargeRate(): Boolean
+    => PoissonDistribution(30.0).Pdf(30.0).RandomClose(30.0.ModalMass)
+    && PoissonDistribution(200.0).Pdf(200.0).RandomClose(200.0.ModalMass);
+```
+
+### Law_BinomialMassAtLargeTrialCount
+
+[stdlib/tests/random.laws.plato, line 24](../../../../../stdlib/tests/random.laws.plato#L24)
+
+```plato
+// C(n, n/2) / 2^n is about sqrt(2 / (pi n)) (1 - 1 / (4 n)).
+Law_BinomialMassAtLargeTrialCount(): Boolean
+    => BinomialDistribution(1100, Probability(0.5)).Pdf(550.0)
+        .RandomClose((2.0 / (Number.Pi * 1100.0)).Sqrt * (1.0 - 1.0 / 4400.0));
+```
+
+### Law_GammaAndChiSquaredDensityAtLargeShape
+
+[stdlib/tests/random.laws.plato, line 29](../../../../../stdlib/tests/random.laws.plato#L29)
+
+```plato
+// The gamma density of shape k at k is the Poisson mass at rate k, over the scale.
+Law_GammaAndChiSquaredDensityAtLargeShape(): Boolean
+    => GammaDistribution(200.0, 1.0).Pdf(200.0).RandomClose(200.0.ModalMass)
+    && ChiSquaredDistribution(400.0).Pdf(400.0).RandomClose(200.0.ModalMass / 2.0);
+```
+
+### Law_BetaDensityAtLargeShapes
+
+[stdlib/tests/random.laws.plato, line 34](../../../../../stdlib/tests/random.laws.plato#L34)
+
+```plato
+// Beta(a, a) at its middle is about 2 sqrt(a / pi) (1 - 1 / (8 a)).
+Law_BetaDensityAtLargeShapes(): Boolean
+    => BetaDistribution(200.0, 200.0).Pdf(0.5)
+        .RandomClose(2.0 * (200.0 / Number.Pi).Sqrt * (1.0 - 1.0 / 1600.0));
+```
+
+### Law_ParetoAndWeibullDensityAtLargeShape
+
+[stdlib/tests/random.laws.plato, line 38](../../../../../stdlib/tests/random.laws.plato#L38)
+
+```plato
+Law_ParetoAndWeibullDensityAtLargeShape(): Boolean
+    => ParetoDistribution(100.0, 19.0).Pdf(100.0).RandomClose(0.19)
+    && WeibullDistribution(100.0, 1.0).Pdf(10.0) == 0.0;
+```
+
+### Law_DensitiesAreFiniteAndNotNegative
+
+[stdlib/tests/random.laws.plato, line 42](../../../../../stdlib/tests/random.laws.plato#L42)
+
+```plato
+Law_DensitiesAreFiniteAndNotNegative(n: Integer, x: Number): Boolean
+{
+    var shape = n.ToNumber.Abs + 0.5;
+    var v = x.Abs * 100.0;
+    return n.Abs > 1000 || x.Abs > 10.0
+        || (IsDensity(GammaDistribution(shape, 1.0).Pdf(v))
+            && IsDensity(PoissonDistribution(shape).Pdf(v))
+            && IsDensity(BinomialDistribution(n.Abs, Probability(0.3)).Pdf(v))
+            && IsDensity(ParetoDistribution(shape, shape).Pdf(v)));
+}
+```
+
+### Law_DiscreteCdfStepsByTheMass
+
+[stdlib/tests/random.laws.plato, line 60](../../../../../stdlib/tests/random.laws.plato#L60)
+
+```plato
+// The CDF steps by the mass at each whole number.
+Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
+{
+    var b = BinomialDistribution(n, Probability(0.3));
+    var p = PoissonDistribution(n.ToNumber + 0.5);
+    var v = k.ToNumber;
+    return n < 0 || n > 20 || k < 0 || k > 20
+        || ((b.Cdf(v) - b.Cdf(v - 1.0) - b.Pdf(v)).Abs <= 0.0001
+            && (p.Cdf(v) - p.Cdf(v - 1.0) - p.Pdf(v)).Abs <= 0.0001);
+}
+```
+
+### Law_BinomialWithCertainOutcome
+
+[stdlib/tests/random.laws.plato, line 70](../../../../../stdlib/tests/random.laws.plato#L70)
+
+```plato
+Law_BinomialWithCertainOutcome(): Boolean
+    => BinomialDistribution(5, Probability(0.0)).Cdf(0.0) == 1.0
+    && BinomialDistribution(5, Probability(1.0)).Cdf(4.0) == 0.0
+    && BinomialDistribution(5, Probability(1.0)).Pdf(5.0) == 1.0;
+```
 
 ## Used by
 
@@ -45,9 +143,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 137
+### Line 127
 
-**Source:** [stdlib/foundation/random.library.plato, line 137](../../../../../stdlib/foundation/random.library.plato#L137).
+**Source:** [stdlib/foundation/random.library.plato, line 127](../../../../../stdlib/foundation/random.library.plato#L127).
 
 ```plato
 
@@ -58,9 +156,9 @@ Copied from source, comments included. A comment records intent. The body is the
             : 1.0 / (self.Max - self.Min);
 ```
 
-### Line 160
+### Line 150
 
-**Source:** [stdlib/foundation/random.library.plato, line 160](../../../../../stdlib/foundation/random.library.plato#L160).
+**Source:** [stdlib/foundation/random.library.plato, line 150](../../../../../stdlib/foundation/random.library.plato#L150).
 
 ```plato
 
@@ -71,9 +169,9 @@ Copied from source, comments included. A comment records intent. The body is the
          / self.StandardDeviation;
 ```
 
-### Line 189
+### Line 179
 
-**Source:** [stdlib/foundation/random.library.plato, line 189](../../../../../stdlib/foundation/random.library.plato#L189).
+**Source:** [stdlib/foundation/random.library.plato, line 179](../../../../../stdlib/foundation/random.library.plato#L179).
 
 ```plato
 
@@ -86,9 +184,9 @@ Copied from source, comments included. A comment records intent. The body is the
                 / (value * self.LogStandardDeviation);
 ```
 
-### Line 219
+### Line 209
 
-**Source:** [stdlib/foundation/random.library.plato, line 219](../../../../../stdlib/foundation/random.library.plato#L219).
+**Source:** [stdlib/foundation/random.library.plato, line 209](../../../../../stdlib/foundation/random.library.plato#L209).
 
 ```plato
 
@@ -99,59 +197,55 @@ Copied from source, comments included. A comment records intent. The body is the
             : self.Rate * (-self.Rate * value).Exp;
 ```
 
-### Line 260
+### Line 250
 
-**Source:** [stdlib/foundation/random.library.plato, line 260](../../../../../stdlib/foundation/random.library.plato#L260).
+**Source:** [stdlib/foundation/random.library.plato, line 250](../../../../../stdlib/foundation/random.library.plato#L250).
 
 ```plato
 
     // The gamma density: x^(k-1) * exp(-x/theta) / (Gamma(k) * theta^k) for
     // x > 0, zero at and below zero (the x = 0 endpoint is taken as 0 even for
-    // k < 1, where the true density diverges).
+    // k < 1, where the true density diverges). Assembled as a logarithm, since
+    // the power and Gamma(k) overflow long before their quotient does.
     Pdf(self: GammaDistribution, value: Number): Number
         => value <= 0.0
             ? 0.0
-            : value.Pow(self.Shape - 1.0) * (-value / self.Scale).Exp
-                / (Gamma(self.Shape) * self.Scale.Pow(self.Shape));
+            : ((self.Shape - 1.0) * (value / self.Scale).NaturalLog
+                - value / self.Scale - LogGamma(self.Shape)).Exp / self.Scale;
 ```
 
-### Line 292
+### Line 283
 
-**Source:** [stdlib/foundation/random.library.plato, line 292](../../../../../stdlib/foundation/random.library.plato#L292).
+**Source:** [stdlib/foundation/random.library.plato, line 283](../../../../../stdlib/foundation/random.library.plato#L283).
 
 ```plato
 
     // The beta density: x^(a-1) * (1-x)^(b-1) / B(a, b) on (0, 1), zero
     // outside the open interval (the endpoints are taken as 0 even where the
-    // true density diverges, i.e. a < 1 at 0 or b < 1 at 1).
+    // true density diverges, i.e. a < 1 at 0 or b < 1 at 1). Assembled as a
+    // logarithm, since B(a, b) underflows for large shapes.
     Pdf(self: BetaDistribution, value: Number): Number
         => value <= 0.0 || value >= 1.0
             ? 0.0
-            : value.Pow(self.Alpha - 1.0) * (1.0 - value).Pow(self.Beta - 1.0)
-                / Beta(self.Alpha, self.Beta);
+            : ((self.Alpha - 1.0) * value.NaturalLog
+                + (self.Beta - 1.0) * (1.0 - value).NaturalLog
+                - LogBeta(self.Alpha, self.Beta)).Exp;
 ```
 
-### Line 325
+### Line 318
 
-**Source:** [stdlib/foundation/random.library.plato, line 325](../../../../../stdlib/foundation/random.library.plato#L325).
+**Source:** [stdlib/foundation/random.library.plato, line 318](../../../../../stdlib/foundation/random.library.plato#L318).
 
 ```plato
 
-    // The chi-squared density: x^(k/2-1) * exp(-x/2) / (2^(k/2) * Gamma(k/2))
-    // for x > 0, zero at and below zero — the gamma density with shape k/2 and
-    // scale 2.
+    // The chi-squared density: the gamma density with shape k/2 and scale 2.
     Pdf(self: ChiSquaredDistribution, value: Number): Number
-    {
-        var h = 0.5 * self.DegreesOfFreedom;
-        return value <= 0.0
-            ? 0.0
-            : value.Pow(h - 1.0) * (-0.5 * value).Exp / (2.0.Pow(h) * Gamma(h));
-    }
+        => GammaDistribution(0.5 * self.DegreesOfFreedom, 2.0).Pdf(value);
 ```
 
-### Line 361
+### Line 349
 
-**Source:** [stdlib/foundation/random.library.plato, line 361](../../../../../stdlib/foundation/random.library.plato#L361).
+**Source:** [stdlib/foundation/random.library.plato, line 349](../../../../../stdlib/foundation/random.library.plato#L349).
 
 ```plato
 
@@ -164,9 +258,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 418
+### Line 406
 
-**Source:** [stdlib/foundation/random.library.plato, line 418](../../../../../stdlib/foundation/random.library.plato#L418).
+**Source:** [stdlib/foundation/random.library.plato, line 406](../../../../../stdlib/foundation/random.library.plato#L406).
 
 ```plato
 
@@ -177,9 +271,9 @@ Copied from source, comments included. A comment records intent. The body is the
             * (1.0 + ((value - self.Location) / self.Scale).Square));
 ```
 
-### Line 445
+### Line 433
 
-**Source:** [stdlib/foundation/random.library.plato, line 445](../../../../../stdlib/foundation/random.library.plato#L445).
+**Source:** [stdlib/foundation/random.library.plato, line 433](../../../../../stdlib/foundation/random.library.plato#L433).
 
 ```plato
 
@@ -188,40 +282,43 @@ Copied from source, comments included. A comment records intent. The body is the
         => (-(value - self.Location).Abs / self.Scale).Exp / (2.0 * self.Scale);
 ```
 
-### Line 473
+### Line 461
 
-**Source:** [stdlib/foundation/random.library.plato, line 473](../../../../../stdlib/foundation/random.library.plato#L473).
+**Source:** [stdlib/foundation/random.library.plato, line 461](../../../../../stdlib/foundation/random.library.plato#L461).
 
 ```plato
 
     // The Weibull density: (k/lambda) * (v/lambda)^(k-1) * exp(-(v/lambda)^k)
-    // for v >= 0, zero for negative v. Exact — no special functions needed.
+    // for v >= 0, zero for negative v. Away from 0 the power and the exponential
+    // are combined as logarithms, so that neither overflows alone.
     Pdf(self: WeibullDistribution, value: Number): Number
-        => value < 0.0
-            ? 0.0
+    {
+        var z = value / self.Scale;
+        return value < 0.0 ? 0.0
+            : z == 0.0 ? (self.Shape / self.Scale) * z.Pow(self.Shape - 1.0)
             : (self.Shape / self.Scale)
-                * (value / self.Scale).Pow(self.Shape - 1.0)
-                * (-(value / self.Scale).Pow(self.Shape)).Exp;
+                * ((self.Shape - 1.0) * z.NaturalLog - z.Pow(self.Shape)).Exp;
+    }
 ```
 
-### Line 508
+### Line 502
 
-**Source:** [stdlib/foundation/random.library.plato, line 508](../../../../../stdlib/foundation/random.library.plato#L508).
+**Source:** [stdlib/foundation/random.library.plato, line 502](../../../../../stdlib/foundation/random.library.plato#L502).
 
 ```plato
 
     // The Pareto density: alpha * x_m^alpha / v^(alpha+1) for v >= x_m, zero
-    // below the minimum. Exact.
+    // below the minimum, computed through the ratio x_m / v so that the two
+    // powers cannot overflow.
     Pdf(self: ParetoDistribution, value: Number): Number
         => value < self.MinimumValue
             ? 0.0
-            : self.Shape * self.MinimumValue.Pow(self.Shape)
-                / value.Pow(self.Shape + 1.0);
+            : self.Shape / value * (self.MinimumValue / value).Pow(self.Shape);
 ```
 
-### Line 540
+### Line 535
 
-**Source:** [stdlib/foundation/random.library.plato, line 540](../../../../../stdlib/foundation/random.library.plato#L540).
+**Source:** [stdlib/foundation/random.library.plato, line 535](../../../../../stdlib/foundation/random.library.plato#L535).
 
 ```plato
 
@@ -241,9 +338,9 @@ Copied from source, comments included. A comment records intent. The body is the
                         / ((self.Max - self.Min) * (self.Max - self.Mode));
 ```
 
-### Line 586
+### Line 581
 
-**Source:** [stdlib/foundation/random.library.plato, line 586](../../../../../stdlib/foundation/random.library.plato#L586).
+**Source:** [stdlib/foundation/random.library.plato, line 581](../../../../../stdlib/foundation/random.library.plato#L581).
 
 ```plato
 
@@ -256,9 +353,9 @@ Copied from source, comments included. A comment records intent. The body is the
          / (Number.Tau * BesselI0(self.Concentration));
 ```
 
-### Line 659
+### Line 651
 
-**Source:** [stdlib/foundation/random.library.plato, line 659](../../../../../stdlib/foundation/random.library.plato#L659).
+**Source:** [stdlib/foundation/random.library.plato, line 651](../../../../../stdlib/foundation/random.library.plato#L651).
 
 ```plato
 
@@ -271,31 +368,32 @@ Copied from source, comments included. A comment records intent. The body is the
                 : 0.0;
 ```
 
-### Line 692
+### Line 684
 
-**Source:** [stdlib/foundation/random.library.plato, line 692](../../../../../stdlib/foundation/random.library.plato#L692).
+**Source:** [stdlib/foundation/random.library.plato, line 684](../../../../../stdlib/foundation/random.library.plato#L684).
 
 ```plato
 
     // The mass at k = floor(value): C(n, k) * p^k * (1-p)^(n-k) inside the
-    // support, zero outside. Exact in form; the coefficient is built by the
-    // multiplicative recurrence, so large n loses precision but does not
-    // overflow through an intermediate factorial.
+    // support, zero outside. Assembled from log-gammas, so no factor overflows.
     Pdf(self: BinomialDistribution, value: Number): Number
     {
         var k = value.Floor.ToInteger;
+        var n = self.TrialCount;
         var p = self.SuccessProbability.Value;
-        return k < 0 || k > self.TrialCount
-            ? 0.0
-            : BinomialCoefficient(self.TrialCount, k)
-                * p.Pow(k.ToNumber)
-                * (1.0 - p).Pow((self.TrialCount - k).ToNumber);
+        return k < 0 || k > n ? 0.0
+            : p <= 0.0 ? (k == 0 ? 1.0 : 0.0)
+            : p >= 1.0 ? (k == n ? 1.0 : 0.0)
+            : (LogGamma(n.ToNumber + 1.0) - LogGamma(k.ToNumber + 1.0)
+                - LogGamma((n - k).ToNumber + 1.0)
+                + k.ToNumber * p.NaturalLog
+                + (n - k).ToNumber * (1.0 - p).NaturalLog).Exp;
     }
 ```
 
-### Line 740
+### Line 729
 
-**Source:** [stdlib/foundation/random.library.plato, line 740](../../../../../stdlib/foundation/random.library.plato#L740).
+**Source:** [stdlib/foundation/random.library.plato, line 729](../../../../../stdlib/foundation/random.library.plato#L729).
 
 ```plato
 
@@ -307,27 +405,27 @@ Copied from source, comments included. A comment records intent. The body is the
                 * self.SuccessProbability.Value;
 ```
 
-### Line 771
+### Line 760
 
-**Source:** [stdlib/foundation/random.library.plato, line 771](../../../../../stdlib/foundation/random.library.plato#L771).
+**Source:** [stdlib/foundation/random.library.plato, line 760](../../../../../stdlib/foundation/random.library.plato#L760).
 
 ```plato
 
     // The mass at k = floor(value): lambda^k * exp(-lambda) / k!, zero for
-    // negative values. Exact in form; the explicit factorial limits usable k to
-    // roughly 170 before overflow.
+    // negative values. Assembled as a logarithm, so no factor overflows.
     Pdf(self: PoissonDistribution, value: Number): Number
     {
         var k = value.Floor.ToInteger;
         return k < 0
             ? 0.0
-            : self.Rate.Pow(k.ToNumber) * (-self.Rate).Exp / Factorial(k);
+            : (k.ToNumber * self.Rate.NaturalLog - self.Rate
+                - LogGamma(k.ToNumber + 1.0)).Exp;
     }
 ```
 
-### Line 823
+### Line 812
 
-**Source:** [stdlib/foundation/random.library.plato, line 823](../../../../../stdlib/foundation/random.library.plato#L823).
+**Source:** [stdlib/foundation/random.library.plato, line 812](../../../../../stdlib/foundation/random.library.plato#L812).
 
 ```plato
 

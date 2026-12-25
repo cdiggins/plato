@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 128](../../../../../stdlib/future/joints.library.plato#L128): dependency. It costs iterations, not correctness: the fixed point of the
+- [Line 132](../../../../../stdlib/future/joints.library.plato#L132): dependency. It costs iterations, not correctness: the fixed point of the
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 114
+### Line 118
 
-**Source:** [stdlib/future/joints.library.plato, line 114](../../../../../stdlib/future/joints.library.plato#L114).
+**Source:** [stdlib/future/joints.library.plato, line 118](../../../../../stdlib/future/joints.library.plato#L118).
 
 ```plato
 

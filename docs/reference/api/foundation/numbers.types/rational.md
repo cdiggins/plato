@@ -17,7 +17,45 @@ type Rational
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RationalOrderAgreesWithValue
+
+[stdlib/tests/numbers.laws.plato, line 92](../../../../../stdlib/tests/numbers.laws.plato#L92)
+
+```plato
+// Exactly one of less, greater and same-value holds, hand-built ratios included.
+Law_RationalOrderAgreesWithValue(a: Integer, b: Integer, c: Integer, d: Integer): Boolean
+{
+    var p = Rational(a, b);
+    var q = Rational(c, d);
+    var same = a * d == c * b;
+    return b == 0 || d == 0
+        || (!(p < q && q < p) && same == (!(p < q) && !(q < p))
+            && same == (p.Compare(q) == 0) && (p < q) == (q > p));
+}
+```
+
+### Law_RationalOfTwiceTheTermsRanksEqual
+
+[stdlib/tests/numbers.laws.plato, line 102](../../../../../stdlib/tests/numbers.laws.plato#L102)
+
+```plato
+Law_RationalOfTwiceTheTermsRanksEqual(): Boolean
+    => !(Rational(1, 2) < Rational(2, 4)) && !(Rational(2, 4) < Rational(1, 2))
+    && Rational(1, 2).Compare(Rational(2, 4)) == 0;
+```
+
+### Law_RationalArithmeticIsInLowestTerms
+
+[stdlib/tests/numbers.laws.plato, line 106](../../../../../stdlib/tests/numbers.laws.plato#L106)
+
+```plato
+Law_RationalArithmeticIsInLowestTerms(a: Integer, b: Integer): Boolean
+    => b == 0
+    || (Rational(a, b) + Rational(0, 1) == Rational(a * 2, b * 2) - Rational(0, 3)
+        && (Rational(a, b) * Rational(1, 1)).Denominator > 0);
+```
 
 ## Concepts
 

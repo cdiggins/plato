@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // True when candidate is strictly nearer to reference than other is.
     // Example: origin.IsNearerThan(p, q) tests whether p is closer to origin than q.
     IsNearerThan(reference: IMetricSpace, candidate: IMetricSpace, other: IMetricSpace): Boolean
-        => reference.Distance(candidate).LessThan(reference.Distance(other));
+        => reference.Distance(candidate) < reference.Distance(other);
 ```
 
 See also: [Library guide](../../../library/README.md).

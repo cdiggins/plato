@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The Halton point of the given index in three bases, pairwise coprime.
     HaltonPoint3D(index: Integer, baseX: Integer, baseY: Integer, baseZ: Integer): Point3D
-        => Point3D(RadicalInverse(index, baseX), RadicalInverse(index, baseY),
+        => (RadicalInverse(index, baseX), RadicalInverse(index, baseY),
             RadicalInverse(index, baseZ));
 ```
 

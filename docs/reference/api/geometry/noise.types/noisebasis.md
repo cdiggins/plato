@@ -40,13 +40,13 @@ Copied from source, comments included. A comment records intent. The body is the
 // # Noise
 //
 // Sections, in order:
-//  - IProcedural noise
+//  - Procedural noise
 //  - Basis noises
 //  - Fractal noises
 //  - Warped and derived noises
 
 //==
-// # IProcedural noise
+// # Procedural noise
 //
 // Pseudo-random fields for texturing, terrain, motion, and scattering. Every
 // noise value type is a deterministic function of its parameters and Seed:

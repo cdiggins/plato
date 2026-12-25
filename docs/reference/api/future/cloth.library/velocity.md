@@ -16,7 +16,65 @@ Velocity(self: ClothVertex, dt: Duration): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RodSetsTheSeparationSpeed
+
+[stdlib/future/joints.laws.plato, line 12](../../../../../stdlib/future/joints.laws.plato#L12)
+
+```plato
+// A rod resists motion along itself at any separation: after one visit the
+// ends separate at exactly the speed that corrects the length error.
+Law_RodSetsTheSeparationSpeed(x: Number, v: Number): Boolean
+{
+    if (!(x.Abs <= 10.0 && v.Abs <= 10.0))
+        return true;
+    var error = x / 100.0;
+    var rod = DistanceJoint(BodyIndex(0), BodyIndex(1), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), Length(1.0), Length(1.0));
+    var after = SolveJoint([JointLawBody(0.0, 0.0), JointLawBody(1.0 + error, v)], rod, 0.2, 0.1);
+    var speed = after[1].Velocity.Linear.X - after[0].Velocity.Linear.X;
+    return (speed + error * 0.2 / 0.1).Abs <= 0.001;
+}
+```
+
+### Law_ImmovableBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 18](../../../../../stdlib/future/rigid-dynamics.laws.plato#L18)
+
+```plato
+// Damping and gravity reach neither a kinematic body, which keeps its velocity,
+// nor a static one, which has none.
+Law_ImmovableBodiesAreNotDamped(v: Vector3D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
+    var kinematic = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Kinematic, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    var static = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Static, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    return kinematic.Velocity.Linear == v && kinematic.Velocity.Angular == v
+        && static.Velocity.Linear == Vector3D.Zero && static.Velocity.Angular == Vector3D.Zero;
+}
+```
+
+### Law_GyroscopicStepFollowsEulersEquation
+
+[stdlib/future/rigid-dynamics.laws.plato, line 42](../../../../../stdlib/future/rigid-dynamics.laws.plato#L42)
+
+```plato
+// Over a short step the gyroscopic step is the acceleration -I^-1 (w x I w).
+Law_GyroscopicStepFollowsEulersEquation(w: Vector3D): Boolean
+{
+    if (!(w.Magnitude <= 5.0))
+        return true;
+    var moments = Vector3D(2.0, 3.0, 1.0);
+    var body = SolverBody3D((0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0), (Vector3D.Zero, w),
+        1.0, (1.0 / moments.X, 1.0 / moments.Y, 1.0 / moments.Z), 0.0, 0.0, 1.0);
+    var rate = (GyroscopicStep(body, 0.001).Velocity.Angular - w) / 0.001;
+    var spin = w.Cross((moments.X * w.X, moments.Y * w.Y, moments.Z * w.Z));
+    var expected = Vector3D(-spin.X / moments.X, -spin.Y / moments.Y, -spin.Z / moments.Z);
+    return (rate - expected).Magnitude <= 0.2;
+}
+```
 
 ## Used by
 

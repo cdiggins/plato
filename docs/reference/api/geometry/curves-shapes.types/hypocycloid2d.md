@@ -35,9 +35,9 @@ Implements: [ICurve2D](../curves.concepts/icurve2d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 352
+### Line 353
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 352](../../../../../stdlib/geometry/curves-shapes.types.plato#L352).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 353](../../../../../stdlib/geometry/curves-shapes.types.plato#L353).
 
 ```plato
 

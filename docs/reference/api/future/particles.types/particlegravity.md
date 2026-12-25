@@ -6,7 +6,7 @@
 ## Summary
 
 > Constant acceleration applied to every particle, in meters per second
-> squared (e.g. (0, -9.81, 0)).
+> squared (e.g. (0, 0, -9.80665), the world being +Z up).
 
 ## Signature
 
@@ -55,7 +55,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // Accelerations are in meters per second squared.
 
 // Constant acceleration applied to every particle, in meters per second
-// squared (e.g. (0, -9.81, 0)).
+// squared (e.g. (0, 0, -9.80665), the world being +Z up).
 type ParticleGravity
     implements IValue
 {

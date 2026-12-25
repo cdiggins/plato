@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // Negated disjunction: not (a or b). (https://en.wikipedia.org/wiki/NOR_gate)
     Nor(a: ILogical, b: ILogical): ILogical
-        => a.Or(b).Not;
+        => !(a || b);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -5,7 +5,9 @@
 
 ## Summary
 
-> The row with the three accumulated impulses of `old` copied onto it.
+> The row carrying the accumulated impulses of `old`. The tangent basis is
+> rebuilt each frame and can turn far for a tiny change of normal, so the
+> friction impulse is carried as a world vector and read back in the new basis.
 
 ## Signature
 
@@ -33,9 +35,17 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // The row with the three accumulated impulses of `old` copied onto it.
+    // The row carrying the accumulated impulses of `old`. The tangent basis is
+    // rebuilt each frame and can turn far for a tiny change of normal, so the
+    // friction impulse is carried as a world vector and read back in the new basis.
     WithImpulsesOf(row: ContactConstraint3D, old: ContactConstraint3D): ContactConstraint3D
-        => WithImpulses(row, old.NormalImpulse, old.TangentImpulse, old.BitangentImpulse);
+    {
+        var friction = old.Tangent.Vector * old.TangentImpulse.NewtonSeconds
+            + old.Bitangent.Vector * old.BitangentImpulse.NewtonSeconds;
+        return WithImpulses(row, old.NormalImpulse,
+            Impulse.FromAmount(friction.Dot(row.Tangent.Vector)),
+            Impulse.FromAmount(friction.Dot(row.Bitangent.Vector)));
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

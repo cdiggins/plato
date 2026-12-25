@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
     //==
-    // # ICurve evaluation
+    // # Curve evaluation
     //
     // `Eval` takes the unit parameter every ICurve2D / ICurve3D takes, so it is
     // mapped onto the curve's own knot domain first. Values outside [0, 1] clamp

@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 71
+### Line 75
 
-**Source:** [stdlib/future/particles.library.plato, line 71](../../../../../stdlib/future/particles.library.plato#L71).
+**Source:** [stdlib/future/particles.library.plato, line 75](../../../../../stdlib/future/particles.library.plato#L75).
 
 ```plato
 

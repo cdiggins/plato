@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # IImage processing - resampling, quantization, and lens effects
+// # Image processing - resampling, quantization, and lens effects
 //
 // Operations that change an image's sampling grid, its color precision, or its
 // apparent optics: reconstruction filters and resize settings, lossless

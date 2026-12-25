@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 654
+### Line 681
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 654](../../../../../stdlib/geometry/implicit-sdf.library.plato#L654).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 681](../../../../../stdlib/geometry/implicit-sdf.library.plato#L681).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // A lower bound. Precondition: blendRadius is positive.
     // (IQ: opSmoothSubtraction.)
     SmoothDifferenceDistance(a: Number, b: Number, blendRadius: Number): Number
-        => SmoothIntersectionDistance(a, b.Negative, blendRadius);
+        => SmoothIntersectionDistance(a, -b, blendRadius);
 ```
 
 See also: [Library guide](../../../library/README.md).

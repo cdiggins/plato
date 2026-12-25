@@ -54,7 +54,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var columns = count <= 0 || width <= 0.0 || height <= 0.0
             ? 1
             : (count.ToNumber * width / height).Sqrt.Ceiling.ToInteger.Max(1);
-        return IntegerVector2(columns, (count.Max(0) + columns - 1) / columns);
+        return (columns, (count.Max(0) + columns - 1) / columns);
     }
 ```
 

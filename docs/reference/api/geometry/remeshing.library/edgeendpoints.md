@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 155
+### Line 158
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 155](../../../../../stdlib/geometry/remeshing.library.plato#L155).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 158](../../../../../stdlib/geometry/remeshing.library.plato#L158).
 
 ```plato
 

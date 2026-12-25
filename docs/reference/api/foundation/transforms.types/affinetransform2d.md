@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - Affine and projective transforms
-//  - ICoordinate frames and bases
+//  - Coordinate frames and bases
 //  - Motors
 //  - Rigid poses
 //  - TRS transforms

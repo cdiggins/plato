@@ -67,9 +67,9 @@ Law_SortPreservesCount(xs: Array<Number>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 85
+### Line 83
 
-**Source:** [stdlib/foundation/sorting.library.plato, line 85](../../../../../stdlib/foundation/sorting.library.plato#L85).
+**Source:** [stdlib/foundation/sorting.library.plato, line 83](../../../../../stdlib/foundation/sorting.library.plato#L83).
 
 ```plato
 

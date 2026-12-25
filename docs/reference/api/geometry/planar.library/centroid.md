@@ -22,7 +22,35 @@ Centroid(g: Parallelogram2D): Point2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ThinSegmentCentroidStaysBetweenChordAndArc
+
+[stdlib/tests/curves.laws.plato, line 271](../../../../../stdlib/tests/curves.laws.plato#L271)
+
+```plato
+// A circular segment's centroid lies between its chord and its arc.
+Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
+{
+    var turns = 0.0001 * ((k % 1000).Abs + 1).ToNumber;
+    var segment = CircularSegment(Circle(Point2D(0.0, 0.0), 1.0), AngleInterval((0.0).Turns, turns.Turns));
+    var distance = segment.Centroid.Distance((0.0, 0.0));
+    var chord = (turns * 0.5).Turns.Cos;
+    var slack = (1.0).RoundingErrorAt;
+    return distance >= chord - slack && distance <= 1.0 + slack
+        && segment.Area >= 0.0;
+}
+```
+
+### Law_TetrahedronContainsItsCentroid
+
+[stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
+
+```plato
+// A tetrahedron with volume contains its centroid.
+Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
+    => t.Volume < 1.0 || t.Contains(t.Centroid);
+```
 
 ## Used by
 
@@ -65,31 +93,31 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 352
+### Line 368
 
-**Source:** [stdlib/geometry/planar.library.plato, line 352](../../../../../stdlib/geometry/planar.library.plato#L352).
+**Source:** [stdlib/geometry/planar.library.plato, line 368](../../../../../stdlib/geometry/planar.library.plato#L368).
 
 ```plato
 
     // On the bisector, at 4*r*sin^3(theta/2) / (3*(theta - sin theta)) from the
     // circle's centre. Checks out against the standard semicircle result 4r/(3pi)
-    // at theta = pi. Degenerate (division by zero) as theta approaches 0, where the
-    // segment itself vanishes. https://en.wikipedia.org/wiki/Circular_segment
+    // at theta = pi, and tends to r as theta approaches 0, where the segment itself
+    // vanishes. https://en.wikipedia.org/wiki/Circular_segment
     Centroid(s: CircularSegment): Point2D
     {
         var theta = s.Sweep.Extent;
         var halfSin = (theta * 0.5).Sin;
-        var denominator = 3.0 * (theta.Radians - theta.Sin);
+        var denominator = 3.0 * theta.ArcMinusSine;
         var distance = denominator == 0.0
-            ? 0.0
+            ? s.Circle.Radius
             : 4.0 * s.Circle.Radius * halfSin * halfSin * halfSin / denominator;
         return s.Circle.Center + SweepBisector(s.Sweep) * distance;
     }
 ```
 
-### Line 398
+### Line 414
 
-**Source:** [stdlib/geometry/planar.library.plato, line 398](../../../../../stdlib/geometry/planar.library.plato#L398).
+**Source:** [stdlib/geometry/planar.library.plato, line 414](../../../../../stdlib/geometry/planar.library.plato#L414).
 
 ```plato
 
@@ -98,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => c.A.MidPoint(c.B);
 ```
 
-### Line 479
+### Line 495
 
-**Source:** [stdlib/geometry/planar.library.plato, line 479](../../../../../stdlib/geometry/planar.library.plato#L479).
+**Source:** [stdlib/geometry/planar.library.plato, line 495](../../../../../stdlib/geometry/planar.library.plato#L495).
 
 ```plato
 
@@ -109,9 +137,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => e.Center;
 ```
 
-### Line 676
+### Line 692
 
-**Source:** [stdlib/geometry/planar.library.plato, line 676](../../../../../stdlib/geometry/planar.library.plato#L676).
+**Source:** [stdlib/geometry/planar.library.plato, line 692](../../../../../stdlib/geometry/planar.library.plato#L692).
 
 ```plato
 
@@ -121,9 +149,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => ((t.A.X + t.B.X + t.C.X) / 3.0, (t.A.Y + t.B.Y + t.C.Y) / 3.0);
 ```
 
-### Line 800
+### Line 819
 
-**Source:** [stdlib/geometry/planar.library.plato, line 800](../../../../../stdlib/geometry/planar.library.plato#L800).
+**Source:** [stdlib/geometry/planar.library.plato, line 819](../../../../../stdlib/geometry/planar.library.plato#L819).
 
 ```plato
 
@@ -134,9 +162,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => q.Points.PolygonAreaCentroid;
 ```
 
-### Line 833
+### Line 852
 
-**Source:** [stdlib/geometry/planar.library.plato, line 833](../../../../../stdlib/geometry/planar.library.plato#L833).
+**Source:** [stdlib/geometry/planar.library.plato, line 852](../../../../../stdlib/geometry/planar.library.plato#L852).
 
 ```plato
 

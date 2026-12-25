@@ -82,6 +82,24 @@ Law_InternGrowth(): Boolean
 }
 ```
 
+### Law_KdNearestNamesTheNearestPoint
+
+[stdlib/tests/spatial-structures.laws.plato, line 173](../../../../../stdlib/tests/spatial-structures.laws.plato#L173)
+
+```plato
+// The index of the nearest neighbour names the point its distance was
+// measured to, whatever order the permutation is in.
+Law_KdNearestNamesTheNearestPoint(points: Array<Point3D>, center: Point3D): Boolean
+{
+    var reversed = points.Count.MapRange(i => ItemIndex(points.Count - 1 - i));
+    var tree = KdTree3D(points, [], reversed);
+    var found = tree.FindNearest(KNearestQuery3D(center, 1, 0.0));
+    return points.Count == 0
+        || points[found.Indices[0].Value].Distance(center) == found.Distances[0]
+        && points.All(p => p.Distance(center) >= found.Distances[0]);
+}
+```
+
 ## Used by
 
 - [Dynamics, collision, particles and cloth](../../../library/future/dynamics.md)
@@ -92,9 +110,9 @@ Law_InternGrowth(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 717
+### Line 759
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 717](../../../../../stdlib/future/rigid-dynamics.library.plato#L717).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 759](../../../../../stdlib/future/rigid-dynamics.library.plato#L759).
 
 ```plato
 

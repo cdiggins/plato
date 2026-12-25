@@ -5,7 +5,8 @@
 
 ## Summary
 
-> The base-ten logarithm.
+> The base-ten logarithm. This quotient can fall one rounding step below the
+> integer at an exact power of ten (1000.0.Log10.Floor is 2 in 64 bits).
 
 ## Signature
 
@@ -30,13 +31,14 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 487
+### Line 495
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 487](../../../../../stdlib/foundation/primitives.library.plato#L487).
+**Source:** [stdlib/foundation/primitives.library.plato, line 495](../../../../../stdlib/foundation/primitives.library.plato#L495).
 
 ```plato
 
-    // The base-ten logarithm.
+    // The base-ten logarithm. This quotient can fall one rounding step below the
+    // integer at an exact power of ten (1000.0.Log10.Floor is 2 in 64 bits).
     Log10(self: Number): Number
         => self.NaturalLog / Number.Ln10;
 ```

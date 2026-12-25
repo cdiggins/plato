@@ -18,7 +18,26 @@ type SpatialForce3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ImmovableBodiesAreNotDamped
+
+[stdlib/future/rigid-dynamics.laws.plato, line 18](../../../../../stdlib/future/rigid-dynamics.laws.plato#L18)
+
+```plato
+// Damping and gravity reach neither a kinematic body, which keeps its velocity,
+// nor a static one, which has none.
+Law_ImmovableBodiesAreNotDamped(v: Vector3D): Boolean
+{
+    if (!(v.Magnitude <= 100.0))
+        return true;
+    var none = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
+    var kinematic = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Kinematic, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    var static = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Static, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+    return kinematic.Velocity.Linear == v && kinematic.Velocity.Angular == v
+        && static.Velocity.Linear == Vector3D.Zero && static.Velocity.Angular == Vector3D.Zero;
+}
+```
 
 ## Concepts
 

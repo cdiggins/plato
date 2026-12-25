@@ -36,9 +36,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 147
+### Line 146
 
-**Source:** [stdlib/graphics/texturing.types.plato, line 147](../../../../../stdlib/graphics/texturing.types.plato#L147).
+**Source:** [stdlib/graphics/texturing.types.plato, line 146](../../../../../stdlib/graphics/texturing.types.plato#L146).
 
 ```plato
 

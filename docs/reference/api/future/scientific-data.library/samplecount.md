@@ -48,9 +48,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Values.Count;
 ```
 
-### Line 63
+### Line 81
 
-**Source:** [stdlib/future/scientific-data.library.plato, line 63](../../../../../stdlib/future/scientific-data.library.plato#L63).
+**Source:** [stdlib/future/scientific-data.library.plato, line 81](../../../../../stdlib/future/scientific-data.library.plato#L81).
 
 ```plato
 
@@ -59,9 +59,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Values.Count;
 ```
 
-### Line 71
+### Line 89
 
-**Source:** [stdlib/future/scientific-data.library.plato, line 71](../../../../../stdlib/future/scientific-data.library.plato#L71).
+**Source:** [stdlib/future/scientific-data.library.plato, line 89](../../../../../stdlib/future/scientific-data.library.plato#L89).
 
 ```plato
 
@@ -70,9 +70,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Values.Count;
 ```
 
-### Line 79
+### Line 97
 
-**Source:** [stdlib/future/scientific-data.library.plato, line 79](../../../../../stdlib/future/scientific-data.library.plato#L79).
+**Source:** [stdlib/future/scientific-data.library.plato, line 97](../../../../../stdlib/future/scientific-data.library.plato#L97).
 
 ```plato
 

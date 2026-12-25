@@ -19,7 +19,31 @@ type SmoothstepEasing
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SmoothstepOfOrderThree
+
+[stdlib/tests/easing.laws.plato, line 84](../../../../../stdlib/tests/easing.laws.plato#L84)
+
+```plato
+Law_SmoothstepOfOrderThree(): Boolean
+    => SmoothstepEasing(3).Eval(0.25).LawEq(0.070556640625)
+    && SmoothstepEasing(3).Eval(1.0).LawEq(1.0);
+```
+
+### Law_SmoothstepIsSymmetric
+
+[stdlib/tests/easing.laws.plato, line 89](../../../../../stdlib/tests/easing.laws.plato#L89)
+
+```plato
+// Every order above 0 is symmetric about (1/2, 1/2).
+Law_SmoothstepIsSymmetric(n: Integer, x: Number): Boolean
+{
+    var t = x.Abs / 10.0;
+    return n < 1 || n > 5 || t > 1.0
+        || (SmoothstepEasing(n).Eval(t) + SmoothstepEasing(n).Eval(1.0 - t) - 1.0).Abs <= 0.001;
+}
+```
 
 ## Concepts
 

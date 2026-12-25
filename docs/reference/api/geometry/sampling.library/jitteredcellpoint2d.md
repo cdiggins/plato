@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
         seed: Integer, i: Integer, j: Integer): Point2D
     {
         var o = FeatureOffset2D(seed, i, j, jitter);
-        return Point2D(
+        return (
             region.Min.X + (i.ToNumber + o.X) * (region.Max.X - region.Min.X) / cellCounts.X.ToNumber,
             region.Min.Y + (j.ToNumber + o.Y) * (region.Max.Y - region.Min.Y) / cellCounts.Y.ToNumber);
     }

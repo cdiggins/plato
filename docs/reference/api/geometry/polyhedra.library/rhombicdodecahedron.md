@@ -36,7 +36,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     //==
     // Catalan — duals of the above (https://en.wikipedia.org/wiki/Catalan_solid).
-    // IFace-transitive, so their vertices sit at more than one radius.
+    // Face-transitive, so their vertices sit at more than one radius.
 
     // 12 rhombi on 14 vertices: the dual of the cuboctahedron
     // (https://en.wikipedia.org/wiki/Rhombic_dodecahedron).

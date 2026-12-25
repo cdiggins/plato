@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_AddBetweenAreInverse2D
 
-[stdlib/tests/foundation.laws.plato, line 126](../../../../../stdlib/tests/foundation.laws.plato#L126)
+[stdlib/tests/foundation.laws.plato, line 142](../../../../../stdlib/tests/foundation.laws.plato#L142)
 
 ```plato
 // The orientation contract, stated exactly as the interface documents it:
@@ -35,7 +35,7 @@ Law_AddBetweenAreInverse2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_AddBetweenAreInverse3D
 
-[stdlib/tests/foundation.laws.plato, line 129](../../../../../stdlib/tests/foundation.laws.plato#L129)
+[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
 
 ```plato
 Law_AddBetweenAreInverse3D(a: Point3D, b: Point3D): Boolean
@@ -44,7 +44,7 @@ Law_AddBetweenAreInverse3D(a: Point3D, b: Point3D): Boolean
 
 ### Law_AddBetweenAreInverseInstant
 
-[stdlib/tests/foundation.laws.plato, line 133](../../../../../stdlib/tests/foundation.laws.plato#L133)
+[stdlib/tests/foundation.laws.plato, line 149](../../../../../stdlib/tests/foundation.laws.plato#L149)
 
 ```plato
 // The same law on the time line, where the delta is a Duration rather than a vector.
@@ -54,7 +54,7 @@ Law_AddBetweenAreInverseInstant(a: Instant, b: Instant): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity2D
 
-[stdlib/tests/foundation.laws.plato, line 145](../../../../../stdlib/tests/foundation.laws.plato#L145)
+[stdlib/tests/foundation.laws.plato, line 161](../../../../../stdlib/tests/foundation.laws.plato#L161)
 
 ```plato
 // Displacing by a delta and back is the identity: (p + d) - d == p. Exercises the
@@ -65,7 +65,7 @@ Law_AddThenSubtractDeltaIsIdentity2D(p: Point2D, d: Vector2D): Boolean
 
 ### Law_AddThenSubtractDeltaIsIdentity3D
 
-[stdlib/tests/foundation.laws.plato, line 148](../../../../../stdlib/tests/foundation.laws.plato#L148)
+[stdlib/tests/foundation.laws.plato, line 164](../../../../../stdlib/tests/foundation.laws.plato#L164)
 
 ```plato
 Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
@@ -74,7 +74,7 @@ Law_AddThenSubtractDeltaIsIdentity3D(p: Point3D, d: Vector3D): Boolean
 
 ### Law_OriginPlusOffsetRecoversPosition2D
 
-[stdlib/tests/foundation.laws.plato, line 154](../../../../../stdlib/tests/foundation.laws.plato#L154)
+[stdlib/tests/foundation.laws.plato, line 170](../../../../../stdlib/tests/foundation.laws.plato#L170)
 
 ```plato
 // A position is its origin displaced by its own offset. This is the IOriginBased
@@ -86,7 +86,7 @@ Law_OriginPlusOffsetRecoversPosition2D(p: Point2D): Boolean
 
 ### Law_OriginPlusOffsetRecoversPosition3D
 
-[stdlib/tests/foundation.laws.plato, line 157](../../../../../stdlib/tests/foundation.laws.plato#L157)
+[stdlib/tests/foundation.laws.plato, line 173](../../../../../stdlib/tests/foundation.laws.plato#L173)
 
 ```plato
 Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
@@ -95,13 +95,42 @@ Law_OriginPlusOffsetRecoversPosition3D(p: Point3D): Boolean
 
 ### Law_OriginIsEpoch
 
-[stdlib/tests/foundation.laws.plato, line 162](../../../../../stdlib/tests/foundation.laws.plato#L162)
+[stdlib/tests/foundation.laws.plato, line 178](../../../../../stdlib/tests/foundation.laws.plato#L178)
 
 ```plato
 // The epoch is the origin: an Instant's offset from the origin is its own
 // seconds-since-epoch. Ties the derived Origin back to the field it came from.
 Law_OriginIsEpoch(t: Instant): Boolean
     => t.Origin.Add(t.Offset).SecondsSinceEpoch.LawEq(t.SecondsSinceEpoch);
+```
+
+### Law_QuadricMinimizerFindsTheCorner
+
+[stdlib/tests/remeshing.laws.plato, line 65](../../../../../stdlib/tests/remeshing.laws.plato#L65)
+
+```plato
+Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vector3D): Boolean
+    => !Premise_Law_QuadricMinimizerFindsTheCorner(p, a, b, c)
+    || (MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b)).Add(MeshPlaneQuadric(p, c))
+        .QuadricMinimizer((0.0, 0.0, 0.0))
+        .Distance(Point3D(0.0, 0.0, 0.0) + p) <= 0.01 * (1.0 + p.Magnitude));
+```
+
+### Law_QuadricMinimizerFallsBackWithoutACorner
+
+[stdlib/tests/remeshing.laws.plato, line 76](../../../../../stdlib/tests/remeshing.laws.plato#L76)
+
+```plato
+// One plane taken twice, and two planes: a flat patch and a straight crease.
+Law_QuadricMinimizerFallsBackWithoutACorner(p: Vector3D, a: Vector3D, b: Vector3D): Boolean
+{
+    if (!Premise_Law_QuadricMinimizerFallsBackWithoutACorner(p, a, b)) { return true; }
+    var fallback = Point3D(1.0, 2.0, 3.0);
+    var flat = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, a * 3.0));
+    var crease = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b));
+    return flat.QuadricMinimizer(fallback).Distance(fallback) <= 0.0
+        && crease.QuadricMinimizer(fallback).Distance(fallback) <= 0.0;
+}
 ```
 
 ### Law_CoreSetUpdates
@@ -128,18 +157,12 @@ Law_CoreSetUpdates(): Boolean
 // Empty sets accept the first element and return to empty after removal.
 Law_CoreSetEmpty(): Boolean
 {
-    var a = SmallSet(["x"].Take(0));
+    var a = SmallSet([]);
     var b = a.Add("x").Add("x");
     return a.Count == 0 && !a.Contains("x") && b.Count == 1
         && b.Contains("x") && b.Remove("x").Count == 0;
 }
 ```
-
-## Notes from the source
-
-Comment lines in this name's slices that state a limit, quoted as written.
-
-- [Line 119](../../../../../stdlib/foundation/numbers.library.plato#L119): Rational â€” exact ratio arithmetic and order.
 
 ## Used by
 
@@ -177,28 +200,22 @@ Copied from source, comments included. A comment records intent. The body is the
         => (a.Real + b.Real, a.Imaginary + b.Imaginary);
 ```
 
-### Line 117
+### Line 136
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 117](../../../../../stdlib/foundation/numbers.library.plato#L117).
+**Source:** [stdlib/foundation/numbers.library.plato, line 136](../../../../../stdlib/foundation/numbers.library.plato#L136).
 
 ```plato
-
-    //==
-    // Rational â€” exact ratio arithmetic and order.
-    // https://en.wikipedia.org/wiki/Rational_number
-    // Results are not reduced; callers that need a canonical form should
-    // divide out the GCD separately when that helper exists.
 
     // a/b + c/d = (ad + bc) / (bd). Precondition: neither denominator is zero.
     Add(a: Rational, b: Rational): Rational
         => Rational(
             a.Numerator * b.Denominator + b.Numerator * a.Denominator,
-            a.Denominator * b.Denominator);
+            a.Denominator * b.Denominator).Reduced;
 ```
 
-### Line 158
+### Line 179
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 158](../../../../../stdlib/foundation/numbers.library.plato#L158).
+**Source:** [stdlib/foundation/numbers.library.plato, line 179](../../../../../stdlib/foundation/numbers.library.plato#L179).
 
 ```plato
 
@@ -209,9 +226,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(a.Value + b.Value);
 ```
 
-### Line 197
+### Line 218
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 197](../../../../../stdlib/foundation/numbers.library.plato#L197).
+**Source:** [stdlib/foundation/numbers.library.plato, line 218](../../../../../stdlib/foundation/numbers.library.plato#L218).
 
 ```plato
 
@@ -222,9 +239,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(a.Value + b.Value);
 ```
 
-### Line 236
+### Line 257
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 236](../../../../../stdlib/foundation/numbers.library.plato#L236).
+**Source:** [stdlib/foundation/numbers.library.plato, line 257](../../../../../stdlib/foundation/numbers.library.plato#L257).
 
 ```plato
 
@@ -235,9 +252,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(a.Value + b.Value);
 ```
 
-### Line 312
+### Line 333
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 312](../../../../../stdlib/foundation/numbers.library.plato#L312).
+**Source:** [stdlib/foundation/numbers.library.plato, line 333](../../../../../stdlib/foundation/numbers.library.plato#L333).
 
 ```plato
 

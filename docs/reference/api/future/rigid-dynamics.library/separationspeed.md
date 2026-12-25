@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 432
+### Line 440
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 432](../../../../../stdlib/future/rigid-dynamics.library.plato#L432).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 440](../../../../../stdlib/future/rigid-dynamics.library.plato#L440).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (VelocityAt(b, anchorB) - VelocityAt(a, anchorA)).Dot(direction);
 ```
 
-### Line 438
+### Line 446
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 438](../../../../../stdlib/future/rigid-dynamics.library.plato#L438).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 446](../../../../../stdlib/future/rigid-dynamics.library.plato#L446).
 
 ```plato
 

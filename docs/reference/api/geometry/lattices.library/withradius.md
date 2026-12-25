@@ -35,7 +35,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The lattice at a different uniform strut radius.
     WithRadius(self: StrutLattice3D, radius: Number): StrutLattice3D
-        => StrutLattice3D(self.Cell, self.Bounds, self.Counts, radius);
+        => (self.Cell, self.Bounds, self.Counts, radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

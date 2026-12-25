@@ -18,7 +18,26 @@ FreeDofMultipliers(dofCount: Integer, constraints: Array<PrescribedDisplacement>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ConvergedMeansTheTrueResidualIsSmall
+
+[stdlib/future/finite-elements.laws.plato, line 68](../../../../../stdlib/future/finite-elements.laws.plato#L68)
+
+```plato
+// A solve that says it converged has a small true residual: an 8 element
+// cantilever with a tip load, where the updated residual drifts in 32 bits.
+Law_ConvergedMeansTheTrueResidualIsSmall(): Boolean
+{
+    var beam = ElementLawBeam(1.0, [BeamSupport(BeamRestraint.Fixed, Length(0.0))], [BeamLoad.PointForce(Length(1.0), 1.0)]);
+    var matrix = SparseMatrix(18, 18, beam.BeamStiffnessEntries(8));
+    var loads = beam.BeamLoadVector(8);
+    var constraints = beam.BeamConstraints(8);
+    var solved = SolveConstrained(matrix, loads, constraints, (100, 0.000001));
+    var trueNorm = SystemNorm(SystemProduct(SystemSubtract(loads, matrix.Multiply(solved.Solution)), FreeDofMultipliers(18, constraints)));
+    return !solved.Converged || trueNorm <= 0.000002;
+}
+```
 
 ## Notes from the source
 

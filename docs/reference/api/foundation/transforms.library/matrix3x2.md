@@ -20,7 +20,24 @@ Matrix3x2(t: TrsTransform2D): Matrix3x2
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FlattenedMatrixHasNoInverse
+
+[stdlib/tests/transforms.laws.plato, line 95](../../../../../stdlib/tests/transforms.laws.plato#L95)
+
+```plato
+// A plane has no inverse: the third row is a combination of the other two, so
+// the determinant is rounding noise and not exactly zero.
+Law_FlattenedMatrixHasNoInverse(a: Vector3D, b: Vector3D, s: Number, t: Number): Boolean
+{
+    var c = a * (s * 0.1 + 0.3) + b * (t * 0.1 + 0.7);
+    var m = Matrix4x4((a.X, a.Y, a.Z, 0.0), (b.X, b.Y, b.Z, 0.0), (c.X, c.Y, c.Z, 0.0),
+        (1.0, 2.0, 3.0, 1.0));
+    return !m.CanInvert
+        && !Matrix3x2((a.X, a.Y), (a.X * 0.3, a.Y * 0.3), (1.0, 2.0)).Invert.X1;
+}
+```
 
 ## Notes from the source
 
@@ -63,9 +80,9 @@ Copied from source, comments included. A comment records intent. The body is the
             Number2(f.Origin.X, f.Origin.Y));
 ```
 
-### Line 983
+### Line 984
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 983](../../../../../stdlib/foundation/transforms.library.plato#L983).
+**Source:** [stdlib/foundation/transforms.library.plato, line 984](../../../../../stdlib/foundation/transforms.library.plato#L984).
 
 ```plato
 
@@ -74,9 +91,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => pose.Rotation.Matrix3x2 * Matrix3x2.CreateTranslation(pose.Position.PositionVector);
 ```
 
-### Line 1330
+### Line 1339
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1330](../../../../../stdlib/foundation/transforms.library.plato#L1330).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1339](../../../../../stdlib/foundation/transforms.library.plato#L1339).
 
 ```plato
 
@@ -89,9 +106,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Matrix3x2.CreateRotation(r.Angle);
 ```
 
-### Line 1338
+### Line 1347
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1338](../../../../../stdlib/foundation/transforms.library.plato#L1338).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1347](../../../../../stdlib/foundation/transforms.library.plato#L1347).
 
 ```plato
 
@@ -100,9 +117,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => r.Rotation2D.Matrix3x2;
 ```
 
-### Line 1391
+### Line 1400
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1391](../../../../../stdlib/foundation/transforms.library.plato#L1391).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1400](../../../../../stdlib/foundation/transforms.library.plato#L1400).
 
 ```plato
 

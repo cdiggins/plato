@@ -36,9 +36,9 @@ Implements: [IClosedCurve2D](../curves.concepts/iclosedcurve2d.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 248
+### Line 249
 
-**Source:** [stdlib/geometry/curves-shapes.types.plato, line 248](../../../../../stdlib/geometry/curves-shapes.types.plato#L248).
+**Source:** [stdlib/geometry/curves-shapes.types.plato, line 249](../../../../../stdlib/geometry/curves-shapes.types.plato#L249).
 
 ```plato
 

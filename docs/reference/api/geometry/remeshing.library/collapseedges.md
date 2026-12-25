@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 516
+### Line 549
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 516](../../../../../stdlib/geometry/remeshing.library.plato#L516).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 549](../../../../../stdlib/geometry/remeshing.library.plato#L549).
 
 ```plato
 
@@ -45,8 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
                   placement: Function1<Integer, Point3D>): TriangleMesh3D
     {
         var neighbors = self.VertexNeighborTable(topology);
+        var boundary = self.BoundaryVertexFlags(topology);
         var legal = topology.EdgeCount.MapRange(e =>
-            collapseMask[e].And(SatisfiesLinkCondition(topology, neighbors, e)));
+            collapseMask[e] && self.IsContractible(topology, neighbors, boundary, e));
         var state = CollapseClaims(topology.UndirectedEdges, neighbors, legal, self.Positions.Count);
         var moved = CollapsedPositions(self.Positions, topology.UndirectedEdges, state, placement);
         return self.ApplyRemap(CompactMerge(CollapseRepresentatives(state), i => moved[i]));

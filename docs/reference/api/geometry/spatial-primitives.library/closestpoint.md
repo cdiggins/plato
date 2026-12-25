@@ -20,7 +20,24 @@ ClosestPoint(s: Sphere, point: Point3D): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollinearTriangleContainsOnlyItsSegment
+
+[stdlib/tests/curves.laws.plato, line 248](../../../../../stdlib/tests/curves.laws.plato#L248)
+
+```plato
+// A triangle with collinear corners is the segment they cover, not its line.
+Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
+{
+    var s = k.CurveSide;
+    var flat = Triangle2D(Point2D(0.0, 0.0), Point2D(s, s), Point2D(2.0 * s, 2.0 * s));
+    return flat.Contains(Point2D(1.5 * s, 1.5 * s))
+        && !flat.Contains(Point2D(100.0 * s, 100.0 * s))
+        && !flat.Contains(Point2D(s, 2.0 * s))
+        && flat.ClosestPoint(Point2D(100.0 * s, 100.0 * s)).Distance((2.0 * s, 2.0 * s)) <= 0.001 * s;
+}
+```
 
 ## Used by
 
@@ -89,16 +106,16 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 614
+### Line 616
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 614](../../../../../stdlib/geometry/spatial-primitives.library.plato#L614).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 616](../../../../../stdlib/geometry/spatial-primitives.library.plato#L616).
 
 ```plato
 
     // The query projected onto the triangle's plane when that projection lands
     // inside, otherwise the nearest point of the three edges. A degenerate
-    // (collinear) triangle has no plane, so the edge branch takes over — its
-    // projection test fails on the zero normal.
+    // (collinear) triangle has no plane, so the edge branch takes over:
+    // ContainsCoplanar is false for it.
     ClosestPoint(t: Triangle3D, point: Point3D): Point3D
     {
         var n = t.TwiceVectorArea.Normalize;
@@ -109,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 817
+### Line 821
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 817](../../../../../stdlib/geometry/spatial-primitives.library.plato#L817).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 821](../../../../../stdlib/geometry/spatial-primitives.library.plato#L821).
 
 ```plato
 

@@ -67,7 +67,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // # Fields implicits
 //
 // Sections, in order:
-//  - IField evaluation and scalar/vector queries
+//  - Field evaluation and scalar/vector queries
 //  - Differentiable field bodies
 //  - Signed distance and membership queries
 //  - Constant and function-valued field algebra
@@ -81,7 +81,7 @@ Copied from source, comments included. A comment records intent. The body is the
 library FieldsImplicits
 {
     //==
-    // # IField evaluation and scalar/vector queries
+    // # Field evaluation and scalar/vector queries
     //
     // Bodies for the root `IField` interface and the plain scalar and vector fields
     // declared in `fields.concepts.plato`. Every field inherits

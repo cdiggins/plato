@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 632](../../../../../stdlib/future/rigid-dynamics.library.plato#L632): contact exactly, in ignorance of the others.
+- [Line 674](../../../../../stdlib/future/rigid-dynamics.library.plato#L674): contact exactly, in ignorance of the others.
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 620
+### Line 662
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 620](../../../../../stdlib/future/rigid-dynamics.library.plato#L620).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 662](../../../../../stdlib/future/rigid-dynamics.library.plato#L662).
 
 ```plato
 

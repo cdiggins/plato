@@ -39,9 +39,9 @@ Implemented in this tier by: [Bounds2D](../intervals.types/bounds2d.md), [Bounds
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 20
+### Line 21
 
-**Source:** [stdlib/foundation/intervals-bounds.concepts.plato, line 20](../../../../../stdlib/foundation/intervals-bounds.concepts.plato#L20).
+**Source:** [stdlib/foundation/intervals-bounds.concepts.plato, line 21](../../../../../stdlib/foundation/intervals-bounds.concepts.plato#L21).
 
 ```plato
 

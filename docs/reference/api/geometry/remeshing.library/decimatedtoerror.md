@@ -7,8 +7,9 @@
 
 > Decimation under an error bound: every edge whose quadric error is at or
 > below `maxError` is a candidate, and passes run until the budget is spent.
-> The bound is in squared distance units, because a quadric accumulates
-> SQUARED distances.
+> The bound is in area times squared distance, length to the fourth power,
+> because each squared distance in a quadric is weighted by a triangle's area:
+> the same mesh ten times larger needs a bound ten thousand times larger.
 
 ## Signature
 
@@ -30,16 +31,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1450
+### Line 1495
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1450](../../../../../stdlib/geometry/remeshing.library.plato#L1450).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1495](../../../../../stdlib/geometry/remeshing.library.plato#L1495).
 
 ```plato
 
     // Decimation under an error bound: every edge whose quadric error is at or
     // below `maxError` is a candidate, and passes run until the budget is spent.
-    // The bound is in squared distance units, because a quadric accumulates
-    // SQUARED distances.
+    // The bound is in area times squared distance, length to the fourth power,
+    // because each squared distance in a quadric is weighted by a triangle's area:
+    // the same mesh ten times larger needs a bound ten thousand times larger.
     DecimatedToError(self: TriangleMesh3D, maxError: Number, passes: Integer): TriangleMesh3D
         => Repeat(passes, 0).Reduce(self, (mesh, pass) => mesh.DecimationErrorPass(maxError));
 ```

@@ -24,9 +24,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 836](../../../../../stdlib/future/rigid-dynamics.library.plato#L836): velocities must be final before positions move (semi-implicit Euler), and
-- [Line 837](../../../../../stdlib/future/rigid-dynamics.library.plato#L837): contacts must be solved before that, or the step would move bodies through
-- [Line 838](../../../../../stdlib/future/rigid-dynamics.library.plato#L838): each other and solve the interpenetration next frame.
+- [Line 878](../../../../../stdlib/future/rigid-dynamics.library.plato#L878): velocities must be final before positions move (semi-implicit Euler), and
+- [Line 879](../../../../../stdlib/future/rigid-dynamics.library.plato#L879): contacts must be solved before that, or the step would move bodies through
+- [Line 880](../../../../../stdlib/future/rigid-dynamics.library.plato#L880): each other and solve the interpenetration next frame.
 
 ## Used by
 
@@ -38,9 +38,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 831
+### Line 873
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 831](../../../../../stdlib/future/rigid-dynamics.library.plato#L831).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 873](../../../../../stdlib/future/rigid-dynamics.library.plato#L873).
 
 ```plato
 
@@ -60,7 +60,7 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var seconds = world.TimeStep.FixedDeltaTime.Seconds;
         var free = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
-        return RigidWorld3D(
+        return (
             world.Bodies.Map(body => IntegrateVelocity(body, free, world.Gravity, seconds)),
             world.Constraints,
             world.Gravity,

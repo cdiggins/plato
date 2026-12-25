@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 577](../../../../../stdlib/geometry/remeshing.library.plato#L577): costs nothing, because a rejected flip is simply reconsidered next pass.
+- [Line 611](../../../../../stdlib/geometry/remeshing.library.plato#L611): costs nothing, because a rejected flip is simply reconsidered next pass.
 
 ## Used by
 
@@ -33,9 +33,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 559
+### Line 593
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 559](../../../../../stdlib/geometry/remeshing.library.plato#L559).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 593](../../../../../stdlib/geometry/remeshing.library.plato#L593).
 
 ```plato
 
@@ -61,8 +61,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // True when the two vertices are already joined by an undirected edge.
     AreAdjacent(edges: Array<VertexPair>, a: VertexIndex, b: VertexIndex): Boolean
         => edges.Any(pair =>
-            (pair.A.Value == a.Value).And(pair.B.Value == b.Value)
-                .Or((pair.A.Value == b.Value).And(pair.B.Value == a.Value)));
+            (pair.A.Value == a.Value && pair.B.Value == b.Value) || (pair.A.Value == b.Value && pair.B.Value == a.Value));
 ```
 
 See also: [Library guide](../../../library/README.md).

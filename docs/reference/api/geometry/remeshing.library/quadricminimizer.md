@@ -5,11 +5,11 @@
 
 ## Summary
 
-> The point where the quadratic form is smallest, found by solving the 3x3
-> system that sets its gradient to zero. The system is expressed as the
-> quadric with its last COLUMN replaced by (0, 0, 0, 1), whose inverse carries
-> the answer in its translation row. A singular system — a flat or symmetric
-> neighbourhood — has no unique minimum, and the fallback is returned instead.
+> The point where the quadratic form is smallest: the solution, by Cramer's
+> rule, of A p = -b, where A is the upper 3x3 block and b the translation row.
+> A flat or straight-creased neighbourhood has no unique minimum. There the
+> determinant of A is rounding noise rather than zero, so it is judged against
+> the cube of A's trace, and the fallback is returned.
 
 ## Signature
 
@@ -19,7 +19,36 @@ QuadricMinimizer(self: Quadric, fallback: Point3D): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_QuadricMinimizerFindsTheCorner
+
+[stdlib/tests/remeshing.laws.plato, line 65](../../../../../stdlib/tests/remeshing.laws.plato#L65)
+
+```plato
+Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vector3D): Boolean
+    => !Premise_Law_QuadricMinimizerFindsTheCorner(p, a, b, c)
+    || (MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b)).Add(MeshPlaneQuadric(p, c))
+        .QuadricMinimizer((0.0, 0.0, 0.0))
+        .Distance(Point3D(0.0, 0.0, 0.0) + p) <= 0.01 * (1.0 + p.Magnitude));
+```
+
+### Law_QuadricMinimizerFallsBackWithoutACorner
+
+[stdlib/tests/remeshing.laws.plato, line 76](../../../../../stdlib/tests/remeshing.laws.plato#L76)
+
+```plato
+// One plane taken twice, and two planes: a flat patch and a straight crease.
+Law_QuadricMinimizerFallsBackWithoutACorner(p: Vector3D, a: Vector3D, b: Vector3D): Boolean
+{
+    if (!Premise_Law_QuadricMinimizerFallsBackWithoutACorner(p, a, b)) { return true; }
+    var fallback = Point3D(1.0, 2.0, 3.0);
+    var flat = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, a * 3.0));
+    var crease = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b));
+    return flat.QuadricMinimizer(fallback).Distance(fallback) <= 0.0
+        && crease.QuadricMinimizer(fallback).Distance(fallback) <= 0.0;
+}
+```
 
 ## Used by
 
@@ -31,26 +60,29 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1355
+### Line 1389
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 1355](../../../../../stdlib/geometry/remeshing.library.plato#L1355).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 1389](../../../../../stdlib/geometry/remeshing.library.plato#L1389).
 
 ```plato
 
-    // The point where the quadratic form is smallest, found by solving the 3x3
-    // system that sets its gradient to zero. The system is expressed as the
-    // quadric with its last COLUMN replaced by (0, 0, 0, 1), whose inverse carries
-    // the answer in its translation row. A singular system — a flat or symmetric
-    // neighbourhood — has no unique minimum, and the fallback is returned instead.
+    // The point where the quadratic form is smallest: the solution, by Cramer's
+    // rule, of A p = -b, where A is the upper 3x3 block and b the translation row.
+    // A flat or straight-creased neighbourhood has no unique minimum. There the
+    // determinant of A is rounding noise rather than zero, so it is judged against
+    // the cube of A's trace, and the fallback is returned.
     QuadricMinimizer(self: Quadric, fallback: Point3D): Point3D
     {
         var q = self.Coefficients;
-        var solve = Matrix4x4(
-            Number4(q.Row1.X, q.Row1.Y, q.Row1.Z, 0.0),
-            Number4(q.Row2.X, q.Row2.Y, q.Row2.Z, 0.0),
-            Number4(q.Row3.X, q.Row3.Y, q.Row3.Z, 0.0),
-            Number4(q.Row4.X, q.Row4.Y, q.Row4.Z, 1.0));
-        return solve.CanInvert ? solve.Invert.Translation.ToPoint : fallback;
+        var a = Vector3D(q.Row1.X, q.Row1.Y, q.Row1.Z);
+        var b = Vector3D(q.Row2.X, q.Row2.Y, q.Row2.Z);
+        var c = Vector3D(q.Row3.X, q.Row3.Y, q.Row3.Z);
+        var det = a.Cross(b).Dot(c);
+        var trace = a.X + b.Y + c.Z;
+        var rhs = b.Cross(c) * q.Row4.X + c.Cross(a) * q.Row4.Y + a.Cross(b) * q.Row4.Z;
+        return det.IsNegligible(trace * trace * trace)
+            ? fallback
+            : Point3D(0.0, 0.0, 0.0) + rhs * (-1.0 / det);
     }
 ```
 

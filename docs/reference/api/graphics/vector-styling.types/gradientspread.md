@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 //==
-// # IVector styling
+// # Vector styling
 //
 // Sections, in order:
 //  - Paint and fill styling

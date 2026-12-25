@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 370
+### Line 379
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 370](../../../../../stdlib/geometry/curves-shapes.library.plato#L370).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 379](../../../../../stdlib/geometry/curves-shapes.library.plato#L379).
 
 ```plato
 
     // Simpson's weight for sample i of n panels: 1 at the ends, 4 at odd
     // interior samples, 2 at even ones.
     SimpsonWeight(i: Integer, panels: Integer): Number
-        => i == 0 || i == panels ? 1.0 : (i % 2 == 1 ? 4.0 : 2.0);
+        => i == 0 || i == panels ? 1.0 : i % 2 == 1 ? 4.0 : 2.0;
 ```
 
 See also: [Library guide](../../../library/README.md).

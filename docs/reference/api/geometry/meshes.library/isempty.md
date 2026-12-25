@@ -38,19 +38,9 @@ Law_Bounds2DExpandContainsSelf(b: Bounds2D): Boolean
     => b.IsEmpty || b.Expand(1.0).Contains(b);
 ```
 
-### Law_Bounds2DUnionContainsSelf
-
-[stdlib/tests/foundation.laws.plato, line 94](../../../../../stdlib/tests/foundation.laws.plato#L94)
-
-```plato
-// A box is contained in its union with any other box.
-Law_Bounds2DUnionContainsSelf(b: Bounds2D, o: Bounds2D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
-```
-
 ### Law_Bounds2DUnionContainsOther
 
-[stdlib/tests/foundation.laws.plato, line 98](../../../../../stdlib/tests/foundation.laws.plato#L98)
+[stdlib/tests/foundation.laws.plato, line 101](../../../../../stdlib/tests/foundation.laws.plato#L101)
 
 ```plato
 // The other operand is contained in the union too.
@@ -58,31 +48,63 @@ Law_Bounds2DUnionContainsOther(b: Bounds2D, o: Bounds2D): Boolean
     => o.IsEmpty || b.Union(o).Contains(o);
 ```
 
-### Law_Bounds3DContainsCenter
+### Law_EveryEmptyIntervalIsTheUnionIdentity
 
-[stdlib/tests/foundation.laws.plato, line 104](../../../../../stdlib/tests/foundation.laws.plato#L104)
+[stdlib/tests/intervals.laws.plato, line 60](../../../../../stdlib/tests/intervals.laws.plato#L60)
 
 ```plato
-Law_Bounds3DContainsCenter(b: Bounds3D): Boolean
-    => b.IsEmpty || b.Contains(b.Center);
+// Any inverted interval, such as the intersection of two disjoint ones, is empty.
+Law_EveryEmptyIntervalIsTheUnionIdentity(x: NumberInterval, a: Number, gap: Number): Boolean
+{
+    var e = Typed(NumberInterval(a, a + 1.0).Intersection(NumberInterval(a + gap.Abs + 2.0, a + gap.Abs + 3.0)));
+    var u = Typed(e.Union(x));
+    var v = Typed(x.Union(e));
+    return e.IsEmpty && (x.IsEmpty || (u.Start == x.Start && u.End == x.End
+        && v.Start == x.Start && v.End == x.End));
+}
 ```
 
-### Law_Bounds3DExpandContainsSelf
+### Law_EmptyIntervalOverlapsNothingAndStaysEmpty
 
-[stdlib/tests/foundation.laws.plato, line 107](../../../../../stdlib/tests/foundation.laws.plato#L107)
+[stdlib/tests/intervals.laws.plato, line 69](../../../../../stdlib/tests/intervals.laws.plato#L69)
 
 ```plato
-Law_Bounds3DExpandContainsSelf(b: Bounds3D): Boolean
-    => b.IsEmpty || b.Expand(1.0).Contains(b);
+Law_EmptyIntervalOverlapsNothingAndStaysEmpty(x: NumberInterval, a: Number): Boolean
+{
+    var e = NumberInterval(a + 2.0, a);
+    return !x.Overlaps(e) && !e.Overlaps(x) && x.ContainsInterval(e) && Typed(e.Grow(5.0)).IsEmpty;
+}
 ```
 
-### Law_Bounds3DUnionContainsSelf
+### Law_EveryEmptyBoxIsTheUnionIdentity
 
-[stdlib/tests/foundation.laws.plato, line 110](../../../../../stdlib/tests/foundation.laws.plato#L110)
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
 
 ```plato
-Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ## Used by
@@ -95,9 +117,9 @@ Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 448
+### Line 452
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 448](../../../../../stdlib/geometry/meshes.library.plato#L448).
+**Source:** [stdlib/geometry/meshes.library.plato, line 452](../../../../../stdlib/geometry/meshes.library.plato#L452).
 
 ```plato
 
@@ -106,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.PointCount.IsZero;
 ```
 
-### Line 738
+### Line 742
 
-**Source:** [stdlib/geometry/meshes.library.plato, line 738](../../../../../stdlib/geometry/meshes.library.plato#L738).
+**Source:** [stdlib/geometry/meshes.library.plato, line 742](../../../../../stdlib/geometry/meshes.library.plato#L742).
 
 ```plato
 

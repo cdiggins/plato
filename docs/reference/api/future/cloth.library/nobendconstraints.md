@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 341
+### Line 360
 
-**Source:** [stdlib/future/cloth.library.plato, line 341](../../../../../stdlib/future/cloth.library.plato#L341).
+**Source:** [stdlib/future/cloth.library.plato, line 360](../../../../../stdlib/future/cloth.library.plato#L360).
 
 ```plato
 
@@ -41,8 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // `Array`, so its element type stands in, and it reads as
     // `ClothBendConstraint.NoBendConstraints`.
     NoBendConstraints(_: ClothBendConstraint): Array<ClothBendConstraint>
-        => Repeat(0, ClothBendConstraint(
-            VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), VertexIndex(-1), Angle(0.0), 0.0));
+        => [];
 ```
 
 See also: [Library guide](../../../library/README.md).

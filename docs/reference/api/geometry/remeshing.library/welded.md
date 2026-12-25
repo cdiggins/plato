@@ -17,7 +17,27 @@ Welded(self: TriangleArray3D, tolerance: Number): TriangleMesh3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_WeldingDoesNotDependOnVertexOrder
+
+[stdlib/tests/remeshing.laws.plato, line 172](../../../../../stdlib/tests/remeshing.laws.plato#L172)
+
+```plato
+// Three points on a line, 0.75 apart end to end, merge at tolerance 1 whatever
+// their numbering.
+Law_WeldingDoesNotDependOnVertexOrder(k: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        3.MapRange(i => Point3D(0.75 * ((i + (k % 3).Abs) % 3).ToNumber, 0.0, 0.0)),
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2))]);
+    var swapped = TriangleMesh3D(
+        [mesh.Positions[1], mesh.Positions[0], mesh.Positions[2]], mesh.Faces);
+    return mesh.Welded(1.0).Positions.Count == 1
+        && swapped.Welded(1.0).Positions.Count == 1
+        && mesh.Welded(0.5).Positions.Count == 3;
+}
+```
 
 ## Used by
 
@@ -29,9 +49,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 314
+### Line 325
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 314](../../../../../stdlib/geometry/remeshing.library.plato#L314).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 325](../../../../../stdlib/geometry/remeshing.library.plato#L325).
 
 ```plato
 
@@ -41,9 +61,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.ApplyRemap(WeldRemap(self.Positions, tolerance));
 ```
 
-### Line 319
+### Line 330
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 319](../../../../../stdlib/geometry/remeshing.library.plato#L319).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 330](../../../../../stdlib/geometry/remeshing.library.plato#L330).
 
 ```plato
 

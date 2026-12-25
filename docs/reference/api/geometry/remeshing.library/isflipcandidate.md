@@ -5,8 +5,8 @@
 
 ## Summary
 
-> True when an edge could be flipped at all: interior, and its two apexes are
-> not already joined.
+> True when an edge could be flipped at all: interior, its two apexes not
+> already joined, and neither new triangle facing against the old pair.
 
 ## Signature
 
@@ -28,19 +28,20 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 590
+### Line 622
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 590](../../../../../stdlib/geometry/remeshing.library.plato#L590).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 622](../../../../../stdlib/geometry/remeshing.library.plato#L622).
 
 ```plato
 
-    // True when an edge could be flipped at all: interior, and its two apexes are
-    // not already joined.
+    // True when an edge could be flipped at all: interior, its two apexes not
+    // already joined, and neither new triangle facing against the old pair.
     IsFlipCandidate(self: TriangleMesh3D, topology: TriangleMeshTopology, e: Integer): Boolean
     {
         var near = self.EdgeApex(topology, UndirectedEdgeIndex(e));
         var far = self.EdgeFarApex(topology, UndirectedEdgeIndex(e));
-        return far.IsPresent.And(AreAdjacent(topology.UndirectedEdges, near, far).Not);
+        return far.IsPresent && !AreAdjacent(topology.UndirectedEdges, near, far)
+            && self.FlipKeepsOrientation(topology, e);
     }
 ```
 

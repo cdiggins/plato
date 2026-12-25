@@ -33,9 +33,9 @@ Its declaration lists no implemented interface.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 24
+### Line 25
 
-**Source:** [stdlib/future/rigid-dynamics.types.plato, line 24](../../../../../stdlib/future/rigid-dynamics.types.plato#L24).
+**Source:** [stdlib/future/rigid-dynamics.types.plato, line 25](../../../../../stdlib/future/rigid-dynamics.types.plato#L25).
 
 ```plato
 

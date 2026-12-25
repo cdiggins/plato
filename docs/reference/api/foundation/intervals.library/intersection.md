@@ -17,7 +17,23 @@ Intersection(self: IInterval<$T>, other: IInterval<$T>): Self
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EveryEmptyIntervalIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 60](../../../../../stdlib/tests/intervals.laws.plato#L60)
+
+```plato
+// Any inverted interval, such as the intersection of two disjoint ones, is empty.
+Law_EveryEmptyIntervalIsTheUnionIdentity(x: NumberInterval, a: Number, gap: Number): Boolean
+{
+    var e = Typed(NumberInterval(a, a + 1.0).Intersection(NumberInterval(a + gap.Abs + 2.0, a + gap.Abs + 3.0)));
+    var u = Typed(e.Union(x));
+    var v = Typed(x.Union(e));
+    return e.IsEmpty && (x.IsEmpty || (u.Start == x.Start && u.End == x.End
+        && v.Start == x.Start && v.End == x.End));
+}
+```
 
 ## Used by
 
@@ -29,9 +45,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 247
+### Line 272
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 247](../../../../../stdlib/foundation/intervals.library.plato#L247).
+**Source:** [stdlib/foundation/intervals.library.plato, line 272](../../../../../stdlib/foundation/intervals.library.plato#L272).
 
 ```plato
 

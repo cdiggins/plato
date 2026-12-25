@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 630
+### Line 652
 
-**Source:** [stdlib/future/cloth.library.plato, line 630](../../../../../stdlib/future/cloth.library.plato#L630).
+**Source:** [stdlib/future/cloth.library.plato, line 652](../../../../../stdlib/future/cloth.library.plato#L652).
 
 ```plato
 
@@ -44,7 +44,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var faces = self.FacesOfUndirectedEdge(edge);
         var wingC = self.WingVertex(faces[0], ends);
         var wingD = self.WingVertex(faces[1], ends);
-        return ClothBendConstraint(ends.A, ends.B, wingC, wingD,
+        return (ends.A, ends.B, wingC, wingD,
             DihedralAngle(self.Positions[ends.A.Value], self.Positions[ends.B.Value],
                           self.Positions[wingC.Value], self.Positions[wingD.Value]),
             compliance);

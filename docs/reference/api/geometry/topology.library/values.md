@@ -17,7 +17,23 @@ Values(self: VertexFaceAdjacency): Array<FaceIndex>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FromRowsOffsetsAreTheRunningRowLengths
+
+[stdlib/tests/numbers.laws.plato, line 193](../../../../../stdlib/tests/numbers.laws.plato#L193)
+
+```plato
+// Offsets are the running sum of the row lengths, ending at the value count.
+Law_FromRowsOffsetsAreTheRunningRowLengths(ns: Array<Integer>): Boolean
+{
+    var j = ns.Map(n => (n % 4).Abs.MapRange(i => n)).FromRows;
+    return j.Offsets.Count == ns.Count + 1 && j.Offsets[0] == 0
+        && j.Offsets[ns.Count] == j.Values.Count
+        && ns.Count.MapRange(i => j.Offsets[i + 1] - j.Offsets[i] == (ns[i] % 4).Abs)
+            .All(ok => ok);
+}
+```
 
 ## Used by
 
@@ -53,7 +69,7 @@ library Topology
     // here; the shared row vocabulary comes from `collections.library.plato`.
 
     //==
-    // # Adjacency tables as IJagged rows
+    // # Adjacency tables as jagged rows
     //
     // Rows are the source elements (vertices, then faces); a row is that
     // element's neighbourhood run.

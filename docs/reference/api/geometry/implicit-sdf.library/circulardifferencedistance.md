@@ -28,16 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 723
+### Line 750
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 723](../../../../../stdlib/geometry/implicit-sdf.library.plato#L723).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 750](../../../../../stdlib/geometry/implicit-sdf.library.plato#L750).
 
 ```plato
 
     // The first shape with the second subtracted, the cut filleted by a true arc.
     // Precondition: radius is positive.
     CircularDifferenceDistance(a: Number, b: Number, radius: Number): Number
-        => CircularIntersectionDistance(a, b.Negative, radius);
+        => CircularIntersectionDistance(a, -b, radius);
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ExtrudedCircleIsCappedCylinder
 
-[stdlib/tests/implicit-sdf.laws.plato, line 99](../../../../../stdlib/tests/implicit-sdf.laws.plato#L99)
+[stdlib/tests/implicit-sdf.laws.plato, line 102](../../../../../stdlib/tests/implicit-sdf.laws.plato#L102)
 
 ```plato
 // Extruding a circle along Z is a capped cylinder about Z — the same solid the
@@ -43,9 +43,9 @@ Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Numbe
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 768
+### Line 795
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 768](../../../../../stdlib/geometry/implicit-sdf.library.plato#L768).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 795](../../../../../stdlib/geometry/implicit-sdf.library.plato#L795).
 
 ```plato
 

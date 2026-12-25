@@ -23,8 +23,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 315](../../../../../stdlib/geometry/meshes-polygon.library.plato#L315): requires a closed manifold: every body is a corner scan, and a boundary edge —
-- [Line 318](../../../../../stdlib/geometry/meshes-polygon.library.plato#L318): Cost: `CornerUndirectedEdge` is already quadratic in corner count, so the
+- [Line 320](../../../../../stdlib/geometry/meshes-polygon.library.plato#L320): requires a closed manifold: every body is a corner scan, and an edge is
+- [Line 323](../../../../../stdlib/geometry/meshes-polygon.library.plato#L323): Cost: `CornerUndirectedEdge` is already quadratic in corner count, so the
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 304
+### Line 309
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 304](../../../../../stdlib/geometry/meshes-polygon.library.plato#L304).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 309](../../../../../stdlib/geometry/meshes-polygon.library.plato#L309).
 
 ```plato
 
@@ -52,18 +52,13 @@ Copied from source, comments included. A comment records intent. The body is the
     // stored half-edge structure.
     //
     // Unlike the ring walks above, nothing here
-    // requires a closed manifold: every body is a corner scan, and a boundary edge —
-    // whose corner has no twin — is reported as an edge with one incident face.
+    // requires a closed manifold: every body is a corner scan, and an edge is
+    // reported with every face that runs along it, in either direction.
     //
     // Cost: `CornerUndirectedEdge` is already quadratic in corner count, so the
     // scans that call it per corner are cubic. That is the accepted trade for the
     // catalog solids this representation serves (a truncated icosahedron has 180
     // corners); a stored side table is separate work.
-    //
-    // Non-manifold limitation: `TwinCorner` resolves to a single opposite corner, so
-    // an edge shared by three or more faces cannot be represented faithfully and
-    // `FacesOfUndirectedEdge` reports at most two. `IsNonManifoldUndirectedEdge`
-    // (`meshes.library.plato`) therefore never fires for this type.
 
     //==
     // Locating an edge's naming corner.
@@ -72,12 +67,12 @@ Copied from source, comments included. A comment records intent. The body is the
     // no corner does. The inverse of `CornerUndirectedEdge`.
     // Convention: see CONVENTIONS.md - Typed indices - -1 means none.
     CanonicalCornerOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): CornerIndex
-        => CornerIndex(self.CornerCount
+    {
+        var naming = self.CornerCount
             .MapRange(c => CornerIndex(c))
-            .Reduce(-1, (found, c) =>
-                self.IsCanonicalCorner(c).And(self.CornerUndirectedEdge(c).Equals(edge))
-                    ? c.Value
-                    : found));
+            .Filter(c => self.IsCanonicalCorner(c));
+        return naming.IsValidIndex(edge.Value) ? naming[edge.Value] : CornerIndex(-1);
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

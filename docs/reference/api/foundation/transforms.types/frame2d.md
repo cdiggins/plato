@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 //==
-// # ICoordinate frames and bases
+// # Coordinate frames and bases
 //
 // An origin with a set of axes: the matrix-friendly clothing of a rigid pose,
 // where the axes are the rotation and the origin is the translation. Frames carry

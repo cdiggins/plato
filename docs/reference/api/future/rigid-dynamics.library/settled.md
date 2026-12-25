@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 929
+### Line 971
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 929](../../../../../stdlib/future/rigid-dynamics.library.plato#L929).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 971](../../../../../stdlib/future/rigid-dynamics.library.plato#L971).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // fifth of the excess overlap removed per step, correction capped at three
     // meters per second, and no bounce below one meter per second of approach.
     Settled(_: ContactSolverSettings): ContactSolverSettings
-        => ContactSolverSettings(Length.FromAmount(0.005), 0.2, Speed.FromAmount(3.0),
+        => (Length.FromAmount(0.005), 0.2, Speed.FromAmount(3.0),
             Speed.FromAmount(1.0));
 ```
 

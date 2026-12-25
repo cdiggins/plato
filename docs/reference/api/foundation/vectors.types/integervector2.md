@@ -16,7 +16,24 @@ type IntegerVector2
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RepetitionExtentIsTheLastCellsFace
+
+[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+
+```plato
+// RepetitionExtent is the outer face of the last cell: half a period past
+// that cell's centre.
+Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
+{
+    var n = (count % 20).Abs + 1;
+    var tiling = SdfRepetitionModifier2D(Vector2D(2.0, 3.0), IntegerVector2(n, n));
+    var face = tiling.RepetitionExtent;
+    var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
+    return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+}
+```
 
 ## Concepts
 

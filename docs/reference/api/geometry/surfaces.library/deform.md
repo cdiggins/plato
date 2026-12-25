@@ -26,8 +26,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 493](../../../../../stdlib/geometry/surfaces.library.plato#L493): mapping, and the parameter-domain data — weights, knots, degrees, the
-- [Line 494](../../../../../stdlib/geometry/surfaces.library.plato#L494): subdivision scheme and level — passes through untouched. Exact for an
+- [Line 544](../../../../../stdlib/geometry/surfaces.library.plato#L544): mapping, and the parameter-domain data — weights, knots, degrees, the
+- [Line 545](../../../../../stdlib/geometry/surfaces.library.plato#L545): subdivision scheme and level — passes through untouched. Exact for an
 
 ## Used by
 
@@ -39,9 +39,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 479
+### Line 530
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 479](../../../../../stdlib/geometry/surfaces.library.plato#L479).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 530](../../../../../stdlib/geometry/surfaces.library.plato#L530).
 
 ```plato
 
@@ -74,9 +74,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (mapping(self.P00), mapping(self.P10), mapping(self.P01), mapping(self.P11));
 ```
 
-### Line 507
+### Line 558
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 507](../../../../../stdlib/geometry/surfaces.library.plato#L507).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 558](../../../../../stdlib/geometry/surfaces.library.plato#L558).
 
 ```plato
 
@@ -85,9 +85,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => BezierPatch(self.ControlPoints.Map(mapping));
 ```
 
-### Line 511
+### Line 562
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 511](../../../../../stdlib/geometry/surfaces.library.plato#L511).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 562](../../../../../stdlib/geometry/surfaces.library.plato#L562).
 
 ```plato
 
@@ -96,9 +96,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.ControlPoints.Map(mapping), self.UDegree, self.VDegree, self.UKnots, self.VKnots);
 ```
 
-### Line 515
+### Line 566
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 515](../../../../../stdlib/geometry/surfaces.library.plato#L515).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 566](../../../../../stdlib/geometry/surfaces.library.plato#L566).
 
 ```plato
 
@@ -107,9 +107,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.ControlPoints.Map(mapping), self.Weights, self.UDegree, self.VDegree, self.UKnots, self.VKnots);
 ```
 
-### Line 519
+### Line 570
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 519](../../../../../stdlib/geometry/surfaces.library.plato#L519).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 570](../../../../../stdlib/geometry/surfaces.library.plato#L570).
 
 ```plato
 
@@ -119,9 +119,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (self.Sections.Map(section => section.Deform(mapping)), self.Closed);
 ```
 
-### Line 524
+### Line 575
 
-**Source:** [stdlib/geometry/surfaces.library.plato, line 524](../../../../../stdlib/geometry/surfaces.library.plato#L524).
+**Source:** [stdlib/geometry/surfaces.library.plato, line 575](../../../../../stdlib/geometry/surfaces.library.plato#L575).
 
 ```plato
 

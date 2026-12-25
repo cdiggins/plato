@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1275
+### Line 1284
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1275](../../../../../stdlib/foundation/transforms.library.plato#L1275).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1284](../../../../../stdlib/foundation/transforms.library.plato#L1284).
 
 ```plato
 
@@ -40,9 +40,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (q.W, Bivector3D(q.X, q.Y, q.Z));
 ```
 
-### Line 1279
+### Line 1288
 
-**Source:** [stdlib/foundation/transforms.library.plato, line 1279](../../../../../stdlib/foundation/transforms.library.plato#L1279).
+**Source:** [stdlib/foundation/transforms.library.plato, line 1288](../../../../../stdlib/foundation/transforms.library.plato#L1288).
 
 ```plato
 

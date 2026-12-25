@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 231
+### Line 244
 
-**Source:** [stdlib/future/cloth.library.plato, line 231](../../../../../stdlib/future/cloth.library.plato#L231).
+**Source:** [stdlib/future/cloth.library.plato, line 244](../../../../../stdlib/future/cloth.library.plato#L244).
 
 ```plato
 

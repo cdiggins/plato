@@ -62,6 +62,33 @@ Law_EqualityIgnoresArrayAndOffset(s: String): Boolean
     => Padded(s).Slice(2, 2 + s.Count) == s.ToBytes && Padded(s).Slice(2, 2 + s.Count).Compare(s.ToBytes) == 0;
 ```
 
+### Law_RationalOrderAgreesWithValue
+
+[stdlib/tests/numbers.laws.plato, line 92](../../../../../stdlib/tests/numbers.laws.plato#L92)
+
+```plato
+// Exactly one of less, greater and same-value holds, hand-built ratios included.
+Law_RationalOrderAgreesWithValue(a: Integer, b: Integer, c: Integer, d: Integer): Boolean
+{
+    var p = Rational(a, b);
+    var q = Rational(c, d);
+    var same = a * d == c * b;
+    return b == 0 || d == 0
+        || (!(p < q && q < p) && same == (!(p < q) && !(q < p))
+            && same == (p.Compare(q) == 0) && (p < q) == (q > p));
+}
+```
+
+### Law_RationalOfTwiceTheTermsRanksEqual
+
+[stdlib/tests/numbers.laws.plato, line 102](../../../../../stdlib/tests/numbers.laws.plato#L102)
+
+```plato
+Law_RationalOfTwiceTheTermsRanksEqual(): Boolean
+    => !(Rational(1, 2) < Rational(2, 4)) && !(Rational(2, 4) < Rational(1, 2))
+    && Rational(1, 2).Compare(Rational(2, 4)) == 0;
+```
+
 ## Used by
 
 - [Transform points by a rotation and a translation](../../../cookbook/transform-points.md)

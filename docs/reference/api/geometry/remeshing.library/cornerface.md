@@ -57,8 +57,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //  - Quadric decimation
 //  - Isotropic remeshing
 //
-// COST. Nothing in this vocabulary has a keyed container (see LINT013 on `IMap`),
-// so an edge table is recovered by scanning corners against corners: building
+// COST. The edge table is recovered by scanning corners against corners: building
 // `TriangleMeshTopology` is quadratic in the corner count, and that build is the
 // price of admission for every pass below. Treat a few thousand triangles as the
 // working range and read the per-function notes before sizing an input.

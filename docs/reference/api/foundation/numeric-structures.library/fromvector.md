@@ -23,8 +23,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 828](../../../../../stdlib/foundation/numeric-structures.library.plato#L828): normalizes and carries a non-zero precondition; `TryFromVector` is the
-- [Line 830](../../../../../stdlib/foundation/numeric-structures.library.plato#L830): only correct when the argument is already unit length.
+- [Line 833](../../../../../stdlib/foundation/numeric-structures.library.plato#L833): normalizes and carries a non-zero precondition; `TryFromVector` is the
+- [Line 835](../../../../../stdlib/foundation/numeric-structures.library.plato#L835): only correct when the argument is already unit length.
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 823
+### Line 828
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 823](../../../../../stdlib/foundation/numeric-structures.library.plato#L823).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 828](../../../../../stdlib/foundation/numeric-structures.library.plato#L828).
 
 ```plato
 
@@ -57,9 +57,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Direction2D(v.Normalize);
 ```
 
-### Line 846
+### Line 851
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 846](../../../../../stdlib/foundation/numeric-structures.library.plato#L846).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 851](../../../../../stdlib/foundation/numeric-structures.library.plato#L851).
 
 ```plato
 

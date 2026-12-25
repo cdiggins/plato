@@ -5,9 +5,8 @@
 
 ## Summary
 
-> The CCW angular width of the arc, reduced to \[0, one turn). Unlike the generic
-> Extent (raw End - Start, which can be negative or exceed a turn), Span is the
-> seam-stable sweep magnitude: a full-turn arc (Start == End) reads as 0.
+> The angular width of the set of directions the arc covers, in \[0, one turn\].
+> Zero when Start == End; one turn when the stored difference is a turn or more.
 
 ## Signature
 
@@ -17,13 +16,17 @@ Span(self: AngleInterval): Angle
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
-## Notes from the source
+### Law_FullTurnArcContainsEveryDirection
 
-Comment lines in this name's slices that state a limit, quoted as written.
+[stdlib/tests/intervals.laws.plato, line 42](../../../../../stdlib/tests/intervals.laws.plato#L42)
 
-- [Line 351](../../../../../stdlib/foundation/intervals.library.plato#L351): that need a set operation must work in the reduced \[0, tau) parameter space.
+```plato
+Law_FullTurnArcContainsEveryDirection(a: Angle): Boolean
+    => AngleInterval(0.0.Turns, 1.0.Turns).Contains(a)
+    && AngleInterval(0.0.Turns, 1.0.Turns).Span.Turns == 1.0;
+```
 
 ## Used by
 
@@ -35,30 +38,19 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 339
+### Line 392
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 339](../../../../../stdlib/foundation/intervals.library.plato#L339).
+**Source:** [stdlib/foundation/intervals.library.plato, line 392](../../../../../stdlib/foundation/intervals.library.plato#L392).
 
 ```plato
 
-    //==
-    // AngleInterval — a directed angular range / arc sweep (items 11, 14).
-    // Convention: endpoints are INCLUSIVE and the sweep is the CCW (increasing-angle)
-    // arc from Start to End, which MAY cross the +/-pi seam — an arc from 170 deg to
-    // -170 deg is the short 20 deg sweep across the seam, not the long way round. The
-    // wrap-aware helpers below reduce every offset into [0, one turn) via Angle.Wrap
-    // (angles.library.plato) before comparing, so they are stable across the seam,
-    // unlike the generic linear IInterval.Contains/Extent (which read Start<=End
-    // literally and are only correct for non-wrapping ranges). Union/Intersection are
-    // deliberately NOT specialized for angular ranges: the union of two circular arcs
-    // is not always an arc, so no sound closed form exists on this type; consumers
-    // that need a set operation must work in the reduced [0, tau) parameter space.
-
-    // The CCW angular width of the arc, reduced to [0, one turn). Unlike the generic
-    // Extent (raw End - Start, which can be negative or exceed a turn), Span is the
-    // seam-stable sweep magnitude: a full-turn arc (Start == End) reads as 0.
+    // The angular width of the set of directions the arc covers, in [0, one turn].
+    // Zero when Start == End; one turn when the stored difference is a turn or more.
     Span(self: AngleInterval): Angle
-        => (self.End - self.Start).Wrap(1.0.Turns);
+    {
+        var e = self.Extent;
+        return e < 0.0.Turns || e > 1.0.Turns ? 1.0.Turns : e;
+    }
 ```
 
 See also: [Library guide](../../../library/README.md).

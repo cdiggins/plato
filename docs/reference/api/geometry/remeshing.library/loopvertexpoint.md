@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 764
+### Line 802
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 764](../../../../../stdlib/geometry/remeshing.library.plato#L764).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 802](../../../../../stdlib/geometry/remeshing.library.plato#L802).
 
 ```plato
 
@@ -54,7 +54,7 @@ Copied from source, comments included. A comment records intent. The body is the
                 * (ring.Count.ToNumber * beta);
         var edge = self.BoundaryNeighborSum(topology, boundary, v);
         return ring.Count < 3 ? p
-            : (boundary[v] ? (p.PositionVector * 0.75 + edge * 0.125).ToPoint : interior.ToPoint);
+            : boundary[v] ? (p.PositionVector * 0.75 + edge * 0.125).ToPoint : interior.ToPoint;
     }
 ```
 

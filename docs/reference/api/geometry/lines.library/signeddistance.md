@@ -23,8 +23,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 238](../../../../../stdlib/geometry/lines.library.plato#L238):     exactly on the bounding line/plane is contained, matching the interface doc
-- [Line 243](../../../../../stdlib/geometry/lines.library.plato#L243):   \* The signed distance of a point p from the world origin along a unit normal n
+- [Line 237](../../../../../stdlib/geometry/lines.library.plato#L237):     exactly on the bounding line/plane is contained, matching the interface doc
+- [Line 242](../../../../../stdlib/geometry/lines.library.plato#L242):   \* The signed distance of a point p from the world origin along a unit normal n
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 229
+### Line 228
 
-**Source:** [stdlib/geometry/lines.library.plato, line 229](../../../../../stdlib/geometry/lines.library.plato#L229).
+**Source:** [stdlib/geometry/lines.library.plato, line 228](../../../../../stdlib/geometry/lines.library.plato#L228).
 
 ```plato
 
@@ -74,9 +74,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => point.PositionVector.Dot(pl.Normal.Vector) - pl.Distance;
 ```
 
-### Line 259
+### Line 258
 
-**Source:** [stdlib/geometry/lines.library.plato, line 259](../../../../../stdlib/geometry/lines.library.plato#L259).
+**Source:** [stdlib/geometry/lines.library.plato, line 258](../../../../../stdlib/geometry/lines.library.plato#L258).
 
 ```plato
 

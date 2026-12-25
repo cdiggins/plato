@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 79
+### Line 78
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 79](../../../../../stdlib/foundation/statistics.library.plato#L79).
+**Source:** [stdlib/foundation/statistics.library.plato, line 78](../../../../../stdlib/foundation/statistics.library.plato#L78).
 
 ```plato
 
@@ -49,9 +49,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Maximum - self.Minimum;
 ```
 
-### Line 138
+### Line 137
 
-**Source:** [stdlib/foundation/statistics.library.plato, line 138](../../../../../stdlib/foundation/statistics.library.plato#L138).
+**Source:** [stdlib/foundation/statistics.library.plato, line 137](../../../../../stdlib/foundation/statistics.library.plato#L137).
 
 ```plato
 

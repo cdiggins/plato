@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 533
+### Line 546
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 533](../../../../../stdlib/geometry/implicit-sdf.library.plato#L533).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 546](../../../../../stdlib/geometry/implicit-sdf.library.plato#L546).
 
 ```plato
 
@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
     RepeatedCoordinate(coordinate: Number, period: Number, count: Integer): Number {
         var cell = (coordinate / period + 0.5).Floor;
         var limit = count.ToNumber;
-        var bounded = count > 0 ? cell.Clamp(limit.Negative, limit) : cell;
+        var bounded = count > 0 ? cell.Clamp(-limit, limit) : cell;
         return coordinate - period * bounded;
     }
 ```

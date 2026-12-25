@@ -29,7 +29,27 @@ type SolverBody3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_GyroscopicStepFollowsEulersEquation
+
+[stdlib/future/rigid-dynamics.laws.plato, line 42](../../../../../stdlib/future/rigid-dynamics.laws.plato#L42)
+
+```plato
+// Over a short step the gyroscopic step is the acceleration -I^-1 (w x I w).
+Law_GyroscopicStepFollowsEulersEquation(w: Vector3D): Boolean
+{
+    if (!(w.Magnitude <= 5.0))
+        return true;
+    var moments = Vector3D(2.0, 3.0, 1.0);
+    var body = SolverBody3D((0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0), (Vector3D.Zero, w),
+        1.0, (1.0 / moments.X, 1.0 / moments.Y, 1.0 / moments.Z), 0.0, 0.0, 1.0);
+    var rate = (GyroscopicStep(body, 0.001).Velocity.Angular - w) / 0.001;
+    var spin = w.Cross((moments.X * w.X, moments.Y * w.Y, moments.Z * w.Z));
+    var expected = Vector3D(-spin.X / moments.X, -spin.Y / moments.Y, -spin.Z / moments.Z);
+    return (rate - expected).Magnitude <= 0.2;
+}
+```
 
 ## Concepts
 
@@ -45,9 +65,9 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 278
+### Line 279
 
-**Source:** [stdlib/future/rigid-dynamics.types.plato, line 278](../../../../../stdlib/future/rigid-dynamics.types.plato#L278).
+**Source:** [stdlib/future/rigid-dynamics.types.plato, line 279](../../../../../stdlib/future/rigid-dynamics.types.plato#L279).
 
 ```plato
 
@@ -74,8 +94,9 @@ Copied from source, comments included. A comment records intent. The body is the
 //     inverse inertia never has to be assembled or inverted as a full matrix:
 //     `I^-1 t` is a rotation into the body frame, three multiplies, and a
 //     rotation back (`AngularResponse` in `rigid-dynamics.library.plato`). A body
-//     whose tensor is genuinely non-diagonal must be given in its principal frame
-//     first (`PrincipalInertia`), which is where that approximation is stated.
+//     whose tensor is genuinely non-diagonal must be authored in its principal
+//     frame: the solver does not diagonalise it, and the off-diagonal terms are
+//     ignored.
 
 // One body as the integrator and the contact solver read it: field for field a
 // `RigidBody3D` with the two things a solver cannot use — the motion kind and the

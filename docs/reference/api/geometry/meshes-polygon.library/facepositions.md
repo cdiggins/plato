@@ -28,14 +28,14 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 73
+### Line 72
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 73](../../../../../stdlib/geometry/meshes-polygon.library.plato#L73).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 72](../../../../../stdlib/geometry/meshes-polygon.library.plato#L72).
 
 ```plato
 
     //==
-    // IWhole-face views. The vertex loop itself is `Faces.Row(face)`.
+    // Whole-face views. The vertex loop itself is `Faces.Row(face)`.
 
     // The positions of one face in counter-clockwise order.
     // Precondition: 0 <= face < FaceCount.

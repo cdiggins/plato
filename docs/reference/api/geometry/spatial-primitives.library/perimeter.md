@@ -103,9 +103,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + t.C.Between(t.A).Magnitude;
 ```
 
-### Line 650
+### Line 652
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 650](../../../../../stdlib/geometry/spatial-primitives.library.plato#L650).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 652](../../../../../stdlib/geometry/spatial-primitives.library.plato#L652).
 
 ```plato
 

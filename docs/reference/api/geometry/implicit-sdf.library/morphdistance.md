@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_MorphAtZeroIsFirst
 
-[stdlib/tests/implicit-sdf.laws.plato, line 269](../../../../../stdlib/tests/implicit-sdf.laws.plato#L269)
+[stdlib/tests/implicit-sdf.laws.plato, line 278](../../../../../stdlib/tests/implicit-sdf.laws.plato#L278)
 
 ```plato
 // A morph at its endpoints recovers each operand exactly.
@@ -32,7 +32,7 @@ Law_MorphAtZeroIsFirst(a: Number, b: Number): Boolean
 
 ### Law_MorphAtOneIsSecond
 
-[stdlib/tests/implicit-sdf.laws.plato, line 272](../../../../../stdlib/tests/implicit-sdf.laws.plato#L272)
+[stdlib/tests/implicit-sdf.laws.plato, line 281](../../../../../stdlib/tests/implicit-sdf.laws.plato#L281)
 
 ```plato
 Law_MorphAtOneIsSecond(a: Number, b: Number): Boolean
@@ -49,9 +49,9 @@ Law_MorphAtOneIsSecond(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 669
+### Line 696
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 669](../../../../../stdlib/geometry/implicit-sdf.library.plato#L669).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 696](../../../../../stdlib/geometry/implicit-sdf.library.plato#L696).
 
 ```plato
 

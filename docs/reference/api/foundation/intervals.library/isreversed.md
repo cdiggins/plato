@@ -57,15 +57,15 @@ Law_ContainsCenter(self: IInterval<$T>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 207
+### Line 217
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 207](../../../../../stdlib/foundation/intervals.library.plato#L207).
+**Source:** [stdlib/foundation/intervals.library.plato, line 217](../../../../../stdlib/foundation/intervals.library.plato#L217).
 
 ```plato
 
     // True when the interval is stored reversed (Start > End).
     IsReversed(self: IInterval<$T>): Boolean
-        => self.IsForward.Not;
+        => !self.IsForward;
 ```
 
 See also: [Library guide](../../../library/README.md).

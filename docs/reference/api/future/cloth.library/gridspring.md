@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 481
+### Line 503
 
-**Source:** [stdlib/future/cloth.library.plato, line 481](../../../../../stdlib/future/cloth.library.plato#L481).
+**Source:** [stdlib/future/cloth.library.plato, line 503](../../../../../stdlib/future/cloth.library.plato#L503).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // the grid's initial geometry so the patch starts unstretched.
     GridSpring(self: ClothGrid3D, columnA: Integer, rowA: Integer, columnB: Integer, rowB: Integer, compliance: Number)
         : ClothDistanceConstraint
-        => ClothDistanceConstraint(
+        => (
             self.GridVertexIndex(columnA, rowA),
             self.GridVertexIndex(columnB, rowB),
             Length(self.GridPosition(columnA, rowA).Distance(self.GridPosition(columnB, rowB))),

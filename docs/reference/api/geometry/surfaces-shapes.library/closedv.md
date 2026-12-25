@@ -41,7 +41,34 @@ ClosedV(s: BreatherSurface): Boolean
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ClosedVMeansTheVEdgesCoincide
+
+[stdlib/tests/surfaces.laws.plato, line 14](../../../../../stdlib/tests/surfaces.laws.plato#L14)
+
+```plato
+Law_ClosedVMeansTheVEdgesCoincide(s: IParametricSurface, u: Number): Boolean
+    => !s.ClosedV
+    || SurfaceSeam(s.Eval((u.SurfaceParameter, 0.0)), s.Eval((u.SurfaceParameter, 1.0)));
+```
+
+### Law_OffsetSphereIsTheGrownSphere
+
+[stdlib/tests/surfaces.laws.plato, line 37](../../../../../stdlib/tests/surfaces.laws.plato#L37)
+
+```plato
+// The offset of a sphere is the sphere of the grown radius, poles included.
+Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
+    var r = radius.Abs + 1.0;
+    var d = distance.Abs * 0.1;
+    var s = Sphere(center, r);
+    var t = u.SurfaceParameter;
+    return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+        && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+}
+```
 
 ## Used by
 
@@ -101,169 +128,169 @@ Copied from source, comments included. A comment records intent. The body is the
     ClosedV(s: Pseudosphere): Boolean => false;
 ```
 
-### Line 155
+### Line 160
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 155](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L155).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 160](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L160).
 
 ```plato
     ClosedV(s: Superellipsoid): Boolean => false;
 ```
 
-### Line 169
+### Line 174
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 169](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L169).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 174](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L174).
 
 ```plato
     ClosedV(s: Supertoroid): Boolean => true;
 ```
 
-### Line 192
+### Line 197
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 192](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L192).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 197](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L197).
 
 ```plato
     ClosedV(s: Superformula3D): Boolean => false;
 ```
 
-### Line 215
+### Line 220
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 215](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L215).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 220](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L220).
 
 ```plato
     ClosedV(s: DupinCyclide): Boolean => true;
 ```
 
-### Line 230
+### Line 235
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 230](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L230).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 235](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L235).
 
 ```plato
     ClosedV(s: SeashellSurface): Boolean => false;
 ```
 
-### Line 249
+### Line 254
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 249](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L249).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 254](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L254).
 
 ```plato
     ClosedV(s: SphericalHarmonicSurface): Boolean => false;
 ```
 
-### Line 278
+### Line 283
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 278](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L278).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 283](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L283).
 
 ```plato
     ClosedV(s: KleinBottle): Boolean => true;
 ```
 
-### Line 287
+### Line 292
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 287](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L287).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 292](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L292).
 
 ```plato
     ClosedV(s: RomanSurface): Boolean => false;
 ```
 
-### Line 300
+### Line 305
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 300](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L300).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 305](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L305).
 
 ```plato
     ClosedV(s: CrossCap): Boolean => false;
 ```
 
-### Line 319
+### Line 324
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 319](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L319).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 324](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L324).
 
 ```plato
     ClosedV(s: BoySurface): Boolean => true;
 ```
 
-### Line 333
+### Line 338
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 333](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L333).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 338](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L338).
 
 ```plato
     ClosedV(s: WhitneyUmbrella): Boolean => false;
 ```
 
-### Line 346
+### Line 351
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 346](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L346).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 351](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L351).
 
 ```plato
     ClosedV(s: BohemianDome): Boolean => true;
 ```
 
-### Line 361
+### Line 366
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 361](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L361).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 366](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L366).
 
 ```plato
     ClosedV(s: PluckerConoid): Boolean => false;
 ```
 
-### Line 386
+### Line 391
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 386](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L386).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 391](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L391).
 
 ```plato
     ClosedV(s: EnneperSurface): Boolean => false;
 ```
 
-### Line 397
+### Line 402
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 397](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L397).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 402](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L402).
 
 ```plato
     ClosedV(s: ScherkSurface): Boolean => false;
 ```
 
-### Line 412
+### Line 417
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 412](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L412).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 417](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L417).
 
 ```plato
     ClosedV(s: HennebergSurface): Boolean => false;
 ```
 
-### Line 425
+### Line 430
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 425](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L425).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 430](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L430).
 
 ```plato
     ClosedV(s: CatalanSurface): Boolean => false;
 ```
 
-### Line 436
+### Line 441
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 436](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L436).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 441](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L441).
 
 ```plato
     ClosedV(s: MonkeySaddle): Boolean => false;
 ```
 
-### Line 455
+### Line 460
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 455](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L455).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 460](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L460).
 
 ```plato
     ClosedV(s: DiniSurface): Boolean => false;
 ```
 
-### Line 469
+### Line 474
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 469](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L469).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 474](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L474).
 
 ```plato
     ClosedV(s: KuenSurface): Boolean => false;
 ```
 
-### Line 489
+### Line 494
 
-**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 489](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L489).
+**Source:** [stdlib/geometry/surfaces-shapes.library.plato, line 494](../../../../../stdlib/geometry/surfaces-shapes.library.plato#L494).
 
 ```plato
     ClosedV(s: BreatherSurface): Boolean => false;

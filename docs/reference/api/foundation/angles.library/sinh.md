@@ -15,7 +15,52 @@ Sinh(self: Angle): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TanhIsSinhOverCosh
+
+[stdlib/tests/numbers.laws.plato, line 24](../../../../../stdlib/tests/numbers.laws.plato#L24)
+
+```plato
+Law_TanhIsSinhOverCosh(x: Number): Boolean
+    => x.Tanh.NumbersClose(x.Sinh / x.Cosh, 16.0);
+```
+
+### Law_SinhAndTanhOfSmallAreTheirSeries
+
+[stdlib/tests/numbers.laws.plato, line 28](../../../../../stdlib/tests/numbers.laws.plato#L28)
+
+```plato
+// Near zero sinh t is t + t^3/6 and tanh t is t - t^3/3 to every digit.
+Law_SinhAndTanhOfSmallAreTheirSeries(x: Number): Boolean
+{
+    var t = x * 0.00001;
+    return x.Abs > 10.0 || t.Sinh.NumbersClose(t + t * t * t / 6.0, 8.0)
+        && t.Tanh.NumbersClose(t - t * t * t / 3.0, 8.0);
+}
+```
+
+### Law_CoshSquaredLessSinhSquaredIsOne
+
+[stdlib/tests/numbers.laws.plato, line 38](../../../../../stdlib/tests/numbers.laws.plato#L38)
+
+```plato
+Law_CoshSquaredLessSinhSquaredIsOne(x: Number): Boolean
+    => x.Abs > 10.0 || (x.Cosh.Square - x.Sinh.Square - 1.0).Abs <= x.Cosh.Square * Number.UnitRoundoff * 16.0;
+```
+
+### Law_SinhInvertsAsinh
+
+[stdlib/tests/numbers.laws.plato, line 45](../../../../../stdlib/tests/numbers.laws.plato#L45)
+
+```plato
+// Sinh inverts Asinh, including for large negative arguments.
+Law_SinhInvertsAsinh(x: Number): Boolean
+{
+    var y = x * 10000000.0;
+    return x.Abs > 10.0 || (y.AsinhRadians.Sinh - y).Abs <= (1.0 + y.Abs) * Number.UnitRoundoff * 256.0;
+}
+```
 
 ## Used by
 

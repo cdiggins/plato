@@ -20,6 +20,28 @@ Sqrt(self: Number8): Number8
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_BinomialMassAtLargeTrialCount
+
+[stdlib/tests/random.laws.plato, line 24](../../../../../stdlib/tests/random.laws.plato#L24)
+
+```plato
+// C(n, n/2) / 2^n is about sqrt(2 / (pi n)) (1 - 1 / (4 n)).
+Law_BinomialMassAtLargeTrialCount(): Boolean
+    => BinomialDistribution(1100, Probability(0.5)).Pdf(550.0)
+        .RandomClose((2.0 / (Number.Pi * 1100.0)).Sqrt * (1.0 - 1.0 / 4400.0));
+```
+
+### Law_BetaDensityAtLargeShapes
+
+[stdlib/tests/random.laws.plato, line 34](../../../../../stdlib/tests/random.laws.plato#L34)
+
+```plato
+// Beta(a, a) at its middle is about 2 sqrt(a / pi) (1 - 1 / (8 a)).
+Law_BetaDensityAtLargeShapes(): Boolean
+    => BetaDistribution(200.0, 200.0).Pdf(0.5)
+        .RandomClose(2.0 * (200.0 / Number.Pi).Sqrt * (1.0 - 1.0 / 1600.0));
+```
+
 ### Law_SuperEllipseExponentOnePerimeterIsDiamond
 
 [stdlib/tests/special-numerics.laws.plato, line 107](../../../../../stdlib/tests/special-numerics.laws.plato#L107)
@@ -35,26 +57,26 @@ Law_SuperEllipseExponentOnePerimeterIsDiamond(se: SuperEllipse): Boolean
 
 ### Law_PseudosphereFitsItsRadius
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 239](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L239)
+[stdlib/tests/surfaces-shapes.laws.plato, line 235](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L235)
 
 ```plato
 // The pseudosphere's radius is Radius / cosh t, so it never exceeds Radius.
 Law_PseudosphereFitsItsRadius(s: Pseudosphere, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || (p.X * p.X + p.Y * p.Y).Sqrt <= s.Radius.Abs + 1e-4;
 }
 ```
 
 ### Law_PluckerConoidFitsItsBounds
 
-[stdlib/tests/surfaces-shapes.laws.plato, line 246](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L246)
+[stdlib/tests/surfaces-shapes.laws.plato, line 242](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L242)
 
 ```plato
 // The conoid's rays stop at Radius and its rise stops at Height.
 Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
     var p = s.Eval((uv.U.SurfaceParameter, uv.V.SurfaceParameter));
-    return p.SurfaceFinite.Not
+    return !p.SurfaceFinite
         || ((p.X * p.X + p.Y * p.Y).Sqrt <= s.Radius.Abs + 1e-4
             && p.Z.Abs <= s.Height.Abs + 1e-4);
 }
@@ -70,10 +92,47 @@ Law_PluckerConoidFitsItsBounds(s: PluckerConoid, uv: UvCoordinate): Boolean {
 Law_HelicoidCoversItsRadii(s: Helicoid): Boolean {
     var inner = s.Eval((0.0, 0.0));
     var outer = s.Eval((0.0, 1.0));
-    return inner.SurfaceFinite.Not
-        || outer.SurfaceFinite.Not
+    return !inner.SurfaceFinite
+        || !outer.SurfaceFinite
         || (SurfaceEq((inner.X * inner.X + inner.Y * inner.Y).Sqrt, s.Radii.Start.Abs)
             && SurfaceEq((outer.X * outer.X + outer.Y * outer.Y).Sqrt, s.Radii.End.Abs));
+}
+```
+
+### Law_DupinCyclideSatisfiesItsQuartic
+
+[stdlib/tests/surfaces-shapes.laws.plato, line 372](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L372)
+
+```plato
+Law_DupinCyclideSatisfiesItsQuartic(s: DupinCyclide, u: Number, v: Number): Boolean {
+    var a = s.MajorRadius;
+    var b = s.MinorRadius;
+    var d = s.Offset;
+    if (b <= 0.0 || a <= b) { return true; }
+    var c = (a * a - b * b).Sqrt;
+    var p = s.Eval((u.SurfaceParameter, v.SurfaceParameter));
+    var squares = p.X * p.X + p.Y * p.Y + p.Z * p.Z + b * b;
+    var q = squares - d * d;
+    var x = a * p.X - c * d;
+    var y = b * p.Y;
+    return !p.SurfaceFinite
+        || SurfaceEqNear(q * q, 4.0 * (x * x + y * y), (squares + d * d) * (squares + d * d));
+}
+```
+
+### Law_RotationThenScaleKeepsTheRotation
+
+[stdlib/tests/transforms.laws.plato, line 29](../../../../../stdlib/tests/transforms.laws.plato#L29)
+
+```plato
+// The rotation survives a following non-uniform scale: 45 degrees about Z, then X doubled.
+Law_RotationThenScaleKeepsTheRotation(): Boolean
+{
+    var turn = TrsTransform3D((0.0, 0.0, 0.0),
+        Quaternion.CreateFromAxisAngle((0.0, 0.0, 1.0), 45.0.Degrees), (1.0, 1.0, 1.0));
+    var stretch = TrsTransform3D((0.0, 0.0, 0.0), Quaternion.Identity, (2.0, 1.0, 1.0));
+    var half = 0.5.Sqrt;
+    return Point3D(1.0, 0.0, 0.0).Transform(turn.Compose(stretch)).Near((2.0 * half, half, 0.0));
 }
 ```
 

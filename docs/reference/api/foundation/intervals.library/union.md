@@ -28,13 +28,16 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ```plato
 // A box is contained in its union with any other box.
-Law_Bounds2DUnionContainsSelf(b: Bounds2D, o: Bounds2D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+Law_Bounds2DUnionContainsSelf(p: Point2D, d: Vector2D, o: Bounds2D): Boolean
+{
+    var b = Bounds2D(p, (p.X + d.X.Abs, p.Y + d.Y.Abs));
+    return b.Union(o).Contains(b);
+}
 ```
 
 ### Law_Bounds2DUnionContainsOther
 
-[stdlib/tests/foundation.laws.plato, line 98](../../../../../stdlib/tests/foundation.laws.plato#L98)
+[stdlib/tests/foundation.laws.plato, line 101](../../../../../stdlib/tests/foundation.laws.plato#L101)
 
 ```plato
 // The other operand is contained in the union too.
@@ -44,11 +47,61 @@ Law_Bounds2DUnionContainsOther(b: Bounds2D, o: Bounds2D): Boolean
 
 ### Law_Bounds3DUnionContainsSelf
 
-[stdlib/tests/foundation.laws.plato, line 110](../../../../../stdlib/tests/foundation.laws.plato#L110)
+[stdlib/tests/foundation.laws.plato, line 119](../../../../../stdlib/tests/foundation.laws.plato#L119)
 
 ```plato
-Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
-    => b.IsEmpty || b.Union(o).Contains(b);
+Law_Bounds3DUnionContainsSelf(p: Point3D, d: Vector3D, o: Bounds3D): Boolean
+{
+    var b = SizedBounds(p, d);
+    return b.Union(o).Contains(b);
+}
+```
+
+### Law_EveryEmptyIntervalIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 60](../../../../../stdlib/tests/intervals.laws.plato#L60)
+
+```plato
+// Any inverted interval, such as the intersection of two disjoint ones, is empty.
+Law_EveryEmptyIntervalIsTheUnionIdentity(x: NumberInterval, a: Number, gap: Number): Boolean
+{
+    var e = Typed(NumberInterval(a, a + 1.0).Intersection(NumberInterval(a + gap.Abs + 2.0, a + gap.Abs + 3.0)));
+    var u = Typed(e.Union(x));
+    var v = Typed(x.Union(e));
+    return e.IsEmpty && (x.IsEmpty || (u.Start == x.Start && u.End == x.End
+        && v.Start == x.Start && v.End == x.End));
+}
+```
+
+### Law_EveryEmptyBoxIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 76](../../../../../stdlib/tests/intervals.laws.plato#L76)
+
+```plato
+// The same for boxes, inverted on one axis only.
+Law_EveryEmptyBoxIsTheUnionIdentity(b: Bounds3D, p: Point3D): Boolean
+{
+    var e = Bounds3D((3.0, 0.0, 0.0), (1.0, 1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_EveryEmptyRectangleIsTheUnionIdentity
+
+[stdlib/tests/intervals.laws.plato, line 85](../../../../../stdlib/tests/intervals.laws.plato#L85)
+
+```plato
+Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
+{
+    var e = Bounds2D((3.0, 0.0), (1.0, 1.0));
+    return (b.IsEmpty || (b.Union(e).Min.Distance(b.Min) == 0.0
+            && e.Union(b).Max.Distance(b.Max) == 0.0))
+        && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
+        && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
 ```
 
 ## Used by
@@ -61,65 +114,76 @@ Law_Bounds3DUnionContainsSelf(b: Bounds3D, o: Bounds3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 102
+### Line 103
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 102](../../../../../stdlib/foundation/intervals.library.plato#L102).
+**Source:** [stdlib/foundation/intervals.library.plato, line 103](../../../../../stdlib/foundation/intervals.library.plato#L103).
 
 ```plato
 
     // The smallest box containing both operands (component-wise Min of mins, Max of
     // maxs). Union with Empty() returns the other operand unchanged.
     Union(self: Bounds2D, other: Bounds2D): Bounds2D
-        => (Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
+        => self.IsEmpty ? other
+        : other.IsEmpty ? self
+        : (Point2D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y)),
             Point2D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y)));
 ```
 
-### Line 108
+### Line 111
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 108](../../../../../stdlib/foundation/intervals.library.plato#L108).
+**Source:** [stdlib/foundation/intervals.library.plato, line 111](../../../../../stdlib/foundation/intervals.library.plato#L111).
 
 ```plato
 
     // The box grown to also contain `p` (the grow-from-Empty accumulation step).
     Union(self: Bounds2D, p: Point2D): Bounds2D
-        => (Point2D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y)),
+        => self.IsEmpty ? (p, p)
+        : (Point2D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y)),
             Point2D(self.Max.X.Max(p.X), self.Max.Y.Max(p.Y)));
 ```
 
-### Line 143
+### Line 149
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 143](../../../../../stdlib/foundation/intervals.library.plato#L143).
+**Source:** [stdlib/foundation/intervals.library.plato, line 149](../../../../../stdlib/foundation/intervals.library.plato#L149).
 
 ```plato
 
     // The smallest box containing both operands. Union with Empty() is the identity.
     Union(self: Bounds3D, other: Bounds3D): Bounds3D
-        => (Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
+        => self.IsEmpty ? other
+        : other.IsEmpty ? self
+        : (Point3D(self.Min.X.Min(other.Min.X), self.Min.Y.Min(other.Min.Y), self.Min.Z.Min(other.Min.Z)),
             Point3D(self.Max.X.Max(other.Max.X), self.Max.Y.Max(other.Max.Y), self.Max.Z.Max(other.Max.Z)));
 ```
 
-### Line 148
+### Line 156
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 148](../../../../../stdlib/foundation/intervals.library.plato#L148).
+**Source:** [stdlib/foundation/intervals.library.plato, line 156](../../../../../stdlib/foundation/intervals.library.plato#L156).
 
 ```plato
 
     // The box grown to also contain `p` (the grow-from-Empty accumulation step).
     Union(self: Bounds3D, p: Point3D): Bounds3D
-        => (Point3D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y), self.Min.Z.Min(p.Z)),
+        => self.IsEmpty ? (p, p)
+        : (Point3D(self.Min.X.Min(p.X), self.Min.Y.Min(p.Y), self.Min.Z.Min(p.Z)),
             Point3D(self.Max.X.Max(p.X), self.Max.Y.Max(p.Y), self.Max.Z.Max(p.Z)));
 ```
 
-### Line 242
+### Line 262
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 242](../../../../../stdlib/foundation/intervals.library.plato#L242).
+**Source:** [stdlib/foundation/intervals.library.plato, line 262](../../../../../stdlib/foundation/intervals.library.plato#L262).
 
 ```plato
 
     // The smallest interval containing both operands (the convex hull of the two).
     // Forward orientation: start at the lesser start, end at the greater end.
     Union(self: IInterval<$T>, other: IInterval<$T>): Self
-        => (self.Start.Lesser(other.Start), self.End.Greater(other.End));
+        => (self.IsEmpty ? other.Start
+            : other.IsEmpty ? self.Start
+            : self.Start.Lesser(other.Start),
+            self.IsEmpty ? other.End
+            : other.IsEmpty ? self.End
+            : self.End.Greater(other.End));
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -31,8 +31,7 @@
 ## Signature
 
 ```plato
-SweepDistance(vertices: Array<ClothVertex>, constraints: Array<ClothDistanceConstraint>, stiffness: Number, dt: Duration)
-    : Array<ClothVertex>
+SweepDistance(solve: ClothSolve, constraints: Array<ClothDistanceConstraint>, stiffness: Number, dt: Duration): ClothSolve
 ```
 
 ## Laws
@@ -49,9 +48,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 198
+### Line 210
 
-**Source:** [stdlib/future/cloth.library.plato, line 198](../../../../../stdlib/future/cloth.library.plato#L198).
+**Source:** [stdlib/future/cloth.library.plato, line 210](../../../../../stdlib/future/cloth.library.plato#L210).
 
 ```plato
 
@@ -77,9 +76,9 @@ Copied from source, comments included. A comment records intent. The body is the
     // this vocabulary does not build yet, and because Jacobi converges more
     // slowly per sweep and needs under-relaxation to stay stable, so it is a
     // different solver rather than a faster spelling of this one.
-    SweepDistance(vertices: Array<ClothVertex>, constraints: Array<ClothDistanceConstraint>, stiffness: Number, dt: Duration)
-        : Array<ClothVertex>
-        => constraints.Reduce(vertices, (current, c) => ProjectDistance(current, c, stiffness, dt));
+    SweepDistance(solve: ClothSolve, constraints: Array<ClothDistanceConstraint>, stiffness: Number, dt: Duration): ClothSolve
+        => constraints.Count.MapRange(k => k)
+            .Reduce(solve, (current, k) => ProjectDistance(current, constraints[k], k, stiffness, dt));
 ```
 
 See also: [Library guide](../../../library/README.md).

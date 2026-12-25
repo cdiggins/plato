@@ -6,10 +6,12 @@
 ## Summary
 
 > One vertex per corner; one face per original face plus one per original vertex.
+> The cut fraction must be above 0 and below a half.
 
 ## Signature
 
 ```plato
+Truncate(self: PolygonMesh3D, fraction: Number): PolygonMesh3D
 Truncate(self: PolygonMesh3D): PolygonMesh3D
 ```
 
@@ -23,23 +25,35 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [polyhedra.library](../polyhedra.library.md). Kind: function. 1 declaration in source order.
+**File:** [polyhedra.library](../polyhedra.library.md). Kind: function. 2 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 352
+### Line 358
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 352](../../../../../stdlib/geometry/polyhedra.library.plato#L352).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 358](../../../../../stdlib/geometry/polyhedra.library.plato#L358).
 
 ```plato
 
     // One vertex per corner; one face per original face plus one per original vertex.
-    Truncate(self: PolygonMesh3D): PolygonMesh3D
+    // The cut fraction must be above 0 and below a half.
+    Truncate(self: PolygonMesh3D, fraction: Number): PolygonMesh3D
         => PolygonMeshOfFaces(
-                self.TruncationPoints,
+                self.TruncationPoints(fraction),
                 Concatenate(
                     self.FaceCount.MapRange(f => self.TruncateFaceOfFace(f)),
                     self.VertexCount.MapRange(v => self.TruncateFaceOfVertex(VertexIndex(v)))));
+```
+
+### Line 367
+
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 367](../../../../../stdlib/geometry/polyhedra.library.plato#L367).
+
+```plato
+
+    // Truncation a third of the way along each edge.
+    Truncate(self: PolygonMesh3D): PolygonMesh3D
+        => self.Truncate(1.0 / 3.0);
 ```
 
 See also: [Library guide](../../../library/README.md).

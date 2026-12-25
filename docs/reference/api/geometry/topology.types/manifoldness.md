@@ -6,7 +6,7 @@
 ## Summary
 
 > How close a surface is to being a 2-manifold
-> (https://en.wikipedia.org/wiki/IManifold): IManifold means every undirected
+> (https://en.wikipedia.org/wiki/Manifold): Manifold means every undirected
 > edge borders exactly two faces and vertex stars are disks;
 > ManifoldWithBoundary allows undirected edges bordering one or two faces.
 
@@ -41,7 +41,7 @@ Copied from source, comments included. A comment records intent. The body is the
 ```plato
 
 // How close a surface is to being a 2-manifold
-// (https://en.wikipedia.org/wiki/IManifold): IManifold means every undirected
+// (https://en.wikipedia.org/wiki/Manifold): Manifold means every undirected
 // edge borders exactly two faces and vertex stars are disks;
 // ManifoldWithBoundary allows undirected edges bordering one or two faces.
 type Manifoldness = Unknown | Manifold | ManifoldWithBoundary | NonManifold;

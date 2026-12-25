@@ -56,7 +56,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // contributes no constraint rows.
     Manifold(bodyA: BodyIndex, bodyB: BodyIndex, points: Array<ContactPoint3D>,
         friction: Number, restitution: Proportion): ContactManifold3D
-        => ContactManifold3D(
+        => (
             bodyA,
             bodyB,
             points,

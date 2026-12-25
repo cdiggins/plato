@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 611](../../../../../stdlib/geometry/lattices.library.plato#L611): approximates a minimal surface repeating in all three axes
+- [Line 612](../../../../../stdlib/geometry/lattices.library.plato#L612): approximates a minimal surface repeating in all three axes
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 606
+### Line 607
 
-**Source:** [stdlib/geometry/lattices.library.plato, line 606](../../../../../stdlib/geometry/lattices.library.plato#L606).
+**Source:** [stdlib/geometry/lattices.library.plato, line 607](../../../../../stdlib/geometry/lattices.library.plato#L607).
 
 ```plato
 

@@ -16,3 +16,4 @@ See also: [Library guide](../../library/README.md).
 - [ClothSolverSettings](cloth.types/clothsolversettings.md)
 - [MassSpringSettings](cloth.types/massspringsettings.md)
 - [ClothMesh3D](cloth.types/clothmesh3d.md)
+- [ClothSolve](cloth.types/clothsolve.md)

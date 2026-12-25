@@ -36,9 +36,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 388
+### Line 396
 
-**Source:** [stdlib/future/collision.library.plato, line 388](../../../../../stdlib/future/collision.library.plato#L388).
+**Source:** [stdlib/future/collision.library.plato, line 396](../../../../../stdlib/future/collision.library.plato#L396).
 
 ```plato
 

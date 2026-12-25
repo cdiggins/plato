@@ -5,9 +5,8 @@
 
 ## Summary
 
-> The Legendre continued fraction for the upper function, evaluated
-> bottom-up: F(k) = x + 2k + 1 - a - (k+1)(k+1-a) / F(k+1), truncated at
-> a fixed depth of 120 levels. Q(a, x) then equals
+> The Legendre continued fraction for the upper function from level k on:
+> F(k) = x + 2k + 1 - a - (k+1)(k+1-a) / F(k+1). Q(a, x) equals
 > exp(a\*ln(x) - x - LogGamma(a)) / F(0). Converges rapidly for the
 > x >= a + 1 region it is used in.
 
@@ -34,23 +33,20 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 710
+### Line 763
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 710](../../../../../stdlib/foundation/numbers.library.plato#L710).
+**Source:** [stdlib/foundation/numbers.library.plato, line 763](../../../../../stdlib/foundation/numbers.library.plato#L763).
 
 ```plato
 
-    // The Legendre continued fraction for the upper function, evaluated
-    // bottom-up: F(k) = x + 2k + 1 - a - (k+1)(k+1-a) / F(k+1), truncated at
-    // a fixed depth of 120 levels. Q(a, x) then equals
+    // The Legendre continued fraction for the upper function from level k on:
+    // F(k) = x + 2k + 1 - a - (k+1)(k+1-a) / F(k+1). Q(a, x) equals
     // exp(a*ln(x) - x - LogGamma(a)) / F(0). Converges rapidly for the
     // x >= a + 1 region it is used in.
     GammaContinuedFraction(a: Number, x: Number, k: Integer): Number
-        => k >= 120
-            ? x + 2.0 * k.ToNumber + 1.0 - a
-            : x + 2.0 * k.ToNumber + 1.0 - a
-              - (k.ToNumber + 1.0) * (k.ToNumber + 1.0 - a)
-                / GammaContinuedFraction(a, x, k + 1);
+        => LentzContinuedFraction(x + 2.0 * k.ToNumber + 1.0 - a,
+            i => -((i + k).ToNumber * ((i + k).ToNumber - a)),
+            i => x + 2.0 * (i + k).ToNumber + 1.0 - a);
 ```
 
 See also: [Library guide](../../../library/README.md).

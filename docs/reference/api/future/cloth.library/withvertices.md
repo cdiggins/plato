@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // shared unchanged, which is what makes a step cheap in everything but the
     // positions.
     WithVertices(self: Cloth3D, vertices: Array<ClothVertex>): Cloth3D
-        => Cloth3D(vertices, self.DistanceConstraints, self.BendConstraints, self.Faces, self.Thickness);
+        => (vertices, self.DistanceConstraints, self.BendConstraints, self.Faces, self.Thickness);
 ```
 
 See also: [Library guide](../../../library/README.md).

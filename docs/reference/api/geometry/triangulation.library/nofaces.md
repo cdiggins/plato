@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 620
+### Line 618
 
-**Source:** [stdlib/geometry/triangulation.library.plato, line 620](../../../../../stdlib/geometry/triangulation.library.plato#L620).
+**Source:** [stdlib/geometry/triangulation.library.plato, line 618](../../../../../stdlib/geometry/triangulation.library.plato#L618).
 
 ```plato
 
@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // An empty face list. `MapRange` over zero never evaluates its body; the
     // expression exists only to fix the element type, which an empty literal cannot.
     NoFaces(_: TriangleFace): Array<TriangleFace>
-        => 0.MapRange(i => TriangleFace(VertexIndex(i), VertexIndex(i), VertexIndex(i)));
+        => [];
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // minimal-surface foam problem.
     // (https://en.wikipedia.org/wiki/Truncated_octahedron)
     TruncatedOctahedron(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             [
                 Point3D(0.0, 0.25, 0.5), Point3D(0.0, 0.5, 0.25),
                 Point3D(0.0, 0.5, 0.75), Point3D(0.0, 0.75, 0.5),

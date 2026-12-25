@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 453
+### Line 466
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 453](../../../../../stdlib/geometry/implicit-sdf.library.plato#L453).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 466](../../../../../stdlib/geometry/implicit-sdf.library.plato#L466).
 
 ```plato
 
@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => point - self.GradientAt(point).Normalize * self.Eval(point);
 ```
 
-### Line 460
+### Line 473
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 460](../../../../../stdlib/geometry/implicit-sdf.library.plato#L460).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 473](../../../../../stdlib/geometry/implicit-sdf.library.plato#L473).
 
 ```plato
 

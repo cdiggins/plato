@@ -126,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => SumOf(s.Polygons.Map(p => p.Perimeter));
 ```
 
-### Line 197
+### Line 196
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 197](../../../../../stdlib/geometry/polygons.library.plato#L197).
+**Source:** [stdlib/geometry/polygons.library.plato, line 196](../../../../../stdlib/geometry/polygons.library.plato#L196).
 
 ```plato
 
@@ -142,9 +142,9 @@ Copied from source, comments included. A comment records intent. The body is the
                 * (0.5 / s.PointCount.ToNumber).Turns.Cos).Sqrt;
 ```
 
-### Line 349
+### Line 350
 
-**Source:** [stdlib/geometry/polygons.library.plato, line 349](../../../../../stdlib/geometry/polygons.library.plato#L349).
+**Source:** [stdlib/geometry/polygons.library.plato, line 350](../../../../../stdlib/geometry/polygons.library.plato#L350).
 
 ```plato
 

@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 617
+### Line 639
 
-**Source:** [stdlib/future/cloth.library.plato, line 617](../../../../../stdlib/future/cloth.library.plato#L617).
+**Source:** [stdlib/future/cloth.library.plato, line 639](../../../../../stdlib/future/cloth.library.plato#L639).
 
 ```plato
 
@@ -42,7 +42,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // Convention: see CONVENTIONS.md - Typed indices - -1 means none.
     WingVertex(self: PolygonMesh3D, face: FaceIndex, ends: VertexPair): VertexIndex
         => self.VerticesOfFace(face).Reduce(VertexIndex(-1), (found, v) =>
-            found.IsNone.And(v.Equals(ends.A).Not).And(v.Equals(ends.B).Not) ? v : found);
+            found.IsNone && !(v == ends.A) && !(v == ends.B) ? v : found);
 ```
 
 See also: [Library guide](../../../library/README.md).

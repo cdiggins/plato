@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var i = (s % strataCounts.X).ToNumber + SampleUnit(seed, s, k * 3);
         var j = (s / strataCounts.X % strataCounts.Y).ToNumber + SampleUnit(seed, s, k * 3 + 1);
         var l = (s / (strataCounts.X * strataCounts.Y)).ToNumber + SampleUnit(seed, s, k * 3 + 2);
-        return Point3D(
+        return (
             region.Min.X + i * (region.Max.X - region.Min.X) / strataCounts.X.ToNumber,
             region.Min.Y + j * (region.Max.Y - region.Min.Y) / strataCounts.Y.ToNumber,
             region.Min.Z + l * (region.Max.Z - region.Min.Z) / strataCounts.Z.ToNumber);

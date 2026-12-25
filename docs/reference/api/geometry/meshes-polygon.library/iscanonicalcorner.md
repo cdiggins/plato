@@ -5,9 +5,8 @@
 
 ## Summary
 
-> True when this corner names its undirected edge: the lower half of a twin
-> pair, or a boundary corner, which has no twin to share the naming with.
-> Convention: see CONVENTIONS.md - Typed indices - -1 means none.
+> True when this corner names its undirected edge: no lower corner runs
+> between the same two vertices.
 
 ## Signature
 
@@ -29,28 +28,16 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 274
+### Line 296
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 274](../../../../../stdlib/geometry/meshes-polygon.library.plato#L274).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 296](../../../../../stdlib/geometry/meshes-polygon.library.plato#L296).
 
 ```plato
 
-    //==
-    // Numbering the undirected edges.
-    //
-    // An undirected edge is a twin pair, named by its lower corner. Numbering
-    // edges by the rank of that corner among all such "canonical" corners gives
-    // a dense edge numbering derived entirely from the packing — which is what
-    // the ambo operator needs to place one new vertex per edge.
-
-    // True when this corner names its undirected edge: the lower half of a twin
-    // pair, or a boundary corner, which has no twin to share the naming with.
-    // Convention: see CONVENTIONS.md - Typed indices - -1 means none.
+    // True when this corner names its undirected edge: no lower corner runs
+    // between the same two vertices.
     IsCanonicalCorner(self: PolygonMesh3D, corner: CornerIndex): Boolean
-    {
-        var twin = self.TwinCorner(corner);
-        return twin.IsNone.Or(corner.Value < twin.Value);
-    }
+        => self.FirstCornerOfEdge(corner).Value == corner.Value;
 ```
 
 See also: [Library guide](../../../library/README.md).

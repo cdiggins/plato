@@ -21,9 +21,9 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 593](../../../../../stdlib/future/cloth.library.plato#L593): the mesh's own geometry, so the cloth starts exactly at rest whatever
-- [Line 596](../../../../../stdlib/future/cloth.library.plato#L596): Cost: `PolygonMesh3D` answers incidence queries by scanning its packed
-- [Line 598](../../../../../stdlib/future/cloth.library.plato#L598): (`meshes-polygon.library.plato` states the complexity), so this build is
+- [Line 615](../../../../../stdlib/future/cloth.library.plato#L615): the mesh's own geometry, so the cloth starts exactly at rest whatever
+- [Line 618](../../../../../stdlib/future/cloth.library.plato#L618): Cost: `PolygonMesh3D` answers incidence queries by scanning its packed
+- [Line 620](../../../../../stdlib/future/cloth.library.plato#L620): (`meshes-polygon.library.plato` states the complexity), so this build is
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 586
+### Line 608
 
-**Source:** [stdlib/future/cloth.library.plato, line 586](../../../../../stdlib/future/cloth.library.plato#L586).
+**Source:** [stdlib/future/cloth.library.plato, line 608](../../../../../stdlib/future/cloth.library.plato#L608).
 
 ```plato
 

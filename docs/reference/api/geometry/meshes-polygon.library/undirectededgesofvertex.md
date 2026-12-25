@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 373
+### Line 372
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 373](../../../../../stdlib/geometry/meshes-polygon.library.plato#L373).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 372](../../../../../stdlib/geometry/meshes-polygon.library.plato#L372).
 
 ```plato
 
@@ -40,7 +40,7 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.CornerCount
             .MapRange(c => CornerIndex(c))
             .Reduce(Repeat(0, UndirectedEdgeIndex(0)),
-                (acc, c) => self.IsCanonicalCorner(c).And(self.CornerTouchesVertex(c, vertex))
+                (acc, c) => self.IsCanonicalCorner(c) && self.CornerTouchesVertex(c, vertex)
                     ? acc.Append(self.CornerUndirectedEdge(c))
                     : acc);
 ```

@@ -25,7 +25,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 277](../../../../../stdlib/future/finite-elements.library.plato#L277): tetrahedron and the linear triangle share this code exactly.
+- [Line 287](../../../../../stdlib/future/finite-elements.library.plato#L287): tetrahedron and the linear triangle share this code exactly.
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 271
+### Line 281
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 271](../../../../../stdlib/future/finite-elements.library.plato#L271).
+**Source:** [stdlib/future/finite-elements.library.plato, line 281](../../../../../stdlib/future/finite-elements.library.plato#L281).
 
 ```plato
 

@@ -5,18 +5,37 @@
 
 ## Summary
 
-> The largest deflection anywhere along the discretised beam, in meters — the
-> one number a serviceability check compares against a span-over-N limit.
+> The largest deflection anywhere along the discretised beam, between the
+> nodes as well as at them: the one number a serviceability check compares
+> against a span-over-N limit.
 
 ## Signature
 
 ```plato
-MaximumDeflection(solution: BeamSolution): Number
+MaximumDeflection(solution: BeamSolution): Length
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_MaximumDeflectionReadsBetweenTheNodes
+
+[stdlib/future/finite-elements.laws.plato, line 51](../../../../../stdlib/future/finite-elements.laws.plato#L51)
+
+```plato
+// The maximum deflection is the largest of the element's Hermite cubic, sampled
+// densely.
+Law_MaximumDeflectionReadsBetweenTheNodes(w0: Number, r0: Number, w1: Number, r1: Number): Boolean
+{
+    if (!(w0.Abs <= 10.0 && r0.Abs <= 10.0 && w1.Abs <= 10.0 && r1.Abs <= 10.0))
+        return true;
+    var solution = BeamSolution([Length(0.0), Length(2.0)], [w0, w1], [r0, r1], 0, 0.0, true);
+    var sampled = 101.Range.Reduce(0.0, (worst, i) => worst.Max(ElementLawCubic(w0, r0, w1, r1, i.ToNumber / 100.0).Abs));
+    var peak = MaximumDeflection(solution).Meters;
+    return peak >= sampled - 0.0001 && peak <= sampled + 0.01;
+}
+```
 
 ## Used by
 
@@ -28,17 +47,21 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 946
+### Line 975
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 946](../../../../../stdlib/future/finite-elements.library.plato#L946).
+**Source:** [stdlib/future/finite-elements.library.plato, line 975](../../../../../stdlib/future/finite-elements.library.plato#L975).
 
 ```plato
 
-    // The largest deflection anywhere along the discretised beam, in meters — the
-    // one number a serviceability check compares against a span-over-N limit.
-    MaximumDeflection(solution: BeamSolution): Number
-        => solution.Deflections.Reduce(0.0, (worst, d) => d.Abs.Max(worst));
-}
+    // The largest deflection anywhere along the discretised beam, between the
+    // nodes as well as at them: the one number a serviceability check compares
+    // against a span-over-N limit.
+    MaximumDeflection(solution: BeamSolution): Length
+        => Length((solution.Positions.Count - 1).Range.Reduce(0.0, (worst, i) =>
+            worst.Max(HermitePeak(
+                solution.Deflections[i], solution.Rotations[i],
+                solution.Deflections[i + 1], solution.Rotations[i + 1],
+                solution.Positions[i + 1].Meters - solution.Positions[i].Meters))));
 ```
 
 See also: [Library guide](../../../library/README.md).

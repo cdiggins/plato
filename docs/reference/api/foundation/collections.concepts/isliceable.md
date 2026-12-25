@@ -55,7 +55,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - Container shape interfaces
-//  - IIndexable collection interfaces
+//  - Indexable collection interfaces
 //  - IJagged (ragged row) collection interface
 
 //==

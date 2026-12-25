@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 357
+### Line 365
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 357](../../../../../stdlib/future/rigid-dynamics.library.plato#L357).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 365](../../../../../stdlib/future/rigid-dynamics.library.plato#L365).
 
 ```plato
 
@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // rather than to infinity: a body with no inertia about an axis is one that
     // cannot be spun about it, which is what an immovable body means.
     InverseMoments(moments: Vector3D): Vector3D
-        => Vector3D(
+        => (
             moments.X > 0.0 ? 1.0 / moments.X : 0.0,
             moments.Y > 0.0 ? 1.0 / moments.Y : 0.0,
             moments.Z > 0.0 ? 1.0 / moments.Z : 0.0);

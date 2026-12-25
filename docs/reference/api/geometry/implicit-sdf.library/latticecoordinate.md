@@ -22,8 +22,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1137](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1137): Precondition: at least two nodes along every axis.
-- [Line 1141](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1141): interpolation error over one cell, so a sphere tracer must shorten its steps
+- [Line 1151](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1151): Precondition: at least two nodes along every axis.
+- [Line 1155](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1155): interpolation error over one cell, so a sphere tracer must shorten its steps
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1129
+### Line 1143
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1129](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1129).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1143](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1143).
 
 ```plato
 

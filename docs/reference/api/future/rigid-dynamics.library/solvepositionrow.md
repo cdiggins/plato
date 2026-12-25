@@ -36,9 +36,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 774
+### Line 816
 
-**Source:** [stdlib/future/rigid-dynamics.library.plato, line 774](../../../../../stdlib/future/rigid-dynamics.library.plato#L774).
+**Source:** [stdlib/future/rigid-dynamics.library.plato, line 816](../../../../../stdlib/future/rigid-dynamics.library.plato#L816).
 
 ```plato
 
@@ -64,7 +64,7 @@ Copied from source, comments included. A comment records intent. The body is the
             DirectionalMass(a, b, row.Point, n));
         var total = (row.NormalImpulse.Amount + increment).Max(0.0);
         var applied = total - row.NormalImpulse.Amount;
-        return RigidWorld3D(
+        return (
             ReplacedAt(
                 ReplacedAt(world.Bodies, row.BodyA.Value, ApplyImpulse(a, n * -applied, row.Point)),
                 row.BodyB.Value,

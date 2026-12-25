@@ -24,8 +24,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 371](../../../../../stdlib/geometry/polyhedra.library.plato#L371): numbering is the CORNER numbering of `meshes-polygon.library.plato`, exactly
-- [Line 387](../../../../../stdlib/geometry/polyhedra.library.plato#L387): normalizes the result onto the unit sphere.
+- [Line 382](../../../../../stdlib/geometry/polyhedra.library.plato#L382): numbering is the CORNER numbering of `meshes-polygon.library.plato`, exactly
+- [Line 398](../../../../../stdlib/geometry/polyhedra.library.plato#L398): normalizes the result onto the unit sphere.
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 360
+### Line 371
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 360](../../../../../stdlib/geometry/polyhedra.library.plato#L360).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 371](../../../../../stdlib/geometry/polyhedra.library.plato#L371).
 
 ```plato
 

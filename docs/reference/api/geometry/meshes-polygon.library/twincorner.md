@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 209
+### Line 208
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 209](../../../../../stdlib/geometry/meshes-polygon.library.plato#L209).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 208](../../../../../stdlib/geometry/meshes-polygon.library.plato#L208).
 
 ```plato
 
@@ -50,7 +50,7 @@ Copied from source, comments included. A comment records intent. The body is the
         return CornerIndex(self.CornerCount
             .MapRange(c => CornerIndex(c))
             .Reduce(-1, (found, other) =>
-                self.CornerVertex(other).Equals(to) && self.CornerDestination(other).Equals(from)
+                self.CornerVertex(other) == to && self.CornerDestination(other) == from
                     ? other.Value
                     : found));
     }

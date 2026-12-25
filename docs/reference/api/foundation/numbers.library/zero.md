@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (0.0, 0.0);
 ```
 
-### Line 182
+### Line 203
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 182](../../../../../stdlib/foundation/numbers.library.plato#L182).
+**Source:** [stdlib/foundation/numbers.library.plato, line 203](../../../../../stdlib/foundation/numbers.library.plato#L203).
 
 ```plato
 
@@ -55,9 +55,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Proportion(0.0);
 ```
 
-### Line 221
+### Line 242
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 221](../../../../../stdlib/foundation/numbers.library.plato#L221).
+**Source:** [stdlib/foundation/numbers.library.plato, line 242](../../../../../stdlib/foundation/numbers.library.plato#L242).
 
 ```plato
 
@@ -65,9 +65,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Percent(0.0);
 ```
 
-### Line 260
+### Line 281
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 260](../../../../../stdlib/foundation/numbers.library.plato#L260).
+**Source:** [stdlib/foundation/numbers.library.plato, line 281](../../../../../stdlib/foundation/numbers.library.plato#L281).
 
 ```plato
 
@@ -75,9 +75,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Probability(0.0);
 ```
 
-### Line 329
+### Line 350
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 329](../../../../../stdlib/foundation/numbers.library.plato#L329).
+**Source:** [stdlib/foundation/numbers.library.plato, line 350](../../../../../stdlib/foundation/numbers.library.plato#L350).
 
 ```plato
 

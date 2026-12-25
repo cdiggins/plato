@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 795
+### Line 800
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 795](../../../../../stdlib/foundation/numeric-structures.library.plato#L795).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 800](../../../../../stdlib/foundation/numeric-structures.library.plato#L800).
 
 ```plato
 

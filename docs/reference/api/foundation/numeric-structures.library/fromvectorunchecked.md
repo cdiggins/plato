@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 840
+### Line 845
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 840](../../../../../stdlib/foundation/numeric-structures.library.plato#L840).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 845](../../../../../stdlib/foundation/numeric-structures.library.plato#L845).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Direction2D(v);
 ```
 
-### Line 855
+### Line 860
 
-**Source:** [stdlib/foundation/numeric-structures.library.plato, line 855](../../../../../stdlib/foundation/numeric-structures.library.plato#L855).
+**Source:** [stdlib/foundation/numeric-structures.library.plato, line 860](../../../../../stdlib/foundation/numeric-structures.library.plato#L860).
 
 ```plato
 

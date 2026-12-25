@@ -47,7 +47,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The query box's high edge on the node's splitting axis.
     SplitHigh(n: KdTreeNode3D, bounds: Bounds3D): Number
-        => n.SplitAxis == 0 ? bounds.Max.X : (n.SplitAxis == 1 ? bounds.Max.Y : bounds.Max.Z);
+        => n.SplitAxis == 0 ? bounds.Max.X : n.SplitAxis == 1 ? bounds.Max.Y : bounds.Max.Z;
 ```
 
 See also: [Library guide](../../../library/README.md).

@@ -43,7 +43,7 @@ Copied from source, comments included. A comment records intent. The body is the
 //
 // Sections, in order:
 //  - Cameras and projections
-//  - ICamera optics and output regions
+//  - Camera optics and output regions
 
 //==
 // # Cameras and projections

@@ -39,7 +39,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // eight corners, with no cube edges. Coordination 8 at both the center and
     // the corner. (https://en.wikipedia.org/wiki/Cubic_crystal_system)
     BodyCenteredCubic(_: LatticeUnitCell): LatticeUnitCell
-        => LatticeUnitCell(
+        => (
             LatticeUnitCell.CubeCorners.Append(Point3D(0.5, 0.5, 0.5)),
             [
                 Strut(8, 0), Strut(8, 1), Strut(8, 2), Strut(8, 3),

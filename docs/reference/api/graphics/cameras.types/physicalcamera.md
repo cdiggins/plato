@@ -9,7 +9,7 @@
 > and FocusDistance are physical lengths (a 50mm lens is 0.05 meters);
 > SensorSize is in millimeters by photographic convention; FStop is the
 > aperture number N in f/N (https://en.wikipedia.org/wiki/F-number); Iso is
-> ISO 12232 sensitivity; ShutterTime is the exposure duration. IField of view
+> ISO 12232 sensitivity; ShutterTime is the exposure duration. Field of view
 > follows from FocalLength and SensorSize; exposure follows from FStop,
 > ShutterTime, and Iso.
 
@@ -48,7 +48,7 @@ Copied from source, comments included. A comment records intent. The body is the
 // and FocusDistance are physical lengths (a 50mm lens is 0.05 meters);
 // SensorSize is in millimeters by photographic convention; FStop is the
 // aperture number N in f/N (https://en.wikipedia.org/wiki/F-number); Iso is
-// ISO 12232 sensitivity; ShutterTime is the exposure duration. IField of view
+// ISO 12232 sensitivity; ShutterTime is the exposure duration. Field of view
 // follows from FocalLength and SensorSize; exposure follows from FStop,
 // ShutterTime, and Iso.
 type PhysicalCamera

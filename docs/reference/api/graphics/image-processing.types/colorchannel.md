@@ -39,16 +39,16 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 //==
-// # IImage processing
+// # Image processing
 //
 // Sections, in order:
-//  - IImage processing - tonal and color adjustments
-//  - IImage processing - compositing
-//  - IImage processing - filters and morphology
-//  - IImage processing - resampling, quantization, and lens effects
+//  - Image processing - tonal and color adjustments
+//  - Image processing - compositing
+//  - Image processing - filters and morphology
+//  - Image processing - resampling, quantization, and lens effects
 
 //==
-// # IImage processing - tonal and color adjustments
+// # Image processing - tonal and color adjustments
 //
 // Per-pixel remappings of tone and color: the channel selector and histogram
 // used to analyze an image, then the curves, levels, matrices, white balance,

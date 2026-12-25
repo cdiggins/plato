@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 388
+### Line 408
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 388](../../../../../stdlib/future/finite-elements.library.plato#L388).
+**Source:** [stdlib/future/finite-elements.library.plato, line 408](../../../../../stdlib/future/finite-elements.library.plato#L408).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
             3, moduli, c.ToTetrahedron(positions).Volume);
 ```
 
-### Line 419
+### Line 448
 
-**Source:** [stdlib/future/finite-elements.library.plato, line 419](../../../../../stdlib/future/finite-elements.library.plato#L419).
+**Source:** [stdlib/future/finite-elements.library.plato, line 448](../../../../../stdlib/future/finite-elements.library.plato#L448).
 
 ```plato
 

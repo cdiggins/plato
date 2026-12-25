@@ -51,7 +51,7 @@ library GeoSpatial
 
     // True when the coordinate lies outside the region.
     ExcludesCoordinate(self: IGeoRegion, coordinate: GeoCoordinate): Boolean
-        => self.ContainsCoordinate(coordinate).Not;
+        => !self.ContainsCoordinate(coordinate);
 ```
 
 See also: [Library guide](../../../library/README.md).

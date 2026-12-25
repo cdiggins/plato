@@ -27,15 +27,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 466
+### Line 498
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 466](../../../../../stdlib/geometry/remeshing.library.plato#L466).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 498](../../../../../stdlib/geometry/remeshing.library.plato#L498).
 
 ```plato
 
     // True when a vertex and every one of its neighbours is still free.
     HasFreeNeighborhood(state: Array<Integer>, neighbors: Array<Array<VertexIndex>>, vertex: Integer): Boolean
-        => (state[vertex] == -1).And(neighbors[vertex].All(n => state[n.Value] == -1));
+        => state[vertex] == -1 && neighbors[vertex].All(n => state[n.Value] == -1);
 ```
 
 See also: [Library guide](../../../library/README.md).

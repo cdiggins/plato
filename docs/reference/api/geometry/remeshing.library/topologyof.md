@@ -17,7 +17,58 @@ TopologyOf(self: TriangleMesh3D): TriangleMeshTopology
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EdgeCountsAgreeOnAnyFaces
+
+[stdlib/tests/remeshing.laws.plato, line 123](../../../../../stdlib/tests/remeshing.laws.plato#L123)
+
+```plato
+Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
+{
+    var faces = [MeshFace(i), MeshFace(j), MeshFace(k)];
+    var positions = 4.MapRange(v => Point3D(v.ToNumber, (v * v).ToNumber, (v % 2).ToNumber));
+    var polygons = PolygonMeshOfVertexNumbers(positions, faces);
+    var triangles = polygons.ToTriangleMesh;
+    var census = triangles.UndirectedEdgeCount;
+    return triangles.TopologyOf.EdgeCount == census
+        && polygons.UndirectedEdgeCount == census
+        && polygons.CornerUndirectedEdge(CornerIndex(8)).Value < census;
+}
+```
+
+### Law_CollapsingAnyStripEdgePinchesNothing
+
+[stdlib/tests/remeshing.laws.plato, line 150](../../../../../stdlib/tests/remeshing.laws.plato#L150)
+
+```plato
+Law_CollapsingAnyStripEdgePinchesNothing(k: Integer): Boolean
+{
+    var strip = PolygonMeshOfVertexNumbers(
+        6.MapRange(i => Point3D((i % 3).ToNumber, (i / 3).ToNumber, 0.0)),
+        [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]).ToTriangleMesh;
+    return MeshIsUnpinched(strip.CollapseEdge(UndirectedEdgeIndex((k % strip.TopologyOf.EdgeCount).Abs)));
+}
+```
+
+### Law_ValenceFlipsLeaveBorderApexesAlone
+
+[stdlib/tests/remeshing.laws.plato, line 201](../../../../../stdlib/tests/remeshing.laws.plato#L201)
+
+```plato
+// Either apex on the border leaves the edge alone.
+Law_ValenceFlipsLeaveBorderApexesAlone(apex: Integer): Boolean
+{
+    var mesh = TriangleMesh3D(
+        [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.5, 1.0, 0.0), Point3D(0.5, -1.0, 0.0)],
+        [TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2)),
+         TriangleFace(VertexIndex(1), VertexIndex(0), VertexIndex(3))]);
+    var valences = [8, 8, 4, 4];
+    var onBorder = 2 + (apex % 2).Abs;
+    return mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => false), 0)
+        && !mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => v == onBorder), 0);
+}
+```
 
 ## Used by
 
@@ -29,9 +80,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 131
+### Line 132
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 131](../../../../../stdlib/geometry/remeshing.library.plato#L131).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 132](../../../../../stdlib/geometry/remeshing.library.plato#L132).
 
 ```plato
 
@@ -42,11 +93,13 @@ Copied from source, comments included. A comment records intent. The body is the
     {
         var twins = self.CornerTwinTable;
         var n = twins.Count;
-        var naming = n.MapRange(c => NamesItsEdge(twins, c));
+        var directed = self.Faces.DirectedEdges;
+        var first = n.MapRange(c => directed.FirstUndirectedOccurrence(c));
+        var naming = n.MapRange(c => first[c] == c);
         var rank = n.MapRange(c =>
             c.MapRange(d => naming[d] ? 1 : 0).Reduce(0, (acc, hit) => acc + hit));
         var cornerEdges = n.MapRange(c =>
-            UndirectedEdgeIndex(naming[c] ? rank[c] : rank[twins[c].Value]));
+            UndirectedEdgeIndex(rank[first[c]]));
         var edgeCorners = n.MapRange(c => c).Reduce(Repeat(0, CornerIndex(0)),
             (acc, c) => naming[c] ? acc.Append(CornerIndex(c)) : acc);
         return (cornerEdges,

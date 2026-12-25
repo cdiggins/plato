@@ -48,7 +48,8 @@ library Solids
     // The parametric boundary surface of each solid, as the IParametricSurface
     // obligations. Solids are centered at the origin with Z as the up axis in their
     // local frame; UV is in [0,1]x[0,1]: U wraps around the Z axis (ClosedU is true
-    // for every solid), V runs up the shape (or around it, for the torus). Polygonal
+    // for every solid), V runs up the shape (or around it, for the torus and the
+    // cylindrical shell). Polygonal
     // solids walk their profile at constant rate with flat sides (linear between
     // vertices), so a UV quad grid meshes them exactly.
     //
@@ -61,8 +62,8 @@ library Solids
     // the Center/Axis solids, which is all a seam needs; nothing downstream may
     // assume where it is.
     //
-    // Because U always wraps and V (except the torus) does not, the matching face
-    // grid is `AllQuadFaceIndices(nCols, nRows, true, false)` from
+    // Because U always wraps and V does not (except on the torus and the shell),
+    // the matching face grid is `AllQuadFaceIndices(nCols, nRows, true, false)` from
     // `meshes.library.plato` — the "flat sides, constant rate" clause is what
     // makes that grid mesh the polygonal solids EXACTLY rather than approximately.
 

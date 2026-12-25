@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 427
+### Line 436
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 427](../../../../../stdlib/geometry/curves-shapes.library.plato#L427).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 436](../../../../../stdlib/geometry/curves-shapes.library.plato#L436).
 
 ```plato
 
@@ -42,9 +42,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Frame.FramePlane;
 ```
 
-### Line 441
+### Line 450
 
-**Source:** [stdlib/geometry/curves-shapes.library.plato, line 441](../../../../../stdlib/geometry/curves-shapes.library.plato#L441).
+**Source:** [stdlib/geometry/curves-shapes.library.plato, line 450](../../../../../stdlib/geometry/curves-shapes.library.plato#L450).
 
 ```plato
 

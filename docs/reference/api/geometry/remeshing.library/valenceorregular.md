@@ -6,9 +6,8 @@
 ## Summary
 
 > The valence of a vertex, reading the "none" index as the regular six. A
-> boundary edge has no far apex, and the caller rejects such an edge anyway —
-> this only keeps the arithmetic below off a -1 subscript, because `And` is an
-> ordinary function and therefore does not short-circuit.
+> boundary edge has no far apex, and the caller rejects such an edge anyway;
+> this keeps the arithmetic below off a -1 subscript.
 
 ## Signature
 
@@ -30,16 +29,15 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 695
+### Line 734
 
-**Source:** [stdlib/geometry/remeshing.library.plato, line 695](../../../../../stdlib/geometry/remeshing.library.plato#L695).
+**Source:** [stdlib/geometry/remeshing.library.plato, line 734](../../../../../stdlib/geometry/remeshing.library.plato#L734).
 
 ```plato
 
     // The valence of a vertex, reading the "none" index as the regular six. A
-    // boundary edge has no far apex, and the caller rejects such an edge anyway —
-    // this only keeps the arithmetic below off a -1 subscript, because `And` is an
-    // ordinary function and therefore does not short-circuit.
+    // boundary edge has no far apex, and the caller rejects such an edge anyway;
+    // this keeps the arithmetic below off a -1 subscript.
     ValenceOrRegular(valences: Array<Integer>, vertex: VertexIndex): Integer
         => vertex.IsNone ? 6 : valences[vertex.Value];
 ```

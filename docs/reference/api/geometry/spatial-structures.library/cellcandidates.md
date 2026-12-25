@@ -38,7 +38,7 @@ Copied from source, comments included. A comment records intent. The body is the
     CellCandidates(self: SpatialHashGrid2D, bounds: Bounds2D, i: Integer): Array<ItemIndex>
         => self.CellBounds(i).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[i], self.BucketOffsets[i + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 ```
 
 ### Line 62
@@ -51,7 +51,7 @@ Copied from source, comments included. A comment records intent. The body is the
     CellCandidates(self: SpatialHashGrid3D, bounds: Bounds3D, i: Integer): Array<ItemIndex>
         => self.CellBounds(i).Overlaps(bounds)
             ? self.ItemIndices.Slice(self.BucketOffsets[i], self.BucketOffsets[i + 1])
-            : self.ItemIndices.Take(0);
+            : [];
 ```
 
 See also: [Library guide](../../../library/README.md).
