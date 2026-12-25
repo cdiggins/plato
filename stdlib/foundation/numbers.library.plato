@@ -131,7 +131,7 @@ library Numbers
     {
         var g = GreatestCommonDivisor(r.Numerator, r.Denominator);
         var d = r.Denominator < 0 ? -g : g;
-        return g == 0 ? r : (r.Numerator / d, r.Denominator / d);
+        return g == 0 ? r : Rational(r.Numerator / d, r.Denominator / d);
     }
 
     // a/b + c/d = (ad + bc) / (bd). Precondition: neither denominator is zero.
