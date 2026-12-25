@@ -429,21 +429,25 @@ library Cloth
             : point + self.NumericalGradientAt(point, epsilon).NormalizeOr(Vector3D.Zero) * (offset - distance);
     }
 
+    // The vertex left where a contact put it; a fixed vertex does not move.
+    ContactedAt(self: ClothVertex, position: Point3D): ClothVertex
+        => self.IsFixed ? self : self.MovedTo(position);
+
     // Every cloth vertex pushed out of a sphere, by the cloth's own thickness.
     CollideWith(self: Cloth3D, sphere: Sphere): Cloth3D
         => self.WithVertices(self.Vertices.Map(v =>
-            v.MovedTo(sphere.ProjectOutOf(v.Position, self.Thickness.Meters))));
+            v.ContactedAt(sphere.ProjectOutOf(v.Position, self.Thickness.Meters))));
 
     // Every cloth vertex pushed to the front side of a plane, by the cloth's
     // own thickness. A ground plane is Normal = +Z with Distance the height.
     CollideWith(self: Cloth3D, plane: Plane): Cloth3D
         => self.WithVertices(self.Vertices.Map(v =>
-            v.MovedTo(plane.ProjectOutOf(v.Position, self.Thickness.Meters))));
+            v.ContactedAt(plane.ProjectOutOf(v.Position, self.Thickness.Meters))));
 
     // Every cloth vertex pushed out of a signed distance field.
     CollideWith(self: Cloth3D, field: ISignedDistanceField3D, epsilon: Number): Cloth3D
         => self.WithVertices(self.Vertices.Map(v =>
-            v.MovedTo(field.ProjectOutOf(v.Position, self.Thickness.Meters, epsilon))));
+            v.ContactedAt(field.ProjectOutOf(v.Position, self.Thickness.Meters, epsilon))));
 
     // The mesh-bound forms: the face table is untouched by a contact.
     CollideWith(self: ClothMesh3D, sphere: Sphere): ClothMesh3D

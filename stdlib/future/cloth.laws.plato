@@ -70,4 +70,17 @@ library ClothLaws
         var softer = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 100.0)], 10, 1.0, Duration(1.0)), rest);
         return rigid < 0.001 && soft > 0.01 && softer > soft;
     }
+
+    // No contact moves a pinned vertex, wherever it is.
+    Law_ContactsLeavePinnedVerticesAlone(p: Point3D): Boolean
+    {
+        if (!(p.PositionVector.Magnitude <= 100.0))
+            return true;
+        var pinned = ClothVertex(p, p, 1.0, true);
+        var cloth = Cloth3D([pinned], [], [], [], Length(0.5));
+        var ball = Sphere((0.0, 0.0, 0.0), 8.0);
+        return cloth.CollideWith(ball).Vertices[0].Position == p
+            && cloth.CollideWith(Plane(Direction3D(Vector3D.UnitZ), 3.0)).Vertices[0].Position == p
+            && cloth.CollideWith(StrutSdf3D([Line3D((0.0, 0.0, 0.0), (0.0, 0.0, 1.0))], 8.0), 0.001).Vertices[0].Position == p;
+    }
 }
