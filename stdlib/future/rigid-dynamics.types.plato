@@ -300,8 +300,9 @@ type OrbitalElements
 //     inverse inertia never has to be assembled or inverted as a full matrix:
 //     `I^-1 t` is a rotation into the body frame, three multiplies, and a
 //     rotation back (`AngularResponse` in `rigid-dynamics.library.plato`). A body
-//     whose tensor is genuinely non-diagonal must be given in its principal frame
-//     first (`PrincipalInertia`), which is where that approximation is stated.
+//     whose tensor is genuinely non-diagonal must be authored in its principal
+//     frame: the solver does not diagonalise it, and the off-diagonal terms are
+//     ignored.
 
 // One body as the integrator and the contact solver read it: field for field a
 // `RigidBody3D` with the two things a solver cannot use — the motion kind and the

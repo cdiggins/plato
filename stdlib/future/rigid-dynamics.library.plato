@@ -451,8 +451,9 @@ library RigidDynamics
         => SeparationSpeed(a, b, point, point, direction);
 
     // The solver's view of an authored body, with its shape's principal moments
-    // supplied by the caller (from `PrincipalMoments`) and its principal
-    // orientation folded into the pose. A static or kinematic body loses both
+    // supplied by the caller (from `PrincipalMoments`). The pose's orientation is
+    // taken as the principal frame and the body's `InertiaTensor` is not read, so a
+    // body with a non-diagonal tensor must be authored in its principal frame. A static or kinematic body loses both
     // inverses, which is the whole of how the solver knows not to move it.
     SolverBody(body: RigidBody3D, principalMoments: Vector3D): SolverBody3D
     {
@@ -580,14 +581,11 @@ library RigidDynamics
     // neither the wrench nor, through the same zero, its own weight, and is not
     // damped.
     //
-    // The GYROSCOPIC term is omitted. Euler's equation has an extra
-    // -I^-1 (omega x I omega) on the angular update, and it is what makes a
-    // tumbling body with three different moments flip end over end. Integrated
-    // EXPLICITLY, as it would have to be here, that term adds energy at every step
-    // and a fast-spinning body diverges — which is why engines that want it solve
-    // it implicitly, as its own small non-linear system. Omitting it is exact for
-    // any body with two equal moments (every ball, cylinder and capsule here) and
-    // costs a box its tumbling instability.
+    // The GYROSCOPIC term is not applied here; `GyroscopicStep` applies it.
+    // Leaving it out is exact for a ball (three equal moments) and for spin about a
+    // principal axis. A tumbling cylinder or capsule then keeps a constant world
+    // angular velocity instead of precessing, and a box loses its tumbling
+    // instability.
     IntegrateVelocity(self: SolverBody3D, wrench: SpatialForce3D, gravity: Vector3D,
         seconds: Number): SolverBody3D
     {
@@ -599,6 +597,39 @@ library RigidDynamics
         return WithVelocity(self, SpatialVelocity3D(
             accelerating ? linear * DampingFactor(self.LinearDamping, seconds) : linear,
             accelerating ? angular * DampingFactor(self.AngularDamping, seconds) : angular));
+    }
+
+    // The body with the gyroscopic term of Euler's equation,
+    // -I^-1 (omega x I omega), applied to its angular velocity over `seconds`.
+    // The term is solved implicitly, by one Newton step in the body frame, because
+    // an explicit step adds energy and a fast spinner diverges (Catto, Numerical
+    // Methods, 2015). A body with an immovable axis is returned unchanged.
+    GyroscopicStep(self: SolverBody3D, seconds: Number): SolverBody3D
+    {
+        var inverse = self.InverseInertia;
+        var free = inverse.X > 0.0 && inverse.Y > 0.0 && inverse.Z > 0.0;
+        var inertia = free ? Vector3D(1.0 / inverse.X, 1.0 / inverse.Y, 1.0 / inverse.Z) : Vector3D.Zero;
+        var omega = self.Velocity.Angular.Transform(self.Orientation.Inverse);
+        var momentum = ComponentProduct(inertia, omega);
+        var residual = omega.Cross(momentum) * seconds;
+        var x = GyroscopicColumn(inertia, omega, momentum, Vector3D.UnitX, seconds);
+        var y = GyroscopicColumn(inertia, omega, momentum, Vector3D.UnitY, seconds);
+        var z = GyroscopicColumn(inertia, omega, momentum, Vector3D.UnitZ, seconds);
+        var determinant = x.Dot(y.Cross(z));
+        var change = Vector3D(
+            SafeDivide(residual.Dot(y.Cross(z)), determinant, 0.0),
+            SafeDivide(x.Dot(residual.Cross(z)), determinant, 0.0),
+            SafeDivide(x.Dot(y.Cross(residual)), determinant, 0.0));
+        return free
+            ? WithVelocity(self, SpatialVelocity3D(self.Velocity.Linear, (omega - change).Transform(self.Orientation)))
+            : self;
+    }
+
+    // One column of the Jacobian of I (w - w0) + h w x I w, at w = w0 = `omega`.
+    GyroscopicColumn(inertia: Vector3D, omega: Vector3D, momentum: Vector3D, axis: Vector3D, seconds: Number): Vector3D
+    {
+        var scaled = ComponentProduct(inertia, axis);
+        return scaled + (omega.Cross(scaled) - momentum.Cross(axis)) * seconds;
     }
 
     // The body with its pose advanced by its current velocity — the SECOND half of

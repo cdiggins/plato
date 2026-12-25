@@ -37,4 +37,18 @@ library RigidDynamicsLaws
         var static = Step(DynamicsLawBody2D(BodyMotion.Static, v), none, gravity, Duration(1.0));
         return kinematic.LinearVelocity == v && static.Pose.Position == Point2D(0.0, 0.0);
     }
+
+    // Over a short step the gyroscopic step is the acceleration -I^-1 (w x I w).
+    Law_GyroscopicStepFollowsEulersEquation(w: Vector3D): Boolean
+    {
+        if (!(w.Magnitude <= 5.0))
+            return true;
+        var moments = Vector3D(2.0, 3.0, 1.0);
+        var body = SolverBody3D((0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0), (Vector3D.Zero, w),
+            1.0, (1.0 / moments.X, 1.0 / moments.Y, 1.0 / moments.Z), 0.0, 0.0, 1.0);
+        var rate = (GyroscopicStep(body, 0.001).Velocity.Angular - w) / 0.001;
+        var spin = w.Cross((moments.X * w.X, moments.Y * w.Y, moments.Z * w.Z));
+        var expected = Vector3D(-spin.X / moments.X, -spin.Y / moments.Y, -spin.Z / moments.Z);
+        return (rate - expected).Magnitude <= 0.2;
+    }
 }
