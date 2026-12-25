@@ -44,7 +44,8 @@
 // sum and the accumulator would be bookkeeping with no consequence. The two
 // one-sided cases below — a rope at its limit, a distance joint at its minimum —
 // clamp their increment's SIGN, which is the correct one-sided treatment for a
-// constraint that is either active or absent rather than saturating.
+// constraint that is either active or absent rather than saturating. A distance
+// joint with equal bounds is an equality constraint and is not clamped.
 
 library Joints
 {
@@ -83,9 +84,11 @@ library Joints
     // The two bodies after one visit to a distance joint. `stiffness` is the
     // fraction of the length error removed per step, in [0, 1].
     //
-    // The impulse's sign is clamped to match the violation: a joint that is too
-    // long may only pull and a joint that is too short may only push. Without that
-    // clamp a rope would hold its ends apart as well as together, which is a rod.
+    // A rod (equal bounds) is an equality constraint: it takes the impulse in
+    // either direction, at every visit, whatever the error. Otherwise the sign is
+    // clamped to match the violation: a joint that is too long may only pull and
+    // one that is too short may only push. That clamp is on the increment, so
+    // within one solve it cannot take back an earlier over-correction.
     SolveJoint(bodies: Array<SolverBody3D>, joint: DistanceJoint, stiffness: Number,
         seconds: Number): Array<SolverBody3D>
     {
@@ -103,8 +106,9 @@ library Joints
             DirectionalMass(a, b, anchorA, anchorB, axis));
         // Too long: pull, so the impulse on B must run back along -axis, i.e. be
         // negative. Too short: push, so it must be positive.
-        var impulse = separation <= 0.0 || error == 0.0
-            ? 0.0
+        var impulse = separation <= 0.0 ? 0.0
+            : joint.MinLength.Amount == joint.MaxLength.Amount ? raw
+            : error == 0.0 ? 0.0
             : error > 0.0 ? raw.Min(0.0) : raw.Max(0.0);
         return ReplacedAt(
             ReplacedAt(bodies, joint.BodyA.Value, ApplyImpulse(a, axis * -impulse, anchorA)),

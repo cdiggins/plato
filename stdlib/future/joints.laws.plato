@@ -1,0 +1,22 @@
+// Laws for joints.library.plato. They live here because the law suite does not load
+// `future`; run them with stdlib/future on the command line.
+
+library JointLaws
+{
+    JointLawBody(x: Number, speed: Number): SolverBody3D
+        => ((x, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0), ((speed, 0.0, 0.0), Vector3D.Zero),
+            1.0, Vector3D.Zero, 0.0, 0.0, 1.0);
+
+    // A rod resists motion along itself at any separation: after one visit the
+    // ends separate at exactly the speed that corrects the length error.
+    Law_RodSetsTheSeparationSpeed(x: Number, v: Number): Boolean
+    {
+        if (!(x.Abs <= 10.0 && v.Abs <= 10.0))
+            return true;
+        var error = x / 100.0;
+        var rod = DistanceJoint(BodyIndex(0), BodyIndex(1), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), Length(1.0), Length(1.0));
+        var after = SolveJoint([JointLawBody(0.0, 0.0), JointLawBody(1.0 + error, v)], rod, 0.2, 0.1);
+        var speed = after[1].Velocity.Linear.X - after[0].Velocity.Linear.X;
+        return (speed + error * 0.2 / 0.1).Abs <= 0.001;
+    }
+}
