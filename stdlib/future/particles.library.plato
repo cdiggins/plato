@@ -192,9 +192,13 @@ library Particles
     }
 
     // How far through its life a particle is, in [0, 1]: the parameter
-    // `ParticleEmitter*.ColorOverLife` is sampled at. An immortal particle
-    // (zero Lifetime) reads as fully aged.
+    // `ParticleEmitter*.ColorOverLife` is sampled at. A particle with zero
+    // Lifetime reads as fully aged, and `IsAlive` says it is dead.
     NormalizedAge(self: Particle3D): Number
+        => SafeDivide(self.Age.Seconds, self.Lifetime.Seconds, 1.0).Saturate;
+
+    // The planar particle's life fraction.
+    NormalizedAge(self: Particle2D): Number
         => SafeDivide(self.Age.Seconds, self.Lifetime.Seconds, 1.0).Saturate;
 
     // True while the particle has not reached its Lifetime.
