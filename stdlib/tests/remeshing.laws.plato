@@ -35,17 +35,19 @@ library RemeshingLaws
     Premise_Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
         => offset.MeshOrdinary;
 
+    // Whether p, seen from the cube's centre, has one coordinate of size 1 and two of size 1/2.
+    IsDooSabinCubeVertex(p: Point3D, centre: Vector3D): Boolean
+    {
+        var x = (p.X - centre.X).Abs;
+        var y = (p.Y - centre.Y).Abs;
+        var z = (p.Z - centre.Z).Abs;
+        return (x.Max(y).Max(z) - 1.0).Abs <= 0.001 && (x + y + z - 2.0).Abs <= 0.001;
+    }
+
     Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
     {
         if (!Premise_Law_DooSabinCubeMovesWithTheCube(offset)) { return true; }
-        var fine = MeshCube(offset).DooSabinSubdivided;
-        return fine.Positions.All(p =>
-        {
-            var x = (p.X - offset.X).Abs;
-            var y = (p.Y - offset.Y).Abs;
-            var z = (p.Z - offset.Z).Abs;
-            return (x.Max(y).Max(z) - 1.0).Abs <= 0.001 && (x + y + z - 2.0).Abs <= 0.001;
-        });
+        return MeshCube(offset).DooSabinSubdivided.Positions.All(p => p.IsDooSabinCubeVertex(offset));
     }
 
     //==

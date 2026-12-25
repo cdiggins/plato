@@ -310,28 +310,30 @@ library Surfaces
     ClosedU(s: TubeSurface): Boolean => true;
     ClosedV(s: TubeSurface): Boolean => false;
 
-    // The base point displaced along the base normal by Distance. The normal is
-    // a central difference of the base's own evaluation, because
+    // The point of a surface at uv displaced along its normal by distance; the
+    // surface is given by its evaluation and its closed directions. The normal is
+    // a central difference of the surface's own evaluation, because
     // `IParametricSurface` exposes no derivative (only `IDifferentiableSurface`
     // does). The parameters wrap in a closed direction and are clamped in an open
     // one. Where a whole U step stays on one point, as at a pole, the U
     // difference is taken one step inward in V.
-    Eval(s: OffsetSurface, uv: UvCoordinate): Point3D {
+    OffsetPoint(surface: Function1<UvCoordinate, Point3D>, closedU: Boolean, closedV: Boolean, distance: Number, uv: UvCoordinate): Point3D {
         var h = ParameterStep();
-        var closedU = s.Base.ClosedU;
         var u0 = NeighborParameter(uv.U - h, closedU);
         var u1 = NeighborParameter(uv.U + h, closedU);
-        var point = s.Base.Eval(uv);
-        var flat = s.Base.Eval(UvCoordinate(u0, uv.V)).Distance(s.Base.Eval(UvCoordinate(u1, uv.V)))
+        var point = surface(uv);
+        var flat = surface(UvCoordinate(u0, uv.V)).Distance(surface(UvCoordinate(u1, uv.V)))
             .IsNegligible(point.PositionVector.Magnitude + 1.0);
         var row = !flat ? uv.V : uv.V < 0.5 ? uv.V + h : uv.V - h;
-        var alongU = s.Base.Eval(UvCoordinate(u0, row))
-            .Between(s.Base.Eval(UvCoordinate(u1, row)));
-        var closedV = s.Base.ClosedV;
-        var alongV = s.Base.Eval(UvCoordinate(uv.U, NeighborParameter(uv.V - h, closedV)))
-            .Between(s.Base.Eval(UvCoordinate(uv.U, NeighborParameter(uv.V + h, closedV))));
-        return point + alongU.Cross(alongV).Normalize * s.Distance;
+        var alongU = surface(UvCoordinate(u0, row))
+            .Between(surface(UvCoordinate(u1, row)));
+        var alongV = surface(UvCoordinate(uv.U, NeighborParameter(uv.V - h, closedV)))
+            .Between(surface(UvCoordinate(uv.U, NeighborParameter(uv.V + h, closedV))));
+        return point + alongU.Cross(alongV).Normalize * distance;
     }
+
+    Eval(s: OffsetSurface, uv: UvCoordinate): Point3D
+        => OffsetPoint(at => s.Base.Eval(at), s.Base.ClosedU, s.Base.ClosedV, s.Distance, uv);
 
     // A parameter stepped to: wrapped around a closed direction, clamped to the
     // unit interval of an open one.

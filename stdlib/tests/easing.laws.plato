@@ -72,14 +72,14 @@ library EasingLaws
     {
         var t = (k.ToNumber + 0.5) / n.ToNumber;
         return n < 2 || n > 16 || k < 0 || k >= n
-            || (StepEasing(n, JumpNone).Eval(t).LawEq(k.ToNumber / (n - 1).ToNumber)
-                && StepEasing(n, JumpBoth).Eval(t).LawEq((k + 1).ToNumber / (n + 1).ToNumber)
-                && StepEasing(n, JumpNone).Eval(1.0) == 1.0
-                && StepEasing(n, JumpBoth).Eval(1.0) == 1.0);
+            || (StepEasing(n, StepPosition.JumpNone).Eval(t).LawEq(k.ToNumber / (n - 1).ToNumber)
+                && StepEasing(n, StepPosition.JumpBoth).Eval(t).LawEq((k + 1).ToNumber / (n + 1).ToNumber)
+                && StepEasing(n, StepPosition.JumpNone).Eval(1.0) == 1.0
+                && StepEasing(n, StepPosition.JumpBoth).Eval(1.0) == 1.0);
     }
 
     Law_JumpBothWithOneStepIsOneHalf(): Boolean
-        => StepEasing(1, JumpBoth).Eval(0.3) == 0.5;
+        => StepEasing(1, StepPosition.JumpBoth).Eval(0.3) == 0.5;
 
     Law_SmoothstepOfOrderThree(): Boolean
         => SmoothstepEasing(3).Eval(0.25).LawEq(0.070556640625)
@@ -103,8 +103,8 @@ library EasingLaws
 
     // Every waveform but the noise leaves zero rising, so none starts at an extreme.
     Law_SawtoothCrossesZeroRisingAtPhaseZero(): Boolean
-        => WaveformValue(Sawtooth, Angle(0.0)).LawEq(0.0)
-        && WaveformValue(Sawtooth, 0.25.Turns).LawEq(0.5);
+        => WaveformValue(OscillatorWaveform.Sawtooth, Angle(0.0)).LawEq(0.0)
+        && WaveformValue(OscillatorWaveform.Sawtooth, 0.25.Turns).LawEq(0.5);
 
     // A full turn over a 90 degree field of view is pi to one.
     Law_PanoramaAspectIsArcOverHeight(p: Pose3D): Boolean

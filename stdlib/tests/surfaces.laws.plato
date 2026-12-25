@@ -37,11 +37,11 @@ library SurfaceLaws
     Law_OffsetSphereIsTheGrownSphere(center: Point3D, radius: Number, distance: Number, u: Number): Boolean {
         var r = radius.Abs + 1.0;
         var d = distance.Abs * 0.1;
-        var s = OffsetSurface(Sphere(center, r), d);
+        var s = Sphere(center, r);
         var t = u.SurfaceParameter;
-        return (s.Eval((t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
-            && (s.Eval((t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
-            && (s.Eval((t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
+        return (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.0)).Distance(center) - (r + d)).Abs <= 0.01
+            && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 1.0)).Distance(center) - (r + d)).Abs <= 0.01
+            && (OffsetPoint(at => s.Eval(at), s.ClosedU, s.ClosedV, d, (t, 0.37)).Distance(center) - (r + d)).Abs <= 0.01;
     }
 
     // The section of a tube round a helix turns gradually all along it.
