@@ -769,10 +769,8 @@ namespace Ara3D.Geometry.Compiler.Checking
                 }
             }
 
-            var ret = Substitute(f.ReturnType, map);
-            if (ret != null && conceptVarByInstance.TryGetValue(ret.ToString(), out var rv))
-                ret = rv; // Self-style refinement: return the concrete argument's type
-            cand.Ret = ret;
+            // Self-style refinement: return the concrete argument's type
+            cand.Ret = RefineInterfaces(Substitute(f.ReturnType, map), conceptVarByInstance);
 
             // Carry the callee's declared bounds (plato-393) onto this instantiation's variables,
             // so the caller's argument — not the declaration's own $T — is what gets judged.
@@ -782,6 +780,15 @@ namespace Ara3D.Geometry.Compiler.Checking
 
             return cand;
         }
+
+        /// <summary>The type with each interface that a parameter names, at any depth (<c>IInterpolatable</c> in
+        /// <c>Array&lt;IInterpolatable&gt;</c>), replaced by that parameter's variable: every occurrence of an
+        /// interface in one signature is the same concrete type (docs/SEMANTICS.md).</summary>
+        private static TypeExpression RefineInterfaces(TypeExpression t, IReadOnlyDictionary<string, TypeExpression> variables)
+            => t == null || variables.Count == 0 ? t
+                : variables.TryGetValue(t.ToString(), out var v) ? v
+                : t.TypeArgs.Count == 0 ? t
+                : new TypeExpression(t.Def, t.TypeArgs.Select(a => RefineInterfaces(a, variables)).ToArray());
 
         private void CollectHoles(TypeExpression t, Dictionary<string, TypeExpression> map)
         {
