@@ -350,6 +350,14 @@ library RigidDynamics
             Dynamic => 1.0;
         };
 
+    // True for a body that never moves, whatever velocity it was authored with.
+    IsStatic(motion: BodyMotion): Boolean
+        => match (motion) {
+            Static => true;
+            Kinematic => false;
+            Dynamic => false;
+        };
+
     // The component-wise product of two vectors: the diagonal matrix product that
     // applying a principal inertia amounts to.
     ComponentProduct(a: Vector3D, b: Vector3D): Vector3D
@@ -453,7 +461,9 @@ library RigidDynamics
         return (
             body.Pose.Position + body.MassProperties.CenterOfMass.Offset.Transform(body.Pose.Orientation),
             body.Pose.Orientation,
-            SpatialVelocity3D(body.LinearVelocity, body.AngularVelocity),
+            IsStatic(body.Motion)
+                ? SpatialVelocity3D(Vector3D.Zero, Vector3D.Zero)
+                : SpatialVelocity3D(body.LinearVelocity, body.AngularVelocity),
             mass > 0.0 ? mobility / mass : 0.0,
             InverseMoments(principalMoments) * mobility,
             body.LinearDamping,
@@ -567,7 +577,8 @@ library RigidDynamics
     // the FIRST half of a semi-implicit step. Gravity is an acceleration, so it is
     // added directly rather than through the inverse mass, and it is scaled by the
     // body's own multiplier; an immovable body has no inverse mass and so feels
-    // neither the wrench nor, through the same zero, its own weight.
+    // neither the wrench nor, through the same zero, its own weight, and is not
+    // damped.
     //
     // The GYROSCOPIC term is omitted. Euler's equation has an extra
     // -I^-1 (omega x I omega) on the angular update, and it is what makes a
@@ -586,8 +597,8 @@ library RigidDynamics
                 + (accelerating ? gravity * self.GravityScale : Vector3D.Zero)) * seconds;
         var angular = self.Velocity.Angular + AngularResponse(self, wrench.Torque * seconds);
         return WithVelocity(self, SpatialVelocity3D(
-            linear * DampingFactor(self.LinearDamping, seconds),
-            angular * DampingFactor(self.AngularDamping, seconds)));
+            accelerating ? linear * DampingFactor(self.LinearDamping, seconds) : linear,
+            accelerating ? angular * DampingFactor(self.AngularDamping, seconds) : angular));
     }
 
     // The body with its pose advanced by its current velocity — the SECOND half of
@@ -1002,13 +1013,16 @@ library RigidDynamics
 
     // A planar body advanced one step by semi-implicit Euler under a wrench and
     // gravity: velocity first, then pose from the new velocity. A body that is not
-    // dynamic keeps its state exactly, including its velocity — a kinematic planar
-    // body is driven by whoever set that velocity, not by this function.
+    // dynamic keeps its velocity: no force, gravity or damping reaches it. A static
+    // body is returned unchanged; a kinematic one moves at the velocity whoever
+    // drives it has set.
     Step(body: RigidBody2D, wrench: SpatialForce2D, gravity: UniformGravity2D,
         step: Duration): RigidBody2D
     {
         var seconds = step.Seconds;
         var mobility = MobilityScale(body.Motion);
+        var linearDamping = mobility > 0.0 ? DampingFactor(body.LinearDamping, seconds) : 1.0;
+        var angularDamping = mobility > 0.0 ? DampingFactor(body.AngularDamping, seconds) : 1.0;
         var mass = body.MassProperties.Mass.Amount;
         var moment = body.MassProperties.MomentOfInertia.Amount;
         var inverseMass = mass > 0.0 ? mobility / mass : 0.0;
@@ -1016,11 +1030,11 @@ library RigidDynamics
         var linear = (body.LinearVelocity
                 + (wrench.Force * inverseMass
                     + gravity.Acceleration * (body.GravityScale * mobility)) * seconds)
-            * DampingFactor(body.LinearDamping, seconds);
+            * linearDamping;
         var angular = (body.AngularVelocity.Amount
                 + wrench.Torque.Amount * inverseMoment * seconds)
-            * DampingFactor(body.AngularDamping, seconds);
-        return (
+            * angularDamping;
+        return IsStatic(body.Motion) ? body : RigidBody2D(
             Pose2D(
                 body.Pose.Position + linear * seconds,
                 Rotation2D(Angle.FromAmount(body.Pose.Rotation.Angle.Amount + angular * seconds))),

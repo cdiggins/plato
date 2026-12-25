@@ -1,0 +1,40 @@
+// Laws for rigid-dynamics.library.plato. They live here because the law suite does not
+// load `future`; run them with stdlib/future on the command line.
+
+library RigidDynamicsLaws
+{
+    DynamicsLawBody(motion: BodyMotion, v: Vector3D): RigidBody3D
+        => (((0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)), v, v,
+            (Mass(1.0), (0.0, 0.0, 0.0), DiagonalInertia((1.0, 1.0, 1.0))),
+            motion, 0.5, 0.5, 1.0);
+
+    DynamicsLawBody2D(motion: BodyMotion, v: Vector2D): RigidBody2D
+        => (((0.0, 0.0), Rotation2D(Angle(0.0))), v, AngularVelocity(v.X),
+            (Mass(1.0), (0.0, 0.0), MomentOfInertia(1.0)),
+            motion, 0.5, 0.5, 1.0);
+
+    // Damping and gravity reach neither a kinematic body, which keeps its velocity,
+    // nor a static one, which has none.
+    Law_ImmovableBodiesAreNotDamped(v: Vector3D): Boolean
+    {
+        if (!(v.Magnitude <= 100.0))
+            return true;
+        var none = SpatialForce3D(Vector3D.Zero, Vector3D.Zero);
+        var kinematic = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Kinematic, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+        var static = IntegrateVelocity(SolverBody(DynamicsLawBody(BodyMotion.Static, v), (1.0, 1.0, 1.0)), none, Vector3D.UnitZ, 1.0);
+        return kinematic.Velocity.Linear == v && kinematic.Velocity.Angular == v
+            && static.Velocity.Linear == Vector3D.Zero && static.Velocity.Angular == Vector3D.Zero;
+    }
+
+    // The same for planar bodies: a static one does not even drift.
+    Law_ImmovablePlanarBodiesAreNotDamped(v: Vector2D): Boolean
+    {
+        if (!(v.Magnitude <= 100.0))
+            return true;
+        var none = SpatialForce2D(Vector2D.Zero, Torque(0.0));
+        var gravity = UniformGravity2D((0.0, -10.0));
+        var kinematic = Step(DynamicsLawBody2D(BodyMotion.Kinematic, v), none, gravity, Duration(1.0));
+        var static = Step(DynamicsLawBody2D(BodyMotion.Static, v), none, gravity, Duration(1.0));
+        return kinematic.LinearVelocity == v && static.Pose.Position == Point2D(0.0, 0.0);
+    }
+}
