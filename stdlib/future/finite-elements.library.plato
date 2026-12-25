@@ -254,6 +254,13 @@ library FiniteElements
                 residual = SystemAddScaled(residual, curvature, -step);
                 norm = SystemNorm(residual);
                 iteration = iteration + 1;
+                // The updated residual drifts from the true one, far so in 32
+                // bits, so convergence is judged on a residual recomputed from
+                // the iterate, and the search restarts from it when it is not
+                // small.
+                var claimed = norm <= settings.Tolerance * initialNorm;
+                residual = claimed ? SystemProduct(SystemSubtract(loads, m.Multiply(u)), free) : residual;
+                norm = claimed ? SystemNorm(residual) : norm;
                 if (norm <= settings.Tolerance * initialNorm)
                 {
                     running = false;
@@ -262,7 +269,7 @@ library FiniteElements
                 {
                     applied = SystemProduct(SystemProduct(preconditioner, residual), free);
                     var next = SystemDot(residual, applied);
-                    direction = SystemAddScaled(applied, direction, next / projected);
+                    direction = claimed ? applied : SystemAddScaled(applied, direction, next / projected);
                     projected = next;
                 }
             }
