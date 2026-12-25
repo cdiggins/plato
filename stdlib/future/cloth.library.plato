@@ -290,8 +290,7 @@ library Cloth
 
     // One bend constraint projected: all four vertices displaced along their
     // own gradients, each by its inverse-mass share, in a single rebuild.
-    // The leading 4 is the coefficient of the cited derivation; callers who
-    // tune bending by feel fold it into `stiffness`.
+    // With `stiffness` 1 this is one Newton step on the angle error.
     //
     // A configuration exactly folded flat (cosine = -1 or +1) has a vanishing
     // gradient and asks for nothing, which is correct: the constraint has no
@@ -318,9 +317,7 @@ library Cloth
                   + v3.SolverInverseMass * q3.Dot(q3)
                   + v4.SolverInverseMass * q4.Dot(q4);
         var error = (cosine.Acos - c.RestAngle).Radians;
-        var scale = -SafeDivide(
-            4.0 * (1.0 - cosine * cosine).Greater(0.0).Sqrt * error * stiffness,
-            share, 0.0);
+        var scale = -SafeDivide((1.0 - cosine * cosine).Greater(0.0).Sqrt * error * stiffness, share, 0.0);
         return vertices.WithFourVertices(c,
             v1.Displaced(q1 * (scale * v1.SolverInverseMass)),
             v2.Displaced(q2 * (scale * v2.SolverInverseMass)),

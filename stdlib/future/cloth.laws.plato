@@ -1,0 +1,43 @@
+// Laws for cloth.library.plato. They live here because the law suite does not load `future`;
+// run them with stdlib/future on the command line.
+
+library ClothLaws
+{
+    // Two unit-mass triangles hinged on the edge from the origin to (0, 1, 0), the second
+    // wing folded `fold` radians away from the first.
+    ClothHinge(fold: Number): Array<ClothVertex>
+        => [ClothLawVertex((0.0, 0.0, 0.0)),
+            ClothLawVertex((0.0, 1.0, 0.0)),
+            ClothLawVertex((1.0, 0.5, 0.0)),
+            ClothLawVertex((Angle(fold).Cos, 0.5, Angle(fold).Sin))];
+
+    ClothLawVertex(p: Point3D): ClothVertex
+        => (p, p, 1.0, false);
+
+    ClothHingeError(vertices: Array<ClothVertex>, rest: Number): Number
+        => (DihedralAngle(vertices[0].Position, vertices[1].Position, vertices[2].Position, vertices[3].Position).Radians - rest).Abs;
+
+    ClothHingeConstraint(rest: Number, compliance: Number): ClothBendConstraint
+        => (VertexIndex(0), VertexIndex(1), VertexIndex(2), VertexIndex(3), Angle(rest), compliance);
+
+    // One sweep at full stiffness removes at least half of a small angle error.
+    Law_BendSweepReducesTheAngleError(x: Number, y: Number): Boolean
+    {
+        if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+            return true;
+        var fold = 1.5 + x / 20.0;
+        var rest = fold + y / 40.0;
+        var after = SweepBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 1.0);
+        return ClothHingeError(after, rest) <= 0.5 * ClothHingeError(ClothHinge(fold), rest) + 0.001;
+    }
+
+    // Twenty sweeps reach the rest angle.
+    Law_BendSweepsReachTheRestAngle(x: Number, y: Number): Boolean
+    {
+        if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+            return true;
+        var fold = 1.5 + x / 20.0;
+        var rest = fold + y / 20.0;
+        return ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 20, 1.0), rest) <= 0.001;
+    }
+}
