@@ -108,3 +108,12 @@ type ClothMesh3D
     Cloth: Cloth3D;
     Faces: JaggedArray<VertexIndex>;
 }
+
+// The state a position-based solve threads through its sweeps: the vertices, and
+// for each constraint the multiplier it has accumulated in this substep.
+type ClothSolve
+    implements IValue
+{
+    Vertices: Array<ClothVertex>;
+    Multipliers: Array<Number>;
+}

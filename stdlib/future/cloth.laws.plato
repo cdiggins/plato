@@ -27,7 +27,7 @@ library ClothLaws
             return true;
         var fold = 1.5 + x / 20.0;
         var rest = fold + y / 40.0;
-        var after = SweepBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 1.0);
+        var after = SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 1, 1.0, Duration(1.0));
         return ClothHingeError(after, rest) <= 0.5 * ClothHingeError(ClothHinge(fold), rest) + 0.001;
     }
 
@@ -38,6 +38,36 @@ library ClothLaws
             return true;
         var fold = 1.5 + x / 20.0;
         var rest = fold + y / 20.0;
-        return ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 20, 1.0), rest) <= 0.001;
+        return ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 20, 1.0, Duration(1.0)), rest) <= 0.001;
+    }
+
+    // A compliant spring between two unit masses settles with the share
+    // alpha / (2 + alpha) of its stretch left, however many sweeps run.
+    Law_CompliantStretchDoesNotDependOnTheIterationCount(x: Number, y: Number, n: Integer): Boolean
+    {
+        if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+            return true;
+        var alpha = y.Abs;
+        var stretch = 1.0 + x.Abs;
+        var iterations = 1 + (n % 10).Abs;
+        var spring = ClothDistanceConstraint(VertexIndex(0), VertexIndex(1), Length(1.0), alpha);
+        var vertices = [ClothLawVertex((0.0, 0.0, 0.0)), ClothLawVertex((1.0 + stretch, 0.0, 0.0))];
+        var after = SolveDistance(vertices, [spring], iterations, 1.0, Duration(1.0));
+        var left = after[0].Position.Distance(after[1].Position) - 1.0;
+        return (left - stretch * alpha / (2.0 + alpha)).Abs <= 0.001;
+    }
+
+    // A compliant fold settles short of its rest angle, and softer folds settle
+    // shorter.
+    Law_BendComplianceSoftensTheFold(x: Number): Boolean
+    {
+        if (!(x.Abs <= 10.0))
+            return true;
+        var fold = 1.5 + x / 40.0;
+        var rest = fold + 0.3;
+        var rigid = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 0.0)], 10, 1.0, Duration(1.0)), rest);
+        var soft = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 1.0)], 10, 1.0, Duration(1.0)), rest);
+        var softer = ClothHingeError(SolveBend(ClothHinge(fold), [ClothHingeConstraint(rest, 100.0)], 10, 1.0, Duration(1.0)), rest);
+        return rigid < 0.001 && soft > 0.01 && softer > soft;
     }
 }

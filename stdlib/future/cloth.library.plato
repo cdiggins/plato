@@ -160,40 +160,52 @@ library Cloth
     // constraint instead of a force
     // (https://en.wikipedia.org/wiki/Position-based_dynamics).
 
-    // The unweighted correction one distance constraint asks for: the
-    // displacement that would remove the whole error if one end were free and
-    // the other infinitely heavy. Each end then takes its own inverse-mass
-    // share of it, with opposite signs.
-    //
-    // `Compliance` is an inverse stiffness in meters per newton and enters as
-    // alpha = Compliance / dt^2, the XPBD softening term: zero is a rigid
-    // constraint, larger values stretch. `stiffness` is the per-sweep
-    // proportion of the error to remove — pass `IterationStiffness` so the
-    // felt stiffness does not depend on the iteration count.
-    //
-    // Two fixed ends, or two coincident positions, ask for nothing.
-    DistanceCorrection(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, stiffness: Number, dt: Duration): Vector3D
+    // Both solvers below are XPBD (Macklin et al., 2016): each constraint keeps a
+    // multiplier, zero at the start of a substep, that accumulates what its sweeps
+    // have applied. The softening term alpha = Compliance / dt^2 multiplies it, so a
+    // compliant constraint settles at the same stretch at any iteration count; zero
+    // compliance is a rigid constraint and larger values give more. `stiffness` is
+    // the per-sweep proportion to remove - pass `IterationStiffness` so the felt
+    // stiffness does not depend on the iteration count.
+
+    // How much one sweep changes a distance constraint's multiplier. Compliance is
+    // in meters per newton. Two fixed rigid ends, or two coincident positions,
+    // move nothing.
+    DistanceMultiplierChange(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, multiplier: Number, stiffness: Number, dt: Duration): Number
     {
         var a = vertices[c.VertexA.Value];
         var b = vertices[c.VertexB.Value];
-        var offset = a.Position - b.Position;
-        var error = offset.Magnitude - c.RestLength.Meters;
+        var error = a.Position.Distance(b.Position) - c.RestLength.Meters;
         var alpha = SafeDivide(c.Compliance, dt.Seconds * dt.Seconds, 0.0);
         var share = a.SolverInverseMass + b.SolverInverseMass + alpha;
-        return offset.NormalizeOr(Vector3D.Zero) * -SafeDivide(error * stiffness, share, 0.0);
+        return -SafeDivide((error + alpha * multiplier) * stiffness, share, 0.0);
     }
 
-    // One distance constraint projected: both ends displaced along the line
-    // between them, each by its inverse-mass share of the correction, in a
-    // single rebuild of the vertex array.
-    ProjectDistance(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, stiffness: Number, dt: Duration): Array<ClothVertex>
+    // Both ends of a distance constraint displaced along the line between them by a
+    // multiplier change, each by its inverse-mass share, in a single rebuild of the
+    // vertex array.
+    ApplyDistance(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, change: Number): Array<ClothVertex>
     {
         var a = vertices[c.VertexA.Value];
         var b = vertices[c.VertexB.Value];
-        var correction = DistanceCorrection(vertices, c, stiffness, dt);
+        var correction = (a.Position - b.Position).NormalizeOr(Vector3D.Zero) * change;
         return vertices.WithTwoVertices(c,
             a.Displaced(correction * a.SolverInverseMass),
             b.Displaced(correction * -b.SolverInverseMass));
+    }
+
+    // The first projection of one distance constraint, before it has accumulated
+    // anything.
+    ProjectDistance(vertices: Array<ClothVertex>, c: ClothDistanceConstraint, stiffness: Number, dt: Duration): Array<ClothVertex>
+        => vertices.ApplyDistance(c, DistanceMultiplierChange(vertices, c, 0.0, stiffness, dt));
+
+    // The projection of constraint `k` within a solve. A rigid constraint never
+    // reads its multiplier, so none is stored for it.
+    ProjectDistance(solve: ClothSolve, c: ClothDistanceConstraint, k: Integer, stiffness: Number, dt: Duration): ClothSolve
+    {
+        var change = DistanceMultiplierChange(solve.Vertices, c, solve.Multipliers[k], stiffness, dt);
+        return (solve.Vertices.ApplyDistance(c, change),
+            c.Compliance > 0.0 ? solve.Multipliers.SetAt(k, solve.Multipliers[k] + change) : solve.Multipliers);
     }
 
     // One GAUSS-SEIDEL sweep over every distance constraint.
@@ -218,16 +230,17 @@ library Cloth
     // this vocabulary does not build yet, and because Jacobi converges more
     // slowly per sweep and needs under-relaxation to stay stable, so it is a
     // different solver rather than a faster spelling of this one.
-    SweepDistance(vertices: Array<ClothVertex>, constraints: Array<ClothDistanceConstraint>, stiffness: Number, dt: Duration)
-        : Array<ClothVertex>
-        => constraints.Reduce(vertices, (current, c) => ProjectDistance(current, c, stiffness, dt));
+    SweepDistance(solve: ClothSolve, constraints: Array<ClothDistanceConstraint>, stiffness: Number, dt: Duration): ClothSolve
+        => constraints.Count.MapRange(k => k)
+            .Reduce(solve, (current, k) => ProjectDistance(current, constraints[k], k, stiffness, dt));
 
     // `iterations` Gauss-Seidel sweeps. Repetition is itself a fold: the range
     // supplies the count and the vertex array is threaded through it.
     SolveDistance(vertices: Array<ClothVertex>, constraints: Array<ClothDistanceConstraint>, iterations: Integer, stiffness: Number, dt: Duration)
         : Array<ClothVertex>
         => iterations.MapRange(i => i)
-            .Reduce(vertices, (current, i) => SweepDistance(current, constraints, stiffness, dt));
+            .Reduce(ClothSolve(vertices, constraints.Count.Repeat(0.0)), (current, i) => SweepDistance(current, constraints, stiffness, dt))
+            .Vertices;
 
     // The per-sweep stiffness that makes `iterations` sweeps feel like one
     // application of `stiffness`: k' = 1 - (1 - k)^(1/n), so the residual after
@@ -288,15 +301,18 @@ library Cloth
         => (wing.Cross(otherNormal) + ownNormal.Cross(wing) * cosine)
             * SafeDivide(1.0, edge.Cross(wing).Magnitude, 0.0);
 
-    // One bend constraint projected: all four vertices displaced along their
-    // own gradients, each by its inverse-mass share, in a single rebuild.
-    // With `stiffness` 1 this is one Newton step on the angle error.
+    // The projection of constraint `k` within a solve: all four vertices displaced
+    // along their own gradients, each by its inverse-mass share, in a single
+    // rebuild. Compliance is in radians per newton-meter. A rigid fold with
+    // `stiffness` 1 takes one Newton step on the angle error.
     //
     // A configuration exactly folded flat (cosine = -1 or +1) has a vanishing
     // gradient and asks for nothing, which is correct: the constraint has no
     // preferred direction to unfold in.
-    ProjectBend(vertices: Array<ClothVertex>, c: ClothBendConstraint, stiffness: Number): Array<ClothVertex>
+    ProjectBend(solve: ClothSolve, c: ClothBendConstraint, k: Integer, stiffness: Number, dt: Duration): ClothSolve
     {
+        var vertices = solve.Vertices;
+        var multiplier = solve.Multipliers[k];
         var v1 = vertices[c.VertexA.Value];
         var v2 = vertices[c.VertexB.Value];
         var v3 = vertices[c.VertexC.Value];
@@ -317,24 +333,30 @@ library Cloth
                   + v3.SolverInverseMass * q3.Dot(q3)
                   + v4.SolverInverseMass * q4.Dot(q4);
         var error = (cosine.Acos - c.RestAngle).Radians;
-        var scale = -SafeDivide((1.0 - cosine * cosine).Greater(0.0).Sqrt * error * stiffness, share, 0.0);
-        return vertices.WithFourVertices(c,
+        var alpha = SafeDivide(c.Compliance, dt.Seconds * dt.Seconds, 0.0);
+        var sine = (1.0 - cosine * cosine).Greater(0.0).Sqrt;
+        var scale = -SafeDivide((error + alpha * multiplier) * sine * stiffness, share + alpha * sine * sine, 0.0);
+        var projected = vertices.WithFourVertices(c,
             v1.Displaced(q1 * (scale * v1.SolverInverseMass)),
             v2.Displaced(q2 * (scale * v2.SolverInverseMass)),
             v3.Displaced(q3 * (scale * v3.SolverInverseMass)),
             v4.Displaced(q4 * (scale * v4.SolverInverseMass)));
+        return (projected,
+            c.Compliance > 0.0 ? solve.Multipliers.SetAt(k, multiplier + scale * sine) : solve.Multipliers);
     }
 
     // One Gauss-Seidel sweep over every bend constraint, folded exactly as the
     // distance sweep is.
-    SweepBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, stiffness: Number): Array<ClothVertex>
-        => constraints.Reduce(vertices, (current, c) => ProjectBend(current, c, stiffness));
+    SweepBend(solve: ClothSolve, constraints: Array<ClothBendConstraint>, stiffness: Number, dt: Duration): ClothSolve
+        => constraints.Count.MapRange(k => k)
+            .Reduce(solve, (current, k) => ProjectBend(current, constraints[k], k, stiffness, dt));
 
     // `iterations` bend sweeps.
-    SolveBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, iterations: Integer, stiffness: Number)
+    SolveBend(vertices: Array<ClothVertex>, constraints: Array<ClothBendConstraint>, iterations: Integer, stiffness: Number, dt: Duration)
         : Array<ClothVertex>
         => iterations.MapRange(i => i)
-            .Reduce(vertices, (current, i) => SweepBend(current, constraints, stiffness));
+            .Reduce(ClothSolve(vertices, constraints.Count.Repeat(0.0)), (current, i) => SweepBend(current, constraints, stiffness, dt))
+            .Vertices;
 
     // An empty bend-constraint array. The tree's constant idiom dispatches on
     // an ignored receiver of the result type; the result type here is a generic
@@ -650,12 +672,12 @@ library Cloth
     // A cloth over any polygon mesh, with the mesh's own face table kept so the
     // result reads back out as the same mesh. Vertex numbering is the mesh's:
     // cloth vertex i is mesh position i.
-    ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, compliance: Number, thickness: Length): ClothMesh3D
+    ClothFromMesh(self: PolygonMesh3D, vertexMass: Mass, stretchCompliance: Number, bendCompliance: Number, thickness: Length): ClothMesh3D
         => (
             Cloth3D(
                 self.MeshClothVertices(vertexMass),
-                self.MeshSprings(compliance),
-                self.MeshBendConstraints(compliance),
+                self.MeshSprings(stretchCompliance),
+                self.MeshBendConstraints(bendCompliance),
                 self.ToTriangleMesh.Faces,
                 thickness),
             self.Faces);
@@ -686,7 +708,7 @@ library Cloth
             v.Integrate(forces.AccelerationAt(v.Position, v.Velocity(dt), time), dt, settings.VelocityDamping));
         var stretched = SolveDistance(predicted, self.DistanceConstraints, settings.IterationCount, stiffness, dt);
         return self.WithVertices(
-            SolveBend(stretched, self.BendConstraints, settings.IterationCount, stiffness));
+            SolveBend(stretched, self.BendConstraints, settings.IterationCount, stiffness, dt));
     }
 
     // One whole step: `SubStepCount` substeps of `TimeStep / SubStepCount`
