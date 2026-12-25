@@ -169,6 +169,8 @@ internal static class GenerateCommand
             Console.Error.WriteLine("Compilation was not completed");
             return 1;
         }
+        if (!TypeCheckStep.Passes(compilation, args))
+            return 1;
 
         if (typeScript)
         {

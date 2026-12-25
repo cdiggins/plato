@@ -3,6 +3,7 @@ using Ara3D.Geometry.AST;
 using Ara3D.Geometry.Compiler;
 using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
+using Ara3D.Geometry.Compiler.Utilities;
 
 namespace Ara3D.Geometry.Navigation;
 
@@ -31,20 +32,24 @@ public static class TypeFindings
     /// <paramref name="inFile"/> accepts and that has errors, with the file it is declared in. A function's
     /// errors depend on its own body and on the signatures and types the program declares, never on another
     /// function's body, so a holder of these results may keep those of the functions whose bodies did not
-    /// change for as long as no declaration changes (WarmProgram does, per file).</summary>
+    /// change for as long as no declaration changes (WarmProgram does, per file). Functions are checked on several
+    /// threads, as in <see cref="TypeChecker.CheckAll"/>; only the findings are kept, not the solvers.</summary>
     public static IReadOnlyList<FunctionFindings> CheckEach(Compilation compilation, Func<string, bool>? inFile = null)
     {
         var checker = new TypeChecker(compilation);
-        return compilation.FunctionDefinitions
+        _ = compilation.NormalizedFunctions; // built once here, not by every worker
+        var functions = compilation.FunctionDefinitions
             .Where(f => f.Body != null)
             .Select(f => (Function: f, File: FileOf(compilation, f)))
             .Where(f => inFile == null || inFile(f.File))
-            .Select(f => (f.File, Result: checker.Check(f.Function)))
-            .Where(f => !f.Result.Succeeded)
-            .Select(f => new FunctionFindings(f.File, f.Result.Errors.Select(d => Locate(compilation, f.Result, d)).ToList()))
+            .ToList();
+        return OrderedParallel.Map(functions, f => new FunctionFindings(f.File, Errors(compilation, checker.Check(f.Function))))
             .Where(f => f.Findings.Count > 0)
             .ToList();
     }
+
+    private static IReadOnlyList<TypeFinding> Errors(Compilation compilation, TypeCheckResult result)
+        => result.Succeeded ? Array.Empty<TypeFinding>() : result.Errors.Select(d => Locate(compilation, result, d)).ToList();
 
     /// <summary>The file a function is declared in, as the parser recorded it; empty when unknown.</summary>
     public static string FileOf(Compilation compilation, FunctionDef f)

@@ -123,6 +123,5 @@ library Good {
 ```
 
 A second plausible mistake is a conditional whose branches differ in type, `c ? 1 : "no"`. The checker rejects it
-(CHK101, "Cannot unify ..." in `Solver.Unification.cs`), but `lint --strict` and `run --laws` print nothing for it:
-those commands do not surface the type checker's findings, and a law that takes the `true` branch passes. Use
-`plato_check`, which runs the checker, to see CHK diagnostics.
+(CHK101, "Cannot unify ..." in `Solver.Unification.cs`). Code generation and `run` print it with its file and line and
+stop; `--allow-type-errors` prints it and continues. `lint --strict` still prints nothing for it.

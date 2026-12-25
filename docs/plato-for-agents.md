@@ -215,7 +215,8 @@ The separate Studio checkout hosts `check-all.ps1` and `regen-forward-conformanc
 See the [repository commands](../AGENTS.md#commands) for their working directory.
 
 **Exit codes.** Generate mode returns 1 on a parse failure, an unresolvable input folder, an
-incomplete compilation, or a retired flag (`--scalar=`, `--csharp-style` other than `extensions`).
+incomplete compilation, a type error (named with its file and line; `--allow-type-errors` continues), or a
+retired flag (`--scalar=`, `--csharp-style` other than `extensions`).
 It still returns **0** when individual bodies fail to lower: those are emitted as throwing stubs and
 logged as `DEGRADED bodies` on the console. Read that line — a green exit is not a clean library.
 

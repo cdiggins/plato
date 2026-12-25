@@ -1,0 +1,31 @@
+// Stops a command on the type errors of its program, before it writes or runs anything.
+using Ara3D.Geometry.Compiler;
+using Ara3D.Geometry.Navigation;
+
+namespace Ara3D.Geometry.CLI;
+
+internal static class TypeCheckStep
+{
+    /// <summary>Continue in spite of type errors, which are still printed: for a program known to have some.</summary>
+    public const string AllowSwitch = "--allow-type-errors";
+
+    /// <summary>Type-checks every body of a completed compilation and prints each error to stderr as
+    /// "file:line: CHKnnn in Library.Function: message", then one line with the count and the seconds.
+    /// False when there is an error and the arguments do not hold <see cref="AllowSwitch"/>.</summary>
+    public static bool Passes(Compilation compilation, IReadOnlyList<string> args)
+    {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var errors = TypeFindings.Check(compilation).Select(e => e.ToString()).Distinct().ToList();
+        foreach (var error in errors)
+            Console.Error.WriteLine(error);
+        var summary = $"Type check: {errors.Count} error(s) ({timer.Elapsed.TotalSeconds:F1}s)";
+        if (errors.Count == 0)
+        {
+            Console.WriteLine(summary);
+            return true;
+        }
+        var allowed = args.Contains(AllowSwitch);
+        Console.Error.WriteLine(summary + (allowed ? $"; continuing, {AllowSwitch} was given" : "; stopped"));
+        return allowed;
+    }
+}

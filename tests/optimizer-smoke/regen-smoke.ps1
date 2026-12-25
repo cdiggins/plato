@@ -59,7 +59,8 @@ function Get-MinInput {
     return $minInput
 }
 
-$shape = @('--csharp-style=extensions', '--no-writer-defaults')
+# The legacy library has type errors nobody will fix.
+$shape = @('--csharp-style=extensions', '--no-writer-defaults', '--allow-type-errors')
 $opt   = @('--inline', '--optimize', '--optimize-arrays', '--loops')
 
 $variants = @()

@@ -19,6 +19,18 @@ def cases(folder: Path) -> dict[str, tuple[list[str], int]]:
         "a": "type Boolean { }\n",
         "b": "library Picks { Pick(a: Boolean, b: Boolean): Boolean => a ? b : false; }\n",
         "bad": "type { invalid",
+        # A pair where a Source is due converts in the generated C++, so only the type checker sees it (compiler-647).
+        "untyped": """type Boolean { }
+type Integer { }
+type Tuple2<T0, T1> { Item0: T0; Item1: T1; }
+type Source { Occurrence: Integer; Instance: Integer; }
+library Owners
+{
+    ShownPart(source: Source, owned: Boolean): Source
+        => owned ? source : (source.Occurrence, source.Instance);
+    Law_Always(b: Boolean): Boolean => true;
+}
+""",
         "empty": None,
     }
     for name, source in sources.items():
@@ -28,7 +40,7 @@ def cases(folder: Path) -> dict[str, tuple[list[str], int]]:
             (path / "fixture.plato").write_text(source, encoding="utf-8")
     output = folder / "output"
     result = {}
-    for backend in (*BACKENDS, "duplicate", "options", "rejected"):
+    for backend in (*BACKENDS, "duplicate", "options", "rejected", "untyped"):
         if backend != "csharp":
             (output / backend).mkdir(parents=True)
     for backend in BACKENDS:
@@ -40,6 +52,10 @@ def cases(folder: Path) -> dict[str, tuple[list[str], int]]:
     for name in ("empty", "missing", "bad"):
         result[f"lint-{name}"] = (["lint", str(folder / name), "--strict"], 1)
         result[name] = ([str(folder / name), f"--out={output / 'csharp'}"], 1)
+    untyped = [str(folder / "untyped"), f"--out={output / 'untyped'}"]
+    result["type-error"] = ([*untyped, "--cpp"], 1)
+    result["type-error-run"] = (["run", str(folder / "untyped"), "--laws"], 1)
+    result["type-error-allowed"] = ([*untyped, "--cpp", "--allow-type-errors"], 0)
     for name, args in {
         "ambiguous": ["a", "b", "c"],
         "scalar": ["--scalar=float"],
@@ -80,6 +96,11 @@ def check(cli: Path, folder: Path, commands: dict) -> dict:
                 raise AssertionError(f"{name}: wrong diagnostic: {run.stderr}")
             if any((output / "rejected").iterdir()) or "Opening files" in run.stdout:
                 raise AssertionError(f"{name}: rejected options must stop before input/output")
+        if name.startswith("type-error"):
+            if "fixture.plato:7: CHK101 in Owners.ShownPart:" not in run.stderr:
+                raise AssertionError(f"{name}: the type error is not named with its file and line: {run.stderr}")
+            if any((output / "untyped").iterdir()) != (name == "type-error-allowed"):
+                raise AssertionError(f"{name}: a type error must stop generation before output, unless allowed")
         results[name] = {"exit": run.returncode, "stderr": run.stderr.strip()}
     for backend in BACKENDS:
         if not any((output / backend).iterdir()):

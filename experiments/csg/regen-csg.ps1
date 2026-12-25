@@ -41,7 +41,8 @@ Write-Host "== Building Plato.CLI ($Configuration) =="
 dotnet build $cliProj -c $Configuration -v minimal --nologo
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed (exit $LASTEXITCODE)" }
 
-$flags = @('--csharp-style=extensions', '--optimize', '--optimize-arrays')
+# The legacy library has type errors nobody will fix.
+$flags = @('--csharp-style=extensions', '--optimize', '--optimize-arrays', '--allow-type-errors')
 Write-Host "== Running Plato.CLI ($($flags -join ' ')) =="
 if (Test-Path $generated) { Remove-Item -Recurse -Force $generated }
 New-Item -ItemType Directory -Force $generated | Out-Null

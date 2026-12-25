@@ -273,8 +273,8 @@ skipped. Both may repeat, and the run covers the union. An entry that selects no
 on stderr, so a misspelt name in a list does not pass silently. `--trials` and `--seed` set the
 sampling. `--budget` is the seconds one law may take over all its cases
 (`LawRunOptions.DefaultBudgetSeconds`); a law over it is an error whose message gives the time it
-took, and `--budget=0` lifts the limit. The exit code is 1 on a parse or compile failure and when
-any law fails or errors; skipped laws and host obligations are listed but do not fail the run.
+took, and `--budget=0` lifts the limit. The exit code is 1 on a parse or compile failure, on a type
+error anywhere in the program (nothing runs then, unless `--allow-type-errors` is given), and when any law fails or errors; skipped laws and host obligations are listed but do not fail the run.
 The summary line gives the wall time and the law times summed, and the fifteen slowest laws and
 witnesses are listed before it.
 

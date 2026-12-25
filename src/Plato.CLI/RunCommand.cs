@@ -15,7 +15,7 @@ namespace Ara3D.Geometry.CLI
     //                [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--concrete-arrays] [--lean-inlining] [--presize] [--in-place] [--share-calls] [--lower-scalars] [--sink-bindings] [--bind-scrutinee] [--share-calls-wide] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--hoist-invariants] [--cache-constants] [--primitive-compare] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>]
     //                [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N]
     //                [--budget=<seconds per law>] [--abandon=<seconds>] [--witness-budget=<seconds per witness>]
-    //                [--parallel=N] [--call=<Name>]
+    //                [--parallel=N] [--call=<Name>] [--allow-type-errors]
     //
     // The writer switches (--loops ... --specialize-callbacks, the table in WriterSwitches.cs) are on by
     // default for the compiled arm (--backend=csharp|differential) and off for the interpreter; each
@@ -51,7 +51,8 @@ namespace Ara3D.Geometry.CLI
     // law whose verdict changed, and then sets the exit code alone:
     // 1 when a law that passed no longer passes, 0 otherwise. --call=<Name> invokes a nullary function (or
     // a `_`-receiver one as Type.Name) and prints its value. Exit code 1 on a parse or compile
-    // failure, or, without --baseline, when any law fails or errors; skipped laws and host obligations do not fail
+    // failure, on a type error anywhere in the program (each is printed with its file and line, and nothing
+    // runs; --allow-type-errors prints them and runs), or, without --baseline, when any law fails or errors; skipped laws and host obligations do not fail
     // the run, they are listed.
     public static class RunCommand
     {
@@ -123,7 +124,7 @@ namespace Ara3D.Geometry.CLI
             var folders = args.Where(a => !a.StartsWith("--")).ToList();
             if (folders.Count == 0 || (!laws && calls.Count == 0))
             {
-                Console.Error.WriteLine("Usage: Plato.CLI run <inputFolder>... (--laws | --call=<Name>) [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--lean-inlining] [--in-place] [--share-calls] [--lower-scalars] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>] [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N] [--budget=<seconds>] [--abandon=<seconds>] [--witness-budget=<seconds>] [--parallel=N]");
+                Console.Error.WriteLine("Usage: Plato.CLI run <inputFolder>... (--laws | --call=<Name>) [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--lean-inlining] [--in-place] [--share-calls] [--lower-scalars] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>] [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N] [--budget=<seconds>] [--abandon=<seconds>] [--witness-budget=<seconds>] [--parallel=N] [--allow-type-errors]");
                 return 1;
             }
 
@@ -157,6 +158,8 @@ namespace Ara3D.Geometry.CLI
                     Console.Error.WriteLine(e);
                 return 1;
             }
+            if (!TypeCheckStep.Passes(compilation, args))
+                return 1;
             var compiled = timer.Elapsed;
             Console.WriteLine($"compiled {files.Count} files, {compilation.FunctionDefinitions.Count} functions, profile {profile} ({compiled.TotalSeconds:F1}s)");
 
