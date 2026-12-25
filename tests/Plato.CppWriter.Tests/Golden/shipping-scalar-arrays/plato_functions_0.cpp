@@ -2142,7 +2142,7 @@ Array<Color> LinearSpace(Color a, Color b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2603,19 +2603,21 @@ bool IsForward(NumberInterval self) { return (self.Start <= self.End); }
 
 bool IsReversed(NumberInterval self) { return (!IsForward(self)); }
 
+bool IsEmpty(NumberInterval self) { return IsReversed(self); }
+
 double Lerp(NumberInterval self, double t) { return (self.Start + ((self.End - self.Start) * t)); }
 
 double Center(NumberInterval self) { return Lerp(self, 0.5); }
 
 bool Contains(NumberInterval self, double value) { return ((self.Start <= value) ? (value <= self.End) : false); }
 
-bool ContainsInterval(NumberInterval self, NumberInterval other) { return (Contains(self, other.Start) ? Contains(self, other.End) : false); }
+bool ContainsInterval(NumberInterval self, NumberInterval other) { return (IsEmpty(other) ? true : (Contains(self, other.Start) ? Contains(self, other.End) : false)); }
 
-bool Overlaps(NumberInterval self, NumberInterval other) { return ((self.Start <= other.End) ? (other.Start <= self.End) : false); }
+bool Overlaps(NumberInterval self, NumberInterval other) { return ((((!IsEmpty(self)) ? (!IsEmpty(other)) : false) ? (self.Start <= other.End) : false) ? (other.Start <= self.End) : false); }
 
 double Clamp(NumberInterval self, double value) { return Clamp(value, self.Start, self.End); }
 
-NumberInterval Union(NumberInterval self, NumberInterval other) { return NumberInterval{ ((self.Start <= other.Start) ? self.Start : other.Start), ((self.End <= other.End) ? other.End : self.End) }; }
+NumberInterval Union(NumberInterval self, NumberInterval other) { return NumberInterval{ (IsEmpty(self) ? other.Start : (IsEmpty(other) ? self.Start : ((self.Start <= other.Start) ? self.Start : other.Start))), (IsEmpty(self) ? other.End : (IsEmpty(other) ? self.End : ((self.End <= other.End) ? other.End : self.End))) }; }
 
 NumberInterval Intersection(NumberInterval self, NumberInterval other) { return NumberInterval{ ((self.Start <= other.Start) ? other.Start : self.Start), ((self.End <= other.End) ? self.End : other.End) }; }
 
@@ -2625,7 +2627,7 @@ NumberInterval StartAt(NumberInterval self, double start) { return NumberInterva
 
 NumberInterval Translate(NumberInterval self, double delta) { return NumberInterval{ (self.Start + delta), (self.End + delta) }; }
 
-NumberInterval Grow(NumberInterval self, double amount) { return NumberInterval{ (self.Start - amount), (self.End + amount) }; }
+NumberInterval Grow(NumberInterval self, double amount) { return NumberInterval{ (IsEmpty(self) ? self.Start : (self.Start - amount)), (IsEmpty(self) ? self.End : (self.End + amount)) }; }
 
 NumberInterval Prefix(NumberInterval self, double t) { return NumberInterval{ self.Start, Lerp(self, t) }; }
 
@@ -2641,27 +2643,39 @@ Tuple2<NumberInterval, NumberInterval> SplitAt(NumberInterval self, double t) { 
 
 Tuple2<NumberInterval, NumberInterval> Split(NumberInterval self) { return SplitAt(self, 0.5); }
 
-Angle Span(AngleInterval self) { return Wrap(Angle{ (self.End.Radians - self.Start.Radians) }, Angle{ (1.0 * (2.0 * Pi(0.0))) }); }
+bool IsEmpty(AngleInterval self) { return false; }
 
-bool Contains(AngleInterval self, Angle a) { return (Wrap(Angle{ (a.Radians - self.Start.Radians) }, Angle{ (1.0 * (2.0 * Pi(0.0))) }).Radians <= Wrap(Angle{ (self.End.Radians - self.Start.Radians) }, Angle{ (1.0 * (2.0 * Pi(0.0))) }).Radians); }
+Angle UnwrappedEnd(AngleInterval self)
+{
+    Angle d = Angle{ (self.End.Radians - self.Start.Radians) };
+    return ((LessThan(d, Angle{ (0.0 * (2.0 * Pi(0.0))) }) ? LessThan(Angle{ ((-1.0) * (2.0 * Pi(0.0))) }, d) : false) ? Angle{ (self.End.Radians + Angle{ (1.0 * (2.0 * Pi(0.0))) }.Radians) } : self.End);
+}
 
-Angle Center(AngleInterval self) { return Angle{ (self.Start.Radians + Angle{ (Wrap(Angle{ (self.End.Radians - self.Start.Radians) }, Angle{ (1.0 * (2.0 * Pi(0.0))) }).Radians * 0.5) }.Radians) }; }
+Angle Extent(AngleInterval self) { return Angle{ (UnwrappedEnd(self).Radians - self.Start.Radians) }; }
 
-Angle Extent(AngleInterval self) { return Subtract(self.End, self.Start); }
+Angle Lerp(AngleInterval self, double t) { return Angle{ (self.Start.Radians + ((UnwrappedEnd(self).Radians - self.Start.Radians) * t)) }; }
+
+Angle Span(AngleInterval self)
+{
+    Angle e = Angle{ (UnwrappedEnd(self).Radians - self.Start.Radians) };
+    return ((LessThan(e, Angle{ (0.0 * (2.0 * Pi(0.0))) }) ? true : LessThan(Angle{ (1.0 * (2.0 * Pi(0.0))) }, e)) ? Angle{ (1.0 * (2.0 * Pi(0.0))) } : e);
+}
+
+bool Contains(AngleInterval self, Angle a) { return (Angle{ WrapInto(Angle{ (a.Radians - self.Start.Radians) }.Radians, Angle{ (1.0 * (2.0 * Pi(0.0))) }.Radians) }.Radians <= Span(self).Radians); }
+
+bool ContainsInterval(AngleInterval self, AngleInterval other) { return (LessThanOrEquals(Angle{ (1.0 * (2.0 * Pi(0.0))) }, Span(self)) ? true : (Angle{ (Angle{ WrapInto(Angle{ (other.Start.Radians - self.Start.Radians) }.Radians, Angle{ (1.0 * (2.0 * Pi(0.0))) }.Radians) }.Radians + Span(other).Radians) }.Radians <= Span(self).Radians)); }
+
+bool Overlaps(AngleInterval self, AngleInterval other) { return ((Angle{ WrapInto(Angle{ (other.Start.Radians - self.Start.Radians) }.Radians, Angle{ (1.0 * (2.0 * Pi(0.0))) }.Radians) }.Radians <= Span(self).Radians) ? true : (Angle{ WrapInto(Angle{ (self.Start.Radians - other.Start.Radians) }.Radians, Angle{ (1.0 * (2.0 * Pi(0.0))) }.Radians) }.Radians <= Span(other).Radians)); }
+
+Angle Center(AngleInterval self) { return Angle{ (self.Start.Radians + Angle{ (Span(self).Radians * 0.5) }.Radians) }; }
 
 bool IsForward(AngleInterval self) { return (self.Start.Radians <= self.End.Radians); }
 
 bool IsReversed(AngleInterval self) { return (!IsForward(self)); }
 
-Angle Lerp(AngleInterval self, double t) { return Angle{ (self.Start.Radians + ((self.End.Radians - self.Start.Radians) * t)) }; }
-
-bool ContainsInterval(AngleInterval self, AngleInterval other) { return (Contains(self, other.Start) ? Contains(self, other.End) : false); }
-
-bool Overlaps(AngleInterval self, AngleInterval other) { return ((self.Start.Radians <= other.End.Radians) ? (other.Start.Radians <= self.End.Radians) : false); }
-
 Angle Clamp(AngleInterval self, Angle value) { return Clamp(value, self.Start, self.End); }
 
-AngleInterval Union(AngleInterval self, AngleInterval other) { return AngleInterval{ ((self.Start.Radians <= other.Start.Radians) ? self.Start : other.Start), ((self.End.Radians <= other.End.Radians) ? other.End : self.End) }; }
+AngleInterval Union(AngleInterval self, AngleInterval other) { return AngleInterval{ (IsEmpty(self) ? other.Start : (IsEmpty(other) ? self.Start : ((self.Start.Radians <= other.Start.Radians) ? self.Start : other.Start))), (IsEmpty(self) ? other.End : (IsEmpty(other) ? self.End : ((self.End.Radians <= other.End.Radians) ? other.End : self.End))) }; }
 
 AngleInterval Intersection(AngleInterval self, AngleInterval other) { return AngleInterval{ ((self.Start.Radians <= other.Start.Radians) ? other.Start : self.Start), ((self.End.Radians <= other.End.Radians) ? self.End : other.End) }; }
 
@@ -2671,7 +2685,7 @@ AngleInterval StartAt(AngleInterval self, Angle start) { return AngleInterval{ s
 
 AngleInterval Translate(AngleInterval self, Angle delta) { return AngleInterval{ Add(self.Start, delta), Add(self.End, delta) }; }
 
-AngleInterval Grow(AngleInterval self, Angle amount) { return AngleInterval{ Subtract(self.Start, amount), Add(self.End, amount) }; }
+AngleInterval Grow(AngleInterval self, Angle amount) { return AngleInterval{ (IsEmpty(self) ? self.Start : Subtract(self.Start, amount)), (IsEmpty(self) ? self.End : Add(self.End, amount)) }; }
 
 AngleInterval Prefix(AngleInterval self, double t) { return AngleInterval{ self.Start, Lerp(self, t) }; }
 
@@ -2693,19 +2707,21 @@ bool IsForward(LengthInterval self) { return (self.Start.Meters <= self.End.Mete
 
 bool IsReversed(LengthInterval self) { return (!IsForward(self)); }
 
+bool IsEmpty(LengthInterval self) { return IsReversed(self); }
+
 Length Lerp(LengthInterval self, double t) { return Length{ (self.Start.Meters + ((self.End.Meters - self.Start.Meters) * t)) }; }
 
 Length Center(LengthInterval self) { return Lerp(self, 0.5); }
 
 bool Contains(LengthInterval self, Length value) { return ((self.Start.Meters <= Amount(value)) ? LessThanOrEquals(value, self.End) : false); }
 
-bool ContainsInterval(LengthInterval self, LengthInterval other) { return (Contains(self, other.Start) ? Contains(self, other.End) : false); }
+bool ContainsInterval(LengthInterval self, LengthInterval other) { return (IsEmpty(other) ? true : (Contains(self, other.Start) ? Contains(self, other.End) : false)); }
 
-bool Overlaps(LengthInterval self, LengthInterval other) { return ((self.Start.Meters <= other.End.Meters) ? (other.Start.Meters <= self.End.Meters) : false); }
+bool Overlaps(LengthInterval self, LengthInterval other) { return ((((!IsEmpty(self)) ? (!IsEmpty(other)) : false) ? (self.Start.Meters <= other.End.Meters) : false) ? (other.Start.Meters <= self.End.Meters) : false); }
 
 Length Clamp(LengthInterval self, Length value) { return Clamp(value, self.Start, self.End); }
 
-LengthInterval Union(LengthInterval self, LengthInterval other) { return LengthInterval{ ((self.Start.Meters <= other.Start.Meters) ? self.Start : other.Start), ((self.End.Meters <= other.End.Meters) ? other.End : self.End) }; }
+LengthInterval Union(LengthInterval self, LengthInterval other) { return LengthInterval{ (IsEmpty(self) ? other.Start : (IsEmpty(other) ? self.Start : ((self.Start.Meters <= other.Start.Meters) ? self.Start : other.Start))), (IsEmpty(self) ? other.End : (IsEmpty(other) ? self.End : ((self.End.Meters <= other.End.Meters) ? other.End : self.End))) }; }
 
 LengthInterval Intersection(LengthInterval self, LengthInterval other) { return LengthInterval{ ((self.Start.Meters <= other.Start.Meters) ? other.Start : self.Start), ((self.End.Meters <= other.End.Meters) ? self.End : other.End) }; }
 
@@ -2715,7 +2731,7 @@ LengthInterval StartAt(LengthInterval self, Length start) { return LengthInterva
 
 LengthInterval Translate(LengthInterval self, Length delta) { return LengthInterval{ Length{ (self.Start.Meters + Amount(delta)) }, Length{ (self.End.Meters + Amount(delta)) } }; }
 
-LengthInterval Grow(LengthInterval self, Length amount) { return LengthInterval{ Length{ (self.Start.Meters - Amount(amount)) }, Length{ (self.End.Meters + Amount(amount)) } }; }
+LengthInterval Grow(LengthInterval self, Length amount) { return LengthInterval{ (IsEmpty(self) ? self.Start : Length{ (self.Start.Meters - Amount(amount)) }), (IsEmpty(self) ? self.End : Length{ (self.End.Meters + Amount(amount)) }) }; }
 
 LengthInterval Prefix(LengthInterval self, double t) { return LengthInterval{ self.Start, Lerp(self, t) }; }
 
@@ -2737,19 +2753,21 @@ bool IsForward(IntegerInterval self) { return (self.Start <= self.End); }
 
 bool IsReversed(IntegerInterval self) { return (!IsForward(self)); }
 
+bool IsEmpty(IntegerInterval self) { return IsReversed(self); }
+
 int32_t Lerp(IntegerInterval self, double t) { return ToInteger((ToNumber(self.Start) + ((ToNumber(self.End) - ToNumber(self.Start)) * t))); }
 
 int32_t Center(IntegerInterval self) { return Lerp(self, 0.5); }
 
 bool Contains(IntegerInterval self, int32_t value) { return ((self.Start <= value) ? (value <= self.End) : false); }
 
-bool ContainsInterval(IntegerInterval self, IntegerInterval other) { return (Contains(self, other.Start) ? Contains(self, other.End) : false); }
+bool ContainsInterval(IntegerInterval self, IntegerInterval other) { return (IsEmpty(other) ? true : (Contains(self, other.Start) ? Contains(self, other.End) : false)); }
 
-bool Overlaps(IntegerInterval self, IntegerInterval other) { return ((self.Start <= other.End) ? (other.Start <= self.End) : false); }
+bool Overlaps(IntegerInterval self, IntegerInterval other) { return ((((!IsEmpty(self)) ? (!IsEmpty(other)) : false) ? (self.Start <= other.End) : false) ? (other.Start <= self.End) : false); }
 
 int32_t Clamp(IntegerInterval self, int32_t value) { return Clamp(value, self.Start, self.End); }
 
-IntegerInterval Union(IntegerInterval self, IntegerInterval other) { return IntegerInterval{ ((self.Start <= other.Start) ? self.Start : other.Start), ((self.End <= other.End) ? other.End : self.End) }; }
+IntegerInterval Union(IntegerInterval self, IntegerInterval other) { return IntegerInterval{ (IsEmpty(self) ? other.Start : (IsEmpty(other) ? self.Start : ((self.Start <= other.Start) ? self.Start : other.Start))), (IsEmpty(self) ? other.End : (IsEmpty(other) ? self.End : ((self.End <= other.End) ? other.End : self.End))) }; }
 
 IntegerInterval Intersection(IntegerInterval self, IntegerInterval other) { return IntegerInterval{ ((self.Start <= other.Start) ? other.Start : self.Start), ((self.End <= other.End) ? self.End : other.End) }; }
 
@@ -2759,7 +2777,7 @@ IntegerInterval StartAt(IntegerInterval self, int32_t start) { return IntegerInt
 
 IntegerInterval Translate(IntegerInterval self, int32_t delta) { return IntegerInterval{ (self.Start + delta), (self.End + delta) }; }
 
-IntegerInterval Grow(IntegerInterval self, int32_t amount) { return IntegerInterval{ (self.Start - amount), (self.End + amount) }; }
+IntegerInterval Grow(IntegerInterval self, int32_t amount) { return IntegerInterval{ (IsEmpty(self) ? self.Start : (self.Start - amount)), (IsEmpty(self) ? self.End : (self.End + amount)) }; }
 
 IntegerInterval Prefix(IntegerInterval self, double t) { return IntegerInterval{ self.Start, Lerp(self, t) }; }
 
@@ -2781,15 +2799,15 @@ bool IsEmpty(Bounds2D self) { return (((self.Max.X <= self.Min.X) ? (!(self.Max.
 
 bool Contains(Bounds2D self, Point2D p) { return ((((self.Min.X <= p.X) ? (p.X <= self.Max.X) : false) ? (self.Min.Y <= p.Y) : false) ? (p.Y <= self.Max.Y) : false); }
 
-bool Contains(Bounds2D self, Bounds2D other) { return (((((self.Min.X <= other.Min.X) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Min.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? ((((self.Min.X <= other.Max.X) ? (other.Max.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Max.Y <= self.Max.Y) : false) : false); }
+bool Contains(Bounds2D self, Bounds2D other) { return ((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : (((((self.Min.X <= other.Min.X) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Min.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? ((((self.Min.X <= other.Max.X) ? (other.Max.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Max.Y <= self.Max.Y) : false) : false)); }
 
-bool Overlaps(Bounds2D self, Bounds2D other) { return ((((self.Min.X <= other.Max.X) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Min.Y <= self.Max.Y) : false); }
+bool Overlaps(Bounds2D self, Bounds2D other) { return ((((((!(((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false))) ? (!(((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false))) : false) ? (self.Min.X <= other.Max.X) : false) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Min.Y <= self.Max.Y) : false); }
 
-Bounds2D Union(Bounds2D self, Bounds2D other) { return Bounds2D{ Point2D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y) }, Point2D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y) } }; }
+Bounds2D Union(Bounds2D self, Bounds2D other) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? other : ((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? self : Tuple2{ Point2D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y) }, Point2D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y) } })); }
 
-Bounds2D Union(Bounds2D self, Point2D p) { return Bounds2D{ Point2D{ ((self.Min.X <= p.X) ? self.Min.X : p.X), ((self.Min.Y <= p.Y) ? self.Min.Y : p.Y) }, Point2D{ ((self.Max.X <= p.X) ? p.X : self.Max.X), ((self.Max.Y <= p.Y) ? p.Y : self.Max.Y) } }; }
+Bounds2D Union(Bounds2D self, Point2D p) { return ToBounds2D(((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? Tuple2{ p, p } : Tuple2{ Point2D{ ((self.Min.X <= p.X) ? self.Min.X : p.X), ((self.Min.Y <= p.Y) ? self.Min.Y : p.Y) }, Point2D{ ((self.Max.X <= p.X) ? p.X : self.Max.X), ((self.Max.Y <= p.Y) ? p.Y : self.Max.Y) } })); }
 
-Bounds2D Expand(Bounds2D self, double amount) { return Bounds2D{ Point2D{ (self.Min.X - amount), (self.Min.Y - amount) }, Point2D{ (self.Max.X + amount), (self.Max.Y + amount) } }; }
+Bounds2D Expand(Bounds2D self, double amount) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? self : Tuple2{ Point2D{ (self.Min.X - amount), (self.Min.Y - amount) }, Point2D{ (self.Max.X + amount), (self.Max.Y + amount) } }); }
 
 Point2D Center(Bounds2D self) { return Lerp(self.Min, self.Max, 0.5); }
 
@@ -2805,15 +2823,15 @@ bool IsEmpty(Bounds3D self) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max
 
 bool Contains(Bounds3D self, Point3D p) { return ((((((self.Min.X <= p.X) ? (p.X <= self.Max.X) : false) ? (self.Min.Y <= p.Y) : false) ? (p.Y <= self.Max.Y) : false) ? (self.Min.Z <= p.Z) : false) ? (p.Z <= self.Max.Z) : false); }
 
-bool Contains(Bounds3D self, Bounds3D other) { return (((((((self.Min.X <= other.Min.X) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Min.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Min.Z) : false) ? (other.Min.Z <= self.Max.Z) : false) ? ((((((self.Min.X <= other.Max.X) ? (other.Max.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Max.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Max.Z) : false) ? (other.Max.Z <= self.Max.Z) : false) : false); }
+bool Contains(Bounds3D self, Bounds3D other) { return (((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : ((other.Max.Z <= other.Min.Z) ? (!(other.Max.Z == other.Min.Z)) : false)) ? true : (((((((self.Min.X <= other.Min.X) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Min.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Min.Z) : false) ? (other.Min.Z <= self.Max.Z) : false) ? ((((((self.Min.X <= other.Max.X) ? (other.Max.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Max.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Max.Z) : false) ? (other.Max.Z <= self.Max.Z) : false) : false)); }
 
-bool Overlaps(Bounds3D self, Bounds3D other) { return ((((((self.Min.X <= other.Max.X) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Max.Z) : false) ? (other.Min.Z <= self.Max.Z) : false); }
+bool Overlaps(Bounds3D self, Bounds3D other) { return ((((((((!((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false))) ? (!((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : ((other.Max.Z <= other.Min.Z) ? (!(other.Max.Z == other.Min.Z)) : false))) : false) ? (self.Min.X <= other.Max.X) : false) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Max.Z) : false) ? (other.Min.Z <= self.Max.Z) : false); }
 
-Bounds3D Union(Bounds3D self, Bounds3D other) { return Bounds3D{ Point3D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y), ((self.Min.Z <= other.Min.Z) ? self.Min.Z : other.Min.Z) }, Point3D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y), ((self.Max.Z <= other.Max.Z) ? other.Max.Z : self.Max.Z) } }; }
+Bounds3D Union(Bounds3D self, Bounds3D other) { return (((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? other : (((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : ((other.Max.Z <= other.Min.Z) ? (!(other.Max.Z == other.Min.Z)) : false)) ? self : Tuple2{ Point3D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y), ((self.Min.Z <= other.Min.Z) ? self.Min.Z : other.Min.Z) }, Point3D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y), ((self.Max.Z <= other.Max.Z) ? other.Max.Z : self.Max.Z) } })); }
 
-Bounds3D Union(Bounds3D self, Point3D p) { return Bounds3D{ Point3D{ ((self.Min.X <= p.X) ? self.Min.X : p.X), ((self.Min.Y <= p.Y) ? self.Min.Y : p.Y), ((self.Min.Z <= p.Z) ? self.Min.Z : p.Z) }, Point3D{ ((self.Max.X <= p.X) ? p.X : self.Max.X), ((self.Max.Y <= p.Y) ? p.Y : self.Max.Y), ((self.Max.Z <= p.Z) ? p.Z : self.Max.Z) } }; }
+Bounds3D Union(Bounds3D self, Point3D p) { return ToBounds3D((((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? Tuple2{ p, p } : Tuple2{ Point3D{ ((self.Min.X <= p.X) ? self.Min.X : p.X), ((self.Min.Y <= p.Y) ? self.Min.Y : p.Y), ((self.Min.Z <= p.Z) ? self.Min.Z : p.Z) }, Point3D{ ((self.Max.X <= p.X) ? p.X : self.Max.X), ((self.Max.Y <= p.Y) ? p.Y : self.Max.Y), ((self.Max.Z <= p.Z) ? p.Z : self.Max.Z) } })); }
 
-Bounds3D Expand(Bounds3D self, double amount) { return Bounds3D{ Point3D{ (self.Min.X - amount), (self.Min.Y - amount), (self.Min.Z - amount) }, Point3D{ (self.Max.X + amount), (self.Max.Y + amount), (self.Max.Z + amount) } }; }
+Bounds3D Expand(Bounds3D self, double amount) { return (((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? self : Tuple2{ Point3D{ (self.Min.X - amount), (self.Min.Y - amount), (self.Min.Z - amount) }, Point3D{ (self.Max.X + amount), (self.Max.Y + amount), (self.Max.Z + amount) } }); }
 
 Point3D Center(Bounds3D self) { return Lerp(self.Min, self.Max, 0.5); }
 
@@ -3154,17 +3172,18 @@ Matrix4x4 Adjugate(Matrix4x4 self)
     return Matrix4x4{ Number4{ (((m22 * kpLo) - (m23 * jpLn)) + (m24 * joKn)), (-(((m12 * kpLo) - (m13 * jpLn)) + (m14 * joKn))), (((m12 * gpHo) - (m13 * fpHn)) + (m14 * foGn)), (-(((m12 * glHk) - (m13 * flHj)) + (m14 * fkGj))) }, Number4{ (-(((m21 * kpLo) - (m23 * ipLm)) + (m24 * ioKm))), (((m11 * kpLo) - (m13 * ipLm)) + (m14 * ioKm)), (-(((m11 * gpHo) - (m13 * epHm)) + (m14 * eoGm))), (((m11 * glHk) - (m13 * elHi)) + (m14 * ekGi)) }, Number4{ (((m21 * jpLn) - (m22 * ipLm)) + (m24 * inJm)), (-(((m11 * jpLn) - (m12 * ipLm)) + (m14 * inJm))), (((m11 * fpHn) - (m12 * epHm)) + (m14 * enFm)), (-(((m11 * flHj) - (m12 * elHi)) + (m14 * ejFi))) }, Number4{ (-(((m21 * joKn) - (m22 * ioKm)) + (m23 * inJm))), (((m11 * joKn) - (m12 * ioKm)) + (m13 * inJm)), (-(((m11 * foGn) - (m12 * eoGm)) + (m13 * enFm))), (((m11 * fkGj) - (m12 * ekGi)) + (m13 * ejFi)) } };
 }
 
+double DeterminantScale(Matrix4x4 self) { return ((((self.Row1.W == 0.0) ? (self.Row2.W == 0.0) : false) ? (self.Row3.W == 0.0) : false) ? (((Sqrt(LengthSquared(Vector3D{ self.Row1.X, self.Row1.Y, self.Row1.Z })) * Sqrt(LengthSquared(Vector3D{ self.Row2.X, self.Row2.Y, self.Row2.Z }))) * Sqrt(LengthSquared(Vector3D{ self.Row3.X, self.Row3.Y, self.Row3.Z }))) * ((0.0 <= self.Row4.W) ? self.Row4.W : (-self.Row4.W))) : (((Sqrt(((((self.Row1.X * self.Row1.X) + (self.Row1.Y * self.Row1.Y)) + (self.Row1.Z * self.Row1.Z)) + (self.Row1.W * self.Row1.W))) * Sqrt(((((self.Row2.X * self.Row2.X) + (self.Row2.Y * self.Row2.Y)) + (self.Row2.Z * self.Row2.Z)) + (self.Row2.W * self.Row2.W)))) * Sqrt(((((self.Row3.X * self.Row3.X) + (self.Row3.Y * self.Row3.Y)) + (self.Row3.Z * self.Row3.Z)) + (self.Row3.W * self.Row3.W)))) * Sqrt(((((self.Row4.X * self.Row4.X) + (self.Row4.Y * self.Row4.Y)) + (self.Row4.Z * self.Row4.Z)) + (self.Row4.W * self.Row4.W))))); }
+
 bool CanInvert(Matrix4x4 self)
 {
     double det = Determinant(self);
-    return ((!IsNaN(det)) ? (Epsilon(0.0) <= ((0.0 <= det) ? det : (-det))) : false);
+    return ((!IsNaN(det)) ? (!(((0.0 <= det) ? det : (-det)) <= Max(((Abs(((((self.Row1.W == 0.0) ? (self.Row2.W == 0.0) : false) ? (self.Row3.W == 0.0) : false) ? (((Sqrt(LengthSquared(Vector3D{ self.Row1.X, self.Row1.Y, self.Row1.Z })) * Sqrt(LengthSquared(Vector3D{ self.Row2.X, self.Row2.Y, self.Row2.Z }))) * Sqrt(LengthSquared(Vector3D{ self.Row3.X, self.Row3.Y, self.Row3.Z }))) * ((0.0 <= self.Row4.W) ? self.Row4.W : (-self.Row4.W))) : (((Sqrt(((((self.Row1.X * self.Row1.X) + (self.Row1.Y * self.Row1.Y)) + (self.Row1.Z * self.Row1.Z)) + (self.Row1.W * self.Row1.W))) * Sqrt(((((self.Row2.X * self.Row2.X) + (self.Row2.Y * self.Row2.Y)) + (self.Row2.Z * self.Row2.Z)) + (self.Row2.W * self.Row2.W)))) * Sqrt(((((self.Row3.X * self.Row3.X) + (self.Row3.Y * self.Row3.Y)) + (self.Row3.Z * self.Row3.Z)) + (self.Row3.W * self.Row3.W)))) * Sqrt(((((self.Row4.X * self.Row4.X) + (self.Row4.Y * self.Row4.Y)) + (self.Row4.Z * self.Row4.Z)) + (self.Row4.W * self.Row4.W)))))) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))))) : false);
 }
 
 Matrix4x4 Invert(Matrix4x4 self) { return (CanInvert(self) ? Multiply(Adjugate(self), (1.0 / Determinant(self))) : NotANumber(Matrix4x4{})); }
 
 Tuple4<Number3, Quaternion, Vector3D, bool> Decompose(Matrix4x4 self)
 {
-    double eps = 0.0001;
     Vector3D translation = Vector3D{ self.Row4.X, self.Row4.Y, self.Row4.Z };
     Vector3D row1 = Vector3D{ self.Row1.X, self.Row1.Y, self.Row1.Z };
     Vector3D row2 = Vector3D{ self.Row2.X, self.Row2.Y, self.Row2.Z };
@@ -3174,18 +3193,18 @@ Tuple4<Number3, Quaternion, Vector3D, bool> Decompose(Matrix4x4 self)
     int32_t c = IndexOfSmallest(At(scales, 0), At(scales, 1), At(scales, 2));
     int32_t b = ((3 - a) - c);
     Array<Vector3D> basis0 = ([&]() -> plato::Array<Vector3D> { Vector3D* _lit1 = plato::arena_alloc<Vector3D>(3); _lit1[0] = row1; _lit1[1] = row2; _lit1[2] = row3; return plato::make_array(_lit1, 3); }());
-    Vector3D axisA = Normalize(((At(scales, a) < eps) ? ((a == 0) ? Vector3D{ 1.0, 0.0, 0.0 } : ((a == 1) ? Vector3D{ 0.0, 1.0, 0.0 } : Vector3D{ 0.0, 0.0, 1.0 })) : At(basis0, a)));
+    Vector3D axisA = Normalize(((Abs(At(scales, a)) <= Max(((Abs(At(scales, a)) * UnitRoundoff(0.0)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))) ? ((a == 0) ? Vector3D{ 1.0, 0.0, 0.0 } : ((a == 1) ? Vector3D{ 0.0, 1.0, 0.0 } : Vector3D{ 0.0, 0.0, 1.0 })) : At(basis0, a)));
     Array<Vector3D> basis1 = ([&]() -> plato::Array<Vector3D> { Vector3D* _lit2 = plato::arena_alloc<Vector3D>(3); _lit2[0] = ((a == 0) ? axisA : At(basis0, 0)); _lit2[1] = ((a == 1) ? axisA : At(basis0, 1)); _lit2[2] = ((a == 2) ? axisA : At(basis0, 2)); return plato::make_array(_lit2, 3); }());
-    Vector3D axisB = Normalize(((At(scales, b) < eps) ? Cross(axisA, CanonicalAxis(IndexOfSmallest(((0.0 <= axisA.X) ? axisA.X : (-axisA.X)), ((0.0 <= axisA.Y) ? axisA.Y : (-axisA.Y)), ((0.0 <= axisA.Z) ? axisA.Z : (-axisA.Z))))) : At(basis1, b)));
+    Vector3D axisB = Normalize(((Abs(At(scales, b)) <= Max(((Abs(At(scales, a)) * UnitRoundoff(0.0)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))) ? Cross(axisA, CanonicalAxis(IndexOfSmallest(((0.0 <= axisA.X) ? axisA.X : (-axisA.X)), ((0.0 <= axisA.Y) ? axisA.Y : (-axisA.Y)), ((0.0 <= axisA.Z) ? axisA.Z : (-axisA.Z))))) : At(basis1, b)));
     Array<Vector3D> basis2 = ([&]() -> plato::Array<Vector3D> { Vector3D* _lit3 = plato::arena_alloc<Vector3D>(3); _lit3[0] = ((b == 0) ? axisB : At(basis1, 0)); _lit3[1] = ((b == 1) ? axisB : At(basis1, 1)); _lit3[2] = ((b == 2) ? axisB : At(basis1, 2)); return plato::make_array(_lit3, 3); }());
-    Vector3D axisC = Normalize(((At(scales, c) < eps) ? Vector3D{ ((axisA.Y * axisB.Z) - (axisA.Z * axisB.Y)), ((axisA.Z * axisB.X) - (axisA.X * axisB.Z)), ((axisA.X * axisB.Y) - (axisA.Y * axisB.X)) } : At(basis2, c)));
+    Vector3D axisC = Normalize(((Abs(At(scales, c)) <= Max(((Abs(At(scales, a)) * UnitRoundoff(0.0)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))) ? Vector3D{ ((axisA.Y * axisB.Z) - (axisA.Z * axisB.Y)), ((axisA.Z * axisB.X) - (axisA.X * axisB.Z)), ((axisA.X * axisB.Y) - (axisA.Y * axisB.X)) } : At(basis2, c)));
     Array<Vector3D> basis3 = ([&]() -> plato::Array<Vector3D> { Vector3D* _lit4 = plato::arena_alloc<Vector3D>(3); _lit4[0] = ((c == 0) ? axisC : At(basis2, 0)); _lit4[1] = ((c == 1) ? axisC : At(basis2, 1)); _lit4[2] = ((c == 2) ? axisC : At(basis2, 2)); return plato::make_array(_lit4, 3); }());
     double det = Determinant(AxisMatrix(At(basis3, 0), At(basis3, 1), At(basis3, 2)));
     bool mirrored = ((det <= 0.0) ? (!(det == 0.0)) : false);
     Array<Vector3D> basis = (mirrored ? ReplaceAxis(basis3, a, Negative(At(basis3, a))) : basis3);
     Array<double> scale = (mirrored ? ReplaceElement(scales, a, (-At(scales, a))) : scales);
-    double absDet = (mirrored ? (-det) : det);
-    bool ok = (((absDet - 1.0) * (absDet - 1.0)) <= eps);
+    double skew = Max(Max(Abs(Dot(At(basis, 0), At(basis, 1))), Abs(Dot(At(basis, 1), At(basis, 2)))), Abs(Dot(At(basis, 2), At(basis, 0))));
+    bool ok = (skew <= Sqrt((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)));
     Matrix4x4 rotationMatrix = AxisMatrix(At(basis, 0), At(basis, 1), At(basis, 2));
     return Tuple4<Number3, Quaternion, Vector3D, bool>{ Number3{ At(scale, 0), At(scale, 1), At(scale, 2) }, (ok ? CreateFromRotationMatrix(Quaternion{}, rotationMatrix) : Quaternion{ 0.0, 0.0, 0.0, 1.0 }), translation, ok };
 }
@@ -3501,7 +3520,8 @@ Tuple2<Matrix3x2, bool> Invert(Matrix3x2 self)
     double det = ((m11 * m22) - (m21 * m12));
     double invDet = (1.0 / det);
     Matrix3x2 inverse = Matrix3x2{ Number2{ (m22 * invDet), ((-m12) * invDet) }, Number2{ ((-m21) * invDet), (m11 * invDet) }, Number2{ (((m21 * m32) - (m31 * m22)) * invDet), (((m31 * m12) - (m11 * m32)) * invDet) } };
-    bool ok = (Epsilon(0.0) <= ((0.0 <= det) ? det : (-det)));
+    double rowProduct = (Sqrt(((self.Row1.X * self.Row1.X) + (self.Row1.Y * self.Row1.Y))) * Sqrt(((self.Row2.X * self.Row2.X) + (self.Row2.Y * self.Row2.Y))));
+    bool ok = ((!IsNaN(det)) ? (!(((0.0 <= det) ? det : (-det)) <= Max(((Abs(rowProduct) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0))))) : false);
     return Tuple2<Matrix3x2, bool>{ (ok ? inverse : NotANumber(Matrix3x2{})), ok };
 }
 
@@ -4214,7 +4234,7 @@ Array<Complex> LinearSpace(Complex a, Complex b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4234,15 +4254,22 @@ Array<Complex> LinearSpaceExclusive(Complex a, Complex b, int32_t count)
     return _lp1;
 }
 
-Rational Add(Rational a, Rational b) { return Rational{ ((a.Numerator * b.Denominator) + (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }; }
+Rational Reduced(Rational r)
+{
+    int32_t g = ((r.Denominator == 0) ? ((0 <= r.Numerator) ? r.Numerator : (-r.Numerator)) : GreatestCommonDivisor(r.Denominator, (r.Numerator % r.Denominator)));
+    int32_t d = (((r.Denominator <= 0) ? (!(r.Denominator == 0)) : false) ? (-g) : g);
+    return ((g == 0) ? r : Rational{ (r.Numerator / d), (r.Denominator / d) });
+}
 
-Rational Subtract(Rational a, Rational b) { return Rational{ ((a.Numerator * b.Denominator) - (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }; }
+Rational Add(Rational a, Rational b) { return Reduced(Rational{ ((a.Numerator * b.Denominator) + (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }); }
 
-Rational Negative(Rational r) { return Rational{ (-r.Numerator), r.Denominator }; }
+Rational Subtract(Rational a, Rational b) { return Reduced(Rational{ ((a.Numerator * b.Denominator) - (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }); }
 
-Rational Multiply(Rational a, Rational b) { return Rational{ (a.Numerator * b.Numerator), (a.Denominator * b.Denominator) }; }
+Rational Negative(Rational r) { return Reduced(Rational{ (-r.Numerator), r.Denominator }); }
 
-Rational Divide(Rational a, Rational b) { return Rational{ (a.Numerator * b.Denominator), (a.Denominator * b.Numerator) }; }
+Rational Multiply(Rational a, Rational b) { return Reduced(Rational{ (a.Numerator * b.Numerator), (a.Denominator * b.Denominator) }); }
+
+Rational Divide(Rational a, Rational b) { return Reduced(Rational{ (a.Numerator * b.Denominator), (a.Denominator * b.Numerator) }); }
 
 bool LessThanOrEquals(Rational a, Rational b)
 {
@@ -4251,7 +4278,9 @@ bool LessThanOrEquals(Rational a, Rational b)
     return ((0 <= (a.Denominator * b.Denominator)) ? (left <= right) : (right <= left));
 }
 
-bool LessThan(Rational a, Rational b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+bool LessThan(Rational a, Rational b) { return (!LessThanOrEquals(b, a)); }
+
+int32_t Compare(Rational a, Rational b) { return (LessThanOrEquals(a, b) ? (LessThanOrEquals(b, a) ? 0 : (-1)) : 1); }
 
 bool GreaterThan(Rational a, Rational b) { return LessThan(b, a); }
 
@@ -4268,8 +4297,6 @@ Rational Clamp(Rational x, Rational lower, Rational upper) { return Lesser(Great
 Rational Min3(Rational a, Rational b, Rational c) { return Lesser(Lesser(a, b), c); }
 
 Rational Max3(Rational a, Rational b, Rational c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(Rational a, Rational b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
 Proportion Add(Proportion a, Proportion b) { return Proportion{ (a.Value + b.Value) }; }
 
@@ -4389,7 +4416,7 @@ Array<Proportion> LinearSpace(Proportion a, Proportion b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4545,7 +4572,7 @@ Array<Percent> LinearSpace(Percent a, Percent b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4703,7 +4730,7 @@ Array<Probability> LinearSpace(Probability a, Probability b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4933,7 +4960,7 @@ Array<DualNumber> LinearSpace(DualNumber a, DualNumber b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4975,33 +5002,5 @@ Point2D Transform(Point2D p, Transform2D t)
     Number3 v = Add(Add(Number3{ (m.Row1.X * p.X), (m.Row1.Y * p.X), (m.Row1.Z * p.X) }, Number3{ (m.Row2.X * p.Y), (m.Row2.Y * p.Y), (m.Row2.Z * p.Y) }), m.Row3);
     return Point2D{ (v.X / v.Z), (v.Y / v.Z) };
 }
-
-Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
-
-Point2D Transform(Point2D p, Scaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
-
-Point2D Transform(Point2D p, UniformScaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
-
-Point2D Transform(Point2D p, Reflection2D r) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
-
-Point2D Transform(Point2D p, RotationAbout2D r) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
-
-Point2D Transform(Point2D p, ScalingAbout2D s) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
-
-Vector2D Offset(Point2D p) { return Vector2D{ p.X, p.Y }; }
-
-Point2D FromOffset(Point2D _, Vector2D v) { return Point2D{ v.X, v.Y }; }
-
-Vector2D PositionVector(Point2D p) { return Vector2D{ p.X, p.Y }; }
-
-Point2D Transform(Point2D p, Pose2D pose) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
-
-Point2D Transform(Point2D p, Rotation2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
-
-Point2D Transform(Point2D p, Rotor2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
-
-Point2D Transform(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
-
-Point2D MidPoint(Point2D a, Point2D b) { return Lerp(a, b, 0.5); }
 
 } // namespace plato

@@ -4,86 +4,6 @@
 
 namespace plato {
 
-Array<AmountOfSubstance> LinearSpaceExclusive(ReadOnlyParameter<AmountOfSubstance> a, ReadOnlyParameter<AmountOfSubstance> b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    AmountOfSubstance* _a1 = plato::arena_alloc<AmountOfSubstance>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval1_1s0 = _i1;
-        int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber(count));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-AmountOfSubstance Add(AmountOfSubstance a, AmountOfSubstance b) { std::abort(); }
-
-AmountOfSubstance Subtract(AmountOfSubstance a, AmountOfSubstance b) { std::abort(); }
-
-AmountOfSubstance Negative(AmountOfSubstance x) { std::abort(); }
-
-AmountOfSubstance Zero(AmountOfSubstance x) { std::abort(); }
-
-int32_t Hash(AmountOfSubstance x) { std::abort(); }
-
-AmountOfSubstance Lerp(AmountOfSubstance a, AmountOfSubstance b, double t) { std::abort(); }
-
-bool LessThanOrEquals(AmountOfSubstance a, AmountOfSubstance b) { std::abort(); }
-
-double Amount(AmountOfSubstance x) { std::abort(); }
-
-AmountOfSubstance FromAmount(AmountOfSubstance _, double x) { std::abort(); }
-
-AmountOfSubstance Multiply(AmountOfSubstance x, double scalar) { std::abort(); }
-
-AmountOfSubstance Divide(AmountOfSubstance x, double scalar) { std::abort(); }
-
-AmountOfSubstance Modulo(AmountOfSubstance x, double scalar) { std::abort(); }
-
-int32_t Hash(RandomState x) { std::abort(); }
-
-double Mean(UniformDistribution x) { std::abort(); }
-
-double Variance(UniformDistribution x) { std::abort(); }
-
-double Pdf(UniformDistribution x, double value) { std::abort(); }
-
-double Cdf(UniformDistribution x, double value) { std::abort(); }
-
-double Variance(NormalDistribution x) { std::abort(); }
-
-double Pdf(NormalDistribution x, double value) { std::abort(); }
-
-double Cdf(NormalDistribution x, double value) { std::abort(); }
-
-double Mean(LogNormalDistribution x) { std::abort(); }
-
-double Variance(LogNormalDistribution x) { std::abort(); }
-
-double Pdf(LogNormalDistribution x, double value) { std::abort(); }
-
-double Cdf(LogNormalDistribution x, double value) { std::abort(); }
-
-double Mean(ExponentialDistribution x) { std::abort(); }
-
-double Variance(ExponentialDistribution x) { std::abort(); }
-
-double Pdf(ExponentialDistribution x, double value) { std::abort(); }
-
-double Cdf(ExponentialDistribution x, double value) { std::abort(); }
-
-double Mean(CauchyDistribution x) { std::abort(); }
-
-double Variance(CauchyDistribution x) { std::abort(); }
-
-double Pdf(CauchyDistribution x, double value) { std::abort(); }
-
 double Cdf(CauchyDistribution x, double value) { std::abort(); }
 
 double Mean(LaplaceDistribution x) { std::abort(); }
@@ -221,10 +141,8 @@ Array<Quaternion> LinearSpace(ReadOnlyParameter<Quaternion> a, ReadOnlyParameter
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -291,10 +209,8 @@ Array<Rotation2D> LinearSpace(ReadOnlyParameter<Rotation2D> a, ReadOnlyParameter
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -415,10 +331,8 @@ Array<Duration> LinearSpace(ReadOnlyParameter<Duration> a, ReadOnlyParameter<Dur
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -587,10 +501,8 @@ Array<Pose2D> LinearSpace(ReadOnlyParameter<Pose2D> a, ReadOnlyParameter<Pose2D>
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -633,10 +545,8 @@ Array<Pose3D> LinearSpace(ReadOnlyParameter<Pose3D> a, ReadOnlyParameter<Pose3D>
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -769,10 +679,8 @@ Array<Vector2D> LinearSpace(ReadOnlyParameter<Vector2D> a, ReadOnlyParameter<Vec
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -941,10 +849,8 @@ Array<Vector3D> LinearSpace(ReadOnlyParameter<Vector3D> a, ReadOnlyParameter<Vec
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1103,10 +1009,8 @@ Array<VectorN> LinearSpace(ReadOnlyParameter<VectorN> a, ReadOnlyParameter<Vecto
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1275,10 +1179,8 @@ Array<Number2> LinearSpace(ReadOnlyParameter<Number2> a, ReadOnlyParameter<Numbe
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1441,10 +1343,8 @@ Array<Number3> LinearSpace(ReadOnlyParameter<Number3> a, ReadOnlyParameter<Numbe
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1607,10 +1507,8 @@ Array<Number4> LinearSpace(ReadOnlyParameter<Number4> a, ReadOnlyParameter<Numbe
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1773,10 +1671,8 @@ Array<Number8> LinearSpace(ReadOnlyParameter<Number8> a, ReadOnlyParameter<Numbe
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;

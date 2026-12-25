@@ -1283,6 +1283,7 @@ NumberInterval Overlap(NumberInterval a, NumberInterval b);
 double Extent(NumberInterval self);
 bool IsForward(NumberInterval self);
 bool IsReversed(NumberInterval self);
+bool IsEmpty(NumberInterval self);
 double Lerp(NumberInterval self, double t);
 double Center(NumberInterval self);
 bool Contains(NumberInterval self, double value);
@@ -1302,15 +1303,17 @@ NumberInterval SecondHalf(NumberInterval self);
 NumberInterval Subinterval(NumberInterval self, double startFraction, double endFraction);
 Tuple2<NumberInterval, NumberInterval> SplitAt(NumberInterval self, double t);
 Tuple2<NumberInterval, NumberInterval> Split(NumberInterval self);
+bool IsEmpty(AngleInterval self);
+Angle UnwrappedEnd(AngleInterval self);
+Angle Extent(AngleInterval self);
+Angle Lerp(AngleInterval self, double t);
 Angle Span(AngleInterval self);
 bool Contains(AngleInterval self, Angle a);
-Angle Center(AngleInterval self);
-Angle Extent(AngleInterval self);
-bool IsForward(AngleInterval self);
-bool IsReversed(AngleInterval self);
-Angle Lerp(AngleInterval self, double t);
 bool ContainsInterval(AngleInterval self, AngleInterval other);
 bool Overlaps(AngleInterval self, AngleInterval other);
+Angle Center(AngleInterval self);
+bool IsForward(AngleInterval self);
+bool IsReversed(AngleInterval self);
 Angle Clamp(AngleInterval self, Angle value);
 AngleInterval Union(AngleInterval self, AngleInterval other);
 AngleInterval Intersection(AngleInterval self, AngleInterval other);
@@ -1328,6 +1331,7 @@ Tuple2<AngleInterval, AngleInterval> Split(AngleInterval self);
 Length Extent(LengthInterval self);
 bool IsForward(LengthInterval self);
 bool IsReversed(LengthInterval self);
+bool IsEmpty(LengthInterval self);
 Length Lerp(LengthInterval self, double t);
 Length Center(LengthInterval self);
 bool Contains(LengthInterval self, Length value);
@@ -1350,6 +1354,7 @@ Tuple2<LengthInterval, LengthInterval> Split(LengthInterval self);
 int32_t Extent(IntegerInterval self);
 bool IsForward(IntegerInterval self);
 bool IsReversed(IntegerInterval self);
+bool IsEmpty(IntegerInterval self);
 int32_t Lerp(IntegerInterval self, double t);
 int32_t Center(IntegerInterval self);
 bool Contains(IntegerInterval self, int32_t value);
@@ -1488,6 +1493,7 @@ Matrix4x4 Lerp(Matrix4x4 self, Matrix4x4 matrix2, double amount);
 int32_t Hash(Matrix4x4 self);
 Matrix4x4 NotANumber(Matrix4x4 _);
 Matrix4x4 Adjugate(Matrix4x4 self);
+double DeterminantScale(Matrix4x4 self);
 bool CanInvert(Matrix4x4 self);
 Matrix4x4 Invert(Matrix4x4 self);
 Tuple4<Number3, Quaternion, Vector3D, bool> Decompose(Matrix4x4 self);
@@ -1760,6 +1766,7 @@ Complex LerpClamped(Complex a, Complex b, double t);
 Complex SmoothLerp(Complex a, Complex b, double t);
 Array<Complex> LinearSpace(Complex a, Complex b, int32_t count);
 Array<Complex> LinearSpaceExclusive(Complex a, Complex b, int32_t count);
+Rational Reduced(Rational r);
 Rational Add(Rational a, Rational b);
 Rational Subtract(Rational a, Rational b);
 Rational Negative(Rational r);
@@ -1767,6 +1774,7 @@ Rational Multiply(Rational a, Rational b);
 Rational Divide(Rational a, Rational b);
 bool LessThanOrEquals(Rational a, Rational b);
 bool LessThan(Rational a, Rational b);
+int32_t Compare(Rational a, Rational b);
 bool GreaterThan(Rational a, Rational b);
 bool GreaterThanOrEquals(Rational a, Rational b);
 Rational Lesser(Rational a, Rational b);
@@ -1775,7 +1783,6 @@ bool Between(Rational x, Rational lower, Rational upper);
 Rational Clamp(Rational x, Rational lower, Rational upper);
 Rational Min3(Rational a, Rational b, Rational c);
 Rational Max3(Rational a, Rational b, Rational c);
-int32_t Compare(Rational a, Rational b);
 Proportion Add(Proportion a, Proportion b);
 Proportion Subtract(Proportion a, Proportion b);
 Proportion Negative(Proportion x);
@@ -2232,10 +2239,10 @@ double RadiansPerDegree(double _);
 double DegreesPerRadian(double _);
 double FeetPerMeter(double _);
 double FeetPerMile(double _);
-double PoundPerKilogram(double _);
+double KilogramsPerPound(double _);
 double PoundPerTon(double _);
-double OuncePerGram(double _);
-double TroyOuncePerGram(double _);
+double GramsPerOunce(double _);
+double GramsPerTroyOunce(double _);
 double GregorianYearDays(double _);
 double Remap(double x, NumberInterval from, NumberInterval to);
 Matrix3x2 Multiply(double scalar, Matrix3x2 value1);
@@ -2254,6 +2261,8 @@ double BesselI0(double x);
 double BesselI1(double x);
 double LogBeta(double a, double b);
 double Beta(double a, double b);
+template<class F0, class F1> double LentzContinuedFraction(double first, F0 numerator, F1 denominator);
+double BetaFractionNumerator(double a, double b, double x, int32_t j);
 double BetaContinuedFraction(double a, double b, double x, int32_t m);
 double RegularizedBeta(double a, double b, double x);
 double Erf(double x);
@@ -2277,6 +2286,7 @@ double Square(double self);
 double Reciprocal(double self);
 double Ceiling(double self);
 double Truncate(double self);
+double WrapInto(double t, double period);
 double Log(double self, double newBase);
 double Log2(double self);
 double Log10(double self);
@@ -2394,6 +2404,7 @@ Array<double> LinearSpaceExclusive(int32_t count);
 String DecimalText(int32_t x);
 int32_t CombineHash(int32_t acc, int32_t next);
 Vector3D CanonicalAxis(int32_t index);
+int32_t GreatestCommonDivisor(int32_t a, int32_t b);
 int32_t Lerp(int32_t a, int32_t b, double t);
 template<class TV0> Array<TV0> Repeat(int32_t n, TV0 x);
 template<class TV0, class F0> Array2D<TV0> MakeArray2D(int32_t columns, int32_t rows, F0 f);
@@ -5447,8 +5458,8 @@ TrsTransform3D Identity(TrsTransform3D _);
 Point3D Multiply(TrsTransform3D t, Point3D p);
 Vector3D Multiply(TrsTransform3D t, Vector3D v);
 Matrix4x4 ToMatrix4x4(TrsTransform3D t);
-TrsTransform3D Compose(TrsTransform3D first, TrsTransform3D second);
-TrsTransform3D Multiply(TrsTransform3D a, TrsTransform3D b);
+AffineTransform3D Compose(TrsTransform3D first, TrsTransform3D second);
+AffineTransform3D Multiply(TrsTransform3D a, TrsTransform3D b);
 Pose3D Pose(TrsTransform3D t);
 AffineTransform2D ToAffineTransform2D(Translation2D t);
 Point2D Multiply(Translation2D t, Point2D p);
@@ -6676,6 +6687,8 @@ Point2D ToPoint2D(Tuple2<double, double> t);
 Point3D ToPoint3D(Tuple3<double, double, double> t);
 Number2 ToNumber2(Tuple2<double, double> t);
 Number3 ToNumber3(Tuple3<double, double, double> t);
+Bounds2D ToBounds2D(Tuple2<Point2D, Point2D> t);
+Bounds3D ToBounds3D(Tuple2<Point3D, Point3D> t);
 
 // ---- Template definitions (a template must be defined where it is instantiated) ----
 template<class T, class TV1> bool NotEquals(JaggedArray<T> a, TV1 b) { return (!Equals(a, b)); }
@@ -6693,6 +6706,31 @@ template<class T> bool HasNoRows(JaggedArray<T> self) { return IsZero(RowCount(s
 template<class T> bool Equals(JaggedArray<T> a, JaggedArray<T> b) { return a == b; }
 
 template<class TV0> TV0 Multiply(double scalar, TV0 x) { return Multiply(x, scalar); }
+
+template<class F0, class F1> double LentzContinuedFraction(double first, F0 numerator, F1 denominator)
+{
+    double tiny = ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5));
+    double close = ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 4.0);
+    double f = ((((0.0 <= first) ? first : (-first)) < tiny) ? tiny : first);
+    double c = f;
+    double d = 0.0;
+    double change = 0.0;
+    int32_t i = 1;
+    while (((i <= 100000) ? ((i == 1) ? true : (close < ((0.0 <= (change - 1.0)) ? (change - 1.0) : (-(change - 1.0))))) : false))
+    {
+        double a = (numerator)(i);
+        double b = (denominator)(i);
+        d = (b + (a * d));
+        d = ((((0.0 <= d) ? d : (-d)) < tiny) ? tiny : d);
+        c = (b + (a / c));
+        c = ((((0.0 <= c) ? c : (-c)) < tiny) ? tiny : c);
+        d = (1.0 / d);
+        change = (c * d);
+        f = (f * change);
+        i = (i + 1);
+    }
+    return f;
+}
 
 template<class TV0> Array<TV0> Repeat(int32_t n, TV0 x) { return MapRange(n, [=](int32_t i) -> TV0 { return x; }); }
 
@@ -6803,33 +6841,16 @@ template<class TV0, class F0> Array<TV0> Sort(Array<TV0> xs, F0 lessOrEqual) { r
 
 template<class TV0> JaggedArray<TV0> FromRows(Array<Array<TV0>> rows)
 {
-    auto _s0 = (ToCount(rows) + 1);
-    int32_t _n0 = (_s0 > 0 ? _s0 : 0);
-    int32_t* _a0 = plato::arena_alloc<int32_t>(_n0);
-    for (int32_t _i0 = 0; _i0 < _n0; _i0++)
+    List<int32_t> offsets = Add(List<int32_t>{  }, 0);
+    int32_t total = 0;
+    int32_t i = 0;
+    while ((i < ToCount(rows)))
     {
-        auto _eval0_0 = _i0;
-        int32_t _callback0{};
-        {
-            auto _s1 = _eval0_0;
-            int32_t _lp1 = 0;
-            int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-            for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-            {
-                auto _eval6_1s0 = _i1;
-                int32_t _e1_0 = ToCount(At(rows, _eval6_1s0));
-                auto _eval4_1 = _lp1;
-                auto _eval5_1 = _e1_0;
-                _lp1 = (_eval4_1 + _eval5_1);
-            }
-            _callback0 = _lp1; goto _callback0_exit;
-        }
-        _callback0_exit: ;
-        _a0[_i0] = _callback0;
+        total = (total + ToCount(At(rows, i)));
+        offsets = Add(offsets, total);
+        i = (i + 1);
     }
-    auto _lp0 = plato::make_array(_a0, _n0);
-    Array<int32_t> offsets = _lp0;
-    return JaggedArray<TV0>{ offsets, FlatMap(rows, [=](Array<TV0> r) -> Array<TV0> { return r; }) };
+    return JaggedArray<TV0>{ Freeze(offsets), FlatMap(rows, [=](Array<TV0> r) -> Array<TV0> { return r; }) };
 }
 
 template<class T> int32_t LastIndex(Array<T> self) { return (ToCount(self) - 1); }

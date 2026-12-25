@@ -4,6 +4,34 @@
 
 namespace plato {
 
+Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
+
+Point2D Transform(Point2D p, Scaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
+
+Point2D Transform(Point2D p, UniformScaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
+
+Point2D Transform(Point2D p, Reflection2D r) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
+
+Point2D Transform(Point2D p, RotationAbout2D r) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
+
+Point2D Transform(Point2D p, ScalingAbout2D s) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
+
+Vector2D Offset(Point2D p) { return Vector2D{ p.X, p.Y }; }
+
+Point2D FromOffset(Point2D _, Vector2D v) { return Point2D{ v.X, v.Y }; }
+
+Vector2D PositionVector(Point2D p) { return Vector2D{ p.X, p.Y }; }
+
+Point2D Transform(Point2D p, Pose2D pose) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
+
+Point2D Transform(Point2D p, Rotation2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
+
+Point2D Transform(Point2D p, Rotor2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
+
+Point2D Transform(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
+
+Point2D MidPoint(Point2D a, Point2D b) { return Lerp(a, b, 0.5); }
+
 Point2D LerpClamped(Point2D a, Point2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Point2D SmoothLerp(Point2D a, Point2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
@@ -16,7 +44,7 @@ Array<Point2D> LinearSpace(Point2D a, Point2D b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -127,7 +155,7 @@ Array<Point3D> LinearSpace(Point3D a, Point3D b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -216,7 +244,7 @@ Array<PointN> LinearSpace(PointN a, PointN b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -278,7 +306,7 @@ Array<UvCoordinate> LinearSpace(UvCoordinate a, UvCoordinate b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -328,7 +356,7 @@ Array<UvwCoordinate> LinearSpace(UvwCoordinate a, UvwCoordinate b, int32_t count
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -428,7 +456,7 @@ Angle Acosh(double self) { return Angle{ NaturalLog((self + Sqrt(((self * self) 
 
 Angle Asin(double self) { return Angle{ Atan2Radians(self, Sqrt((1.0 - (self * self)))) }; }
 
-Angle Asinh(double self) { return Angle{ NaturalLog((self + Sqrt(((self * self) + 1.0)))) }; }
+Angle Asinh(double self) { return Angle{ AsinhRadians(self) }; }
 
 Angle Atan(double self) { return Angle{ Atan2Radians(self, 1.0) }; }
 
@@ -462,17 +490,17 @@ double RadiansPerDegree(double _) { return (Pi(0.0) / 180.0); }
 
 double DegreesPerRadian(double _) { return (180.0 / Pi(0.0)); }
 
-double FeetPerMeter(double _) { return 3.280839895; }
+double FeetPerMeter(double _) { return (1.0 / 0.3048); }
 
 double FeetPerMile(double _) { return 5280.0; }
 
-double PoundPerKilogram(double _) { return 0.45359237; }
+double KilogramsPerPound(double _) { return 0.45359237; }
 
 double PoundPerTon(double _) { return 2000.0; }
 
-double OuncePerGram(double _) { return 28.349523125; }
+double GramsPerOunce(double _) { return 28.349523125; }
 
-double TroyOuncePerGram(double _) { return 31.1034768; }
+double GramsPerTroyOunce(double _) { return 31.1034768; }
 
 double GregorianYearDays(double _) { return 365.2425; }
 
@@ -500,18 +528,18 @@ DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
 
 double BesselISeriesSum(double nu, double q, int32_t k, double term) { return ((60 <= k) ? term : (term + BesselISeriesSum(nu, q, (k + 1), ((term * q) / ((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) + nu)))))); }
 
-double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((14 <= k) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
+double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((30 <= k) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
 
 double BesselI0(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    return ((ax <= 15.0) ? ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((14 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    return ((ax <= 15.0) ? ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
 }
 
 double BesselI1(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((14 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
     return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-magnitude) : magnitude);
 }
 
@@ -519,18 +547,18 @@ double LogBeta(double a, double b) { return ((LogGamma(a) + LogGamma(b)) - LogGa
 
 double Beta(double a, double b) { return Exp(((LogGamma(a) + LogGamma(b)) - LogGamma((a + b)))); }
 
-double BetaContinuedFraction(double a, double b, double x, int32_t m)
+double BetaFractionNumerator(double a, double b, double x, int32_t j)
 {
-    double mm = ToNumber(m);
-    double dOdd = ((-(((a + mm) * ((a + b) + mm)) * x)) / ((a + (2.0 * mm)) * ((a + (2.0 * mm)) + 1.0)));
-    double dEven = ((((mm + 1.0) * ((b - mm) - 1.0)) * x) / (((a + (2.0 * mm)) + 1.0) * ((a + (2.0 * mm)) + 2.0)));
-    return ((100 <= m) ? 1.0 : (1.0 + (dOdd / (1.0 + (dEven / BetaContinuedFraction(a, b, x, (m + 1)))))));
+    double m = ToNumber((j / 2));
+    return (((j % 2) == 1) ? ((-(((a + m) * ((a + b) + m)) * x)) / ((a + (2.0 * m)) * ((a + (2.0 * m)) + 1.0))) : (((m * (b - m)) * x) / (((a + (2.0 * m)) - 1.0) * (a + (2.0 * m)))));
 }
+
+double BetaContinuedFraction(double a, double b, double x, int32_t m) { return LentzContinuedFraction(1.0, [=](int32_t i) -> double { return BetaFractionNumerator(a, b, x, (i + (2 * m))); }, [=](int32_t i) -> double { return 1.0; }); }
 
 double RegularizedBeta(double a, double b, double x)
 {
     double bt = Exp((((a * NaturalLog(x)) + (b * NaturalLog((1.0 - x)))) - ((LogGamma(a) + LogGamma(b)) - LogGamma((a + b)))));
-    return ((x <= 0.0) ? 0.0 : ((1.0 <= x) ? 1.0 : ((x < ((a + 1.0) / ((a + b) + 2.0))) ? (bt / (a * BetaContinuedFraction(a, b, x, 0))) : (1.0 - (bt / (b * BetaContinuedFraction(b, a, (1.0 - x), 0)))))));
+    return ((x <= 0.0) ? 0.0 : ((1.0 <= x) ? 1.0 : ((x < ((a + 1.0) / ((a + b) + 2.0))) ? (bt / (a * LentzContinuedFraction(1.0, [=](int32_t i) -> double { return BetaFractionNumerator(a, b, x, (i + (2 * 0))); }, [=](int32_t i) -> double { return 1.0; }))) : (1.0 - (bt / (b * BetaContinuedFraction(b, a, (1.0 - x), 0)))))));
 }
 
 double Erf(double x) { return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-RegularizedGammaP(0.5, (x * x))) : RegularizedGammaP(0.5, (x * x))); }
@@ -543,7 +571,7 @@ double Gamma(double x)
 {
     double z = (x - 1.0);
     double t = (z + 7.5);
-    return (((x <= 0.5) ? (!(x == 0.5)) : false) ? (Pi(0.0) / (Sin(Angle{ (Pi(0.0) * x) }.Radians) * Gamma((1.0 - x)))) : (((Sqrt((2.0 * Pi(0.0))) * Pow(t, (z + 0.5))) * Exp((-t))) * ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0)))));
+    return (((x <= 0.5) ? (!(x == 0.5)) : false) ? (Pi(0.0) / (Sin(Angle{ (Pi(0.0) * x) }.Radians) * Gamma((1.0 - x)))) : ((((Sqrt((2.0 * Pi(0.0))) * Pow(t, (0.5 * (z + 0.5)))) * Exp((-t))) * Pow(t, (0.5 * (z + 0.5)))) * ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0)))));
 }
 
 double LogGamma(double x)
@@ -553,20 +581,32 @@ double LogGamma(double x)
     return (((x <= 0.5) ? (!(x == 0.5)) : false) ? (NaturalLog((Pi(0.0) / Sin(Angle{ (Pi(0.0) * x) }.Radians))) - LogGamma((1.0 - x))) : (((NaturalLog(Sqrt((2.0 * Pi(0.0)))) + ((z + 0.5) * NaturalLog(t))) - t) + NaturalLog(((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))))));
 }
 
-double LowerGammaSeriesSum(double a, double x, int32_t n, double term) { return ((200 <= n) ? term : (term + LowerGammaSeriesSum(a, x, (n + 1), ((term * x) / ((a + ToNumber(n)) + 1.0))))); }
+double LowerGammaSeriesSum(double a, double x, int32_t n, double term)
+{
+    double sum = term;
+    double t = term;
+    int32_t k = n;
+    while ((((k <= 100000) ? (!(k == 100000)) : false) ? ((((0.0 <= sum) ? sum : (-sum)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) < ((0.0 <= t) ? t : (-t))) : false))
+    {
+        k = (k + 1);
+        t = ((t * x) / (a + ToNumber(k)));
+        sum = (sum + t);
+    }
+    return sum;
+}
 
-double GammaContinuedFraction(double a, double x, int32_t k) { return ((120 <= k) ? (((x + (2.0 * ToNumber(k))) + 1.0) - a) : ((((x + (2.0 * ToNumber(k))) + 1.0) - a) - (((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) - a)) / GammaContinuedFraction(a, x, (k + 1))))); }
+double GammaContinuedFraction(double a, double x, int32_t k) { return LentzContinuedFraction((((x + (2.0 * ToNumber(k))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + k)) * (ToNumber((i + k)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + k)))) + 1.0) - a); }); }
 
 double RegularizedGammaP(double a, double x)
 {
     double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-    return ((x <= 0.0) ? 0.0 : (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (prefactor * ((200 <= 0) ? (1.0 / a) : ((1.0 / a) + LowerGammaSeriesSum(a, x, (0 + 1), (((1.0 / a) * x) / ((a + ToNumber(0)) + 1.0)))))) : (1.0 - (prefactor / ((120 <= 0) ? (((x + (2.0 * ToNumber(0))) + 1.0) - a) : ((((x + (2.0 * ToNumber(0))) + 1.0) - a) - (((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) - a)) / GammaContinuedFraction(a, x, (0 + 1)))))))));
+    return ((x <= 0.0) ? 0.0 : (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a))) : (1.0 - (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); })))));
 }
 
 double RegularizedGammaQ(double a, double x)
 {
     double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-    return ((x <= 0.0) ? 1.0 : (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (1.0 - (prefactor * ((200 <= 0) ? (1.0 / a) : ((1.0 / a) + LowerGammaSeriesSum(a, x, (0 + 1), (((1.0 / a) * x) / ((a + ToNumber(0)) + 1.0))))))) : (prefactor / ((120 <= 0) ? (((x + (2.0 * ToNumber(0))) + 1.0) - a) : ((((x + (2.0 * ToNumber(0))) + 1.0) - a) - (((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) - a)) / GammaContinuedFraction(a, x, (0 + 1))))))));
+    return ((x <= 0.0) ? 1.0 : (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (1.0 - (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a)))) : (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); }))));
 }
 
 double ToNumber(double self) { return self; }
@@ -593,6 +633,13 @@ double Ceiling(double self) { return (-Floor((-self))); }
 
 double Truncate(double self) { return ((0.0 <= self) ? Floor(self) : (-Floor((-self)))); }
 
+double WrapInto(double t, double period)
+{
+    double r = (t - (period * Floor((t / period))));
+    double s = (((r <= 0.0) ? (!(r == 0.0)) : false) ? (r + period) : r);
+    return ((period <= s) ? (s - period) : s);
+}
+
 double Log(double self, double newBase) { return (NaturalLog(self) / NaturalLog(newBase)); }
 
 double Log2(double self) { return (NaturalLog(self) / 0.6931471805599453); }
@@ -601,11 +648,15 @@ double Log10(double self) { return (NaturalLog(self) / 2.302585092994046); }
 
 double Tan(double self) { return (Sin(self) / Cos(self)); }
 
-double Sinh(double self) { return ((Exp(self) - Exp((-self))) / 2.0); }
+double Sinh(double self)
+{
+    double s = (self * self);
+    return ((((0.0 <= self) ? self : (-self)) < 1.0) ? (self * (1.0 + ((s / 6.0) * (1.0 + ((s / 20.0) * (1.0 + ((s / 42.0) * (1.0 + ((s / 72.0) * (1.0 + ((s / 110.0) * (1.0 + ((s / 156.0) * (1.0 + ((s / 210.0) * (1.0 + (s / 272.0))))))))))))))))) : ((Exp(self) - Exp((-self))) / 2.0));
+}
 
 double Cosh(double self) { return ((Exp(self) + Exp((-self))) / 2.0); }
 
-double Tanh(double self) { return (((Exp(self) - Exp((-self))) / 2.0) / ((Exp(self) + Exp((-self))) / 2.0)); }
+double Tanh(double self) { return ((((0.0 <= self) ? self : (-self)) < 1.0) ? (Sinh(self) / ((Exp(self) + Exp((-self))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self) ? self : (-self)))) + 1.0))), self)); }
 
 double AcosRadians(double self) { return Atan2Radians(Sqrt((1.0 - (self * self))), self); }
 
@@ -615,7 +666,11 @@ double AtanRadians(double self) { return Atan2Radians(self, 1.0); }
 
 double AcoshRadians(double self) { return NaturalLog((self + Sqrt(((self * self) - 1.0)))); }
 
-double AsinhRadians(double self) { return NaturalLog((self + Sqrt(((self * self) + 1.0)))); }
+double AsinhRadians(double self)
+{
+    double a = ((0.0 <= self) ? self : (-self));
+    return CopySign(((1.0 < ((a * a) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5))) ? (NaturalLog(a) + 0.6931471805599453) : NaturalLog((a + Sqrt(((a * a) + 1.0))))), self);
+}
 
 double AtanhRadians(double self) { return (NaturalLog(((1.0 + self) / (1.0 - self))) * 0.5); }
 
@@ -676,7 +731,11 @@ double Remap(double value, double inputMin, double inputMax, double outputMin, d
 
 double SafeDivide(double x, double divisor, double fallback) { return (IsZero(divisor) ? fallback : (x / divisor)); }
 
-double FractionalPart(double x) { return (x - Floor(x)); }
+double FractionalPart(double x)
+{
+    double f = (x - Floor(x));
+    return (((f <= 1.0) ? (!(f == 1.0)) : false) ? f : 0.0);
+}
 
 double RoundedToNearest(double x) { return Floor((x + (1.0 / 2.0))); }
 
@@ -776,7 +835,7 @@ Array<double> LinearSpace(double a, double b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -931,6 +990,8 @@ int32_t CombineHash(int32_t acc, int32_t next) { return BitwiseXor((acc * 31), n
 
 Vector3D CanonicalAxis(int32_t index) { return ((index == 0) ? Vector3D{ 1.0, 0.0, 0.0 } : ((index == 1) ? Vector3D{ 0.0, 1.0, 0.0 } : Vector3D{ 0.0, 0.0, 1.0 })); }
 
+int32_t GreatestCommonDivisor(int32_t a, int32_t b) { return ((b == 0) ? ((0 <= a) ? a : (-a)) : GreatestCommonDivisor(b, (a % b))); }
+
 int32_t Lerp(int32_t a, int32_t b, double t) { return ToInteger((ToNumber(a) + ((ToNumber(b) - ToNumber(a)) * t))); }
 
 int32_t Abs(int32_t self) { return ((0 <= self) ? self : (-self)); }
@@ -1011,7 +1072,7 @@ Array<int32_t> LinearSpace(int32_t a, int32_t b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1552,7 +1613,7 @@ Array<ElectricCurrent> LinearSpace(ElectricCurrent a, ElectricCurrent b, int32_t
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1670,7 +1731,7 @@ Array<ElectricCharge> LinearSpace(ElectricCharge a, ElectricCharge b, int32_t co
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1788,7 +1849,7 @@ Array<Voltage> LinearSpace(Voltage a, Voltage b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1906,7 +1967,7 @@ Array<Resistance> LinearSpace(Resistance a, Resistance b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2024,7 +2085,7 @@ Array<Capacitance> LinearSpace(Capacitance a, Capacitance b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2142,7 +2203,7 @@ Array<Inductance> LinearSpace(Inductance a, Inductance b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2181,15 +2242,15 @@ double Cot(Angle x) { return (1.0 / (Sin(x.Radians) / Cos(x.Radians))); }
 Angle Normalize(Angle self)
 {
     double tau = (2.0 * Pi(0.0));
-    double m = (self.Radians - (tau * Floor((self.Radians / tau))));
+    double m = WrapInto(self.Radians, tau);
     return Angle{ ((Pi(0.0) < m) ? (m - tau) : m) };
 }
 
-Angle Wrap(Angle self, Angle period) { return Angle{ (self.Radians - (period.Radians * Floor((self.Radians / period.Radians)))) }; }
+Angle Wrap(Angle self, Angle period) { return Angle{ WrapInto(self.Radians, period.Radians) }; }
 
 Angle LerpShortest(Angle a, Angle b, double t) { return Angle{ (a.Radians + (Normalize(Angle{ (b.Radians - a.Radians) }).Radians * t)) }; }
 
-bool EquivalentAngle(Angle a, Angle b) { return (Normalize(a).Radians == Normalize(b).Radians); }
+bool EquivalentAngle(Angle a, Angle b) { return (Abs(Normalize(Angle{ (b.Radians - a.Radians) }).Radians) <= Max(((Abs(Max(Max(((0.0 <= a.Radians) ? a.Radians : (-a.Radians)), ((0.0 <= b.Radians) ? b.Radians : (-b.Radians))), (2.0 * Pi(0.0)))) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
 
 double Cos(Angle self) { return Cos(self.Radians); }
 
@@ -2201,9 +2262,9 @@ Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(s
 
 double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
 
-double Sinh(Angle self) { return ((Exp(self.Radians) - Exp((-self.Radians))) / 2.0); }
+double Sinh(Angle self) { return Sinh(self.Radians); }
 
-double Tanh(Angle self) { return (((Exp(self.Radians) - Exp((-self.Radians))) / 2.0) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)); }
+double Tanh(Angle self) { return ((((0.0 <= self.Radians) ? self.Radians : (-self.Radians)) < 1.0) ? (Sinh(self.Radians) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self.Radians) ? self.Radians : (-self.Radians)))) + 1.0))), self.Radians)); }
 
 Angle Add(Angle a, Angle b) { return Angle{ (a.Radians + b.Radians) }; }
 
@@ -2303,7 +2364,7 @@ Array<Angle> LinearSpace(Angle a, Angle b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2421,7 +2482,7 @@ Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2539,7 +2600,7 @@ Array<Length> LinearSpace(Length a, Length b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2657,7 +2718,7 @@ Array<Area> LinearSpace(Area a, Area b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2775,7 +2836,7 @@ Array<Volume> LinearSpace(Volume a, Volume b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2893,7 +2954,7 @@ Array<WaveNumber> LinearSpace(WaveNumber a, WaveNumber b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3011,7 +3072,7 @@ Array<Curvature> LinearSpace(Curvature a, Curvature b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3129,7 +3190,7 @@ Array<Speed> LinearSpace(Speed a, Speed b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3249,7 +3310,7 @@ Array<Acceleration> LinearSpace(Acceleration a, Acceleration b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3367,7 +3428,7 @@ Array<Jerk> LinearSpace(Jerk a, Jerk b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3485,7 +3546,7 @@ Array<AngularVelocity> LinearSpace(AngularVelocity a, AngularVelocity b, int32_t
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3603,7 +3664,7 @@ Array<AngularAcceleration> LinearSpace(AngularAcceleration a, AngularAcceleratio
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3721,7 +3782,7 @@ Array<Frequency> LinearSpace(Frequency a, Frequency b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3839,7 +3900,7 @@ Array<Pressure> LinearSpace(Pressure a, Pressure b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3957,7 +4018,7 @@ Array<Stiffness> LinearSpace(Stiffness a, Stiffness b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4075,7 +4136,7 @@ Array<DampingCoefficient> LinearSpace(DampingCoefficient a, DampingCoefficient b
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4193,7 +4254,7 @@ Array<DynamicViscosity> LinearSpace(DynamicViscosity a, DynamicViscosity b, int3
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4311,7 +4372,7 @@ Array<KinematicViscosity> LinearSpace(KinematicViscosity a, KinematicViscosity b
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4429,7 +4490,7 @@ Array<MassFlowRate> LinearSpace(MassFlowRate a, MassFlowRate b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4547,7 +4608,7 @@ Array<VolumetricFlowRate> LinearSpace(VolumetricFlowRate a, VolumetricFlowRate b
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4665,7 +4726,7 @@ Array<Strain> LinearSpace(Strain a, Strain b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4783,7 +4844,7 @@ Array<Mass> LinearSpace(Mass a, Mass b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4901,7 +4962,7 @@ Array<Density> LinearSpace(Density a, Density b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4942,65 +5003,5 @@ ArealDensity Add(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(
 ArealDensity Subtract(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(a) - Amount(b))); }
 
 ArealDensity Negative(ArealDensity x) { return FromAmount(x, (-Amount(x))); }
-
-ArealDensity Zero(ArealDensity x) { return FromAmount(x, 0.0); }
-
-int32_t Hash(ArealDensity x) { return Hash(Amount(x)); }
-
-bool LessThanOrEquals(ArealDensity a, ArealDensity b) { return (Amount(a) <= Amount(b)); }
-
-ArealDensity Lerp(ArealDensity a, ArealDensity b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
-
-ArealDensity Multiply(ArealDensity x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
-
-ArealDensity Divide(ArealDensity x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
-
-ArealDensity Modulo(ArealDensity x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
-
-bool LessThan(ArealDensity a, ArealDensity b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
-
-bool GreaterThan(ArealDensity a, ArealDensity b) { return LessThan(b, a); }
-
-bool GreaterThanOrEquals(ArealDensity a, ArealDensity b) { return LessThanOrEquals(b, a); }
-
-ArealDensity Lesser(ArealDensity a, ArealDensity b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-ArealDensity Greater(ArealDensity a, ArealDensity b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(ArealDensity x, ArealDensity lower, ArealDensity upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
-
-ArealDensity Clamp(ArealDensity x, ArealDensity lower, ArealDensity upper) { return Lesser(Greater(x, lower), upper); }
-
-ArealDensity Min3(ArealDensity a, ArealDensity b, ArealDensity c) { return Lesser(Lesser(a, b), c); }
-
-ArealDensity Max3(ArealDensity a, ArealDensity b, ArealDensity c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(ArealDensity a, ArealDensity b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-ArealDensity Double(ArealDensity x) { return Add(x, x); }
-
-ArealDensity Half(ArealDensity x) { return Divide(x, 2.0); }
-
-ArealDensity Third(ArealDensity x) { return Divide(x, 3.0); }
-
-ArealDensity Quarter(ArealDensity x) { return Divide(x, 4.0); }
-
-ArealDensity Eighth(ArealDensity x) { return Divide(x, 8.0); }
-
-ArealDensity Sixteenth(ArealDensity x) { return Divide(x, 16.0); }
-
-ArealDensity Tenth(ArealDensity x) { return Divide(x, 10.0); }
-
-ArealDensity Hundredth(ArealDensity x) { return Divide(x, 100.0); }
-
-ArealDensity Thousandth(ArealDensity x) { return Divide(x, 1000.0); }
-
-ArealDensity Millionth(ArealDensity x) { return Divide(x, 1000000.0); }
-
-ArealDensity Billionth(ArealDensity x) { return Divide(x, 1000000000.0); }
-
-ArealDensity Million(ArealDensity x) { return Multiply(x, 1000000.0); }
-
-ArealDensity Billion(ArealDensity x) { return Multiply(x, 1000000000.0); }
 
 } // namespace plato

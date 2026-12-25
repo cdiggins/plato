@@ -4,6 +4,119 @@
 
 namespace plato {
 
+double SumSquares3(Vector3D v)
+{
+    auto _s3 = ToCount(v);
+    double _lp3 = 0.0;
+    int32_t _n3 = (_s3 > 0 ? _s3 : 0);
+    for (int32_t _i3 = 0; _i3 < _n3; _i3++)
+    {
+        auto _eval2_3s0 = _i3;
+        double _e3_0 = At(v, _eval2_3s0);
+        auto _eval0_3 = _lp3;
+        auto _eval1_3 = _e3_0;
+        _lp3 = (_eval0_3 + (_eval1_3 * _eval1_3));
+    }
+    return _lp3;
+}
+
+bool AnyBig(Vector3D v)
+{
+    auto _s2 = ToCount(v);
+    bool _lp2 = false;
+    int32_t _n2 = (_s2 > 0 ? _s2 : 0);
+    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
+    {
+        auto _eval1_2s0 = _i2;
+        double _e2_0 = At(v, _eval1_2s0);
+        auto _eval0_2 = _e2_0;
+        if ((((1.0 <= _eval0_2) ? (!(1.0 == _eval0_2)) : false)))
+        {
+            _lp2 = true;
+            break;
+        }
+    }
+    return _lp2;
+}
+
+int32_t ComponentCount(Vector3D v) { return ToCount(v); }
+
+double Spread(Vector3D a, Vector3D b)
+{
+    auto _s2 = ComponentArray(Vector3D{ (a.X - b.X), (a.Y - b.Y), (a.Z - b.Z) });
+    double _lp2 = 0.0;
+    int32_t _n2 = _s2.count;
+    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
+    {
+        auto _eval0_2 = _lp2;
+        auto _eval1_2 = _s2.data[_i2];
+        _lp2 = (_eval0_2 + (_eval1_2 * _eval1_2));
+    }
+    return _lp2;
+}
+
+Vector3D Multiply(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return (x * y); }); }
+
+Vector3D Divide(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return (x / y); }); }
+
+Vector3D Modulo(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return fmodf(x, y); }); }
+
+Vector3D Modulo(Vector3D self, double scalar) { return MapComponents(self, [=](double x) -> double { return fmodf(x, scalar); }); }
+
+Vector3D Min(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
+
+Vector3D Max(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return ((x <= y) ? y : x); }); }
+
+Vector3D Lerp(Vector3D a, Vector3D b, double t) { return ZipComponents(a, b, [=](double x, double y) -> double { return (x + ((y - x) * t)); }); }
+
+Vector3D Abs(Vector3D self) { return MapComponents(self, [=](double x) -> double { return ((0.0 <= x) ? x : (-x)); }); }
+
+Vector3D Floor(Vector3D self) { return MapComponents(self, [=](double x) -> double { return Floor(x); }); }
+
+Vector3D Ceiling(Vector3D self) { return MapComponents(self, [=](double x) -> double { return (-Floor((-x))); }); }
+
+Vector3D Truncate(Vector3D self) { return MapComponents(self, [=](double x) -> double { return ((0.0 <= x) ? Floor(x) : (-Floor((-x)))); }); }
+
+Vector3D Sqrt(Vector3D self) { return MapComponents(self, [=](double x) -> double { return Sqrt(x); }); }
+
+Vector3D Cbrt(Vector3D self) { return MapComponents(self, [=](double x) -> double { return Cbrt(x); }); }
+
+Vector3D Exp(Vector3D self) { return MapComponents(self, [=](double x) -> double { return Exp(x); }); }
+
+Vector3D NaturalLog(Vector3D self) { return MapComponents(self, [=](double x) -> double { return NaturalLog(x); }); }
+
+Vector3D Log2(Vector3D self) { return MapComponents(self, [=](double x) -> double { return (NaturalLog(x) / 0.6931471805599453); }); }
+
+Vector3D Log10(Vector3D self) { return MapComponents(self, [=](double x) -> double { return (NaturalLog(x) / 2.302585092994046); }); }
+
+Vector3D Reciprocal(Vector3D self) { return MapComponents(self, [=](double x) -> double { return (1.0 / x); }); }
+
+Vector3D Pow(Vector3D self, Vector3D power) { return ZipComponents(self, power, [=](double x, double y) -> double { return Pow(x, y); }); }
+
+Vector3D Pow(Vector3D self, double power) { return MapComponents(self, [=](double x) -> double { return Pow(x, power); }); }
+
+Vector3D CopySign(Vector3D self, Vector3D sign) { return ZipComponents(self, sign, [=](double x, double y) -> double { return ((0.0 <= y) ? ((0.0 <= x) ? x : (-x)) : (-((0.0 <= x) ? x : (-x)))); }); }
+
+Vector3D FusedMultiplyAdd(Vector3D self, Vector3D y, Vector3D z) { return ZipComponents(self, y, z, [=](double a, double b, double c) -> double { return FusedMultiplyAdd(a, b, c); }); }
+
+Vector3D Clamp(Vector3D self, double lo, double hi) { return MapComponents(self, [=](double x) -> double { return Lesser(((x <= lo) ? lo : x), hi); }); }
+
+Vector3D FractionalPart(Vector3D self) { return MapComponents(self, [=](double x) -> double { return FractionalPart(x); }); }
+
+Vector3D OneMinus(Vector3D self) { return MapComponents(self, [=](double x) -> double { return (1.0 - x); }); }
+
+Vector3D RoundedToNearest(Vector3D self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
+
+bool AlmostEqual(Vector3D a, Vector3D b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+
+bool AlmostZero(Vector3D self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+
+bool Between(Vector3D self, Vector3D lower, Vector3D upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
+
+bool IsFinite(Vector3D self) { return AllComponents(self, [=](double x) -> bool { return ((!IsNaN(x)) ? (!IsInfinite(x)) : false); }); }
+
+bool HasNaN(Vector3D self) { return AnyComponent(self, [=](double x) -> bool { return IsNaN(x); }); }
+
 Array<double> ComponentArray(Vector3D self)
 {
     auto _s1 = ToCount(self);
@@ -79,7 +192,113 @@ Vector3D RejectFrom(Vector3D self, Vector3D onto) { return Subtract(self, Projec
 
 double CosineSimilarity(Vector3D a, Vector3D b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
 
-Angle AngleBetween(Vector3D a, Vector3D b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
+Angle AngleBetween(Vector3D a, Vector3D b)
+{
+    Vector3D u = Normalize(a);
+    Vector3D v = Normalize(b);
+    Vector3D _eval6 = u;
+    auto _s10 = ToCount(u);
+    int32_t _n10 = (_s10 > 0 ? _s10 : 0);
+    double* _a10 = plato::arena_alloc<double>(_n10);
+    for (int32_t _i10 = 0; _i10 < _n10; _i10++)
+    {
+        auto _eval0_10 = _i10;
+        _a10[_i10] = At(u, _eval0_10);
+    }
+    auto _lp10 = plato::make_array(_a10, _n10);
+    Array<double> _eval2 = _lp10;
+    auto _s17 = ToCount(v);
+    int32_t _n17 = (_s17 > 0 ? _s17 : 0);
+    double* _a17 = plato::arena_alloc<double>(_n17);
+    for (int32_t _i17 = 0; _i17 < _n17; _i17++)
+    {
+        auto _eval1_17 = _i17;
+        _a17[_i17] = At(v, _eval1_17);
+    }
+    auto _lp17 = plato::make_array(_a17, _n17);
+    Array<double> _eval3 = _lp17;
+    auto _s22a = _eval2;
+    auto _s22b = _eval3;
+    int32_t _n22 = _s22a.count < _s22b.count ? _s22a.count : _s22b.count;
+    double* _a22 = plato::arena_alloc<double>(_n22);
+    for (int32_t _i22 = 0; _i22 < _n22; _i22++)
+    {
+        auto _eval4_22 = _s22a.data[_i22];
+        auto _eval5_22 = _s22b.data[_i22];
+        _a22[_i22] = (_eval4_22 - _eval5_22);
+    }
+    auto _lp22 = plato::make_array(_a22, _n22);
+    Array<double> _eval7 = _lp22;
+    Vector3D _eval8 = FromComponents(_eval6, _eval7);
+    Array<double> _eval9 = ComponentArray(_eval8);
+    double _eval10 = 0.0;
+    auto _s23 = _eval9;
+    double _lp23 = _eval10;
+    int32_t _n23 = _s23.count;
+    for (int32_t _i23 = 0; _i23 < _n23; _i23++)
+    {
+        auto _eval11_23 = _lp23;
+        auto _eval12_23 = _s23.data[_i23];
+        _lp23 = (_eval11_23 + (_eval12_23 * _eval12_23));
+    }
+    double _eval13 = _lp23;
+    double _eval14 = Sqrt(_eval13);
+    double _eval30 = _eval14;
+    Vector3D _eval21 = u;
+    auto _s24 = ToCount(u);
+    int32_t _n24 = (_s24 > 0 ? _s24 : 0);
+    double* _a24 = plato::arena_alloc<double>(_n24);
+    for (int32_t _i24 = 0; _i24 < _n24; _i24++)
+    {
+        auto _eval15_24 = _i24;
+        _a24[_i24] = At(u, _eval15_24);
+    }
+    auto _lp24 = plato::make_array(_a24, _n24);
+    Array<double> _eval17 = _lp24;
+    auto _s25 = ToCount(v);
+    int32_t _n25 = (_s25 > 0 ? _s25 : 0);
+    double* _a25 = plato::arena_alloc<double>(_n25);
+    for (int32_t _i25 = 0; _i25 < _n25; _i25++)
+    {
+        auto _eval16_25 = _i25;
+        _a25[_i25] = At(v, _eval16_25);
+    }
+    auto _lp25 = plato::make_array(_a25, _n25);
+    Array<double> _eval18 = _lp25;
+    auto _s26a = _eval17;
+    auto _s26b = _eval18;
+    int32_t _n26 = _s26a.count < _s26b.count ? _s26a.count : _s26b.count;
+    double* _a26 = plato::arena_alloc<double>(_n26);
+    for (int32_t _i26 = 0; _i26 < _n26; _i26++)
+    {
+        auto _eval19_26 = _s26a.data[_i26];
+        auto _eval20_26 = _s26b.data[_i26];
+        _a26[_i26] = (_eval19_26 + _eval20_26);
+    }
+    auto _lp26 = plato::make_array(_a26, _n26);
+    Array<double> _eval22 = _lp26;
+    Vector3D _eval23 = FromComponents(_eval21, _eval22);
+    Array<double> _eval24 = ComponentArray(_eval23);
+    double _eval25 = 0.0;
+    auto _s27 = _eval24;
+    double _lp27 = _eval25;
+    int32_t _n27 = _s27.count;
+    for (int32_t _i27 = 0; _i27 < _n27; _i27++)
+    {
+        auto _eval26_27 = _lp27;
+        auto _eval27_27 = _s27.data[_i27];
+        _lp27 = (_eval26_27 + (_eval27_27 * _eval27_27));
+    }
+    double _eval28 = _lp27;
+    double _eval29 = Sqrt(_eval28);
+    double _eval31 = _eval29;
+    double _eval32 = Atan2Radians(_eval30, _eval31);
+    Angle _eval33 = Angle{ _eval32 };
+    double _eval34 = _eval33.Radians;
+    double _eval35 = 2.0;
+    double _eval36 = (_eval34 * _eval35);
+    return Angle{ _eval36 };
+}
 
 Vector3D ScaledToLength(Vector3D self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
 
@@ -199,7 +418,7 @@ Array<Vector3D> LinearSpace(Vector3D a, Vector3D b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -347,7 +566,7 @@ VectorN FusedMultiplyAdd(VectorN self, VectorN y, VectorN z) { return ZipCompone
 
 VectorN Clamp(VectorN self, double lo, double hi) { return MapComponents(self, [=](double x) -> double { return Lesser(((x <= lo) ? lo : x), hi); }); }
 
-VectorN FractionalPart(VectorN self) { return MapComponents(self, [=](double x) -> double { return (x - Floor(x)); }); }
+VectorN FractionalPart(VectorN self) { return MapComponents(self, [=](double x) -> double { return FractionalPart(x); }); }
 
 VectorN OneMinus(VectorN self) { return MapComponents(self, [=](double x) -> double { return (1.0 - x); }); }
 
@@ -456,7 +675,111 @@ VectorN Reflect(VectorN self, VectorN normal) { return Subtract(self, Multiply(n
 
 double CosineSimilarity(VectorN a, VectorN b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
 
-Angle AngleBetween(VectorN a, VectorN b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
+Angle AngleBetween(VectorN a, VectorN b)
+{
+    VectorN u = Normalize(a);
+    VectorN v = Normalize(b);
+    auto _s10 = ToCount(u);
+    int32_t _n10 = (_s10 > 0 ? _s10 : 0);
+    double* _a10 = plato::arena_alloc<double>(_n10);
+    for (int32_t _i10 = 0; _i10 < _n10; _i10++)
+    {
+        auto _eval0_10 = _i10;
+        _a10[_i10] = At(u, _eval0_10);
+    }
+    auto _lp10 = plato::make_array(_a10, _n10);
+    Array<double> _eval2 = _lp10;
+    auto _s17 = ToCount(v);
+    int32_t _n17 = (_s17 > 0 ? _s17 : 0);
+    double* _a17 = plato::arena_alloc<double>(_n17);
+    for (int32_t _i17 = 0; _i17 < _n17; _i17++)
+    {
+        auto _eval1_17 = _i17;
+        _a17[_i17] = At(v, _eval1_17);
+    }
+    auto _lp17 = plato::make_array(_a17, _n17);
+    Array<double> _eval3 = _lp17;
+    auto _s22a = _eval2;
+    auto _s22b = _eval3;
+    int32_t _n22 = _s22a.count < _s22b.count ? _s22a.count : _s22b.count;
+    double* _a22 = plato::arena_alloc<double>(_n22);
+    for (int32_t _i22 = 0; _i22 < _n22; _i22++)
+    {
+        auto _eval4_22 = _s22a.data[_i22];
+        auto _eval5_22 = _s22b.data[_i22];
+        _a22[_i22] = (_eval4_22 - _eval5_22);
+    }
+    auto _lp22 = plato::make_array(_a22, _n22);
+    Array<double> _eval6 = _lp22;
+    VectorN _eval7 = VectorN{ _eval6 };
+    Array<double> _eval8 = ComponentArray(_eval7);
+    double _eval9 = 0.0;
+    auto _s23 = _eval8;
+    double _lp23 = _eval9;
+    int32_t _n23 = _s23.count;
+    for (int32_t _i23 = 0; _i23 < _n23; _i23++)
+    {
+        auto _eval10_23 = _lp23;
+        auto _eval11_23 = _s23.data[_i23];
+        _lp23 = (_eval10_23 + (_eval11_23 * _eval11_23));
+    }
+    double _eval12 = _lp23;
+    double _eval13 = Sqrt(_eval12);
+    double _eval28 = _eval13;
+    auto _s24 = ToCount(u);
+    int32_t _n24 = (_s24 > 0 ? _s24 : 0);
+    double* _a24 = plato::arena_alloc<double>(_n24);
+    for (int32_t _i24 = 0; _i24 < _n24; _i24++)
+    {
+        auto _eval14_24 = _i24;
+        _a24[_i24] = At(u, _eval14_24);
+    }
+    auto _lp24 = plato::make_array(_a24, _n24);
+    Array<double> _eval16 = _lp24;
+    auto _s25 = ToCount(v);
+    int32_t _n25 = (_s25 > 0 ? _s25 : 0);
+    double* _a25 = plato::arena_alloc<double>(_n25);
+    for (int32_t _i25 = 0; _i25 < _n25; _i25++)
+    {
+        auto _eval15_25 = _i25;
+        _a25[_i25] = At(v, _eval15_25);
+    }
+    auto _lp25 = plato::make_array(_a25, _n25);
+    Array<double> _eval17 = _lp25;
+    auto _s26a = _eval16;
+    auto _s26b = _eval17;
+    int32_t _n26 = _s26a.count < _s26b.count ? _s26a.count : _s26b.count;
+    double* _a26 = plato::arena_alloc<double>(_n26);
+    for (int32_t _i26 = 0; _i26 < _n26; _i26++)
+    {
+        auto _eval18_26 = _s26a.data[_i26];
+        auto _eval19_26 = _s26b.data[_i26];
+        _a26[_i26] = (_eval18_26 + _eval19_26);
+    }
+    auto _lp26 = plato::make_array(_a26, _n26);
+    Array<double> _eval20 = _lp26;
+    VectorN _eval21 = VectorN{ _eval20 };
+    Array<double> _eval22 = ComponentArray(_eval21);
+    double _eval23 = 0.0;
+    auto _s27 = _eval22;
+    double _lp27 = _eval23;
+    int32_t _n27 = _s27.count;
+    for (int32_t _i27 = 0; _i27 < _n27; _i27++)
+    {
+        auto _eval24_27 = _lp27;
+        auto _eval25_27 = _s27.data[_i27];
+        _lp27 = (_eval24_27 + (_eval25_27 * _eval25_27));
+    }
+    double _eval26 = _lp27;
+    double _eval27 = Sqrt(_eval26);
+    double _eval29 = _eval27;
+    double _eval30 = Atan2Radians(_eval28, _eval29);
+    Angle _eval31 = Angle{ _eval30 };
+    double _eval32 = _eval31.Radians;
+    double _eval33 = 2.0;
+    double _eval34 = (_eval32 * _eval33);
+    return Angle{ _eval34 };
+}
 
 VectorN ScaledToLength(VectorN self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
 
@@ -907,7 +1230,7 @@ Array<VectorN> LinearSpace(VectorN a, VectorN b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1066,7 +1389,7 @@ Number2 FusedMultiplyAdd(Number2 self, Number2 y, Number2 z) { return ZipCompone
 
 Number2 Clamp(Number2 self, double lo, double hi) { return MapComponents(self, [=](double x) -> double { return Lesser(((x <= lo) ? lo : x), hi); }); }
 
-Number2 FractionalPart(Number2 self) { return MapComponents(self, [=](double x) -> double { return (x - Floor(x)); }); }
+Number2 FractionalPart(Number2 self) { return MapComponents(self, [=](double x) -> double { return FractionalPart(x); }); }
 
 Number2 OneMinus(Number2 self) { return MapComponents(self, [=](double x) -> double { return (1.0 - x); }); }
 
@@ -1161,7 +1484,113 @@ Number2 Reflect(Number2 self, Number2 normal) { return Subtract(self, Multiply(n
 
 double CosineSimilarity(Number2 a, Number2 b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
 
-Angle AngleBetween(Number2 a, Number2 b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
+Angle AngleBetween(Number2 a, Number2 b)
+{
+    Number2 u = Normalize(a);
+    Number2 v = Normalize(b);
+    Number2 _eval6 = u;
+    auto _s10 = ToCount(u);
+    int32_t _n10 = (_s10 > 0 ? _s10 : 0);
+    double* _a10 = plato::arena_alloc<double>(_n10);
+    for (int32_t _i10 = 0; _i10 < _n10; _i10++)
+    {
+        auto _eval0_10 = _i10;
+        _a10[_i10] = At(u, _eval0_10);
+    }
+    auto _lp10 = plato::make_array(_a10, _n10);
+    Array<double> _eval2 = _lp10;
+    auto _s17 = ToCount(v);
+    int32_t _n17 = (_s17 > 0 ? _s17 : 0);
+    double* _a17 = plato::arena_alloc<double>(_n17);
+    for (int32_t _i17 = 0; _i17 < _n17; _i17++)
+    {
+        auto _eval1_17 = _i17;
+        _a17[_i17] = At(v, _eval1_17);
+    }
+    auto _lp17 = plato::make_array(_a17, _n17);
+    Array<double> _eval3 = _lp17;
+    auto _s22a = _eval2;
+    auto _s22b = _eval3;
+    int32_t _n22 = _s22a.count < _s22b.count ? _s22a.count : _s22b.count;
+    double* _a22 = plato::arena_alloc<double>(_n22);
+    for (int32_t _i22 = 0; _i22 < _n22; _i22++)
+    {
+        auto _eval4_22 = _s22a.data[_i22];
+        auto _eval5_22 = _s22b.data[_i22];
+        _a22[_i22] = (_eval4_22 - _eval5_22);
+    }
+    auto _lp22 = plato::make_array(_a22, _n22);
+    Array<double> _eval7 = _lp22;
+    Number2 _eval8 = FromComponents(_eval6, _eval7);
+    Array<double> _eval9 = ComponentArray(_eval8);
+    double _eval10 = 0.0;
+    auto _s23 = _eval9;
+    double _lp23 = _eval10;
+    int32_t _n23 = _s23.count;
+    for (int32_t _i23 = 0; _i23 < _n23; _i23++)
+    {
+        auto _eval11_23 = _lp23;
+        auto _eval12_23 = _s23.data[_i23];
+        _lp23 = (_eval11_23 + (_eval12_23 * _eval12_23));
+    }
+    double _eval13 = _lp23;
+    double _eval14 = Sqrt(_eval13);
+    double _eval30 = _eval14;
+    Number2 _eval21 = u;
+    auto _s24 = ToCount(u);
+    int32_t _n24 = (_s24 > 0 ? _s24 : 0);
+    double* _a24 = plato::arena_alloc<double>(_n24);
+    for (int32_t _i24 = 0; _i24 < _n24; _i24++)
+    {
+        auto _eval15_24 = _i24;
+        _a24[_i24] = At(u, _eval15_24);
+    }
+    auto _lp24 = plato::make_array(_a24, _n24);
+    Array<double> _eval17 = _lp24;
+    auto _s25 = ToCount(v);
+    int32_t _n25 = (_s25 > 0 ? _s25 : 0);
+    double* _a25 = plato::arena_alloc<double>(_n25);
+    for (int32_t _i25 = 0; _i25 < _n25; _i25++)
+    {
+        auto _eval16_25 = _i25;
+        _a25[_i25] = At(v, _eval16_25);
+    }
+    auto _lp25 = plato::make_array(_a25, _n25);
+    Array<double> _eval18 = _lp25;
+    auto _s26a = _eval17;
+    auto _s26b = _eval18;
+    int32_t _n26 = _s26a.count < _s26b.count ? _s26a.count : _s26b.count;
+    double* _a26 = plato::arena_alloc<double>(_n26);
+    for (int32_t _i26 = 0; _i26 < _n26; _i26++)
+    {
+        auto _eval19_26 = _s26a.data[_i26];
+        auto _eval20_26 = _s26b.data[_i26];
+        _a26[_i26] = (_eval19_26 + _eval20_26);
+    }
+    auto _lp26 = plato::make_array(_a26, _n26);
+    Array<double> _eval22 = _lp26;
+    Number2 _eval23 = FromComponents(_eval21, _eval22);
+    Array<double> _eval24 = ComponentArray(_eval23);
+    double _eval25 = 0.0;
+    auto _s27 = _eval24;
+    double _lp27 = _eval25;
+    int32_t _n27 = _s27.count;
+    for (int32_t _i27 = 0; _i27 < _n27; _i27++)
+    {
+        auto _eval26_27 = _lp27;
+        auto _eval27_27 = _s27.data[_i27];
+        _lp27 = (_eval26_27 + (_eval27_27 * _eval27_27));
+    }
+    double _eval28 = _lp27;
+    double _eval29 = Sqrt(_eval28);
+    double _eval31 = _eval29;
+    double _eval32 = Atan2Radians(_eval30, _eval31);
+    Angle _eval33 = Angle{ _eval32 };
+    double _eval34 = _eval33.Radians;
+    double _eval35 = 2.0;
+    double _eval36 = (_eval34 * _eval35);
+    return Angle{ _eval36 };
+}
 
 Number2 ScaledToLength(Number2 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
 
@@ -1263,7 +1692,7 @@ Array<Number2> LinearSpace(Number2 a, Number2 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1395,7 +1824,7 @@ Number3 FusedMultiplyAdd(Number3 self, Number3 y, Number3 z) { return ZipCompone
 
 Number3 Clamp(Number3 self, double lo, double hi) { return MapComponents(self, [=](double x) -> double { return Lesser(((x <= lo) ? lo : x), hi); }); }
 
-Number3 FractionalPart(Number3 self) { return MapComponents(self, [=](double x) -> double { return (x - Floor(x)); }); }
+Number3 FractionalPart(Number3 self) { return MapComponents(self, [=](double x) -> double { return FractionalPart(x); }); }
 
 Number3 OneMinus(Number3 self) { return MapComponents(self, [=](double x) -> double { return (1.0 - x); }); }
 
@@ -1490,7 +1919,113 @@ Number3 Reflect(Number3 self, Number3 normal) { return Subtract(self, Multiply(n
 
 double CosineSimilarity(Number3 a, Number3 b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
 
-Angle AngleBetween(Number3 a, Number3 b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
+Angle AngleBetween(Number3 a, Number3 b)
+{
+    Number3 u = Normalize(a);
+    Number3 v = Normalize(b);
+    Number3 _eval6 = u;
+    auto _s10 = ToCount(u);
+    int32_t _n10 = (_s10 > 0 ? _s10 : 0);
+    double* _a10 = plato::arena_alloc<double>(_n10);
+    for (int32_t _i10 = 0; _i10 < _n10; _i10++)
+    {
+        auto _eval0_10 = _i10;
+        _a10[_i10] = At(u, _eval0_10);
+    }
+    auto _lp10 = plato::make_array(_a10, _n10);
+    Array<double> _eval2 = _lp10;
+    auto _s17 = ToCount(v);
+    int32_t _n17 = (_s17 > 0 ? _s17 : 0);
+    double* _a17 = plato::arena_alloc<double>(_n17);
+    for (int32_t _i17 = 0; _i17 < _n17; _i17++)
+    {
+        auto _eval1_17 = _i17;
+        _a17[_i17] = At(v, _eval1_17);
+    }
+    auto _lp17 = plato::make_array(_a17, _n17);
+    Array<double> _eval3 = _lp17;
+    auto _s22a = _eval2;
+    auto _s22b = _eval3;
+    int32_t _n22 = _s22a.count < _s22b.count ? _s22a.count : _s22b.count;
+    double* _a22 = plato::arena_alloc<double>(_n22);
+    for (int32_t _i22 = 0; _i22 < _n22; _i22++)
+    {
+        auto _eval4_22 = _s22a.data[_i22];
+        auto _eval5_22 = _s22b.data[_i22];
+        _a22[_i22] = (_eval4_22 - _eval5_22);
+    }
+    auto _lp22 = plato::make_array(_a22, _n22);
+    Array<double> _eval7 = _lp22;
+    Number3 _eval8 = FromComponents(_eval6, _eval7);
+    Array<double> _eval9 = ComponentArray(_eval8);
+    double _eval10 = 0.0;
+    auto _s23 = _eval9;
+    double _lp23 = _eval10;
+    int32_t _n23 = _s23.count;
+    for (int32_t _i23 = 0; _i23 < _n23; _i23++)
+    {
+        auto _eval11_23 = _lp23;
+        auto _eval12_23 = _s23.data[_i23];
+        _lp23 = (_eval11_23 + (_eval12_23 * _eval12_23));
+    }
+    double _eval13 = _lp23;
+    double _eval14 = Sqrt(_eval13);
+    double _eval30 = _eval14;
+    Number3 _eval21 = u;
+    auto _s24 = ToCount(u);
+    int32_t _n24 = (_s24 > 0 ? _s24 : 0);
+    double* _a24 = plato::arena_alloc<double>(_n24);
+    for (int32_t _i24 = 0; _i24 < _n24; _i24++)
+    {
+        auto _eval15_24 = _i24;
+        _a24[_i24] = At(u, _eval15_24);
+    }
+    auto _lp24 = plato::make_array(_a24, _n24);
+    Array<double> _eval17 = _lp24;
+    auto _s25 = ToCount(v);
+    int32_t _n25 = (_s25 > 0 ? _s25 : 0);
+    double* _a25 = plato::arena_alloc<double>(_n25);
+    for (int32_t _i25 = 0; _i25 < _n25; _i25++)
+    {
+        auto _eval16_25 = _i25;
+        _a25[_i25] = At(v, _eval16_25);
+    }
+    auto _lp25 = plato::make_array(_a25, _n25);
+    Array<double> _eval18 = _lp25;
+    auto _s26a = _eval17;
+    auto _s26b = _eval18;
+    int32_t _n26 = _s26a.count < _s26b.count ? _s26a.count : _s26b.count;
+    double* _a26 = plato::arena_alloc<double>(_n26);
+    for (int32_t _i26 = 0; _i26 < _n26; _i26++)
+    {
+        auto _eval19_26 = _s26a.data[_i26];
+        auto _eval20_26 = _s26b.data[_i26];
+        _a26[_i26] = (_eval19_26 + _eval20_26);
+    }
+    auto _lp26 = plato::make_array(_a26, _n26);
+    Array<double> _eval22 = _lp26;
+    Number3 _eval23 = FromComponents(_eval21, _eval22);
+    Array<double> _eval24 = ComponentArray(_eval23);
+    double _eval25 = 0.0;
+    auto _s27 = _eval24;
+    double _lp27 = _eval25;
+    int32_t _n27 = _s27.count;
+    for (int32_t _i27 = 0; _i27 < _n27; _i27++)
+    {
+        auto _eval26_27 = _lp27;
+        auto _eval27_27 = _s27.data[_i27];
+        _lp27 = (_eval26_27 + (_eval27_27 * _eval27_27));
+    }
+    double _eval28 = _lp27;
+    double _eval29 = Sqrt(_eval28);
+    double _eval31 = _eval29;
+    double _eval32 = Atan2Radians(_eval30, _eval31);
+    Angle _eval33 = Angle{ _eval32 };
+    double _eval34 = _eval33.Radians;
+    double _eval35 = 2.0;
+    double _eval36 = (_eval34 * _eval35);
+    return Angle{ _eval36 };
+}
 
 Number3 ScaledToLength(Number3 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
 
@@ -1592,7 +2127,7 @@ Array<Number3> LinearSpace(Number3 a, Number3 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1743,7 +2278,7 @@ Number4 FusedMultiplyAdd(Number4 self, Number4 y, Number4 z) { return ZipCompone
 
 Number4 Clamp(Number4 self, double lo, double hi) { return MapComponents(self, [=](double x) -> double { return Lesser(((x <= lo) ? lo : x), hi); }); }
 
-Number4 FractionalPart(Number4 self) { return MapComponents(self, [=](double x) -> double { return (x - Floor(x)); }); }
+Number4 FractionalPart(Number4 self) { return MapComponents(self, [=](double x) -> double { return FractionalPart(x); }); }
 
 Number4 OneMinus(Number4 self) { return MapComponents(self, [=](double x) -> double { return (1.0 - x); }); }
 
@@ -1838,7 +2373,113 @@ Number4 Reflect(Number4 self, Number4 normal) { return Subtract(self, Multiply(n
 
 double CosineSimilarity(Number4 a, Number4 b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
 
-Angle AngleBetween(Number4 a, Number4 b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
+Angle AngleBetween(Number4 a, Number4 b)
+{
+    Number4 u = Normalize(a);
+    Number4 v = Normalize(b);
+    Number4 _eval6 = u;
+    auto _s10 = ToCount(u);
+    int32_t _n10 = (_s10 > 0 ? _s10 : 0);
+    double* _a10 = plato::arena_alloc<double>(_n10);
+    for (int32_t _i10 = 0; _i10 < _n10; _i10++)
+    {
+        auto _eval0_10 = _i10;
+        _a10[_i10] = At(u, _eval0_10);
+    }
+    auto _lp10 = plato::make_array(_a10, _n10);
+    Array<double> _eval2 = _lp10;
+    auto _s17 = ToCount(v);
+    int32_t _n17 = (_s17 > 0 ? _s17 : 0);
+    double* _a17 = plato::arena_alloc<double>(_n17);
+    for (int32_t _i17 = 0; _i17 < _n17; _i17++)
+    {
+        auto _eval1_17 = _i17;
+        _a17[_i17] = At(v, _eval1_17);
+    }
+    auto _lp17 = plato::make_array(_a17, _n17);
+    Array<double> _eval3 = _lp17;
+    auto _s22a = _eval2;
+    auto _s22b = _eval3;
+    int32_t _n22 = _s22a.count < _s22b.count ? _s22a.count : _s22b.count;
+    double* _a22 = plato::arena_alloc<double>(_n22);
+    for (int32_t _i22 = 0; _i22 < _n22; _i22++)
+    {
+        auto _eval4_22 = _s22a.data[_i22];
+        auto _eval5_22 = _s22b.data[_i22];
+        _a22[_i22] = (_eval4_22 - _eval5_22);
+    }
+    auto _lp22 = plato::make_array(_a22, _n22);
+    Array<double> _eval7 = _lp22;
+    Number4 _eval8 = FromComponents(_eval6, _eval7);
+    Array<double> _eval9 = ComponentArray(_eval8);
+    double _eval10 = 0.0;
+    auto _s23 = _eval9;
+    double _lp23 = _eval10;
+    int32_t _n23 = _s23.count;
+    for (int32_t _i23 = 0; _i23 < _n23; _i23++)
+    {
+        auto _eval11_23 = _lp23;
+        auto _eval12_23 = _s23.data[_i23];
+        _lp23 = (_eval11_23 + (_eval12_23 * _eval12_23));
+    }
+    double _eval13 = _lp23;
+    double _eval14 = Sqrt(_eval13);
+    double _eval30 = _eval14;
+    Number4 _eval21 = u;
+    auto _s24 = ToCount(u);
+    int32_t _n24 = (_s24 > 0 ? _s24 : 0);
+    double* _a24 = plato::arena_alloc<double>(_n24);
+    for (int32_t _i24 = 0; _i24 < _n24; _i24++)
+    {
+        auto _eval15_24 = _i24;
+        _a24[_i24] = At(u, _eval15_24);
+    }
+    auto _lp24 = plato::make_array(_a24, _n24);
+    Array<double> _eval17 = _lp24;
+    auto _s25 = ToCount(v);
+    int32_t _n25 = (_s25 > 0 ? _s25 : 0);
+    double* _a25 = plato::arena_alloc<double>(_n25);
+    for (int32_t _i25 = 0; _i25 < _n25; _i25++)
+    {
+        auto _eval16_25 = _i25;
+        _a25[_i25] = At(v, _eval16_25);
+    }
+    auto _lp25 = plato::make_array(_a25, _n25);
+    Array<double> _eval18 = _lp25;
+    auto _s26a = _eval17;
+    auto _s26b = _eval18;
+    int32_t _n26 = _s26a.count < _s26b.count ? _s26a.count : _s26b.count;
+    double* _a26 = plato::arena_alloc<double>(_n26);
+    for (int32_t _i26 = 0; _i26 < _n26; _i26++)
+    {
+        auto _eval19_26 = _s26a.data[_i26];
+        auto _eval20_26 = _s26b.data[_i26];
+        _a26[_i26] = (_eval19_26 + _eval20_26);
+    }
+    auto _lp26 = plato::make_array(_a26, _n26);
+    Array<double> _eval22 = _lp26;
+    Number4 _eval23 = FromComponents(_eval21, _eval22);
+    Array<double> _eval24 = ComponentArray(_eval23);
+    double _eval25 = 0.0;
+    auto _s27 = _eval24;
+    double _lp27 = _eval25;
+    int32_t _n27 = _s27.count;
+    for (int32_t _i27 = 0; _i27 < _n27; _i27++)
+    {
+        auto _eval26_27 = _lp27;
+        auto _eval27_27 = _s27.data[_i27];
+        _lp27 = (_eval26_27 + (_eval27_27 * _eval27_27));
+    }
+    double _eval28 = _lp27;
+    double _eval29 = Sqrt(_eval28);
+    double _eval31 = _eval29;
+    double _eval32 = Atan2Radians(_eval30, _eval31);
+    Angle _eval33 = Angle{ _eval32 };
+    double _eval34 = _eval33.Radians;
+    double _eval35 = 2.0;
+    double _eval36 = (_eval34 * _eval35);
+    return Angle{ _eval36 };
+}
 
 Number4 ScaledToLength(Number4 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
 
@@ -1940,7 +2581,7 @@ Array<Number4> LinearSpace(Number4 a, Number4 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2066,7 +2707,7 @@ Number8 FusedMultiplyAdd(Number8 self, Number8 y, Number8 z) { return ZipCompone
 
 Number8 Clamp(Number8 self, double lo, double hi) { return MapComponents(self, [=](double x) -> double { return Lesser(((x <= lo) ? lo : x), hi); }); }
 
-Number8 FractionalPart(Number8 self) { return MapComponents(self, [=](double x) -> double { return (x - Floor(x)); }); }
+Number8 FractionalPart(Number8 self) { return MapComponents(self, [=](double x) -> double { return FractionalPart(x); }); }
 
 Number8 OneMinus(Number8 self) { return MapComponents(self, [=](double x) -> double { return (1.0 - x); }); }
 
@@ -2161,7 +2802,113 @@ Number8 Reflect(Number8 self, Number8 normal) { return Subtract(self, Multiply(n
 
 double CosineSimilarity(Number8 a, Number8 b) { return (Dot(a, b) / (Magnitude(a) * Magnitude(b))); }
 
-Angle AngleBetween(Number8 a, Number8 b) { return Angle{ AcosRadians(Lesser(Greater(CosineSimilarity(a, b), (-1.0)), 1.0)) }; }
+Angle AngleBetween(Number8 a, Number8 b)
+{
+    Number8 u = Normalize(a);
+    Number8 v = Normalize(b);
+    Number8 _eval6 = u;
+    auto _s10 = ToCount(u);
+    int32_t _n10 = (_s10 > 0 ? _s10 : 0);
+    double* _a10 = plato::arena_alloc<double>(_n10);
+    for (int32_t _i10 = 0; _i10 < _n10; _i10++)
+    {
+        auto _eval0_10 = _i10;
+        _a10[_i10] = At(u, _eval0_10);
+    }
+    auto _lp10 = plato::make_array(_a10, _n10);
+    Array<double> _eval2 = _lp10;
+    auto _s17 = ToCount(v);
+    int32_t _n17 = (_s17 > 0 ? _s17 : 0);
+    double* _a17 = plato::arena_alloc<double>(_n17);
+    for (int32_t _i17 = 0; _i17 < _n17; _i17++)
+    {
+        auto _eval1_17 = _i17;
+        _a17[_i17] = At(v, _eval1_17);
+    }
+    auto _lp17 = plato::make_array(_a17, _n17);
+    Array<double> _eval3 = _lp17;
+    auto _s22a = _eval2;
+    auto _s22b = _eval3;
+    int32_t _n22 = _s22a.count < _s22b.count ? _s22a.count : _s22b.count;
+    double* _a22 = plato::arena_alloc<double>(_n22);
+    for (int32_t _i22 = 0; _i22 < _n22; _i22++)
+    {
+        auto _eval4_22 = _s22a.data[_i22];
+        auto _eval5_22 = _s22b.data[_i22];
+        _a22[_i22] = (_eval4_22 - _eval5_22);
+    }
+    auto _lp22 = plato::make_array(_a22, _n22);
+    Array<double> _eval7 = _lp22;
+    Number8 _eval8 = FromComponents(_eval6, _eval7);
+    Array<double> _eval9 = ComponentArray(_eval8);
+    double _eval10 = 0.0;
+    auto _s23 = _eval9;
+    double _lp23 = _eval10;
+    int32_t _n23 = _s23.count;
+    for (int32_t _i23 = 0; _i23 < _n23; _i23++)
+    {
+        auto _eval11_23 = _lp23;
+        auto _eval12_23 = _s23.data[_i23];
+        _lp23 = (_eval11_23 + (_eval12_23 * _eval12_23));
+    }
+    double _eval13 = _lp23;
+    double _eval14 = Sqrt(_eval13);
+    double _eval30 = _eval14;
+    Number8 _eval21 = u;
+    auto _s24 = ToCount(u);
+    int32_t _n24 = (_s24 > 0 ? _s24 : 0);
+    double* _a24 = plato::arena_alloc<double>(_n24);
+    for (int32_t _i24 = 0; _i24 < _n24; _i24++)
+    {
+        auto _eval15_24 = _i24;
+        _a24[_i24] = At(u, _eval15_24);
+    }
+    auto _lp24 = plato::make_array(_a24, _n24);
+    Array<double> _eval17 = _lp24;
+    auto _s25 = ToCount(v);
+    int32_t _n25 = (_s25 > 0 ? _s25 : 0);
+    double* _a25 = plato::arena_alloc<double>(_n25);
+    for (int32_t _i25 = 0; _i25 < _n25; _i25++)
+    {
+        auto _eval16_25 = _i25;
+        _a25[_i25] = At(v, _eval16_25);
+    }
+    auto _lp25 = plato::make_array(_a25, _n25);
+    Array<double> _eval18 = _lp25;
+    auto _s26a = _eval17;
+    auto _s26b = _eval18;
+    int32_t _n26 = _s26a.count < _s26b.count ? _s26a.count : _s26b.count;
+    double* _a26 = plato::arena_alloc<double>(_n26);
+    for (int32_t _i26 = 0; _i26 < _n26; _i26++)
+    {
+        auto _eval19_26 = _s26a.data[_i26];
+        auto _eval20_26 = _s26b.data[_i26];
+        _a26[_i26] = (_eval19_26 + _eval20_26);
+    }
+    auto _lp26 = plato::make_array(_a26, _n26);
+    Array<double> _eval22 = _lp26;
+    Number8 _eval23 = FromComponents(_eval21, _eval22);
+    Array<double> _eval24 = ComponentArray(_eval23);
+    double _eval25 = 0.0;
+    auto _s27 = _eval24;
+    double _lp27 = _eval25;
+    int32_t _n27 = _s27.count;
+    for (int32_t _i27 = 0; _i27 < _n27; _i27++)
+    {
+        auto _eval26_27 = _lp27;
+        auto _eval27_27 = _s27.data[_i27];
+        _lp27 = (_eval26_27 + (_eval27_27 * _eval27_27));
+    }
+    double _eval28 = _lp27;
+    double _eval29 = Sqrt(_eval28);
+    double _eval31 = _eval29;
+    double _eval32 = Atan2Radians(_eval30, _eval31);
+    Angle _eval33 = Angle{ _eval32 };
+    double _eval34 = _eval33.Radians;
+    double _eval35 = 2.0;
+    double _eval36 = (_eval34 * _eval35);
+    return Angle{ _eval36 };
+}
 
 Number8 ScaledToLength(Number8 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
 
@@ -2281,7 +3028,7 @@ Array<Number8> LinearSpace(Number8 a, Number8 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2430,5 +3177,9 @@ Point3D ToPoint3D(Tuple3<double, double, double> t) { return Point3D{ t.X0, t.X1
 Number2 ToNumber2(Tuple2<double, double> t) { return Number2{ t.X0, t.X1 }; }
 
 Number3 ToNumber3(Tuple3<double, double, double> t) { return Number3{ t.X0, t.X1, t.X2 }; }
+
+Bounds2D ToBounds2D(Tuple2<Point2D, Point2D> t) { return Bounds2D{ t.X0, t.X1 }; }
+
+Bounds3D ToBounds3D(Tuple2<Point3D, Point3D> t) { return Bounds3D{ t.X0, t.X1 }; }
 
 } // namespace plato

@@ -1278,6 +1278,7 @@ Complex LerpClamped(Complex a, Complex b, double t);
 Complex SmoothLerp(Complex a, Complex b, double t);
 Array<Complex> LinearSpace(Complex a, Complex b, int32_t count);
 Array<Complex> LinearSpaceExclusive(Complex a, Complex b, int32_t count);
+Rational Reduced(Rational r);
 Rational Add(Rational a, Rational b);
 Rational Subtract(Rational a, Rational b);
 Rational Negative(Rational r);
@@ -1285,6 +1286,7 @@ Rational Multiply(Rational a, Rational b);
 Rational Divide(Rational a, Rational b);
 bool LessThanOrEquals(Rational a, Rational b);
 bool LessThan(Rational a, Rational b);
+int32_t Compare(Rational a, Rational b);
 bool GreaterThan(Rational a, Rational b);
 bool GreaterThanOrEquals(Rational a, Rational b);
 Rational Lesser(Rational a, Rational b);
@@ -1293,7 +1295,6 @@ bool Between(Rational x, Rational lower, Rational upper);
 Rational Clamp(Rational x, Rational lower, Rational upper);
 Rational Min3(Rational a, Rational b, Rational c);
 Rational Max3(Rational a, Rational b, Rational c);
-int32_t Compare(Rational a, Rational b);
 Proportion Add(Proportion a, Proportion b);
 Proportion Subtract(Proportion a, Proportion b);
 Proportion Negative(Proportion x);
@@ -1616,10 +1617,10 @@ double RadiansPerDegree(double _);
 double DegreesPerRadian(double _);
 double FeetPerMeter(double _);
 double FeetPerMile(double _);
-double PoundPerKilogram(double _);
+double KilogramsPerPound(double _);
 double PoundPerTon(double _);
-double OuncePerGram(double _);
-double TroyOuncePerGram(double _);
+double GramsPerOunce(double _);
+double GramsPerTroyOunce(double _);
 double GregorianYearDays(double _);
 double UnitRoundoff(double _);
 double MinNormal(double _);
@@ -1633,6 +1634,8 @@ double BesselI0(double x);
 double BesselI1(double x);
 double LogBeta(double a, double b);
 double Beta(double a, double b);
+template<class F0, class F1> double LentzContinuedFraction(double first, F0 numerator, F1 denominator);
+double BetaFractionNumerator(double a, double b, double x, int32_t j);
 double BetaContinuedFraction(double a, double b, double x, int32_t m);
 double RegularizedBeta(double a, double b, double x);
 double Erf(double x);
@@ -1656,6 +1659,7 @@ double Square(double self);
 double Reciprocal(double self);
 double Ceiling(double self);
 double Truncate(double self);
+double WrapInto(double t, double period);
 double Log(double self, double newBase);
 double Log2(double self);
 double Log10(double self);
@@ -1732,6 +1736,7 @@ Array<double> Fractions(int32_t count);
 Array<double> FractionsExclusive(int32_t count);
 Array<double> LinearSpace(int32_t count);
 Array<double> LinearSpaceExclusive(int32_t count);
+int32_t GreatestCommonDivisor(int32_t a, int32_t b);
 int32_t Lerp(int32_t a, int32_t b, double t);
 template<class TV0> Array<TV0> Repeat(int32_t n, TV0 x);
 template<class TV0, class F0> Array2D<TV0> MakeArray2D(int32_t columns, int32_t rows, F0 f);
@@ -4824,6 +4829,31 @@ template<class T> bool Equals(JaggedArray<T> a, JaggedArray<T> b) { return a == 
 
 template<class TV0> TV0 Multiply(double scalar, TV0 x) { return Multiply(x, scalar); }
 
+template<class F0, class F1> double LentzContinuedFraction(double first, F0 numerator, F1 denominator)
+{
+    double tiny = ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5));
+    double close = ((((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5) * 4.0);
+    double f = ((((0.0 <= first) ? first : (-first)) < tiny) ? tiny : first);
+    double c = f;
+    double d = 0.0;
+    double change = 0.0;
+    int32_t i = 1;
+    while (((i <= 100000) ? ((i == 1) ? true : (close < ((0.0 <= (change - 1.0)) ? (change - 1.0) : (-(change - 1.0))))) : false))
+    {
+        double a = (numerator)(i);
+        double b = (denominator)(i);
+        d = (b + (a * d));
+        d = ((((0.0 <= d) ? d : (-d)) < tiny) ? tiny : d);
+        c = (b + (a / c));
+        c = ((((0.0 <= c) ? c : (-c)) < tiny) ? tiny : c);
+        d = (1.0 / d);
+        change = (c * d);
+        f = (f * change);
+        i = (i + 1);
+    }
+    return f;
+}
+
 template<class TV0> Array<TV0> Repeat(int32_t n, TV0 x) { return MapRange(n, [=](int32_t i) -> TV0 { return x; }); }
 
 template<class TV0, class F0> Array2D<TV0> MakeArray2D(int32_t columns, int32_t rows, F0 f)
@@ -4933,33 +4963,16 @@ template<class TV0, class F0> Array<TV0> Sort(Array<TV0> xs, F0 lessOrEqual) { r
 
 template<class TV0> JaggedArray<TV0> FromRows(Array<Array<TV0>> rows)
 {
-    auto _s0 = (ToCount(rows) + 1);
-    int32_t _n0 = (_s0 > 0 ? _s0 : 0);
-    int32_t* _a0 = plato::arena_alloc<int32_t>(_n0);
-    for (int32_t _i0 = 0; _i0 < _n0; _i0++)
+    List<int32_t> offsets = Add(List<int32_t>{  }, 0);
+    int32_t total = 0;
+    int32_t i = 0;
+    while ((i < ToCount(rows)))
     {
-        auto _eval0_0 = _i0;
-        int32_t _callback0{};
-        {
-            auto _s1 = _eval0_0;
-            int32_t _lp1 = 0;
-            int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-            for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-            {
-                auto _eval6_1s0 = _i1;
-                int32_t _e1_0 = ToCount(At(rows, _eval6_1s0));
-                auto _eval4_1 = _lp1;
-                auto _eval5_1 = _e1_0;
-                _lp1 = (_eval4_1 + _eval5_1);
-            }
-            _callback0 = _lp1; goto _callback0_exit;
-        }
-        _callback0_exit: ;
-        _a0[_i0] = _callback0;
+        total = (total + ToCount(At(rows, i)));
+        offsets = Add(offsets, total);
+        i = (i + 1);
     }
-    auto _lp0 = plato::make_array(_a0, _n0);
-    Array<int32_t> offsets = _lp0;
-    return JaggedArray<TV0>{ offsets, FlatMap(rows, [=](Array<TV0> r) -> Array<TV0> { return r; }) };
+    return JaggedArray<TV0>{ Freeze(offsets), FlatMap(rows, [=](Array<TV0> r) -> Array<TV0> { return r; }) };
 }
 
 template<class T> int32_t LastIndex(Array<T> self) { return (ToCount(self) - 1); }

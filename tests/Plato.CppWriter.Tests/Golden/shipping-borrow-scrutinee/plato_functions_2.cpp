@@ -4,6 +4,50 @@
 
 namespace plato {
 
+double At(Vector2D self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
+
+int32_t ToCount(Vector2D self) { return 2; }
+
+int32_t NumComponents(Vector2D self) { return 2; }
+
+Array<double> Components(Vector2D self) { double* p = arena_alloc<double>(2); p[0] = self.X; p[1] = self.Y; return make_array(p, 2); }
+
+Vector2D CreateFromComponents(Vector2D _, Array<double> c) { return Vector2D{ c.data[0], c.data[1] }; }
+
+Vector2D CreateFromComponent(Vector2D _, double x) { return Vector2D{ x, x }; }
+
+Vector2D Reverse(Vector2D self) { return Vector2D{ self.Y, self.X }; }
+
+Vector2D UnitX(Vector2D _) { return Vector2D{ 1.0, 0.0 }; }
+
+Vector2D UnitY(Vector2D _) { return Vector2D{ 0.0, 1.0 }; }
+
+bool IsZero(Vector2D x) { return (x == Zero(x)); }
+
+bool IsOne(Vector2D x) { return (x == One(x)); }
+
+Vector2D LinearCombination(Vector2D a, Vector2D b, double s, double t) { return Add(Multiply(a, s), Multiply(b, t)); }
+
+Vector2D Barycentric(Vector2D a, Vector2D b, Vector2D c, double u, double v) { return Add(Add(a, Multiply(Subtract(b, a), u)), Multiply(Subtract(c, a), v)); }
+
+Vector2D Double(Vector2D x) { return Add(x, x); }
+
+Vector2D Half(Vector2D x) { return Divide(x, 2.0); }
+
+Vector2D Third(Vector2D x) { return Divide(x, 3.0); }
+
+Vector2D Quarter(Vector2D x) { return Divide(x, 4.0); }
+
+Vector2D Eighth(Vector2D x) { return Divide(x, 8.0); }
+
+Vector2D Sixteenth(Vector2D x) { return Divide(x, 16.0); }
+
+Vector2D Tenth(Vector2D x) { return Divide(x, 10.0); }
+
+Vector2D Hundredth(Vector2D x) { return Divide(x, 100.0); }
+
+Vector2D Thousandth(Vector2D x) { return Divide(x, 1000.0); }
+
 Vector2D Millionth(Vector2D x) { return Divide(x, 1000000.0); }
 
 Vector2D Billionth(Vector2D x) { return Divide(x, 1000000000.0); }
@@ -28,7 +72,7 @@ Array<Vector2D> LinearSpace(Vector2D a, Vector2D b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -192,7 +236,7 @@ Array<Vector3D> LinearSpace(Vector3D a, Vector3D b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -346,7 +390,7 @@ Array<VectorN> LinearSpace(VectorN a, VectorN b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -510,7 +554,7 @@ Array<Number2> LinearSpace(Number2 a, Number2 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -668,7 +712,7 @@ Array<Number3> LinearSpace(Number3 a, Number3 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -826,7 +870,7 @@ Array<Number4> LinearSpace(Number4 a, Number4 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -984,7 +1028,7 @@ Array<Number8> LinearSpace(Number8 a, Number8 b, int32_t count)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1))));
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;

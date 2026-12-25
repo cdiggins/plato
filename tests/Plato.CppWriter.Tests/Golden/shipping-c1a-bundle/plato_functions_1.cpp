@@ -4,32 +4,6 @@
 
 namespace plato {
 
-Inductance Subtract(Inductance a, Inductance b) { std::abort(); }
-
-Inductance Negative(Inductance x) { std::abort(); }
-
-Inductance Zero(Inductance x) { std::abort(); }
-
-int32_t Hash(Inductance x) { std::abort(); }
-
-Inductance Lerp(Inductance a, Inductance b, double t) { std::abort(); }
-
-bool LessThanOrEquals(Inductance a, Inductance b) { std::abort(); }
-
-double Amount(Inductance x) { std::abort(); }
-
-Inductance FromAmount(Inductance _, double x) { std::abort(); }
-
-Inductance Multiply(Inductance x, double scalar) { std::abort(); }
-
-Inductance Divide(Inductance x, double scalar) { std::abort(); }
-
-Inductance Modulo(Inductance x, double scalar) { std::abort(); }
-
-double Turns(Angle x) { return (x.Radians / (2.0 * Pi(0.0))); }
-
-double Degrees(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 360.0); }
-
 double Gradians(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 400.0); }
 
 double ArcMinutes(Angle x) { return (((x.Radians / (2.0 * Pi(0.0))) * 360.0) * 60.0); }
@@ -45,15 +19,15 @@ double Cot(Angle x) { return (1.0 / (Sin(x.Radians) / Cos(x.Radians))); }
 Angle Normalize(Angle self)
 {
     double tau = (2.0 * Pi(0.0));
-    double m = (self.Radians - (tau * Floor((self.Radians / tau))));
+    double m = WrapInto(self.Radians, tau);
     return Angle{ ((Pi(0.0) < m) ? (m - tau) : m) };
 }
 
-Angle Wrap(Angle self, Angle period) { return Angle{ (self.Radians - (period.Radians * Floor((self.Radians / period.Radians)))) }; }
+Angle Wrap(Angle self, Angle period) { return Angle{ WrapInto(self.Radians, period.Radians) }; }
 
 Angle LerpShortest(Angle a, Angle b, double t) { return Angle{ (a.Radians + (Normalize(Angle{ (b.Radians - a.Radians) }).Radians * t)) }; }
 
-bool EquivalentAngle(Angle a, Angle b) { return (Normalize(a).Radians == Normalize(b).Radians); }
+bool EquivalentAngle(Angle a, Angle b) { return (Abs(Normalize(Angle{ (b.Radians - a.Radians) }).Radians) <= Max(((Abs(Max(Max(((0.0 <= a.Radians) ? a.Radians : (-a.Radians)), ((0.0 <= b.Radians) ? b.Radians : (-b.Radians))), (2.0 * Pi(0.0)))) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
 
 double Cos(Angle self) { return Cos(self.Radians); }
 
@@ -65,9 +39,9 @@ Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(s
 
 double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
 
-double Sinh(Angle self) { return ((Exp(self.Radians) - Exp((-self.Radians))) / 2.0); }
+double Sinh(Angle self) { return Sinh(self.Radians); }
 
-double Tanh(Angle self) { return (((Exp(self.Radians) - Exp((-self.Radians))) / 2.0) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)); }
+double Tanh(Angle self) { return ((((0.0 <= self.Radians) ? self.Radians : (-self.Radians)) < 1.0) ? (Sinh(self.Radians) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self.Radians) ? self.Radians : (-self.Radians)))) + 1.0))), self.Radians)); }
 
 Angle Add(Angle a, Angle b) { return Angle{ (a.Radians + b.Radians) }; }
 
@@ -170,14 +144,10 @@ Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -284,14 +254,10 @@ Array<Length> LinearSpace(Length a, Length b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Length* _a1 = plato::arena_alloc<Length>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -398,14 +364,10 @@ Array<Area> LinearSpace(Area a, Area b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Area* _a1 = plato::arena_alloc<Area>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -512,14 +474,10 @@ Array<Volume> LinearSpace(Volume a, Volume b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Volume* _a1 = plato::arena_alloc<Volume>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -626,14 +584,10 @@ Array<WaveNumber> LinearSpace(WaveNumber a, WaveNumber b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     WaveNumber* _a1 = plato::arena_alloc<WaveNumber>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -740,14 +694,10 @@ Array<Curvature> LinearSpace(Curvature a, Curvature b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Curvature* _a1 = plato::arena_alloc<Curvature>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -854,14 +804,10 @@ Array<Speed> LinearSpace(Speed a, Speed b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Speed* _a1 = plato::arena_alloc<Speed>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -970,14 +916,10 @@ Array<Acceleration> LinearSpace(Acceleration a, Acceleration b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Acceleration* _a1 = plato::arena_alloc<Acceleration>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1084,14 +1026,10 @@ Array<Jerk> LinearSpace(Jerk a, Jerk b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Jerk* _a1 = plato::arena_alloc<Jerk>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1198,14 +1136,10 @@ Array<AngularVelocity> LinearSpace(AngularVelocity a, AngularVelocity b, int32_t
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     AngularVelocity* _a1 = plato::arena_alloc<AngularVelocity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1312,14 +1246,10 @@ Array<AngularAcceleration> LinearSpace(AngularAcceleration a, AngularAcceleratio
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     AngularAcceleration* _a1 = plato::arena_alloc<AngularAcceleration>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1426,14 +1356,10 @@ Array<Frequency> LinearSpace(Frequency a, Frequency b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Frequency* _a1 = plato::arena_alloc<Frequency>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1540,14 +1466,10 @@ Array<Pressure> LinearSpace(Pressure a, Pressure b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Pressure* _a1 = plato::arena_alloc<Pressure>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1654,14 +1576,10 @@ Array<Stiffness> LinearSpace(Stiffness a, Stiffness b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Stiffness* _a1 = plato::arena_alloc<Stiffness>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1768,14 +1686,10 @@ Array<DampingCoefficient> LinearSpace(DampingCoefficient a, DampingCoefficient b
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     DampingCoefficient* _a1 = plato::arena_alloc<DampingCoefficient>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1882,14 +1796,10 @@ Array<DynamicViscosity> LinearSpace(DynamicViscosity a, DynamicViscosity b, int3
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     DynamicViscosity* _a1 = plato::arena_alloc<DynamicViscosity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -1996,14 +1906,10 @@ Array<KinematicViscosity> LinearSpace(KinematicViscosity a, KinematicViscosity b
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     KinematicViscosity* _a1 = plato::arena_alloc<KinematicViscosity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2110,14 +2016,10 @@ Array<MassFlowRate> LinearSpace(MassFlowRate a, MassFlowRate b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     MassFlowRate* _a1 = plato::arena_alloc<MassFlowRate>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2224,14 +2126,10 @@ Array<VolumetricFlowRate> LinearSpace(VolumetricFlowRate a, VolumetricFlowRate b
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     VolumetricFlowRate* _a1 = plato::arena_alloc<VolumetricFlowRate>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2338,14 +2236,10 @@ Array<Strain> LinearSpace(Strain a, Strain b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Strain* _a1 = plato::arena_alloc<Strain>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2452,14 +2346,10 @@ Array<Mass> LinearSpace(Mass a, Mass b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Mass* _a1 = plato::arena_alloc<Mass>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2566,14 +2456,10 @@ Array<Density> LinearSpace(Density a, Density b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Density* _a1 = plato::arena_alloc<Density>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2680,14 +2566,10 @@ Array<ArealDensity> LinearSpace(ArealDensity a, ArealDensity b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     ArealDensity* _a1 = plato::arena_alloc<ArealDensity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2794,14 +2676,10 @@ Array<LinearDensity> LinearSpace(LinearDensity a, LinearDensity b, int32_t count
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     LinearDensity* _a1 = plato::arena_alloc<LinearDensity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2908,14 +2786,10 @@ Array<Force> LinearSpace(Force a, Force b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Force* _a1 = plato::arena_alloc<Force>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3022,14 +2896,10 @@ Array<Torque> LinearSpace(Torque a, Torque b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Torque* _a1 = plato::arena_alloc<Torque>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3136,14 +3006,10 @@ Array<Impulse> LinearSpace(Impulse a, Impulse b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Impulse* _a1 = plato::arena_alloc<Impulse>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3250,14 +3116,10 @@ Array<Momentum> LinearSpace(Momentum a, Momentum b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Momentum* _a1 = plato::arena_alloc<Momentum>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3364,14 +3226,10 @@ Array<AngularMomentum> LinearSpace(AngularMomentum a, AngularMomentum b, int32_t
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     AngularMomentum* _a1 = plato::arena_alloc<AngularMomentum>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3478,14 +3336,10 @@ Array<MomentOfInertia> LinearSpace(MomentOfInertia a, MomentOfInertia b, int32_t
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     MomentOfInertia* _a1 = plato::arena_alloc<MomentOfInertia>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3592,14 +3446,10 @@ Array<Energy> LinearSpace(Energy a, Energy b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Energy* _a1 = plato::arena_alloc<Energy>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3706,14 +3556,10 @@ Array<Power> LinearSpace(Power a, Power b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Power* _a1 = plato::arena_alloc<Power>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3820,14 +3666,10 @@ Array<LuminousIntensity> LinearSpace(LuminousIntensity a, LuminousIntensity b, i
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     LuminousIntensity* _a1 = plato::arena_alloc<LuminousIntensity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3934,14 +3776,10 @@ Array<LuminousFlux> LinearSpace(LuminousFlux a, LuminousFlux b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     LuminousFlux* _a1 = plato::arena_alloc<LuminousFlux>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4048,14 +3886,10 @@ Array<Illuminance> LinearSpace(Illuminance a, Illuminance b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Illuminance* _a1 = plato::arena_alloc<Illuminance>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4162,14 +3996,10 @@ Array<Luminance> LinearSpace(Luminance a, Luminance b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Luminance* _a1 = plato::arena_alloc<Luminance>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4276,14 +4106,10 @@ Array<Irradiance> LinearSpace(Irradiance a, Irradiance b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Irradiance* _a1 = plato::arena_alloc<Irradiance>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4390,14 +4216,10 @@ Array<Temperature> LinearSpace(Temperature a, Temperature b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     Temperature* _a1 = plato::arena_alloc<Temperature>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4504,14 +4326,10 @@ Array<TemperatureDelta> LinearSpace(TemperatureDelta a, TemperatureDelta b, int3
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     TemperatureDelta* _a1 = plato::arena_alloc<TemperatureDelta>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4618,14 +4436,10 @@ Array<HeatCapacity> LinearSpace(HeatCapacity a, HeatCapacity b, int32_t count)
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     HeatCapacity* _a1 = plato::arena_alloc<HeatCapacity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4732,14 +4546,10 @@ Array<ThermalConductivity> LinearSpace(ThermalConductivity a, ThermalConductivit
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     ThermalConductivity* _a1 = plato::arena_alloc<ThermalConductivity>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4846,14 +4656,10 @@ Array<AmountOfSubstance> LinearSpace(AmountOfSubstance a, AmountOfSubstance b, i
     auto _s1 = count;
     int32_t _n1 = (_s1 > 0 ? _s1 : 0);
     AmountOfSubstance* _a1 = plato::arena_alloc<AmountOfSubstance>(_n1);
-    if (_n1 > 0)
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
-        double _inv1_0 = ToNumber((count - 1));
-        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-        {
-            auto _eval0_1 = _i1;
-            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
-        }
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -5002,5 +4808,199 @@ double Mean(ChiSquaredDistribution x) { std::abort(); }
 double Variance(ChiSquaredDistribution x) { std::abort(); }
 
 double Pdf(ChiSquaredDistribution x, double value) { std::abort(); }
+
+double Cdf(ChiSquaredDistribution x, double value) { std::abort(); }
+
+double Mean(StudentTDistribution x) { std::abort(); }
+
+double Variance(StudentTDistribution x) { std::abort(); }
+
+double Pdf(StudentTDistribution x, double value) { std::abort(); }
+
+double Cdf(StudentTDistribution x, double value) { std::abort(); }
+
+double Mean(BernoulliDistribution x) { std::abort(); }
+
+double Variance(BernoulliDistribution x) { std::abort(); }
+
+double Pdf(BernoulliDistribution x, double value) { std::abort(); }
+
+double Cdf(BernoulliDistribution x, double value) { std::abort(); }
+
+double Mean(BinomialDistribution x) { std::abort(); }
+
+double Variance(BinomialDistribution x) { std::abort(); }
+
+double Pdf(BinomialDistribution x, double value) { std::abort(); }
+
+double Cdf(BinomialDistribution x, double value) { std::abort(); }
+
+double Mean(GeometricDistribution x) { std::abort(); }
+
+double Variance(GeometricDistribution x) { std::abort(); }
+
+double Pdf(GeometricDistribution x, double value) { std::abort(); }
+
+double Cdf(GeometricDistribution x, double value) { std::abort(); }
+
+double Mean(PoissonDistribution x) { std::abort(); }
+
+double Variance(PoissonDistribution x) { std::abort(); }
+
+double Pdf(PoissonDistribution x, double value) { std::abort(); }
+
+double Cdf(PoissonDistribution x, double value) { std::abort(); }
+
+double Mean(DiscreteDistribution x) { std::abort(); }
+
+double Variance(DiscreteDistribution x) { std::abort(); }
+
+double Pdf(DiscreteDistribution x, double value) { std::abort(); }
+
+double Cdf(DiscreteDistribution x, double value) { std::abort(); }
+
+Quaternion Square(Quaternion x) { return Multiply(x, x); }
+
+Quaternion Cube(Quaternion x) { return Multiply(Multiply(x, x), x); }
+
+Quaternion Pow4(Quaternion x) { return Square(Square(x)); }
+
+Quaternion Pow5(Quaternion x) { return Multiply(Square(Square(x)), x); }
+
+Quaternion MidPoint(Quaternion a, Quaternion b) { return Lerp(a, b, 0.5); }
+
+Quaternion LerpClamped(Quaternion a, Quaternion b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Quaternion SmoothLerp(Quaternion a, Quaternion b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Quaternion> LinearSpace(Quaternion a, Quaternion b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Quaternion* _a1 = plato::arena_alloc<Quaternion>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Array<Quaternion> LinearSpaceExclusive(Quaternion a, Quaternion b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Quaternion* _a1 = plato::arena_alloc<Quaternion>(_n1);
+    if (_n1 > 0)
+    {
+        double _inv1_0 = ToNumber(count);
+        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+        {
+            auto _eval0_1 = _i1;
+            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
+        }
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+AffineTransform3D ToAffineTransform3D(Quaternion x) { std::abort(); }
+
+Quaternion Lerp(Quaternion a, Quaternion b, double t) { std::abort(); }
+
+Quaternion Multiply(Quaternion a, Quaternion b) { std::abort(); }
+
+Pose3D ToPose3D(Quaternion x) { std::abort(); }
+
+AffineTransform3D ToAffineTransform3D(AxisAngle x) { std::abort(); }
+
+Pose3D ToPose3D(AxisAngle x) { std::abort(); }
+
+Quaternion ToQuaternion(AxisAngle x) { std::abort(); }
+
+AffineTransform3D ToAffineTransform3D(EulerAngles x) { std::abort(); }
+
+Pose3D ToPose3D(EulerAngles x) { std::abort(); }
+
+Quaternion ToQuaternion(EulerAngles x) { std::abort(); }
+
+Rotation2D Square(Rotation2D x) { return Multiply(x, x); }
+
+Rotation2D Cube(Rotation2D x) { return Multiply(Multiply(x, x), x); }
+
+Rotation2D Pow4(Rotation2D x) { return Square(Square(x)); }
+
+Rotation2D Pow5(Rotation2D x) { return Multiply(Square(Square(x)), x); }
+
+Rotation2D MidPoint(Rotation2D a, Rotation2D b) { return Lerp(a, b, 0.5); }
+
+Rotation2D LerpClamped(Rotation2D a, Rotation2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Rotation2D SmoothLerp(Rotation2D a, Rotation2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Rotation2D> LinearSpace(Rotation2D a, Rotation2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Rotation2D* _a1 = plato::arena_alloc<Rotation2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Array<Rotation2D> LinearSpaceExclusive(Rotation2D a, Rotation2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Rotation2D* _a1 = plato::arena_alloc<Rotation2D>(_n1);
+    if (_n1 > 0)
+    {
+        double _inv1_0 = ToNumber(count);
+        for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+        {
+            auto _eval0_1 = _i1;
+            _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / _inv1_0));
+        }
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+AffineTransform2D ToAffineTransform2D(Rotation2D x) { std::abort(); }
+
+Rotation2D Lerp(Rotation2D a, Rotation2D b, double t) { std::abort(); }
+
+Rotation2D Multiply(Rotation2D a, Rotation2D b) { std::abort(); }
+
+Pose2D ToPose2D(Rotation2D x) { std::abort(); }
+
+Rotor2D Square(Rotor2D x) { return Multiply(x, x); }
+
+Rotor2D Cube(Rotor2D x) { return Multiply(Multiply(x, x), x); }
+
+Rotor2D Pow4(Rotor2D x) { return Square(Square(x)); }
+
+Rotor2D Pow5(Rotor2D x) { return Multiply(Square(Square(x)), x); }
+
+Rotor2D Multiply(Rotor2D a, Rotor2D b) { std::abort(); }
+
+Rotor3D Square(Rotor3D x) { return Multiply(x, x); }
+
+Rotor3D Cube(Rotor3D x) { return Multiply(Multiply(x, x), x); }
+
+Rotor3D Pow4(Rotor3D x) { return Square(Square(x)); }
+
+Rotor3D Pow5(Rotor3D x) { return Multiply(Square(Square(x)), x); }
+
+AffineTransform3D ToAffineTransform3D(Rotor3D x) { std::abort(); }
+
+Rotor3D Multiply(Rotor3D a, Rotor3D b) { std::abort(); }
+
+Pose3D ToPose3D(Rotor3D x) { std::abort(); }
 
 } // namespace plato

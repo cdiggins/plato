@@ -2049,10 +2049,8 @@ Array<Color> LinearSpace(ReadOnlyParameter<Color> a, ReadOnlyParameter<Color> b,
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2571,10 +2569,8 @@ Array<Complex> LinearSpace(ReadOnlyParameter<Complex> a, ReadOnlyParameter<Compl
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2598,15 +2594,29 @@ Array<Complex> LinearSpaceExclusive(ReadOnlyParameter<Complex> a, ReadOnlyParame
     return _lp1;
 }
 
-Rational Add(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Rational{ ((a.Numerator * b.Denominator) + (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }; }
+Rational Reduced(ReadOnlyParameter<Rational> r)
+{
+    int32_t g = ((r.Denominator == 0) ? ((0 <= r.Numerator) ? r.Numerator : (-r.Numerator)) : GreatestCommonDivisor(r.Denominator, (r.Numerator % r.Denominator)));
+    if ((g == 0))
+    {
+        return r;
+    }
+    else
+    {
+        int32_t d = (((r.Denominator <= 0) ? (!(r.Denominator == 0)) : false) ? (-g) : g);
+        return Rational{ (r.Numerator / d), (r.Denominator / d) };
+    }
+}
 
-Rational Subtract(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Rational{ ((a.Numerator * b.Denominator) - (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }; }
+Rational Add(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Reduced(Rational{ ((a.Numerator * b.Denominator) + (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }); }
 
-Rational Negative(ReadOnlyParameter<Rational> r) { return Rational{ (-r.Numerator), r.Denominator }; }
+Rational Subtract(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Reduced(Rational{ ((a.Numerator * b.Denominator) - (b.Numerator * a.Denominator)), (a.Denominator * b.Denominator) }); }
 
-Rational Multiply(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Rational{ (a.Numerator * b.Numerator), (a.Denominator * b.Denominator) }; }
+Rational Negative(ReadOnlyParameter<Rational> r) { return Reduced(Rational{ (-r.Numerator), r.Denominator }); }
 
-Rational Divide(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Rational{ (a.Numerator * b.Denominator), (a.Denominator * b.Numerator) }; }
+Rational Multiply(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Reduced(Rational{ (a.Numerator * b.Numerator), (a.Denominator * b.Denominator) }); }
+
+Rational Divide(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return Reduced(Rational{ (a.Numerator * b.Denominator), (a.Denominator * b.Numerator) }); }
 
 bool LessThanOrEquals(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b)
 {
@@ -2615,7 +2625,9 @@ bool LessThanOrEquals(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational>
     return ((0 <= (a.Denominator * b.Denominator)) ? (left <= right) : (right <= left));
 }
 
-bool LessThan(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+bool LessThan(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return (!LessThanOrEquals(b, a)); }
+
+int32_t Compare(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return (LessThanOrEquals(a, b) ? (LessThanOrEquals(b, a) ? 0 : (-1)) : 1); }
 
 bool GreaterThan(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return LessThan(b, a); }
 
@@ -2632,8 +2644,6 @@ Rational Clamp(ReadOnlyParameter<Rational> x, ReadOnlyParameter<Rational> lower,
 Rational Min3(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b, ReadOnlyParameter<Rational> c) { return Lesser(Lesser(a, b), c); }
 
 Rational Max3(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b, ReadOnlyParameter<Rational> c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
 Proportion Add(ReadOnlyParameter<Proportion> a, ReadOnlyParameter<Proportion> b) { return Proportion{ (a.Value + b.Value) }; }
 
@@ -2710,10 +2720,8 @@ Array<Proportion> LinearSpace(ReadOnlyParameter<Proportion> a, ReadOnlyParameter
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2830,10 +2838,8 @@ Array<Percent> LinearSpace(ReadOnlyParameter<Percent> a, ReadOnlyParameter<Perce
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -2952,10 +2958,8 @@ Array<Probability> LinearSpace(ReadOnlyParameter<Probability> a, ReadOnlyParamet
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3146,10 +3150,8 @@ Array<DualNumber> LinearSpace(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3188,10 +3190,8 @@ Array<Point2D> LinearSpace(ReadOnlyParameter<Point2D> a, ReadOnlyParameter<Point
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3258,10 +3258,8 @@ Array<Point3D> LinearSpace(ReadOnlyParameter<Point3D> a, ReadOnlyParameter<Point
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3328,10 +3326,8 @@ Array<PointN> LinearSpace(ReadOnlyParameter<PointN> a, ReadOnlyParameter<PointN>
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3394,10 +3390,8 @@ Array<UvCoordinate> LinearSpace(ReadOnlyParameter<UvCoordinate> a, ReadOnlyParam
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3452,10 +3446,8 @@ Array<UvwCoordinate> LinearSpace(ReadOnlyParameter<UvwCoordinate> a, ReadOnlyPar
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3527,7 +3519,7 @@ Angle Acosh(double self) { return Angle{ NaturalLog((self + Sqrt(((self * self) 
 
 Angle Asin(double self) { return Angle{ Atan2Radians(self, Sqrt((1.0 - (self * self)))) }; }
 
-Angle Asinh(double self) { return Angle{ NaturalLog((self + Sqrt(((self * self) + 1.0)))) }; }
+Angle Asinh(double self) { return Angle{ AsinhRadians(self) }; }
 
 Angle Atan(double self) { return Angle{ Atan2Radians(self, 1.0) }; }
 
@@ -3561,17 +3553,17 @@ double RadiansPerDegree(double _) { return (Pi(0.0) / 180.0); }
 
 double DegreesPerRadian(double _) { return (180.0 / Pi(0.0)); }
 
-double FeetPerMeter(double _) { return 3.280839895; }
+double FeetPerMeter(double _) { return (1.0 / 0.3048); }
 
 double FeetPerMile(double _) { return 5280.0; }
 
-double PoundPerKilogram(double _) { return 0.45359237; }
+double KilogramsPerPound(double _) { return 0.45359237; }
 
 double PoundPerTon(double _) { return 2000.0; }
 
-double OuncePerGram(double _) { return 28.349523125; }
+double GramsPerOunce(double _) { return 28.349523125; }
 
-double TroyOuncePerGram(double _) { return 31.1034768; }
+double GramsPerTroyOunce(double _) { return 31.1034768; }
 
 double GregorianYearDays(double _) { return 365.2425; }
 
@@ -3589,18 +3581,18 @@ DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
 
 double BesselISeriesSum(double nu, double q, int32_t k, double term) { return ((60 <= k) ? term : (term + BesselISeriesSum(nu, q, (k + 1), ((term * q) / ((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) + nu)))))); }
 
-double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((14 <= k) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
+double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((30 <= k) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
 
 double BesselI0(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    return ((ax <= 15.0) ? ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((14 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    return ((ax <= 15.0) ? ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
 }
 
 double BesselI1(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((14 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
     return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-magnitude) : magnitude);
 }
 
@@ -3608,18 +3600,13 @@ double LogBeta(double a, double b) { return ((LogGamma(a) + LogGamma(b)) - LogGa
 
 double Beta(double a, double b) { return Exp(((LogGamma(a) + LogGamma(b)) - LogGamma((a + b)))); }
 
-double BetaContinuedFraction(double a, double b, double x, int32_t m)
+double BetaFractionNumerator(double a, double b, double x, int32_t j)
 {
-    if ((100 <= m))
-    {
-        return 1.0;
-    }
-    else
-    {
-        double mm = ToNumber(m);
-        return (1.0 + (((-(((a + mm) * ((a + b) + mm)) * x)) / ((a + (2.0 * mm)) * ((a + (2.0 * mm)) + 1.0))) / (1.0 + (((((mm + 1.0) * ((b - mm) - 1.0)) * x) / (((a + (2.0 * mm)) + 1.0) * ((a + (2.0 * mm)) + 2.0))) / BetaContinuedFraction(a, b, x, (m + 1))))));
-    }
+    double m = ToNumber((j / 2));
+    return (((j % 2) == 1) ? ((-(((a + m) * ((a + b) + m)) * x)) / ((a + (2.0 * m)) * ((a + (2.0 * m)) + 1.0))) : (((m * (b - m)) * x) / (((a + (2.0 * m)) - 1.0) * (a + (2.0 * m)))));
 }
+
+double BetaContinuedFraction(double a, double b, double x, int32_t m) { return LentzContinuedFraction(1.0, [=](int32_t i) -> double { return BetaFractionNumerator(a, b, x, (i + (2 * m))); }, [=](int32_t i) -> double { return 1.0; }); }
 
 double RegularizedBeta(double a, double b, double x)
 {
@@ -3636,7 +3623,7 @@ double RegularizedBeta(double a, double b, double x)
         else
         {
             double bt = Exp((((a * NaturalLog(x)) + (b * NaturalLog((1.0 - x)))) - ((LogGamma(a) + LogGamma(b)) - LogGamma((a + b)))));
-            return ((x < ((a + 1.0) / ((a + b) + 2.0))) ? (bt / (a * BetaContinuedFraction(a, b, x, 0))) : (1.0 - (bt / (b * BetaContinuedFraction(b, a, (1.0 - x), 0)))));
+            return ((x < ((a + 1.0) / ((a + b) + 2.0))) ? (bt / (a * LentzContinuedFraction(1.0, [=](int32_t i) -> double { return BetaFractionNumerator(a, b, x, (i + (2 * 0))); }, [=](int32_t i) -> double { return 1.0; }))) : (1.0 - (bt / (b * BetaContinuedFraction(b, a, (1.0 - x), 0)))));
         }
     }
 }
@@ -3657,7 +3644,7 @@ double Gamma(double x)
     {
         double z = (x - 1.0);
         double t = (z + 7.5);
-        return (((Sqrt((2.0 * Pi(0.0))) * Pow(t, (z + 0.5))) * Exp((-t))) * ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))));
+        return ((((Sqrt((2.0 * Pi(0.0))) * Pow(t, (0.5 * (z + 0.5)))) * Exp((-t))) * Pow(t, (0.5 * (z + 0.5)))) * ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))));
     }
 }
 
@@ -3675,9 +3662,21 @@ double LogGamma(double x)
     }
 }
 
-double LowerGammaSeriesSum(double a, double x, int32_t n, double term) { return ((200 <= n) ? term : (term + LowerGammaSeriesSum(a, x, (n + 1), ((term * x) / ((a + ToNumber(n)) + 1.0))))); }
+double LowerGammaSeriesSum(double a, double x, int32_t n, double term)
+{
+    double sum = term;
+    double t = term;
+    int32_t k = n;
+    while ((((k <= 100000) ? (!(k == 100000)) : false) ? ((((0.0 <= sum) ? sum : (-sum)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) < ((0.0 <= t) ? t : (-t))) : false))
+    {
+        k = (k + 1);
+        t = ((t * x) / (a + ToNumber(k)));
+        sum = (sum + t);
+    }
+    return sum;
+}
 
-double GammaContinuedFraction(double a, double x, int32_t k) { return ((120 <= k) ? (((x + (2.0 * ToNumber(k))) + 1.0) - a) : ((((x + (2.0 * ToNumber(k))) + 1.0) - a) - (((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) - a)) / GammaContinuedFraction(a, x, (k + 1))))); }
+double GammaContinuedFraction(double a, double x, int32_t k) { return LentzContinuedFraction((((x + (2.0 * ToNumber(k))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + k)) * (ToNumber((i + k)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + k)))) + 1.0) - a); }); }
 
 double RegularizedGammaP(double a, double x)
 {
@@ -3688,7 +3687,7 @@ double RegularizedGammaP(double a, double x)
     else
     {
         double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-        return (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (prefactor * ((200 <= 0) ? (1.0 / a) : ((1.0 / a) + LowerGammaSeriesSum(a, x, (0 + 1), (((1.0 / a) * x) / ((a + ToNumber(0)) + 1.0)))))) : (1.0 - (prefactor / ((120 <= 0) ? (((x + (2.0 * ToNumber(0))) + 1.0) - a) : ((((x + (2.0 * ToNumber(0))) + 1.0) - a) - (((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) - a)) / GammaContinuedFraction(a, x, (0 + 1))))))));
+        return (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a))) : (1.0 - (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); }))));
     }
 }
 
@@ -3701,7 +3700,7 @@ double RegularizedGammaQ(double a, double x)
     else
     {
         double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-        return (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (1.0 - (prefactor * ((200 <= 0) ? (1.0 / a) : ((1.0 / a) + LowerGammaSeriesSum(a, x, (0 + 1), (((1.0 / a) * x) / ((a + ToNumber(0)) + 1.0))))))) : (prefactor / ((120 <= 0) ? (((x + (2.0 * ToNumber(0))) + 1.0) - a) : ((((x + (2.0 * ToNumber(0))) + 1.0) - a) - (((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) - a)) / GammaContinuedFraction(a, x, (0 + 1)))))));
+        return (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (1.0 - (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a)))) : (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); })));
     }
 }
 
@@ -3729,6 +3728,13 @@ double Ceiling(double self) { return (-Floor((-self))); }
 
 double Truncate(double self) { return ((0.0 <= self) ? Floor(self) : (-Floor((-self)))); }
 
+double WrapInto(double t, double period)
+{
+    double r = (t - (period * Floor((t / period))));
+    double s = (((r <= 0.0) ? (!(r == 0.0)) : false) ? (r + period) : r);
+    return ((period <= s) ? (s - period) : s);
+}
+
 double Log(double self, double newBase) { return (NaturalLog(self) / NaturalLog(newBase)); }
 
 double Log2(double self) { return (NaturalLog(self) / 0.6931471805599453); }
@@ -3737,11 +3743,22 @@ double Log10(double self) { return (NaturalLog(self) / 2.302585092994046); }
 
 double Tan(double self) { return (Sin(self) / Cos(self)); }
 
-double Sinh(double self) { return ((Exp(self) - Exp((-self))) / 2.0); }
+double Sinh(double self)
+{
+    if ((((0.0 <= self) ? self : (-self)) < 1.0))
+    {
+        double s = (self * self);
+        return (self * (1.0 + ((s / 6.0) * (1.0 + ((s / 20.0) * (1.0 + ((s / 42.0) * (1.0 + ((s / 72.0) * (1.0 + ((s / 110.0) * (1.0 + ((s / 156.0) * (1.0 + ((s / 210.0) * (1.0 + (s / 272.0)))))))))))))))));
+    }
+    else
+    {
+        return ((Exp(self) - Exp((-self))) / 2.0);
+    }
+}
 
 double Cosh(double self) { return ((Exp(self) + Exp((-self))) / 2.0); }
 
-double Tanh(double self) { return (((Exp(self) - Exp((-self))) / 2.0) / ((Exp(self) + Exp((-self))) / 2.0)); }
+double Tanh(double self) { return ((((0.0 <= self) ? self : (-self)) < 1.0) ? (Sinh(self) / ((Exp(self) + Exp((-self))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self) ? self : (-self)))) + 1.0))), self)); }
 
 double AcosRadians(double self) { return Atan2Radians(Sqrt((1.0 - (self * self))), self); }
 
@@ -3751,7 +3768,11 @@ double AtanRadians(double self) { return Atan2Radians(self, 1.0); }
 
 double AcoshRadians(double self) { return NaturalLog((self + Sqrt(((self * self) - 1.0)))); }
 
-double AsinhRadians(double self) { return NaturalLog((self + Sqrt(((self * self) + 1.0)))); }
+double AsinhRadians(double self)
+{
+    double a = ((0.0 <= self) ? self : (-self));
+    return CopySign(((1.0 < ((a * a) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5))) ? (NaturalLog(a) + 0.6931471805599453) : NaturalLog((a + Sqrt(((a * a) + 1.0))))), self);
+}
 
 double AtanhRadians(double self) { return (NaturalLog(((1.0 + self) / (1.0 - self))) * 0.5); }
 
@@ -3797,7 +3818,11 @@ double Remap(double value, double inputMin, double inputMax, double outputMin, d
 
 double SafeDivide(double x, double divisor, double fallback) { return (IsZero(divisor) ? fallback : (x / divisor)); }
 
-double FractionalPart(double x) { return (x - Floor(x)); }
+double FractionalPart(double x)
+{
+    double f = (x - Floor(x));
+    return (((f <= 1.0) ? (!(f == 1.0)) : false) ? f : 0.0);
+}
 
 double RoundedToNearest(double x) { return Floor((x + (1.0 / 2.0))); }
 
@@ -3854,10 +3879,8 @@ Array<double> LinearSpace(double a, double b, int32_t count)
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -3997,6 +4020,8 @@ Array<double> LinearSpaceExclusive(int32_t count)
     return _lp1;
 }
 
+int32_t GreatestCommonDivisor(int32_t a, int32_t b) { return ((b == 0) ? ((0 <= a) ? a : (-a)) : GreatestCommonDivisor(b, (a % b))); }
+
 int32_t Lerp(int32_t a, int32_t b, double t) { return ToInteger((ToNumber(a) + ((ToNumber(b) - ToNumber(a)) * t))); }
 
 int32_t Abs(int32_t self) { return ((0 <= self) ? self : (-self)); }
@@ -4070,10 +4095,8 @@ Array<int32_t> LinearSpace(int32_t a, int32_t b, int32_t count)
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4538,10 +4561,8 @@ Array<ElectricCurrent> LinearSpace(ReadOnlyParameter<ElectricCurrent> a, ReadOnl
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4652,10 +4673,8 @@ Array<ElectricCharge> LinearSpace(ReadOnlyParameter<ElectricCharge> a, ReadOnlyP
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4766,10 +4785,8 @@ Array<Voltage> LinearSpace(ReadOnlyParameter<Voltage> a, ReadOnlyParameter<Volta
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4880,10 +4897,8 @@ Array<Resistance> LinearSpace(ReadOnlyParameter<Resistance> a, ReadOnlyParameter
     {
         auto _eval1_1s0 = _i1;
         int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
+        auto _eval0_1 = _e1_0;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
@@ -4984,23 +4999,5 @@ Capacitance MidPoint(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacit
 Capacitance LerpClamped(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Capacitance SmoothLerp(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<Capacitance> LinearSpace(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Capacitance* _a1 = plato::arena_alloc<Capacitance>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval1_1s0 = _i1;
-        int32_t _e1_0 = _eval1_1s0;
-        auto _eval2_1s1 = _e1_0;
-        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber((count - 1)));
-        auto _eval0_1 = _e1_1;
-        _a1[_i1] = Lerp(a, b, _eval0_1);
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

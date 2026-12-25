@@ -4,6 +4,46 @@
 
 namespace plato {
 
+bool GreaterThan(Acceleration a, Acceleration b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(Acceleration a, Acceleration b) { return LessThanOrEquals(b, a); }
+
+Acceleration Lesser(Acceleration a, Acceleration b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Acceleration Greater(Acceleration a, Acceleration b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(Acceleration x, Acceleration lower, Acceleration upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
+Acceleration Clamp(Acceleration x, Acceleration lower, Acceleration upper) { return Lesser(Greater(x, lower), upper); }
+
+Acceleration Min3(Acceleration a, Acceleration b, Acceleration c) { return Lesser(Lesser(a, b), c); }
+
+Acceleration Max3(Acceleration a, Acceleration b, Acceleration c) { return Greater(Greater(a, b), c); }
+
+int32_t Compare(Acceleration a, Acceleration b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+Acceleration Double(Acceleration x) { return Add(x, x); }
+
+Acceleration Half(Acceleration x) { return Divide(x, 2.0); }
+
+Acceleration Third(Acceleration x) { return Divide(x, 3.0); }
+
+Acceleration Quarter(Acceleration x) { return Divide(x, 4.0); }
+
+Acceleration Eighth(Acceleration x) { return Divide(x, 8.0); }
+
+Acceleration Sixteenth(Acceleration x) { return Divide(x, 16.0); }
+
+Acceleration Tenth(Acceleration x) { return Divide(x, 10.0); }
+
+Acceleration Hundredth(Acceleration x) { return Divide(x, 100.0); }
+
+Acceleration Thousandth(Acceleration x) { return Divide(x, 1000.0); }
+
+Acceleration Millionth(Acceleration x) { return Divide(x, 1000000.0); }
+
+Acceleration Billionth(Acceleration x) { return Divide(x, 1000000000.0); }
+
 Acceleration Million(Acceleration x) { return Multiply(x, 1000000.0); }
 
 Acceleration Billion(Acceleration x) { return Multiply(x, 1000000000.0); }
@@ -16,7 +56,7 @@ Acceleration LerpClamped(Acceleration a, Acceleration b, double t) { return Lerp
 
 Acceleration SmoothLerp(Acceleration a, Acceleration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Acceleration> LinearSpace(Acceleration a, Acceleration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Acceleration { return Lerp(a, b, t); }); }
+Array<Acceleration> LinearSpace(Acceleration a, Acceleration b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Acceleration { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Acceleration> LinearSpaceExclusive(Acceleration a, Acceleration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Acceleration { return Lerp(a, b, t); }); }
 
@@ -98,7 +138,7 @@ Jerk LerpClamped(Jerk a, Jerk b, double t) { return Lerp(a, b, Lesser(((t <= 0.0
 
 Jerk SmoothLerp(Jerk a, Jerk b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Jerk> LinearSpace(Jerk a, Jerk b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Jerk { return Lerp(a, b, t); }); }
+Array<Jerk> LinearSpace(Jerk a, Jerk b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Jerk { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Jerk> LinearSpaceExclusive(Jerk a, Jerk b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Jerk { return Lerp(a, b, t); }); }
 
@@ -180,7 +220,7 @@ AngularVelocity LerpClamped(AngularVelocity a, AngularVelocity b, double t) { re
 
 AngularVelocity SmoothLerp(AngularVelocity a, AngularVelocity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<AngularVelocity> LinearSpace(AngularVelocity a, AngularVelocity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> AngularVelocity { return Lerp(a, b, t); }); }
+Array<AngularVelocity> LinearSpace(AngularVelocity a, AngularVelocity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> AngularVelocity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<AngularVelocity> LinearSpaceExclusive(AngularVelocity a, AngularVelocity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> AngularVelocity { return Lerp(a, b, t); }); }
 
@@ -262,7 +302,7 @@ AngularAcceleration LerpClamped(AngularAcceleration a, AngularAcceleration b, do
 
 AngularAcceleration SmoothLerp(AngularAcceleration a, AngularAcceleration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<AngularAcceleration> LinearSpace(AngularAcceleration a, AngularAcceleration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> AngularAcceleration { return Lerp(a, b, t); }); }
+Array<AngularAcceleration> LinearSpace(AngularAcceleration a, AngularAcceleration b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> AngularAcceleration { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<AngularAcceleration> LinearSpaceExclusive(AngularAcceleration a, AngularAcceleration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> AngularAcceleration { return Lerp(a, b, t); }); }
 
@@ -344,7 +384,7 @@ Frequency LerpClamped(Frequency a, Frequency b, double t) { return Lerp(a, b, Le
 
 Frequency SmoothLerp(Frequency a, Frequency b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Frequency> LinearSpace(Frequency a, Frequency b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Frequency { return Lerp(a, b, t); }); }
+Array<Frequency> LinearSpace(Frequency a, Frequency b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Frequency { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Frequency> LinearSpaceExclusive(Frequency a, Frequency b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Frequency { return Lerp(a, b, t); }); }
 
@@ -426,7 +466,7 @@ Pressure LerpClamped(Pressure a, Pressure b, double t) { return Lerp(a, b, Lesse
 
 Pressure SmoothLerp(Pressure a, Pressure b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Pressure> LinearSpace(Pressure a, Pressure b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Pressure { return Lerp(a, b, t); }); }
+Array<Pressure> LinearSpace(Pressure a, Pressure b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Pressure { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Pressure> LinearSpaceExclusive(Pressure a, Pressure b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Pressure { return Lerp(a, b, t); }); }
 
@@ -508,7 +548,7 @@ Stiffness LerpClamped(Stiffness a, Stiffness b, double t) { return Lerp(a, b, Le
 
 Stiffness SmoothLerp(Stiffness a, Stiffness b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Stiffness> LinearSpace(Stiffness a, Stiffness b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Stiffness { return Lerp(a, b, t); }); }
+Array<Stiffness> LinearSpace(Stiffness a, Stiffness b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Stiffness { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Stiffness> LinearSpaceExclusive(Stiffness a, Stiffness b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Stiffness { return Lerp(a, b, t); }); }
 
@@ -590,7 +630,7 @@ DampingCoefficient LerpClamped(DampingCoefficient a, DampingCoefficient b, doubl
 
 DampingCoefficient SmoothLerp(DampingCoefficient a, DampingCoefficient b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<DampingCoefficient> LinearSpace(DampingCoefficient a, DampingCoefficient b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> DampingCoefficient { return Lerp(a, b, t); }); }
+Array<DampingCoefficient> LinearSpace(DampingCoefficient a, DampingCoefficient b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> DampingCoefficient { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<DampingCoefficient> LinearSpaceExclusive(DampingCoefficient a, DampingCoefficient b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> DampingCoefficient { return Lerp(a, b, t); }); }
 
@@ -672,7 +712,7 @@ DynamicViscosity LerpClamped(DynamicViscosity a, DynamicViscosity b, double t) {
 
 DynamicViscosity SmoothLerp(DynamicViscosity a, DynamicViscosity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<DynamicViscosity> LinearSpace(DynamicViscosity a, DynamicViscosity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> DynamicViscosity { return Lerp(a, b, t); }); }
+Array<DynamicViscosity> LinearSpace(DynamicViscosity a, DynamicViscosity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> DynamicViscosity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<DynamicViscosity> LinearSpaceExclusive(DynamicViscosity a, DynamicViscosity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> DynamicViscosity { return Lerp(a, b, t); }); }
 
@@ -754,7 +794,7 @@ KinematicViscosity LerpClamped(KinematicViscosity a, KinematicViscosity b, doubl
 
 KinematicViscosity SmoothLerp(KinematicViscosity a, KinematicViscosity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<KinematicViscosity> LinearSpace(KinematicViscosity a, KinematicViscosity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> KinematicViscosity { return Lerp(a, b, t); }); }
+Array<KinematicViscosity> LinearSpace(KinematicViscosity a, KinematicViscosity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> KinematicViscosity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<KinematicViscosity> LinearSpaceExclusive(KinematicViscosity a, KinematicViscosity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> KinematicViscosity { return Lerp(a, b, t); }); }
 
@@ -836,7 +876,7 @@ MassFlowRate LerpClamped(MassFlowRate a, MassFlowRate b, double t) { return Lerp
 
 MassFlowRate SmoothLerp(MassFlowRate a, MassFlowRate b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<MassFlowRate> LinearSpace(MassFlowRate a, MassFlowRate b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> MassFlowRate { return Lerp(a, b, t); }); }
+Array<MassFlowRate> LinearSpace(MassFlowRate a, MassFlowRate b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> MassFlowRate { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<MassFlowRate> LinearSpaceExclusive(MassFlowRate a, MassFlowRate b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> MassFlowRate { return Lerp(a, b, t); }); }
 
@@ -918,7 +958,7 @@ VolumetricFlowRate LerpClamped(VolumetricFlowRate a, VolumetricFlowRate b, doubl
 
 VolumetricFlowRate SmoothLerp(VolumetricFlowRate a, VolumetricFlowRate b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<VolumetricFlowRate> LinearSpace(VolumetricFlowRate a, VolumetricFlowRate b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> VolumetricFlowRate { return Lerp(a, b, t); }); }
+Array<VolumetricFlowRate> LinearSpace(VolumetricFlowRate a, VolumetricFlowRate b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> VolumetricFlowRate { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<VolumetricFlowRate> LinearSpaceExclusive(VolumetricFlowRate a, VolumetricFlowRate b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> VolumetricFlowRate { return Lerp(a, b, t); }); }
 
@@ -1000,7 +1040,7 @@ Strain LerpClamped(Strain a, Strain b, double t) { return Lerp(a, b, Lesser(((t 
 
 Strain SmoothLerp(Strain a, Strain b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Strain> LinearSpace(Strain a, Strain b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Strain { return Lerp(a, b, t); }); }
+Array<Strain> LinearSpace(Strain a, Strain b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Strain { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Strain> LinearSpaceExclusive(Strain a, Strain b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Strain { return Lerp(a, b, t); }); }
 
@@ -1082,7 +1122,7 @@ Mass LerpClamped(Mass a, Mass b, double t) { return Lerp(a, b, Lesser(((t <= 0.0
 
 Mass SmoothLerp(Mass a, Mass b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Mass> LinearSpace(Mass a, Mass b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Mass { return Lerp(a, b, t); }); }
+Array<Mass> LinearSpace(Mass a, Mass b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Mass { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Mass> LinearSpaceExclusive(Mass a, Mass b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Mass { return Lerp(a, b, t); }); }
 
@@ -1164,7 +1204,7 @@ Density LerpClamped(Density a, Density b, double t) { return Lerp(a, b, Lesser((
 
 Density SmoothLerp(Density a, Density b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Density> LinearSpace(Density a, Density b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Density { return Lerp(a, b, t); }); }
+Array<Density> LinearSpace(Density a, Density b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Density { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Density> LinearSpaceExclusive(Density a, Density b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Density { return Lerp(a, b, t); }); }
 
@@ -1246,7 +1286,7 @@ ArealDensity LerpClamped(ArealDensity a, ArealDensity b, double t) { return Lerp
 
 ArealDensity SmoothLerp(ArealDensity a, ArealDensity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<ArealDensity> LinearSpace(ArealDensity a, ArealDensity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> ArealDensity { return Lerp(a, b, t); }); }
+Array<ArealDensity> LinearSpace(ArealDensity a, ArealDensity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> ArealDensity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<ArealDensity> LinearSpaceExclusive(ArealDensity a, ArealDensity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> ArealDensity { return Lerp(a, b, t); }); }
 
@@ -1328,7 +1368,7 @@ LinearDensity LerpClamped(LinearDensity a, LinearDensity b, double t) { return L
 
 LinearDensity SmoothLerp(LinearDensity a, LinearDensity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<LinearDensity> LinearSpace(LinearDensity a, LinearDensity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> LinearDensity { return Lerp(a, b, t); }); }
+Array<LinearDensity> LinearSpace(LinearDensity a, LinearDensity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> LinearDensity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<LinearDensity> LinearSpaceExclusive(LinearDensity a, LinearDensity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> LinearDensity { return Lerp(a, b, t); }); }
 
@@ -1410,7 +1450,7 @@ Force LerpClamped(Force a, Force b, double t) { return Lerp(a, b, Lesser(((t <= 
 
 Force SmoothLerp(Force a, Force b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Force> LinearSpace(Force a, Force b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Force { return Lerp(a, b, t); }); }
+Array<Force> LinearSpace(Force a, Force b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Force { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Force> LinearSpaceExclusive(Force a, Force b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Force { return Lerp(a, b, t); }); }
 
@@ -1492,7 +1532,7 @@ Torque LerpClamped(Torque a, Torque b, double t) { return Lerp(a, b, Lesser(((t 
 
 Torque SmoothLerp(Torque a, Torque b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Torque> LinearSpace(Torque a, Torque b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Torque { return Lerp(a, b, t); }); }
+Array<Torque> LinearSpace(Torque a, Torque b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Torque { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Torque> LinearSpaceExclusive(Torque a, Torque b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Torque { return Lerp(a, b, t); }); }
 
@@ -1574,7 +1614,7 @@ Impulse LerpClamped(Impulse a, Impulse b, double t) { return Lerp(a, b, Lesser((
 
 Impulse SmoothLerp(Impulse a, Impulse b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Impulse> LinearSpace(Impulse a, Impulse b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Impulse { return Lerp(a, b, t); }); }
+Array<Impulse> LinearSpace(Impulse a, Impulse b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Impulse { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Impulse> LinearSpaceExclusive(Impulse a, Impulse b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Impulse { return Lerp(a, b, t); }); }
 
@@ -1656,7 +1696,7 @@ Momentum LerpClamped(Momentum a, Momentum b, double t) { return Lerp(a, b, Lesse
 
 Momentum SmoothLerp(Momentum a, Momentum b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Momentum> LinearSpace(Momentum a, Momentum b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Momentum { return Lerp(a, b, t); }); }
+Array<Momentum> LinearSpace(Momentum a, Momentum b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Momentum { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Momentum> LinearSpaceExclusive(Momentum a, Momentum b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Momentum { return Lerp(a, b, t); }); }
 
@@ -1738,7 +1778,7 @@ AngularMomentum LerpClamped(AngularMomentum a, AngularMomentum b, double t) { re
 
 AngularMomentum SmoothLerp(AngularMomentum a, AngularMomentum b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<AngularMomentum> LinearSpace(AngularMomentum a, AngularMomentum b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> AngularMomentum { return Lerp(a, b, t); }); }
+Array<AngularMomentum> LinearSpace(AngularMomentum a, AngularMomentum b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> AngularMomentum { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<AngularMomentum> LinearSpaceExclusive(AngularMomentum a, AngularMomentum b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> AngularMomentum { return Lerp(a, b, t); }); }
 
@@ -1820,7 +1860,7 @@ MomentOfInertia LerpClamped(MomentOfInertia a, MomentOfInertia b, double t) { re
 
 MomentOfInertia SmoothLerp(MomentOfInertia a, MomentOfInertia b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<MomentOfInertia> LinearSpace(MomentOfInertia a, MomentOfInertia b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> MomentOfInertia { return Lerp(a, b, t); }); }
+Array<MomentOfInertia> LinearSpace(MomentOfInertia a, MomentOfInertia b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> MomentOfInertia { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<MomentOfInertia> LinearSpaceExclusive(MomentOfInertia a, MomentOfInertia b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> MomentOfInertia { return Lerp(a, b, t); }); }
 
@@ -1902,7 +1942,7 @@ Energy LerpClamped(Energy a, Energy b, double t) { return Lerp(a, b, Lesser(((t 
 
 Energy SmoothLerp(Energy a, Energy b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Energy> LinearSpace(Energy a, Energy b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Energy { return Lerp(a, b, t); }); }
+Array<Energy> LinearSpace(Energy a, Energy b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Energy { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Energy> LinearSpaceExclusive(Energy a, Energy b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Energy { return Lerp(a, b, t); }); }
 
@@ -1984,7 +2024,7 @@ Power LerpClamped(Power a, Power b, double t) { return Lerp(a, b, Lesser(((t <= 
 
 Power SmoothLerp(Power a, Power b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Power> LinearSpace(Power a, Power b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Power { return Lerp(a, b, t); }); }
+Array<Power> LinearSpace(Power a, Power b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Power { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Power> LinearSpaceExclusive(Power a, Power b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Power { return Lerp(a, b, t); }); }
 
@@ -2066,7 +2106,7 @@ LuminousIntensity LerpClamped(LuminousIntensity a, LuminousIntensity b, double t
 
 LuminousIntensity SmoothLerp(LuminousIntensity a, LuminousIntensity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<LuminousIntensity> LinearSpace(LuminousIntensity a, LuminousIntensity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> LuminousIntensity { return Lerp(a, b, t); }); }
+Array<LuminousIntensity> LinearSpace(LuminousIntensity a, LuminousIntensity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> LuminousIntensity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<LuminousIntensity> LinearSpaceExclusive(LuminousIntensity a, LuminousIntensity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> LuminousIntensity { return Lerp(a, b, t); }); }
 
@@ -2148,7 +2188,7 @@ LuminousFlux LerpClamped(LuminousFlux a, LuminousFlux b, double t) { return Lerp
 
 LuminousFlux SmoothLerp(LuminousFlux a, LuminousFlux b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<LuminousFlux> LinearSpace(LuminousFlux a, LuminousFlux b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> LuminousFlux { return Lerp(a, b, t); }); }
+Array<LuminousFlux> LinearSpace(LuminousFlux a, LuminousFlux b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> LuminousFlux { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<LuminousFlux> LinearSpaceExclusive(LuminousFlux a, LuminousFlux b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> LuminousFlux { return Lerp(a, b, t); }); }
 
@@ -2230,7 +2270,7 @@ Illuminance LerpClamped(Illuminance a, Illuminance b, double t) { return Lerp(a,
 
 Illuminance SmoothLerp(Illuminance a, Illuminance b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Illuminance> LinearSpace(Illuminance a, Illuminance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Illuminance { return Lerp(a, b, t); }); }
+Array<Illuminance> LinearSpace(Illuminance a, Illuminance b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Illuminance { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Illuminance> LinearSpaceExclusive(Illuminance a, Illuminance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Illuminance { return Lerp(a, b, t); }); }
 
@@ -2312,7 +2352,7 @@ Luminance LerpClamped(Luminance a, Luminance b, double t) { return Lerp(a, b, Le
 
 Luminance SmoothLerp(Luminance a, Luminance b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Luminance> LinearSpace(Luminance a, Luminance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Luminance { return Lerp(a, b, t); }); }
+Array<Luminance> LinearSpace(Luminance a, Luminance b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Luminance { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Luminance> LinearSpaceExclusive(Luminance a, Luminance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Luminance { return Lerp(a, b, t); }); }
 
@@ -2394,7 +2434,7 @@ Irradiance LerpClamped(Irradiance a, Irradiance b, double t) { return Lerp(a, b,
 
 Irradiance SmoothLerp(Irradiance a, Irradiance b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Irradiance> LinearSpace(Irradiance a, Irradiance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Irradiance { return Lerp(a, b, t); }); }
+Array<Irradiance> LinearSpace(Irradiance a, Irradiance b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Irradiance { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Irradiance> LinearSpaceExclusive(Irradiance a, Irradiance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Irradiance { return Lerp(a, b, t); }); }
 
@@ -2476,7 +2516,7 @@ Temperature LerpClamped(Temperature a, Temperature b, double t) { return Lerp(a,
 
 Temperature SmoothLerp(Temperature a, Temperature b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Temperature> LinearSpace(Temperature a, Temperature b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Temperature { return Lerp(a, b, t); }); }
+Array<Temperature> LinearSpace(Temperature a, Temperature b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Temperature { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Temperature> LinearSpaceExclusive(Temperature a, Temperature b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Temperature { return Lerp(a, b, t); }); }
 
@@ -2558,7 +2598,7 @@ TemperatureDelta LerpClamped(TemperatureDelta a, TemperatureDelta b, double t) {
 
 TemperatureDelta SmoothLerp(TemperatureDelta a, TemperatureDelta b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<TemperatureDelta> LinearSpace(TemperatureDelta a, TemperatureDelta b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> TemperatureDelta { return Lerp(a, b, t); }); }
+Array<TemperatureDelta> LinearSpace(TemperatureDelta a, TemperatureDelta b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> TemperatureDelta { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<TemperatureDelta> LinearSpaceExclusive(TemperatureDelta a, TemperatureDelta b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> TemperatureDelta { return Lerp(a, b, t); }); }
 
@@ -2640,7 +2680,7 @@ HeatCapacity LerpClamped(HeatCapacity a, HeatCapacity b, double t) { return Lerp
 
 HeatCapacity SmoothLerp(HeatCapacity a, HeatCapacity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<HeatCapacity> LinearSpace(HeatCapacity a, HeatCapacity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> HeatCapacity { return Lerp(a, b, t); }); }
+Array<HeatCapacity> LinearSpace(HeatCapacity a, HeatCapacity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> HeatCapacity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<HeatCapacity> LinearSpaceExclusive(HeatCapacity a, HeatCapacity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> HeatCapacity { return Lerp(a, b, t); }); }
 
@@ -2722,7 +2762,7 @@ ThermalConductivity LerpClamped(ThermalConductivity a, ThermalConductivity b, do
 
 ThermalConductivity SmoothLerp(ThermalConductivity a, ThermalConductivity b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<ThermalConductivity> LinearSpace(ThermalConductivity a, ThermalConductivity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> ThermalConductivity { return Lerp(a, b, t); }); }
+Array<ThermalConductivity> LinearSpace(ThermalConductivity a, ThermalConductivity b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> ThermalConductivity { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<ThermalConductivity> LinearSpaceExclusive(ThermalConductivity a, ThermalConductivity b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> ThermalConductivity { return Lerp(a, b, t); }); }
 
@@ -2804,7 +2844,7 @@ AmountOfSubstance LerpClamped(AmountOfSubstance a, AmountOfSubstance b, double t
 
 AmountOfSubstance SmoothLerp(AmountOfSubstance a, AmountOfSubstance b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<AmountOfSubstance> LinearSpace(AmountOfSubstance a, AmountOfSubstance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> AmountOfSubstance { return Lerp(a, b, t); }); }
+Array<AmountOfSubstance> LinearSpace(AmountOfSubstance a, AmountOfSubstance b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> AmountOfSubstance { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<AmountOfSubstance> LinearSpaceExclusive(AmountOfSubstance a, AmountOfSubstance b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> AmountOfSubstance { return Lerp(a, b, t); }); }
 
@@ -2998,7 +3038,7 @@ Quaternion LerpClamped(Quaternion a, Quaternion b, double t) { return Lerp(a, b,
 
 Quaternion SmoothLerp(Quaternion a, Quaternion b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Quaternion> LinearSpace(Quaternion a, Quaternion b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Quaternion { return Lerp(a, b, t); }); }
+Array<Quaternion> LinearSpace(Quaternion a, Quaternion b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Quaternion { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Quaternion> LinearSpaceExclusive(Quaternion a, Quaternion b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Quaternion { return Lerp(a, b, t); }); }
 
@@ -3036,7 +3076,7 @@ Rotation2D LerpClamped(Rotation2D a, Rotation2D b, double t) { return Lerp(a, b,
 
 Rotation2D SmoothLerp(Rotation2D a, Rotation2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Rotation2D> LinearSpace(Rotation2D a, Rotation2D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Rotation2D { return Lerp(a, b, t); }); }
+Array<Rotation2D> LinearSpace(Rotation2D a, Rotation2D b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Rotation2D { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Rotation2D> LinearSpaceExclusive(Rotation2D a, Rotation2D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Rotation2D { return Lerp(a, b, t); }); }
 
@@ -3128,7 +3168,7 @@ Duration LerpClamped(Duration a, Duration b, double t) { return Lerp(a, b, Lesse
 
 Duration SmoothLerp(Duration a, Duration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Duration> LinearSpace(Duration a, Duration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Duration { return Lerp(a, b, t); }); }
+Array<Duration> LinearSpace(Duration a, Duration b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Duration { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Duration> LinearSpaceExclusive(Duration a, Duration b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Duration { return Lerp(a, b, t); }); }
 
@@ -3268,7 +3308,7 @@ Pose2D LerpClamped(Pose2D a, Pose2D b, double t) { return Lerp(a, b, Lesser(((t 
 
 Pose2D SmoothLerp(Pose2D a, Pose2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Pose2D> LinearSpace(Pose2D a, Pose2D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Pose2D { return Lerp(a, b, t); }); }
+Array<Pose2D> LinearSpace(Pose2D a, Pose2D b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Pose2D { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Pose2D> LinearSpaceExclusive(Pose2D a, Pose2D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Pose2D { return Lerp(a, b, t); }); }
 
@@ -3282,7 +3322,7 @@ Pose3D LerpClamped(Pose3D a, Pose3D b, double t) { return Lerp(a, b, Lesser(((t 
 
 Pose3D SmoothLerp(Pose3D a, Pose3D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Pose3D> LinearSpace(Pose3D a, Pose3D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Pose3D { return Lerp(a, b, t); }); }
+Array<Pose3D> LinearSpace(Pose3D a, Pose3D b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Pose3D { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Pose3D> LinearSpaceExclusive(Pose3D a, Pose3D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Pose3D { return Lerp(a, b, t); }); }
 
@@ -3386,7 +3426,7 @@ Vector2D LerpClamped(Vector2D a, Vector2D b, double t) { return Lerp(a, b, Lesse
 
 Vector2D SmoothLerp(Vector2D a, Vector2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Vector2D> LinearSpace(Vector2D a, Vector2D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Vector2D { return Lerp(a, b, t); }); }
+Array<Vector2D> LinearSpace(Vector2D a, Vector2D b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Vector2D { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Vector2D> LinearSpaceExclusive(Vector2D a, Vector2D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Vector2D { return Lerp(a, b, t); }); }
 
@@ -3526,7 +3566,7 @@ Vector3D LerpClamped(Vector3D a, Vector3D b, double t) { return Lerp(a, b, Lesse
 
 Vector3D SmoothLerp(Vector3D a, Vector3D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Vector3D> LinearSpace(Vector3D a, Vector3D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Vector3D { return Lerp(a, b, t); }); }
+Array<Vector3D> LinearSpace(Vector3D a, Vector3D b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Vector3D { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Vector3D> LinearSpaceExclusive(Vector3D a, Vector3D b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Vector3D { return Lerp(a, b, t); }); }
 
@@ -3656,7 +3696,7 @@ VectorN LerpClamped(VectorN a, VectorN b, double t) { return Lerp(a, b, Lesser((
 
 VectorN SmoothLerp(VectorN a, VectorN b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<VectorN> LinearSpace(VectorN a, VectorN b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> VectorN { return Lerp(a, b, t); }); }
+Array<VectorN> LinearSpace(VectorN a, VectorN b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> VectorN { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<VectorN> LinearSpaceExclusive(VectorN a, VectorN b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> VectorN { return Lerp(a, b, t); }); }
 
@@ -3796,7 +3836,7 @@ Number2 LerpClamped(Number2 a, Number2 b, double t) { return Lerp(a, b, Lesser((
 
 Number2 SmoothLerp(Number2 a, Number2 b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Number2> LinearSpace(Number2 a, Number2 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Number2 { return Lerp(a, b, t); }); }
+Array<Number2> LinearSpace(Number2 a, Number2 b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Number2 { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Number2> LinearSpaceExclusive(Number2 a, Number2 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Number2 { return Lerp(a, b, t); }); }
 
@@ -3930,7 +3970,7 @@ Number3 LerpClamped(Number3 a, Number3 b, double t) { return Lerp(a, b, Lesser((
 
 Number3 SmoothLerp(Number3 a, Number3 b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Number3> LinearSpace(Number3 a, Number3 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Number3 { return Lerp(a, b, t); }); }
+Array<Number3> LinearSpace(Number3 a, Number3 b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Number3 { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Number3> LinearSpaceExclusive(Number3 a, Number3 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Number3 { return Lerp(a, b, t); }); }
 
@@ -4064,7 +4104,7 @@ Number4 LerpClamped(Number4 a, Number4 b, double t) { return Lerp(a, b, Lesser((
 
 Number4 SmoothLerp(Number4 a, Number4 b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Number4> LinearSpace(Number4 a, Number4 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Number4 { return Lerp(a, b, t); }); }
+Array<Number4> LinearSpace(Number4 a, Number4 b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Number4 { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Number4> LinearSpaceExclusive(Number4 a, Number4 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Number4 { return Lerp(a, b, t); }); }
 
@@ -4198,7 +4238,7 @@ Number8 LerpClamped(Number8 a, Number8 b, double t) { return Lerp(a, b, Lesser((
 
 Number8 SmoothLerp(Number8 a, Number8 b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
-Array<Number8> LinearSpace(Number8 a, Number8 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber((count - 1))); }), [=](double t) -> Number8 { return Lerp(a, b, t); }); }
+Array<Number8> LinearSpace(Number8 a, Number8 b, int32_t count) { return Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> Number8 { return ((i == (count - 1)) ? b : Lerp(a, b, (ToNumber(i) / ToNumber((count - 1))))); }); }
 
 Array<Number8> LinearSpaceExclusive(Number8 a, Number8 b, int32_t count) { return Map(Map(MapRange(count, [=](int32_t i_0) -> int32_t { return i_0; }), [=](int32_t i) -> double { return (ToNumber(i) / ToNumber(count)); }), [=](double t) -> Number8 { return Lerp(a, b, t); }); }
 
