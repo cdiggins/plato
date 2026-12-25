@@ -1,0 +1,19 @@
+// Laws for collision.library.plato. They live here because the law suite does not load
+// `future`; run them with stdlib/future on the command line.
+
+library CollisionLaws
+{
+    // A ball whose centre is inside a capsule, off its spine, is pushed straight back
+    // out: the penetration is both radii less the distance to the spine.
+    Law_BallInsideACapsuleTouchesIt(x: Number, y: Number): Boolean
+    {
+        if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+            return true;
+        var off = 0.05 + x.Abs / 20.0;
+        var ball = Sphere((off, 0.0, y.Abs / 5.0), 0.5);
+        var hits = Collide(ball, Capsule3D((0.0, 0.0, 0.0), (0.0, 0.0, 2.0), 1.0));
+        return hits.Count == 1
+            && (hits[0].Penetration.Meters - (1.5 - off)).Abs <= 0.001
+            && (hits[0].Normal.Vector.X + 1.0).Abs <= 0.001;
+    }
+}

@@ -177,20 +177,19 @@ library Collision
         return MaybeContact(penetration > 0.0, FreshContact(nearest, normal, penetration));
     }
 
-    // The contact between a ball and a capsule, which is the ball-versus-ball test
-    // run against the capsule's surface: a capsule is the set of points within its
-    // radius of a segment, so the nearest capsule surface point already carries the
-    // whole shape. A ball centre inside the capsule has no separating direction and
-    // reports no contact rather than an arbitrary one.
+    // The contact between a ball and a capsule: the ball-versus-ball test against the
+    // capsule's ball centred on the nearest point of its spine, so it holds however
+    // deep the ball's centre is. The point is on the capsule's surface. A ball centre
+    // on the spine has no separating direction, and the normal falls back to +Z.
     Collide(a: Sphere, b: Capsule3D): Array<ContactPoint3D>
     {
-        var nearest = b.ClosestPoint(a.Center);
-        var d = a.Center.Between(nearest);
+        var spine = ClosestPointOnSegment(b.A, b.B, a.Center);
+        var d = a.Center.Between(spine);
         var distance = d.Magnitude;
-        var penetration = a.Radius - distance;
+        var penetration = a.Radius + b.Radius - distance;
         var normal = (distance > 0.0 ? d / distance : Vector3D(0.0, 0.0, 1.0)).FromVectorUnchecked;
-        return MaybeContact(distance > 0.0 && penetration > 0.0,
-            FreshContact(nearest, normal, penetration));
+        return MaybeContact(penetration > 0.0,
+            FreshContact(spine - normal.Vector * b.Radius, normal, penetration));
     }
 
     // Corner `index` (0 to 7) of an oriented box: bit 0 selects the +X half, bit 1
