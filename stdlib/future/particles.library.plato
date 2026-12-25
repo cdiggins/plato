@@ -66,8 +66,12 @@ library Particles
     // Curl-noise turbulence: the curl of a smooth vector potential, so the
     // field is divergence free and particles swirl without piling up.
     // (https://en.wikipedia.org/wiki/Curl_(mathematics))
+    // A curl is a derivative, so its size grows with the frequency; dividing by
+    // the frequency leaves Strength to set the size. Zero frequency is a constant
+    // potential and pushes nothing.
     AccelerationAt(self: ParticleTurbulence, position: Point3D): Vector3D
-        => CurlNoise3D(self.Seed, self.SpatialFrequency).Eval(position) * self.Strength;
+        => CurlNoise3D(self.Seed, self.SpatialFrequency).Eval(position)
+            * SafeDivide(self.Strength, self.SpatialFrequency.Abs, 0.0);
 
     //==
     // # Wind — a velocity field, not a force

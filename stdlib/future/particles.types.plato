@@ -59,8 +59,9 @@ type ParticleAttractor
 }
 
 // Curl-noise turbulence applied to particles. SpatialFrequency is the noise
-// frequency in cycles per meter; Strength is the peak acceleration in meters
-// per second squared; Seed selects the noise realization.
+// frequency in cycles per meter; Strength is the typical size of the
+// acceleration in meters per second squared, at any frequency; Seed selects the
+// noise realization.
 type ParticleTurbulence
     implements IValue
 {
