@@ -240,8 +240,11 @@ library FiniteElements
             if (denominator <= 0.0)
             {
                 // A non-positive curvature means the free block is not positive
-                // definite: an unrestrained rigid-body motion, or a degenerate
-                // element. Stop rather than divide.
+                // definite: an unrestrained rigid-body motion. Stop rather than
+                // divide. A degenerate element never gets here: its entries are
+                // not numbers, so neither is the initial residual, and the loop
+                // does not start. `FlatTetrahedra` and `CollinearTriangles` name
+                // those elements.
                 running = false;
             }
             else
@@ -386,6 +389,16 @@ library FiniteElements
             t.B.Between(t.C).Cross(t.B.Between(t.A)) / six];
     }
 
+    // The indices of the cells with no volume to speak of, whose stiffness is not a
+    // number.
+    FlatTetrahedra(cells: Array<TetrahedronCell>, positions: Array<Point3D>): Array<Integer>
+        => cells.Count.Range.Filter(i => IsFlat(cells[i].ToTetrahedron(positions)));
+
+    // True when six times the volume is rounding error beside the edges at A.
+    IsFlat(t: Tetrahedron): Boolean
+        => SixTimesSignedVolume(t.A, t.B, t.C, t.D).IsNegligible(
+            t.A.Distance(t.B) * t.A.Distance(t.C) * t.A.Distance(t.D));
+
     // The 144 stiffness entries of one constant-strain tetrahedron.
     StiffnessEntries(c: TetrahedronCell, positions: Array<Point3D>,
         moduli: LameParameters): Array<SparseMatrixEntry>
@@ -416,6 +429,15 @@ library FiniteElements
             Vector3D(t.C.Y - t.A.Y, t.A.X - t.C.X, 0.0) / twice,
             Vector3D(t.A.Y - t.B.Y, t.B.X - t.A.X, 0.0) / twice];
     }
+
+    // The indices of the triangles with no area to speak of, whose stiffness is not
+    // a number.
+    CollinearTriangles(faces: Array<TriangleFace>, positions: Array<Point2D>): Array<Integer>
+        => faces.Count.Range.Filter(i => IsCollinear(faces[i].ToTriangle2D(positions)));
+
+    // True when twice the area is rounding error beside the edges at A.
+    IsCollinear(t: Triangle2D): Boolean
+        => TwiceSignedArea(t.A, t.B, t.C).IsNegligible(t.A.Distance(t.B) * t.A.Distance(t.C));
 
     // The 36 stiffness entries of one plane constant-strain triangle of the given
     // uniform thickness.

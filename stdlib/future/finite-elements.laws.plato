@@ -20,4 +20,29 @@ library FiniteElementLaws
         var node = BeamNearestNode(ElementLawBeam(2.0, [], []), count, Length(position));
         return (node.ToNumber * 2.0 / count.ToNumber - position).Abs <= 1.0 / count.ToNumber + 0.00001;
     }
+
+    // A system holding a value that is not a number stops at once and keeps its
+    // starting iterate.
+    Law_SolveStopsOnANumberThatIsNotOne(x: Number): Boolean
+    {
+        var bad = (x - x) / (x - x);
+        var matrix = SparseMatrix(2, 2, [SparseMatrixEntry(0, 0, bad), SparseMatrixEntry(1, 1, 1.0)]);
+        var solved = SolveConstrained(matrix, [1.0, 1.0], [], (100, 0.000001));
+        return !solved.Converged && solved.Iterations == 0 && solved.Solution[0] == 0.0 && solved.Solution[1] == 0.0;
+    }
+
+    // Collinear triangles and flat cells are the ones listed.
+    Law_DegenerateElementsAreListed(x: Number, y: Number): Boolean
+    {
+        if (!(x.Abs <= 10.0 && y.Abs <= 10.0))
+            return true;
+        var face = TriangleFace(VertexIndex(0), VertexIndex(1), VertexIndex(2));
+        var flat = [Point2D(0.0, 0.0), Point2D(x, y), Point2D(3.0 * x, 3.0 * y)];
+        var sound = [Point2D(0.0, 0.0), Point2D(1.0, 0.0), Point2D(x, 1.0)];
+        var cell = TetrahedronCell(VertexIndex(0), VertexIndex(1), VertexIndex(2), VertexIndex(3));
+        var plane = [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(x, y, 0.0)];
+        var solid = [Point3D(0.0, 0.0, 0.0), Point3D(1.0, 0.0, 0.0), Point3D(0.0, 1.0, 0.0), Point3D(x, y, 1.0)];
+        return CollinearTriangles([face], flat).Count == 1 && CollinearTriangles([face], sound).Count == 0
+            && FlatTetrahedra([cell], plane).Count == 1 && FlatTetrahedra([cell], solid).Count == 0;
+    }
 }
