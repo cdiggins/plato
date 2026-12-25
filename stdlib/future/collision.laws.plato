@@ -16,4 +16,27 @@ library CollisionLaws
             && (hits[0].Penetration.Meters - (1.5 - off)).Abs <= 0.001
             && (hits[0].Normal.Vector.X + 1.0).Abs <= 0.001;
     }
+
+    ContactLawRow(normal: Direction3D, tangent: Number, bitangent: Number): ContactConstraint3D
+    {
+        var u = Tangent(normal);
+        return ContactConstraint3D(BodyIndex(0), BodyIndex(1), (0.0, 0.0, 0.0), normal, u, Bitangent(normal, u),
+            Length(0.0), 0.5, Proportion(0.0), 0.0,
+            Impulse(1.0), Impulse(tangent), Impulse(bitangent));
+    }
+
+    // Warm starting keeps the world friction impulse, up to its part along the new normal.
+    Law_WarmStartKeepsTheFrictionImpulse(n: Vector3D, m: Vector3D, s: Number, t: Number): Boolean
+    {
+        if (!(n.Magnitude >= 0.1 && n.Magnitude <= 100.0 && m.Magnitude >= 0.1 && m.Magnitude <= 100.0
+            && s.Abs <= 10.0 && t.Abs <= 10.0))
+            return true;
+        var old = ContactLawRow(n.Normalize.FromVectorUnchecked, s, t);
+        var next = m.Normalize.FromVectorUnchecked;
+        var row = WarmStartFrom([ContactLawRow(next, 0.0, 0.0)], [old], Length(1.0))[0];
+        var before = old.Tangent.Vector * s + old.Bitangent.Vector * t;
+        var after = row.Tangent.Vector * row.TangentImpulse.NewtonSeconds
+            + row.Bitangent.Vector * row.BitangentImpulse.NewtonSeconds;
+        return (after - (before - next.Vector * before.Dot(next.Vector))).Magnitude <= 0.001;
+    }
 }
