@@ -76,14 +76,17 @@ library ImplicitSdfLaws
     // tapers to nothing, once the capped cone's centred frame is shifted onto the
     // cone's apex-at-origin frame. Guarded to the body's own precondition: the half
     // angle must be strictly between zero and a quarter turn.
-    Law_ConeIsDegenerateCappedCone(p: Point3D, halfAngle: Angle, height: Number): Boolean
-        => halfAngle.Sin <= 0.0 || halfAngle.Cos <= 0.0 || height <= 0.0
-        || DistanceToCone(p, halfAngle, height)
+    Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
+    {
+        var halfAngle = Angle(0.1 + x.Abs.Min(10.0) / 8.0);
+        var height = 0.1 + y.Abs;
+        return DistanceToCone(p, halfAngle, height)
             .LawEq(DistanceToCappedCone(
                 Point3D(p.X, p.Y - height * 0.5, p.Z),
                 height * 0.5,
                 0.0,
                 height * halfAngle.Sin / halfAngle.Cos));
+    }
 
     // The origin is the apex. Halfway up, the axis lies inside the cone.
     Law_ConeAxisAndRim(): Boolean
@@ -107,7 +110,9 @@ library ImplicitSdfLaws
 
     // Folding is idempotent: a position already in the +X half-space does not move.
     Law_MirrorXIsIdempotent(p: Point3D): Boolean
-        => MirroredX(MirroredX(p)).X.LawEq(MirroredX(p).X);
+        => MirroredX(MirroredX(p)).X.LawEq(MirroredX(p).X)
+        && MirroredX(MirroredX(p)).Y.LawEq(MirroredX(p).Y)
+        && MirroredX(MirroredX(p)).Z.LawEq(MirroredX(p).Z);
 
     // Folding both axes at once is folding each in turn.
     Law_MirrorXZIsBothFolds(p: Point3D): Boolean
@@ -234,9 +239,13 @@ library ImplicitSdfLaws
 
     // Far from the seam — where both operands exceed the fillet radius — the exact
     // circular union has nothing to round and must agree with the sharp minimum.
-    Law_CircularUnionAwayFromSeamIsUnion(a: Number, b: Number, radius: Number): Boolean
-        => radius <= 0.0 || a < radius || b < radius
-        || CircularUnionDistance(a, b, radius).LawEq(UnionDistance(a, b));
+    Law_CircularUnionAwayFromSeamIsUnion(x: Number, y: Number, z: Number): Boolean
+    {
+        var radius = z.Abs;
+        var a = radius + x.Abs;
+        var b = radius + y.Abs;
+        return radius <= 0.0 || CircularUnionDistance(a, b, radius).LawEq(UnionDistance(a, b));
+    }
 
     // The exponential smooth minimum is ASSOCIATIVE, which is the property that
     // distinguishes it from the polynomial form: combining three distances gives the
