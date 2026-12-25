@@ -1,0 +1,23 @@
+// Laws for finite-elements.library.plato. They live here because the law suite does not
+// load `future`; run them with stdlib/future on the command line.
+
+library FiniteElementLaws
+{
+    // A beam with unit bending stiffness.
+    ElementLawBeam(length: Number, supports: Array<BeamSupport>, loads: Array<BeamLoad>): Beam
+        => (Length(length),
+            (Area(1.0), (0.0, 0.0), 1.0, 1.0, 0.0, 1.0, 1.0, 1.0),
+            ("unit", Density(1.0), Pressure(1.0), 0.3, Pressure(1.0), Pressure(1.0), 0.0, ThermalConductivity(1.0), 1.0),
+            supports, loads);
+
+    // No node is closer to a station than the one chosen for it.
+    Law_BeamNearestNodeIsNearest(x: Number, n: Integer): Boolean
+    {
+        if (!(x.Abs <= 10.0))
+            return true;
+        var count = 1 + (n % 100).Abs;
+        var position = x.Abs / 10.0 * 2.0;
+        var node = BeamNearestNode(ElementLawBeam(2.0, [], []), count, Length(position));
+        return (node.ToNumber * 2.0 / count.ToNumber - position).Abs <= 1.0 / count.ToNumber + 0.00001;
+    }
+}

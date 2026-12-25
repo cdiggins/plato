@@ -789,8 +789,8 @@ library FiniteElements
 
     // The node nearest a station along the beam, clamped to the ends.
     BeamNearestNode(b: Beam, elementCount: Integer, position: Length): Integer
-        => (position.Meters / b.Length.Meters * elementCount.ToNumber)
-            .ToInteger.Clamp(0, elementCount);
+        => ((position.Meters / b.Length.Meters * elementCount.ToNumber).Clamp(0.0, elementCount.ToNumber) + 0.5)
+            .ToInteger;
 
     // The 4x4 element stiffness of one beam segment, row-major, over the degrees
     // of freedom (near deflection, near rotation, far deflection, far rotation).
