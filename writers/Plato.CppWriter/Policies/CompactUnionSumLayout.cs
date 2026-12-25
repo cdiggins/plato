@@ -13,7 +13,7 @@ namespace Ara3D.Geometry.CppWriter.Policies
     /// (<c>Circle_Data As_Circle</c>) in one anonymous union, so a value is the size of its largest case instead of the
     /// sum of all. The first member of the union is a zero-filled byte array as large as the biggest case, so a
     /// value-initialized sum is all zeros, as the flattened one is, and the sum stays trivially copyable. A case that may
-    /// not share storage (it holds a String, a function value, ...) keeps flat <c>Case_Field</c> members next to Kind.
+    /// not share storage (it holds a function value, ...) keeps flat <c>Case_Field</c> members next to Kind.
     /// JSON is unchanged: the object lists every field of every case; an inactive union case writes the zero value.
     /// </summary>
     public sealed class CompactUnionSumLayout : FlattenedKindSumLayout, ISumLayout
