@@ -8,12 +8,14 @@ namespace PlatoCppWriterTests;
 [TestFixture]
 public class PruneToRootsTests
 {
-    private static CppWriter Write(string[] roots, params string[] pruneRoots)
+    private static CppWriter Write(string[] roots, params string[] pruneRoots) => Write(false, roots, pruneRoots);
+
+    private static CppWriter Write(bool demandBodies, string[] roots, params string[] pruneRoots)
     {
         var scratch = Path.Combine(Path.GetTempPath(), $"plato-prune-{Guid.NewGuid():N}");
         Directory.CreateDirectory(scratch);
         return GoldenEmissionTests.Shared.Value.ToCpp(new DirectoryPath(scratch), CppDialect.Cpu, true,
-            new CppCpuOptions(true, true, true, true, roots) { PruneRoots = pruneRoots });
+            new CppCpuOptions(true, true, true, true, roots) { PruneRoots = pruneRoots, DemandBodies = demandBodies });
     }
 
     private static string Text(CppWriter writer, string prefix)
@@ -61,6 +63,16 @@ public class PruneToRootsTests
         foreach (var unit in pruned.Split("} // namespace plato\n", StringSplitOptions.RemoveEmptyEntries))
             foreach (var definition in unit.Substring(unit.IndexOf(Open, StringComparison.Ordinal) + Open.Length).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
                 Assert.That(body, Does.Contain(definition));
+    }
+
+    [Test]
+    public void Bodies_optimized_on_demand_write_the_same_files()
+    {
+        var all = Write(new[] { "Area" }, "Pair", "Root");
+        var demanded = Write(true, new[] { "Area" }, "Pair", "Root");
+        Assert.That(demanded.Files.Keys, Is.EquivalentTo(all.Files.Keys));
+        foreach (var prefix in new[] { "plato_functions", "plato_types", "plato_json", "plato_strings" })
+            Assert.That(Text(demanded, prefix), Is.EqualTo(Text(all, prefix)), prefix);
     }
 
     [Test]

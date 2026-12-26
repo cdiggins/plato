@@ -48,6 +48,10 @@ namespace Ara3D.Geometry.CppWriter
         public bool StringPool { get; init; }
         /// <summary>--cpp-prune-to-roots=A,B: when non-null, only what <see cref="Roots"/> and these names reach is written; the names are functions or types a host calls directly.</summary>
         public IReadOnlyList<string> PruneRoots { get; init; }
+        /// <summary>--cpp-demand-bodies: with <see cref="PruneRoots"/>, a body is optimized when something kept first names it. Without it every
+        /// body of the program is, which costs the same for one root as for all. Which clones the sum refinement grants depends on the
+        /// bodies seen so far, so a kept body may be specialized differently from the whole program's; its value is the same.</summary>
+        public bool DemandBodies { get; init; }
         /// <summary>--scalar-arrays (TKT-1186; on for Cpu since timing window 2, 2026-11-04): a fixed-arity struct's Count is folded and its component arrays unrolled.</summary>
         public bool ScalarArrays { get; init; }
         /// <summary>--cpp-scalar-regions (TKT-1211, on for Cpu since 2026-11-06): scalar regions: a call whose result holds no arena memory
@@ -97,6 +101,7 @@ namespace Ara3D.Geometry.CppWriter
                 SimdKernels = s.On("cpp-simd-kernels"),
                 UnitLines = s.Int("cpp-unit-lines", DefaultUnitLines),
                 PruneRoots = s.Value("cpp-prune-to-roots")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                DemandBodies = s.On("cpp-demand-bodies"),
                 Switches = s,
             };
     }

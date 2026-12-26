@@ -1347,7 +1347,7 @@ namespace Ara3D.Geometry.CppWriter
                     catch (Exception) { /* no analysis for this builder type: its library functions stay unemitted */ }
                 }
             }
-            if (IsCpu)
+            if (IsCpu && !(CpuOptions.DemandBodies && CpuOptions.PruneRoots != null))
                 OptimizeMemberBodies(concreteTypes, uniqueOwners);
             foreach (var ct in concreteTypes)
             {

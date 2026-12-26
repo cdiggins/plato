@@ -129,6 +129,8 @@ public static class WriterSwitches
         new("cpp-unit-lines", Cpu) { Parameter = SwitchParameter.PositiveInt },
         // --cpp-prune-to-roots=A,B writes only what --cpp-roots and A,B (functions or types a host names) reach; absent, everything.
         new("cpp-prune-to-roots", Cpu) { Parameter = SwitchParameter.AnyText },
+        // With --cpp-prune-to-roots, only the bodies the roots demand go through the optimizer, not every body of the program.
+        new("cpp-demand-bodies", Cpu),
     };
 
     private static WriterSwitch? Find(string name) => Table.FirstOrDefault(s => s.Name == name);
