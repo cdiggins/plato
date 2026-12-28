@@ -161,6 +161,7 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
 
             default:
                 WriteNode(n);
+                WriteLine(";");
                 return;
         }
     }
