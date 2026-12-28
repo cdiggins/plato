@@ -652,62 +652,55 @@ namespace Ara3D.Geometry.CppWriter
                 }
             }
 
-            // Topological order: emit a struct only after the structs its fields use.
+            _structTypes = InDefinitionOrder(candidates);
+        }
+
+        /// <summary>The structs in an order C++ accepts: each after every struct it holds by value. A struct also follows
+        /// the element types of its arrays while that is possible; types that refer to each other in a loop go
+        /// through an array somewhere, which needs only a declaration of its element, so there the arrays give way.</summary>
+        private List<ConcreteType> InDefinitionOrder(List<ConcreteType> candidates)
+        {
             var emitted = new HashSet<string>();
             var ordered = new List<ConcreteType>();
+            bool Follows(ConcreteType c, bool elements)
+                => StructFieldsOf(c)
+                    .SelectMany(f => TypeDeps(f.Type, elements))
+                    .Where(n => StructNames.Contains(n) && n != c.TypeDef.Name && n != "Angle")
+                    .All(emitted.Contains);
+            void Emit(ConcreteType c)
+            {
+                ordered.Add(c);
+                emitted.Add(c.TypeDef.Name);
+            }
             while (ordered.Count < candidates.Count)
             {
-                var progressed = false;
+                var before = ordered.Count;
                 foreach (var c in candidates)
-                {
-                    if (emitted.Contains(c.TypeDef.Name))
-                        continue;
-                    var deps = StructFieldsOf(c)
-                        .SelectMany(StructFieldDeps)
-                        .Where(n => StructNames.Contains(n) && n != c.TypeDef.Name && n != "Angle");
-                    if (deps.All(emitted.Contains))
-                    {
-                        ordered.Add(c);
-                        emitted.Add(c.TypeDef.Name);
-                        progressed = true;
-                    }
-                }
-                if (!progressed)
-                    break; // cyclic field types: impossible by value; emit the rest anyway
+                    if (!emitted.Contains(c.TypeDef.Name) && Follows(c, true))
+                        Emit(c);
+                if (ordered.Count > before)
+                    continue;
+                var next = candidates.FirstOrDefault(c => !emitted.Contains(c.TypeDef.Name) && Follows(c, false));
+                if (next == null)
+                    break; // a type that holds itself by value, which no order defines: the C++ compiler names it
+                Emit(next);
             }
-            foreach (var c in candidates)
-                if (!emitted.Contains(c.TypeDef.Name))
-                    ordered.Add(c);
-
-            _structTypes = ordered;
+            ordered.AddRange(candidates.Where(c => !emitted.Contains(c.TypeDef.Name)));
+            return ordered;
         }
 
-        /// <summary>
-        /// Plato type names a struct field depends on for C++ completeness (including
-        /// element types inside <c>Array&lt;T&gt;</c> / <c>IArray&lt;T&gt;</c>).
-        /// </summary>
-        private static IEnumerable<string> StructFieldDeps(CppField f)
-        {
-            foreach (var n in TypeDeps(f.Type))
-                yield return n;
-        }
-
-        private static IEnumerable<string> TypeDeps(TypeExpression te)
+        /// <summary>The Plato types a field of this type names: those C++ needs defined before the field, and with
+        /// <paramref name="elements"/> also the element types of its arrays, of which it needs a declaration.</summary>
+        private static IEnumerable<string> TypeDeps(TypeExpression te, bool elements)
         {
             if (te == null)
-                yield break;
+                return Enumerable.Empty<string>();
             var name = te.Def?.Name ?? te.Name;
-            if (name == "Array" || name == "IArray")
-            {
-                foreach (var arg in te.TypeArgs)
-                foreach (var d in TypeDeps(arg))
-                    yield return d;
-                yield break;
-            }
-            yield return name;
-            foreach (var arg in te.TypeArgs)
-            foreach (var d in TypeDeps(arg))
-                yield return d;
+            var isArray = name == "Array" || name == "IArray";
+            if (isArray && !elements)
+                return Enumerable.Empty<string>();
+            var ofArguments = te.TypeArgs.SelectMany(a => TypeDeps(a, elements));
+            return isArray ? ofArguments : ofArguments.Prepend(name);
         }
 
         private void WriteStructs()

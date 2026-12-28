@@ -1,9 +1,7 @@
 // Checks that Array sub-ranges mean the same in the interpreter and in the C++ the writer emits.
 using NUnit.Framework;
-using Ara3D.Geometry.Compiler;
 using Ara3D.Geometry.CppWriter;
 using Ara3D.Geometry.Interpreter;
-using Ara3D.Utils;
 
 namespace PlatoCppWriterTests;
 
@@ -39,36 +37,16 @@ public class ArraySliceTests
         }
         """;
 
-    private static readonly Lazy<Compilation> Compiled = new(() =>
-    {
-        var path = Path.Combine(Path.GetTempPath(), $"plato-slice-{Guid.NewGuid():N}.plato");
-        File.WriteAllText(path, Source);
-        try
-        {
-            var folder = PlatoSource.FindRepoFolder("stdlib/foundation");
-            var compilation = new Compilation(Ara3D.Logging.Logger.Null,
-                Directory.GetFiles(folder, "*.plato").Append(path).Select(PlatoSource.ParseFile).ToList());
-            Assert.That(compilation.CompletedCompilation, Is.True);
-            return compilation;
-        }
-        finally { File.Delete(path); }
-    });
-
-    private static string[] Laws => Compiled.Value.LibraryDefinitionsByName["SliceProbe"].Functions
-        .Select(f => f.Name).Where(n => n.StartsWith("Law_")).ToArray();
+    private static readonly Lazy<LawsOnBothEngines> Both = new(() => new(Source, "SliceProbe"));
 
     [Test]
-    public void The_interpreter_satisfies_the_slice_laws()
-    {
-        var interpreter = new Interpreter(Compiled.Value);
-        Assert.That(Laws.Where(law => !Equals(interpreter.Call(law), true)), Is.Empty);
-    }
+    public void The_interpreter_satisfies_the_slice_laws() => Both.Value.AssertInterpreted();
 
     /// <summary>The range table ArraySliceCheck.cpp applies to the native runtime.</summary>
     [Test]
     public void The_interpreter_empties_reversed_ranges_and_faults_outside_the_array()
     {
-        var interpreter = new Interpreter(Compiled.Value);
+        var interpreter = new Interpreter(Both.Value.Compilation);
         for (var from = -2L; from <= 7; from++)
             for (var to = -2L; to <= 7; to++)
             {
@@ -84,44 +62,11 @@ public class ArraySliceTests
     [TestCase(false)]
     [TestCase(true)]
     public void Emitted_code_satisfies_the_slice_laws(bool optimized)
-    {
-        var vcvars = RequireMsvc();
-        var output = NewFolder();
-        var laws = Laws;
-        var options = new CppCpuOptions(optimized, optimized, false, false, laws);
-        var writer = Compiled.Value.ToCpp(new DirectoryPath(output), CppDialect.Cpu, true, options);
-        foreach (var file in writer.Files) File.WriteAllText(Path.Combine(output, file.Key), file.Value.ToString());
-        var includes = writer.Files.Keys.Where(f => f.StartsWith("plato_functions_") && f.EndsWith(".cpp"))
-            .Select(f => $"#include \"{f}\"");
-        var checks = laws.Select(law => $"if (!plato::{law}()) {{ std::puts(\"FAIL {law}\"); failures++; }}");
-        var main = Path.Combine(output, "main.cpp");
-        File.WriteAllText(main, string.Join("\n", includes) + "\n#include <cstdio>\nint main() {\nint failures = 0;\n"
-            + string.Join("\n", checks) + "\nreturn failures;\n}");
-        BuildAndRun(vcvars, output, main, "");
-    }
+        => Both.Value.AssertCompiled(new CppCpuOptions(optimized, optimized, false, false, Both.Value.Laws));
 
     [Test]
     public void The_runtime_matches_the_plato_bodies_over_every_range()
-        => BuildAndRun(RequireMsvc(), NewFolder(),
+        => LawsOnBothEngines.BuildAndRun(LawsOnBothEngines.RequireMsvc(), LawsOnBothEngines.NewFolder(),
             Path.Combine(PlatoSource.FindRepoFolder("tests/Plato.CppWriter.Tests"), "ArraySliceCheck.cpp"),
             $"/O2 /W4 /WX /I\"{PlatoSource.FindRepoFolder("writers/Plato.CppWriter/prelude")}\"");
-
-    private static string RequireMsvc()
-    {
-        var vcvars = Toolchain.FindVcVars();
-        if (vcvars == null) Assert.Ignore("MSVC is required for the native execution gate");
-        return vcvars!;
-    }
-
-    private static string NewFolder()
-        => Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"plato-slice-{Guid.NewGuid():N}")).FullName;
-
-    private static void BuildAndRun(string vcvars, string output, string source, string flags)
-    {
-        var command = $"\"\"{vcvars}\" >nul && cl /nologo /std:c++17 /EHsc {flags} \"{source}\" /Fe:slice.exe\"";
-        var compile = Toolchain.Run("cmd.exe", "/c " + command, output, nativeEnvironment: true);
-        Assert.That(compile.ExitCode, Is.Zero, compile.Output);
-        var run = Toolchain.Run(Path.Combine(output, "slice.exe"), "", output);
-        Assert.That(run.ExitCode, Is.Zero, run.Output);
-    }
 }
