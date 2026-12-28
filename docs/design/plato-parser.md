@@ -238,8 +238,6 @@ dotnet run --project src/Plato.CLI -c Release -- run stdlib/foundation experimen
 Require named passes on interpreter and generated C#, with no skips or
 degraded bodies. This comparison checks execution engines. The independent
 CLI tree comparison checks syntax. Follow the [native example](self-hosting.md)
-with parser law roots on CPU C++ and actually invoke them. Inspect
-[the FromIntegers reporting issue](../../tracker/issues/compiler-600.md)
-when preparing byte fixtures. Exercise empty input, CRLF, BOM, supplementary
+with parser law roots on CPU C++ and actually invoke them. Exercise empty input, CRLF, BOM, supplementary
 text, invalid UTF-8, long chains and deep nesting on each engine. Keep any
 change to language acceptance or CLI integration subject to separate review.

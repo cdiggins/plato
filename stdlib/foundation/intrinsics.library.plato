@@ -293,6 +293,34 @@ library Intrinsics
     // Witness: "ab".ToBytes.ToText == "ab"; FromIntegers([233]).ToText.At(0).ToInteger == 233.
     ToText(b: Bytes): String;
 
+    // Copying bytes and numbers in bulk: what a binary file format needs. Each is one
+    // allocation and one copy. The layout is the same on every backend and in every
+    // profile: little-endian, an Integer as its low 32 bits in two's complement, a Number
+    // as an IEEE 754 double. Why these five (ceiling 85 to 90): the bits of a Number cannot
+    // be reached from Plato at all, and a file of tens of megabytes cannot go through a
+    // closure call and an array of Integers for each of its bytes.
+    // Precondition of all that make Bytes: fewer than 2^31 bytes in all, whatever the
+    // profile's Integer. Beyond it the interpreter and C# throw, and C++ aborts.
+
+    // The bytes of the parts end to end, in new storage.
+    // Witness: JoinBytes(["ab".ToBytes, "c".ToBytes]) == "abc".ToBytes.
+    JoinBytes(parts: Array<Bytes>): Bytes;
+
+    // Four bytes for each integer. Witness: Int32sToBytes([258]) == FromIntegers([2, 1, 0, 0]).
+    Int32sToBytes(xs: Array<Integer>): Bytes;
+
+    // The integer of each four bytes, signed; one to three bytes left at the end are not
+    // read. Inverts Int32sToBytes for integers of 32 bits. The bytes may start anywhere.
+    BytesToInt32s(b: Bytes): Array<Integer>;
+
+    // Eight bytes for each number. Witness: Float64sToBytes([1.0]) == FromIntegers([0, 0, 0, 0, 0, 0, 240, 63]).
+    Float64sToBytes(xs: Array<Number>): Bytes;
+
+    // The number of each eight bytes, rounded to the profile's Number; one to seven bytes
+    // left at the end are not read. Inverts Float64sToBytes bit for bit, the sign of zero
+    // included; which NaN a NaN becomes is not stated. The bytes may start anywhere.
+    BytesToFloat64s(b: Bytes): Array<Number>;
+
     //==
     // Array — the five-function kernel.
     //

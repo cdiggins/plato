@@ -45,6 +45,9 @@ namespace PlatoTests
         //   TKT-1143, P7 (83 to 84): ToText, Bytes to String in one allocation and one copy. Expressible over At,
         //   but as a closure call per byte and a character array first; the STEP parser converts every string,
         //   binary and enumeration value (5.6% inclusive on PAM.STEP). The owner's request for Bytes authorizes it.
+        //   Bulk copies (85 to 90): JoinBytes, Int32sToBytes, BytesToInt32s, Float64sToBytes, BytesToFloat64s. The bits
+        //   of a Number are out of Plato's reach, and a binary file cannot pay a closure call per byte. The owner
+        //   asked for byte copying (2026-12-28).
         private static readonly int MaxIntrinsics = CheckerTestSupport.RatchetCeiling("intrinsics");
 
         /// <summary>A bodiless signature: `Name(params): ReturnType;` at library-member indent,

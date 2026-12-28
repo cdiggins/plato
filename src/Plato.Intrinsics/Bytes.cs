@@ -1,4 +1,5 @@
 // Provides the Bytes primitive: an immutable view of a byte array, and its host operations.
+using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using static System.Runtime.CompilerServices.MethodImplOptions;
 
@@ -13,7 +14,8 @@ namespace Ara3D.Geometry
     /// it is alive (the view is immutable only as far as nobody writes the array).
     /// The Plato-visible members are the intrinsics of <c>stdlib/foundation/intrinsics.library.plato</c>:
     /// <c>Count</c>, <c>At</c>, <c>SubBytes</c>, <c>FromIntegers</c> (<see cref="BytesIntrinsics"/>), the
-    /// comparison operators, <c>Hash</c>, <c>NumberFromBytes</c> and <c>ToText</c>.
+    /// comparison operators, <c>Hash</c>, <c>NumberFromBytes</c>, <c>ToText</c> and the
+    /// bulk copies <c>JoinBytes</c> to <c>BytesToFloat64s</c>.
     /// </summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(BytesJsonConverter))]
     public readonly partial struct Bytes
@@ -149,6 +151,26 @@ namespace Ara3D.Geometry
         public String ToText()
             => _count == 0 ? new String(string.Empty) : new String(System.Text.Encoding.Latin1.GetString(_array, _start, _count));
 
+        /// <summary>The signed integer of each four bytes, little-endian; what is left at the end is not read.</summary>
+        public IReadOnlyList<Integer> BytesToInt32s()
+        {
+            var bytes = AsSpan();
+            var xs = new Integer[bytes.Length / 4];
+            for (var i = 0; i < xs.Length; i++)
+                xs[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(4 * i));
+            return xs;
+        }
+
+        /// <summary>The number of each eight bytes, a little-endian double; what is left at the end is not read.</summary>
+        public IReadOnlyList<Number> BytesToFloat64s()
+        {
+            var bytes = AsSpan();
+            var xs = new Number[bytes.Length / 8];
+            for (var i = 0; i < xs.Length; i++)
+                xs[i] = (NumberValue)BinaryPrimitives.ReadDoubleLittleEndian(bytes.Slice(8 * i));
+            return xs;
+        }
+
         public override string ToString()
             => System.Text.Encoding.Latin1.GetString(AsSpan());
     }
@@ -216,7 +238,7 @@ namespace Ara3D.Geometry
         }
     }
 
-    /// <summary>The Bytes member that takes an Array: the host half of <c>FromIntegers</c>.
+    /// <summary>The Bytes operations that take an Array: the host halves of <c>FromIntegers</c>, <c>JoinBytes</c>, <c>Int32sToBytes</c> and <c>Float64sToBytes</c>.
     /// Array is <c>IReadOnlyList</c> in the C# runtime, so the receiver is the list, as for MapRange.</summary>
     public static class BytesIntrinsics
     {
@@ -226,6 +248,41 @@ namespace Ara3D.Geometry
             var bytes = new byte[xs.Count];
             for (var i = 0; i < bytes.Length; i++)
                 bytes[i] = (byte)xs[i].Value;
+            return Bytes.Wrap(bytes);
+        }
+
+        /// <summary>The bytes of the parts end to end, in a new array.</summary>
+        public static Bytes JoinBytes(this IReadOnlyList<Bytes> parts)
+        {
+            var size = 0L;
+            for (var i = 0; i < parts.Count; i++)
+                size += parts[i].AsSpan().Length;
+            var bytes = new byte[size];
+            var at = 0;
+            for (var i = 0; i < parts.Count; i++)
+            {
+                var part = parts[i].AsSpan();
+                part.CopyTo(bytes.AsSpan(at));
+                at += part.Length;
+            }
+            return Bytes.Wrap(bytes);
+        }
+
+        /// <summary>The low 32 bits of each integer, little-endian.</summary>
+        public static Bytes Int32sToBytes(this IReadOnlyList<Integer> xs)
+        {
+            var bytes = new byte[4L * xs.Count];
+            for (var i = 0; i < xs.Count; i++)
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4 * i), (int)xs[i].Value);
+            return Bytes.Wrap(bytes);
+        }
+
+        /// <summary>Each number as a little-endian double.</summary>
+        public static Bytes Float64sToBytes(this IReadOnlyList<Number> xs)
+        {
+            var bytes = new byte[8L * xs.Count];
+            for (var i = 0; i < xs.Count; i++)
+                BinaryPrimitives.WriteDoubleLittleEndian(bytes.AsSpan(8 * i), xs[i].Value);
             return Bytes.Wrap(bytes);
         }
     }

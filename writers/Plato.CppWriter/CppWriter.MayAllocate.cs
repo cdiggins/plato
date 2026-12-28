@@ -8,11 +8,12 @@ namespace Ara3D.Geometry.CppWriter
 {
     public partial class CppWriter
     {
-        /// <summary>The prelude array templates and builders that allocate arena storage (plato_array.hpp, plato_builders.hpp);
+        /// <summary>The prelude array templates and builders that allocate arena storage (plato_array.hpp, plato_builders.hpp, plato_bytes.hpp);
         /// Slice, Take, Skip, At, Count, Reduce, Any, All, Contains and IndexOf do not.</summary>
         internal static readonly HashSet<string> AllocatingPreludeNames = new HashSet<string>
         {
             "Map", "ParallelMap", "Zip", "MapRange", "ParallelMapRange", "Range", "FlatMap", "Append", "Prepend", "Concatenate", "Reverse", "Freeze", "EmptyList", "AddRange",
+            "FromIntegers", "JoinBytes", "Int32sToBytes", "BytesToInt32s", "Float64sToBytes", "BytesToFloat64s",
         };
 
         private readonly Dictionary<FunctionDef, bool> _mayAllocate = new Dictionary<FunctionDef, bool>();

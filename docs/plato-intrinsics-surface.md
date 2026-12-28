@@ -185,11 +185,13 @@ grep -rEc "^\s+[A-Za-z_][A-Za-z0-9_]*\(.*\)\s*:\s*[^;=]+;\s*$" stdlib/*/*.librar
 - `LessThanOrEquals(a: Character, b: Character): Boolean`
 - `LessThanOrEquals(a: String, b: String): Boolean`
 
-**Bytes** (7, TKT-1143)
+**Bytes** (13, TKT-1143 and plato-brep TKT-1596)
 
 An immutable view of a byte array (the array, a start and a count); C# `Bytes` over `byte[]`, C++ `plato::Bytes`
 (a pointer and a count), the interpreter's `PlatoBytes`. Equals, Compare and LessThan come from the ordinal
-order; ToBytes, ToText, Slice, ParseNumber and ParseInteger are Plato (`foundation/bytes.library.plato`).
+order; ToBytes, Slice, ParseNumber and ParseInteger are Plato (`foundation/bytes.library.plato`). The last five copy in bulk,
+and a backend must give the same bytes as the others: little-endian, an Integer as its low 32 bits in two's complement,
+a Number as an IEEE 754 double.
 
 - `Count(b: Bytes): Integer`
 - `At(b: Bytes, n: Integer): Integer`
@@ -199,6 +201,11 @@ order; ToBytes, ToText, Slice, ParseNumber and ParseInteger are Plato (`foundati
 - `Hash(b: Bytes): Integer`
 - `NumberFromBytes(b: Bytes): Number`
 - `ToText(b: Bytes): String`
+- `JoinBytes(parts: Array<Bytes>): Bytes`
+- `Int32sToBytes(xs: Array<Integer>): Bytes`
+- `BytesToInt32s(b: Bytes): Array<Integer>`
+- `Float64sToBytes(xs: Array<Number>): Bytes`
+- `BytesToFloat64s(b: Bytes): Array<Number>`
 
 **Array** (5)
 

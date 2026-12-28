@@ -7,8 +7,8 @@ namespace Ara3D.Geometry.Interpreter;
 /// <summary>An immutable view of a byte array: the array, a start and a count, as the C# runtime's
 /// <c>Ara3D.Geometry.Bytes</c> is. Slicing shares the array. Equal when the viewed bytes are equal,
 /// whatever the array or start; ordered ordinally. The Plato-visible members are the intrinsics
-/// <c>Count</c>, <c>At</c>, <c>SubBytes</c>, <c>FromIntegers</c>, <c>LessThanOrEquals</c>, <c>Hash</c> and
-/// <c>NumberFromBytes</c> (<c>stdlib/foundation/intrinsics.library.plato</c>).</summary>
+/// <c>Count</c>, <c>At</c>, <c>SubBytes</c>, <c>FromIntegers</c>, <c>LessThanOrEquals</c>, <c>Hash</c>,
+/// <c>NumberFromBytes</c>, <c>ToText</c> and the bulk copies (<c>stdlib/foundation/intrinsics.library.plato</c>).</summary>
 public sealed class PlatoBytes : IEquatable<PlatoBytes>
 {
     public static readonly PlatoBytes Empty = new PlatoBytes(Array.Empty<byte>(), 0, 0);

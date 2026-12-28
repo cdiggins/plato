@@ -485,8 +485,11 @@ namespace Ara3D.Geometry.CppWriter
             "GetHashCode", "FlatMap", "EmptyList", "Count", "Contains", "Concatenate", "At", "Append", "Any", "All", "AddRange",
         };
 
-        /// <summary>Bodiless functions whose first parameter is an Array of a primitive but whose result is not: the prelude defines them (FromCharacters).</summary>
-        private static readonly HashSet<string> CpuPreludeArrayIntrinsics = new HashSet<string> { "FromCharacters" };
+        /// <summary>Bodiless functions whose first parameter is an Array of a primitive but whose result is not: the prelude defines them.</summary>
+        private static readonly HashSet<string> CpuPreludeArrayIntrinsics = new HashSet<string>
+        {
+            "FromCharacters", "FromIntegers", "JoinBytes", "Int32sToBytes", "Float64sToBytes",
+        };
 
         internal static bool IsPreludeArrayTemplate(string name, IReadOnlyList<string> paramTypes)
             => CpuPreludeArrayNames.Contains(name)

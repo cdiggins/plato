@@ -2,14 +2,14 @@
 id: compiler-600
 title: C++ CPU reports FromIntegers as skipped although the byte prelude supplies it
 type: bug
-status: idea
+status: done
 priority: "?"
 effort: S
 risk: "?"
 area: compiler
 sprint:
 created: 2026-12-20
-closed:
+closed: 2026-12-28
 links: [stdlib-597]
 ---
 ## Reproduction
@@ -21,5 +21,5 @@ link and execute. The same message predates the interning laws. It makes the
 skip report unreliable when checking which source helpers can run on CPU.
 
 ## Done means
-- [ ] Recognize the prelude implementation in CPU reporting and retain real missing mappings.
-- [ ] Check the generated skip report and run the byte conversion through native C++.
+- [x] Recognize the prelude implementation in CPU reporting and retain real missing mappings.
+- [x] Check the generated skip report and run the byte conversion through native C++.

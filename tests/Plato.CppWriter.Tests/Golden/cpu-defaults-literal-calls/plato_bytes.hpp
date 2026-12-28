@@ -66,3 +66,48 @@
         for (int32_t i = 0; i < b.count; ++i) units[i] = static_cast<char16_t>(b.data[i]);
         return String(units, static_cast<size_t>(b.count));
     }
+
+    // The bulk copies. Their layout is little-endian, as every processor this dialect is built for is; a big-endian one
+    // stops here rather than write files no other reads.
+#if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#error "plato_bytes.hpp: the bulk copies need a little-endian processor"
+#endif
+    template <class T> inline Bytes BytesOfItems_(Array<T> xs)
+    {
+        const int64_t size = static_cast<int64_t>(xs.count) * static_cast<int64_t>(sizeof(T));
+        if (size > std::numeric_limits<int32_t>::max()) std::abort();
+        if (size <= 0) return Bytes{};
+        uint8_t* p = arena_alloc<uint8_t>(static_cast<int32_t>(size));
+        std::memcpy(p, xs.data, static_cast<size_t>(size));
+        return Bytes{ p, static_cast<int32_t>(size) };
+    }
+    template <class T> inline Array<T> ItemsOfBytes_(Bytes b)
+    {
+        const int32_t n = b.count / static_cast<int32_t>(sizeof(T));
+        if (n <= 0) return Array<T>{};
+        T* p = arena_alloc<T>(n);   // copied, so that the bytes may start at any address and need not outlive the array
+        std::memcpy(p, b.data, static_cast<size_t>(n) * sizeof(T));
+        return make_array(p, n);
+    }
+    inline Bytes Int32sToBytes(Array<int32_t> xs) { return BytesOfItems_(xs); }
+    inline Bytes Float64sToBytes(Array<double> xs) { return BytesOfItems_(xs); }
+    inline Array<int32_t> BytesToInt32s(Bytes b) { return ItemsOfBytes_<int32_t>(b); }
+    inline Array<double> BytesToFloat64s(Bytes b) { return ItemsOfBytes_<double>(b); }
+
+    // JoinBytes: the parts end to end. More bytes than a count holds abort, as an array that large does.
+    inline Bytes JoinBytes(Array<Bytes> parts)
+    {
+        int64_t size = 0;
+        for (int32_t i = 0; i < parts.count; i++) size += parts.data[i].count;
+        if (size > std::numeric_limits<int32_t>::max()) std::abort();
+        if (size <= 0) return Bytes{};
+        uint8_t* const p = arena_alloc<uint8_t>(static_cast<int32_t>(size));
+        uint8_t* to = p;
+        for (int32_t i = 0; i < parts.count; i++)
+        {
+            const Bytes part = parts.data[i];
+            if (part.count > 0) std::memcpy(to, part.data, static_cast<size_t>(part.count));
+            to += part.count;
+        }
+        return Bytes{ p, static_cast<int32_t>(size) };
+    }

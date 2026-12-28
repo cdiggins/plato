@@ -168,4 +168,22 @@ public static class BytesTests
         Assert.That(made.AsSpan().ToArray(), Is.EqualTo(new byte[] { 97, 98, 255 }));
         Assert.That(Array.Empty<Integer>().FromIntegers().Count.Value, Is.EqualTo(0));
     }
+
+    [Test]
+    public static void BulkCopiesRoundTripFromAnyStart()
+    {
+        var ints = new Integer[] { 258, -1, int.MinValue }.Int32sToBytes();
+        Assert.That(ints.AsSpan().ToArray(), Is.EqualTo(new byte[] { 2, 1, 0, 0, 255, 255, 255, 255, 0, 0, 0, 128 }));
+        var joined = new[] { B("x"), ints, default, B("yz") }.JoinBytes();
+        Assert.That(joined.SubBytes(1, 14).BytesToInt32s().Select(x => (long)x.Value), Is.EqualTo(new long[] { 258, -1, int.MinValue }));
+        var reals = new Number[] { 1.0f, -0.0f, 0.5f }.Float64sToBytes();
+        Assert.That(reals.SubBytes(0, 8).AsSpan().ToArray(), Is.EqualTo(new byte[] { 0, 0, 0, 0, 0, 0, 240, 63 }));
+        var again = new[] { B("abc"), reals }.JoinBytes().SubBytes(3, 99).BytesToFloat64s();
+        Assert.That(again.Select(x => (double)x.Value), Is.EqualTo(new[] { 1.0, -0.0, 0.5 }));
+        Assert.That(NumberValue.IsNegative(again[1].Value), Is.True);
+        // 2^32 + 5 where an Integer has 64 bits, and 5 where it has 32: the low 32 bits are the same.
+        Integer big = 65536;
+        Assert.That(new[] { big * big + 5 }.Int32sToBytes().AsSpan().ToArray(), Is.EqualTo(new byte[] { 5, 0, 0, 0 }));
+        Assert.That(B("abc").BytesToInt32s().Count, Is.EqualTo(0));
+    }
 }

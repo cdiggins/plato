@@ -2,7 +2,8 @@
 // # Bytes
 //
 // What is built on the Bytes kernel of `intrinsics.library.plato` (Count, At, SubBytes,
-// FromIntegers, LessThanOrEquals, Hash, NumberFromBytes, ToText): conversion to and from a
+// FromIntegers, LessThanOrEquals, Hash, NumberFromBytes, ToText, and
+// the bulk copies JoinBytes to BytesToFloat64s): conversion to and from a
 // String, the endpoint form of Slice, and the one-pass reads of a number from a range.
 // Equals, Compare and LessThan come from the ordinal order (`core.library.plato`).
 

@@ -71,6 +71,9 @@ public class PreludeFragmentsTests
         text = Patch(text, Through(text, "        const auto text = StringFromUtf8(j.s);", "        v = text[0];"),
             Through(json, "        char16_t units[3];", "        v = units[0];"));
         text = Patch(text, "StringToUtf8(String(1, v))", "StringToUtf8(String(&v, 1))");
+        // plato-brep TKT-1596: the bulk copies (JoinBytes and the copies of whole numbers) end the bytes fragment.
+        const string lastOfBytes = "        return String(units, static_cast<size_t>(b.count));" + NL + "    }" + NL;
+        text = Patch(text, lastOfBytes, lastOfBytes + bytes.Substring(bytes.IndexOf(lastOfBytes, StringComparison.Ordinal) + lastOfBytes.Length));
         // ParallelMapRange came after the split: its fragment sits between the arrays and the builders, with the
         // standard headers it needs, and arena_rollback stops at the current block (the chain is long after rows
         // that ran on other threads hand their blocks over). The fragment and the loop are taken as they are now.

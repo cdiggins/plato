@@ -1,4 +1,5 @@
 // Maps declared primitive operations to the interpreter host implementations.
+using System.Buffers.Binary;
 using Ara3D.Geometry.Compiler.Symbols;
 
 namespace Ara3D.Geometry.Interpreter;
@@ -158,6 +159,50 @@ public sealed class HostIntrinsics
             for (var i = 0; i < bytes.Length; i++)
                 bytes[i] = (byte)L(xs[i]);
             return new PlatoBytes(bytes, 0, bytes.Length);
+        });
+        Add("JoinBytes(Array)", (_, a) =>
+        {
+            var parts = (PlatoArray)a[0];
+            var bytes = new byte[parts.Items.Sum(p => (long)((PlatoBytes)p).Count)];
+            var at = 0;
+            foreach (PlatoBytes part in parts.Items)
+            {
+                part.Span.CopyTo(bytes.AsSpan(at));
+                at += part.Count;
+            }
+            return new PlatoBytes(bytes, 0, bytes.Length);
+        });
+        Add("Int32sToBytes(Array)", (_, a) =>
+        {
+            var xs = (PlatoArray)a[0];
+            var bytes = new byte[4L * xs.Count];
+            for (var i = 0; i < xs.Count; i++)
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4 * i), (int)L(xs[i]));
+            return new PlatoBytes(bytes, 0, bytes.Length);
+        });
+        Add("Float64sToBytes(Array)", (_, a) =>
+        {
+            var xs = (PlatoArray)a[0];
+            var bytes = new byte[8L * xs.Count];
+            for (var i = 0; i < xs.Count; i++)
+                BinaryPrimitives.WriteDoubleLittleEndian(bytes.AsSpan(8 * i), D(xs[i]));
+            return new PlatoBytes(bytes, 0, bytes.Length);
+        });
+        Add("BytesToInt32s(Bytes)", (interp, a) =>
+        {
+            var b = (PlatoBytes)a[0];
+            var items = new object[b.Count / 4];
+            for (var i = 0; i < items.Length; i++)
+                items[i] = Boxes.Of((long)BinaryPrimitives.ReadInt32LittleEndian(b.Span.Slice(4 * i)));
+            return new PlatoArray(interp.PrimitiveType("Integer"), items);
+        });
+        Add("BytesToFloat64s(Bytes)", (interp, a) =>
+        {
+            var b = (PlatoBytes)a[0];
+            var items = new object[b.Count / 8];
+            for (var i = 0; i < items.Length; i++)
+                items[i] = n.N(BinaryPrimitives.ReadDoubleLittleEndian(b.Span.Slice(8 * i)));
+            return new PlatoArray(interp.PrimitiveType("Number"), items);
         });
         Add("Hash(Bytes)", (_, a) => Boxes.Of(n.I((long)((PlatoBytes)a[0]).Fnv1a())));
         Add("ToText(Bytes)", (_, a) => System.Text.Encoding.Latin1.GetString(((PlatoBytes)a[0]).Span));

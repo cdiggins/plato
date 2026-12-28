@@ -206,6 +206,19 @@ int main()
         Bytes made = FromIntegers(make_array<int32_t>(97, 98, 256 + 99, -1));
         CHECK(ToCount(made) == 4 && At(made, 0) == 97 && At(made, 2) == 99 && At(made, 3) == 255);
         CHECK(ToCount(FromIntegers(make_array_empty<int32_t>())) == 0);
+        {   // The bulk copies: the stated bytes, the round trip from an address that is not aligned, and the ends.
+            Bytes ints = Int32sToBytes(make_array<int32_t>(258, -1, std::numeric_limits<int32_t>::min()));
+            CHECK(ToCount(ints) == 12 && At(ints, 0) == 2 && At(ints, 1) == 1 && At(ints, 4) == 255 && At(ints, 11) == 128);
+            Bytes shifted = SubBytes(JoinBytes(make_array<Bytes>(bytes_of("x"), ints, Bytes{}, bytes_of("yz"))), 1, 14);
+            auto whole = BytesToInt32s(shifted);
+            CHECK(whole.count == 3 && whole.data[0] == 258 && whole.data[1] == -1 && whole.data[2] == std::numeric_limits<int32_t>::min());
+            const double values[] = { 1.0, -0.0, 0.1, std::numeric_limits<double>::infinity() };
+            Bytes reals = Float64sToBytes(make_array(values, 4));
+            CHECK(ToCount(reals) == 32 && At(reals, 6) == 240 && At(reals, 7) == 63 && At(reals, 15) == 128);
+            auto numbers = BytesToFloat64s(SubBytes(JoinBytes(make_array<Bytes>(bytes_of("abc"), reals)), 3, 99));
+            CHECK(numbers.count == 4 && std::memcmp(numbers.data, values, sizeof values) == 0);
+            CHECK(ToCount(JoinBytes(Array<Bytes>{})) == 0 && BytesToInt32s(bytes_of("abc")).count == 0 && BytesToFloat64s(Bytes{}).count == 0);
+        }
         arena_reset();
     }
 

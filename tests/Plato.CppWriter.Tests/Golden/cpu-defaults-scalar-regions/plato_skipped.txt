@@ -1,4 +1,3 @@
-Array.FromIntegers: intrinsic without a C++ (cpu64i32) mapping
 Angle.Zero: Angle intrinsic without a C++ (cpu64i32) mapping
 Angle.Lerp: Angle intrinsic without a C++ (cpu64i32) mapping
 Angle.LessThanOrEquals: Angle intrinsic without a C++ (cpu64i32) mapping
