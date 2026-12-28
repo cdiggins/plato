@@ -9,5 +9,6 @@ These projects turn a resolved Plato compilation and its typed intermediate repr
 | [Plato.GlslWriter](Plato.GlslWriter/README.md) | Emits GLSL shader-library source. |
 | [Plato.RustWriter](Plato.RustWriter/README.md) | Emits Rust source. |
 | [Plato.TypeScriptWriter](Plato.TypeScriptWriter/README.md) | Emits TypeScript source. |
+| [Plato.WgslWriter](Plato.WgslWriter/README.md) | Emits WGSL shader-library source for WebGPU, and buffer layouts. |
 
 The C# backend is the library-generation path; the other backends are proofs of concept with their own documented limits. The [language and code-generation guide](../docs/plato-for-agents.md) explains shared compiler inputs. Backend tests live under [tests](../tests/README.md). Build evidence belongs in the repository gate logs rather than this navigation guide.

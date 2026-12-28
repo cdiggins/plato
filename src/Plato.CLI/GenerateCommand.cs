@@ -7,6 +7,7 @@ using Ara3D.Geometry.CSharpWriter;
 using Ara3D.Geometry.TypeScriptWriter;
 using Ara3D.Geometry.RustWriter;
 using Ara3D.Geometry.GlslWriter;
+using Ara3D.Geometry.WgslWriter;
 using Ara3D.Geometry.CppWriter;
 
 namespace Ara3D.Geometry.CLI;
@@ -18,6 +19,7 @@ internal static class GenerateCommand
         var typeScript = args.Contains("--typescript");
         var rust = args.Contains("--rust");
         var glsl = args.Contains("--glsl");
+        var wgsl = args.Contains("--wgsl");
         var cpp = args.Contains("--cpp");
         var cuda = args.Contains("--cuda");
 
@@ -32,7 +34,7 @@ internal static class GenerateCommand
         if (inlinePolicy is not (null or "statements" or "lambdas" or "iterative")
             || !int.TryParse(inlineGrowth, out var growth) || growth <= 0
             || inlinePolicy == null && inlineGrowthOption != null
-            || inlinePolicy != null && (typeScript || rust || glsl || cpp || cuda))
+            || inlinePolicy != null && (typeScript || rust || glsl || wgsl || cpp || cuda))
         {
             Console.Error.WriteLine("Experimental C# inlining requires --inline-policy=statements|lambdas|iterative and a positive --inline-growth value.");
             return 1;
@@ -54,17 +56,17 @@ internal static class GenerateCommand
         var cpu = cpp && !cuda && profileArg == "cpu64i32";
         var batches = args.Where(a => a.StartsWith("--batch-roots=")).ToArray();
         var segments = args.Where(a => a.StartsWith("--segments=")).ToArray();
-        if (segments.Length > 0 && (segments.Length != 1 || batches.Length != 0 || cpp == cuda || cpu || typeScript || rust || glsl))
+        if (segments.Length > 0 && (segments.Length != 1 || batches.Length != 0 || cpp == cuda || cpu || typeScript || rust || glsl || wgsl))
         {
             Console.Error.WriteLine("Use --segments once with either --cpp or --cuda and no other profile.");
             return 1;
         }
-        if (batches.Length > 0 && (batches.Length != 1 || cpp == cuda || cpu || typeScript || rust || glsl))
+        if (batches.Length > 0 && (batches.Length != 1 || cpp == cuda || cpu || typeScript || rust || glsl || wgsl))
         {
             Console.Error.WriteLine("Use --batch-roots once with either --cpp or --cuda and the default profile.");
             return 1;
         }
-        var target = cpu ? WriterTarget.Cpu : typeScript || rust || glsl || cpp || cuda ? WriterTarget.Other : WriterTarget.CSharp;
+        var target = cpu ? WriterTarget.Cpu : typeScript || rust || glsl || wgsl || cpp || cuda ? WriterTarget.Other : WriterTarget.CSharp;
         // The switch table (WriterSwitches) decides defaults, the targets each switch applies to and its dependency.
         var resolved = WriterSwitches.Resolve(args, target);
         var switchError = WriterSwitches.Check(resolved, target);
@@ -121,7 +123,7 @@ internal static class GenerateCommand
             Console.Error.WriteLine($"Unknown --profile value '{profileName}' (expected one of: {NumberProfile.Names})");
             return 1;
         }
-        if (profileName != null && !cpu && (typeScript || rust || glsl || cpp || cuda))
+        if (profileName != null && !cpu && (typeScript || rust || glsl || wgsl || cpp || cuda))
         {
             Console.Error.WriteLine("--profile= is implemented by the C# writer only; the other writers still use their fixed scalar types.");
             return 1;
@@ -183,6 +185,13 @@ internal static class GenerateCommand
             logger.Log("Writing GLSL Files");
             var output = compilation.ToGlsl(outputFolder);
             logger.Log($"GLSL functions emitted: {output.FunctionsEmitted}, skipped: {output.Skipped.Count}");
+            GeneratedFiles.Write(output.Files, outputFolder, logger);
+        }
+        else if (wgsl)
+        {
+            logger.Log("Writing WGSL Files");
+            var output = new Ara3D.Geometry.WgslWriter.WgslWriter(compilation);
+            logger.Log($"WGSL functions emitted: {output.FunctionsEmitted}, skipped: {output.Skipped.Count}");
             GeneratedFiles.Write(output.Files, outputFolder, logger);
         }
         else if (cpp || cuda)

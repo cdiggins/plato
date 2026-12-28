@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
-BACKENDS = ("csharp", "typescript", "rust", "glsl", "cpp", "cuda")
+BACKENDS = ("csharp", "typescript", "rust", "glsl", "wgsl", "cpp", "cuda")
 
 
 def cases(folder: Path) -> dict[str, tuple[list[str], int]]:

@@ -72,6 +72,7 @@ In `stdlib/`, one file holds exactly one **kind** of declaration, with no cap on
 | `writers/Plato.TypeScriptWriter/` | TypeScript backend (POC). |
 | `writers/Plato.RustWriter/` | Rust backend (POC). |
 | `writers/Plato.GlslWriter/` | GLSL ES 3.00 / WebGL2 backend (POC). |
+| `writers/Plato.WgslWriter/` | WGSL / WebGPU backend. |
 | `writers/Plato.CppWriter/` | Experimental C++17, CUDA and host CPU targets. |
 | `src/Plato.Intrinsics/` | The **live** handwritten C# runtime that discharges the intrinsic contract. |
 
@@ -161,6 +162,12 @@ dotnet run --project src\Plato.CLI -c Release -- ^
 ```
 
 - **Output:** single `plato.glsl` (GLSL ES 3.00). Free functions only; `Number`→`float`; vectors→`vecN`. No lambdas, no dynamic arrays, no strings. Details: [`writers/Plato.GlslWriter/README.md`](../writers/Plato.GlslWriter/README.md).
+
+### WGSL (experimental)
+
+- **Demo:** `demos/webgpu-raytracer/` — a WebGPU path tracer generated as WGSL and TypeScript.
+- **Command:** as for GLSL, with `--wgsl`.
+- **Output:** `plato.wgsl` and `plato.layout.json`. `Array<T>` parameters are storage buffers. Details: [`writers/Plato.WgslWriter/README.md`](../writers/Plato.WgslWriter/README.md).
 
 ### C++ and CUDA (experimental)
 

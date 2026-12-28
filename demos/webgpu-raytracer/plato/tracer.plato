@@ -1,0 +1,299 @@
+// The path tracer. The GPU runs it as WGSL, and the same functions run as TypeScript to check it.
+
+type Ray { Origin: Vector3D; Direction: Vector3D; }
+
+// Triangle is -1 when the ray meets nothing. U and V weigh the second and third corners.
+type Hit { Distance: Number; U: Number; V: Number; Triangle: Integer; }
+
+// A 32-bit xorshift state, never 0.
+type Random { State: Integer; }
+
+// Right and Up reach the edge of the picture at distance 1 along Forward.
+type Camera
+{
+    Eye: Vector3D;
+    Lens: Number;
+    Forward: Vector3D;
+    Focus: Number;
+    Right: Vector3D;
+    Columns: Integer;
+    Up: Vector3D;
+    Rows: Integer;
+}
+
+library Cameras
+{
+    LookingAt(eye: Vector3D, target: Vector3D, columns: Integer, rows: Integer, slope: Number, lens: Number): Camera
+    {
+        var ahead = target - eye;
+        var forward = ahead.Normalize;
+        var right = forward.Cross(new Vector3D(0.0, 1.0, 0.0)).Normalize;
+        var up = right.Cross(forward);
+        var wide = slope * columns.ToNumber / rows.ToNumber;
+        return new Camera(eye, lens, forward, ahead.Length, right * wide, columns, up * slope, rows);
+    }
+}
+
+library Randoms
+{
+    // Keeps 32 bits. TypeScript numbers hold more, WGSL integers do not.
+    Wrap(x: Integer): Integer => x.BitwiseOr(0);
+
+    // Jenkins's 32-bit integer hash. It needs no multiplication, which TypeScript would round.
+    Hash(x: Integer): Integer
+    {
+        var a = (x + 2127912214 + x.ShiftLeft(12)).Wrap;
+        var b = a.BitwiseXor(-949894596).BitwiseXor(a.ShiftRight(19).BitwiseAnd(8191));
+        var c = (b + 374761393 + b.ShiftLeft(5)).Wrap;
+        var d = (c - 744332180).Wrap.BitwiseXor(c.ShiftLeft(9));
+        var e = (d - 42973499 + d.ShiftLeft(3)).Wrap;
+        return e.BitwiseXor(-1252372727).BitwiseXor(e.ShiftRight(16).BitwiseAnd(65535));
+    }
+
+    RandomFor(column: Integer, row: Integer, sample: Integer): Random
+        => new Random(((column.Hash + row).Wrap.Hash + sample).Wrap.Hash.BitwiseOr(1));
+
+    Next(r: Random): Random
+    {
+        var a = r.State.BitwiseXor(r.State.ShiftLeft(13));
+        var b = a.BitwiseXor(a.ShiftRight(17).BitwiseAnd(32767));
+        return new Random(b.BitwiseXor(b.ShiftLeft(5)));
+    }
+
+    // From 0 up to but not including 1.
+    Unit(r: Random): Number => r.State.BitwiseAnd(16777215).ToNumber / 16777216.0;
+}
+
+library Intersections
+{
+    // 1 / x, with a large finite value at 0 so that the box test never computes 0 times infinity.
+    Inverse(x: Number): Number => x.Abs < 1.0e-9 ? (x < 0.0 ? -1.0e9 : 1.0e9) : 1.0 / x;
+
+    Octant(d: Vector3D): Integer
+        => (d.X < 0.0 ? 1 : 0) + (d.Y < 0.0 ? 2 : 0) + (d.Z < 0.0 ? 4 : 0);
+
+    // Whether the ray is inside the box somewhere between 0 and the limit.
+    Meets(n: Node, origin: Vector3D, inverse: Vector3D, limit: Number): Boolean
+    {
+        var a = (n.Low - origin).Times(inverse);
+        var b = (n.High - origin).Times(inverse);
+        return a.LowerOf(b).Largest.Max(0.0) <= a.X.Max(b.X).Min(a.Y.Max(b.Y)).Min(a.Z.Max(b.Z)).Min(limit);
+    }
+
+    // The nearer of the hit so far and this triangle: Moller and Trumbore's test.
+    Nearer(r: Ray, t: Triangle, index: Integer, best: Hit): Hit
+    {
+        var p = r.Direction.Cross(t.AC);
+        var scale = 1.0 / t.AB.Dot(p);
+        var s = r.Origin - t.A;
+        var u = s.Dot(p) * scale;
+        var q = s.Cross(t.AB);
+        var v = r.Direction.Dot(q) * scale;
+        var distance = t.AC.Dot(q) * scale;
+        if (u >= 0.0 && v >= 0.0 && u + v <= 1.0 && distance > 0.0 && distance < best.Distance)
+            return new Hit(distance, u, v, index);
+        return best;
+    }
+
+    // The first hit nearer than the limit. With any, whichever hit is found first, for shadows.
+    Trace(r: Ray, limit: Number, any: Boolean, nodes: Array<Node>, triangles: Array<Triangle>): Hit
+    {
+        var inverse = new Vector3D(r.Direction.X.Inverse, r.Direction.Y.Inverse, r.Direction.Z.Inverse);
+        var size = nodes.Count.ShiftRight(3);
+        var i = r.Direction.Octant * size;
+        var end = i + size;
+        var best = new Hit(limit, 0.0, 0.0, -1);
+        while (i < end)
+        {
+            var node = nodes[i];
+            if (node.Meets(r.Origin, inverse, best.Distance))
+            {
+                i = i + 1;
+                if (node.Leaf >= 0)
+                {
+                    var k = node.Leaf.ShiftRight(3);
+                    var last = k + node.Leaf.BitwiseAnd(7);
+                    while (k < last)
+                    {
+                        best = r.Nearer(triangles[k], k, best);
+                        k = k + 1;
+                    }
+                    if (any && best.Triangle >= 0)
+                        i = end;
+                }
+            }
+            else
+            {
+                i = node.Skip;
+            }
+        }
+        return best;
+    }
+}
+
+library Light
+{
+    SunDirection(): Vector3D => new Vector3D(0.48, 0.64, 0.6);
+
+    // The cosine of the sun's angular radius: about 3 degrees, for soft shadows.
+    SunEdge(): Number => 0.9986;
+    SunColor(): Vector3D => new Vector3D(300.0, 258.0, 203.0);
+
+    // The share of a cosine-weighted hemisphere that the sun covers, at normal incidence.
+    SunShare(): Number => 2.0 * (1.0 - SunEdge);
+
+    Sky(d: Vector3D): Vector3D
+    {
+        var t = d.Y.Max(0.0).Sqrt;
+        return new Vector3D(0.62, 0.60, 0.58) * (1.0 - t) + new Vector3D(0.13, 0.26, 0.52) * t;
+    }
+
+    // Grey-blue tiles with darker joints, from the position on the floor.
+    TileColor(p: Vector3D, color: Vector3D): Vector3D
+    {
+        var x = p.X * 0.8;
+        var z = p.Z * 0.8;
+        var u = x - x.Floor;
+        var v = z - z.Floor;
+        var joint = u < 0.02 || v < 0.02;
+        var odd = (x.Floor + z.Floor).ToInteger.BitwiseAnd(1) == 1;
+        return color * (joint ? 0.25 : odd ? 0.55 : 1.0);
+    }
+
+    // The share of light a clear surface reflects at this cosine: Schlick's approximation.
+    Reflectance(cosine: Number, zero: Number): Number
+    {
+        var c = (1.0 - cosine).Max(0.0);
+        return zero + (1.0 - zero) * c.Square.Square * c;
+    }
+
+    // The film curve of Narkowicz (2015), then the display's gamma.
+    Shown(x: Number): Number
+        => (x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14)).Clamp(0.0, 1.0).Pow(0.4545);
+    ShownColor(c: Vector3D): Vector3D => new Vector3D(c.X.Shown, c.Y.Shown, c.Z.Shown);
+}
+
+library Paths
+{
+    MaxBounces(): Integer => 8;
+
+    // Where the glass sends a ray. The normal faces the ray, and ratio is the index of refraction
+    // of the side the ray is on over that of the other side.
+    ThroughGlass(d: Vector3D, n: Vector3D, ratio: Number, choice: Number): Vector3D
+    {
+        var cosine = -d.Dot(n);
+        var k = 1.0 - ratio * ratio * (1.0 - cosine * cosine);
+        if (k < 0.0)
+            return d.Reflect(n);
+        // From inside, the angle that counts is the wider one outside.
+        if (choice < (ratio > 1.0 ? k.Sqrt : cosine).Reflectance(0.04))
+            return d.Reflect(n);
+        return d * ratio + n * (ratio * cosine - k.Sqrt);
+    }
+
+    // The light that comes back along a ray: one random path.
+    Radiance(start: Ray, seed: Random, nodes: Array<Node>, triangles: Array<Triangle>,
+        normals: Array<Normals>, materials: Array<Material>): Vector3D
+    {
+        var ray = start;
+        var random = seed;
+        var light = new Vector3D(0.0, 0.0, 0.0);
+        var weight = new Vector3D(1.0, 1.0, 1.0);
+        var seesSun = true;
+        var bounce = 0;
+        while (bounce < MaxBounces)
+        {
+            bounce = bounce + 1;
+            var hit = ray.Trace(1.0e30, false, nodes, triangles);
+            if (hit.Triangle < 0)
+            {
+                // A matte surface has already sampled the sun, so its next ray must not count it again.
+                var sun = seesSun && ray.Direction.Dot(SunDirection) > SunEdge
+                    ? SunColor : new Vector3D(0.0, 0.0, 0.0);
+                light = light + weight.Times(ray.Direction.Sky + sun);
+                bounce = MaxBounces;
+            }
+            else
+            {
+                var triangle = triangles[hit.Triangle];
+                var corners = normals[hit.Triangle];
+                var material = materials[triangle.Material];
+                var position = ray.Origin + ray.Direction * hit.Distance;
+                var flat = triangle.AB.Cross(triangle.AC).Normalize;
+                var smooth = (corners.A * (1.0 - hit.U - hit.V) + corners.B * hit.U + corners.C * hit.V).Normalize;
+                var entering = ray.Direction.Dot(flat) < 0.0;
+                var side = entering ? 1.0 : -1.0;
+                var face = flat * side;
+                var normal = smooth * side;
+                var r1 = random.Next;
+                var r2 = r1.Next;
+                var r3 = r2.Next;
+                random = r3.Next;
+                var direction = normal;
+                var color = material.Color;
+                if (material.Kind == 1)
+                {
+                    var fuzz = new Vector3D(0.0, 0.0, 1.0).Around(2.0 * r1.Unit - 1.0, r2.Unit * TwoPi);
+                    direction = (ray.Direction.Reflect(normal) + fuzz * material.Roughness).Normalize;
+                    // A direction that points into the surface would be lost: mirror it back out.
+                    if (direction.Dot(face) < 0.0)
+                        direction = direction.Reflect(face);
+                    seesSun = true;
+                }
+                else if (material.Kind == 2)
+                {
+                    direction = ray.Direction.ThroughGlass(normal, entering ? 0.6667 : 1.5, r1.Unit).Normalize;
+                    seesSun = true;
+                }
+                else
+                {
+                    if (material.Kind == 3)
+                        color = position.TileColor(color);
+                    var toSun = SunDirection.Around(1.0 - r1.Unit * (1.0 - SunEdge), r2.Unit * TwoPi);
+                    var facing = normal.Dot(toSun);
+                    if (facing > 0.0 && face.Dot(toSun) > 0.0)
+                    {
+                        var shadow = new Ray(position + face * 0.0005, toSun).Trace(1.0e30, true, nodes, triangles);
+                        if (shadow.Triangle < 0)
+                            light = light + weight.Times(color).Times(SunColor) * (facing * SunShare);
+                    }
+                    direction = normal.Around((1.0 - r3.Unit).Sqrt, random.Unit * TwoPi);
+                    random = random.Next;
+                    seesSun = false;
+                }
+                weight = weight.Times(color);
+                ray = new Ray(position + face * (direction.Dot(face) < 0.0 ? -0.0005 : 0.0005), direction);
+                // Stop dim paths early, and raise the weight of the ones that go on to match.
+                if (bounce > 3)
+                {
+                    var keep = weight.Largest.Min(0.95);
+                    if (random.Unit >= keep)
+                        bounce = MaxBounces;
+                    else
+                        weight = weight * (1.0 / keep);
+                    random = random.Next;
+                }
+            }
+        }
+        return light;
+    }
+
+    // One sample of a pixel, counted from the top left. The cap removes rare, very bright specks.
+    Sample(camera: Camera, column: Integer, row: Integer, sample: Integer, nodes: Array<Node>,
+        triangles: Array<Triangle>, normals: Array<Normals>, materials: Array<Material>): Vector3D
+    {
+        var r1 = column.RandomFor(row, sample);
+        var r2 = r1.Next;
+        var r3 = r2.Next;
+        var r4 = r3.Next;
+        var x = 2.0 * (column.ToNumber + r1.Unit) / camera.Columns.ToNumber - 1.0;
+        var y = 1.0 - 2.0 * (row.ToNumber + r2.Unit) / camera.Rows.ToNumber;
+        var angle = r3.Unit * TwoPi;
+        var reach = r4.Unit.Sqrt * camera.Lens;
+        var offset = camera.Right.Normalize * (reach * angle.Cos) + camera.Up.Normalize * (reach * angle.Sin);
+        var target = (camera.Forward + camera.Right * x + camera.Up * y) * camera.Focus;
+        var light = new Ray(camera.Eye + offset, (target - offset).Normalize)
+            .Radiance(r4.Next, nodes, triangles, normals, materials);
+        return light * (1.0.Min(8.0 / light.Largest.Max(0.001)));
+    }
+}

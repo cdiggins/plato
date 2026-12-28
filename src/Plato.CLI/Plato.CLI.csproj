@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\writers\Plato.TypeScriptWriter\Plato.TypeScriptWriter.csproj" />
     <ProjectReference Include="..\..\writers\Plato.RustWriter\Plato.RustWriter.csproj" />
     <ProjectReference Include="..\..\writers\Plato.GlslWriter\Plato.GlslWriter.csproj" />
+    <ProjectReference Include="..\..\writers\Plato.WgslWriter\Plato.WgslWriter.csproj" />
     <ProjectReference Include="..\Plato.Compiler\Plato.Compiler.csproj" />
     <ProjectReference Include="..\Plato.Optimizer\Plato.Optimizer.csproj" />
     <ProjectReference Include="..\Plato.Interpreter\Plato.Interpreter.csproj" />

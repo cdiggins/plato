@@ -32,6 +32,7 @@
          the current CSharpFunctionBodyWriter. Does NOT affect the default emit path. -->
     <ProjectReference Include="..\..\writers\Plato.CSharpWriter\Plato.CSharpWriter.csproj" />
     <ProjectReference Include="..\..\writers\Plato.TypeScriptWriter\Plato.TypeScriptWriter.csproj" />
+    <ProjectReference Include="..\..\writers\Plato.WgslWriter\Plato.WgslWriter.csproj" />
     <ProjectReference Include="..\..\writers\Plato.RustWriter\Plato.RustWriter.csproj" />
     <!-- Parser + utils, so checker tests can build a Compilation from real .plato source. -->
     <ProjectReference Include="..\..\parakeet\Parakeet.Parsers\Ara3D.Parakeet.Parsers.csproj" />

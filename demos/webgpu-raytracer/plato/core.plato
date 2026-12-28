@@ -1,0 +1,117 @@
+// The primitives and vector functions the ray tracer uses. Bodiless functions are native in both targets.
+
+concept Array<T> { Count(xs: Self): Integer; At(xs: Self, n: Integer): T; }
+
+type Number { }
+type Integer { }
+type Boolean { }
+type String { }
+type Character { }
+type Dynamic { }
+type Type { }
+type Tuple2<T0, T1> { X0: T0; X1: T1; }
+type Tuple3<T0, T1, T2> { X0: T0; X1: T1; X2: T2; }
+type Function1<T0, TR> { }
+type Function2<T0, T1, TR> { }
+unique type List<T> { }
+unique type Buffer<T> { }
+
+type Vector3D { X: Number; Y: Number; Z: Number; }
+
+library Intrinsics
+{
+    Add(x: Number, y: Number): Number;
+    Subtract(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Divide(x: Number, y: Number): Number;
+    Negative(x: Number): Number;
+    LessThan(x: Number, y: Number): Boolean;
+    GreaterThan(x: Number, y: Number): Boolean;
+    LessThanOrEquals(x: Number, y: Number): Boolean;
+    GreaterThanOrEquals(x: Number, y: Number): Boolean;
+    Sqrt(x: Number): Number;
+    Abs(x: Number): Number;
+    Floor(x: Number): Number;
+    Sin(x: Number): Number;
+    Cos(x: Number): Number;
+    Pow(x: Number, y: Number): Number;
+    ToInteger(x: Number): Integer;
+
+    Add(x: Integer, y: Integer): Integer;
+    Subtract(x: Integer, y: Integer): Integer;
+    Multiply(x: Integer, y: Integer): Integer;
+    Negative(x: Integer): Integer;
+    LessThan(x: Integer, y: Integer): Boolean;
+    GreaterThan(x: Integer, y: Integer): Boolean;
+    LessThanOrEquals(x: Integer, y: Integer): Boolean;
+    GreaterThanOrEquals(x: Integer, y: Integer): Boolean;
+    Equals(x: Integer, y: Integer): Boolean;
+    BitwiseAnd(x: Integer, y: Integer): Integer;
+    BitwiseOr(x: Integer, y: Integer): Integer;
+    BitwiseXor(x: Integer, y: Integer): Integer;
+    ShiftLeft(x: Integer, bits: Integer): Integer;
+    ShiftRight(x: Integer, bits: Integer): Integer;
+    ToNumber(x: Integer): Number;
+
+    And(x: Boolean, y: Boolean): Boolean;
+    Or(x: Boolean, y: Boolean): Boolean;
+    Not(x: Boolean): Boolean;
+
+    Count(xs: List<$T>): Integer;
+    At(xs: List<$T>, n: Integer): $T;
+    Add(xs: List<$T>, x: $T): List<$T>;
+    Set(xs: List<$T>, i: Integer, x: $T): List<$T>;
+    Freeze(xs: List<$T>): Array<$T>;
+    Count(xs: Buffer<$T>): Integer;
+    At(xs: Buffer<$T>, n: Integer): $T;
+    Set(xs: Buffer<$T>, i: Integer, x: $T): Buffer<$T>;
+    Freeze(xs: Buffer<$T>): Array<$T>;
+}
+
+library Numbers
+{
+    TwoPi(): Number => 6.283185307179586;
+
+    Min(a: Number, b: Number): Number => a < b ? a : b;
+    Max(a: Number, b: Number): Number => a > b ? a : b;
+    Clamp(x: Number, low: Number, high: Number): Number => x.Max(low).Min(high);
+    Square(x: Number): Number => x * x;
+    Mix(a: Number, b: Number, t: Number): Number => a + (b - a) * t;
+}
+
+library Vectors
+{
+    Add(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+    Subtract(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+    Negative(v: Vector3D): Vector3D => new Vector3D(-v.X, -v.Y, -v.Z);
+    Multiply(v: Vector3D, s: Number): Vector3D => new Vector3D(v.X * s, v.Y * s, v.Z * s);
+
+    // Component by component. Not called Multiply: TypeScript has one method per name.
+    Times(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
+    LowerOf(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X.Min(b.X), a.Y.Min(b.Y), a.Z.Min(b.Z));
+    UpperOf(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X.Max(b.X), a.Y.Max(b.Y), a.Z.Max(b.Z));
+
+    Dot(a: Vector3D, b: Vector3D): Number => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+    Cross(a: Vector3D, b: Vector3D): Vector3D
+        => new Vector3D(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
+    Length(v: Vector3D): Number => v.Dot(v).Sqrt;
+    Normalize(v: Vector3D): Vector3D => v * (1.0 / v.Length);
+    Reflect(v: Vector3D, n: Vector3D): Vector3D => v - n * (2.0 * v.Dot(n));
+    Largest(v: Vector3D): Number => v.X.Max(v.Y).Max(v.Z);
+
+    // The coordinate along axis 0, 1 or 2.
+    Along(v: Vector3D, axis: Integer): Number => axis == 0 ? v.X : axis == 1 ? v.Y : v.Z;
+
+    // The unit vector at height z and turn angle around the axis n, which is a unit vector.
+    // The frame is Duff et al., "Building an Orthonormal Basis, Revisited" (2017).
+    Around(n: Vector3D, z: Number, angle: Number): Vector3D
+    {
+        var side = n.Z < 0.0 ? -1.0 : 1.0;
+        var a = -1.0 / (side + n.Z);
+        var b = n.X * n.Y * a;
+        var r = (1.0 - z * z).Max(0.0).Sqrt;
+        return new Vector3D(1.0 + side * n.X * n.X * a, side * b, -side * n.X) * (r * angle.Cos)
+            + new Vector3D(b, side + n.Y * n.Y * a, -n.Y) * (r * angle.Sin)
+            + n * z;
+    }
+}

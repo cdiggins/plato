@@ -1,0 +1,309 @@
+// What is in the scene, and the tree over its triangles. This part runs on the CPU.
+
+// Color is the share of light reflected. Kind is 0 for matte, 1 for metal, 2 for glass, 3 for the tiled floor.
+type Material { Color: Vector3D; Roughness: Number; Kind: Integer; }
+
+// One corner and the two edges that leave it, which is what the intersection test reads.
+type Triangle { A: Vector3D; Material: Integer; AB: Vector3D; AC: Vector3D; }
+
+// The surface normals at the three corners, read only for the triangle that was hit.
+type Normals { A: Vector3D; B: Vector3D; C: Vector3D; }
+
+type Face { Triangle: Triangle; Normals: Normals; }
+type Vertex { Position: Vector3D; Normal: Vector3D; }
+type Box { Low: Vector3D; High: Vector3D; }
+
+// Kind is 0 for a sphere and 1 for a knotted tube.
+type Shape { Kind: Integer; Center: Vector3D; Radius: Number; Material: Integer; }
+
+// A node of the tree as it is built. Left is -1 for a leaf, whose triangles are Order[First] and the next Count - 1.
+type Branch { Box: Box; First: Integer; Count: Integer; Left: Integer; Axis: Integer; }
+
+// A node as it is traversed: go to the next node when the ray meets the box, and to Skip when it
+// does not. Leaf is -1 for an inner node, else 8 times the first triangle plus their number.
+type Node { Low: Vector3D; Skip: Integer; High: Vector3D; Leaf: Integer; }
+
+type Tree { Nodes: Array<Node>; Order: Array<Integer>; }
+
+library Shapes
+{
+    KnotCenter(t: Number): Vector3D
+    {
+        var r = 2.0 + (3.0 * t).Cos;
+        return new Vector3D(r * (2.0 * t).Cos, (3.0 * t).Sin, r * (2.0 * t).Sin);
+    }
+
+    KnotVertex(s: Shape, u: Number, v: Number): Vertex
+    {
+        var t = u * TwoPi;
+        var center = t.KnotCenter;
+        var forward = ((t + 0.001).KnotCenter - center).Normalize;
+        // The knot is never vertical, so this frame turns smoothly all the way round.
+        var side = forward.Cross(new Vector3D(0.0, 1.0, 0.0)).Normalize;
+        var outward = side * (v * TwoPi).Cos + side.Cross(forward) * (v * TwoPi).Sin;
+        return new Vertex(s.Center + (center + outward * 0.42) * s.Radius, outward);
+    }
+
+    SphereVertex(s: Shape, u: Number, v: Number): Vertex
+    {
+        var turn = u * TwoPi;
+        var tilt = v * TwoPi * 0.5;
+        var outward = new Vector3D(tilt.Sin * turn.Cos, tilt.Cos, -tilt.Sin * turn.Sin);
+        return new Vertex(s.Center + outward * s.Radius, outward);
+    }
+
+    VertexAt(s: Shape, u: Number, v: Number): Vertex
+        => s.Kind == 0 ? s.SphereVertex(u, v) : s.KnotVertex(u, v);
+
+    FaceOf(a: Vertex, b: Vertex, c: Vertex, material: Integer): Face
+        => new Face(
+            new Triangle(a.Position, material, b.Position - a.Position, c.Position - a.Position),
+            new Normals(a.Normal, b.Normal, c.Normal));
+
+    // Adds the triangles of a grid of columns by rows over the shape, without the empty ones at a pole.
+    AddFaces(s: Shape, columns: Integer, rows: Integer, faces: List<Face>): List<Face>
+    {
+        var i = 0;
+        while (i < columns)
+        {
+            var u0 = i.ToNumber / columns.ToNumber;
+            var u1 = (i + 1).ToNumber / columns.ToNumber;
+            var j = 0;
+            while (j < rows)
+            {
+                var v0 = j.ToNumber / rows.ToNumber;
+                var v1 = (j + 1).ToNumber / rows.ToNumber;
+                var a = s.VertexAt(u0, v0);
+                var b = s.VertexAt(u0, v1);
+                var c = s.VertexAt(u1, v1);
+                var d = s.VertexAt(u1, v0);
+                if (s.Kind == 1 || j < rows - 1)
+                    faces = faces.Add(a.FaceOf(b, c, s.Material));
+                if (s.Kind == 1 || j > 0)
+                    faces = faces.Add(a.FaceOf(c, d, s.Material));
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return faces;
+    }
+
+    // Two triangles for a level square floor at the given height.
+    AddFloor(height: Number, half: Number, material: Integer, faces: List<Face>): List<Face>
+    {
+        var up = new Vector3D(0.0, 1.0, 0.0);
+        var a = new Vertex(new Vector3D(-half, height, -half), up);
+        var b = new Vertex(new Vector3D(-half, height, half), up);
+        var c = new Vertex(new Vector3D(half, height, half), up);
+        var d = new Vertex(new Vector3D(half, height, -half), up);
+        faces = faces.Add(a.FaceOf(b, c, material));
+        faces = faces.Add(a.FaceOf(c, d, material));
+        return faces;
+    }
+}
+
+library Boxes
+{
+    NoBox(): Box => new Box(new Vector3D(1.0e30, 1.0e30, 1.0e30), new Vector3D(-1.0e30, -1.0e30, -1.0e30));
+    Around(a: Box, b: Box): Box => new Box(a.Low.LowerOf(b.Low), a.High.UpperOf(b.High));
+    Middle(b: Box): Vector3D => (b.Low + b.High) * 0.5;
+
+    // Half the surface area, or 0 for NoBox.
+    HalfArea(b: Box): Number
+    {
+        var d = b.High - b.Low;
+        return d.X < 0.0 ? 0.0 : d.X * d.Y + d.Y * d.Z + d.Z * d.X;
+    }
+
+    LongestAxis(b: Box): Integer
+    {
+        var d = b.High - b.Low;
+        return d.X >= d.Y && d.X >= d.Z ? 0 : d.Y >= d.Z ? 1 : 2;
+    }
+
+    BoxOf(t: Triangle): Box
+    {
+        var b = t.A + t.AB;
+        var c = t.A + t.AC;
+        return new Box(t.A.LowerOf(b).LowerOf(c), t.A.UpperOf(b).UpperOf(c));
+    }
+}
+
+library Trees
+{
+    BinCount(): Integer => 16;
+    LeafSize(): Integer => 4;
+
+    // Which of the bins across the range along an axis holds the point.
+    BinOf(range: Box, p: Vector3D, axis: Integer): Integer
+    {
+        var low = range.Low.Along(axis);
+        var width = range.High.Along(axis) - low;
+        var bin = ((p.Along(axis) - low) / width * BinCount.ToNumber).ToInteger;
+        return bin >= BinCount ? BinCount - 1 : bin;
+    }
+
+    // The last bin of the left side at the split that is cheapest by the surface area heuristic,
+    // or -1 when no split leaves triangles on both sides.
+    CheapestSplit(bins: Integer, boxes: Buffer<Box>, counts: Buffer<Integer>): Integer
+    {
+        // rightCosts[i] is the cost of the bins after i.
+        var rightCosts = new Buffer<Number>(bins);
+        var box = NoBox;
+        var count = 0;
+        var i = bins - 1;
+        while (i > 0)
+        {
+            box = box.Around(boxes[i]);
+            count = count + counts[i];
+            rightCosts = rightCosts.Set(i - 1, box.HalfArea * count.ToNumber);
+            i = i - 1;
+        }
+        var total = count + counts[0];
+        var best = -1;
+        var bestCost = 1.0e30;
+        box = NoBox;
+        count = 0;
+        while (i < bins - 1)
+        {
+            box = box.Around(boxes[i]);
+            count = count + counts[i];
+            var cost = box.HalfArea * count.ToNumber + rightCosts[i];
+            if (count > 0 && count < total && cost < bestCost)
+            {
+                best = i;
+                bestCost = cost;
+            }
+            i = i + 1;
+        }
+        return best;
+    }
+
+    // Builds the tree over n boxes, a parent before its two children, which are neighbours.
+    BuildTree(n: Integer, boxes: Array<Box>): Tree
+    {
+        var order = new Buffer<Integer>(n);
+        var all = NoBox;
+        var i = 0;
+        while (i < n)
+        {
+            order = order.Set(i, i);
+            all = all.Around(boxes[i]);
+            i = i + 1;
+        }
+        var branches = new List<Branch>();
+        branches = branches.Add(new Branch(all, 0, n, -1, 0));
+        var k = 0;
+        while (k < branches.Count)
+        {
+            var b = branches[k];
+            var last = b.First + b.Count;
+            var middles = NoBox;
+            i = b.First;
+            while (i < last)
+            {
+                var m = boxes[order[i]].Middle;
+                middles = middles.Around(new Box(m, m));
+                i = i + 1;
+            }
+            var axis = middles.LongestAxis;
+            var split = -1;
+            var binBoxes = new Buffer<Box>(BinCount);
+            var binCounts = new Buffer<Integer>(BinCount);
+            if (b.Count > LeafSize && middles.High.Along(axis) > middles.Low.Along(axis))
+            {
+                i = 0;
+                while (i < BinCount)
+                {
+                    binBoxes = binBoxes.Set(i, NoBox);
+                    binCounts = binCounts.Set(i, 0);
+                    i = i + 1;
+                }
+                i = b.First;
+                while (i < last)
+                {
+                    var box = boxes[order[i]];
+                    var bin = middles.BinOf(box.Middle, axis);
+                    binBoxes = binBoxes.Set(bin, binBoxes[bin].Around(box));
+                    binCounts = binCounts.Set(bin, binCounts[bin] + 1);
+                    i = i + 1;
+                }
+                split = BinCount.CheapestSplit(binBoxes, binCounts);
+            }
+            if (split >= 0)
+            {
+                // Move the triangles of the left bins to the front.
+                var leftBox = NoBox;
+                var rightBox = NoBox;
+                var next = b.First;
+                i = b.First;
+                while (i < last)
+                {
+                    var item = order[i];
+                    if (middles.BinOf(boxes[item].Middle, axis) <= split)
+                    {
+                        leftBox = leftBox.Around(boxes[item]);
+                        order = order.Set(i, order[next]);
+                        order = order.Set(next, item);
+                        next = next + 1;
+                    }
+                    else
+                    {
+                        rightBox = rightBox.Around(boxes[item]);
+                    }
+                    i = i + 1;
+                }
+                branches = branches.Set(k, new Branch(b.Box, b.First, b.Count, branches.Count, axis));
+                branches = branches.Add(new Branch(leftBox, b.First, next - b.First, -1, 0));
+                branches = branches.Add(new Branch(rightBox, next, last - next, -1, 0));
+            }
+            k = k + 1;
+        }
+        return new Tree(k.Thread(branches.Freeze()), order.Freeze());
+    }
+
+    // Lays outward the n branches eight times, once for each combination of ray direction signs, so that
+    // a ray reads its copy front to back and meets the nearer child first. No stack is needed.
+    Thread(n: Integer, branches: Array<Branch>): Array<Node>
+    {
+        // The number of nodes in each subtree. Children come after their parent, so go backwards.
+        var sizes = new Buffer<Integer>(n);
+        var k = n - 1;
+        while (k >= 0)
+        {
+            var left = branches[k].Left;
+            sizes = sizes.Set(k, left < 0 ? 1 : 1 + sizes[left] + sizes[left + 1]);
+            k = k - 1;
+        }
+        var nodes = new Buffer<Node>(8 * n);
+        var places = new Buffer<Integer>(n);
+        var octant = 0;
+        while (octant < 8)
+        {
+            places = places.Set(0, octant * n);
+            k = 0;
+            while (k < n)
+            {
+                var b = branches[k];
+                var place = places[k];
+                var leaf = -1;
+                if (b.Left < 0)
+                {
+                    leaf = b.First * 8 + b.Count;
+                }
+                else
+                {
+                    var backwards = octant.ShiftRight(b.Axis).BitwiseAnd(1);
+                    var near = b.Left + backwards;
+                    var far = b.Left + 1 - backwards;
+                    places = places.Set(near, place + 1);
+                    places = places.Set(far, place + 1 + sizes[near]);
+                }
+                nodes = nodes.Set(place, new Node(b.Box.Low, place + sizes[k], b.Box.High, leaf));
+                k = k + 1;
+            }
+            octant = octant + 1;
+        }
+        return nodes.Freeze();
+    }
+}

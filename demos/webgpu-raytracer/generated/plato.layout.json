@@ -1,0 +1,287 @@
+{
+  "Box": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Low",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "High",
+        "type": "vec3f",
+        "offset": 16
+      }
+    ]
+  },
+  "Branch": {
+    "size": 48,
+    "fields": [
+      {
+        "name": "Box",
+        "type": "Box",
+        "offset": 0
+      },
+      {
+        "name": "First",
+        "type": "i32",
+        "offset": 32
+      },
+      {
+        "name": "Count",
+        "type": "i32",
+        "offset": 36
+      },
+      {
+        "name": "Left",
+        "type": "i32",
+        "offset": 40
+      },
+      {
+        "name": "Axis",
+        "type": "i32",
+        "offset": 44
+      }
+    ]
+  },
+  "Camera": {
+    "size": 64,
+    "fields": [
+      {
+        "name": "Eye",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Lens",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Forward",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Focus",
+        "type": "f32",
+        "offset": 28
+      },
+      {
+        "name": "Right",
+        "type": "vec3f",
+        "offset": 32
+      },
+      {
+        "name": "Columns",
+        "type": "i32",
+        "offset": 44
+      },
+      {
+        "name": "Up",
+        "type": "vec3f",
+        "offset": 48
+      },
+      {
+        "name": "Rows",
+        "type": "i32",
+        "offset": 60
+      }
+    ]
+  },
+  "Face": {
+    "size": 96,
+    "fields": [
+      {
+        "name": "Triangle",
+        "type": "Triangle",
+        "offset": 0
+      },
+      {
+        "name": "Normals",
+        "type": "Normals",
+        "offset": 48
+      }
+    ]
+  },
+  "Hit": {
+    "size": 16,
+    "fields": [
+      {
+        "name": "Distance",
+        "type": "f32",
+        "offset": 0
+      },
+      {
+        "name": "U",
+        "type": "f32",
+        "offset": 4
+      },
+      {
+        "name": "V",
+        "type": "f32",
+        "offset": 8
+      },
+      {
+        "name": "Triangle",
+        "type": "i32",
+        "offset": 12
+      }
+    ]
+  },
+  "Material": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Color",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Roughness",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Kind",
+        "type": "i32",
+        "offset": 16
+      }
+    ]
+  },
+  "Node": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Low",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Skip",
+        "type": "i32",
+        "offset": 12
+      },
+      {
+        "name": "High",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Leaf",
+        "type": "i32",
+        "offset": 28
+      }
+    ]
+  },
+  "Normals": {
+    "size": 48,
+    "fields": [
+      {
+        "name": "A",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "B",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "C",
+        "type": "vec3f",
+        "offset": 32
+      }
+    ]
+  },
+  "Random": {
+    "size": 4,
+    "fields": [
+      {
+        "name": "State",
+        "type": "i32",
+        "offset": 0
+      }
+    ]
+  },
+  "Ray": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Origin",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Direction",
+        "type": "vec3f",
+        "offset": 16
+      }
+    ]
+  },
+  "Shape": {
+    "size": 48,
+    "fields": [
+      {
+        "name": "Kind",
+        "type": "i32",
+        "offset": 0
+      },
+      {
+        "name": "Center",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Radius",
+        "type": "f32",
+        "offset": 28
+      },
+      {
+        "name": "Material",
+        "type": "i32",
+        "offset": 32
+      }
+    ]
+  },
+  "Triangle": {
+    "size": 48,
+    "fields": [
+      {
+        "name": "A",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Material",
+        "type": "i32",
+        "offset": 12
+      },
+      {
+        "name": "AB",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "AC",
+        "type": "vec3f",
+        "offset": 32
+      }
+    ]
+  },
+  "Vertex": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Position",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Normal",
+        "type": "vec3f",
+        "offset": 16
+      }
+    ]
+  }
+}

@@ -33,6 +33,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
+| [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-636](issues/plato-636.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
@@ -241,7 +242,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-415](issues/plato-415.md) | Expand the polygon library: triangulation, booleans, offset, predicates, queries | idea | ? | ? | ? | plato | idea |  |
 | [plato-449](issues/plato-449.md) | TypeScript writer computes Number in 64-bit floats, but SEMANTICS.md says Number is 32-bit | bug | ? | ? | ? | plato | idea |  |
 | [plato-450](issues/plato-450.md) | Add an unsigned 32-bit integer type with wrapping arithmetic, multiply-high, and bit operations | feature | ? | ? | ? | plato | idea |  |
-| [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-452](issues/plato-452.md) | TypeScript writer: emit standalone exported functions a bundler can trim, without patching Number.prototype | feature | ? | ? | ? | plato | idea |  |
 | [plato-453](issues/plato-453.md) | Report functions outside the GPU subset as diagnostics instead of skipping them silently | feature | ? | ? | ? | plato | idea |  |
 | [plato-590](issues/plato-590.md) | Prove a scanner, symbol table and indexed evaluator in Plato before proposing syntax | idea | ? | ? | ? | plato | idea |  |

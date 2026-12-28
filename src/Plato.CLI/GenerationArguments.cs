@@ -5,7 +5,7 @@ internal static class GenerationArguments
 {
     private static readonly HashSet<string> Switches = new(StringComparer.Ordinal)
     {
-        "--typescript", "--rust", "--glsl", "--cpp", "--cuda",
+        "--typescript", "--rust", "--glsl", "--wgsl", "--cpp", "--cuda",
         "--optimize", "--optimize-arrays", "--inline", "--static-abstract", "--inline-report", TypeCheckStep.AllowSwitch
     };
 

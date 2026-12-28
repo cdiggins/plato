@@ -1,0 +1,16 @@
+{
+  "name": "plato-webgpu-raytracer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "typecheck": "tsc",
+    "build": "esbuild main.ts --bundle --format=esm --target=es2022 --minify --loader:.wgsl=text --outfile=dist/main.js",
+    "start": "npm run build -- --servedir=. --serve=5176"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.60",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

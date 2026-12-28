@@ -41,6 +41,7 @@ demos/
   rust/
     geometry-samples/           Cargo crate; WASM browser demo; conformance tests
   glsl/                         Plato → GLSL PoC studio
+  webgpu-raytracer/             Path tracer: Plato → WGSL and TypeScript
   site/
     index.html                  Landing page for the GitHub Pages site
 ```
