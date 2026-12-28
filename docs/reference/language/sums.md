@@ -101,6 +101,11 @@ more than one projection or test in the resulting tree. The implementation does
 not insert a dedicated single-evaluation binding. Use a local for an expensive
 subject. See [evaluation limits](evaluation.md).
 
+The subject may be any expression of a sum type. Where its declaration does not tell the
+type, as for a local bound to a conditional or to an array element, the arms do: they mean
+the one sum type that declares all of their cases, and a subject of another type is an error.
+When two sum types declare them all, give the local its type.
+
 ## Errors and evidence
 
 The match and sum diagnostics are: CHK300, missing cases; CHK301, an unknown case;

@@ -279,6 +279,8 @@ namespace Ara3D.Geometry.Compiler.Symbols
                 FunctionCall call => SumTypeOfCall(call),
                 _ => null
             };
+            if (subjectDef == null || subjectDef.Name == "Any")
+                subjectDef = SumTypeOfCases(astMatch.Arms.Select(a => a.CaseName.Text)) ?? subjectDef;
 
             var arms = new List<MatchArm>();
             foreach (var astArm in astMatch.Arms)
@@ -303,6 +305,16 @@ namespace Ara3D.Geometry.Compiler.Symbols
             // (InternalResolve only maps symbols returned through Resolve).
             SymbolsToNodes[match] = astMatch;
             return match;
+        }
+
+        /// <summary>The one sum type that declares every one of these cases, or null when none or several do. It answers for a
+        /// subject whose type only inference knows: a local bound to a conditional or to an array element, or a parameter of
+        /// a lambda. The checker then holds the subject to the answer.</summary>
+        private TypeDef SumTypeOfCases(IEnumerable<string> names)
+        {
+            var wanted = names.ToHashSet();
+            var sums = TypeDefs.Where(t => t.IsSum && wanted.All(n => t.Cases.Any(c => c.Name == n))).Take(2).ToList();
+            return wanted.Count > 0 && sums.Count == 1 ? sums[0] : null;
         }
 
         /// <summary>The sum type a call-shaped match scrutinee (`u.Orientation`,

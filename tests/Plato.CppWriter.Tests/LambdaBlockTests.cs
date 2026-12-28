@@ -1,4 +1,4 @@
-// Lambdas with a block body, empty arrays inside lambdas, and field reads inside lambdas (plato-brep TKT-1525): each is
+// Lambdas with a block body, empty arrays inside lambdas, and field reads inside lambdas (plato-brep TKT-1525, TKT-1552): each is
 // type-checked, compiles to C++, and gives the interpreter's answer.
 using Ara3D.Geometry.CppWriter;
 using NUnit.Framework;
@@ -27,6 +27,13 @@ public class LambdaBlockTests
             Law_BlockInAll(): Boolean => !Three.All(x => { var y = x; if (y > 0.0) { return true; } return y > 1.0; });
             Law_BlockInFilter(): Boolean => Same(Three.Filter(x => { var y = x + 1.0; return y > 0.0; }), [1.0, 3.0]);
             Law_BlockReadsTwoArrays(): Boolean => Same(NearestTo(Spots, Three), [0.0, 3.0, 0.0]);
+
+            // Each guard keeps an index in range, so an engine that evaluates both sides fails.
+            Law_AndInLocal(): Boolean => [5, 6].Map(i => { var p = i - 6; var x = p >= 0 && [1][p] == 1 ? 1 : 0; return x; }).Reduce(0, (a, x) => a + x) == 1;
+            Law_AndInWhile(): Boolean => [2].Map(i => { var k = 0; while (k < 3 && [1, 2, 3][k] != 9) { k = k + 1; } return k; }).All(k => k == 3);
+            Law_AndInFilter(): Boolean
+                => [5, 6].Map(i => { var kept = [i - 6, 0].Filter(p => p >= 0 && [1][p] == 1); return kept.Count; }).Reduce(0, (a, n) => a + n) == 3;
+            Law_OrInLocal(): Boolean => [5, 6].Map(i => { var p = i - 6; var x = p < 0 || [1][p] == 1; return x; }).All(x => x);
 
             Law_EmptyInBlock(): Boolean => Same(Three.FlatMap(x => { var y = x * x; return y > 1.0 ? [y] : []; }), [4.0, 9.0]);
             Law_EmptyReturnedFirst(): Boolean

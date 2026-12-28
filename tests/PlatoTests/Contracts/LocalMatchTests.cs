@@ -31,13 +31,22 @@ public static class LocalMatchTests
         Assert.That(errors, Is.Empty);
     }
 
-    [TestCase("Read(n: Number): Number => n;")]
-    [TestCase("Read(n: Number): Number => n; Read(x: Other): Maybe<Other> => Maybe.Some(x);")]
-    public static void NonSumInitializerStillReportsChk304(string methods)
+    [Test]
+    public static void NonSumInitializerStillReportsChk304()
     {
-        var compilation = Compile("var first = Read(n);", "first", methods);
+        var compilation = Compile("var first = Read(n);", "first", "Read(n: Number): Number => n;");
         var diagnostics = new SumTypeChecker(compilation).Check();
         Assert.That(diagnostics.Select(d => d.Code), Is.EqualTo(new[] { "CHK304" }));
+    }
+
+    /// <summary>The overloads leave the subject open, so its cases name the sum, and inference finds that it is a Number.</summary>
+    [Test]
+    public static void NonSumInitializerBesideASumOverloadIsATypeError()
+    {
+        var compilation = Compile("var first = Read(n);", "first",
+            "Read(n: Number): Number => n; Read(x: Other): Maybe<Other> => Maybe.Some(x);");
+        var errors = new TypeChecker(compilation).CheckAll().SelectMany(r => r.Errors);
+        Assert.That(errors.Select(e => e.Message), Has.Some.Contains("Number").And.Some.Contains("Maybe"));
     }
 
     private static Compilation Compile(string declaration, string subject, string methods,

@@ -275,13 +275,14 @@ namespace Ara3D.Geometry.Compiler.Checking
             return r;
         }
 
+        // The subject has the type its match was resolved to, which may have been told only by the arms' cases.
         // A case field refers to the sum's declaration parameters. When the subject is
         // a call, its type is still a solver variable. Tie each binder to the same type
         // arguments as the subject before resolving overloads inside the arms.
         private void BindMatchPayloads(MatchExpression match, TypeExpression subject)
         {
             var sum = match.SumType;
-            if (sum == null || !sum.IsSum || sum.TypeParameters.Count == 0)
+            if (sum == null || !sum.IsSum)
                 return;
 
             var args = sum.TypeParameters.Select(_ => Vars.Fresh("G")).ToArray();
