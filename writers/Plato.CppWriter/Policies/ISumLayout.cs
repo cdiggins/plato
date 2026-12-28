@@ -24,7 +24,8 @@ namespace Ara3D.Geometry.CppWriter.Policies
         /// <summary>The condition under which <c>a</c> and <c>b</c> are equal.</summary>
         string EqualsCondition(string typeName, IReadOnlyList<SumCaseDef> cases);
 
-        /// <summary>A function body, starting with a space, that returns the hash of <c>a</c>.</summary>
+        /// <summary>A function body, starting with a space, that returns the hash of <c>a</c>. A field for which <paramref name="hashOf"/>
+        /// gives null is left out.</summary>
         string HashBody(string typeName, IReadOnlyList<SumCaseDef> cases, Func<CppField, string> hashOf);
 
         /// <summary>A function body, starting with a space, for the predicate <c>Is&lt;Case&gt;(const T&amp; s)</c>.</summary>

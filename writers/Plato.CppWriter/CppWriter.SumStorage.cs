@@ -99,12 +99,12 @@ namespace Ara3D.Geometry.CppWriter
 
         private string JsonReadMembers((string Name, List<CppField> Fields, ConcreteType Type) s)
             => s.Type != null && s.Type.TypeDef.IsSum
-                ? Sums.JsonRead(s.Name, s.Type.TypeDef.Cases)
+                ? Sums.JsonRead(SelfTypeName(s.Name, s.Type), s.Type.TypeDef.Cases)
                 : string.Concat(s.Fields.Select(f => $"    from_json_member(j, \"{f.Name}\", v.{EscapeName(f.Name)});\n"));
 
         private string JsonWriteMembers((string Name, List<CppField> Fields, ConcreteType Type) s)
             => s.Type != null && s.Type.TypeDef.IsSum
-                ? Sums.JsonWrite(s.Name, s.Type.TypeDef.Cases)
+                ? Sums.JsonWrite(SelfTypeName(s.Name, s.Type), s.Type.TypeDef.Cases)
                 : string.Concat(s.Fields.Select(f => $"    j.set(\"{f.Name}\", to_json(v.{EscapeName(f.Name)}));\n"));
     }
 }

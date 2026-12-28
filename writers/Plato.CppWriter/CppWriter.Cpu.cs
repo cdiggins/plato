@@ -870,7 +870,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 sb.Append($"{tp}inline bool operator==(const {tn}& a, const {tn}& b) {{ return {cond}; }}\n");
                 sb.Append($"{tp}inline bool operator!=(const {tn}& a, const {tn}& b) {{ return !(a == b); }}\n");
                 if (tp.Length > 0)
-                    sb.Append($"{tp}inline int32_t hash_(const {tn}& a) {{ {GenericHashBody(s)} }}\n");
+                    sb.Append($"{tp}inline int32_t hash_(const {tn}& a){GenericHashBody(s)}\n");
             }
             sb.Append("\n// JSON (definitions in plato_json.cpp)\n");
             foreach (var s in CpuStructs().Where(s => GenericParamNames(s.Type).Count == 0))
@@ -952,19 +952,23 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             sb.Append($"{TemplatePrefix(s.Type)}{s.Name}({types.JoinStringsWithComma()}) -> {SelfTypeName(s.Name, s.Type)};\n");
         }
 
-        /// <summary>Hash of a generic instance: scalar, string and array-count fields only (equal values hash equal; fields of a type parameter are left out).</summary>
+        /// <summary>The body of the hash of a generic instance: scalar, string and array-count fields only. Equal values hash equal; a
+        /// field that holds a type parameter or a struct is left out, since not every such type has a hash.</summary>
         private string GenericHashBody((string Name, List<CppField> Fields, ConcreteType Type) s)
         {
             var ps = GenericParamNames(s.Type);
-            var sb = new StringBuilder("int32_t h = 17;");
+            string HashOf(CppField f)
+            {
+                var t = FieldCppOrNull(f);
+                return t == null || StructNames.Contains(TemplateHead(t)) || ps.Any(p => System.Text.RegularExpressions.Regex.IsMatch(t, @"\b" + p + @"\b"))
+                    ? null : $"hash_(a.{f.Access ?? EscapeName(f.Name)})";
+            }
             using (ParamScope(s.Type))
-                foreach (var f in s.Fields)
-                {
-                    var t = FieldCppOrNull(f);
-                    if (t != null && !ps.Any(p => System.Text.RegularExpressions.Regex.IsMatch(t, @"\b" + p + @"\b")))
-                        sb.Append($" h = mix_(h, hash_(a.{EscapeName(f.Name)}));");
-                }
-            return sb.Append(" return h;").ToString();
+                return s.Type.TypeDef.IsSum
+                    ? Sums.HashBody(SelfTypeName(s.Name, s.Type), s.Type.TypeDef.Cases, HashOf)
+                    : " { int32_t h = 17;" + s.Fields.Select(HashOf).Where(h => h != null).Select(h => $" h = mix_(h, {h});").JoinStrings("") + " return h; }";
+
+            static string TemplateHead(string cpp) => cpp.Split('<')[0];
         }
 
         private string CppTypeName(CppField f)

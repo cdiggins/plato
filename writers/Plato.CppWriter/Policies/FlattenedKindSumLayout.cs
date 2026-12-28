@@ -49,12 +49,11 @@ namespace Ara3D.Geometry.CppWriter.Policies
         public virtual string HashBody(string typeName, IReadOnlyList<SumCaseDef> cases, Func<CppField, string> hashOf)
         {
             var sb = new StringBuilder(" { int32_t h = hash_(a.Kind);");
-            foreach (var cs in cases.Where(c => c.Fields.Count > 0))
+            foreach (var cs in cases)
             {
-                sb.Append($" if (a.Kind == {typeName}::{cs.TagConstName}) {{");
-                foreach (var f in cs.Fields)
-                    sb.Append($" h = mix_(h, {hashOf(new CppField(f.FlatName, f.Type))});");
-                sb.Append(" }");
+                var hashes = cs.Fields.Select(f => hashOf(new CppField(f.FlatName, f.Type, null, FieldAccess(cs, f)))).Where(h => h != null).ToList();
+                if (hashes.Count > 0)
+                    sb.Append($" if (a.Kind == {typeName}::{cs.TagConstName}) {{{hashes.Select(h => $" h = mix_(h, {h});").JoinStrings("")} }}");
             }
             sb.Append(" return h; }");
             return sb.ToString();

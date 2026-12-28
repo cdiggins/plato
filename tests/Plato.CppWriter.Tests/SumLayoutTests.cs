@@ -14,8 +14,14 @@ public class SumLayoutTests
         type Pt { X: Number; Y: Number; }
         type Shape = Circle(Radius: Number) | Rect(Width: Number, Height: Number) | Dot | Poly(Points: Array<Pt>) | Label(Text: String, At: Pt) | Seg(A: Pt, B: Pt);
         type Outcome<V,E> = Found(Item: V) | Failed(Reason: E) | Missing;
+        type Cause = Late(Days: Integer) | Lost;
+        type Settled<T> = Value(Item: T) | Unsettled(Cause: Cause, Note: String);
         library SumFixture
         {
+            MakeValue(x: Integer): Settled<Integer> => Settled.Value(x);
+            MakeUnsettled(days: Integer): Settled<Integer> => Settled.Unsettled(Cause.Late(days), "late");
+            DaysLate(s: Settled<Integer>): Integer
+                => match (s) { Value(x) => 0; Unsettled(cause, note) => match (cause) { Late(days) => days; Lost => -1; }; };
             MakeFound(x: Integer): Outcome<Integer, String> => Outcome.Found(x);
             MakeFailure(x: Integer): Outcome<String, Integer> => Outcome.Failed(x);
             IncrementFound(o: Outcome<Integer, String>): Integer
@@ -44,7 +50,7 @@ public class SumLayoutTests
         """;
 
     private static readonly string[] Roots =
-        { "Measure", "MakeCircle", "MakeRect", "MakeDot", "MakePoly", "MakeLabel", "MakeSeg", "LabelText", "SameShape", "MakeFound", "MakeFailure", "MakeMissing", "IncrementFound", "ItemOr" };
+        { "Measure", "MakeCircle", "MakeRect", "MakeDot", "MakePoly", "MakeLabel", "MakeSeg", "LabelText", "SameShape", "MakeFound", "MakeFailure", "MakeMissing", "IncrementFound", "ItemOr", "MakeValue", "MakeUnsettled", "DaysLate" };
 
     public static IEnumerable<TestCaseData> Layouts()
     {
@@ -79,6 +85,16 @@ public class SumLayoutTests
                 if (IncrementFound(found) != 43 || ItemOr(found, 0) != 42 || ItemOr(MakeMissing(), 9) != 9) return 12;
                 if (ItemOr(failed, String(u"fallback")) != String(u"fallback")) return 13;
                 if (found == MakeMissing() || found != MakeFound(42) || failed == MakeFailure(8)) return 14;
+                // A generic sum whose second case holds another sum (plato-brep TKT-1569).
+                auto value = MakeValue(5), late = MakeUnsettled(3);
+                if (DaysLate(late) != 3 || DaysLate(value) != 0 || late == value || late != MakeUnsettled(3)) return 15;
+                if (hash_(late) != hash_(MakeUnsettled(3)) || hash_(late) == hash_(value)) return 16;
+                for (const auto* s : { &value, &late })
+                {
+                    Settled<int32_t> back{};
+                    from_json(to_json(*s), back);
+                    if (back != *s) return 17;
+                }
                 Pt p{ 1.0, 2.0 }, q{ 3.0, 4.0 };
                 double xs[] = { 1.0, 2.0, 3.0 };
                 Pt pts[] = { p, q };

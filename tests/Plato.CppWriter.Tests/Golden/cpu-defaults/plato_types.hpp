@@ -2488,7 +2488,7 @@ inline bool operator==(const DiscreteDistribution& a, const DiscreteDistribution
 inline bool operator!=(const DiscreteDistribution& a, const DiscreteDistribution& b) { return !(a == b); }
 template <class T, class E> inline bool operator==(const Result<T, E>& a, const Result<T, E>& b) { return a.Kind == b.Kind && (a.Kind != Result<T, E>::Kind_Ok || (eq_(a.Ok_Value, b.Ok_Value))) && (a.Kind != Result<T, E>::Kind_Err || (eq_(a.Err_Error, b.Err_Error))); }
 template <class T, class E> inline bool operator!=(const Result<T, E>& a, const Result<T, E>& b) { return !(a == b); }
-template <class T, class E> inline int32_t hash_(const Result<T, E>& a) { int32_t h = 17; h = mix_(h, hash_(a.Kind)); return h; }
+template <class T, class E> inline int32_t hash_(const Result<T, E>& a) { int32_t h = hash_(a.Kind); return h; }
 inline bool operator==(const Quaternion& a, const Quaternion& b) { return eq_(a.X, b.X) && eq_(a.Y, b.Y) && eq_(a.Z, b.Z) && eq_(a.W, b.W); }
 inline bool operator!=(const Quaternion& a, const Quaternion& b) { return !(a == b); }
 inline bool operator==(const RotationOrder& a, const RotationOrder& b) { return a.Kind == b.Kind; }

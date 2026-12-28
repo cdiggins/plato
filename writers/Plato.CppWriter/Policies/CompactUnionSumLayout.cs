@@ -96,20 +96,6 @@ namespace Ara3D.Geometry.CppWriter.Policies
             return string.Join(" && ", terms);
         }
 
-        public override string HashBody(string typeName, IReadOnlyList<SumCaseDef> cases, Func<CppField, string> hashOf)
-        {
-            var sb = new StringBuilder(" { int32_t h = hash_(a.Kind);");
-            foreach (var cs in cases.Where(c => c.Fields.Count > 0))
-            {
-                sb.Append($" if (a.Kind == {typeName}::{cs.TagConstName}) {{");
-                foreach (var f in cs.Fields)
-                    sb.Append($" h = mix_(h, {hashOf(new CppField(f.FlatName, f.Type, null, Path(cs, f)))});");
-                sb.Append(" }");
-            }
-            sb.Append(" return h; }");
-            return sb.ToString();
-        }
-
         public override string JsonRead(string typeName, IReadOnlyList<SumCaseDef> cases)
         {
             var sb = new StringBuilder("    from_json_member(j, \"Kind\", v.Kind);\n");
