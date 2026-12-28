@@ -7,65 +7,80 @@ using Ara3D.Geometry.Compiler.Utilities;
 
 namespace Ara3D.Geometry.Navigation;
 
-/// <summary>One type-check error, located in source. Line is 1-based; 0 when no source node is known.</summary>
+/// <summary>One type-check error, located in source. Line is 1-based; 0 when no source node is known. Function
+/// names the function checked, or the sum type when its declaration is at fault.</summary>
 public sealed record TypeFinding(string File, int Line, string Function, string? Owner, string Code, string Message)
 {
     public override string ToString()
         => $"{File}:{Line}: {Code} in {(Owner == null ? "" : Owner + ".")}{Function}: {Message}";
 }
 
-/// <summary>The errors of one function, and the file that declares it as the parser recorded it (empty when
-/// unknown). An error is located at the symbol the checker blamed, which need not be in that file.</summary>
-public sealed record FunctionFindings(string File, IReadOnlyList<TypeFinding> Findings);
+/// <summary>The errors of one function or sum type declaration, and the file that declares it as the parser
+/// recorded it (empty when unknown). An error is located at the symbol the checker blamed, which need not be in
+/// that file.</summary>
+public sealed record DeclarationFindings(string File, IReadOnlyList<TypeFinding> Findings);
 
-/// <summary>The type checker's errors over a whole compilation, each located at the symbol the
-/// checker blamed when it mapped one to source, otherwise at the function being checked (the
-/// Linter's fallback).</summary>
+/// <summary>The errors that make a compiled program wrong, over a whole compilation: those of the
+/// <see cref="TypeChecker"/> and those of the <see cref="SumTypeChecker"/>, whose malformed matches the elaborator
+/// would lower without complaint. Each is located at the symbol the checker blamed when it mapped one to source,
+/// otherwise at the function or type being checked (the Linter's fallback).</summary>
 public static class TypeFindings
 {
-    /// <summary>The errors of every bodied function, or only of those whose declaration lies in a
+    /// <summary>The errors of every sum type and bodied function, or only of those whose declaration lies in a
     /// file <paramref name="inFile"/> accepts (by the file path the parser recorded).</summary>
     public static IReadOnlyList<TypeFinding> Check(Compilation compilation, Func<string, bool>? inFile = null)
         => CheckEach(compilation, inFile).SelectMany(r => r.Findings).ToList();
 
-    /// <summary>The same check, function by function in definition order: each bodied function that
-    /// <paramref name="inFile"/> accepts and that has errors, with the file it is declared in. A function's
+    /// <summary>The same check, one declaration at a time: each sum type, then each bodied function in definition
+    /// order, that <paramref name="inFile"/> accepts and that has errors, with the file it is declared in. A function's
     /// errors depend on its own body and on the signatures and types the program declares, never on another
     /// function's body, so a holder of these results may keep those of the functions whose bodies did not
     /// change for as long as no declaration changes (WarmProgram does, per file). Functions are checked on several
     /// threads, as in <see cref="TypeChecker.CheckAll"/>; only the findings are kept, not the solvers.</summary>
-    public static IReadOnlyList<FunctionFindings> CheckEach(Compilation compilation, Func<string, bool>? inFile = null)
+    public static IReadOnlyList<DeclarationFindings> CheckEach(Compilation compilation, Func<string, bool>? inFile = null)
     {
         var checker = new TypeChecker(compilation);
+        var sums = new SumTypeChecker(compilation);
         _ = compilation.NormalizedFunctions; // built once here, not by every worker
         var functions = compilation.FunctionDefinitions
             .Where(f => f.Body != null)
             .Select(f => (Function: f, File: FileOf(compilation, f)))
             .Where(f => inFile == null || inFile(f.File))
             .ToList();
-        return OrderedParallel.Map(functions, f => new FunctionFindings(f.File, Errors(compilation, checker.Check(f.Function))))
+        var ofTypes = sums.SumDeclarations
+            .Select(t => (Type: t, Node: compilation.GetAstNode(t)))
+            .Select(t => (t.Type, t.Node, File: FileOf(t.Node)))
+            .Where(t => inFile == null || inFile(t.File))
+            .Select(t => new DeclarationFindings(t.File, sums.CheckDeclaration(t.Type)
+                .Select(d => Locate(compilation, d, t.Node, t.Type.Name, null)).ToList()));
+        var ofFunctions = OrderedParallel.Map(functions, f => new DeclarationFindings(f.File,
+            checker.Check(f.Function).Errors.Concat(sums.CheckMatches(f.Function))
+                .Select(d => Locate(compilation, d, NodeOf(compilation, f.Function), f.Function.Name, f.Function.OwnerType?.Name)).ToList()));
+        return ofTypes.Concat(ofFunctions)
             .Where(f => f.Findings.Count > 0)
             .ToList();
     }
 
-    private static IReadOnlyList<TypeFinding> Errors(Compilation compilation, TypeCheckResult result)
-        => result.Succeeded ? Array.Empty<TypeFinding>() : result.Errors.Select(d => Locate(compilation, result, d)).ToList();
-
     /// <summary>The file a function is declared in, as the parser recorded it; empty when unknown.</summary>
     public static string FileOf(Compilation compilation, FunctionDef f)
-        => NodeOf(compilation, f)?.GetRange()?.FilePath.ToString() ?? "";
+        => FileOf(NodeOf(compilation, f));
 
-    private static TypeFinding Locate(Compilation compilation, TypeCheckResult r, CheckDiagnostic d)
+    private static string FileOf(AstNode? node)
+        => node?.GetRange()?.FilePath.ToString() ?? "";
+
+    /// <summary>The error at the symbol it blames, or at <paramref name="declaration"/>, the node of what was
+    /// checked, when that symbol has no node of its own.</summary>
+    private static TypeFinding Locate(Compilation compilation, CheckDiagnostic d, AstNode? declaration, string name, string? owner)
     {
         // A type expression compares by value, so its one syntax node is that of some occurrence of the type
-        // anywhere in the program (the one resolved last), not of this error: such an error is located at its function.
-        var node = (d.Origin != null && d.Origin is not TypeExpression ? compilation.GetAstNode(d.Origin) : null) ?? NodeOf(compilation, r.Function);
+        // anywhere in the program (the one resolved last), not of this error: such an error is located at its declaration.
+        var node = (d.Origin != null && d.Origin is not TypeExpression ? compilation.GetAstNode(d.Origin) : null) ?? declaration;
         var range = node?.GetRange();
         return new TypeFinding(
-            range?.FilePath.ToString() ?? "",
+            FileOf(node),
             range != null ? range.BeginLineIndex + 1 : 0,
-            r.Function?.Name ?? "?",
-            r.Function?.OwnerType?.Name,
+            name,
+            owner,
             d.Code,
             d.Message);
     }

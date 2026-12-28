@@ -32,44 +32,47 @@ namespace Ara3D.Geometry.Compiler.Checking
         /// a host that wants the v1 monomorphic-only stance.</summary>
         public bool GenericsRestricted { get; }
 
-        public List<CheckDiagnostic> Diagnostics { get; } = new List<CheckDiagnostic>();
-
         public SumTypeChecker(Compilation compilation, bool genericsRestricted = false)
         {
             Compilation = compilation;
             GenericsRestricted = genericsRestricted;
         }
 
+        /// <summary>The errors of every sum declaration, then those of every function's matches.</summary>
         public IReadOnlyList<CheckDiagnostic> Check()
-        {
-            foreach (var td in Compilation.AllTypeAndLibraryDefinitions)
-                if (td != null && td.IsSum)
-                    CheckDeclaration(td);
+            => SumDeclarations.SelectMany(CheckDeclaration)
+                .Concat((Compilation.FunctionDefinitions ?? Enumerable.Empty<FunctionDef>()).SelectMany(CheckMatches))
+                .ToList();
 
-            foreach (var f in Compilation.FunctionDefinitions ?? Enumerable.Empty<FunctionDef>())
-                if (f.Body != null)
-                    foreach (var m in f.Body.GetSymbolTree().OfType<MatchExpression>())
-                        CheckMatch(m);
+        /// <summary>The sum types the program declares, in declaration order.</summary>
+        public IEnumerable<TypeDef> SumDeclarations
+            => Compilation.AllTypeAndLibraryDefinitions.Where(td => td != null && td.IsSum);
 
-            return Diagnostics;
-        }
+        /// <summary>The errors of the matches in one function's body. They depend on that body and on the
+        /// declarations of the program, never on another body, and the call keeps no state, so functions may be
+        /// checked one at a time and on several threads.</summary>
+        public IEnumerable<CheckDiagnostic> CheckMatches(FunctionDef f)
+            => f.Body == null
+                ? Enumerable.Empty<CheckDiagnostic>()
+                : f.Body.GetSymbolTree().OfType<MatchExpression>().SelectMany(CheckMatch);
 
         // --- declaration checks --------------------------------------------------
 
-        private void CheckDeclaration(TypeDef sum)
+        /// <summary>The errors of one sum type's own declaration.</summary>
+        public IEnumerable<CheckDiagnostic> CheckDeclaration(TypeDef sum)
         {
             // CHK305: a case name declared more than once.
             var seen = new HashSet<string>();
             foreach (var c in sum.Cases)
                 if (!seen.Add(c.Name))
-                    Error("CHK305",
+                    yield return Error("CHK305",
                         $"sum type '{sum.Name}' declares case '{c.Name}' more than once", sum);
 
             // CHK306: a generic sum, only when the generics stance is restricted.
             if (GenericsRestricted && sum.TypeParameters.Count > 0)
             {
                 var ps = string.Join(", ", sum.TypeParameters.Select(p => p.Name));
-                Error("CHK306",
+                yield return Error("CHK306",
                     $"generic sum type '{sum.Name}<{ps}>' is not supported in v1; declare a monomorphic "
                     + "sum or await the generics follow-up", sum);
             }
@@ -77,16 +80,16 @@ namespace Ara3D.Geometry.Compiler.Checking
 
         // --- match checks --------------------------------------------------------
 
-        private void CheckMatch(MatchExpression m)
+        private static IEnumerable<CheckDiagnostic> CheckMatch(MatchExpression m)
         {
             var sum = m.SumType;
 
             // CHK304: the subject is not a sum type. Product types, primitives, interfaces, arrays.
             if (sum == null || !sum.IsSum)
             {
-                Error("CHK304",
+                yield return Error("CHK304",
                     $"cannot match on value of type '{sum?.Name ?? "?"}': match requires a sum type", m);
-                return;
+                yield break;
             }
 
             // CHK305 already reports duplicates. ResolveMatch binds against the first declaration.
@@ -102,7 +105,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 {
                     // CHK301: an arm names a case the sum type lacks.
                     var cases = string.Join(", ", caseByName.Keys);
-                    Error("CHK301",
+                    yield return Error("CHK301",
                         $"unknown case '{arm.CaseName}' in match on sum type '{sum.Name}' (cases: {cases})", m);
                     continue;
                 }
@@ -113,7 +116,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 if (arm.Binders.Count != caseDef.Fields.Count)
                 {
                     var fields = string.Join(", ", caseDef.Fields.Select(f => f.Name));
-                    Error("CHK303",
+                    yield return Error("CHK303",
                         $"case '{caseDef.Name}' of sum type '{sum.Name}' binds {caseDef.Fields.Count} "
                         + $"field(s) ({fields}) but the pattern supplies {arm.Binders.Count}", m);
                 }
@@ -122,7 +125,7 @@ namespace Ara3D.Geometry.Compiler.Checking
             // CHK302: a case matched more than once.
             foreach (var kv in armCounts)
                 if (kv.Value > 1)
-                    Error("CHK302",
+                    yield return Error("CHK302",
                         $"duplicate match arm for case '{kv.Key}' of sum type '{sum.Name}'", m);
 
             // CHK300: every case must appear; report the missing ones (declaration order).
@@ -130,13 +133,13 @@ namespace Ara3D.Geometry.Compiler.Checking
             if (missing.Count > 0)
             {
                 var names = string.Join(", ", missing.Select(n => $"'{n}'"));
-                Error("CHK300",
+                yield return Error("CHK300",
                     $"non-exhaustive match on sum type '{sum.Name}': missing case(s) {names} — "
                     + "add an arm for each (v1 has no default arm)", m);
             }
         }
 
-        private void Error(string code, string message, Symbol origin)
-            => Diagnostics.Add(new CheckDiagnostic(DiagnosticSeverity.Error, code, message, origin));
+        private static CheckDiagnostic Error(string code, string message, Symbol origin)
+            => new CheckDiagnostic(DiagnosticSeverity.Error, code, message, origin);
     }
 }

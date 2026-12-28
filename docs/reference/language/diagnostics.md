@@ -51,9 +51,10 @@ The checker, the elaborator, and the linter report the codes below. The table is
 
 ## What the command line shows
 
-The table above names what the checker can report. The command-line `lint` and `run` commands
-do not print those `CHK` codes. Inferred from source: a user sees the checker's findings
-through the navigation server's `plato_check` tool instead. The language chapters' "Common mistake" sections record what each
+The table above names what the checker can report. Code generation and `run` print the errors of the type
+checker (CHK1xx and CHK2xx) and of the sum checker (CHK300 to CHK305) as `file:line: CHKnnn in Library.Function: message`
+and exit 1 before they write or run anything ([TypeCheckStep](../../../src/Plato.CLI/TypeCheckStep.cs)). `lint` prints
+none of them. The language chapters' "Common mistake" sections record what each
 command actually printed for a real wrong program. Status: observed for the checked build that
 produced those sections.
 
@@ -69,9 +70,8 @@ From the command line, a mistake usually shows up in one of these forms:
 | `LINT001: type '<T>' implements '<I>' but no implementation was found for ...` | A missing interface member. |
 | `Operation `+=` is not a valid operator name` | Compound assignment. The function is dropped, and the command can still exit successfully. |
 
-Some mistakes print nothing at all: a `match` with a missing case, `++`, and a type argument that
-violates its bound were all accepted by `lint --strict` and `run`. Inferred: the sum, bound and
-existential checkers have no caller on the command-line path. The
+Some mistakes print nothing at all: `++`, and a type argument that violates its bound, were accepted by
+`lint --strict` and `run`. Inferred: the bound and existential checkers have no caller on the command-line path. The
 [language improvement register](../review/language-improvements.md) tracks these gaps.
 
 ## Avoiding false success

@@ -70,19 +70,16 @@ scripts; it does not itself repair incomplete lowering.
 
 ## Report checker diagnostics from the command line
 
-**Problem.** The command-line `lint` and `run` commands do not print the checker's `CHK`
-diagnostics, so a beginner's mistake is often accepted. Observed while writing the language
-chapters' "Common mistake" sections: a `match` missing a case is accepted, and a law reaching the
-missing case can pass; a `_` arm fails only at run time; `+=` and `++` drop the function, and the
-command can still exit successfully; a non-Boolean condition, a mismatched equality, a wrong
-return type and a violated type-argument bound are not reported. Several resolution messages
+**Problem.** `lint` prints none of the checker's `CHK` diagnostics, and generation and `run` print only those of the
+type checker (compiler-647) and of the sum checker (compiler-651). Observed while writing the language
+chapters' "Common mistake" sections: `+=` and `++` drop the function, and the
+command can still exit successfully; a violated type-argument bound is not reported. Several resolution messages
 repeat for one mistake, name an internal variable such as `$Ret0`, or point at an enclosing rule
 with no position.
 
-**Possible improvement.** Run the checker on the command-line path and print its findings with
-source spans, and reject compound assignment and increment in the parser or the AST step with a
-located message. Inferred from source: the sum, bound and existential checkers have no caller on
-that path.
+**Possible improvement.** Run the bound and existential checkers in the same step (`TypeFindings`), print the findings
+in `lint` too, and reject compound assignment and increment in the parser or the AST step with a
+located message. Inferred from source: the bound and existential checkers have no caller on that path.
 
 **Benefit.** The first program a beginner gets wrong is reported where it is wrong, and the
 [diagnostics chapter](../language/diagnostics.md) can describe what users actually see.

@@ -197,6 +197,33 @@ public class IncrementalTypeCheckTests
     }
 
     [Test]
+    public void A_malformed_match_is_found_and_dropped_like_any_other_error()
+    {
+        Write("a-first.plato", First + "\n" + """
+            type ChkShape = Ball(Radius: Integer) | Box(Side: Integer) | Blob;
+
+            library ChkShapes
+            {
+                Size(s: ChkShape): Integer => match (s) { Ball(r) => r; Box(a) => a; Blob => 0; };
+            }
+            """);
+        Assert.That(RunBoth("first run").TypeErrors, Is.Empty);
+        Replace("a-first.plato", "Box(a) => a; Blob => 0;", "_ => 0;");
+        var broken = Partial("a wildcard arm", 1, 2);
+        Assert.That(broken.TypeErrors!.Select(t => (t.Function, t.Code)), Is.EqualTo(new[] { ("Size", "CHK301"), ("Size", "CHK300") }));
+        Replace("b-second.plato", "Area(a) > Twice(3);", "Area(a) > Twice(4);");
+        Partial("another file edited", 1, 2);
+        Replace("a-first.plato", "_ => 0;", "Box(a) => a; Blob => 0;");
+        Partial("every case named again", 1, 0);
+
+        // A repeated case is an error of the declaration, which no body edit changes: it stands until the type is edited.
+        Replace("a-first.plato", "| Blob;", "| Blob | Blob;");
+        Assert.That(RunBoth("a case declared twice").TypeErrors!.Select(t => (t.Function, t.Code)), Is.EqualTo(new[] { ("ChkShape", "CHK305") }));
+        Replace("a-first.plato", "Twice(x: Integer): Integer => x + x;", "Twice(x: Integer): Integer => x * 2;");
+        Partial("a body edited in the file of the type", 1, 1);
+    }
+
+    [Test]
     public void Edits_between_checks_accumulate_whatever_scope_the_runs_between_asked_for()
     {
         RunBoth("first run");

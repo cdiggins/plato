@@ -9,7 +9,8 @@ internal static class TypeCheckStep
     /// <summary>Continue in spite of type errors, which are still printed: for a program known to have some.</summary>
     public const string AllowSwitch = "--allow-type-errors";
 
-    /// <summary>Type-checks every body of a completed compilation and prints each error to stderr as
+    /// <summary>Type-checks every body of a completed compilation, the cases of its sum types and matches included
+    /// (CHK300 to CHK305), and prints each error to stderr as
     /// "file:line: CHKnnn in Library.Function: message", then one line with the count and the seconds.
     /// False when there is an error and the arguments do not hold <see cref="AllowSwitch"/>.</summary>
     public static bool Passes(Compilation compilation, IReadOnlyList<string> args)

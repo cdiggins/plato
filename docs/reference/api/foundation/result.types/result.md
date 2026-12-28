@@ -21,10 +21,6 @@ No declared law names this symbol.
 
 Its declaration lists no implemented interface.
 
-## Used by
-
-- [Sums and exhaustive matching](../../../language/sums.md)
-
 ## Source
 
 **File:** [result.types](../result.types.md). Kind: type. 1 declaration in source order.

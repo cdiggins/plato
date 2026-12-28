@@ -105,8 +105,7 @@ subject. See [evaluation limits](evaluation.md).
 
 The match and sum diagnostics are: CHK300, missing cases; CHK301, an unknown case;
 CHK302, a repeated arm; CHK303, the wrong binder count; CHK304, a subject that is not
-a sum; CHK305, a duplicate case declaration; CHK307, an unsupported wildcard or
-default. The sources are
+a sum; CHK305, a duplicate case declaration. The sources are
 [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs),
 [Elaborator](../../../src/Plato.Compiler/Checking/Elaborator.cs), the
 [sum emission tests](../../../tests/PlatoTests/Emission/SumTypeCodegenTests.cs),
@@ -138,37 +137,29 @@ There is no default arm. The authority is
 The common mistake is to forget a case, or to reach for a wildcard arm as in Rust or C#:
 
 ```plato
-type Result = Good(Value: Integer) | Bad(Reason: String) | Missing;
+type Answer = Good(Value: Integer) | Bad(Reason: String) | Missing;
 
 library Bad2 {
-    Or(r: Result, d: Integer): Integer =>
+    Or(r: Answer, d: Integer): Integer =>
         match (r) { Good(v) => v; Bad(why) => d; };
 }
 ```
 
-This program is rejected: the match does not list `Missing`. The checker reports CHK300; the message template in
-[SumTypeChecker.cs](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs) is:
+This program is rejected: the match does not list `Missing`. Code generation (every target) and `run` print the error
+with its file and line, write and run nothing, and exit 1:
 
 ```text
-non-exhaustive match on sum type 'Result': missing case(s) Missing -- add an arm for each (v1 has no default arm)
+answer.plato:5: CHK300 in Bad2.Or: non-exhaustive match on sum type 'Answer': missing case(s) 'Missing' — add an arm for each (v1 has no default arm)
 ```
 
-That text is taken from the source, not from a run. The reference command-line tool does not print it: `lint --strict`
-and `run --laws` both succeed on this program, and a law that matches `Missing` passes because the last listed arm answers
-for the unlisted case. A program that works only by that accident is wrong. This is the most serious gap found in this
-pass: the check exists, but the two commands this reference tells readers to run never show it. Use `plato_check`.
-
-Replacing the missing arm with `_ => d` fails differently. It parses, and `run --laws` reports at run time:
-
-```text
-error      Bad2.Law_O  case 1:   projection 'Good_Value' on a Result.Missing value (in Or < Law_O)
-```
-
-The intended wildcard diagnostic (CHK307) is not shown either. List every case:
+Replacing the missing arm with `_ => d` is rejected too: `_` parses as a case name that `Answer` does not declare, so
+the command prints CHK301 for it and CHK300 for the cases it was meant to cover. (CHK307, a code of its own for a
+wildcard, was designed and is not implemented.) `lint --strict` prints none of these. `--allow-type-errors` prints them
+and continues, and then the last case that has an arm answers for every case that has none. List every case:
 
 ```plato
 library Good2 {
-    Or(r: Result, d: Integer): Integer =>
+    Or(r: Answer, d: Integer): Integer =>
         match (r) { Good(v) => v; Bad(why) => d; Missing => d; };
 }
 ```

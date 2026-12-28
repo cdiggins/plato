@@ -31,6 +31,17 @@ library Owners
     Law_Always(b: Boolean): Boolean => true;
 }
 """,
+        # The interpreter faults on this match and the compiled code reads the wrong case, so it must not get that far.
+        "wildcard": """type Boolean { }
+type Integer { }
+type RepShape = Ball(Radius: Integer) | Box(Side: Integer, Tall: Integer) | Blob(Size: Integer);
+library RepShapes
+{
+    RadiusOr(a: RepShape, other: Integer): Integer
+        => match (a) { Ball(q) => q; _ => other; };
+    Law_Always(b: Boolean): Boolean => true;
+}
+""",
         "empty": None,
     }
     for name, source in sources.items():
@@ -40,7 +51,7 @@ library Owners
             (path / "fixture.plato").write_text(source, encoding="utf-8")
     output = folder / "output"
     result = {}
-    for backend in (*BACKENDS, "duplicate", "options", "rejected", "untyped"):
+    for backend in (*BACKENDS, "duplicate", "options", "rejected", "untyped", "wildcard"):
         if backend != "csharp":
             (output / backend).mkdir(parents=True)
     for backend in BACKENDS:
@@ -56,6 +67,14 @@ library Owners
     result["type-error"] = ([*untyped, "--cpp"], 1)
     result["type-error-run"] = (["run", str(folder / "untyped"), "--laws"], 1)
     result["type-error-allowed"] = ([*untyped, "--cpp", "--allow-type-errors"], 0)
+    wildcard = [str(folder / "wildcard"), f"--out={output / 'wildcard'}"]
+    for name, args in {
+        "cpp": [*wildcard, "--cpp"],
+        "csharp": wildcard,
+        "run": ["run", str(folder / "wildcard"), "--laws"],
+        "run-csharp": ["run", str(folder / "wildcard"), "--laws", "--backend=csharp"],
+    }.items():
+        result[f"wildcard-{name}"] = (args, 1)
     for name, args in {
         "ambiguous": ["a", "b", "c"],
         "scalar": ["--scalar=float"],
@@ -101,6 +120,12 @@ def check(cli: Path, folder: Path, commands: dict) -> dict:
                 raise AssertionError(f"{name}: the type error is not named with its file and line: {run.stderr}")
             if any((output / "untyped").iterdir()) != (name == "type-error-allowed"):
                 raise AssertionError(f"{name}: a type error must stop generation before output, unless allowed")
+        if name.startswith("wildcard-"):
+            for code in ("CHK300", "CHK301"):
+                if f"fixture.plato:7: {code} in RepShapes.RadiusOr:" not in run.stderr:
+                    raise AssertionError(f"{name}: {code} is not named with its file and line: {run.stderr}")
+            if any((output / "wildcard").iterdir()):
+                raise AssertionError(f"{name}: a malformed match must stop generation before output")
         results[name] = {"exit": run.returncode, "stderr": run.stderr.strip()}
     for backend in BACKENDS:
         if not any((output / backend).iterdir()):

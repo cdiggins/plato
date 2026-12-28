@@ -377,7 +377,7 @@ internal sealed class WarmProgram
     /// entries of the checked files hold exactly the errors of their own functions.
     ///
     /// Why the entries of the files not checked stay what a check of every function would find, across a
-    /// body-only update: a function's check (TypeChecker.Check) reads its own normalized body, the declared
+    /// body-only update: a function's check (TypeChecker.Check, SumTypeChecker.CheckMatches) reads its own body, the declared
     /// parameter and return types, constraints and bounds of the functions it may call, and the program's
     /// types and their relations. A body-only update changes none of those for a function whose own body it
     /// did not replace (Compilation.BodyOnlyObstacle compares every declaration outside its bodies; a return
