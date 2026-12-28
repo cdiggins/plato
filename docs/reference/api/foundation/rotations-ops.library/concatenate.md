@@ -18,9 +18,20 @@ Concatenate(self: Quaternion, value2: Quaternion): Quaternion
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_JoinBytesPutsThePartsEndToEnd
+
+[stdlib/tests/bytes.laws.plato, line 61](../../../../../stdlib/tests/bytes.laws.plato#L61)
+
+```plato
+// The parts, in order and nothing between them, whatever array each is a view of.
+Law_JoinBytesPutsThePartsEndToEnd(a: String, b: String): Boolean
+    => JoinBytes([Padded(a).SubBytes(2, a.Count), "".ToBytes, b.ToBytes]) == FromIntegers(Concatenate(Ints(a), Ints(b)))
+    && JoinBytes([]).Count == 0;
+```
+
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+[stdlib/tests/bytes.laws.plato, line 151](../../../../../stdlib/tests/bytes.laws.plato#L151)
 
 ```plato
 // A prefix precedes its extension.
@@ -30,7 +41,7 @@ Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
 
 ### Law_ParseNumberAgreesWithStringOnVariants
 
-[stdlib/tests/bytes.laws.plato, line 209](../../../../../stdlib/tests/bytes.laws.plato#L209)
+[stdlib/tests/bytes.laws.plato, line 243](../../../../../stdlib/tests/bytes.laws.plato#L243)
 
 ```plato
 // And on a plus sign in front of it, which the form allows, and a space after it, which it does not.

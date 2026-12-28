@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SubBytesCountIsTheClampedRange
 
-[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+[stdlib/tests/bytes.laws.plato, line 99](../../../../../stdlib/tests/bytes.laws.plato#L99)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).

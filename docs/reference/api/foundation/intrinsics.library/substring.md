@@ -36,7 +36,7 @@ Law_ToTextOfASliceSeesOnlyTheSlice(s: String, start: Integer, count: Integer): B
 
 ### Law_SubBytesAgreesWithSubstring
 
-[stdlib/tests/bytes.laws.plato, line 61](../../../../../stdlib/tests/bytes.laws.plato#L61)
+[stdlib/tests/bytes.laws.plato, line 95](../../../../../stdlib/tests/bytes.laws.plato#L95)
 
 ```plato
 // The clamped range is the String's Substring, for every start and count, negative or past the end.
@@ -46,7 +46,7 @@ Law_SubBytesAgreesWithSubstring(s: String, start: Integer, count: Integer): Bool
 
 ### Law_SliceOfSliceAgreesWithSubstring
 
-[stdlib/tests/bytes.laws.plato, line 70](../../../../../stdlib/tests/bytes.laws.plato#L70)
+[stdlib/tests/bytes.laws.plato, line 104](../../../../../stdlib/tests/bytes.laws.plato#L104)
 
 ```plato
 // A slice of a slice is the String's slice of its slice: the offsets add, the clamps compose.
@@ -56,7 +56,7 @@ Law_SliceOfSliceAgreesWithSubstring(s: String, a: Integer, m: Integer, b: Intege
 
 ### Law_ASliceNeverSeesOutsideItsView
 
-[stdlib/tests/bytes.laws.plato, line 75](../../../../../stdlib/tests/bytes.laws.plato#L75)
+[stdlib/tests/bytes.laws.plato, line 109](../../../../../stdlib/tests/bytes.laws.plato#L109)
 
 ```plato
 // Slicing a view that starts inside a longer array reads only its own range: no byte of the
@@ -67,7 +67,7 @@ Law_ASliceNeverSeesOutsideItsView(s: String, start: Integer, count: Integer): Bo
 
 ### Law_HashOfASliceIsTheHashOfItsBytes
 
-[stdlib/tests/bytes.laws.plato, line 152](../../../../../stdlib/tests/bytes.laws.plato#L152)
+[stdlib/tests/bytes.laws.plato, line 186](../../../../../stdlib/tests/bytes.laws.plato#L186)
 
 ```plato
 // Equal bytes hash equal; the hash of a prefix range is the hash of the same bytes alone.

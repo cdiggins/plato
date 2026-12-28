@@ -64,9 +64,9 @@ Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 314
+### Line 342
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 314](../../../../../stdlib/foundation/intrinsics.library.plato#L314).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 342](../../../../../stdlib/foundation/intrinsics.library.plato#L342).
 
 ```plato
 

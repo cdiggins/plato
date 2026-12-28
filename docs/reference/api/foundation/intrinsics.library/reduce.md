@@ -62,9 +62,9 @@ Law_BvhIsAFullBinaryTree(bounds: Array<Bounds3D>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 326
+### Line 354
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 326](../../../../../stdlib/foundation/intrinsics.library.plato#L326).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 354](../../../../../stdlib/foundation/intrinsics.library.plato#L354).
 
 ```plato
     Reduce(xs: Array<$T>, acc: $U, f: Function2<$U, $T, $U>): $U;

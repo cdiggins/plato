@@ -26,7 +26,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ParseNumberRoundTripsNumberToShortestString
 
-[stdlib/tests/bytes.laws.plato, line 205](../../../../../stdlib/tests/bytes.laws.plato#L205)
+[stdlib/tests/bytes.laws.plato, line 239](../../../../../stdlib/tests/bytes.laws.plato#L239)
 
 ```plato
 // And on numbers the library writes: the shortest text of x reads back as x from bytes.
@@ -36,7 +36,7 @@ Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
 
 ### Law_ParseNumberAgreesWithStringOnVariants
 
-[stdlib/tests/bytes.laws.plato, line 209](../../../../../stdlib/tests/bytes.laws.plato#L209)
+[stdlib/tests/bytes.laws.plato, line 243](../../../../../stdlib/tests/bytes.laws.plato#L243)
 
 ```plato
 // And on a plus sign in front of it, which the form allows, and a space after it, which it does not.
@@ -48,7 +48,7 @@ Law_ParseNumberAgreesWithStringOnVariants(x: Number): Boolean
 
 ### Law_ParseIntegerAgreesWithString
 
-[stdlib/tests/bytes.laws.plato, line 272](../../../../../stdlib/tests/bytes.laws.plato#L272)
+[stdlib/tests/bytes.laws.plato, line 306](../../../../../stdlib/tests/bytes.laws.plato#L306)
 
 ```plato
 // The Bytes read agrees with the String read on generated words and on small integers.

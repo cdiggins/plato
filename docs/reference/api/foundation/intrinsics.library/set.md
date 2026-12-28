@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 352
+### Line 380
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 352](../../../../../stdlib/foundation/intrinsics.library.plato#L352).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 380](../../../../../stdlib/foundation/intrinsics.library.plato#L380).
 
 ```plato
 
@@ -42,9 +42,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Set(xs: List<$T>, i: Integer, x: $T): List<$T>;
 ```
 
-### Line 374
+### Line 402
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 374](../../../../../stdlib/foundation/intrinsics.library.plato#L374).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 402](../../../../../stdlib/foundation/intrinsics.library.plato#L402).
 
 ```plato
 

@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_SliceIsHalfOpenByEndpoint
 
-[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+[stdlib/tests/bytes.laws.plato, line 113](../../../../../stdlib/tests/bytes.laws.plato#L113)
 
 ```plato
 // The endpoint form is the count form with count = exclusiveTo - from.
@@ -32,7 +32,7 @@ Law_SliceIsHalfOpenByEndpoint(s: String, lo: Integer, hi: Integer): Boolean
 
 ### Law_SliceWitness
 
-[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+[stdlib/tests/bytes.laws.plato, line 118](../../../../../stdlib/tests/bytes.laws.plato#L118)
 
 ```plato
 // Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
@@ -47,7 +47,7 @@ Law_SliceWitness(): Boolean
 
 ### Law_EqualityIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 129](../../../../../stdlib/tests/bytes.laws.plato#L129)
+[stdlib/tests/bytes.laws.plato, line 163](../../../../../stdlib/tests/bytes.laws.plato#L163)
 
 ```plato
 // Two views of different arrays and offsets that show the same bytes are equal.
@@ -57,7 +57,7 @@ Law_EqualityIgnoresArrayAndOffset(s: String): Boolean
 
 ### Law_HashIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+[stdlib/tests/bytes.laws.plato, line 182](../../../../../stdlib/tests/bytes.laws.plato#L182)
 
 ```plato
 // The hash depends on the bytes alone, not on the array they sit in or where.
@@ -67,7 +67,7 @@ Law_HashIgnoresArrayAndOffset(s: String): Boolean
 
 ### Law_ParseNumberReadsOnlyItsRange
 
-[stdlib/tests/bytes.laws.plato, line 195](../../../../../stdlib/tests/bytes.laws.plato#L195)
+[stdlib/tests/bytes.laws.plato, line 229](../../../../../stdlib/tests/bytes.laws.plato#L229)
 
 ```plato
 // The read starts and stops at the view's own range, whatever surrounds it in the array.
@@ -79,7 +79,7 @@ Law_ParseNumberReadsOnlyItsRange(): Boolean
 
 ### Law_ParseIntegerReadsOnlyItsRange
 
-[stdlib/tests/bytes.laws.plato, line 267](../../../../../stdlib/tests/bytes.laws.plato#L267)
+[stdlib/tests/bytes.laws.plato, line 301](../../../../../stdlib/tests/bytes.laws.plato#L301)
 
 ```plato
 // The read stops at the view's range.
@@ -94,9 +94,9 @@ Law_ParseIntegerReadsOnlyItsRange(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 17
+### Line 18
 
-**Source:** [stdlib/foundation/bytes.library.plato, line 17](../../../../../stdlib/foundation/bytes.library.plato#L17).
+**Source:** [stdlib/foundation/bytes.library.plato, line 18](../../../../../stdlib/foundation/bytes.library.plato#L18).
 
 ```plato
 

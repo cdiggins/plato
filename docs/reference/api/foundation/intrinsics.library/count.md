@@ -111,9 +111,59 @@ Law_FromIntegersKeepsTheLowEightBits(): Boolean
     && FromIntegers(MapRange(0, i => i)).Count == 0 && FromIntegers(MapRange(0, i => i)) == "".ToBytes;
 ```
 
+### Law_JoinBytesPutsThePartsEndToEnd
+
+[stdlib/tests/bytes.laws.plato, line 61](../../../../../stdlib/tests/bytes.laws.plato#L61)
+
+```plato
+// The parts, in order and nothing between them, whatever array each is a view of.
+Law_JoinBytesPutsThePartsEndToEnd(a: String, b: String): Boolean
+    => JoinBytes([Padded(a).SubBytes(2, a.Count), "".ToBytes, b.ToBytes]) == FromIntegers(Concatenate(Ints(a), Ints(b)))
+    && JoinBytes([]).Count == 0;
+```
+
+### Law_Int32sRoundTrip
+
+[stdlib/tests/bytes.laws.plato, line 71](../../../../../stdlib/tests/bytes.laws.plato#L71)
+
+```plato
+// Integers of 32 bits come back, the extremes included, also from bytes that start at an odd place.
+Law_Int32sRoundTrip(x: Integer, y: Integer): Boolean
+{
+    var xs = [x, y, 0, -1, 2147483647, -2147483647 - 1];
+    var back = JoinBytes(["z".ToBytes, Int32sToBytes(xs)]).SubBytes(1, 24).BytesToInt32s;
+    return back.Count == 6 && xs.Count.Range.All(i => back[i] == xs[i]);
+}
+```
+
+### Law_Float64sRoundTrip
+
+[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+
+```plato
+// Numbers come back exactly, the sign of zero and the infinities included.
+Law_Float64sRoundTrip(x: Number): Boolean
+{
+    var xs = [x, 0.5, 1.0 / 0.0, -0.0];
+    var back = JoinBytes(["zzz".ToBytes, Float64sToBytes(xs)]).SubBytes(3, 32).BytesToFloat64s;
+    return back.Count == 4 && 3.Range.All(i => back[i] == xs[i]) && 1.0 / back[3] < 0.0;
+}
+```
+
+### Law_BulkCopyLeavesAPartialItem
+
+[stdlib/tests/bytes.laws.plato, line 87](../../../../../stdlib/tests/bytes.laws.plato#L87)
+
+```plato
+// Bytes too few for one more item are not read.
+Law_BulkCopyLeavesAPartialItem(): Boolean
+    => "abc".ToBytes.BytesToInt32s.Count == 0 && FromIntegers([1, 0, 0, 0, 9]).BytesToInt32s.Count == 1
+    && Float64sToBytes([2.0]).SubBytes(0, 7).BytesToFloat64s.Count == 0 && "".ToBytes.BytesToFloat64s.Count == 0;
+```
+
 ### Law_SubBytesCountIsTheClampedRange
 
-[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+[stdlib/tests/bytes.laws.plato, line 99](../../../../../stdlib/tests/bytes.laws.plato#L99)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).
@@ -124,7 +174,7 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
 
 ### Law_ASliceNeverSeesOutsideItsView
 
-[stdlib/tests/bytes.laws.plato, line 75](../../../../../stdlib/tests/bytes.laws.plato#L75)
+[stdlib/tests/bytes.laws.plato, line 109](../../../../../stdlib/tests/bytes.laws.plato#L109)
 
 ```plato
 // Slicing a view that starts inside a longer array reads only its own range: no byte of the
@@ -135,7 +185,7 @@ Law_ASliceNeverSeesOutsideItsView(s: String, start: Integer, count: Integer): Bo
 
 ### Law_SliceIsHalfOpenByEndpoint
 
-[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+[stdlib/tests/bytes.laws.plato, line 113](../../../../../stdlib/tests/bytes.laws.plato#L113)
 
 ```plato
 // The endpoint form is the count form with count = exclusiveTo - from.
@@ -146,7 +196,7 @@ Law_SliceIsHalfOpenByEndpoint(s: String, lo: Integer, hi: Integer): Boolean
 
 ### Law_SliceWitness
 
-[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+[stdlib/tests/bytes.laws.plato, line 118](../../../../../stdlib/tests/bytes.laws.plato#L118)
 
 ```plato
 // Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
@@ -161,7 +211,7 @@ Law_SliceWitness(): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+[stdlib/tests/bytes.laws.plato, line 151](../../../../../stdlib/tests/bytes.laws.plato#L151)
 
 ```plato
 // A prefix precedes its extension.
@@ -171,7 +221,7 @@ Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
 
 ### Law_EqualityIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 129](../../../../../stdlib/tests/bytes.laws.plato#L129)
+[stdlib/tests/bytes.laws.plato, line 163](../../../../../stdlib/tests/bytes.laws.plato#L163)
 
 ```plato
 // Two views of different arrays and offsets that show the same bytes are equal.
@@ -181,7 +231,7 @@ Law_EqualityIgnoresArrayAndOffset(s: String): Boolean
 
 ### Law_HashIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+[stdlib/tests/bytes.laws.plato, line 182](../../../../../stdlib/tests/bytes.laws.plato#L182)
 
 ```plato
 // The hash depends on the bytes alone, not on the array they sit in or where.
@@ -929,9 +979,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Count(b: Bytes): Integer;
 ```
 
-### Line 295
+### Line 323
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 295](../../../../../stdlib/foundation/intrinsics.library.plato#L295).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 323](../../../../../stdlib/foundation/intrinsics.library.plato#L323).
 
 ```plato
 
@@ -953,9 +1003,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Count(xs: Array<$T>): Integer;
 ```
 
-### Line 328
+### Line 356
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 328](../../../../../stdlib/foundation/intrinsics.library.plato#L328).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 356](../../../../../stdlib/foundation/intrinsics.library.plato#L356).
 
 ```plato
 
@@ -974,9 +1024,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Count(xs: List<$T>): Integer;
 ```
 
-### Line 365
+### Line 393
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 365](../../../../../stdlib/foundation/intrinsics.library.plato#L365).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 393](../../../../../stdlib/foundation/intrinsics.library.plato#L393).
 
 ```plato
 

@@ -23,9 +23,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 327
+### Line 355
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 327](../../../../../stdlib/foundation/intrinsics.library.plato#L327).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 355](../../../../../stdlib/foundation/intrinsics.library.plato#L355).
 
 ```plato
     FlatMap(xs: Array<$T1>, f: Function1<$T1, Array<$T2>>): Array<$T2>;

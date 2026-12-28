@@ -44,7 +44,7 @@ Law_FromIntegersKeepsTheLowEightBits(): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+[stdlib/tests/bytes.laws.plato, line 151](../../../../../stdlib/tests/bytes.laws.plato#L151)
 
 ```plato
 // A prefix precedes its extension.
@@ -454,9 +454,9 @@ Law_PrefixPrecedesExtension(s: String, a: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 313
+### Line 341
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 313](../../../../../stdlib/foundation/intrinsics.library.plato#L313).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 341](../../../../../stdlib/foundation/intrinsics.library.plato#L341).
 
 ```plato
     MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;

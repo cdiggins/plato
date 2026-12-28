@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_HashWitness
 
-[stdlib/tests/bytes.laws.plato, line 141](../../../../../stdlib/tests/bytes.laws.plato#L141)
+[stdlib/tests/bytes.laws.plato, line 175](../../../../../stdlib/tests/bytes.laws.plato#L175)
 
 ```plato
 Law_HashWitness(): Boolean
@@ -32,7 +32,7 @@ Law_HashWitness(): Boolean
 
 ### Law_HashIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+[stdlib/tests/bytes.laws.plato, line 182](../../../../../stdlib/tests/bytes.laws.plato#L182)
 
 ```plato
 // The hash depends on the bytes alone, not on the array they sit in or where.
@@ -42,7 +42,7 @@ Law_HashIgnoresArrayAndOffset(s: String): Boolean
 
 ### Law_HashOfASliceIsTheHashOfItsBytes
 
-[stdlib/tests/bytes.laws.plato, line 152](../../../../../stdlib/tests/bytes.laws.plato#L152)
+[stdlib/tests/bytes.laws.plato, line 186](../../../../../stdlib/tests/bytes.laws.plato#L186)
 
 ```plato
 // Equal bytes hash equal; the hash of a prefix range is the hash of the same bytes alone.
@@ -52,7 +52,7 @@ Law_HashOfASliceIsTheHashOfItsBytes(s: String, start: Integer, count: Integer): 
 
 ### Law_HashDistinguishesWitness
 
-[stdlib/tests/bytes.laws.plato, line 156](../../../../../stdlib/tests/bytes.laws.plato#L156)
+[stdlib/tests/bytes.laws.plato, line 190](../../../../../stdlib/tests/bytes.laws.plato#L190)
 
 ```plato
 // Order matters and so does length.

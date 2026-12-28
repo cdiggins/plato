@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_BytesParseNumberAcceptedForms
 
-[stdlib/tests/bytes.laws.plato, line 165](../../../../../stdlib/tests/bytes.laws.plato#L165)
+[stdlib/tests/bytes.laws.plato, line 199](../../../../../stdlib/tests/bytes.laws.plato#L199)
 
 ```plato
 // Accepted forms and their values, including those the P21 text uses: a trailing point,
@@ -42,7 +42,7 @@ Law_BytesParseNumberAcceptedForms(): Boolean
 
 ### Law_BytesParseNumberRejectedForms
 
-[stdlib/tests/bytes.laws.plato, line 178](../../../../../stdlib/tests/bytes.laws.plato#L178)
+[stdlib/tests/bytes.laws.plato, line 212](../../../../../stdlib/tests/bytes.laws.plato#L212)
 
 ```plato
 // Everything else is rejected with value 0: no digits, a bare exponent, words, hex, spaces,
@@ -59,7 +59,7 @@ Law_BytesParseNumberRejectedForms(): Boolean
 
 ### Law_BytesParseNumberIsCorrectlyRounded
 
-[stdlib/tests/bytes.laws.plato, line 189](../../../../../stdlib/tests/bytes.laws.plato#L189)
+[stdlib/tests/bytes.laws.plato, line 223](../../../../../stdlib/tests/bytes.laws.plato#L223)
 
 ```plato
 // The correctly rounded values of the hard cases: a tie between two doubles rounds to even,
@@ -72,7 +72,7 @@ Law_BytesParseNumberIsCorrectlyRounded(): Boolean
 
 ### Law_ParseNumberReadsOnlyItsRange
 
-[stdlib/tests/bytes.laws.plato, line 195](../../../../../stdlib/tests/bytes.laws.plato#L195)
+[stdlib/tests/bytes.laws.plato, line 229](../../../../../stdlib/tests/bytes.laws.plato#L229)
 
 ```plato
 // The read starts and stops at the view's own range, whatever surrounds it in the array.
@@ -84,7 +84,7 @@ Law_ParseNumberReadsOnlyItsRange(): Boolean
 
 ### Law_ParseNumberAgreesWithStringOnWords
 
-[stdlib/tests/bytes.laws.plato, line 201](../../../../../stdlib/tests/bytes.laws.plato#L201)
+[stdlib/tests/bytes.laws.plato, line 235](../../../../../stdlib/tests/bytes.laws.plato#L235)
 
 ```plato
 // The Bytes read agrees with the String read on generated text (words: both reject).
@@ -94,7 +94,7 @@ Law_ParseNumberAgreesWithStringOnWords(s: String): Boolean
 
 ### Law_ParseNumberRoundTripsNumberToShortestString
 
-[stdlib/tests/bytes.laws.plato, line 205](../../../../../stdlib/tests/bytes.laws.plato#L205)
+[stdlib/tests/bytes.laws.plato, line 239](../../../../../stdlib/tests/bytes.laws.plato#L239)
 
 ```plato
 // And on numbers the library writes: the shortest text of x reads back as x from bytes.
@@ -104,7 +104,7 @@ Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
 
 ### Law_ParseNumberAgreesWithStringOnVariants
 
-[stdlib/tests/bytes.laws.plato, line 209](../../../../../stdlib/tests/bytes.laws.plato#L209)
+[stdlib/tests/bytes.laws.plato, line 243](../../../../../stdlib/tests/bytes.laws.plato#L243)
 
 ```plato
 // And on a plus sign in front of it, which the form allows, and a space after it, which it does not.

@@ -236,9 +236,9 @@ library Intrinsics
     Add(a: Integer, b: Integer): Integer;
 ```
 
-### Line 345
+### Line 373
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 345](../../../../../stdlib/foundation/intrinsics.library.plato#L345).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 373](../../../../../stdlib/foundation/intrinsics.library.plato#L373).
 
 ```plato
 

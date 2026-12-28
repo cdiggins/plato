@@ -89,6 +89,34 @@ Law_ToTextCoversTheFullByteRange(): Boolean
     && FromIntegers(MapRange(256, i => i)).ToText.ToBytes == FromIntegers(MapRange(256, i => i));
 ```
 
+### Law_Int32sRoundTrip
+
+[stdlib/tests/bytes.laws.plato, line 71](../../../../../stdlib/tests/bytes.laws.plato#L71)
+
+```plato
+// Integers of 32 bits come back, the extremes included, also from bytes that start at an odd place.
+Law_Int32sRoundTrip(x: Integer, y: Integer): Boolean
+{
+    var xs = [x, y, 0, -1, 2147483647, -2147483647 - 1];
+    var back = JoinBytes(["z".ToBytes, Int32sToBytes(xs)]).SubBytes(1, 24).BytesToInt32s;
+    return back.Count == 6 && xs.Count.Range.All(i => back[i] == xs[i]);
+}
+```
+
+### Law_Float64sRoundTrip
+
+[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+
+```plato
+// Numbers come back exactly, the sign of zero and the infinities included.
+Law_Float64sRoundTrip(x: Number): Boolean
+{
+    var xs = [x, 0.5, 1.0 / 0.0, -0.0];
+    var back = JoinBytes(["zzz".ToBytes, Float64sToBytes(xs)]).SubBytes(3, 32).BytesToFloat64s;
+    return back.Count == 4 && 3.Range.All(i => back[i] == xs[i]) && 1.0 / back[3] < 0.0;
+}
+```
+
 ### Law_UniformLatticeHasTheAskedDivisions
 
 [stdlib/tests/fields.laws.plato, line 57](../../../../../stdlib/tests/fields.laws.plato#L57)

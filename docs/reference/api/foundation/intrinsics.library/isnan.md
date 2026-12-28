@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_NumberFromBytesIsNaNOnlyWhenRejected
 
-[stdlib/tests/bytes.laws.plato, line 221](../../../../../stdlib/tests/bytes.laws.plato#L221)
+[stdlib/tests/bytes.laws.plato, line 255](../../../../../stdlib/tests/bytes.laws.plato#L255)
 
 ```plato
 // The raw intrinsic: NaN for a rejected text, the value otherwise, and no other input gives NaN.
@@ -39,6 +39,10 @@ Law_CbrtWitness(): Boolean
     && 1.0 / (-0.0).Cbrt == -1.0 / 0.0 && 1.0.Cbrt == 1.0 && (-1.0).Cbrt == -1.0 && 0.125.Cbrt == 0.5
     && (1.0 / 0.0).Cbrt == 1.0 / 0.0 && (0.0 / 0.0).Cbrt.IsNaN;
 ```
+
+## Used by
+
+- [Equality, ordering, and hashing](../../../language/equality.md)
 
 ## Source
 

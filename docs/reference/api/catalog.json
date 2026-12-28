@@ -1315,7 +1315,7 @@
     },
     {
       "source": "stdlib/foundation/bytes.library.plato",
-      "sha256": "252bc3697a5e6766853f369b7f42f592107565bb373396b4f149a88e8c0e945f",
+      "sha256": "4805baace7d1a525978b2b3e781e2dc4eb87b425eacc9648139efdac9a5c378f",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/bytes.library.md",
       "entries": [
@@ -1323,32 +1323,32 @@
           "name": "ToBytes",
           "kind": "function",
           "start": 0,
-          "end": 796,
+          "end": 849,
           "line": 1,
           "page": "docs/reference/api/foundation/bytes.library/tobytes.md"
         },
         {
           "name": "Slice",
           "kind": "function",
-          "start": 796,
-          "end": 1170,
-          "line": 17,
+          "start": 849,
+          "end": 1223,
+          "line": 18,
           "page": "docs/reference/api/foundation/bytes.library/slice.md"
         },
         {
           "name": "ParseNumber",
           "kind": "function",
-          "start": 1170,
-          "end": 1670,
-          "line": 23,
+          "start": 1223,
+          "end": 1723,
+          "line": 24,
           "page": "docs/reference/api/foundation/bytes.library/parsenumber.md"
         },
         {
           "name": "ParseInteger",
           "kind": "function",
-          "start": 1670,
-          "end": 3394,
-          "line": 33,
+          "start": 1723,
+          "end": 3447,
+          "line": 34,
           "page": "docs/reference/api/foundation/bytes.library/parseinteger.md"
         }
       ]
@@ -4883,7 +4883,7 @@
     },
     {
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "sha256": "f844bc993af353ddf364ca5ee41a374fe28e0e99a25cb588148d4e73b3e31bbc",
+      "sha256": "9770fcfdbabc222872b029d16c6ad05ed06d9b7c26bcf9782126c54c5df9f881",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/intrinsics.library.md",
       "entries": [
@@ -4906,9 +4906,9 @@
         {
           "name": "Add",
           "kind": "function",
-          "start": 18769,
-          "end": 18884,
-          "line": 345,
+          "start": 20474,
+          "end": 20589,
+          "line": 373,
           "page": "docs/reference/api/foundation/intrinsics.library/add.md"
         },
         {
@@ -5346,25 +5346,25 @@
         {
           "name": "At",
           "kind": "function",
-          "start": 16819,
-          "end": 16858,
-          "line": 312,
+          "start": 18524,
+          "end": 18563,
+          "line": 340,
           "page": "docs/reference/api/foundation/intrinsics.library/at.md"
         },
         {
           "name": "At",
           "kind": "function",
-          "start": 18663,
-          "end": 18769,
-          "line": 342,
+          "start": 20368,
+          "end": 20474,
+          "line": 370,
           "page": "docs/reference/api/foundation/intrinsics.library/at.md"
         },
         {
           "name": "At",
           "kind": "function",
-          "start": 19813,
-          "end": 19926,
-          "line": 371,
+          "start": 21518,
+          "end": 21631,
+          "line": 399,
           "page": "docs/reference/api/foundation/intrinsics.library/at.md"
         },
         {
@@ -5434,25 +5434,25 @@
         {
           "name": "Count",
           "kind": "function",
-          "start": 15937,
-          "end": 16819,
-          "line": 295,
+          "start": 17642,
+          "end": 18524,
+          "line": 323,
           "page": "docs/reference/api/foundation/intrinsics.library/count.md"
         },
         {
           "name": "Count",
           "kind": "function",
-          "start": 17973,
-          "end": 18663,
-          "line": 328,
+          "start": 19678,
+          "end": 20368,
+          "line": 356,
           "page": "docs/reference/api/foundation/intrinsics.library/count.md"
         },
         {
           "name": "Count",
           "kind": "function",
-          "start": 19660,
-          "end": 19813,
-          "line": 365,
+          "start": 21365,
+          "end": 21518,
+          "line": 393,
           "page": "docs/reference/api/foundation/intrinsics.library/count.md"
         },
         {
@@ -5488,83 +5488,123 @@
           "page": "docs/reference/api/foundation/intrinsics.library/totext.md"
         },
         {
+          "name": "JoinBytes",
+          "kind": "function",
+          "start": 15937,
+          "end": 16795,
+          "line": 295,
+          "page": "docs/reference/api/foundation/intrinsics.library/joinbytes.md"
+        },
+        {
+          "name": "Int32sToBytes",
+          "kind": "function",
+          "start": 16795,
+          "end": 16939,
+          "line": 308,
+          "page": "docs/reference/api/foundation/intrinsics.library/int32stobytes.md"
+        },
+        {
+          "name": "BytesToInt32s",
+          "kind": "function",
+          "start": 16939,
+          "end": 17165,
+          "line": 311,
+          "page": "docs/reference/api/foundation/intrinsics.library/bytestoint32s.md"
+        },
+        {
+          "name": "Float64sToBytes",
+          "kind": "function",
+          "start": 17165,
+          "end": 17327,
+          "line": 315,
+          "page": "docs/reference/api/foundation/intrinsics.library/float64stobytes.md"
+        },
+        {
+          "name": "BytesToFloat64s",
+          "kind": "function",
+          "start": 17327,
+          "end": 17642,
+          "line": 318,
+          "page": "docs/reference/api/foundation/intrinsics.library/bytestofloat64s.md"
+        },
+        {
           "name": "MapRange",
           "kind": "function",
-          "start": 16858,
-          "end": 16922,
-          "line": 313,
+          "start": 18563,
+          "end": 18627,
+          "line": 341,
           "page": "docs/reference/api/foundation/intrinsics.library/maprange.md"
         },
         {
           "name": "ParallelMapRange",
           "kind": "function",
-          "start": 16922,
-          "end": 17835,
-          "line": 314,
+          "start": 18627,
+          "end": 19540,
+          "line": 342,
           "page": "docs/reference/api/foundation/intrinsics.library/parallelmaprange.md"
         },
         {
           "name": "Reduce",
           "kind": "function",
-          "start": 17835,
-          "end": 17901,
-          "line": 326,
+          "start": 19540,
+          "end": 19606,
+          "line": 354,
           "page": "docs/reference/api/foundation/intrinsics.library/reduce.md"
         },
         {
           "name": "FlatMap",
           "kind": "function",
-          "start": 17901,
-          "end": 17973,
-          "line": 327,
+          "start": 19606,
+          "end": 19678,
+          "line": 355,
           "page": "docs/reference/api/foundation/intrinsics.library/flatmap.md"
         },
         {
           "name": "AddRange",
           "kind": "function",
-          "start": 18884,
-          "end": 19049,
-          "line": 348,
+          "start": 20589,
+          "end": 20754,
+          "line": 376,
           "page": "docs/reference/api/foundation/intrinsics.library/addrange.md"
         },
         {
           "name": "Set",
           "kind": "function",
-          "start": 19049,
-          "end": 19218,
-          "line": 352,
+          "start": 20754,
+          "end": 20923,
+          "line": 380,
           "page": "docs/reference/api/foundation/intrinsics.library/set.md"
         },
         {
           "name": "Set",
           "kind": "function",
-          "start": 19926,
-          "end": 20090,
-          "line": 374,
+          "start": 21631,
+          "end": 21795,
+          "line": 402,
           "page": "docs/reference/api/foundation/intrinsics.library/set.md"
         },
         {
           "name": "Freeze",
           "kind": "function",
-          "start": 19218,
-          "end": 19406,
-          "line": 356,
+          "start": 20923,
+          "end": 21111,
+          "line": 384,
           "page": "docs/reference/api/foundation/intrinsics.library/freeze.md"
         },
         {
           "name": "Freeze",
           "kind": "function",
-          "start": 20090,
-          "end": 22062,
-          "line": 378,
+          "start": 21795,
+          "end": 23767,
+          "line": 406,
           "page": "docs/reference/api/foundation/intrinsics.library/freeze.md"
         },
         {
           "name": "EmptyList",
           "kind": "function",
-          "start": 19406,
-          "end": 19660,
-          "line": 360,
+          "start": 21111,
+          "end": 21365,
+          "line": 388,
           "page": "docs/reference/api/foundation/intrinsics.library/emptylist.md"
         }
       ]

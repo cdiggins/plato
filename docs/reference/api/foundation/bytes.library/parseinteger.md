@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_BytesParseIntegerAcceptedForms
 
-[stdlib/tests/bytes.laws.plato, line 230](../../../../../stdlib/tests/bytes.laws.plato#L230)
+[stdlib/tests/bytes.laws.plato, line 264](../../../../../stdlib/tests/bytes.laws.plato#L264)
 
 ```plato
 // Accepted forms: a sign is optional, leading zeros are digits, negative zero is zero.
@@ -39,7 +39,7 @@ Law_BytesParseIntegerAcceptedForms(): Boolean
 
 ### Law_BytesParseIntegerRejectedForms
 
-[stdlib/tests/bytes.laws.plato, line 239](../../../../../stdlib/tests/bytes.laws.plato#L239)
+[stdlib/tests/bytes.laws.plato, line 273](../../../../../stdlib/tests/bytes.laws.plato#L273)
 
 ```plato
 // Rejected forms have value 0: no digits, a point, an exponent, a space, a letter.
@@ -53,7 +53,7 @@ Law_BytesParseIntegerRejectedForms(): Boolean
 
 ### Law_ParseIntegerReachesTheMinimum
 
-[stdlib/tests/bytes.laws.plato, line 260](../../../../../stdlib/tests/bytes.laws.plato#L260)
+[stdlib/tests/bytes.laws.plato, line 294](../../../../../stdlib/tests/bytes.laws.plato#L294)
 
 ```plato
 // The most negative Integer is reachable (the digits accumulate negatively, so no wider type is
@@ -67,7 +67,7 @@ Law_ParseIntegerReachesTheMinimum(): Boolean
 
 ### Law_ParseIntegerReadsOnlyItsRange
 
-[stdlib/tests/bytes.laws.plato, line 267](../../../../../stdlib/tests/bytes.laws.plato#L267)
+[stdlib/tests/bytes.laws.plato, line 301](../../../../../stdlib/tests/bytes.laws.plato#L301)
 
 ```plato
 // The read stops at the view's range.
@@ -78,7 +78,7 @@ Law_ParseIntegerReadsOnlyItsRange(): Boolean
 
 ### Law_ParseIntegerAgreesWithString
 
-[stdlib/tests/bytes.laws.plato, line 272](../../../../../stdlib/tests/bytes.laws.plato#L272)
+[stdlib/tests/bytes.laws.plato, line 306](../../../../../stdlib/tests/bytes.laws.plato#L306)
 
 ```plato
 // The Bytes read agrees with the String read on generated words and on small integers.
@@ -158,9 +158,9 @@ Law_ParseIntegerRejectsLetters(s: String): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 33
+### Line 34
 
-**Source:** [stdlib/foundation/bytes.library.plato, line 33](../../../../../stdlib/foundation/bytes.library.plato#L33).
+**Source:** [stdlib/foundation/bytes.library.plato, line 34](../../../../../stdlib/foundation/bytes.library.plato#L34).
 
 ```plato
 

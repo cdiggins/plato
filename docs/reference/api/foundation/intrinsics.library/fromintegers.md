@@ -67,9 +67,42 @@ Law_FromIntegersKeepsTheLowEightBits(): Boolean
     && FromIntegers(MapRange(0, i => i)).Count == 0 && FromIntegers(MapRange(0, i => i)) == "".ToBytes;
 ```
 
+### Law_JoinBytesPutsThePartsEndToEnd
+
+[stdlib/tests/bytes.laws.plato, line 61](../../../../../stdlib/tests/bytes.laws.plato#L61)
+
+```plato
+// The parts, in order and nothing between them, whatever array each is a view of.
+Law_JoinBytesPutsThePartsEndToEnd(a: String, b: String): Boolean
+    => JoinBytes([Padded(a).SubBytes(2, a.Count), "".ToBytes, b.ToBytes]) == FromIntegers(Concatenate(Ints(a), Ints(b)))
+    && JoinBytes([]).Count == 0;
+```
+
+### Law_BulkCopyLayout
+
+[stdlib/tests/bytes.laws.plato, line 66](../../../../../stdlib/tests/bytes.laws.plato#L66)
+
+```plato
+// The layout is the stated one: little-endian, two's complement, IEEE 754 doubles.
+Law_BulkCopyLayout(): Boolean
+    => Int32sToBytes([258, -1]) == FromIntegers([2, 1, 0, 0, 255, 255, 255, 255])
+    && Float64sToBytes([1.0, -0.5]) == FromIntegers([0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 224, 191]);
+```
+
+### Law_BulkCopyLeavesAPartialItem
+
+[stdlib/tests/bytes.laws.plato, line 87](../../../../../stdlib/tests/bytes.laws.plato#L87)
+
+```plato
+// Bytes too few for one more item are not read.
+Law_BulkCopyLeavesAPartialItem(): Boolean
+    => "abc".ToBytes.BytesToInt32s.Count == 0 && FromIntegers([1, 0, 0, 0, 9]).BytesToInt32s.Count == 1
+    && Float64sToBytes([2.0]).SubBytes(0, 7).BytesToFloat64s.Count == 0 && "".ToBytes.BytesToFloat64s.Count == 0;
+```
+
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+[stdlib/tests/bytes.laws.plato, line 151](../../../../../stdlib/tests/bytes.laws.plato#L151)
 
 ```plato
 // A prefix precedes its extension.
@@ -79,7 +112,7 @@ Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
 
 ### Law_OrderWitness
 
-[stdlib/tests/bytes.laws.plato, line 121](../../../../../stdlib/tests/bytes.laws.plato#L121)
+[stdlib/tests/bytes.laws.plato, line 155](../../../../../stdlib/tests/bytes.laws.plato#L155)
 
 ```plato
 // Bytes order as unsigned values: 255 is after 1, not before, and "B" precedes "a".
@@ -93,7 +126,7 @@ Law_OrderWitness(): Boolean
 
 ### Law_ParseNumberAgreesWithStringOnVariants
 
-[stdlib/tests/bytes.laws.plato, line 209](../../../../../stdlib/tests/bytes.laws.plato#L209)
+[stdlib/tests/bytes.laws.plato, line 243](../../../../../stdlib/tests/bytes.laws.plato#L243)
 
 ```plato
 // And on a plus sign in front of it, which the form allows, and a space after it, which it does not.

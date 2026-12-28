@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 356
+### Line 384
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 356](../../../../../stdlib/foundation/intrinsics.library.plato#L356).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 384](../../../../../stdlib/foundation/intrinsics.library.plato#L384).
 
 ```plato
 
@@ -43,9 +43,9 @@ Copied from source, comments included. A comment records intent. The body is the
     Freeze(xs: List<$T>): Array<$T>;
 ```
 
-### Line 378
+### Line 406
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 378](../../../../../stdlib/foundation/intrinsics.library.plato#L378).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 406](../../../../../stdlib/foundation/intrinsics.library.plato#L406).
 
 ```plato
 

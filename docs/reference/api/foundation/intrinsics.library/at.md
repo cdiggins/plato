@@ -86,7 +86,7 @@ Law_FromIntegersKeepsTheLowEightBits(): Boolean
 
 ### Law_SliceWitness
 
-[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+[stdlib/tests/bytes.laws.plato, line 118](../../../../../stdlib/tests/bytes.laws.plato#L118)
 
 ```plato
 // Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
@@ -101,7 +101,7 @@ Law_SliceWitness(): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+[stdlib/tests/bytes.laws.plato, line 151](../../../../../stdlib/tests/bytes.laws.plato#L151)
 
 ```plato
 // A prefix precedes its extension.
@@ -371,17 +371,17 @@ Copied from source, comments included. A comment records intent. The body is the
     At(b: Bytes, n: Integer): Integer;
 ```
 
-### Line 312
+### Line 340
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 312](../../../../../stdlib/foundation/intrinsics.library.plato#L312).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 340](../../../../../stdlib/foundation/intrinsics.library.plato#L340).
 
 ```plato
     At(xs: Array<$T>, n: Integer): $T;
 ```
 
-### Line 342
+### Line 370
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 342](../../../../../stdlib/foundation/intrinsics.library.plato#L342).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 370](../../../../../stdlib/foundation/intrinsics.library.plato#L370).
 
 ```plato
 
@@ -389,9 +389,9 @@ Copied from source, comments included. A comment records intent. The body is the
     At(xs: List<$T>, n: Integer): $T;
 ```
 
-### Line 371
+### Line 399
 
-**Source:** [stdlib/foundation/intrinsics.library.plato, line 371](../../../../../stdlib/foundation/intrinsics.library.plato#L371).
+**Source:** [stdlib/foundation/intrinsics.library.plato, line 399](../../../../../stdlib/foundation/intrinsics.library.plato#L399).
 
 ```plato
 

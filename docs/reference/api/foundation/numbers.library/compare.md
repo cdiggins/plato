@@ -19,7 +19,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_CompareAgreesWithString
 
-[stdlib/tests/bytes.laws.plato, line 105](../../../../../stdlib/tests/bytes.laws.plato#L105)
+[stdlib/tests/bytes.laws.plato, line 139](../../../../../stdlib/tests/bytes.laws.plato#L139)
 
 ```plato
 // Compare is -1, 0 or 1 as String's is.
@@ -29,7 +29,7 @@ Law_CompareAgreesWithString(a: String, b: String): Boolean
 
 ### Law_CompareIsAntisymmetric
 
-[stdlib/tests/bytes.laws.plato, line 109](../../../../../stdlib/tests/bytes.laws.plato#L109)
+[stdlib/tests/bytes.laws.plato, line 143](../../../../../stdlib/tests/bytes.laws.plato#L143)
 
 ```plato
 // Compare of Bytes is negative, zero or positive as the order says, and flips with the arguments.
@@ -39,7 +39,7 @@ Law_CompareIsAntisymmetric(a: Bytes, b: Bytes): Boolean
 
 ### Law_OrderWitness
 
-[stdlib/tests/bytes.laws.plato, line 121](../../../../../stdlib/tests/bytes.laws.plato#L121)
+[stdlib/tests/bytes.laws.plato, line 155](../../../../../stdlib/tests/bytes.laws.plato#L155)
 
 ```plato
 // Bytes order as unsigned values: 255 is after 1, not before, and "B" precedes "a".
@@ -53,7 +53,7 @@ Law_OrderWitness(): Boolean
 
 ### Law_EqualityIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 129](../../../../../stdlib/tests/bytes.laws.plato#L129)
+[stdlib/tests/bytes.laws.plato, line 163](../../../../../stdlib/tests/bytes.laws.plato#L163)
 
 ```plato
 // Two views of different arrays and offsets that show the same bytes are equal.

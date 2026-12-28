@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_ParseIntegerReachesTheMinimum
 
-[stdlib/tests/bytes.laws.plato, line 260](../../../../../stdlib/tests/bytes.laws.plato#L260)
+[stdlib/tests/bytes.laws.plato, line 294](../../../../../stdlib/tests/bytes.laws.plato#L294)
 
 ```plato
 // The most negative Integer is reachable (the digits accumulate negatively, so no wider type is

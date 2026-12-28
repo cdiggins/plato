@@ -88,9 +88,59 @@ Law_FromIntegersKeepsTheLowEightBits(): Boolean
     && FromIntegers(MapRange(0, i => i)).Count == 0 && FromIntegers(MapRange(0, i => i)) == "".ToBytes;
 ```
 
-### Law_SubBytesAgreesWithSubstring
+### Law_JoinBytesPutsThePartsEndToEnd
 
 [stdlib/tests/bytes.laws.plato, line 61](../../../../../stdlib/tests/bytes.laws.plato#L61)
+
+```plato
+// The parts, in order and nothing between them, whatever array each is a view of.
+Law_JoinBytesPutsThePartsEndToEnd(a: String, b: String): Boolean
+    => JoinBytes([Padded(a).SubBytes(2, a.Count), "".ToBytes, b.ToBytes]) == FromIntegers(Concatenate(Ints(a), Ints(b)))
+    && JoinBytes([]).Count == 0;
+```
+
+### Law_Int32sRoundTrip
+
+[stdlib/tests/bytes.laws.plato, line 71](../../../../../stdlib/tests/bytes.laws.plato#L71)
+
+```plato
+// Integers of 32 bits come back, the extremes included, also from bytes that start at an odd place.
+Law_Int32sRoundTrip(x: Integer, y: Integer): Boolean
+{
+    var xs = [x, y, 0, -1, 2147483647, -2147483647 - 1];
+    var back = JoinBytes(["z".ToBytes, Int32sToBytes(xs)]).SubBytes(1, 24).BytesToInt32s;
+    return back.Count == 6 && xs.Count.Range.All(i => back[i] == xs[i]);
+}
+```
+
+### Law_Float64sRoundTrip
+
+[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+
+```plato
+// Numbers come back exactly, the sign of zero and the infinities included.
+Law_Float64sRoundTrip(x: Number): Boolean
+{
+    var xs = [x, 0.5, 1.0 / 0.0, -0.0];
+    var back = JoinBytes(["zzz".ToBytes, Float64sToBytes(xs)]).SubBytes(3, 32).BytesToFloat64s;
+    return back.Count == 4 && 3.Range.All(i => back[i] == xs[i]) && 1.0 / back[3] < 0.0;
+}
+```
+
+### Law_BulkCopyLeavesAPartialItem
+
+[stdlib/tests/bytes.laws.plato, line 87](../../../../../stdlib/tests/bytes.laws.plato#L87)
+
+```plato
+// Bytes too few for one more item are not read.
+Law_BulkCopyLeavesAPartialItem(): Boolean
+    => "abc".ToBytes.BytesToInt32s.Count == 0 && FromIntegers([1, 0, 0, 0, 9]).BytesToInt32s.Count == 1
+    && Float64sToBytes([2.0]).SubBytes(0, 7).BytesToFloat64s.Count == 0 && "".ToBytes.BytesToFloat64s.Count == 0;
+```
+
+### Law_SubBytesAgreesWithSubstring
+
+[stdlib/tests/bytes.laws.plato, line 95](../../../../../stdlib/tests/bytes.laws.plato#L95)
 
 ```plato
 // The clamped range is the String's Substring, for every start and count, negative or past the end.
@@ -100,7 +150,7 @@ Law_SubBytesAgreesWithSubstring(s: String, start: Integer, count: Integer): Bool
 
 ### Law_SubBytesCountIsTheClampedRange
 
-[stdlib/tests/bytes.laws.plato, line 65](../../../../../stdlib/tests/bytes.laws.plato#L65)
+[stdlib/tests/bytes.laws.plato, line 99](../../../../../stdlib/tests/bytes.laws.plato#L99)
 
 ```plato
 // The length is the size of the intersection of [start, start + count) with [0, Count).
@@ -111,7 +161,7 @@ Law_SubBytesCountIsTheClampedRange(s: String, start: Integer, count: Integer): B
 
 ### Law_SliceOfSliceAgreesWithSubstring
 
-[stdlib/tests/bytes.laws.plato, line 70](../../../../../stdlib/tests/bytes.laws.plato#L70)
+[stdlib/tests/bytes.laws.plato, line 104](../../../../../stdlib/tests/bytes.laws.plato#L104)
 
 ```plato
 // A slice of a slice is the String's slice of its slice: the offsets add, the clamps compose.
@@ -121,7 +171,7 @@ Law_SliceOfSliceAgreesWithSubstring(s: String, a: Integer, m: Integer, b: Intege
 
 ### Law_SliceIsHalfOpenByEndpoint
 
-[stdlib/tests/bytes.laws.plato, line 79](../../../../../stdlib/tests/bytes.laws.plato#L79)
+[stdlib/tests/bytes.laws.plato, line 113](../../../../../stdlib/tests/bytes.laws.plato#L113)
 
 ```plato
 // The endpoint form is the count form with count = exclusiveTo - from.
@@ -132,7 +182,7 @@ Law_SliceIsHalfOpenByEndpoint(s: String, lo: Integer, hi: Integer): Boolean
 
 ### Law_SliceWitness
 
-[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+[stdlib/tests/bytes.laws.plato, line 118](../../../../../stdlib/tests/bytes.laws.plato#L118)
 
 ```plato
 // Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
@@ -147,7 +197,7 @@ Law_SliceWitness(): Boolean
 
 ### Law_EqualsAgreesWithString
 
-[stdlib/tests/bytes.laws.plato, line 96](../../../../../stdlib/tests/bytes.laws.plato#L96)
+[stdlib/tests/bytes.laws.plato, line 130](../../../../../stdlib/tests/bytes.laws.plato#L130)
 
 ```plato
 // Equal Bytes are equal Strings.
@@ -157,7 +207,7 @@ Law_EqualsAgreesWithString(a: String, b: String): Boolean
 
 ### Law_OrderAgreesWithStringOrdinal
 
-[stdlib/tests/bytes.laws.plato, line 100](../../../../../stdlib/tests/bytes.laws.plato#L100)
+[stdlib/tests/bytes.laws.plato, line 134](../../../../../stdlib/tests/bytes.laws.plato#L134)
 
 ```plato
 // The order, strict and not, agrees with String's.
@@ -168,7 +218,7 @@ Law_OrderAgreesWithStringOrdinal(a: String, b: String): Boolean
 
 ### Law_CompareAgreesWithString
 
-[stdlib/tests/bytes.laws.plato, line 105](../../../../../stdlib/tests/bytes.laws.plato#L105)
+[stdlib/tests/bytes.laws.plato, line 139](../../../../../stdlib/tests/bytes.laws.plato#L139)
 
 ```plato
 // Compare is -1, 0 or 1 as String's is.
@@ -178,7 +228,7 @@ Law_CompareAgreesWithString(a: String, b: String): Boolean
 
 ### Law_OrderWitness
 
-[stdlib/tests/bytes.laws.plato, line 121](../../../../../stdlib/tests/bytes.laws.plato#L121)
+[stdlib/tests/bytes.laws.plato, line 155](../../../../../stdlib/tests/bytes.laws.plato#L155)
 
 ```plato
 // Bytes order as unsigned values: 255 is after 1, not before, and "B" precedes "a".
@@ -192,7 +242,7 @@ Law_OrderWitness(): Boolean
 
 ### Law_EqualityIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 129](../../../../../stdlib/tests/bytes.laws.plato#L129)
+[stdlib/tests/bytes.laws.plato, line 163](../../../../../stdlib/tests/bytes.laws.plato#L163)
 
 ```plato
 // Two views of different arrays and offsets that show the same bytes are equal.
@@ -202,7 +252,7 @@ Law_EqualityIgnoresArrayAndOffset(s: String): Boolean
 
 ### Law_HashWitness
 
-[stdlib/tests/bytes.laws.plato, line 141](../../../../../stdlib/tests/bytes.laws.plato#L141)
+[stdlib/tests/bytes.laws.plato, line 175](../../../../../stdlib/tests/bytes.laws.plato#L175)
 
 ```plato
 Law_HashWitness(): Boolean
@@ -214,7 +264,7 @@ Law_HashWitness(): Boolean
 
 ### Law_HashIgnoresArrayAndOffset
 
-[stdlib/tests/bytes.laws.plato, line 148](../../../../../stdlib/tests/bytes.laws.plato#L148)
+[stdlib/tests/bytes.laws.plato, line 182](../../../../../stdlib/tests/bytes.laws.plato#L182)
 
 ```plato
 // The hash depends on the bytes alone, not on the array they sit in or where.
@@ -224,7 +274,7 @@ Law_HashIgnoresArrayAndOffset(s: String): Boolean
 
 ### Law_HashOfASliceIsTheHashOfItsBytes
 
-[stdlib/tests/bytes.laws.plato, line 152](../../../../../stdlib/tests/bytes.laws.plato#L152)
+[stdlib/tests/bytes.laws.plato, line 186](../../../../../stdlib/tests/bytes.laws.plato#L186)
 
 ```plato
 // Equal bytes hash equal; the hash of a prefix range is the hash of the same bytes alone.
@@ -234,7 +284,7 @@ Law_HashOfASliceIsTheHashOfItsBytes(s: String, start: Integer, count: Integer): 
 
 ### Law_HashDistinguishesWitness
 
-[stdlib/tests/bytes.laws.plato, line 156](../../../../../stdlib/tests/bytes.laws.plato#L156)
+[stdlib/tests/bytes.laws.plato, line 190](../../../../../stdlib/tests/bytes.laws.plato#L190)
 
 ```plato
 // Order matters and so does length.
@@ -245,7 +295,7 @@ Law_HashDistinguishesWitness(): Boolean
 
 ### Law_BytesParseNumberAcceptedForms
 
-[stdlib/tests/bytes.laws.plato, line 165](../../../../../stdlib/tests/bytes.laws.plato#L165)
+[stdlib/tests/bytes.laws.plato, line 199](../../../../../stdlib/tests/bytes.laws.plato#L199)
 
 ```plato
 // Accepted forms and their values, including those the P21 text uses: a trailing point,
@@ -264,7 +314,7 @@ Law_BytesParseNumberAcceptedForms(): Boolean
 
 ### Law_BytesParseNumberRejectedForms
 
-[stdlib/tests/bytes.laws.plato, line 178](../../../../../stdlib/tests/bytes.laws.plato#L178)
+[stdlib/tests/bytes.laws.plato, line 212](../../../../../stdlib/tests/bytes.laws.plato#L212)
 
 ```plato
 // Everything else is rejected with value 0: no digits, a bare exponent, words, hex, spaces,
@@ -281,7 +331,7 @@ Law_BytesParseNumberRejectedForms(): Boolean
 
 ### Law_BytesParseNumberIsCorrectlyRounded
 
-[stdlib/tests/bytes.laws.plato, line 189](../../../../../stdlib/tests/bytes.laws.plato#L189)
+[stdlib/tests/bytes.laws.plato, line 223](../../../../../stdlib/tests/bytes.laws.plato#L223)
 
 ```plato
 // The correctly rounded values of the hard cases: a tie between two doubles rounds to even,
@@ -294,7 +344,7 @@ Law_BytesParseNumberIsCorrectlyRounded(): Boolean
 
 ### Law_ParseNumberReadsOnlyItsRange
 
-[stdlib/tests/bytes.laws.plato, line 195](../../../../../stdlib/tests/bytes.laws.plato#L195)
+[stdlib/tests/bytes.laws.plato, line 229](../../../../../stdlib/tests/bytes.laws.plato#L229)
 
 ```plato
 // The read starts and stops at the view's own range, whatever surrounds it in the array.
@@ -306,7 +356,7 @@ Law_ParseNumberReadsOnlyItsRange(): Boolean
 
 ### Law_ParseNumberAgreesWithStringOnWords
 
-[stdlib/tests/bytes.laws.plato, line 201](../../../../../stdlib/tests/bytes.laws.plato#L201)
+[stdlib/tests/bytes.laws.plato, line 235](../../../../../stdlib/tests/bytes.laws.plato#L235)
 
 ```plato
 // The Bytes read agrees with the String read on generated text (words: both reject).
@@ -316,7 +366,7 @@ Law_ParseNumberAgreesWithStringOnWords(s: String): Boolean
 
 ### Law_ParseNumberRoundTripsNumberToShortestString
 
-[stdlib/tests/bytes.laws.plato, line 205](../../../../../stdlib/tests/bytes.laws.plato#L205)
+[stdlib/tests/bytes.laws.plato, line 239](../../../../../stdlib/tests/bytes.laws.plato#L239)
 
 ```plato
 // And on numbers the library writes: the shortest text of x reads back as x from bytes.
@@ -326,7 +376,7 @@ Law_ParseNumberRoundTripsNumberToShortestString(x: Number): Boolean
 
 ### Law_NumberFromBytesIsNaNOnlyWhenRejected
 
-[stdlib/tests/bytes.laws.plato, line 221](../../../../../stdlib/tests/bytes.laws.plato#L221)
+[stdlib/tests/bytes.laws.plato, line 255](../../../../../stdlib/tests/bytes.laws.plato#L255)
 
 ```plato
 // The raw intrinsic: NaN for a rejected text, the value otherwise, and no other input gives NaN.
@@ -338,7 +388,7 @@ Law_NumberFromBytesIsNaNOnlyWhenRejected(): Boolean
 
 ### Law_BytesParseIntegerAcceptedForms
 
-[stdlib/tests/bytes.laws.plato, line 230](../../../../../stdlib/tests/bytes.laws.plato#L230)
+[stdlib/tests/bytes.laws.plato, line 264](../../../../../stdlib/tests/bytes.laws.plato#L264)
 
 ```plato
 // Accepted forms: a sign is optional, leading zeros are digits, negative zero is zero.
@@ -353,7 +403,7 @@ Law_BytesParseIntegerAcceptedForms(): Boolean
 
 ### Law_BytesParseIntegerRejectedForms
 
-[stdlib/tests/bytes.laws.plato, line 239](../../../../../stdlib/tests/bytes.laws.plato#L239)
+[stdlib/tests/bytes.laws.plato, line 273](../../../../../stdlib/tests/bytes.laws.plato#L273)
 
 ```plato
 // Rejected forms have value 0: no digits, a point, an exponent, a space, a letter.
@@ -367,7 +417,7 @@ Law_BytesParseIntegerRejectedForms(): Boolean
 
 ### Law_ParseIntegerReachesTheMinimum
 
-[stdlib/tests/bytes.laws.plato, line 260](../../../../../stdlib/tests/bytes.laws.plato#L260)
+[stdlib/tests/bytes.laws.plato, line 294](../../../../../stdlib/tests/bytes.laws.plato#L294)
 
 ```plato
 // The most negative Integer is reachable (the digits accumulate negatively, so no wider type is
@@ -381,7 +431,7 @@ Law_ParseIntegerReachesTheMinimum(): Boolean
 
 ### Law_ParseIntegerReadsOnlyItsRange
 
-[stdlib/tests/bytes.laws.plato, line 267](../../../../../stdlib/tests/bytes.laws.plato#L267)
+[stdlib/tests/bytes.laws.plato, line 301](../../../../../stdlib/tests/bytes.laws.plato#L301)
 
 ```plato
 // The read stops at the view's range.
@@ -392,7 +442,7 @@ Law_ParseIntegerReadsOnlyItsRange(): Boolean
 
 ### Law_ParseIntegerAgreesWithString
 
-[stdlib/tests/bytes.laws.plato, line 272](../../../../../stdlib/tests/bytes.laws.plato#L272)
+[stdlib/tests/bytes.laws.plato, line 306](../../../../../stdlib/tests/bytes.laws.plato#L306)
 
 ```plato
 // The Bytes read agrees with the String read on generated words and on small integers.
@@ -514,7 +564,8 @@ Copied from source, comments included. A comment records intent. The body is the
 // # Bytes
 //
 // What is built on the Bytes kernel of `intrinsics.library.plato` (Count, At, SubBytes,
-// FromIntegers, LessThanOrEquals, Hash, NumberFromBytes, ToText): conversion to and from a
+// FromIntegers, LessThanOrEquals, Hash, NumberFromBytes, ToText, and
+// the bulk copies JoinBytes to BytesToFloat64s): conversion to and from a
 // String, the endpoint form of Slice, and the one-pass reads of a number from a range.
 // Equals, Compare and LessThan come from the ordinal order (`core.library.plato`).
 

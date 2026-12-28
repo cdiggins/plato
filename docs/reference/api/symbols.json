@@ -2140,11 +2140,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/bytes.library.plato",
-      "line": 17,
+      "line": 18,
       "page": "docs/reference/api/foundation/bytes.library/slice",
       "declarations": [
         {
-          "line": 17,
+          "line": 18,
           "declaration": "Slice(b: Bytes, from: Integer, exclusiveTo: Integer): Bytes"
         }
       ]
@@ -2155,11 +2155,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/bytes.library.plato",
-      "line": 23,
+      "line": 24,
       "page": "docs/reference/api/foundation/bytes.library/parsenumber",
       "declarations": [
         {
-          "line": 23,
+          "line": 24,
           "declaration": "ParseNumber(b: Bytes): NumberParse"
         }
       ]
@@ -2170,11 +2170,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/bytes.library.plato",
-      "line": 33,
+      "line": 34,
       "page": "docs/reference/api/foundation/bytes.library/parseinteger",
       "declarations": [
         {
-          "line": 33,
+          "line": 34,
           "declaration": "ParseInteger(b: Bytes): IntegerParse"
         }
       ]
@@ -7940,7 +7940,7 @@
           "declaration": "Add(a: Integer, b: Integer): Integer;"
         },
         {
-          "line": 345,
+          "line": 373,
           "declaration": "Add(xs: List<$T>, x: $T): List<$T>;"
         }
       ]
@@ -8578,15 +8578,15 @@
           "declaration": "At(b: Bytes, n: Integer): Integer;"
         },
         {
-          "line": 312,
+          "line": 340,
           "declaration": "At(xs: Array<$T>, n: Integer): $T;"
         },
         {
-          "line": 342,
+          "line": 370,
           "declaration": "At(xs: List<$T>, n: Integer): $T;"
         },
         {
-          "line": 371,
+          "line": 399,
           "declaration": "At(xs: Buffer<$T>, n: Integer): $T;"
         }
       ]
@@ -8710,15 +8710,15 @@
           "declaration": "Count(b: Bytes): Integer;"
         },
         {
-          "line": 295,
+          "line": 323,
           "declaration": "Count(xs: Array<$T>): Integer;"
         },
         {
-          "line": 328,
+          "line": 356,
           "declaration": "Count(xs: List<$T>): Integer;"
         },
         {
-          "line": 365,
+          "line": 393,
           "declaration": "Count(xs: Buffer<$T>): Integer;"
         }
       ]
@@ -8784,16 +8784,91 @@
       ]
     },
     {
+      "name": "JoinBytes",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/intrinsics.library.plato",
+      "line": 295,
+      "page": "docs/reference/api/foundation/intrinsics.library/joinbytes",
+      "declarations": [
+        {
+          "line": 295,
+          "declaration": "JoinBytes(parts: Array<Bytes>): Bytes;"
+        }
+      ]
+    },
+    {
+      "name": "Int32sToBytes",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/intrinsics.library.plato",
+      "line": 308,
+      "page": "docs/reference/api/foundation/intrinsics.library/int32stobytes",
+      "declarations": [
+        {
+          "line": 308,
+          "declaration": "Int32sToBytes(xs: Array<Integer>): Bytes;"
+        }
+      ]
+    },
+    {
+      "name": "BytesToInt32s",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/intrinsics.library.plato",
+      "line": 311,
+      "page": "docs/reference/api/foundation/intrinsics.library/bytestoint32s",
+      "declarations": [
+        {
+          "line": 311,
+          "declaration": "BytesToInt32s(b: Bytes): Array<Integer>;"
+        }
+      ]
+    },
+    {
+      "name": "Float64sToBytes",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/intrinsics.library.plato",
+      "line": 315,
+      "page": "docs/reference/api/foundation/intrinsics.library/float64stobytes",
+      "declarations": [
+        {
+          "line": 315,
+          "declaration": "Float64sToBytes(xs: Array<Number>): Bytes;"
+        }
+      ]
+    },
+    {
+      "name": "BytesToFloat64s",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/intrinsics.library.plato",
+      "line": 318,
+      "page": "docs/reference/api/foundation/intrinsics.library/bytestofloat64s",
+      "declarations": [
+        {
+          "line": 318,
+          "declaration": "BytesToFloat64s(b: Bytes): Array<Number>;"
+        }
+      ]
+    },
+    {
       "name": "MapRange",
       "kind": "function",
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 313,
+      "line": 341,
       "page": "docs/reference/api/foundation/intrinsics.library/maprange",
       "declarations": [
         {
-          "line": 313,
+          "line": 341,
           "declaration": "MapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;"
         }
       ]
@@ -8804,11 +8879,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 314,
+      "line": 342,
       "page": "docs/reference/api/foundation/intrinsics.library/parallelmaprange",
       "declarations": [
         {
-          "line": 314,
+          "line": 342,
           "declaration": "ParallelMapRange(n: Integer, f: Function1<Integer, $T>): Array<$T>;"
         }
       ]
@@ -8819,11 +8894,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 326,
+      "line": 354,
       "page": "docs/reference/api/foundation/intrinsics.library/reduce",
       "declarations": [
         {
-          "line": 326,
+          "line": 354,
           "declaration": "Reduce(xs: Array<$T>, acc: $U, f: Function2<$U, $T, $U>): $U;"
         }
       ]
@@ -8834,11 +8909,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 327,
+      "line": 355,
       "page": "docs/reference/api/foundation/intrinsics.library/flatmap",
       "declarations": [
         {
-          "line": 327,
+          "line": 355,
           "declaration": "FlatMap(xs: Array<$T1>, f: Function1<$T1, Array<$T2>>): Array<$T2>;"
         }
       ]
@@ -8849,11 +8924,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 348,
+      "line": 376,
       "page": "docs/reference/api/foundation/intrinsics.library/addrange",
       "declarations": [
         {
-          "line": 348,
+          "line": 376,
           "declaration": "AddRange(xs: List<$T>, values: Array<$T>): List<$T>;"
         }
       ]
@@ -8864,15 +8939,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 352,
+      "line": 380,
       "page": "docs/reference/api/foundation/intrinsics.library/set",
       "declarations": [
         {
-          "line": 352,
+          "line": 380,
           "declaration": "Set(xs: List<$T>, i: Integer, x: $T): List<$T>;"
         },
         {
-          "line": 374,
+          "line": 402,
           "declaration": "Set(xs: Buffer<$T>, i: Integer, x: $T): Buffer<$T>;"
         }
       ]
@@ -8883,15 +8958,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 356,
+      "line": 384,
       "page": "docs/reference/api/foundation/intrinsics.library/freeze",
       "declarations": [
         {
-          "line": 356,
+          "line": 384,
           "declaration": "Freeze(xs: List<$T>): Array<$T>;"
         },
         {
-          "line": 378,
+          "line": 406,
           "declaration": "Freeze(xs: Buffer<$T>): Array<$T>;"
         }
       ]
@@ -8902,11 +8977,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intrinsics.library.plato",
-      "line": 360,
+      "line": 388,
       "page": "docs/reference/api/foundation/intrinsics.library/emptylist",
       "declarations": [
         {
-          "line": 360,
+          "line": 388,
           "declaration": "EmptyList(xs: Array<$T>): List<$T>;"
         }
       ]

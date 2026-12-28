@@ -79,7 +79,7 @@ Law_FromIntegersKeepsTheLowEightBits(): Boolean
 
 ### Law_SliceWitness
 
-[stdlib/tests/bytes.laws.plato, line 84](../../../../../stdlib/tests/bytes.laws.plato#L84)
+[stdlib/tests/bytes.laws.plato, line 118](../../../../../stdlib/tests/bytes.laws.plato#L118)
 
 ```plato
 // Witness: the slice of a slice names the same bytes, and a view equals a fresh copy of them.
@@ -94,7 +94,7 @@ Law_SliceWitness(): Boolean
 
 ### Law_PrefixPrecedesExtension
 
-[stdlib/tests/bytes.laws.plato, line 117](../../../../../stdlib/tests/bytes.laws.plato#L117)
+[stdlib/tests/bytes.laws.plato, line 151](../../../../../stdlib/tests/bytes.laws.plato#L151)
 
 ```plato
 // A prefix precedes its extension.
