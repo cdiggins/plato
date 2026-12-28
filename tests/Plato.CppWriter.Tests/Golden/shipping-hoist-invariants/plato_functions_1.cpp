@@ -4,6 +4,26 @@
 
 namespace plato {
 
+Angle Add(Angle a, Angle b) { return Angle{ (a.Radians + b.Radians) }; }
+
+Angle Subtract(Angle a, Angle b) { return Angle{ (a.Radians - b.Radians) }; }
+
+Angle Multiply(Angle a, double x) { return Angle{ (a.Radians * x) }; }
+
+Angle Divide(Angle a, double x) { return Angle{ (a.Radians / x) }; }
+
+Angle Negative(Angle n) { return Angle{ (-n.Radians) }; }
+
+int32_t Compare(Angle a, Angle b) { return ((a.Radians == b.Radians) ? 0 : ((a.Radians <= b.Radians) ? (-1) : 1)); }
+
+int32_t Hash(Angle self) { return Hash(self.Radians); }
+
+Angle Double(Angle x) { return Add(x, x); }
+
+Angle Half(Angle x) { return Divide(x, 2.0); }
+
+Angle Third(Angle x) { return Divide(x, 3.0); }
+
 Angle Quarter(Angle x) { return Divide(x, 4.0); }
 
 Angle Eighth(Angle x) { return Divide(x, 8.0); }
@@ -4983,21 +5003,5 @@ Duration Tenth(Duration x) { return Divide(x, 10.0); }
 Duration Hundredth(Duration x) { return Divide(x, 100.0); }
 
 Duration Thousandth(Duration x) { return Divide(x, 1000.0); }
-
-Duration Millionth(Duration x) { return Divide(x, 1000000.0); }
-
-Duration Billionth(Duration x) { return Divide(x, 1000000000.0); }
-
-Duration Million(Duration x) { return Multiply(x, 1000000.0); }
-
-Duration Billion(Duration x) { return Multiply(x, 1000000000.0); }
-
-Duration ToPercent(Duration x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Duration MidPoint(Duration a, Duration b) { return Lerp(a, b, 0.5); }
-
-Duration LerpClamped(Duration a, Duration b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Duration SmoothLerp(Duration a, Duration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 } // namespace plato

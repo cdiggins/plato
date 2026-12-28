@@ -18,7 +18,7 @@ namespace Ara3D.Geometry.Optimizer;
 ///   * the expression is INVARIANT: no reference to a callback parameter, to a parameter of a
 ///     lambda nested in the body, or to a local bound in the body, and built only from calls,
 ///     conversions, constructions, component reads, delegate invocations of a parameter or local,
-///     parameters, locals, literals, type references and loop temps;
+///     conditionals, Boolean chains, parameters, locals, literals, type references and loop temps;
 ///   * it is evaluated UNCONDITIONALLY by every iteration: the path from the body's root passes
 ///     only through operands that C# always evaluates (call arguments and receivers, conversion
 ///     operands, constructor arguments), never a conditional's arms, a short-circuit chain's later
@@ -26,8 +26,10 @@ namespace Ara3D.Geometry.Optimizer;
 ///     non-short-circuit `&amp;`/`|`, so their operands are unconditional;
 ///   * it is worth a local: not a cheap projection (a parameter, a field read, a few whitelisted
 ///     scalar operators; see <see cref="TirInliner.IsCheapProjection"/>), since every hoisted
-///     local also costs the JIT a local slot;
-///   * the largest such expression moves, not its parts.
+///     local also costs the JIT a local slot. A conditional or a chain is worth what its parts are;
+///   * the largest such expression moves, not its parts. A conditional that is invariant as a whole
+///     therefore moves with its arms: every iteration takes the same arm, and before the loop too only
+///     that arm runs (TKT-1218). An arm of a conditional that is not invariant stays where it is.
 ///
 /// The hoisted locals are emitted inside `if (count &gt; 0)`, so a loop that runs no iteration
 /// evaluates none of them: an expression that would fault (an out-of-range index) still faults
@@ -207,10 +209,15 @@ public static class TirLoopInvariantHoister
 
     private static bool IsHoistable(TirNode n, Context context)
         => n.Type != null
-           && n is TirCall { Name: not null } or TirInvoke or TirNew or TirConstructorCall
+           && n is TirCall { Name: not null } or TirInvoke or TirNew or TirConstructorCall or TirConditional or TirBooleanChain
            && !(n is TirCall tuple && tuple.Name.StartsWith("Tuple"))
            && IsInvariant(n, context)
-           && !TirInliner.IsCheapProjection(context.Writer, n);
+           && IsWorthALocal(n, context);
+
+    private static bool IsWorthALocal(TirNode n, Context context)
+        => TirRewrite.StripCoerce(n) is TirConditional or TirBooleanChain
+            ? TirRewrite.StripCoerce(n).Children.Any(c => IsWorthALocal(c, context))
+            : !TirInliner.IsCheapProjection(context.Writer, n);
 
     /// <summary>Invariant: mentions no definition the loop context binds (read from the fact table) and is built
     /// only from the node kinds the class remarks list.</summary>
@@ -243,7 +250,8 @@ public static class TirLoopInvariantHoister
                 case TirVariable v:
                     if (v.Def == null) return false;
                     break;
-                case TirLiteral or TirTypeRef or TirTempRef or TirCoerce or TirNew or TirConstructorCall or TirComponentAccess:
+                case TirLiteral or TirTypeRef or TirTempRef or TirCoerce or TirNew or TirConstructorCall or TirComponentAccess
+                    or TirConditional or TirBooleanChain:
                     break;
                 case TirCall c:
                     if (c.Name == null || c.Name.StartsWith("Tuple")) return false;

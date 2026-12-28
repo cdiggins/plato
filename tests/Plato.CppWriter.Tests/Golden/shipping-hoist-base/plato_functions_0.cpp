@@ -4191,6 +4191,22 @@ Array<double> Hoisty(Array<double> xs, HShape t)
     return _lp0;
 }
 
+double HChosen(Array<double> rows, int32_t k, HShape t) { return (IsValidIndex(rows, k) ? (At(rows, k) * 2.0) : HArea(t)); }
+
+Array<double> HoistyChoice(Array<double> xs, Array<double> rows, int32_t k, HShape t)
+{
+    auto _s0 = xs;
+    int32_t _n0 = _s0.count;
+    double* _a0 = plato::arena_alloc<double>(_n0);
+    for (int32_t _i0 = 0; _i0 < _n0; _i0++)
+    {
+        auto _eval0_0 = _s0.data[_i0];
+        _a0[_i0] = (_eval0_0 * (IsValidIndex(rows, k) ? (At(rows, k) * 2.0) : HArea(t)));
+    }
+    auto _lp0 = plato::make_array(_a0, _n0);
+    return _lp0;
+}
+
 double HoistySum(Array<double> xs, HShape t)
 {
     auto _s0 = xs;
@@ -4979,19 +4995,5 @@ SolidAngle MidPoint(SolidAngle a, SolidAngle b) { return Lerp(a, b, 0.5); }
 SolidAngle LerpClamped(SolidAngle a, SolidAngle b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 SolidAngle SmoothLerp(SolidAngle a, SolidAngle b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

@@ -16,7 +16,7 @@ public class C1aGoldenTests
 {
     private static readonly string[] Roots = { "ShapeArea", "Same", "AreaAt", "Doubled", "AreaOr", "Pick", "Twice", "Wide", "Scaled" };
 
-    private static readonly string[] HoistRoots = { "HArea", "Hoisty", "HoistySum" };
+    private static readonly string[] HoistRoots = { "HArea", "Hoisty", "HoistyChoice", "HoistySum" };
     private const string HoistFixture = "C1aHoistFixture.plato";
 
     private static CppCpuOptions Shipping(params string[] switches)

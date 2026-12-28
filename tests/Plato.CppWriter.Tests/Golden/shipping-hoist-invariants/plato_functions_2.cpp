@@ -4,6 +4,22 @@
 
 namespace plato {
 
+Duration Millionth(Duration x) { return Divide(x, 1000000.0); }
+
+Duration Billionth(Duration x) { return Divide(x, 1000000000.0); }
+
+Duration Million(Duration x) { return Multiply(x, 1000000.0); }
+
+Duration Billion(Duration x) { return Multiply(x, 1000000000.0); }
+
+Duration ToPercent(Duration x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Duration MidPoint(Duration a, Duration b) { return Lerp(a, b, 0.5); }
+
+Duration LerpClamped(Duration a, Duration b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Duration SmoothLerp(Duration a, Duration b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
 Array<Duration> LinearSpace(Duration a, Duration b, int32_t count)
 {
     auto _s1 = count;

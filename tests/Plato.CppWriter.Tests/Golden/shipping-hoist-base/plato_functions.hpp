@@ -1856,6 +1856,8 @@ template<class TV0, class F0> Array<TV0> Sort(Array<TV0> xs, F0 lessOrEqual);
 template<class TV0> JaggedArray<TV0> FromRows(Array<Array<TV0>> rows);
 double SumOf(Array<double> values);
 Array<double> Hoisty(Array<double> xs, HShape t);
+double HChosen(Array<double> rows, int32_t k, HShape t);
+Array<double> HoistyChoice(Array<double> xs, Array<double> rows, int32_t k, HShape t);
 double HoistySum(Array<double> xs, HShape t);
 template<class T> int32_t LastIndex(Array<T> self);
 template<class T> bool IsValidIndex(Array<T> self, int32_t index);

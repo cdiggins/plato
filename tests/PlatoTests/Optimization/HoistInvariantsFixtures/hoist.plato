@@ -8,6 +8,14 @@ library HoistProbe
     Guarded(xs: Array<Number>, ys: Array<Number>, k: Integer, a: Number, value: Function1<Number, Number>, keep: Function1<Number, Boolean>): Array<Number>
         => xs.Map(x => keep(x) ? ys.At(k) : value(a));
 
+    // The condition and both arms name no element: the conditional moves whole, and only the arm it takes runs (TKT-1218).
+    Chosen(xs: Array<Number>, first: Boolean, a: Number, b: Number, value: Function1<Number, Number>, f: Function2<Number, Number, Number>): Array<Number>
+        => xs.Map(x => f(x, first ? value(a) : value(b)));
+
+    // Nothing in this conditional is worth a local, so it stays in the loop.
+    CheapChoice(xs: Array<Number>, first: Boolean, a: Number, b: Number, value: Function1<Number, Number>, f: Function2<Number, Number, Number>): Array<Number>
+        => xs.Map(x => f(x, first ? a : b));
+
     // value(f(x, a)) names the element: it stays in the loop.
     Dependent(xs: Array<Number>, a: Number, value: Function1<Number, Number>, f: Function2<Number, Number, Number>): Array<Number>
         => xs.Map(x => value(f(x, a)));

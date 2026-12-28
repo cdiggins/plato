@@ -4,6 +4,20 @@
 
 namespace plato {
 
+AffineTransform3D ToAffineTransform3D(Reflection3D x) { std::abort(); }
+
+AffineTransform2D ToAffineTransform2D(RotationAbout2D x) { std::abort(); }
+
+Pose2D ToPose2D(RotationAbout2D x) { std::abort(); }
+
+AffineTransform3D ToAffineTransform3D(RotationAbout3D x) { std::abort(); }
+
+Pose3D ToPose3D(RotationAbout3D x) { std::abort(); }
+
+AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { std::abort(); }
+
+AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { std::abort(); }
+
 double At(Vector2D self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
 
 int32_t ToCount(Vector2D self) { return 2; }

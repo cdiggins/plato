@@ -20,6 +20,8 @@ public static class HoistInvariantsTests
     private static readonly Dictionary<string, string> Signatures = new()
     {
         ["Invariant"] = $"IReadOnlyList<Number> Invariant(IReadOnlyList<Number> xs, Number a, {Delegates})",
+        ["Chosen"] = $"IReadOnlyList<Number> Chosen(IReadOnlyList<Number> xs, Boolean first, Number a, Number b, {Delegates})",
+        ["CheapChoice"] = $"IReadOnlyList<Number> CheapChoice(IReadOnlyList<Number> xs, Boolean first, Number a, Number b, {Delegates})",
         ["Guarded"] = "IReadOnlyList<Number> Guarded(IReadOnlyList<Number> xs, IReadOnlyList<Number> ys, Integer k, Number a, "
             + "Func<Number, Number> value, Func<Number, Boolean> keep)",
         ["Dependent"] = $"IReadOnlyList<Number> Dependent(IReadOnlyList<Number> xs, Number a, {Delegates})",
@@ -155,6 +157,29 @@ public static class HoistInvariantsTests
             Assert.That(calls, Is.EqualTo(0));
         }
     }
+
+    [TestCase(true, 3.0)]
+    [TestCase(false, -2.0)]
+    public static void AnInvariantConditionalMovesWholeAndRunsOneArmOnce(bool first, double expectedArgument)
+    {
+        Assert.That(Method(true, "Chosen"), Does.Contain("_inv").And.Contain("> 0)"));
+        Func<Number, Number, Number> f = (x, y) => (double)x - (double)y;
+        foreach (var input in Inputs)
+        {
+            var arguments = new List<double>();
+            Func<Number, Number> value = x => { arguments.Add(x); return (double)x * 0.5; };
+            var off = Run(false, "Chosen", Numbers(input), (Boolean)first, (Number)3.0, (Number)(-2.0), value, f);
+            Assert.That(arguments, Has.Count.EqualTo(input.Length));
+            arguments.Clear();
+            var on = Run(true, "Chosen", Numbers(input), (Boolean)first, (Number)3.0, (Number)(-2.0), value, f);
+            Assert.That(Bits(on), Is.EqualTo(Bits(off)));
+            Assert.That(arguments, Is.EqualTo(input.Length == 0 ? System.Array.Empty<double>() : new[] { expectedArgument }));
+        }
+    }
+
+    [Test]
+    public static void AConditionalOfCheapPartsStaysInTheLoop()
+        => Assert.That(Shape(true, "CheapChoice"), Is.EqualTo(Shape(false, "CheapChoice")));
 
     [Test]
     public static void ElementDependentExpressionStaysInTheLoop()

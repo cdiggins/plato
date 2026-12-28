@@ -4263,6 +4263,26 @@ Array<double> Hoisty(Array<double> xs, HShape t)
     return _lp0;
 }
 
+double HChosen(Array<double> rows, int32_t k, HShape t) { return (IsValidIndex(rows, k) ? (At(rows, k) * 2.0) : HArea(t)); }
+
+Array<double> HoistyChoice(Array<double> xs, Array<double> rows, int32_t k, HShape t)
+{
+    auto _s0 = xs;
+    int32_t _n0 = _s0.count;
+    double* _a0 = plato::arena_alloc<double>(_n0);
+    if (_n0 > 0)
+    {
+        double _inv0_0 = (IsValidIndex(rows, k) ? (At(rows, k) * 2.0) : HArea(t));
+        for (int32_t _i0 = 0; _i0 < _n0; _i0++)
+        {
+            auto _eval0_0 = _s0.data[_i0];
+            _a0[_i0] = (_eval0_0 * _inv0_0);
+        }
+    }
+    auto _lp0 = plato::make_array(_a0, _n0);
+    return _lp0;
+}
+
 double HoistySum(Array<double> xs, HShape t)
 {
     auto _s0 = xs;
@@ -4983,25 +5003,5 @@ double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2
 double Sinh(Angle self) { return Sinh(self.Radians); }
 
 double Tanh(Angle self) { return ((((0.0 <= self.Radians) ? self.Radians : (-self.Radians)) < 1.0) ? (Sinh(self.Radians) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self.Radians) ? self.Radians : (-self.Radians)))) + 1.0))), self.Radians)); }
-
-Angle Add(Angle a, Angle b) { return Angle{ (a.Radians + b.Radians) }; }
-
-Angle Subtract(Angle a, Angle b) { return Angle{ (a.Radians - b.Radians) }; }
-
-Angle Multiply(Angle a, double x) { return Angle{ (a.Radians * x) }; }
-
-Angle Divide(Angle a, double x) { return Angle{ (a.Radians / x) }; }
-
-Angle Negative(Angle n) { return Angle{ (-n.Radians) }; }
-
-int32_t Compare(Angle a, Angle b) { return ((a.Radians == b.Radians) ? 0 : ((a.Radians <= b.Radians) ? (-1) : 1)); }
-
-int32_t Hash(Angle self) { return Hash(self.Radians); }
-
-Angle Double(Angle x) { return Add(x, x); }
-
-Angle Half(Angle x) { return Divide(x, 2.0); }
-
-Angle Third(Angle x) { return Divide(x, 3.0); }
 
 } // namespace plato
