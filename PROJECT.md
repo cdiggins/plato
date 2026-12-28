@@ -11,6 +11,15 @@ Library authors define geometry and numerical operations in [Plato](docs/plato-f
 Application developers consume [generated libraries](docs/plato-library-map.md).
 Compiler contributors and agents check changes against laws and application workloads.
 
+## Goals
+
+The owner's direction of 2026-12-27, for the work shared with [plato-brep](https://github.com/cdiggins/plato-brep/blob/main/docs/coordination.md):
+
+- The libraries serve sophisticated 3D and CAD work.
+- Library code is reusable: one home for each algorithm, usable outside the project that needed it first.
+- The compiler and its tools produce better code, and produce it faster.
+- An edit reaches a law verdict quickly, in the interpreter and in C++.
+
 ## Workflows
 
 **Check a law.** **Actor and trigger** A library author changes a function. **Today** The source and its laws live together in the checkout. **With this project** Run the [first law](README.md#run-your-first-law) and compare the interpreter and C# backend. **Done** Both return the expected result for the same cases. **Cost of failure** A backend can silently disagree with the language.
