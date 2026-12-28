@@ -150,7 +150,7 @@ public class GoldenEmissionTests
     internal static readonly string[] ScalarRegionRoots =
     {
         "RegionScaledBySum", "RegionTwiceSum", "RegionShifted", "RegionQuadrupled", "RegionApplied", "RegionAppliedArray",
-        "RegionPerElement", "RegionScaledByHyp", "RegionScaledByFirst", "RegionApplyScalar", "RegionApplyArray", "RegionTexts",
+        "RegionPerElement", "RegionScaledByHyp", "RegionScaledByFirst", "RegionWorst", "RegionWorstLoop", "RegionApplyScalar", "RegionApplyArray", "RegionTexts",
     };
 
     public static IEnumerable<TestCaseData> ScalarRegionOptionSets()

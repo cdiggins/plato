@@ -145,7 +145,9 @@ public partial class TirCppBodyWriter
         if (ret != null)
             Write($"-> {ret} ");
         _lambdaReturns.Push((ret, ret == null ? null : CppWriter.PlatoTypeName(retType)));
-        _regionScopes.Push(LambdaAdmitsRegions(lam, retType));
+        _regionScopes.Push(RegionScopeOf(lam, retType));
+        var outerLoops = _loopDepth;
+        _loopDepth = 0;
         if (IsStatementNode(lam.Body))
         {
             WriteLine();
@@ -157,6 +159,7 @@ public partial class TirCppBodyWriter
             WriteLambdaReturnValue(lam.Body);
             Write("; }");
         }
+        _loopDepth = outerLoops;
         _regionScopes.Pop();
         _lambdaReturns.Pop();
     }
@@ -227,12 +230,15 @@ public partial class TirCppBodyWriter
             case TirGuardedLoop loop:
                 WriteLine("while (true)");
                 WriteStartBlock();
-                foreach (var statement in loop.Test.Statements)
-                    WriteCpuStatementOrExpression(statement);
-                Write("if (!(");
-                WriteNode(loop.Test.Value);
-                WriteLine(")) break;");
-                WriteStatement(Blockify(loop.Body));
+                WriteInLoop(() =>
+                {
+                    foreach (var statement in loop.Test.Statements)
+                        WriteCpuStatementOrExpression(statement);
+                    Write("if (!(");
+                    WriteNode(loop.Test.Value);
+                    WriteLine(")) break;");
+                    WriteStatement(Blockify(loop.Body));
+                });
                 WriteEndBlock();
                 return;
             case TirLoweredLoop ll:
@@ -275,8 +281,11 @@ public partial class TirCppBodyWriter
         WriteLine($"for (int32_t {index} = 0; {index} < {source}.count; {index}++)");
         WriteStartBlock();
         WriteLine($"{(BorrowReads ? _w.Policies.Reads.ReductionElementBinding : "auto")} {element} = {source}.data[{index}];");
-        WriteReductionStep(pair.First, element);
-        WriteReductionStep(pair.Second, element);
+        WriteInLoop(() =>
+        {
+            WriteReductionStep(pair.First, element);
+            WriteReductionStep(pair.Second, element);
+        });
         WriteEndBlock();
     }
 
@@ -358,7 +367,7 @@ public partial class TirCppBodyWriter
             }
             WriteLine($"for (int32_t {i} = 0; {i} < {count}; {i}++)");
             WriteStartBlock();
-            body();
+            WriteInLoop(body);
             WriteEndBlock();
             if (guarded)
                 WriteEndBlock();

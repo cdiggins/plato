@@ -13,9 +13,11 @@ public partial class TirCppBodyWriter
     // The rule, decided per call site from declared types alone:
     //   (a) the callee's result holds no arena memory (CppWriter.HoldsNoArenaMemory), so nothing it returns can point
     //       into the span rolled back;
-    //   (b) the enclosing result does hold arena memory (the function's, or the innermost lambda's), so a scalar
-    //       function called from a scalar function is not wrapped again: the region on the outer call already covers
-    //       it, and the regions sit at the outermost scalar-returning calls of the dynamic call tree;
+    //   (b) the enclosing result does hold arena memory (the function's, or the innermost lambda's), or the call is
+    //       written inside a loop of the enclosing function or lambda. A scalar function called once from a scalar
+    //       function is not wrapped again: the region on the outer call already covers it. That region frees the scratch
+    //       of a loop only when the loop is over, so without a region of its own each turn adds to the peak (plato-brep
+    //       TKT-1587: a check of every triangle of a face held 0.1 MiB a point and ran out of memory);
     //   (c) some argument holds arena memory (an array, a record of arrays, a function value): a callee handed only
     //       scalars has little to build scratch from, and the small vector and comparison functions called in every
     //       loop stay free of a mark;
@@ -30,21 +32,40 @@ public partial class TirCppBodyWriter
 
     private int _nextRegionId;
 
-    /// <summary>Per lambda being written: whether calls inside it may be wrapped (its result holds arena memory and it is a call's argument).</summary>
-    private readonly Stack<bool> _regionScopes = new Stack<bool>();
+    /// <summary>Per lambda being written: whether it is a call's argument, so calls inside it may be wrapped, and whether its result holds arena memory.</summary>
+    private readonly Stack<(bool Admits, bool ResultHoldsArena)> _regionScopes = new Stack<(bool Admits, bool ResultHoldsArena)>();
+
+    /// <summary>The loops being written around the current position, within the innermost lambda or else the function.</summary>
+    private int _loopDepth;
+
+    /// <summary>Writes what runs once a turn of a loop.</summary>
+    private void WriteInLoop(Action writeTurn)
+    {
+        _loopDepth++;
+        writeTurn();
+        _loopDepth--;
+    }
 
     /// <summary>The lambdas written directly as a call's argument (see <see cref="WriteArgs"/>).</summary>
     private readonly HashSet<TirLambda> _argumentLambdas = new HashSet<TirLambda>(ReferenceEqualityComparer.Instance);
 
-    private bool EnclosingResultHoldsArenaMemory
-        => _regionScopes.Count > 0 ? _regionScopes.Peek() : !_w.HoldsNoArenaMemory(_tir.ZonkedReturnType ?? _tir.ReturnType);
+    private bool EnclosingScopeAdmitsRegions
+    {
+        get
+        {
+            var (admits, resultHoldsArena) = _regionScopes.Count > 0
+                ? _regionScopes.Peek()
+                : (true, !_w.HoldsNoArenaMemory(_tir.ZonkedReturnType ?? _tir.ReturnType));
+            return admits && (resultHoldsArena || _loopDepth > 0);
+        }
+    }
 
-    private bool LambdaAdmitsRegions(TirLambda lam, TypeExpression returnType)
-        => ScalarRegions && _argumentLambdas.Contains(lam) && !_w.HoldsNoArenaMemory(returnType);
+    private (bool Admits, bool ResultHoldsArena) RegionScopeOf(TirLambda lam, TypeExpression returnType)
+        => (ScalarRegions && _argumentLambdas.Contains(lam), !_w.HoldsNoArenaMemory(returnType));
 
     private bool WrapsInRegion(TirCall call)
     {
-        if (!ScalarRegions || call.Args.Count == 0 || !EnclosingResultHoldsArenaMemory)
+        if (!ScalarRegions || call.Args.Count == 0 || !EnclosingScopeAdmitsRegions)
             return false;
         if (call.Callee?.Body == null)
             return false;

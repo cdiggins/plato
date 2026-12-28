@@ -4,6 +4,28 @@
 
 namespace plato {
 
+Capacitance Tenth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 10.0); }
+
+Capacitance Hundredth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 100.0); }
+
+Capacitance Thousandth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 1000.0); }
+
+Capacitance Millionth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 1000000.0); }
+
+Capacitance Billionth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 1000000000.0); }
+
+Capacitance Million(ReadOnlyParameter<Capacitance> x) { return Multiply(x, 1000000.0); }
+
+Capacitance Billion(ReadOnlyParameter<Capacitance> x) { return Multiply(x, 1000000000.0); }
+
+Capacitance ToPercent(ReadOnlyParameter<Capacitance> x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Capacitance MidPoint(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b) { return Lerp(a, b, 0.5); }
+
+Capacitance LerpClamped(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Capacitance SmoothLerp(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
 Array<Capacitance> LinearSpace(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, int32_t count)
 {
     auto _s1 = count;
@@ -4980,27 +5002,5 @@ double Variance(NormalDistribution x) { std::abort(); }
 double Pdf(NormalDistribution x, double value) { std::abort(); }
 
 double Cdf(NormalDistribution x, double value) { std::abort(); }
-
-double Mean(LogNormalDistribution x) { std::abort(); }
-
-double Variance(LogNormalDistribution x) { std::abort(); }
-
-double Pdf(LogNormalDistribution x, double value) { std::abort(); }
-
-double Cdf(LogNormalDistribution x, double value) { std::abort(); }
-
-double Mean(ExponentialDistribution x) { std::abort(); }
-
-double Variance(ExponentialDistribution x) { std::abort(); }
-
-double Pdf(ExponentialDistribution x, double value) { std::abort(); }
-
-double Cdf(ExponentialDistribution x, double value) { std::abort(); }
-
-double Mean(CauchyDistribution x) { std::abort(); }
-
-double Variance(CauchyDistribution x) { std::abort(); }
-
-double Pdf(CauchyDistribution x, double value) { std::abort(); }
 
 } // namespace plato

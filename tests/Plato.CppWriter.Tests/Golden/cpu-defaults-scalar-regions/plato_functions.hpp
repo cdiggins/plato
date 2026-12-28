@@ -1862,6 +1862,8 @@ template<class F0> Array<double> RegionApplyScalar(Array<double> xs, F0 f);
 template<class F0> Array<double> RegionApplyArray(Array<double> xs, F0 f);
 Array<double> RegionScaledBySum(Array<double> xs);
 double RegionTwiceSum(Array<double> xs);
+double RegionWorst(Array<Array<double>> xss);
+double RegionWorstLoop(Array<Array<double>> xss);
 Array<double> RegionShifted(Array<double> xs);
 Array<double> RegionQuadrupled(Array<double> xs);
 Array<double> RegionApplied(Array<double> xs);

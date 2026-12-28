@@ -4,6 +4,28 @@
 
 namespace plato {
 
+double Mean(LogNormalDistribution x) { std::abort(); }
+
+double Variance(LogNormalDistribution x) { std::abort(); }
+
+double Pdf(LogNormalDistribution x, double value) { std::abort(); }
+
+double Cdf(LogNormalDistribution x, double value) { std::abort(); }
+
+double Mean(ExponentialDistribution x) { std::abort(); }
+
+double Variance(ExponentialDistribution x) { std::abort(); }
+
+double Pdf(ExponentialDistribution x, double value) { std::abort(); }
+
+double Cdf(ExponentialDistribution x, double value) { std::abort(); }
+
+double Mean(CauchyDistribution x) { std::abort(); }
+
+double Variance(CauchyDistribution x) { std::abort(); }
+
+double Pdf(CauchyDistribution x, double value) { std::abort(); }
+
 double Cdf(CauchyDistribution x, double value) { std::abort(); }
 
 double Mean(LaplaceDistribution x) { std::abort(); }

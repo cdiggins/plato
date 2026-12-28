@@ -4421,6 +4421,32 @@ Array<double> RegionScaledBySum(Array<double> xs) { return RegionScaledBy(xs, [&
 
 double RegionTwiceSum(Array<double> xs) { return (RegionSum(xs) * 2.0); }
 
+double RegionWorst(Array<Array<double>> xss)
+{
+    auto _s0 = xss;
+    double _lp0 = 0.0;
+    int32_t _n0 = _s0.count;
+    for (int32_t _i0 = 0; _i0 < _n0; _i0++)
+    {
+        auto _eval0_0 = _lp0;
+        const auto& _eval1_0 = _s0.data[_i0];
+        _lp0 = Max(_eval0_0, [&]() { const auto _rm0 = plato::arena_mark(); auto _rv0 = RegionSum(_eval1_0); plato::arena_rollback(_rm0); return _rv0; }());
+    }
+    return _lp0;
+}
+
+double RegionWorstLoop(Array<Array<double>> xss)
+{
+    double worst = 0.0;
+    int32_t i = 0;
+    while ((i < ToCount(xss)))
+    {
+        worst = Max(worst, [&]() { const auto _rm0 = plato::arena_mark(); auto _rv0 = RegionSum(plato::array_at_readonly(xss, i)); plato::arena_rollback(_rm0); return _rv0; }());
+        i = (i + 1);
+    }
+    return worst;
+}
+
 Array<double> RegionShifted(Array<double> xs)
 {
     Stats st = [&]() { const auto _rm0 = plato::arena_mark(); auto _rv0 = RegionStats(xs); plato::arena_rollback(_rm0); return _rv0; }();
@@ -4977,27 +5003,5 @@ Capacitance Quarter(ReadOnlyParameter<Capacitance> x) { return Divide(x, 4.0); }
 Capacitance Eighth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 8.0); }
 
 Capacitance Sixteenth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 16.0); }
-
-Capacitance Tenth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 10.0); }
-
-Capacitance Hundredth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 100.0); }
-
-Capacitance Thousandth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 1000.0); }
-
-Capacitance Millionth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 1000000.0); }
-
-Capacitance Billionth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 1000000000.0); }
-
-Capacitance Million(ReadOnlyParameter<Capacitance> x) { return Multiply(x, 1000000.0); }
-
-Capacitance Billion(ReadOnlyParameter<Capacitance> x) { return Multiply(x, 1000000000.0); }
-
-Capacitance ToPercent(ReadOnlyParameter<Capacitance> x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Capacitance MidPoint(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b) { return Lerp(a, b, 0.5); }
-
-Capacitance LerpClamped(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Capacitance SmoothLerp(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 } // namespace plato

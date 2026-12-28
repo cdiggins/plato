@@ -52,6 +52,20 @@ library GoldenFixtureScalarRegions
     RegionScaledBySum(xs: Array<Number>): Array<Number> => RegionScaledBy(xs, RegionSum(xs));
     // Not wrapped: the enclosing function returns a scalar, so a region on its own callers covers this call.
     RegionTwiceSum(xs: Array<Number>): Number => RegionSum(xs) * 2.0;
+    // Wrapped, though the enclosing function returns a scalar: each turn of a loop must give its scratch back, or the
+    // peak grows with the number of turns (plato-brep TKT-1587).
+    RegionWorst(xss: Array<Array<Number>>): Number => xss.Reduce(0.0, (worst, xs) => worst.Max(RegionSum(xs)));
+    RegionWorstLoop(xss: Array<Array<Number>>): Number
+    {
+        var worst = 0.0;
+        var i = 0;
+        while (i < xss.Count)
+        {
+            worst = worst.Max(RegionSum(xss[i]));
+            i = i + 1;
+        }
+        return worst;
+    }
     // Wrapped: a record of scalars holds no arena memory.
     RegionShifted(xs: Array<Number>): Array<Number>
     {
