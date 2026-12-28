@@ -1395,7 +1395,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
         /// </summary>
         public List<string> UnemittedReachableFromRoots()
         {
-            var report = _unknownPruneRoots.Select(r => $"root '{r}': names no emitted function or struct").ToList();
+            var report = _unknownPruneRoots.SelectMany(r => WhyNotWritten(r).DefaultIfEmpty("there is no such function or struct").Select(why => $"root '{r}': {why}")).ToList();
             var roots = CpuOptions.Roots;
             if (roots == null || roots.Count == 0)
                 return report;

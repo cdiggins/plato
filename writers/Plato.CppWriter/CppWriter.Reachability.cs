@@ -102,6 +102,25 @@ namespace Ara3D.Geometry.CppWriter
             return live.Where(kept.Contains).ToList();
         }
 
+        /// <summary>The <see cref="Skipped"/> lines that explain why no function of this name was written: its own, and those
+        /// of what it calls, down to the ones that could not be written themselves.</summary>
+        private IEnumerable<string> WhyNotWritten(string name)
+        {
+            var lines = Skipped.ToLookup(s => SkippedLabel.Match(s).Groups[1].Value);
+            var asked = new HashSet<string> { name };
+            for (var next = new Queue<string>(asked); next.Count > 0;)
+                foreach (var line in lines[next.Dequeue()])
+                {
+                    yield return line;
+                    if (SkippedCallee.Match(line) is { Success: true } callee && asked.Add(callee.Groups[1].Value))
+                        next.Enqueue(callee.Groups[1].Value);
+                }
+        }
+
+        // "Owner.Name: calls 'Other(...)', which is not emitted"
+        private static readonly Regex SkippedLabel = new(@"^(?:[^:]*\.)?([^.:(]+)", RegexOptions.Compiled);
+        private static readonly Regex SkippedCallee = new(@": calls '([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
+
         private HashSet<string> Roots() => CpuOptions.Roots.Concat(CpuOptions.PruneRoots).ToHashSet();
 
         private static IEnumerable<string> CppIdentifiers(string text)

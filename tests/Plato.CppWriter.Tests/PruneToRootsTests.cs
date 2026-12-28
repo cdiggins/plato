@@ -124,6 +124,26 @@ public class PruneToRootsTests
     public void An_unknown_root_is_reported()
     {
         var report = Write(new[] { "Area" }, "NoSuchName").UnemittedReachableFromRoots();
-        Assert.That(report, Has.Some.Contains("NoSuchName"));
+        Assert.That(report, Is.EqualTo(new[] { "root 'NoSuchName': there is no such function or struct" }));
+    }
+
+    [Test]
+    public void A_root_that_cannot_be_written_is_reported_with_the_reason()
+    {
+        // The writer has no C++ for a struct with a function field. The loops keep each function out of its caller.
+        var compilation = LawsOnBothEngines.Compile("""
+            type Held { Step: Function1<Integer, Integer>; }
+            library Unwritable
+            {
+                HeldTwice(h: Held, n: Integer): Integer { var i = n; while (i < 2 * n) { i = i + h.Step(i); } return i; }
+                Middle(n: Integer): Integer { var i = 0; while (i < n) { i = i + HeldTwice(Held(x => x + 1), i); } return i; }
+                Top(n: Integer): Integer { var i = 0; while (i < n) { i = i + Middle(i); } return i; }
+            }
+            """);
+        var writer = compilation.ToCpp(new DirectoryPath(Path.GetTempPath()), CppDialect.Cpu, true,
+            CppCpuOptions.Default with { PruneRoots = new[] { "Top" } });
+        var report = writer.UnemittedReachableFromRoots();
+        Assert.That(report, Has.All.StartsWith("root 'Top': "));
+        Assert.That(report, Has.Some.Contains("calls 'Middle").And.Some.Contains("calls 'HeldTwice"), string.Join("\n", report));
     }
 }
