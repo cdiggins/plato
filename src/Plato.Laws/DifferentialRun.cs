@@ -330,8 +330,8 @@ public sealed class DifferentialBackend : ILawBackend
         return new DifferentialValue(mine, theirs);
     }
 
-    /// <summary>Plato's structural equality (<see cref="ValueEquality"/>), except that two
-    /// function values agree: a closure and a delegate cannot be compared, and a function field
+    /// <summary>Plato's structural equality (<see cref="ValueEquality"/>), except that two NaNs are
+    /// the same answer, and two function values agree: a closure and a delegate cannot be compared, and a function field
     /// is checked through the laws that call it.</summary>
     private static bool Agree(object a, object b, DateTime? deadline)
     {
@@ -346,6 +346,8 @@ public sealed class DifferentialBackend : ILawBackend
                 return u.Def.Name == v.Def.Name && u.Case.Tag == v.Case.Tag && AllAgree(u.Fields, v.Fields, deadline);
             case PlatoArray xs when b is PlatoArray ys:
                 return AllAgree(xs.Items, ys.Items, deadline);
+            case double x when b is double y:
+                return x.Equals(y);
             default:
                 var equal = ValueEquality.Equals(a, b);
                 CheckDeadline(deadline);

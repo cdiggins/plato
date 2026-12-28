@@ -177,11 +177,11 @@ public static class ValueEquality
 {
     public static bool Equals(object a, object b)
     {
-        if (ReferenceEquals(a, b)) return true;
-        if (a == null || b == null) return false;
+        // No shortcut for one object compared with itself: it may hold a NaN, which equals nothing.
+        if (a == null || b == null) return a == b;
         switch (a)
         {
-            case double x: return b is double dy && x.Equals(dy);
+            case double x: return b is double dy && x == dy;
             case long x: return b is long ly && x == ly;
             case bool x: return b is bool by && x == by;
             case char x: return b is char cy && x == cy;

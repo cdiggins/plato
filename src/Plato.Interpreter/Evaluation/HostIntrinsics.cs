@@ -69,7 +69,7 @@ public sealed class HostIntrinsics
         Add("Modulo(Number, Number)", (_, a) => n.Modulo(D(a[0]), D(a[1])));
         Add("Negative(Number)", (_, a) => n.Negative(D(a[0])));
         Add("LessThanOrEquals(Number, Number)", (_, a) => Boxes.Of(D(a[0]) <= D(a[1])));
-        Add("Equals(Number, Number)", (_, a) => Boxes.Of(D(a[0]).Equals(D(a[1]))));
+        Add("Equals(Number, Number)", (_, a) => Boxes.Of(D(a[0]) == D(a[1])));
         Add("Hash(Number)", (_, a) => n.HashNumber(D(a[0])));
         Add("Floor(Number)", (_, a) => n.Floor(D(a[0])));
         Add("Round(Number, Integer)", (_, a) => n.Round(D(a[0]), L(a[1])));

@@ -18,11 +18,13 @@ x =R y  iff  x.f₀ =T₀ y.f₀ and ... and x.fₙ₋₁ =Tₙ₋₁ y.fₙ₋�
 
 ## Number equality
 
-The interpreter's `Equals` for `Number` uses floating `.Equals`, and generated `Number` equality uses the wrapped floating value's `.Equals`. NaN compares equal to NaN under this equality, and positive zero equals negative zero. Native C# floating `==` does not treat NaN as equal to itself. Do not replace wrapper equality with native floating `==` during lowering merely because both return a Boolean.
+`==` on `Number` has the meaning of IEEE 754, as `<=` has: NaN equals nothing, itself included, and positive zero equals negative zero. A record, sum, or array that holds a NaN therefore does not equal itself either. The interpreter and the generated C++ agree on this. To ask whether two numbers are the same with NaN included, write `x == y || (x.IsNaN && y.IsNaN)`.
 
-[HostIntrinsics](../../../src/Plato.Interpreter/Evaluation/HostIntrinsics.cs) binds the interpreter's `Number` equality. The [.NET Double.Equals documentation](https://learn.microsoft.com/en-us/dotnet/api/system.double.equals) describes the NaN behavior this mapping inherits. That inheritance applies to `Number`. It does not import every .NET equality behavior into every Plato type.
+The generated C# is the exception: its `Number` equality is the wrapped value's `.Equals`, under which NaN equals NaN, because .NET collections rely on it.
 
-An ordering comparison such as `LessThanOrEquals` keeps ordinary floating comparison. NaN does not become an ordered real because equality recognizes it. Trichotomy says that exactly one of less, equal, or greater holds. A theorem that assumes trichotomy has to exclude NaN, or it has to define a separate total order.
+[HostIntrinsics](../../../src/Plato.Interpreter/Evaluation/HostIntrinsics.cs) binds the interpreter's `Number` equality. The [.NET Double.Equals documentation](https://learn.microsoft.com/en-us/dotnet/api/system.double.equals) describes the behavior of the C# output.
+
+An ordering comparison such as `LessThanOrEquals` keeps ordinary floating comparison. NaN is not ordered: `x <= y` is false when either is NaN. Trichotomy says that exactly one of less, equal, or greater holds. A theorem that assumes trichotomy has to exclude NaN, or it has to define a separate total order.
 
 ## Hashing
 
@@ -79,4 +81,4 @@ library Good {
 }
 ```
 
-A second trap is `Number`: NaN equals NaN under the wrapper's `Equals`, as the section above says, so `x == x` is not a NaN test.
+A second trap is `Number`: `x == x` is false for a NaN, except in the generated C#, as the section above says. Test for NaN with `x.IsNaN`.
