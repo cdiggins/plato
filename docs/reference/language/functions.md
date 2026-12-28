@@ -58,9 +58,10 @@ element type of the result. For two parameters, write `(a, b) => expression`.
 The function type `Function2<A, B, R>` has arguments `A` and `B` and result `R`.
 `Function0<R>` has no arguments.
 
-The grammar allows an expression lambda and a block lambda. The checked idiom passes
-a lambda to a higher-order function and infers the parameter types from the target
-signature. The implementation also has `TirLambda` and `TirInvoke` nodes, but those nodes
+A lambda's body is an expression or a block: `x => { var y = x * x; return y + 1.0; }`.
+Both are type-checked, and every `return` of a block has to give the lambda's one result type.
+The checked idiom passes a lambda to a higher-order function and infers the parameter types
+from the target signature. The implementation also has `TirLambda` and `TirInvoke` nodes, but those nodes
 do not make any of these specified features: storing functions freely as values,
 generic local function declarations, or higher-rank polymorphism.
 

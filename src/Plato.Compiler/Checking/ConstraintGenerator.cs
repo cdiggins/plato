@@ -417,8 +417,10 @@ namespace Ara3D.Geometry.Compiler.Checking
                     _lambdaParamTypes[p] = t;
                 return t;
             }).ToList();
-            var body = f.Body is Expression be ? Synthesize(be) : Vars.Fresh("LBody");
-            return Named($"Function{ps.Count}", ps.Append(body).ToArray());
+            var result = f.Body is Expression be ? Synthesize(be) : Vars.Fresh("LBody");
+            if (f.Body is not (null or Expression))
+                CheckStatement(f.Body, result);
+            return Named($"Function{ps.Count}", ps.Append(result).ToArray());
         }
 
         /// <summary>The placeholder type given to unannotated parameters/locals during binding.</summary>

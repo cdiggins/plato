@@ -76,7 +76,7 @@ public static class TirRewrite
 
     /// <summary>β-reduce an immediately-applied lambda: <c>(λx….e)(a…) → e[x↦a]</c>. Returns false
     /// (and leaves <paramref name="reduced"/> null) when <paramref name="invoke"/>'s target is not a
-    /// lambda literal, the arity disagrees, or a substitution would change how many times an argument
+    /// lambda literal, its body is a block of statements (an expression cannot hold one), the arity disagrees, or a substitution would change how many times an argument
     /// is evaluated (a non-cheap argument bound to a parameter used more than once, or used under a
     /// nested lambda). A coercion wrapping the lambda target — the delegate target-typing this
     /// reduction eliminates — is transparent. Each parameter's use count and under-lambda flag come from the
@@ -91,7 +91,7 @@ public static class TirRewrite
         if (!(StripCoerce(invoke.Target) is TirLambda lam))
             return false;
         var pars = lam.Parameters;
-        if (pars == null || lam.Body == null || pars.Count != invoke.Args.Count)
+        if (pars == null || lam.Body == null || IsStatementNode(lam.Body) || pars.Count != invoke.Args.Count)
             return false;
 
         for (var i = 0; i < pars.Count; i++)

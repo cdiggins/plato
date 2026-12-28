@@ -45,8 +45,11 @@ namespace Ara3D.Geometry.Compiler.Checking
                 return true;
             }
 
-            if (!force && (HasVar(from) || HasVar(to)))
-                return false; // inner holes may still be filled — defer
+            // Holes of a body that a later resolution may fill are waited for. A body without holes fills those of the
+            // declared side at once: `[]` returned first from a lambda's block is an Array of what the next return holds,
+            // and the calls on the lambda's result are chosen by that.
+            if (!force && HasVar(from))
+                return false;
 
             if (TryCoerce(from, to, Substitution))
                 return true;
