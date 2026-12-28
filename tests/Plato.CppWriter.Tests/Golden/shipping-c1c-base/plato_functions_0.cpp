@@ -2892,7 +2892,7 @@ Matrix2x2 Modulo(Matrix2x2 self, double scalar)
     return Matrix2x2{ _eval6, _eval7 };
 }
 
-Matrix2x2 Zero(Matrix2x2 _) { return Matrix2x2{ Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0, 0.0 } }; }
+Matrix2x2 Zero(Matrix2x2 _) { return Matrix2x2{ Number2{ 0.0, 0.0 }, Number2{ 0.0, 0.0 } }; }
 
 bool IsSquare(Matrix2x2 self) { return (RowCount(self) == ColumnCount(self)); }
 
@@ -3040,7 +3040,7 @@ Matrix3x3 Modulo(Matrix3x3 self, double scalar)
     return Matrix3x3{ _eval9, _eval10, _eval11 };
 }
 
-Matrix3x3 Zero(Matrix3x3 _) { return Matrix3x3{ Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 } }; }
+Matrix3x3 Zero(Matrix3x3 _) { return Matrix3x3{ Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 } }; }
 
 Matrix3x3 Multiply(Matrix3x3 a, Matrix3x3 b)
 {
@@ -3465,7 +3465,7 @@ Matrix4x4 Modulo(Matrix4x4 self, double scalar)
     return Matrix4x4{ _eval12, _eval13, _eval14, _eval15 };
 }
 
-Matrix4x4 Zero(Matrix4x4 _) { return Matrix4x4{ Tuple4{ 0.0, 0.0, 0.0, 0.0 }, Tuple4{ 0.0, 0.0, 0.0, 0.0 }, Tuple4{ 0.0, 0.0, 0.0, 0.0 }, Tuple4{ 0.0, 0.0, 0.0, 0.0 } }; }
+Matrix4x4 Zero(Matrix4x4 _) { return Matrix4x4{ Number4{ 0.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 0.0, 0.0 } }; }
 
 Quaternion QuaternionFromTrace(Matrix4x4 m)
 {
@@ -3705,7 +3705,7 @@ Matrix3x2 Modulo(Matrix3x2 self, double scalar)
     return Matrix3x2{ _eval9, _eval10, _eval11 };
 }
 
-Matrix3x2 Zero(Matrix3x2 _) { return Matrix3x2{ Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0, 0.0 } }; }
+Matrix3x2 Zero(Matrix3x2 _) { return Matrix3x2{ Number2{ 0.0, 0.0 }, Number2{ 0.0, 0.0 }, Number2{ 0.0, 0.0 } }; }
 
 Matrix3x2 Identity(Matrix3x2 _) { return Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ 0.0, 0.0 } }; }
 
@@ -3859,7 +3859,7 @@ Matrix4x3 Modulo(Matrix4x3 self, double scalar)
     return Matrix4x3{ _eval12, _eval13, _eval14, _eval15 };
 }
 
-Matrix4x3 Zero(Matrix4x3 _) { return Matrix4x3{ Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 } }; }
+Matrix4x3 Zero(Matrix4x3 _) { return Matrix4x3{ Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 } }; }
 
 Matrix4x3 Identity(Matrix4x3 _) { return Matrix4x3{ Number3{ 1.0, 0.0, 0.0 }, Number3{ 0.0, 1.0, 0.0 }, Number3{ 0.0, 0.0, 1.0 }, Number3{ 0.0, 0.0, 0.0 } }; }
 

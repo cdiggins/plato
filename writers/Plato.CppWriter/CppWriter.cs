@@ -395,7 +395,7 @@ namespace Ara3D.Geometry.CppWriter
                 return true;
             if (!StructNames.Contains(structCppName))
                 return false;
-            var st = _structTypes.FirstOrDefault(c => c.TypeDef.Name == structCppName);
+            var st = StructType(structCppName);
             if (st == null || st.TypeDef.Fields.Count != 1)
                 return false;
             return CppTypeNameOrNull(st.TypeDef.Fields[0].Type) == fieldCppType;
@@ -415,7 +415,7 @@ namespace Ara3D.Geometry.CppWriter
                 fields = new[] { "Radians" };
                 return true;
             }
-            var st = _structTypes.FirstOrDefault(c => c.TypeDef.Name == cppType);
+            var st = StructType(cppType);
             if (st == null)
                 return false;
             var names = new List<string>();
@@ -605,6 +605,10 @@ namespace Ara3D.Geometry.CppWriter
         // ---- Structs ------------------------------------------------------------
 
         private List<ConcreteType> _structTypes = new List<ConcreteType>();
+        private ILookup<string, ConcreteType> _structTypesByName = Enumerable.Empty<ConcreteType>().ToLookup(c => c.TypeDef.Name);
+
+        /// <summary>The Plato type an emitted struct was written from; null for a native type or a template instance.</summary>
+        public ConcreteType StructType(string cppName) => _structTypesByName[cppName].FirstOrDefault();
 
         /// <summary>
         /// A concrete type becomes a struct when it is not natively mapped, not generic, and
@@ -653,6 +657,7 @@ namespace Ara3D.Geometry.CppWriter
             }
 
             _structTypes = InDefinitionOrder(candidates);
+            _structTypesByName = _structTypes.ToLookup(c => c.TypeDef.Name);
         }
 
         /// <summary>The structs in an order C++ accepts: each after every struct it holds by value. A struct also follows

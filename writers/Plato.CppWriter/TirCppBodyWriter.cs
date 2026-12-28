@@ -139,31 +139,35 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         }
     }
 
+    // A functor holds a copy of each parameter and local its body reads from outside the lambda.
     private FunctorInfo BuildFunctorInfo(TirLambda lam)
     {
         var info = new FunctorInfo { TypeName = $"__plato_f{_nextFunctorId++}" };
-        var lamParams = new HashSet<ParameterDef>(lam.Parameters.Where(p => p != null));
-        foreach (var n in lam.Body?.Descendants() ?? Enumerable.Empty<TirNode>())
-        {
-            if (n is TirParameter p && p.Def != null && !lamParams.Contains(p.Def))
+        if (lam.Body == null)
+            return info;
+        var nodes = new[] { lam.Body }.Concat(lam.Body.Descendants()).ToList();
+        var bound = new HashSet<object>(lam.Parameters.Where(p => p != null));
+        foreach (var n in nodes)
+            switch (n)
             {
-                var cpp = _w.CppTypeNameOrNull(p.Type) ?? _w.CppTypeNameOrNull(p.Def.Type);
-                if (cpp == null)
-                    throw new CppUnsupportedException($"lambda capture '{p.Def.Name}' has unrepresentable type");
-                if (info.Captures.Any(c => c.Name == p.Def.Name))
-                    continue;
-                info.Captures.Add((CppWriter.EscapeName(p.Def.Name), cpp));
+                case TirLambda nested: bound.UnionWith(nested.Parameters.Where(p => p != null)); break;
+                case TirLet { Def: not null } let: bound.Add(let.Def); break;
             }
-        }
-        // Body itself may be a parameter (identity lambda).
-        if (lam.Body is TirParameter bp && bp.Def != null && !lamParams.Contains(bp.Def))
+
+        void Capture(object def, string name, params TypeExpression[] types)
         {
-            var cpp = _w.CppTypeNameOrNull(bp.Type) ?? _w.CppTypeNameOrNull(bp.Def.Type);
-            if (cpp == null)
-                throw new CppUnsupportedException($"lambda capture '{bp.Def.Name}' has unrepresentable type");
-            if (!info.Captures.Any(c => c.Name == bp.Def.Name))
-                info.Captures.Add((CppWriter.EscapeName(bp.Def.Name), cpp));
+            if (!bound.Add(def) || info.Captures.Any(c => c.Name == CppWriter.EscapeName(name)))
+                return;
+            var cpp = types.Select(_w.CppTypeNameOrNull).FirstOrDefault(t => t != null)
+                ?? throw new CppUnsupportedException($"lambda capture '{name}' has unrepresentable type");
+            info.Captures.Add((CppWriter.EscapeName(name), cpp));
         }
+        foreach (var n in nodes)
+            switch (n)
+            {
+                case TirParameter { Def: not null } p: Capture(p.Def, p.Def.Name, p.Type, p.Def.Type); break;
+                case TirVariable { Def: not null } v: Capture(v.Def, v.Def.Name, v.Type, v.Def.Type); break;
+            }
         return info;
     }
 
@@ -470,6 +474,13 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
     {
         if (n == null)
             return null;
+        // Arithmetic on a native vector gives one, also where inlining left the call typed as the point it computes.
+        if (n is TirCall call && OperatorOf(call) is ("+" or "-" or "*" or "/"))
+        {
+            var operands = call.Args.Select(a => _w.CppTypeNameOrNull(a.Type)).ToList();
+            if (IsVectorArithmetic(operands))
+                return operands.First(CppWriter.IsVector);
+        }
         var typed = _w.CppTypeNameOrNull(n.Type);
         if (typed != null)
             return typed;
@@ -575,8 +586,19 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             return;
         }
 
+        // Braced initialization takes no user-defined conversion, so each argument is written as its field's type.
+        // A generic record's fields name its type parameters, which are not types to convert to.
+        var record = _w.StructType(cppType)?.TypeDef;
+        var fields = record?.TypeParameters.Count == 0 ? record.Fields : null;
         Write($"{cppType}{{ ");
-        WriteArgs(args);
+        if (fields == null || fields.Count != args.Count)
+            WriteArgs(args);
+        else
+            for (var i = 0; i < args.Count; i++)
+            {
+                if (i > 0) Write(", ");
+                WriteConverted(args[i], fields[i].Type);
+            }
         Write(" }");
     }
 
@@ -1079,11 +1101,20 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         return "<" + string.Join(", ", names) + ">";
     }
 
+    private static string OperatorOf(TirCall call)
+        => call.Args.Count == 1 ? Operators.NameToUnaryOperator(call.Name)
+            : call.Args.Count == 2 ? Operators.NameToBinaryOperator(call.Name) : null;
+
+    /// <summary>Whether the preamble defines arithmetic for these operands: one float2/3/4 type, alone or with numbers.</summary>
+    private bool IsVectorArithmetic(IReadOnlyList<string> types)
+        => types.Any(CppWriter.IsVector)
+            && types.All(t => CppWriter.IsVector(t) || t == _w.NumberCpp)
+            && types.Where(CppWriter.IsVector).Distinct().Count() == 1;
+
     private bool TryWriteOperator(TirCall call)
     {
         var args = call.Args;
-        var op = args.Count == 1 ? Operators.NameToUnaryOperator(call.Name)
-            : args.Count == 2 ? Operators.NameToBinaryOperator(call.Name) : null;
+        var op = OperatorOf(call);
         if (op == null)
             return false;
 
@@ -1093,10 +1124,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
 
         var allScalarNumeric = types.All(t => t == _w.NumberCpp || t == _w.IntegerCpp);
         var allBool = types.All(t => t == "bool");
-        // The preamble defines vector/vector and vector/scalar arithmetic for float2/3/4.
-        var vectorish = types.Any(CppWriter.IsVector)
-                        && types.All(t => CppWriter.IsVector(t) || t == _w.NumberCpp)
-                        && types.Where(CppWriter.IsVector).Distinct().Count() == 1;
+        var vectorish = IsVectorArithmetic(types);
         var sameType = types.Distinct().Count() == 1;
         IReadOnlyList<string> sFields = null;
         var structOps = types.Count > 0
@@ -1203,59 +1231,30 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             Write($"make_{ret}(");
         else
             Write($"{ret}{{ ");
+        // An operand may be typed as the point it stands for and still be written as a native vector, whose fields differ.
+        var fieldsOf = args.Select(a => InferExprCppType(a) is { } cpp && CppWriter.IsVector(cpp) ? CppWriter.VectorFieldNames(cpp) : fields).ToList();
+        void WriteOperand(int operand, int component)
+        {
+            WriteNode(args[operand]);
+            if (types[operand] != _w.NumberCpp)
+                Write($".{fieldsOf[operand][component]}");
+        }
         for (var i = 0; i < fields.Count; i++)
         {
             if (i > 0) Write(", ");
-            var f = fields[i];
             if (args.Count == 1)
             {
                 Write($"({op}");
-                WriteNode(args[0]);
-                Write($".{f})");
+                WriteOperand(0, i);
+                Write(")");
+                continue;
             }
-            else if (types[0] == _w.NumberCpp)
-            {
-                Write("(");
-                WriteNode(args[0]);
-                Write($" {op} ");
-                WriteNode(args[1]);
-                Write($".{f})");
-            }
-            else if (types[1] == _w.NumberCpp)
-            {
-                if (op == "%")
-                {
-                    Write("fmodf(");
-                    WriteNode(args[0]);
-                    Write($".{f}, ");
-                    WriteNode(args[1]);
-                    Write(")");
-                }
-                else
-                {
-                    Write("(");
-                    WriteNode(args[0]);
-                    Write($".{f} {op} ");
-                    WriteNode(args[1]);
-                    Write(")");
-                }
-            }
-            else if (op == "%")
-            {
-                Write("fmodf(");
-                WriteNode(args[0]);
-                Write($".{f}, ");
-                WriteNode(args[1]);
-                Write($".{f})");
-            }
-            else
-            {
-                Write("(");
-                WriteNode(args[0]);
-                Write($".{f} {op} ");
-                WriteNode(args[1]);
-                Write($".{f})");
-            }
+            var modulo = op == "%";
+            Write(modulo ? "fmodf(" : "(");
+            WriteOperand(0, i);
+            Write(modulo ? ", " : $" {op} ");
+            WriteOperand(1, i);
+            Write(")");
         }
         Write(asVector ? ")" : " }");
     }

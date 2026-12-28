@@ -131,7 +131,7 @@ public static class Toolchain
         if (vcvars != null)
         {
             var command = $"\"\"{vcvars}\" >nul && \"{nvcc}\" {nvccArgs}\"";
-            return Run("cmd.exe", "/c " + command, workingDir);
+            return Run("cmd.exe", "/c " + command, workingDir, nativeEnvironment: true);
         }
         return Run(nvcc, nvccArgs, workingDir);
     }

@@ -2870,7 +2870,7 @@ Matrix2x2 Modulo(Matrix2x2 self, double scalar)
     return Matrix2x2{ FromComponents(self.Row1, ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(2); _lit0[0] = fmodf(_cr0.X, scalar); _lit0[1] = fmodf(_cr0.Y, scalar); return plato::make_array(_lit0, 2); }())), FromComponents(self.Row2, ([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(2); _lit1[0] = fmodf(_cr1.X, scalar); _lit1[1] = fmodf(_cr1.Y, scalar); return plato::make_array(_lit1, 2); }())) };
 }
 
-Matrix2x2 Zero(Matrix2x2 _) { return Matrix2x2{ Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0, 0.0 } }; }
+Matrix2x2 Zero(Matrix2x2 _) { return Matrix2x2{ Number2{ 0.0, 0.0 }, Number2{ 0.0, 0.0 } }; }
 
 bool IsSquare(Matrix2x2 self) { return (RowCount(self) == ColumnCount(self)); }
 
@@ -2985,7 +2985,7 @@ Matrix3x3 Modulo(Matrix3x3 self, double scalar)
     return Matrix3x3{ FromComponents(self.Row1, ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(3); _lit0[0] = fmodf(_cr0.X, scalar); _lit0[1] = fmodf(_cr0.Y, scalar); _lit0[2] = fmodf(_cr0.Z, scalar); return plato::make_array(_lit0, 3); }())), FromComponents(self.Row2, ([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(3); _lit1[0] = fmodf(_cr1.X, scalar); _lit1[1] = fmodf(_cr1.Y, scalar); _lit1[2] = fmodf(_cr1.Z, scalar); return plato::make_array(_lit1, 3); }())), FromComponents(self.Row3, ([&]() -> plato::Array<double> { double* _lit2 = plato::arena_alloc<double>(3); _lit2[0] = fmodf(_cr2.X, scalar); _lit2[1] = fmodf(_cr2.Y, scalar); _lit2[2] = fmodf(_cr2.Z, scalar); return plato::make_array(_lit2, 3); }())) };
 }
 
-Matrix3x3 Zero(Matrix3x3 _) { return Matrix3x3{ Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 } }; }
+Matrix3x3 Zero(Matrix3x3 _) { return Matrix3x3{ Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 } }; }
 
 Matrix3x3 Multiply(Matrix3x3 a, Matrix3x3 b)
 {
@@ -3366,7 +3366,7 @@ Matrix4x4 Modulo(Matrix4x4 self, double scalar)
     return Matrix4x4{ FromComponents(self.Row1, ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(4); _lit0[0] = fmodf(_cr0.X, scalar); _lit0[1] = fmodf(_cr0.Y, scalar); _lit0[2] = fmodf(_cr0.Z, scalar); _lit0[3] = fmodf(_cr0.W, scalar); return plato::make_array(_lit0, 4); }())), FromComponents(self.Row2, ([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(4); _lit1[0] = fmodf(_cr1.X, scalar); _lit1[1] = fmodf(_cr1.Y, scalar); _lit1[2] = fmodf(_cr1.Z, scalar); _lit1[3] = fmodf(_cr1.W, scalar); return plato::make_array(_lit1, 4); }())), FromComponents(self.Row3, ([&]() -> plato::Array<double> { double* _lit2 = plato::arena_alloc<double>(4); _lit2[0] = fmodf(_cr2.X, scalar); _lit2[1] = fmodf(_cr2.Y, scalar); _lit2[2] = fmodf(_cr2.Z, scalar); _lit2[3] = fmodf(_cr2.W, scalar); return plato::make_array(_lit2, 4); }())), FromComponents(self.Row4, ([&]() -> plato::Array<double> { double* _lit3 = plato::arena_alloc<double>(4); _lit3[0] = fmodf(_cr3.X, scalar); _lit3[1] = fmodf(_cr3.Y, scalar); _lit3[2] = fmodf(_cr3.Z, scalar); _lit3[3] = fmodf(_cr3.W, scalar); return plato::make_array(_lit3, 4); }())) };
 }
 
-Matrix4x4 Zero(Matrix4x4 _) { return Matrix4x4{ Tuple4{ 0.0, 0.0, 0.0, 0.0 }, Tuple4{ 0.0, 0.0, 0.0, 0.0 }, Tuple4{ 0.0, 0.0, 0.0, 0.0 }, Tuple4{ 0.0, 0.0, 0.0, 0.0 } }; }
+Matrix4x4 Zero(Matrix4x4 _) { return Matrix4x4{ Number4{ 0.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 0.0, 0.0 } }; }
 
 Quaternion QuaternionFromTrace(Matrix4x4 m)
 {
@@ -3573,7 +3573,7 @@ Matrix3x2 Modulo(Matrix3x2 self, double scalar)
     return Matrix3x2{ FromComponents(self.Row1, ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(2); _lit0[0] = fmodf(_cr0.X, scalar); _lit0[1] = fmodf(_cr0.Y, scalar); return plato::make_array(_lit0, 2); }())), FromComponents(self.Row2, ([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(2); _lit1[0] = fmodf(_cr1.X, scalar); _lit1[1] = fmodf(_cr1.Y, scalar); return plato::make_array(_lit1, 2); }())), FromComponents(self.Row3, ([&]() -> plato::Array<double> { double* _lit2 = plato::arena_alloc<double>(2); _lit2[0] = fmodf(_cr2.X, scalar); _lit2[1] = fmodf(_cr2.Y, scalar); return plato::make_array(_lit2, 2); }())) };
 }
 
-Matrix3x2 Zero(Matrix3x2 _) { return Matrix3x2{ Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0, 0.0 } }; }
+Matrix3x2 Zero(Matrix3x2 _) { return Matrix3x2{ Number2{ 0.0, 0.0 }, Number2{ 0.0, 0.0 }, Number2{ 0.0, 0.0 } }; }
 
 Matrix3x2 Identity(Matrix3x2 _) { return Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ 0.0, 0.0 } }; }
 
@@ -3683,7 +3683,7 @@ Matrix4x3 Modulo(Matrix4x3 self, double scalar)
     return Matrix4x3{ FromComponents(self.Row1, ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(3); _lit0[0] = fmodf(_cr0.X, scalar); _lit0[1] = fmodf(_cr0.Y, scalar); _lit0[2] = fmodf(_cr0.Z, scalar); return plato::make_array(_lit0, 3); }())), FromComponents(self.Row2, ([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(3); _lit1[0] = fmodf(_cr1.X, scalar); _lit1[1] = fmodf(_cr1.Y, scalar); _lit1[2] = fmodf(_cr1.Z, scalar); return plato::make_array(_lit1, 3); }())), FromComponents(self.Row3, ([&]() -> plato::Array<double> { double* _lit2 = plato::arena_alloc<double>(3); _lit2[0] = fmodf(_cr2.X, scalar); _lit2[1] = fmodf(_cr2.Y, scalar); _lit2[2] = fmodf(_cr2.Z, scalar); return plato::make_array(_lit2, 3); }())), FromComponents(self.Row4, ([&]() -> plato::Array<double> { double* _lit3 = plato::arena_alloc<double>(3); _lit3[0] = fmodf(_cr3.X, scalar); _lit3[1] = fmodf(_cr3.Y, scalar); _lit3[2] = fmodf(_cr3.Z, scalar); return plato::make_array(_lit3, 3); }())) };
 }
 
-Matrix4x3 Zero(Matrix4x3 _) { return Matrix4x3{ Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 }, Tuple3{ 0.0, 0.0, 0.0 } }; }
+Matrix4x3 Zero(Matrix4x3 _) { return Matrix4x3{ Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 }, Number3{ 0.0, 0.0, 0.0 } }; }
 
 Matrix4x3 Identity(Matrix4x3 _) { return Matrix4x3{ Number3{ 1.0, 0.0, 0.0 }, Number3{ 0.0, 1.0, 0.0 }, Number3{ 0.0, 0.0, 1.0 }, Number3{ 0.0, 0.0, 0.0 } }; }
 
