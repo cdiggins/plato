@@ -9,6 +9,7 @@ internal static class GeneratedFiles
 {
     public static void Write(IReadOnlyDictionary<string, StringBuilder> files, DirectoryPath folder, ILogger logger)
     {
+        Directory.CreateDirectory(folder);
         foreach (var (name, contents) in files)
         {
             var path = folder.RelativeFile(name);
