@@ -73,7 +73,7 @@ public class GoldenEmissionTests
             || more.Contains("*") && name.EndsWith(".library.plato") || SliceLibraries.Concat(more).Any(l => name == l + ".library.plato");
     }
 
-    private static Compilation Compile(string fixtureFile, params string[] moreLibraries)
+    internal static Compilation Compile(string fixtureFile, params string[] moreLibraries)
     {
         var folder = PlatoSource.FindRepoFolder("stdlib/foundation");
         var fixture = Path.Combine(SourceFolder(), fixtureFile);

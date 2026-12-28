@@ -119,7 +119,8 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>Field names per Plato type: a member read is only a field read on its OWN type.</summary>
         public Dictionary<string, HashSet<string>> FieldsByType { get; } = new Dictionary<string, HashSet<string>>();
 
-        /// <summary>Constants, which emit as zero-argument functions; a bare reference needs the "()".</summary>
+        /// <summary>Constants emitted, or waiting to be (<see cref="EmitOrDeferConstant"/>), as zero-argument functions; a
+        /// bare reference needs the "()".</summary>
         public HashSet<string> ConstantNames { get; } = new HashSet<string>();
 
         /// <summary>True when reading <paramref name="member"/> off a value of this Plato type is a field read.</summary>
@@ -1263,32 +1264,34 @@ namespace Ara3D.Geometry.CppWriter
         private void CollectConstants()
         {
             foreach (var f in Compilation.Libraries.AllConstants())
+                EmitOrDeferConstant(new FunctionInstance(f, null, null, FunctionInstanceKind.Constant));
+        }
+
+        private void TryEmitConstant(FunctionInstance fi)
+        {
+            var label = $"Constants.{fi.Name}";
+            try
             {
-                var fi = new FunctionInstance(f, null, null, FunctionInstanceKind.Constant);
-                var label = $"Constants.{fi.Name}";
-                try
+                var tir = TirSource.TryGetStaticTir(fi.Implementation);
+                if (tir == null)
                 {
-                    var tir = TirSource.TryGetStaticTir(fi.Implementation);
-                    if (tir == null)
-                    {
-                        Skipped.Add($"{label}: no TIR available");
-                        continue;
-                    }
-                    tir = IsCpu ? CppTirPipeline.Run(tir, this, null) : TirInliner.Inline(tir, this, null, out _);
-                    var ret = tir.ZonkedReturnType != null
-                        ? CppTypeName(tir.ZonkedReturnType)
-                        : CppTypeName(fi.ReturnType);
-                    var sig = $"PLATO_FN {ret} {FunctionName(fi.Name)}()";
-                    if (!_claimedSignatures.Add($"{fi.Name}()"))
-                        continue;
-                    var body = new TirCppBodyWriter(this, tir);
-                    Add(label, SignatureKey(fi.Name, new string[0]), sig, sig + body, body.Callees);
-                    ConstantNames.Add(fi.Name);
+                    Skipped.Add($"{label}: no TIR available");
+                    return;
                 }
-                catch (CppUnsupportedException e)
-                {
-                    Skipped.Add($"{label}: {e.Message}");
-                }
+                tir = IsCpu ? CppTirPipeline.Run(tir, this, null) : TirInliner.Inline(tir, this, null, out _);
+                var ret = tir.ZonkedReturnType != null
+                    ? CppTypeName(tir.ZonkedReturnType)
+                    : CppTypeName(fi.ReturnType);
+                var sig = $"PLATO_FN {ret} {FunctionName(fi.Name)}()";
+                if (!_claimedSignatures.Add($"{fi.Name}()"))
+                    return;
+                var body = new TirCppBodyWriter(this, tir);
+                Add(label, SignatureKey(fi.Name, new string[0]), sig, sig + body, body.Callees);
+                ConstantNames.Add(fi.Name);
+            }
+            catch (CppUnsupportedException e)
+            {
+                Skipped.Add($"{label}: {e.Message}");
             }
         }
 
@@ -1347,7 +1350,7 @@ namespace Ara3D.Geometry.CppWriter
                     catch (Exception) { /* no analysis for this builder type: its library functions stay unemitted */ }
                 }
             }
-            if (IsCpu && !(CpuOptions.DemandBodies && CpuOptions.PruneRoots != null))
+            if (IsCpu && !OptimizesOnDemand)
                 OptimizeMemberBodies(concreteTypes, uniqueOwners);
             foreach (var ct in concreteTypes)
             {

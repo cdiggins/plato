@@ -31,6 +31,14 @@ public static class TypeFindings
     public static IReadOnlyList<TypeFinding> Check(Compilation compilation, Func<string, bool>? inFile = null)
         => CheckEach(compilation, inFile).SelectMany(r => r.Findings).ToList();
 
+    /// <summary>The errors of the whole program, read from <see cref="Compilation.TypeCheckResults"/>: for a program that
+    /// a code writer reads next, which then need not check it again.</summary>
+    public static IReadOnlyList<TypeFinding> CheckBeforeWriting(Compilation compilation)
+    {
+        var results = compilation.TypeCheckResults.ToDictionary(r => r.Function);
+        return CheckEach(compilation, null, f => results[f]).SelectMany(r => r.Findings).ToList();
+    }
+
     /// <summary>The same check, one declaration at a time: each sum type, then each bodied function in definition
     /// order, that <paramref name="inFile"/> accepts and that has errors, with the file it is declared in. A function's
     /// errors depend on its own body and on the signatures and types the program declares, never on another
@@ -38,8 +46,11 @@ public static class TypeFindings
     /// change for as long as no declaration changes (WarmProgram does, per file). Functions are checked on several
     /// threads, as in <see cref="TypeChecker.CheckAll"/>; only the findings are kept, not the solvers.</summary>
     public static IReadOnlyList<DeclarationFindings> CheckEach(Compilation compilation, Func<string, bool>? inFile = null)
+        => CheckEach(compilation, inFile, new TypeChecker(compilation).Check);
+
+    private static IReadOnlyList<DeclarationFindings> CheckEach(Compilation compilation, Func<string, bool>? inFile,
+        Func<FunctionDef, TypeCheckResult> check)
     {
-        var checker = new TypeChecker(compilation);
         var sums = new SumTypeChecker(compilation);
         _ = compilation.NormalizedFunctions; // built once here, not by every worker
         var functions = compilation.FunctionDefinitions
@@ -54,7 +65,7 @@ public static class TypeFindings
             .Select(t => new DeclarationFindings(t.File, sums.CheckDeclaration(t.Type)
                 .Select(d => Locate(compilation, d, t.Node, t.Type.Name, null)).ToList()));
         var ofFunctions = OrderedParallel.Map(functions, f => new DeclarationFindings(f.File,
-            checker.Check(f.Function).Errors.Concat(sums.CheckMatches(f.Function))
+            check(f.Function).Errors.Concat(sums.CheckMatches(f.Function))
                 .Select(d => Locate(compilation, d, NodeOf(compilation, f.Function), f.Function.Name, f.Function.OwnerType?.Name)).ToList()));
         return ofTypes.Concat(ofFunctions)
             .Where(f => f.Findings.Count > 0)

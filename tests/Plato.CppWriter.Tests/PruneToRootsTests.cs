@@ -1,4 +1,8 @@
+using System.Collections.Concurrent;
+using Ara3D.Geometry.Compiler;
+using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.CppWriter;
+using Ara3D.Geometry.Optimizer;
 using Ara3D.Utils;
 using NUnit.Framework;
 
@@ -73,6 +77,47 @@ public class PruneToRootsTests
         Assert.That(demanded.Files.Keys, Is.EquivalentTo(all.Files.Keys));
         foreach (var prefix in new[] { "plato_functions", "plato_types", "plato_json", "plato_strings" })
             Assert.That(Text(demanded, prefix), Is.EqualTo(Text(all, prefix)), prefix);
+    }
+
+    private static readonly Lazy<Compilation> Constants = new(() => GoldenEmissionTests.Compile("ConstantsFixture.plato"));
+
+    /// <summary>Records which functions' bodies the pipeline ran over.</summary>
+    private sealed class RecordsBodies : ITirPass
+    {
+        public readonly ConcurrentDictionary<string, bool> Seen = new();
+        public string Name => "probe-records-bodies";
+        public TirFunction Apply(TirFunction tir, PassContext ctx)
+        {
+            Seen.TryAdd(tir.Original?.Name ?? "?", true);
+            return tir;
+        }
+    }
+
+    private static (CppWriter Writer, ICollection<string> Optimized) WriteConstants(bool demandBodies, string root)
+    {
+        var probe = new RecordsBodies();
+        var writer = new CppWriter(Constants.Value, new DirectoryPath(Path.GetTempPath()), CppDialect.Cpu)
+        {
+            InlineCalls = true,
+            CpuOptions = new CppCpuOptions(true, true, true, true, new[] { root }) { PruneRoots = Array.Empty<string>(), DemandBodies = demandBodies },
+        };
+        writer.CpuPipeline.ProbePass = probe;
+        writer.WriteAll();
+        return (writer, probe.Seen.Keys);
+    }
+
+    [TestCase("ScaledByOuter")]
+    [TestCase("Outer")]
+    public void Constants_written_on_demand_are_the_same_and_the_unreached_are_not_optimized(string root)
+    {
+        var (all, everyBody) = WriteConstants(false, root);
+        var (demanded, bodies) = WriteConstants(true, root);
+        Assert.That(everyBody, Does.Contain("Unreached").And.Contain("UnreachedPart"), "the fixture's unreached constants exist");
+        Assert.That(bodies, Does.Contain("Outer").And.Contain("Inner").And.Not.Contain("Unreached").And.Not.Contain("UnreachedPart"));
+        Assert.That(demanded.UnemittedReachableFromRoots(), Is.Empty);
+        Assert.That(demanded.Files.Keys, Is.EquivalentTo(all.Files.Keys));
+        foreach (var name in all.Files.Keys.Where(k => k != "plato_skipped.txt"))
+            Assert.That(demanded.Files[name].ToString(), Is.EqualTo(all.Files[name].ToString()), name);
     }
 
     [Test]

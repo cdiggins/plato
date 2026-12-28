@@ -24,6 +24,7 @@ namespace Ara3D.Geometry.Compiler
         public Compilation(ILogger logger, IEnumerable<AstNode> trees)
         {
             Logger = logger;
+            _typeCheckResults = CheckOnFirstUse();
 
             Log("Creating compiler");
             CompletedCompilation = false;
@@ -229,6 +230,26 @@ namespace Ara3D.Geometry.Compiler
             => NormalizedFunctions.TryGetValue(fd, out var n)
                 ? n
                 : new Checking.Normalizer().NormalizeFunction(fd);
+
+        private Lazy<IReadOnlyList<Checking.TypeCheckResult>> _typeCheckResults;
+
+        /// <summary>The type check of every bodied function, in definition order, made on first use and kept until
+        /// <see cref="TakeTypeCheckResults"/>: the step that reports type errors before a code writer runs reads it here, and
+        /// the writer's elaboration takes the same results. A caller that wants only the errors, or a few functions, uses a
+        /// <see cref="Checking.TypeChecker"/> and keeps nothing.</summary>
+        public IReadOnlyList<Checking.TypeCheckResult> TypeCheckResults => _typeCheckResults.Value;
+
+        /// <summary><see cref="TypeCheckResults"/> for their last reader: this compilation lets go of them, since the solvers
+        /// of a large program are most of its memory, and a later reader has the program checked again.</summary>
+        public IReadOnlyList<Checking.TypeCheckResult> TakeTypeCheckResults()
+        {
+            var results = _typeCheckResults.Value;
+            _typeCheckResults = CheckOnFirstUse();
+            return results;
+        }
+
+        private Lazy<IReadOnlyList<Checking.TypeCheckResult>> CheckOnFirstUse()
+            => new Lazy<IReadOnlyList<Checking.TypeCheckResult>>(() => new Checking.TypeChecker(this).CheckAll());
 
         public IEnumerable<ReifiedFunction> ReifiedFunctions =>
             ReifiedFunctionsByName.SelectMany(kv => kv.Value);
@@ -538,6 +559,7 @@ namespace Ara3D.Geometry.Compiler
             }
             _libraries = new Lazy<LibraryFunctions>(() => new LibraryFunctions(this));
             _concreteTypes = new Lazy<IReadOnlyList<ConcreteType>>(ComputeConcreteTypes);
+            _typeCheckResults = CheckOnFirstUse();
             BodyReplacements++;
             return replaced;
         }

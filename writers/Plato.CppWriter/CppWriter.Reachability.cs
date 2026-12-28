@@ -19,8 +19,8 @@ namespace Ara3D.Geometry.CppWriter
 
         private readonly List<string> _unknownPruneRoots = new List<string>();
 
-        /// <summary>When pruning, the member functions not lowered yet, by the C++ name they would declare.</summary>
-        private readonly Dictionary<string, List<(FunctionInstance Function, ConcreteType Owner, int Ordinal)>> _deferred = new();
+        /// <summary>When pruning, the functions not lowered yet, by the C++ name they would declare.</summary>
+        private readonly Dictionary<string, List<(Action Emit, int Ordinal)>> _deferred = new();
 
         private int _nextOrdinal;
         private int? _replayOrdinal;
@@ -37,10 +37,32 @@ namespace Ara3D.Geometry.CppWriter
                 TryEmitFunction(f, ct);
                 return;
             }
-            var name = FunctionName(f.Name);
+            Defer(f.Name, () => TryEmitFunction(f, ct));
+        }
+
+        /// <summary>The same for a constant, which waits only when bodies are optimized on demand. A constant that waits counts
+        /// as emitted for the bodies that name it; if its own body then cannot be written, <see cref="PruneCpu"/> drops
+        /// them, as it does the callers of a member function.</summary>
+        private void EmitOrDeferConstant(FunctionInstance f)
+        {
+            if (!OptimizesOnDemand)
+            {
+                TryEmitConstant(f);
+                return;
+            }
+            ConstantNames.Add(f.Name);
+            Defer(f.Name, () => TryEmitConstant(f));
+        }
+
+        /// <summary>Whether a body is optimized only when something kept first names it (--cpp-demand-bodies).</summary>
+        private bool OptimizesOnDemand => IsCpu && CpuOptions.DemandBodies && CpuOptions.PruneRoots != null;
+
+        private void Defer(string platoName, Action emit)
+        {
+            var name = FunctionName(platoName);
             if (!_deferred.TryGetValue(name, out var candidates))
                 _deferred[name] = candidates = new();
-            candidates.Add((f, ct, NextOrdinal()));
+            candidates.Add((emit, NextOrdinal()));
         }
 
         /// <summary>Lowers the deferred candidates of <paramref name="name"/>; false when it has none left.</summary>
@@ -48,10 +70,10 @@ namespace Ara3D.Geometry.CppWriter
         {
             if (!_deferred.Remove(name, out var candidates))
                 return false;
-            foreach (var (f, ct, ordinal) in candidates)
+            foreach (var (emit, ordinal) in candidates)
             {
                 _replayOrdinal = ordinal;
-                TryEmitFunction(f, ct);
+                emit();
             }
             _replayOrdinal = null;
             return true;

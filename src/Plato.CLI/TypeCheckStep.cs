@@ -12,11 +12,13 @@ internal static class TypeCheckStep
     /// <summary>Type-checks every body of a completed compilation, the cases of its sum types and matches included
     /// (CHK300 to CHK305), and prints each error to stderr as
     /// "file:line: CHKnnn in Library.Function: message", then one line with the count and the seconds.
-    /// False when there is an error and the arguments do not hold <see cref="AllowSwitch"/>.</summary>
-    public static bool Passes(Compilation compilation, IReadOnlyList<string> args)
+    /// False when there is an error and the arguments do not hold <see cref="AllowSwitch"/>. With
+    /// <paramref name="beforeWriting"/> the compilation keeps the check for the code writer that follows.</summary>
+    public static bool Passes(Compilation compilation, IReadOnlyList<string> args, bool beforeWriting = false)
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var errors = TypeFindings.Check(compilation).Select(e => e.ToString()).Distinct().ToList();
+        var findings = beforeWriting ? TypeFindings.CheckBeforeWriting(compilation) : TypeFindings.Check(compilation);
+        var errors = findings.Select(e => e.ToString()).Distinct().ToList();
         foreach (var error in errors)
             Console.Error.WriteLine(error);
         var summary = $"Type check: {errors.Count} error(s) ({timer.Elapsed.TotalSeconds:F1}s)";

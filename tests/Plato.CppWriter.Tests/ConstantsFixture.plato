@@ -1,0 +1,23 @@
+// Fixture for PruneToRootsTests: constants (functions without parameters) that a root reaches directly, through another
+// constant and through a function, and constants that nothing reaches.
+library ConstantsFixture
+{
+    // Loops keep these two calls in the C++: a body that is one expression is inlined into its caller.
+    // Outer is declared before the constant it names.
+    Outer(): Number
+    {
+        var x = 1.0;
+        while (x < 10.0) { x = x * Inner(); }
+        return x;
+    }
+    Inner(): Number
+    {
+        var x = 1.5;
+        while (x < 2.0) { x = x + 0.25; }
+        return x;
+    }
+    ScaledByOuter(x: Number): Number => x * Outer();
+    Unreached(): Number => UnreachedPart() + 1.0;
+    UnreachedPart(): Number => 7.0;
+    UsesUnreached(x: Number): Number => x + Unreached();
+}
