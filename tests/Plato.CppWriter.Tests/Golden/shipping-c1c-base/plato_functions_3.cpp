@@ -1295,6 +1295,8 @@ bool IsZeroLength(VectorN x, double tolerance) { return (MagnitudeSquared(x) <= 
 
 Direction2D Transform(Direction2D d, Rotation2D r) { return Direction2D{ Transform(d.Vector, r) }; }
 
+Direction2D Multiply(Direction2D d, Rotation2D r) { return Direction2D{ Transform(d.Vector, r) }; }
+
 Quaternion LookRotation(Direction3D forward, Direction3D up) { return CreateFromRotationMatrix(Quaternion{}, CreateWorld(Matrix4x4{}, FromOffset(Point3D{}, Vector3D{ 0.0, 0.0, 0.0 }), forward.Vector, up.Vector)); }
 
 Direction3D Transform(Direction3D d, Quaternion q) { return Direction3D{ Transform(d.Vector, q) }; }

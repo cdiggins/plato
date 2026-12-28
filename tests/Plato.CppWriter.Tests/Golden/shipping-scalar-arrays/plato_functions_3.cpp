@@ -4,8 +4,6 @@
 
 namespace plato {
 
-double MagnitudeSquared(VectorN self) { return SumSqrComponents(self); }
-
 double Dot(VectorN a, VectorN b)
 {
     auto _s7 = ComponentArray(ZipComponents(a, b, [=](double x_0_3, double y_1_4) -> double { return (x_0_3 * y_1_4); }));
@@ -690,6 +688,8 @@ bool IsUnit(VectorN x, double tolerance) { return (Abs((MagnitudeSquared(x) - 1.
 bool IsZeroLength(VectorN x, double tolerance) { return (MagnitudeSquared(x) <= tolerance); }
 
 Direction2D Transform(Direction2D d, Rotation2D r) { return Direction2D{ Transform(d.Vector, r) }; }
+
+Direction2D Multiply(Direction2D d, Rotation2D r) { return Direction2D{ Transform(d.Vector, r) }; }
 
 Quaternion LookRotation(Direction3D forward, Direction3D up) { return CreateFromRotationMatrix(Quaternion{}, CreateWorld(Matrix4x4{}, FromOffset(Point3D{}, Vector3D{ 0.0, 0.0, 0.0 }), forward.Vector, up.Vector)); }
 

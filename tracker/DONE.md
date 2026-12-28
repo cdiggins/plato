@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-28 — [compiler-650](issues/compiler-650.md) — Two golden emission tests differ from their recorded C++: shipping-c1c-base and shipping-scalar-arrays — done: the snapshots were stale, not the writer
 - 2026-12-27 — [compiler-651](issues/compiler-651.md) — Generation and run accept a match that misses a case or has a wildcard arm — done: TypeFindings runs the sum checks (plato-brep TKT-1562)
 - 2026-12-25 — [compiler-648](issues/compiler-648.md) — A call does not refine an interface nested in its return type — done (814b0067)
 - 2026-12-25 — [compiler-647](issues/compiler-647.md) — Generation and run accept programs with type errors — done (f98c5734)

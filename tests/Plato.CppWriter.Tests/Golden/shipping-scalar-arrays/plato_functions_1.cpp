@@ -4,17 +4,27 @@
 
 namespace plato {
 
-Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
+Point2D Multiply(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
 
 Point2D Transform(Point2D p, Scaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
 
+Point2D Multiply(Point2D p, Scaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
+
 Point2D Transform(Point2D p, UniformScaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
+
+Point2D Multiply(Point2D p, UniformScaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
 
 Point2D Transform(Point2D p, Reflection2D r) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
 
+Point2D Multiply(Point2D p, Reflection2D r) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
+
 Point2D Transform(Point2D p, RotationAbout2D r) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
 
+Point2D Multiply(Point2D p, RotationAbout2D r) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
+
 Point2D Transform(Point2D p, ScalingAbout2D s) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
+
+Point2D Multiply(Point2D p, ScalingAbout2D s) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
 
 Vector2D Offset(Point2D p) { return Vector2D{ p.X, p.Y }; }
 
@@ -24,11 +34,17 @@ Vector2D PositionVector(Point2D p) { return Vector2D{ p.X, p.Y }; }
 
 Point2D Transform(Point2D p, Pose2D pose) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
 
+Point2D Multiply(Point2D p, Pose2D pose) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
+
 Point2D Transform(Point2D p, Rotation2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
+
+Point2D Multiply(Point2D p, Rotation2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
 
 Point2D Transform(Point2D p, Rotor2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
 
 Point2D Transform(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
+
+Point2D Multiply(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
 
 Point2D MidPoint(Point2D a, Point2D b) { return Lerp(a, b, 0.5); }
 
@@ -107,23 +123,39 @@ Point3D Transform(Point3D p, AffineTransform3D a)
     return Point3D{ v.X, v.Y, v.Z };
 }
 
+Point3D Multiply(Point3D p, AffineTransform3D a) { return Transform(p, a); }
+
 Point3D Transform(Point3D p, Transform3D t)
 {
     Number4 v = Transform(Number4{ p.X, p.Y, p.Z, 1.0 }, t.Matrix);
     return Point3D{ (v.X / v.W), (v.Y / v.W), (v.Z / v.W) };
 }
 
+Point3D Multiply(Point3D p, Transform3D t) { return Transform(p, t); }
+
 Point3D Transform(Point3D p, Translation3D t) { return FromOffset(p, Add(Vector3D{ p.X, p.Y, p.Z }, t.Vector)); }
+
+Point3D Multiply(Point3D p, Translation3D t) { return FromOffset(p, Add(Vector3D{ p.X, p.Y, p.Z }, t.Vector)); }
 
 Point3D Transform(Point3D p, Scaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
 
+Point3D Multiply(Point3D p, Scaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
+
 Point3D Transform(Point3D p, UniformScaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
+
+Point3D Multiply(Point3D p, UniformScaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
 
 Point3D Transform(Point3D p, Reflection3D r) { return FromOffset(r.Origin, Add(Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }, Reflect(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }), r.Normal.Vector))); }
 
+Point3D Multiply(Point3D p, Reflection3D r) { return FromOffset(r.Origin, Add(Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }, Reflect(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }), r.Normal.Vector))); }
+
 Point3D Transform(Point3D p, RotationAbout3D r) { return FromOffset(r.Center, Add(Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }, Transform(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }), r.Rotation))); }
 
+Point3D Multiply(Point3D p, RotationAbout3D r) { return FromOffset(r.Center, Add(Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }, Transform(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }), r.Rotation))); }
+
 Point3D Transform(Point3D p, ScalingAbout3D s) { return FromOffset(s.Center, Add(Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }, Multiply(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }), s.Amount))); }
+
+Point3D Multiply(Point3D p, ScalingAbout3D s) { return FromOffset(s.Center, Add(Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }, Multiply(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }), s.Amount))); }
 
 Point3D Transform(Point3D p, Motor3D m) { return Transform(p, ToPose3D(m)); }
 
@@ -135,11 +167,15 @@ Vector3D PositionVector(Point3D p) { return Vector3D{ p.X, p.Y, p.Z }; }
 
 Point3D Transform(Point3D p, Pose3D pose) { return FromOffset(pose.Position, Add(Vector3D{ pose.Position.X, pose.Position.Y, pose.Position.Z }, Transform(Vector3D{ p.X, p.Y, p.Z }, pose.Orientation))); }
 
+Point3D Multiply(Point3D p, Pose3D pose) { return FromOffset(pose.Position, Add(Vector3D{ pose.Position.X, pose.Position.Y, pose.Position.Z }, Transform(Vector3D{ p.X, p.Y, p.Z }, pose.Orientation))); }
+
 Point3D Transform(Point3D p, Rotor3D r) { return ToPoint(Transform(Vector3D{ p.X, p.Y, p.Z }, Quaternion{ r.Bivector.YZ, r.Bivector.ZX, r.Bivector.XY, r.Scalar })); }
 
 Point3D Transform(Point3D p, Quaternion q) { return ToPoint(Transform(Vector3D{ p.X, p.Y, p.Z }, q)); }
 
 Point3D Transform(Point3D p, TrsTransform3D t) { return ToPoint(Add(Transform(Multiply(Vector3D{ p.X, p.Y, p.Z }, t.Scale), t.Rotation), t.Translation)); }
+
+Point3D Multiply(Point3D p, TrsTransform3D t) { return ToPoint(Add(Transform(Multiply(Vector3D{ p.X, p.Y, p.Z }, t.Scale), t.Rotation), t.Translation)); }
 
 Point3D MidPoint(Point3D a, Point3D b) { return Lerp(a, b, 0.5); }
 
@@ -4967,41 +5003,5 @@ Array<Density> LinearSpace(Density a, Density b, int32_t count)
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
 }
-
-Array<Density> LinearSpaceExclusive(Density a, Density b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Density* _a1 = plato::arena_alloc<Density>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-double Amount(ArealDensity x) { return x.KilogramsPerSquareMeter; }
-
-ArealDensity FromAmount(ArealDensity _, double x) { return ArealDensity{ x }; }
-
-bool IsZero(ArealDensity self) { return (Amount(self) == 0.0); }
-
-bool IsPositive(ArealDensity self) { return (0.0 < Amount(self)); }
-
-bool IsNegative(ArealDensity self) { return (Amount(self) < 0.0); }
-
-int32_t Sign(ArealDensity self) { return Sign(Amount(self)); }
-
-ArealDensity Abs(ArealDensity self) { return (IsNegative(self) ? Negative(self) : self); }
-
-ArealDensity AbsoluteDifference(ArealDensity a, ArealDensity b) { return (((Subtract(a, b).KilogramsPerSquareMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerSquareMeter == 0.0)) : false) ? ArealDensity{ (-Subtract(a, b).KilogramsPerSquareMeter) } : Subtract(a, b)); }
-
-ArealDensity Add(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
-
-ArealDensity Subtract(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(a) - Amount(b))); }
-
-ArealDensity Negative(ArealDensity x) { return FromAmount(x, (-Amount(x))); }
 
 } // namespace plato

@@ -2803,11 +2803,11 @@ bool Contains(Bounds2D self, Bounds2D other) { return ((((other.Max.X <= other.M
 
 bool Overlaps(Bounds2D self, Bounds2D other) { return ((((((!(((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false))) ? (!(((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false))) : false) ? (self.Min.X <= other.Max.X) : false) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Min.Y <= self.Max.Y) : false); }
 
-Bounds2D Union(Bounds2D self, Bounds2D other) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? other : ((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? self : Tuple2{ Point2D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y) }, Point2D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y) } })); }
+Bounds2D Union(Bounds2D self, Bounds2D other) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? other : ((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? self : Bounds2D{ Point2D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y) }, Point2D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y) } })); }
 
 Bounds2D Union(Bounds2D self, Point2D p) { return ToBounds2D(((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? Tuple2{ p, p } : Tuple2{ Point2D{ ((self.Min.X <= p.X) ? self.Min.X : p.X), ((self.Min.Y <= p.Y) ? self.Min.Y : p.Y) }, Point2D{ ((self.Max.X <= p.X) ? p.X : self.Max.X), ((self.Max.Y <= p.Y) ? p.Y : self.Max.Y) } })); }
 
-Bounds2D Expand(Bounds2D self, double amount) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? self : Tuple2{ Point2D{ (self.Min.X - amount), (self.Min.Y - amount) }, Point2D{ (self.Max.X + amount), (self.Max.Y + amount) } }); }
+Bounds2D Expand(Bounds2D self, double amount) { return ((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? self : Bounds2D{ Point2D{ (self.Min.X - amount), (self.Min.Y - amount) }, Point2D{ (self.Max.X + amount), (self.Max.Y + amount) } }); }
 
 Point2D Center(Bounds2D self) { return Lerp(self.Min, self.Max, 0.5); }
 
@@ -2827,11 +2827,11 @@ bool Contains(Bounds3D self, Bounds3D other) { return (((((other.Max.X <= other.
 
 bool Overlaps(Bounds3D self, Bounds3D other) { return ((((((((!((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false))) ? (!((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : ((other.Max.Z <= other.Min.Z) ? (!(other.Max.Z == other.Min.Z)) : false))) : false) ? (self.Min.X <= other.Max.X) : false) ? (other.Min.X <= self.Max.X) : false) ? (self.Min.Y <= other.Max.Y) : false) ? (other.Min.Y <= self.Max.Y) : false) ? (self.Min.Z <= other.Max.Z) : false) ? (other.Min.Z <= self.Max.Z) : false); }
 
-Bounds3D Union(Bounds3D self, Bounds3D other) { return (((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? other : (((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : ((other.Max.Z <= other.Min.Z) ? (!(other.Max.Z == other.Min.Z)) : false)) ? self : Tuple2{ Point3D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y), ((self.Min.Z <= other.Min.Z) ? self.Min.Z : other.Min.Z) }, Point3D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y), ((self.Max.Z <= other.Max.Z) ? other.Max.Z : self.Max.Z) } })); }
+Bounds3D Union(Bounds3D self, Bounds3D other) { return (((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? other : (((((other.Max.X <= other.Min.X) ? (!(other.Max.X == other.Min.X)) : false) ? true : ((other.Max.Y <= other.Min.Y) ? (!(other.Max.Y == other.Min.Y)) : false)) ? true : ((other.Max.Z <= other.Min.Z) ? (!(other.Max.Z == other.Min.Z)) : false)) ? self : Bounds3D{ Point3D{ ((self.Min.X <= other.Min.X) ? self.Min.X : other.Min.X), ((self.Min.Y <= other.Min.Y) ? self.Min.Y : other.Min.Y), ((self.Min.Z <= other.Min.Z) ? self.Min.Z : other.Min.Z) }, Point3D{ ((self.Max.X <= other.Max.X) ? other.Max.X : self.Max.X), ((self.Max.Y <= other.Max.Y) ? other.Max.Y : self.Max.Y), ((self.Max.Z <= other.Max.Z) ? other.Max.Z : self.Max.Z) } })); }
 
 Bounds3D Union(Bounds3D self, Point3D p) { return ToBounds3D((((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? Tuple2{ p, p } : Tuple2{ Point3D{ ((self.Min.X <= p.X) ? self.Min.X : p.X), ((self.Min.Y <= p.Y) ? self.Min.Y : p.Y), ((self.Min.Z <= p.Z) ? self.Min.Z : p.Z) }, Point3D{ ((self.Max.X <= p.X) ? p.X : self.Max.X), ((self.Max.Y <= p.Y) ? p.Y : self.Max.Y), ((self.Max.Z <= p.Z) ? p.Z : self.Max.Z) } })); }
 
-Bounds3D Expand(Bounds3D self, double amount) { return (((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? self : Tuple2{ Point3D{ (self.Min.X - amount), (self.Min.Y - amount), (self.Min.Z - amount) }, Point3D{ (self.Max.X + amount), (self.Max.Y + amount), (self.Max.Z + amount) } }); }
+Bounds3D Expand(Bounds3D self, double amount) { return (((((self.Max.X <= self.Min.X) ? (!(self.Max.X == self.Min.X)) : false) ? true : ((self.Max.Y <= self.Min.Y) ? (!(self.Max.Y == self.Min.Y)) : false)) ? true : ((self.Max.Z <= self.Min.Z) ? (!(self.Max.Z == self.Min.Z)) : false)) ? self : Bounds3D{ Point3D{ (self.Min.X - amount), (self.Min.Y - amount), (self.Min.Z - amount) }, Point3D{ (self.Max.X + amount), (self.Max.Y + amount), (self.Max.Z + amount) } }); }
 
 Point3D Center(Bounds3D self) { return Lerp(self.Min, self.Max, 0.5); }
 
@@ -3410,10 +3410,6 @@ TrsTransform3D ToTrsTransform3D(Matrix4x4 m)
     return TrsTransform3D{ d.X2, d.X1, d.X0 };
 }
 
-Vector2D Multiply(Matrix4x4 matrix, Vector2D self) { return Vector2D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + matrix.Row4.X), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + matrix.Row4.Y) }; }
-
-Vector3D Multiply(Matrix4x4 matrix, Vector3D self) { return Vector3D{ ((((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)) + matrix.Row4.X), ((((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)) + matrix.Row4.Y), ((((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) + matrix.Row4.Z) }; }
-
 Number4 Multiply(Matrix4x4 matrix, Number4 self) { return Number4{ ((((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)) + (self.W * matrix.Row4.X)), ((((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)) + (self.W * matrix.Row4.Y)), ((((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) + (self.W * matrix.Row4.Z)), ((((self.X * matrix.Row1.W) + (self.Y * matrix.Row2.W)) + (self.Z * matrix.Row3.W)) + (self.W * matrix.Row4.W)) }; }
 
 bool IsSquare(Matrix4x4 self) { return (RowCount(self) == ColumnCount(self)); }
@@ -3582,8 +3578,6 @@ Matrix3x2 Zero(Matrix3x2 _) { return Matrix3x2{ Tuple2{ 0.0, 0.0 }, Tuple2{ 0.0,
 Matrix3x2 Identity(Matrix3x2 _) { return Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ 0.0, 0.0 } }; }
 
 Pose2D ToPose2D(Matrix3x2 m) { return Pose2D{ Point2D{ m.Row3.X, m.Row3.Y }, Rotation2D{ Angle{ Atan2Radians(m.Row1.Y, m.Row1.X) } } }; }
-
-Vector2D Multiply(Matrix3x2 matrix, Vector2D self) { return Vector2D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + matrix.Row3.X), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + matrix.Row3.Y) }; }
 
 bool IsSquare(Matrix3x2 self) { return (RowCount(self) == ColumnCount(self)); }
 
@@ -4996,11 +4990,17 @@ int32_t Hash(Point2D self) { return BitwiseXor((Hash(self.X) * 31), Hash(self.Y)
 
 Point2D Transform(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
 
+Point2D Multiply(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
+
 Point2D Transform(Point2D p, Transform2D t)
 {
     Matrix3x3 m = t.Matrix;
     Number3 v = Add(Add(Number3{ (m.Row1.X * p.X), (m.Row1.Y * p.X), (m.Row1.Z * p.X) }, Number3{ (m.Row2.X * p.Y), (m.Row2.Y * p.Y), (m.Row2.Z * p.Y) }), m.Row3);
     return Point2D{ (v.X / v.Z), (v.Y / v.Z) };
 }
+
+Point2D Multiply(Point2D p, Transform2D t) { return Transform(p, t); }
+
+Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
 
 } // namespace plato

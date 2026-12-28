@@ -4,6 +4,42 @@
 
 namespace plato {
 
+Mass Abs(Mass self) { return (IsNegative(self) ? Negative(self) : self); }
+
+Mass AbsoluteDifference(Mass a, Mass b) { return (((Subtract(a, b).Kilograms <= 0.0) ? (!(Subtract(a, b).Kilograms == 0.0)) : false) ? Mass{ (-Subtract(a, b).Kilograms) } : Subtract(a, b)); }
+
+Mass Add(Mass a, Mass b) { return FromAmount(a, (Amount(a) + Amount(b))); }
+
+Mass Subtract(Mass a, Mass b) { return FromAmount(a, (Amount(a) - Amount(b))); }
+
+Mass Negative(Mass x) { return FromAmount(x, (-Amount(x))); }
+
+Mass Zero(Mass x) { return FromAmount(x, 0.0); }
+
+int32_t Hash(Mass x) { return Hash(Amount(x)); }
+
+bool LessThanOrEquals(Mass a, Mass b) { return (Amount(a) <= Amount(b)); }
+
+Mass Lerp(Mass a, Mass b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
+
+Mass Multiply(Mass x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
+
+Mass Divide(Mass x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
+
+Mass Modulo(Mass x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
+
+bool LessThan(Mass a, Mass b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
+bool GreaterThan(Mass a, Mass b) { return LessThan(b, a); }
+
+bool GreaterThanOrEquals(Mass a, Mass b) { return LessThanOrEquals(b, a); }
+
+Mass Lesser(Mass a, Mass b) { return (LessThanOrEquals(a, b) ? a : b); }
+
+Mass Greater(Mass a, Mass b) { return (LessThanOrEquals(a, b) ? b : a); }
+
+bool Between(Mass x, Mass lower, Mass upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
+
 Mass Clamp(Mass x, Mass lower, Mass upper) { return Lesser(Greater(x, lower), upper); }
 
 Mass Min3(Mass a, Mass b, Mass c) { return Lesser(Lesser(a, b), c); }
@@ -3369,12 +3405,6 @@ Rotation2D Inverse(Rotation2D a) { return Rotation2D{ Angle{ (-a.Angle.Radians) 
 
 Rotation2D Lerp(Rotation2D a, Rotation2D b, double t) { return Rotation2D{ Angle{ (a.Angle.Radians + Angle{ (Angle{ (b.Angle.Radians - a.Angle.Radians) }.Radians * t) }.Radians) } }; }
 
-Vector2D Multiply(Rotation2D r, Vector2D v) { return Transform(v, r); }
-
-Point2D Multiply(Rotation2D r, Point2D p) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
-
-Direction2D Multiply(Rotation2D r, Direction2D d) { return Direction2D{ Transform(d.Vector, r) }; }
-
 Rotor2D ToRotor2D(Rotation2D r)
 {
     Angle h = Angle{ (r.Angle.Radians * 0.5) };
@@ -3832,10 +3862,6 @@ BeatTime Max3(BeatTime a, BeatTime b, BeatTime c) { return Greater(Greater(a, b)
 
 int32_t Compare(BeatTime a, BeatTime b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-Point2D Multiply(AffineTransform2D a, Point2D p) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
-
-Vector2D Multiply(AffineTransform2D a, Vector2D v) { return Vector2D{ ((v.X * a.Matrix.Row1.X) + (v.Y * a.Matrix.Row2.X)), ((v.X * a.Matrix.Row1.Y) + (v.Y * a.Matrix.Row2.Y)) }; }
-
 AffineTransform2D Compose(AffineTransform2D first, AffineTransform2D second) { return AffineTransform2D{ Matrix3x2{ Number2{ ((first.Matrix.Row1.X * second.Matrix.Row1.X) + (first.Matrix.Row1.Y * second.Matrix.Row2.X)), ((first.Matrix.Row1.X * second.Matrix.Row1.Y) + (first.Matrix.Row1.Y * second.Matrix.Row2.Y)) }, Number2{ ((first.Matrix.Row2.X * second.Matrix.Row1.X) + (first.Matrix.Row2.Y * second.Matrix.Row2.X)), ((first.Matrix.Row2.X * second.Matrix.Row1.Y) + (first.Matrix.Row2.Y * second.Matrix.Row2.Y)) }, Number2{ (((first.Matrix.Row3.X * second.Matrix.Row1.X) + (first.Matrix.Row3.Y * second.Matrix.Row2.X)) + second.Matrix.Row3.X), (((first.Matrix.Row3.X * second.Matrix.Row1.Y) + (first.Matrix.Row3.Y * second.Matrix.Row2.Y)) + second.Matrix.Row3.Y) } } }; }
 
 AffineTransform2D Multiply(AffineTransform2D a, AffineTransform2D b) { return AffineTransform2D{ Matrix3x2{ Number2{ ((a.Matrix.Row1.X * b.Matrix.Row1.X) + (a.Matrix.Row1.Y * b.Matrix.Row2.X)), ((a.Matrix.Row1.X * b.Matrix.Row1.Y) + (a.Matrix.Row1.Y * b.Matrix.Row2.Y)) }, Number2{ ((a.Matrix.Row2.X * b.Matrix.Row1.X) + (a.Matrix.Row2.Y * b.Matrix.Row2.X)), ((a.Matrix.Row2.X * b.Matrix.Row1.Y) + (a.Matrix.Row2.Y * b.Matrix.Row2.Y)) }, Number2{ (((a.Matrix.Row3.X * b.Matrix.Row1.X) + (a.Matrix.Row3.Y * b.Matrix.Row2.X)) + b.Matrix.Row3.X), (((a.Matrix.Row3.X * b.Matrix.Row1.Y) + (a.Matrix.Row3.Y * b.Matrix.Row2.Y)) + b.Matrix.Row3.Y) } } }; }
@@ -3858,10 +3884,6 @@ Matrix4x4 ToMatrix4x4(AffineTransform3D a)
     return Matrix4x4{ Number4{ m.Row1.X, m.Row1.Y, m.Row1.Z, 0.0 }, Number4{ m.Row2.X, m.Row2.Y, m.Row2.Z, 0.0 }, Number4{ m.Row3.X, m.Row3.Y, m.Row3.Z, 0.0 }, Number4{ m.Row4.X, m.Row4.Y, m.Row4.Z, 1.0 } };
 }
 
-Point3D Multiply(AffineTransform3D a, Point3D p) { return Transform(p, a); }
-
-Vector3D Multiply(AffineTransform3D a, Vector3D v) { return Transform(v, a); }
-
 AffineTransform3D Compose(AffineTransform3D first, AffineTransform3D second) { return ToAffineTransform3D(Multiply(ToMatrix4x4(first), ToMatrix4x4(second))); }
 
 AffineTransform3D Multiply(AffineTransform3D a, AffineTransform3D b) { return ToAffineTransform3D(Multiply(ToMatrix4x4(a), ToMatrix4x4(b))); }
@@ -3874,15 +3896,11 @@ Transform3D ToTransform3D(AffineTransform3D a) { return Transform3D{ ToMatrix4x4
 
 AffineTransform3D Identity(AffineTransform3D _) { return AffineTransform3D{ Matrix4x3{ Number3{ 1.0, 0.0, 0.0 }, Number3{ 0.0, 1.0, 0.0 }, Number3{ 0.0, 0.0, 1.0 }, Number3{ 0.0, 0.0, 0.0 } } }; }
 
-Point2D Multiply(Transform2D t, Point2D p) { return Transform(p, t); }
-
 Transform2D Compose(Transform2D first, Transform2D second) { return Transform2D{ Multiply(first.Matrix, second.Matrix) }; }
 
 Transform2D Multiply(Transform2D a, Transform2D b) { return Transform2D{ Multiply(a.Matrix, b.Matrix) }; }
 
 Transform2D Identity(Transform2D _) { return Transform2D{ Matrix3x3{ Number3{ 1.0, 0.0, 0.0 }, Number3{ 0.0, 1.0, 0.0 }, Number3{ 0.0, 0.0, 1.0 } } }; }
-
-Point3D Multiply(Transform3D t, Point3D p) { return Transform(p, t); }
 
 Transform3D Compose(Transform3D first, Transform3D second) { return Transform3D{ Matrix4x4{ Number4{ ((((first.Matrix.Row1.X * second.Matrix.Row1.X) + (first.Matrix.Row1.Y * second.Matrix.Row2.X)) + (first.Matrix.Row1.Z * second.Matrix.Row3.X)) + (first.Matrix.Row1.W * second.Matrix.Row4.X)), ((((first.Matrix.Row1.X * second.Matrix.Row1.Y) + (first.Matrix.Row1.Y * second.Matrix.Row2.Y)) + (first.Matrix.Row1.Z * second.Matrix.Row3.Y)) + (first.Matrix.Row1.W * second.Matrix.Row4.Y)), ((((first.Matrix.Row1.X * second.Matrix.Row1.Z) + (first.Matrix.Row1.Y * second.Matrix.Row2.Z)) + (first.Matrix.Row1.Z * second.Matrix.Row3.Z)) + (first.Matrix.Row1.W * second.Matrix.Row4.Z)), ((((first.Matrix.Row1.X * second.Matrix.Row1.W) + (first.Matrix.Row1.Y * second.Matrix.Row2.W)) + (first.Matrix.Row1.Z * second.Matrix.Row3.W)) + (first.Matrix.Row1.W * second.Matrix.Row4.W)) }, Number4{ ((((first.Matrix.Row2.X * second.Matrix.Row1.X) + (first.Matrix.Row2.Y * second.Matrix.Row2.X)) + (first.Matrix.Row2.Z * second.Matrix.Row3.X)) + (first.Matrix.Row2.W * second.Matrix.Row4.X)), ((((first.Matrix.Row2.X * second.Matrix.Row1.Y) + (first.Matrix.Row2.Y * second.Matrix.Row2.Y)) + (first.Matrix.Row2.Z * second.Matrix.Row3.Y)) + (first.Matrix.Row2.W * second.Matrix.Row4.Y)), ((((first.Matrix.Row2.X * second.Matrix.Row1.Z) + (first.Matrix.Row2.Y * second.Matrix.Row2.Z)) + (first.Matrix.Row2.Z * second.Matrix.Row3.Z)) + (first.Matrix.Row2.W * second.Matrix.Row4.Z)), ((((first.Matrix.Row2.X * second.Matrix.Row1.W) + (first.Matrix.Row2.Y * second.Matrix.Row2.W)) + (first.Matrix.Row2.Z * second.Matrix.Row3.W)) + (first.Matrix.Row2.W * second.Matrix.Row4.W)) }, Number4{ ((((first.Matrix.Row3.X * second.Matrix.Row1.X) + (first.Matrix.Row3.Y * second.Matrix.Row2.X)) + (first.Matrix.Row3.Z * second.Matrix.Row3.X)) + (first.Matrix.Row3.W * second.Matrix.Row4.X)), ((((first.Matrix.Row3.X * second.Matrix.Row1.Y) + (first.Matrix.Row3.Y * second.Matrix.Row2.Y)) + (first.Matrix.Row3.Z * second.Matrix.Row3.Y)) + (first.Matrix.Row3.W * second.Matrix.Row4.Y)), ((((first.Matrix.Row3.X * second.Matrix.Row1.Z) + (first.Matrix.Row3.Y * second.Matrix.Row2.Z)) + (first.Matrix.Row3.Z * second.Matrix.Row3.Z)) + (first.Matrix.Row3.W * second.Matrix.Row4.Z)), ((((first.Matrix.Row3.X * second.Matrix.Row1.W) + (first.Matrix.Row3.Y * second.Matrix.Row2.W)) + (first.Matrix.Row3.Z * second.Matrix.Row3.W)) + (first.Matrix.Row3.W * second.Matrix.Row4.W)) }, Number4{ ((((first.Matrix.Row4.X * second.Matrix.Row1.X) + (first.Matrix.Row4.Y * second.Matrix.Row2.X)) + (first.Matrix.Row4.Z * second.Matrix.Row3.X)) + (first.Matrix.Row4.W * second.Matrix.Row4.X)), ((((first.Matrix.Row4.X * second.Matrix.Row1.Y) + (first.Matrix.Row4.Y * second.Matrix.Row2.Y)) + (first.Matrix.Row4.Z * second.Matrix.Row3.Y)) + (first.Matrix.Row4.W * second.Matrix.Row4.Y)), ((((first.Matrix.Row4.X * second.Matrix.Row1.Z) + (first.Matrix.Row4.Y * second.Matrix.Row2.Z)) + (first.Matrix.Row4.Z * second.Matrix.Row3.Z)) + (first.Matrix.Row4.W * second.Matrix.Row4.Z)), ((((first.Matrix.Row4.X * second.Matrix.Row1.W) + (first.Matrix.Row4.Y * second.Matrix.Row2.W)) + (first.Matrix.Row4.Z * second.Matrix.Row3.W)) + (first.Matrix.Row4.W * second.Matrix.Row4.W)) } } }; }
 
@@ -3940,10 +3958,6 @@ Motor3D Normalize(Motor3D m)
     return Motor3D{ real, Subtract(dual, Multiply(real, ((((real.X * dual.X) + (real.Y * dual.Y)) + (real.Z * dual.Z)) + (real.W * dual.W)))) };
 }
 
-Point3D Multiply(Motor3D m, Point3D p) { return Transform(p, ToPose3D(m)); }
-
-Vector3D Multiply(Motor3D m, Vector3D v) { return Transform(v, Multiply(m.Real, (1.0 / Sqrt(((((m.Real.X * m.Real.X) + (m.Real.Y * m.Real.Y)) + (m.Real.Z * m.Real.Z)) + (m.Real.W * m.Real.W)))))); }
-
 Matrix4x4 ToMatrix4x4(Motor3D m) { return ToMatrix4x4(ToPose3D(m)); }
 
 Motor3D Square(Motor3D x) { return Multiply(x, x); }
@@ -3966,10 +3980,6 @@ Frame2D ToFrame2D(Pose2D pose)
 }
 
 Pose2D Identity(Pose2D _) { return Pose2D{ FromOffset(Point2D{}, Vector2D{ 0.0, 0.0 }), Rotation2D{ Angle{ 0.0 } } }; }
-
-Point2D Multiply(Pose2D pose, Point2D p) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
-
-Vector2D Multiply(Pose2D pose, Vector2D v) { return Transform(v, pose.Rotation); }
 
 Pose2D Compose(Pose2D first, Pose2D second) { return Pose2D{ FromOffset(second.Position, Add(Vector2D{ second.Position.X, second.Position.Y }, Transform(Vector2D{ first.Position.X, first.Position.Y }, second.Rotation))), Rotation2D{ Angle{ (first.Rotation.Angle.Radians + second.Rotation.Angle.Radians) } } }; }
 
@@ -4041,10 +4051,6 @@ Motor3D ToMotor3D(Pose3D pose)
     return Motor3D{ q, Quaternion{ (Multiply(t, q).X * 0.5), (Multiply(t, q).Y * 0.5), (Multiply(t, q).Z * 0.5), (Multiply(t, q).W * 0.5) } };
 }
 
-Point3D Multiply(Pose3D pose, Point3D p) { return FromOffset(pose.Position, Add(Vector3D{ pose.Position.X, pose.Position.Y, pose.Position.Z }, Transform(Vector3D{ p.X, p.Y, p.Z }, pose.Orientation))); }
-
-Vector3D Multiply(Pose3D pose, Vector3D v) { return Transform(v, pose.Orientation); }
-
 Pose3D Compose(Pose3D first, Pose3D second) { return Pose3D{ FromOffset(second.Position, Add(Vector3D{ second.Position.X, second.Position.Y, second.Position.Z }, Transform(Vector3D{ first.Position.X, first.Position.Y, first.Position.Z }, second.Orientation))), Multiply(second.Orientation, first.Orientation) }; }
 
 Pose3D Multiply(Pose3D a, Pose3D b) { return Pose3D{ FromOffset(b.Position, Add(Vector3D{ b.Position.X, b.Position.Y, b.Position.Z }, Transform(Vector3D{ a.Position.X, a.Position.Y, a.Position.Z }, b.Orientation))), Multiply(b.Orientation, a.Orientation) }; }
@@ -4099,10 +4105,6 @@ AffineTransform2D ToAffineTransform2D(TrsTransform2D t) { return AffineTransform
 
 TrsTransform2D Identity(TrsTransform2D _) { return TrsTransform2D{ Vector2D{ 0.0, 0.0 }, Rotation2D{ Angle{ 0.0 } }, Number2{ 1.0, 1.0 } }; }
 
-Point2D Multiply(TrsTransform2D t, Point2D p) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
-
-Vector2D Multiply(TrsTransform2D t, Vector2D v) { return Transform(Vector2D{ (v.X * t.Scale.X), (v.Y * t.Scale.Y) }, t.Rotation); }
-
 Matrix3x2 ToMatrix3x2(TrsTransform2D t) { return Multiply(Multiply(Matrix3x2{ Number2{ t.Scale.X, 0.0 }, Number2{ 0.0, t.Scale.Y }, Number2{ 0.0, 0.0 } }, CreateRotation(Matrix3x2{}, t.Rotation.Angle)), Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ t.Translation.X, t.Translation.Y } }); }
 
 AffineTransform2D Compose(TrsTransform2D first, TrsTransform2D second) { return AffineTransform2D{ Multiply(AffineTransform2D{ Multiply(Multiply(Matrix3x2{ Number2{ first.Scale.X, 0.0 }, Number2{ 0.0, first.Scale.Y }, Number2{ 0.0, 0.0 } }, CreateRotation(Matrix3x2{}, first.Rotation.Angle)), Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ first.Translation.X, first.Translation.Y } }) }.Matrix, AffineTransform2D{ Multiply(Multiply(Matrix3x2{ Number2{ second.Scale.X, 0.0 }, Number2{ 0.0, second.Scale.Y }, Number2{ 0.0, 0.0 } }, CreateRotation(Matrix3x2{}, second.Rotation.Angle)), Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ second.Translation.X, second.Translation.Y } }) }.Matrix) }; }
@@ -4115,10 +4117,6 @@ AffineTransform3D ToAffineTransform3D(TrsTransform3D t) { return ToAffineTransfo
 
 TrsTransform3D Identity(TrsTransform3D _) { return TrsTransform3D{ Vector3D{ 0.0, 0.0, 0.0 }, Quaternion{ 0.0, 0.0, 0.0, 1.0 }, Number3{ 1.0, 1.0, 1.0 } }; }
 
-Point3D Multiply(TrsTransform3D t, Point3D p) { return ToPoint(Add(Transform(Multiply(Vector3D{ p.X, p.Y, p.Z }, t.Scale), t.Rotation), t.Translation)); }
-
-Vector3D Multiply(TrsTransform3D t, Vector3D v) { return Transform(Vector3D{ (v.X * t.Scale.X), (v.Y * t.Scale.Y), (v.Z * t.Scale.Z) }, t.Rotation); }
-
 Matrix4x4 ToMatrix4x4(TrsTransform3D t) { return Multiply(Multiply(Matrix4x4{ Number4{ t.Scale.X, 0.0, 0.0, 0.0 }, Number4{ 0.0, t.Scale.Y, 0.0, 0.0 }, Number4{ 0.0, 0.0, t.Scale.Z, 0.0 }, Number4{ 0.0, 0.0, 0.0, 1.0 } }, CreateFromQuaternion(Matrix4x4{}, t.Rotation)), Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ t.Translation.X, t.Translation.Y, t.Translation.Z, 1.0 } }); }
 
 AffineTransform3D Compose(TrsTransform3D first, TrsTransform3D second) { return ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(Multiply(Multiply(Matrix4x4{ Number4{ first.Scale.X, 0.0, 0.0, 0.0 }, Number4{ 0.0, first.Scale.Y, 0.0, 0.0 }, Number4{ 0.0, 0.0, first.Scale.Z, 0.0 }, Number4{ 0.0, 0.0, 0.0, 1.0 } }, CreateFromQuaternion(Matrix4x4{}, first.Rotation)), Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ first.Translation.X, first.Translation.Y, first.Translation.Z, 1.0 } }))), ToMatrix4x4(ToAffineTransform3D(Multiply(Multiply(Matrix4x4{ Number4{ second.Scale.X, 0.0, 0.0, 0.0 }, Number4{ 0.0, second.Scale.Y, 0.0, 0.0 }, Number4{ 0.0, 0.0, second.Scale.Z, 0.0 }, Number4{ 0.0, 0.0, 0.0, 1.0 } }, CreateFromQuaternion(Matrix4x4{}, second.Rotation)), Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ second.Translation.X, second.Translation.Y, second.Translation.Z, 1.0 } }))))); }
@@ -4128,10 +4126,6 @@ AffineTransform3D Multiply(TrsTransform3D a, TrsTransform3D b) { return ToAffine
 Pose3D Pose(TrsTransform3D t) { return Pose3D{ Point3D{ t.Translation.X, t.Translation.Y, t.Translation.Z }, t.Rotation }; }
 
 AffineTransform2D ToAffineTransform2D(Translation2D t) { return AffineTransform2D{ Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ t.Vector.X, t.Vector.Y } } }; }
-
-Point2D Multiply(Translation2D t, Point2D p) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
-
-Vector2D Multiply(Translation2D t, Vector2D v) { return v; }
 
 Translation2D Inverse(Translation2D t) { return Translation2D{ Vector2D{ (-t.Vector.X), (-t.Vector.Y) } }; }
 
@@ -4143,10 +4137,6 @@ Pose2D Compose(Translation2D first, Translation2D second) { return Compose(ToPos
 
 AffineTransform3D ToAffineTransform3D(Translation3D t) { return ToAffineTransform3D(Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ t.Vector.X, t.Vector.Y, t.Vector.Z, 1.0 } }); }
 
-Point3D Multiply(Translation3D t, Point3D p) { return FromOffset(p, Add(Vector3D{ p.X, p.Y, p.Z }, t.Vector)); }
-
-Vector3D Multiply(Translation3D t, Vector3D v) { return v; }
-
 Translation3D Inverse(Translation3D t) { return Translation3D{ Vector3D{ (-t.Vector.X), (-t.Vector.Y), (-t.Vector.Z) } }; }
 
 Translation3D Identity(Translation3D _) { return Translation3D{ Vector3D{ 0.0, 0.0, 0.0 } }; }
@@ -4157,19 +4147,11 @@ Pose3D Compose(Translation3D first, Translation3D second) { return Compose(ToPos
 
 AffineTransform2D ToAffineTransform2D(Scaling2D s) { return AffineTransform2D{ Matrix3x2{ Number2{ s.Amount.X, 0.0 }, Number2{ 0.0, s.Amount.Y }, Number2{ 0.0, 0.0 } } }; }
 
-Point2D Multiply(Scaling2D s, Point2D p) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
-
-Vector2D Multiply(Scaling2D s, Vector2D v) { return Vector2D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y) }; }
-
 Scaling2D Inverse(Scaling2D s) { return Scaling2D{ Number2{ (1.0 / s.Amount.X), (1.0 / s.Amount.Y) } }; }
 
 Scaling2D Identity(Scaling2D _) { return Scaling2D{ Number2{ 1.0, 1.0 } }; }
 
 AffineTransform3D ToAffineTransform3D(Scaling3D s) { return ToAffineTransform3D(Matrix4x4{ Number4{ s.Amount.X, 0.0, 0.0, 0.0 }, Number4{ 0.0, s.Amount.Y, 0.0, 0.0 }, Number4{ 0.0, 0.0, s.Amount.Z, 0.0 }, Number4{ 0.0, 0.0, 0.0, 1.0 } }); }
-
-Point3D Multiply(Scaling3D s, Point3D p) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
-
-Vector3D Multiply(Scaling3D s, Vector3D v) { return Vector3D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y), (v.Z * s.Amount.Z) }; }
 
 Scaling3D Inverse(Scaling3D s) { return Scaling3D{ Number3{ (1.0 / s.Amount.X), (1.0 / s.Amount.Y), (1.0 / s.Amount.Z) } }; }
 
@@ -4177,19 +4159,11 @@ Scaling3D Identity(Scaling3D _) { return Scaling3D{ Number3{ 1.0, 1.0, 1.0 } }; 
 
 AffineTransform2D ToAffineTransform2D(UniformScaling2D s) { return AffineTransform2D{ Matrix3x2{ Number2{ s.Amount, 0.0 }, Number2{ 0.0, s.Amount }, Number2{ 0.0, 0.0 } } }; }
 
-Point2D Multiply(UniformScaling2D s, Point2D p) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
-
-Vector2D Multiply(UniformScaling2D s, Vector2D v) { return Vector2D{ (v.X * s.Amount), (v.Y * s.Amount) }; }
-
 UniformScaling2D Inverse(UniformScaling2D s) { return UniformScaling2D{ (1.0 / s.Amount) }; }
 
 UniformScaling2D Identity(UniformScaling2D _) { return UniformScaling2D{ 1.0 }; }
 
 AffineTransform3D ToAffineTransform3D(UniformScaling3D s) { return ToAffineTransform3D(Matrix4x4{ Number4{ s.Amount, 0.0, 0.0, 0.0 }, Number4{ 0.0, s.Amount, 0.0, 0.0 }, Number4{ 0.0, 0.0, s.Amount, 0.0 }, Number4{ 0.0, 0.0, 0.0, 1.0 } }); }
-
-Point3D Multiply(UniformScaling3D s, Point3D p) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
-
-Vector3D Multiply(UniformScaling3D s, Vector3D v) { return Vector3D{ (v.X * s.Amount), (v.Y * s.Amount), (v.Z * s.Amount) }; }
 
 UniformScaling3D Inverse(UniformScaling3D s) { return UniformScaling3D{ (1.0 / s.Amount) }; }
 
@@ -4205,10 +4179,6 @@ AffineTransform2D ToAffineTransform2D(Reflection2D r)
     return AffineTransform2D{ Multiply(AffineTransform2D{ Multiply(AffineTransform2D{ CreateTranslation(Matrix3x2{}, Vector2D{ (-o.X), (-o.Y) }) }.Matrix, linear.Matrix) }.Matrix, AffineTransform2D{ Matrix3x2{ Number2{ 1.0, 0.0 }, Number2{ 0.0, 1.0 }, Number2{ o.X, o.Y } } }.Matrix) };
 }
 
-Point2D Multiply(Reflection2D r, Point2D p) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
-
-Vector2D Multiply(Reflection2D r, Vector2D v) { return Reflect(v, Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }); }
-
 Reflection2D Inverse(Reflection2D r) { return r; }
 
 AffineTransform3D ToAffineTransform3D(Reflection3D r)
@@ -4222,17 +4192,9 @@ AffineTransform3D ToAffineTransform3D(Reflection3D r)
     return ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(CreateTranslation(Matrix4x4{}, Vector3D{ (-o.X), (-o.Y), (-o.Z) }))), ToMatrix4x4(linear)))), ToMatrix4x4(ToAffineTransform3D(Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ o.X, o.Y, o.Z, 1.0 } }))));
 }
 
-Point3D Multiply(Reflection3D r, Point3D p) { return FromOffset(r.Origin, Add(Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }, Reflect(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }), r.Normal.Vector))); }
-
-Vector3D Multiply(Reflection3D r, Vector3D v) { return Subtract(v, Multiply(r.Normal.Vector, (2.0 * (((v.X * r.Normal.Vector.X) + (v.Y * r.Normal.Vector.Y)) + (v.Z * r.Normal.Vector.Z))))); }
-
 Reflection3D Inverse(Reflection3D r) { return r; }
 
 AffineTransform2D ToAffineTransform2D(RotationAbout2D r) { return AffineTransform2D{ CreateRotation(Matrix3x2{}, r.Rotation.Angle, r.Center) }; }
-
-Point2D Multiply(RotationAbout2D r, Point2D p) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
-
-Vector2D Multiply(RotationAbout2D r, Vector2D v) { return Transform(v, r.Rotation); }
 
 RotationAbout2D Inverse(RotationAbout2D r) { return RotationAbout2D{ Rotation2D{ Angle{ (-r.Rotation.Angle.Radians) } }, r.Center }; }
 
@@ -4252,10 +4214,6 @@ AffineTransform3D ToAffineTransform3D(RotationAbout3D r)
     return ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(CreateTranslation(Matrix4x4{}, Vector3D{ (-c.X), (-c.Y), (-c.Z) }))), ToMatrix4x4(ToAffineTransform3D(CreateFromQuaternion(Matrix4x4{}, r.Rotation)))))), ToMatrix4x4(ToAffineTransform3D(Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ c.X, c.Y, c.Z, 1.0 } }))));
 }
 
-Point3D Multiply(RotationAbout3D r, Point3D p) { return FromOffset(r.Center, Add(Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }, Transform(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }), r.Rotation))); }
-
-Vector3D Multiply(RotationAbout3D r, Vector3D v) { return Transform(v, r.Rotation); }
-
 RotationAbout3D Inverse(RotationAbout3D r) { return RotationAbout3D{ Inverse(r.Rotation), r.Center }; }
 
 RotationAbout3D Identity(RotationAbout3D _) { return RotationAbout3D{ Quaternion{ 0.0, 0.0, 0.0, 1.0 }, FromOffset(Point3D{}, Vector3D{ 0.0, 0.0, 0.0 }) }; }
@@ -4270,10 +4228,6 @@ Pose3D Compose(RotationAbout3D first, RotationAbout3D second) { return Compose(T
 
 AffineTransform2D ToAffineTransform2D(ScalingAbout2D s) { return AffineTransform2D{ Matrix3x2{ Number2{ s.Amount.X, 0.0 }, Number2{ 0.0, s.Amount.Y }, Number2{ (s.Center.X * (1.0 - s.Amount.X)), (s.Center.Y * (1.0 - s.Amount.Y)) } } }; }
 
-Point2D Multiply(ScalingAbout2D s, Point2D p) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
-
-Vector2D Multiply(ScalingAbout2D s, Vector2D v) { return Vector2D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y) }; }
-
 ScalingAbout2D Inverse(ScalingAbout2D s) { return ScalingAbout2D{ Number2{ (1.0 / s.Amount.X), (1.0 / s.Amount.Y) }, s.Center }; }
 
 ScalingAbout2D Identity(ScalingAbout2D _) { return ScalingAbout2D{ Number2{ 1.0, 1.0 }, FromOffset(Point2D{}, Vector2D{ 0.0, 0.0 }) }; }
@@ -4283,10 +4237,6 @@ AffineTransform3D ToAffineTransform3D(ScalingAbout3D s)
     Vector3D c = Vector3D{ s.Center.X, s.Center.Y, s.Center.Z };
     return ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(Multiply(ToMatrix4x4(ToAffineTransform3D(CreateTranslation(Matrix4x4{}, Vector3D{ (-c.X), (-c.Y), (-c.Z) }))), ToMatrix4x4(ToAffineTransform3D(Matrix4x4{ Number4{ s.Amount.X, 0.0, 0.0, 0.0 }, Number4{ 0.0, s.Amount.Y, 0.0, 0.0 }, Number4{ 0.0, 0.0, s.Amount.Z, 0.0 }, Number4{ 0.0, 0.0, 0.0, 1.0 } }))))), ToMatrix4x4(ToAffineTransform3D(Matrix4x4{ Number4{ 1.0, 0.0, 0.0, 0.0 }, Number4{ 0.0, 1.0, 0.0, 0.0 }, Number4{ 0.0, 0.0, 1.0, 0.0 }, Number4{ c.X, c.Y, c.Z, 1.0 } }))));
 }
-
-Point3D Multiply(ScalingAbout3D s, Point3D p) { return FromOffset(s.Center, Add(Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }, Multiply(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }), s.Amount))); }
-
-Vector3D Multiply(ScalingAbout3D s, Vector3D v) { return Vector3D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y), (v.Z * s.Amount.Z) }; }
 
 ScalingAbout3D Inverse(ScalingAbout3D s) { return ScalingAbout3D{ Number3{ (1.0 / s.Amount.X), (1.0 / s.Amount.Y), (1.0 / s.Amount.Z) }, s.Center }; }
 
@@ -4345,21 +4295,37 @@ Direction2D FromVectorUnchecked(Vector2D v) { return Direction2D{ v }; }
 
 Vector2D Transform(Vector2D v, AffineTransform2D a) { return Vector2D{ ((v.X * a.Matrix.Row1.X) + (v.Y * a.Matrix.Row2.X)), ((v.X * a.Matrix.Row1.Y) + (v.Y * a.Matrix.Row2.Y)) }; }
 
+Vector2D Multiply(Vector2D v, AffineTransform2D a) { return Vector2D{ ((v.X * a.Matrix.Row1.X) + (v.Y * a.Matrix.Row2.X)), ((v.X * a.Matrix.Row1.Y) + (v.Y * a.Matrix.Row2.Y)) }; }
+
 Vector2D Transform(Vector2D v, Translation2D t) { return v; }
+
+Vector2D Multiply(Vector2D v, Translation2D t) { return v; }
 
 Vector2D Transform(Vector2D v, Scaling2D s) { return Vector2D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y) }; }
 
+Vector2D Multiply(Vector2D v, Scaling2D s) { return Vector2D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y) }; }
+
 Vector2D Transform(Vector2D v, UniformScaling2D s) { return Vector2D{ (v.X * s.Amount), (v.Y * s.Amount) }; }
+
+Vector2D Multiply(Vector2D v, UniformScaling2D s) { return Vector2D{ (v.X * s.Amount), (v.Y * s.Amount) }; }
 
 Vector2D Transform(Vector2D v, Reflection2D r) { return Reflect(v, Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }); }
 
+Vector2D Multiply(Vector2D v, Reflection2D r) { return Reflect(v, Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }); }
+
 Vector2D Transform(Vector2D v, RotationAbout2D r) { return Transform(v, r.Rotation); }
 
+Vector2D Multiply(Vector2D v, RotationAbout2D r) { return Transform(v, r.Rotation); }
+
 Vector2D Transform(Vector2D v, ScalingAbout2D s) { return Vector2D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y) }; }
+
+Vector2D Multiply(Vector2D v, ScalingAbout2D s) { return Vector2D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y) }; }
 
 Point2D ToPoint(Vector2D v) { return Point2D{ v.X, v.Y }; }
 
 Vector2D Transform(Vector2D v, Pose2D pose) { return Transform(v, pose.Rotation); }
+
+Vector2D Multiply(Vector2D v, Pose2D pose) { return Transform(v, pose.Rotation); }
 
 Vector2D Transform(Vector2D v, Rotation2D r)
 {
@@ -4367,6 +4333,8 @@ Vector2D Transform(Vector2D v, Rotation2D r)
     double s = Sin(r.Angle.Radians);
     return Vector2D{ ((v.X * c) - (v.Y * s)), ((v.X * s) + (v.Y * c)) };
 }
+
+Vector2D Multiply(Vector2D v, Rotation2D r) { return Transform(v, r); }
 
 Vector2D Transform(Vector2D v, Rotor2D r)
 {
@@ -4376,6 +4344,8 @@ Vector2D Transform(Vector2D v, Rotor2D r)
 }
 
 Vector2D Transform(Vector2D v, TrsTransform2D t) { return Transform(Vector2D{ (v.X * t.Scale.X), (v.Y * t.Scale.Y) }, t.Rotation); }
+
+Vector2D Multiply(Vector2D v, TrsTransform2D t) { return Transform(Vector2D{ (v.X * t.Scale.X), (v.Y * t.Scale.Y) }, t.Rotation); }
 
 double ToLength(Vector2D self) { return Sqrt(((self.X * self.X) + (self.Y * self.Y))); }
 
@@ -4401,7 +4371,11 @@ Vector2D Reflect(Vector2D self, Vector2D normal) { return Subtract(self, Multipl
 
 Vector2D Transform(Vector2D self, Matrix3x2 matrix) { return Vector2D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + matrix.Row3.X), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + matrix.Row3.Y) }; }
 
+Vector2D Multiply(Vector2D self, Matrix3x2 matrix) { return Vector2D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + matrix.Row3.X), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + matrix.Row3.Y) }; }
+
 Vector2D Transform(Vector2D self, Matrix4x4 matrix) { return Vector2D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + matrix.Row4.X), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + matrix.Row4.Y) }; }
+
+Vector2D Multiply(Vector2D self, Matrix4x4 matrix) { return Vector2D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + matrix.Row4.X), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + matrix.Row4.Y) }; }
 
 Vector2D Transform(Vector2D self, Quaternion rotation)
 {
@@ -4927,17 +4901,31 @@ Vector3D Transform(Vector3D v, AffineTransform3D a)
     return Vector3D{ r.X, r.Y, r.Z };
 }
 
+Vector3D Multiply(Vector3D v, AffineTransform3D a) { return Transform(v, a); }
+
 Vector3D Transform(Vector3D v, Translation3D t) { return v; }
+
+Vector3D Multiply(Vector3D v, Translation3D t) { return v; }
 
 Vector3D Transform(Vector3D v, Scaling3D s) { return Vector3D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y), (v.Z * s.Amount.Z) }; }
 
+Vector3D Multiply(Vector3D v, Scaling3D s) { return Vector3D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y), (v.Z * s.Amount.Z) }; }
+
 Vector3D Transform(Vector3D v, UniformScaling3D s) { return Vector3D{ (v.X * s.Amount), (v.Y * s.Amount), (v.Z * s.Amount) }; }
+
+Vector3D Multiply(Vector3D v, UniformScaling3D s) { return Vector3D{ (v.X * s.Amount), (v.Y * s.Amount), (v.Z * s.Amount) }; }
 
 Vector3D Transform(Vector3D v, Reflection3D r) { return Subtract(v, Multiply(r.Normal.Vector, (2.0 * (((v.X * r.Normal.Vector.X) + (v.Y * r.Normal.Vector.Y)) + (v.Z * r.Normal.Vector.Z))))); }
 
+Vector3D Multiply(Vector3D v, Reflection3D r) { return Subtract(v, Multiply(r.Normal.Vector, (2.0 * (((v.X * r.Normal.Vector.X) + (v.Y * r.Normal.Vector.Y)) + (v.Z * r.Normal.Vector.Z))))); }
+
 Vector3D Transform(Vector3D v, RotationAbout3D r) { return Transform(v, r.Rotation); }
 
+Vector3D Multiply(Vector3D v, RotationAbout3D r) { return Transform(v, r.Rotation); }
+
 Vector3D Transform(Vector3D v, ScalingAbout3D s) { return Vector3D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y), (v.Z * s.Amount.Z) }; }
+
+Vector3D Multiply(Vector3D v, ScalingAbout3D s) { return Vector3D{ (v.X * s.Amount.X), (v.Y * s.Amount.Y), (v.Z * s.Amount.Z) }; }
 
 Vector3D Transform(Vector3D v, Motor3D m) { return Transform(v, Multiply(m.Real, (1.0 / Sqrt(((((m.Real.X * m.Real.X) + (m.Real.Y * m.Real.Y)) + (m.Real.Z * m.Real.Z)) + (m.Real.W * m.Real.W)))))); }
 
@@ -4945,9 +4933,13 @@ Point3D ToPoint(Vector3D v) { return Point3D{ v.X, v.Y, v.Z }; }
 
 Vector3D Transform(Vector3D v, Pose3D pose) { return Transform(v, pose.Orientation); }
 
+Vector3D Multiply(Vector3D v, Pose3D pose) { return Transform(v, pose.Orientation); }
+
 Vector3D Transform(Vector3D v, Rotor3D r) { return Transform(v, Quaternion{ r.Bivector.YZ, r.Bivector.ZX, r.Bivector.XY, r.Scalar }); }
 
 Vector3D Transform(Vector3D v, TrsTransform3D t) { return Transform(Vector3D{ (v.X * t.Scale.X), (v.Y * t.Scale.Y), (v.Z * t.Scale.Z) }, t.Rotation); }
+
+Vector3D Multiply(Vector3D v, TrsTransform3D t) { return Transform(Vector3D{ (v.X * t.Scale.X), (v.Y * t.Scale.Y), (v.Z * t.Scale.Z) }, t.Rotation); }
 
 double ToLength(Vector3D self) { return Sqrt((((self.X * self.X) + (self.Y * self.Y)) + (self.Z * self.Z))); }
 
@@ -4974,6 +4966,8 @@ Vector3D Cross(Vector3D self, Vector3D right) { return Vector3D{ ((self.Y * righ
 Vector3D Reflect(Vector3D self, Vector3D normal) { return Subtract(self, Multiply(normal, (2.0 * (((self.X * normal.X) + (self.Y * normal.Y)) + (self.Z * normal.Z))))); }
 
 Vector3D Transform(Vector3D self, Matrix4x4 matrix) { return Vector3D{ ((((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)) + matrix.Row4.X), ((((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)) + matrix.Row4.Y), ((((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) + matrix.Row4.Z) }; }
+
+Vector3D Multiply(Vector3D self, Matrix4x4 matrix) { return Vector3D{ ((((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)) + matrix.Row4.X), ((((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)) + matrix.Row4.Y), ((((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) + matrix.Row4.Z) }; }
 
 Vector3D Transform(Vector3D self, Quaternion rotation)
 {

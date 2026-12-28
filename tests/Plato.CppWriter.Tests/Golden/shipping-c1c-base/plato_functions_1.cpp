@@ -4,12 +4,6 @@
 
 namespace plato {
 
-DualNumber Multiply(DualNumber a, DualNumber b) { return DualNumber{ (a.Value * b.Value), ((a.Derivative * b.Value) + (a.Value * b.Derivative)) }; }
-
-DualNumber Multiply(DualNumber x, double scalar) { return DualNumber{ (x.Value * scalar), (x.Derivative * scalar) }; }
-
-DualNumber Divide(DualNumber a, DualNumber b) { return DualNumber{ (a.Value / b.Value), (((a.Derivative * b.Value) - (a.Value * b.Derivative)) / (b.Value * b.Value)) }; }
-
 DualNumber Divide(DualNumber x, double scalar) { return DualNumber{ (x.Value / scalar), (x.Derivative / scalar) }; }
 
 DualNumber Modulo(DualNumber x, double scalar) { return DualNumber{ fmodf(x.Value, scalar), x.Derivative }; }
@@ -189,6 +183,8 @@ int32_t Hash(Point2D self) { return BitwiseXor((Hash(self.X) * 31), Hash(self.Y)
 
 Point2D Transform(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
 
+Point2D Multiply(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
+
 Point2D Transform(Point2D p, Transform2D t)
 {
     Matrix3x3 m = t.Matrix;
@@ -196,17 +192,31 @@ Point2D Transform(Point2D p, Transform2D t)
     return Point2D{ (v.X / v.Z), (v.Y / v.Z) };
 }
 
+Point2D Multiply(Point2D p, Transform2D t) { return Transform(p, t); }
+
 Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
+
+Point2D Multiply(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
 
 Point2D Transform(Point2D p, Scaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
 
+Point2D Multiply(Point2D p, Scaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
+
 Point2D Transform(Point2D p, UniformScaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
+
+Point2D Multiply(Point2D p, UniformScaling2D s) { return ToPoint(Multiply(Vector2D{ p.X, p.Y }, s.Amount)); }
 
 Point2D Transform(Point2D p, Reflection2D r) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
 
+Point2D Multiply(Point2D p, Reflection2D r) { return FromOffset(r.Origin, Add(Vector2D{ r.Origin.X, r.Origin.Y }, Reflect(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Origin.X, r.Origin.Y }), Vector2D{ (-r.Direction.Vector.Y), r.Direction.Vector.X }))); }
+
 Point2D Transform(Point2D p, RotationAbout2D r) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
 
+Point2D Multiply(Point2D p, RotationAbout2D r) { return FromOffset(r.Center, Add(Vector2D{ r.Center.X, r.Center.Y }, Transform(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ r.Center.X, r.Center.Y }), r.Rotation))); }
+
 Point2D Transform(Point2D p, ScalingAbout2D s) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
+
+Point2D Multiply(Point2D p, ScalingAbout2D s) { return FromOffset(s.Center, Add(Vector2D{ s.Center.X, s.Center.Y }, Multiply(Subtract(Vector2D{ p.X, p.Y }, Vector2D{ s.Center.X, s.Center.Y }), s.Amount))); }
 
 Vector2D Offset(Point2D p) { return Vector2D{ p.X, p.Y }; }
 
@@ -216,11 +226,17 @@ Vector2D PositionVector(Point2D p) { return Vector2D{ p.X, p.Y }; }
 
 Point2D Transform(Point2D p, Pose2D pose) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
 
+Point2D Multiply(Point2D p, Pose2D pose) { return FromOffset(pose.Position, Add(Vector2D{ pose.Position.X, pose.Position.Y }, Transform(Vector2D{ p.X, p.Y }, pose.Rotation))); }
+
 Point2D Transform(Point2D p, Rotation2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
+
+Point2D Multiply(Point2D p, Rotation2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
 
 Point2D Transform(Point2D p, Rotor2D r) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, r)); }
 
 Point2D Transform(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
+
+Point2D Multiply(Point2D p, TrsTransform2D t) { return ToPoint(Add(Transform(Multiply(Vector2D{ p.X, p.Y }, t.Scale), t.Rotation), t.Translation)); }
 
 Point2D MidPoint(Point2D a, Point2D b) { return Lerp(a, b, 0.5); }
 
@@ -316,23 +332,39 @@ Point3D Transform(Point3D p, AffineTransform3D a)
     return Point3D{ v.X, v.Y, v.Z };
 }
 
+Point3D Multiply(Point3D p, AffineTransform3D a) { return Transform(p, a); }
+
 Point3D Transform(Point3D p, Transform3D t)
 {
     Number4 v = Transform(Number4{ p.X, p.Y, p.Z, 1.0 }, t.Matrix);
     return Point3D{ (v.X / v.W), (v.Y / v.W), (v.Z / v.W) };
 }
 
+Point3D Multiply(Point3D p, Transform3D t) { return Transform(p, t); }
+
 Point3D Transform(Point3D p, Translation3D t) { return FromOffset(p, Add(Vector3D{ p.X, p.Y, p.Z }, t.Vector)); }
+
+Point3D Multiply(Point3D p, Translation3D t) { return FromOffset(p, Add(Vector3D{ p.X, p.Y, p.Z }, t.Vector)); }
 
 Point3D Transform(Point3D p, Scaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
 
+Point3D Multiply(Point3D p, Scaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
+
 Point3D Transform(Point3D p, UniformScaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
+
+Point3D Multiply(Point3D p, UniformScaling3D s) { return ToPoint(Multiply(Vector3D{ p.X, p.Y, p.Z }, s.Amount)); }
 
 Point3D Transform(Point3D p, Reflection3D r) { return FromOffset(r.Origin, Add(Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }, Reflect(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }), r.Normal.Vector))); }
 
+Point3D Multiply(Point3D p, Reflection3D r) { return FromOffset(r.Origin, Add(Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }, Reflect(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Origin.X, r.Origin.Y, r.Origin.Z }), r.Normal.Vector))); }
+
 Point3D Transform(Point3D p, RotationAbout3D r) { return FromOffset(r.Center, Add(Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }, Transform(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }), r.Rotation))); }
 
+Point3D Multiply(Point3D p, RotationAbout3D r) { return FromOffset(r.Center, Add(Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }, Transform(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ r.Center.X, r.Center.Y, r.Center.Z }), r.Rotation))); }
+
 Point3D Transform(Point3D p, ScalingAbout3D s) { return FromOffset(s.Center, Add(Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }, Multiply(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }), s.Amount))); }
+
+Point3D Multiply(Point3D p, ScalingAbout3D s) { return FromOffset(s.Center, Add(Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }, Multiply(Subtract(Vector3D{ p.X, p.Y, p.Z }, Vector3D{ s.Center.X, s.Center.Y, s.Center.Z }), s.Amount))); }
 
 Point3D Transform(Point3D p, Motor3D m) { return Transform(p, ToPose3D(m)); }
 
@@ -344,11 +376,15 @@ Vector3D PositionVector(Point3D p) { return Vector3D{ p.X, p.Y, p.Z }; }
 
 Point3D Transform(Point3D p, Pose3D pose) { return FromOffset(pose.Position, Add(Vector3D{ pose.Position.X, pose.Position.Y, pose.Position.Z }, Transform(Vector3D{ p.X, p.Y, p.Z }, pose.Orientation))); }
 
+Point3D Multiply(Point3D p, Pose3D pose) { return FromOffset(pose.Position, Add(Vector3D{ pose.Position.X, pose.Position.Y, pose.Position.Z }, Transform(Vector3D{ p.X, p.Y, p.Z }, pose.Orientation))); }
+
 Point3D Transform(Point3D p, Rotor3D r) { return ToPoint(Transform(Vector3D{ p.X, p.Y, p.Z }, Quaternion{ r.Bivector.YZ, r.Bivector.ZX, r.Bivector.XY, r.Scalar })); }
 
 Point3D Transform(Point3D p, Quaternion q) { return ToPoint(Transform(Vector3D{ p.X, p.Y, p.Z }, q)); }
 
 Point3D Transform(Point3D p, TrsTransform3D t) { return ToPoint(Add(Transform(Multiply(Vector3D{ p.X, p.Y, p.Z }, t.Scale), t.Rotation), t.Translation)); }
+
+Point3D Multiply(Point3D p, TrsTransform3D t) { return ToPoint(Add(Transform(Multiply(Vector3D{ p.X, p.Y, p.Z }, t.Scale), t.Rotation), t.Translation)); }
 
 Point3D MidPoint(Point3D a, Point3D b) { return Lerp(a, b, 0.5); }
 
@@ -4966,41 +5002,5 @@ bool IsPositive(Mass self) { return (0.0 < Amount(self)); }
 bool IsNegative(Mass self) { return (Amount(self) < 0.0); }
 
 int32_t Sign(Mass self) { return Sign(Amount(self)); }
-
-Mass Abs(Mass self) { return (IsNegative(self) ? Negative(self) : self); }
-
-Mass AbsoluteDifference(Mass a, Mass b) { return (((Subtract(a, b).Kilograms <= 0.0) ? (!(Subtract(a, b).Kilograms == 0.0)) : false) ? Mass{ (-Subtract(a, b).Kilograms) } : Subtract(a, b)); }
-
-Mass Add(Mass a, Mass b) { return FromAmount(a, (Amount(a) + Amount(b))); }
-
-Mass Subtract(Mass a, Mass b) { return FromAmount(a, (Amount(a) - Amount(b))); }
-
-Mass Negative(Mass x) { return FromAmount(x, (-Amount(x))); }
-
-Mass Zero(Mass x) { return FromAmount(x, 0.0); }
-
-int32_t Hash(Mass x) { return Hash(Amount(x)); }
-
-bool LessThanOrEquals(Mass a, Mass b) { return (Amount(a) <= Amount(b)); }
-
-Mass Lerp(Mass a, Mass b, double t) { return FromAmount(a, Lerp(Amount(a), Amount(b), t)); }
-
-Mass Multiply(Mass x, double scalar) { return FromAmount(x, (Amount(x) * scalar)); }
-
-Mass Divide(Mass x, double scalar) { return FromAmount(x, (Amount(x) / scalar)); }
-
-Mass Modulo(Mass x, double scalar) { return FromAmount(x, fmodf(Amount(x), scalar)); }
-
-bool LessThan(Mass a, Mass b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
-
-bool GreaterThan(Mass a, Mass b) { return LessThan(b, a); }
-
-bool GreaterThanOrEquals(Mass a, Mass b) { return LessThanOrEquals(b, a); }
-
-Mass Lesser(Mass a, Mass b) { return (LessThanOrEquals(a, b) ? a : b); }
-
-Mass Greater(Mass a, Mass b) { return (LessThanOrEquals(a, b) ? b : a); }
-
-bool Between(Mass x, Mass lower, Mass upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
 
 } // namespace plato
