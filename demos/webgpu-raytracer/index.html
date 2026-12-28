@@ -4,12 +4,47 @@
 <meta name="viewport" content="width=device-width">
 <title>Plato ray tracer</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #14161a; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-  output { position: fixed; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 4px;
-           font: 13px/1.4 system-ui, sans-serif; color: #fff; background: #000a; white-space: pre-wrap; }
+  :root { color-scheme: dark; font: 13px/1.4 system-ui, sans-serif; color: #eceef2; accent-color: #e9b454; }
+  html, body { margin: 0; height: 100%; background: #14161a; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -3px; }
+  canvas:active { cursor: grabbing; }
+  output, details { position: fixed; background: #15181ee0; border-radius: 8px; }
+  output { left: 12px; bottom: 12px; padding: 6px 10px; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+  details { right: 12px; top: 12px; width: 232px; max-height: calc(100% - 24px); overflow: auto; }
+  summary { padding: 9px 14px; font-weight: 600; cursor: pointer; }
+  details > div { padding: 0 14px 14px; }
+  p { margin: 0 0 4px; color: #a9afba; }
+  h2 { margin: 14px 0 4px; font-size: 13px; }
+  label { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 6px 0; }
+  label[hidden] { display: none; }
+  label b { font-weight: 400; color: #a9afba; font-variant-numeric: tabular-nums; }
+  input[type=range] { grid-column: 1 / -1; width: 100%; margin: 3px 0 0; }
+  input[type=color] { width: 44px; height: 24px; padding: 0; border: 0; background: none; }
+  select, button { font: inherit; color: inherit; background: #2a2f38; border: 1px solid #434a56; border-radius: 5px; padding: 4px 8px; }
+  button { cursor: pointer; } button:hover { background: #363c47; }
+  footer { display: flex; gap: 8px; margin-top: 14px; } footer button { flex: 1; }
 </style>
-<canvas aria-label="Ray-traced picture. Drag to turn, scroll to zoom."></canvas>
+<canvas tabindex="0" aria-label="Ray-traced picture. Arrow keys turn it, plus and minus zoom."></canvas>
+<details open>
+  <summary>Controls</summary>
+  <div>
+    <p>Drag to turn, right-drag to move, scroll to zoom. Click an object to focus on it and change it.</p>
+    <h2 id="object">Knot</h2>
+    <label>Material <select id="kind">
+      <option value="0">Matte</option><option value="3">Tiles</option><option value="1">Metal</option><option value="2">Glass</option>
+    </select></label>
+    <label>Colour <input id="color" type="color"></label>
+    <label id="roughnessRow">Roughness <b></b><input id="roughness" type="range" min="0" max="0.6" step="0.01"></label>
+    <h2>Sun</h2>
+    <label>Direction <b></b><input id="sunTurn" type="range" min="0" max="360" value="51" data-unit="°"></label>
+    <label>Height <b></b><input id="sunHeight" type="range" min="2" max="88" value="40" data-unit="°"></label>
+    <label>Size <b></b><input id="sunSize" type="range" min="0.5" max="15" step="0.5" value="3" data-unit="°"></label>
+    <h2>Lens</h2>
+    <label>Blur <b></b><input id="blur" type="range" min="0" max="30" step="0.5" value="3.5"></label>
+    <label>Field of view <b></b><input id="wide" type="range" min="12" max="90" value="40" data-unit="°"></label>
+    <footer><button id="reset">Reset</button><button id="save">Save picture</button></footer>
+  </div>
+</details>
 <output>Building the scene…</output>
 <script type="module" src="dist/main.js"></script>
 </html>

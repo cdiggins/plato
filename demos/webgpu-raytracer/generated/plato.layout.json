@@ -89,6 +89,36 @@
       }
     ]
   },
+  "Daylight": {
+    "size": 64,
+    "fields": [
+      {
+        "name": "Direction",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Edge",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Sun",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Horizon",
+        "type": "vec3f",
+        "offset": 32
+      },
+      {
+        "name": "Zenith",
+        "type": "vec3f",
+        "offset": 48
+      }
+    ]
+  },
   "Face": {
     "size": 96,
     "fields": [

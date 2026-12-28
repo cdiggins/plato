@@ -1,6 +1,6 @@
 // Renders one small picture with the generated TypeScript and the generated WGSL, and compares them.
-import { Arr, Ray, type Camera } from './generated/plato.g';
-import type { Scene } from './scene';
+import { Ray, type Camera, type Daylight } from './generated/plato.g';
+import { platoArrays, type Scene } from './scene';
 import type { Tracer } from './tracer';
 
 export interface Comparison {
@@ -14,13 +14,12 @@ export interface Comparison {
 }
 
 /** Compares the first samples of every pixel. Both sides use the same random numbers. */
-export async function compare(tracer: Tracer, scene: Scene, camera: Camera, samples: number): Promise<Comparison> {
-    tracer.look(camera);
+export async function compare(tracer: Tracer, scene: Scene, camera: Camera, day: Daylight, samples: number): Promise<Comparison> {
+    tracer.look(camera, day);
     for (let i = 0; i < samples; i++) await tracer.addSample();
     const gpu = await tracer.read();
 
-    const array = <T>(xs: readonly T[]) => new Arr<T>(xs.length, i => xs[i]);
-    const arrays = [array(scene.nodes), array(scene.triangles), array(scene.normals), array(scene.materials)] as const;
+    const arrays = platoArrays(scene);
 
     let rays = 0;
     const trace = Ray.prototype.Trace;
@@ -32,7 +31,7 @@ export async function compare(tracer: Tracer, scene: Scene, camera: Camera, samp
             for (let column = 0; column < camera.Columns; column++) {
                 const cpu = [0, 0, 0];
                 for (let s = 0; s < samples; s++) {
-                    const c = camera.Sample(column, row, s, ...arrays);
+                    const c = camera.Sample(column, row, s, day, ...arrays);
                     cpu[0] += c.X; cpu[1] += c.Y; cpu[2] += c.Z;
                 }
                 const at = 4 * (row * camera.Columns + column);

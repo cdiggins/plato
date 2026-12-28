@@ -9,6 +9,7 @@ struct Progress { samples: i32 }
 @group(0) @binding(4) var<storage, read> materials: array<Material>;
 @group(0) @binding(5) var<storage, read_write> sums: array<vec4f>;
 @group(0) @binding(6) var<uniform> progress: Progress;
+@group(0) @binding(7) var<storage, read> day: Daylight;
 
 // Adds one sample to every pixel.
 @compute @workgroup_size(8, 8)
@@ -16,8 +17,8 @@ fn addSample(@builtin(global_invocation_id) id: vec3u) {
     let pixel = vec2i(id.xy);
     if (pixel.x >= camera.Columns || pixel.y >= camera.Rows) { return; }
     let i = pixel.y * camera.Columns + pixel.x;
-    let light = Sample_Camera_Integer_Integer_Integer_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(
-        camera, pixel.x, pixel.y, progress.samples, &nodes, &triangles, &normals, &materials);
+    let light = Sample_Camera_Integer_Integer_Integer_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(
+        camera, pixel.x, pixel.y, progress.samples, day, &nodes, &triangles, &normals, &materials);
     let before = select(vec4f(), sums[i], progress.samples > 0);
     sums[i] = before + vec4f(light, 1.0);
 }

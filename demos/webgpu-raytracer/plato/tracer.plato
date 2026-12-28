@@ -21,17 +21,34 @@ type Camera
     Rows: Integer;
 }
 
+// Edge is the cosine of the sun's angular radius. Sun is what the sun itself shines with, and the
+// sky goes from Horizon to Zenith.
+type Daylight { Direction: Vector3D; Edge: Number; Sun: Vector3D; Horizon: Vector3D; Zenith: Vector3D; }
+
 library Cameras
 {
-    LookingAt(eye: Vector3D, target: Vector3D, columns: Integer, rows: Integer, slope: Number, lens: Number): Camera
+    // A camera at eye that looks at target, with everything as far ahead as the point sharp in focus.
+    LookingAt(eye: Vector3D, target: Vector3D, sharp: Vector3D, columns: Integer, rows: Integer, slope: Number, lens: Number): Camera
     {
-        var ahead = target - eye;
-        var forward = ahead.Normalize;
+        var forward = (target - eye).Normalize;
+        var focus = (sharp - eye).Dot(forward).Max(0.1);
         var right = forward.Cross(new Vector3D(0.0, 1.0, 0.0)).Normalize;
         var up = right.Cross(forward);
         var wide = slope * columns.ToNumber / rows.ToNumber;
-        return new Camera(eye, lens, forward, ahead.Length, right * wide, columns, up * slope, rows);
+        return new Camera(eye, lens, forward, focus, right * wide, columns, up * slope, rows);
     }
+
+    // From the eye to the point in focus that a place in the picture shows, in pixels from the top left.
+    ToFocus(camera: Camera, column: Number, row: Number): Vector3D
+    {
+        var x = 2.0 * column / camera.Columns.ToNumber - 1.0;
+        var y = 1.0 - 2.0 * row / camera.Rows.ToNumber;
+        return (camera.Forward + camera.Right * x + camera.Up * y) * camera.Focus;
+    }
+
+    // The ray through the middle of the lens, for finding what is at a place in the picture.
+    RayThrough(camera: Camera, column: Number, row: Number): Ray
+        => new Ray(camera.Eye, camera.ToFocus(column, row).Normalize);
 }
 
 library Randoms
@@ -133,20 +150,25 @@ library Intersections
 
 library Light
 {
-    SunDirection(): Vector3D => new Vector3D(0.48, 0.64, 0.6);
-
-    // The cosine of the sun's angular radius: about 3 degrees, for soft shadows.
-    SunEdge(): Number => 0.9986;
-    SunColor(): Vector3D => new Vector3D(300.0, 258.0, 203.0);
+    // Daylight for a sun in this direction, given in radians: its turn around the vertical, its height
+    // above the horizon, and its angular radius. A larger sun gives softer shadows and the same light.
+    // Below 0.35 the light reddens.
+    DaylightFrom(turn: Number, height: Number, radius: Number): Daylight
+    {
+        var low = 1.0 - (height / 0.35).Clamp(0.0, 1.0);
+        var edge = radius.Cos;
+        var bright = 0.0014 / (1.0 - edge) * (1.0 - 0.5 * low);
+        return new Daylight(
+            new Vector3D(height.Cos * turn.Cos, height.Sin, height.Cos * turn.Sin), edge,
+            new Vector3D(300.0, 258.0, 203.0).Blend(new Vector3D(300.0, 142.0, 41.0), low) * bright,
+            new Vector3D(0.62, 0.60, 0.58).Blend(new Vector3D(0.95, 0.50, 0.28), low),
+            new Vector3D(0.13, 0.26, 0.52).Blend(new Vector3D(0.10, 0.14, 0.30), low));
+    }
 
     // The share of a cosine-weighted hemisphere that the sun covers, at normal incidence.
-    SunShare(): Number => 2.0 * (1.0 - SunEdge);
+    SunShare(day: Daylight): Number => 2.0 * (1.0 - day.Edge);
 
-    Sky(d: Vector3D): Vector3D
-    {
-        var t = d.Y.Max(0.0).Sqrt;
-        return new Vector3D(0.62, 0.60, 0.58) * (1.0 - t) + new Vector3D(0.13, 0.26, 0.52) * t;
-    }
+    Sky(day: Daylight, d: Vector3D): Vector3D => day.Horizon.Blend(day.Zenith, d.Y.Max(0.0).Sqrt);
 
     // Grey-blue tiles with darker joints, from the position on the floor.
     TileColor(p: Vector3D, color: Vector3D): Vector3D
@@ -192,7 +214,7 @@ library Paths
     }
 
     // The light that comes back along a ray: one random path.
-    Radiance(start: Ray, seed: Random, nodes: Array<Node>, triangles: Array<Triangle>,
+    Radiance(start: Ray, seed: Random, day: Daylight, nodes: Array<Node>, triangles: Array<Triangle>,
         normals: Array<Normals>, materials: Array<Material>): Vector3D
     {
         var ray = start;
@@ -208,9 +230,9 @@ library Paths
             if (hit.Triangle < 0)
             {
                 // A matte surface has already sampled the sun, so its next ray must not count it again.
-                var sun = seesSun && ray.Direction.Dot(SunDirection) > SunEdge
-                    ? SunColor : new Vector3D(0.0, 0.0, 0.0);
-                light = light + weight.Times(ray.Direction.Sky + sun);
+                var sun = seesSun && ray.Direction.Dot(day.Direction) > day.Edge
+                    ? day.Sun : new Vector3D(0.0, 0.0, 0.0);
+                light = light + weight.Times(day.Sky(ray.Direction) + sun);
                 bounce = MaxBounces;
             }
             else
@@ -249,13 +271,13 @@ library Paths
                 {
                     if (material.Kind == 3)
                         color = position.TileColor(color);
-                    var toSun = SunDirection.Around(1.0 - r1.Unit * (1.0 - SunEdge), r2.Unit * TwoPi);
+                    var toSun = day.Direction.Around(1.0 - r1.Unit * (1.0 - day.Edge), r2.Unit * TwoPi);
                     var facing = normal.Dot(toSun);
                     if (facing > 0.0 && face.Dot(toSun) > 0.0)
                     {
                         var shadow = new Ray(position + face * 0.0005, toSun).Trace(1.0e30, true, nodes, triangles);
                         if (shadow.Triangle < 0)
-                            light = light + weight.Times(color).Times(SunColor) * (facing * SunShare);
+                            light = light + weight.Times(color).Times(day.Sun) * (facing * day.SunShare);
                     }
                     direction = normal.Around((1.0 - r3.Unit).Sqrt, random.Unit * TwoPi);
                     random = random.Next;
@@ -279,21 +301,19 @@ library Paths
     }
 
     // One sample of a pixel, counted from the top left. The cap removes rare, very bright specks.
-    Sample(camera: Camera, column: Integer, row: Integer, sample: Integer, nodes: Array<Node>,
+    Sample(camera: Camera, column: Integer, row: Integer, sample: Integer, day: Daylight, nodes: Array<Node>,
         triangles: Array<Triangle>, normals: Array<Normals>, materials: Array<Material>): Vector3D
     {
         var r1 = column.RandomFor(row, sample);
         var r2 = r1.Next;
         var r3 = r2.Next;
         var r4 = r3.Next;
-        var x = 2.0 * (column.ToNumber + r1.Unit) / camera.Columns.ToNumber - 1.0;
-        var y = 1.0 - 2.0 * (row.ToNumber + r2.Unit) / camera.Rows.ToNumber;
         var angle = r3.Unit * TwoPi;
         var reach = r4.Unit.Sqrt * camera.Lens;
         var offset = camera.Right.Normalize * (reach * angle.Cos) + camera.Up.Normalize * (reach * angle.Sin);
-        var target = (camera.Forward + camera.Right * x + camera.Up * y) * camera.Focus;
+        var target = camera.ToFocus(column.ToNumber + r1.Unit, row.ToNumber + r2.Unit);
         var light = new Ray(camera.Eye + offset, (target - offset).Normalize)
-            .Radiance(r4.Next, nodes, triangles, normals, materials);
+            .Radiance(r4.Next, day, nodes, triangles, normals, materials);
         return light * (1.0.Min(8.0 / light.Largest.Max(0.001)));
     }
 }

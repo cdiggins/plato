@@ -1,7 +1,8 @@
 // Runs the generated ray tracer on the GPU, one sample per pixel at a time.
-import type { Camera } from './generated/plato.g';
+import type { Camera, Daylight, Material } from './generated/plato.g';
 import library from './generated/plato.wgsl';
 import shell from './shell.wgsl';
+import layouts from './generated/plato.layout.json';
 import { pack } from './buffers';
 import type { Scene } from './scene';
 
@@ -14,6 +15,7 @@ export class Tracer {
     private readonly showPipeline: GPURenderPipeline;
     private readonly sceneBuffers: readonly GPUBuffer[];
     private readonly times?: { set: GPUQuerySet; resolved: GPUBuffer; read: GPUBuffer };
+    private readonly daylight: GPUBuffer;
     private camera!: GPUBuffer;
     private sums!: GPUBuffer;
     private size: readonly [number, number] = [0, 0];
@@ -48,6 +50,7 @@ export class Tracer {
             this.storage(pack('Normals', scene.normals)),
             this.storage(pack('Material', scene.materials)),
         ];
+        this.daylight = this.storage(new ArrayBuffer(layouts.Daylight.size));
         if (timed)
             this.times = {
                 set: device.createQuerySet({ type: 'timestamp', count: 2 }),
@@ -56,8 +59,14 @@ export class Tracer {
             };
     }
 
-    /** Starts a new picture from this camera. */
-    look(camera: Camera): void {
+    /** Replaces one material, from the next picture on. */
+    setMaterial(index: number, material: Material): void {
+        this.device.queue.writeBuffer(this.sceneBuffers[3], index * layouts.Material.size, pack('Material', [material]));
+    }
+
+    /** Starts a new picture from this camera, in this light. */
+    look(camera: Camera, day: Daylight): void {
+        this.device.queue.writeBuffer(this.daylight, 0, pack('Daylight', [day]));
         const bytes = pack('Camera', [camera]);
         if (this.size[0] !== camera.Columns || this.size[1] !== camera.Rows) {
             this.camera?.destroy();
@@ -79,7 +88,7 @@ export class Tracer {
             timestampWrites: { querySet: this.times.set, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 },
         });
         pass.setPipeline(this.addPipeline);
-        pass.setBindGroup(0, this.bind(this.addPipeline, [this.camera, ...this.sceneBuffers, this.sums, this.progress], [0, 1, 2, 3, 4, 5, 6]));
+        pass.setBindGroup(0, this.bind(this.addPipeline, [this.camera, ...this.sceneBuffers, this.sums, this.progress, this.daylight], [0, 1, 2, 3, 4, 5, 6, 7]));
         pass.dispatchWorkgroups(Math.ceil(this.size[0] / 8), Math.ceil(this.size[1] / 8));
         pass.end();
         if (this.times) {

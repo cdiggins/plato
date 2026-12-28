@@ -70,6 +70,14 @@ struct Camera {
     Rows: i32,
 }
 
+struct Daylight {
+    Direction: vec3f,
+    Edge: f32,
+    Sun: vec3f,
+    Horizon: vec3f,
+    Zenith: vec3f,
+}
+
 struct Face {
     Triangle: Triangle,
     Normals: Normals,
@@ -97,18 +105,6 @@ fn BinCount() -> i32 {
 
 fn LeafSize() -> i32 {
     return 4;
-}
-
-fn SunDirection() -> vec3f {
-    return vec3f(0.48, 0.64, 0.6);
-}
-
-fn SunEdge() -> f32 {
-    return 0.9986;
-}
-
-fn SunColor() -> vec3f {
-    return vec3f(300.0, 258.0, 203.0);
 }
 
 fn MaxBounces() -> i32 {
@@ -182,6 +178,10 @@ fn Multiply_Vector3D_Number(v: vec3f, s: f32) -> vec3f {
 
 fn Times_Vector3D_Vector3D(a: vec3f, b: vec3f) -> vec3f {
     return vec3f((a.x * b.x), (a.y * b.y), (a.z * b.z));
+}
+
+fn Blend_Vector3D_Vector3D_Number(a: vec3f, b: vec3f, t: f32) -> vec3f {
+    return ((a * (1.0 - t)) + (b * t));
 }
 
 fn Dot_Vector3D_Vector3D(a: vec3f, b: vec3f) -> f32 {
@@ -270,8 +270,14 @@ fn Unit_Random(r: Random) -> f32 {
     return (f32((r.State & 16777215)) / 16777216.0);
 }
 
-fn SunShare() -> f32 {
-    return (2.0 * (1.0 - SunEdge()));
+fn ToFocus_Camera_Number_Number(camera: Camera, column: f32, row: f32) -> vec3f {
+    let x: f32 = (((2.0 * column) / f32(camera.Columns)) - 1.0);
+    let y: f32 = (1.0 - ((2.0 * row) / f32(camera.Rows)));
+    return (((camera.Forward + (camera.Right * x)) + (camera.Up * y)) * camera.Focus);
+}
+
+fn SunShare_Daylight(day: Daylight) -> f32 {
+    return (2.0 * (1.0 - day.Edge));
 }
 
 fn Clamp_Number_Number_Number(x: f32, low: f32, high: f32) -> f32 {
@@ -320,11 +326,6 @@ fn Around_Vector3D_Number_Number(n: vec3f, z: f32, angle: f32) -> vec3f {
     return (((vec3f((1.0 + (((side * n.x) * n.x) * a)), (side * b), ((-side) * n.x)) * (r * cos(angle))) + (vec3f(b, (side + ((n.y * n.y) * a)), (-n.y)) * (r * sin(angle)))) + (n * z));
 }
 
-fn Sky_Vector3D(d: vec3f) -> vec3f {
-    let t: f32 = sqrt(Max_Number_Number(d.y, 0.0));
-    return ((vec3f(0.62, 0.6, 0.58) * (1.0 - t)) + (vec3f(0.13, 0.26, 0.52) * t));
-}
-
 fn BinOf_Box_Vector3D_Integer(range: Box, p: vec3f, axis: i32) -> i32 {
     let low: f32 = Along_Vector3D_Integer(range.Low, axis);
     let width: f32 = (Along_Vector3D_Integer(range.High, axis) - low);
@@ -356,6 +357,17 @@ fn Nearer_Ray_Triangle_Integer_Hit(r: Ray, t: Triangle, index: i32, best: Hit) -
         return Hit(distance, u, v, index);
     }
     return best;
+}
+
+fn Sky_Daylight_Vector3D(day: Daylight, d: vec3f) -> vec3f {
+    return Blend_Vector3D_Vector3D_Number(day.Horizon, day.Zenith, sqrt(Max_Number_Number(d.y, 0.0)));
+}
+
+fn DaylightFrom_Number_Number_Number(turn: f32, height: f32, radius: f32) -> Daylight {
+    let low: f32 = (1.0 - Clamp_Number_Number_Number((height / 0.35), 0.0, 1.0));
+    let edge: f32 = cos(radius);
+    let bright: f32 = ((0.0014 / (1.0 - edge)) * (1.0 - (0.5 * low)));
+    return Daylight(vec3f((cos(height) * cos(turn)), sin(height), (cos(height) * sin(turn))), edge, (Blend_Vector3D_Vector3D_Number(vec3f(300.0, 258.0, 203.0), vec3f(300.0, 142.0, 41.0), low) * bright), Blend_Vector3D_Vector3D_Number(vec3f(0.62, 0.6, 0.58), vec3f(0.95, 0.5, 0.28), low), Blend_Vector3D_Vector3D_Number(vec3f(0.13, 0.26, 0.52), vec3f(0.1, 0.14, 0.3), low));
 }
 
 fn Shown_Number(x: f32) -> f32 {
@@ -405,13 +417,13 @@ fn Meets_Node_Vector3D_Vector3D_Number(n: Node, origin: vec3f, inverse: vec3f, l
     return (Max_Number_Number(Largest_Vector3D(LowerOf_Vector3D_Vector3D(a, b)), 0.0) <= Min_Number_Number(Min_Number_Number(Min_Number_Number(Max_Number_Number(a.x, b.x), Max_Number_Number(a.y, b.y)), Max_Number_Number(a.z, b.z)), limit));
 }
 
-fn LookingAt_Vector3D_Vector3D_Integer_Integer_Number_Number(eye: vec3f, target_: vec3f, columns: i32, rows: i32, slope: f32, lens: f32) -> Camera {
-    let ahead: vec3f = (target_ - eye);
-    let forward: vec3f = Normalize_Vector3D(ahead);
+fn LookingAt_Vector3D_Vector3D_Vector3D_Integer_Integer_Number_Number(eye: vec3f, target_: vec3f, sharp: vec3f, columns: i32, rows: i32, slope: f32, lens: f32) -> Camera {
+    let forward: vec3f = Normalize_Vector3D((target_ - eye));
+    let focus: f32 = Max_Number_Number(Dot_Vector3D_Vector3D((sharp - eye), forward), 0.1);
     let right: vec3f = Normalize_Vector3D(Cross_Vector3D_Vector3D(forward, vec3f(0.0, 1.0, 0.0)));
     let up: vec3f = Cross_Vector3D_Vector3D(right, forward);
     let wide: f32 = ((slope * f32(columns)) / f32(rows));
-    return Camera(eye, lens, forward, Length_Vector3D(ahead), (right * wide), columns, (up * slope), rows);
+    return Camera(eye, lens, forward, focus, (right * wide), columns, (up * slope), rows);
 }
 
 fn ShownColor_Vector3D(c: vec3f) -> vec3f {
@@ -456,6 +468,10 @@ fn Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(r: Ray, limit: f32, any_: bo
     return best;
 }
 
+fn RayThrough_Camera_Number_Number(camera: Camera, column: f32, row: f32) -> Ray {
+    return Ray(camera.Eye, Normalize_Vector3D(ToFocus_Camera_Number_Number(camera, column, row)));
+}
+
 fn VertexAt_Shape_Number_Number(s: Shape, u: f32, v: f32) -> Vertex {
     if ((s.Kind == 0)) {
         return SphereVertex_Shape_Number_Number(s, u, v);
@@ -465,7 +481,7 @@ fn VertexAt_Shape_Number_Number(s: Shape, u: f32, v: f32) -> Vertex {
     }
 }
 
-fn Radiance_Ray_Random_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, seed: Random, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> vec3f {
+fn Radiance_Ray_Random_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, seed: Random, day: Daylight, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> vec3f {
     var ray: Ray = start;
     var random: Random = seed;
     var light: vec3f = vec3f(0.0, 0.0, 0.0);
@@ -476,15 +492,8 @@ fn Radiance_Ray_Random_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start:
         bounce = (bounce + 1);
         let hit: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(ray, 1E+30, false, nodes, triangles);
         if ((hit.Triangle < 0)) {
-            var t1_: vec3f;
-            if ((seesSun && (Dot_Vector3D_Vector3D(ray.Direction, SunDirection()) > SunEdge()))) {
-                t1_ = SunColor();
-            }
-            else {
-                t1_ = vec3f(0.0, 0.0, 0.0);
-            }
-            let sun: vec3f = t1_;
-            light = (light + Times_Vector3D_Vector3D(weight, (Sky_Vector3D(ray.Direction) + sun)));
+            let sun: vec3f = select(vec3f(0.0, 0.0, 0.0), day.Sun, (seesSun && (Dot_Vector3D_Vector3D(ray.Direction, day.Direction) > day.Edge)));
+            light = (light + Times_Vector3D_Vector3D(weight, (Sky_Daylight_Vector3D(day, ray.Direction) + sun)));
             bounce = MaxBounces();
         }
         else {
@@ -521,12 +530,12 @@ fn Radiance_Ray_Random_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start:
                     if ((material.Kind == 3)) {
                         color = TileColor_Vector3D_Vector3D(position, color);
                     }
-                    let toSun: vec3f = Around_Vector3D_Number_Number(SunDirection(), (1.0 - (Unit_Random(r1) * (1.0 - SunEdge()))), (Unit_Random(r2) * TwoPi()));
+                    let toSun: vec3f = Around_Vector3D_Number_Number(day.Direction, (1.0 - (Unit_Random(r1) * (1.0 - day.Edge))), (Unit_Random(r2) * TwoPi()));
                     let facing: f32 = Dot_Vector3D_Vector3D(normal, toSun);
                     if (((facing > 0.0) && (Dot_Vector3D_Vector3D(face, toSun) > 0.0))) {
                         let shadow: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(Ray((position + (face * 0.0005)), toSun), 1E+30, true, nodes, triangles);
                         if ((shadow.Triangle < 0)) {
-                            light = (light + (Times_Vector3D_Vector3D(Times_Vector3D_Vector3D(weight, color), SunColor()) * (facing * SunShare())));
+                            light = (light + (Times_Vector3D_Vector3D(Times_Vector3D_Vector3D(weight, color), day.Sun) * (facing * SunShare_Daylight(day))));
                         }
                     }
                     direction = Around_Vector3D_Number_Number(normal, sqrt((1.0 - Unit_Random(r3))), (Unit_Random(random) * TwoPi()));
@@ -551,18 +560,16 @@ fn Radiance_Ray_Random_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start:
     return light;
 }
 
-fn Sample_Camera_Integer_Integer_Integer_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(camera: Camera, column: i32, row: i32, sample: i32, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> vec3f {
+fn Sample_Camera_Integer_Integer_Integer_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(camera: Camera, column: i32, row: i32, sample: i32, day: Daylight, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> vec3f {
     let r1: Random = RandomFor_Integer_Integer_Integer(column, row, sample);
     let r2: Random = Next_Random(r1);
     let r3: Random = Next_Random(r2);
     let r4: Random = Next_Random(r3);
-    let x: f32 = (((2.0 * (f32(column) + Unit_Random(r1))) / f32(camera.Columns)) - 1.0);
-    let y: f32 = (1.0 - ((2.0 * (f32(row) + Unit_Random(r2))) / f32(camera.Rows)));
     let angle: f32 = (Unit_Random(r3) * TwoPi());
     let reach: f32 = (sqrt(Unit_Random(r4)) * camera.Lens);
     let offset: vec3f = ((Normalize_Vector3D(camera.Right) * (reach * cos(angle))) + (Normalize_Vector3D(camera.Up) * (reach * sin(angle))));
-    let target_: vec3f = (((camera.Forward + (camera.Right * x)) + (camera.Up * y)) * camera.Focus);
-    let light: vec3f = Radiance_Ray_Random_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(Ray((camera.Eye + offset), Normalize_Vector3D((target_ - offset))), Next_Random(r4), nodes, triangles, normals, materials);
+    let target_: vec3f = ToFocus_Camera_Number_Number(camera, (f32(column) + Unit_Random(r1)), (f32(row) + Unit_Random(r2)));
+    let light: vec3f = Radiance_Ray_Random_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(Ray((camera.Eye + offset), Normalize_Vector3D((target_ - offset))), Next_Random(r4), day, nodes, triangles, normals, materials);
     return (light * Min_Number_Number(1.0, (8.0 / Max_Number_Number(Largest_Vector3D(light), 0.001))));
 }
 

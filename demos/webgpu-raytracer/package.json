@@ -6,6 +6,7 @@
     "generate": "node generate.mjs",
     "typecheck": "tsc",
     "build": "esbuild main.ts --bundle --format=esm --target=es2022 --minify --loader:.wgsl=text --outfile=dist/main.js",
+    "one-file": "npm run build && node one-file.mjs",
     "start": "npm run build -- --servedir=. --serve=5176"
   },
   "devDependencies": {
