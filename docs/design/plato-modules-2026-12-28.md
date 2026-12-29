@@ -8,6 +8,7 @@ document compares a module declaration with a table outside the language, with s
 and this one differ on a rule, this one is meant.
 
 The counts are dated measurements, taken on Plato `ba30bc7e` and plato-brep `32bd4c8eb`. [How to repeat](#how-to-repeat-the-measurements) says how.
+Counts marked *prototype* come from the [prototype report](../reports/module-check-prototype-2026-12-28.md), which tried the check on 32 folders of plato-brep at `bdc17a91`.
 
 ## Summary
 
@@ -20,7 +21,7 @@ module Ara3D.MeshJudge
 ```
 
 Names stay global and nothing is hidden. The compiler chooses functions as it does now, then refuses a choice that lies in a module the folder
-does not list. Laws move into a `laws` block, which shipping code may not call.
+does not list. Laws move into a `laws` block, which shipping code may not call. A law that must ship stays in a `library` block.
 
 Four results of the measurements matter most:
 
@@ -30,7 +31,7 @@ Four results of the measurements matter most:
   optimizer inlined the function.** This is a defect with or without modules ([rule 6](#6-both-engines-choose-the-same-function)).
 - One rule was missing from the earlier proposal: a module may not override another module's general function with a more specific one
   ([rule 5](#5-no-overriding-another-modules-function)). No shipping code does this across folders today.
-- Laws are the expensive part. In the mesher's program, shipping code calls into law files 1,263 times.
+- Laws are the expensive part. In the mesher's program, shipping code calls into law files 1,263 times. Some of these calls are intended: plato-brep checks a user's file by running laws on it, so a law must be able to ship ([rule 7](#7-laws)).
 
 ## Words
 
@@ -42,7 +43,7 @@ Four results of the measurements matter most:
 | program | the modules compiled together |
 | shipping code | everything outside `laws` blocks |
 | undeclared folder | a folder of Plato files with no module declaration |
-| to *list* a module | to name it after `uses`; for a law, after `uses` or `laws use` |
+| to *list* a module | to name it after `uses`; for code in a `laws` block, after `uses` or `laws use` |
 | law | a function named `Law_...` that returns a Boolean and must be true for every argument |
 | witness, generator | functions named `Witness_...` and `Generate_...` that give the law runner values of a type to test with |
 | the mesher | the largest Plato program, in plato-brep; it turns STEP files into meshes |
@@ -83,7 +84,8 @@ a table of their own, so a module may share its name with a type or a library.
 - **Source without a path**, such as a test string, belongs to no folder and is undeclared.
 
 A second declaration in a folder is an error, even if the two agree. So is a second folder with the same module name: a module is one folder.
-A module may not list itself or list a name twice. A module named after `uses` must be in the program. One named after `laws use` must be there only when those laws are compiled ([rule 7](#7-laws)).
+A module may not list itself or list a name twice. A module named after `uses` must be in the program. One named after `laws use` must be there only when those laws are compiled ([rule 7](#7-laws)), so a misspelt name there is
+reported only then.
 
 ```text
 projects/mesh-judge/other.plato:1: error MOD006: this folder is already module Ara3D.MeshJudge, declared in module.plato
@@ -149,6 +151,17 @@ The message says what the module was reached through:
 error MOD001: Ara3D.MeshJudge does not list Ara3D.DrawnFace, which declares type DrawnFace; it is reached only through Ara3D.MeshGrading
 ```
 
+**A missing name is reported once for each pair of modules**, separately for shipping code (add it to `uses`) and for `laws` blocks (add it to `laws use`), with the number of uses and the place of the first. One forgotten line can otherwise give thousands of errors:
+
+```text
+judge.library.plato:3: error MOD001: Ara3D.MeshJudge does not list Plato.Foundation, which declares interface IArithmetic; 412 more uses of that module are not shown
+```
+
+A switch shows every use, for when the right repair is to remove them. A function that was "chosen over" another, as in the message further down, is always reported by itself, because listing its module may be the wrong repair.
+
+`lint` should also print the `uses` clause that a folder needs, because writing one by hand is tedious. *Prototype:* plato-brep's dependency table names only the nearest libraries, in 35 entries. Read as `uses` lists, it gives 118,062 warnings, but for only 154 pairs of modules.
+The complete lists need at most 189 entries. With everything reachable allowed, 14 uses remain that break the table.
+
 There is no exception for `Number` or `Array`. Nearly every module lists `Plato.Foundation`, and that line stays true if the foundation is split later.
 
 **Measured:** no reference from `foundation` reaches `geometry` or `graphics`, and none from `geometry` reaches `graphics`. The declarations
@@ -198,7 +211,7 @@ overloads that tied. The prototype should report it before this becomes an error
 library/mesh/module.plato:1: error MOD004: modules use each other in a circle: Ara3D.Mesh -> Ara3D.Step -> Ara3D.Mesh
 ```
 
-`laws use` may point back. No code can call a law, so laws are compiled after all the shipping code of the program, and nothing waits for them:
+`laws use` may point back. Shipping code cannot call into a `laws` block, so these blocks are compiled after all the shipping code of the program, and nothing waits for them:
 
 ```plato
 module Ara3D.Brep       uses Plato.Foundation  laws use Ara3D.TestModels;
@@ -268,6 +281,7 @@ Types that a package means others to use therefore need distinctive names, such 
 
 **Measured:** there are no duplicate functions in shipping code in either program, and none that repeats a field. Among the laws there is one:
 `Law_ParseNumberRoundTripsNumberToShortestString` is in both `BytesLaws` and `TextLaws` of `stdlib/tests`.
+*Prototype:* over all of plato-brep there is one in shipping code. `mesh-judge` and `step` both declare `DistinctSorted(Array<Integer>)`. When they are compiled together, the judge's five calls run `step`'s copy.
 
 ## 5. No overriding another module's function
 
@@ -374,41 +388,75 @@ laws JudgingLaws {
 ```
 
 A `laws` block has the form of a `library` block and holds only functions. The naming conventions stay: `Law_`, `Witness_`, `Generate_`, `Measure_` and `Premise_`.
-A function without such a prefix is a helper. No law changes its name, so recorded verdicts and filters stay valid.
+A function without such a prefix is a helper. No law changes its name. Recorded verdicts and filters use the block's name too, as in `Part21ReadingLaws.Law_InstanceIdsPositive`, so they stay valid where the block keeps its name.
 
 The rules:
 
 - **(a)** **Shipping code never sees a `laws` block.** Its functions are not candidates when shipping code is compiled, so a law file cannot change what ships. If a name
    is found nowhere else, the error says where it is.
 - **(b)** **A `laws` block is private to the laws of its own module.** Helpers that several modules' laws need go into a `library` block, usually in a module made for it and listed under `laws use`.
-- **(c)** A law may use its own module's code, the modules after `uses`, and the modules after `laws use`.
+- **(c)** Code in a `laws` block may use its own module's code, the modules after `uses`, and the modules after `laws use`.
 - **(d)** A function in a `laws` block may not implement an interface member, act as a conversion, or override shipping code. Any of these would make code behave differently under test.
-- **(e)** In a declared module, a `Law_` function in a `library` block is an error.
+- **(e)** **A law may also stand in a `library` block. It is then shipping code**, and follows the rules for shipping code: it may be called, and it may use only the modules after `uses`. The law runner still runs it.
+
+So the block says what ships, and the prefix `Law_` says what the runner runs.
 
 ```text
 validation.library.plato:40: error MOD005: function BrepGeometryLaws.SampleIn(...) is declared in a laws block of Ara3D.Brep; shipping code may not call it
-validation.library.plato:71: error MOD005: Law_AreaIsPositive must stand in a laws block
 ```
+
+### Laws that check a user's data
+
+plato-brep's `validation-checks-*` files hold functions named `Check_...`. Each runs one law on the model a user has loaded and reports where it fails. This is a product feature, and point (e) is there for it:
+
+```plato
+library Part21Rules {          // now in step-part21.laws.plato
+    Law_InstanceIdsPositive(f: Part21File, i: Integer): Boolean
+        => !f.IsInstancePosition(i) || f.Instances[i].Id.Value >= 1;
+}
+```
+
+The law keeps its name and its text; it only moves to a `library` block, with the helpers it calls. The move has costs:
+
+- If the old block also holds laws that need not ship, one of the two groups gets a new block name. Its recorded verdicts and filters must be updated.
+- The law and its helpers become shipping code, so `MOD003` or `MOD007` may report a clash of names. Renaming settles it.
+- A helper that reaches a module under `laws use` cannot move as it is. Split it, or list that module under `uses` if this makes no circle.
+
+The runner still tries such a law on witnesses that should satisfy it. The `Check_` function reports where a user's model does not.
+
+Two other answers were considered:
+
+- *An ordinary function that both the law and the check call.* This is good style where the property has a natural name, and needs no rule. As a requirement it would add a second name for every such law.
+- *Letting a module run the `laws` blocks of a module it lists.* Laws would then ship without saying so, along with whatever they reach through `laws use`. They could also form a circle with the code.
 
 ### Which laws are compiled
 
-The host names the modules under test. Their laws are compiled, and their `laws use` modules must be in the program. The `laws` blocks of other modules
+The host names the modules under test. The runner runs their laws, in both kinds of block. Their `laws` blocks are compiled, and their `laws use` modules must be in the program. The `laws` blocks of other modules
 are parsed and set aside. Without this, using `Ara3D.Brep` would require `Ara3D.TestModels` as well. Code generation sets all of them aside unless the compiled law
 backend asks for them.
 
 The law runner is part of the host, so rule 2 does not bind it. Two of its habits need a rule:
 
-- **Where values come from.** For each type it must build, including the types of fields, it uses the witnesses and generators in the `library` blocks of the module that declares the type, in the modules the law may use, and in the `laws` blocks of the
-  module under test. A generator exists because values built field by field may be invalid. One that the laws of *other* modules need must therefore be in a `library` block, which is allowed.
-- **Which types it tries.** A law over an interface runs on every type that implements it. That must mean the types in modules the law may use. Otherwise a verdict would
+- **Where values come from.** For each type it must build, including the types of fields, it uses the witnesses and generators in the `library` blocks of the module that declares the type, in the modules that the module under test lists after `uses` or `laws use`, and in the `laws` blocks of the
+  module under test. This holds for laws in both kinds of block: a law that ships is still tested on values from a test module, though its own code cannot name that module. A generator exists because values built field by field may be invalid. One that the laws of *other* modules need must therefore be in a `library` block, which is allowed.
+- **Which types it tries.** A law over an interface runs on every type that implements it. That must mean the types in the module under test and in the modules it lists after `uses` or `laws use`. Otherwise a verdict would
   depend on what else is loaded, above all in the law server.
 
 ### Migration
 
-Undeclared folders may hold `laws` blocks too; for point (b) they count as one module. Nothing depends on the `.laws.plato` file ending. In an undeclared folder, a `Law_` function
-in a `library` block keeps working.
+Undeclared folders may hold `laws` blocks too; for point (b) they count as one module. Nothing depends on the `.laws.plato` file ending.
 
-So the change can go file by file: move out the helpers that shipping code calls, then change the word `library` to `laws`. The compiler finds what was missed.
+So the change can go file by file. The compiler finds shipping code that calls into a `laws` block. It does not find a law file that nobody converted, since a law in a `library` block is legal; `lint` should list each such law that no shipping code calls.
+
+*Prototype:* over 32 folders of plato-brep, 1,289 uses outside law files name something declared in one. They fall into three groups:
+
+| Files | Uses | What to do |
+|---|---:|---|
+| `*witness*`: models with known answers | 626 | These are test material. A witness that only its own module's laws need goes into a `laws` block, with its helpers. One that other modules' laws need goes into a `library` block of a test module, which they list after `laws use`. |
+| `validation-checks-*` | 401, of which 298 run a law | Move the laws that are run, and their helpers, to `library` blocks. |
+| others | 262, of which 62 run a law | Case by case. Some are slips, such as shipping code that calls the sample function `TriCriteria`. |
+
+What is left in a law file then changes the word `library` to `laws`. My own counts are of calls only, over a smaller program. For the mesher the prototype has 1,227 uses, counting a name once per line, where I have 1,263 calls:
 
 | | Standard library | Mesher's program |
 |---|---:|---:|
@@ -417,7 +465,7 @@ So the change can go file by file: move out the helpers that shipping code calls
 | Calls from laws into another folder's law files | 0 | 529 |
 | `Witness_` and `Generate_` functions; of these in law files | 0 | 578; 280 |
 
-None of the 553 `.laws.plato` files in plato-brep declares a type, so a block of functions is enough. `stdlib/tests` declares one type, which would move to a file of its own.
+None of the 553 `.laws.plato` files in plato-brep declares a type, so a block of functions is enough. Some witness files come with a `.types.plato` file; those types go to a test module, or stay in shipping code. `stdlib/tests` declares one type, which would move to a file of its own.
 
 ## 8. Sealed types
 
@@ -506,8 +554,9 @@ source to one checkout. A package manifest says which modules belong together, a
 | Generated file order | Unchanged: still the order of the folders. That order no longer affects an answer in declared modules. |
 | Navigation index | Learns two declarations. "Go to definition" on a module name opens its declaration, and "find references" lists the modules that use it. It still offers every overload of a call; only the checker knows the chosen one. |
 | `plato_check` | Reports the `MOD` codes. Editing a `module` declaration needs a full compile, not the quick update for function bodies. |
+| Law runner | Finds `Law_` functions in both kinds of block. |
 | Law server | May keep every module loaded without hiding a missing dependency, since the check reads the lists. It can run only the laws of the modules that an edit reaches. |
-| `lint` | Could warn about a listed module that is not used. |
+| `lint` | Prints the `uses` clause a folder needs. Lists each `Law_` in a `library` block that no shipping code calls. Could warn about a listed module that is not used. |
 
 ## 14. Order of work
 
@@ -515,11 +564,11 @@ Each step works by itself.
 
 1. **Rule 6**, in the monomorphizer, the interpreter and the C# writer, with both rows of its table as tests. It is a defect today.
 2. **Grammar and binding.** Every tool accepts the two declarations. No check yet.
-3. **The checks as warnings**, on request. This is what the prototype does.
+3. **The checks as warnings**, on request, reported once for each pair of modules, with the `uses` clause a folder needs. The prototype gives the warnings for `MOD001` to `MOD006`, but does not yet group them or print the clause.
 4. **Declare the standard library:** three shipping folders, then `future`. Count the ties of `MOD008`. Then make the checks errors.
-5. **`laws` blocks** in `stdlib/tests`, and then its `module` declaration. Rule 7 (e) requires that order.
-6. **plato-brep**, once it uses a Plato version with step 4: `laws` blocks file by file, then declarations from the lowest library up. `library/libraries.tsv` already lists each library's
-   dependencies, though transitively, so the first declarations can be generated and will need additions. While both exist, a script should compare them; afterwards the table keeps only what is not in Plato, such as which project owns a folder.
+5. **`laws` blocks** in `stdlib/tests`, and its `module` declaration.
+6. **plato-brep**, once it uses a Plato version with step 4: `laws` blocks file by file, then declarations from the lowest library up. `library/libraries.tsv` names each library's
+   nearest dependencies and allows whatever they reach. The first declarations can be generated from it, and need up to 154 more entries. While both exist, a script should compare them; afterwards the table keeps only what is not in Plato, such as which project owns a folder.
 
 `SEMANTICS.md` changes in the same commit as each rule it describes.
 
@@ -529,12 +578,13 @@ Each step works by itself.
 |---|---|---|
 | 1 | Does Plato get a checked `module` declaration? This reverses "modules ... out of scope by design". | Yes, before the first library moves to another repository. |
 | 2 | May a declared module use an undeclared folder? | No. Declare from the bottom up. |
-| 3 | Do rules 3, 4 and 5 also bind an undeclared folder that meets a declared module? This is the one place where an old folder can stop compiling. | Yes. No shipping code is affected today. |
+| 3 | Do rules 3, 4 and 5 also bind an undeclared folder that meets a declared module? This is the one place where an old folder can stop compiling. | Yes. Rules 3 and 4 affect one function in plato-brep today, `DistinctSorted`, and only when `mesh-judge` and `step` are compiled together. Rule 5 affects none in the standard library or the mesher's program. |
 | 4 | Must every module list the foundation? | Yes, no automatic entry. |
 | 5 | May a module override another module's general function? | No, except through an interface (rule 5). |
 | 6 | When a generic function reaches a concrete type, does the best function for that type run, or the one chosen when the generic function was checked? | The best for the concrete type, in both engines. The older proposal leaned the other way. Fix this whatever happens to modules. |
 | 7 | May laws call helpers in another module's `laws` block? | No. It means moving the helpers behind 529 calls in plato-brep, into the planned test-models library. |
-| 8 | Do `laws` blocks come with modules, or later? | With them, but as their own step. The 1,263 calls are most of the work. |
+| 8 | May a law ship, so that code can run it on a user's data? | Yes, if it stands in a `library` block (rule 7 (e)). |
+| 9 | Do `laws` blocks come with modules, or later? | With them, but as their own step. The calls from shipping code into law files are most of the work. |
 
 ## What was not checked
 
@@ -542,7 +592,8 @@ Each step works by itself.
 - C++ and the other writers were not run on the examples of rule 6.
 - The counts come from calls whose choice the checker recorded. 116 calls in the standard library and its laws have none, and 4,867 in the mesher's program; many of those are sum cases without a payload. Constants named without a call were not counted.
 - The effect of step 2 of rule 6 on existing laws is not measured; it needs the engine change.
-- `stdlib/future`, the legacy library, and the plato-brep libraries outside the mesher's program were not measured.
+- `stdlib/future`, the legacy library, and the plato-brep libraries outside the mesher's program were not part of my counts. The prototype covers the last, but not for rule 5.
+- The excuse for interface implementations was tried only in a wider form, which does not ask the caller to list the interface's module. *Prototype:* with complete lists nothing needs it, so today's code does not show whether it is too wide.
 - Only the grammar was tried in code. The messages above are drafts.
 
 ## How to repeat the measurements
