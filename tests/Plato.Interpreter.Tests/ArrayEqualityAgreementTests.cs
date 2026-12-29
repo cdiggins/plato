@@ -33,7 +33,7 @@ public class ArrayEqualityAgreementTests
         {
             Built(x: Number): Polyline => new Polyline([x, 2.0, 3.0]);
             BuiltRagged(x: Number): Ragged => new Ragged([[x], [2.0, 3.0]]);
-            BuiltPath(x: Number): Path => Through([x, 2.0]);
+            BuiltPath(x: Number): Path => Path.Through([x, 2.0]);
             Law_RecordWithArrayEqualsACopy(x: Number): Boolean => Built(x).Equals(Built(x));
             Law_NestedArraysEqualACopy(x: Number): Boolean => BuiltRagged(x).Equals(BuiltRagged(x));
             Law_SumWithArrayEqualsACopy(x: Number): Boolean => BuiltPath(x) == BuiltPath(x);

@@ -231,6 +231,8 @@ namespace Ara3D.Geometry.Compiler.Checking
                 && (IsVar(a) || a.Def.Kind == TypeKind.TypeParameter)
                 && BoundsOf(a).Count > 0);
 
+        private static bool IsSumFactory(Candidate c) => c.Function.FunctionType == FunctionType.SumFactory;
+
         private bool ResolveOverloadCore(OverloadConstraint oc, bool force)
         {
             var args = oc.ArgTypes.Select(a => Zonk(a, Substitution)).ToList();
@@ -307,6 +309,11 @@ namespace Ara3D.Geometry.Compiler.Checking
                 return true;
             }
 
+            // A bare name means a function before it means a sum's case, which is built as `Sum.Case(...)`: a case is a
+            // candidate only where no function fits, and CaseConstruction then reports it.
+            if (viable.Any(v => !IsSumFactory(v.cand)))
+                viable = viable.Where(v => !IsSumFactory(v.cand)).ToList();
+
             // "Most specific wins": keep only the lowest-cost candidates.
             var best = viable.Min(v => v.cost);
             var winners = viable.Where(v => v.cost == best).Select(v => v.cand).ToList();
@@ -351,7 +358,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 Report(DiagnosticSeverity.Info, "CHK202",
                     $"Call to '{oc.Name}' has {winners.Count} equally-specific overloads with a common return type", oc.Origin);
             }
-            else if (args.Any(HasVar))
+            else if (args.Any(HasVar) && !winners.All(IsSumFactory))
             {
                 // A BOUNDED-POLYMORPHIC call: an argument is still an unbound (constraint-bounded)
                 // type variable — e.g. `x.Max - x.Min` in `IBounds.Size`, whose receiver has the

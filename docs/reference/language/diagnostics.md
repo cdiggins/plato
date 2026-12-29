@@ -43,6 +43,7 @@ The checker, the elaborator, and the linter report the codes below. The table is
 | CHK309 | Constructed type argument violates a declaration bound |
 | CHK310 | A bound names something other than an interface |
 | CHK311 | Construction violates `sealed by` |
+| CHK312 | A sum's case is constructed without naming the sum |
 | ELB001 | Elaboration retained an unresolved expression; inspect the reason rather than treating it as a verified body |
 | LINT001 | Missing interface member; can lead to runtime throwing implementations |
 | LINT006/LINT007 | Builder storage violates field/container restrictions |
@@ -52,7 +53,7 @@ The checker, the elaborator, and the linter report the codes below. The table is
 ## What the command line shows
 
 The table above names what the checker can report. Code generation and `run` print the errors of the type
-checker (CHK1xx and CHK2xx) and of the sum checker (CHK300 to CHK305) as `file:line: CHKnnn in Library.Function: message`
+checker (CHK1xx, CHK2xx, CHK311 and CHK312) and of the sum checker (CHK300 to CHK305) as `file:line: CHKnnn in Library.Function: message`
 and exit 1 before they write or run anything ([TypeCheckStep](../../../src/Plato.CLI/TypeCheckStep.cs)). `lint` prints
 none of them. The language chapters' "Common mistake" sections record what each
 command actually printed for a real wrong program. Status: observed for the checked build that

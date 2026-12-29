@@ -173,6 +173,7 @@ Consumes the constraint system and produces a substitution plus located diagnost
 | `CHK206` | a call whose arguments do not satisfy a bound the callee declares on its own signature |
 | `CHK309` | a type argument does not satisfy the bound declared on that parameter |
 | `CHK310` | a declared `where` bound does not name an interface |
+| `CHK312` | a sum's case is constructed without naming the sum |
 
 ### Declared type-parameter bounds
 

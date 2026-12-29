@@ -147,7 +147,7 @@ library Brep
     // stays the line through its mapped endpoints.
     Deform(c: BrepCurve, mapping: Function1<Point3D, Point3D>): BrepCurve =>
         match (c) {
-            Line(segment) => Line(segment.Deform(mapping));
+            Line(segment) => BrepCurve.Line(segment.Deform(mapping));
         };
 
     // The surface rebuilt from its mapped UV-corner points. A Planar face
@@ -155,12 +155,12 @@ library Brep
     // face maps its four corners.
     Deform(s: BrepSurface, mapping: Function1<Point3D, Point3D>): BrepSurface =>
         match (s) {
-            Planar(patch) => Bilinear(BilinearPatch(
+            Planar(patch) => BrepSurface.Bilinear(BilinearPatch(
                 mapping(patch.Eval(UvCoordinate(0.0, 0.0))),
                 mapping(patch.Eval(UvCoordinate(1.0, 0.0))),
                 mapping(patch.Eval(UvCoordinate(0.0, 1.0))),
                 mapping(patch.Eval(UvCoordinate(1.0, 1.0)))));
-            Bilinear(patch) => Bilinear(BilinearPatch(
+            Bilinear(patch) => BrepSurface.Bilinear(BilinearPatch(
                 mapping(patch.P00), mapping(patch.P10),
                 mapping(patch.P01), mapping(patch.P11)));
         };
@@ -196,7 +196,7 @@ library Brep
         => (
             VertexIndex(start),
             VertexIndex(end),
-            Line(Line3D(vertices[start], vertices[end])));
+            BrepCurve.Line(Line3D(vertices[start], vertices[end])));
 
     // A forward citation of edge e in a face boundary loop.
     ForwardUse(e: Integer): BrepEdgeUse
@@ -209,7 +209,7 @@ library Brep
     // The bilinear face surface over a quad a-b-c-d wound counter-clockwise
     // seen from outside: U runs a to b, V runs a to d, so du x dv points out.
     QuadPatch(a: Point3D, b: Point3D, c: Point3D, d: Point3D): BrepSurface
-        => Bilinear(BilinearPatch(a, b, d, c));
+        => BrepSurface.Bilinear(BilinearPatch(a, b, d, c));
 
     // The axis-aligned box shell: base on the XY plane, centered in X and Y,
     // V=8, E=12, F=6, Euler characteristic 2. Every edge is cited once

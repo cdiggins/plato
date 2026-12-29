@@ -131,8 +131,7 @@ namespace PlatoTests
         /// the sum (plato-332). It desugars receiver-first to <c>Line(BrepCurve, seg)</c>, which
         /// ordinary overload resolution rejected with CHK201; <see cref="SumCaseAccess"/>.ResolvePayload
         /// now resolves the trailing args against the sum's own factory. The fixture also pins that
-        /// the BARE factory form still works and that a colliding library function of the same name
-        /// is neither shadowed nor wrongly selected.</summary>
+        /// a colliding library function of the same name is neither shadowed nor wrongly selected.</summary>
         [Test]
         public static void QualifiedPayloadCaseConstructor_TypeChecksClean()
         {

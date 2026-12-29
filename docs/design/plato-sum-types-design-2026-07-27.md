@@ -283,6 +283,9 @@ existing overloading makes it unambiguous at the use site (no other visible symb
 `Case` with a compatible signature). This is the implementer's call and is documented as
 an open point — start qualified-only; add bare resolution if it drops out cheaply.
 
+Decided 2026-12-29: qualified only. The bare form is the type error CHK312; see
+[`SEMANTICS.md`](../SEMANTICS.md) §2.
+
 ---
 
 ## 5. C# representation

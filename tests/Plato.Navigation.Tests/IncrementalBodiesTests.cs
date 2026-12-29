@@ -59,8 +59,8 @@ public class IncrementalBodiesTests
 
         library IncArenas
         {
-            SlotOf(a: IncArena): IncSlot => IncSlot(IncArc(a.Radius));
-            ShapeAt(a: IncArena, i: Integer): IncShape => IncArc(a.Radius);
+            SlotOf(a: IncArena): IncSlot => IncSlot(IncShape.IncArc(a.Radius));
+            ShapeAt(a: IncArena, i: Integer): IncShape => IncShape.IncArc(a.Radius);
         }
         """;
 

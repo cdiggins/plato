@@ -110,7 +110,9 @@ When two sum types declare them all, give the local its type.
 
 The match and sum diagnostics are: CHK300, missing cases; CHK301, an unknown case;
 CHK302, a repeated arm; CHK303, the wrong binder count; CHK304, a subject that is not
-a sum; CHK305, a duplicate case declaration. The sources are
+a sum; CHK305, a duplicate case declaration; CHK312, a case constructed without naming
+its sum, `Move(p)` for `Path.Move(p)`. The sources are
+[CaseConstruction](../../../src/Plato.Compiler/Checking/CaseConstruction.cs),
 [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs),
 [Elaborator](../../../src/Plato.Compiler/Checking/Elaborator.cs), the
 [sum emission tests](../../../tests/PlatoTests/Emission/SumTypeCodegenTests.cs),

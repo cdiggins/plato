@@ -10,7 +10,7 @@ namespace Ara3D.Geometry.Compiler.Checking
     /// <summary>
     /// Orchestrates the checker passes for a single function:
     ///   normalize (Compilation.GetNormalizedFunction) -> constrain (ConstraintGenerator)
-    ///   -> solve (Solver) -> the sealed-construction pass (SealedConstruction, CHK311).
+    ///   -> solve (Solver) -> the construction passes (CaseConstruction, CHK312, and SealedConstruction, CHK311).
     /// Produces a <see cref="TypeCheckResult"/>. The generator and solver share one
     /// <see cref="TypeVarFactory"/> so every unification variable in the run is uniquely named.
     ///
@@ -46,6 +46,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 VarBounds = TypeConstraints.InheritedBounds(f),
             };
             solver.Solve(system);
+            solver.Diagnostics.AddRange(CaseConstruction.Check(system, solver));
             if (_anySealed)
                 solver.Diagnostics.AddRange(SealedConstruction.Check(f, system, solver));
             return new TypeCheckResult(f, normalized, system, solver);

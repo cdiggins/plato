@@ -125,8 +125,9 @@ type PathSegment2D
 Rules (v1, per [`design/plato-sum-types-design-2026-07-27.md`](design/plato-sum-types-design-2026-07-27.md)):
 case names must be unique within the sum (CHK305). A payload-free case omits the parentheses; an
 all-payload-free sum is the enum idiom (`type WindingOrder = CounterClockwise | Clockwise;`).
-Values are built with the qualified per-case constructor: `PathSegment2D.Move(p)`. The only way to
-consume a sum is `match` (§7).
+Values are built with the qualified per-case constructor: `PathSegment2D.Move(p)`, and `PathSegment2D.Close`
+without fields. The case name alone, `Move(p)` or `Close`, is CHK312 (`Checking/CaseConstruction.cs`),
+unless a library function of that name fits. The only way to consume a sum is `match` (§7).
 
 A sum may be generic, as a product may (TKT-443):
 

@@ -8,6 +8,7 @@ using Ara3D.Geometry.Compiler;
 using Ara3D.Logging;
 using Ara3D.Parakeet;
 using Ara3D.Parsing;
+using NUnit.Framework;
 
 namespace PlatoTests
 {
@@ -127,6 +128,18 @@ namespace PlatoTests
         /// vacuously. stdlib-legacy is flat, so recursion is a no-op for it.</summary>
         public static IReadOnlyList<string> PlatoFiles(string folder)
             => Directory.GetFiles(folder, "*.plato", SearchOption.AllDirectories);
+
+        /// <summary>Compiles a small program given as text, and fails the test unless it parses and every name in it
+        /// resolves. Type errors are the caller's to look for.</summary>
+        public static Compilation CompileText(string source)
+        {
+            var parser = CommonParsers.PlatoParser(new ParserInput(source), Ara3D.Logging.Logger.Null);
+            Assert.IsTrue(parser.Succeeded, "the fixture does not parse");
+            var c = new Compilation(Ara3D.Logging.Logger.Null, new[] { parser.Cst.ToAst() });
+            Assert.IsTrue(c.CompletedCompilation, "the fixture does not compile: "
+                + string.Join("; ", c.SymbolFactory.Errors.Select(e => e.Message).Concat(c.InternalErrors.Select(e => e.ToString()))));
+            return c;
+        }
 
         public static Compilation CompileFolder(string folder)
             => CompileFolders(new[] { folder });

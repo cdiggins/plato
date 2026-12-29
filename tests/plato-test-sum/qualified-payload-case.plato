@@ -1,6 +1,6 @@
 // Positive fixture: a QUALIFIED constructor call of a PAYLOAD sum case
-// (`BrepCurve.Line(seg)`) alongside the bare synthesized-factory form (`Line(seg)`)
-// — plato-332. It desugars receiver-first to `Line(BrepCurve, seg)`, which ordinary
+// (`BrepCurve.Line(seg)`) — plato-332. The case name alone, `Line(seg)`, is CHK312
+// (CaseConstructionTests). The qualified form desugars receiver-first to `Line(BrepCurve, seg)`, which ordinary
 // overload resolution rejects with CHK201 (no overload takes the type-name receiver);
 // Checking/SumCaseAccess.ResolvePayload recognizes it first and resolves the trailing
 // arguments against the sum's own factory.
@@ -25,9 +25,6 @@ library Lines {
 library BrepCurves {
     // Qualified payload-case constructor (the plato-332 trip site shape).
     FromSegment(seg: LineSegment3D): BrepCurve => BrepCurve.Line(seg);
-
-    // Bare synthesized factory: must keep working.
-    FromSegmentBare(seg: LineSegment3D): BrepCurve => Line(seg);
 
     // Qualified constructor whose payload comes from the COLLIDING library function.
     FromPoints(a: Point3D, b: Point3D): BrepCurve => BrepCurve.Line(Line(a, b));

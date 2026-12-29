@@ -168,9 +168,9 @@ library OwnedProbe
     Law_FlatMapSource(): Boolean => Digest(FlatMapSource(5)).Equals(Digest([0, 1, 2, 3, 6, 7, 12, 13, 20, 21]));
     Law_JoinOwned(): Boolean => Digest(Join(4, [9])).Equals(Digest([10, 11, 12, 13]));
     Law_JoinParameter(): Boolean => Digest(Join(1, [9, 8])).Equals(Digest([9, 8]));
-    Law_PickShort(): Boolean => Digest(Pick(Short(2), 4)).Equals(Digest([0, 1, 2, 3]));
-    Law_PickWide(): Boolean => Digest(Pick(Wide(2), 4)).Equals(Digest([0, 2, 4, 6]));
-    Law_PickPlain(): Boolean => Digest(Pick(Plain(100), 2)).Equals(Digest([100, 101]));
+    Law_PickShort(): Boolean => Digest(Pick(OwnedShape.Short(2), 4)).Equals(Digest([0, 1, 2, 3]));
+    Law_PickWide(): Boolean => Digest(Pick(OwnedShape.Wide(2), 4)).Equals(Digest([0, 2, 4, 6]));
+    Law_PickPlain(): Boolean => Digest(Pick(OwnedShape.Plain(100), 2)).Equals(Digest([100, 101]));
     Law_GenericArgument(): Boolean => Digest(GenericArgument(3)).Equals(Digest([3, 4, 5]));
     Law_Returned(): Boolean => Digest(Returned(4)).Equals(Digest([0, 1, 4, 9]));
     Law_TwoLoops(): Boolean => TwoLoops(6).Equals(43);

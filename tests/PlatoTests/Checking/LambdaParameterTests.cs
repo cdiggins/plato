@@ -1,10 +1,6 @@
 // Checks that a declared type decides a lambda's parameter before a field name does.
 using System.Linq;
-using Ara3D.Geometry.AST;
-using Ara3D.Geometry.Compiler;
 using Ara3D.Geometry.Compiler.Checking;
-using Ara3D.Parakeet;
-using Ara3D.Parsing;
 using NUnit.Framework;
 
 namespace PlatoTests
@@ -30,17 +26,8 @@ type Tuple2<T0, T1> { Item0: T0; Item1: T1; }
 type Getter<S, A> { Get: Function1<S, A>; }
 ";
 
-        private static Compilation Compile(string source)
-        {
-            var parser = CommonParsers.PlatoParser(new ParserInput(source), Ara3D.Logging.Logger.Null);
-            Assert.IsTrue(parser.Succeeded, "the fixture does not parse");
-            var c = new Compilation(Ara3D.Logging.Logger.Null, new[] { parser.Cst.ToAst() });
-            Assert.IsTrue(c.CompletedCompilation, "the fixture does not compile: " + string.Join("; ", c.SymbolFactory.Errors.Select(e => e.Message).Concat(c.InternalErrors.Select(e => e.ToString()))));
-            return c;
-        }
-
         private static TypeCheckResult CheckOne(string functions)
-            => Compile(Prelude + "library L\n{\n    " + functions + "\n}\n").TypeCheckResults.Single(x => x.Function?.Name == "One");
+            => CheckerTestSupport.CompileText(Prelude + "library L\n{\n    " + functions + "\n}\n").TypeCheckResults.Single(x => x.Function?.Name == "One");
 
         private static string[] Errors(TypeCheckResult r)
             => r.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()).ToArray();

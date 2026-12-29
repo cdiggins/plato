@@ -27,5 +27,5 @@ library Users {
 }
 
 library Arenas {
-    CurveAt(a: Arena, i: Integer): Curve => Arc(a.Radius);
+    CurveAt(a: Arena, i: Integer): Curve => Curve.Arc(a.Radius);
 }
