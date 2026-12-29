@@ -18,8 +18,8 @@ Found on 2026-12-29 while running the 3D data hall of `ifc-loader/experiments/ph
 The solver is written as pure functions, one for a cell (`Air3PressureAt(grid, pressure, need, push, cell)`), and passes that call them for
 every cell and fill an array. Plato's C++ writer handles both, but:
 
-- a pass that fills a `Buffer` in a loop becomes a loop on one thread. 921,600 cells took 1,931 ms a step that way, against
-  366 ms on 22 threads and 7.5 ms on an RTX 4070 Laptop card in 32 bits, with the same per-cell functions;
+- a pass that fills a `Buffer` in a loop becomes a loop on one thread. 921,600 cells took 1,517 ms a step that way, against
+  222 ms on 22 threads and 4.8 ms on an RTX 4070 Laptop card in 32 bits, with the same per-cell functions;
 - the arrays of the passes come from an arena, so a long run keeps the memory of every step;
 - the per-cell functions are not marked `__host__ __device__`, so a card cannot call them.
 
