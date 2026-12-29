@@ -1,0 +1,29 @@
+// What the denoiser needs to know about a scene of triangles.
+
+library TriangleGuides
+{
+    // The surface behind the middle of a pixel. Its Object is the number of its material, or -1 for the sky.
+    GuideAt(camera: Camera, column: Integer, row: Integer, nodes: Array<Node>, triangles: Array<Triangle>,
+        normals: Array<Normals>, materials: Array<Material>): Guide
+    {
+        var ray = camera.RayThrough(column.ToNumber + 0.5, row.ToNumber + 0.5);
+        var hit = ray.Trace(1.0e30, false, nodes, triangles);
+        if (hit.Triangle < 0)
+            return new Guide(ray.Origin + ray.Direction * 1000.0, 0.0, -ray.Direction, -1);
+        var object = triangles[hit.Triangle].Material;
+        return new Guide(ray.Origin + ray.Direction * hit.Distance, materials[object].IsGlass ? 1.0 : 0.0,
+            normals[hit.Triangle].NormalAt(hit), object);
+    }
+
+    // The reach that Carried asks for. What glass and metal show moves with the camera. Little of what
+    // ceramic shows does, and nothing of matte surfaces, tiles and the sky.
+    ReachOf(guide: Guide, materials: Array<Material>): Number
+    {
+        if (guide.Object < 0)
+            return Unmoving;
+        var material = materials[guide.Object];
+        if (material.Kind == 0 || material.Kind == 3)
+            return Unmoving;
+        return material.IsCeramic ? 0.3 : material.IsGlass ? 0.12 : 0.02 + 0.3 * material.Roughness;
+    }
+}
