@@ -32,5 +32,5 @@ generating, which can go when this is fixed.
 
 ## Done means
 
-- [ ] The C++ writer qualifies the type in a conversion operator with its namespace.
-- [ ] A file compiled by `nvcc` can include `plato_types.hpp` written with `--profile=cpu64i32`.
+- [x] The C++ writer qualifies the type in a conversion operator with its namespace.
+- [x] A file compiled by `nvcc` can include `plato_types.hpp` written with `--profile=cpu64i32`.

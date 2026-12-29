@@ -343,7 +343,7 @@ struct ColorStop
 struct ColorGradient
 {
     Array<ColorStop> Stops;
-    operator Array<ColorStop>() const { return Stops; }
+    operator plato::Array<plato::ColorStop>() const { return Stops; }
 };
 
 struct GraphVertexIndex
@@ -648,7 +648,7 @@ struct Point3D
 struct PointN
 {
     Array<double> Components;
-    operator Array<double>() const { return Components; }
+    operator plato::Array<double>() const { return Components; }
 };
 
 struct HomogeneousPoint2D
@@ -709,7 +709,7 @@ struct UvwCoordinate
 struct Polynomial
 {
     Array<double> Coefficients;
-    operator Array<double>() const { return Coefficients; }
+    operator plato::Array<double>() const { return Coefficients; }
 };
 
 struct Monomial
@@ -776,7 +776,7 @@ struct PadeApproximant
 struct SturmChain
 {
     Array<Polynomial> Polynomials;
-    operator Array<Polynomial>() const { return Polynomials; }
+    operator plato::Array<plato::Polynomial>() const { return Polynomials; }
 };
 
 struct PowerSeries
@@ -794,19 +794,19 @@ struct ChebyshevSeries
 struct LegendreSeries
 {
     Array<double> Coefficients;
-    operator Array<double>() const { return Coefficients; }
+    operator plato::Array<double>() const { return Coefficients; }
 };
 
 struct HermiteSeries
 {
     Array<double> Coefficients;
-    operator Array<double>() const { return Coefficients; }
+    operator plato::Array<double>() const { return Coefficients; }
 };
 
 struct BernsteinPolynomial
 {
     Array<double> Coefficients;
-    operator Array<double>() const { return Coefficients; }
+    operator plato::Array<double>() const { return Coefficients; }
 };
 
 template <class T> struct Array2D
@@ -1342,7 +1342,7 @@ struct StudentTDistribution
 struct BernoulliDistribution
 {
     Probability SuccessProbability;
-    operator Probability() const { return SuccessProbability; }
+    operator plato::Probability() const { return SuccessProbability; }
 };
 
 struct BinomialDistribution
@@ -1354,7 +1354,7 @@ struct BinomialDistribution
 struct GeometricDistribution
 {
     Probability SuccessProbability;
-    operator Probability() const { return SuccessProbability; }
+    operator plato::Probability() const { return SuccessProbability; }
 };
 
 struct PoissonDistribution
@@ -1366,7 +1366,7 @@ struct PoissonDistribution
 struct DiscreteDistribution
 {
     Array<double> Weights;
-    operator Array<double>() const { return Weights; }
+    operator plato::Array<double>() const { return Weights; }
 };
 
 template <class T, class E> struct Result
@@ -1411,7 +1411,7 @@ struct EulerAngles
 struct Rotation2D
 {
     Angle Angle;
-    operator Angle() const { return Angle; }
+    operator plato::Angle() const { return Angle; }
 };
 
 struct Bivector2D
@@ -1541,7 +1541,7 @@ struct Covariance2D
 struct Covariance3D
 {
     SymmetricMatrix3x3 Matrix;
-    operator SymmetricMatrix3x3() const { return Matrix; }
+    operator plato::SymmetricMatrix3x3() const { return Matrix; }
 };
 
 struct CorrelationStatistic
@@ -1693,19 +1693,19 @@ struct Vector3D
 struct VectorN
 {
     Array<double> Components;
-    operator Array<double>() const { return Components; }
+    operator plato::Array<double>() const { return Components; }
 };
 
 struct Direction2D
 {
     Vector2D Vector;
-    operator Vector2D() const { return Vector; }
+    operator plato::Vector2D() const { return Vector; }
 };
 
 struct Direction3D
 {
     Vector3D Vector;
-    operator Vector3D() const { return Vector; }
+    operator plato::Vector3D() const { return Vector; }
 };
 
 struct IntegerVector2
@@ -1957,7 +1957,7 @@ struct GeoCoordinate
 struct BivariatePolynomial
 {
     Array2D<double> Coefficients;
-    operator Array2D<double>() const { return Coefficients; }
+    operator plato::Array2D<double>() const { return Coefficients; }
 };
 
 struct FourierSeries
@@ -1995,25 +1995,25 @@ template <class K, class V> SmallMap(SmallSet<K>, Array<V>) -> SmallMap<K, V>;
 struct AffineTransform2D
 {
     Matrix3x2 Matrix;
-    operator Matrix3x2() const { return Matrix; }
+    operator plato::Matrix3x2() const { return Matrix; }
 };
 
 struct AffineTransform3D
 {
     Matrix4x3 Matrix;
-    operator Matrix4x3() const { return Matrix; }
+    operator plato::Matrix4x3() const { return Matrix; }
 };
 
 struct Transform2D
 {
     Matrix3x3 Matrix;
-    operator Matrix3x3() const { return Matrix; }
+    operator plato::Matrix3x3() const { return Matrix; }
 };
 
 struct Transform3D
 {
     Matrix4x4 Matrix;
-    operator Matrix4x4() const { return Matrix; }
+    operator plato::Matrix4x4() const { return Matrix; }
 };
 
 struct Frame2D
@@ -2055,25 +2055,25 @@ struct TrsTransform3D
 struct Translation2D
 {
     Vector2D Vector;
-    operator Vector2D() const { return Vector; }
+    operator plato::Vector2D() const { return Vector; }
 };
 
 struct Translation3D
 {
     Vector3D Vector;
-    operator Vector3D() const { return Vector; }
+    operator plato::Vector3D() const { return Vector; }
 };
 
 struct Scaling2D
 {
     Number2 Amount;
-    operator Number2() const { return Amount; }
+    operator plato::Number2() const { return Amount; }
 };
 
 struct Scaling3D
 {
     Number3 Amount;
-    operator Number3() const { return Amount; }
+    operator plato::Number3() const { return Amount; }
 };
 
 struct Reflection2D

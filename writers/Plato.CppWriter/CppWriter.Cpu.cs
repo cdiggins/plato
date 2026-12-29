@@ -901,6 +901,11 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             return sb.ToString();
         }
 
+        /// <summary>A C++ type with the namespace on each name that Plato supplies: these start with a capital, those of C++ do not.
+        /// Inside a struct a field hides a type of the same name (<c>Angle Angle;</c>), and nvcc then rejects the bare name in an operator. The type names no template parameter.</summary>
+        private static string QualifiedInPlato(string cppType)
+            => System.Text.RegularExpressions.Regex.Replace(cppType, @"(?<![\w:])[A-Z]\w*", "plato::$0");
+
         /// <summary>The definition of one struct as plato_types.hpp spells it.</summary>
         private void AppendCpuStruct(StringBuilder sb, (string Name, List<CppField> Fields, ConcreteType Type) s)
         {
@@ -938,7 +943,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 sb.Append($"    template <class R, class = decltype(R{{ {decl} }})> operator R() const {{ return R{{ {vals} }}; }}\n");
             }
             if (s.Name != "Angle" && s.Fields.Count == 1 && !(s.Type != null && s.Type.TypeDef.IsSum) && GenericParamNames(s.Type).Count == 0)
-                sb.Append($"    operator {CppTypeName(s.Fields[0])}() const {{ return {EscapeName(s.Fields[0].Name)}; }}\n");
+                sb.Append($"    operator {QualifiedInPlato(CppTypeName(s.Fields[0]))}() const {{ return {EscapeName(s.Fields[0].Name)}; }}\n");
             sb.Append("};\n");
             AppendDeductionGuide(sb, s);
             sb.Append("\n");
