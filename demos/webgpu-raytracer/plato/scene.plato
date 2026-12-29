@@ -1,7 +1,10 @@
 // What is in the scene, and the tree over its triangles. This part runs on the CPU.
 
-// Color is the share of light reflected. Kind is 0 for matte, 1 for metal, 2 for glass, 3 for the tiled floor.
-type Material { Color: Vector3D; Roughness: Number; Kind: Integer; }
+// Color is the share of light reflected. Roughness blurs what metal reflects, and is the depth of the bumps in ceramic, where
+// BumpSize is the distance from one bump to the next. Kind is 0 for matte, 1 for metal, 2 for solid glass,
+// 3 for the tiled floor, 4 for hollow glass, whose surface is a thin wall with air on both sides, and 5 for
+// ceramic, which is matte under a clear, bumpy glaze.
+type Material { Color: Vector3D; Roughness: Number; Kind: Integer; BumpSize: Number; }
 
 // One corner and the two edges that leave it, which is what the intersection test reads.
 type Triangle { A: Vector3D; Material: Integer; AB: Vector3D; AC: Vector3D; }

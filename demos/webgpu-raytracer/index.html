@@ -32,10 +32,11 @@
     <label>Remove noise <input id="denoise" type="checkbox" checked></label>
     <h2 id="object">Knot</h2>
     <label>Material <select id="kind">
-      <option value="0">Matte</option><option value="3">Tiles</option><option value="1">Metal</option><option value="2">Glass</option>
+      <option value="0">Matte</option><option value="3">Tiles</option><option value="1">Metal</option><option value="2">Glass</option><option value="4">Hollow glass</option><option value="5">Ceramic</option>
     </select></label>
     <label>Colour <input id="color" type="color"></label>
-    <label id="roughnessRow">Roughness <b></b><input id="roughness" type="range" min="0" max="0.6" step="0.01"></label>
+    <label id="roughnessRow"><span id="roughnessName">Roughness</span> <b></b><input id="roughness" type="range" min="0" max="0.6" step="0.01"></label>
+    <label id="bumpSizeRow">Bump size <b></b><input id="bumpSize" type="range" min="-2" max="1" step="0.05" data-power="10" data-unit=" mm"></label>
     <h2>Sun</h2>
     <label>Direction <b></b><input id="sunTurn" type="range" min="0" max="360" value="51" data-unit="°"></label>
     <label>Height <b></b><input id="sunHeight" type="range" min="2" max="88" value="40" data-unit="°"></label>

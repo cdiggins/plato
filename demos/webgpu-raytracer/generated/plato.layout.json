@@ -44,6 +44,21 @@
       }
     ]
   },
+  "Bump": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Height",
+        "type": "f32",
+        "offset": 0
+      },
+      {
+        "name": "Slope",
+        "type": "vec3f",
+        "offset": 16
+      }
+    ]
+  },
   "Camera": {
     "size": 64,
     "fields": [
@@ -226,6 +241,11 @@
         "name": "Kind",
         "type": "i32",
         "offset": 16
+      },
+      {
+        "name": "BumpSize",
+        "type": "f32",
+        "offset": 20
       }
     ]
   },

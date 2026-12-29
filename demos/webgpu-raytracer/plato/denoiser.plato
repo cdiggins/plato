@@ -70,7 +70,7 @@ library Guides
 library History
 {
     // How many samples of a surface to keep. What glass and metal show moves with the camera, so the
-    // further it turned around them, the less can be kept.
+    // further it turned around them, the less can be kept. Little of what ceramic shows does.
     MostKept(guide: Guide, camera: Camera, previous: Camera, materials: Array<Material>): Number
     {
         if (guide.Object < 0)
@@ -79,7 +79,7 @@ library History
         if (material.Kind == 0 || material.Kind == 3)
             return 32.0;
         var turned = ((guide.Position - camera.Eye).Normalize - (guide.Position - previous.Eye).Normalize).Length;
-        var reach = material.Kind == 2 ? 0.12 : 0.02 + 0.3 * material.Roughness;
+        var reach = material.IsCeramic ? 0.3 : material.IsGlass ? 0.12 : 0.02 + 0.3 * material.Roughness;
         return (reach / turned.Max(0.0001)).Clamp(1.0, 32.0);
     }
 
@@ -223,7 +223,7 @@ library Denoising
         var tint = center.Albedo.Brightness;
         var grain = 1.0 / (3.0 * center.Grain.Sqrt + 0.0001);
         var depth = 1.0 / (guide.Spacing(camera) * step.ToNumber * 1.5);
-        var isGlass = guide.Object >= 0 && materials[guide.Object].Kind == 2;
+        var isGlass = guide.Object >= 0 && materials[guide.Object].IsGlass;
         var blurred = isGlass ? 1.0 : (guide.LensBlur(camera) / step.ToNumber).Clamp(0.0, 1.0);
         var light = center.Light;
         var variance = center.Variance;

@@ -33,6 +33,12 @@ Then open http://localhost:5176. `generated/` is committed, so the first and thi
 
 The tree is a bounding volume hierarchy split by the surface area heuristic. A GPU has no recursion and Plato has no mutable array to keep a stack in, so each node names the node to skip to when the ray misses its box. The tree is stored eight times, once for each combination of ray direction signs, so that every ray meets the nearer box first.
 
+## Glass and ceramic
+
+- **Glass** is solid. A round piece of it is a strong lens, so what lies behind a ball or the knot appears flipped and squeezed.
+- **Hollow glass** is a thin wall with air on both sides. A ray goes straight through or is reflected, so things behind it show in their places, and each wall adds its colour. The sun shines through it too, which gives light, coloured shadows. Solid glass focuses the sun instead, and only paths that happen to reach the sun find that light, so it takes more samples.
+- **Ceramic** is matte under a clear glaze, which reflects about 4% of the light seen straight on and more at a slant. Its bumps are smooth noise in space. They turn the direction the surface faces and deepen the colour in the hollows, but do not move the surface: the outline stays round. The *Bumps* slider sets their depth and *Bump size* their width, taking a small ball as 84 mm across. Bumps narrower than a pixel cannot be seen one by one, and give a satin sheen. At such sizes 32-bit and 64-bit arithmetic place a point on different parts of a bump, so `compare()` finds many different pixels (1,086 of 14,400 at 0.025 mm) but the same mean brightness.
+
 ## The denoiser
 
 ![One sample, the same with the denoiser at the end of a turn, and the finished picture](denoised.jpg)
@@ -41,7 +47,7 @@ The tree is a bounding volume hierarchy split by the surface area heuristic. A G
 
 It works in two steps, and *Remove noise* in the panel turns both off:
 
-- **Keep old samples.** When the camera moves, each pixel looks up where the previous picture showed its surface, and starts from the samples there. Matte surfaces keep up to 32. Reflections move with the camera, so metal and glass keep fewer the further the view turned. A change of light, lens, focus or material starts afresh.
+- **Keep old samples.** When the camera moves, each pixel looks up where the previous picture showed its surface, and starts from the samples there. Matte surfaces keep up to 32. Reflections move with the camera, so metal, glass and ceramic keep fewer the further the view turned. A change of light, lens, focus or material starts afresh.
 - **Average over neighbours.** Five passes average 3 × 3 pixels that lie 1, 2, 4, 8 and 16 apart, on the same object. A neighbour counts less if its surface faces elsewhere, or if its brightness differs by more than the noise explains. As samples add up the noise falls, and so does the averaging.
 
 Textures stay sharp because light and surface colour are averaged apart, and the colour only as far as the lens blurs it. What glass shows is averaged as far as the light is.

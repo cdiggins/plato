@@ -25,6 +25,9 @@ type Camera
 // sky goes from Horizon to Zenith.
 type Daylight { Direction: Vector3D; Edge: Number; Sun: Vector3D; Horizon: Vector3D; Zenith: Vector3D; }
 
+// The height of a bumpy surface, from 0 to 1, and how fast it rises along each axis.
+type Bump { Height: Number; Slope: Vector3D; }
+
 // What one sample sees: its light, and the albedo of a Pixel.
 type Sight { Light: Vector3D; Albedo: Vector3D; }
 
@@ -82,6 +85,57 @@ library Randoms
 
     // From 0 up to but not including 1.
     Unit(r: Random): Number => r.State.BitwiseAnd(16777215).ToNumber / 16777216.0;
+}
+
+library Bumps
+{
+    // A random height from 0 to 1 for a point with whole coordinates.
+    HeightAt(x: Integer, y: Integer, z: Integer): Number
+        => ((x.Hash + y).Wrap.Hash + z).Wrap.Hash.BitwiseAnd(16777215).ToNumber / 16777216.0;
+
+    // From 0 to 1 with no slope or curvature at either end, and its derivative.
+    Eased(x: Number): Number => x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+    EasedSlope(x: Number): Number => 30.0 * (x * (x - 1.0)).Square;
+
+    // Smooth noise in space, one bump to a unit: the random heights of the eight whole points around, blended.
+    Noise(p: Vector3D): Bump
+    {
+        var x = p.X.Floor.ToInteger;
+        var y = p.Y.Floor.ToInteger;
+        var z = p.Z.Floor.ToInteger;
+        var at = p - new Vector3D(p.X.Floor, p.Y.Floor, p.Z.Floor);
+        var u = at.X.Eased;
+        var v = at.Y.Eased;
+        var w = at.Z.Eased;
+        var a = x.HeightAt(y, z);
+        var b = (x + 1).HeightAt(y, z);
+        var c = x.HeightAt(y + 1, z);
+        var d = (x + 1).HeightAt(y + 1, z);
+        var e = x.HeightAt(y, z + 1);
+        var f = (x + 1).HeightAt(y, z + 1);
+        var g = x.HeightAt(y + 1, z + 1);
+        var h = (x + 1).HeightAt(y + 1, z + 1);
+        // The blend along x on the four edges, then along y on the two faces.
+        var low = a.Mix(b, u).Mix(c.Mix(d, u), v);
+        var high = e.Mix(f, u).Mix(g.Mix(h, u), v);
+        return new Bump(low.Mix(high, w), new Vector3D(
+            at.X.EasedSlope * (b - a).Mix(d - c, v).Mix((f - e).Mix(h - g, v), w),
+            at.Y.EasedSlope * (c.Mix(d, u) - a.Mix(b, u)).Mix(g.Mix(h, u) - e.Mix(f, u), w),
+            at.Z.EasedSlope * (high - low)));
+    }
+
+    // The glaze of a ceramic: bumps of about this size, with finer ones on top. Its slope is that of bumps as
+    // high as they are wide, whatever the size.
+    GlazeAt(p: Vector3D, size: Number): Bump
+    {
+        var broad = (p * (1.0 / size)).Noise;
+        var fine = (p * (2.7 / size)).Noise;
+        return new Bump(broad.Height * 0.96 + fine.Height * 0.04, broad.Slope * 0.96 + fine.Slope * (0.04 * 2.7));
+    }
+
+    // The direction a surface faces once bumps of this slope are on it.
+    Bent(normal: Vector3D, slope: Vector3D): Vector3D
+        => (normal - slope + normal * slope.Dot(normal)).Normalize;
 }
 
 library Intersections
@@ -171,6 +225,14 @@ library Light
     // The share of a cosine-weighted hemisphere that the sun covers, at normal incidence.
     SunShare(day: Daylight): Number => 2.0 * (1.0 - day.Edge);
 
+    // How brightly a glaze that reflects all light shows the sun in this direction, as a share of the sun's own
+    // light. A glaze is not a perfect mirror: it spreads a small sun over about 5 degrees.
+    Glint(day: Daylight, d: Vector3D): Number
+    {
+        var sharpness = 300.0.Min(1.0 / (1.0 - day.Edge));
+        return d.Dot(day.Direction).Max(0.0).Pow(sharpness) * (sharpness + 1.0) * (1.0 - day.Edge);
+    }
+
     Sky(day: Daylight, d: Vector3D): Vector3D => day.Horizon.Blend(day.Zenith, d.Y.Max(0.0).Sqrt);
 
     // Grey-blue tiles with darker joints, from the position on the floor.
@@ -202,6 +264,9 @@ library Paths
 {
     MaxBounces(): Integer => 8;
 
+    // How many walls of hollow glass a ray goes through before it is given up. It only guards against an endless loop.
+    MaxWalls(): Integer => 64;
+
     // Where the glass sends a ray. The normal faces the ray, and ratio is the index of refraction
     // of the side the ray is on over that of the other side.
     ThroughGlass(d: Vector3D, n: Vector3D, ratio: Number, choice: Number): Vector3D
@@ -216,12 +281,59 @@ library Paths
         return d * ratio + n * (ratio * cosine - k.Sqrt);
     }
 
+    // The share of light a thin wall of glass reflects at this cosine, on either side: what its two faces send
+    // back between them. The rest goes straight on.
+    WallReflectance(cosine: Number): Number
+    {
+        var face = cosine.Abs.Min(1.0).Reflectance(0.04);
+        return 2.0 * face / (1.0 + face);
+    }
+
+    // The share of the light from the end of a ray that reaches its start: all of it, none behind anything
+    // solid, and what the walls let through behind hollow glass.
+    Reaching(start: Ray, nodes: Array<Node>, triangles: Array<Triangle>, normals: Array<Normals>, materials: Array<Material>): Vector3D
+    {
+        var none = new Vector3D(0.0, 0.0, 0.0);
+        var share = new Vector3D(1.0, 1.0, 1.0);
+        // Any hit settles it, unless that hit is hollow. Only then are the walls taken in order.
+        var hit = start.Trace(1.0e30, true, nodes, triangles);
+        if (hit.Triangle < 0)
+            return share;
+        if (!materials[triangles[hit.Triangle].Material].IsHollow)
+            return none;
+        var ray = start;
+        var walls = 0;
+        while (walls < MaxWalls)
+        {
+            walls = walls + 1;
+            hit = ray.Trace(1.0e30, false, nodes, triangles);
+            if (hit.Triangle < 0)
+                return share;
+            var material = materials[triangles[hit.Triangle].Material];
+            if (!material.IsHollow)
+                return none;
+            var cosine = ray.Direction.Dot(normals[hit.Triangle].NormalAt(hit));
+            share = share.Times(material.Color) * (1.0 - cosine.WallReflectance);
+            ray = new Ray(ray.Origin + ray.Direction * (hit.Distance + 0.0005), ray.Direction);
+        }
+        return none;
+    }
+
+    // A reflected direction, kept on the side of the surface that the face points to. A smoothed or bumpy
+    // normal can send it into the surface, where it would be lost: this mirrors it back out.
+    KeptOut(direction: Vector3D, face: Vector3D): Vector3D
+        => direction.Dot(face) < 0.0 ? direction.Reflect(face) : direction;
+
     // The direction that a smooth surface faces where a ray met it.
     NormalAt(corners: Normals, hit: Hit): Vector3D
         => (corners.A * (1.0 - hit.U - hit.V) + corners.B * hit.U + corners.C * hit.V).Normalize;
 
+    IsHollow(m: Material): Boolean => m.Kind == 4;
+    IsCeramic(m: Material): Boolean => m.Kind == 5;
+    IsGlass(m: Material): Boolean => m.Kind == 2 || m.IsHollow;
+
     // Whether a surface shows other surfaces sharply.
-    IsClear(m: Material): Boolean => m.Kind == 2 || (m.Kind == 1 && m.Roughness < 0.08);
+    IsClear(m: Material): Boolean => m.IsGlass || (m.Kind == 1 && m.Roughness < 0.08);
 
     // What comes back along a ray: one random path.
     Radiance(start: Ray, seed: Random, day: Daylight, nodes: Array<Node>, triangles: Array<Triangle>,
@@ -235,13 +347,14 @@ library Paths
         var albedo = weight;
         var clear = true;
         var bounce = 0;
-        while (bounce < MaxBounces)
+        var walls = 0;
+        while (bounce < MaxBounces && walls < MaxWalls)
         {
             bounce = bounce + 1;
             var hit = ray.Trace(1.0e30, false, nodes, triangles);
             if (hit.Triangle < 0)
             {
-                // A matte surface has already sampled the sun, so its next ray must not count it again.
+                // Matte and ceramic surfaces have already sampled the sun, so the next ray must not count it again.
                 var sun = seesSun && ray.Direction.Dot(day.Direction) > day.Edge
                     ? day.Sun : new Vector3D(0.0, 0.0, 0.0);
                 light = light + weight.Times(day.Sky(ray.Direction) + sun);
@@ -265,19 +378,49 @@ library Paths
                 random = r3.Next;
                 var direction = normal;
                 var color = material.Color;
+                var mirrored = normal;
+                var average = color;
+                var glaze = 0.0;
+                var glazed = false;
+                if (material.IsCeramic)
+                {
+                    var bump = position.GlazeAt(material.BumpSize);
+                    normal = normal.Bent(bump.Slope * (4.0 * material.Roughness));
+                    // The colour gathers in the hollows, and thins on the bumps.
+                    color = color.Times(color.Blend(new Vector3D(1.0, 1.0, 1.0), 0.6 + 0.4 * bump.Height));
+                    mirrored = ray.Direction.Reflect(normal).KeptOut(face);
+                    glaze = ray.Direction.Dot(normal).Abs.Min(1.0).Reflectance(0.04);
+                    // Not the color of the way chosen below, which would leave white specks in the albedo.
+                    average = color.Blend(new Vector3D(1.0, 1.0, 1.0), glaze);
+                    glazed = random.Unit < glaze;
+                    random = random.Next;
+                }
                 if (material.Kind == 1)
                 {
                     var fuzz = new Vector3D(0.0, 0.0, 1.0).Around(2.0 * r1.Unit - 1.0, r2.Unit * TwoPi);
-                    direction = (ray.Direction.Reflect(normal) + fuzz * material.Roughness).Normalize;
-                    // A direction that points into the surface would be lost: mirror it back out.
-                    if (direction.Dot(face) < 0.0)
-                        direction = direction.Reflect(face);
+                    direction = (ray.Direction.Reflect(normal) + fuzz * material.Roughness).Normalize.KeptOut(face);
                     seesSun = true;
                 }
                 else if (material.Kind == 2)
                 {
                     direction = ray.Direction.ThroughGlass(normal, entering ? 0.6667 : 1.5, r1.Unit).Normalize;
                     seesSun = true;
+                }
+                else if (material.IsHollow)
+                {
+                    if (r1.Unit < ray.Direction.Dot(normal).WallReflectance)
+                    {
+                        direction = ray.Direction.Reflect(normal).KeptOut(face);
+                        color = new Vector3D(1.0, 1.0, 1.0);
+                        seesSun = true;
+                    }
+                    else
+                    {
+                        // Straight on is not a bounce, and does not change whether the sun was sampled.
+                        direction = ray.Direction;
+                        bounce = bounce - 1;
+                        walls = walls + 1;
+                    }
                 }
                 else
                 {
@@ -287,17 +430,28 @@ library Paths
                     var facing = normal.Dot(toSun);
                     if (facing > 0.0 && face.Dot(toSun) > 0.0)
                     {
-                        var shadow = new Ray(position + face * 0.0005, toSun).Trace(1.0e30, true, nodes, triangles);
-                        if (shadow.Triangle < 0)
-                            light = light + weight.Times(color).Times(day.Sun) * (facing * day.SunShare);
+                        var reaching = new Ray(position + face * 0.0005, toSun).Reaching(nodes, triangles, normals, materials);
+                        var shine = glaze > 0.0 ? glaze * day.Glint(mirrored) : 0.0;
+                        light = light + weight.Times(day.Sun).Times(reaching)
+                            .Times(color * (facing * day.SunShare * (1.0 - glaze)) + new Vector3D(shine, shine, shine));
                     }
-                    direction = normal.Around((1.0 - r3.Unit).Sqrt, random.Unit * TwoPi);
+                    if (glazed)
+                    {
+                        direction = mirrored;
+                        color = new Vector3D(1.0, 1.0, 1.0);
+                    }
+                    else
+                    {
+                        direction = normal.Around((1.0 - r3.Unit).Sqrt, random.Unit * TwoPi);
+                        if (material.IsCeramic)
+                            direction = direction.KeptOut(face);
+                    }
                     random = random.Next;
                     seesSun = false;
                 }
-                weight = weight.Times(color);
                 if (clear)
-                    albedo = weight;
+                    albedo = weight.Times(material.IsCeramic ? average : color);
+                weight = weight.Times(color);
                 clear = clear && material.IsClear;
                 ray = new Ray(position + face * (direction.Dot(face) < 0.0 ? -0.0005 : 0.0005), direction);
                 // Stop dim paths early, and raise the weight of the ones that go on to match.

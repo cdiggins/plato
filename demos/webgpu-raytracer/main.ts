@@ -40,6 +40,8 @@ async function start() {
     let chosen = 1;
     let paused = false;
     const change = () => { changed = true; onlySteered = false; changedAt = performance.now(); };
+    // Whether a frame that carries on with an older picture shows something that has changed since.
+    const outdated = (fresh: boolean) => changed && !onlySteered && !fresh;
     const steered = () => {
         if (!changed) onlySteered = true;
         changed = true;
@@ -147,8 +149,10 @@ async function start() {
         const asked = stale;
         stale = false;
         let spent = 0;
+        let fresh = false;          // a new picture is always finished, or a dragged slider would freeze the page
         if (changed || (small && !moving)) {
             const keep = denoised && (!changed || onlySteered);
+            fresh = !keep;
             changed = onlySteered = false;
             const full = canvas.clientWidth * canvas.clientHeight;
             const affordable = Math.sqrt(FRAME_BUDGET / ((perSample + (denoised ? perDenoise : 0)) * full || 1));
@@ -161,7 +165,7 @@ async function start() {
         }
         const pixels = columns * rows;
         let added = false;
-        while (tracer.samples < MAX_SAMPLES && !paused) {
+        while (tracer.samples < MAX_SAMPLES && !paused && !outdated(fresh)) {
             const ms = await tracer.addSample();
             added = true;
             perSample = ms / pixels;
@@ -170,6 +174,7 @@ async function start() {
         }
         if (paused || !(added || save || asked)) return;
         if (denoised) perDenoise = await tracer.denoise() / pixels;
+        if (outdated(fresh)) return;
         // Setting a size clears the canvas, so it waits until there is something to draw.
         if (canvas.width !== columns) canvas.width = columns;
         if (canvas.height !== rows) canvas.height = rows;

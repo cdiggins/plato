@@ -1,6 +1,6 @@
 // The panel: sliders for the sun and the lens, and the material of the chosen object.
 import { Material, Vector3D } from './generated/plato.g';
-import { METAL } from './scene';
+import { CERAMIC, METAL, MILLIMETRES } from './scene';
 
 /** What the sliders say. Angles are in degrees. */
 export interface Settings {
@@ -18,10 +18,16 @@ export class Controls {
     private readonly kind = $<HTMLSelectElement>('kind');
     private readonly color = $<HTMLInputElement>('color');
     private readonly roughness = $<HTMLInputElement>('roughness');
+    /** The power of ten of a size in millimetres. */
+    private readonly bumpSize = $<HTMLInputElement>('bumpSize');
 
     constructor(onSettings: () => void, onMaterial: (m: Material) => void) {
         for (const id of SLIDERS) $(id).addEventListener('input', () => { this.label(); onSettings(); });
-        for (const input of [this.kind, this.color, this.roughness])
+        // An object that was nearly smooth would show nothing of the bumps.
+        this.kind.addEventListener('input', () => {
+            if (Number(this.kind.value) === CERAMIC && this.roughness.valueAsNumber < 0.05) this.roughness.value = '0.12';
+        });
+        for (const input of [this.kind, this.color, this.roughness, this.bumpSize])
             input.addEventListener('input', () => { this.label(); onMaterial(this.material()); });
         this.label();
     }
@@ -42,18 +48,25 @@ export class Controls {
         this.kind.value = String(m.Kind);
         this.color.value = toHex(m.Color);
         this.roughness.value = String(m.Roughness);
+        this.bumpSize.value = String(Math.log10(m.BumpSize * MILLIMETRES));
         this.label();
     }
 
     private material(): Material {
-        return new Material(fromHex(this.color.value), this.roughness.valueAsNumber, Number(this.kind.value));
+        return new Material(fromHex(this.color.value), this.roughness.valueAsNumber, Number(this.kind.value),
+            10 ** this.bumpSize.valueAsNumber / MILLIMETRES);
     }
 
     private label(): void {
-        $('roughnessRow').hidden = Number(this.kind.value) !== METAL;
+        const kind = Number(this.kind.value);
+        $('roughnessRow').hidden = kind !== METAL && kind !== CERAMIC;
+        $('bumpSizeRow').hidden = kind !== CERAMIC;
+        $('roughnessName').textContent = kind === CERAMIC ? 'Bumps' : 'Roughness';
         for (const input of document.querySelectorAll<HTMLInputElement>('input[type=range]')) {
             const shown = input.parentElement!.querySelector('b');
-            if (shown) shown.textContent = Number(input.value).toLocaleString() + (input.dataset.unit ?? '');
+            const { power, unit } = input.dataset;
+            const value = power ? Number((Number(power) ** Number(input.value)).toPrecision(2)) : Number(input.value);
+            if (shown) shown.textContent = value.toLocaleString() + (unit ?? '');
         }
     }
 }

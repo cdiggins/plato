@@ -12,16 +12,20 @@ export interface Scene {
 }
 
 /** The kinds of Material in plato/scene.plato. */
-export const MATTE = 0, METAL = 1, GLASS = 2, TILES = 3;
+export const MATTE = 0, METAL = 1, GLASS = 2, TILES = 3, HOLLOW_GLASS = 4, CERAMIC = 5;
 const SPHERE = 0, KNOT = 1;
 
-const FLOOR = new Material(new Vector3D(0.62, 0.65, 0.70), 0.05, TILES);
-const GOLD = new Material(new Vector3D(1.00, 0.71, 0.30), 0.12, METAL);
+/** Millimetres in a unit of the scene, which makes the small balls 84 mm across. */
+export const MILLIMETRES = 100;
+const BUMP_SIZE = 0.025 / MILLIMETRES;
+
+const FLOOR = new Material(new Vector3D(0.62, 0.65, 0.70), 0.05, TILES, BUMP_SIZE);
+const GOLD = new Material(new Vector3D(1.00, 0.71, 0.30), 0.12, METAL, BUMP_SIZE);
 const BALLS = [
-    new Material(new Vector3D(0.97, 0.99, 0.98), 0, GLASS),
-    new Material(new Vector3D(0.80, 0.13, 0.10), 0, MATTE),
-    new Material(new Vector3D(0.10, 0.34, 0.62), 0, MATTE),
-    new Material(new Vector3D(0.92, 0.93, 0.95), 0.02, METAL),
+    new Material(new Vector3D(0.97, 0.99, 0.98), 0, GLASS, BUMP_SIZE),
+    new Material(new Vector3D(0.80, 0.13, 0.10), 0, MATTE, BUMP_SIZE),
+    new Material(new Vector3D(0.10, 0.34, 0.62), 0, MATTE, BUMP_SIZE),
+    new Material(new Vector3D(0.92, 0.93, 0.95), 0.02, METAL, BUMP_SIZE),
 ];
 
 /** detail scales the number of triangles: 1 gives about 180,000. */

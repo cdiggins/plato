@@ -28,6 +28,7 @@ struct Material {
     Color: vec3f,
     Roughness: f32,
     Kind: i32,
+    BumpSize: f32,
 }
 
 struct Triangle {
@@ -102,6 +103,11 @@ struct Daylight {
     Zenith: vec3f,
 }
 
+struct Bump {
+    Height: f32,
+    Slope: vec3f,
+}
+
 struct Sight {
     Light: vec3f,
     Albedo: vec3f,
@@ -144,6 +150,10 @@ fn MaxBounces() -> i32 {
     return 8;
 }
 
+fn MaxWalls() -> i32 {
+    return 64;
+}
+
 fn Min_Number_Number(a: f32, b: f32) -> f32 {
     if ((a < b)) {
         return a;
@@ -173,6 +183,10 @@ fn Mix_Number_Number_Number(a: f32, b: f32, t: f32) -> f32 {
 fn KnotCenter_Number(t: f32) -> vec3f {
     let r: f32 = (2.0 + cos((3.0 * t)));
     return vec3f((r * cos((2.0 * t))), sin((3.0 * t)), (r * sin((2.0 * t))));
+}
+
+fn Eased_Number(x: f32) -> f32 {
+    return (((x * x) * x) * ((x * ((x * 6.0) - 15.0)) + 10.0));
 }
 
 fn Inverse_Number(x: f32) -> f32 {
@@ -264,18 +278,12 @@ fn TileColor_Vector3D_Vector3D(p: vec3f, color: vec3f) -> vec3f {
     return (color * t1_);
 }
 
-fn IsClear_Material(m: Material) -> bool {
-    if ((m.Kind == 2)) {
-        return true;
-    }
-    else {
-        if ((m.Kind == 1)) {
-            return (m.Roughness < 0.08);
-        }
-        else {
-            return false;
-        }
-    }
+fn IsHollow_Material(m: Material) -> bool {
+    return (m.Kind == 4);
+}
+
+fn IsCeramic_Material(m: Material) -> bool {
+    return (m.Kind == 5);
 }
 
 fn FaceOf_Vertex_Vertex_Vertex_Integer(a: Vertex, b: Vertex, c: Vertex, material: i32) -> Face {
@@ -337,6 +345,10 @@ fn Clamp_Number_Number_Number(x: f32, low: f32, high: f32) -> f32 {
 
 fn Uncertainty_Number_Number_Number(count: f32, sum: f32, squares: f32) -> f32 {
     return (Max_Number_Number(((squares / count) - Square_Number((sum / count))), 0.0) / count);
+}
+
+fn EasedSlope_Number(x: f32) -> f32 {
+    return (30.0 * Square_Number((x * (x - 1.0))));
 }
 
 fn Reflectance_Number_Number(cosine: f32, zero: f32) -> f32 {
@@ -401,6 +413,15 @@ fn OffPlane_Guide_Vector3D(g: Guide, p: vec3f) -> f32 {
     return abs(Dot_Vector3D_Vector3D((p - g.Position), g.Normal));
 }
 
+fn IsGlass_Material(m: Material) -> bool {
+    if ((m.Kind == 2)) {
+        return true;
+    }
+    else {
+        return IsHollow_Material(m);
+    }
+}
+
 fn BinOf_Box_Vector3D_Integer(range: Box, p: vec3f, axis: i32) -> i32 {
     let low: f32 = Along_Vector3D_Integer(range.Low, axis);
     let width: f32 = (Along_Vector3D_Integer(range.High, axis) - low);
@@ -445,6 +466,11 @@ fn Seen_Camera_Vector3D(camera: Camera, p: vec3f) -> vec3f {
     return vec3f(((((x + 1.0) * 0.5) * f32(camera.Columns)) - 0.5), ((((1.0 - y) * 0.5) * f32(camera.Rows)) - 0.5), 1.0);
 }
 
+fn Glint_Daylight_Vector3D(day: Daylight, d: vec3f) -> f32 {
+    let sharpness: f32 = Min_Number_Number(300.0, (1.0 / (1.0 - day.Edge)));
+    return ((pow(Max_Number_Number(Dot_Vector3D_Vector3D(d, day.Direction), 0.0), sharpness) * (sharpness + 1.0)) * (1.0 - day.Edge));
+}
+
 fn Sky_Daylight_Vector3D(day: Daylight, d: vec3f) -> vec3f {
     return Blend_Vector3D_Vector3D_Number(day.Horizon, day.Zenith, sqrt(Max_Number_Number(d.y, 0.0)));
 }
@@ -464,8 +490,17 @@ fn Shown_Number(x: f32) -> f32 {
     return pow(Clamp_Number_Number_Number(((x * ((2.51 * x) + 0.03)) / ((x * ((2.43 * x) + 0.59)) + 0.14)), 0.0, 1.0), 0.4545);
 }
 
+fn WallReflectance_Number(cosine: f32) -> f32 {
+    let face: f32 = Reflectance_Number_Number(Min_Number_Number(abs(cosine), 1.0), 0.04);
+    return ((2.0 * face) / (1.0 + face));
+}
+
 fn RandomFor_Integer_Integer_Integer(column: i32, row: i32, sample: i32) -> Random {
     return Random((Hash_Integer(Wrap_Integer((Hash_Integer(Wrap_Integer((Hash_Integer(column) + row))) + sample))) | 1));
+}
+
+fn HeightAt_Integer_Integer_Integer(x: i32, y: i32, z: i32) -> f32 {
+    return (f32((Hash_Integer(Wrap_Integer((Hash_Integer(Wrap_Integer((Hash_Integer(x) + y))) + z))) & 16777215)) / 16777216.0);
 }
 
 fn Normalize_Vector3D(v: vec3f) -> vec3f {
@@ -496,8 +531,31 @@ fn ThroughGlass_Vector3D_Vector3D_Number_Number(d: vec3f, n: vec3f, ratio: f32, 
     return ((d * ratio) + (n * ((ratio * cosine) - sqrt(k))));
 }
 
+fn KeptOut_Vector3D_Vector3D(direction: vec3f, face: vec3f) -> vec3f {
+    if ((Dot_Vector3D_Vector3D(direction, face) < 0.0)) {
+        return Reflect_Vector3D_Vector3D(direction, face);
+    }
+    else {
+        return direction;
+    }
+}
+
 fn Restored_Estimate(e: Estimate) -> vec3f {
     return Times_Vector3D_Vector3D(e.Light, Divisor_Vector3D(e.Albedo));
+}
+
+fn IsClear_Material(m: Material) -> bool {
+    if (IsGlass_Material(m)) {
+        return true;
+    }
+    else {
+        if ((m.Kind == 1)) {
+            return (m.Roughness < 0.08);
+        }
+        else {
+            return false;
+        }
+    }
 }
 
 fn BoxOf_Triangle(t: Triangle) -> Box {
@@ -529,6 +587,31 @@ fn LookingAt_Vector3D_Vector3D_Vector3D_Integer_Integer_Number_Number(eye: vec3f
     return Camera(eye, lens, forward, focus, (right * wide), columns, (up * slope), rows);
 }
 
+fn Noise_Vector3D(p: vec3f) -> Bump {
+    let x: i32 = i32(floor(p.x));
+    let y: i32 = i32(floor(p.y));
+    let z: i32 = i32(floor(p.z));
+    let at: vec3f = (p - vec3f(floor(p.x), floor(p.y), floor(p.z)));
+    let u: f32 = Eased_Number(at.x);
+    let v: f32 = Eased_Number(at.y);
+    let w: f32 = Eased_Number(at.z);
+    let a: f32 = HeightAt_Integer_Integer_Integer(x, y, z);
+    let b: f32 = HeightAt_Integer_Integer_Integer((x + 1), y, z);
+    let c: f32 = HeightAt_Integer_Integer_Integer(x, (y + 1), z);
+    let d: f32 = HeightAt_Integer_Integer_Integer((x + 1), (y + 1), z);
+    let e: f32 = HeightAt_Integer_Integer_Integer(x, y, (z + 1));
+    let f: f32 = HeightAt_Integer_Integer_Integer((x + 1), y, (z + 1));
+    let g: f32 = HeightAt_Integer_Integer_Integer(x, (y + 1), (z + 1));
+    let h: f32 = HeightAt_Integer_Integer_Integer((x + 1), (y + 1), (z + 1));
+    let low: f32 = Mix_Number_Number_Number(Mix_Number_Number_Number(a, b, u), Mix_Number_Number_Number(c, d, u), v);
+    let high: f32 = Mix_Number_Number_Number(Mix_Number_Number_Number(e, f, u), Mix_Number_Number_Number(g, h, u), v);
+    return Bump(Mix_Number_Number_Number(low, high, w), vec3f((EasedSlope_Number(at.x) * Mix_Number_Number_Number(Mix_Number_Number_Number((b - a), (d - c), v), Mix_Number_Number_Number((f - e), (h - g), v), w)), (EasedSlope_Number(at.y) * Mix_Number_Number_Number((Mix_Number_Number_Number(c, d, u) - Mix_Number_Number_Number(a, b, u)), (Mix_Number_Number_Number(g, h, u) - Mix_Number_Number_Number(e, f, u)), w)), (EasedSlope_Number(at.z) * (high - low))));
+}
+
+fn Bent_Vector3D_Vector3D(normal: vec3f, slope: vec3f) -> vec3f {
+    return Normalize_Vector3D(((normal - slope) + (normal * Dot_Vector3D_Vector3D(slope, normal))));
+}
+
 fn ShownColor_Vector3D(c: vec3f) -> vec3f {
     return vec3f(Shown_Number(c.x), Shown_Number(c.y), Shown_Number(c.z));
 }
@@ -555,7 +638,14 @@ fn MostKept_Guide_Camera_Camera_ArrayMaterial(guide: Guide, camera: Camera, prev
         return 32.0;
     }
     let turned: f32 = Length_Vector3D((Normalize_Vector3D((guide.Position - camera.Eye)) - Normalize_Vector3D((guide.Position - previous.Eye))));
-    let reach: f32 = select((0.02 + (0.3 * material.Roughness)), 0.12, (material.Kind == 2));
+    var t1_: f32;
+    if (IsCeramic_Material(material)) {
+        t1_ = 0.3;
+    }
+    else {
+        t1_ = select((0.02 + (0.3 * material.Roughness)), 0.12, IsGlass_Material(material));
+    }
+    let reach: f32 = t1_;
     return Clamp_Number_Number_Number((reach / Max_Number_Number(turned, 0.0001)), 1.0, 32.0);
 }
 
@@ -608,6 +698,12 @@ fn Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(r: Ray, limit: f32, any_: bo
 
 fn RayThrough_Camera_Number_Number(camera: Camera, column: f32, row: f32) -> Ray {
     return Ray(camera.Eye, Normalize_Vector3D(ToFocus_Camera_Number_Number(camera, column, row)));
+}
+
+fn GlazeAt_Vector3D_Number(p: vec3f, size: f32) -> Bump {
+    let broad: Bump = Noise_Vector3D((p * (1.0 / size)));
+    let fine: Bump = Noise_Vector3D((p * (2.7 / size)));
+    return Bump(((broad.Height * 0.96) + (fine.Height * 0.04)), ((broad.Slope * 0.96) + (fine.Slope * (0.04 * 2.7))));
 }
 
 fn Carried_Guide_Camera_Camera_ArrayGuide_ArrayPixel_ArrayMaterial(guide: Guide, camera: Camera, previous: Camera, guides: ptr<storage, array<Guide>, read>, pixels: ptr<storage, array<Pixel>, read>, materials: ptr<storage, array<Material>, read>) -> Pixel {
@@ -665,89 +761,33 @@ fn VertexAt_Shape_Number_Number(s: Shape, u: f32, v: f32) -> Vertex {
     }
 }
 
-fn Radiance_Ray_Random_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, seed: Random, day: Daylight, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> Sight {
-    var ray: Ray = start;
-    var random: Random = seed;
-    var light: vec3f = vec3f(0.0, 0.0, 0.0);
-    var weight: vec3f = vec3f(1.0, 1.0, 1.0);
-    var seesSun: bool = true;
-    var albedo: vec3f = weight;
-    var clear: bool = true;
-    var bounce: i32 = 0;
-    while ((bounce < MaxBounces())) {
-        bounce = (bounce + 1);
-        let hit: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(ray, 1E+30, false, nodes, triangles);
-        if ((hit.Triangle < 0)) {
-            let sun: vec3f = select(vec3f(0.0, 0.0, 0.0), day.Sun, (seesSun && (Dot_Vector3D_Vector3D(ray.Direction, day.Direction) > day.Edge)));
-            light = (light + Times_Vector3D_Vector3D(weight, (Sky_Daylight_Vector3D(day, ray.Direction) + sun)));
-            bounce = MaxBounces();
-        }
-        else {
-            let triangle: Triangle = triangles[hit.Triangle];
-            let corners: Normals = normals[hit.Triangle];
-            let material: Material = materials[triangle.Material];
-            let position: vec3f = (ray.Origin + (ray.Direction * hit.Distance));
-            let flat: vec3f = Normalize_Vector3D(Cross_Vector3D_Vector3D(triangle.AB, triangle.AC));
-            let smooth_: vec3f = NormalAt_Normals_Hit(corners, hit);
-            let entering: bool = (Dot_Vector3D_Vector3D(ray.Direction, flat) < 0.0);
-            let side: f32 = select((-1.0), 1.0, entering);
-            let face: vec3f = (flat * side);
-            let normal: vec3f = (smooth_ * side);
-            let r1: Random = Next_Random(random);
-            let r2: Random = Next_Random(r1);
-            let r3: Random = Next_Random(r2);
-            random = Next_Random(r3);
-            var direction: vec3f = normal;
-            var color: vec3f = material.Color;
-            if ((material.Kind == 1)) {
-                let fuzz: vec3f = Around_Vector3D_Number_Number(vec3f(0.0, 0.0, 1.0), ((2.0 * Unit_Random(r1)) - 1.0), (Unit_Random(r2) * TwoPi()));
-                direction = Normalize_Vector3D((Reflect_Vector3D_Vector3D(ray.Direction, normal) + (fuzz * material.Roughness)));
-                if ((Dot_Vector3D_Vector3D(direction, face) < 0.0)) {
-                    direction = Reflect_Vector3D_Vector3D(direction, face);
-                }
-                seesSun = true;
-            }
-            else {
-                if ((material.Kind == 2)) {
-                    direction = Normalize_Vector3D(ThroughGlass_Vector3D_Vector3D_Number_Number(ray.Direction, normal, select(1.5, 0.6667, entering), Unit_Random(r1)));
-                    seesSun = true;
-                }
-                else {
-                    if ((material.Kind == 3)) {
-                        color = TileColor_Vector3D_Vector3D(position, color);
-                    }
-                    let toSun: vec3f = Around_Vector3D_Number_Number(day.Direction, (1.0 - (Unit_Random(r1) * (1.0 - day.Edge))), (Unit_Random(r2) * TwoPi()));
-                    let facing: f32 = Dot_Vector3D_Vector3D(normal, toSun);
-                    if (((facing > 0.0) && (Dot_Vector3D_Vector3D(face, toSun) > 0.0))) {
-                        let shadow: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(Ray((position + (face * 0.0005)), toSun), 1E+30, true, nodes, triangles);
-                        if ((shadow.Triangle < 0)) {
-                            light = (light + (Times_Vector3D_Vector3D(Times_Vector3D_Vector3D(weight, color), day.Sun) * (facing * SunShare_Daylight(day))));
-                        }
-                    }
-                    direction = Around_Vector3D_Number_Number(normal, sqrt((1.0 - Unit_Random(r3))), (Unit_Random(random) * TwoPi()));
-                    random = Next_Random(random);
-                    seesSun = false;
-                }
-            }
-            weight = Times_Vector3D_Vector3D(weight, color);
-            if (clear) {
-                albedo = weight;
-            }
-            clear = (clear && IsClear_Material(material));
-            ray = Ray((position + (face * select(0.0005, (-0.0005), (Dot_Vector3D_Vector3D(direction, face) < 0.0)))), direction);
-            if ((bounce > 3)) {
-                let keep: f32 = Min_Number_Number(Largest_Vector3D(weight), 0.95);
-                if ((Unit_Random(random) >= keep)) {
-                    bounce = MaxBounces();
-                }
-                else {
-                    weight = (weight * (1.0 / keep));
-                }
-                random = Next_Random(random);
-            }
-        }
+fn Reaching_Ray_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> vec3f {
+    let none: vec3f = vec3f(0.0, 0.0, 0.0);
+    var share: vec3f = vec3f(1.0, 1.0, 1.0);
+    var hit: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(start, 1E+30, true, nodes, triangles);
+    if ((hit.Triangle < 0)) {
+        return share;
     }
-    return Sight(light, albedo);
+    if ((!IsHollow_Material(materials[triangles[hit.Triangle].Material]))) {
+        return none;
+    }
+    var ray: Ray = start;
+    var walls: i32 = 0;
+    while ((walls < MaxWalls())) {
+        walls = (walls + 1);
+        hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(ray, 1E+30, false, nodes, triangles);
+        if ((hit.Triangle < 0)) {
+            return share;
+        }
+        let material: Material = materials[triangles[hit.Triangle].Material];
+        if ((!IsHollow_Material(material))) {
+            return none;
+        }
+        let cosine: f32 = Dot_Vector3D_Vector3D(ray.Direction, NormalAt_Normals_Hit(normals[hit.Triangle], hit));
+        share = (Times_Vector3D_Vector3D(share, material.Color) * (1.0 - WallReflectance_Number(cosine)));
+        ray = Ray((ray.Origin + (ray.Direction * (hit.Distance + 0.0005))), ray.Direction);
+    }
+    return none;
 }
 
 fn GuideAt_Camera_Integer_Integer_ArrayNode_ArrayTriangle_ArrayNormals(camera: Camera, column: i32, row: i32, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>) -> Guide {
@@ -809,7 +849,7 @@ fn Smoothed_Camera_Integer_Integer_Integer_ArrayGuide_ArrayEstimate_ArrayMateria
     let tint: f32 = Brightness_Vector3D(center.Albedo);
     let grain: f32 = (1.0 / ((3.0 * sqrt(center.Grain)) + 0.0001));
     let depth: f32 = (1.0 / ((Spacing_Guide_Camera(guide, camera) * f32(step_)) * 1.5));
-    let isGlass: bool = ((guide.Object >= 0) && (materials[guide.Object].Kind == 2));
+    let isGlass: bool = ((guide.Object >= 0) && IsGlass_Material(materials[guide.Object]));
     var t1_: f32;
     if (isGlass) {
         t1_ = 1.0;
@@ -852,6 +892,132 @@ fn Smoothed_Camera_Integer_Integer_Integer_ArrayGuide_ArrayEstimate_ArrayMateria
         j = (j + 1);
     }
     return Estimate((light * (1.0 / total)), (variance / (total * total)), (albedo * (1.0 / tints)), (spread / (tints * tints)));
+}
+
+fn Radiance_Ray_Random_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, seed: Random, day: Daylight, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> Sight {
+    var ray: Ray = start;
+    var random: Random = seed;
+    var light: vec3f = vec3f(0.0, 0.0, 0.0);
+    var weight: vec3f = vec3f(1.0, 1.0, 1.0);
+    var seesSun: bool = true;
+    var albedo: vec3f = weight;
+    var clear: bool = true;
+    var bounce: i32 = 0;
+    var walls: i32 = 0;
+    while (((bounce < MaxBounces()) && (walls < MaxWalls()))) {
+        bounce = (bounce + 1);
+        let hit: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(ray, 1E+30, false, nodes, triangles);
+        if ((hit.Triangle < 0)) {
+            let sun: vec3f = select(vec3f(0.0, 0.0, 0.0), day.Sun, (seesSun && (Dot_Vector3D_Vector3D(ray.Direction, day.Direction) > day.Edge)));
+            light = (light + Times_Vector3D_Vector3D(weight, (Sky_Daylight_Vector3D(day, ray.Direction) + sun)));
+            bounce = MaxBounces();
+        }
+        else {
+            let triangle: Triangle = triangles[hit.Triangle];
+            let corners: Normals = normals[hit.Triangle];
+            let material: Material = materials[triangle.Material];
+            let position: vec3f = (ray.Origin + (ray.Direction * hit.Distance));
+            let flat: vec3f = Normalize_Vector3D(Cross_Vector3D_Vector3D(triangle.AB, triangle.AC));
+            let smooth_: vec3f = NormalAt_Normals_Hit(corners, hit);
+            let entering: bool = (Dot_Vector3D_Vector3D(ray.Direction, flat) < 0.0);
+            let side: f32 = select((-1.0), 1.0, entering);
+            let face: vec3f = (flat * side);
+            var normal: vec3f = (smooth_ * side);
+            let r1: Random = Next_Random(random);
+            let r2: Random = Next_Random(r1);
+            let r3: Random = Next_Random(r2);
+            random = Next_Random(r3);
+            var direction: vec3f = normal;
+            var color: vec3f = material.Color;
+            var mirrored: vec3f = normal;
+            var average: vec3f = color;
+            var glaze: f32 = 0.0;
+            var glazed: bool = false;
+            if (IsCeramic_Material(material)) {
+                let bump: Bump = GlazeAt_Vector3D_Number(position, material.BumpSize);
+                normal = Bent_Vector3D_Vector3D(normal, (bump.Slope * (4.0 * material.Roughness)));
+                color = Times_Vector3D_Vector3D(color, Blend_Vector3D_Vector3D_Number(color, vec3f(1.0, 1.0, 1.0), (0.6 + (0.4 * bump.Height))));
+                mirrored = KeptOut_Vector3D_Vector3D(Reflect_Vector3D_Vector3D(ray.Direction, normal), face);
+                glaze = Reflectance_Number_Number(Min_Number_Number(abs(Dot_Vector3D_Vector3D(ray.Direction, normal)), 1.0), 0.04);
+                average = Blend_Vector3D_Vector3D_Number(color, vec3f(1.0, 1.0, 1.0), glaze);
+                glazed = (Unit_Random(random) < glaze);
+                random = Next_Random(random);
+            }
+            if ((material.Kind == 1)) {
+                let fuzz: vec3f = Around_Vector3D_Number_Number(vec3f(0.0, 0.0, 1.0), ((2.0 * Unit_Random(r1)) - 1.0), (Unit_Random(r2) * TwoPi()));
+                direction = KeptOut_Vector3D_Vector3D(Normalize_Vector3D((Reflect_Vector3D_Vector3D(ray.Direction, normal) + (fuzz * material.Roughness))), face);
+                seesSun = true;
+            }
+            else {
+                if ((material.Kind == 2)) {
+                    direction = Normalize_Vector3D(ThroughGlass_Vector3D_Vector3D_Number_Number(ray.Direction, normal, select(1.5, 0.6667, entering), Unit_Random(r1)));
+                    seesSun = true;
+                }
+                else {
+                    if (IsHollow_Material(material)) {
+                        if ((Unit_Random(r1) < WallReflectance_Number(Dot_Vector3D_Vector3D(ray.Direction, normal)))) {
+                            direction = KeptOut_Vector3D_Vector3D(Reflect_Vector3D_Vector3D(ray.Direction, normal), face);
+                            color = vec3f(1.0, 1.0, 1.0);
+                            seesSun = true;
+                        }
+                        else {
+                            direction = ray.Direction;
+                            bounce = (bounce - 1);
+                            walls = (walls + 1);
+                        }
+                    }
+                    else {
+                        if ((material.Kind == 3)) {
+                            color = TileColor_Vector3D_Vector3D(position, color);
+                        }
+                        let toSun: vec3f = Around_Vector3D_Number_Number(day.Direction, (1.0 - (Unit_Random(r1) * (1.0 - day.Edge))), (Unit_Random(r2) * TwoPi()));
+                        let facing: f32 = Dot_Vector3D_Vector3D(normal, toSun);
+                        if (((facing > 0.0) && (Dot_Vector3D_Vector3D(face, toSun) > 0.0))) {
+                            let reaching: vec3f = Reaching_Ray_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(Ray((position + (face * 0.0005)), toSun), nodes, triangles, normals, materials);
+                            var t1_: f32;
+                            if ((glaze > 0.0)) {
+                                t1_ = (glaze * Glint_Daylight_Vector3D(day, mirrored));
+                            }
+                            else {
+                                t1_ = 0.0;
+                            }
+                            let shine: f32 = t1_;
+                            light = (light + Times_Vector3D_Vector3D(Times_Vector3D_Vector3D(Times_Vector3D_Vector3D(weight, day.Sun), reaching), ((color * ((facing * SunShare_Daylight(day)) * (1.0 - glaze))) + vec3f(shine, shine, shine))));
+                        }
+                        if (glazed) {
+                            direction = mirrored;
+                            color = vec3f(1.0, 1.0, 1.0);
+                        }
+                        else {
+                            direction = Around_Vector3D_Number_Number(normal, sqrt((1.0 - Unit_Random(r3))), (Unit_Random(random) * TwoPi()));
+                            if (IsCeramic_Material(material)) {
+                                direction = KeptOut_Vector3D_Vector3D(direction, face);
+                            }
+                        }
+                        random = Next_Random(random);
+                        seesSun = false;
+                    }
+                }
+            }
+            if (clear) {
+                albedo = Times_Vector3D_Vector3D(weight, select(color, average, IsCeramic_Material(material)));
+            }
+            weight = Times_Vector3D_Vector3D(weight, color);
+            clear = (clear && IsClear_Material(material));
+            ray = Ray((position + (face * select(0.0005, (-0.0005), (Dot_Vector3D_Vector3D(direction, face) < 0.0)))), direction);
+            if ((bounce > 3)) {
+                let keep: f32 = Min_Number_Number(Largest_Vector3D(weight), 0.95);
+                if ((Unit_Random(random) >= keep)) {
+                    bounce = MaxBounces();
+                }
+                else {
+                    weight = (weight * (1.0 / keep));
+                }
+                random = Next_Random(random);
+            }
+        }
+    }
+    return Sight(light, albedo);
 }
 
 fn Sample_Camera_Integer_Integer_Integer_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(camera: Camera, column: i32, row: i32, sample: i32, day: Daylight, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> Sight {
