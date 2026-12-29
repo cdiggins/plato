@@ -54,6 +54,10 @@ namespace Ara3D.Geometry.TypeScriptWriter
         /// available, the legacy symbol-graph writer as the fallback. Mirrors CSharpWriter.UseTir.</summary>
         public bool UseTir = true;
 
+        /// <summary>Emit arithmetic and comparison of native numbers as operators instead of calls through
+        /// the prototype. Off only to compare the output with the legacy writer's.</summary>
+        public bool NativeOperators = true;
+
         // UseTir measurement counters (no effect on output).
         public int TirBodiesEmitted;
         public int TirFallbackBodies;
@@ -274,7 +278,7 @@ export class List<T> {
         return this;
     }
     Set(i: number, x: T): List<T> { this.xs[i] = x; return this; }
-    Freeze(): IArray<T> { const xs = this.xs; return new Arr<T>(xs.length, i => xs[i]); }
+    Freeze(): IArray<T> { const xs = this.xs; this.xs = undefined as any; return Arr.From(xs); }
 }
 
 export class Buffer<T> {
@@ -283,7 +287,7 @@ export class Buffer<T> {
     Count(): number { return this.xs.length; }
     At(i: number): T { return this.xs[i]; }
     Set(i: number, x: T): Buffer<T> { this.xs[i] = x; return this; }
-    Freeze(): IArray<T> { const xs = this.xs; return new Arr<T>(xs.length, i => xs[i]); }
+    Freeze(): IArray<T> { const xs = this.xs; this.xs = undefined as any; return Arr.From(xs); }
 }
 
 // Helpers referenced by generated bodies whose Plato originals are in
@@ -452,6 +456,7 @@ export class Arr3D<T> implements IArray3D<T> {
             WriteStartBlock();
             WriteLine("At(n: number): T;");
             WriteLine("Count(): number;");
+            WriteLine("FromCharacters(): string;");
             WriteLine("Map<TR>(f: (x: T) => TR): IArray<TR>;");
             WriteLine("Reduce<TAcc>(init: TAcc, f: (acc: TAcc, x: T) => TAcc): TAcc;");
             WriteLine("FlatMap<TR>(f: (x: T) => IArray<TR>): IArray<TR>;");
@@ -468,6 +473,8 @@ export class Arr3D<T> implements IArray3D<T> {
             WriteLine("private _cache?: T[];");
             WriteLine("private _missing: number;");
             WriteLine("constructor(readonly _count: number, private _func?: (i: number) => T) { this._missing = _count; }");
+            WriteLine("// An array over storage that nobody will write again, without a copy.");
+            WriteLine("static From<T>(xs: T[]): Arr<T> { const r = new Arr<T>(xs.length); r._cache = xs; r._missing = 0; return r; }");
             WriteLine("At(n: number): T {");
             WriteLine("    const c = this._cache ?? (this._cache = new Array<T>(this._count));");
             WriteLine("    let v = c[n];");
@@ -478,6 +485,7 @@ export class Arr3D<T> implements IArray3D<T> {
             WriteLine("    return v as T;");
             WriteLine("}");
             WriteLine("Count(): number { return this._count; }");
+            WriteLine("FromCharacters(): string { let s = ''; for (let i = 0; i < this._count; i++) s += this.At(i); return s; }");
             WriteLine("Map<TR>(f: (x: T) => TR): IArray<TR> { return new Arr<TR>(this._count, i => f(this.At(i))); }");
             WriteLine("Reduce<TAcc>(init: TAcc, f: (acc: TAcc, x: T) => TAcc): TAcc {");
             WriteLine("    let acc = init;");
@@ -493,7 +501,7 @@ export class Arr3D<T> implements IArray3D<T> {
             WriteLine("        const row = f(this.At(i));");
             WriteLine("        for (let j = 0; j < row.Count(); j++) out.push(row.At(j));");
             WriteLine("    }");
-            WriteLine("    return new Arr<TR>(out.length, i => out[i]);");
+            WriteLine("    return Arr.From(out);");
             WriteLine("}");
             WriteTrimmed(classWriter.ToString());
             WriteEndBlock();

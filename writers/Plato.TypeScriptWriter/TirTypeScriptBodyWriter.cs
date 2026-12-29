@@ -15,7 +15,7 @@ namespace Ara3D.Geometry.TypeScriptWriter;
 /// the recorded <see cref="EmissionKind"/> of every <see cref="TirCall"/> to syntax. The framing
 /// (" { return … ; }" expression bodies, native literals, always-parenthesized calls except field
 /// reads) is reproduced from the legacy writer verbatim, asserted byte-for-byte by
-/// <c>TypeScriptEmitFlagOnTests</c>.
+/// <c>TypeScriptEmitFlagOnTests</c> with <see cref="TypeScriptWriter.NativeOperators"/> off.
 /// </summary>
 public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
 {
@@ -420,19 +420,8 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
         // lambda receiver would otherwise bind the member access to its last operand only.
         var receiver = StripCoerce(args[0]);
 
-        // Integer division truncates, Number division does not — but both Plato types
-        // map to the native `number`, so they SHARE one prototype and only the first
-        // 'Divide' installed on it survives. That is Number's. Emit the integer case
-        // inline instead of dispatching, or `i / 3` silently yields a fractional index.
-        if (name == "Divide" && args.Count == 2 && receiver.Type?.Def?.Name == "Integer")
-        {
-            Write("Math.trunc(");
-            WriteNode(args[0]);
-            Write(" / ");
-            WriteNode(args[1]);
-            Write(")");
+        if (TryWriteNativeOperator(call))
             return;
-        }
 
         if (receiver is TirLiteral || receiver is TirConditional || receiver is TirLambda || receiver is TirAssign)
         {
@@ -468,6 +457,58 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
         Write("(");
         WriteArgs(args.Skip(1));
         Write(")");
+    }
+
+    private static readonly Dictionary<string, string> NativeBinary = new()
+    {
+        ["Add"] = "+", ["Subtract"] = "-", ["Multiply"] = "*", ["Divide"] = "/", ["Modulo"] = "%",
+        ["LessThan"] = "<", ["LessThanOrEquals"] = "<=", ["GreaterThan"] = ">", ["GreaterThanOrEquals"] = ">=",
+        ["Equals"] = "===", ["NotEquals"] = "!==",
+    };
+
+    private static bool IsNumeric(TirNode n)
+        => n.Type?.Def?.Name is "Number" or "Integer";
+
+    // Arithmetic and comparison of two native numbers, as an operator instead of a call through the
+    // prototype, which costs several times as much in an inner loop. Every operand is parenthesized
+    // unless it cannot bind to its neighbour. Integer division truncates; both Plato types are the
+    // native `number`, so the shared prototype could not tell the two divisions apart.
+    // The module must run in strict mode, as an ES module does: elsewhere `this` is an object, and
+    // never `===` to a number.
+    private bool TryWriteNativeOperator(TirCall call)
+    {
+        var args = call.Args;
+        // A library may define its own overload on numbers, whose body need not be the operator.
+        if (call.Callee?.Body != null && call.Callee.Parameters.FirstOrDefault()?.Type?.Def?.Name is "Number" or "Integer")
+            return false;
+        if (args.Count == 1 && call.Name == "Negative" && _tw.Writer.NativeOperators && IsNumeric(args[0]))
+        {
+            Write("(-");
+            WriteOperand(args[0]);
+            Write(")");
+            return true;
+        }
+        if (args.Count != 2 || call.Name == null || !NativeBinary.TryGetValue(call.Name, out var op)
+            || !IsNumeric(args[0]) || !IsNumeric(args[1]))
+            return false;
+        var truncates = op == "/" && args[0].Type.Def.Name == "Integer" && args[1].Type.Def.Name == "Integer";
+        if (!truncates && !_tw.Writer.NativeOperators)
+            return false;
+        Write(truncates ? "Math.trunc(" : "(");
+        WriteOperand(args[0]);
+        Write($" {op} ");
+        WriteOperand(args[1]);
+        Write(")");
+        return true;
+    }
+
+    private void WriteOperand(TirNode n)
+    {
+        var bare = StripCoerce(n) is TirCall or TirParameter or TirVariable
+            || StripCoerce(n) is TirLiteral { Value: var v } && !v.ToLiteralString().StartsWith("-");
+        if (!bare) Write("(");
+        WriteNode(n);
+        if (!bare) Write(")");
     }
 
     // An operand of && or || that is an ordinary conditional binds looser than the operator, so it

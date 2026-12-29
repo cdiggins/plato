@@ -452,6 +452,12 @@ public class TypeScriptTypeWriter : CodeBuilder<TypeScriptTypeWriter>, ITypeToTy
             case "String.Count":
                 body = "return this.length;";
                 return true;
+            case "Integer.ToCharacter":
+                body = "return String.fromCharCode(this);";
+                return true;
+            case "Character.ToInteger":
+                body = "return this.charCodeAt(0);";
+                return true;
         }
 
         // Operators on the native primitives are implemented with native operators.

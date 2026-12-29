@@ -31,7 +31,7 @@ namespace PlatoTests
             var flagOff = new TypeScriptWriter(CheckerTestSupport.CompileStdLib(), "unused-flag-off") { UseTir = false };
             flagOff.WriteAll();
 
-            var flagOn = new TypeScriptWriter(CheckerTestSupport.CompileStdLib(), "unused-flag-on") { UseTir = true };
+            var flagOn = new TypeScriptWriter(CheckerTestSupport.CompileStdLib(), "unused-flag-on") { UseTir = true, NativeOperators = false };
             flagOn.WriteAll();
 
             foreach (var writer in new[] { flagOff, flagOn })
@@ -134,6 +134,39 @@ library Points {
             Assert.That(ts, Does.Not.Contain("PositionVector(): Vector3D { return this.Offset; }"));
             Assert.That(ts, Does.Contain("Offset(): Vector3D { return this.Value; }"));
             Assert.That(writer.TirFallbackBodies, Is.Zero);
+        }
+
+        // compiler-603: a conditional operand must stay inside the division.
+        [Test]
+        public static void NativeNumberOperatorsKeepTheirGrouping()
+        {
+            const string source = @"
+type Number { }
+type Integer { }
+type Boolean { }
+library Arithmetic {
+    Add(a: Number, b: Number): Number;
+    Multiply(a: Number, b: Number): Number;
+    Negative(a: Number): Number;
+    Divide(a: Integer, b: Integer): Integer;
+    Equals(a: Integer, b: Integer): Boolean;
+    Digit(n: Integer, place: Integer): Integer => n / (place == 0 ? 1 : 10);
+    Scaled(n: Integer, place: Integer): Integer => (place == 0 ? n : 10) / place;
+    Subtract(a: Number, b: Number): Number => b;
+    Backward(a: Number, b: Number): Number => a - b;
+    Blend(a: Number, b: Number): Number => -a * (a + b);
+}";
+            var parser = CommonParsers.PlatoParser(new ParserInput(source, "operators.plato"), Ara3D.Logging.Logger.Null);
+            Assert.That(parser.Succeeded, Is.True, parser.ParserErrorsString);
+            var compilation = new Compilation(Ara3D.Logging.Logger.Null, new[] { parser.Cst!.ToAst() });
+            var writer = new TypeScriptWriter(compilation, "unused-operator-test");
+            writer.WriteAll();
+            var ts = writer.Files["plato.g.ts"].ToString();
+
+            Assert.That(ts, Does.Contain("return Math.trunc(this / (((place === 0)) ? 1 : 10));"));
+            Assert.That(ts, Does.Contain("return Math.trunc((((place === 0)) ? this : 10) / place);"));
+            Assert.That(ts, Does.Contain("return this.Subtract(b);"), "an overload with its own body is called");
+            Assert.That(ts, Does.Contain("return ((-this) * (this + b));"));
         }
     }
 }
