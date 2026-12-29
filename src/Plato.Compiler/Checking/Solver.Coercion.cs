@@ -60,6 +60,31 @@ namespace Ara3D.Geometry.Compiler.Checking
         }
 
         /// <summary>
+        /// Settles the first coercion whose body has holes and is built from the same type as the declared side, and
+        /// removes it: <c>Getter&lt;$S, $A&gt;</c> against a declared <c>Getter&lt;Label, Boolean&gt;</c>. Unifying is the only
+        /// way such a pair can fit (<see cref="TryCoerce"/>), so nothing is decided too early. Two kinds of pair can fit in
+        /// another way and are left alone: a type with a declared cast to itself, and a tuple, whose elements convert one
+        /// by one, so that a hole there may still become an Integer that converts to a Number.
+        /// </summary>
+        private bool FillHolesFromDeclaredType(List<CoercionConstraint> coercions)
+        {
+            var i = coercions.FindIndex(cc =>
+            {
+                var from = Zonk(cc.From, Substitution);
+                var to = Zonk(cc.To, Substitution);
+                return from?.Def != null && to?.Def != null
+                    && from.Def.IsConcrete() && from.Def.Name == to.Def.Name
+                    && !from.Def.Name.StartsWith("Tuple")
+                    && !HasConversion(from, to)
+                    && UnifyAllOrNothing(from, to, Substitution);
+            });
+            if (i < 0)
+                return false;
+            coercions.RemoveAt(i);
+            return true;
+        }
+
+        /// <summary>
         /// Whether <paramref name="from"/> coerces to <paramref name="to"/> under the same rules the
         /// generated C# compiles implicitly, binding any variables the match determines (committed to
         /// <paramref name="sub"/> only on full success):

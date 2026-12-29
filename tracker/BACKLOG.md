@@ -74,6 +74,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [stdlib-641](issues/stdlib-641.md) | Move unused vocabulary out of the shipping stdlib tiers | debt | p2 | M | med | stdlib | ready |  |
 | [stdlib-643](issues/stdlib-643.md) | Say in the type when a stdlib operation refuses or loses something | debt | p2 | M | med | stdlib | ready |  |
 | [stdlib-644](issues/stdlib-644.md) | Write stdlib laws over interfaces, with inputs large enough to reach the code | debt | p2 | M | low | stdlib | ready |  |
+| [compiler-655](issues/compiler-655.md) | A lambda inside a nested construction still takes the first type with the field it reads | bug | p3 | M | med | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |

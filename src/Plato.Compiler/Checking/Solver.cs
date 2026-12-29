@@ -88,50 +88,35 @@ namespace Ara3D.Geometry.Compiler.Checking
             // ground another (its result feeds an outer call, a coercion target grounds a tuple).
             var pending = system.Overloads.ToList();
             var coercions = system.Coercions.ToList();
-            bool progress = true;
-            while (progress && (pending.Count > 0 || coercions.Count > 0))
-            {
-                progress = false;
+            ResolveToFixpoint(pending, coercions);
 
-                var still = new List<OverloadConstraint>();
-                foreach (var oc in pending)
-                {
-                    if (ResolveOverload(oc, force: false)) progress = true;
-                    else still.Add(oc);
-                }
-                pending = still;
-
-                var stillCoerce = new List<CoercionConstraint>();
-                foreach (var cc in coercions)
-                {
-                    if (ResolveCoercion(cc, force: false)) progress = true;
-                    else stillCoerce.Add(cc);
-                }
-                coercions = stillCoerce;
-            }
-
-            // Whatever could not be grounded is resolved on a best-effort basis and reported.
-            // Each forced resolution may unblock others, so re-enter the fixpoint after each one.
+            // No call can be settled from its arguments alone. A declared type is certain, so it fills what holes it can;
+            // only then is the first call left resolved on a best-effort basis and reported. Either may unblock others.
             while (pending.Count > 0)
             {
-                ResolveOverload(pending[0], force: true);
-                pending.RemoveAt(0);
-                progress = true;
-                while (progress && pending.Count > 0)
+                if (!FillHolesFromDeclaredType(coercions))
                 {
-                    progress = false;
-                    var still = new List<OverloadConstraint>();
-                    foreach (var oc in pending)
-                    {
-                        if (ResolveOverload(oc, force: false)) progress = true;
-                        else still.Add(oc);
-                    }
-                    pending = still;
+                    ResolveOverload(pending[0], force: true);
+                    pending.RemoveAt(0);
                 }
+                ResolveToFixpoint(pending, coercions);
             }
 
             foreach (var cc in coercions)
                 ResolveCoercion(cc, force: true);
+        }
+
+        /// <summary>Resolves, and removes from the lists, every call and coercion that needs no guess, until a pass over
+        /// both settles nothing.</summary>
+        private void ResolveToFixpoint(List<OverloadConstraint> pending, List<CoercionConstraint> coercions)
+        {
+            bool progress;
+            do
+            {
+                var resolvedCalls = pending.RemoveAll(oc => ResolveOverload(oc, force: false));
+                var resolvedCoercions = coercions.RemoveAll(cc => ResolveCoercion(cc, force: false));
+                progress = resolvedCalls + resolvedCoercions > 0;
+            } while (progress);
         }
 
         // --- overload resolution -------------------------------------------------
