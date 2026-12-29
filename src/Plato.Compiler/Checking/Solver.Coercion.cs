@@ -60,29 +60,56 @@ namespace Ara3D.Geometry.Compiler.Checking
         }
 
         /// <summary>
-        /// Settles the first coercion whose body has holes and is built from the same type as the declared side, and
-        /// removes it: <c>Getter&lt;$S, $A&gt;</c> against a declared <c>Getter&lt;Label, Boolean&gt;</c>. Unifying is the only
-        /// way such a pair can fit (<see cref="TryCoerce"/>), so nothing is decided too early. Two kinds of pair can fit in
-        /// another way and are left alone: a type with a declared cast to itself, and a tuple, whose elements convert one
-        /// by one, so that a hole there may still become an Integer that converts to a Number.
+        /// Lets the declared type fill the holes of the first returned type that it can, and says whether there was one. A type
+        /// built from the same generic type as the declared one is settled and removed: <c>Getter&lt;$S, $A&gt;</c> against
+        /// <c>Getter&lt;Label, Boolean&gt;</c>. The elements of a tuple convert one by one, so they are filled one by one and the
+        /// tuple is left to convert.
         /// </summary>
         private bool FillHolesFromDeclaredType(List<CoercionConstraint> coercions)
         {
-            var i = coercions.FindIndex(cc =>
+            for (var i = 0; i < coercions.Count; i++)
             {
-                var from = Zonk(cc.From, Substitution);
-                var to = Zonk(cc.To, Substitution);
-                return from?.Def != null && to?.Def != null
-                    && from.Def.IsConcrete() && from.Def.Name == to.Def.Name
-                    && !from.Def.Name.StartsWith("Tuple")
-                    && !HasConversion(from, to)
-                    && UnifyAllOrNothing(from, to, Substitution);
-            });
-            if (i < 0)
-                return false;
-            coercions.RemoveAt(i);
-            return true;
+                var from = Zonk(coercions[i].From, Substitution);
+                var to = Zonk(coercions[i].To, Substitution);
+                if (IsTuple(from) && FillElements(from, to))
+                    return true;
+                if (!IsTuple(from) && FitsOnlyByUnifying(from, to) && UnifyAllOrNothing(from, to, Substitution))
+                {
+                    coercions.RemoveAt(i);
+                    return true;
+                }
+            }
+            return false;
         }
+
+        /// <summary>Whether both types are built from one concrete type that has no declared cast to itself. Then nothing but
+        /// unifying makes them fit (<see cref="TryCoerce"/>), and doing it decides nothing too early.</summary>
+        private bool FitsOnlyByUnifying(TypeExpression from, TypeExpression to)
+            => from?.Def != null && to?.Def != null && from.Def.IsConcrete() && from.Def.Name == to.Def.Name && !HasConversion(from, to);
+
+        /// <summary>Fills each element of a tuple that has holes from the field it becomes, and says whether any was filled. An
+        /// element that is one whole hole waits: it may still become an Integer that converts to a Number.</summary>
+        private bool FillElements(TypeExpression tuple, TypeExpression to)
+        {
+            if (to?.Def == null || !to.Def.IsConcrete() || to.Def.Fields.Count != tuple.TypeArgs.Count
+                || HasConversion(tuple, to)) // a declared cast takes the whole tuple, whatever the fields are
+                return false;
+            var filled = false;
+            for (var i = 0; i < tuple.TypeArgs.Count; i++)
+            {
+                var element = Zonk(tuple.TypeArgs[i], Substitution);
+                var field = Zonk(Instantiate(to.Def.Fields[i].Type, to), Substitution);
+                if (!HasFlexibleVar(element) || HasFlexibleVar(field))
+                    continue;
+                filled |= IsTuple(element)
+                    ? FillElements(element, field)
+                    : FitsOnlyByUnifying(element, field) && UnifyAllOrNothing(element, field, Substitution)
+                        && !HasFlexibleVar(Zonk(element, Substitution));
+            }
+            return filled;
+        }
+
+        private static bool IsTuple(TypeExpression t) => t?.Def?.Name != null && t.Def.Name.StartsWith("Tuple");
 
         /// <summary>
         /// Whether <paramref name="from"/> coerces to <paramref name="to"/> under the same rules the
@@ -121,7 +148,7 @@ namespace Ara3D.Geometry.Compiler.Checking
         /// implicit operator applies an implicit conversion per constructor argument.</summary>
         private bool TupleConvertsToStruct(TypeExpression from, TypeExpression to, TypeBindings sub, int depth)
         {
-            if (from?.Def?.Name == null || !from.Def.Name.StartsWith("Tuple"))
+            if (!IsTuple(from))
                 return false;
             if (to?.Def == null || !to.Def.IsConcrete() || to.Def.Fields.Count != from.TypeArgs.Count)
                 return false;

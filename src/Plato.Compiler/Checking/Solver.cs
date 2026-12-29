@@ -90,11 +90,12 @@ namespace Ara3D.Geometry.Compiler.Checking
             var coercions = system.Coercions.ToList();
             ResolveToFixpoint(pending, coercions);
 
-            // No call can be settled from its arguments alone. A declared type is certain, so it fills what holes it can;
-            // only then is the first call left resolved on a best-effort basis and reported. Either may unblock others.
+            // No call can be settled from its arguments alone. A declared type is certain, so it fills what holes it can, and
+            // so is a call that the declared type waits for and that means one function whatever its holes become; only then is the first call left resolved on a
+            // best-effort basis and reported. Each may unblock others.
             while (pending.Count > 0)
             {
-                if (!FillHolesFromDeclaredType(coercions))
+                if (!FillHolesFromDeclaredType(coercions) && !ResolveCertainCall(pending, coercions))
                 {
                     ResolveOverload(pending[0], force: true);
                     pending.RemoveAt(0);
