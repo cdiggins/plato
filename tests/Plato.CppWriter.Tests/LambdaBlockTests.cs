@@ -55,7 +55,7 @@ public class LambdaBlockTests
     [TestCase(true)]
     public void The_compiled_laws_hold(bool optimized)
         => Both.Value.AssertCompiled(new CppCpuOptions(optimized, optimized, optimized, optimized, Both.Value.Laws)
-            { PruneRoots = Both.Value.Laws, DemandBodies = optimized });
+            { PruneRoots = Both.Value.Laws, DemandBodies = optimized, StreamFlatMap = optimized });
 
     /// <summary>A mistake inside a block is reported like one in an expression.</summary>
     [TestCase("xs.Map(x => { var y = x.Add(true); return y; })")]

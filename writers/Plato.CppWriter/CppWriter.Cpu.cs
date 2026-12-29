@@ -75,8 +75,8 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>The code-shape decisions; null means <see cref="CppPolicies.For"/> of these options.</summary>
         public CppPolicies Policies { get; init; }
         public static readonly CppCpuOptions Default = new CppCpuOptions(false, false, false, false, Array.Empty<string>());
-        /// <summary>--cpp-stream-flatmap: a FlatMap whose callback keeps or drops one element appends the kept ones to a
-        /// growing buffer and copies it to the arena once.</summary>
+        /// <summary>--cpp-stream-flatmap: a FlatMap whose callback keeps or drops one element, as a fused
+        /// Filter does, appends the kept ones to a growing buffer and copies it to the arena once. On by default in the CLI.</summary>
         public bool StreamFlatMap { get; init; }
 
         /// <summary>The resolved switch set these options came from (<see cref="From"/>), or null for options built by hand;

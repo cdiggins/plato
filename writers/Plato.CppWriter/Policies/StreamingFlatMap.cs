@@ -69,9 +69,7 @@ namespace Ara3D.Geometry.CppWriter.Policies
         // A nested loop can share the sink only if its entire result goes straight to the parent.
         private static bool Accepts(TirLoweredLoop loop, Compilation compilation)
         {
-            if (loop.Kind != "FlatMap"
-                || !TirIntrinsicIdentity.IsIntrinsic(loop.SourceFunction, compilation, "FlatMap")
-                || TirRewrite.StripCoerce(loop.Fn) is not TirLambda { Parameters.Count: 1 } lambda)
+            if (loop.Kind != "FlatMap" || TirRewrite.StripCoerce(loop.Fn) is not TirLambda { Parameters.Count: 1 } lambda)
                 return false;
             return lambda.Body switch
             {
@@ -83,11 +81,12 @@ namespace Ara3D.Geometry.CppWriter.Policies
             };
         }
 
-        // Take evaluates its arguments eagerly, so only literal trees are dropped, never calls or indexing.
+        // Take evaluates its arguments eagerly, so only literals and names are dropped, never calls or indexing. A name is
+        // what Filter leaves here: `[x].Take(0)`.
         private static bool IsEmpty(TirNode node, Compilation compilation)
         {
             static bool Inert(TirNode value)
-                => value is TirLiteral || value is TirArray array && array.Elements.All(Inert);
+                => value is TirLiteral or TirParameter or TirVariable or TirTempRef || value is TirArray array && array.Elements.All(Inert);
 
             return node is TirArray { Elements.Count: 0 }
                 || node is TirCall { Name: "Take", Callee: { } take, Args: [TirArray source, TirLiteral count] }

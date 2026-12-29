@@ -9,15 +9,17 @@ representation. Choose a target before relying on its numeric precision or stora
 | `--cuda` | `plato.cu` | CUDA with the same function bodies as default C++ |
 | `--cpp --profile=cpu64i32` | Headers and C++ source files | Host CPU with dynamic arrays and builders |
 
-## Streaming conditional FlatMap results
+## Streaming Filter and conditional FlatMap results
 
-Use `--cpp --profile=cpu64i32 --loops --cpp-stream-flatmap` to collect only
-accepted elements. The flag is off by default. It works with or without `--fuse`.
+With `--cpp --profile=cpu64i32`, a `FlatMap` that keeps or drops one element per
+input collects only the accepted elements. `--no-cpp-stream-flatmap` turns this off.
+A `Filter` is written the same way with `--fuse`; without it, a `Filter` is a call of
+the library's generic function, which builds an array per input.
 API callers can set `StreamFlatMap` and `Loops` on `CppCpuOptions`.
 
 The CPU writer recognizes a lowered callback that chooses between a singleton
-and an empty array in either order. It also accepts `[[0, 0]].Take(0)` and
-similar literal trees. A discarded argument containing a call or index access
+and an empty array in either order. It also accepts `[x].Take(0)` and
+similar trees of literals and names. A discarded argument containing a call or index access
 keeps the ordinary lowering so eager evaluation is preserved. Directly nested
 loops that return the inner result unchanged share a single buffer.
 

@@ -120,9 +120,9 @@ public static class WriterSwitches
         // TKT-1208: an array literal is one call to plato::make_literal<T>(a, b, ...) instead of an immediately invoked lambda
         // (1,360 of the mesher's 2,904 lambda literals); off until plato-brep measures the link and pins it.
         new("cpp-literal-calls", Cpu),
-        // A FlatMap that keeps or drops one element per input fills a growing buffer, not one array per element. Off: two sparse STEP kernels
-        // fell from 24 MiB of arena to under 0.2 MiB with 40% less CPU, but dense output cost 9.5% more (measured 2026-12-23).
-        new("cpp-stream-flatmap", Cpu, Requires: "loops"),
+        // A FlatMap that keeps or drops one element per input, and with --fuse a Filter, fills a growing buffer, not one array per element. On for Cpu since
+        // 2026-12-29 (TKT-1632): two sparse STEP kernels fell from 24 MiB of arena to under 0.2 MiB with 40% less CPU; dense output cost 9.5% more.
+        new("cpp-stream-flatmap", Cpu, Cpu, "loops"),
         // 2026-11-07 (plato-brep docs/plans/cpp-simd-under-tolerance-2026-11-07.md): the record arithmetic of Policies/SimdKernels.cs is also written as AVX2 kernel calls under #if PLATO_SIMD.
         new("cpp-simd-kernels", Cpu),
         // The most lines of definitions in one emitted function unit; CppCpuOptions.DefaultUnitLines (5000) when absent.
