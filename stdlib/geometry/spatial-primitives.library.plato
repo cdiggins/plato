@@ -457,10 +457,8 @@ library SpatialPrimitives
     // inclusive.
     Contains(c: Cone, point: Point3D): Boolean
     {
-        var v = c.Apex.Between(point);
-        var t = v.Dot(c.Axis.Vector);
-        return t >= 0.0 && t <= c.Height
-            && PerpendicularComponent(v, c.Axis.Vector).Magnitude <= c.Radius * t / c.Height;
+        var q = AxialPoint(c.Apex, c.Axis.Vector, point);
+        return q.Y >= 0.0 && q.Y <= c.Height && q.X <= c.Radius * q.Y / c.Height;
     }
 
     // Either the Apex or the extreme point of the base rim, whichever is farther
@@ -1034,9 +1032,7 @@ library SpatialPrimitives
     // (d - R)^2 + t^2 <= r^2. Boundary inclusive.
     Contains(t: Torus, point: Point3D): Boolean
     {
-        var v = t.Center.Between(point);
-        var axial = v.Dot(t.Axis.Vector);
-        var radial = PerpendicularComponent(v, t.Axis.Vector).Magnitude;
-        return (radial - t.MajorRadius).Square + axial.Square <= t.MinorRadius.Square;
+        var q = AxialPoint(t.Center, t.Axis.Vector, point);
+        return (q.X - t.MajorRadius).Square + q.Y.Square <= t.MinorRadius.Square;
     }
 }
