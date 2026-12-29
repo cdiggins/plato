@@ -2,7 +2,7 @@
 id: compiler-649
 title: A lambda parameter takes the first type with the field it reads, before the expected type decides it
 type: bug
-status: ready
+status: in-progress
 priority: p2
 effort: S
 risk: low

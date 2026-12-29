@@ -24,6 +24,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-506](issues/compiler-506.md) | Explore fusion of multiple array consumers | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-507](issues/compiler-507.md) | Explore elimination of temporary records | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-511](issues/compiler-511.md) | Explore reuse of neighboring grid samples | idea | p2 | L | high | compiler | in-progress |  |
+| [compiler-649](issues/compiler-649.md) | A lambda parameter takes the first type with the field it reads, before the expected type decides it | bug | p2 | S | low | compiler | in-progress |  |
 | [plato-240](issues/plato-240.md) | vscode-plato: compiler-backed Go to Definition + Find All References | feature | p2 | M | low | plato | in-progress |  |
 | [plato-306](issues/plato-306.md) | Generic Difference defaults via optional delta conversion interface | idea | p2 | M | low | plato | in-progress |  |
 | [plato-320](issues/plato-320.md) | PolygonMesh3D.UndirectedEdgeCount assumes a closed manifold: silently wrong Euler characteristic and genus on open meshes | bug | p2 | S | low | plato | in-progress |  |
@@ -31,6 +32,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-412](issues/plato-412.md) | ToSdf: concrete geometry shapes as signed distance fields | feature | p2 | M | low | plato | in-progress |  |
 | [plato-413](issues/plato-413.md) | Marching cubes: isosurface extraction from dense scalar grids and sampled SDFs | idea | p2 | M | low | plato | in-progress |  |
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
+| [plato-654](issues/plato-654.md) | ParallelMapRange leaves the threads' arenas swapped when a row throws | bug | p3 | S | med | plato | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
@@ -49,7 +51,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-536](issues/compiler-536.md) | Attribute full optimizer recipe edge allocation regression | problem | p2 | M | med | compiler | ready |  |
 | [compiler-537](issues/compiler-537.md) | Preserve captured fields in nested statement lambda lowering | bug | p2 | M | med | compiler | ready |  |
 | [compiler-637](issues/compiler-637.md) | C++ writer runs out of memory on a second derivative that rebuilds the curve sum it is an arm of | bug | p2 | M | med | compiler | ready |  |
-| [compiler-649](issues/compiler-649.md) | A lambda parameter takes the first type with the field it reads, before the expected type decides it | bug | p2 | S | low | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
@@ -79,7 +80,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-428](issues/plato-428.md) | Rigid dynamics: GJK/EPA, orientation joints, and a broad phase | feature | p3 | M | low | plato | ready |  |
 | [plato-433](issues/plato-433.md) | TpmsSheet3D thickness is not portable between families and silently yields an empty solid | bug | p3 | S | low | plato | ready |  |
 | [plato-467](issues/plato-467.md) | plato_laws does not run the Linter, so a missing interface function (LINT001) passes the warm server and fails the CLI lint | bug | p3 | S | low | plato | ready |  |
-| [plato-654](issues/plato-654.md) | ParallelMapRange leaves the threads' arenas swapped when a row throws | bug | p3 | S | med | plato | ready |  |
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
 | [stdlib-645](issues/stdlib-645.md) | Smaller defects left by the library review of 2026-12-24 | bug | p3 | M | low | stdlib | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |

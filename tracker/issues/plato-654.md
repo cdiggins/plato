@@ -2,7 +2,7 @@
 id: plato-654
 title: ParallelMapRange leaves the threads' arenas swapped when a row throws
 type: bug
-status: ready
+status: in-progress
 priority: p3
 effort: S
 risk: med
