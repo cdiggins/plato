@@ -412,10 +412,11 @@
         ParallelStats* stats = nullptr;   // when set, every call overwrites it
     };
 
-    // Set once by the host before any generated code runs, and not changed while a call is running.
+    // Each thread has its own, so two hosts in one process do not take each other's threads. Set by the host on the thread
+    // that calls the generated code, before it does, and not changed while a call is running.
     inline ParallelAmbient& parallel_ambient()
     {
-        static ParallelAmbient ambient;
+        static thread_local ParallelAmbient ambient;
         return ambient;
     }
 

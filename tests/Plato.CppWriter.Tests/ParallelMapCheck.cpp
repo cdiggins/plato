@@ -367,6 +367,10 @@ int main(int argc, char** argv)
     const Array<int32_t> xs = MapRange(100, [](int32_t i) { return i; });
     const auto doubled = ParallelMap(xs, [](int32_t x) { return 2 * x; });
     CHECK(doubled.count == 100 && doubled[99] == 198);
+    // Another thread has an ambient of its own, without an executor.
+    bool own = false;
+    std::thread([&] { own = parallel_ambient().executor.run == nullptr; }).join();
+    CHECK(own && parallel_ambient().executor.run != nullptr);
     std::printf(g_failures ? "%d FAILED\n" : "ok\n", g_failures);
     return g_failures ? 1 : 0;
 }
