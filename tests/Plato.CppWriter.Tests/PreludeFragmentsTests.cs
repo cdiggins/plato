@@ -87,7 +87,8 @@ public class PreludeFragmentsTests
         const string rollbackLoop = "        for (auto* block = mark.block ? mark.block->next : s.head; block; block = block->next)";
         text = Patch(text, Through(text, rollbackLoop, "block->used = 0;"),
             Through(now["plato_arena.hpp"], "        if (mark.block != s.cur)", "if (block == s.cur) break;") + NL + "            }");
-        return text;
+        // plato-brep TKT-1573: the fragments stop and allocate through macros; the old text has what they stand for.
+        return text.Replace("PLATO_STOP()", "std::abort()").Replace("PLATO_MALLOC(", "std::malloc(");
     }
 
     /// <summary><paramref name="text"/> with its one occurrence of <paramref name="old"/> replaced.</summary>

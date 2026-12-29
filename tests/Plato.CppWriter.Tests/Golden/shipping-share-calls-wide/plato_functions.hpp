@@ -5191,11 +5191,11 @@ template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self) { return (0 < To
 
 template<class K, class V> bool IsSingleton(SmallMap<K, V> self) { return (ToCount(self) == 1); }
 
-template<class K, class V> int32_t ToCount(SmallMap<K, V> x) { std::abort(); }
+template<class K, class V> int32_t ToCount(SmallMap<K, V> x) { PLATO_STOP(); }
 
-template<class K, class V> bool ContainsKey(SmallMap<K, V> x, K key) { std::abort(); }
+template<class K, class V> bool ContainsKey(SmallMap<K, V> x, K key) { PLATO_STOP(); }
 
-template<class K, class V> V ValueAt(SmallMap<K, V> x, K key) { std::abort(); }
+template<class K, class V> V ValueAt(SmallMap<K, V> x, K key) { PLATO_STOP(); }
 
 template<class T> bool DoesNotContain(SmallSet<T> self, T item) { return (!Contains(self, item)); }
 
@@ -5205,9 +5205,9 @@ template<class T> bool IsNotEmpty(SmallSet<T> self) { return (0 < ToCount(self))
 
 template<class T> bool IsSingleton(SmallSet<T> self) { return (ToCount(self) == 1); }
 
-template<class T> int32_t ToCount(SmallSet<T> x) { std::abort(); }
+template<class T> int32_t ToCount(SmallSet<T> x) { PLATO_STOP(); }
 
-template<class T> bool Contains(SmallSet<T> x, T item) { std::abort(); }
+template<class T> bool Contains(SmallSet<T> x, T item) { PLATO_STOP(); }
 
 template <typename F> Vector2D MapComponents(Vector2D x, F f) { return Vector2D{ f(x.X), f(x.Y) }; }
 

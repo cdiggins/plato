@@ -1,6 +1,20 @@
 // plato_config.hpp: the defaults of the runtime options of plato_cpu.hpp. CppWriter writes one of these from
 // CppCpuOptions; every macro keeps a value given on the command line (cl /DPLATO_BORROW_READS=1).
 
+// What the runtime and the generated functions do when they cannot go on: memory ran out, a size overflowed, or a
+// condition they do not allow occurred. An expression that does not return: it ends the process or throws. It runs on
+// whichever thread met the condition. It must not throw out of a row of ParallelMapRange that several threads share: the
+// threads' arenas are then not put back (plato-654). PLATO_ASSERT of plato_cpu.hpp, the checks of a debug build, is separate.
+#ifndef PLATO_STOP
+#define PLATO_STOP() std::abort()
+#endif
+// Where the arena gets its blocks: n bytes aligned for any scalar type, which std::free must accept. Null when there are
+// none, and the runtime then stops; it may also not return. Standard containers and the state of one ParallelMapRange call
+// use operator new instead.
+#ifndef PLATO_MALLOC
+#define PLATO_MALLOC(n) std::malloc(n)
+#endif
+
 // Smallest sizeof(T) of a record that ReadOnlyParameter<T> passes by const reference.
 #ifndef PLATO_BORROW_MIN_BYTES
 #define PLATO_BORROW_MIN_BYTES 32

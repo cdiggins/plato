@@ -79,6 +79,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-428](issues/plato-428.md) | Rigid dynamics: GJK/EPA, orientation joints, and a broad phase | feature | p3 | M | low | plato | ready |  |
 | [plato-433](issues/plato-433.md) | TpmsSheet3D thickness is not portable between families and silently yields an empty solid | bug | p3 | S | low | plato | ready |  |
 | [plato-467](issues/plato-467.md) | plato_laws does not run the Linter, so a missing interface function (LINT001) passes the warm server and fails the CLI lint | bug | p3 | S | low | plato | ready |  |
+| [plato-654](issues/plato-654.md) | ParallelMapRange leaves the threads' arenas swapped when a row throws | bug | p3 | S | med | plato | ready |  |
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
 | [stdlib-645](issues/stdlib-645.md) | Smaller defects left by the library review of 2026-12-24 | bug | p3 | M | low | stdlib | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |

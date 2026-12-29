@@ -9,7 +9,7 @@
 
     inline char16_t* string_alloc(size_t n)
     {
-        if (n > static_cast<size_t>(INT32_MAX)) std::abort();
+        if (n > static_cast<size_t>(INT32_MAX)) PLATO_STOP();
         return arena_alloc<char16_t>(static_cast<int32_t>(n));
     }
     inline String string_copy(const char16_t* p, size_t n)

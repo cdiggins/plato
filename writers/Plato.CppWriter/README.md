@@ -222,7 +222,13 @@ The script checks for missing or unused headers in [prelude](prelude/). The
 
 CPU optimization context is owned by each CppWriter. Separate compilations may generate concurrently without sharing the cached optimization host or options. A single writer remains a mutable, single-operation emitter. The shared passes and their order are unchanged.
 
-The CPU runtime defines PLATO_ARENA_LIFETIMES and owns nontrivial array element destruction. Hosts must use plato::arena_mark()/arena_rollback() rather than changing ArenaBlock.used directly: rollback destroys temporary elements in reverse order before storage reuse. Reset also destroys elements; thread exit releases elements and blocks. Marks cannot cross threads or reset. Array views must not outlive their region. Allocation-size overflow aborts. Constructors and destructors used in the no-exception runtime must not throw.
+The CPU runtime defines PLATO_ARENA_LIFETIMES and owns nontrivial array element destruction. Hosts must use plato::arena_mark()/arena_rollback() rather than changing ArenaBlock.used directly: rollback destroys temporary elements in reverse order before storage reuse. Reset also destroys elements; thread exit releases elements and blocks. Marks cannot cross threads or reset. Array views must not outlive their region. Allocation-size overflow calls `PLATO_STOP()`. Constructors and destructors used in the no-exception runtime must not throw.
+
+The runtime ends the process with `std::abort()` when it cannot go on, and takes arena blocks from `std::malloc`. A program
+that must survive both, such as a library, defines `PLATO_STOP()` and `PLATO_MALLOC(n)` before any generated header, for
+example in a header given to every unit with `/FI` or `-include`; `prelude/plato_config.hpp` states what each must do. A
+`PLATO_STOP()` that throws needs a build with exceptions, and the same definitions in every unit. `PLATO_ASSERT(c)` is
+overridden the same way.
 
 CppCpuOptions.ShareCalls enables the same conservative TirSharedCalls pass as C#, after consumer fusion and before loops. It is opt-in through the writer API; the CLI and shipping defaults do not enable it yet. Branch-only calls, differing arguments and affine/array operations retain the shared pass's refusal rules. Wider sharing and BREP performance promotion require separate evidence.
 

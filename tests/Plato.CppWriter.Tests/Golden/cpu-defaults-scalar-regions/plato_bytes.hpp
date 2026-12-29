@@ -75,7 +75,7 @@
     template <class T> inline Bytes BytesOfItems_(Array<T> xs)
     {
         const int64_t size = static_cast<int64_t>(xs.count) * static_cast<int64_t>(sizeof(T));
-        if (size > std::numeric_limits<int32_t>::max()) std::abort();
+        if (size > std::numeric_limits<int32_t>::max()) PLATO_STOP();
         if (size <= 0) return Bytes{};
         uint8_t* p = arena_alloc<uint8_t>(static_cast<int32_t>(size));
         std::memcpy(p, xs.data, static_cast<size_t>(size));
@@ -94,12 +94,12 @@
     inline Array<int32_t> BytesToInt32s(Bytes b) { return ItemsOfBytes_<int32_t>(b); }
     inline Array<double> BytesToFloat64s(Bytes b) { return ItemsOfBytes_<double>(b); }
 
-    // JoinBytes: the parts end to end. More bytes than a count holds abort, as an array that large does.
+    // JoinBytes: the parts end to end. More bytes than a count holds stop the program (PLATO_STOP), as an array that large does.
     inline Bytes JoinBytes(Array<Bytes> parts)
     {
         int64_t size = 0;
         for (int32_t i = 0; i < parts.count; i++) size += parts.data[i].count;
-        if (size > std::numeric_limits<int32_t>::max()) std::abort();
+        if (size > std::numeric_limits<int32_t>::max()) PLATO_STOP();
         if (size <= 0) return Bytes{};
         uint8_t* const p = arena_alloc<uint8_t>(static_cast<int32_t>(size));
         uint8_t* to = p;

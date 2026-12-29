@@ -126,10 +126,10 @@
                 continue;
             }
             size_t cap = s.next_block > bytes ? s.next_block : bytes;
-            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) std::abort();
-            ArenaBlock* b = static_cast<ArenaBlock*>(std::malloc(sizeof(ArenaBlock) + cap));
+            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) PLATO_STOP();
+            ArenaBlock* b = static_cast<ArenaBlock*>(PLATO_MALLOC(sizeof(ArenaBlock) + cap));
             if (!b)
-                std::abort();
+                PLATO_STOP();
             b->next = nullptr;
             b->cap = cap;
             b->used = 0;
@@ -151,7 +151,7 @@
 #endif
     unsigned char* arena_alloc_bytes(size_t bytes)
     {
-        if (bytes > std::numeric_limits<size_t>::max() - 15) std::abort();
+        if (bytes > std::numeric_limits<size_t>::max() - 15) PLATO_STOP();
         bytes = (bytes + 15) & ~size_t(15);
         if (bytes == 0)
             return nullptr;
@@ -173,7 +173,7 @@
 #else
     inline unsigned char* arena_alloc_bytes(size_t bytes)
     {
-        if (bytes > std::numeric_limits<size_t>::max() - 15) std::abort();
+        if (bytes > std::numeric_limits<size_t>::max() - 15) PLATO_STOP();
         bytes = (bytes + 15) & ~size_t(15);
         if (bytes == 0)
             return nullptr;
@@ -197,10 +197,10 @@
                 continue;
             }
             size_t cap = s.next_block > bytes ? s.next_block : bytes;
-            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) std::abort();
-            ArenaBlock* b = static_cast<ArenaBlock*>(std::malloc(sizeof(ArenaBlock) + cap));
+            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) PLATO_STOP();
+            ArenaBlock* b = static_cast<ArenaBlock*>(PLATO_MALLOC(sizeof(ArenaBlock) + cap));
             if (!b)
-                std::abort();
+                PLATO_STOP();
             b->next = nullptr;
             b->cap = cap;
             b->used = 0;
@@ -222,7 +222,7 @@
         static_assert(alignof(T) <= 16, "arena_alloc: over-aligned type");
         if (n <= 0)
             return nullptr;
-        if (static_cast<size_t>(n) > std::numeric_limits<size_t>::max() / sizeof(T)) std::abort();
+        if (static_cast<size_t>(n) > std::numeric_limits<size_t>::max() / sizeof(T)) PLATO_STOP();
         T* p = reinterpret_cast<T*>(arena_alloc_bytes(sizeof(T) * static_cast<size_t>(n)));
 #if PLATO_ARENA_UNINIT
         if constexpr (!std::is_trivially_default_constructible<T>::value && !std::is_trivially_copyable<T>::value)
@@ -257,7 +257,7 @@
     {
         auto& s = arena_state();
         if (mark.owner != &s || mark.generation != s.generation || mark.bytes > s.bytes
-            || mark.cleanups > s.cleanups.size()) std::abort();
+            || mark.cleanups > s.cleanups.size()) PLATO_STOP();
 #if PLATO_ARENA_LAZY_PEAK
         arena_note_peak(s);
 #endif

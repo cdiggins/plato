@@ -556,7 +556,7 @@ namespace Ara3D.Geometry.CppWriter
             }
 
             // A function the library declares and defers ("OffsetSecondDerivative(...): Vector3D;"): the C#
-            // output throws NotImplementedException; the C++ output aborts, with the same reach.
+            // output throws NotImplementedException; the C++ output stops (PLATO_STOP), with the same reach.
             if (!CpuPreludeOwners.Contains(owner) && StructNames.Contains(owner) && ret != null)
             {
                 // A generic owner's member is a template over the owner's type parameters.
@@ -566,7 +566,7 @@ namespace Ara3D.Geometry.CppWriter
                 var structural = paramNames.Count == 2 && ret == "bool"
                     ? fi.Name == "Equals" ? $"{a} == {b}" : fi.Name == "NotEquals" ? $"{a} != {b}" : null
                     : null;
-                Add(label, sigKey, tsig, structural != null ? $"{tsig} {{ return {structural}; }}" : $"{tsig} {{ std::abort(); }}", null, vars);
+                Add(label, sigKey, tsig, structural != null ? $"{tsig} {{ return {structural}; }}" : $"{tsig} {{ PLATO_STOP(); }}", null, vars);
                 return;
             }
 

@@ -4,75 +4,75 @@
 
 namespace plato {
 
-double Variance(GammaDistribution x) { std::abort(); }
+double Variance(GammaDistribution x) { PLATO_STOP(); }
 
-double Pdf(GammaDistribution x, double value) { std::abort(); }
+double Pdf(GammaDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(GammaDistribution x, double value) { std::abort(); }
+double Cdf(GammaDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(BetaDistribution x) { std::abort(); }
+double Mean(BetaDistribution x) { PLATO_STOP(); }
 
-double Variance(BetaDistribution x) { std::abort(); }
+double Variance(BetaDistribution x) { PLATO_STOP(); }
 
-double Pdf(BetaDistribution x, double value) { std::abort(); }
+double Pdf(BetaDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(BetaDistribution x, double value) { std::abort(); }
+double Cdf(BetaDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(ChiSquaredDistribution x) { std::abort(); }
+double Mean(ChiSquaredDistribution x) { PLATO_STOP(); }
 
-double Variance(ChiSquaredDistribution x) { std::abort(); }
+double Variance(ChiSquaredDistribution x) { PLATO_STOP(); }
 
-double Pdf(ChiSquaredDistribution x, double value) { std::abort(); }
+double Pdf(ChiSquaredDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(ChiSquaredDistribution x, double value) { std::abort(); }
+double Cdf(ChiSquaredDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(StudentTDistribution x) { std::abort(); }
+double Mean(StudentTDistribution x) { PLATO_STOP(); }
 
-double Variance(StudentTDistribution x) { std::abort(); }
+double Variance(StudentTDistribution x) { PLATO_STOP(); }
 
-double Pdf(StudentTDistribution x, double value) { std::abort(); }
+double Pdf(StudentTDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(StudentTDistribution x, double value) { std::abort(); }
+double Cdf(StudentTDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(BernoulliDistribution x) { std::abort(); }
+double Mean(BernoulliDistribution x) { PLATO_STOP(); }
 
-double Variance(BernoulliDistribution x) { std::abort(); }
+double Variance(BernoulliDistribution x) { PLATO_STOP(); }
 
-double Pdf(BernoulliDistribution x, double value) { std::abort(); }
+double Pdf(BernoulliDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(BernoulliDistribution x, double value) { std::abort(); }
+double Cdf(BernoulliDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(BinomialDistribution x) { std::abort(); }
+double Mean(BinomialDistribution x) { PLATO_STOP(); }
 
-double Variance(BinomialDistribution x) { std::abort(); }
+double Variance(BinomialDistribution x) { PLATO_STOP(); }
 
-double Pdf(BinomialDistribution x, double value) { std::abort(); }
+double Pdf(BinomialDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(BinomialDistribution x, double value) { std::abort(); }
+double Cdf(BinomialDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(GeometricDistribution x) { std::abort(); }
+double Mean(GeometricDistribution x) { PLATO_STOP(); }
 
-double Variance(GeometricDistribution x) { std::abort(); }
+double Variance(GeometricDistribution x) { PLATO_STOP(); }
 
-double Pdf(GeometricDistribution x, double value) { std::abort(); }
+double Pdf(GeometricDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(GeometricDistribution x, double value) { std::abort(); }
+double Cdf(GeometricDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(PoissonDistribution x) { std::abort(); }
+double Mean(PoissonDistribution x) { PLATO_STOP(); }
 
-double Variance(PoissonDistribution x) { std::abort(); }
+double Variance(PoissonDistribution x) { PLATO_STOP(); }
 
-double Pdf(PoissonDistribution x, double value) { std::abort(); }
+double Pdf(PoissonDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(PoissonDistribution x, double value) { std::abort(); }
+double Cdf(PoissonDistribution x, double value) { PLATO_STOP(); }
 
-double Mean(DiscreteDistribution x) { std::abort(); }
+double Mean(DiscreteDistribution x) { PLATO_STOP(); }
 
-double Variance(DiscreteDistribution x) { std::abort(); }
+double Variance(DiscreteDistribution x) { PLATO_STOP(); }
 
-double Pdf(DiscreteDistribution x, double value) { std::abort(); }
+double Pdf(DiscreteDistribution x, double value) { PLATO_STOP(); }
 
-double Cdf(DiscreteDistribution x, double value) { std::abort(); }
+double Cdf(DiscreteDistribution x, double value) { PLATO_STOP(); }
 
 Quaternion Square(ReadOnlyParameter<Quaternion> x) { return Multiply(x, x); }
 
@@ -122,25 +122,25 @@ Array<Quaternion> LinearSpaceExclusive(ReadOnlyParameter<Quaternion> a, ReadOnly
     return _lp1;
 }
 
-AffineTransform3D ToAffineTransform3D(Quaternion x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Quaternion x) { PLATO_STOP(); }
 
-Quaternion Lerp(Quaternion a, Quaternion b, double t) { std::abort(); }
+Quaternion Lerp(Quaternion a, Quaternion b, double t) { PLATO_STOP(); }
 
-Quaternion Multiply(Quaternion a, Quaternion b) { std::abort(); }
+Quaternion Multiply(Quaternion a, Quaternion b) { PLATO_STOP(); }
 
-Pose3D ToPose3D(Quaternion x) { std::abort(); }
+Pose3D ToPose3D(Quaternion x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(AxisAngle x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(AxisAngle x) { PLATO_STOP(); }
 
-Pose3D ToPose3D(AxisAngle x) { std::abort(); }
+Pose3D ToPose3D(AxisAngle x) { PLATO_STOP(); }
 
-Quaternion ToQuaternion(AxisAngle x) { std::abort(); }
+Quaternion ToQuaternion(AxisAngle x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(EulerAngles x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(EulerAngles x) { PLATO_STOP(); }
 
-Pose3D ToPose3D(EulerAngles x) { std::abort(); }
+Pose3D ToPose3D(EulerAngles x) { PLATO_STOP(); }
 
-Quaternion ToQuaternion(EulerAngles x) { std::abort(); }
+Quaternion ToQuaternion(EulerAngles x) { PLATO_STOP(); }
 
 Rotation2D Square(ReadOnlyParameter<Rotation2D> x) { return Multiply(x, x); }
 
@@ -190,13 +190,13 @@ Array<Rotation2D> LinearSpaceExclusive(ReadOnlyParameter<Rotation2D> a, ReadOnly
     return _lp1;
 }
 
-AffineTransform2D ToAffineTransform2D(Rotation2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(Rotation2D x) { PLATO_STOP(); }
 
-Rotation2D Lerp(Rotation2D a, Rotation2D b, double t) { std::abort(); }
+Rotation2D Lerp(Rotation2D a, Rotation2D b, double t) { PLATO_STOP(); }
 
-Rotation2D Multiply(Rotation2D a, Rotation2D b) { std::abort(); }
+Rotation2D Multiply(Rotation2D a, Rotation2D b) { PLATO_STOP(); }
 
-Pose2D ToPose2D(Rotation2D x) { std::abort(); }
+Pose2D ToPose2D(Rotation2D x) { PLATO_STOP(); }
 
 Rotor2D Square(ReadOnlyParameter<Rotor2D> x) { return Multiply(x, x); }
 
@@ -206,7 +206,7 @@ Rotor2D Pow4(ReadOnlyParameter<Rotor2D> x) { return Square(Square(x)); }
 
 Rotor2D Pow5(ReadOnlyParameter<Rotor2D> x) { return Multiply(Square(Square(x)), x); }
 
-Rotor2D Multiply(Rotor2D a, Rotor2D b) { std::abort(); }
+Rotor2D Multiply(Rotor2D a, Rotor2D b) { PLATO_STOP(); }
 
 Rotor3D Square(ReadOnlyParameter<Rotor3D> x) { return Multiply(x, x); }
 
@@ -216,13 +216,13 @@ Rotor3D Pow4(ReadOnlyParameter<Rotor3D> x) { return Square(Square(x)); }
 
 Rotor3D Pow5(ReadOnlyParameter<Rotor3D> x) { return Multiply(Square(Square(x)), x); }
 
-AffineTransform3D ToAffineTransform3D(Rotor3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Rotor3D x) { PLATO_STOP(); }
 
-Rotor3D Multiply(Rotor3D a, Rotor3D b) { std::abort(); }
+Rotor3D Multiply(Rotor3D a, Rotor3D b) { PLATO_STOP(); }
 
-Pose3D ToPose3D(Rotor3D x) { std::abort(); }
+Pose3D ToPose3D(Rotor3D x) { PLATO_STOP(); }
 
-Quaternion ToQuaternion(Rotor3D x) { std::abort(); }
+Quaternion ToQuaternion(Rotor3D x) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<Duration> a, ReadOnlyParameter<Duration> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -312,29 +312,29 @@ Array<Duration> LinearSpaceExclusive(ReadOnlyParameter<Duration> a, ReadOnlyPara
     return _lp1;
 }
 
-Duration Add(Duration a, Duration b) { std::abort(); }
+Duration Add(Duration a, Duration b) { PLATO_STOP(); }
 
-Duration Subtract(Duration a, Duration b) { std::abort(); }
+Duration Subtract(Duration a, Duration b) { PLATO_STOP(); }
 
-Duration Negative(Duration x) { std::abort(); }
+Duration Negative(Duration x) { PLATO_STOP(); }
 
-Duration Zero(Duration x) { std::abort(); }
+Duration Zero(Duration x) { PLATO_STOP(); }
 
-int32_t Hash(Duration x) { std::abort(); }
+int32_t Hash(Duration x) { PLATO_STOP(); }
 
-Duration Lerp(Duration a, Duration b, double t) { std::abort(); }
+Duration Lerp(Duration a, Duration b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(Duration a, Duration b) { std::abort(); }
+bool LessThanOrEquals(Duration a, Duration b) { PLATO_STOP(); }
 
-double Amount(Duration x) { std::abort(); }
+double Amount(Duration x) { PLATO_STOP(); }
 
-Duration FromAmount(Duration _, double x) { std::abort(); }
+Duration FromAmount(Duration _, double x) { PLATO_STOP(); }
 
-Duration Multiply(Duration x, double scalar) { std::abort(); }
+Duration Multiply(Duration x, double scalar) { PLATO_STOP(); }
 
-Duration Divide(Duration x, double scalar) { std::abort(); }
+Duration Divide(Duration x, double scalar) { PLATO_STOP(); }
 
-Duration Modulo(Duration x, double scalar) { std::abort(); }
+Duration Modulo(Duration x, double scalar) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -368,11 +368,11 @@ Duration Subtract(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b) { 
 
 Instant Lerp(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
-bool LessThanOrEquals(Instant a, Instant b) { std::abort(); }
+bool LessThanOrEquals(Instant a, Instant b) { PLATO_STOP(); }
 
-Duration Offset(Instant x) { std::abort(); }
+Duration Offset(Instant x) { PLATO_STOP(); }
 
-Instant FromOffset(Instant _, Duration d) { std::abort(); }
+Instant FromOffset(Instant _, Duration d) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<FrameTime> a, ReadOnlyParameter<FrameTime> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -394,7 +394,7 @@ FrameTime Max3(ReadOnlyParameter<FrameTime> a, ReadOnlyParameter<FrameTime> b, R
 
 int32_t Compare(ReadOnlyParameter<FrameTime> a, ReadOnlyParameter<FrameTime> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-bool LessThanOrEquals(FrameTime a, FrameTime b) { std::abort(); }
+bool LessThanOrEquals(FrameTime a, FrameTime b) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<BeatTime> a, ReadOnlyParameter<BeatTime> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -416,17 +416,17 @@ BeatTime Max3(ReadOnlyParameter<BeatTime> a, ReadOnlyParameter<BeatTime> b, Read
 
 int32_t Compare(ReadOnlyParameter<BeatTime> a, ReadOnlyParameter<BeatTime> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-bool LessThanOrEquals(BeatTime a, BeatTime b) { std::abort(); }
+bool LessThanOrEquals(BeatTime a, BeatTime b) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(Frame2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(Frame2D x) { PLATO_STOP(); }
 
-Pose2D ToPose2D(Frame2D x) { std::abort(); }
+Pose2D ToPose2D(Frame2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(Frame3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Frame3D x) { PLATO_STOP(); }
 
-Pose3D ToPose3D(Frame3D x) { std::abort(); }
+Pose3D ToPose3D(Frame3D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(Basis3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Basis3D x) { PLATO_STOP(); }
 
 Motor3D Square(ReadOnlyParameter<Motor3D> x) { return Multiply(x, x); }
 
@@ -436,11 +436,11 @@ Motor3D Pow4(ReadOnlyParameter<Motor3D> x) { return Square(Square(x)); }
 
 Motor3D Pow5(ReadOnlyParameter<Motor3D> x) { return Multiply(Square(Square(x)), x); }
 
-AffineTransform3D ToAffineTransform3D(Motor3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Motor3D x) { PLATO_STOP(); }
 
-Motor3D Multiply(Motor3D a, Motor3D b) { std::abort(); }
+Motor3D Multiply(Motor3D a, Motor3D b) { PLATO_STOP(); }
 
-Pose3D ToPose3D(Motor3D x) { std::abort(); }
+Pose3D ToPose3D(Motor3D x) { PLATO_STOP(); }
 
 Pose2D MidPoint(ReadOnlyParameter<Pose2D> a, ReadOnlyParameter<Pose2D> b) { return Lerp(a, b, 0.5); }
 
@@ -482,9 +482,9 @@ Array<Pose2D> LinearSpaceExclusive(ReadOnlyParameter<Pose2D> a, ReadOnlyParamete
     return _lp1;
 }
 
-AffineTransform2D ToAffineTransform2D(Pose2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(Pose2D x) { PLATO_STOP(); }
 
-Pose2D Lerp(Pose2D a, Pose2D b, double t) { std::abort(); }
+Pose2D Lerp(Pose2D a, Pose2D b, double t) { PLATO_STOP(); }
 
 Pose3D MidPoint(ReadOnlyParameter<Pose3D> a, ReadOnlyParameter<Pose3D> b) { return Lerp(a, b, 0.5); }
 
@@ -526,45 +526,45 @@ Array<Pose3D> LinearSpaceExclusive(ReadOnlyParameter<Pose3D> a, ReadOnlyParamete
     return _lp1;
 }
 
-AffineTransform3D ToAffineTransform3D(Pose3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Pose3D x) { PLATO_STOP(); }
 
-Pose3D Lerp(Pose3D a, Pose3D b, double t) { std::abort(); }
+Pose3D Lerp(Pose3D a, Pose3D b, double t) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(TrsTransform2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(TrsTransform2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(TrsTransform3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(TrsTransform3D x) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(Translation2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(Translation2D x) { PLATO_STOP(); }
 
-Pose2D ToPose2D(Translation2D x) { std::abort(); }
+Pose2D ToPose2D(Translation2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(Translation3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Translation3D x) { PLATO_STOP(); }
 
-Pose3D ToPose3D(Translation3D x) { std::abort(); }
+Pose3D ToPose3D(Translation3D x) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(Scaling2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(Scaling2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(Scaling3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Scaling3D x) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(UniformScaling2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(UniformScaling2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(UniformScaling3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(UniformScaling3D x) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(Reflection2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(Reflection2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(Reflection3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(Reflection3D x) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(RotationAbout2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(RotationAbout2D x) { PLATO_STOP(); }
 
-Pose2D ToPose2D(RotationAbout2D x) { std::abort(); }
+Pose2D ToPose2D(RotationAbout2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(RotationAbout3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(RotationAbout3D x) { PLATO_STOP(); }
 
-Pose3D ToPose3D(RotationAbout3D x) { std::abort(); }
+Pose3D ToPose3D(RotationAbout3D x) { PLATO_STOP(); }
 
-AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { std::abort(); }
+AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { PLATO_STOP(); }
 
-AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { std::abort(); }
+AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { PLATO_STOP(); }
 
 double At(Vector2D self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
 
@@ -690,49 +690,49 @@ bool IsZeroLength(ReadOnlyParameter<Vector2D> x, double tolerance) { return (Mag
 
 Vector2D Clamp(ReadOnlyParameter<Vector2D> x, ReadOnlyParameter<Vector2D> min, ReadOnlyParameter<Vector2D> max) { return Min(Max(x, min), max); }
 
-Vector2D Add(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Add(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-Vector2D Subtract(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Subtract(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-Vector2D Negative(Vector2D x) { std::abort(); }
+Vector2D Negative(Vector2D x) { PLATO_STOP(); }
 
-Vector2D Zero(Vector2D x) { std::abort(); }
+Vector2D Zero(Vector2D x) { PLATO_STOP(); }
 
-Vector2D Divide(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Divide(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-int32_t Hash(Vector2D x) { std::abort(); }
+int32_t Hash(Vector2D x) { PLATO_STOP(); }
 
-Vector2D Lerp(Vector2D a, Vector2D b, double t) { std::abort(); }
+Vector2D Lerp(Vector2D a, Vector2D b, double t) { PLATO_STOP(); }
 
-Vector2D Min(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Min(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-Vector2D Max(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Max(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-Vector2D Modulo(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Modulo(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-Vector2D Multiply(Vector2D a, Vector2D b) { std::abort(); }
+Vector2D Multiply(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-double Magnitude(Vector2D x) { std::abort(); }
+double Magnitude(Vector2D x) { PLATO_STOP(); }
 
-double MagnitudeSquared(Vector2D x) { std::abort(); }
+double MagnitudeSquared(Vector2D x) { PLATO_STOP(); }
 
-Vector2D One(Vector2D x) { std::abort(); }
+Vector2D One(Vector2D x) { PLATO_STOP(); }
 
-Vector2D MinValue(Vector2D x) { std::abort(); }
+Vector2D MinValue(Vector2D x) { PLATO_STOP(); }
 
-Vector2D MaxValue(Vector2D x) { std::abort(); }
+Vector2D MaxValue(Vector2D x) { PLATO_STOP(); }
 
-Vector2D Multiply(Vector2D x, double scalar) { std::abort(); }
+Vector2D Multiply(Vector2D x, double scalar) { PLATO_STOP(); }
 
-Vector2D Divide(Vector2D x, double scalar) { std::abort(); }
+Vector2D Divide(Vector2D x, double scalar) { PLATO_STOP(); }
 
-Vector2D Modulo(Vector2D x, double scalar) { std::abort(); }
+Vector2D Modulo(Vector2D x, double scalar) { PLATO_STOP(); }
 
-double Dot(Vector2D a, Vector2D b) { std::abort(); }
+double Dot(Vector2D a, Vector2D b) { PLATO_STOP(); }
 
-Vector2D FromComponents(Vector2D _, Array<double> xs) { std::abort(); }
+Vector2D FromComponents(Vector2D _, Array<double> xs) { PLATO_STOP(); }
 
-Vector2D Broadcast(Vector2D self, double x) { std::abort(); }
+Vector2D Broadcast(Vector2D self, double x) { PLATO_STOP(); }
 
 double At(Vector3D self, int32_t i) { return (i <= 0 ? self.X : (i <= 1 ? self.Y : self.Z)); }
 
@@ -860,49 +860,49 @@ bool IsZeroLength(ReadOnlyParameter<Vector3D> x, double tolerance) { return (Mag
 
 Vector3D Clamp(ReadOnlyParameter<Vector3D> x, ReadOnlyParameter<Vector3D> min, ReadOnlyParameter<Vector3D> max) { return Min(Max(x, min), max); }
 
-Vector3D Add(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Add(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-Vector3D Subtract(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Subtract(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-Vector3D Negative(Vector3D x) { std::abort(); }
+Vector3D Negative(Vector3D x) { PLATO_STOP(); }
 
-Vector3D Zero(Vector3D x) { std::abort(); }
+Vector3D Zero(Vector3D x) { PLATO_STOP(); }
 
-Vector3D Divide(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Divide(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-int32_t Hash(Vector3D x) { std::abort(); }
+int32_t Hash(Vector3D x) { PLATO_STOP(); }
 
-Vector3D Lerp(Vector3D a, Vector3D b, double t) { std::abort(); }
+Vector3D Lerp(Vector3D a, Vector3D b, double t) { PLATO_STOP(); }
 
-Vector3D Min(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Min(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-Vector3D Max(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Max(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-Vector3D Modulo(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Modulo(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-Vector3D Multiply(Vector3D a, Vector3D b) { std::abort(); }
+Vector3D Multiply(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-double Magnitude(Vector3D x) { std::abort(); }
+double Magnitude(Vector3D x) { PLATO_STOP(); }
 
-double MagnitudeSquared(Vector3D x) { std::abort(); }
+double MagnitudeSquared(Vector3D x) { PLATO_STOP(); }
 
-Vector3D One(Vector3D x) { std::abort(); }
+Vector3D One(Vector3D x) { PLATO_STOP(); }
 
-Vector3D MinValue(Vector3D x) { std::abort(); }
+Vector3D MinValue(Vector3D x) { PLATO_STOP(); }
 
-Vector3D MaxValue(Vector3D x) { std::abort(); }
+Vector3D MaxValue(Vector3D x) { PLATO_STOP(); }
 
-Vector3D Multiply(Vector3D x, double scalar) { std::abort(); }
+Vector3D Multiply(Vector3D x, double scalar) { PLATO_STOP(); }
 
-Vector3D Divide(Vector3D x, double scalar) { std::abort(); }
+Vector3D Divide(Vector3D x, double scalar) { PLATO_STOP(); }
 
-Vector3D Modulo(Vector3D x, double scalar) { std::abort(); }
+Vector3D Modulo(Vector3D x, double scalar) { PLATO_STOP(); }
 
-double Dot(Vector3D a, Vector3D b) { std::abort(); }
+double Dot(Vector3D a, Vector3D b) { PLATO_STOP(); }
 
-Vector3D FromComponents(Vector3D _, Array<double> xs) { std::abort(); }
+Vector3D FromComponents(Vector3D _, Array<double> xs) { PLATO_STOP(); }
 
-Vector3D Broadcast(Vector3D self, double x) { std::abort(); }
+Vector3D Broadcast(Vector3D self, double x) { PLATO_STOP(); }
 
 double At(VectorN self, int32_t i) { return At(self.Components, i); }
 
@@ -1020,55 +1020,55 @@ bool IsZeroLength(ReadOnlyParameter<VectorN> x, double tolerance) { return (Magn
 
 VectorN Clamp(ReadOnlyParameter<VectorN> x, ReadOnlyParameter<VectorN> min, ReadOnlyParameter<VectorN> max) { return Min(Max(x, min), max); }
 
-VectorN Add(VectorN a, VectorN b) { std::abort(); }
+VectorN Add(VectorN a, VectorN b) { PLATO_STOP(); }
 
-VectorN Subtract(VectorN a, VectorN b) { std::abort(); }
+VectorN Subtract(VectorN a, VectorN b) { PLATO_STOP(); }
 
-VectorN Negative(VectorN x) { std::abort(); }
+VectorN Negative(VectorN x) { PLATO_STOP(); }
 
-VectorN Zero(VectorN x) { std::abort(); }
+VectorN Zero(VectorN x) { PLATO_STOP(); }
 
-VectorN Divide(VectorN a, VectorN b) { std::abort(); }
+VectorN Divide(VectorN a, VectorN b) { PLATO_STOP(); }
 
-int32_t Hash(VectorN x) { std::abort(); }
+int32_t Hash(VectorN x) { PLATO_STOP(); }
 
-VectorN Lerp(VectorN a, VectorN b, double t) { std::abort(); }
+VectorN Lerp(VectorN a, VectorN b, double t) { PLATO_STOP(); }
 
-VectorN Min(VectorN a, VectorN b) { std::abort(); }
+VectorN Min(VectorN a, VectorN b) { PLATO_STOP(); }
 
-VectorN Max(VectorN a, VectorN b) { std::abort(); }
+VectorN Max(VectorN a, VectorN b) { PLATO_STOP(); }
 
-VectorN Modulo(VectorN a, VectorN b) { std::abort(); }
+VectorN Modulo(VectorN a, VectorN b) { PLATO_STOP(); }
 
-VectorN Multiply(VectorN a, VectorN b) { std::abort(); }
+VectorN Multiply(VectorN a, VectorN b) { PLATO_STOP(); }
 
-double Magnitude(VectorN x) { std::abort(); }
+double Magnitude(VectorN x) { PLATO_STOP(); }
 
-double MagnitudeSquared(VectorN x) { std::abort(); }
+double MagnitudeSquared(VectorN x) { PLATO_STOP(); }
 
-VectorN One(VectorN x) { std::abort(); }
+VectorN One(VectorN x) { PLATO_STOP(); }
 
-VectorN MinValue(VectorN x) { std::abort(); }
+VectorN MinValue(VectorN x) { PLATO_STOP(); }
 
-VectorN MaxValue(VectorN x) { std::abort(); }
+VectorN MaxValue(VectorN x) { PLATO_STOP(); }
 
-VectorN Multiply(VectorN x, double scalar) { std::abort(); }
+VectorN Multiply(VectorN x, double scalar) { PLATO_STOP(); }
 
-VectorN Divide(VectorN x, double scalar) { std::abort(); }
+VectorN Divide(VectorN x, double scalar) { PLATO_STOP(); }
 
-VectorN Modulo(VectorN x, double scalar) { std::abort(); }
+VectorN Modulo(VectorN x, double scalar) { PLATO_STOP(); }
 
-double Dot(VectorN a, VectorN b) { std::abort(); }
+double Dot(VectorN a, VectorN b) { PLATO_STOP(); }
 
-VectorN FromComponents(VectorN _, Array<double> xs) { std::abort(); }
+VectorN FromComponents(VectorN _, Array<double> xs) { PLATO_STOP(); }
 
-VectorN Broadcast(VectorN self, double x) { std::abort(); }
+VectorN Broadcast(VectorN self, double x) { PLATO_STOP(); }
 
-int32_t Hash(IntegerVector2 x) { std::abort(); }
+int32_t Hash(IntegerVector2 x) { PLATO_STOP(); }
 
-int32_t Hash(IntegerVector3 x) { std::abort(); }
+int32_t Hash(IntegerVector3 x) { PLATO_STOP(); }
 
-int32_t Hash(IntegerVector4 x) { std::abort(); }
+int32_t Hash(IntegerVector4 x) { PLATO_STOP(); }
 
 double At(Number2 self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
 
@@ -1190,49 +1190,49 @@ bool IsZeroLength(ReadOnlyParameter<Number2> x, double tolerance) { return (Magn
 
 Number2 Clamp(ReadOnlyParameter<Number2> x, ReadOnlyParameter<Number2> min, ReadOnlyParameter<Number2> max) { return Min(Max(x, min), max); }
 
-Number2 Add(Number2 a, Number2 b) { std::abort(); }
+Number2 Add(Number2 a, Number2 b) { PLATO_STOP(); }
 
-Number2 Subtract(Number2 a, Number2 b) { std::abort(); }
+Number2 Subtract(Number2 a, Number2 b) { PLATO_STOP(); }
 
-Number2 Negative(Number2 x) { std::abort(); }
+Number2 Negative(Number2 x) { PLATO_STOP(); }
 
-Number2 Zero(Number2 x) { std::abort(); }
+Number2 Zero(Number2 x) { PLATO_STOP(); }
 
-Number2 Divide(Number2 a, Number2 b) { std::abort(); }
+Number2 Divide(Number2 a, Number2 b) { PLATO_STOP(); }
 
-int32_t Hash(Number2 x) { std::abort(); }
+int32_t Hash(Number2 x) { PLATO_STOP(); }
 
-Number2 Lerp(Number2 a, Number2 b, double t) { std::abort(); }
+Number2 Lerp(Number2 a, Number2 b, double t) { PLATO_STOP(); }
 
-Number2 Min(Number2 a, Number2 b) { std::abort(); }
+Number2 Min(Number2 a, Number2 b) { PLATO_STOP(); }
 
-Number2 Max(Number2 a, Number2 b) { std::abort(); }
+Number2 Max(Number2 a, Number2 b) { PLATO_STOP(); }
 
-Number2 Modulo(Number2 a, Number2 b) { std::abort(); }
+Number2 Modulo(Number2 a, Number2 b) { PLATO_STOP(); }
 
-Number2 Multiply(Number2 a, Number2 b) { std::abort(); }
+Number2 Multiply(Number2 a, Number2 b) { PLATO_STOP(); }
 
-double Magnitude(Number2 x) { std::abort(); }
+double Magnitude(Number2 x) { PLATO_STOP(); }
 
-double MagnitudeSquared(Number2 x) { std::abort(); }
+double MagnitudeSquared(Number2 x) { PLATO_STOP(); }
 
-Number2 One(Number2 x) { std::abort(); }
+Number2 One(Number2 x) { PLATO_STOP(); }
 
-Number2 MinValue(Number2 x) { std::abort(); }
+Number2 MinValue(Number2 x) { PLATO_STOP(); }
 
-Number2 MaxValue(Number2 x) { std::abort(); }
+Number2 MaxValue(Number2 x) { PLATO_STOP(); }
 
-Number2 Multiply(Number2 x, double scalar) { std::abort(); }
+Number2 Multiply(Number2 x, double scalar) { PLATO_STOP(); }
 
-Number2 Divide(Number2 x, double scalar) { std::abort(); }
+Number2 Divide(Number2 x, double scalar) { PLATO_STOP(); }
 
-Number2 Modulo(Number2 x, double scalar) { std::abort(); }
+Number2 Modulo(Number2 x, double scalar) { PLATO_STOP(); }
 
-double Dot(Number2 a, Number2 b) { std::abort(); }
+double Dot(Number2 a, Number2 b) { PLATO_STOP(); }
 
-Number2 FromComponents(Number2 _, Array<double> xs) { std::abort(); }
+Number2 FromComponents(Number2 _, Array<double> xs) { PLATO_STOP(); }
 
-Number2 Broadcast(Number2 self, double x) { std::abort(); }
+Number2 Broadcast(Number2 self, double x) { PLATO_STOP(); }
 
 double At(Number3 self, int32_t i) { return (i <= 0 ? self.X : (i <= 1 ? self.Y : self.Z)); }
 
@@ -1354,49 +1354,49 @@ bool IsZeroLength(ReadOnlyParameter<Number3> x, double tolerance) { return (Magn
 
 Number3 Clamp(ReadOnlyParameter<Number3> x, ReadOnlyParameter<Number3> min, ReadOnlyParameter<Number3> max) { return Min(Max(x, min), max); }
 
-Number3 Add(Number3 a, Number3 b) { std::abort(); }
+Number3 Add(Number3 a, Number3 b) { PLATO_STOP(); }
 
-Number3 Subtract(Number3 a, Number3 b) { std::abort(); }
+Number3 Subtract(Number3 a, Number3 b) { PLATO_STOP(); }
 
-Number3 Negative(Number3 x) { std::abort(); }
+Number3 Negative(Number3 x) { PLATO_STOP(); }
 
-Number3 Zero(Number3 x) { std::abort(); }
+Number3 Zero(Number3 x) { PLATO_STOP(); }
 
-Number3 Divide(Number3 a, Number3 b) { std::abort(); }
+Number3 Divide(Number3 a, Number3 b) { PLATO_STOP(); }
 
-int32_t Hash(Number3 x) { std::abort(); }
+int32_t Hash(Number3 x) { PLATO_STOP(); }
 
-Number3 Lerp(Number3 a, Number3 b, double t) { std::abort(); }
+Number3 Lerp(Number3 a, Number3 b, double t) { PLATO_STOP(); }
 
-Number3 Min(Number3 a, Number3 b) { std::abort(); }
+Number3 Min(Number3 a, Number3 b) { PLATO_STOP(); }
 
-Number3 Max(Number3 a, Number3 b) { std::abort(); }
+Number3 Max(Number3 a, Number3 b) { PLATO_STOP(); }
 
-Number3 Modulo(Number3 a, Number3 b) { std::abort(); }
+Number3 Modulo(Number3 a, Number3 b) { PLATO_STOP(); }
 
-Number3 Multiply(Number3 a, Number3 b) { std::abort(); }
+Number3 Multiply(Number3 a, Number3 b) { PLATO_STOP(); }
 
-double Magnitude(Number3 x) { std::abort(); }
+double Magnitude(Number3 x) { PLATO_STOP(); }
 
-double MagnitudeSquared(Number3 x) { std::abort(); }
+double MagnitudeSquared(Number3 x) { PLATO_STOP(); }
 
-Number3 One(Number3 x) { std::abort(); }
+Number3 One(Number3 x) { PLATO_STOP(); }
 
-Number3 MinValue(Number3 x) { std::abort(); }
+Number3 MinValue(Number3 x) { PLATO_STOP(); }
 
-Number3 MaxValue(Number3 x) { std::abort(); }
+Number3 MaxValue(Number3 x) { PLATO_STOP(); }
 
-Number3 Multiply(Number3 x, double scalar) { std::abort(); }
+Number3 Multiply(Number3 x, double scalar) { PLATO_STOP(); }
 
-Number3 Divide(Number3 x, double scalar) { std::abort(); }
+Number3 Divide(Number3 x, double scalar) { PLATO_STOP(); }
 
-Number3 Modulo(Number3 x, double scalar) { std::abort(); }
+Number3 Modulo(Number3 x, double scalar) { PLATO_STOP(); }
 
-double Dot(Number3 a, Number3 b) { std::abort(); }
+double Dot(Number3 a, Number3 b) { PLATO_STOP(); }
 
-Number3 FromComponents(Number3 _, Array<double> xs) { std::abort(); }
+Number3 FromComponents(Number3 _, Array<double> xs) { PLATO_STOP(); }
 
-Number3 Broadcast(Number3 self, double x) { std::abort(); }
+Number3 Broadcast(Number3 self, double x) { PLATO_STOP(); }
 
 double At(Number4 self, int32_t i) { return (i <= 0 ? self.X : (i <= 1 ? self.Y : (i <= 2 ? self.Z : self.W))); }
 
@@ -1518,49 +1518,49 @@ bool IsZeroLength(ReadOnlyParameter<Number4> x, double tolerance) { return (Magn
 
 Number4 Clamp(ReadOnlyParameter<Number4> x, ReadOnlyParameter<Number4> min, ReadOnlyParameter<Number4> max) { return Min(Max(x, min), max); }
 
-Number4 Add(Number4 a, Number4 b) { std::abort(); }
+Number4 Add(Number4 a, Number4 b) { PLATO_STOP(); }
 
-Number4 Subtract(Number4 a, Number4 b) { std::abort(); }
+Number4 Subtract(Number4 a, Number4 b) { PLATO_STOP(); }
 
-Number4 Negative(Number4 x) { std::abort(); }
+Number4 Negative(Number4 x) { PLATO_STOP(); }
 
-Number4 Zero(Number4 x) { std::abort(); }
+Number4 Zero(Number4 x) { PLATO_STOP(); }
 
-Number4 Divide(Number4 a, Number4 b) { std::abort(); }
+Number4 Divide(Number4 a, Number4 b) { PLATO_STOP(); }
 
-int32_t Hash(Number4 x) { std::abort(); }
+int32_t Hash(Number4 x) { PLATO_STOP(); }
 
-Number4 Lerp(Number4 a, Number4 b, double t) { std::abort(); }
+Number4 Lerp(Number4 a, Number4 b, double t) { PLATO_STOP(); }
 
-Number4 Min(Number4 a, Number4 b) { std::abort(); }
+Number4 Min(Number4 a, Number4 b) { PLATO_STOP(); }
 
-Number4 Max(Number4 a, Number4 b) { std::abort(); }
+Number4 Max(Number4 a, Number4 b) { PLATO_STOP(); }
 
-Number4 Modulo(Number4 a, Number4 b) { std::abort(); }
+Number4 Modulo(Number4 a, Number4 b) { PLATO_STOP(); }
 
-Number4 Multiply(Number4 a, Number4 b) { std::abort(); }
+Number4 Multiply(Number4 a, Number4 b) { PLATO_STOP(); }
 
-double Magnitude(Number4 x) { std::abort(); }
+double Magnitude(Number4 x) { PLATO_STOP(); }
 
-double MagnitudeSquared(Number4 x) { std::abort(); }
+double MagnitudeSquared(Number4 x) { PLATO_STOP(); }
 
-Number4 One(Number4 x) { std::abort(); }
+Number4 One(Number4 x) { PLATO_STOP(); }
 
-Number4 MinValue(Number4 x) { std::abort(); }
+Number4 MinValue(Number4 x) { PLATO_STOP(); }
 
-Number4 MaxValue(Number4 x) { std::abort(); }
+Number4 MaxValue(Number4 x) { PLATO_STOP(); }
 
-Number4 Multiply(Number4 x, double scalar) { std::abort(); }
+Number4 Multiply(Number4 x, double scalar) { PLATO_STOP(); }
 
-Number4 Divide(Number4 x, double scalar) { std::abort(); }
+Number4 Divide(Number4 x, double scalar) { PLATO_STOP(); }
 
-Number4 Modulo(Number4 x, double scalar) { std::abort(); }
+Number4 Modulo(Number4 x, double scalar) { PLATO_STOP(); }
 
-double Dot(Number4 a, Number4 b) { std::abort(); }
+double Dot(Number4 a, Number4 b) { PLATO_STOP(); }
 
-Number4 FromComponents(Number4 _, Array<double> xs) { std::abort(); }
+Number4 FromComponents(Number4 _, Array<double> xs) { PLATO_STOP(); }
 
-Number4 Broadcast(Number4 self, double x) { std::abort(); }
+Number4 Broadcast(Number4 self, double x) { PLATO_STOP(); }
 
 double At(Number8 self, int32_t i) { return (i <= 0 ? self.X0 : (i <= 1 ? self.X1 : (i <= 2 ? self.X2 : (i <= 3 ? self.X3 : (i <= 4 ? self.X4 : (i <= 5 ? self.X5 : (i <= 6 ? self.X6 : self.X7))))))); }
 
@@ -1682,49 +1682,49 @@ bool IsZeroLength(ReadOnlyParameter<Number8> x, double tolerance) { return (Magn
 
 Number8 Clamp(ReadOnlyParameter<Number8> x, ReadOnlyParameter<Number8> min, ReadOnlyParameter<Number8> max) { return Min(Max(x, min), max); }
 
-Number8 Add(Number8 a, Number8 b) { std::abort(); }
+Number8 Add(Number8 a, Number8 b) { PLATO_STOP(); }
 
-Number8 Subtract(Number8 a, Number8 b) { std::abort(); }
+Number8 Subtract(Number8 a, Number8 b) { PLATO_STOP(); }
 
-Number8 Negative(Number8 x) { std::abort(); }
+Number8 Negative(Number8 x) { PLATO_STOP(); }
 
-Number8 Zero(Number8 x) { std::abort(); }
+Number8 Zero(Number8 x) { PLATO_STOP(); }
 
-Number8 Divide(Number8 a, Number8 b) { std::abort(); }
+Number8 Divide(Number8 a, Number8 b) { PLATO_STOP(); }
 
-int32_t Hash(Number8 x) { std::abort(); }
+int32_t Hash(Number8 x) { PLATO_STOP(); }
 
-Number8 Lerp(Number8 a, Number8 b, double t) { std::abort(); }
+Number8 Lerp(Number8 a, Number8 b, double t) { PLATO_STOP(); }
 
-Number8 Min(Number8 a, Number8 b) { std::abort(); }
+Number8 Min(Number8 a, Number8 b) { PLATO_STOP(); }
 
-Number8 Max(Number8 a, Number8 b) { std::abort(); }
+Number8 Max(Number8 a, Number8 b) { PLATO_STOP(); }
 
-Number8 Modulo(Number8 a, Number8 b) { std::abort(); }
+Number8 Modulo(Number8 a, Number8 b) { PLATO_STOP(); }
 
-Number8 Multiply(Number8 a, Number8 b) { std::abort(); }
+Number8 Multiply(Number8 a, Number8 b) { PLATO_STOP(); }
 
-double Magnitude(Number8 x) { std::abort(); }
+double Magnitude(Number8 x) { PLATO_STOP(); }
 
-double MagnitudeSquared(Number8 x) { std::abort(); }
+double MagnitudeSquared(Number8 x) { PLATO_STOP(); }
 
-Number8 One(Number8 x) { std::abort(); }
+Number8 One(Number8 x) { PLATO_STOP(); }
 
-Number8 MinValue(Number8 x) { std::abort(); }
+Number8 MinValue(Number8 x) { PLATO_STOP(); }
 
-Number8 MaxValue(Number8 x) { std::abort(); }
+Number8 MaxValue(Number8 x) { PLATO_STOP(); }
 
-Number8 Multiply(Number8 x, double scalar) { std::abort(); }
+Number8 Multiply(Number8 x, double scalar) { PLATO_STOP(); }
 
-Number8 Divide(Number8 x, double scalar) { std::abort(); }
+Number8 Divide(Number8 x, double scalar) { PLATO_STOP(); }
 
-Number8 Modulo(Number8 x, double scalar) { std::abort(); }
+Number8 Modulo(Number8 x, double scalar) { PLATO_STOP(); }
 
-double Dot(Number8 a, Number8 b) { std::abort(); }
+double Dot(Number8 a, Number8 b) { PLATO_STOP(); }
 
-Number8 FromComponents(Number8 _, Array<double> xs) { std::abort(); }
+Number8 FromComponents(Number8 _, Array<double> xs) { PLATO_STOP(); }
 
-Number8 Broadcast(Number8 self, double x) { std::abort(); }
+Number8 Broadcast(Number8 self, double x) { PLATO_STOP(); }
 
 int32_t NameLength(ReadOnlyParameter<Tagged> t) { return ToCount(t.Name); }
 

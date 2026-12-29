@@ -59,7 +59,7 @@ namespace Ara3D.Geometry.CppWriter.Policies
             e.WriteNode(test.Condition);
             e.WriteLine(inverted ? "))" : ")");
             e.StartBlock();
-            e.WriteLine($"if ({sink}.size() >= INT32_MAX) std::abort();");
+            e.WriteLine($"if ({sink}.size() >= INT32_MAX) PLATO_STOP();");
             e.Write($"{sink}.push_back(");
             e.WriteElement(kept.Elements[0]);
             e.WriteLine(");");

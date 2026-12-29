@@ -20,9 +20,9 @@
         int32_t length = 0;
 
         constexpr String() = default;
-        // A view of the n units at p; nothing is copied, and the caller answers for the lifetime. More than INT32_MAX units abort.
+        // A view of the n units at p; nothing is copied, and the caller answers for the lifetime. More than INT32_MAX units: PLATO_STOP.
         constexpr String(const char16_t* p, size_t n)
-            : chars(n > 0 ? p : nullptr), length(n <= static_cast<size_t>(INT32_MAX) ? static_cast<int32_t>(n) : (std::abort(), 0)) {}
+            : chars(n > 0 ? p : nullptr), length(n <= static_cast<size_t>(INT32_MAX) ? static_cast<int32_t>(n) : (PLATO_STOP(), 0)) {}
         // A view of a UTF-16 literal, u"text", without its terminating NUL: static storage, so valid for the whole program.
         // For literals only: an array that is not NUL-terminated or does not outlive the String is passed as (pointer, count).
         template <size_t N>
@@ -58,7 +58,7 @@
     inline bool operator>=(const String& a, const String& b) { return a.compare(b) >= 0; }
 
     // Defined in plato_string.hpp, after the arena.
-    // string_alloc: room for n units in this thread's arena, not yet written; null for n == 0; more than INT32_MAX abort.
+    // string_alloc: room for n units in this thread's arena, not yet written; null for n == 0; more than INT32_MAX: PLATO_STOP.
     inline char16_t* string_alloc(size_t n);
     // string_copy: a String of the same units, copied into this thread's arena (the deep copy of the lifetime rule above).
     inline String string_copy(const char16_t* p, size_t n);
@@ -93,7 +93,7 @@
     }
 
     // The UTF-16 form of n UTF-8 bytes: returns the number of code units and, when out is not null, writes them there
-    // (never more than n). Malformed UTF-8 aborts. Called once to count and once to fill, so no heap buffer is needed.
+    // (never more than n). Malformed UTF-8: PLATO_STOP. Called once to count and once to fill, so no heap buffer is needed.
     inline size_t utf16_from_utf8(const char* bytes, size_t n, char16_t* out)
     {
         size_t count = 0;
@@ -105,16 +105,16 @@
             if (first >= 0xc2 && first <= 0xdf) { cp &= 31; extra = 1; }
             else if (first >= 0xe0 && first <= 0xef) { cp &= 15; extra = 2; }
             else if (first >= 0xf0 && first <= 0xf4) { cp &= 7; extra = 3; }
-            else if (first >= 0x80) std::abort();
-            if (n - i < static_cast<size_t>(extra)) std::abort();
+            else if (first >= 0x80) PLATO_STOP();
+            if (n - i < static_cast<size_t>(extra)) PLATO_STOP();
             for (int k = 0; k < extra; ++k)
             {
                 const auto next = static_cast<uint8_t>(bytes[i++]);
-                if ((next & 0xc0) != 0x80) std::abort();
+                if ((next & 0xc0) != 0x80) PLATO_STOP();
                 cp = (cp << 6) | (next & 63);
             }
             if ((extra == 1 && cp < 0x80) || (extra == 2 && cp < 0x800) || (extra == 3 && cp < 0x10000)
-                || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) std::abort();
+                || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) PLATO_STOP();
             if (cp >= 0x10000)
             {
                 cp -= 0x10000;

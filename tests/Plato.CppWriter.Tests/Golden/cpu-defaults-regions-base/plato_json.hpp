@@ -306,10 +306,10 @@
     inline void from_json(const Json& j, bool& v) { v = j.as_bool(); }
     inline void from_json(const Json& j, char16_t& v)
     {
-        if (!j.is_string()) std::abort();
+        if (!j.is_string()) PLATO_STOP();
         // One UTF-16 code unit is at most three UTF-8 bytes, and three bytes are at most three units: no allocation.
         char16_t units[3];
-        if (j.s.size() > 3 || utf16_from_utf8(j.s.data(), j.s.size(), units) != 1) std::abort();
+        if (j.s.size() > 3 || utf16_from_utf8(j.s.data(), j.s.size(), units) != 1) PLATO_STOP();
         v = units[0];
     }
     // The String is in this thread's arena, like the elements of an Array read from JSON.
@@ -317,7 +317,7 @@
     // Bytes use the managed Latin-1 JSON string representation; Json strings store UTF-8.
     inline void from_json(const Json& j, Bytes& value)
     {
-        if (!j.is_string() || j.s.size() > static_cast<size_t>(INT32_MAX)) std::abort();
+        if (!j.is_string() || j.s.size() > static_cast<size_t>(INT32_MAX)) PLATO_STOP();
         auto* bytes = arena_alloc<uint8_t>(static_cast<int32_t>(j.s.size()));
         int32_t count = 0;
         for (size_t i = 0; i < j.s.size(); ++i)
@@ -326,9 +326,9 @@
             if (c < 128) bytes[count++] = c;
             else
             {
-                if ((c != 0xc2 && c != 0xc3) || ++i >= j.s.size()) std::abort();
+                if ((c != 0xc2 && c != 0xc3) || ++i >= j.s.size()) PLATO_STOP();
                 const auto next = static_cast<uint8_t>(j.s[i]);
-                if (next < 0x80 || next > 0xbf) std::abort();
+                if (next < 0x80 || next > 0xbf) PLATO_STOP();
                 bytes[count++] = static_cast<uint8_t>(((c & 3) << 6) | (next & 0x3f));
             }
         }
@@ -339,7 +339,7 @@
     inline void from_json(const Json& j, Array<T>& a)
     {
         if (j.kind == Json::Kind::Null) { a = Array<T>{}; return; }
-        if (!j.is_array()) std::abort();
+        if (!j.is_array()) PLATO_STOP();
         const int32_t n = j.size();
         T* p = arena_alloc<T>(n);
         for (int32_t i = 0; i < n; i++)

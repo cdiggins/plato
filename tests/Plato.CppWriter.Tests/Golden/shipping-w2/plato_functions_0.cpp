@@ -2106,29 +2106,29 @@ Array<Color> LinearSpaceExclusive(ReadOnlyParameter<Color> a, ReadOnlyParameter<
     return _lp1;
 }
 
-Color Add(Color a, Color b) { std::abort(); }
+Color Add(Color a, Color b) { PLATO_STOP(); }
 
-Color Subtract(Color a, Color b) { std::abort(); }
+Color Subtract(Color a, Color b) { PLATO_STOP(); }
 
-Color Negative(Color x) { std::abort(); }
+Color Negative(Color x) { PLATO_STOP(); }
 
-Color Zero(Color x) { std::abort(); }
+Color Zero(Color x) { PLATO_STOP(); }
 
-Color Lerp(Color a, Color b, double t) { std::abort(); }
+Color Lerp(Color a, Color b, double t) { PLATO_STOP(); }
 
-Color One(Color x) { std::abort(); }
+Color One(Color x) { PLATO_STOP(); }
 
-Color MinValue(Color x) { std::abort(); }
+Color MinValue(Color x) { PLATO_STOP(); }
 
-Color MaxValue(Color x) { std::abort(); }
+Color MaxValue(Color x) { PLATO_STOP(); }
 
-Color Multiply(Color x, double scalar) { std::abort(); }
+Color Multiply(Color x, double scalar) { PLATO_STOP(); }
 
-Color Divide(Color x, double scalar) { std::abort(); }
+Color Divide(Color x, double scalar) { PLATO_STOP(); }
 
-Color Modulo(Color x, double scalar) { std::abort(); }
+Color Modulo(Color x, double scalar) { PLATO_STOP(); }
 
-int32_t Hash(Color8 x) { std::abort(); }
+int32_t Hash(Color8 x) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<GraphVertexIndex> a, ReadOnlyParameter<GraphVertexIndex> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -2158,15 +2158,15 @@ int32_t Hash(ReadOnlyParameter<GraphVertexIndex> self) { return Hash(self.Value)
 
 bool LessThanOrEquals(ReadOnlyParameter<GraphVertexIndex> a, ReadOnlyParameter<GraphVertexIndex> b) { return (a.Value <= b.Value); }
 
-int32_t Hash(GraphEdge x) { std::abort(); }
+int32_t Hash(GraphEdge x) { PLATO_STOP(); }
 
-int32_t EdgeCount(Graph x) { std::abort(); }
+int32_t EdgeCount(Graph x) { PLATO_STOP(); }
 
-bool IsDirected(Graph x) { std::abort(); }
+bool IsDirected(Graph x) { PLATO_STOP(); }
 
-int32_t EdgeCount(WeightedGraph x) { std::abort(); }
+int32_t EdgeCount(WeightedGraph x) { PLATO_STOP(); }
 
-bool IsDirected(WeightedGraph x) { std::abort(); }
+bool IsDirected(WeightedGraph x) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -2198,9 +2198,9 @@ bool LessThanOrEquals(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<Spel
 
 NumberInterval UnitInterval(ReadOnlyParameter<NumberInterval> _) { return NumberInterval{ 0.0, 1.0 }; }
 
-int32_t Hash(IntegerSize2D x) { std::abort(); }
+int32_t Hash(IntegerSize2D x) { PLATO_STOP(); }
 
-int32_t Hash(IntegerSize3D x) { std::abort(); }
+int32_t Hash(IntegerSize3D x) { PLATO_STOP(); }
 
 Matrix2x2 Double(ReadOnlyParameter<Matrix2x2> x) { return Add(x, x); }
 
@@ -2238,27 +2238,27 @@ Matrix2x2 Pow4(ReadOnlyParameter<Matrix2x2> x) { return Square(Square(x)); }
 
 Matrix2x2 Pow5(ReadOnlyParameter<Matrix2x2> x) { return Multiply(Square(Square(x)), x); }
 
-Matrix2x2 Add(Matrix2x2 a, Matrix2x2 b) { std::abort(); }
+Matrix2x2 Add(Matrix2x2 a, Matrix2x2 b) { PLATO_STOP(); }
 
-Matrix2x2 Subtract(Matrix2x2 a, Matrix2x2 b) { std::abort(); }
+Matrix2x2 Subtract(Matrix2x2 a, Matrix2x2 b) { PLATO_STOP(); }
 
-Matrix2x2 Negative(Matrix2x2 x) { std::abort(); }
+Matrix2x2 Negative(Matrix2x2 x) { PLATO_STOP(); }
 
-Matrix2x2 Zero(Matrix2x2 x) { std::abort(); }
+Matrix2x2 Zero(Matrix2x2 x) { PLATO_STOP(); }
 
-int32_t RowCount(Matrix2x2 x) { std::abort(); }
+int32_t RowCount(Matrix2x2 x) { PLATO_STOP(); }
 
-int32_t ColumnCount(Matrix2x2 x) { std::abort(); }
+int32_t ColumnCount(Matrix2x2 x) { PLATO_STOP(); }
 
-double ElementAt(Matrix2x2 x, int32_t row, int32_t column) { std::abort(); }
+double ElementAt(Matrix2x2 x, int32_t row, int32_t column) { PLATO_STOP(); }
 
-Matrix2x2 Multiply(Matrix2x2 a, Matrix2x2 b) { std::abort(); }
+Matrix2x2 Multiply(Matrix2x2 a, Matrix2x2 b) { PLATO_STOP(); }
 
-Matrix2x2 Multiply(Matrix2x2 x, double scalar) { std::abort(); }
+Matrix2x2 Multiply(Matrix2x2 x, double scalar) { PLATO_STOP(); }
 
-Matrix2x2 Divide(Matrix2x2 x, double scalar) { std::abort(); }
+Matrix2x2 Divide(Matrix2x2 x, double scalar) { PLATO_STOP(); }
 
-Matrix2x2 Modulo(Matrix2x2 x, double scalar) { std::abort(); }
+Matrix2x2 Modulo(Matrix2x2 x, double scalar) { PLATO_STOP(); }
 
 Matrix3x3 Double(ReadOnlyParameter<Matrix3x3> x) { return Add(x, x); }
 
@@ -2296,27 +2296,27 @@ Matrix3x3 Pow4(ReadOnlyParameter<Matrix3x3> x) { return Square(Square(x)); }
 
 Matrix3x3 Pow5(ReadOnlyParameter<Matrix3x3> x) { return Multiply(Square(Square(x)), x); }
 
-Matrix3x3 Add(Matrix3x3 a, Matrix3x3 b) { std::abort(); }
+Matrix3x3 Add(Matrix3x3 a, Matrix3x3 b) { PLATO_STOP(); }
 
-Matrix3x3 Subtract(Matrix3x3 a, Matrix3x3 b) { std::abort(); }
+Matrix3x3 Subtract(Matrix3x3 a, Matrix3x3 b) { PLATO_STOP(); }
 
-Matrix3x3 Negative(Matrix3x3 x) { std::abort(); }
+Matrix3x3 Negative(Matrix3x3 x) { PLATO_STOP(); }
 
-Matrix3x3 Zero(Matrix3x3 x) { std::abort(); }
+Matrix3x3 Zero(Matrix3x3 x) { PLATO_STOP(); }
 
-int32_t RowCount(Matrix3x3 x) { std::abort(); }
+int32_t RowCount(Matrix3x3 x) { PLATO_STOP(); }
 
-int32_t ColumnCount(Matrix3x3 x) { std::abort(); }
+int32_t ColumnCount(Matrix3x3 x) { PLATO_STOP(); }
 
-double ElementAt(Matrix3x3 x, int32_t row, int32_t column) { std::abort(); }
+double ElementAt(Matrix3x3 x, int32_t row, int32_t column) { PLATO_STOP(); }
 
-Matrix3x3 Multiply(Matrix3x3 a, Matrix3x3 b) { std::abort(); }
+Matrix3x3 Multiply(Matrix3x3 a, Matrix3x3 b) { PLATO_STOP(); }
 
-Matrix3x3 Multiply(Matrix3x3 x, double scalar) { std::abort(); }
+Matrix3x3 Multiply(Matrix3x3 x, double scalar) { PLATO_STOP(); }
 
-Matrix3x3 Divide(Matrix3x3 x, double scalar) { std::abort(); }
+Matrix3x3 Divide(Matrix3x3 x, double scalar) { PLATO_STOP(); }
 
-Matrix3x3 Modulo(Matrix3x3 x, double scalar) { std::abort(); }
+Matrix3x3 Modulo(Matrix3x3 x, double scalar) { PLATO_STOP(); }
 
 Matrix4x4 Double(ReadOnlyParameter<Matrix4x4> x) { return Add(x, x); }
 
@@ -2354,27 +2354,27 @@ Matrix4x4 Pow4(ReadOnlyParameter<Matrix4x4> x) { return Square(Square(x)); }
 
 Matrix4x4 Pow5(ReadOnlyParameter<Matrix4x4> x) { return Multiply(Square(Square(x)), x); }
 
-Matrix4x4 Add(Matrix4x4 a, Matrix4x4 b) { std::abort(); }
+Matrix4x4 Add(Matrix4x4 a, Matrix4x4 b) { PLATO_STOP(); }
 
-Matrix4x4 Subtract(Matrix4x4 a, Matrix4x4 b) { std::abort(); }
+Matrix4x4 Subtract(Matrix4x4 a, Matrix4x4 b) { PLATO_STOP(); }
 
-Matrix4x4 Negative(Matrix4x4 x) { std::abort(); }
+Matrix4x4 Negative(Matrix4x4 x) { PLATO_STOP(); }
 
-Matrix4x4 Zero(Matrix4x4 x) { std::abort(); }
+Matrix4x4 Zero(Matrix4x4 x) { PLATO_STOP(); }
 
-int32_t RowCount(Matrix4x4 x) { std::abort(); }
+int32_t RowCount(Matrix4x4 x) { PLATO_STOP(); }
 
-int32_t ColumnCount(Matrix4x4 x) { std::abort(); }
+int32_t ColumnCount(Matrix4x4 x) { PLATO_STOP(); }
 
-double ElementAt(Matrix4x4 x, int32_t row, int32_t column) { std::abort(); }
+double ElementAt(Matrix4x4 x, int32_t row, int32_t column) { PLATO_STOP(); }
 
-Matrix4x4 Multiply(Matrix4x4 a, Matrix4x4 b) { std::abort(); }
+Matrix4x4 Multiply(Matrix4x4 a, Matrix4x4 b) { PLATO_STOP(); }
 
-Matrix4x4 Multiply(Matrix4x4 x, double scalar) { std::abort(); }
+Matrix4x4 Multiply(Matrix4x4 x, double scalar) { PLATO_STOP(); }
 
-Matrix4x4 Divide(Matrix4x4 x, double scalar) { std::abort(); }
+Matrix4x4 Divide(Matrix4x4 x, double scalar) { PLATO_STOP(); }
 
-Matrix4x4 Modulo(Matrix4x4 x, double scalar) { std::abort(); }
+Matrix4x4 Modulo(Matrix4x4 x, double scalar) { PLATO_STOP(); }
 
 Matrix3x2 Double(ReadOnlyParameter<Matrix3x2> x) { return Add(x, x); }
 
@@ -2404,25 +2404,25 @@ Matrix3x2 Billion(ReadOnlyParameter<Matrix3x2> x) { return Multiply(x, 100000000
 
 Matrix3x2 ToPercent(ReadOnlyParameter<Matrix3x2> x, double percent) { return Multiply(x, (percent / 100.0)); }
 
-Matrix3x2 Add(Matrix3x2 a, Matrix3x2 b) { std::abort(); }
+Matrix3x2 Add(Matrix3x2 a, Matrix3x2 b) { PLATO_STOP(); }
 
-Matrix3x2 Subtract(Matrix3x2 a, Matrix3x2 b) { std::abort(); }
+Matrix3x2 Subtract(Matrix3x2 a, Matrix3x2 b) { PLATO_STOP(); }
 
-Matrix3x2 Negative(Matrix3x2 x) { std::abort(); }
+Matrix3x2 Negative(Matrix3x2 x) { PLATO_STOP(); }
 
-Matrix3x2 Zero(Matrix3x2 x) { std::abort(); }
+Matrix3x2 Zero(Matrix3x2 x) { PLATO_STOP(); }
 
-int32_t RowCount(Matrix3x2 x) { std::abort(); }
+int32_t RowCount(Matrix3x2 x) { PLATO_STOP(); }
 
-int32_t ColumnCount(Matrix3x2 x) { std::abort(); }
+int32_t ColumnCount(Matrix3x2 x) { PLATO_STOP(); }
 
-double ElementAt(Matrix3x2 x, int32_t row, int32_t column) { std::abort(); }
+double ElementAt(Matrix3x2 x, int32_t row, int32_t column) { PLATO_STOP(); }
 
-Matrix3x2 Multiply(Matrix3x2 x, double scalar) { std::abort(); }
+Matrix3x2 Multiply(Matrix3x2 x, double scalar) { PLATO_STOP(); }
 
-Matrix3x2 Divide(Matrix3x2 x, double scalar) { std::abort(); }
+Matrix3x2 Divide(Matrix3x2 x, double scalar) { PLATO_STOP(); }
 
-Matrix3x2 Modulo(Matrix3x2 x, double scalar) { std::abort(); }
+Matrix3x2 Modulo(Matrix3x2 x, double scalar) { PLATO_STOP(); }
 
 Matrix4x3 Double(ReadOnlyParameter<Matrix4x3> x) { return Add(x, x); }
 
@@ -2452,25 +2452,25 @@ Matrix4x3 Billion(ReadOnlyParameter<Matrix4x3> x) { return Multiply(x, 100000000
 
 Matrix4x3 ToPercent(ReadOnlyParameter<Matrix4x3> x, double percent) { return Multiply(x, (percent / 100.0)); }
 
-Matrix4x3 Add(Matrix4x3 a, Matrix4x3 b) { std::abort(); }
+Matrix4x3 Add(Matrix4x3 a, Matrix4x3 b) { PLATO_STOP(); }
 
-Matrix4x3 Subtract(Matrix4x3 a, Matrix4x3 b) { std::abort(); }
+Matrix4x3 Subtract(Matrix4x3 a, Matrix4x3 b) { PLATO_STOP(); }
 
-Matrix4x3 Negative(Matrix4x3 x) { std::abort(); }
+Matrix4x3 Negative(Matrix4x3 x) { PLATO_STOP(); }
 
-Matrix4x3 Zero(Matrix4x3 x) { std::abort(); }
+Matrix4x3 Zero(Matrix4x3 x) { PLATO_STOP(); }
 
-int32_t RowCount(Matrix4x3 x) { std::abort(); }
+int32_t RowCount(Matrix4x3 x) { PLATO_STOP(); }
 
-int32_t ColumnCount(Matrix4x3 x) { std::abort(); }
+int32_t ColumnCount(Matrix4x3 x) { PLATO_STOP(); }
 
-double ElementAt(Matrix4x3 x, int32_t row, int32_t column) { std::abort(); }
+double ElementAt(Matrix4x3 x, int32_t row, int32_t column) { PLATO_STOP(); }
 
-Matrix4x3 Multiply(Matrix4x3 x, double scalar) { std::abort(); }
+Matrix4x3 Multiply(Matrix4x3 x, double scalar) { PLATO_STOP(); }
 
-Matrix4x3 Divide(Matrix4x3 x, double scalar) { std::abort(); }
+Matrix4x3 Divide(Matrix4x3 x, double scalar) { PLATO_STOP(); }
 
-Matrix4x3 Modulo(Matrix4x3 x, double scalar) { std::abort(); }
+Matrix4x3 Modulo(Matrix4x3 x, double scalar) { PLATO_STOP(); }
 
 MatrixN Double(ReadOnlyParameter<MatrixN> x) { return Add(x, x); }
 
@@ -2500,25 +2500,25 @@ MatrixN Billion(ReadOnlyParameter<MatrixN> x) { return Multiply(x, 1000000000.0)
 
 MatrixN ToPercent(ReadOnlyParameter<MatrixN> x, double percent) { return Multiply(x, (percent / 100.0)); }
 
-MatrixN Add(MatrixN a, MatrixN b) { std::abort(); }
+MatrixN Add(MatrixN a, MatrixN b) { PLATO_STOP(); }
 
-MatrixN Subtract(MatrixN a, MatrixN b) { std::abort(); }
+MatrixN Subtract(MatrixN a, MatrixN b) { PLATO_STOP(); }
 
-MatrixN Negative(MatrixN x) { std::abort(); }
+MatrixN Negative(MatrixN x) { PLATO_STOP(); }
 
-MatrixN Zero(MatrixN x) { std::abort(); }
+MatrixN Zero(MatrixN x) { PLATO_STOP(); }
 
-int32_t RowCount(MatrixN x) { std::abort(); }
+int32_t RowCount(MatrixN x) { PLATO_STOP(); }
 
-int32_t ColumnCount(MatrixN x) { std::abort(); }
+int32_t ColumnCount(MatrixN x) { PLATO_STOP(); }
 
-double ElementAt(MatrixN x, int32_t row, int32_t column) { std::abort(); }
+double ElementAt(MatrixN x, int32_t row, int32_t column) { PLATO_STOP(); }
 
-MatrixN Multiply(MatrixN x, double scalar) { std::abort(); }
+MatrixN Multiply(MatrixN x, double scalar) { PLATO_STOP(); }
 
-MatrixN Divide(MatrixN x, double scalar) { std::abort(); }
+MatrixN Divide(MatrixN x, double scalar) { PLATO_STOP(); }
 
-MatrixN Modulo(MatrixN x, double scalar) { std::abort(); }
+MatrixN Modulo(MatrixN x, double scalar) { PLATO_STOP(); }
 
 Complex Add(ReadOnlyParameter<Complex> a, ReadOnlyParameter<Complex> b) { return Complex{ (a.Real + b.Real), (a.Imaginary + b.Imaginary) }; }
 
@@ -3222,15 +3222,15 @@ bool IsNearerThan(ReadOnlyParameter<Point2D> reference, ReadOnlyParameter<Point2
 
 Point2D Nearest(ReadOnlyParameter<Point2D> reference, ReadOnlyParameter<Point2D> a, ReadOnlyParameter<Point2D> b) { return ((Distance(reference, a) <= Distance(reference, b)) ? a : b); }
 
-int32_t Hash(Point2D x) { std::abort(); }
+int32_t Hash(Point2D x) { PLATO_STOP(); }
 
-double Distance(Point2D a, Point2D b) { std::abort(); }
+double Distance(Point2D a, Point2D b) { PLATO_STOP(); }
 
-Vector2D Offset(Point2D x) { std::abort(); }
+Vector2D Offset(Point2D x) { PLATO_STOP(); }
 
-Point2D FromOffset(Point2D _, Vector2D d) { std::abort(); }
+Point2D FromOffset(Point2D _, Vector2D d) { PLATO_STOP(); }
 
-Point2D Transform(Point2D x, Transform2D transform) { std::abort(); }
+Point2D Transform(Point2D x, Transform2D transform) { PLATO_STOP(); }
 
 Point3D MidPoint(ReadOnlyParameter<Point3D> a, ReadOnlyParameter<Point3D> b) { return Lerp(a, b, 0.5); }
 
@@ -3284,15 +3284,15 @@ bool IsNearerThan(ReadOnlyParameter<Point3D> reference, ReadOnlyParameter<Point3
 
 Point3D Nearest(ReadOnlyParameter<Point3D> reference, ReadOnlyParameter<Point3D> a, ReadOnlyParameter<Point3D> b) { return ((Distance(reference, a) <= Distance(reference, b)) ? a : b); }
 
-int32_t Hash(Point3D x) { std::abort(); }
+int32_t Hash(Point3D x) { PLATO_STOP(); }
 
-double Distance(Point3D a, Point3D b) { std::abort(); }
+double Distance(Point3D a, Point3D b) { PLATO_STOP(); }
 
-Vector3D Offset(Point3D x) { std::abort(); }
+Vector3D Offset(Point3D x) { PLATO_STOP(); }
 
-Point3D FromOffset(Point3D _, Vector3D d) { std::abort(); }
+Point3D FromOffset(Point3D _, Vector3D d) { PLATO_STOP(); }
 
-Point3D Transform(Point3D x, Transform3D transform) { std::abort(); }
+Point3D Transform(Point3D x, Transform3D transform) { PLATO_STOP(); }
 
 PointN MidPoint(ReadOnlyParameter<PointN> a, ReadOnlyParameter<PointN> b) { return Lerp(a, b, 0.5); }
 
@@ -3346,11 +3346,11 @@ bool IsNearerThan(ReadOnlyParameter<PointN> reference, ReadOnlyParameter<PointN>
 
 PointN Nearest(ReadOnlyParameter<PointN> reference, ReadOnlyParameter<PointN> a, ReadOnlyParameter<PointN> b) { return ((Distance(reference, a) <= Distance(reference, b)) ? a : b); }
 
-double Distance(PointN a, PointN b) { std::abort(); }
+double Distance(PointN a, PointN b) { PLATO_STOP(); }
 
-VectorN Offset(PointN x) { std::abort(); }
+VectorN Offset(PointN x) { PLATO_STOP(); }
 
-PointN FromOffset(PointN _, VectorN d) { std::abort(); }
+PointN FromOffset(PointN _, VectorN d) { PLATO_STOP(); }
 
 UvCoordinate MidPoint(ReadOnlyParameter<UvCoordinate> a, ReadOnlyParameter<UvCoordinate> b) { return Lerp(a, b, 0.5); }
 
@@ -3398,9 +3398,9 @@ Vector2D Subtract(ReadOnlyParameter<UvCoordinate> a, ReadOnlyParameter<UvCoordin
 
 UvCoordinate Lerp(ReadOnlyParameter<UvCoordinate> a, ReadOnlyParameter<UvCoordinate> b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
-Vector2D Offset(UvCoordinate x) { std::abort(); }
+Vector2D Offset(UvCoordinate x) { PLATO_STOP(); }
 
-UvCoordinate FromOffset(UvCoordinate _, Vector2D d) { std::abort(); }
+UvCoordinate FromOffset(UvCoordinate _, Vector2D d) { PLATO_STOP(); }
 
 UvwCoordinate MidPoint(ReadOnlyParameter<UvwCoordinate> a, ReadOnlyParameter<UvwCoordinate> b) { return Lerp(a, b, 0.5); }
 
@@ -3448,9 +3448,9 @@ Vector3D Subtract(ReadOnlyParameter<UvwCoordinate> a, ReadOnlyParameter<UvwCoord
 
 UvwCoordinate Lerp(ReadOnlyParameter<UvwCoordinate> a, ReadOnlyParameter<UvwCoordinate> b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
-Vector3D Offset(UvwCoordinate x) { std::abort(); }
+Vector3D Offset(UvwCoordinate x) { PLATO_STOP(); }
 
-UvwCoordinate FromOffset(UvwCoordinate _, Vector3D d) { std::abort(); }
+UvwCoordinate FromOffset(UvwCoordinate _, Vector3D d) { PLATO_STOP(); }
 
 bool AlmostEqual(double x, double y, ReadOnlyParameter<ComparisonTolerance> tol) { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= (tol.Absolute + (tol.Relative * Greater(((0.0 <= x) ? x : (-x)), ((0.0 <= y) ? y : (-y)))))); }
 
@@ -4375,29 +4375,29 @@ Array<ElectricCurrent> LinearSpaceExclusive(ReadOnlyParameter<ElectricCurrent> a
     return _lp1;
 }
 
-ElectricCurrent Add(ElectricCurrent a, ElectricCurrent b) { std::abort(); }
+ElectricCurrent Add(ElectricCurrent a, ElectricCurrent b) { PLATO_STOP(); }
 
-ElectricCurrent Subtract(ElectricCurrent a, ElectricCurrent b) { std::abort(); }
+ElectricCurrent Subtract(ElectricCurrent a, ElectricCurrent b) { PLATO_STOP(); }
 
-ElectricCurrent Negative(ElectricCurrent x) { std::abort(); }
+ElectricCurrent Negative(ElectricCurrent x) { PLATO_STOP(); }
 
-ElectricCurrent Zero(ElectricCurrent x) { std::abort(); }
+ElectricCurrent Zero(ElectricCurrent x) { PLATO_STOP(); }
 
-int32_t Hash(ElectricCurrent x) { std::abort(); }
+int32_t Hash(ElectricCurrent x) { PLATO_STOP(); }
 
-ElectricCurrent Lerp(ElectricCurrent a, ElectricCurrent b, double t) { std::abort(); }
+ElectricCurrent Lerp(ElectricCurrent a, ElectricCurrent b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(ElectricCurrent a, ElectricCurrent b) { std::abort(); }
+bool LessThanOrEquals(ElectricCurrent a, ElectricCurrent b) { PLATO_STOP(); }
 
-double Amount(ElectricCurrent x) { std::abort(); }
+double Amount(ElectricCurrent x) { PLATO_STOP(); }
 
-ElectricCurrent FromAmount(ElectricCurrent _, double x) { std::abort(); }
+ElectricCurrent FromAmount(ElectricCurrent _, double x) { PLATO_STOP(); }
 
-ElectricCurrent Multiply(ElectricCurrent x, double scalar) { std::abort(); }
+ElectricCurrent Multiply(ElectricCurrent x, double scalar) { PLATO_STOP(); }
 
-ElectricCurrent Divide(ElectricCurrent x, double scalar) { std::abort(); }
+ElectricCurrent Divide(ElectricCurrent x, double scalar) { PLATO_STOP(); }
 
-ElectricCurrent Modulo(ElectricCurrent x, double scalar) { std::abort(); }
+ElectricCurrent Modulo(ElectricCurrent x, double scalar) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<ElectricCharge> a, ReadOnlyParameter<ElectricCharge> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -4481,29 +4481,29 @@ Array<ElectricCharge> LinearSpaceExclusive(ReadOnlyParameter<ElectricCharge> a, 
     return _lp1;
 }
 
-ElectricCharge Add(ElectricCharge a, ElectricCharge b) { std::abort(); }
+ElectricCharge Add(ElectricCharge a, ElectricCharge b) { PLATO_STOP(); }
 
-ElectricCharge Subtract(ElectricCharge a, ElectricCharge b) { std::abort(); }
+ElectricCharge Subtract(ElectricCharge a, ElectricCharge b) { PLATO_STOP(); }
 
-ElectricCharge Negative(ElectricCharge x) { std::abort(); }
+ElectricCharge Negative(ElectricCharge x) { PLATO_STOP(); }
 
-ElectricCharge Zero(ElectricCharge x) { std::abort(); }
+ElectricCharge Zero(ElectricCharge x) { PLATO_STOP(); }
 
-int32_t Hash(ElectricCharge x) { std::abort(); }
+int32_t Hash(ElectricCharge x) { PLATO_STOP(); }
 
-ElectricCharge Lerp(ElectricCharge a, ElectricCharge b, double t) { std::abort(); }
+ElectricCharge Lerp(ElectricCharge a, ElectricCharge b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(ElectricCharge a, ElectricCharge b) { std::abort(); }
+bool LessThanOrEquals(ElectricCharge a, ElectricCharge b) { PLATO_STOP(); }
 
-double Amount(ElectricCharge x) { std::abort(); }
+double Amount(ElectricCharge x) { PLATO_STOP(); }
 
-ElectricCharge FromAmount(ElectricCharge _, double x) { std::abort(); }
+ElectricCharge FromAmount(ElectricCharge _, double x) { PLATO_STOP(); }
 
-ElectricCharge Multiply(ElectricCharge x, double scalar) { std::abort(); }
+ElectricCharge Multiply(ElectricCharge x, double scalar) { PLATO_STOP(); }
 
-ElectricCharge Divide(ElectricCharge x, double scalar) { std::abort(); }
+ElectricCharge Divide(ElectricCharge x, double scalar) { PLATO_STOP(); }
 
-ElectricCharge Modulo(ElectricCharge x, double scalar) { std::abort(); }
+ElectricCharge Modulo(ElectricCharge x, double scalar) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<Voltage> a, ReadOnlyParameter<Voltage> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -4587,29 +4587,29 @@ Array<Voltage> LinearSpaceExclusive(ReadOnlyParameter<Voltage> a, ReadOnlyParame
     return _lp1;
 }
 
-Voltage Add(Voltage a, Voltage b) { std::abort(); }
+Voltage Add(Voltage a, Voltage b) { PLATO_STOP(); }
 
-Voltage Subtract(Voltage a, Voltage b) { std::abort(); }
+Voltage Subtract(Voltage a, Voltage b) { PLATO_STOP(); }
 
-Voltage Negative(Voltage x) { std::abort(); }
+Voltage Negative(Voltage x) { PLATO_STOP(); }
 
-Voltage Zero(Voltage x) { std::abort(); }
+Voltage Zero(Voltage x) { PLATO_STOP(); }
 
-int32_t Hash(Voltage x) { std::abort(); }
+int32_t Hash(Voltage x) { PLATO_STOP(); }
 
-Voltage Lerp(Voltage a, Voltage b, double t) { std::abort(); }
+Voltage Lerp(Voltage a, Voltage b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(Voltage a, Voltage b) { std::abort(); }
+bool LessThanOrEquals(Voltage a, Voltage b) { PLATO_STOP(); }
 
-double Amount(Voltage x) { std::abort(); }
+double Amount(Voltage x) { PLATO_STOP(); }
 
-Voltage FromAmount(Voltage _, double x) { std::abort(); }
+Voltage FromAmount(Voltage _, double x) { PLATO_STOP(); }
 
-Voltage Multiply(Voltage x, double scalar) { std::abort(); }
+Voltage Multiply(Voltage x, double scalar) { PLATO_STOP(); }
 
-Voltage Divide(Voltage x, double scalar) { std::abort(); }
+Voltage Divide(Voltage x, double scalar) { PLATO_STOP(); }
 
-Voltage Modulo(Voltage x, double scalar) { std::abort(); }
+Voltage Modulo(Voltage x, double scalar) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<Resistance> a, ReadOnlyParameter<Resistance> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -4693,29 +4693,29 @@ Array<Resistance> LinearSpaceExclusive(ReadOnlyParameter<Resistance> a, ReadOnly
     return _lp1;
 }
 
-Resistance Add(Resistance a, Resistance b) { std::abort(); }
+Resistance Add(Resistance a, Resistance b) { PLATO_STOP(); }
 
-Resistance Subtract(Resistance a, Resistance b) { std::abort(); }
+Resistance Subtract(Resistance a, Resistance b) { PLATO_STOP(); }
 
-Resistance Negative(Resistance x) { std::abort(); }
+Resistance Negative(Resistance x) { PLATO_STOP(); }
 
-Resistance Zero(Resistance x) { std::abort(); }
+Resistance Zero(Resistance x) { PLATO_STOP(); }
 
-int32_t Hash(Resistance x) { std::abort(); }
+int32_t Hash(Resistance x) { PLATO_STOP(); }
 
-Resistance Lerp(Resistance a, Resistance b, double t) { std::abort(); }
+Resistance Lerp(Resistance a, Resistance b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(Resistance a, Resistance b) { std::abort(); }
+bool LessThanOrEquals(Resistance a, Resistance b) { PLATO_STOP(); }
 
-double Amount(Resistance x) { std::abort(); }
+double Amount(Resistance x) { PLATO_STOP(); }
 
-Resistance FromAmount(Resistance _, double x) { std::abort(); }
+Resistance FromAmount(Resistance _, double x) { PLATO_STOP(); }
 
-Resistance Multiply(Resistance x, double scalar) { std::abort(); }
+Resistance Multiply(Resistance x, double scalar) { PLATO_STOP(); }
 
-Resistance Divide(Resistance x, double scalar) { std::abort(); }
+Resistance Divide(Resistance x, double scalar) { PLATO_STOP(); }
 
-Resistance Modulo(Resistance x, double scalar) { std::abort(); }
+Resistance Modulo(Resistance x, double scalar) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -4799,29 +4799,29 @@ Array<Capacitance> LinearSpaceExclusive(ReadOnlyParameter<Capacitance> a, ReadOn
     return _lp1;
 }
 
-Capacitance Add(Capacitance a, Capacitance b) { std::abort(); }
+Capacitance Add(Capacitance a, Capacitance b) { PLATO_STOP(); }
 
-Capacitance Subtract(Capacitance a, Capacitance b) { std::abort(); }
+Capacitance Subtract(Capacitance a, Capacitance b) { PLATO_STOP(); }
 
-Capacitance Negative(Capacitance x) { std::abort(); }
+Capacitance Negative(Capacitance x) { PLATO_STOP(); }
 
-Capacitance Zero(Capacitance x) { std::abort(); }
+Capacitance Zero(Capacitance x) { PLATO_STOP(); }
 
-int32_t Hash(Capacitance x) { std::abort(); }
+int32_t Hash(Capacitance x) { PLATO_STOP(); }
 
-Capacitance Lerp(Capacitance a, Capacitance b, double t) { std::abort(); }
+Capacitance Lerp(Capacitance a, Capacitance b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(Capacitance a, Capacitance b) { std::abort(); }
+bool LessThanOrEquals(Capacitance a, Capacitance b) { PLATO_STOP(); }
 
-double Amount(Capacitance x) { std::abort(); }
+double Amount(Capacitance x) { PLATO_STOP(); }
 
-Capacitance FromAmount(Capacitance _, double x) { std::abort(); }
+Capacitance FromAmount(Capacitance _, double x) { PLATO_STOP(); }
 
-Capacitance Multiply(Capacitance x, double scalar) { std::abort(); }
+Capacitance Multiply(Capacitance x, double scalar) { PLATO_STOP(); }
 
-Capacitance Divide(Capacitance x, double scalar) { std::abort(); }
+Capacitance Divide(Capacitance x, double scalar) { PLATO_STOP(); }
 
-Capacitance Modulo(Capacitance x, double scalar) { std::abort(); }
+Capacitance Modulo(Capacitance x, double scalar) { PLATO_STOP(); }
 
 bool LessThan(ReadOnlyParameter<Inductance> a, ReadOnlyParameter<Inductance> b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
@@ -4905,29 +4905,29 @@ Array<Inductance> LinearSpaceExclusive(ReadOnlyParameter<Inductance> a, ReadOnly
     return _lp1;
 }
 
-Inductance Add(Inductance a, Inductance b) { std::abort(); }
+Inductance Add(Inductance a, Inductance b) { PLATO_STOP(); }
 
-Inductance Subtract(Inductance a, Inductance b) { std::abort(); }
+Inductance Subtract(Inductance a, Inductance b) { PLATO_STOP(); }
 
-Inductance Negative(Inductance x) { std::abort(); }
+Inductance Negative(Inductance x) { PLATO_STOP(); }
 
-Inductance Zero(Inductance x) { std::abort(); }
+Inductance Zero(Inductance x) { PLATO_STOP(); }
 
-int32_t Hash(Inductance x) { std::abort(); }
+int32_t Hash(Inductance x) { PLATO_STOP(); }
 
-Inductance Lerp(Inductance a, Inductance b, double t) { std::abort(); }
+Inductance Lerp(Inductance a, Inductance b, double t) { PLATO_STOP(); }
 
-bool LessThanOrEquals(Inductance a, Inductance b) { std::abort(); }
+bool LessThanOrEquals(Inductance a, Inductance b) { PLATO_STOP(); }
 
-double Amount(Inductance x) { std::abort(); }
+double Amount(Inductance x) { PLATO_STOP(); }
 
-Inductance FromAmount(Inductance _, double x) { std::abort(); }
+Inductance FromAmount(Inductance _, double x) { PLATO_STOP(); }
 
-Inductance Multiply(Inductance x, double scalar) { std::abort(); }
+Inductance Multiply(Inductance x, double scalar) { PLATO_STOP(); }
 
-Inductance Divide(Inductance x, double scalar) { std::abort(); }
+Inductance Divide(Inductance x, double scalar) { PLATO_STOP(); }
 
-Inductance Modulo(Inductance x, double scalar) { std::abort(); }
+Inductance Modulo(Inductance x, double scalar) { PLATO_STOP(); }
 
 double Turns(ReadOnlyParameter<Angle> x) { return (x.Radians / (2.0 * Pi(0.0))); }
 
