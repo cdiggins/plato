@@ -27,10 +27,39 @@ Then open http://localhost:5176. `generated/` is committed, so the first and thi
 |---|---|---|
 | Shapes, triangles, and the tree that finds them | [scene.plato](plato/scene.plato) | TypeScript |
 | Camera, sun and sky, random numbers, intersection, materials | [tracer.plato](plato/tracer.plato) | WGSL, and TypeScript for the check and to find what was clicked |
+| Denoiser | [denoiser.plato](plato/denoiser.plato) | WGSL, and TypeScript for the check |
 | Buffer bindings and entry points | [shell.wgsl](shell.wgsl) | WGSL, by hand |
 | Page, controls, choice of shapes, GPU calls | the `.ts` files | TypeScript, by hand |
 
 The tree is a bounding volume hierarchy split by the surface area heuristic. A GPU has no recursion and Plato has no mutable array to keep a stack in, so each node names the node to skip to when the ray misses its box. The tree is stored eight times, once for each combination of ray direction signs, so that every ray meets the nearer box first.
+
+## The denoiser
+
+![One sample, the same with the denoiser at the end of a turn, and the finished picture](denoised.jpg)
+
+*Left: one sample per pixel. Middle: one new sample per pixel at the end of a turn of 24 frames, denoised. Right: 1,500 samples.*
+
+It works in two steps, and *Remove noise* in the panel turns both off:
+
+- **Keep old samples.** When the camera moves, each pixel looks up where the previous picture showed its surface, and starts from the samples there. Matte surfaces keep up to 32. Reflections move with the camera, so metal and glass keep fewer the further the view turned. A change of light, lens, focus or material starts afresh.
+- **Average over neighbours.** Five passes average 3 × 3 pixels that lie 1, 2, 4, 8 and 16 apart, on the same object. A neighbour counts less if its surface faces elsewhere, or if its brightness differs by more than the noise explains. As samples add up the noise falls, and so does the averaging.
+
+Textures stay sharp because light and surface colour are averaged apart, and the colour only as far as the lens blurs it. What glass shows is averaged as far as the light is.
+
+The table gives the error against the finished picture: the root mean square difference of the colours shown, on a scale of 0 to 255, at 640 × 360.
+
+| Samples per pixel | Without | Denoised |
+|---|---|---|
+| 1 | 24.0 | 7.3 |
+| 4 | 10.9 | 4.8 |
+| 16 | 5.7 | 3.2 |
+| 64 | 3.1 | 2.1 |
+| 256 | 1.7 | 1.5 |
+| 1, at the end of a turn | 24.0 | 6.7 |
+
+At 1920 × 1080 on the RTX 4070 Laptop it adds 8.5 ms to a frame, and 2.3 ms more when the camera moves, beside 15 ms for a sample. On the Intel GPU the three take about 34 to 42, 8 to 10 and 36 to 45 ms. Both were measured on a busy machine.
+
+What remains is mostly in glass and at the outlines of objects, where one pixel shows several surfaces. Turning fast leaves the texture a little soft.
 
 ## Checks and timings
 
@@ -38,17 +67,18 @@ In the browser's console:
 
 ```js
 await rayTracer.compare()            // the same samples on both processors
-await rayTracer.time(1920, 1080)     // median GPU milliseconds for one sample per pixel
+await rayTracer.time(1920, 1080)     // median GPU milliseconds of a sample, the denoiser, and a move of the camera
+await rayTracer.quality()            // the error with and without the denoiser
 ```
 
-Measured on 2026-12-28 in Chrome 156, on a scene of 179,762 triangles, with about 3.2 rays per sample:
+Measured on 2026-12-28 in Chrome 156, before the denoiser, whose bookkeeping makes a sample about 8% slower, on a scene of 179,762 triangles, with about 3.2 rays per sample:
 
 | GPU | One sample per pixel at 1920 × 1080 | Rays per second |
 |---|---|---|
 | NVIDIA RTX 4070 Laptop | 10 ms | 660 million |
 | Intel integrated (Xe LPG) | 37 to 51 ms | 130 to 180 million |
 
-The two processors gave colours within 1% of each other for all but 11 of 14,400 pixels on the Intel GPU and 7 on the NVIDIA one, with the fixed light the demo had then. With its adjustable light the Intel GPU differs on 7. The rest are paths that 32-bit and 64-bit arithmetic send different ways.
+The two processors gave colours within 1% of each other for all but 11 of 14,400 pixels on the Intel GPU and 7 on the NVIDIA one, with the fixed light the demo had then. With its adjustable light the Intel GPU differs on 7, and on 16 after denoising. The rest are paths that 32-bit and 64-bit arithmetic send different ways.
 
 ## Tried: a wavefront
 

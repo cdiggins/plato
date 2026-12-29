@@ -25,6 +25,9 @@ type Camera
 // sky goes from Horizon to Zenith.
 type Daylight { Direction: Vector3D; Edge: Number; Sun: Vector3D; Horizon: Vector3D; Zenith: Vector3D; }
 
+// What one sample sees: its light, and the albedo of a Pixel.
+type Sight { Light: Vector3D; Albedo: Vector3D; }
+
 library Cameras
 {
     // A camera at eye that looks at target, with everything as far ahead as the point sharp in focus.
@@ -213,15 +216,24 @@ library Paths
         return d * ratio + n * (ratio * cosine - k.Sqrt);
     }
 
-    // The light that comes back along a ray: one random path.
+    // The direction that a smooth surface faces where a ray met it.
+    NormalAt(corners: Normals, hit: Hit): Vector3D
+        => (corners.A * (1.0 - hit.U - hit.V) + corners.B * hit.U + corners.C * hit.V).Normalize;
+
+    // Whether a surface shows other surfaces sharply.
+    IsClear(m: Material): Boolean => m.Kind == 2 || (m.Kind == 1 && m.Roughness < 0.08);
+
+    // What comes back along a ray: one random path.
     Radiance(start: Ray, seed: Random, day: Daylight, nodes: Array<Node>, triangles: Array<Triangle>,
-        normals: Array<Normals>, materials: Array<Material>): Vector3D
+        normals: Array<Normals>, materials: Array<Material>): Sight
     {
         var ray = start;
         var random = seed;
         var light = new Vector3D(0.0, 0.0, 0.0);
         var weight = new Vector3D(1.0, 1.0, 1.0);
         var seesSun = true;
+        var albedo = weight;
+        var clear = true;
         var bounce = 0;
         while (bounce < MaxBounces)
         {
@@ -242,7 +254,7 @@ library Paths
                 var material = materials[triangle.Material];
                 var position = ray.Origin + ray.Direction * hit.Distance;
                 var flat = triangle.AB.Cross(triangle.AC).Normalize;
-                var smooth = (corners.A * (1.0 - hit.U - hit.V) + corners.B * hit.U + corners.C * hit.V).Normalize;
+                var smooth = corners.NormalAt(hit);
                 var entering = ray.Direction.Dot(flat) < 0.0;
                 var side = entering ? 1.0 : -1.0;
                 var face = flat * side;
@@ -284,6 +296,9 @@ library Paths
                     seesSun = false;
                 }
                 weight = weight.Times(color);
+                if (clear)
+                    albedo = weight;
+                clear = clear && material.IsClear;
                 ray = new Ray(position + face * (direction.Dot(face) < 0.0 ? -0.0005 : 0.0005), direction);
                 // Stop dim paths early, and raise the weight of the ones that go on to match.
                 if (bounce > 3)
@@ -297,12 +312,12 @@ library Paths
                 }
             }
         }
-        return light;
+        return new Sight(light, albedo);
     }
 
     // One sample of a pixel, counted from the top left. The cap removes rare, very bright specks.
     Sample(camera: Camera, column: Integer, row: Integer, sample: Integer, day: Daylight, nodes: Array<Node>,
-        triangles: Array<Triangle>, normals: Array<Normals>, materials: Array<Material>): Vector3D
+        triangles: Array<Triangle>, normals: Array<Normals>, materials: Array<Material>): Sight
     {
         var r1 = column.RandomFor(row, sample);
         var r2 = r1.Next;
@@ -312,8 +327,8 @@ library Paths
         var reach = r4.Unit.Sqrt * camera.Lens;
         var offset = camera.Right.Normalize * (reach * angle.Cos) + camera.Up.Normalize * (reach * angle.Sin);
         var target = camera.ToFocus(column.ToNumber + r1.Unit, row.ToNumber + r2.Unit);
-        var light = new Ray(camera.Eye + offset, (target - offset).Normalize)
+        var sight = new Ray(camera.Eye + offset, (target - offset).Normalize)
             .Radiance(r4.Next, day, nodes, triangles, normals, materials);
-        return light * (1.0.Min(8.0 / light.Largest.Max(0.001)));
+        return new Sight(sight.Light * (1.0.Min(8.0 / sight.Light.Largest.Max(0.001))), sight.Albedo);
     }
 }

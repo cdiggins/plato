@@ -119,6 +119,31 @@
       }
     ]
   },
+  "Estimate": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Light",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Variance",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Albedo",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Grain",
+        "type": "f32",
+        "offset": 28
+      }
+    ]
+  },
   "Face": {
     "size": 96,
     "fields": [
@@ -131,6 +156,31 @@
         "name": "Normals",
         "type": "Normals",
         "offset": 48
+      }
+    ]
+  },
+  "Guide": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Position",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Distance",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Normal",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Object",
+        "type": "i32",
+        "offset": 28
       }
     ]
   },
@@ -224,6 +274,46 @@
       }
     ]
   },
+  "Pixel": {
+    "size": 48,
+    "fields": [
+      {
+        "name": "Light",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Count",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Albedo",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Squares",
+        "type": "f32",
+        "offset": 28
+      },
+      {
+        "name": "AlbedoSquares",
+        "type": "f32",
+        "offset": 32
+      },
+      {
+        "name": "AlbedoCount",
+        "type": "f32",
+        "offset": 36
+      },
+      {
+        "name": "Plain",
+        "type": "f32",
+        "offset": 40
+      }
+    ]
+  },
   "Random": {
     "size": 4,
     "fields": [
@@ -271,6 +361,21 @@
         "name": "Material",
         "type": "i32",
         "offset": 32
+      }
+    ]
+  },
+  "Sight": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Light",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Albedo",
+        "type": "vec3f",
+        "offset": 16
       }
     ]
   },

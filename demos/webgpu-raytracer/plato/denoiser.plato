@@ -1,0 +1,268 @@
+// The denoiser: it keeps samples from before the camera moved, and averages over neighbours on the
+// same surface. How far it averages follows from how noisy a pixel still is, so it fades out as the
+// samples add up.
+
+// What the samples of a pixel add up to. Albedo is the share of light that the first surface which is
+// neither glass nor a mirror sends back, so that Light over Albedo has no texture in it. Plain sums the
+// brightness of that quotient and Squares its squares, and AlbedoSquares those of the brightness of the albedo. The albedo
+// has a count of its own, because less of it is kept when the camera moves.
+type Pixel { Light: Vector3D; Count: Number; Albedo: Vector3D; Squares: Number; AlbedoSquares: Number; AlbedoCount: Number; Plain: Number; }
+
+// The surface behind the middle of a pixel. Object is its material, or -1 for the sky.
+type Guide { Position: Vector3D; Distance: Number; Normal: Vector3D; Object: Integer; }
+
+// A guess at Light over Albedo and at the albedo, and the variance of the brightness of each.
+type Estimate { Light: Vector3D; Variance: Number; Albedo: Vector3D; Grain: Number; }
+
+library Pixels
+{
+    NoPixel(): Pixel => new Pixel(new Vector3D(0.0, 0.0, 0.0), 0.0, new Vector3D(0.0, 0.0, 0.0), 0.0, 0.0, 0.0, 0.0);
+
+    Brightness(c: Vector3D): Number => (c.X + c.Y + c.Z) / 3.0;
+
+    // Light without the albedo, and with it again. An albedo near 0 counts as a little more.
+    Divisor(albedo: Vector3D): Vector3D => new Vector3D(albedo.X.Max(0.02), albedo.Y.Max(0.02), albedo.Z.Max(0.02));
+    Over(light: Vector3D, albedo: Vector3D): Vector3D
+    {
+        var d = albedo.Divisor;
+        return new Vector3D(light.X / d.X, light.Y / d.Y, light.Z / d.Z);
+    }
+    Restored(e: Estimate): Vector3D => e.Light.Times(e.Albedo.Divisor);
+
+    WithSample(p: Pixel, s: Sight): Pixel
+    {
+        var plain = s.Light.Over(s.Albedo).Brightness;
+        return new Pixel(p.Light + s.Light, p.Count + 1.0, p.Albedo + s.Albedo,
+            p.Squares + plain.Square, p.AlbedoSquares + s.Albedo.Brightness.Square, p.AlbedoCount + 1.0, p.Plain + plain);
+    }
+
+    // The variance of a mean, from the sums of its samples and of their squares.
+    Uncertainty(count: Number, sum: Number, squares: Number): Number
+        => (squares / count - (sum / count).Square).Max(0.0) / count;
+
+    Mean(p: Pixel): Vector3D => p.Light * (1.0 / p.Count.Max(1.0));
+    MeanAlbedo(p: Pixel): Vector3D => p.Albedo * (1.0 / p.AlbedoCount.Max(1.0));
+    Untextured(p: Pixel): Vector3D => p.Mean.Over(p.MeanAlbedo);
+}
+
+library Guides
+{
+    GuideAt(camera: Camera, column: Integer, row: Integer, nodes: Array<Node>, triangles: Array<Triangle>,
+        normals: Array<Normals>): Guide
+    {
+        var ray = camera.RayThrough(column.ToNumber + 0.5, row.ToNumber + 0.5);
+        var hit = ray.Trace(1.0e30, false, nodes, triangles);
+        if (hit.Triangle < 0)
+            return new Guide(ray.Origin + ray.Direction * 1000.0, 1000.0, -ray.Direction, -1);
+        return new Guide(ray.Origin + ray.Direction * hit.Distance, hit.Distance, normals[hit.Triangle].NormalAt(hit), triangles[hit.Triangle].Material);
+    }
+
+    // The size of a pixel at a distance in front of the camera, and where a surface is.
+    PixelAt(camera: Camera, ahead: Number): Number
+        => 2.0 * camera.Up.Length * ahead / camera.Rows.ToNumber;
+    Spacing(g: Guide, camera: Camera): Number => camera.PixelAt(g.Ahead(camera));
+    Ahead(g: Guide, camera: Camera): Number => (g.Position - camera.Eye).Dot(camera.Forward);
+
+    // How far a point is from the plane through a surface.
+    OffPlane(g: Guide, p: Vector3D): Number => (p - g.Position).Dot(g.Normal).Abs;
+}
+
+library History
+{
+    // How many samples of a surface to keep. What glass and metal show moves with the camera, so the
+    // further it turned around them, the less can be kept.
+    MostKept(guide: Guide, camera: Camera, previous: Camera, materials: Array<Material>): Number
+    {
+        if (guide.Object < 0)
+            return 32.0;
+        var material = materials[guide.Object];
+        if (material.Kind == 0 || material.Kind == 3)
+            return 32.0;
+        var turned = ((guide.Position - camera.Eye).Normalize - (guide.Position - previous.Eye).Normalize).Length;
+        var reach = material.Kind == 2 ? 0.12 : 0.02 + 0.3 * material.Roughness;
+        return (reach / turned.Max(0.0001)).Clamp(1.0, 32.0);
+    }
+
+    // Where a camera sees a point, in pixels from the middle of the top left one. Z is 0 for a point behind it.
+    Seen(camera: Camera, p: Vector3D): Vector3D
+    {
+        var from = p - camera.Eye;
+        var ahead = from.Dot(camera.Forward);
+        if (ahead < 0.001)
+            return new Vector3D(0.0, 0.0, 0.0);
+        var x = from.Dot(camera.Right) / (ahead * camera.Right.Dot(camera.Right));
+        var y = from.Dot(camera.Up) / (ahead * camera.Up.Dot(camera.Up));
+        return new Vector3D((x + 1.0) * 0.5 * camera.Columns.ToNumber - 0.5, (1.0 - y) * 0.5 * camera.Rows.ToNumber - 0.5, 1.0);
+    }
+
+    // The samples of the previous picture that show the surface of a guide: a mean of the four pixels
+    // around the place where the previous camera saw it, without those that saw something else.
+    Carried(guide: Guide, camera: Camera, previous: Camera, guides: Array<Guide>, pixels: Array<Pixel>,
+        materials: Array<Material>): Pixel
+    {
+        var at = previous.Seen(guide.Position);
+        if (at.Z == 0.0)
+            return NoPixel;
+        var left = at.X.Floor.ToInteger;
+        var top = at.Y.Floor.ToInteger;
+        var near = guide.Spacing(camera) * 2.0 + 0.002 * guide.Distance;
+        var light = new Vector3D(0.0, 0.0, 0.0);
+        var albedo = light;
+        var squares = 0.0;
+        var albedoSquares = 0.0;
+        var plain = 0.0;
+        var count = 0.0;
+        var total = 0.0;
+        var k = 0;
+        while (k < 4)
+        {
+            var x = left + k.BitwiseAnd(1);
+            var y = top + k.ShiftRight(1);
+            if (x >= 0 && y >= 0 && x < previous.Columns && y < previous.Rows)
+            {
+                var i = y * previous.Columns + x;
+                var g = guides[i];
+                var p = pixels[i];
+                if (g.Object == guide.Object && p.Count > 0.0 && guide.OffPlane(g.Position) < near)
+                {
+                    var w = (1.0 - (at.X - x.ToNumber).Abs) * (1.0 - (at.Y - y.ToNumber).Abs);
+                    light = light + p.Mean * w;
+                    albedo = albedo + p.MeanAlbedo * w;
+                    squares = squares + p.Squares / p.Count * w;
+                    plain = plain + p.Plain / p.Count * w;
+                    albedoSquares = albedoSquares + p.AlbedoSquares / p.AlbedoCount * w;
+                    count = count + p.Count * w;
+                    total = total + w;
+                }
+            }
+            k = k + 1;
+        }
+        if (total < 0.05)
+            return NoPixel;
+        var kept = (count / total).Min(guide.MostKept(camera, previous, materials));
+        // Each move blurs the texture a little, so its samples are kept for a few moves only.
+        var keptAlbedo = kept.Min(4.0);
+        var scale = kept / total;
+        var albedoScale = keptAlbedo / total;
+        return new Pixel(light * scale, kept, albedo * albedoScale, squares * scale, albedoSquares * albedoScale, keptAlbedo, plain * scale);
+    }
+}
+
+library Denoising
+{
+    // How far to believe the variance of a number of samples.
+    Trust(count: Number): Number => ((count - 1.0) / 7.0).Clamp(0.0, 1.0);
+
+    // The first estimate of a pixel. With few samples of its own, its neighbours say how noisy it is.
+    FirstEstimate(camera: Camera, column: Integer, row: Integer, guides: Array<Guide>, pixels: Array<Pixel>): Estimate
+    {
+        var here = row * camera.Columns + column;
+        var pixel = pixels[here];
+        var guide = guides[here];
+        var sum = 0.0;
+        var squares = 0.0;
+        var own = 0.0;
+        var tints = 0.0;
+        var tintSquares = 0.0;
+        var ownTint = 0.0;
+        var n = 0.0;
+        var y = row - 1;
+        while (y <= row + 1)
+        {
+            var x = column - 1;
+            while (x <= column + 1)
+            {
+                if (x >= 0 && y >= 0 && x < camera.Columns && y < camera.Rows)
+                {
+                    var i = y * camera.Columns + x;
+                    var p = pixels[i];
+                    if (guides[i].Object == guide.Object && p.Count > 0.0)
+                    {
+                        var b = p.Untextured.Brightness;
+                        var tint = p.MeanAlbedo.Brightness;
+                        sum = sum + b;
+                        squares = squares + b * b;
+                        own = own + p.Count.Uncertainty(p.Plain, p.Squares);
+                        tints = tints + tint;
+                        tintSquares = tintSquares + tint * tint;
+                        ownTint = ownTint + p.AlbedoCount.Uncertainty(tint * p.AlbedoCount, p.AlbedoSquares);
+                        n = n + 1.0;
+                    }
+                }
+                x = x + 1;
+            }
+            y = y + 1;
+        }
+        var share = 1.0 / n.Max(1.0);
+        var around = (squares * share - (sum * share).Square).Max(0.0);
+        var trust = pixel.Count.Trust;
+        var aroundTint = (tintSquares * share - (tints * share).Square).Max(0.0);
+        return new Estimate(pixel.Untextured, around.Mix(own * share, trust),
+            pixel.MeanAlbedo, aroundTint.Mix(ownTint * share, pixel.AlbedoCount.Trust));
+    }
+
+    // How far, in pixels, the lens spreads the point that a guide shows.
+    LensBlur(guide: Guide, camera: Camera): Number
+    {
+        var ahead = guide.Ahead(camera);
+        return camera.Lens * (ahead / camera.Focus - 1.0).Abs / camera.PixelAt(ahead);
+    }
+
+    // A mean over 3 by 3 pixels that lie `step` apart. A neighbour counts less the more its surface turns
+    // away or lies off this one, and the more its brightness differs than noise explains. The albedo is
+    // averaged only as far as the lens blurs it, because its grain is otherwise the texture itself. Glass has
+    // no texture of its own: its albedo is that of whatever its samples happened to reach.
+    Smoothed(camera: Camera, column: Integer, row: Integer, step: Integer, guides: Array<Guide>,
+        estimates: Array<Estimate>, materials: Array<Material>): Estimate
+    {
+        var here = row * camera.Columns + column;
+        var center = estimates[here];
+        var guide = guides[here];
+        var bright = center.Light.Brightness;
+        var noise = 1.0 / (4.0 * center.Variance.Sqrt + 0.0001);
+        var tint = center.Albedo.Brightness;
+        var grain = 1.0 / (3.0 * center.Grain.Sqrt + 0.0001);
+        var depth = 1.0 / (guide.Spacing(camera) * step.ToNumber * 1.5);
+        var isGlass = guide.Object >= 0 && materials[guide.Object].Kind == 2;
+        var blurred = isGlass ? 1.0 : (guide.LensBlur(camera) / step.ToNumber).Clamp(0.0, 1.0);
+        var light = center.Light;
+        var variance = center.Variance;
+        var total = 1.0;
+        var albedo = center.Albedo;
+        var spread = center.Grain;
+        var tints = 1.0;
+        var j = -1;
+        while (j <= 1)
+        {
+            var i = -1;
+            while (i <= 1)
+            {
+                var x = column + i * step;
+                var y = row + j * step;
+                if (!(i == 0 && j == 0) && x >= 0 && y >= 0 && x < camera.Columns && y < camera.Rows)
+                {
+                    var at = y * camera.Columns + x;
+                    var g = guides[at];
+                    if (g.Object == guide.Object)
+                    {
+                        var e = estimates[at];
+                        var turn = g.Normal - guide.Normal;
+                        var near = (i == 0 || j == 0 ? 0.5 : 0.25)
+                            * (-(turn.Dot(turn) * 40.0 + guide.OffPlane(g.Position) * depth)).Exp;
+                        var w = near * (-((e.Light.Brightness - bright).Abs * noise)).Exp;
+                        light = light + e.Light * w;
+                        variance = variance + e.Variance * w * w;
+                        total = total + w;
+                        var v = near * blurred * (-((e.Albedo.Brightness - tint).Abs * grain)).Exp;
+                        albedo = albedo + e.Albedo * v;
+                        spread = spread + e.Grain * v * v;
+                        tints = tints + v;
+                    }
+                }
+                i = i + 1;
+            }
+            j = j + 1;
+        }
+        return new Estimate(light * (1.0 / total), variance / (total * total), albedo * (1.0 / tints), spread / (tints * tints));
+    }
+}

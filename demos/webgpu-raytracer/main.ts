@@ -1,6 +1,6 @@
 // The page: a camera to steer, a panel to change things, and a picture that refines while nothing changes.
 import { Vector3D, type Material } from './generated/plato.g';
-import { compare } from './check';
+import { compare, quality } from './check';
 import { Controls } from './controls';
 import { buildScene, platoArrays } from './scene';
 import { Tracer } from './tracer';
@@ -35,10 +35,23 @@ async function start() {
     context.configure({ device: tracer.device, format: tracer.format });
 
     let changed = true;
+    let onlySteered = false;      // since the last picture began
     let changedAt = -Infinity;
     let chosen = 1;
     let paused = false;
-    const change = () => { changed = true; changedAt = performance.now(); };
+    const change = () => { changed = true; onlySteered = false; changedAt = performance.now(); };
+    const steered = () => {
+        if (!changed) onlySteered = true;
+        changed = true;
+        changedAt = performance.now();
+    };
+
+    const denoiser = document.querySelector<HTMLInputElement>('#denoise')!;
+    let stale = false;            // the canvas shows something other than what is asked for
+    denoiser.addEventListener('change', () => {
+        if (denoiser.checked) stale = true;
+        else { changed = true; onlySteered = false; }       // drops the samples kept from earlier pictures
+    });
 
     const setMaterial = (object: number, material: Material) => {
         scene.materials[object] = material;
@@ -71,7 +84,7 @@ async function start() {
         change();
     };
 
-    steer(change, pick);
+    steer(steered, pick);
     new ResizeObserver(change).observe(canvas);
     document.getElementById('reset')!.addEventListener('click', () => {
         Object.assign(view, START, { sharp: START.target });
@@ -94,47 +107,79 @@ async function start() {
             tracer, scene, built, view,
             compare: (columns = 160, rows = 90, samples = 2) =>
                 alone(() => compare(tracer, scene, cameraFor(columns, rows), daylight(), samples)),
+            quality: (columns = 640, rows = 360, finished = 1500, frames = 24) => alone(() => {
+                const turn = view.turn;
+                const cameras = Array.from({ length: frames }, (_, i) => {
+                    view.turn = turn + (i + 1 - frames) * 0.02;
+                    return cameraFor(columns, rows);
+                });
+                return quality(tracer, cameras, daylight(), [1, 4, 16, 64, 256], finished);
+            }),
+            /** The median milliseconds of a sample, of the denoiser, and of starting a picture from the last one. */
             time: (columns = 1280, rows = 720, samples = 30) => alone(async () => {
-                tracer.look(cameraFor(columns, rows), daylight());
-                const times: number[] = [];
-                for (let i = 0; i < samples; i++) times.push(await tracer.addSample() ?? NaN);
-                return times.sort((a, b) => a - b)[samples >> 1];
+                const median = async (work: () => Promise<number>) => {
+                    const times: number[] = [];
+                    for (let i = 0; i < samples; i++) times.push(await work());
+                    return times.sort((a, b) => a - b)[samples >> 1];
+                };
+                await tracer.look(cameraFor(columns, rows), daylight());
+                const sample = await median(() => tracer.addSample());
+                const denoise = await median(() => tracer.denoise());
+                const survey = await median(async () => {
+                    const ms = await tracer.look(cameraFor(columns, rows), daylight(), true);
+                    await tracer.addSample();
+                    return ms;
+                });
+                return { sample, denoise, survey };
             }),
         },
     });
 
     let idle: Promise<void> = Promise.resolve();
-    let perPixel = 0;       // milliseconds for one sample
+    let perSample = 0;      // milliseconds for each pixel
+    let perDenoise = 0;
     let small = false;
+    let [columns, rows] = [0, 0];
     const frame = async () => {
         if (paused) return;
         const moving = performance.now() - changedAt < SETTLE;
+        const denoised = denoiser.checked;
+        const asked = stale;
+        stale = false;
+        let spent = 0;
         if (changed || (small && !moving)) {
-            changed = false;
+            const keep = denoised && (!changed || onlySteered);
+            changed = onlySteered = false;
             const full = canvas.clientWidth * canvas.clientHeight;
-            const share = moving ? Math.min(1, Math.max(0.3, Math.sqrt(FRAME_BUDGET / (perPixel * full || 1)))) : 1;
+            const affordable = Math.sqrt(FRAME_BUDGET / ((perSample + (denoised ? perDenoise : 0)) * full || 1));
+            // In eighths, so that the size, and with it the buffers, seldom changes.
+            const share = moving ? Math.min(1, Math.max(3, Math.floor(affordable * 8)) / 8) : 1;
             small = share < 1;
             const size = [canvas.clientWidth, canvas.clientHeight].map(n => Math.max(1, Math.round(n * share)));
-            if (canvas.width !== size[0]) canvas.width = size[0];
-            if (canvas.height !== size[1]) canvas.height = size[1];
-            tracer.look(cameraFor(canvas.width, canvas.height), daylight());
+            [columns, rows] = size;
+            spent = await tracer.look(cameraFor(columns, rows), daylight(), keep);
         }
-        const pixels = canvas.width * canvas.height;
-        let spent = 0;
+        const pixels = columns * rows;
+        let added = false;
         while (tracer.samples < MAX_SAMPLES && !paused) {
-            const began = performance.now();
-            const ms = await tracer.addSample() ?? performance.now() - began;
-            perPixel = ms / pixels;
+            const ms = await tracer.addSample();
+            added = true;
+            perSample = ms / pixels;
             spent += ms;
-            if (spent + ms > FRAME_BUDGET) break;
+            if (spent + ms + (denoised ? perDenoise * pixels : 0) > FRAME_BUDGET) break;
         }
-        if (paused || (spent === 0 && !save)) return;
-        tracer.show(context.getCurrentTexture().createView());
+        if (paused || !(added || save || asked)) return;
+        if (denoised) perDenoise = await tracer.denoise() / pixels;
+        // Setting a size clears the canvas, so it waits until there is something to draw.
+        if (canvas.width !== columns) canvas.width = columns;
+        if (canvas.height !== rows) canvas.height = rows;
+        tracer.show(context.getCurrentTexture().createView(), denoised);
         if (save) {
             save = false;
             canvas.toBlob(download, 'image/png');       // before the next frame clears the canvas
         }
-        status.textContent = `${canvas.width} × ${canvas.height}, sample ${tracer.samples}, ${(perPixel * pixels).toFixed(1)} ms each`;
+        status.textContent = `${columns} × ${rows}, sample ${tracer.samples}, ${(perSample * pixels).toFixed(1)} ms each`
+            + (denoised ? `, denoised in ${(perDenoise * pixels).toFixed(1)} ms` : '');
     };
     const loop = async () => {
         idle = frame();

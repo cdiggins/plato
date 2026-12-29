@@ -35,6 +35,7 @@ library Intrinsics
     Sin(x: Number): Number;
     Cos(x: Number): Number;
     Pow(x: Number, y: Number): Number;
+    Exp(x: Number): Number;
     ToInteger(x: Number): Integer;
 
     Add(x: Integer, y: Integer): Integer;
