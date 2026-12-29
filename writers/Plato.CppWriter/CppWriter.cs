@@ -83,7 +83,8 @@ namespace Ara3D.Geometry.CppWriter
         public CppDialect Dialect { get; }
         public Dictionary<string, StringBuilder> Files { get; } = new Dictionary<string, StringBuilder>();
 
-        /// <summary>When true, run shared <see cref="TirInliner"/> before body emit (CLI <c>--inline</c>).</summary>
+        /// <summary>When true, run shared <see cref="TirInliner"/> before body emit (CLI <c>--inline</c>).
+        /// Cpu output does not read it; see <see cref="CppCpuOptions.InlineCalls"/>.</summary>
         public bool InlineCalls { get; set; }
 
         /// <summary>Always false: the C++ writer has no scalar lowering, so it never asks for scalar-only inlining.</summary>
@@ -154,6 +155,8 @@ namespace Ara3D.Geometry.CppWriter
         private class Emitted
         {
             public BatchFunction Batch;
+            public FunctionDef Source;  // the Plato function whose body this is; null for generated and bodiless functions
+            public Action Reemit;       // emits Source again, to the end of the emitted list, after its body was replaced
             public string Label;
             public string Key;          // Name(paramType, ...) — what a call site must resolve to
             public string Prototype;
@@ -1285,6 +1288,8 @@ namespace Ara3D.Geometry.CppWriter
                     return;
                 var body = new TirCppBodyWriter(this, tir);
                 Add(label, SignatureKey(fi.Name, new string[0]), sig, sig + body, body.Callees);
+                _emitted[^1].Source = fi.Implementation;
+                _emitted[^1].Reemit = () => { _claimedSignatures.Remove($"{fi.Name}()"); TryEmitConstant(fi); };
                 ConstantNames.Add(fi.Name);
             }
             catch (CppUnsupportedException e)
@@ -1710,6 +1715,11 @@ namespace Ara3D.Geometry.CppWriter
                 if ((!IsCpu || IsSegmentPipeline) && tir != null && typeVars.Count == 0)
                     _emitted[^1].Batch = new BatchFunction(fi.Name, FunctionName(fi.Name), paramTypes, ret);
                 _emitted[_emitted.Count - 1].FromInterface = fi.Kind != FunctionInstanceKind.ConcreteType;
+                if (tir != null)
+                {
+                    _emitted[^1].Source = fi.Implementation;
+                    _emitted[^1].Reemit = () => { _claimedSignatures.Remove(sigKey); TryEmitFunction(fi, ct, clone); };
+                }
             }
             catch (CppUnsupportedException e)
             {

@@ -52,10 +52,14 @@ namespace Ara3D.Geometry.Compiler.Checking
         /// compilation, keyed by its original definition — the GENERIC (unspecialized) TIR. Also the input to
         /// <see cref="MonomorphizeAll"/>, so a caller needing both maps elaborates once.</summary>
         public Dictionary<FunctionDef, TirFunction> ElaborateAll()
+            => Elaborate(Compilation.TakeTypeCheckResults());
+
+        /// <summary>The elaborated body of each checked function, by its original definition.</summary>
+        public Dictionary<FunctionDef, TirFunction> Elaborate(IEnumerable<TypeCheckResult> results)
         {
             var tirByOriginal = new Dictionary<FunctionDef, TirFunction>();
             var elaborator = new Elaborator(Compilation, _elaboration, ElaborationStats);
-            foreach (var result in Compilation.TakeTypeCheckResults())
+            foreach (var result in results)
                 if (result?.Function != null)
                     tirByOriginal[result.Function] = elaborator.Elaborate(result);
             return tirByOriginal;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Ara3D.Geometry.Compiler.Analysis;
+using Ara3D.Geometry.Compiler.Symbols;
 using Ara3D.Geometry.Compiler.Types;
 using Ara3D.Utils;
 
@@ -298,6 +299,7 @@ public static class ExtensionStyleWriter
             {
                 var className = plan.FieldCollisionClassName;
                 takenNames.Add(className);
+                writer.BodiesOutsideLibraries.UnionWith(plan.FieldCollisionMembers.Select(m => m.Function.Implementation));
                 writer.WriteFile($"{className}.g.cs", () => WriteLibraryClass(writer, className, plan.FieldCollisionMembers.ToList()));
             }
 
@@ -308,6 +310,39 @@ public static class ExtensionStyleWriter
             var members = libGroup.ToList();
             writer.WriteFile($"{className}.g.cs", () => WriteLibraryClass(writer, className, members));
         }
+    }
+
+    /// <summary>
+    /// The library class files that hold only these functions, by the name of their Plato library, after
+    /// <c>Compilation.ReplaceBodies</c> gave the functions new bodies: what a small assembly needs to stand in for them in
+    /// a running program. <paramref name="obstacle"/> says why there are none: a type error, a body that cannot be
+    /// written, or a function with a body that is no extension method (a constant, or a member kept in a struct, on any of
+    /// its types). Requires a writer that has written the program with no optimization on: several copy a body into its
+    /// callers, and a copy would go on running.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> WriteReplacements(CSharpWriter writer, IReadOnlyCollection<FunctionDef> replaced, out string obstacle)
+    {
+        if (writer.InlineCalls || writer.InlineStatements || writer.Switches.Names.Count > 0)
+            throw new System.InvalidOperationException("Replacements need a writer with no optimization on.");
+        var files = new Dictionary<string, string>();
+        var errors = writer.RefreshBodies(replaced);
+        var members = writer.MovedMembers.Where(m => replaced.Contains(m.Function.Implementation)).ToList();
+        var missing = replaced.FirstOrDefault(f => writer.BodiesOutsideLibraries.Contains(f) || members.All(m => m.Function.Implementation != f));
+        obstacle = errors.Count > 0 ? $"type error: {errors[0].Message}"
+            : missing != null ? $"the generated C# has a body of {missing.Name} that is not an extension method" : null;
+        if (obstacle != null)
+            return files;
+        var degraded = writer.DegradedBodies.Count;
+        foreach (var library in members.GroupBy(m => m.LibraryName))
+        {
+            var file = $"{library.Key}.replacement.g.cs";
+            writer.WriteFile(file, () => WriteLibraryClass(writer, library.Key, library.ToList()));
+            files.Add(library.Key, writer.Files[file].ToString());
+            writer.Files.Remove(file);
+        }
+        if (writer.DegradedBodies.Count > degraded)
+            obstacle = writer.DegradedBodies[^1];
+        return files;
     }
 
     private static CSharpWriter WriteLibraryClass(CSharpWriter writer, string className, List<MovedExtensionMember> members)
@@ -327,7 +362,10 @@ public static class ExtensionStyleWriter
             // Defensive: never emit two extension methods with the same C# signature.
             var sigKey = $"{fi.Name}{fi.GenericsString}({fi.ParameterTypes.JoinStringsWithComma()})";
             if (!emittedSignatures.Add(sigKey))
+            {
+                writer.BodiesOutsideLibraries.Add(m.Function.Implementation);
                 continue;
+            }
 
             // Moved bodies emit from the fully-ground monomorphized TIR, rendered in static mode
             // (receiver by parameter name) with the extension re-qualification context set on tw

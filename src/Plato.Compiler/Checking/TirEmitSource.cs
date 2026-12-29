@@ -27,25 +27,65 @@ namespace Ara3D.Geometry.Compiler.Checking
         private readonly Dictionary<(FunctionDef, string), TirFunction> _partialTirByKey
             = new Dictionary<(FunctionDef, string), TirFunction>();
         private readonly Dictionary<FunctionDef, TirFunction> _elaborated;
+        private readonly Compilation _compilation;
+        private readonly Monomorphizer _mono;
 
-        /// <summary>What the elaboration rewrites changed in the bodies this source holds.</summary>
-        public ElaborationStats ElaborationStats { get; }
+        /// <summary>What the elaboration rewrites changed in the bodies this source has elaborated.</summary>
+        public ElaborationStats ElaborationStats => _mono.ElaborationStats;
 
         public TirEmitSource(Compilation compilation, ElaborationOptions elaboration = null)
         {
+            _compilation = compilation;
             // One checker+elaborator run feeds both maps; MonomorphizeAll is total (never throws).
-            var mono = new Monomorphizer(compilation, elaboration);
-            ElaborationStats = mono.ElaborationStats;
-            var elaborated = mono.ElaborateAll();
-            _elaborated = elaborated;
+            _mono = new Monomorphizer(compilation, elaboration);
+            _elaborated = _mono.ElaborateAll();
+            Index(_elaborated);
+        }
 
+        /// <summary>
+        /// Checks, elaborates and specializes these functions again, after <see cref="Compilation.ReplaceBodies"/> gave
+        /// them new bodies, and leaves every other body as it is: elaboration reads the signatures of the functions a
+        /// body calls, never their bodies. Afterwards the lookups answer as a new source over the compilation would.
+        /// Returns the type errors of the new bodies; a body with errors may have no TIR to emit. The time is a check
+        /// of the functions given plus one pass over the program's reified signatures.
+        /// </summary>
+        public IReadOnlyList<CheckDiagnostic> Refresh(IReadOnlyCollection<FunctionDef> functions)
+        {
+            var stale = functions.ToHashSet();
+            RemoveStale(_groundTirByKey, stale);
+            RemoveStale(_openGenericTirByKey, stale);
+            RemoveStale(_partialTirByKey, stale);
+
+            var checker = new TypeChecker(_compilation);
+            var results = stale.Where(f => f.Body != null).Select(checker.Check).ToList();
+            var elaborated = _mono.Elaborate(results);
+            foreach (var f in stale)
+            {
+                _staticTirByFn.Remove(f);
+                _elaborated.Remove(f);
+            }
+            foreach (var kv in elaborated)
+                _elaborated[kv.Key] = kv.Value;
+            Index(elaborated);
+            return results.SelectMany(r => r.Errors).ToList();
+        }
+
+        private static void RemoveStale(Dictionary<(FunctionDef, string), TirFunction> bodies, HashSet<FunctionDef> stale)
+        {
+            foreach (var key in bodies.Keys.Where(k => stale.Contains(k.Item1)).ToList())
+                bodies.Remove(key);
+        }
+
+        /// <summary>Files the elaborated bodies, and their specializations, under the lookups that answer for them.</summary>
+        private void Index(Dictionary<FunctionDef, TirFunction> elaborated)
+        {
             // Static bodies are emitted from name + shape, so residual generic types are fine;
             // an unresolved CALL is not (its emission would be a guess).
             foreach (var kv in elaborated)
                 if (kv.Value?.Body != null && !kv.Value.AllNodes.Any(n => n is TirUnresolved))
                     _staticTirByFn[kv.Key] = kv.Value;
 
-            foreach (var m in mono.MonomorphizeAll(elaborated))
+            foreach (var m in _mono.MonomorphizeAll(elaborated))
             {
                 if (!m.HasBody)
                     continue;

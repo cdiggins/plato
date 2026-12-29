@@ -18,6 +18,10 @@ namespace Ara3D.Geometry.CppWriter
     public sealed record CppCpuOptions(bool Loops, bool Fuse, bool FuseConsumers, bool ExactOutput, IReadOnlyList<string> Roots)
     {
         public bool ShareCalls { get; init; }
+        /// <summary>Whether the inlining pass copies small callees into their callers. On in every generation; off for patchable
+        /// output (<see cref="CppWriter.WritePatchable"/>), where a copy would go on running a replaced body. Other
+        /// options, such as loop hoisting, make copies of their own.</summary>
+        public bool InlineCalls { get; init; } = true;
         /// <summary>--cpp-borrow-params (on by default for Cpu since 2026-11-04): <c>ReadOnlyParameter</c> spells unassigned record parameters at or
         /// over the borrow threshold as <c>const T&amp;</c>.</summary>
         public bool BorrowLargeParameters { get; init; }
@@ -1366,17 +1370,26 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             e.Definition = Rewrite(e.Definition);
         }
 
+        /// <summary>The emitted functions by key (the first of each) and by name: what <see cref="FindCpu"/> looks calls up in.</summary>
+        private (Dictionary<string, Emitted> ByKey, ILookup<string, Emitted> ByName) CalleeIndex()
+        {
+            var byKey = new Dictionary<string, Emitted>();
+            foreach (var e in _emitted)
+                byKey.TryAdd(e.Key, e);
+            return (byKey, _emitted.Where(e => e.Label != "generated.template").ToLookup(e => e.Name));
+        }
+
+        /// <summary>The first call that neither the prelude nor a written function answers, or null.</summary>
+        private CallSite MissingCallee(Emitted e, Dictionary<string, Emitted> byKey, ILookup<string, Emitted> byName)
+            => e.Callees.FirstOrDefault(c => !PreludeAnswers(c, byName) && FindCpu(c, byKey, byName, true) == null);
+
         private void PruneCpu()
         {
             EmitFieldAccessors();
             DropShadowedInterfaceInstances();
             EmitTupleConversions();
             ConstrainFunctionInterfaceOverloads();
-            var byKey = new Dictionary<string, Emitted>();
-            foreach (var e in _emitted)
-                if (!byKey.ContainsKey(e.Key))
-                    byKey[e.Key] = e;
-            var byName = _emitted.Where(e => e.Label != "generated.template").ToLookup(e => e.Name);
+            var (byKey, byName) = CalleeIndex();
             bool changed;
             do
             {
@@ -1385,7 +1398,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 {
                     if (e.Pruned)
                         continue;
-                    var missing = e.Callees.FirstOrDefault(c => !PreludeAnswers(c, byName) && FindCpu(c, byKey, byName, true) == null);
+                    var missing = MissingCallee(e, byKey, byName);
                     if (missing == null)
                         continue;
                     e.Pruned = true;
@@ -1407,11 +1420,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             if (roots == null || roots.Count == 0)
                 return report;
 
-            var byKey = new Dictionary<string, Emitted>();
-            foreach (var e in _emitted)
-                if (!byKey.ContainsKey(e.Key))
-                    byKey[e.Key] = e;
-            var byName = _emitted.Where(e => e.Label != "generated.template").ToLookup(e => e.Name);
+            var (byKey, byName) = CalleeIndex();
 
             var skippedByName = Skipped
                 .Where(s => s.IndexOf(':') > 0)

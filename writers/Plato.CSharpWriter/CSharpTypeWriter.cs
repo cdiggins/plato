@@ -333,6 +333,8 @@ public class CSharpTypeWriter : CodeBuilder<CSharpTypeWriter>, ITypeToCSharp
         if (f.Body == null)
             return WriteBodyText(CSharpWriter.BodilessStub(f.Name) + Environment.NewLine);
 
+        Writer.BodiesOutsideLibraries.Add(f.Function.Implementation);
+
         // Bodied member/static: emitted from the monomorphized TIR (Elaborate → Monomorphize →
         // Emit) — the SOLE C# body writer since the legacy CSharpFunctionBodyWriter was retired
         // (consolidation plan C4). A member-instance body renders with `this`; a static body (a

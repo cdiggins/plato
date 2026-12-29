@@ -383,6 +383,20 @@ namespace Ara3D.Geometry.CSharpWriter
         private TirEmitSource _tirSource;
         private TirEmitSource TirSource => _tirSource ?? (_tirSource = new TirEmitSource(Compilation, new Compiler.Checking.ElaborationOptions(BindScrutinees, SinkBindings)));
 
+        /// <summary>The functions with a body written somewhere other than as the extension method of a library class: in a
+        /// struct, as a constant, or in a field-collision class. <see cref="ExtensionStyleWriter.WriteReplacements"/> cannot
+        /// stand in for that body, so it refuses the function.</summary>
+        internal HashSet<FunctionDef> BodiesOutsideLibraries { get; } = new HashSet<FunctionDef>();
+
+        /// <summary>Drops what this writer derived from the old bodies of these functions and checks the new ones
+        /// (<see cref="TirEmitSource.Refresh"/>); returns their type errors.</summary>
+        internal IReadOnlyList<CheckDiagnostic> RefreshBodies(IReadOnlyCollection<FunctionDef> replaced)
+        {
+            foreach (var key in _optimized.Keys.Where(k => replaced.Contains(k.Item1)).ToList())
+                _optimized.Remove(key);
+            return TirSource.Refresh(replaced);
+        }
+
         /// <summary>The fully-ground monomorphized TIR body for a (source function, concrete type),
         /// or null when none exists (non-ground / unresolved / not bodied).</summary>
         public TirFunction TryGetGroundTir(FunctionDef original, TypeDef concreteType)

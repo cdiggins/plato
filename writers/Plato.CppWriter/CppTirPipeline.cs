@@ -89,7 +89,7 @@ namespace Ara3D.Geometry.CppWriter
 
             public InlineHost(CppWriter writer) => _writer = writer;
 
-            public bool InlineCalls => true;
+            public bool InlineCalls => _writer.CpuOptions.InlineCalls;
             public bool InlineScalarBodies => false;
             // Null, and this host is not an IStatementInlineHost: both are sequential-only state the prepass's worker
             // threads must not reach (the ITirPass contract, TKT-1209).

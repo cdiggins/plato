@@ -1,0 +1,16 @@
+// The measured call of the incremental-native experiment: enough evaluations of a real library function to time.
+library IncrementalNativeWorkload
+{
+    // The sum of n samples of gradient noise along a line. It reaches SmootherStep three times per sample.
+    NoiseSum(n: Integer): Number {
+        var noise = PerlinNoise3D(7, 1.0);
+        var sum = 0.0;
+        var i = 0;
+        while (i < n) {
+            var t = i.ToNumber;
+            sum = sum + noise.Eval(Point3D(t * 0.37, t * 0.21, t * 0.11));
+            i = i + 1;
+        }
+        return sum;
+    }
+}
