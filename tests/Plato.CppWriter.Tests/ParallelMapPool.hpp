@@ -4,10 +4,12 @@
 // run(participants, body, context) calls body(context, slot) once for every slot in 0..participants-1 and returns
 // when every call has returned. The caller takes slot 0 and then every slot no thread has taken yet, so a call never
 // waits for a thread that is slow to wake. Only as many threads are woken as there are slots left for them.
+// If a call throws, no slot is taken after it; run waits for the calls that have started and rethrows the first exception.
 // One run at a time: run is not reentrant, which ParallelMapRange guarantees by keeping nested calls serial.
 #pragma once
 #include "plato_cpu.hpp"
 #include <condition_variable>
+#include <exception>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -64,25 +66,47 @@ namespace plato
                 total_ = participants;
                 next_ = 1;
                 running_ = 0;
+                error_ = nullptr;
             }
             const int wanted = participants - 1;
             if (wanted >= threads_ - 1) wake_.notify_all();
             else for (int i = 0; i < wanted; ++i) wake_.notify_one();
-            body(context, 0);
+            std::exception_ptr error = call(body, context, 0);
             std::unique_lock<std::mutex> lock(m_);
+            note(error);
             while (next_ < total_)
             {
                 const int slot = next_++;
                 lock.unlock();
-                body(context, slot);
+                error = call(body, context, slot);
                 lock.lock();
+                note(error);
             }
             done_.wait(lock, [this] { return running_ == 0; });
             body_ = nullptr;
             total_ = 0;
+            error = error_;
+            error_ = nullptr;
+            lock.unlock();
+            if (error) std::rethrow_exception(error);
         }
 
     private:
+        static std::exception_ptr call(void (*body)(void*, int), void* context, int slot)
+        {
+            try { body(context, slot); }
+            catch (...) { return std::current_exception(); }
+            return nullptr;
+        }
+
+        // With m_ held. Keeps the first exception and gives out no more slots.
+        void note(const std::exception_ptr& error)
+        {
+            if (!error) return;
+            if (!error_) error_ = error;
+            next_ = total_;
+        }
+
         void loop()
         {
             std::unique_lock<std::mutex> lock(m_);
@@ -96,8 +120,9 @@ namespace plato
                 auto* body = body_;
                 void* context = context_;
                 lock.unlock();
-                body(context, slot);
+                const std::exception_ptr error = call(body, context, slot);
                 lock.lock();
+                note(error);
                 if (--running_ == 0)
                     done_.notify_one();
             }
@@ -110,6 +135,7 @@ namespace plato
         void (*body_)(void*, int) = nullptr;
         void* context_ = nullptr;
         int total_ = 0, next_ = 0, running_ = 0;
+        std::exception_ptr error_;
         bool stop_ = false;
     };
 }

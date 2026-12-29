@@ -3,8 +3,8 @@
 
 // What the runtime and the generated functions do when they cannot go on: memory ran out, a size overflowed, or a
 // condition they do not allow occurred. An expression that does not return: it ends the process or throws. It runs on
-// whichever thread met the condition. It must not throw out of a row of ParallelMapRange that several threads share: the
-// threads' arenas are then not put back (plato-654). PLATO_ASSERT of plato_cpu.hpp, the checks of a debug build, is separate.
+// whichever thread met the condition. The host's executor must catch what a row of ParallelMapRange throws and rethrow it on
+// the calling thread, as ParallelExecutor::run says. PLATO_ASSERT of plato_cpu.hpp, the checks of a debug build, is separate.
 #ifndef PLATO_STOP
 #define PLATO_STOP() std::abort()
 #endif

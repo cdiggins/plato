@@ -5,13 +5,27 @@
 #include "ParallelMapPool.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <mutex>
+#include <new>
+#include <stdexcept>
 #include <thread>
 
 using namespace plato;
 
 static int g_failures = 0;
 #define CHECK(c) do { if (!(c)) { ++g_failures; std::printf("FAILED %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)
+
+// While set, operator new fails on this thread.
+static thread_local bool g_new_fails = false;
+void* operator new(std::size_t n)
+{
+    if (!g_new_fails)
+        if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 
 static int64_t now_ns() { return parallel_detail::now_ns(); }
 
@@ -259,6 +273,130 @@ static void test_nested(const ParallelExecutor& ex)
     arena_rollback(mark);
 }
 
+// Calls f(slot) at the same time on every thread of the executor.
+template <class F>
+static void on_every_thread(const ParallelExecutor& ex, F f)
+{
+    struct Context { F* f; std::atomic<int> arrived; int threads; } context{ &f, { 0 }, ex.threads };
+    ex.run(ex.self, ex.threads, [](void* p, int slot) {
+        Context& c = *static_cast<Context*>(p);
+        // No thread leaves before all have come, so none takes two slots.
+        c.arrived.fetch_add(1);
+        while (c.arrived.load() < c.threads) std::this_thread::yield();
+        (*c.f)(slot);
+    }, &context);
+}
+
+// What a thread allocated in its own arena before the rows ran, and what that arena counted.
+struct Before { Array<int32_t> values; size_t bytes; int blocks; };
+static thread_local Before g_before;
+
+// Rows that throw, on the threads or on the caller: the exception arrives, every thread keeps its own arena with what it
+// had allocated, and what the rows allocated is destroyed once.
+static void test_throws(const ParallelExecutor& ex, bool onCaller)
+{
+    const std::thread::id callerId = std::this_thread::get_id();
+    const ArenaMark mark = arena_mark();
+    const int live = g_live.load();
+    std::atomic<int> threadsRead{ 0 };
+    on_every_thread(ex, [](int slot) {
+        const auto values = MapRange(1000, [slot](int32_t i) { return slot * 10000 + i; });
+        g_before = Before{ values, arena_bytes(), block_count() };
+    });
+    for (int round = 0; round < 20; ++round)
+    {
+        std::atomic<int> foreign{ 0 };
+        std::atomic<bool> callerThrows{ false };
+        bool caught = false;
+        try
+        {
+            ParallelMapRangeOn(ex, forced(), 1000, [&](int32_t i) {
+                Counted* c = arena_alloc<Counted>(3);
+                const bool caller = std::this_thread::get_id() == callerId;
+                if (!caller) foreign.fetch_add(1);
+                // After row 0, the caller's rows wait until another thread has one, and if the caller is to throw, the other
+                // rows wait for that: neither side can run out of rows before the other has had one.
+                if (caller) while (i > 0 && foreign.load() == 0) std::this_thread::yield();
+                if (caller && i > 0) callerThrows = onCaller;
+                if (!caller) while (onCaller && !callerThrows.load()) std::this_thread::yield();
+                if (i > 0 && caller == onCaller) throw std::runtime_error("row");
+                return Array<Counted>{ c, 3 };
+            });
+        }
+        catch (const std::runtime_error&) { caught = true; }
+        CHECK(caught);
+        CHECK(foreign.load() > 0);
+        CHECK(parallel_depth == 0);
+    }
+    std::atomic<bool> kept{ true };
+    on_every_thread(ex, [&](int) {
+        const Before& b = g_before;
+        bool same = std::this_thread::get_id() == callerId || (arena_bytes() == b.bytes && block_count() == b.blocks);
+        for (int i = 0; i < 1000; ++i) same = same && b.values[i] == b.values[0] + i;
+        // The arena still works: a new array does not overlap the old one.
+        const auto later = MapRange(1000, [](int32_t i) { return -i; });
+        for (int i = 0; i < 1000; ++i) same = same && later[i] == -i && b.values[i] == b.values[0] + i;
+        if (!same) kept = false;
+        threadsRead.fetch_add(1);
+    });
+    CHECK(kept.load());
+    CHECK(threadsRead.load() == ex.threads);
+    arena_rollback(mark);
+    CHECK(g_live.load() == live);
+    // The executor goes on working.
+    CHECK(ParallelMapRangeOn(ex, forced(), 1000, [](int32_t i) { return i; })[999] == 999);
+}
+
+// A row that throws ends the call: the threads finish the rows they have claimed and take no others.
+static void test_throw_ends_claims(const ParallelExecutor& ex)
+{
+    std::atomic<int> ran{ 0 };
+    std::atomic<bool> threw{ false };
+    const ArenaMark mark = arena_mark();
+    try
+    {
+        ParallelMapRangeOn(ex, forced(), 100000, [&](int32_t i) {
+            ran.fetch_add(1);
+            if (i == 1) { threw = true; throw std::runtime_error("row"); }
+            // Nobody finishes a row before the throw, and a row lasts long enough for the thrower to unwind.
+            while (i > 0 && !threw.load()) std::this_thread::yield();
+            if (i > 0) spin_ns(100000);
+            return i;
+        });
+    }
+    catch (const std::runtime_error&) {}
+    CHECK(threw.load());
+    CHECK(ran.load() < 50000);
+    arena_rollback(mark);
+}
+
+// No room for the cleanups: nothing changes hands, so each block and each value keeps one owner.
+static void test_adopt_without_memory()
+{
+    const int live = g_live.load();
+    {
+        ArenaState into, from;
+        {
+            ArenaExchange exchange(arena_state(), from);
+            arena_alloc<Counted>(3);
+        }
+        ArenaBlock* const head = from.head;
+        const size_t bytes = from.bytes;
+        bool caught = false;
+        g_new_fails = true;
+        try { arena_adopt(into, from); }
+        catch (const std::bad_alloc&) { caught = true; }
+        g_new_fails = false;
+        CHECK(caught);
+        CHECK(into.head == nullptr && into.bytes == 0 && into.cleanups.empty());
+        CHECK(head != nullptr && from.head == head && from.bytes == bytes && from.cleanups.size() == 1);
+        CHECK(arena_adopt(into, from) == 1);
+        CHECK(into.head == head && from.head == nullptr && from.cleanups.empty());
+        CHECK(g_live.load() - live == 3);
+    }
+    CHECK(g_live.load() == live);
+}
+
 // The decision under the default policy.
 static void test_decision(const ParallelExecutor& ex)
 {
@@ -359,6 +497,10 @@ int main(int argc, char** argv)
     test_rows_allocate(ex);
     test_cleanups(ex);
     test_nested(ex);
+    test_throws(ex, false);
+    test_throws(ex, true);
+    test_throw_ends_claims(ex);
+    test_adopt_without_memory();
     test_decision(ex);
     report_costs(ex);
     // The ambient form reads the executor the host set.

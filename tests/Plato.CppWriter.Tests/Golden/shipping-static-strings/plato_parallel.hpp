@@ -5,6 +5,9 @@
 // function of its index: f runs exactly once for every index 0..n-1, on some thread, in no stated order, and row i
 // of the result is f(i). Everything the rows allocate ends in the caller's arena, so a mark the caller took before
 // the call rolls all of it back, as it would after MapRange. A call made from inside a row runs on that row's thread.
+// If a row throws, no thread claims more rows, one of the exceptions reaches the caller, what other threads allocated for the
+// rows is destroyed, and every thread has its own arena back. What the caller allocated leaves with a rollback, as it does
+// when a MapRange throws; the empty blocks it lent to the threads are freed.
 //
 // What it decides, in three steps, each a pure function below.
 //   1. Whether to ask for threads. The rows start on the caller under a clock. Each time the probe time has passed
@@ -31,6 +34,8 @@
         void* self = nullptr;
         // Calls body(context, slot) once for every slot in 0..participants-1, each call on one thread, the calling
         // thread among them, and returns when every call has returned. Which thread runs which slot is not stated.
+        // A call may throw. run then waits for every call that has started, starts no more after that, and rethrows one
+        // of the exceptions on the calling thread: context and what it points to are gone once run has returned or thrown.
         void (*run)(void* self, int participants, void (*body)(void* context, int slot), void* context) = nullptr;
     };
 
@@ -165,9 +170,27 @@
         a.cleanups.swap(b.cleanups);
     }
 
+    // Exchanges two arena states for as long as it lives, so that they are exchanged back when a row throws, too.
+    struct ArenaExchange
+    {
+        ArenaState& mine;
+        ArenaState& other;
+        ArenaExchange(ArenaState& mine_, ArenaState& other_) : mine(mine_), other(other_) { arena_exchange(mine, other); }
+        ~ArenaExchange()
+        {
+#if PLATO_ARENA_LAZY_PEAK
+            arena_note_peak(mine);
+#endif
+            arena_exchange(mine, other);
+        }
+        ArenaExchange(const ArenaExchange&) = delete;
+        ArenaExchange& operator=(const ArenaExchange&) = delete;
+    };
+
     // Shares the empty blocks that follow into's current block among the states slots[0..count-1] and `into` itself,
     // in turn, so that threads allocating for `into` start in memory `into` already owns and `into` keeps a share
-    // for its own rows. Returns the number of blocks lent. arena_adopt gives every one of them back.
+    // for its own rows. Returns the number of blocks lent. arena_adopt gives every one of them back;
+    // without it they are freed with the slots.
     inline int arena_lend_spares(ArenaState& into, ArenaState* slots, int count)
     {
         if (!into.cur || count <= 0)
@@ -199,9 +222,13 @@
 
     // Appends everything `from` holds to `into` at into's current position and leaves `from` empty: the blocks keep
     // their addresses, so every pointer into them stays valid, and a rollback of `into` to an earlier mark empties
-    // them and runs their cleanups. Returns the number of blocks moved.
+    // them and runs their cleanups. Returns the number of blocks moved. Throws std::bad_alloc, with both unchanged, when
+    // into's cleanup list cannot grow.
     inline int32_t arena_adopt(ArenaState& into, ArenaState& from)
     {
+        // First, because it is the only step that can fail.
+        into.cleanups.insert(into.cleanups.end(), from.cleanups.begin(), from.cleanups.end());
+        from.cleanups.clear();
         int32_t blocks = 0;
         if (from.head)
         {
@@ -218,8 +245,6 @@
 #if !PLATO_ARENA_LAZY_PEAK
         if (into.bytes > into.peak) into.peak = into.bytes;
 #endif
-        for (const ArenaCleanup& c : from.cleanups) into.cleanups.push_back(c);
-        from.cleanups.clear();
         from.head = from.tail = from.cur = nullptr;
         from.bytes = 0;
         return blocks;
@@ -278,8 +303,16 @@
                 : f(f_), rows(rows_), end(end_), chunk(plan.chunk), participants(plan.participants), policy(policy_),
                   tick_ns(tick_ns_), caller(caller_), slots(slots_), next(first) {}
 
+            // Leaves no rows to claim once a thread is done, whether it found none left or a row threw.
+            struct EndClaims
+            {
+                Job& job;
+                ~EndClaims() { job.next.store(job.end, std::memory_order_relaxed); }
+            };
+
             void claim_rows()
             {
+                const EndClaims ends{ *this };
                 int64_t want = chunk;
                 int32_t made = 0;
                 for (;;)
@@ -316,12 +349,8 @@
                     return;
                 }
                 // This thread allocates into the slot's blocks while it runs rows; its own arena waits in the slot.
-                arena_exchange(mine, job.slots[slot]);
+                ArenaExchange exchange(mine, job.slots[slot]);
                 job.claim_rows();
-#if PLATO_ARENA_LAZY_PEAK
-                arena_note_peak(mine);
-#endif
-                arena_exchange(mine, job.slots[slot]);
             }
         };
     }
