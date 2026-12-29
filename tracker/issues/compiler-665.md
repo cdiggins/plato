@@ -2,7 +2,7 @@
 id: compiler-665
 title: C++ writer: loops over a grid of cells that run on threads or a graphics card
 type: feature
-status: idea
+status: in-progress
 priority: p2
 effort: L
 risk: med
@@ -27,6 +27,23 @@ every cell and fill an array. Plato's C++ writer handles both, but:
 passes in Plato. `tools/native.py` cuts the per-cell functions out of the generated text. Every new solver would need its own copy of both.
 
 Related: plato-451 (a WGSL writer) and plato-453 (report functions outside the subset for graphics cards) need the same notion of a per-cell function.
+
+## Design
+
+No change to the language. A pass is a call of `ParallelMapRange`, which the standard library already has. `--cpp-passes` (Cpu dialect, off by default) changes how the writer treats one:
+
+- **The callback is a named struct** that holds what it uses, not a C++ lambda. The generated text is the same for both machines: `cl` runs the cells on
+  threads, `nvcc` launches a kernel.
+- **Per-cell functions** are the functions a callback reaches. When none of them allocates, uses text or calls a function value, they are defined inline in
+  `plato_cells.hpp` and marked for both machines. A callback that reaches anything else runs on the host in both builds, and `plato_passes.txt` says why.
+- **Memory on the card.** An array keeps the address the arena gave it. The result of a kernel exists only on the card until the host reads an
+  element; a mark in the pointer says so. An array of the host is copied to the card once. Arrays never change, so a copy stays valid until its arena memory is released.
+  Managed memory was tried and rejected: on Windows it moves whole arrays each time the host reads one number.
+- **Constant memory.** A loop that contains passes alternates between two arenas, one for each turn. What the loop carries is kept, the rest is
+  released when the next turn ends.
+- **Updating in place.** `xs.ParallelRevise(chosen, f)` is a pure library function: `f(xs, i)` where `chosen(i)`, `xs[i]` elsewhere, where `f` reads
+  no other chosen place than `i`. The writer updates `xs` in place where a loop does `xs = xs.ParallelRevise(...)` and uses `xs` for nothing else.
+- **Numbers.** `--cpp-number=float` writes `Number` as a 32-bit number.
 
 ## Done means
 

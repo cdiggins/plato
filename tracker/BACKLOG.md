@@ -24,6 +24,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-506](issues/compiler-506.md) | Explore fusion of multiple array consumers | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-507](issues/compiler-507.md) | Explore elimination of temporary records | idea | p2 | L | high | compiler | in-progress |  |
 | [compiler-511](issues/compiler-511.md) | Explore reuse of neighboring grid samples | idea | p2 | L | high | compiler | in-progress |  |
+| [compiler-665](issues/compiler-665.md) | C++ writer: loops over a grid of cells that run on threads or a graphics card | feature | p2 | L | med | compiler | in-progress |  |
 | [plato-240](issues/plato-240.md) | vscode-plato: compiler-backed Go to Definition + Find All References | feature | p2 | M | low | plato | in-progress |  |
 | [plato-306](issues/plato-306.md) | Generic Difference defaults via optional delta conversion interface | idea | p2 | M | low | plato | in-progress |  |
 | [plato-320](issues/plato-320.md) | PolygonMesh3D.UndirectedEdgeCount assumes a closed manifold: silently wrong Euler characteristic and genus on open meshes | bug | p2 | S | low | plato | in-progress |  |
@@ -76,7 +77,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [stdlib-644](issues/stdlib-644.md) | Write stdlib laws over interfaces, with inputs large enough to reach the code | debt | p2 | M | low | stdlib | ready |  |
 | [compiler-662](issues/compiler-662.md) | A sum's case with the sum's own name cannot be constructed | bug | p3 | S | low | compiler | ready |  |
 | [compiler-663](issues/compiler-663.md) | LawBudgetTests fails when the machine is busy: it times trials against a 0.4 s wall clock | debt | p3 | S | low | compiler | ready |  |
-| [compiler-664](issues/compiler-664.md) | C++ writer: nvcc rejects the conversion operator of a struct whose field has the name of its type | bug | p3 | S | low | compiler | ready |  |
+| [compiler-667](issues/compiler-667.md) | C++ writer: a field named like its type hides that type from the fields after it | bug | p3 | S | low | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |
@@ -110,7 +111,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-584](issues/compiler-584.md) | Make incremental edit fixture independent of Windows line endings | bug | p2 | ? | ? | compiler | idea |  |
 | [compiler-602](issues/compiler-602.md) | Generic lambda resolves a record Count field to a collection intrinsic | bug | p2 | M | ? | compiler | idea |  |
 | [compiler-626](issues/compiler-626.md) | Decide the fate of the array materializer | problem | p2 | S | med | compiler | idea |  |
-| [compiler-665](issues/compiler-665.md) | C++ writer: loops over a grid of cells that run on threads or a graphics card | feature | p2 | L | med | compiler | idea |  |
 | [compiler-666](issues/compiler-666.md) | TypeScript writer: a constant that shares its name with a field loses its Constants prefix | bug | p2 | S | low | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |

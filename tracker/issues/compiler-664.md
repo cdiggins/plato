@@ -2,14 +2,14 @@
 id: compiler-664
 title: C++ writer: nvcc rejects the conversion operator of a struct whose field has the name of its type
 type: bug
-status: ready
+status: done
 priority: p3
 effort: S
 risk: low
 area: compiler
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-29
 links: []
 ---
 
