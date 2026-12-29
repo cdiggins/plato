@@ -2,14 +2,14 @@
 id: compiler-655
 title: A lambda inside a nested construction still takes the first type with the field it reads
 type: bug
-status: in-progress
+status: done
 priority: p3
 effort: M
 risk: med
 area: compiler
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-29
 links: [compiler-649]
 ---
 
@@ -44,5 +44,5 @@ Until then, name the inner value with a function that declares its type.
 
 ## Done means
 
-- [ ] Both programs above check clean, with tests.
-- [ ] No other function of the standard library and the mesher changes its types, choices or messages.
+- [x] Both programs above check clean, with tests.
+- [x] No other function of the standard library and the mesher changes its types, choices or messages.
