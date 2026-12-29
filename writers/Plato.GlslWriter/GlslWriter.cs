@@ -288,9 +288,11 @@ namespace Ara3D.Geometry.GlslWriter
                 changed = false;
                 foreach (var c in candidates.ToList())
                 {
-                    if (c.TypeDef.Fields.Any(f => GlslTypeNameOrNull(f.Type) == null))
+                    var unrepresentable = c.TypeDef.Fields.Where(f => GlslTypeNameOrNull(f.Type) == null).ToList();
+                    if (unrepresentable.Count > 0)
                     {
-                        Skipped.Add($"type {c.TypeDef.Name}: field type not representable in GLSL");
+                        var fields = string.Join(", ", unrepresentable.Select(f => $"{f.Name}: {f.Type}"));
+                        Skipped.Add($"type {c.TypeDef.Name}: fields not representable in GLSL: {fields}");
                         StructNames.Remove(c.TypeDef.Name);
                         candidates.Remove(c);
                         changed = true;

@@ -649,9 +649,11 @@ namespace Ara3D.Geometry.CppWriter
                 changed = false;
                 foreach (var c in candidates.ToList())
                 {
-                    if (StructFieldsOf(c).Any(f => FieldCppIn(c, f) == null))
+                    var unrepresentable = StructFieldsOf(c).Where(f => FieldCppIn(c, f) == null).ToList();
+                    if (unrepresentable.Count > 0)
                     {
-                        Skipped.Add($"type {c.TypeDef.Name}: field type not representable in {Dialect.DisplayName()}");
+                        var fields = unrepresentable.Select(f => $"{f.Name}: {f.Type}").JoinStringsWithComma();
+                        Skipped.Add($"type {c.TypeDef.Name}: fields not representable in {Dialect.DisplayName()}: {fields}");
                         StructNames.Remove(c.TypeDef.Name);
                         candidates.Remove(c);
                         changed = true;
