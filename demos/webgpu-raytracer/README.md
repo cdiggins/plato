@@ -50,6 +50,19 @@ Measured on 2026-12-28 in Chrome 156, on a scene of 179,762 triangles, with abou
 
 The two processors gave colours within 1% of each other for all but 11 of 14,400 pixels on the Intel GPU and 7 on the NVIDIA one, with the fixed light the demo had then. With its adjustable light the Intel GPU differs on 7. The rest are paths that 32-bit and 64-bit arithmetic send different ways.
 
+## Tried: a wavefront
+
+A wavefront traces every path for one bounce, packs the living ones together, and goes on, so that no thread waits for a path that has ended. It was built three ways on 2026-12-28, each giving the same picture bit for bit, and none was faster. Milliseconds for one sample per pixel at 1920 × 1080, taken in turns on a busy machine:
+
+| Way | Intel integrated | RTX 4070 Laptop |
+|---|---|---|
+| Whole paths, as here | 33 | 13.9 |
+| Two bounces, one packing, then the rest | 41 | 14.2 |
+| One pass for each bounce | 53 | 15.8 |
+| Separate passes to trace, shade and trace shadows | 62 | 19.4 |
+
+Of all paths, 88% are alive after one bounce and 23% after two, so packing comes when little work is left, and does not pay for carrying each path through memory. With every object made of glass the order was the same on the RTX 4070. Longer paths or costlier materials could change this.
+
 ## Limits
 
 The brightness of a sample is capped at 8, which removes bright specks and loses some of the light focused by glass. The tree cannot be updated, so the objects stay where they are.
