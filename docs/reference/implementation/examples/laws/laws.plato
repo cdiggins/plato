@@ -1,0 +1,21 @@
+type ReferenceCount { Value: Integer; }
+
+library ReferenceLaws {
+    ReferenceDouble(x: Integer): Integer => x + x;
+
+    // A law with no parameters checks one example.
+    Law_ReferenceDoubleFour(): Boolean => ReferenceDouble(4) == 8;
+
+    // A law with parameters states a property for every value of its parameter types.
+    Law_ReferenceDoubleIsTimesTwo(x: Integer): Boolean => ReferenceDouble(x) == x * 2;
+    Law_ReferenceAddCommutes(a: Integer, b: Integer): Boolean => a + b == b + a;
+
+    // A premise names the cases a guarded law is about.
+    Premise_ReferenceDoubleGrows(x: Integer): Boolean => 0 < x;
+    Law_ReferenceDoubleGrows(x: Integer): Boolean
+        => Premise_ReferenceDoubleGrows(x) ? x < ReferenceDouble(x) : true;
+
+    // A witness is a chosen value that the runner adds to its draws.
+    Witness_ReferenceCount(): ReferenceCount => ReferenceCount(3);
+    Law_ReferenceCountDoubles(c: ReferenceCount): Boolean => ReferenceDouble(c.Value) == c.Value * 2;
+}

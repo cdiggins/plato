@@ -1,6 +1,6 @@
 # Cookbook
 
-Problem-shaped pages for scientists and engineers. Each recipe states a problem, gives a complete Plato program, shows the result, and walks through the program. The program is a fixture group under `implementation/examples/cookbook-<recipe>/`, and the law runner checks the result shown on the page against it.
+Problem-shaped pages for scientists and engineers. Each recipe states a problem, gives a complete Plato program, shows the result, and walks through the program. The program is a fixture group under `implementation/examples/cookbook-<recipe>/`, and the law runner checks the result shown on the page against it. [Laws](../language/laws.md) explains what the runner checks.
 
 A recipe uses only the shipping tiers (foundation, geometry, graphics) and says which it needs. Where the library holds a closed-form body, the recipe calls it. Where the library has no estimator (the [statistics guide](../library/foundation/statistics.md) lists the gaps), the recipe writes the few lines itself and says so.
 

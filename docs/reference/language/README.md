@@ -52,6 +52,7 @@ Start with the [program model](model.md), then [syntax](syntax.md) and
 - [Numbers](numbers.md): arithmetic profiles, rounding, and scientific assumptions.
 - [Equality and ordering](equality.md): structural comparison, NaN, and hashing.
 - [Diagnostics and unsupported forms](diagnostics.md): the difference between parsing and support.
+- [Laws](laws.md): `Law_` functions, how the law runner chooses cases, and what its results mean.
 
 The [glossary](glossary.md) and [cheat sheet](cheatsheet.md) are short reminders.
 New readers may want the [Quick tour](../start/tour.md) before these chapters.

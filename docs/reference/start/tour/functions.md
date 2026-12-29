@@ -21,7 +21,7 @@ Source: [functions.plato](../../implementation/examples/tour/functions.plato).
 
 `TourDouble(21)` is `42`. `21.TourDouble` is the same call with the first argument moved before the dot. `3.TourAdd(4)` is `TourAdd(3, 4)`. `n => n + 10` is a **lambda**, a function with no name, and `TourApplyTwice` calls the function it receives two times.
 
-Each `Law_Reference...` function states a result, and the law runner checks it, so the results above are verified rather than claimed. Functions live in a `library` block. The names carry a `Tour` prefix so they cannot collide with the standard library.
+Each `Law_Reference...` function states a result, and the law runner checks it, so the results above are verified rather than claimed. [Laws](../../language/laws.md) explains how. Functions live in a `library` block. The names carry a `Tour` prefix so they cannot collide with the standard library.
 
 ## Exercise
 

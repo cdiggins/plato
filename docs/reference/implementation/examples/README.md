@@ -19,5 +19,6 @@ Every folder here except `prelude` is a fixture group, and `tools/reference/chec
 - [Functions](functions/functions.plato): lambda application, named function forwarding, bounded calls.
 - [Loops](loops/loops.plato): while, local assignment, and exact small arithmetic.
 - [Builders](builders/builders.plato): List construction and consumption through Freeze.
+- [Laws](laws/laws.plato): example and property laws, a premise, and a witness.
 - [Tour](tour/): the checked examples and exercise answers behind the [tour](../../start/tour.md).
 - `cookbook-<recipe>`: one group per [cookbook](../../cookbook/README.md) recipe.
