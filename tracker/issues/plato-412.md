@@ -69,19 +69,30 @@ deliberately-not-ported catalog work.
 - [x] `plato_check` clean across the touched files (no new lint, type, or style diagnostics)
 - [x] `Box3D`, `Cylinder`, `Cone`, `Torus` and `Ellipsoid` convert too, each from its own placement
       (laws in `stdlib/tests/shape-sdf.laws.plato`); the ellipsoid is a lower bound, not exact
-- [ ] The remaining analytic shapes convert too (see below)
+- [x] The other solids convert: `RoundedBox3D`, `Bounds3D`, `ConicalFrustum`, `CylindricalShell`,
+      `SphericalShell`, `Tetrahedron`, `Disk3D`, `Polyline3D`, and `ConvexVolume` and
+      `ConvexPolytope3D` (lower bounds)
+- [x] The outlines convert: `Rect2D`, `Bounds2D`, `OrientedBox2D`, `RoundedRect2D`, `RegularPolygon`,
+      `RegularStar2D`, `Parallelogram2D`, `Polygon2D`, `ConvexPolygon2D`, `PolygonWithHoles2D`,
+      `CircularSector`, `CircularArc2D`, `Polyline2D`, and `Ellipse` (a lower bound)
 
-## Follow-up: the shapes still without a `ToSdf`
+- [ ] The shapes under "Still without a `ToSdf`" convert, or are dropped with a reason
+
+## Still without a `ToSdf`
+
+`CircularSegment`, `SuperEllipse`, `EllipticalArc2D`, `PolygonSet2D`, `Polygon3D`, `SphericalCap`, `Wedge`,
+`Prism3D`, `Pyramid3D`, `RegularPrism`, `RegularPyramid`, `SquarePyramid`, `Antiprism`, `ExtrudedSolid` and
+`RevolvedSolid`. The prisms and the extruded and revolved solids need no new formula: `ExtrudedDistance` and
+`RevolvedPoint` lift the outlines that now convert.
+
+## Placement
 
 Two helpers do the frame change these need: `LocalOffset` for a centre and an orientation, and
 `AxialPoint` for a centre and an axis. Both subtract the centre first, which keeps precision far
 from the origin; undoing a `Pose3D` turns world coordinates first and does not.
 
-`RoundedBox3D`, `ConicalFrustum`, `Disk3D`, `Ellipse` (bound, not exact), `RoundedRect2D`, `OrientedBox2D`, `Bounds2D/3D`, `SphericalShell`, `Parallelogram2D`.
+## Not here
 
-Separately array-valued and therefore a different shape of body: `Polygon2D`,
-`Polyline2D/3D`, `ConvexPolytope3D` / `ConvexVolume` (max over the bounding planes — a lower
-bound, exact only outside the face regions), and `Tetrahedron`. A triangle-mesh conversion is
-the big one and belongs in its own issue: the minimum over per-face unsigned fields is itself
-unsigned, and recovering a sign for a closed mesh needs an angle-weighted pseudonormal or a
+A triangle-mesh conversion belongs in its own issue: the minimum over per-face unsigned fields is
+itself unsigned, and recovering a sign for a closed mesh needs an angle-weighted pseudonormal or a
 generalized winding number, plus a BVH to make it affordable.

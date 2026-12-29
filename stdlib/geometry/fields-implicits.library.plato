@@ -942,24 +942,28 @@ library FieldsImplicits
     // `implicit-sdf.library.plato` deliberately do not: each `ToSdf` closes over its
     // shape and defers to the matching closed-form primitive, which is what keeps
     // the primitives portable and the placement in one place. Fidelity follows from
-    // that: every field here is EXACT (`implicit-sdf.concepts.plato`), except two. The
-    // ellipsoid is a LOWER BOUND. The quad patch in space is exact only while its
-    // four corners are coplanar, and not a bound at all once they are not.
+    // that: every field here is EXACT (`implicit-sdf.concepts.plato`), except these:
+    //
+    //  - The ellipsoid, the ellipse and the solids given by planes are LOWER BOUNDS.
+    //  - A thickened arc or polyline is exact outside, but reports too small a depth
+    //    where its band overlaps itself.
+    //  - The quad patch in space is exact only while its four corners are coplanar, and
+    //    not a bound at all once they are not.
     //
     // Read the doc comment for what the sign means, because it differs by shape:
     //
-    //  - A SOLID (sphere, box, cylinder, cone, torus, ellipsoid, disk, capsule,
+    //  - A SOLID, or a filled region of the plane (a box, a cylinder, a polygon, a
     //    triangle in the plane) gives a true signed field: negative inside, zero on
     //    the boundary, positive outside.
     //  - An unbounded HALF-REGION (a plane, a half-space, a half-plane) gives the
     //    signed field of the region behind its boundary.
-    //  - A ZERO-THICKNESS shape (a segment; a triangle or quad patch in space) has
-    //    no interior for a sign to describe, so its field is non-negative everywhere
-    //    and zero only on the shape itself. It is still a usable distance field —
-    //    ray marching and offsetting work — but `IsInside` is false everywhere, and
-    //    a Boolean subtraction against it removes nothing. Use the overload taking a
-    //    radius or a thickness to get the solid form instead, which is the shape's
-    //    Minkowski sum with a ball and has an exact signed distance.
+    //  - A ZERO-THICKNESS shape (a segment, a polyline or an arc; a disk, triangle or
+    //    quad patch in space) has no interior for a sign to describe, so its field is
+    //    non-negative everywhere and zero only on the shape itself. It is still a
+    //    usable distance field — ray marching and offsetting work — but `IsInside` is
+    //    false everywhere, and a Boolean subtraction against it removes nothing. Use
+    //    the overload taking a radius or a thickness to get the solid form instead,
+    //    which is the shape's Minkowski sum with a ball.
 
     // The distance to the sphere's surface: negative inside the ball.
     ToSdf(s: Sphere): FunctionSdf3D
@@ -985,6 +989,25 @@ library FieldsImplicits
         return FunctionSdf3D(p => DistanceToBox(LocalOffset(b.Center, b.Orientation, p).ToPoint, half));
     }
 
+    // The axis-aligned form. Precondition: the bounds are not empty.
+    ToSdf(b: Bounds3D): FunctionSdf3D
+    {
+        var center = b.Center;
+        var half = b.Extent * 0.5;
+        return FunctionSdf3D(p => DistanceToBox(center.Between(p).ToPoint, half));
+    }
+
+    // The distance to the rounded box's surface: negative inside. Reads the clamped
+    // corner radius, as every other body of the type does.
+    ToSdf(b: RoundedBox3D): FunctionSdf3D
+    {
+        var box = b.Box;
+        var radius = b.EffectiveCornerRadius;
+        var half = Vector3D(box.Size.Width * 0.5, box.Size.Height * 0.5, box.Size.Depth * 0.5);
+        return FunctionSdf3D(p =>
+            DistanceToRoundedBox(LocalOffset(box.Center, box.Orientation, p).ToPoint, half, radius));
+    }
+
     // The distance to the cylinder's surface, flat caps included: negative inside.
     ToSdf(c: Cylinder): FunctionSdf3D
         => FunctionSdf3D(p =>
@@ -999,6 +1022,61 @@ library FieldsImplicits
         return FunctionSdf3D(p =>
             DistanceToCappedCone(AxialPoint(middle, c.Axis.Vector, p), c.Height * 0.5, 0.0, c.Radius));
     }
+
+    // The distance to the frustum's surface, both disks included: negative inside.
+    ToSdf(f: ConicalFrustum): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToCappedCone(AxialPoint(f.Center, f.Axis.Vector, p), f.Height * 0.5, f.BottomRadius, f.TopRadius));
+
+    // The distance to the pipe's surface: negative in the wall, positive in the bore.
+    // Seen beside its axis the wall is a rectangle. An inner radius of zero leaves no
+    // bore: that is the cylinder.
+    ToSdf(s: CylindricalShell): FunctionSdf3D
+    {
+        var middle = (s.InnerRadius + s.OuterRadius) * 0.5;
+        var half = Vector2D((s.OuterRadius - s.InnerRadius) * 0.5, s.Height * 0.5);
+        return s.InnerRadius <= 0.0
+            ? Cylinder(s.Center, s.Axis, s.OuterRadius, s.Height).ToSdf
+            : FunctionSdf3D(p =>
+        {
+            var q = AxialPoint(s.Center, s.Axis.Vector, p);
+            return DistanceToBox(Point2D(q.X - middle, q.Y), half);
+        });
+    }
+
+    // The distance to the hollow ball's surface: negative in the wall, positive in the
+    // hollow and outside. An inner radius of zero leaves no hollow: that is the ball.
+    ToSdf(s: SphericalShell): FunctionSdf3D
+        => s.InnerRadius <= 0.0
+        ? Sphere(s.Center, s.OuterRadius).ToSdf
+        : FunctionSdf3D(p =>
+            (s.Center.Between(p).Magnitude - (s.InnerRadius + s.OuterRadius) * 0.5).Abs
+            - (s.OuterRadius - s.InnerRadius) * 0.5);
+
+    // The distance to the tetrahedron's surface: negative inside, for either
+    // orientation of its corners. A flat one contains nothing and is never negative.
+    ToSdf(t: Tetrahedron): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var unsigned = UnsignedDistanceToTriangle(p, t.A, t.B, t.C)
+                .Min(UnsignedDistanceToTriangle(p, t.A, t.B, t.D))
+                .Min(UnsignedDistanceToTriangle(p, t.A, t.C, t.D))
+                .Min(UnsignedDistanceToTriangle(p, t.B, t.C, t.D));
+            return t.Contains(p) ? -unsigned : unsigned;
+        });
+
+    // The field of the region behind every plane: the largest of the plane distances.
+    // Exact inside and wherever a face is nearest. A LOWER BOUND where an edge or a
+    // corner is, since those are farther than any plane through them.
+    // Precondition: at least one plane.
+    ToSdf(v: ConvexVolume): FunctionSdf3D
+        => FunctionSdf3D(p => v.Planes.Reduce(
+            v.Planes.First.SignedDistance(p),
+            (distance, plane) => distance.Max(plane.SignedDistance(p))));
+
+    // The same solid given by its half-spaces, with the same fidelity and precondition.
+    ToSdf(s: ConvexPolytope3D): FunctionSdf3D
+        => ConvexVolume(s.Boundaries.Map(h => h.Boundary)).ToSdf;
 
     // The distance to the torus's surface: negative inside the tube, positive in the
     // hole. Precondition for the depth inside to be exact: MinorRadius does not
@@ -1017,11 +1095,143 @@ library FieldsImplicits
     }
 
     // The distance to the annulus: negative between the two circles, positive both
-    // inside the hole and outside the outer rim.
+    // inside the hole and outside the outer rim. An inner radius of zero leaves no
+    // hole, and its centre is not a boundary: that is the disk.
     ToSdf(a: Annulus): FunctionSdf2D
+        => a.InnerRadius <= 0.0
+        ? Circle(a.Center, a.OuterRadius).ToSdf
+        : FunctionSdf2D(p =>
+            DistanceToRing(a.Center.Between(p).ToPoint, (a.InnerRadius + a.OuterRadius) * 0.5, a.OuterRadius - a.InnerRadius));
+
+    // The distance to the pie slice: negative inside. A sweep of a full turn, or of
+    // more, is the disk.
+    ToSdf(s: CircularSector): FunctionSdf2D
+    {
+        // Ends a full turn apart may be stored a rounding step closer, and the slice
+        // would then keep its two straight sides.
+        var slack = (s.Sweep.Start.Turns.Abs + 1.0).RoundingErrorAt;
+        return s.Sweep.Span.Turns >= 1.0 - slack
+            ? s.Circle.ToSdf
+            : FunctionSdf2D(p => DistanceToSector(
+                LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
+    }
+
+    // The distance to the arc. Zero-thickness: non-negative everywhere.
+    ToSdf(a: CircularArc2D): FunctionSdf2D
+        => a.ToSdf(0.0);
+
+    // The arc thickened by radius, with round ends. A true signed field while radius
+    // is positive; inside, too shallow where the band overlaps itself.
+    ToSdf(a: CircularArc2D, radius: Number): FunctionSdf2D
+    {
+        var half = a.Angles.Span * 0.5;
+        return FunctionSdf2D(p =>
+            UnsignedDistanceToArc(LocalOffset(a.Center, a.Angles.Center, p).ToPoint, a.Radius, half) - radius);
+    }
+
+    // The ellipse's field: negative inside, zero on the curve. A LOWER BOUND, not
+    // exact, and too deep inside; see DistanceToEllipsoid. Precondition: both
+    // semi-axes are positive.
+    ToSdf(e: Ellipse): FunctionSdf2D
+    {
+        var radii = Vector2D(e.SemiAxes.X, e.SemiAxes.Y);
+        return FunctionSdf2D(p => DistanceToEllipse(LocalOffset(e.Center, e.Rotation, p).ToPoint, radii));
+    }
+
+    // The distance to the rectangle: negative inside.
+    ToSdf(r: Rect2D): FunctionSdf2D
+    {
+        var half = Vector2D(r.Size.Width * 0.5, r.Size.Height * 0.5);
+        return FunctionSdf2D(p => DistanceToBox(r.Center.Between(p).ToPoint, half));
+    }
+
+    // The rectangle given by its corners. Precondition: the bounds are not empty.
+    ToSdf(b: Bounds2D): FunctionSdf2D
+    {
+        var center = b.Center;
+        var half = b.Extent * 0.5;
+        return FunctionSdf2D(p => DistanceToBox(center.Between(p).ToPoint, half));
+    }
+
+    // The distance to the turned rectangle: negative inside.
+    ToSdf(b: OrientedBox2D): FunctionSdf2D
+    {
+        var half = Vector2D(b.Size.Width * 0.5, b.Size.Height * 0.5);
+        return FunctionSdf2D(p => DistanceToBox(LocalOffset(b.Center, b.Rotation, p).ToPoint, half));
+    }
+
+    // The distance to the rounded rectangle: negative inside. Reads the clamped corner
+    // radius, as every other body of the type does.
+    ToSdf(r: RoundedRect2D): FunctionSdf2D
+    {
+        var half = Vector2D(r.Rect.Size.Width * 0.5, r.Rect.Size.Height * 0.5);
+        var radius = r.EffectiveCornerRadius;
+        return FunctionSdf2D(p => DistanceToRoundedBox(r.Rect.Center.Between(p).ToPoint, half, radius));
+    }
+
+    // The distance to the regular polygon: negative inside. The cost does not grow with
+    // the number of sides.
+    ToSdf(g: RegularPolygon): FunctionSdf2D
         => FunctionSdf2D(p =>
-            (a.Center.Between(p).Magnitude - (a.InnerRadius + a.OuterRadius) * 0.5).Abs
-            - (a.OuterRadius - a.InnerRadius) * 0.5);
+            DistanceToRegularPolygon(LocalOffset(g.Center, g.Rotation, p).ToPoint, g.CircumRadius, g.SideCount));
+
+    // The distance to the star: negative inside. The cost does not grow with the number
+    // of tips.
+    ToSdf(s: RegularStar2D): FunctionSdf2D
+        => FunctionSdf2D(p =>
+            DistanceToStar(LocalOffset(s.Center, s.Rotation, p).ToPoint, s.OuterRadius, s.InnerRadius, s.PointCount));
+
+    // The distance to the parallelogram: negative inside, for either order of its sides.
+    ToSdf(g: Parallelogram2D): FunctionSdf2D
+    {
+        var corners = g.Corners;
+        return FunctionSdf2D(p => DistanceToQuad(p, corners[0], corners[1], corners[2], corners[3]));
+    }
+
+    // The distance to the polygon: negative inside, for either winding. Every query
+    // visits every edge.
+    ToSdf(g: Polygon2D): FunctionSdf2D
+        => FunctionSdf2D(p => g.Points.SignedDistanceToPolygon(p));
+
+    // The convex form, by the same scan.
+    ToSdf(g: ConvexPolygon2D): FunctionSdf2D
+        => FunctionSdf2D(p => g.Points.SignedDistanceToPolygon(p));
+
+    // The distance to the region: negative inside the boundary and outside every hole.
+    // Exact on both sides, because the type's holes lie strictly inside the boundary
+    // and apart from each other. Every query visits every edge.
+    ToSdf(r: PolygonWithHoles2D): FunctionSdf2D
+        => FunctionSdf2D(p => r.Holes.Reduce(
+            r.Boundary.Points.SignedDistanceToPolygon(p),
+            (distance, hole) => distance.Max(-hole.Points.SignedDistanceToPolygon(p))));
+
+    // The distance to the chain of segments. Zero-thickness, closed or not: for the
+    // region inside a closed chain, convert the Polygon2D.
+    ToSdf(l: Polyline2D): FunctionSdf2D
+        => l.ToSdf(0.0);
+
+    // The chain thickened by radius, with round joints and ends. A true signed field
+    // while radius is positive; inside, too shallow where the band overlaps itself.
+    ToSdf(l: Polyline2D, radius: Number): FunctionSdf2D
+        => FunctionSdf2D(p => l.Points.ClosestPointOnChain(l.Closed, p).Distance(p) - radius);
+
+    // The chain of segments in space. Zero-thickness, as in the plane.
+    ToSdf(l: Polyline3D): FunctionSdf3D
+        => l.ToSdf(0.0);
+
+    // The chain in space thickened by radius: a bent pipe with round joints and ends.
+    // Signs and depth as in the plane.
+    ToSdf(l: Polyline3D, radius: Number): FunctionSdf3D
+        => FunctionSdf3D(p => l.Points.ClosestPointOnChain(l.Closed, p).Distance(p) - radius);
+
+    // The distance to the flat disk in space. Zero-thickness: non-negative everywhere.
+    ToSdf(d: Disk3D): FunctionSdf3D
+        => d.ToSdf(0.0);
+
+    // The disk given a thickness, with a rounded rim. A true signed field.
+    ToSdf(d: Disk3D, thickness: Number): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToCappedCylinder(AxialPoint(d.Center, d.Normal.Vector, p), 0.0, d.Radius) - thickness * 0.5);
 
     // The plane as the field of the half-space BEHIND it: negative on the back side,
     // positive on the side Normal points to. A plane has no thickness, so this is

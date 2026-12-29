@@ -1052,9 +1052,10 @@ library ImplicitSdf
     // The offset from a query to its nearest point on one edge, given the edge
     // vector and the vector from that edge's start to the query: the projection
     // parameter clamped to the segment. The shared step of the two patch bodies
-    // above, kept apart so neither repeats it three or four times.
+    // above, kept apart so neither repeats it three or four times. An edge of no
+    // length is its start point.
     EdgeOffset(edge: Vector3D, toQuery: Vector3D): Vector3D
-        => edge * (edge.Dot(toQuery) / edge.LengthSquared).Clamp(0.0, 1.0) - toQuery;
+        => edge * (edge.Dot(toQuery) / edge.LengthSquared.Max(Number.MinNormal)).Clamp(0.0, 1.0) - toQuery;
 
     //==
     // # Planar signed distance primitives
@@ -1146,6 +1147,64 @@ library ImplicitSdf
             .Min(DistanceToSegment(c, d, p))
             .Min(DistanceToSegment(d, a, p));
         return inside ? -unsigned : unsigned;
+    }
+
+    // The signed distance from a point to an axis-aligned ellipse with the given
+    // semi-axis radii, centred at the origin: the z = 0 slice of the ellipsoid, whose
+    // third radius plays no part there. A LOWER BOUND, and too deep inside, as
+    // DistanceToEllipsoid is. Precondition: both radii are positive.
+    DistanceToEllipse(p: Point2D, radii: Vector2D): Number
+        => DistanceToEllipsoid(Point3D(p.X, p.Y, 0.0), Vector3D(radii.X, radii.Y, radii.X));
+
+    // The signed distance from a point to a star centred at the origin with
+    // `pointCount` tips at outerRadius, the first on +X, and as many inner corners at
+    // innerRadius halfway between them. The query is folded into the wedge between
+    // one tip and the next inner corner, where a single edge remains, so the cost
+    // does not grow with the number of tips. Exact. Precondition: pointCount >= 3 and
+    // both radii are positive. (IQ: sdStar.)
+    DistanceToStar(p: Point2D, outerRadius: Number, innerRadius: Number, pointCount: Integer): Number {
+        var n = pointCount.ToNumber;
+        var tips = p.Y.Atan2(p.X).Turns * n;
+        var folded = ((tips - (tips + 0.5).Floor).Abs / n).Turns;
+        var halfStep = (0.5 / n).Turns;
+        var size = p.PositionVector.Magnitude;
+        var q = Point2D(size * folded.Cos, size * folded.Sin);
+        var tip = Point2D(outerRadius, 0.0);
+        var corner = Point2D(innerRadius * halfStep.Cos, innerRadius * halfStep.Sin);
+        var unsigned = DistanceToSegment(tip, corner, q);
+        return TwiceSignedArea(tip, corner, q) > 0.0 ? -unsigned : unsigned;
+    }
+
+    // The signed distance from a point to a regular polygon centred at the origin with
+    // its first vertex on +X: the star whose inner corners are the midpoints of the
+    // sides. Exact. Precondition: sideCount >= 3 and circumRadius is positive.
+    // (IQ: sdPentagon, sdHexagon and sdOctogon, for any number of sides.)
+    DistanceToRegularPolygon(p: Point2D, circumRadius: Number, sideCount: Integer): Number
+        => DistanceToStar(p, circumRadius, circumRadius * (0.5 / sideCount.ToNumber).Turns.Cos, sideCount);
+
+    // The distance from a point to the arc of the circle of the given radius about the
+    // origin that reaches halfAngle to each side of +X. A curve has no interior, so
+    // the value is never negative. Exact. Precondition: halfAngle lies between zero
+    // and half a turn. (IQ: sdArc, with zero thickness.)
+    UnsignedDistanceToArc(p: Point2D, radius: Number, halfAngle: Angle): Number {
+        var q = Point2D(p.X, p.Y.Abs);
+        return q.Y.Atan2(q.X).Turns <= halfAngle.Turns
+            ? (q.PositionVector.Magnitude - radius).Abs
+            : q.Distance(Point2D(radius * halfAngle.Cos, radius * halfAngle.Sin));
+    }
+
+    // The signed distance from a point to the pie slice of the given radius about the
+    // origin that reaches halfAngle to each side of +X. At half a turn the two
+    // straight sides coincide and bound nothing, and the slice is the whole disk.
+    // Exact. Precondition: halfAngle lies between zero and half a turn. (IQ: sdPie.)
+    DistanceToSector(p: Point2D, radius: Number, halfAngle: Angle): Number {
+        var q = Point2D(p.X, p.Y.Abs);
+        var toCircle = DistanceToCircle(q, radius);
+        var rim = Point2D(radius * halfAngle.Cos, radius * halfAngle.Sin);
+        var toSide = DistanceToSegment(Point2D(0.0, 0.0), rim, q);
+        return halfAngle.Turns >= 0.5
+            ? toCircle
+            : toCircle.Max(q.Y.Atan2(q.X).Turns <= halfAngle.Turns ? -toSide : toSide);
     }
 
     //==

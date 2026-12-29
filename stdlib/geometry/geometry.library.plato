@@ -527,6 +527,15 @@ library GeometryTraits
             c.Between(point).MagnitudeSquared < best.Between(point).MagnitudeSquared ? c : best);
     }
 
+    // The signed distance from `point` to the closed ring: negative where
+    // PolygonContainsPoint holds. Exact for a simple ring. Visits every edge twice.
+    // Precondition: at least one point.
+    SignedDistanceToPolygon(points: Array<Point2D>, point: Point2D): Number
+    {
+        var unsigned = points.ClosestPointOnChain(true, point).Distance(point);
+        return points.PolygonContainsPoint(point) ? -unsigned : unsigned;
+    }
+
     // The point of the space polyline (or closed ring) nearest to `point`.
     ClosestPointOnChain(points: Array<Point3D>, closed: Boolean, point: Point3D): Point3D
     {

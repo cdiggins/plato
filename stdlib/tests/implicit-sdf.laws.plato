@@ -336,6 +336,12 @@ library ImplicitSdfLaws
                 Point3D(c.X, c.Y, 0.0))
             .LawEq(DistanceToTriangle(p, a, b, c).Max(0.0));
 
+    // A patch with two corners in one place is a segment, and with all three a point.
+    Law_CollapsedPatchIsASegment(p: Point3D, a: Point3D, b: Point3D): Boolean
+        => UnsignedDistanceToTriangle(p, a, a, b).LawEq(DistanceToSegment(a, b, p))
+        && UnsignedDistanceToTriangle(p, a, b, b).LawEq(DistanceToSegment(a, b, p))
+        && UnsignedDistanceToTriangle(p, a, a, a).LawEq(p.Distance(a));
+
     // A collinear triangle has no interior, so its field must be the unsigned
     // distance to the segment it collapsed onto — never negative. The law that
     // catches the sign test calling a degenerate triangle inside.

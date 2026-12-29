@@ -1,4 +1,4 @@
-// Laws over the solids as signed distance fields (`ToSdf` in
+// Laws over the concrete shapes as signed distance fields (`ToSdf` in
 // stdlib/geometry/fields-implicits.library.plato). Each field is compared with a body
 // written apart from the distance primitives: the shape's own parametric surface, its
 // `Contains`, or its `ClosestPoint`. The shapes stand anywhere and at any tilt, so a
@@ -148,5 +148,247 @@ library ShapeSdfLaws
         var box = Box3D(center, Size3D(2.0, 2.0, 2.0), Tilt(axis, turns));
         var ball = Ellipsoid(center, Number3(1.0, 1.0, 1.0), Tilt(axis, turns));
         return (box.ToSdf.Eval(p) - 3.0).Abs <= 0.002 && (ball.ToSdf.Eval(p) - 3.0).Abs <= 0.002;
+    }
+
+    //==
+    // Boxes, frustums, shells and disks.
+
+    Law_RoundedBoxFieldMatchesTheRoundedBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, corner: Number, offset: Vector3D, direction: Vector3D): Boolean
+    {
+        var s = RoundedBox3D(TiltedBox(center, size, axis, turns), corner.Abs * 0.2);
+        var p = center + offset;
+        var e = s.CoreExtents;
+        var core = Box3D(center, Size3D(e.X, e.Y, e.Z), s.Box.Orientation);
+        return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+            && s.ToSdf.Eval(s.Support(direction.SolidAxis)).Abs <= 0.002
+            && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + s.EffectiveCornerRadius).Abs <= 0.002;
+    }
+
+    Law_BoundsFieldIsTheUntiltedBox(center: Point3D, size: Vector3D, offset: Vector3D): Boolean
+    {
+        var box = TiltedBox(center, size, Vector3D.UnitZ, 0.0);
+        return box.Bounds.ToSdf.Eval(center + offset).LawEq(box.ToSdf.Eval(center + offset));
+    }
+
+    Law_FrustumFieldMatchesTheFrustum(center: Point3D, axis: Vector3D, height: Number, bottom: Number, top: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = ConicalFrustum(center, axis.SolidAxis, height.SolidSize, bottom.SolidSize, top.SolidSize);
+        var p = center + offset;
+        var gap = u.Abs + 1.0;
+        return VanishesOn(s.ToSdf, s, u, v)
+            && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+            && (s.ToSdf.Eval(s.TopCenter + s.Axis.Vector * gap) - gap).Abs <= 0.002
+            && (s.ToSdf.Eval(s.BottomCenter - s.Axis.Vector * gap) - gap).Abs <= 0.002;
+    }
+
+    // Outside its outer wall and its rims, a pipe is as far as the solid cylinder.
+    // The centre is as far from the wall as the bore is wide, however short the pipe.
+    Law_PipeFieldMatchesThePipe(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+        var p = center + offset;
+        return VanishesOn(s.ToSdf, s, u, v)
+            && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+            && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+            && (AxialPoint(center, s.Axis.Vector, p).X < s.OuterRadius
+                || (s.ToSdf.Eval(p) - Cylinder(center, s.Axis, s.OuterRadius, s.Height).ToSdf.Eval(p)).Abs <= 0.002);
+    }
+
+    Law_HollowBallFieldMatchesTheHollowBall(center: Point3D, inner: Number, wall: Number, offset: Vector3D): Boolean
+    {
+        var s = SphericalShell(center, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+        var p = center + offset;
+        return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+            && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+            && (p.Distance(center) < s.OuterRadius
+                || (s.ToSdf.Eval(p) - p.Distance(center) + s.OuterRadius).Abs <= 0.002);
+    }
+
+    // With no hole there is no surface in the middle.
+    Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
+    {
+        var r = radius.SolidSize;
+        var middle = Point3D(0.0, 0.0, 0.0);
+        return SphericalShell(middle, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+            && CylindricalShell(middle, axis.SolidAxis, r * 4.0, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+            && Annulus(Point2D(0.0, 0.0), 0.0, r).ToSdf.Eval(Point2D(0.0, 0.0)).LawEq(-r);
+    }
+
+    Law_DiskFieldIsTheDistanceToTheClosestPoint(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+    {
+        var s = Disk3D(center, axis.SolidAxis, radius.SolidSize);
+        var p = center + offset;
+        return (s.ToSdf.Eval(p) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+            && (s.ToSdf(0.5).Eval(p) - s.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+    }
+
+    // The centroid is a quarter of each height from its face, and beyond the square
+    // corner the corner itself is nearest.
+    Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+    {
+        var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+        var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+        var slant = Triangle3D(t.B, t.C, t.D);
+        var depth = (t.Volume * 0.75 / slant.Area)
+            .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+        var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+        return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+            && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+            && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+    }
+
+    // A box as six planes: the box's own field at the centre, its sign everywhere, and
+    // never more than its distance.
+    Law_FieldOfSixPlanesIsALowerBoundOfTheBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+    {
+        var box = TiltedBox(center, size, axis, turns);
+        var f = box.Orientation.Basis3D;
+        var normals = [f.X, f.X * -1.0, f.Y, f.Y * -1.0, f.Z, f.Z * -1.0];
+        var planes = normals.Map(n =>
+            Plane(n.FromVectorUnchecked, n.Dot(box.Support(n.FromVectorUnchecked).PositionVector)));
+        var field = ConvexVolume(planes).ToSdf;
+        var p = center + offset;
+        return field.Eval(p) <= box.ToSdf.Eval(p) + 0.002
+            && HasSign(field.Eval(p), box.Contains(p))
+            && (field.Eval(center) - box.ToSdf.Eval(center)).Abs <= 0.002
+            && field.Eval(p).LawEq(ConvexPolytope3D(planes.Map(b => HalfSpace(b))).ToSdf.Eval(p));
+    }
+
+    //==
+    // Outlines in the plane.
+
+    // Outside, the distance is the one to the closest point of the turned rectangle.
+    Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+    {
+        var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+        var p = center + offset;
+        var distance = s.ToSdf.Eval(p);
+        return HasSign(distance, s.Contains(p))
+            && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+            && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+    }
+
+    TurnedCorners(s: OrientedBox2D): Array<Point2D>
+        => [Vector2D(-0.5, -0.5), Vector2D(0.5, -0.5), Vector2D(0.5, 0.5), Vector2D(-0.5, 0.5)].Map(c =>
+            s.Center + WorldOffset(s.Rotation, Vector2D(c.X * s.Size.Width, c.Y * s.Size.Height)));
+
+    // Four ways to write one rectangle.
+    Law_RectangleFieldsAgree(center: Point2D, size: Vector2D, offset: Vector2D): Boolean
+    {
+        var r = Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize));
+        var p = center + offset;
+        var distance = r.ToSdf.Eval(p);
+        var rounded = RoundedRect2D(r, 0.0);
+        return distance.LawEq(OrientedBox2D(center, r.Size, 0.0.Turns).ToSdf.Eval(p))
+            && distance.LawEq(rounded.Bounds.ToSdf.Eval(p))
+            && distance.LawEq(rounded.ToSdf.Eval(p));
+    }
+
+    // The rounded rectangle is the smaller plain one grown by the corner radius.
+    Law_RoundedRectangleFieldIsAGrownRectangle(center: Point2D, size: Vector2D, corner: Number, offset: Vector2D): Boolean
+    {
+        var s = RoundedRect2D(Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize)), corner.Abs * 0.2);
+        var p = center + offset;
+        var r = s.EffectiveCornerRadius;
+        var core = Rect2D(center, Size2D(s.Rect.Size.Width - 2.0 * r, s.Rect.Size.Height - 2.0 * r));
+        return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+            && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + r).Abs <= 0.002;
+    }
+
+    // The folded formulas agree with a scan of the corners, inside and outside.
+    Law_RegularPolygonFieldMatchesItsCorners(center: Point2D, radius: Number, sides: Integer, turns: Number, offset: Vector2D): Boolean
+    {
+        var s = RegularPolygon(center, radius.SolidSize, (sides % 9).Abs + 3, turns.Turns);
+        var p = center + offset;
+        return (s.ToSdf.Eval(p) - Polygon2D(s.RegularPolygonVertices).ToSdf.Eval(p)).Abs <= 0.002;
+    }
+
+    Law_StarFieldMatchesItsCorners(center: Point2D, inner: Number, reach: Number, tips: Integer, turns: Number, offset: Vector2D): Boolean
+    {
+        var s = RegularStar2D(center, inner.SolidSize + reach.Abs, inner.SolidSize, (tips % 9).Abs + 3, turns.Turns);
+        var p = center + offset;
+        return (s.ToSdf.Eval(p) - Polygon2D(s.RegularStarVertices).ToSdf.Eval(p)).Abs <= 0.002;
+    }
+
+    // The scan agrees with the triangle, which has its own test for the inside.
+    Law_PolygonFieldOfATriangleIsTheTriangle(a: Point2D, b: Point2D, c: Point2D, p: Point2D): Boolean
+        => (Polygon2D([a, b, c]).ToSdf.Eval(p) - Triangle2D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+        && Polygon2D([a, b, c]).ToSdf.Eval(p).LawEq(ConvexPolygon2D([a, b, c]).ToSdf.Eval(p));
+
+    Law_ParallelogramFieldMatchesItsCorners(origin: Point2D, a: Vector2D, b: Vector2D, p: Point2D): Boolean
+    {
+        var s = Parallelogram2D(origin, a, b);
+        return (s.ToSdf.Eval(p) - Polygon2D(s.Corners).ToSdf.Eval(p)).Abs <= 0.002;
+    }
+
+    // Two squares, one in the other: the wall is measured to whichever is nearer.
+    Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+    {
+        var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+        var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+        var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+        var distance = region.ToSdf.Eval(p);
+        var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+        return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
+    }
+
+    // Points along the arc, both ends included.
+    ArcPoints(center: Point2D, radius: Number, sweep: AngleInterval): Array<Point2D>
+        => 101.MapRange(i => CircularArc2D(center, radius, sweep).Eval(i.ToNumber / 100.0));
+
+    SweepOf(start: Number, extent: Number): AngleInterval
+        => (start.Turns, (start + 0.02 + extent.Abs.FractionalPart * 0.96).Turns);
+
+    // A hundred chords stand in for the arc; they leave it by less than 0.0005 of the
+    // radius.
+    Law_ArcFieldMatchesItsPoints(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+    {
+        var r = radius.SolidSize;
+        var sweep = SweepOf(start, extent);
+        var p = center + offset;
+        var chords = Polyline2D(ArcPoints(center, r, sweep), false);
+        var arc = CircularArc2D(center, r, sweep);
+        var error = 0.002 + r * 0.0005;
+        return (arc.ToSdf.Eval(p) - chords.ToSdf.Eval(p)).Abs <= error
+            && (arc.ToSdf(0.5).Eval(p) - chords.ToSdf.Eval(p) + 0.5).Abs <= error
+            && (chords.ToSdf(0.5).Eval(p) - chords.ToSdf.Eval(p) + 0.5).Abs <= 0.002;
+    }
+
+    Law_SectorFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+    {
+        var r = radius.SolidSize;
+        var sweep = SweepOf(start, extent);
+        var p = center + offset;
+        var outline = Polygon2D(ArcPoints(center, r, sweep).Append(center));
+        return (CircularSector(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+    }
+
+    Law_SectorOfAFullTurnIsTheDisk(center: Point2D, radius: Number, start: Number, offset: Vector2D): Boolean
+    {
+        var disk = Circle(center, radius.SolidSize);
+        var p = center + offset;
+        var one = CircularSector(disk, AngleInterval(start.Turns, (start + 1.0).Turns));
+        var more = CircularSector(disk, AngleInterval(start.Turns, (start + 1.5).Turns));
+        return (one.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002
+            && (more.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002;
+    }
+
+    Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+    {
+        var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+        var p = center + offset;
+        var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+        return s.ToSdf.Eval(rim).Abs <= 0.002
+            && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+            && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
+    }
+
+    // Closing a chain adds its last edge.
+    Law_ChainFieldIsTheNearestSegment(a: Point3D, b: Point3D, c: Point3D, p: Point3D): Boolean
+    {
+        var open = Line3D(a, b).ToSdf.Eval(p).Min(Line3D(b, c).ToSdf.Eval(p));
+        return Polyline3D([a, b, c], false).ToSdf.Eval(p).LawEq(open)
+            && Polyline3D([a, b, c], true).ToSdf.Eval(p).LawEq(open.Min(Line3D(c, a).ToSdf.Eval(p)))
+            && Polyline3D([a, b, c], false).ToSdf(0.5).Eval(p).LawEq(open - 0.5);
     }
 }
