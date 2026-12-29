@@ -47,6 +47,13 @@ family are unreachable from a non-C# backend for this reason.
 Option 1 is closest to what the C# side means, and the only one that leaves generated
 TypeScript able to express what the library expresses.
 
+## State on 2026-12-29
+
+A sum whose cases carry no data, `LaplacianWeighting` among them, is now emitted as a class with one
+instance per case ([README](../../writers/Plato.TypeScriptWriter/README.md#named-choices), tests in
+`tests/PlatoTests/Emission/EnumEmissionTests.cs`). Still open: sums that carry data, running
+`LaplacianSmoothed` from the generated library, and the geometry-samples change.
+
 ## Done means
 
 - [ ] A non-generic sum type reachable from a shipping tier is callable from generated

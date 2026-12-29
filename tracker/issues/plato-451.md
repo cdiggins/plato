@@ -34,4 +34,6 @@ The evaluation suggests starting from a copy of `writers/Plato.GlslWriter` and t
 
 The GLSL writer emits 7,425 for the same input. It does not check calls, so that count includes functions that call something it skipped, and the two are not comparable yet. The largest gaps seen here are static calls such as `Number.Pi`, array literals, and function values.
 
+Since 2026-12-29 a sum type whose cases carry no data is emitted, as an `i32` with a constant per case.
+
 Not done: the function-by-function comparison with the GLSL writer, and the bit-for-bit matrix test.

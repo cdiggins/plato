@@ -243,6 +243,10 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
                 WriteNode(let.Value);
                 return;
 
+            case TirDefault { Type: { Def: { IsEnum: true } enumDef } }:
+                Write($"{TypeScriptTypeWriter.EscapeName(enumDef.Name)}.Default");
+                return;
+
             case TirDefault:
                 Write("(undefined as any)");
                 return;
@@ -371,6 +375,20 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
         var name = call.Name;
         var args = call.Args;
 
+        // A sum type whose cases carry no data has one instance per case (WriteEnumCore).
+        if (TirEnumCases.Built(call, out var enumType) is { } built)
+        {
+            Write(EnumCase(enumType, built));
+            return;
+        }
+        if (TirEnumCases.Tested(call) is { } tested)
+        {
+            Write("(");
+            WriteOperand(args[0]);
+            Write($" === {EnumCase(((MatchExpression)call.Origin).SumType, tested)})");
+            return;
+        }
+
         // Zero-argument call: a Constants reference (the `default` keyword arrives as TirDefault).
         if (args.Count == 0)
         {
@@ -458,6 +476,9 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
         WriteArgs(args.Skip(1));
         Write(")");
     }
+
+    private static string EnumCase(TypeDef type, SumCaseDef c)
+        => $"{TypeScriptTypeWriter.EscapeName(type.Name)}.{c.Name}()";
 
     private static readonly Dictionary<string, string> NativeBinary = new()
     {

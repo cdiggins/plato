@@ -18,8 +18,9 @@ public readonly record struct WgslField(string Name, string Type, int Offset);
 
 /// <summary>
 /// The WGSL representation of every type in one compilation. Primitives and vectors are native,
-/// other concrete types whose fields are all representable are structs, and an <c>Array</c> is a
-/// pointer to a read-only storage buffer, so it can only be a parameter.
+/// a sum type whose cases carry no data is an <c>i32</c> holding the case's number, other concrete
+/// types whose fields are all representable are structs, and an <c>Array</c> is a pointer to a
+/// read-only storage buffer, so it can only be a parameter.
 /// </summary>
 public sealed class WgslTypes
 {
@@ -37,7 +38,16 @@ public sealed class WgslTypes
         ["Vector4D"] = ("vec4f", new(16, 16)),
     };
 
+    private const string EnumType = "i32";
+
     private readonly Dictionary<string, TypeDef> _structs = new();
+    private readonly Dictionary<string, TypeDef> _enums = new();
+
+    /// <summary>The sum types whose cases carry no data. Each case is a named constant.</summary>
+    public IEnumerable<TypeDef> Enums => _enums.Values;
+
+    /// <summary>The names of the constants of every case.</summary>
+    public IReadOnlySet<string> CaseNames { get; }
 
     /// <summary>The struct types, each after the structs its fields use, as WGSL's readers expect.</summary>
     public IReadOnlyList<TypeDef> Structs { get; }
@@ -47,7 +57,26 @@ public sealed class WgslTypes
 
     public WgslTypes(IEnumerable<ConcreteType> types)
     {
-        var pending = types.Select(t => t.TypeDef)
+        var defs = types.Select(t => t.TypeDef).ToList();
+        var skippedSums = defs.Where(t => t.IsSum && !t.IsEnum)
+            .Select(t => $"type {t.Name}: " + (t.Cases.FirstOrDefault(c => c.Fields.Count > 0) is { } c ? $"case {c.Name} carries data" : "it is generic"))
+            .ToList();
+        var taken = new Dictionary<string, string>();
+        foreach (var t in defs)
+            taken.TryAdd(WgslNames.Escape(t.Name), t.Name);
+        foreach (var t in defs.Where(t => t.IsEnum && !Native.ContainsKey(t.Name)))
+            if (t.Cases.FirstOrDefault(c => taken.ContainsKey(CaseName(t, c))) is { } clash)
+                skippedSums.Add($"type {t.Name}: case {clash.Name} needs the name {CaseName(t, clash)}, which {taken[CaseName(t, clash)]} has");
+            else
+            {
+                _enums.Add(t.Name, t);
+                foreach (var c in t.Cases)
+                    taken.Add(CaseName(t, c), t.Name);
+            }
+
+        CaseNames = Enums.SelectMany(t => t.Cases.Select(c => CaseName(t, c))).ToHashSet();
+
+        var pending = defs
             .Where(t => !Native.ContainsKey(t.Name) && t.TypeParameters.Count == 0 && t.Fields.Count > 0)
             .ToList();
         var ordered = new List<TypeDef>();
@@ -59,8 +88,8 @@ public sealed class WgslTypes
             pending.RemoveAll(ready.Contains);
         }
         Structs = ordered;
-        Skipped = pending
-            .Select(t => $"type {t.Name}: field {t.Fields.First(f => NameOrNull(f.Type) == null).Name} has no WGSL form")
+        Skipped = skippedSums
+            .Concat(pending.Select(t => $"type {t.Name}: field {t.Fields.First(f => NameOrNull(f.Type) == null).Name} has no WGSL form"))
             .ToList();
     }
 
@@ -72,10 +101,16 @@ public sealed class WgslTypes
     public static bool IsNativeVector(string? plato) => plato != null && Native.TryGetValue(plato, out var n) && IsVector(n.Name);
     public static bool IsNative(string plato) => Native.ContainsKey(plato);
 
+    public bool IsEnum(TypeExpression? t) => t != null && _enums.ContainsKey(t.Name);
+
+    /// <summary>The constant that holds the number of a case, for example <c>Look_Gold</c>.</summary>
+    public static string CaseName(TypeDef type, SumCaseDef c) => $"{WgslNames.Escape(type.Name)}_{c.Name}";
+
     /// <summary>The WGSL type of a value, or null when it has none. An array is not a value.</summary>
     public string? NameOrNull(TypeExpression? t)
         => t == null ? null
             : Native.TryGetValue(t.Name, out var native) ? native.Name
+            : IsEnum(t) ? EnumType
             : _structs.ContainsKey(t.Name) ? WgslNames.Escape(t.Name)
             : null;
 
@@ -96,6 +131,8 @@ public sealed class WgslTypes
     {
         if (Native.TryGetValue(t.Name, out var native) && native.Layout.Size > 0)
             return native.Layout;
+        if (IsEnum(t))
+            return Native["Integer"].Layout;
         return _structs.TryGetValue(t.Name, out var def)
             ? LayoutOf(def).Layout
             : throw new WgslUnsupportedException($"type {t} cannot be stored in a buffer");

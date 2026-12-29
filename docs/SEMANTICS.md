@@ -438,8 +438,10 @@ tag — no dedicated TIR node — and a sum type emits to C# as a tagged `readon
 A generic sum emits as one generic struct (`Maybe<T>`), and a case built at a use names the instance
 (`Maybe<Integer>.Just(n)`); a library function over a closed instance (`F(m: Maybe<Number>)`) is an
 extension method in its library's class, since it cannot be a member of the generic struct.
-Emission is **C#-only** in v1: the TypeScript and Rust writers reject a sum declaration with a
-CHK320 comment instead of emitting garbage.
+The TypeScript and Rust writers reject a sum declaration with a CHK320 comment instead of emitting
+garbage, with one exception: a non-generic sum whose cases carry no data emits to
+[TypeScript](../writers/Plato.TypeScriptWriter/README.md#named-choices) as a class and to
+[WGSL](../writers/Plato.WgslWriter/README.md#named-choices) as an `i32`, both numbered as `Kind` is.
 
 ## 8. Not in the language
 

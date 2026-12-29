@@ -256,6 +256,10 @@ namespace Ara3D.Geometry.Compiler.Symbols
         public List<SumCaseDef> Cases { get; } = new List<SumCaseDef>();
         public bool IsSum => Cases.Count > 0;
 
+        /// <summary>A sum whose cases carry no data, such as <c>type Look = Matte | Gold;</c>, so its
+        /// values are fully described by <see cref="SumCaseDef.Tag"/>.</summary>
+        public bool IsEnum => IsSum && TypeParameters.Count == 0 && Cases.All(c => c.Fields.Count == 0);
+
         // "sealed by F, G" (TKT-444): the names of the only functions whose bodies may construct this
         // type. Every overload of a named function that returns the type counts. Empty when the type
         // is constructed freely. Enforced by Checking/SealedConstruction (CHK311).

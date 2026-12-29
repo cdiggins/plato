@@ -100,6 +100,30 @@ functions. Bodiless intrinsics get native implementations from
 `TypeScriptTypeWriter.TryGetIntrinsicBody` (`Math.*`, comparisons, trig on
 `Angle`); anything unknown throws `Not implemented` at run time.
 
+### Named choices
+
+A sum type whose cases carry no data, such as `type Look = Matte | Gold | Glass;`,
+becomes a class with one shared instance per case:
+
+```ts
+const look = Look.Gold();
+look === Look.Gold()              // true; look.Equals(...) works too
+look.valueOf()                    // 1: the position of the case, from 0
+bytes.setInt32(at, look, true)    // writes 1 (TypeScript wants look.valueOf() here)
+`${look}`                         // 'Gold'
+```
+
+`valueOf` is what JavaScript calls to turn an object into a number, so the code
+that packs an `Integer` into a buffer packs a case unchanged. The number is the one
+the [WGSL writer](../Plato.WgslWriter/README.md#named-choices) uses. There is no
+conversion back from a number, and a copy made by `structuredClone` or JSON is not a
+case. `Look.Default` is the first case. A conversion function that Plato applies
+implicitly is not called, for these types as for every other: call it by name.
+
+A sum type with a case that carries data, a generic one, or one with a case named
+`Default` or `prototype` is replaced by a `// CHK320` comment. So is one with a library
+function named `valueOf`, or one named like a case whose first parameter is `_`.
+
 ### Other conventions
 
 - `implements` clauses are omitted (structural typing; the classes

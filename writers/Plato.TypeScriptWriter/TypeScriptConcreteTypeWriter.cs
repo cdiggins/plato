@@ -82,7 +82,10 @@ namespace Ara3D.Geometry.TypeScriptWriter
             TypeWriter.WriteLine();
             TypeWriter.WriteStartBlock();
 
-            WriteClassCore();
+            if (ConcreteType.TypeDef.IsEnum)
+                WriteEnumCore();
+            else
+                WriteClassCore();
 
             if (IsArrayLike)
                 WriteArrayLikeFunctions();
@@ -230,6 +233,29 @@ namespace Ara3D.Geometry.TypeScriptWriter
         }
 
         // ---- Classes ----------------------------------------------------------------
+
+        /// <summary>
+        /// A sum type whose cases carry no data: one shared instance per case, so <c>===</c> compares
+        /// them, and <c>valueOf</c> is the case's number, so an instance written as a 32-bit integer
+        /// (<c>DataView.setInt32</c>, <c>Int32Array</c>) becomes the number the WGSL writer uses.
+        /// The names with a $ cannot collide with Plato's.
+        /// </summary>
+        public void WriteEnumCore()
+        {
+            var cases = ConcreteType.TypeDef.Cases;
+            MemberNames.Add("valueOf");
+            TypeWriter.WriteLine("private constructor(private readonly $number: number, private readonly $name: string) {}");
+            TypeWriter.WriteLine($"private static readonly $cases = [{cases.Select(c => $"new {Name}({c.Tag}, '{c.Name}')").JoinStringsWithComma()}];");
+            foreach (var c in cases)
+                TypeWriter.WriteLine($"static {c.Name}(): {Name} {{ return {Name}.$cases[{c.Tag}]; }}");
+            TypeWriter.WriteLine($"static get Default(): {Name} {{ return {Name}.$cases[0]; }}");
+            TypeWriter.WriteLine("/** The position of the case in the Plato declaration, from 0. */");
+            TypeWriter.WriteLine("valueOf(): number { return this.$number; }");
+            TypeWriter.WriteLine("toString(): string { return this.$name; }");
+            TypeWriter.WriteLine($"Equals(other: {Name}): boolean {{ return this === other; }}");
+            TypeWriter.WriteLine($"NotEquals(other: {Name}): boolean {{ return this !== other; }}");
+            TypeWriter.WriteLine();
+        }
 
         public void WriteClassCore()
         {

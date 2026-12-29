@@ -40,7 +40,10 @@ public static class WgslWriterTests
     private static readonly WgslWriter Writer = Write(Program);
     private static readonly string Wgsl = Writer.Files["plato.wgsl"].ToString();
 
-    private static WgslWriter Write(string source)
+    private static WgslWriter Write(string source) => new(Compile(source));
+
+    /// <summary>The source, compiled with the ray tracer demo's primitives.</summary>
+    internal static Compilation Compile(string source)
     {
         var core = File.ReadAllText(Path.Combine(CheckerTestSupport.FindFolder(Path.Combine("demos", "webgpu-raytracer")), "plato", "core.plato"));
         var asts = new[] { core, source }.Select(text =>
@@ -49,7 +52,7 @@ public static class WgslWriterTests
             Assert.That(parser.Succeeded, Is.True, string.Join("; ", parser.ErrorMessages));
             return parser.Cst.ToAst();
         }).ToList();
-        return new WgslWriter(new Compilation(Ara3D.Logging.Logger.Null, asts));
+        return new Compilation(Ara3D.Logging.Logger.Null, asts);
     }
 
     private static string Function(string name)

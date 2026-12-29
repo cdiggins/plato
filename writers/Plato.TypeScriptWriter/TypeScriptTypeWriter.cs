@@ -99,16 +99,32 @@ public class TypeScriptTypeWriter : CodeBuilder<TypeScriptTypeWriter>, ITypeToTy
     public TypeScriptTypeWriter WriteConcreteType(ConcreteType ct)
     {
         Debug.Assert(ct.TypeDef == TypeDef);
-        // Sum types (wave-2, plato-232) are C#-only in v1: the TypeScript writer has no tagged-union
-        // lowering, so emit a clear rejection rather than garbage (design doc §6, CHK320).
-        if (ct.TypeDef.IsSum)
+        // The TypeScript writer has no tagged-union lowering, so a sum whose cases carry data gets a
+        // clear rejection rather than garbage (design doc §6, CHK320).
+        if (ct.TypeDef.IsSum && !ct.TypeDef.IsEnum)
         {
-            WriteLine($"// CHK320: sum type '{ct.TypeDef.Name}' cannot be emitted to the TypeScript target; sum types are C#-only in v1");
+            WriteLine($"// CHK320: sum type '{ct.TypeDef.Name}' cannot be emitted to the TypeScript target; only sum types whose cases carry no data can");
+            return this;
+        }
+        if (ct.TypeDef.IsEnum && NameTakenFromEnum(ct) is { } taken)
+        {
+            WriteLine($"// CHK320: sum type '{ct.TypeDef.Name}' cannot be emitted to the TypeScript target; its class needs the name '{taken}' for something else");
             return this;
         }
         _ = new TypeScriptConcreteTypeWriter(this, ct);
         return this;
     }
+
+    /// <summary>
+    /// A name that the class of a sum type without data (<see cref="TypeScriptConcreteTypeWriter.WriteEnumCore"/>)
+    /// cannot give to both its uses, or null. Each case is a static method, as is a function whose first
+    /// parameter is <c>_</c>, and <c>valueOf</c> has to return the number of the case.
+    /// </summary>
+    private static string NameTakenFromEnum(ConcreteType ct)
+        => ct.TypeDef.Cases.Select(c => c.Name).FirstOrDefault(n => n is "Default" or "prototype")
+           ?? ct.UnimplementedFunctions.Concat(ct.ImplementedFunctions)
+               .FirstOrDefault(f => f.Name == "valueOf"
+                   || f.ParameterNames.FirstOrDefault() == "_" && ct.TypeDef.Cases.Any(c => c.Name == f.Name))?.Name;
 
     public TypeScriptTypeWriter WriteConceptInterface()
     {
