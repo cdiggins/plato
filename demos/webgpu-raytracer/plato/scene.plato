@@ -40,7 +40,7 @@ library Shapes
         var forward = ((t + 0.001).KnotCenter - center).Normalize;
         // The knot is never vertical, so this frame turns smoothly all the way round.
         var side = forward.Cross(new Vector3D(0.0, 1.0, 0.0)).Normalize;
-        var outward = side * (v * TwoPi).Cos + side.Cross(forward) * (v * TwoPi).Sin;
+        var outward = side * (v * TwoPi).Cos + forward.Cross(side) * (v * TwoPi).Sin;
         return new Vertex(s.Center + (center + outward * 0.42) * s.Radius, outward);
     }
 
@@ -55,6 +55,7 @@ library Shapes
     VertexAt(s: Shape, u: Number, v: Number): Vertex
         => s.Kind == 0 ? s.SphereVertex(u, v) : s.KnotVertex(u, v);
 
+    // The corners must run counterclockwise seen from outside: Radiance takes the side a ray is on from it.
     FaceOf(a: Vertex, b: Vertex, c: Vertex, material: Integer): Face
         => new Face(
             new Triangle(a.Position, material, b.Position - a.Position, c.Position - a.Position),

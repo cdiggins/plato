@@ -1,5 +1,5 @@
-// Renders one small picture with the generated TypeScript and the generated WGSL and compares them, and
-// measures how far a quick picture is from a finished one.
+// Renders one small picture with the generated TypeScript and the generated WGSL and compares them, counts
+// the triangles that face inward, and measures how far a quick picture is from a finished one.
 import { Arr, Constants, Estimate, Ray, Vector3D, type Camera, type Daylight, type Guide, type Pixel } from './generated/plato.g';
 import layouts from './generated/plato.layout.json';
 import { platoArrays, type Scene } from './scene';
@@ -7,6 +7,8 @@ import { STEPS, type Tracer } from './tracer';
 
 export interface Comparison {
     readonly pixels: number;
+    /** Triangles that face into their object, which should be 0: Radiance would take the outside for the inside. */
+    readonly insideOut: number;
     /** Pixels whose colour differs by more than 1% of the brighter one, plus 0.001. */
     readonly different: number;
     /** The same after denoising both. */
@@ -31,6 +33,9 @@ function colors({ pixels, estimates }: { pixels: Float32Array, estimates: Float3
         denoised: every(i => new Estimate(vector(estimates, i * ESTIMATE), 0, vector(estimates, i * ESTIMATE + 4), 0).Restored()),
     };
 }
+
+const facesInward = ({ triangles, normals }: Scene, i: number) =>
+    triangles[i].AB.Cross(triangles[i].AC).Dot(normals[i].A.Add(normals[i].B).Add(normals[i].C)) <= 0;
 
 /** Compares the first samples of every pixel. Both sides use the same random numbers. */
 export async function compare(tracer: Tracer, scene: Scene, camera: Camera, day: Daylight, samples: number): Promise<Comparison> {
@@ -80,7 +85,8 @@ export async function compare(tracer: Tracer, scene: Scene, camera: Camera, day:
     const mean = (cs: Vector3D[]) => cs.reduce((sum, c) => sum + c.Brightness(), 0) / cs.length;
     const count = camera.Columns * camera.Rows;
     return {
-        pixels: count, different: differing(cpu.mean, gpu.mean), differentDenoised: differing(cpu.denoised, gpu.denoised),
+        pixels: count, insideOut: scene.triangles.filter((_, i) => facesInward(scene, i)).length,
+        different: differing(cpu.mean, gpu.mean), differentDenoised: differing(cpu.denoised, gpu.denoised),
         cpuMean: mean(cpu.mean), gpuMean: mean(gpu.mean), raysPerSample: rays / (count * samples), cpuMilliseconds,
     };
 }

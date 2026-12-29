@@ -66,7 +66,7 @@ What remains is mostly in glass and at the outlines of objects, where one pixel 
 In the browser's console:
 
 ```js
-await rayTracer.compare()            // the same samples on both processors
+await rayTracer.compare()            // the same samples on both processors, and insideOut, the triangles that face inward: should be 0
 await rayTracer.time(1920, 1080)     // median GPU milliseconds of a sample, the denoiser, and a move of the camera
 await rayTracer.quality()            // the error with and without the denoiser
 ```
@@ -91,7 +91,7 @@ A wavefront traces every path for one bounce, packs the living ones together, an
 | One pass for each bounce | 53 | 15.8 |
 | Separate passes to trace, shade and trace shadows | 62 | 19.4 |
 
-Of all paths, 88% are alive after one bounce and 23% after two, so packing comes when little work is left, and does not pay for carrying each path through memory. With every object made of glass the order was the same on the RTX 4070. Longer paths or costlier materials could change this.
+Of all paths, 88% are alive after one bounce and 23% after two, so packing comes when little work is left, and does not pay for carrying each path through memory. With every object made of glass the order was the same on the RTX 4070, but that was measured while a fault made the glass knot reflect like a mirror. Longer paths or costlier materials could change this.
 
 ## Limits
 

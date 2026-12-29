@@ -573,7 +573,7 @@ fn KnotVertex_Shape_Number_Number(s: Shape, u: f32, v: f32) -> Vertex {
     let center: vec3f = KnotCenter_Number(t);
     let forward: vec3f = Normalize_Vector3D((KnotCenter_Number((t + 0.001)) - center));
     let side: vec3f = Normalize_Vector3D(Cross_Vector3D_Vector3D(forward, vec3f(0.0, 1.0, 0.0)));
-    let outward: vec3f = ((side * cos((v * TwoPi()))) + (Cross_Vector3D_Vector3D(side, forward) * sin((v * TwoPi()))));
+    let outward: vec3f = ((side * cos((v * TwoPi()))) + (Cross_Vector3D_Vector3D(forward, side) * sin((v * TwoPi()))));
     return Vertex((s.Center + ((center + (outward * 0.42)) * s.Radius)), outward);
 }
 
