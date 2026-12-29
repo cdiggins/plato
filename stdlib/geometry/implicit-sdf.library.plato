@@ -978,15 +978,22 @@ library ImplicitSdf
     // The signed distance from a point to an axis-aligned ellipsoid with the given
     // semi-axis radii, centred at the origin. A LOWER BOUND, not exact: an
     // ellipsoid has no closed-form signed distance, and this under-estimates, which
-    // keeps it safe for sphere tracing at the cost of shorter steps. Precondition:
-    // every radius is positive, and p is not the centre. (IQ: sdEllipsoid.)
+    // keeps it safe for sphere tracing at the cost of shorter steps. Inside, a lower
+    // signed value is a GREATER depth: the depth is over-estimated, by up to the
+    // ratio of the longest radius to the shortest, so a march that starts inside can
+    // step through the surface. At the centre, where the formula divides zero by
+    // zero, the answer is the true depth, the shortest radius; the field jumps there,
+    // since close by it reports the radius in the direction of the query.
+    // Precondition: every radius is positive. (IQ: sdEllipsoid.)
     DistanceToEllipsoid(p: Point3D, radii: Vector3D): Number {
         var scaled = Vector3D(p.X / radii.X, p.Y / radii.Y, p.Z / radii.Z).Magnitude;
         var gradient = Vector3D(
             p.X / (radii.X * radii.X),
             p.Y / (radii.Y * radii.Y),
             p.Z / (radii.Z * radii.Z)).Magnitude;
-        return scaled * (scaled - 1.0) / gradient;
+        return gradient <= 0.0
+            ? -(radii.X.Min(radii.Y).Min(radii.Z))
+            : scaled * (scaled - 1.0) / gradient;
     }
 
     //==

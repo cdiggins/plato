@@ -1,0 +1,152 @@
+// Laws over the solids as signed distance fields (`ToSdf` in
+// stdlib/geometry/fields-implicits.library.plato). Each field is compared with a body
+// written apart from the distance primitives: the shape's own parametric surface, its
+// `Contains`, or its `ClosestPoint`. The shapes stand anywhere and at any tilt, so a
+// field that lost its placement or swapped two axes fails.
+library ShapeSdfLaws
+{
+    Tilt(axis: Vector3D, turns: Number): Quaternion
+        => AxisAngle(axis.SolidAxis, turns.Turns).Quaternion;
+
+    // Zero at the point of the surface with the fractional parts of u and v.
+    VanishesOn(field: FunctionSdf3D, surface: IParametricSurface, u: Number, v: Number): Boolean
+        => field.Eval(surface.Eval(UvCoordinate(u.Abs.FractionalPart, v.Abs.FractionalPart))).Abs <= 0.002;
+
+    // Not positive at a contained point, and not negative at any other.
+    HasSign(distance: Number, contained: Boolean): Boolean
+        => contained ? distance <= 0.002 : distance >= -0.002;
+
+    TiltedBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Box3D
+        => (center, Size3D(size.X.SolidSize, size.Y.SolidSize, size.Z.SolidSize), Tilt(axis, turns));
+
+    TiltedEllipsoid(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Ellipsoid
+        => (center, Number3(size.X.SolidSize, size.Y.SolidSize, size.Z.SolidSize), Tilt(axis, turns));
+
+    // Outside, the distance is the one to the box's closest point.
+    Law_BoxFieldIsTheDistanceToTheClosestPoint(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+    {
+        var box = TiltedBox(center, size, axis, turns);
+        var p = center + offset;
+        var distance = box.ToSdf.Eval(p);
+        return HasSign(distance, box.Contains(p))
+            && (distance.Max(0.0) - p.Distance(box.ClosestPoint(p))).Abs <= 0.002;
+    }
+
+    Law_BoxFieldVanishesOnTheWalls(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, u: Number, v: Number): Boolean
+    {
+        var box = TiltedBox(center, size, axis, turns);
+        return VanishesOn(box.ToSdf, box, u, v);
+    }
+
+    // The depth at the centre is half the smallest extent.
+    Law_BoxFieldIsDeepestByTheSmallestExtent(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Boolean
+    {
+        var box = TiltedBox(center, size, axis, turns);
+        return (box.ToSdf.Eval(center)
+            + box.Size.Width.Min(box.Size.Height).Min(box.Size.Depth) * 0.5).Abs <= 0.002;
+    }
+
+    Law_CylinderFieldMatchesTheCylinder(center: Point3D, axis: Vector3D, radius: Number, height: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+        var p = center + offset;
+        return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+    }
+
+    // The centre is nearest to the wall or to the caps.
+    Law_CylinderFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, radius: Number, height: Number): Boolean
+    {
+        var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+        return (s.ToSdf.Eval(center) + s.Radius.Min(s.Height * 0.5)).Abs <= 0.002;
+    }
+
+    // The wall leaves the caps out, so they are measured along the axis.
+    Law_CylinderFieldMeasuresFromBothCaps(center: Point3D, axis: Vector3D, radius: Number, height: Number, gap: Number): Boolean
+    {
+        var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+        var reach = s.Axis.Vector * (s.Height * 0.5 + gap.Abs);
+        return (s.ToSdf.Eval(center + reach) - gap.Abs).Abs <= 0.002
+            && (s.ToSdf.Eval(center - reach) - gap.Abs).Abs <= 0.002;
+    }
+
+    Law_ConeFieldMatchesTheCone(apex: Point3D, axis: Vector3D, height: Number, radius: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+        var p = apex + offset;
+        return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+    }
+
+    // Behind the apex and beyond the base, which a cone turned end for end swaps.
+    Law_ConeFieldMeasuresFromApexAndBase(apex: Point3D, axis: Vector3D, height: Number, radius: Number, gap: Number): Boolean
+    {
+        var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+        var beyond = s.Axis.Vector * gap.Abs;
+        return (s.ToSdf.Eval(s.Apex - beyond) - gap.Abs).Abs <= 0.002
+            && (s.ToSdf.Eval(s.BaseCenter + beyond) - gap.Abs).Abs <= 0.002;
+    }
+
+    // On the axis the depth is the smaller of the ones below the wall and the base.
+    Law_ConeFieldMeasuresItsDepth(apex: Point3D, axis: Vector3D, height: Number, radius: Number, along: Number): Boolean
+    {
+        var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+        var t = along.Abs.FractionalPart * s.Height;
+        var depth = (t * s.Radius / s.SlantHeight).Min(s.Height - t);
+        return (s.ToSdf.Eval(s.Apex + s.Axis.Vector * t) + depth).Abs <= 0.002;
+    }
+
+    Law_TorusFieldMatchesTheTorus(center: Point3D, axis: Vector3D, major: Number, minor: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+        var p = center + offset;
+        return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+    }
+
+    // The middle of the hole is the major radius less the minor one from the tube.
+    Law_TorusFieldMeasuresTheHole(center: Point3D, axis: Vector3D, major: Number, minor: Number): Boolean
+    {
+        var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+        return (s.ToSdf.Eval(center) - (s.MajorRadius - s.MinorRadius)).Abs <= 0.002;
+    }
+
+    // A point of the tube's middle circle is as deep as the tube's radius.
+    Law_TorusFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, major: Number, minor: Number, u: Number): Boolean
+    {
+        var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+        var thin = Torus(center, s.Axis, s.MajorRadius, 0.0);
+        return (s.ToSdf.Eval(thin.Eval(UvCoordinate(u.Abs.FractionalPart, 0.0))) + s.MinorRadius).Abs <= 0.002;
+    }
+
+    Law_EllipsoidFieldMatchesTheEllipsoid(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = TiltedEllipsoid(center, size, axis, turns);
+        var p = center + offset;
+        return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+    }
+
+    // A lower bound: never more than the distance to any point of the surface.
+    Law_EllipsoidFieldIsALowerBound(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D, u: Number, v: Number): Boolean
+    {
+        var s = TiltedEllipsoid(center, size, axis, turns);
+        var p = center + offset;
+        return s.ToSdf.Eval(p) <= p.Distance(s.Eval(UvCoordinate(u.Abs.FractionalPart, v.Abs.FractionalPart))) + 0.002;
+    }
+
+    // At the centre the formula alone would divide zero by zero.
+    Law_EllipsoidFieldAtTheCentreIsTheShortestRadius(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Boolean
+    {
+        var s = TiltedEllipsoid(center, size, axis, turns);
+        return (s.ToSdf.Eval(center) + s.SemiAxes.X.Min(s.SemiAxes.Y).Min(s.SemiAxes.Z)).Abs <= 0.002;
+    }
+
+    // Far from the origin the centre is subtracted before anything is turned. Turning
+    // world coordinates first would lose about 0.005 here in 32-bit arithmetic.
+    Law_TiltedFieldsKeepTheirPrecisionFarAway(axis: Vector3D, turns: Number): Boolean
+    {
+        var center = Point3D(9000.0, -8000.0, 7000.0);
+        var up = Vector3D(0.0, 0.0, 4.0).Transform(Tilt(axis, turns));
+        var p = center + up;
+        var box = Box3D(center, Size3D(2.0, 2.0, 2.0), Tilt(axis, turns));
+        var ball = Ellipsoid(center, Number3(1.0, 1.0, 1.0), Tilt(axis, turns));
+        return (box.ToSdf.Eval(p) - 3.0).Abs <= 0.002 && (ball.ToSdf.Eval(p) - 3.0).Abs <= 0.002;
+    }
+}

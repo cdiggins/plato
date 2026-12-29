@@ -942,14 +942,15 @@ library FieldsImplicits
     // `implicit-sdf.library.plato` deliberately do not: each `ToSdf` closes over its
     // shape and defers to the matching closed-form primitive, which is what keeps
     // the primitives portable and the placement in one place. Fidelity follows from
-    // that: every field here is EXACT (`implicit-sdf.concepts.plato`), except the
-    // quad patch in space, which is exact only while its four corners are coplanar
-    // and not a bound at all once they are not.
+    // that: every field here is EXACT (`implicit-sdf.concepts.plato`), except two. The
+    // ellipsoid is a LOWER BOUND. The quad patch in space is exact only while its
+    // four corners are coplanar, and not a bound at all once they are not.
     //
     // Read the doc comment for what the sign means, because it differs by shape:
     //
-    //  - A SOLID (sphere, disk, capsule, triangle in the plane) gives a true signed
-    //    field: negative inside, zero on the boundary, positive outside.
+    //  - A SOLID (sphere, box, cylinder, cone, torus, ellipsoid, disk, capsule,
+    //    triangle in the plane) gives a true signed field: negative inside, zero on
+    //    the boundary, positive outside.
     //  - An unbounded HALF-REGION (a plane, a half-space, a half-plane) gives the
     //    signed field of the region behind its boundary.
     //  - A ZERO-THICKNESS shape (a segment; a triangle or quad patch in space) has
@@ -975,6 +976,45 @@ library FieldsImplicits
     // The planar form: negative inside the stadium.
     ToSdf(c: Capsule2D): FunctionSdf2D
         => FunctionSdf2D(p => DistanceToCapsule(p, c.A, c.B, c.Radius));
+
+    // The distance to the oriented box's surface: negative inside. The query is taken
+    // into the box's own frame, where the primitive is axis-aligned and centred.
+    ToSdf(b: Box3D): FunctionSdf3D
+    {
+        var half = Vector3D(b.Size.Width * 0.5, b.Size.Height * 0.5, b.Size.Depth * 0.5);
+        return FunctionSdf3D(p => DistanceToBox(LocalOffset(b.Center, b.Orientation, p).ToPoint, half));
+    }
+
+    // The distance to the cylinder's surface, flat caps included: negative inside.
+    ToSdf(c: Cylinder): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToCappedCylinder(AxialPoint(c.Center, c.Axis.Vector, p), c.Height * 0.5, c.Radius));
+
+    // The distance to the cone's surface, base disk included: negative inside. The
+    // capped cone whose bottom radius is zero, because Cone stores the base radius
+    // that primitive takes, where DistanceToCone would need an angle derived from it.
+    ToSdf(c: Cone): FunctionSdf3D
+    {
+        var middle = c.Apex + c.Axis.Vector * (c.Height * 0.5);
+        return FunctionSdf3D(p =>
+            DistanceToCappedCone(AxialPoint(middle, c.Axis.Vector, p), c.Height * 0.5, 0.0, c.Radius));
+    }
+
+    // The distance to the torus's surface: negative inside the tube, positive in the
+    // hole. Precondition for the depth inside to be exact: MinorRadius does not
+    // exceed MajorRadius, since past that the tube overlaps itself.
+    ToSdf(t: Torus): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToTorus(AxialPoint(t.Center, t.Axis.Vector, p), t.MajorRadius, t.MinorRadius));
+
+    // The ellipsoid's field: negative inside, zero on the surface. A LOWER BOUND, not
+    // exact, and too deep inside; see DistanceToEllipsoid. Precondition: every
+    // semi-axis is positive.
+    ToSdf(e: Ellipsoid): FunctionSdf3D
+    {
+        var radii = Vector3D(e.SemiAxes.X, e.SemiAxes.Y, e.SemiAxes.Z);
+        return FunctionSdf3D(p => DistanceToEllipsoid(LocalOffset(e.Center, e.Orientation, p).ToPoint, radii));
+    }
 
     // The distance to the annulus: negative between the two circles, positive both
     // inside the hole and outside the outer rim.

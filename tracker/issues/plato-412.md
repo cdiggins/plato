@@ -67,17 +67,17 @@ deliberately-not-ported catalog work.
       and `Annulus` convert to a field with `ToSdf`
 - [x] Laws cross-check each new primitive against an independently written one
 - [x] `plato_check` clean across the touched files (no new lint, type, or style diagnostics)
+- [x] `Box3D`, `Cylinder`, `Cone`, `Torus` and `Ellipsoid` convert too, each from its own placement
+      (laws in `stdlib/tests/shape-sdf.laws.plato`); the ellipsoid is a lower bound, not exact
 - [ ] The remaining analytic shapes convert too (see below)
 
 ## Follow-up: the shapes still without a `ToSdf`
 
-Left out deliberately, because each needs a frame change (a centre plus an orientation) that
-the current conversions do not, and the placement question is plato-409's `PlacedSdf*` work
-rather than this one's:
+Two helpers do the frame change these need: `LocalOffset` for a centre and an orientation, and
+`AxialPoint` for a centre and an axis. Both subtract the centre first, which keeps precision far
+from the origin; undoing a `Pose3D` turns world coordinates first and does not.
 
-`Box3D` and `RoundedBox3D` (centre + `Quaternion`), `Cylinder` and `ConicalFrustum` and
-`Cone` (centre + axis direction), `Torus`, `Disk3D`, `Ellipsoid` and `Ellipse` (bound, not
-exact), `RoundedRect2D`, `OrientedBox2D`, `Bounds2D/3D`, `SphericalShell`, `Parallelogram2D`.
+`RoundedBox3D`, `ConicalFrustum`, `Disk3D`, `Ellipse` (bound, not exact), `RoundedRect2D`, `OrientedBox2D`, `Bounds2D/3D`, `SphericalShell`, `Parallelogram2D`.
 
 Separately array-valued and therefore a different shape of body: `Polygon2D`,
 `Polyline2D/3D`, `ConvexPolytope3D` / `ConvexVolume` (max over the bounding planes — a lower
