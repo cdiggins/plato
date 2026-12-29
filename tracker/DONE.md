@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-29 — [plato-656](issues/plato-656.md) — Spike: put one edited function into a running C++ or C# program — done (c07a5a5f)
 - 2026-12-29 — [plato-654](issues/plato-654.md) — ParallelMapRange leaves the threads' arenas swapped when a row throws — done (06d70689)
 - 2026-12-29 — [compiler-649](issues/compiler-649.md) — A lambda parameter takes the first type with the field it reads, before the expected type decides it — done (e9534b7f)
 - 2026-12-28 — [compiler-650](issues/compiler-650.md) — Two golden emission tests differ from their recorded C++: shipping-c1c-base and shipping-scalar-arrays — done: the snapshots were stale, not the writer

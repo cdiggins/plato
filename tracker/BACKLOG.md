@@ -66,7 +66,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-465](issues/plato-465.md) | Warm server: a renamed or deleted declaration stays alive at a compiled path; plato_check reports a phantom CHK203 | bug | p2 | M | med | plato | ready |  |
 | [plato-466](issues/plato-466.md) | plato_laws: a parse or compile failure answers ok=false with errors that a client reading typeErrors and results never sees (0 laws, 0 type errors) | bug | p2 | S | low | plato | ready |  |
 | [plato-653](issues/plato-653.md) | TypeScript writer drops the parentheses of a call when any type has a field of the same name | bug | p2 | S | low | plato | ready |  |
-| [plato-656](issues/plato-656.md) | Spike: put one edited function into a running C++ or C# program | idea | p2 | M | low | plato | ready |  |
 | [plato-657](issues/plato-657.md) | Generated C++ for Tween does not compile with MSVC: a field has the name of its type | bug | p2 | S | low | plato | ready |  |
 | [plato-658](issues/plato-658.md) | Generated C++ for Brep Deform does not compile with MSVC: no matching overload | bug | p2 | S | low | plato | ready |  |
 | [repo-512](issues/repo-512.md) | C# build recorder project mode calls missing run_build | bug | p2 | S | low | repo | ready |  |

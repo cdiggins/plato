@@ -2,14 +2,14 @@
 id: plato-656
 title: Spike: put one edited function into a running C++ or C# program
 type: idea
-status: ready
+status: done
 priority: p2
 effort: M
 risk: low
 area: plato
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-29
 links: []
 ---
 
