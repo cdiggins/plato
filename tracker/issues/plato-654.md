@@ -2,14 +2,14 @@
 id: plato-654
 title: ParallelMapRange leaves the threads' arenas swapped when a row throws
 type: bug
-status: in-progress
+status: done
 priority: p3
 effort: S
 risk: med
 area: plato
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-29
 links: []
 ---
 
@@ -24,7 +24,7 @@ It was read, not reproduced. `plato_brep.dll` throws from its runtime, but its p
 
 ## Done means
 
-- [ ] The arenas are put back by a destructor, and the cleanup list has room before any block changes hands
-- [ ] The contract of `ParallelExecutor::run` says that it waits for every participant before it rethrows
-- [ ] `ParallelMapCheck.cpp` has a row that throws, and afterwards reads what each worker had allocated before
-- [ ] The limit is gone from `plato_config.hpp`
+- [x] The arenas are put back by a destructor, and the cleanup list has room before any block changes hands
+- [x] The contract of `ParallelExecutor::run` says that it waits for every participant before it rethrows
+- [x] `ParallelMapCheck.cpp` has a row that throws, and afterwards reads what each worker had allocated before
+- [x] The limit is gone from `plato_config.hpp`

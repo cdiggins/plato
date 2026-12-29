@@ -2,14 +2,14 @@
 id: compiler-649
 title: A lambda parameter takes the first type with the field it reads, before the expected type decides it
 type: bug
-status: in-progress
+status: done
 priority: p2
 effort: S
 risk: low
 area: compiler
 sprint: 
 created: 2026-12-25
-closed:
+closed: 2026-12-29
 links: [compiler-647]
 ---
 
@@ -32,4 +32,4 @@ The likely cause, not confirmed in the solver: the declared return type fixes `S
 
 ## Done means
 
-- [ ] The program above checks clean, with a test.
+- [x] The program above checks clean, with a test.
