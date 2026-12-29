@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 860
+### Line 869
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 860](../../../../../stdlib/geometry/geometry.library.plato#L860).
+**Source:** [stdlib/geometry/geometry.library.plato, line 869](../../../../../stdlib/geometry/geometry.library.plato#L869).
 
 ```plato
 
@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.DistanceToSquared(point) <= radius * radius;
 ```
 
-### Line 874
+### Line 883
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 874](../../../../../stdlib/geometry/geometry.library.plato#L874).
+**Source:** [stdlib/geometry/geometry.library.plato, line 883](../../../../../stdlib/geometry/geometry.library.plato#L883).
 
 ```plato
 

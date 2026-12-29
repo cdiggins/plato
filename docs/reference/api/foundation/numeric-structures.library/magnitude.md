@@ -106,7 +106,7 @@ Law_SubtractIsReversedBetween2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_GradientIsRadialFarFromTheOrigin
 
-[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+[stdlib/tests/implicit-sdf.laws.plato, line 387](../../../../../stdlib/tests/implicit-sdf.laws.plato#L387)
 
 ```plato
 // The gradient of a unit sphere is the outward radial, also where 32-bit
@@ -122,7 +122,7 @@ Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boo
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -163,6 +163,27 @@ Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): B
     return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
         corner.Between(p).Dot(normal).Abs <= slack
         && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
 }
 ```
 

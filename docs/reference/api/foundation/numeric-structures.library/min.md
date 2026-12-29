@@ -98,7 +98,7 @@ Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolea
 
 ### Law_ExponentialSmoothUnionStaysNearTheUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 401](../../../../../stdlib/tests/implicit-sdf.laws.plato#L401)
+[stdlib/tests/implicit-sdf.laws.plato, line 407](../../../../../stdlib/tests/implicit-sdf.laws.plato#L407)
 
 ```plato
 // The blend adds at most blendRadius * ln 2, at every distance.
@@ -140,6 +140,114 @@ Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
             && e.Union(b).Max.Distance(b.Max) == 0.0))
         && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
         && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_BoxFieldIsDeepestByTheSmallestExtent
+
+[stdlib/tests/shape-sdf.laws.plato, line 42](../../../../../stdlib/tests/shape-sdf.laws.plato#L42)
+
+```plato
+// The depth at the centre is half the smallest extent.
+Law_BoxFieldIsDeepestByTheSmallestExtent(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    return (box.ToSdf.Eval(center)
+        + box.Size.Width.Min(box.Size.Height).Min(box.Size.Depth) * 0.5).Abs <= 0.002;
+}
+```
+
+### Law_CylinderFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 57](../../../../../stdlib/tests/shape-sdf.laws.plato#L57)
+
+```plato
+// The centre is nearest to the wall or to the caps.
+Law_CylinderFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, radius: Number, height: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    return (s.ToSdf.Eval(center) + s.Radius.Min(s.Height * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_ConeFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 89](../../../../../stdlib/tests/shape-sdf.laws.plato#L89)
+
+```plato
+// On the axis the depth is the smaller of the ones below the wall and the base.
+Law_ConeFieldMeasuresItsDepth(apex: Point3D, axis: Vector3D, height: Number, radius: Number, along: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var t = along.Abs.FractionalPart * s.Height;
+    var depth = (t * s.Radius / s.SlantHeight).Min(s.Height - t);
+    return (s.ToSdf.Eval(s.Apex + s.Axis.Vector * t) + depth).Abs <= 0.002;
+}
+```
+
+### Law_EllipsoidFieldAtTheCentreIsTheShortestRadius
+
+[stdlib/tests/shape-sdf.laws.plato, line 135](../../../../../stdlib/tests/shape-sdf.laws.plato#L135)
+
+```plato
+// At the centre the formula alone would divide zero by zero.
+Law_EllipsoidFieldAtTheCentreIsTheShortestRadius(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var s = TiltedEllipsoid(center, size, axis, turns);
+    return (s.ToSdf.Eval(center) + s.SemiAxes.X.Min(s.SemiAxes.Y).Min(s.SemiAxes.Z)).Abs <= 0.002;
+}
+```
+
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+}
+```
+
+### Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing
+
+[stdlib/tests/shape-sdf.laws.plato, line 325](../../../../../stdlib/tests/shape-sdf.laws.plato#L325)
+
+```plato
+// Two squares, one in the other: the wall is measured to whichever is nearer.
+Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+{
+    var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+    var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+    var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+    var distance = region.ToSdf.Eval(p);
+    var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+    return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
+}
+```
+
+### Law_ChainFieldIsTheNearestSegment
+
+[stdlib/tests/shape-sdf.laws.plato, line 387](../../../../../stdlib/tests/shape-sdf.laws.plato#L387)
+
+```plato
+// Closing a chain adds its last edge.
+Law_ChainFieldIsTheNearestSegment(a: Point3D, b: Point3D, c: Point3D, p: Point3D): Boolean
+{
+    var open = Line3D(a, b).ToSdf.Eval(p).Min(Line3D(b, c).ToSdf.Eval(p));
+    return Polyline3D([a, b, c], false).ToSdf.Eval(p).LawEq(open)
+        && Polyline3D([a, b, c], true).ToSdf.Eval(p).LawEq(open.Min(Line3D(c, a).ToSdf.Eval(p)))
+        && Polyline3D([a, b, c], false).ToSdf(0.5).Eval(p).LawEq(open - 0.5);
 }
 ```
 

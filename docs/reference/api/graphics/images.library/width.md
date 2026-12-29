@@ -15,7 +15,38 @@ Width(self: IImage): Integer
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BoxFieldIsDeepestByTheSmallestExtent
+
+[stdlib/tests/shape-sdf.laws.plato, line 42](../../../../../stdlib/tests/shape-sdf.laws.plato#L42)
+
+```plato
+// The depth at the centre is half the smallest extent.
+Law_BoxFieldIsDeepestByTheSmallestExtent(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    return (box.ToSdf.Eval(center)
+        + box.Size.Width.Min(box.Size.Height).Min(box.Size.Depth) * 0.5).Abs <= 0.002;
+}
+```
+
+### Law_RoundedRectangleFieldIsAGrownRectangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 288](../../../../../stdlib/tests/shape-sdf.laws.plato#L288)
+
+```plato
+// The rounded rectangle is the smaller plain one grown by the corner radius.
+Law_RoundedRectangleFieldIsAGrownRectangle(center: Point2D, size: Vector2D, corner: Number, offset: Vector2D): Boolean
+{
+    var s = RoundedRect2D(Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize)), corner.Abs * 0.2);
+    var p = center + offset;
+    var r = s.EffectiveCornerRadius;
+    var core = Rect2D(center, Size2D(s.Rect.Size.Width - 2.0 * r, s.Rect.Size.Height - 2.0 * r));
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + r).Abs <= 0.002;
+}
+```
 
 ## Used by
 

@@ -109,7 +109,7 @@ Law_GaborNoiseHasNoLatticeBias(): Boolean
 
 ### Law_TwistTurnsTheShapeByItsAngle
 
-[stdlib/tests/implicit-sdf.laws.plato, line 415](../../../../../stdlib/tests/implicit-sdf.laws.plato#L415)
+[stdlib/tests/implicit-sdf.laws.plato, line 421](../../../../../stdlib/tests/implicit-sdf.laws.plato#L421)
 
 ```plato
 // A twist turns the slice at height z by AnglePerUnit times z, the same way
@@ -124,7 +124,7 @@ Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -173,6 +173,100 @@ Law_ArcKeepsWholeWindings(t: Number): Boolean
 Law_FullTurnArcContainsEveryDirection(a: Angle): Boolean
     => AngleInterval(0.0.Turns, 1.0.Turns).Contains(a)
     && AngleInterval(0.0.Turns, 1.0.Turns).Span.Turns == 1.0;
+```
+
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RectangleFieldsAgree
+
+[stdlib/tests/shape-sdf.laws.plato, line 276](../../../../../stdlib/tests/shape-sdf.laws.plato#L276)
+
+```plato
+// Four ways to write one rectangle.
+Law_RectangleFieldsAgree(center: Point2D, size: Vector2D, offset: Vector2D): Boolean
+{
+    var r = Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize));
+    var p = center + offset;
+    var distance = r.ToSdf.Eval(p);
+    var rounded = RoundedRect2D(r, 0.0);
+    return distance.LawEq(OrientedBox2D(center, r.Size, 0.0.Turns).ToSdf.Eval(p))
+        && distance.LawEq(rounded.Bounds.ToSdf.Eval(p))
+        && distance.LawEq(rounded.ToSdf.Eval(p));
+}
+```
+
+### Law_RegularPolygonFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 299](../../../../../stdlib/tests/shape-sdf.laws.plato#L299)
+
+```plato
+// The folded formulas agree with a scan of the corners, inside and outside.
+Law_RegularPolygonFieldMatchesItsCorners(center: Point2D, radius: Number, sides: Integer, turns: Number, offset: Vector2D): Boolean
+{
+    var s = RegularPolygon(center, radius.SolidSize, (sides % 9).Abs + 3, turns.Turns);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - Polygon2D(s.RegularPolygonVertices).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_StarFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 306](../../../../../stdlib/tests/shape-sdf.laws.plato#L306)
+
+```plato
+Law_StarFieldMatchesItsCorners(center: Point2D, inner: Number, reach: Number, tips: Integer, turns: Number, offset: Vector2D): Boolean
+{
+    var s = RegularStar2D(center, inner.SolidSize + reach.Abs, inner.SolidSize, (tips % 9).Abs + 3, turns.Turns);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - Polygon2D(s.RegularStarVertices).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_SectorOfAFullTurnIsTheDisk
+
+[stdlib/tests/shape-sdf.laws.plato, line 366](../../../../../stdlib/tests/shape-sdf.laws.plato#L366)
+
+```plato
+Law_SectorOfAFullTurnIsTheDisk(center: Point2D, radius: Number, start: Number, offset: Vector2D): Boolean
+{
+    var disk = Circle(center, radius.SolidSize);
+    var p = center + offset;
+    var one = CircularSector(disk, AngleInterval(start.Turns, (start + 1.0).Turns));
+    var more = CircularSector(disk, AngleInterval(start.Turns, (start + 1.5).Turns));
+    return (one.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002
+        && (more.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_EllipseFieldMatchesTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 376](../../../../../stdlib/tests/shape-sdf.laws.plato#L376)
+
+```plato
+Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+{
+    var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+    return s.ToSdf.Eval(rim).Abs <= 0.002
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
+}
 ```
 
 ### Law_SphericalPatchFacesOutward

@@ -78,6 +78,22 @@ Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
 }
 ```
 
+### Law_EllipseFieldMatchesTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 376](../../../../../stdlib/tests/shape-sdf.laws.plato#L376)
+
+```plato
+Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+{
+    var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+    return s.ToSdf.Eval(rim).Abs <= 0.002
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
+}
+```
+
 ### Law_SmallAngleBetweenVectorsSurvives
 
 [stdlib/tests/transforms.laws.plato, line 155](../../../../../stdlib/tests/transforms.laws.plato#L155)

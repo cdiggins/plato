@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 741
+### Line 750
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 741](../../../../../stdlib/geometry/geometry.library.plato#L741).
+**Source:** [stdlib/geometry/geometry.library.plato, line 750](../../../../../stdlib/geometry/geometry.library.plato#L750).
 
 ```plato
 
@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Centroid.Between(point).Magnitude;
 ```
 
-### Line 756
+### Line 765
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 756](../../../../../stdlib/geometry/geometry.library.plato#L756).
+**Source:** [stdlib/geometry/geometry.library.plato, line 765](../../../../../stdlib/geometry/geometry.library.plato#L765).
 
 ```plato
 

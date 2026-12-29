@@ -16,7 +16,19 @@ DistanceToSegment(a: Point3D, b: Point3D, point: Point3D): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CollapsedPatchIsASegment
+
+[stdlib/tests/implicit-sdf.laws.plato, line 340](../../../../../stdlib/tests/implicit-sdf.laws.plato#L340)
+
+```plato
+// A patch with two corners in one place is a segment, and with all three a point.
+Law_CollapsedPatchIsASegment(p: Point3D, a: Point3D, b: Point3D): Boolean
+    => UnsignedDistanceToTriangle(p, a, a, b).LawEq(DistanceToSegment(a, b, p))
+    && UnsignedDistanceToTriangle(p, a, b, b).LawEq(DistanceToSegment(a, b, p))
+    && UnsignedDistanceToTriangle(p, a, a, a).LawEq(p.Distance(a));
+```
 
 ## Used by
 

@@ -37,6 +37,27 @@ Law_ArcRunsItsShortStoredSweep(start: Number, width: Number, t: Number): Boolean
 }
 ```
 
+### Law_ArcFieldMatchesItsPoints
+
+[stdlib/tests/shape-sdf.laws.plato, line 344](../../../../../stdlib/tests/shape-sdf.laws.plato#L344)
+
+```plato
+// A hundred chords stand in for the arc; they leave it by less than 0.0005 of the
+// radius.
+Law_ArcFieldMatchesItsPoints(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var chords = Polyline2D(ArcPoints(center, r, sweep), false);
+    var arc = CircularArc2D(center, r, sweep);
+    var error = 0.002 + r * 0.0005;
+    return (arc.ToSdf.Eval(p) - chords.ToSdf.Eval(p)).Abs <= error
+        && (arc.ToSdf(0.5).Eval(p) - chords.ToSdf.Eval(p) + 0.5).Abs <= error
+        && (chords.ToSdf(0.5).Eval(p) - chords.ToSdf.Eval(p) + 0.5).Abs <= 0.002;
+}
+```
+
 ### Law_RevolutionClosesOnWholeTurns
 
 [stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)

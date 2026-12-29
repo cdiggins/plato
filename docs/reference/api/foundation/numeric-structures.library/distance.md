@@ -219,9 +219,21 @@ Law_LerpAtOneIsEnd2D(a: Point2D, b: Point2D): Boolean
     => a.Lerp(b, 1.0).Distance(b) <= 1e-4;
 ```
 
+### Law_CollapsedPatchIsASegment
+
+[stdlib/tests/implicit-sdf.laws.plato, line 340](../../../../../stdlib/tests/implicit-sdf.laws.plato#L340)
+
+```plato
+// A patch with two corners in one place is a segment, and with all three a point.
+Law_CollapsedPatchIsASegment(p: Point3D, a: Point3D, b: Point3D): Boolean
+    => UnsignedDistanceToTriangle(p, a, a, b).LawEq(DistanceToSegment(a, b, p))
+    && UnsignedDistanceToTriangle(p, a, b, b).LawEq(DistanceToSegment(a, b, p))
+    && UnsignedDistanceToTriangle(p, a, a, a).LawEq(p.Distance(a));
+```
+
 ### Law_GradientIsRadialFarFromTheOrigin
 
-[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+[stdlib/tests/implicit-sdf.laws.plato, line 387](../../../../../stdlib/tests/implicit-sdf.laws.plato#L387)
 
 ```plato
 // The gradient of a unit sphere is the outward radial, also where 32-bit
@@ -237,7 +249,7 @@ Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boo
 
 ### Law_RayFromInsideHitsAhead
 
-[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+[stdlib/tests/implicit-sdf.laws.plato, line 396](../../../../../stdlib/tests/implicit-sdf.laws.plato#L396)
 
 ```plato
 // A ray starting inside a solid hits where it leaves, ahead of its origin.
@@ -254,7 +266,7 @@ Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
 
 ### Law_TwistTurnsTheShapeByItsAngle
 
-[stdlib/tests/implicit-sdf.laws.plato, line 415](../../../../../stdlib/tests/implicit-sdf.laws.plato#L415)
+[stdlib/tests/implicit-sdf.laws.plato, line 421](../../../../../stdlib/tests/implicit-sdf.laws.plato#L421)
 
 ```plato
 // A twist turns the slice at height z by AnglePerUnit times z, the same way
@@ -269,7 +281,7 @@ Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -358,6 +370,116 @@ Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): B
     return MeshGrid(3, origin, u, v).Decimated(2, 2).Positions.All(p =>
         corner.Between(p).Dot(normal).Abs <= slack
         && corner.Distance(p) <= reach + slack);
+}
+```
+
+### Law_BoxFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 26](../../../../../stdlib/tests/shape-sdf.laws.plato#L26)
+
+```plato
+// Outside, the distance is the one to the box's closest point.
+Law_BoxFieldIsTheDistanceToTheClosestPoint(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    var p = center + offset;
+    var distance = box.ToSdf.Eval(p);
+    return HasSign(distance, box.Contains(p))
+        && (distance.Max(0.0) - p.Distance(box.ClosestPoint(p))).Abs <= 0.002;
+}
+```
+
+### Law_EllipsoidFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 127](../../../../../stdlib/tests/shape-sdf.laws.plato#L127)
+
+```plato
+// A lower bound: never more than the distance to any point of the surface.
+Law_EllipsoidFieldIsALowerBound(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = TiltedEllipsoid(center, size, axis, turns);
+    var p = center + offset;
+    return s.ToSdf.Eval(p) <= p.Distance(s.Eval(UvCoordinate(u.Abs.FractionalPart, v.Abs.FractionalPart))) + 0.002;
+}
+```
+
+### Law_HollowBallFieldMatchesTheHollowBall
+
+[stdlib/tests/shape-sdf.laws.plato, line 197](../../../../../stdlib/tests/shape-sdf.laws.plato#L197)
+
+```plato
+Law_HollowBallFieldMatchesTheHollowBall(center: Point3D, inner: Number, wall: Number, offset: Vector3D): Boolean
+{
+    var s = SphericalShell(center, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (p.Distance(center) < s.OuterRadius
+            || (s.ToSdf.Eval(p) - p.Distance(center) + s.OuterRadius).Abs <= 0.002);
+}
+```
+
+### Law_DiskFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 217](../../../../../stdlib/tests/shape-sdf.laws.plato#L217)
+
+```plato
+Law_DiskFieldIsTheDistanceToTheClosestPoint(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+{
+    var s = Disk3D(center, axis.SolidAxis, radius.SolidSize);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (s.ToSdf(0.5).Eval(p) - s.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
+
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing
+
+[stdlib/tests/shape-sdf.laws.plato, line 325](../../../../../stdlib/tests/shape-sdf.laws.plato#L325)
+
+```plato
+// Two squares, one in the other: the wall is measured to whichever is nearer.
+Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+{
+    var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+    var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+    var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+    var distance = region.ToSdf.Eval(p);
+    var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+    return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
+}
+```
+
+### Law_EllipseFieldMatchesTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 376](../../../../../stdlib/tests/shape-sdf.laws.plato#L376)
+
+```plato
+Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+{
+    var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+    return s.ToSdf.Eval(rim).Abs <= 0.002
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
 }
 ```
 

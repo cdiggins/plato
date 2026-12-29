@@ -17171,7 +17171,7 @@
     },
     {
       "source": "stdlib/geometry/brep.library.plato",
-      "sha256": "c8dfcf5960c1e14c6ba3804f6e0e681eddf4301b5c0a69fa9ff30480ecbe301d",
+      "sha256": "ad580de26ef73c4ca8e5848d3b1d5cd2ad090ce0d3a879c94d7d020224ef3e47",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/brep.library.md",
       "entries": [
@@ -17323,103 +17323,103 @@
           "name": "Deform",
           "kind": "function",
           "start": 5698,
-          "end": 6045,
+          "end": 6055,
           "line": 142,
           "page": "docs/reference/api/geometry/brep.library/deform.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 6045,
-          "end": 6812,
+          "start": 6055,
+          "end": 6846,
           "line": 152,
           "page": "docs/reference/api/geometry/brep.library/deform.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 6812,
-          "end": 7014,
+          "start": 6846,
+          "end": 7048,
           "line": 167,
           "page": "docs/reference/api/geometry/brep.library/deform.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 7014,
-          "end": 7211,
+          "start": 7048,
+          "end": 7245,
           "line": 171,
           "page": "docs/reference/api/geometry/brep.library/deform.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 7211,
-          "end": 7588,
+          "start": 7245,
+          "end": 7622,
           "line": 175,
           "page": "docs/reference/api/geometry/brep.library/deform.md"
         },
         {
           "name": "StraightEdge",
           "kind": "function",
-          "start": 7588,
-          "end": 8353,
+          "start": 7622,
+          "end": 8397,
           "line": 183,
           "page": "docs/reference/api/geometry/brep.library/straightedge.md"
         },
         {
           "name": "ForwardUse",
           "kind": "function",
-          "start": 8353,
-          "end": 8517,
+          "start": 8397,
+          "end": 8561,
           "line": 200,
           "page": "docs/reference/api/geometry/brep.library/forwarduse.md"
         },
         {
           "name": "ReversedUse",
           "kind": "function",
-          "start": 8517,
-          "end": 8684,
+          "start": 8561,
+          "end": 8728,
           "line": 204,
           "page": "docs/reference/api/geometry/brep.library/reverseduse.md"
         },
         {
           "name": "QuadPatch",
           "kind": "function",
-          "start": 8684,
-          "end": 8964,
+          "start": 8728,
+          "end": 9020,
           "line": 208,
           "page": "docs/reference/api/geometry/brep.library/quadpatch.md"
         },
         {
           "name": "Box",
           "kind": "function",
-          "start": 8964,
-          "end": 11356,
+          "start": 9020,
+          "end": 11412,
           "line": 213,
           "page": "docs/reference/api/geometry/brep.library/box.md"
         },
         {
           "name": "GridTriangleFace",
           "kind": "function",
-          "start": 11356,
-          "end": 12585,
+          "start": 11412,
+          "end": 12641,
           "line": 264,
           "page": "docs/reference/api/geometry/brep.library/gridtriangleface.md"
         },
         {
           "name": "Tessellate",
           "kind": "function",
-          "start": 12585,
-          "end": 13257,
+          "start": 12641,
+          "end": 13313,
           "line": 292,
           "page": "docs/reference/api/geometry/brep.library/tessellate.md"
         },
         {
           "name": "Tessellate",
           "kind": "function",
-          "start": 13257,
-          "end": 13564,
+          "start": 13313,
+          "end": 13620,
           "line": 307,
           "page": "docs/reference/api/geometry/brep.library/tessellate.md"
         }
@@ -19611,7 +19611,7 @@
     },
     {
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "sha256": "e22f60e1b593f853771d7fdd57fb927b7c5cd377143b78b7086a52863abb0cd7",
+      "sha256": "96d0a126436d54a10169dbb3d6720604b860e93b8219449e7395dc62234df842",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/fields-implicits.library.md",
       "entries": [
@@ -20747,360 +20747,624 @@
           "name": "ToSdf",
           "kind": "function",
           "start": 44706,
-          "end": 46929,
+          "end": 47204,
           "line": 930,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 46929,
-          "end": 47100,
-          "line": 966,
+          "start": 47204,
+          "end": 47375,
+          "line": 971,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 47100,
-          "end": 47292,
-          "line": 970,
+          "start": 47375,
+          "end": 47567,
+          "line": 975,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 47292,
-          "end": 47458,
-          "line": 974,
+          "start": 47567,
+          "end": 47733,
+          "line": 979,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 47458,
-          "end": 47802,
-          "line": 978,
+          "start": 47733,
+          "end": 48145,
+          "line": 983,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 47802,
-          "end": 48192,
-          "line": 985,
+          "start": 48145,
+          "end": 48415,
+          "line": 991,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 48192,
-          "end": 48463,
-          "line": 992,
+          "start": 48415,
+          "end": 48918,
+          "line": 999,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 48463,
-          "end": 48620,
-          "line": 997,
+          "start": 48918,
+          "end": 49176,
+          "line": 1010,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 48620,
-          "end": 48830,
-          "line": 1001,
-          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
-        },
-        {
-          "name": "ToSdf",
-          "kind": "function",
-          "start": 48830,
-          "end": 49089,
-          "line": 1006,
-          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
-        },
-        {
-          "name": "ToSdf",
-          "kind": "function",
-          "start": 49089,
-          "end": 49267,
-          "line": 1011,
-          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
-        },
-        {
-          "name": "ToSdf",
-          "kind": "function",
-          "start": 49267,
-          "end": 49468,
+          "start": 49176,
+          "end": 49680,
           "line": 1015,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 49468,
-          "end": 49734,
-          "line": 1019,
+          "start": 49680,
+          "end": 49959,
+          "line": 1025,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 49734,
-          "end": 49999,
-          "line": 1024,
+          "start": 49959,
+          "end": 50662,
+          "line": 1030,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 49999,
-          "end": 50512,
-          "line": 1029,
+          "start": 50662,
+          "end": 51133,
+          "line": 1046,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 50512,
-          "end": 50836,
-          "line": 1037,
+          "start": 51133,
+          "end": 51722,
+          "line": 1055,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 50836,
-          "end": 51102,
-          "line": 1043,
+          "start": 51722,
+          "end": 52216,
+          "line": 1067,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ToSdf",
           "kind": "function",
-          "start": 51102,
-          "end": 51341,
-          "line": 1048,
+          "start": 52216,
+          "end": 52418,
+          "line": 1076,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 52418,
+          "end": 52820,
+          "line": 1080,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 52820,
+          "end": 53253,
+          "line": 1087,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 53253,
+          "end": 53761,
+          "line": 1096,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 53761,
+          "end": 54376,
+          "line": 1105,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 54376,
+          "end": 54518,
+          "line": 1118,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 54518,
+          "end": 54934,
+          "line": 1122,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 54934,
+          "end": 55342,
+          "line": 1131,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 55342,
+          "end": 55601,
+          "line": 1140,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 55601,
+          "end": 55884,
+          "line": 1147,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 55884,
+          "end": 56174,
+          "line": 1155,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 56174,
+          "end": 56602,
+          "line": 1162,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 56602,
+          "end": 56908,
+          "line": 1171,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 56908,
+          "end": 57206,
+          "line": 1177,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 57206,
+          "end": 57489,
+          "line": 1183,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 57489,
+          "end": 57708,
+          "line": 1190,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 57708,
+          "end": 57864,
+          "line": 1195,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 57864,
+          "end": 58345,
+          "line": 1199,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 58345,
+          "end": 58556,
+          "line": 1207,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 58556,
+          "end": 58879,
+          "line": 1212,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 58879,
+          "end": 59017,
+          "line": 1217,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 59017,
+          "end": 59296,
+          "line": 1221,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 59296,
+          "end": 59446,
+          "line": 1226,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 59446,
+          "end": 59722,
+          "line": 1230,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 59722,
+          "end": 60112,
+          "line": 1235,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 60112,
+          "end": 60383,
+          "line": 1242,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 60383,
+          "end": 60540,
+          "line": 1247,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 60540,
+          "end": 60750,
+          "line": 1251,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 60750,
+          "end": 61009,
+          "line": 1256,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 61009,
+          "end": 61187,
+          "line": 1261,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 61187,
+          "end": 61388,
+          "line": 1265,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 61388,
+          "end": 61654,
+          "line": 1269,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 61654,
+          "end": 61919,
+          "line": 1274,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 61919,
+          "end": 62432,
+          "line": 1279,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 62432,
+          "end": 62756,
+          "line": 1287,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 62756,
+          "end": 63022,
+          "line": 1293,
+          "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
+        },
+        {
+          "name": "ToSdf",
+          "kind": "function",
+          "start": 63022,
+          "end": 63261,
+          "line": 1298,
           "page": "docs/reference/api/geometry/fields-implicits.library/tosdf.md"
         },
         {
           "name": "ValueAtTime",
           "kind": "function",
-          "start": 51341,
-          "end": 52231,
-          "line": 1053,
+          "start": 63261,
+          "end": 64151,
+          "line": 1303,
           "page": "docs/reference/api/geometry/fields-implicits.library/valueattime.md"
         },
         {
           "name": "ValueAtTime",
           "kind": "function",
-          "start": 53090,
-          "end": 53427,
-          "line": 1088,
+          "start": 65010,
+          "end": 65347,
+          "line": 1338,
           "page": "docs/reference/api/geometry/fields-implicits.library/valueattime.md"
         },
         {
           "name": "ChangeBetween",
           "kind": "function",
-          "start": 52231,
-          "end": 52500,
-          "line": 1074,
+          "start": 64151,
+          "end": 64420,
+          "line": 1324,
           "page": "docs/reference/api/geometry/fields-implicits.library/changebetween.md"
         },
         {
           "name": "ChangeBetween",
           "kind": "function",
-          "start": 53427,
-          "end": 53696,
-          "line": 1098,
+          "start": 65347,
+          "end": 65616,
+          "line": 1348,
           "page": "docs/reference/api/geometry/fields-implicits.library/changebetween.md"
         },
         {
           "name": "ChangeBetween",
           "kind": "function",
-          "start": 54895,
-          "end": 55167,
-          "line": 1127,
+          "start": 66815,
+          "end": 67087,
+          "line": 1377,
           "page": "docs/reference/api/geometry/fields-implicits.library/changebetween.md"
         },
         {
           "name": "ChangeBetween",
           "kind": "function",
-          "start": 63952,
-          "end": 64226,
-          "line": 1306,
+          "start": 75872,
+          "end": 76146,
+          "line": 1556,
           "page": "docs/reference/api/geometry/fields-implicits.library/changebetween.md"
         },
         {
           "name": "HasIncreasedBetween",
           "kind": "function",
-          "start": 52500,
-          "end": 52795,
-          "line": 1078,
+          "start": 64420,
+          "end": 64715,
+          "line": 1328,
           "page": "docs/reference/api/geometry/fields-implicits.library/hasincreasedbetween.md"
         },
         {
           "name": "HasIncreasedBetween",
           "kind": "function",
-          "start": 53696,
-          "end": 53991,
-          "line": 1102,
+          "start": 65616,
+          "end": 65911,
+          "line": 1352,
           "page": "docs/reference/api/geometry/fields-implicits.library/hasincreasedbetween.md"
         },
         {
           "name": "HasDecreasedBetween",
           "kind": "function",
-          "start": 52795,
-          "end": 53090,
-          "line": 1083,
+          "start": 64715,
+          "end": 65010,
+          "line": 1333,
           "page": "docs/reference/api/geometry/fields-implicits.library/hasdecreasedbetween.md"
         },
         {
           "name": "HasDecreasedBetween",
           "kind": "function",
-          "start": 53991,
-          "end": 54286,
-          "line": 1107,
+          "start": 65911,
+          "end": 66206,
+          "line": 1357,
           "page": "docs/reference/api/geometry/fields-implicits.library/hasdecreasedbetween.md"
         },
         {
           "name": "VectorAtTime",
           "kind": "function",
-          "start": 54286,
-          "end": 54667,
-          "line": 1112,
+          "start": 66206,
+          "end": 66587,
+          "line": 1362,
           "page": "docs/reference/api/geometry/fields-implicits.library/vectorattime.md"
         },
         {
           "name": "VectorAtTime",
           "kind": "function",
-          "start": 63326,
-          "end": 63724,
-          "line": 1291,
+          "start": 75246,
+          "end": 75644,
+          "line": 1541,
           "page": "docs/reference/api/geometry/fields-implicits.library/vectorattime.md"
         },
         {
           "name": "MagnitudeAtTime",
           "kind": "function",
-          "start": 54667,
-          "end": 54895,
-          "line": 1123,
+          "start": 66587,
+          "end": 66815,
+          "line": 1373,
           "page": "docs/reference/api/geometry/fields-implicits.library/magnitudeattime.md"
         },
         {
           "name": "MagnitudeAtTime",
           "kind": "function",
-          "start": 63724,
-          "end": 63952,
-          "line": 1302,
+          "start": 75644,
+          "end": 75872,
+          "line": 1552,
           "page": "docs/reference/api/geometry/fields-implicits.library/magnitudeattime.md"
         },
         {
           "name": "MarchingSquaresCornerOffsetX",
           "kind": "function",
-          "start": 55167,
-          "end": 55936,
-          "line": 1131,
+          "start": 67087,
+          "end": 67856,
+          "line": 1381,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsetx.md"
         },
         {
           "name": "MarchingSquaresCornerOffsetY",
           "kind": "function",
-          "start": 55936,
-          "end": 56092,
-          "line": 1146,
+          "start": 67856,
+          "end": 68012,
+          "line": 1396,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsety.md"
         },
         {
           "name": "MarchingSquaresCaseTable",
           "kind": "function",
-          "start": 56092,
-          "end": 57765,
-          "line": 1150,
+          "start": 68012,
+          "end": 69685,
+          "line": 1400,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescasetable.md"
         },
         {
           "name": "MarchingSquaresCornerValue",
           "kind": "function",
-          "start": 57765,
-          "end": 58191,
-          "line": 1190,
+          "start": 69685,
+          "end": 70111,
+          "line": 1440,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornervalue.md"
         },
         {
           "name": "MarchingSquaresCornerPoint",
           "kind": "function",
-          "start": 58191,
-          "end": 58566,
-          "line": 1200,
+          "start": 70111,
+          "end": 70486,
+          "line": 1450,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerpoint.md"
         },
         {
           "name": "MarchingSquaresCornerBit",
           "kind": "function",
-          "start": 58566,
-          "end": 58866,
-          "line": 1207,
+          "start": 70486,
+          "end": 70786,
+          "line": 1457,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerbit.md"
         },
         {
           "name": "MarchingSquaresCase",
           "kind": "function",
-          "start": 58866,
-          "end": 59338,
-          "line": 1211,
+          "start": 70786,
+          "end": 71258,
+          "line": 1461,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescase.md"
         },
         {
           "name": "MarchingSquaresSegmentCount",
           "kind": "function",
-          "start": 59338,
-          "end": 59557,
-          "line": 1218,
+          "start": 71258,
+          "end": 71477,
+          "line": 1468,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaressegmentcount.md"
         },
         {
           "name": "MarchingSquaresEdgePoint",
           "kind": "function",
-          "start": 59557,
-          "end": 60411,
-          "line": 1222,
+          "start": 71477,
+          "end": 72331,
+          "line": 1472,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaresedgepoint.md"
         },
         {
           "name": "MarchingSquaresCell",
           "kind": "function",
-          "start": 60411,
-          "end": 61081,
-          "line": 1238,
+          "start": 72331,
+          "end": 73001,
+          "line": 1488,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescell.md"
         },
         {
           "name": "MarchingSquaresLattice",
           "kind": "function",
-          "start": 61081,
-          "end": 62258,
-          "line": 1250,
+          "start": 73001,
+          "end": 74178,
+          "line": 1500,
           "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquareslattice.md"
         },
         {
           "name": "IsoContour",
           "kind": "function",
-          "start": 62258,
-          "end": 62883,
-          "line": 1272,
+          "start": 74178,
+          "end": 74803,
+          "line": 1522,
           "page": "docs/reference/api/geometry/fields-implicits.library/isocontour.md"
         },
         {
           "name": "IsoContourNode",
           "kind": "function",
-          "start": 62883,
-          "end": 63326,
-          "line": 1283,
+          "start": 74803,
+          "end": 75246,
+          "line": 1533,
           "page": "docs/reference/api/geometry/fields-implicits.library/isocontournode.md"
         }
       ]
@@ -21619,7 +21883,7 @@
     },
     {
       "source": "stdlib/geometry/geometry.library.plato",
-      "sha256": "a4465eb5ba56fd7fdd99269d9795bf5726f893c2dcd96cc845cdaca6a3874abb",
+      "sha256": "3fe2bdcd8eb4404f63ada6a2bfb34494ca8b66a8e6b1e8f8f8a1f30a86f724c7",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/geometry.library.md",
       "entries": [
@@ -21906,25 +22170,25 @@
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 31555,
-          "end": 32546,
-          "line": 673,
+          "start": 31999,
+          "end": 32990,
+          "line": 682,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 32719,
-          "end": 32996,
-          "line": 698,
+          "start": 33163,
+          "end": 33440,
+          "line": 707,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
         {
           "name": "IsDegenerate",
           "kind": "function",
-          "start": 33732,
-          "end": 34020,
-          "line": 723,
+          "start": 34176,
+          "end": 34464,
+          "line": 732,
           "page": "docs/reference/api/geometry/geometry.library/isdegenerate.md"
         },
         {
@@ -22130,377 +22394,385 @@
         {
           "name": "ClosestPointOnChain",
           "kind": "function",
-          "start": 24928,
-          "end": 25430,
-          "line": 529,
+          "start": 25372,
+          "end": 25874,
+          "line": 538,
           "page": "docs/reference/api/geometry/geometry.library/closestpointonchain.md"
+        },
+        {
+          "name": "SignedDistanceToPolygon",
+          "kind": "function",
+          "start": 24928,
+          "end": 25372,
+          "line": 529,
+          "page": "docs/reference/api/geometry/geometry.library/signeddistancetopolygon.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 25430,
-          "end": 26759,
-          "line": 538,
+          "start": 25874,
+          "end": 27203,
+          "line": 547,
           "page": "docs/reference/api/geometry/geometry.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 26759,
-          "end": 26904,
-          "line": 568,
+          "start": 27203,
+          "end": 27348,
+          "line": 577,
           "page": "docs/reference/api/geometry/geometry.library/centroid.md"
         },
         {
           "name": "BoundsCenter",
           "kind": "function",
-          "start": 26904,
-          "end": 27493,
-          "line": 572,
+          "start": 27348,
+          "end": 27937,
+          "line": 581,
           "page": "docs/reference/api/geometry/geometry.library/boundscenter.md"
         },
         {
           "name": "BoundsCenter",
           "kind": "function",
-          "start": 29236,
-          "end": 29486,
-          "line": 621,
+          "start": 29680,
+          "end": 29930,
+          "line": 630,
           "page": "docs/reference/api/geometry/geometry.library/boundscenter.md"
         },
         {
           "name": "BoundsSize",
           "kind": "function",
-          "start": 27493,
-          "end": 27717,
-          "line": 585,
+          "start": 27937,
+          "end": 28161,
+          "line": 594,
           "page": "docs/reference/api/geometry/geometry.library/boundssize.md"
         },
         {
           "name": "BoundsSize",
           "kind": "function",
-          "start": 29486,
-          "end": 29646,
-          "line": 630,
+          "start": 29930,
+          "end": 30090,
+          "line": 639,
           "page": "docs/reference/api/geometry/geometry.library/boundssize.md"
         },
         {
           "name": "BoundsWidth",
           "kind": "function",
-          "start": 27717,
-          "end": 27846,
-          "line": 590,
+          "start": 28161,
+          "end": 28290,
+          "line": 599,
           "page": "docs/reference/api/geometry/geometry.library/boundswidth.md"
         },
         {
           "name": "BoundsWidth",
           "kind": "function",
-          "start": 29646,
-          "end": 29766,
-          "line": 634,
+          "start": 30090,
+          "end": 30210,
+          "line": 643,
           "page": "docs/reference/api/geometry/geometry.library/boundswidth.md"
         },
         {
           "name": "BoundsHeight",
           "kind": "function",
-          "start": 27846,
-          "end": 27974,
-          "line": 594,
+          "start": 28290,
+          "end": 28418,
+          "line": 603,
           "page": "docs/reference/api/geometry/geometry.library/boundsheight.md"
         },
         {
           "name": "BoundsHeight",
           "kind": "function",
-          "start": 29766,
-          "end": 29887,
-          "line": 638,
+          "start": 30210,
+          "end": 30331,
+          "line": 647,
           "page": "docs/reference/api/geometry/geometry.library/boundsheight.md"
         },
         {
           "name": "BoundsArea",
           "kind": "function",
-          "start": 27974,
-          "end": 28129,
-          "line": 598,
+          "start": 28418,
+          "end": 28573,
+          "line": 607,
           "page": "docs/reference/api/geometry/geometry.library/boundsarea.md"
         },
         {
           "name": "BoundsDiagonalLength",
           "kind": "function",
-          "start": 28129,
-          "end": 28275,
-          "line": 602,
+          "start": 28573,
+          "end": 28719,
+          "line": 611,
           "page": "docs/reference/api/geometry/geometry.library/boundsdiagonallength.md"
         },
         {
           "name": "BoundsDiagonalLength",
           "kind": "function",
-          "start": 30191,
-          "end": 30337,
-          "line": 650,
+          "start": 30635,
+          "end": 30781,
+          "line": 659,
           "page": "docs/reference/api/geometry/geometry.library/boundsdiagonallength.md"
         },
         {
           "name": "BoundsContainsPoint",
           "kind": "function",
-          "start": 28275,
-          "end": 28563,
-          "line": 606,
+          "start": 28719,
+          "end": 29007,
+          "line": 615,
           "page": "docs/reference/api/geometry/geometry.library/boundscontainspoint.md"
         },
         {
           "name": "BoundsContainsPoint",
           "kind": "function",
-          "start": 30337,
-          "end": 30691,
-          "line": 654,
+          "start": 30781,
+          "end": 31135,
+          "line": 663,
           "page": "docs/reference/api/geometry/geometry.library/boundscontainspoint.md"
         },
         {
           "name": "FitsInside",
           "kind": "function",
-          "start": 28563,
-          "end": 28901,
-          "line": 611,
+          "start": 29007,
+          "end": 29345,
+          "line": 620,
           "page": "docs/reference/api/geometry/geometry.library/fitsinside.md"
         },
         {
           "name": "FitsInside",
           "kind": "function",
-          "start": 30691,
-          "end": 31131,
-          "line": 660,
+          "start": 31135,
+          "end": 31575,
+          "line": 669,
           "page": "docs/reference/api/geometry/geometry.library/fitsinside.md"
         },
         {
           "name": "BoundsOverlaps",
           "kind": "function",
-          "start": 28901,
-          "end": 29236,
-          "line": 616,
+          "start": 29345,
+          "end": 29680,
+          "line": 625,
           "page": "docs/reference/api/geometry/geometry.library/boundsoverlaps.md"
         },
         {
           "name": "BoundsOverlaps",
           "kind": "function",
-          "start": 31131,
-          "end": 31555,
-          "line": 667,
+          "start": 31575,
+          "end": 31999,
+          "line": 676,
           "page": "docs/reference/api/geometry/geometry.library/boundsoverlaps.md"
         },
         {
           "name": "BoundsDepth",
           "kind": "function",
-          "start": 29887,
-          "end": 30007,
-          "line": 642,
+          "start": 30331,
+          "end": 30451,
+          "line": 651,
           "page": "docs/reference/api/geometry/geometry.library/boundsdepth.md"
         },
         {
           "name": "BoundsVolume",
           "kind": "function",
-          "start": 30007,
-          "end": 30191,
-          "line": 646,
+          "start": 30451,
+          "end": 30635,
+          "line": 655,
           "page": "docs/reference/api/geometry/geometry.library/boundsvolume.md"
         },
         {
           "name": "LongerThan",
           "kind": "function",
-          "start": 32546,
-          "end": 32719,
-          "line": 694,
+          "start": 32990,
+          "end": 33163,
+          "line": 703,
           "page": "docs/reference/api/geometry/geometry.library/longerthan.md"
         },
         {
           "name": "AreaPerimeterRatio",
           "kind": "function",
-          "start": 32996,
-          "end": 33204,
-          "line": 707,
+          "start": 33440,
+          "end": 33648,
+          "line": 716,
           "page": "docs/reference/api/geometry/geometry.library/areaperimeterratio.md"
         },
         {
           "name": "LargerAreaThan",
           "kind": "function",
-          "start": 33204,
-          "end": 33357,
-          "line": 712,
+          "start": 33648,
+          "end": 33801,
+          "line": 721,
           "page": "docs/reference/api/geometry/geometry.library/largerareathan.md"
         },
         {
           "name": "IsoperimetricQuotient",
           "kind": "function",
-          "start": 33357,
-          "end": 33732,
-          "line": 716,
+          "start": 33801,
+          "end": 34176,
+          "line": 725,
           "page": "docs/reference/api/geometry/geometry.library/isoperimetricquotient.md"
         },
         {
           "name": "VolumeSurfaceRatio",
           "kind": "function",
-          "start": 34020,
-          "end": 34242,
-          "line": 732,
+          "start": 34464,
+          "end": 34686,
+          "line": 741,
           "page": "docs/reference/api/geometry/geometry.library/volumesurfaceratio.md"
         },
         {
           "name": "LargerVolumeThan",
           "kind": "function",
-          "start": 34242,
-          "end": 34406,
-          "line": 737,
+          "start": 34686,
+          "end": 34850,
+          "line": 746,
           "page": "docs/reference/api/geometry/geometry.library/largervolumethan.md"
         },
         {
           "name": "DistanceFromCentroid",
           "kind": "function",
-          "start": 34406,
-          "end": 34753,
-          "line": 741,
+          "start": 34850,
+          "end": 35197,
+          "line": 750,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroid.md"
         },
         {
           "name": "DistanceFromCentroid",
           "kind": "function",
-          "start": 35024,
-          "end": 35214,
-          "line": 756,
+          "start": 35468,
+          "end": 35658,
+          "line": 765,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroid.md"
         },
         {
           "name": "DistanceFromCentroidSquared",
           "kind": "function",
-          "start": 34753,
-          "end": 35024,
-          "line": 751,
+          "start": 35197,
+          "end": 35468,
+          "line": 760,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroidsquared.md"
         },
         {
           "name": "DistanceFromCentroidSquared",
           "kind": "function",
-          "start": 35214,
-          "end": 35412,
-          "line": 760,
+          "start": 35658,
+          "end": 35856,
+          "line": 769,
           "page": "docs/reference/api/geometry/geometry.library/distancefromcentroidsquared.md"
         },
         {
           "name": "Bounds",
           "kind": "function",
-          "start": 35412,
-          "end": 36809,
-          "line": 764,
+          "start": 35856,
+          "end": 37253,
+          "line": 773,
           "page": "docs/reference/api/geometry/geometry.library/bounds.md"
         },
         {
           "name": "Bounds",
           "kind": "function",
-          "start": 36809,
-          "end": 36948,
-          "line": 791,
+          "start": 37253,
+          "end": 37392,
+          "line": 800,
           "page": "docs/reference/api/geometry/geometry.library/bounds.md"
         },
         {
           "name": "VertexCentroid",
           "kind": "function",
-          "start": 36948,
-          "end": 37658,
-          "line": 795,
+          "start": 37392,
+          "end": 38102,
+          "line": 804,
           "page": "docs/reference/api/geometry/geometry.library/vertexcentroid.md"
         },
         {
           "name": "VertexCentroid",
           "kind": "function",
-          "start": 37658,
-          "end": 37831,
-          "line": 809,
+          "start": 38102,
+          "end": 38275,
+          "line": 818,
           "page": "docs/reference/api/geometry/geometry.library/vertexcentroid.md"
         },
         {
           "name": "PrimitiveCount",
           "kind": "function",
-          "start": 37831,
-          "end": 38275,
-          "line": 813,
+          "start": 38275,
+          "end": 38719,
+          "line": 822,
           "page": "docs/reference/api/geometry/geometry.library/primitivecount.md"
         },
         {
           "name": "Excludes",
           "kind": "function",
-          "start": 38275,
-          "end": 39011,
-          "line": 824,
+          "start": 38719,
+          "end": 39455,
+          "line": 833,
           "page": "docs/reference/api/geometry/geometry.library/excludes.md"
         },
         {
           "name": "Excludes",
           "kind": "function",
-          "start": 39011,
-          "end": 39165,
-          "line": 842,
+          "start": 39455,
+          "end": 39609,
+          "line": 851,
           "page": "docs/reference/api/geometry/geometry.library/excludes.md"
         },
         {
           "name": "DistanceTo",
           "kind": "function",
-          "start": 39165,
-          "end": 39521,
-          "line": 846,
+          "start": 39609,
+          "end": 39965,
+          "line": 855,
           "page": "docs/reference/api/geometry/geometry.library/distanceto.md"
         },
         {
           "name": "DistanceTo",
           "kind": "function",
-          "start": 40063,
-          "end": 40276,
-          "line": 865,
+          "start": 40507,
+          "end": 40720,
+          "line": 874,
           "page": "docs/reference/api/geometry/geometry.library/distanceto.md"
         },
         {
           "name": "DistanceToSquared",
           "kind": "function",
-          "start": 39521,
-          "end": 39775,
-          "line": 855,
+          "start": 39965,
+          "end": 40219,
+          "line": 864,
           "page": "docs/reference/api/geometry/geometry.library/distancetosquared.md"
         },
         {
           "name": "DistanceToSquared",
           "kind": "function",
-          "start": 40276,
-          "end": 40530,
-          "line": 869,
+          "start": 40720,
+          "end": 40974,
+          "line": 878,
           "page": "docs/reference/api/geometry/geometry.library/distancetosquared.md"
         },
         {
           "name": "WithinDistance",
           "kind": "function",
-          "start": 39775,
-          "end": 40063,
-          "line": 860,
+          "start": 40219,
+          "end": 40507,
+          "line": 869,
           "page": "docs/reference/api/geometry/geometry.library/withindistance.md"
         },
         {
           "name": "WithinDistance",
           "kind": "function",
-          "start": 40530,
-          "end": 40755,
-          "line": 874,
+          "start": 40974,
+          "end": 41199,
+          "line": 883,
           "page": "docs/reference/api/geometry/geometry.library/withindistance.md"
         },
         {
           "name": "SupportExtent",
           "kind": "function",
-          "start": 40755,
-          "end": 41588,
-          "line": 878,
+          "start": 41199,
+          "end": 42032,
+          "line": 887,
           "page": "docs/reference/api/geometry/geometry.library/supportextent.md"
         },
         {
           "name": "SupportExtent",
           "kind": "function",
-          "start": 41588,
-          "end": 41933,
-          "line": 896,
+          "start": 42032,
+          "end": 42377,
+          "line": 905,
           "page": "docs/reference/api/geometry/geometry.library/supportextent.md"
         }
       ]
@@ -22651,7 +22923,7 @@
     },
     {
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "sha256": "878aadcec0be84e558d1360fd652992d621bfddf160c9f8ba71801861d5ea1af",
+      "sha256": "45eef6ef0310fffd1604d76ee7f0592148d012ab839bacdfd6635bad5018ca70",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/implicit-sdf.library.md",
       "entries": [
@@ -22690,33 +22962,33 @@
         {
           "name": "Eval",
           "kind": "function",
-          "start": 61354,
-          "end": 62209,
-          "line": 1167,
+          "start": 65487,
+          "end": 66342,
+          "line": 1233,
           "page": "docs/reference/api/geometry/implicit-sdf.library/eval.md"
         },
         {
           "name": "Eval",
           "kind": "function",
-          "start": 62760,
-          "end": 63748,
-          "line": 1189,
+          "start": 66893,
+          "end": 67881,
+          "line": 1255,
           "page": "docs/reference/api/geometry/implicit-sdf.library/eval.md"
         },
         {
           "name": "Eval",
           "kind": "function",
-          "start": 66114,
-          "end": 66340,
-          "line": 1249,
+          "start": 70247,
+          "end": 70473,
+          "line": 1315,
           "page": "docs/reference/api/geometry/implicit-sdf.library/eval.md"
         },
         {
           "name": "Eval",
           "kind": "function",
-          "start": 67045,
-          "end": 67273,
-          "line": 1267,
+          "start": 71178,
+          "end": 71406,
+          "line": 1333,
           "page": "docs/reference/api/geometry/implicit-sdf.library/eval.md"
         },
         {
@@ -23610,9 +23882,9 @@
         {
           "name": "DistanceToBox",
           "kind": "function",
-          "start": 55751,
-          "end": 56242,
-          "line": 1065,
+          "start": 56305,
+          "end": 56796,
+          "line": 1073,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetobox.md"
         },
         {
@@ -23626,9 +23898,9 @@
         {
           "name": "DistanceToRoundedBox",
           "kind": "function",
-          "start": 56242,
-          "end": 56789,
-          "line": 1074,
+          "start": 56796,
+          "end": 57343,
+          "line": 1082,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoroundedbox.md"
         },
         {
@@ -23674,9 +23946,9 @@
         {
           "name": "DistanceToCapsule",
           "kind": "function",
-          "start": 57160,
-          "end": 57428,
-          "line": 1092,
+          "start": 57714,
+          "end": 57982,
+          "line": 1100,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocapsule.md"
         },
         {
@@ -23699,136 +23971,176 @@
           "name": "DistanceToEllipsoid",
           "kind": "function",
           "start": 50918,
-          "end": 51692,
+          "end": 52176,
           "line": 977,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoellipsoid.md"
         },
         {
           "name": "UnsignedDistanceToTriangle",
           "kind": "function",
-          "start": 51692,
-          "end": 53731,
-          "line": 991,
+          "start": 52176,
+          "end": 54215,
+          "line": 998,
           "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetotriangle.md"
         },
         {
           "name": "UnsignedDistanceToQuad",
           "kind": "function",
-          "start": 53731,
-          "end": 54602,
-          "line": 1030,
+          "start": 54215,
+          "end": 55086,
+          "line": 1037,
           "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetoquad.md"
         },
         {
           "name": "EdgeOffset",
           "kind": "function",
-          "start": 54602,
-          "end": 55059,
-          "line": 1044,
+          "start": 55086,
+          "end": 55613,
+          "line": 1051,
           "page": "docs/reference/api/geometry/implicit-sdf.library/edgeoffset.md"
         },
         {
           "name": "DistanceToCircle",
           "kind": "function",
-          "start": 55059,
-          "end": 55751,
-          "line": 1051,
+          "start": 55613,
+          "end": 56305,
+          "line": 1059,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocircle.md"
         },
         {
           "name": "DistanceToRing",
           "kind": "function",
-          "start": 56789,
-          "end": 57160,
-          "line": 1086,
+          "start": 57343,
+          "end": 57714,
+          "line": 1094,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoring.md"
         },
         {
           "name": "DistanceToLine",
           "kind": "function",
-          "start": 57428,
-          "end": 57809,
-          "line": 1097,
+          "start": 57982,
+          "end": 58363,
+          "line": 1105,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoline.md"
         },
         {
           "name": "DistanceToTriangle",
           "kind": "function",
-          "start": 57809,
-          "end": 59123,
-          "line": 1104,
+          "start": 58363,
+          "end": 59677,
+          "line": 1112,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetotriangle.md"
         },
         {
           "name": "DistanceToQuad",
           "kind": "function",
-          "start": 59123,
-          "end": 60030,
-          "line": 1126,
+          "start": 59677,
+          "end": 60584,
+          "line": 1134,
           "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoquad.md"
+        },
+        {
+          "name": "DistanceToEllipse",
+          "kind": "function",
+          "start": 60584,
+          "end": 61056,
+          "line": 1151,
+          "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoellipse.md"
+        },
+        {
+          "name": "DistanceToStar",
+          "kind": "function",
+          "start": 61056,
+          "end": 62195,
+          "line": 1158,
+          "page": "docs/reference/api/geometry/implicit-sdf.library/distancetostar.md"
+        },
+        {
+          "name": "DistanceToRegularPolygon",
+          "kind": "function",
+          "start": 62195,
+          "end": 62723,
+          "line": 1177,
+          "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoregularpolygon.md"
+        },
+        {
+          "name": "UnsignedDistanceToArc",
+          "kind": "function",
+          "start": 62723,
+          "end": 63361,
+          "line": 1184,
+          "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetoarc.md"
+        },
+        {
+          "name": "DistanceToSector",
+          "kind": "function",
+          "start": 63361,
+          "end": 64163,
+          "line": 1195,
+          "page": "docs/reference/api/geometry/implicit-sdf.library/distancetosector.md"
         },
         {
           "name": "LatticeCoordinate",
           "kind": "function",
-          "start": 60030,
-          "end": 61073,
-          "line": 1143,
+          "start": 64163,
+          "end": 65206,
+          "line": 1209,
           "page": "docs/reference/api/geometry/implicit-sdf.library/latticecoordinate.md"
         },
         {
           "name": "LatticeCellIndex",
           "kind": "function",
-          "start": 61073,
-          "end": 61354,
-          "line": 1162,
+          "start": 65206,
+          "end": 65487,
+          "line": 1228,
           "page": "docs/reference/api/geometry/implicit-sdf.library/latticecellindex.md"
         },
         {
           "name": "LayerBilinear",
           "kind": "function",
-          "start": 62209,
-          "end": 62760,
-          "line": 1181,
+          "start": 66342,
+          "end": 66893,
+          "line": 1247,
           "page": "docs/reference/api/geometry/implicit-sdf.library/layerbilinear.md"
         },
         {
           "name": "Apply",
           "kind": "function",
-          "start": 63748,
-          "end": 65329,
-          "line": 1205,
+          "start": 67881,
+          "end": 69462,
+          "line": 1271,
           "page": "docs/reference/api/geometry/implicit-sdf.library/apply.md"
         },
         {
           "name": "EvalNode",
           "kind": "function",
-          "start": 65329,
-          "end": 65874,
-          "line": 1234,
+          "start": 69462,
+          "end": 70007,
+          "line": 1300,
           "page": "docs/reference/api/geometry/implicit-sdf.library/evalnode.md"
         },
         {
           "name": "EvalNode",
           "kind": "function",
-          "start": 66340,
-          "end": 66805,
-          "line": 1253,
+          "start": 70473,
+          "end": 70938,
+          "line": 1319,
           "page": "docs/reference/api/geometry/implicit-sdf.library/evalnode.md"
         },
         {
           "name": "EvalNodeAt",
           "kind": "function",
-          "start": 65874,
-          "end": 66114,
-          "line": 1245,
+          "start": 70007,
+          "end": 70247,
+          "line": 1311,
           "page": "docs/reference/api/geometry/implicit-sdf.library/evalnodeat.md"
         },
         {
           "name": "EvalNodeAt",
           "kind": "function",
-          "start": 66805,
-          "end": 67045,
-          "line": 1263,
+          "start": 70938,
+          "end": 71178,
+          "line": 1329,
           "page": "docs/reference/api/geometry/implicit-sdf.library/evalnodeat.md"
         }
       ]
@@ -33603,7 +33915,7 @@
     },
     {
       "source": "stdlib/geometry/spatial-primitives.library.plato",
-      "sha256": "3af34cb35b5b005ae7ac58582e686e52278cd106f03bfac20a758df7a49db330",
+      "sha256": "3a5081091a0826e769b12a6df7adbd3519af6f0da266202b1eaed7c67669c00f",
       "tier": "geometry",
       "page": "docs/reference/api/geometry/spatial-primitives.library.md",
       "entries": [
@@ -33640,899 +33952,907 @@
           "page": "docs/reference/api/geometry/spatial-primitives.library/perpendicularcomponent.md"
         },
         {
-          "name": "DiskHalfExtents",
+          "name": "AxialPoint",
           "kind": "function",
           "start": 3429,
-          "end": 3960,
+          "end": 4014,
           "line": 67,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/axialpoint.md"
+        },
+        {
+          "name": "DiskHalfExtents",
+          "kind": "function",
+          "start": 4014,
+          "end": 4545,
+          "line": 78,
           "page": "docs/reference/api/geometry/spatial-primitives.library/diskhalfextents.md"
         },
         {
           "name": "DiskBounds",
           "kind": "function",
-          "start": 3960,
-          "end": 4248,
-          "line": 76,
+          "start": 4545,
+          "end": 4833,
+          "line": 87,
           "page": "docs/reference/api/geometry/spatial-primitives.library/diskbounds.md"
         },
         {
           "name": "RadialSupport",
           "kind": "function",
-          "start": 4248,
-          "end": 4740,
-          "line": 84,
+          "start": 4833,
+          "end": 5325,
+          "line": 95,
           "page": "docs/reference/api/geometry/spatial-primitives.library/radialsupport.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 4740,
-          "end": 5269,
-          "line": 95,
+          "start": 5325,
+          "end": 5854,
+          "line": 106,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 8897,
-          "end": 9297,
-          "line": 197,
+          "start": 9482,
+          "end": 9882,
+          "line": 208,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 11867,
-          "end": 12125,
-          "line": 275,
+          "start": 12452,
+          "end": 12710,
+          "line": 286,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 13897,
-          "end": 14490,
-          "line": 319,
+          "start": 14482,
+          "end": 15075,
+          "line": 330,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 15979,
-          "end": 16166,
-          "line": 374,
+          "start": 16564,
+          "end": 16751,
+          "line": 385,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 17763,
-          "end": 17878,
-          "line": 424,
+          "start": 18348,
+          "end": 18463,
+          "line": 435,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 20027,
-          "end": 20288,
-          "line": 481,
+          "start": 20540,
+          "end": 20801,
+          "line": 490,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 29383,
-          "end": 29509,
-          "line": 700,
+          "start": 29896,
+          "end": 30022,
+          "line": 709,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 31161,
-          "end": 31518,
-          "line": 737,
+          "start": 31674,
+          "end": 32031,
+          "line": 746,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 33554,
-          "end": 34093,
-          "line": 791,
+          "start": 34067,
+          "end": 34606,
+          "line": 800,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 34981,
-          "end": 35165,
-          "line": 832,
+          "start": 35494,
+          "end": 35678,
+          "line": 841,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 36445,
-          "end": 36605,
-          "line": 872,
+          "start": 36958,
+          "end": 37118,
+          "line": 881,
           "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
         },
         {
           "name": "Volume",
           "kind": "function",
-          "start": 38260,
-          "end": 38534,
-          "line": 911,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
-        },
-        {
-          "name": "Volume",
-          "kind": "function",
-          "start": 41343,
-          "end": 42223,
-          "line": 980,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 5269,
-          "end": 5465,
-          "line": 111,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 9297,
-          "end": 9644,
-          "line": 209,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 12125,
-          "end": 12407,
-          "line": 280,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 14490,
-          "end": 14729,
-          "line": 336,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 16166,
-          "end": 16502,
-          "line": 381,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 17878,
-          "end": 18092,
-          "line": 428,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 20288,
-          "end": 20546,
-          "line": 487,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 29509,
-          "end": 29759,
-          "line": 704,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 31518,
-          "end": 31878,
-          "line": 747,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 34093,
-          "end": 34196,
-          "line": 808,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 35165,
-          "end": 35451,
-          "line": 839,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 36605,
-          "end": 36964,
-          "line": 876,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
-        },
-        {
-          "name": "SurfaceArea",
-          "kind": "function",
-          "start": 38534,
-          "end": 39261,
+          "start": 38773,
+          "end": 39047,
           "line": 920,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
+        },
+        {
+          "name": "Volume",
+          "kind": "function",
+          "start": 41856,
+          "end": 42736,
+          "line": 989,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/volume.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 5854,
+          "end": 6050,
+          "line": 122,
           "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
         },
         {
           "name": "SurfaceArea",
           "kind": "function",
-          "start": 42223,
-          "end": 42431,
-          "line": 1001,
+          "start": 9882,
+          "end": 10229,
+          "line": 220,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 12710,
+          "end": 12992,
+          "line": 291,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 15075,
+          "end": 15314,
+          "line": 347,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 16751,
+          "end": 17087,
+          "line": 392,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 18463,
+          "end": 18677,
+          "line": 439,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 20801,
+          "end": 21059,
+          "line": 496,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 30022,
+          "end": 30272,
+          "line": 713,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 32031,
+          "end": 32391,
+          "line": 756,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 34606,
+          "end": 34709,
+          "line": 817,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 35678,
+          "end": 35964,
+          "line": 848,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 37118,
+          "end": 37477,
+          "line": 885,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 39047,
+          "end": 39774,
+          "line": 929,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
+        },
+        {
+          "name": "SurfaceArea",
+          "kind": "function",
+          "start": 42736,
+          "end": 42944,
+          "line": 1010,
           "page": "docs/reference/api/geometry/spatial-primitives.library/surfacearea.md"
         },
         {
           "name": "Bounds",
           "kind": "function",
-          "start": 5465,
-          "end": 6109,
-          "line": 117,
+          "start": 6050,
+          "end": 6694,
+          "line": 128,
           "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
         },
         {
           "name": "Bounds",
           "kind": "function",
-          "start": 9771,
-          "end": 9938,
-          "line": 223,
+          "start": 10356,
+          "end": 10523,
+          "line": 234,
           "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
         },
         {
           "name": "Bounds",
-          "kind": "function",
-          "start": 12539,
-          "end": 12946,
-          "line": 289,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 14729,
-          "end": 15177,
-          "line": 341,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 16502,
-          "end": 16902,
-          "line": 387,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 18339,
-          "end": 18553,
-          "line": 438,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 21181,
-          "end": 21426,
-          "line": 506,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 22822,
-          "end": 22963,
-          "line": 546,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 32052,
-          "end": 32235,
-          "line": 760,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 34196,
-          "end": 34342,
-          "line": 812,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 35451,
-          "end": 35614,
-          "line": 844,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 37443,
-          "end": 37781,
-          "line": 894,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 39373,
-          "end": 40049,
-          "line": 939,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Bounds",
-          "kind": "function",
-          "start": 42558,
-          "end": 42978,
-          "line": 1010,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 6109,
-          "end": 6493,
-          "line": 133,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 9938,
-          "end": 10710,
-          "line": 228,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 12946,
-          "end": 13124,
-          "line": 298,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 15177,
-          "end": 15571,
-          "line": 355,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 16902,
-          "end": 17409,
-          "line": 400,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 18553,
-          "end": 19003,
-          "line": 443,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 21426,
-          "end": 21967,
-          "line": 511,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 30060,
-          "end": 30938,
-          "line": 718,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 32235,
-          "end": 33135,
-          "line": 764,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 33135,
-          "end": 33554,
-          "line": 781,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 34342,
-          "end": 34543,
-          "line": 817,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 35614,
-          "end": 35983,
-          "line": 849,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 37781,
-          "end": 38260,
-          "line": 901,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 40049,
-          "end": 40390,
-          "line": 952,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "Contains",
-          "kind": "function",
-          "start": 42978,
-          "end": 43500,
-          "line": 1020,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
-        },
-        {
-          "name": "ClosestPoint",
-          "kind": "function",
-          "start": 6493,
-          "end": 7075,
-          "line": 143,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
-        },
-        {
-          "name": "ClosestPoint",
           "kind": "function",
           "start": 13124,
-          "end": 13567,
-          "line": 302,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+          "end": 13531,
+          "line": 300,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
         },
         {
-          "name": "ClosestPoint",
+          "name": "Bounds",
           "kind": "function",
-          "start": 22963,
-          "end": 23420,
-          "line": 551,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+          "start": 15314,
+          "end": 15762,
+          "line": 352,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
         },
         {
-          "name": "ClosestPoint",
+          "name": "Bounds",
           "kind": "function",
-          "start": 25733,
-          "end": 26307,
-          "line": 616,
-          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+          "start": 17087,
+          "end": 17487,
+          "line": 398,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
         },
         {
-          "name": "ClosestPoint",
+          "name": "Bounds",
           "kind": "function",
-          "start": 34543,
-          "end": 34814,
+          "start": 18924,
+          "end": 19138,
+          "line": 449,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 21694,
+          "end": 21939,
+          "line": 515,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 23335,
+          "end": 23476,
+          "line": 555,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 32565,
+          "end": 32748,
+          "line": 769,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 34709,
+          "end": 34855,
           "line": 821,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 35964,
+          "end": 36127,
+          "line": 853,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 37956,
+          "end": 38294,
+          "line": 903,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 39886,
+          "end": 40562,
+          "line": 948,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Bounds",
+          "kind": "function",
+          "start": 43071,
+          "end": 43491,
+          "line": 1019,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/bounds.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 6694,
+          "end": 7078,
+          "line": 144,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 10523,
+          "end": 11295,
+          "line": 239,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 13531,
+          "end": 13709,
+          "line": 309,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 15762,
+          "end": 16156,
+          "line": 366,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 17487,
+          "end": 17994,
+          "line": 411,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 19138,
+          "end": 19516,
+          "line": 454,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 21939,
+          "end": 22480,
+          "line": 520,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 30573,
+          "end": 31451,
+          "line": 727,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 32748,
+          "end": 33648,
+          "line": 773,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 33648,
+          "end": 34067,
+          "line": 790,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 34855,
+          "end": 35056,
+          "line": 826,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 36127,
+          "end": 36496,
+          "line": 858,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 38294,
+          "end": 38773,
+          "line": 910,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 40562,
+          "end": 40903,
+          "line": 961,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "Contains",
+          "kind": "function",
+          "start": 43491,
+          "end": 43912,
+          "line": 1029,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/contains.md"
+        },
+        {
+          "name": "ClosestPoint",
+          "kind": "function",
+          "start": 7078,
+          "end": 7660,
+          "line": 154,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+        },
+        {
+          "name": "ClosestPoint",
+          "kind": "function",
+          "start": 13709,
+          "end": 14152,
+          "line": 313,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+        },
+        {
+          "name": "ClosestPoint",
+          "kind": "function",
+          "start": 23476,
+          "end": 23933,
+          "line": 560,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+        },
+        {
+          "name": "ClosestPoint",
+          "kind": "function",
+          "start": 26246,
+          "end": 26820,
+          "line": 625,
+          "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
+        },
+        {
+          "name": "ClosestPoint",
+          "kind": "function",
+          "start": 35056,
+          "end": 35327,
+          "line": 830,
           "page": "docs/reference/api/geometry/spatial-primitives.library/closestpoint.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 7075,
-          "end": 7626,
-          "line": 157,
+          "start": 7660,
+          "end": 8211,
+          "line": 168,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 10710,
-          "end": 11296,
-          "line": 244,
+          "start": 11295,
+          "end": 11881,
+          "line": 255,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 13567,
-          "end": 13897,
-          "line": 313,
+          "start": 14152,
+          "end": 14482,
+          "line": 324,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 15571,
-          "end": 15979,
-          "line": 364,
+          "start": 16156,
+          "end": 16564,
+          "line": 375,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 19003,
-          "end": 19449,
-          "line": 454,
+          "start": 19516,
+          "end": 19962,
+          "line": 463,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 34814,
-          "end": 34981,
-          "line": 828,
+          "start": 35327,
+          "end": 35494,
+          "line": 837,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "Support",
           "kind": "function",
-          "start": 40390,
-          "end": 41005,
-          "line": 961,
+          "start": 40903,
+          "end": 41518,
+          "line": 970,
           "page": "docs/reference/api/geometry/spatial-primitives.library/support.md"
         },
         {
           "name": "EffectiveCornerRadius",
           "kind": "function",
-          "start": 7626,
-          "end": 8580,
-          "line": 169,
+          "start": 8211,
+          "end": 9165,
+          "line": 180,
           "page": "docs/reference/api/geometry/spatial-primitives.library/effectivecornerradius.md"
         },
         {
           "name": "CoreExtents",
           "kind": "function",
-          "start": 8580,
-          "end": 8897,
-          "line": 188,
+          "start": 9165,
+          "end": 9482,
+          "line": 199,
           "page": "docs/reference/api/geometry/spatial-primitives.library/coreextents.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 9644,
-          "end": 9771,
-          "line": 219,
+          "start": 10229,
+          "end": 10356,
+          "line": 230,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 12407,
-          "end": 12539,
-          "line": 285,
+          "start": 12992,
+          "end": 13124,
+          "line": 296,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 18092,
-          "end": 18339,
-          "line": 433,
+          "start": 18677,
+          "end": 18924,
+          "line": 444,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 20546,
-          "end": 21181,
-          "line": 492,
+          "start": 21059,
+          "end": 21694,
+          "line": 501,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 24822,
-          "end": 25095,
-          "line": 597,
+          "start": 25335,
+          "end": 25608,
+          "line": 606,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 27459,
-          "end": 27842,
-          "line": 656,
+          "start": 27972,
+          "end": 28355,
+          "line": 665,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 29759,
-          "end": 30060,
-          "line": 711,
+          "start": 30272,
+          "end": 30573,
+          "line": 720,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 31878,
-          "end": 32052,
-          "line": 755,
+          "start": 32391,
+          "end": 32565,
+          "line": 764,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 36964,
-          "end": 37443,
-          "line": 883,
+          "start": 37477,
+          "end": 37956,
+          "line": 892,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 39261,
-          "end": 39373,
-          "line": 935,
+          "start": 39774,
+          "end": 39886,
+          "line": 944,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "Centroid",
           "kind": "function",
-          "start": 42431,
-          "end": 42558,
-          "line": 1006,
+          "start": 42944,
+          "end": 43071,
+          "line": 1015,
           "page": "docs/reference/api/geometry/spatial-primitives.library/centroid.md"
         },
         {
           "name": "SpineLength",
           "kind": "function",
-          "start": 11296,
-          "end": 11867,
-          "line": 258,
+          "start": 11881,
+          "end": 12452,
+          "line": 269,
           "page": "docs/reference/api/geometry/spatial-primitives.library/spinelength.md"
         },
         {
           "name": "BaseCenter",
           "kind": "function",
-          "start": 17409,
-          "end": 17635,
-          "line": 411,
+          "start": 17994,
+          "end": 18220,
+          "line": 422,
           "page": "docs/reference/api/geometry/spatial-primitives.library/basecenter.md"
         },
         {
           "name": "SlantHeight",
           "kind": "function",
-          "start": 17635,
-          "end": 17763,
-          "line": 420,
+          "start": 18220,
+          "end": 18348,
+          "line": 431,
           "page": "docs/reference/api/geometry/spatial-primitives.library/slantheight.md"
         },
         {
           "name": "SlantHeight",
           "kind": "function",
-          "start": 19859,
-          "end": 20027,
-          "line": 477,
+          "start": 20372,
+          "end": 20540,
+          "line": 486,
           "page": "docs/reference/api/geometry/spatial-primitives.library/slantheight.md"
         },
         {
           "name": "BottomCenter",
           "kind": "function",
-          "start": 19449,
-          "end": 19700,
-          "line": 464,
+          "start": 19962,
+          "end": 20213,
+          "line": 473,
           "page": "docs/reference/api/geometry/spatial-primitives.library/bottomcenter.md"
         },
         {
           "name": "TopCenter",
           "kind": "function",
-          "start": 19700,
-          "end": 19859,
-          "line": 473,
+          "start": 20213,
+          "end": 20372,
+          "line": 482,
           "page": "docs/reference/api/geometry/spatial-primitives.library/topcenter.md"
         },
         {
           "name": "Area",
           "kind": "function",
-          "start": 21967,
-          "end": 22706,
-          "line": 523,
+          "start": 22480,
+          "end": 23219,
+          "line": 532,
           "page": "docs/reference/api/geometry/spatial-primitives.library/area.md"
         },
         {
           "name": "Area",
           "kind": "function",
-          "start": 23824,
-          "end": 24016,
-          "line": 574,
+          "start": 24337,
+          "end": 24529,
+          "line": 583,
           "page": "docs/reference/api/geometry/spatial-primitives.library/area.md"
         },
         {
           "name": "Area",
           "kind": "function",
-          "start": 27187,
-          "end": 27345,
-          "line": 648,
+          "start": 27700,
+          "end": 27858,
+          "line": 657,
           "page": "docs/reference/api/geometry/spatial-primitives.library/area.md"
         },
         {
           "name": "Perimeter",
           "kind": "function",
-          "start": 22706,
-          "end": 22822,
-          "line": 542,
+          "start": 23219,
+          "end": 23335,
+          "line": 551,
           "page": "docs/reference/api/geometry/spatial-primitives.library/perimeter.md"
         },
         {
           "name": "Perimeter",
           "kind": "function",
-          "start": 24629,
-          "end": 24822,
-          "line": 591,
+          "start": 25142,
+          "end": 25335,
+          "line": 600,
           "page": "docs/reference/api/geometry/spatial-primitives.library/perimeter.md"
         },
         {
           "name": "Perimeter",
           "kind": "function",
-          "start": 27345,
-          "end": 27459,
-          "line": 652,
+          "start": 27858,
+          "end": 27972,
+          "line": 661,
           "page": "docs/reference/api/geometry/spatial-primitives.library/perimeter.md"
         },
         {
           "name": "Points",
           "kind": "function",
-          "start": 23420,
-          "end": 23564,
-          "line": 562,
+          "start": 23933,
+          "end": 24077,
+          "line": 571,
           "page": "docs/reference/api/geometry/spatial-primitives.library/points.md"
         },
         {
           "name": "Points",
           "kind": "function",
-          "start": 26512,
-          "end": 27187,
-          "line": 633,
+          "start": 27025,
+          "end": 27700,
+          "line": 642,
           "page": "docs/reference/api/geometry/spatial-primitives.library/points.md"
         },
         {
           "name": "Points",
           "kind": "function",
-          "start": 28048,
-          "end": 28695,
-          "line": 670,
+          "start": 28561,
+          "end": 29208,
+          "line": 679,
           "page": "docs/reference/api/geometry/spatial-primitives.library/points.md"
         },
         {
           "name": "TwiceVectorArea",
           "kind": "function",
-          "start": 23564,
-          "end": 23824,
-          "line": 569,
+          "start": 24077,
+          "end": 24337,
+          "line": 578,
           "page": "docs/reference/api/geometry/spatial-primitives.library/twicevectorarea.md"
         },
         {
           "name": "Normal",
           "kind": "function",
-          "start": 24016,
-          "end": 24307,
-          "line": 579,
+          "start": 24529,
+          "end": 24820,
+          "line": 588,
           "page": "docs/reference/api/geometry/spatial-primitives.library/normal.md"
         },
         {
           "name": "FromTriangle",
           "kind": "function",
-          "start": 24307,
-          "end": 24629,
-          "line": 585,
+          "start": 24820,
+          "end": 25142,
+          "line": 594,
           "page": "docs/reference/api/geometry/spatial-primitives.library/fromtriangle.md"
         },
         {
           "name": "ContainsCoplanar",
           "kind": "function",
-          "start": 25095,
-          "end": 25733,
-          "line": 604,
+          "start": 25608,
+          "end": 26246,
+          "line": 613,
           "page": "docs/reference/api/geometry/spatial-primitives.library/containscoplanar.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 26307,
-          "end": 26512,
-          "line": 629,
+          "start": 26820,
+          "end": 27025,
+          "line": 638,
           "page": "docs/reference/api/geometry/spatial-primitives.library/deform.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 27842,
-          "end": 28048,
-          "line": 666,
+          "start": 28355,
+          "end": 28561,
+          "line": 675,
           "page": "docs/reference/api/geometry/spatial-primitives.library/deform.md"
         },
         {
           "name": "Deform",
           "kind": "function",
-          "start": 30938,
-          "end": 31161,
-          "line": 733,
+          "start": 31451,
+          "end": 31674,
+          "line": 742,
           "page": "docs/reference/api/geometry/spatial-primitives.library/deform.md"
         },
         {
           "name": "SixTimesSignedVolume",
           "kind": "function",
-          "start": 28695,
-          "end": 29141,
-          "line": 688,
+          "start": 29208,
+          "end": 29654,
+          "line": 697,
           "page": "docs/reference/api/geometry/spatial-primitives.library/sixtimessignedvolume.md"
         },
         {
           "name": "SignedVolume",
           "kind": "function",
-          "start": 29141,
-          "end": 29383,
-          "line": 695,
+          "start": 29654,
+          "end": 29896,
+          "line": 704,
           "page": "docs/reference/api/geometry/spatial-primitives.library/signedvolume.md"
         },
         {
           "name": "CapHeight",
           "kind": "function",
-          "start": 35983,
-          "end": 36295,
-          "line": 858,
+          "start": 36496,
+          "end": 36808,
+          "line": 867,
           "page": "docs/reference/api/geometry/spatial-primitives.library/capheight.md"
         },
         {
           "name": "CapBaseRadius",
           "kind": "function",
-          "start": 36295,
-          "end": 36445,
-          "line": 868,
+          "start": 36808,
+          "end": 36958,
+          "line": 877,
           "page": "docs/reference/api/geometry/spatial-primitives.library/capbaseradius.md"
         },
         {
           "name": "BoundingSphere",
           "kind": "function",
-          "start": 41005,
-          "end": 41343,
-          "line": 974,
+          "start": 41518,
+          "end": 41856,
+          "line": 983,
           "page": "docs/reference/api/geometry/spatial-primitives.library/boundingsphere.md"
         }
       ]

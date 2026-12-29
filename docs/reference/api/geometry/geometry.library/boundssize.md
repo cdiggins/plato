@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 585
+### Line 594
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 585](../../../../../stdlib/geometry/geometry.library.plato#L585).
+**Source:** [stdlib/geometry/geometry.library.plato, line 594](../../../../../stdlib/geometry/geometry.library.plato#L594).
 
 ```plato
 
@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Bounds.Min.Between(self.Bounds.Max);
 ```
 
-### Line 630
+### Line 639
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 630](../../../../../stdlib/geometry/geometry.library.plato#L630).
+**Source:** [stdlib/geometry/geometry.library.plato, line 639](../../../../../stdlib/geometry/geometry.library.plato#L639).
 
 ```plato
 

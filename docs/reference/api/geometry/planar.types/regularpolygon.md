@@ -18,7 +18,21 @@ type RegularPolygon
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RegularPolygonFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 299](../../../../../stdlib/tests/shape-sdf.laws.plato#L299)
+
+```plato
+// The folded formulas agree with a scan of the corners, inside and outside.
+Law_RegularPolygonFieldMatchesItsCorners(center: Point2D, radius: Number, sides: Integer, turns: Number, offset: Vector2D): Boolean
+{
+    var s = RegularPolygon(center, radius.SolidSize, (sides % 9).Abs + 3, turns.Turns);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - Polygon2D(s.RegularPolygonVertices).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

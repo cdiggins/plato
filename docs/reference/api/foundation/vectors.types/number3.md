@@ -18,6 +18,24 @@ type Number3
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_TiltedFieldsKeepTheirPrecisionFarAway
+
+[stdlib/tests/shape-sdf.laws.plato, line 143](../../../../../stdlib/tests/shape-sdf.laws.plato#L143)
+
+```plato
+// Far from the origin the centre is subtracted before anything is turned. Turning
+// world coordinates first would lose about 0.005 here in 32-bit arithmetic.
+Law_TiltedFieldsKeepTheirPrecisionFarAway(axis: Vector3D, turns: Number): Boolean
+{
+    var center = Point3D(9000.0, -8000.0, 7000.0);
+    var up = Vector3D(0.0, 0.0, 4.0).Transform(Tilt(axis, turns));
+    var p = center + up;
+    var box = Box3D(center, Size3D(2.0, 2.0, 2.0), Tilt(axis, turns));
+    var ball = Ellipsoid(center, Number3(1.0, 1.0, 1.0), Tilt(axis, turns));
+    return (box.ToSdf.Eval(p) - 3.0).Abs <= 0.002 && (ball.ToSdf.Eval(p) - 3.0).Abs <= 0.002;
+}
+```
+
 ### Law_EllipsoidMeshEnclosesItsVolume
 
 [stdlib/tests/solids.laws.plato, line 34](../../../../../stdlib/tests/solids.laws.plato#L34)

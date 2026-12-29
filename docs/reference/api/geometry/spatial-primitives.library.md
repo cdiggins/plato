@@ -16,6 +16,7 @@ See also: [Library guide](../../library/README.md).
 - [WorldOffset](spatial-primitives.library/worldoffset.md)
 - [CenteredBounds](spatial-primitives.library/centeredbounds.md)
 - [PerpendicularComponent](spatial-primitives.library/perpendicularcomponent.md)
+- [AxialPoint](spatial-primitives.library/axialpoint.md)
 - [DiskHalfExtents](spatial-primitives.library/diskhalfextents.md)
 - [DiskBounds](spatial-primitives.library/diskbounds.md)
 - [RadialSupport](spatial-primitives.library/radialsupport.md)

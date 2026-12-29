@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 594
+### Line 603
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 594](../../../../../stdlib/geometry/geometry.library.plato#L594).
+**Source:** [stdlib/geometry/geometry.library.plato, line 603](../../../../../stdlib/geometry/geometry.library.plato#L603).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.BoundsSize.Y;
 ```
 
-### Line 638
+### Line 647
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 638](../../../../../stdlib/geometry/geometry.library.plato#L638).
+**Source:** [stdlib/geometry/geometry.library.plato, line 647](../../../../../stdlib/geometry/geometry.library.plato#L647).
 
 ```plato
 

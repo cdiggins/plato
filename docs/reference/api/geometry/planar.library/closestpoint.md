@@ -38,6 +38,53 @@ Law_CollinearTriangleContainsOnlyItsSegment(k: Integer): Boolean
 }
 ```
 
+### Law_BoxFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 26](../../../../../stdlib/tests/shape-sdf.laws.plato#L26)
+
+```plato
+// Outside, the distance is the one to the box's closest point.
+Law_BoxFieldIsTheDistanceToTheClosestPoint(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    var p = center + offset;
+    var distance = box.ToSdf.Eval(p);
+    return HasSign(distance, box.Contains(p))
+        && (distance.Max(0.0) - p.Distance(box.ClosestPoint(p))).Abs <= 0.002;
+}
+```
+
+### Law_DiskFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 217](../../../../../stdlib/tests/shape-sdf.laws.plato#L217)
+
+```plato
+Law_DiskFieldIsTheDistanceToTheClosestPoint(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+{
+    var s = Disk3D(center, axis.SolidAxis, radius.SolidSize);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (s.ToSdf(0.5).Eval(p) - s.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
+
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ## Used by
 
 - [Geometric capabilities, primitives and bounds](../../../library/geometry/primitives.md)

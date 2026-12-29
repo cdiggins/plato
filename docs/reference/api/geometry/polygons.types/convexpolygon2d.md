@@ -18,7 +18,18 @@ type ConvexPolygon2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PolygonFieldOfATriangleIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 314](../../../../../stdlib/tests/shape-sdf.laws.plato#L314)
+
+```plato
+// The scan agrees with the triangle, which has its own test for the inside.
+Law_PolygonFieldOfATriangleIsTheTriangle(a: Point2D, b: Point2D, c: Point2D, p: Point2D): Boolean
+    => (Polygon2D([a, b, c]).ToSdf.Eval(p) - Triangle2D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+    && Polygon2D([a, b, c]).ToSdf.Eval(p).LawEq(ConvexPolygon2D([a, b, c]).ToSdf.Eval(p));
+```
 
 ## Concepts
 

@@ -73,7 +73,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -89,7 +89,7 @@ Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Numb
 
 ### Law_RepetitionExtentIsTheLastCellsFace
 
-[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+[stdlib/tests/implicit-sdf.laws.plato, line 458](../../../../../stdlib/tests/implicit-sdf.laws.plato#L458)
 
 ```plato
 // RepetitionExtent is the outer face of the last cell: half a period past
@@ -101,6 +101,22 @@ Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
     var face = tiling.RepetitionExtent;
     var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
     return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+}
+```
+
+### Law_EllipseFieldMatchesTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 376](../../../../../stdlib/tests/shape-sdf.laws.plato#L376)
+
+```plato
+Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+{
+    var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+    return s.ToSdf.Eval(rim).Abs <= 0.002
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
 }
 ```
 

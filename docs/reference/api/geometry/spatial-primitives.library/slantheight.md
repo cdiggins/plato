@@ -16,7 +16,22 @@ SlantHeight(f: ConicalFrustum): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ConeFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 89](../../../../../stdlib/tests/shape-sdf.laws.plato#L89)
+
+```plato
+// On the axis the depth is the smaller of the ones below the wall and the base.
+Law_ConeFieldMeasuresItsDepth(apex: Point3D, axis: Vector3D, height: Number, radius: Number, along: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var t = along.Abs.FractionalPart * s.Height;
+    var depth = (t * s.Radius / s.SlantHeight).Min(s.Height - t);
+    return (s.ToSdf.Eval(s.Apex + s.Axis.Vector * t) + depth).Abs <= 0.002;
+}
+```
 
 ## Used by
 
@@ -28,9 +43,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 420
+### Line 431
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 420](../../../../../stdlib/geometry/spatial-primitives.library.plato#L420).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 431](../../../../../stdlib/geometry/spatial-primitives.library.plato#L431).
 
 ```plato
 
@@ -39,9 +54,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (c.Radius.Square + c.Height.Square).Sqrt;
 ```
 
-### Line 477
+### Line 486
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 477](../../../../../stdlib/geometry/spatial-primitives.library.plato#L477).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 486](../../../../../stdlib/geometry/spatial-primitives.library.plato#L486).
 
 ```plato
 

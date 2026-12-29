@@ -17,6 +17,99 @@ Height(self: IImage): Integer
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_BoxFieldIsDeepestByTheSmallestExtent
+
+[stdlib/tests/shape-sdf.laws.plato, line 42](../../../../../stdlib/tests/shape-sdf.laws.plato#L42)
+
+```plato
+// The depth at the centre is half the smallest extent.
+Law_BoxFieldIsDeepestByTheSmallestExtent(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    return (box.ToSdf.Eval(center)
+        + box.Size.Width.Min(box.Size.Height).Min(box.Size.Depth) * 0.5).Abs <= 0.002;
+}
+```
+
+### Law_CylinderFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 57](../../../../../stdlib/tests/shape-sdf.laws.plato#L57)
+
+```plato
+// The centre is nearest to the wall or to the caps.
+Law_CylinderFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, radius: Number, height: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    return (s.ToSdf.Eval(center) + s.Radius.Min(s.Height * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_CylinderFieldMeasuresFromBothCaps
+
+[stdlib/tests/shape-sdf.laws.plato, line 64](../../../../../stdlib/tests/shape-sdf.laws.plato#L64)
+
+```plato
+// The wall leaves the caps out, so they are measured along the axis.
+Law_CylinderFieldMeasuresFromBothCaps(center: Point3D, axis: Vector3D, radius: Number, height: Number, gap: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    var reach = s.Axis.Vector * (s.Height * 0.5 + gap.Abs);
+    return (s.ToSdf.Eval(center + reach) - gap.Abs).Abs <= 0.002
+        && (s.ToSdf.Eval(center - reach) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_ConeFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 89](../../../../../stdlib/tests/shape-sdf.laws.plato#L89)
+
+```plato
+// On the axis the depth is the smaller of the ones below the wall and the base.
+Law_ConeFieldMeasuresItsDepth(apex: Point3D, axis: Vector3D, height: Number, radius: Number, along: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var t = along.Abs.FractionalPart * s.Height;
+    var depth = (t * s.Radius / s.SlantHeight).Min(s.Height - t);
+    return (s.ToSdf.Eval(s.Apex + s.Axis.Vector * t) + depth).Abs <= 0.002;
+}
+```
+
+### Law_PipeFieldMatchesThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 186](../../../../../stdlib/tests/shape-sdf.laws.plato#L186)
+
+```plato
+// Outside its outer wall and its rims, a pipe is as far as the solid cylinder.
+// The centre is as far from the wall as the bore is wide, however short the pipe.
+Law_PipeFieldMatchesThePipe(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v)
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (AxialPoint(center, s.Axis.Vector, p).X < s.OuterRadius
+            || (s.ToSdf.Eval(p) - Cylinder(center, s.Axis, s.OuterRadius, s.Height).ToSdf.Eval(p)).Abs <= 0.002);
+}
+```
+
+### Law_RoundedRectangleFieldIsAGrownRectangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 288](../../../../../stdlib/tests/shape-sdf.laws.plato#L288)
+
+```plato
+// The rounded rectangle is the smaller plain one grown by the corner radius.
+Law_RoundedRectangleFieldIsAGrownRectangle(center: Point2D, size: Vector2D, corner: Number, offset: Vector2D): Boolean
+{
+    var s = RoundedRect2D(Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize)), corner.Abs * 0.2);
+    var p = center + offset;
+    var r = s.EffectiveCornerRadius;
+    var core = Rect2D(center, Size2D(s.Rect.Size.Width - 2.0 * r, s.Rect.Size.Height - 2.0 * r));
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + r).Abs <= 0.002;
+}
+```
+
 ### Law_PluckerConoidFitsItsBounds
 
 [stdlib/tests/surfaces-shapes.laws.plato, line 242](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L242)

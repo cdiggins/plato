@@ -16,7 +16,23 @@ WorldOffset(rotation: Angle, local: Vector2D): Vector2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EllipseFieldMatchesTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 376](../../../../../stdlib/tests/shape-sdf.laws.plato#L376)
+
+```plato
+Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+{
+    var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+    return s.ToSdf.Eval(rim).Abs <= 0.002
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
+}
+```
 
 ## Used by
 

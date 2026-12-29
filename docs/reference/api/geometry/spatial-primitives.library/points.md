@@ -118,8 +118,8 @@ Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 637](../../../../../stdlib/geometry/spatial-primitives.library.plato#L637): Measured through the A-B-C / A-C-D TRIANGULATION. Exact for the planar case
-- [Line 640](../../../../../stdlib/geometry/spatial-primitives.library.plato#L640): are the chordal approximation of it) and the centroid is that of the two
+- [Line 646](../../../../../stdlib/geometry/spatial-primitives.library.plato#L646): Measured through the A-B-C / A-C-D TRIANGULATION. Exact for the planar case
+- [Line 649](../../../../../stdlib/geometry/spatial-primitives.library.plato#L649): are the chordal approximation of it) and the centroid is that of the two
 
 ## Used by
 
@@ -131,9 +131,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 562
+### Line 571
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 562](../../../../../stdlib/geometry/spatial-primitives.library.plato#L562).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 571](../../../../../stdlib/geometry/spatial-primitives.library.plato#L571).
 
 ```plato
 
@@ -145,9 +145,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => [t.A, t.B, t.C];
 ```
 
-### Line 633
+### Line 642
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 633](../../../../../stdlib/geometry/spatial-primitives.library.plato#L633).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 642](../../../../../stdlib/geometry/spatial-primitives.library.plato#L642).
 
 ```plato
 
@@ -167,9 +167,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => [q.A, q.B, q.C, q.D];
 ```
 
-### Line 670
+### Line 679
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 670](../../../../../stdlib/geometry/spatial-primitives.library.plato#L670).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 679](../../../../../stdlib/geometry/spatial-primitives.library.plato#L679).
 
 ```plato
 

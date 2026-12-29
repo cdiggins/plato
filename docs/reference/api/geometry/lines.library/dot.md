@@ -74,6 +74,29 @@ Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): B
 }
 ```
 
+### Law_FieldOfSixPlanesIsALowerBoundOfTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 242](../../../../../stdlib/tests/shape-sdf.laws.plato#L242)
+
+```plato
+// A box as six planes: the box's own field at the centre, its sign everywhere, and
+// never more than its distance.
+Law_FieldOfSixPlanesIsALowerBoundOfTheBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    var f = box.Orientation.Basis3D;
+    var normals = [f.X, f.X * -1.0, f.Y, f.Y * -1.0, f.Z, f.Z * -1.0];
+    var planes = normals.Map(n =>
+        Plane(n.FromVectorUnchecked, n.Dot(box.Support(n.FromVectorUnchecked).PositionVector)));
+    var field = ConvexVolume(planes).ToSdf;
+    var p = center + offset;
+    return field.Eval(p) <= box.ToSdf.Eval(p) + 0.002
+        && HasSign(field.Eval(p), box.Contains(p))
+        && (field.Eval(center) - box.ToSdf.Eval(center)).Abs <= 0.002
+        && field.Eval(p).LawEq(ConvexPolytope3D(planes.Map(b => HalfSpace(b))).ToSdf.Eval(p));
+}
+```
+
 ### Law_SmallRotationKeepsItsAngleAndAxis
 
 [stdlib/tests/transforms.laws.plato, line 146](../../../../../stdlib/tests/transforms.laws.plato#L146)

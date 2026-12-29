@@ -15,7 +15,22 @@ Append(self: Array<$T>, value: $T): Array<$T>
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_SectorFieldMatchesItsOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 357](../../../../../stdlib/tests/shape-sdf.laws.plato#L357)
+
+```plato
+Law_SectorFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var outline = Polygon2D(ArcPoints(center, r, sweep).Append(center));
+    return (CircularSector(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
 
 ## Used by
 

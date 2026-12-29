@@ -30,6 +30,36 @@ Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
     => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
 ```
 
+### Law_BoundsFieldIsTheUntiltedBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 167](../../../../../stdlib/tests/shape-sdf.laws.plato#L167)
+
+```plato
+Law_BoundsFieldIsTheUntiltedBox(center: Point3D, size: Vector3D, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, Vector3D.UnitZ, 0.0);
+    return box.Bounds.ToSdf.Eval(center + offset).LawEq(box.ToSdf.Eval(center + offset));
+}
+```
+
+### Law_RectangleFieldsAgree
+
+[stdlib/tests/shape-sdf.laws.plato, line 276](../../../../../stdlib/tests/shape-sdf.laws.plato#L276)
+
+```plato
+// Four ways to write one rectangle.
+Law_RectangleFieldsAgree(center: Point2D, size: Vector2D, offset: Vector2D): Boolean
+{
+    var r = Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize));
+    var p = center + offset;
+    var distance = r.ToSdf.Eval(p);
+    var rounded = RoundedRect2D(r, 0.0);
+    return distance.LawEq(OrientedBox2D(center, r.Size, 0.0.Turns).ToSdf.Eval(p))
+        && distance.LawEq(rounded.Bounds.ToSdf.Eval(p))
+        && distance.LawEq(rounded.ToSdf.Eval(p));
+}
+```
+
 ### Law_LooseOctreeNodesHoldTheirItems
 
 [stdlib/tests/spatial-structures.laws.plato, line 152](../../../../../stdlib/tests/spatial-structures.laws.plato#L152)

@@ -20,6 +20,66 @@ type Cylinder
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_CylinderFieldMatchesTheCylinder
+
+[stdlib/tests/shape-sdf.laws.plato, line 49](../../../../../stdlib/tests/shape-sdf.laws.plato#L49)
+
+```plato
+Law_CylinderFieldMatchesTheCylinder(center: Point3D, axis: Vector3D, radius: Number, height: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_CylinderFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 57](../../../../../stdlib/tests/shape-sdf.laws.plato#L57)
+
+```plato
+// The centre is nearest to the wall or to the caps.
+Law_CylinderFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, radius: Number, height: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    return (s.ToSdf.Eval(center) + s.Radius.Min(s.Height * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_CylinderFieldMeasuresFromBothCaps
+
+[stdlib/tests/shape-sdf.laws.plato, line 64](../../../../../stdlib/tests/shape-sdf.laws.plato#L64)
+
+```plato
+// The wall leaves the caps out, so they are measured along the axis.
+Law_CylinderFieldMeasuresFromBothCaps(center: Point3D, axis: Vector3D, radius: Number, height: Number, gap: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    var reach = s.Axis.Vector * (s.Height * 0.5 + gap.Abs);
+    return (s.ToSdf.Eval(center + reach) - gap.Abs).Abs <= 0.002
+        && (s.ToSdf.Eval(center - reach) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_PipeFieldMatchesThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 186](../../../../../stdlib/tests/shape-sdf.laws.plato#L186)
+
+```plato
+// Outside its outer wall and its rims, a pipe is as far as the solid cylinder.
+// The centre is as far from the wall as the bore is wide, however short the pipe.
+Law_PipeFieldMatchesThePipe(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v)
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (AxialPoint(center, s.Axis.Vector, p).X < s.OuterRadius
+            || (s.ToSdf.Eval(p) - Cylinder(center, s.Axis, s.OuterRadius, s.Height).ToSdf.Eval(p)).Abs <= 0.002);
+}
+```
+
 ### Law_CylinderMeshFacesOutward
 
 [stdlib/tests/solids.laws.plato, line 54](../../../../../stdlib/tests/solids.laws.plato#L54)

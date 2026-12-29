@@ -57,7 +57,7 @@ Law_VerticalCapsuleIsCapsuleAlongY(p: Point3D, height: Number, radius: Number): 
 
 ### Law_CollinearTriangleIsSegmentDistance
 
-[stdlib/tests/implicit-sdf.laws.plato, line 342](../../../../../stdlib/tests/implicit-sdf.laws.plato#L342)
+[stdlib/tests/implicit-sdf.laws.plato, line 348](../../../../../stdlib/tests/implicit-sdf.laws.plato#L348)
 
 ```plato
 // A collinear triangle has no interior, so its field must be the unsigned
@@ -90,9 +90,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => DistanceToSegment(a, b, p) - radius;
 ```
 
-### Line 1092
+### Line 1100
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1092](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1092).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1100](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1100).
 
 ```plato
 

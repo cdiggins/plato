@@ -38,6 +38,49 @@ Law_FractionalPartIsBelowOne(x: Number): Boolean
     => x.Abs > 1000000.0 || (x.FractionalPart >= 0.0 && x.FractionalPart < 1.0);
 ```
 
+### Law_ConeFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 89](../../../../../stdlib/tests/shape-sdf.laws.plato#L89)
+
+```plato
+// On the axis the depth is the smaller of the ones below the wall and the base.
+Law_ConeFieldMeasuresItsDepth(apex: Point3D, axis: Vector3D, height: Number, radius: Number, along: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var t = along.Abs.FractionalPart * s.Height;
+    var depth = (t * s.Radius / s.SlantHeight).Min(s.Height - t);
+    return (s.ToSdf.Eval(s.Apex + s.Axis.Vector * t) + depth).Abs <= 0.002;
+}
+```
+
+### Law_TorusFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 112](../../../../../stdlib/tests/shape-sdf.laws.plato#L112)
+
+```plato
+// A point of the tube's middle circle is as deep as the tube's radius.
+Law_TorusFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, major: Number, minor: Number, u: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    var thin = Torus(center, s.Axis, s.MajorRadius, 0.0);
+    return (s.ToSdf.Eval(thin.Eval(UvCoordinate(u.Abs.FractionalPart, 0.0))) + s.MinorRadius).Abs <= 0.002;
+}
+```
+
+### Law_EllipsoidFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 127](../../../../../stdlib/tests/shape-sdf.laws.plato#L127)
+
+```plato
+// A lower bound: never more than the distance to any point of the surface.
+Law_EllipsoidFieldIsALowerBound(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = TiltedEllipsoid(center, size, axis, turns);
+    var p = center + offset;
+    return s.ToSdf.Eval(p) <= p.Distance(s.Eval(UvCoordinate(u.Abs.FractionalPart, v.Abs.FractionalPart))) + 0.002;
+}
+```
+
 ## Used by
 
 - [Matrices, rotations and transforms](../../../library/foundation/matrices-transforms.md)

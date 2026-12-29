@@ -54,6 +54,18 @@ Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
 }
 ```
 
+### Law_BoundsFieldIsTheUntiltedBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 167](../../../../../stdlib/tests/shape-sdf.laws.plato#L167)
+
+```plato
+Law_BoundsFieldIsTheUntiltedBox(center: Point3D, size: Vector3D, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, Vector3D.UnitZ, 0.0);
+    return box.Bounds.ToSdf.Eval(center + offset).LawEq(box.ToSdf.Eval(center + offset));
+}
+```
+
 ### Law_RevolutionClosesOnWholeTurns
 
 [stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)

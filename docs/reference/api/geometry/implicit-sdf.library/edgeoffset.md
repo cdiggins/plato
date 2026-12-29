@@ -8,7 +8,8 @@
 > The offset from a query to its nearest point on one edge, given the edge
 > vector and the vector from that edge's start to the query: the projection
 > parameter clamped to the segment. The shared step of the two patch bodies
-> above, kept apart so neither repeats it three or four times.
+> above, kept apart so neither repeats it three or four times. An edge of no
+> length is its start point.
 
 ## Signature
 
@@ -30,18 +31,19 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1044
+### Line 1051
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1044](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1044).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1051](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1051).
 
 ```plato
 
     // The offset from a query to its nearest point on one edge, given the edge
     // vector and the vector from that edge's start to the query: the projection
     // parameter clamped to the segment. The shared step of the two patch bodies
-    // above, kept apart so neither repeats it three or four times.
+    // above, kept apart so neither repeats it three or four times. An edge of no
+    // length is its start point.
     EdgeOffset(edge: Vector3D, toQuery: Vector3D): Vector3D
-        => edge * (edge.Dot(toQuery) / edge.LengthSquared).Clamp(0.0, 1.0) - toQuery;
+        => edge * (edge.Dot(toQuery) / edge.LengthSquared.Max(Number.MinNormal)).Clamp(0.0, 1.0) - toQuery;
 ```
 
 See also: [Library guide](../../../library/README.md).

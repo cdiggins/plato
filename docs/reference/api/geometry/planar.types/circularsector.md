@@ -53,6 +53,37 @@ Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
 }
 ```
 
+### Law_SectorFieldMatchesItsOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 357](../../../../../stdlib/tests/shape-sdf.laws.plato#L357)
+
+```plato
+Law_SectorFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var outline = Polygon2D(ArcPoints(center, r, sweep).Append(center));
+    return (CircularSector(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_SectorOfAFullTurnIsTheDisk
+
+[stdlib/tests/shape-sdf.laws.plato, line 366](../../../../../stdlib/tests/shape-sdf.laws.plato#L366)
+
+```plato
+Law_SectorOfAFullTurnIsTheDisk(center: Point2D, radius: Number, start: Number, offset: Vector2D): Boolean
+{
+    var disk = Circle(center, radius.SolidSize);
+    var p = center + offset;
+    var one = CircularSector(disk, AngleInterval(start.Turns, (start + 1.0).Turns));
+    var more = CircularSector(disk, AngleInterval(start.Turns, (start + 1.5).Turns));
+    return (one.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002
+        && (more.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ## Concepts
 
 Implements: [IGeometry2D](../geometry.concepts/igeometry2d.md), [IClosedShape](../geometry.concepts/iclosedshape.md), [IConnected](../geometry.concepts/iconnected.md), [IArea](../geometry.concepts/iarea.md), [IBounded2D](../geometry.concepts/ibounded2d.md), [ICentroid2D](../geometry.concepts/icentroid2d.md), [IContainsPoint2D](../geometry.concepts/icontainspoint2d.md).

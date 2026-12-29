@@ -17,6 +17,21 @@ BaseCenter(c: Cone): Point3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ConeFieldMeasuresFromApexAndBase
+
+[stdlib/tests/shape-sdf.laws.plato, line 80](../../../../../stdlib/tests/shape-sdf.laws.plato#L80)
+
+```plato
+// Behind the apex and beyond the base, which a cone turned end for end swaps.
+Law_ConeFieldMeasuresFromApexAndBase(apex: Point3D, axis: Vector3D, height: Number, radius: Number, gap: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var beyond = s.Axis.Vector * gap.Abs;
+    return (s.ToSdf.Eval(s.Apex - beyond) - gap.Abs).Abs <= 0.002
+        && (s.ToSdf.Eval(s.BaseCenter + beyond) - gap.Abs).Abs <= 0.002;
+}
+```
+
 ### Law_ConeMeshEnclosesItsVolume
 
 [stdlib/tests/solids.laws.plato, line 47](../../../../../stdlib/tests/solids.laws.plato#L47)
@@ -40,9 +55,9 @@ Law_ConeMeshEnclosesItsVolume(apex: Point3D, axis: Vector3D, height: Number, rad
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 411
+### Line 422
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 411](../../../../../stdlib/geometry/spatial-primitives.library.plato#L411).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 422](../../../../../stdlib/geometry/spatial-primitives.library.plato#L422).
 
 ```plato
 

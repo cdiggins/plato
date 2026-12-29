@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
+[stdlib/tests/implicit-sdf.laws.plato, line 372](../../../../../stdlib/tests/implicit-sdf.laws.plato#L372)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -42,7 +42,7 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 ### Law_ConcaveQuadDistanceIsZeroOnThePatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 437](../../../../../stdlib/tests/implicit-sdf.laws.plato#L437)
+[stdlib/tests/implicit-sdf.laws.plato, line 443](../../../../../stdlib/tests/implicit-sdf.laws.plato#L443)
 
 ```plato
 // An arrowhead, reflex at its third corner, taken from each corner in turn:
@@ -71,9 +71,9 @@ Law_ConcaveQuadDistanceIsZeroOnThePatch(start: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1030
+### Line 1037
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1030](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1030).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1037](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1037).
 
 ```plato
 

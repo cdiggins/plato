@@ -20,6 +20,46 @@ type Torus
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_TorusFieldMatchesTheTorus
+
+[stdlib/tests/shape-sdf.laws.plato, line 97](../../../../../stdlib/tests/shape-sdf.laws.plato#L97)
+
+```plato
+Law_TorusFieldMatchesTheTorus(center: Point3D, axis: Vector3D, major: Number, minor: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_TorusFieldMeasuresTheHole
+
+[stdlib/tests/shape-sdf.laws.plato, line 105](../../../../../stdlib/tests/shape-sdf.laws.plato#L105)
+
+```plato
+// The middle of the hole is the major radius less the minor one from the tube.
+Law_TorusFieldMeasuresTheHole(center: Point3D, axis: Vector3D, major: Number, minor: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    return (s.ToSdf.Eval(center) - (s.MajorRadius - s.MinorRadius)).Abs <= 0.002;
+}
+```
+
+### Law_TorusFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 112](../../../../../stdlib/tests/shape-sdf.laws.plato#L112)
+
+```plato
+// A point of the tube's middle circle is as deep as the tube's radius.
+Law_TorusFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, major: Number, minor: Number, u: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    var thin = Torus(center, s.Axis, s.MajorRadius, 0.0);
+    return (s.ToSdf.Eval(thin.Eval(UvCoordinate(u.Abs.FractionalPart, 0.0))) + s.MinorRadius).Abs <= 0.002;
+}
+```
+
 ### Law_TorusMeshEnclosesItsVolume
 
 [stdlib/tests/solids.laws.plato, line 40](../../../../../stdlib/tests/solids.laws.plato#L40)

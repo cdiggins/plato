@@ -36,6 +36,27 @@ Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
 }
 ```
 
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+}
+```
+
 ### Law_TetrahedronContainsItsCentroid
 
 [stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
@@ -50,8 +71,8 @@ Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 552](../../../../../stdlib/geometry/geometry.library.plato#L552):   \* Measures are unit-agnostic Numbers in coordinate units (see README.md).
-- [Line 556](../../../../../stdlib/geometry/geometry.library.plato#L556):   \* P1: Half(IScalable), AlmostZero(IReal, tolerance).
+- [Line 561](../../../../../stdlib/geometry/geometry.library.plato#L561):   \* Measures are unit-agnostic Numbers in coordinate units (see README.md).
+- [Line 565](../../../../../stdlib/geometry/geometry.library.plato#L565):   \* P1: Half(IScalable), AlmostZero(IReal, tolerance).
 
 ## Used by
 
@@ -63,9 +84,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 538
+### Line 547
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 538](../../../../../stdlib/geometry/geometry.library.plato#L538).
+**Source:** [stdlib/geometry/geometry.library.plato, line 547](../../../../../stdlib/geometry/geometry.library.plato#L547).
 
 ```plato
 
@@ -100,9 +121,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Center;
 ```
 
-### Line 568
+### Line 577
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 568](../../../../../stdlib/geometry/geometry.library.plato#L568).
+**Source:** [stdlib/geometry/geometry.library.plato, line 577](../../../../../stdlib/geometry/geometry.library.plato#L577).
 
 ```plato
 

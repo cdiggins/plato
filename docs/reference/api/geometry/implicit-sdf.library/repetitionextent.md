@@ -23,7 +23,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RepetitionExtentIsTheLastCellsFace
 
-[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+[stdlib/tests/implicit-sdf.laws.plato, line 458](../../../../../stdlib/tests/implicit-sdf.laws.plato#L458)
 
 ```plato
 // RepetitionExtent is the outer face of the last cell: half a period past

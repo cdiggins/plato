@@ -256,6 +256,254 @@ Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
 }
 ```
 
+### Law_BoxFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 26](../../../../../stdlib/tests/shape-sdf.laws.plato#L26)
+
+```plato
+// Outside, the distance is the one to the box's closest point.
+Law_BoxFieldIsTheDistanceToTheClosestPoint(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    var p = center + offset;
+    var distance = box.ToSdf.Eval(p);
+    return HasSign(distance, box.Contains(p))
+        && (distance.Max(0.0) - p.Distance(box.ClosestPoint(p))).Abs <= 0.002;
+}
+```
+
+### Law_CylinderFieldMatchesTheCylinder
+
+[stdlib/tests/shape-sdf.laws.plato, line 49](../../../../../stdlib/tests/shape-sdf.laws.plato#L49)
+
+```plato
+Law_CylinderFieldMatchesTheCylinder(center: Point3D, axis: Vector3D, radius: Number, height: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = Cylinder(center, axis.SolidAxis, radius.SolidSize, height.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_ConeFieldMatchesTheCone
+
+[stdlib/tests/shape-sdf.laws.plato, line 72](../../../../../stdlib/tests/shape-sdf.laws.plato#L72)
+
+```plato
+Law_ConeFieldMatchesTheCone(apex: Point3D, axis: Vector3D, height: Number, radius: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var p = apex + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_TorusFieldMatchesTheTorus
+
+[stdlib/tests/shape-sdf.laws.plato, line 97](../../../../../stdlib/tests/shape-sdf.laws.plato#L97)
+
+```plato
+Law_TorusFieldMatchesTheTorus(center: Point3D, axis: Vector3D, major: Number, minor: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_EllipsoidFieldMatchesTheEllipsoid
+
+[stdlib/tests/shape-sdf.laws.plato, line 119](../../../../../stdlib/tests/shape-sdf.laws.plato#L119)
+
+```plato
+Law_EllipsoidFieldMatchesTheEllipsoid(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = TiltedEllipsoid(center, size, axis, turns);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_RoundedBoxFieldMatchesTheRoundedBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 156](../../../../../stdlib/tests/shape-sdf.laws.plato#L156)
+
+```plato
+Law_RoundedBoxFieldMatchesTheRoundedBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, corner: Number, offset: Vector3D, direction: Vector3D): Boolean
+{
+    var s = RoundedBox3D(TiltedBox(center, size, axis, turns), corner.Abs * 0.2);
+    var p = center + offset;
+    var e = s.CoreExtents;
+    var core = Box3D(center, Size3D(e.X, e.Y, e.Z), s.Box.Orientation);
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(s.Support(direction.SolidAxis)).Abs <= 0.002
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + s.EffectiveCornerRadius).Abs <= 0.002;
+}
+```
+
+### Law_FrustumFieldMatchesTheFrustum
+
+[stdlib/tests/shape-sdf.laws.plato, line 173](../../../../../stdlib/tests/shape-sdf.laws.plato#L173)
+
+```plato
+Law_FrustumFieldMatchesTheFrustum(center: Point3D, axis: Vector3D, height: Number, bottom: Number, top: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = ConicalFrustum(center, axis.SolidAxis, height.SolidSize, bottom.SolidSize, top.SolidSize);
+    var p = center + offset;
+    var gap = u.Abs + 1.0;
+    return VanishesOn(s.ToSdf, s, u, v)
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && (s.ToSdf.Eval(s.TopCenter + s.Axis.Vector * gap) - gap).Abs <= 0.002
+        && (s.ToSdf.Eval(s.BottomCenter - s.Axis.Vector * gap) - gap).Abs <= 0.002;
+}
+```
+
+### Law_PipeFieldMatchesThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 186](../../../../../stdlib/tests/shape-sdf.laws.plato#L186)
+
+```plato
+// Outside its outer wall and its rims, a pipe is as far as the solid cylinder.
+// The centre is as far from the wall as the bore is wide, however short the pipe.
+Law_PipeFieldMatchesThePipe(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v)
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (AxialPoint(center, s.Axis.Vector, p).X < s.OuterRadius
+            || (s.ToSdf.Eval(p) - Cylinder(center, s.Axis, s.OuterRadius, s.Height).ToSdf.Eval(p)).Abs <= 0.002);
+}
+```
+
+### Law_HollowBallFieldMatchesTheHollowBall
+
+[stdlib/tests/shape-sdf.laws.plato, line 197](../../../../../stdlib/tests/shape-sdf.laws.plato#L197)
+
+```plato
+Law_HollowBallFieldMatchesTheHollowBall(center: Point3D, inner: Number, wall: Number, offset: Vector3D): Boolean
+{
+    var s = SphericalShell(center, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (p.Distance(center) < s.OuterRadius
+            || (s.ToSdf.Eval(p) - p.Distance(center) + s.OuterRadius).Abs <= 0.002);
+}
+```
+
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+}
+```
+
+### Law_FieldOfSixPlanesIsALowerBoundOfTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 242](../../../../../stdlib/tests/shape-sdf.laws.plato#L242)
+
+```plato
+// A box as six planes: the box's own field at the centre, its sign everywhere, and
+// never more than its distance.
+Law_FieldOfSixPlanesIsALowerBoundOfTheBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    var f = box.Orientation.Basis3D;
+    var normals = [f.X, f.X * -1.0, f.Y, f.Y * -1.0, f.Z, f.Z * -1.0];
+    var planes = normals.Map(n =>
+        Plane(n.FromVectorUnchecked, n.Dot(box.Support(n.FromVectorUnchecked).PositionVector)));
+    var field = ConvexVolume(planes).ToSdf;
+    var p = center + offset;
+    return field.Eval(p) <= box.ToSdf.Eval(p) + 0.002
+        && HasSign(field.Eval(p), box.Contains(p))
+        && (field.Eval(center) - box.ToSdf.Eval(center)).Abs <= 0.002
+        && field.Eval(p).LawEq(ConvexPolytope3D(planes.Map(b => HalfSpace(b))).ToSdf.Eval(p));
+}
+```
+
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RoundedRectangleFieldIsAGrownRectangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 288](../../../../../stdlib/tests/shape-sdf.laws.plato#L288)
+
+```plato
+// The rounded rectangle is the smaller plain one grown by the corner radius.
+Law_RoundedRectangleFieldIsAGrownRectangle(center: Point2D, size: Vector2D, corner: Number, offset: Vector2D): Boolean
+{
+    var s = RoundedRect2D(Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize)), corner.Abs * 0.2);
+    var p = center + offset;
+    var r = s.EffectiveCornerRadius;
+    var core = Rect2D(center, Size2D(s.Rect.Size.Width - 2.0 * r, s.Rect.Size.Height - 2.0 * r));
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + r).Abs <= 0.002;
+}
+```
+
+### Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing
+
+[stdlib/tests/shape-sdf.laws.plato, line 325](../../../../../stdlib/tests/shape-sdf.laws.plato#L325)
+
+```plato
+// Two squares, one in the other: the wall is measured to whichever is nearer.
+Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+{
+    var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+    var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+    var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+    var distance = region.ToSdf.Eval(p);
+    var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+    return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
+}
+```
+
+### Law_EllipseFieldMatchesTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 376](../../../../../stdlib/tests/shape-sdf.laws.plato#L376)
+
+```plato
+Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D, along: Number): Boolean
+{
+    var s = Ellipse(center, Number2(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var rim = center + WorldOffset(s.Rotation, Vector2D(s.SemiAxes.X * along.Turns.Cos, s.SemiAxes.Y * along.Turns.Sin));
+    return s.ToSdf.Eval(rim).Abs <= 0.002
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
+}
+```
+
 ### Law_CoreSetUpdates
 
 [stdlib/tests/small-set.laws.plato, line 5](../../../../../stdlib/tests/small-set.laws.plato#L5)
@@ -317,9 +565,9 @@ Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 133
+### Line 144
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 133](../../../../../stdlib/geometry/spatial-primitives.library.plato#L133).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 144](../../../../../stdlib/geometry/spatial-primitives.library.plato#L144).
 
 ```plato
 
@@ -334,9 +582,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 228
+### Line 239
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 228](../../../../../stdlib/geometry/spatial-primitives.library.plato#L228).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 239](../../../../../stdlib/geometry/spatial-primitives.library.plato#L239).
 
 ```plato
 
@@ -357,9 +605,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 298
+### Line 309
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 298](../../../../../stdlib/geometry/spatial-primitives.library.plato#L298).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 309](../../../../../stdlib/geometry/spatial-primitives.library.plato#L309).
 
 ```plato
 
@@ -368,9 +616,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => DistanceToSegment(c.A, c.B, point) <= c.Radius;
 ```
 
-### Line 355
+### Line 366
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 355](../../../../../stdlib/geometry/spatial-primitives.library.plato#L355).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 366](../../../../../stdlib/geometry/spatial-primitives.library.plato#L366).
 
 ```plato
 
@@ -384,9 +632,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 400
+### Line 411
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 400](../../../../../stdlib/geometry/spatial-primitives.library.plato#L400).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 411](../../../../../stdlib/geometry/spatial-primitives.library.plato#L411).
 
 ```plato
 
@@ -402,9 +650,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 443
+### Line 454
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 443](../../../../../stdlib/geometry/spatial-primitives.library.plato#L443).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 454](../../../../../stdlib/geometry/spatial-primitives.library.plato#L454).
 
 ```plato
 
@@ -413,16 +661,14 @@ Copied from source, comments included. A comment records intent. The body is the
     // inclusive.
     Contains(c: Cone, point: Point3D): Boolean
     {
-        var v = c.Apex.Between(point);
-        var t = v.Dot(c.Axis.Vector);
-        return t >= 0.0 && t <= c.Height
-            && PerpendicularComponent(v, c.Axis.Vector).Magnitude <= c.Radius * t / c.Height;
+        var q = AxialPoint(c.Apex, c.Axis.Vector, point);
+        return q.Y >= 0.0 && q.Y <= c.Height && q.X <= c.Radius * q.Y / c.Height;
     }
 ```
 
-### Line 511
+### Line 520
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 511](../../../../../stdlib/geometry/spatial-primitives.library.plato#L511).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 520](../../../../../stdlib/geometry/spatial-primitives.library.plato#L520).
 
 ```plato
 
@@ -439,9 +685,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 718
+### Line 727
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 718](../../../../../stdlib/geometry/spatial-primitives.library.plato#L718).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 727](../../../../../stdlib/geometry/spatial-primitives.library.plato#L727).
 
 ```plato
 
@@ -461,9 +707,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 764
+### Line 773
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 764](../../../../../stdlib/geometry/spatial-primitives.library.plato#L764).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 773](../../../../../stdlib/geometry/spatial-primitives.library.plato#L773).
 
 ```plato
 
@@ -485,9 +731,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 781
+### Line 790
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 781](../../../../../stdlib/geometry/spatial-primitives.library.plato#L781).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 790](../../../../../stdlib/geometry/spatial-primitives.library.plato#L790).
 
 ```plato
 
@@ -502,9 +748,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => v.Planes.All(p => p.SignedDistance(point) <= 0.0);
 ```
 
-### Line 817
+### Line 826
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 817](../../../../../stdlib/geometry/spatial-primitives.library.plato#L817).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 826](../../../../../stdlib/geometry/spatial-primitives.library.plato#L826).
 
 ```plato
 
@@ -513,9 +759,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => s.Center.Between(point).MagnitudeSquared <= s.Radius.Square;
 ```
 
-### Line 849
+### Line 858
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 849](../../../../../stdlib/geometry/spatial-primitives.library.plato#L849).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 858](../../../../../stdlib/geometry/spatial-primitives.library.plato#L858).
 
 ```plato
 
@@ -529,9 +775,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 901
+### Line 910
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 901](../../../../../stdlib/geometry/spatial-primitives.library.plato#L901).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 910](../../../../../stdlib/geometry/spatial-primitives.library.plato#L910).
 
 ```plato
 
@@ -546,9 +792,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 952
+### Line 961
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 952](../../../../../stdlib/geometry/spatial-primitives.library.plato#L952).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 961](../../../../../stdlib/geometry/spatial-primitives.library.plato#L961).
 
 ```plato
 
@@ -562,9 +808,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1020
+### Line 1029
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1020](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1020).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1029](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1029).
 
 ```plato
 
@@ -573,10 +819,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // (d - R)^2 + t^2 <= r^2. Boundary inclusive.
     Contains(t: Torus, point: Point3D): Boolean
     {
-        var v = t.Center.Between(point);
-        var axial = v.Dot(t.Axis.Vector);
-        var radial = PerpendicularComponent(v, t.Axis.Vector).Magnitude;
-        return (radial - t.MajorRadius).Square + axial.Square <= t.MinorRadius.Square;
+        var q = AxialPoint(t.Center, t.Axis.Vector, point);
+        return (q.X - t.MajorRadius).Square + q.Y.Square <= t.MinorRadius.Square;
     }
 }
 ```

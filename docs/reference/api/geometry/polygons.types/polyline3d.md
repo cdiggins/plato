@@ -17,7 +17,22 @@ type Polyline3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ChainFieldIsTheNearestSegment
+
+[stdlib/tests/shape-sdf.laws.plato, line 387](../../../../../stdlib/tests/shape-sdf.laws.plato#L387)
+
+```plato
+// Closing a chain adds its last edge.
+Law_ChainFieldIsTheNearestSegment(a: Point3D, b: Point3D, c: Point3D, p: Point3D): Boolean
+{
+    var open = Line3D(a, b).ToSdf.Eval(p).Min(Line3D(b, c).ToSdf.Eval(p));
+    return Polyline3D([a, b, c], false).ToSdf.Eval(p).LawEq(open)
+        && Polyline3D([a, b, c], true).ToSdf.Eval(p).LawEq(open.Min(Line3D(c, a).ToSdf.Eval(p)))
+        && Polyline3D([a, b, c], false).ToSdf(0.5).Eval(p).LawEq(open - 0.5);
+}
+```
 
 ## Concepts
 

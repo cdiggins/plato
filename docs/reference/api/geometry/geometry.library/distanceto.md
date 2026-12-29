@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 846
+### Line 855
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 846](../../../../../stdlib/geometry/geometry.library.plato#L846).
+**Source:** [stdlib/geometry/geometry.library.plato, line 855](../../../../../stdlib/geometry/geometry.library.plato#L855).
 
 ```plato
 
@@ -44,9 +44,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.ClosestPoint(point).Between(point).Magnitude;
 ```
 
-### Line 865
+### Line 874
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 865](../../../../../stdlib/geometry/geometry.library.plato#L865).
+**Source:** [stdlib/geometry/geometry.library.plato, line 874](../../../../../stdlib/geometry/geometry.library.plato#L874).
 
 ```plato
 

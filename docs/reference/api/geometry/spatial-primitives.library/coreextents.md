@@ -15,7 +15,24 @@ CoreExtents(b: RoundedBox3D): Vector3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RoundedBoxFieldMatchesTheRoundedBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 156](../../../../../stdlib/tests/shape-sdf.laws.plato#L156)
+
+```plato
+Law_RoundedBoxFieldMatchesTheRoundedBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, corner: Number, offset: Vector3D, direction: Vector3D): Boolean
+{
+    var s = RoundedBox3D(TiltedBox(center, size, axis, turns), corner.Abs * 0.2);
+    var p = center + offset;
+    var e = s.CoreExtents;
+    var core = Box3D(center, Size3D(e.X, e.Y, e.Z), s.Box.Orientation);
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(s.Support(direction.SolidAxis)).Abs <= 0.002
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + s.EffectiveCornerRadius).Abs <= 0.002;
+}
+```
 
 ## Used by
 
@@ -27,9 +44,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 188
+### Line 199
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 188](../../../../../stdlib/geometry/spatial-primitives.library.plato#L188).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 199](../../../../../stdlib/geometry/spatial-primitives.library.plato#L199).
 
 ```plato
 

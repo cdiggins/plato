@@ -185,7 +185,7 @@ Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Numbe
 
 ### Law_AxisAlignedQuadIsBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 353](../../../../../stdlib/tests/implicit-sdf.laws.plato#L353)
+[stdlib/tests/implicit-sdf.laws.plato, line 359](../../../../../stdlib/tests/implicit-sdf.laws.plato#L359)
 
 ```plato
 // The quad on the four corners of an axis-aligned rectangle is that rectangle,
@@ -204,7 +204,7 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 ### Law_RepetitionExtentIsTheLastCellsFace
 
-[stdlib/tests/implicit-sdf.laws.plato, line 452](../../../../../stdlib/tests/implicit-sdf.laws.plato#L452)
+[stdlib/tests/implicit-sdf.laws.plato, line 458](../../../../../stdlib/tests/implicit-sdf.laws.plato#L458)
 
 ```plato
 // RepetitionExtent is the outer face of the last cell: half a period past
@@ -216,6 +216,39 @@ Law_RepetitionExtentIsTheLastCellsFace(count: Integer): Boolean
     var face = tiling.RepetitionExtent;
     var local = tiling.ApplyToDomain(Point2D(face.X, face.Y));
     return (local.X - 1.0).Abs <= 0.001 && (local.Y - 1.5).Abs <= 0.001;
+}
+```
+
+### Law_ShellsWithoutAHoleAreSolid
+
+[stdlib/tests/shape-sdf.laws.plato, line 208](../../../../../stdlib/tests/shape-sdf.laws.plato#L208)
+
+```plato
+// With no hole there is no surface in the middle.
+Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
+{
+    var r = radius.SolidSize;
+    var middle = Point3D(0.0, 0.0, 0.0);
+    return SphericalShell(middle, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && CylindricalShell(middle, axis.SolidAxis, r * 4.0, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && Annulus(Point2D(0.0, 0.0), 0.0, r).ToSdf.Eval(Point2D(0.0, 0.0)).LawEq(-r);
+}
+```
+
+### Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing
+
+[stdlib/tests/shape-sdf.laws.plato, line 325](../../../../../stdlib/tests/shape-sdf.laws.plato#L325)
+
+```plato
+// Two squares, one in the other: the wall is measured to whichever is nearer.
+Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+{
+    var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+    var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+    var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+    var distance = region.ToSdf.Eval(p);
+    var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+    return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
 }
 ```
 

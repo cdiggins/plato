@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 824
+### Line 833
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 824](../../../../../stdlib/geometry/geometry.library.plato#L824).
+**Source:** [stdlib/geometry/geometry.library.plato, line 833](../../../../../stdlib/geometry/geometry.library.plato#L833).
 
 ```plato
 
@@ -53,9 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => !self.Contains(point);
 ```
 
-### Line 842
+### Line 851
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 842](../../../../../stdlib/geometry/geometry.library.plato#L842).
+**Source:** [stdlib/geometry/geometry.library.plato, line 851](../../../../../stdlib/geometry/geometry.library.plato#L851).
 
 ```plato
 

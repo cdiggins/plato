@@ -57,7 +57,7 @@ Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
 
 ### Law_GradientIsRadialFarFromTheOrigin
 
-[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+[stdlib/tests/implicit-sdf.laws.plato, line 387](../../../../../stdlib/tests/implicit-sdf.laws.plato#L387)
 
 ```plato
 // The gradient of a unit sphere is the outward radial, also where 32-bit
@@ -73,7 +73,7 @@ Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boo
 
 ### Law_RayFromInsideHitsAhead
 
-[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+[stdlib/tests/implicit-sdf.laws.plato, line 396](../../../../../stdlib/tests/implicit-sdf.laws.plato#L396)
 
 ```plato
 // A ray starting inside a solid hits where it leaves, ahead of its origin.

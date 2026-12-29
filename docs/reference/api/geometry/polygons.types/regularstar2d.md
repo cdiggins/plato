@@ -19,7 +19,20 @@ type RegularStar2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_StarFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 306](../../../../../stdlib/tests/shape-sdf.laws.plato#L306)
+
+```plato
+Law_StarFieldMatchesItsCorners(center: Point2D, inner: Number, reach: Number, tips: Integer, turns: Number, offset: Vector2D): Boolean
+{
+    var s = RegularStar2D(center, inner.SolidSize + reach.Abs, inner.SolidSize, (tips % 9).Abs + 3, turns.Turns);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - Polygon2D(s.RegularStarVertices).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

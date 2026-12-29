@@ -40,9 +40,9 @@ Law_FlatTriangleContainsNothing(a: Point3D, along: Vector3D, t: Number, q: Point
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 604
+### Line 613
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 604](../../../../../stdlib/geometry/spatial-primitives.library.plato#L604).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 613](../../../../../stdlib/geometry/spatial-primitives.library.plato#L613).
 
 ```plato
 

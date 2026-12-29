@@ -49,7 +49,7 @@ Copied from source, comments included. A comment records intent. The body is the
         => (
             VertexIndex(start),
             VertexIndex(end),
-            Line(Line3D(vertices[start], vertices[end])));
+            BrepCurve.Line(Line3D(vertices[start], vertices[end])));
 ```
 
 See also: [Library guide](../../../library/README.md).

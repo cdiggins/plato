@@ -106,7 +106,7 @@ Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
 
 ### Law_RayFromInsideHitsAhead
 
-[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+[stdlib/tests/implicit-sdf.laws.plato, line 396](../../../../../stdlib/tests/implicit-sdf.laws.plato#L396)
 
 ```plato
 // A ray starting inside a solid hits where it leaves, ahead of its origin.

@@ -45,6 +45,27 @@ Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
 }
 ```
 
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+}
+```
+
 ### Law_TetrahedronContainsItsCentroid
 
 [stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)
@@ -65,9 +86,9 @@ Law_TetrahedronContainsItsCentroid(t: Tetrahedron): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 219
+### Line 230
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 219](../../../../../stdlib/geometry/spatial-primitives.library.plato#L219).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 230](../../../../../stdlib/geometry/spatial-primitives.library.plato#L230).
 
 ```plato
 
@@ -76,9 +97,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => b.Box.Center;
 ```
 
-### Line 285
+### Line 296
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 285](../../../../../stdlib/geometry/spatial-primitives.library.plato#L285).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 296](../../../../../stdlib/geometry/spatial-primitives.library.plato#L296).
 
 ```plato
 
@@ -87,9 +108,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => c.A.MidPoint(c.B);
 ```
 
-### Line 433
+### Line 444
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 433](../../../../../stdlib/geometry/spatial-primitives.library.plato#L433).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 444](../../../../../stdlib/geometry/spatial-primitives.library.plato#L444).
 
 ```plato
 
@@ -99,9 +120,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => c.Apex + c.Axis.Vector * (0.75 * c.Height);
 ```
 
-### Line 492
+### Line 501
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 492](../../../../../stdlib/geometry/spatial-primitives.library.plato#L492).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 501](../../../../../stdlib/geometry/spatial-primitives.library.plato#L501).
 
 ```plato
 
@@ -120,9 +141,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 597
+### Line 606
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 597](../../../../../stdlib/geometry/spatial-primitives.library.plato#L597).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 606](../../../../../stdlib/geometry/spatial-primitives.library.plato#L606).
 
 ```plato
 
@@ -134,9 +155,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (t.A.Z + t.B.Z + t.C.Z) / 3.0);
 ```
 
-### Line 656
+### Line 665
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 656](../../../../../stdlib/geometry/spatial-primitives.library.plato#L656).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 665](../../../../../stdlib/geometry/spatial-primitives.library.plato#L665).
 
 ```plato
 
@@ -151,9 +172,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 711
+### Line 720
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 711](../../../../../stdlib/geometry/spatial-primitives.library.plato#L711).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 720](../../../../../stdlib/geometry/spatial-primitives.library.plato#L720).
 
 ```plato
 
@@ -165,9 +186,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (t.A.Z + t.B.Z + t.C.Z + t.D.Z) * 0.25);
 ```
 
-### Line 755
+### Line 764
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 755](../../../../../stdlib/geometry/spatial-primitives.library.plato#L755).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 764](../../../../../stdlib/geometry/spatial-primitives.library.plato#L764).
 
 ```plato
 
@@ -177,9 +198,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => w.Base.Centroid + w.Offset * 0.5;
 ```
 
-### Line 883
+### Line 892
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 883](../../../../../stdlib/geometry/spatial-primitives.library.plato#L883).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 892](../../../../../stdlib/geometry/spatial-primitives.library.plato#L892).
 
 ```plato
 
@@ -195,9 +216,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 935
+### Line 944
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 935](../../../../../stdlib/geometry/spatial-primitives.library.plato#L935).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 944](../../../../../stdlib/geometry/spatial-primitives.library.plato#L944).
 
 ```plato
 
@@ -206,9 +227,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => e.Center;
 ```
 
-### Line 1006
+### Line 1015
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1006](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1006).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1015](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1015).
 
 ```plato
 

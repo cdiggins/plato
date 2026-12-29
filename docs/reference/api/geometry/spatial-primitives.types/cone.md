@@ -20,6 +20,49 @@ type Cone
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ConeFieldMatchesTheCone
+
+[stdlib/tests/shape-sdf.laws.plato, line 72](../../../../../stdlib/tests/shape-sdf.laws.plato#L72)
+
+```plato
+Law_ConeFieldMatchesTheCone(apex: Point3D, axis: Vector3D, height: Number, radius: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var p = apex + offset;
+    return VanishesOn(s.ToSdf, s, u, v) && HasSign(s.ToSdf.Eval(p), s.Contains(p));
+}
+```
+
+### Law_ConeFieldMeasuresFromApexAndBase
+
+[stdlib/tests/shape-sdf.laws.plato, line 80](../../../../../stdlib/tests/shape-sdf.laws.plato#L80)
+
+```plato
+// Behind the apex and beyond the base, which a cone turned end for end swaps.
+Law_ConeFieldMeasuresFromApexAndBase(apex: Point3D, axis: Vector3D, height: Number, radius: Number, gap: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var beyond = s.Axis.Vector * gap.Abs;
+    return (s.ToSdf.Eval(s.Apex - beyond) - gap.Abs).Abs <= 0.002
+        && (s.ToSdf.Eval(s.BaseCenter + beyond) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_ConeFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 89](../../../../../stdlib/tests/shape-sdf.laws.plato#L89)
+
+```plato
+// On the axis the depth is the smaller of the ones below the wall and the base.
+Law_ConeFieldMeasuresItsDepth(apex: Point3D, axis: Vector3D, height: Number, radius: Number, along: Number): Boolean
+{
+    var s = Cone(apex, axis.SolidAxis, height.SolidSize, radius.SolidSize);
+    var t = along.Abs.FractionalPart * s.Height;
+    var depth = (t * s.Radius / s.SlantHeight).Min(s.Height - t);
+    return (s.ToSdf.Eval(s.Apex + s.Axis.Vector * t) + depth).Abs <= 0.002;
+}
+```
+
 ### Law_ConeMeshEnclosesItsVolume
 
 [stdlib/tests/solids.laws.plato, line 47](../../../../../stdlib/tests/solids.laws.plato#L47)

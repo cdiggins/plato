@@ -99,7 +99,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 423](../../../../../stdlib/tests/implicit-sdf.laws.plato#L423)
+[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -141,6 +141,39 @@ Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
             && e.Union(b).Max.Distance(b.Max) == 0.0))
         && e.Union(p).Min.Distance(p) == 0.0 && e.Union(p).Max.Distance(p) == 0.0
         && !b.Overlaps(e) && !e.Overlaps(b) && b.Contains(e) && e.Expand(5.0).IsEmpty;
+}
+```
+
+### Law_BoxFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 26](../../../../../stdlib/tests/shape-sdf.laws.plato#L26)
+
+```plato
+// Outside, the distance is the one to the box's closest point.
+Law_BoxFieldIsTheDistanceToTheClosestPoint(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D): Boolean
+{
+    var box = TiltedBox(center, size, axis, turns);
+    var p = center + offset;
+    var distance = box.ToSdf.Eval(p);
+    return HasSign(distance, box.Contains(p))
+        && (distance.Max(0.0) - p.Distance(box.ClosestPoint(p))).Abs <= 0.002;
+}
+```
+
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
 }
 ```
 

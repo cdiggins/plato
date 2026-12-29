@@ -55,7 +55,7 @@ Some are historical. A file with no marker is not certified correct. Triage live
 ## stdlib/geometry/fields-implicits.library.plato
 
 - [Line 47](../../../stdlib/geometry/fields-implicits.library.plato#L47): // TODO(interface-gap): a numeric finite-difference gradient would need to sample
-- [Line 1065](../../../stdlib/geometry/fields-implicits.library.plato#L1065): // TODO(interface-gap): an average rate of change would divide the value change
+- [Line 1315](../../../stdlib/geometry/fields-implicits.library.plato#L1315): // TODO(interface-gap): an average rate of change would divide the value change
 
 ## stdlib/geometry/intervals-transforms-deformable.library.plato
 
@@ -74,8 +74,8 @@ Some are historical. A file with no marker is not certified correct. Triage live
 
 ## stdlib/geometry/spatial-primitives.library.plato
 
-- [Line 641](../../../stdlib/geometry/spatial-primitives.library.plato#L641): // triangles rather than of the patch. TODO(content): the bilinear patch's own
-- [Line 898](../../../stdlib/geometry/spatial-primitives.library.plato#L898): // TODO(content): tighten to the cap's own extremes.
+- [Line 650](../../../stdlib/geometry/spatial-primitives.library.plato#L650): // triangles rather than of the patch. TODO(content): the bilinear patch's own
+- [Line 907](../../../stdlib/geometry/spatial-primitives.library.plato#L907): // TODO(content): tighten to the cap's own extremes.
 
 ## stdlib/geometry/splines.library.plato
 

@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 579
+### Line 588
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 579](../../../../../stdlib/geometry/spatial-primitives.library.plato#L579).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 588](../../../../../stdlib/geometry/spatial-primitives.library.plato#L588).
 
 ```plato
 

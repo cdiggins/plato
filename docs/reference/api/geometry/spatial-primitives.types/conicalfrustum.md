@@ -21,6 +21,23 @@ type ConicalFrustum
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_FrustumFieldMatchesTheFrustum
+
+[stdlib/tests/shape-sdf.laws.plato, line 173](../../../../../stdlib/tests/shape-sdf.laws.plato#L173)
+
+```plato
+Law_FrustumFieldMatchesTheFrustum(center: Point3D, axis: Vector3D, height: Number, bottom: Number, top: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = ConicalFrustum(center, axis.SolidAxis, height.SolidSize, bottom.SolidSize, top.SolidSize);
+    var p = center + offset;
+    var gap = u.Abs + 1.0;
+    return VanishesOn(s.ToSdf, s, u, v)
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && (s.ToSdf.Eval(s.TopCenter + s.Axis.Vector * gap) - gap).Abs <= 0.002
+        && (s.ToSdf.Eval(s.BottomCenter - s.Axis.Vector * gap) - gap).Abs <= 0.002;
+}
+```
+
 ### Law_FrustumMeshFacesOutward
 
 [stdlib/tests/solids.laws.plato, line 57](../../../../../stdlib/tests/solids.laws.plato#L57)

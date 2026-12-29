@@ -16,7 +16,59 @@ type Size2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RectangleFieldsAgree
+
+[stdlib/tests/shape-sdf.laws.plato, line 276](../../../../../stdlib/tests/shape-sdf.laws.plato#L276)
+
+```plato
+// Four ways to write one rectangle.
+Law_RectangleFieldsAgree(center: Point2D, size: Vector2D, offset: Vector2D): Boolean
+{
+    var r = Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize));
+    var p = center + offset;
+    var distance = r.ToSdf.Eval(p);
+    var rounded = RoundedRect2D(r, 0.0);
+    return distance.LawEq(OrientedBox2D(center, r.Size, 0.0.Turns).ToSdf.Eval(p))
+        && distance.LawEq(rounded.Bounds.ToSdf.Eval(p))
+        && distance.LawEq(rounded.ToSdf.Eval(p));
+}
+```
+
+### Law_RoundedRectangleFieldIsAGrownRectangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 288](../../../../../stdlib/tests/shape-sdf.laws.plato#L288)
+
+```plato
+// The rounded rectangle is the smaller plain one grown by the corner radius.
+Law_RoundedRectangleFieldIsAGrownRectangle(center: Point2D, size: Vector2D, corner: Number, offset: Vector2D): Boolean
+{
+    var s = RoundedRect2D(Rect2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize)), corner.Abs * 0.2);
+    var p = center + offset;
+    var r = s.EffectiveCornerRadius;
+    var core = Rect2D(center, Size2D(s.Rect.Size.Width - 2.0 * r, s.Rect.Size.Height - 2.0 * r));
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + r).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

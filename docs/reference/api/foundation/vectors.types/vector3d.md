@@ -66,7 +66,7 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
+[stdlib/tests/implicit-sdf.laws.plato, line 372](../../../../../stdlib/tests/implicit-sdf.laws.plato#L372)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -81,6 +81,45 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
             Point3D(halfExtents.X, halfExtents.Y, 0.0),
             Point3D(-halfExtents.X, halfExtents.Y, 0.0))
         .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
+```
+
+### Law_TiltedFieldsKeepTheirPrecisionFarAway
+
+[stdlib/tests/shape-sdf.laws.plato, line 143](../../../../../stdlib/tests/shape-sdf.laws.plato#L143)
+
+```plato
+// Far from the origin the centre is subtracted before anything is turned. Turning
+// world coordinates first would lose about 0.005 here in 32-bit arithmetic.
+Law_TiltedFieldsKeepTheirPrecisionFarAway(axis: Vector3D, turns: Number): Boolean
+{
+    var center = Point3D(9000.0, -8000.0, 7000.0);
+    var up = Vector3D(0.0, 0.0, 4.0).Transform(Tilt(axis, turns));
+    var p = center + up;
+    var box = Box3D(center, Size3D(2.0, 2.0, 2.0), Tilt(axis, turns));
+    var ball = Ellipsoid(center, Number3(1.0, 1.0, 1.0), Tilt(axis, turns));
+    return (box.ToSdf.Eval(p) - 3.0).Abs <= 0.002 && (ball.ToSdf.Eval(p) - 3.0).Abs <= 0.002;
+}
+```
+
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+}
 ```
 
 ### Law_LooseOctreeNodesHoldTheirItems

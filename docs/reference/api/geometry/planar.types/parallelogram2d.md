@@ -19,7 +19,19 @@ type Parallelogram2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_ParallelogramFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 318](../../../../../stdlib/tests/shape-sdf.laws.plato#L318)
+
+```plato
+Law_ParallelogramFieldMatchesItsCorners(origin: Point2D, a: Vector2D, b: Vector2D, p: Point2D): Boolean
+{
+    var s = Parallelogram2D(origin, a, b);
+    return (s.ToSdf.Eval(p) - Polygon2D(s.Corners).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

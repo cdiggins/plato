@@ -21,6 +21,41 @@ type CylindricalShell
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_PipeFieldMatchesThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 186](../../../../../stdlib/tests/shape-sdf.laws.plato#L186)
+
+```plato
+// Outside its outer wall and its rims, a pipe is as far as the solid cylinder.
+// The centre is as far from the wall as the bore is wide, however short the pipe.
+Law_PipeFieldMatchesThePipe(center: Point3D, axis: Vector3D, height: Number, inner: Number, wall: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = CylindricalShell(center, axis.SolidAxis, height.SolidSize, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return VanishesOn(s.ToSdf, s, u, v)
+        && HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (AxialPoint(center, s.Axis.Vector, p).X < s.OuterRadius
+            || (s.ToSdf.Eval(p) - Cylinder(center, s.Axis, s.OuterRadius, s.Height).ToSdf.Eval(p)).Abs <= 0.002);
+}
+```
+
+### Law_ShellsWithoutAHoleAreSolid
+
+[stdlib/tests/shape-sdf.laws.plato, line 208](../../../../../stdlib/tests/shape-sdf.laws.plato#L208)
+
+```plato
+// With no hole there is no surface in the middle.
+Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
+{
+    var r = radius.SolidSize;
+    var middle = Point3D(0.0, 0.0, 0.0);
+    return SphericalShell(middle, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && CylindricalShell(middle, axis.SolidAxis, r * 4.0, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && Annulus(Point2D(0.0, 0.0), 0.0, r).ToSdf.Eval(Point2D(0.0, 0.0)).LawEq(-r);
+}
+```
+
 ### Law_CylindricalShellMeshEnclosesItsVolume
 
 [stdlib/tests/solids.laws.plato, line 79](../../../../../stdlib/tests/solids.laws.plato#L79)

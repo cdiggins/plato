@@ -45,7 +45,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // stays the line through its mapped endpoints.
     Deform(c: BrepCurve, mapping: Function1<Point3D, Point3D>): BrepCurve =>
         match (c) {
-            Line(segment) => Line(segment.Deform(mapping));
+            Line(segment) => BrepCurve.Line(segment.Deform(mapping));
         };
 ```
 
@@ -60,12 +60,12 @@ Copied from source, comments included. A comment records intent. The body is the
     // face maps its four corners.
     Deform(s: BrepSurface, mapping: Function1<Point3D, Point3D>): BrepSurface =>
         match (s) {
-            Planar(patch) => Bilinear(BilinearPatch(
+            Planar(patch) => BrepSurface.Bilinear(BilinearPatch(
                 mapping(patch.Eval(UvCoordinate(0.0, 0.0))),
                 mapping(patch.Eval(UvCoordinate(1.0, 0.0))),
                 mapping(patch.Eval(UvCoordinate(0.0, 1.0))),
                 mapping(patch.Eval(UvCoordinate(1.0, 1.0)))));
-            Bilinear(patch) => Bilinear(BilinearPatch(
+            Bilinear(patch) => BrepSurface.Bilinear(BilinearPatch(
                 mapping(patch.P00), mapping(patch.P10),
                 mapping(patch.P01), mapping(patch.P11)));
         };

@@ -18,7 +18,39 @@ type SphericalShell
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_HollowBallFieldMatchesTheHollowBall
+
+[stdlib/tests/shape-sdf.laws.plato, line 197](../../../../../stdlib/tests/shape-sdf.laws.plato#L197)
+
+```plato
+Law_HollowBallFieldMatchesTheHollowBall(center: Point3D, inner: Number, wall: Number, offset: Vector3D): Boolean
+{
+    var s = SphericalShell(center, inner.SolidSize, inner.SolidSize + wall.SolidSize);
+    var p = center + offset;
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(center).LawEq(s.InnerRadius)
+        && (p.Distance(center) < s.OuterRadius
+            || (s.ToSdf.Eval(p) - p.Distance(center) + s.OuterRadius).Abs <= 0.002);
+}
+```
+
+### Law_ShellsWithoutAHoleAreSolid
+
+[stdlib/tests/shape-sdf.laws.plato, line 208](../../../../../stdlib/tests/shape-sdf.laws.plato#L208)
+
+```plato
+// With no hole there is no surface in the middle.
+Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
+{
+    var r = radius.SolidSize;
+    var middle = Point3D(0.0, 0.0, 0.0);
+    return SphericalShell(middle, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && CylindricalShell(middle, axis.SolidAxis, r * 4.0, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && Annulus(Point2D(0.0, 0.0), 0.0, r).ToSdf.Eval(Point2D(0.0, 0.0)).LawEq(-r);
+}
+```
 
 ## Concepts
 

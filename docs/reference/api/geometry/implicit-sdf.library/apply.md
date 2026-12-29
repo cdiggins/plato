@@ -21,8 +21,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1214](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1214): Fidelity is the leaves' and the combinators': exact leaves under Union stay
-- [Line 1215](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1215): exact, every other combinator lands on a lower bound, and one leaf that is
+- [Line 1280](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1280): Fidelity is the leaves' and the combinators': exact leaves under Union stay
+- [Line 1281](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1281): exact, every other combinator lands on a lower bound, and one leaf that is
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1205
+### Line 1271
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1205](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1205).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1271](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1271).
 
 ```plato
 

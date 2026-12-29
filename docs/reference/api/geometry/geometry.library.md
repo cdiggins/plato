@@ -50,6 +50,7 @@ See also: [Library guide](../../library/README.md).
 - [ClosestPointOnSegment](geometry.library/closestpointonsegment.md)
 - [DistanceToSegment](geometry.library/distancetosegment.md)
 - [ClosestPointOnChain](geometry.library/closestpointonchain.md)
+- [SignedDistanceToPolygon](geometry.library/signeddistancetopolygon.md)
 - [Centroid](geometry.library/centroid.md)
 - [BoundsCenter](geometry.library/boundscenter.md)
 - [BoundsSize](geometry.library/boundssize.md)

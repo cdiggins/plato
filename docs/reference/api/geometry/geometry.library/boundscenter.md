@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 572
+### Line 581
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 572](../../../../../stdlib/geometry/geometry.library.plato#L572).
+**Source:** [stdlib/geometry/geometry.library.plato, line 581](../../../../../stdlib/geometry/geometry.library.plato#L581).
 
 ```plato
 
@@ -48,9 +48,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Bounds.Center;
 ```
 
-### Line 621
+### Line 630
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 621](../../../../../stdlib/geometry/geometry.library.plato#L621).
+**Source:** [stdlib/geometry/geometry.library.plato, line 630](../../../../../stdlib/geometry/geometry.library.plato#L630).
 
 ```plato
 

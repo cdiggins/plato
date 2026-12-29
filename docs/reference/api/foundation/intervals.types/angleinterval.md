@@ -95,6 +95,22 @@ Law_SeamArcOverlapsAndContains(): Boolean
 }
 ```
 
+### Law_SectorOfAFullTurnIsTheDisk
+
+[stdlib/tests/shape-sdf.laws.plato, line 366](../../../../../stdlib/tests/shape-sdf.laws.plato#L366)
+
+```plato
+Law_SectorOfAFullTurnIsTheDisk(center: Point2D, radius: Number, start: Number, offset: Vector2D): Boolean
+{
+    var disk = Circle(center, radius.SolidSize);
+    var p = center + offset;
+    var one = CircularSector(disk, AngleInterval(start.Turns, (start + 1.0).Turns));
+    var more = CircularSector(disk, AngleInterval(start.Turns, (start + 1.5).Turns));
+    return (one.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002
+        && (more.ToSdf.Eval(p) - disk.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ### Law_SphericalPatchFacesOutward
 
 [stdlib/tests/solids.laws.plato, line 71](../../../../../stdlib/tests/solids.laws.plato#L71)

@@ -18,7 +18,21 @@ type Disk3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DiskFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 217](../../../../../stdlib/tests/shape-sdf.laws.plato#L217)
+
+```plato
+Law_DiskFieldIsTheDistanceToTheClosestPoint(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+{
+    var s = Disk3D(center, axis.SolidAxis, radius.SolidSize);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (s.ToSdf(0.5).Eval(p) - s.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

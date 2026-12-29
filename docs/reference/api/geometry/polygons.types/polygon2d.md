@@ -34,6 +34,105 @@ Law_CollinearRingReducesToNothing(k: Integer): Boolean
 }
 ```
 
+### Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint
+
+[stdlib/tests/shape-sdf.laws.plato, line 261](../../../../../stdlib/tests/shape-sdf.laws.plato#L261)
+
+```plato
+// Outside, the distance is the one to the closest point of the turned rectangle.
+Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var s = OrientedBox2D(center, Size2D(size.X.SolidSize, size.Y.SolidSize), turns.Turns);
+    var p = center + offset;
+    var distance = s.ToSdf.Eval(p);
+    return HasSign(distance, s.Contains(p))
+        && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
+        && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RegularPolygonFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 299](../../../../../stdlib/tests/shape-sdf.laws.plato#L299)
+
+```plato
+// The folded formulas agree with a scan of the corners, inside and outside.
+Law_RegularPolygonFieldMatchesItsCorners(center: Point2D, radius: Number, sides: Integer, turns: Number, offset: Vector2D): Boolean
+{
+    var s = RegularPolygon(center, radius.SolidSize, (sides % 9).Abs + 3, turns.Turns);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - Polygon2D(s.RegularPolygonVertices).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_StarFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 306](../../../../../stdlib/tests/shape-sdf.laws.plato#L306)
+
+```plato
+Law_StarFieldMatchesItsCorners(center: Point2D, inner: Number, reach: Number, tips: Integer, turns: Number, offset: Vector2D): Boolean
+{
+    var s = RegularStar2D(center, inner.SolidSize + reach.Abs, inner.SolidSize, (tips % 9).Abs + 3, turns.Turns);
+    var p = center + offset;
+    return (s.ToSdf.Eval(p) - Polygon2D(s.RegularStarVertices).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_PolygonFieldOfATriangleIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 314](../../../../../stdlib/tests/shape-sdf.laws.plato#L314)
+
+```plato
+// The scan agrees with the triangle, which has its own test for the inside.
+Law_PolygonFieldOfATriangleIsTheTriangle(a: Point2D, b: Point2D, c: Point2D, p: Point2D): Boolean
+    => (Polygon2D([a, b, c]).ToSdf.Eval(p) - Triangle2D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+    && Polygon2D([a, b, c]).ToSdf.Eval(p).LawEq(ConvexPolygon2D([a, b, c]).ToSdf.Eval(p));
+```
+
+### Law_ParallelogramFieldMatchesItsCorners
+
+[stdlib/tests/shape-sdf.laws.plato, line 318](../../../../../stdlib/tests/shape-sdf.laws.plato#L318)
+
+```plato
+Law_ParallelogramFieldMatchesItsCorners(origin: Point2D, a: Vector2D, b: Vector2D, p: Point2D): Boolean
+{
+    var s = Parallelogram2D(origin, a, b);
+    return (s.ToSdf.Eval(p) - Polygon2D(s.Corners).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing
+
+[stdlib/tests/shape-sdf.laws.plato, line 325](../../../../../stdlib/tests/shape-sdf.laws.plato#L325)
+
+```plato
+// Two squares, one in the other: the wall is measured to whichever is nearer.
+Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+{
+    var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+    var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+    var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+    var distance = region.ToSdf.Eval(p);
+    var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+    return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
+}
+```
+
+### Law_SectorFieldMatchesItsOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 357](../../../../../stdlib/tests/shape-sdf.laws.plato#L357)
+
+```plato
+Law_SectorFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var outline = Polygon2D(ArcPoints(center, r, sweep).Append(center));
+    return (CircularSector(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
 ### Law_CollapsedBoundaryHasNoFaces
 
 [stdlib/tests/triangulation.laws.plato, line 66](../../../../../stdlib/tests/triangulation.laws.plato#L66)

@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 611
+### Line 620
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 611](../../../../../stdlib/geometry/geometry.library.plato#L611).
+**Source:** [stdlib/geometry/geometry.library.plato, line 620](../../../../../stdlib/geometry/geometry.library.plato#L620).
 
 ```plato
 
@@ -40,9 +40,9 @@ Copied from source, comments included. A comment records intent. The body is the
         && self.Bounds.Max.X <= outer.Bounds.Max.X && self.Bounds.Max.Y <= outer.Bounds.Max.Y;
 ```
 
-### Line 660
+### Line 669
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 660](../../../../../stdlib/geometry/geometry.library.plato#L660).
+**Source:** [stdlib/geometry/geometry.library.plato, line 669](../../../../../stdlib/geometry/geometry.library.plato#L669).
 
 ```plato
 

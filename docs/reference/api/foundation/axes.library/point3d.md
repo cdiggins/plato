@@ -252,7 +252,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 366](../../../../../stdlib/tests/implicit-sdf.laws.plato#L366)
+[stdlib/tests/implicit-sdf.laws.plato, line 372](../../../../../stdlib/tests/implicit-sdf.laws.plato#L372)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -271,7 +271,7 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 ### Law_GradientIsRadialFarFromTheOrigin
 
-[stdlib/tests/implicit-sdf.laws.plato, line 381](../../../../../stdlib/tests/implicit-sdf.laws.plato#L381)
+[stdlib/tests/implicit-sdf.laws.plato, line 387](../../../../../stdlib/tests/implicit-sdf.laws.plato#L387)
 
 ```plato
 // The gradient of a unit sphere is the outward radial, also where 32-bit
@@ -287,7 +287,7 @@ Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boo
 
 ### Law_RayFromInsideHitsAhead
 
-[stdlib/tests/implicit-sdf.laws.plato, line 390](../../../../../stdlib/tests/implicit-sdf.laws.plato#L390)
+[stdlib/tests/implicit-sdf.laws.plato, line 396](../../../../../stdlib/tests/implicit-sdf.laws.plato#L396)
 
 ```plato
 // A ray starting inside a solid hits where it leaves, ahead of its origin.
@@ -304,7 +304,7 @@ Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
 
 ### Law_ConcaveQuadDistanceIsZeroOnThePatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 437](../../../../../stdlib/tests/implicit-sdf.laws.plato#L437)
+[stdlib/tests/implicit-sdf.laws.plato, line 443](../../../../../stdlib/tests/implicit-sdf.laws.plato#L443)
 
 ```plato
 // An arrowhead, reflex at its third corner, taken from each corner in turn:
@@ -475,6 +475,40 @@ Law_ValenceFlipsLeaveBorderApexesAlone(apex: Integer): Boolean
     var onBorder = 2 + (apex % 2).Abs;
     return mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => false), 0)
         && !mesh.ImprovesValence(mesh.TopologyOf, valences, 4.MapRange(v => v == onBorder), 0);
+}
+```
+
+### Law_TiltedFieldsKeepTheirPrecisionFarAway
+
+[stdlib/tests/shape-sdf.laws.plato, line 143](../../../../../stdlib/tests/shape-sdf.laws.plato#L143)
+
+```plato
+// Far from the origin the centre is subtracted before anything is turned. Turning
+// world coordinates first would lose about 0.005 here in 32-bit arithmetic.
+Law_TiltedFieldsKeepTheirPrecisionFarAway(axis: Vector3D, turns: Number): Boolean
+{
+    var center = Point3D(9000.0, -8000.0, 7000.0);
+    var up = Vector3D(0.0, 0.0, 4.0).Transform(Tilt(axis, turns));
+    var p = center + up;
+    var box = Box3D(center, Size3D(2.0, 2.0, 2.0), Tilt(axis, turns));
+    var ball = Ellipsoid(center, Number3(1.0, 1.0, 1.0), Tilt(axis, turns));
+    return (box.ToSdf.Eval(p) - 3.0).Abs <= 0.002 && (ball.ToSdf.Eval(p) - 3.0).Abs <= 0.002;
+}
+```
+
+### Law_ShellsWithoutAHoleAreSolid
+
+[stdlib/tests/shape-sdf.laws.plato, line 208](../../../../../stdlib/tests/shape-sdf.laws.plato#L208)
+
+```plato
+// With no hole there is no surface in the middle.
+Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
+{
+    var r = radius.SolidSize;
+    var middle = Point3D(0.0, 0.0, 0.0);
+    return SphericalShell(middle, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && CylindricalShell(middle, axis.SolidAxis, r * 4.0, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
+        && Annulus(Point2D(0.0, 0.0), 0.0, r).ToSdf.Eval(Point2D(0.0, 0.0)).LawEq(-r);
 }
 ```
 

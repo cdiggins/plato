@@ -40,9 +40,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 111
+### Line 122
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 111](../../../../../stdlib/geometry/spatial-primitives.library.plato#L111).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 122](../../../../../stdlib/geometry/spatial-primitives.library.plato#L122).
 
 ```plato
 
@@ -53,9 +53,9 @@ Copied from source, comments included. A comment records intent. The body is the
             + b.Size.Height * b.Size.Depth);
 ```
 
-### Line 209
+### Line 220
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 209](../../../../../stdlib/geometry/spatial-primitives.library.plato#L209).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 220](../../../../../stdlib/geometry/spatial-primitives.library.plato#L220).
 
 ```plato
 
@@ -70,9 +70,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 280
+### Line 291
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 280](../../../../../stdlib/geometry/spatial-primitives.library.plato#L280).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 291](../../../../../stdlib/geometry/spatial-primitives.library.plato#L291).
 
 ```plato
 
@@ -82,9 +82,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * Number.Pi * c.Radius * c.SpineLength + 4.0 * Number.Pi * c.Radius.Square;
 ```
 
-### Line 336
+### Line 347
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 336](../../../../../stdlib/geometry/spatial-primitives.library.plato#L336).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 347](../../../../../stdlib/geometry/spatial-primitives.library.plato#L347).
 
 ```plato
 
@@ -94,9 +94,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * Number.Pi * c.Radius * c.Height + 2.0 * Number.Pi * c.Radius.Square;
 ```
 
-### Line 381
+### Line 392
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 381](../../../../../stdlib/geometry/spatial-primitives.library.plato#L381).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 392](../../../../../stdlib/geometry/spatial-primitives.library.plato#L392).
 
 ```plato
 
@@ -107,9 +107,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + 2.0 * Number.Pi * (s.OuterRadius.Square - s.InnerRadius.Square);
 ```
 
-### Line 428
+### Line 439
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 428](../../../../../stdlib/geometry/spatial-primitives.library.plato#L428).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 439](../../../../../stdlib/geometry/spatial-primitives.library.plato#L439).
 
 ```plato
 
@@ -119,9 +119,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Number.Pi * c.Radius.Square + Number.Pi * c.Radius * c.SlantHeight;
 ```
 
-### Line 487
+### Line 496
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 487](../../../../../stdlib/geometry/spatial-primitives.library.plato#L487).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 496](../../../../../stdlib/geometry/spatial-primitives.library.plato#L496).
 
 ```plato
 
@@ -131,9 +131,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + Number.Pi * (f.BottomRadius + f.TopRadius) * f.SlantHeight;
 ```
 
-### Line 704
+### Line 713
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 704](../../../../../stdlib/geometry/spatial-primitives.library.plato#L704).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 713](../../../../../stdlib/geometry/spatial-primitives.library.plato#L713).
 
 ```plato
 
@@ -145,9 +145,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + Triangle3D(t.B, t.C, t.D).Area;
 ```
 
-### Line 747
+### Line 756
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 747](../../../../../stdlib/geometry/spatial-primitives.library.plato#L747).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 756](../../../../../stdlib/geometry/spatial-primitives.library.plato#L756).
 
 ```plato
 
@@ -160,9 +160,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + w.Base.C.Between(w.Base.A).Cross(w.Offset).Magnitude;
 ```
 
-### Line 808
+### Line 817
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 808](../../../../../stdlib/geometry/spatial-primitives.library.plato#L808).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 817](../../../../../stdlib/geometry/spatial-primitives.library.plato#L817).
 
 ```plato
 
@@ -171,9 +171,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 4.0 * Number.Pi * s.Radius.Square;
 ```
 
-### Line 839
+### Line 848
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 839](../../../../../stdlib/geometry/spatial-primitives.library.plato#L839).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 848](../../../../../stdlib/geometry/spatial-primitives.library.plato#L848).
 
 ```plato
 
@@ -183,9 +183,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 4.0 * Number.Pi * (s.OuterRadius.Square + s.InnerRadius.Square);
 ```
 
-### Line 876
+### Line 885
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 876](../../../../../stdlib/geometry/spatial-primitives.library.plato#L876).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 885](../../../../../stdlib/geometry/spatial-primitives.library.plato#L885).
 
 ```plato
 
@@ -197,9 +197,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + Number.Pi * c.CapBaseRadius.Square;
 ```
 
-### Line 920
+### Line 929
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 920](../../../../../stdlib/geometry/spatial-primitives.library.plato#L920).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 929](../../../../../stdlib/geometry/spatial-primitives.library.plato#L929).
 
 ```plato
 
@@ -219,9 +219,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1001
+### Line 1010
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1001](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1001).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 1010](../../../../../stdlib/geometry/spatial-primitives.library.plato#L1010).
 
 ```plato
 

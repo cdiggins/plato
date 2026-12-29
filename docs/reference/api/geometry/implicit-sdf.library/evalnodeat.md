@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1245
+### Line 1311
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1245](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1245).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1311](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1311).
 
 ```plato
 
@@ -39,9 +39,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => tree.Nodes[index.Value].EvalNode(tree, primitives, point);
 ```
 
-### Line 1263
+### Line 1329
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1263](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1263).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1329](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1329).
 
 ```plato
 

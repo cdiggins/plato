@@ -22,7 +22,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 804](../../../../../stdlib/geometry/geometry.library.plato#L804): scatter with no interior. Precondition: at least one defining point.
+- [Line 813](../../../../../stdlib/geometry/geometry.library.plato#L813): scatter with no interior. Precondition: at least one defining point.
 
 ## Used by
 
@@ -34,9 +34,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 795
+### Line 804
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 795](../../../../../stdlib/geometry/geometry.library.plato#L795).
+**Source:** [stdlib/geometry/geometry.library.plato, line 804](../../../../../stdlib/geometry/geometry.library.plato#L804).
 
 ```plato
 
@@ -55,9 +55,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Points.AverageOfPoints;
 ```
 
-### Line 809
+### Line 818
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 809](../../../../../stdlib/geometry/geometry.library.plato#L809).
+**Source:** [stdlib/geometry/geometry.library.plato, line 818](../../../../../stdlib/geometry/geometry.library.plato#L818).
 
 ```plato
 

@@ -20,6 +20,41 @@ type Box3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_TiltedFieldsKeepTheirPrecisionFarAway
+
+[stdlib/tests/shape-sdf.laws.plato, line 143](../../../../../stdlib/tests/shape-sdf.laws.plato#L143)
+
+```plato
+// Far from the origin the centre is subtracted before anything is turned. Turning
+// world coordinates first would lose about 0.005 here in 32-bit arithmetic.
+Law_TiltedFieldsKeepTheirPrecisionFarAway(axis: Vector3D, turns: Number): Boolean
+{
+    var center = Point3D(9000.0, -8000.0, 7000.0);
+    var up = Vector3D(0.0, 0.0, 4.0).Transform(Tilt(axis, turns));
+    var p = center + up;
+    var box = Box3D(center, Size3D(2.0, 2.0, 2.0), Tilt(axis, turns));
+    var ball = Ellipsoid(center, Number3(1.0, 1.0, 1.0), Tilt(axis, turns));
+    return (box.ToSdf.Eval(p) - 3.0).Abs <= 0.002 && (ball.ToSdf.Eval(p) - 3.0).Abs <= 0.002;
+}
+```
+
+### Law_RoundedBoxFieldMatchesTheRoundedBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 156](../../../../../stdlib/tests/shape-sdf.laws.plato#L156)
+
+```plato
+Law_RoundedBoxFieldMatchesTheRoundedBox(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, corner: Number, offset: Vector3D, direction: Vector3D): Boolean
+{
+    var s = RoundedBox3D(TiltedBox(center, size, axis, turns), corner.Abs * 0.2);
+    var p = center + offset;
+    var e = s.CoreExtents;
+    var core = Box3D(center, Size3D(e.X, e.Y, e.Z), s.Box.Orientation);
+    return HasSign(s.ToSdf.Eval(p), s.Contains(p))
+        && s.ToSdf.Eval(s.Support(direction.SolidAxis)).Abs <= 0.002
+        && (s.ToSdf.Eval(p) - core.ToSdf.Eval(p) + s.EffectiveCornerRadius).Abs <= 0.002;
+}
+```
+
 ### Law_BoxMeshFacesOutward
 
 [stdlib/tests/solids.laws.plato, line 61](../../../../../stdlib/tests/solids.laws.plato#L61)

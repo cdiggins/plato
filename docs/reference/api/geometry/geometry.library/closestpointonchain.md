@@ -17,7 +17,24 @@ ClosestPointOnChain(points: Array<Point3D>, closed: Boolean, point: Point3D): Po
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing
+
+[stdlib/tests/shape-sdf.laws.plato, line 325](../../../../../stdlib/tests/shape-sdf.laws.plato#L325)
+
+```plato
+// Two squares, one in the other: the wall is measured to whichever is nearer.
+Law_FieldOfARegionWithAHoleIsTheDistanceToTheNearerRing(p: Point2D): Boolean
+{
+    var outer = [Point2D(-6.0, -6.0), Point2D(6.0, -6.0), Point2D(6.0, 6.0), Point2D(-6.0, 6.0)];
+    var hole = [Point2D(-2.0, -2.0), Point2D(-2.0, 2.0), Point2D(2.0, 2.0), Point2D(2.0, -2.0)];
+    var region = PolygonWithHoles2D(Polygon2D(outer), [Polygon2D(hole)]);
+    var distance = region.ToSdf.Eval(p);
+    var nearest = p.Distance(outer.ClosestPointOnChain(true, p)).Min(p.Distance(hole.ClosestPointOnChain(true, p)));
+    return HasSign(distance, region.Contains(p)) && (distance.Abs - nearest).Abs <= 0.002;
+}
+```
 
 ## Used by
 
@@ -46,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 529
+### Line 538
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 529](../../../../../stdlib/geometry/geometry.library.plato#L529).
+**Source:** [stdlib/geometry/geometry.library.plato, line 538](../../../../../stdlib/geometry/geometry.library.plato#L538).
 
 ```plato
 

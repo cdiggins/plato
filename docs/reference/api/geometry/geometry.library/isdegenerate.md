@@ -75,9 +75,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.HullVertexCount < 4;
 ```
 
-### Line 673
+### Line 682
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 673](../../../../../stdlib/geometry/geometry.library.plato#L673).
+**Source:** [stdlib/geometry/geometry.library.plato, line 682](../../../../../stdlib/geometry/geometry.library.plato#L682).
 
 ```plato
 
@@ -103,9 +103,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Length.AlmostZero(tolerance);
 ```
 
-### Line 698
+### Line 707
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 698](../../../../../stdlib/geometry/geometry.library.plato#L698).
+**Source:** [stdlib/geometry/geometry.library.plato, line 707](../../../../../stdlib/geometry/geometry.library.plato#L707).
 
 ```plato
 
@@ -119,9 +119,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Area.AlmostZero(tolerance);
 ```
 
-### Line 723
+### Line 732
 
-**Source:** [stdlib/geometry/geometry.library.plato, line 723](../../../../../stdlib/geometry/geometry.library.plato#L723).
+**Source:** [stdlib/geometry/geometry.library.plato, line 732](../../../../../stdlib/geometry/geometry.library.plato#L732).
 
 ```plato
 

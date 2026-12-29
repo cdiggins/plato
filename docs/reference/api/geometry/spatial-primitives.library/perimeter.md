@@ -79,9 +79,9 @@ Law_SuperEllipseUnitCirclePerimeter(t: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 542
+### Line 551
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 542](../../../../../stdlib/geometry/spatial-primitives.library.plato#L542).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 551](../../../../../stdlib/geometry/spatial-primitives.library.plato#L551).
 
 ```plato
 
@@ -90,9 +90,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 2.0 * Number.Pi * d.Radius;
 ```
 
-### Line 591
+### Line 600
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 591](../../../../../stdlib/geometry/spatial-primitives.library.plato#L591).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 600](../../../../../stdlib/geometry/spatial-primitives.library.plato#L600).
 
 ```plato
 
@@ -103,9 +103,9 @@ Copied from source, comments included. A comment records intent. The body is the
         + t.C.Between(t.A).Magnitude;
 ```
 
-### Line 652
+### Line 661
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 652](../../../../../stdlib/geometry/spatial-primitives.library.plato#L652).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 661](../../../../../stdlib/geometry/spatial-primitives.library.plato#L661).
 
 ```plato
 

@@ -71,9 +71,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1074
+### Line 1082
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1074](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1074).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1082](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1082).
 
 ```plato
 

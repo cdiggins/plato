@@ -51,11 +51,32 @@ Law_SectorAreaIsTheSweptFraction(start: Number, width: Number): Boolean
 }
 ```
 
+### Law_TetrahedronFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
+
+```plato
+// The centroid is a quarter of each height from its face, and beyond the square
+// corner the corner itself is nearest.
+Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boolean, offset: Vector3D, gap: Number): Boolean
+{
+    var x = size.X.SolidSize * (mirrored ? -1.0 : 1.0);
+    var t = Tetrahedron(a, a + Vector3D(x, 0.0, 0.0), a + Vector3D(0.0, size.Y.SolidSize, 0.0), a + Vector3D(0.0, 0.0, size.Z.SolidSize));
+    var slant = Triangle3D(t.B, t.C, t.D);
+    var depth = (t.Volume * 0.75 / slant.Area)
+        .Min(x.Abs * 0.25).Min(size.Y.SolidSize * 0.25).Min(size.Z.SolidSize * 0.25);
+    var beyond = Vector3D(-x.Sign.ToNumber, -1.0, -1.0) * gap.Abs;
+    return (t.ToSdf.Eval(t.Centroid) + depth).Abs <= 0.002
+        && (t.ToSdf.Eval(a + beyond) - beyond.Magnitude).Abs <= 0.002
+        && HasSign(t.ToSdf.Eval(a + offset), t.Contains(a + offset));
+}
+```
+
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 530](../../../../../stdlib/geometry/spatial-primitives.library.plato#L530): and `ClosestPoint` always lands ON the patch. The frame and disk-extent helpers are
+- [Line 539](../../../../../stdlib/geometry/spatial-primitives.library.plato#L539): and `ClosestPoint` always lands ON the patch. The frame and disk-extent helpers are
 
 ## Used by
 
@@ -67,9 +88,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 523
+### Line 532
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 523](../../../../../stdlib/geometry/spatial-primitives.library.plato#L523).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 532](../../../../../stdlib/geometry/spatial-primitives.library.plato#L532).
 
 ```plato
 
@@ -93,9 +114,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Number.Pi * d.Radius.Square;
 ```
 
-### Line 574
+### Line 583
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 574](../../../../../stdlib/geometry/spatial-primitives.library.plato#L574).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 583](../../../../../stdlib/geometry/spatial-primitives.library.plato#L583).
 
 ```plato
 
@@ -105,9 +126,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => t.TwiceVectorArea.Magnitude * 0.5;
 ```
 
-### Line 648
+### Line 657
 
-**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 648](../../../../../stdlib/geometry/spatial-primitives.library.plato#L648).
+**Source:** [stdlib/geometry/spatial-primitives.library.plato, line 657](../../../../../stdlib/geometry/spatial-primitives.library.plato#L657).
 
 ```plato
 

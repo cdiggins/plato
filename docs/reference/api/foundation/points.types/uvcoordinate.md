@@ -18,7 +18,35 @@ type UvCoordinate
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_TorusFieldMeasuresItsDepth
+
+[stdlib/tests/shape-sdf.laws.plato, line 112](../../../../../stdlib/tests/shape-sdf.laws.plato#L112)
+
+```plato
+// A point of the tube's middle circle is as deep as the tube's radius.
+Law_TorusFieldMeasuresItsDepth(center: Point3D, axis: Vector3D, major: Number, minor: Number, u: Number): Boolean
+{
+    var s = Torus(center, axis.SolidAxis, major.SolidSize + minor.SolidSize, minor.SolidSize);
+    var thin = Torus(center, s.Axis, s.MajorRadius, 0.0);
+    return (s.ToSdf.Eval(thin.Eval(UvCoordinate(u.Abs.FractionalPart, 0.0))) + s.MinorRadius).Abs <= 0.002;
+}
+```
+
+### Law_EllipsoidFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 127](../../../../../stdlib/tests/shape-sdf.laws.plato#L127)
+
+```plato
+// A lower bound: never more than the distance to any point of the surface.
+Law_EllipsoidFieldIsALowerBound(center: Point3D, size: Vector3D, axis: Vector3D, turns: Number, offset: Vector3D, u: Number, v: Number): Boolean
+{
+    var s = TiltedEllipsoid(center, size, axis, turns);
+    var p = center + offset;
+    return s.ToSdf.Eval(p) <= p.Distance(s.Eval(UvCoordinate(u.Abs.FractionalPart, v.Abs.FractionalPart))) + 0.002;
+}
+```
 
 ## Concepts
 

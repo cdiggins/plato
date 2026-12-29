@@ -55,6 +55,17 @@ Law_CircumcentreSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
 }
 ```
 
+### Law_PolygonFieldOfATriangleIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 314](../../../../../stdlib/tests/shape-sdf.laws.plato#L314)
+
+```plato
+// The scan agrees with the triangle, which has its own test for the inside.
+Law_PolygonFieldOfATriangleIsTheTriangle(a: Point2D, b: Point2D, c: Point2D, p: Point2D): Boolean
+    => (Polygon2D([a, b, c]).ToSdf.Eval(p) - Triangle2D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+    && Polygon2D([a, b, c]).ToSdf.Eval(p).LawEq(ConvexPolygon2D([a, b, c]).ToSdf.Eval(p));
+```
+
 ## Concepts
 
 Implements: [IGeometry2D](../geometry.concepts/igeometry2d.md), [IClosedShape](../geometry.concepts/iclosedshape.md), [IConvexShape](../geometry.concepts/iconvexshape.md), [IConnected](../geometry.concepts/iconnected.md), [IArea](../geometry.concepts/iarea.md), [IBounded2D](../geometry.concepts/ibounded2d.md), [IPointSet2D](../geometry.concepts/ipointset2d.md), [ICentroid2D](../geometry.concepts/icentroid2d.md), [IContainsPoint2D](../geometry.concepts/icontainspoint2d.md), [INearestPoint2D](../geometry.concepts/inearestpoint2d.md), [IDeformable2D](../../foundation/transforms.concepts/ideformable2d.md).

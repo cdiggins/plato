@@ -37,7 +37,7 @@ Copied from source, comments included. A comment records intent. The body is the
     // The bilinear face surface over a quad a-b-c-d wound counter-clockwise
     // seen from outside: U runs a to b, V runs a to d, so du x dv points out.
     QuadPatch(a: Point3D, b: Point3D, c: Point3D, d: Point3D): BrepSurface
-        => Bilinear(BilinearPatch(a, b, d, c));
+        => BrepSurface.Bilinear(BilinearPatch(a, b, d, c));
 ```
 
 See also: [Library guide](../../../library/README.md).
