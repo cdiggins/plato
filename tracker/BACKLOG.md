@@ -248,4 +248,5 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-627](issues/plato-627.md) | Run a Plato bytecode interpreter as a WebGPU compute shader | idea | ? | ? | ? | plato | idea |  |
 | [plato-630](issues/plato-630.md) | Investigate the native STEP sphere radial error above the requested chord tolerance | problem | ? | ? | ? | plato | idea |  |
 | [plato-633](issues/plato-633.md) | Recover remaining rejected u-blox STEP trims and verify source-to-mesh boundary correspondence | problem | ? | ? | ? | plato | idea |  |
+| [plato-652](issues/plato-652.md) | Decide the module proposal: a checked module declaration and laws blocks | problem | ? | ? | ? | plato | idea |  |
 | [stdlib-576](issues/stdlib-576.md) | stdlib foundation candidates from plato-brep: overflow-checked Integer sum and product, LowerBound and sorted membership, sorted intersection, distinct of a sorted array | idea | ? | ? | ? | stdlib | idea |  |
