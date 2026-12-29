@@ -15,7 +15,7 @@ namespace Ara3D.Geometry.CLI
     //                [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--concrete-arrays] [--lean-inlining] [--presize] [--in-place] [--share-calls] [--lower-scalars] [--sink-bindings] [--bind-scrutinee] [--share-calls-wide] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--hoist-invariants] [--cache-constants] [--primitive-compare] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>]
     //                [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N]
     //                [--budget=<seconds per law>] [--abandon=<seconds>] [--witness-budget=<seconds per witness>]
-    //                [--parallel=N] [--call=<Name>] [--allow-type-errors]
+    //                [--parallel=N] [--call=<Name>] [--allow-type-errors] [--check-modules]
     //
     // The writer switches (--loops ... --specialize-callbacks, the table in WriterSwitches.cs) are on by
     // default for the compiled arm (--backend=csharp|differential) and off for the interpreter; each
@@ -124,7 +124,7 @@ namespace Ara3D.Geometry.CLI
             var folders = args.Where(a => !a.StartsWith("--")).ToList();
             if (folders.Count == 0 || (!laws && calls.Count == 0))
             {
-                Console.Error.WriteLine("Usage: Plato.CLI run <inputFolder>... (--laws | --call=<Name>) [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--lean-inlining] [--in-place] [--share-calls] [--lower-scalars] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>] [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N] [--budget=<seconds>] [--abandon=<seconds>] [--witness-budget=<seconds>] [--parallel=N] [--allow-type-errors]");
+                Console.Error.WriteLine("Usage: Plato.CLI run <inputFolder>... (--laws | --call=<Name>) [--recursive] [--exclude=<file>] [--profile=cpu64|cpu64i32|gpu32] [--backend=interpreter|csharp|differential] [--differential] [--loops] [--fuse] [--fuse-consumers] [--exact-output] [--lean-inlining] [--in-place] [--share-calls] [--lower-scalars] [--closure-free] [--in-params] [--switch-match] [--lower-more] [--specialize-callbacks] [--specialize-callbacks-lean] [--scalar-arrays] [--owned-arrays] [--span-params] [--no-<switch>] [--no-writer-defaults] [--filter=<text>[,<text>...]] [--laws-from=<file>] [--report=<file>] [--baseline=<file>] [--trials=N] [--seed=N] [--budget=<seconds>] [--abandon=<seconds>] [--witness-budget=<seconds>] [--parallel=N] [--allow-type-errors] [--check-modules]");
                 return 1;
             }
 
@@ -141,6 +141,7 @@ namespace Ara3D.Geometry.CLI
             var failed = docs.Where(d => d.Doc.Parser == null || !d.Doc.Parser.Succeeded).ToList();
             if (failed.Count > 0)
             {
+                ModuleCheckStep.ReportSyntaxErrors(failed.Select(d => d.Doc).ToList());
                 foreach (var d in failed)
                 {
                     Console.Error.WriteLine($"Parsing failed: {d.File}");
@@ -158,8 +159,14 @@ namespace Ara3D.Geometry.CLI
                     Console.Error.WriteLine(e);
                 return 1;
             }
-            if (!TypeCheckStep.Passes(compilation, args))
+            var checkModules = ModuleCheckStep.IsAsked(args);
+            if (!TypeCheckStep.Passes(compilation, args, beforeWriting: checkModules))
                 return 1;
+            if (checkModules)
+            {
+                ModuleCheckStep.Report(compilation, docs.Select(d => d.Doc).ToList(), args);
+                compilation.TakeTypeCheckResults(); // the module check was their last reader
+            }
             var compiled = timer.Elapsed;
             Console.WriteLine($"compiled {files.Count} files, {compilation.FunctionDefinitions.Count} functions, profile {profile} ({compiled.TotalSeconds:F1}s)");
 

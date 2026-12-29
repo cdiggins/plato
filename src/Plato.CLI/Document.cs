@@ -14,13 +14,21 @@ namespace Ara3D.Geometry.CLI
         public Parser Parser { get; }
         public AstNode Ast { get; }
 
+        /// <summary>The module declaration at the head of the file, or null.</summary>
+        public ModuleDeclaration? Module { get; }
+
+        /// <summary>Why a module declaration at the head of the file does not parse, or null.</summary>
+        public string? ModuleError { get; }
+
         public Document(FilePath filePath, ILogger Logger)
         {
             try
             {
                 Logger.Log($"Reading {filePath.GetFileName()}");
                 Text = File.ReadAllText(filePath);
-                Input = new ParserInput(Text, filePath);
+                var head = ModuleSyntax.Read(Text, filePath);
+                (Module, ModuleError) = (head.Module, head.Error);
+                Input = new ParserInput(head.Text, filePath);
 
                 Logger.Log($"Parsing");
                 Parser = CommonParsers.PlatoParser(Input, Logger);

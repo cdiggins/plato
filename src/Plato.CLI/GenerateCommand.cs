@@ -158,6 +158,7 @@ internal static class GenerateCommand
         var parsingSuccessful = docs.All(e => e.Parser.Succeeded);
         if (!parsingSuccessful)
         {
+            ModuleCheckStep.ReportSyntaxErrors(docs);
             Console.Error.WriteLine("Parsing failed for one of the input files, halting");
             return 1;
         }
@@ -173,6 +174,7 @@ internal static class GenerateCommand
         }
         if (!TypeCheckStep.Passes(compilation, args, beforeWriting: true))
             return 1;
+        ModuleCheckStep.Report(compilation, docs, args);
 
         if (typeScript)
         {

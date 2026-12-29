@@ -13,7 +13,7 @@ internal static class LintCommand
         var folders = args.Where(a => !a.StartsWith("--")).ToList();
         if (folders.Count < 1)
         {
-            Console.Error.WriteLine("Usage: Plato.CLI lint <inputFolder>... [--strict]");
+            Console.Error.WriteLine("Usage: Plato.CLI lint <inputFolder>... [--strict] [--check-modules]");
             return 1;
         }
 
@@ -26,6 +26,7 @@ internal static class LintCommand
         var docs = DocumentLoader.ParseAll(files, logger);
         if (!docs.All(d => d.Parser.Succeeded))
         {
+            ModuleCheckStep.ReportSyntaxErrors(docs);
             Console.Error.WriteLine("Parsing failed for one of the input files, halting");
             return 1;
         }
@@ -57,6 +58,8 @@ internal static class LintCommand
         Console.WriteLine(
             $"Ratchet: {linter.RatchetCount} (Error {linter.ErrorCount} + Warning {linter.WarningCount}); " +
             $"Info {linter.InfoCount} excluded");
+
+        ModuleCheckStep.Report(compilation, docs, args);
 
         // --strict gates on Errors only: Warning/Info findings report incomplete or merely
         // shapeless declarations, which are expected on a declarations-first folder.

@@ -89,9 +89,10 @@ public sealed class BoundSnapshot
 
     public static ParsedFile ParseFile(SourceFile file)
     {
-        var parser = CommonParsers.PlatoParser(new ParserInput(file.Text, file.Path), Logger.Null);
+        var head = ModuleSyntax.Read(file.Text, file.Path);
+        var parser = CommonParsers.PlatoParser(new ParserInput(head.Text, file.Path), Logger.Null);
         if (!parser.Succeeded)
-            return new ParsedFile(file, null, parser.ErrorMessages.Select(e => e.ToString()!).ToList());
+            return new ParsedFile(file, null, (head.Error == null ? parser.ErrorMessages.Select(e => e.ToString()!) : new[] { head.Error }).ToList());
 
         return parser.Cst?.ToAst() is AstFile ast
             ? new ParsedFile(file, ast, Array.Empty<string>())

@@ -31,6 +31,10 @@ namespace Ara3D.Geometry.Compiler.Checking
         public static bool Permits(TypeDef type, FunctionDef f)
             => type.SealedBy.Contains(f.Name) && f.ReturnType?.Def == type;
 
+        /// <summary>Whether an expression of this type is a tuple, which converts to a type by constructing it.</summary>
+        public static bool IsTuple(Solver solver, TypeExpression t)
+            => t != null && solver.Zonk(t)?.Def?.Name?.StartsWith("Tuple") == true;
+
         /// <summary>The constructions of a sealed type in one checked function that its declaration
         /// does not permit.</summary>
         public static IEnumerable<CheckDiagnostic> Check(FunctionDef f, ConstraintSystem system, Solver solver)
@@ -40,9 +44,6 @@ namespace Ara3D.Geometry.Compiler.Checking
                 var def = t == null ? null : solver.Zonk(t)?.Def;
                 return def != null && def.IsSealed && !Permits(def, f) ? def : null;
             }
-
-            bool IsTuple(TypeExpression t)
-                => t != null && solver.Zonk(t)?.Def?.Name?.StartsWith("Tuple") == true;
 
             CheckDiagnostic Error(TypeDef type, string how, Symbol origin)
                 => new CheckDiagnostic(DiagnosticSeverity.Error, Code,
@@ -60,13 +61,13 @@ namespace Ara3D.Geometry.Compiler.Checking
 
                 for (var i = 0; i < rc.ArgKinds.Count && i < rc.Call.Args.Count; i++)
                     if (rc.ArgKinds[i] == ArgMatchKind.Conversion
-                        && system.ExprTypes.TryGetValue(rc.Call.Args[i], out var argType) && IsTuple(argType)
+                        && system.ExprTypes.TryGetValue(rc.Call.Args[i], out var argType) && IsTuple(solver, argType)
                         && SealedAgainst(rc.ParameterTypes[i]) is TypeDef converted)
                         yield return Error(converted, "tuple conversion", rc.Call.Args[i]);
             }
 
             foreach (var cc in system.Coercions)
-                if (IsTuple(cc.From) && SealedAgainst(cc.To) is TypeDef converted)
+                if (IsTuple(solver, cc.From) && SealedAgainst(cc.To) is TypeDef converted)
                     yield return Error(converted, "tuple conversion", cc.Origin);
 
             foreach (var kv in system.ExprTypes)

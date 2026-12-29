@@ -237,7 +237,7 @@ namespace Ara3D.Geometry.CLI
             void Lap(int k) { var now = Stopwatch.GetTimestamp(); r.Ticks[k] = now - t; t = now; }
             try
             {
-                var input = new ParserInput(text, new FilePath(path));
+                var input = new ParserInput(ModuleSyntax.Read(text, path).Text, new FilePath(path));
                 Lap(0);
                 var state = rule.Parse(input);
                 Lap(1);

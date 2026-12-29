@@ -132,7 +132,7 @@ public static class Program
     static AstFile? ParseFile(FilePath file)
     {
         var text = File.ReadAllText(file);
-        var input = new ParserInput(text, file);
+        var input = new ParserInput(ModuleSyntax.Read(text, file).Text, file);
         var parser = CommonParsers.PlatoParser(input, Ara3D.Logging.Logger.Null);
 
         if (!parser.Succeeded)

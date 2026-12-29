@@ -36,7 +36,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
         /// plato-236). Deliberately NOT stored in <see cref="SymbolsToNodes"/>: TypeExpression
         /// overrides Equals/GetHashCode by value, so a dictionary keyed by symbol collapses every
         /// occurrence of the same type into a single entry — which erases exactly the per-site
-        /// information find-refs needs. Purely additive; nothing in the compiler reads it.</summary>
+        /// information find-refs needs. Purely additive: the compiler does not read it, except for the module check.</summary>
         public readonly List<TypeReference> TypeReferences = new List<TypeReference>();
 
         public List<TypeDef> TypeDefs { get; } = new List<TypeDef>();

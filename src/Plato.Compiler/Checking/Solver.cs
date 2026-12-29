@@ -802,7 +802,7 @@ namespace Ara3D.Geometry.Compiler.Checking
         private static bool IsHole(TypeExpression t)
             => t.Def != null && (t.Def.Kind == TypeKind.TypeVariable || t.Def.Kind == TypeKind.TypeParameter);
 
-        private TypeExpression Substitute(TypeExpression t, IReadOnlyDictionary<string, TypeExpression> map)
+        private static TypeExpression Substitute(TypeExpression t, IReadOnlyDictionary<string, TypeExpression> map)
         {
             if (t == null) return null;
             if (map.TryGetValue(t.Name, out var replace))

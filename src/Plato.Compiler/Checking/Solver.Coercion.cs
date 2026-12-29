@@ -100,11 +100,10 @@ namespace Ara3D.Geometry.Compiler.Checking
                 return false;
             if (to?.Def == null || !to.Def.IsConcrete() || to.Def.Fields.Count != from.TypeArgs.Count)
                 return false;
-            var map = BuildParamSubstitution(to);
             var scratch = new TypeBindings(sub);
             for (var i = 0; i < from.TypeArgs.Count; i++)
             {
-                var fieldType = Substitute(to.Def.Fields[i].Type, map);
+                var fieldType = Instantiate(to.Def.Fields[i].Type, to);
                 if (!TryCoerce(Zonk(from.TypeArgs[i], scratch), Zonk(fieldType, scratch), scratch, depth + 1))
                     return false;
             }
@@ -123,10 +122,9 @@ namespace Ara3D.Geometry.Compiler.Checking
         {
             if (argType.Def.Name == conceptDef.Name)
                 return argType;
-            var map = BuildParamSubstitution(argType);
             foreach (var impl in argType.Def.Implements.Concat(argType.Def.Inherits))
                 if (impl?.Def != null && impl.Def.Name == conceptDef.Name)
-                    return Substitute(impl, map);
+                    return Instantiate(impl, argType);
             return null;
         }
 
@@ -139,6 +137,11 @@ namespace Ara3D.Geometry.Compiler.Checking
                 foreach (var kv in scratch)
                     sub[kv.Key] = kv.Value;
         }
+
+        /// <summary>A type written in the declaration of <paramref name="owner"/>'s type, with that type's parameters
+        /// replaced by the arguments of <paramref name="owner"/>.</summary>
+        public static TypeExpression Instantiate(TypeExpression declared, TypeExpression owner)
+            => Substitute(declared, BuildParamSubstitution(owner));
 
         /// <summary>Map a type's declared parameters to its actual arguments (List's T -&gt; Number).</summary>
         private static Dictionary<string, TypeExpression> BuildParamSubstitution(TypeExpression t)
@@ -158,7 +161,7 @@ namespace Ara3D.Geometry.Compiler.Checking
         /// Compilation.GetRelation, which throws when a source has multiple relations to the same
         /// destination — the solver must stay total. The returned function is recorded on a
         /// <see cref="ResolvedCall"/> so the elaborator's TirCoerce node names the exact conversion.</summary>
-        private IFunction FindConversion(TypeExpression from, TypeExpression to)
+        public IFunction FindConversion(TypeExpression from, TypeExpression to)
         {
             if (Compilation?.TypeRelations == null || from?.Def == null || to?.Def == null)
                 return null;
