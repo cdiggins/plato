@@ -29,6 +29,10 @@ export class Denoiser {
     private readonly nothing: GPUBuffer;
     private picture?: Picture;
     private previous?: Picture;
+    /**
+     * The filter reads one of these and writes the other. There are none until `denoise` first runs at this size.
+     * A new picture of the same size keeps them, and until it is denoised they hold the one before.
+     */
     private estimates: readonly GPUBuffer[] = [];
 
     /**
@@ -66,14 +70,16 @@ export class Denoiser {
     begin(camera: Camera, keep: boolean): boolean {
         const { Columns, Rows } = camera;
         [this.previous, this.picture] = [this.picture, this.previous];
-        const array = (type: string) => storageBuffer(this.device, this.layouts[type].size * Columns * Rows);
         if (this.picture?.Columns !== Columns || this.picture.Rows !== Rows) {
             if (this.picture) for (const b of [this.picture.camera, this.picture.guides, this.picture.pixels]) b.destroy();
-            this.picture = { Columns, Rows, camera: uniformBuffer(this.device, this.layouts.Camera.size), guides: array('Guide'), pixels: array('Pixel') };
+            this.picture = {
+                Columns, Rows, camera: uniformBuffer(this.device, this.layouts.Camera.size),
+                guides: this.array('Guide', camera), pixels: this.array('Pixel', camera),
+            };
         }
-        if (this.estimates[0]?.size !== this.layouts.Estimate.size * Columns * Rows) {
+        if (this.estimates.length && this.estimates[0].size !== this.layouts.Estimate.size * Columns * Rows) {
             for (const b of this.estimates) b.destroy();
-            this.estimates = [array('Estimate'), array('Estimate')];
+            this.estimates = [];
         }
         const carried = keep && this.previous !== undefined;
         this.device.queue.writeBuffer(this.picture.camera, 0, pack(this.layouts, 'Camera', [camera]));
@@ -107,6 +113,7 @@ export class Denoiser {
     /** Works out the picture that `show` draws with `denoised`. */
     denoise(pass: GPUComputePassEncoder): void {
         const { guides, pixels } = this.begun;
+        if (!this.estimates.length) this.estimates = [this.array('Estimate', this.begun), this.array('Estimate', this.begun)];
         const run = (pipeline: GPUComputePipeline, buffers: Bindings) => {
             this.bind(pass, pipeline, buffers);
             this.dispatch(pass);
@@ -116,7 +123,7 @@ export class Denoiser {
             { 0: guides, 2: this.estimates[i % 2], 3: this.estimates[(i + 1) % 2], 4: step }));
     }
 
-    /** Draws the average of the samples so far, or what the denoiser made of it. The view must have the camera's size. */
+    /** Draws the average of the samples so far, or what `denoise` made of it. The view must have the camera's size. */
     show(view: GPUTextureView, denoised: boolean): void {
         const encoder = this.device.createCommandEncoder();
         const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] });
@@ -127,12 +134,23 @@ export class Denoiser {
         this.device.queue.submit([encoder.finish()]);
     }
 
-    /** The Pixel and the Estimate of every pixel, row by row, as numbers. */
+    /** The Pixel and the Estimate of every pixel, row by row, as numbers. The estimates are those of the last `denoise`, and none if it never ran at this size. */
     async read(): Promise<{ pixels: Float32Array, estimates: Float32Array }> {
-        return { pixels: await numbersIn(this.device, this.begun.pixels), estimates: await numbersIn(this.device, this.estimate) };
+        return {
+            pixels: await numbersIn(this.device, this.begun.pixels),
+            estimates: this.estimates.length ? await numbersIn(this.device, this.estimate) : new Float32Array(),
+        };
     }
 
-    private get estimate(): GPUBuffer { return this.estimates[STEPS.length % 2]; }
+    private get estimate(): GPUBuffer {
+        if (!this.estimates.length) throw new Error('Call denoise first.');
+        return this.estimates[STEPS.length % 2];
+    }
+
+    /** A buffer with one struct of this type for every pixel. */
+    private array(type: string, { Columns, Rows }: Pick<Camera, 'Columns' | 'Rows'>): GPUBuffer {
+        return storageBuffer(this.device, this.layouts[type].size * Columns * Rows);
+    }
 
     private get begun(): Picture {
         if (!this.picture) throw new Error('Call begin first.');
