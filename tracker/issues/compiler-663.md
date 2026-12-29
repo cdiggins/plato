@@ -23,3 +23,5 @@ A budget and a witness delay that lie further apart, or a clock the test control
 ## Done means
 
 - [ ] The test passes 20 times in a row beside a processor load that fills every core.
+
+Measured 2026-12-29 on a busy machine, twelve runs of the six cases on each of two compilers: 9 of 72 cases failed at 4e6621f5 and 8 of 72 without the checker changes of that day, all seen between 0.40 and 0.43 s against the limit of 0.4 s.
