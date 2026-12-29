@@ -2,7 +2,7 @@
 id: compiler-655
 title: A lambda inside a nested construction still takes the first type with the field it reads
 type: bug
-status: ready
+status: in-progress
 priority: p3
 effort: M
 risk: med

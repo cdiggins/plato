@@ -31,6 +31,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-412](issues/plato-412.md) | ToSdf: concrete geometry shapes as signed distance fields | feature | p2 | M | low | plato | in-progress |  |
 | [plato-413](issues/plato-413.md) | Marching cubes: isosurface extraction from dense scalar grids and sampled SDFs | idea | p2 | M | low | plato | in-progress |  |
 | [plato-448](issues/plato-448.md) | Extend stdlib comparison with geometry3Sharp and production environments | debt | p2 | S | low | plato | in-progress |  |
+| [compiler-655](issues/compiler-655.md) | A lambda inside a nested construction still takes the first type with the field it reads | bug | p3 | M | med | compiler | in-progress |  |
 | [plato-296](issues/plato-296.md) | Add a catalog of common space-warp deformations to Plato | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-297](issues/plato-297.md) | Polyhedra catalog with operators, duals, and mesh construction | idea | ? | ? | ? | plato | in-progress |  |
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
@@ -74,7 +75,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [stdlib-641](issues/stdlib-641.md) | Move unused vocabulary out of the shipping stdlib tiers | debt | p2 | M | med | stdlib | ready |  |
 | [stdlib-643](issues/stdlib-643.md) | Say in the type when a stdlib operation refuses or loses something | debt | p2 | M | med | stdlib | ready |  |
 | [stdlib-644](issues/stdlib-644.md) | Write stdlib laws over interfaces, with inputs large enough to reach the code | debt | p2 | M | low | stdlib | ready |  |
-| [compiler-655](issues/compiler-655.md) | A lambda inside a nested construction still takes the first type with the field it reads | bug | p3 | M | med | compiler | ready |  |
+| [compiler-662](issues/compiler-662.md) | A sum's case with the sum's own name cannot be constructed | bug | p3 | S | low | compiler | ready |  |
+| [compiler-663](issues/compiler-663.md) | LawBudgetTests fails when the machine is busy: it times trials against a 0.4 s wall clock | debt | p3 | S | low | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |
@@ -92,7 +94,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-457](issues/plato-457.md) | C# writer does not escape C# keywords used as Plato names | bug | ? | ? | ? | plato | ready |  |
 | [plato-458](issues/plato-458.md) | C# writer's sum-type Equals compares inactive cases' fields | bug | ? | ? | ? | plato | ready |  |
 | [compiler-597](issues/compiler-597.md) | TypeScript writer joins a single-statement if body to the following declaration | bug | p1 | S | ? | compiler | idea |  |
-| [compiler-603](issues/compiler-603.md) | TypeScript integer division loses grouping around conditional operands | bug | p1 | S | ? | compiler | idea |  |
 | [compiler-606](issues/compiler-606.md) | Sum constructor named Subtract hijacks integer arithmetic in interpreter | bug | p1 | ? | ? | compiler | idea |  |
 | [plato-419](issues/plato-419.md) | TypeScript writer: generated stdlib mesh/polygon/CSG paths do not run | bug | p1 | L | med | plato | idea |  |
 | [stdlib-528](issues/stdlib-528.md) | Point-cloud deformation leaves normals unchanged under rotation | bug | p1 | M | med | stdlib | idea |  |
@@ -130,6 +131,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [stdlib-526](issues/stdlib-526.md) | Audit source-documented standard-library algorithm limitations | debt | p2 | L | med | stdlib | idea |  |
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
+| [compiler-660](issues/compiler-660.md) | BindMatchScrutinees repeats a computed scrutinee written without parentheses | bug | p3 | S | low | compiler | idea |  |
 | [plato-024](issues/plato-024.md) | Plato.RustWriter — generate working Rust | feature | p3 | L | med | plato | idea |  |
 | [plato-235](issues/plato-235.md) | GLSL overload erasure picks the winner by emission order, not by intent | problem | p3 | M | med | plato | idea |  |
 | [plato-334](issues/plato-334.md) | Query/solve result types share no interface: success flag spelled four ways | debt | p3 | M | low | plato | idea |  |
@@ -143,6 +145,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-410](issues/plato-410.md) | FieldJet2D/3D: a value+gradient jet type for differentiable scalar fields | idea | p3 | M | low | plato | idea |  |
 | [plato-414](issues/plato-414.md) | SdfBendModifier3D doc says it bends about the Y axis; the code rotates about Z | bug | p3 | S | low | plato | idea |  |
 | [plato-417](issues/plato-417.md) | Ear-clipping pass is O(n^2); a sound ear cache must invalidate on the reflex/convex flip | debt | p3 | M | med | plato | idea |  |
+| [plato-661](issues/plato-661.md) | TypeScript writer drops an implicit conversion that a library defines | bug | p3 | M | med | plato | idea |  |
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
 | [stdlib-642](issues/stdlib-642.md) | Replace hand-written stdlib families with one generic each | debt | p3 | L | med | stdlib | idea |  |
 | [stdlib-646](issues/stdlib-646.md) | Split the four largest stdlib files along the cuts the library review gives | debt | p3 | S | low | stdlib | idea |  |
