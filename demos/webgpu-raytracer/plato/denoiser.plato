@@ -1,6 +1,6 @@
 // The denoiser: it keeps samples from before the camera moved, and averages over neighbours on the
 // same surface. How far it averages follows from how noisy a pixel still is, so it fades out as the
-// samples add up.
+// samples add up. It knows nothing of what a scene is made of: the tracer supplies a Guide for every pixel.
 
 // What the samples of a pixel add up to. Albedo is the share of light that the first surface which is
 // neither glass nor a mirror sends back, so that Light over Albedo has no texture in it. Plain sums the
@@ -8,8 +8,11 @@
 // has a count of its own, because less of it is kept when the camera moves.
 type Pixel { Light: Vector3D; Count: Number; Albedo: Vector3D; Squares: Number; AlbedoSquares: Number; AlbedoCount: Number; Plain: Number; }
 
-// The surface behind the middle of a pixel. Object is its material, or -1 for the sky.
-type Guide { Position: Vector3D; Distance: Number; Normal: Vector3D; Object: Integer; }
+// The surface behind the middle of a pixel. Object is any number that tells it from others. Borrowed is 1 where
+// the albedo is that of whatever the samples went on to reach, as in glass, and 0 where it is the surface's own.
+// Where there is no surface, Position is a point far along the ray, but not so far that its square overflows,
+// Normal faces back along the ray, and Object is a number that no surface has.
+type Guide { Position: Vector3D; Borrowed: Number; Normal: Vector3D; Object: Integer; }
 
 // A guess at Light over Albedo and at the albedo, and the variance of the brightness of each.
 type Estimate { Light: Vector3D; Variance: Number; Albedo: Vector3D; Grain: Number; }
@@ -47,16 +50,6 @@ library Pixels
 
 library Guides
 {
-    GuideAt(camera: Camera, column: Integer, row: Integer, nodes: Array<Node>, triangles: Array<Triangle>,
-        normals: Array<Normals>): Guide
-    {
-        var ray = camera.RayThrough(column.ToNumber + 0.5, row.ToNumber + 0.5);
-        var hit = ray.Trace(1.0e30, false, nodes, triangles);
-        if (hit.Triangle < 0)
-            return new Guide(ray.Origin + ray.Direction * 1000.0, 1000.0, -ray.Direction, -1);
-        return new Guide(ray.Origin + ray.Direction * hit.Distance, hit.Distance, normals[hit.Triangle].NormalAt(hit), triangles[hit.Triangle].Material);
-    }
-
     // The size of a pixel at a distance in front of the camera, and where a surface is.
     PixelAt(camera: Camera, ahead: Number): Number
         => 2.0 * camera.Up.Length * ahead / camera.Rows.ToNumber;
@@ -69,17 +62,14 @@ library Guides
 
 library History
 {
-    // How many samples of a surface to keep. What glass and metal show moves with the camera, so the
-    // further it turned around them, the less can be kept. Little of what ceramic shows does.
-    MostKept(guide: Guide, camera: Camera, previous: Camera, materials: Array<Material>): Number
+    // The reach of a surface that looks the same from everywhere.
+    Unmoving(): Number => 1.0e30;
+
+    // How many samples of a surface to keep. A reflection moves with the camera, so the further it turned
+    // around the surface, the less can be kept: reach is the turn, in radians, that leaves one sample.
+    MostKept(guide: Guide, reach: Number, camera: Camera, previous: Camera): Number
     {
-        if (guide.Object < 0)
-            return 32.0;
-        var material = materials[guide.Object];
-        if (material.Kind == 0 || material.Kind == 3)
-            return 32.0;
         var turned = ((guide.Position - camera.Eye).Normalize - (guide.Position - previous.Eye).Normalize).Length;
-        var reach = material.IsCeramic ? 0.3 : material.IsGlass ? 0.12 : 0.02 + 0.3 * material.Roughness;
         return (reach / turned.Max(0.0001)).Clamp(1.0, 32.0);
     }
 
@@ -97,15 +87,14 @@ library History
 
     // The samples of the previous picture that show the surface of a guide: a mean of the four pixels
     // around the place where the previous camera saw it, without those that saw something else.
-    Carried(guide: Guide, camera: Camera, previous: Camera, guides: Array<Guide>, pixels: Array<Pixel>,
-        materials: Array<Material>): Pixel
+    Carried(guide: Guide, reach: Number, camera: Camera, previous: Camera, guides: Array<Guide>, pixels: Array<Pixel>): Pixel
     {
         var at = previous.Seen(guide.Position);
         if (at.Z == 0.0)
             return NoPixel;
         var left = at.X.Floor.ToInteger;
         var top = at.Y.Floor.ToInteger;
-        var near = guide.Spacing(camera) * 2.0 + 0.002 * guide.Distance;
+        var near = guide.Spacing(camera) * 2.0 + 0.002 * (guide.Position - camera.Eye).Length;
         var light = new Vector3D(0.0, 0.0, 0.0);
         var albedo = light;
         var squares = 0.0;
@@ -139,7 +128,7 @@ library History
         }
         if (total < 0.05)
             return NoPixel;
-        var kept = (count / total).Min(guide.MostKept(camera, previous, materials));
+        var kept = (count / total).Min(guide.MostKept(reach, camera, previous));
         // Each move blurs the texture a little, so its samples are kept for a few moves only.
         var keptAlbedo = kept.Min(4.0);
         var scale = kept / total;
@@ -210,10 +199,10 @@ library Denoising
 
     // A mean over 3 by 3 pixels that lie `step` apart. A neighbour counts less the more its surface turns
     // away or lies off this one, and the more its brightness differs than noise explains. The albedo is
-    // averaged only as far as the lens blurs it, because its grain is otherwise the texture itself. Glass has
-    // no texture of its own: its albedo is that of whatever its samples happened to reach.
+    // averaged only as far as the lens blurs it, because its grain is otherwise the texture itself. A borrowed
+    // albedo has no texture of its own, and is averaged as far as the light.
     Smoothed(camera: Camera, column: Integer, row: Integer, step: Integer, guides: Array<Guide>,
-        estimates: Array<Estimate>, materials: Array<Material>): Estimate
+        estimates: Array<Estimate>): Estimate
     {
         var here = row * camera.Columns + column;
         var center = estimates[here];
@@ -223,8 +212,7 @@ library Denoising
         var tint = center.Albedo.Brightness;
         var grain = 1.0 / (3.0 * center.Grain.Sqrt + 0.0001);
         var depth = 1.0 / (guide.Spacing(camera) * step.ToNumber * 1.5);
-        var isGlass = guide.Object >= 0 && materials[guide.Object].IsGlass;
-        var blurred = isGlass ? 1.0 : (guide.LensBlur(camera) / step.ToNumber).Clamp(0.0, 1.0);
+        var blurred = (guide.LensBlur(camera) / step.ToNumber).Clamp(0.0, 1.0).Max(guide.Borrowed);
         var light = center.Light;
         var variance = center.Variance;
         var total = 1.0;

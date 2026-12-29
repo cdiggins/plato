@@ -183,7 +183,7 @@
         "offset": 0
       },
       {
-        "name": "Distance",
+        "name": "Borrowed",
         "type": "f32",
         "offset": 12
       },

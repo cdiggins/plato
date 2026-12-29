@@ -12,7 +12,7 @@ struct Pixel {
 
 struct Guide {
     Position: vec3f,
-    Distance: f32,
+    Borrowed: f32,
     Normal: vec3f,
     Object: i32,
 }
@@ -132,6 +132,10 @@ fn TwoPi() -> f32 {
 
 fn NoPixel() -> Pixel {
     return Pixel(vec3f(0.0, 0.0, 0.0), 0.0, vec3f(0.0, 0.0, 0.0), 0.0, 0.0, 0.0, 0.0);
+}
+
+fn Unmoving() -> f32 {
+    return 1E+30;
 }
 
 fn NoBox() -> Box {
@@ -540,6 +544,27 @@ fn KeptOut_Vector3D_Vector3D(direction: vec3f, face: vec3f) -> vec3f {
     }
 }
 
+fn ReachOf_Guide_ArrayMaterial(guide: Guide, materials: ptr<storage, array<Material>, read>) -> f32 {
+    if ((guide.Object < 0)) {
+        return Unmoving();
+    }
+    let material: Material = materials[guide.Object];
+    if (((material.Kind == 0) || (material.Kind == 3))) {
+        return Unmoving();
+    }
+    if (IsCeramic_Material(material)) {
+        return 0.3;
+    }
+    else {
+        if (IsGlass_Material(material)) {
+            return 0.12;
+        }
+        else {
+            return (0.02 + (0.3 * material.Roughness));
+        }
+    }
+}
+
 fn Restored_Estimate(e: Estimate) -> vec3f {
     return Times_Vector3D_Vector3D(e.Light, Divisor_Vector3D(e.Albedo));
 }
@@ -629,23 +654,8 @@ fn Spacing_Guide_Camera(g: Guide, camera: Camera) -> f32 {
     return PixelAt_Camera_Number(camera, Ahead_Guide_Camera(g, camera));
 }
 
-fn MostKept_Guide_Camera_Camera_ArrayMaterial(guide: Guide, camera: Camera, previous: Camera, materials: ptr<storage, array<Material>, read>) -> f32 {
-    if ((guide.Object < 0)) {
-        return 32.0;
-    }
-    let material: Material = materials[guide.Object];
-    if (((material.Kind == 0) || (material.Kind == 3))) {
-        return 32.0;
-    }
+fn MostKept_Guide_Number_Camera_Camera(guide: Guide, reach: f32, camera: Camera, previous: Camera) -> f32 {
     let turned: f32 = Length_Vector3D((Normalize_Vector3D((guide.Position - camera.Eye)) - Normalize_Vector3D((guide.Position - previous.Eye))));
-    var t1_: f32;
-    if (IsCeramic_Material(material)) {
-        t1_ = 0.3;
-    }
-    else {
-        t1_ = select((0.02 + (0.3 * material.Roughness)), 0.12, IsGlass_Material(material));
-    }
-    let reach: f32 = t1_;
     return Clamp_Number_Number_Number((reach / Max_Number_Number(turned, 0.0001)), 1.0, 32.0);
 }
 
@@ -706,14 +716,14 @@ fn GlazeAt_Vector3D_Number(p: vec3f, size: f32) -> Bump {
     return Bump(((broad.Height * 0.96) + (fine.Height * 0.04)), ((broad.Slope * 0.96) + (fine.Slope * (0.04 * 2.7))));
 }
 
-fn Carried_Guide_Camera_Camera_ArrayGuide_ArrayPixel_ArrayMaterial(guide: Guide, camera: Camera, previous: Camera, guides: ptr<storage, array<Guide>, read>, pixels: ptr<storage, array<Pixel>, read>, materials: ptr<storage, array<Material>, read>) -> Pixel {
+fn Carried_Guide_Number_Camera_Camera_ArrayGuide_ArrayPixel(guide: Guide, reach: f32, camera: Camera, previous: Camera, guides: ptr<storage, array<Guide>, read>, pixels: ptr<storage, array<Pixel>, read>) -> Pixel {
     let at: vec3f = Seen_Camera_Vector3D(previous, guide.Position);
     if ((at.z == 0.0)) {
         return NoPixel();
     }
     let left: i32 = i32(floor(at.x));
     let top: i32 = i32(floor(at.y));
-    let near: f32 = ((Spacing_Guide_Camera(guide, camera) * 2.0) + (0.002 * guide.Distance));
+    let near: f32 = ((Spacing_Guide_Camera(guide, camera) * 2.0) + (0.002 * Length_Vector3D((guide.Position - camera.Eye))));
     var light: vec3f = vec3f(0.0, 0.0, 0.0);
     var albedo: vec3f = light;
     var squares: f32 = 0.0;
@@ -745,7 +755,7 @@ fn Carried_Guide_Camera_Camera_ArrayGuide_ArrayPixel_ArrayMaterial(guide: Guide,
     if ((total < 0.05)) {
         return NoPixel();
     }
-    let kept: f32 = Min_Number_Number((count / total), MostKept_Guide_Camera_Camera_ArrayMaterial(guide, camera, previous, materials));
+    let kept: f32 = Min_Number_Number((count / total), MostKept_Guide_Number_Camera_Camera(guide, reach, camera, previous));
     let keptAlbedo: f32 = Min_Number_Number(kept, 4.0);
     let scale: f32 = (kept / total);
     let albedoScale: f32 = (keptAlbedo / total);
@@ -790,15 +800,6 @@ fn Reaching_Ray_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, n
     return none;
 }
 
-fn GuideAt_Camera_Integer_Integer_ArrayNode_ArrayTriangle_ArrayNormals(camera: Camera, column: i32, row: i32, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>) -> Guide {
-    let ray: Ray = RayThrough_Camera_Number_Number(camera, (f32(column) + 0.5), (f32(row) + 0.5));
-    let hit: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(ray, 1E+30, false, nodes, triangles);
-    if ((hit.Triangle < 0)) {
-        return Guide((ray.Origin + (ray.Direction * 1000.0)), 1000.0, (-ray.Direction), (-1));
-    }
-    return Guide((ray.Origin + (ray.Direction * hit.Distance)), hit.Distance, NormalAt_Normals_Hit(normals[hit.Triangle], hit), triangles[hit.Triangle].Material);
-}
-
 fn FirstEstimate_Camera_Integer_Integer_ArrayGuide_ArrayPixel(camera: Camera, column: i32, row: i32, guides: ptr<storage, array<Guide>, read>, pixels: ptr<storage, array<Pixel>, read>) -> Estimate {
     let here: i32 = ((row * camera.Columns) + column);
     let pixel: Pixel = pixels[here];
@@ -840,7 +841,7 @@ fn FirstEstimate_Camera_Integer_Integer_ArrayGuide_ArrayPixel(camera: Camera, co
     return Estimate(Untextured_Pixel(pixel), Mix_Number_Number_Number(around, (own * share), trust), MeanAlbedo_Pixel(pixel), Mix_Number_Number_Number(aroundTint, (ownTint * share), Trust_Number(pixel.AlbedoCount)));
 }
 
-fn Smoothed_Camera_Integer_Integer_Integer_ArrayGuide_ArrayEstimate_ArrayMaterial(camera: Camera, column: i32, row: i32, step_: i32, guides: ptr<storage, array<Guide>, read>, estimates: ptr<storage, array<Estimate>, read>, materials: ptr<storage, array<Material>, read>) -> Estimate {
+fn Smoothed_Camera_Integer_Integer_Integer_ArrayGuide_ArrayEstimate(camera: Camera, column: i32, row: i32, step_: i32, guides: ptr<storage, array<Guide>, read>, estimates: ptr<storage, array<Estimate>, read>) -> Estimate {
     let here: i32 = ((row * camera.Columns) + column);
     let center: Estimate = estimates[here];
     let guide: Guide = guides[here];
@@ -849,15 +850,7 @@ fn Smoothed_Camera_Integer_Integer_Integer_ArrayGuide_ArrayEstimate_ArrayMateria
     let tint: f32 = Brightness_Vector3D(center.Albedo);
     let grain: f32 = (1.0 / ((3.0 * sqrt(center.Grain)) + 0.0001));
     let depth: f32 = (1.0 / ((Spacing_Guide_Camera(guide, camera) * f32(step_)) * 1.5));
-    let isGlass: bool = ((guide.Object >= 0) && IsGlass_Material(materials[guide.Object]));
-    var t1_: f32;
-    if (isGlass) {
-        t1_ = 1.0;
-    }
-    else {
-        t1_ = Clamp_Number_Number_Number((LensBlur_Guide_Camera(guide, camera) / f32(step_)), 0.0, 1.0);
-    }
-    let blurred: f32 = t1_;
+    let blurred: f32 = Max_Number_Number(Clamp_Number_Number_Number((LensBlur_Guide_Camera(guide, camera) / f32(step_)), 0.0, 1.0), guide.Borrowed);
     var light: vec3f = center.Light;
     var variance: f32 = center.Variance;
     var total: f32 = 1.0;
@@ -892,6 +885,16 @@ fn Smoothed_Camera_Integer_Integer_Integer_ArrayGuide_ArrayEstimate_ArrayMateria
         j = (j + 1);
     }
     return Estimate((light * (1.0 / total)), (variance / (total * total)), (albedo * (1.0 / tints)), (spread / (tints * tints)));
+}
+
+fn GuideAt_Camera_Integer_Integer_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(camera: Camera, column: i32, row: i32, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> Guide {
+    let ray: Ray = RayThrough_Camera_Number_Number(camera, (f32(column) + 0.5), (f32(row) + 0.5));
+    let hit: Hit = Trace_Ray_Number_Boolean_ArrayNode_ArrayTriangle(ray, 1E+30, false, nodes, triangles);
+    if ((hit.Triangle < 0)) {
+        return Guide((ray.Origin + (ray.Direction * 1000.0)), 0.0, (-ray.Direction), (-1));
+    }
+    let object: i32 = triangles[hit.Triangle].Material;
+    return Guide((ray.Origin + (ray.Direction * hit.Distance)), select(0.0, 1.0, IsGlass_Material(materials[object])), NormalAt_Normals_Hit(normals[hit.Triangle], hit), object);
 }
 
 fn Radiance_Ray_Random_Daylight_ArrayNode_ArrayTriangle_ArrayNormals_ArrayMaterial(start: Ray, seed: Random, day: Daylight, nodes: ptr<storage, array<Node>, read>, triangles: ptr<storage, array<Triangle>, read>, normals: ptr<storage, array<Normals>, read>, materials: ptr<storage, array<Material>, read>) -> Sight {

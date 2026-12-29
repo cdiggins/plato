@@ -178,7 +178,7 @@ async function start() {
         // Setting a size clears the canvas, so it waits until there is something to draw.
         if (canvas.width !== columns) canvas.width = columns;
         if (canvas.height !== rows) canvas.height = rows;
-        tracer.show(context.getCurrentTexture().createView(), denoised);
+        tracer.denoiser.show(context.getCurrentTexture().createView(), denoised);
         if (save) {
             save = false;
             canvas.toBlob(download, 'image/png');       // before the next frame clears the canvas

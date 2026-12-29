@@ -28,7 +28,8 @@ Then open http://localhost:5176. `generated/` is committed, so the first and thi
 | Shapes, triangles, and the tree that finds them | [scene.plato](plato/scene.plato) | TypeScript |
 | Camera, sun and sky, random numbers, intersection, materials | [tracer.plato](plato/tracer.plato) | WGSL, and TypeScript for the check and to find what was clicked |
 | Denoiser | [denoiser.plato](plato/denoiser.plato) | WGSL, and TypeScript for the check |
-| Buffer bindings and entry points | [shell.wgsl](shell.wgsl) | WGSL, by hand |
+| What the denoiser is told about this scene | [triangle-guides.plato](plato/triangle-guides.plato) | WGSL, and TypeScript for the check |
+| Buffer bindings and entry points | [shell.wgsl](shell.wgsl), [picture.wgsl](picture.wgsl), [denoiser.wgsl](denoiser.wgsl) | WGSL, by hand |
 | Page, controls, choice of shapes, GPU calls | the `.ts` files | TypeScript, by hand |
 
 The tree is a bounding volume hierarchy split by the surface area heuristic. A GPU has no recursion and Plato has no mutable array to keep a stack in, so each node names the node to skip to when the ray misses its box. The tree is stored eight times, once for each combination of ray direction signs, so that every ray meets the nearer box first.
@@ -66,6 +67,16 @@ The table gives the error against the finished picture: the root mean square dif
 At 1920 × 1080 on the RTX 4070 Laptop it adds 8.5 ms to a frame, and 2.3 ms more when the camera moves, beside 15 ms for a sample. On the Intel GPU the three take about 34 to 42, 8 to 10 and 36 to 45 ms. Both were measured on a busy machine.
 
 What remains is mostly in glass and at the outlines of objects, where one pixel shows several surfaces. Turning fast leaves the texture a little soft.
+
+### In another ray tracer
+
+The denoiser knows nothing of triangles or materials, so another scene can use it as it is. It is `plato/denoiser.plato`, `denoiser.ts`, `denoiser.wgsl`, `picture.wgsl` and `gpu.ts`; from this demo it also needs `core.plato`, and the `Camera`, `Sight` and `ShownColor` of `tracer.plato`. [tracer.ts](tracer.ts) and [shell.wgsl](shell.wgsl) are an example of its use:
+
+1. Compile the Plato files together with your own, and pass the WGSL and the layout file to `Denoiser.create`.
+2. Put `picture.wgsl` between the library and your shader. It takes bind group 1 and leaves group 0 to you. It declares `camera`, so your shader must not.
+3. To start a picture, call `begin`, then run a pass that calls `startPixel` for every pixel, with `toStart` in group 1. It takes a `Guide`, which says what surface is behind the pixel, and the surface's reach, which says how fast its reflections go stale (`Unmoving` for a matte one).
+4. To add a sample, run a pass that calls `addSight` for every pixel, with `toAdd` in group 1. A pass that needs only `camera` takes `toSee`.
+5. Call `denoise` in a compute pass, and `show`.
 
 ## Checks and timings
 

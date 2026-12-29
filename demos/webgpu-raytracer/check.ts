@@ -3,7 +3,8 @@
 import { Arr, Constants, Estimate, Ray, Vector3D, type Camera, type Daylight, type Guide, type Pixel } from './generated/plato.g';
 import layouts from './generated/plato.layout.json';
 import { platoArrays, type Scene } from './scene';
-import { STEPS, type Tracer } from './tracer';
+import { STEPS } from './denoiser';
+import type { Tracer } from './tracer';
 
 export interface Comparison {
     readonly pixels: number;
@@ -23,7 +24,7 @@ const PIXEL = layouts.Pixel.size / 4, ESTIMATE = layouts.Estimate.size / 4;
 
 const channels = (c: Vector3D) => [c.X, c.Y, c.Z];
 
-/** The colours of a picture as `Tracer.read` gives it, without denoising and with it. */
+/** The colours of a picture as `Denoiser.read` gives it, without denoising and with it. */
 function colors({ pixels, estimates }: { pixels: Float32Array, estimates: Float32Array }): { mean: Vector3D[], denoised: Vector3D[] } {
     const count = pixels.length / PIXEL;
     const vector = (from: Float32Array, at: number) => new Vector3D(from[at], from[at + 1], from[at + 2]);
@@ -42,7 +43,7 @@ export async function compare(tracer: Tracer, scene: Scene, camera: Camera, day:
     await tracer.look(camera, day);
     for (let i = 0; i < samples; i++) await tracer.addSample();
     await tracer.denoise();
-    const gpu = colors(await tracer.read());
+    const gpu = colors(await tracer.denoiser.read());
 
     const arrays = platoArrays(scene);
     let rays = 0;
@@ -66,11 +67,11 @@ export async function compare(tracer: Tracer, scene: Scene, camera: Camera, day:
         Ray.prototype.Trace = trace;
     }
     const cpuMilliseconds = performance.now() - start;
-    const guides: Arr<Guide> = every((column, row) => camera.GuideAt(column, row, arrays[0], arrays[1], arrays[2]));
+    const guides: Arr<Guide> = every((column, row) => camera.GuideAt(column, row, ...arrays));
     let estimates: Arr<Estimate> = every((column, row) => camera.FirstEstimate(column, row, guides, pixels));
     for (const step of STEPS) {
         const from = estimates;
-        estimates = every((column, row) => camera.Smoothed(column, row, step, guides, from, arrays[3]));
+        estimates = every((column, row) => camera.Smoothed(column, row, step, guides, from));
     }
 
     const cpu = { mean: [] as Vector3D[], denoised: [] as Vector3D[] };
@@ -103,7 +104,7 @@ export async function quality(tracer: Tracer, cameras: readonly Camera[], day: D
     const last = cameras[cameras.length - 1];
     const picture = async () => {
         await tracer.denoise();
-        return colors(await tracer.read());
+        return colors(await tracer.denoiser.read());
     };
     await tracer.look(last, day);
     for (let i = 0; i < finished; i++) await tracer.addSample();
