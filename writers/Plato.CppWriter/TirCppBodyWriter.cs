@@ -653,7 +653,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 return;
 
             case TirTypeRef t:
-                Write(_w.CppTypeNameOrNull(t.Type) ?? t.TypeDef?.Name ?? "?");
+                // A type that stands for a value is that type's default value, as it is for the receiver of a static call.
+                Write(_w.DefaultValueExpr(_w.CppTypeName(t.Type)));
                 return;
 
             case TirLet let:
