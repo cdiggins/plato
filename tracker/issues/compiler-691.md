@@ -71,7 +71,7 @@ backend and the optimizer see it as they see any other function.
 
 ## Suggested staging
 
-1. Dual numbers on functions with no stored lambdas: this is the first stage of [[plato-252]].
+1. Dual numbers on functions with no stored lambdas: this is stage 2 of [[plato-252]].
 2. Closures and the records that hold them.
 3. Intervals on branch-free code, as the second client. A second carrier is the test of whether
    the pass is general or only a differentiation pass with a broad name.
