@@ -108,6 +108,14 @@ public sealed partial class Interpreter
         return tir;
     }
 
+    /// <summary>Supplies elaborated bodies for functions a compiler pass synthesized, which no source body
+    /// elaborates to (see <see cref="Ara3D.Geometry.Compiler.Checking.Lifting.FunctionLifter"/>).</summary>
+    public void AddBodies(IEnumerable<KeyValuePair<FunctionDef, TirFunction>> bodies)
+    {
+        foreach (var (f, tir) in bodies)
+            _tir[f] = tir;
+    }
+
     /// <summary>Forgets what this interpreter derived from the bodies of these functions, after
     /// <see cref="Compilation.ReplaceBodies"/> replaced them (TKT-1273): their elaborated TIR with its
     /// layouts, and every remembered call, since a result remembered for any function may have been

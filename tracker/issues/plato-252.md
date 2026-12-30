@@ -106,10 +106,12 @@ stage.
 ## Suggested staging
 
 1. Finite-difference laws for the existing `DualNumber` rules, and the missing rules: comparison
-   by value, `Min`, `Max`, `Floor`, `Round`. No compiler work.
+   by value, `Min`, `Max`, `Floor`, `Round`, `Atan2Radians`. No compiler work. Done:
+   `stdlib/tests/dual-numbers.laws.plato`.
 2. The lift for functions with no stored lambdas ([[compiler-691]] stage 1): exact gradients of
    distance functions that are called directly. `GradientAt` on `FunctionSdf2D` and
    `FunctionSdf3D` still differences, because they store a lambda.
+   A prototype exists, uncalled; [[compiler-691]] says what it covers.
 3. Closures, so `FunctionSdf2D` and `FunctionSdf3D` differentiate and their base step goes; then
    curve tangents.
 4. Second derivatives into the jet types.

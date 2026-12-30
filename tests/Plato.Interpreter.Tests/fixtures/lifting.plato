@@ -1,0 +1,119 @@
+// A Number the type argument does not mention.
+type LiftingWeighted<T>
+{
+    Item: T;
+    Weight: Number;
+}
+
+interface ILiftingShape
+{
+    LiftingArea(x: Self): Number;
+}
+
+type LiftingSquare
+    implements ILiftingShape
+{
+    Side: Number;
+}
+
+// Fields whose type does not show that they hold a Number.
+type LiftingPair
+{
+    First: ILiftingShape;
+    Second: ILiftingShape;
+}
+
+type LiftingChoice = Fixed(Value: Number) | Free;
+
+// Functions LiftingTests lifts to DualNumber: statements and calls the distance functions do not use.
+library LiftingFixture
+{
+    // A local that starts as a constant and varies after the first pass.
+    LoopPower(x: Number, n: Integer): Number
+    {
+        var product = 1.0;
+        var i = 0;
+        while (i < n)
+        {
+            product = product * x;
+            i = i + 1;
+        }
+        return product;
+    }
+
+    RecursivePower(x: Number, n: Integer): Number
+        => n <= 0 ? 1.0 : x * x.RecursivePower(n - 1);
+
+    // One side of the branch does not depend on x.
+    Ramp(x: Number): Number
+    {
+        if (x < 0.0)
+            return 0;
+        return x * x;
+    }
+
+    // A lambda that captures x, folded over constants.
+    SumOfMultiples(x: Number): Number
+        => 4.MapRange(i => x * i.ToNumber).Reduce(0.0, (acc, y) => acc + y);
+
+    // Independent of x, though x is passed.
+    Ignored(x: Number, y: Number): Number
+        => y * 2.0;
+
+    ByCubeRoot(x: Number): Number
+        => x * x.Cbrt;
+
+    IsAtOne(x: Number): Number
+        => x == 1.0 ? x : 2.0 * x;
+
+    LiftingArea(x: LiftingSquare): Number
+        => x.Side * x.Side;
+
+    WeightOf(x: Number): Number
+        => LiftingWeighted(3, x * x).Weight;
+
+    WeightedItem(x: Number): Number
+    {
+        var w = LiftingWeighted(x, 2.0);
+        return w.Item * w.Weight;
+    }
+
+    // The sawtooth: floor is flat, so this has the slope of x.
+    Sawtooth(x: Number): Number
+        => x - x.Floor;
+
+    HidesInPair(x: Number): Number
+        => LiftingPair(LiftingSquare(x), LiftingSquare(1.0)).First.LiftingArea;
+
+    AsShape(x: Number): ILiftingShape
+        => LiftingSquare(x);
+
+    AreaAsShape(x: Number): Number
+        => x.AsShape.LiftingArea;
+
+    LastArea(a: ILiftingShape, b: ILiftingShape): Number
+    {
+        var s = a;
+        s = b;
+        return s.LiftingArea;
+    }
+
+    HidesInLocal(x: Number, shape: ILiftingShape): Number
+        => LastArea(shape, LiftingSquare(x));
+
+    FirstArea(p: LiftingPair): Number
+        => p.First.LiftingArea;
+
+    // Equality of a sum compares the Numbers it holds.
+    ComparesResults(a: Result<Number, Integer>, b: Result<Number, Integer>): Number
+        => a == b ? 1.0 : 2.0;
+
+    ChoiceOf(x: Number): LiftingChoice
+        => LiftingChoice.Fixed(x);
+
+    CallsCubeRoot(x: Number): Number
+        => x.ByCubeRoot + 1.0;
+
+    Applied(f: Function1<Number, Number>, x: Number): Number
+        => f(x);
+}
