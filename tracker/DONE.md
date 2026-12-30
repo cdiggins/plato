@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-30 — [compiler-681](issues/compiler-681.md) — A flat low-level IR with an LLVM IR printer, a function cache and parallel native compilation — done as a prototype (bb696cbd); compile-time goal missed, see docs/reports/native-llvm-2026-12-30.md
 - 2026-12-30 — [compiler-678](issues/compiler-678.md) — TypeScript: a field that shares its name with a function drops the call's parentheses — done: ReadsField decides by the receiver's type; 19 wrong lines of the generated stdlib are now calls
 - 2026-12-30 — [compiler-676](issues/compiler-676.md) — The interpreter picks an overload whose type argument does not match: Pair<Integer> runs a function on Pair<Number> — done: the interpreter compares type arguments when it chooses a function
 - 2026-12-30 — [plato-658](issues/plato-658.md) — Generated C++ for Brep Deform does not compile with MSVC: no matching overload — done (4b8d84db)

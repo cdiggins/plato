@@ -73,8 +73,8 @@ interpreter's. This also builds the generated C++, compares with its results, an
 dotnet run -c Release --project tools/benchmarks/native -- all --calls=full
 ```
 
-The result is 1 if two numbers differ. Microsoft's compiler makes that so: it turns `0.0 <= x ? x : -x` into an absolute value, which
-is 0 and not -0 for an `x` of -0. The interpreter and clang give -0.
+The result is 1 if two numbers differ, and for now two causes make that so. Microsoft's compiler turns `0.0 <= x ? x : -x` into an absolute value,
+which is 0 and not -0 for an `x` of -0. The interpreter gives another integer for a NaN than C++ and native code (compiler-684).
 
 `accuracy` in place of `all` compares only, and `times` measures only.
 

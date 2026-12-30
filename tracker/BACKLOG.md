@@ -16,7 +16,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-540](issues/compiler-540.md) | Destroy native scratch values on rollback and reset | bug | p1 | M | med | compiler | in-progress |  |
 | [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
 | [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
-| [compiler-681](issues/compiler-681.md) | A flat low-level IR with an LLVM IR printer, a function cache and parallel native compilation | feature | p1 | L | med | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
@@ -58,6 +57,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-685](issues/compiler-685.md) | Native code for the constructs the flat lowering refuses | feature | p2 | L | low | compiler | ready |  |
 | [compiler-686](issues/compiler-686.md) | Call LLVM as a library in place of the opt and llc processes | feature | p2 | M | low | compiler | ready |  |
 | [compiler-692](issues/compiler-692.md) | GLSL and Rust: a field on any type makes every call of a function with its name a field read | bug | p2 | S | med | compiler | ready |  |
+| [compiler-695](issues/compiler-695.md) | Native code: Standardized runs slower than its C++, and the short pass list has not proved itself | bug | p2 | S | low | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
