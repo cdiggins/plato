@@ -151,6 +151,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
 | [compiler-660](issues/compiler-660.md) | BindMatchScrutinees repeats a computed scrutinee written without parentheses | bug | p3 | S | low | compiler | idea |  |
+| [compiler-694](issues/compiler-694.md) | The default C++ and CUDA target has no mapping for Sin, Cos and ToInteger | bug | p3 | S | low | compiler | idea |  |
 | [plato-024](issues/plato-024.md) | Plato.RustWriter — generate working Rust | feature | p3 | L | med | plato | idea |  |
 | [plato-235](issues/plato-235.md) | GLSL overload erasure picks the winner by emission order, not by intent | problem | p3 | M | med | plato | idea |  |
 | [plato-334](issues/plato-334.md) | Query/solve result types share no interface: success flag spelled four ways | debt | p3 | M | low | plato | idea |  |
