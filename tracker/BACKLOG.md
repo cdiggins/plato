@@ -81,6 +81,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-669](issues/compiler-669.md) | Passes: decide what a graphics card can run from the typed tree, and check the precondition of ParallelRevise | debt | p3 | M | med | compiler | ready |  |
 | [compiler-670](issues/compiler-670.md) | Optimizer: TirSumRefinement.Canonical has no limit on the nodes it builds from locals | debt | p3 | S | low | compiler | ready |  |
 | [compiler-671](issues/compiler-671.md) | Passes: arrays of many sizes are never reused on a card, and an array carried through a loop is copied every turn | debt | p3 | M | med | compiler | ready |  |
+| [compiler-672](issues/compiler-672.md) | GLSL, Rust and TypeScript writers: a type that stands for a value may be written as a name | bug | p3 | S | low | compiler | ready |  |
+| [compiler-673](issues/compiler-673.md) | C++ writer: two copies of the rule for a type's default value | debt | p3 | S | low | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |
