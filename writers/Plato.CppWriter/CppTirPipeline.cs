@@ -99,7 +99,9 @@ namespace Ara3D.Geometry.CppWriter
             public TirFunction TryGetGroundTirByTypeName(FunctionDef original, string concreteTypeName)
                 => _writer.TryGetGroundTirByTypeName(original, concreteTypeName);
 
-            public TirFunction TryGetStaticTir(FunctionDef original) => _writer.TryGetStaticTir(original);
+            // With passes on, the body writer carries out ParallelRevise in place, which it cannot recognize once inlined.
+            public TirFunction TryGetStaticTir(FunctionDef original)
+                => _writer.CpuOptions.Passes && original?.Name == CppWriter.ReviseName ? null : _writer.TryGetStaticTir(original);
 
             public bool IsConcreteTypeName(string name) => name != null && ScalarNames.Contains(name);
 

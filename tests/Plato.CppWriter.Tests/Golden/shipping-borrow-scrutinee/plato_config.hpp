@@ -15,6 +15,20 @@
 #define PLATO_MALLOC(n) std::malloc(n)
 #endif
 
+// The C++ type of Plato's Number: double, or float in code written with --cpp-number=float.
+#ifndef PLATO_NUMBER
+#define PLATO_NUMBER double
+#endif
+
+// Marks a function that a graphics card can run as well as the processor. Written before the return type.
+#ifndef PLATO_CELL
+#ifdef __CUDACC__
+#define PLATO_CELL __host__ __device__
+#else
+#define PLATO_CELL
+#endif
+#endif
+
 // Smallest sizeof(T) of a record that ReadOnlyParameter<T> passes by const reference.
 #ifndef PLATO_BORROW_MIN_BYTES
 #define PLATO_BORROW_MIN_BYTES 256

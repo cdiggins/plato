@@ -1,4 +1,5 @@
 // Renders monomorphized typed-IR function bodies as Cpp code.
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Ara3D.Geometry.AST;
@@ -320,15 +321,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 return;
 
             case TirLoop l:
-                Write("while (");
-                if (_w.IsSegmentPipeline)
-                    Write("!arena.status.error && ");
-                WriteInLoop(() =>
-                {
-                    WriteNode(l.Condition);
-                    WriteLine(")");
-                    WriteStatement(Blockify(l.Body));
-                });
+                if (!TryWritePassLoop(l))
+                    WriteLoop(l);
                 return;
 
             default:
@@ -336,6 +330,19 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 WriteLine(";");
                 return;
         }
+    }
+
+    private void WriteLoop(TirLoop loop)
+    {
+        Write("while (");
+        if (_w.IsSegmentPipeline)
+            Write("!arena.status.error && ");
+        WriteInLoop(() =>
+        {
+            WriteNode(loop.Condition);
+            WriteLine(")");
+            WriteStatement(Blockify(loop.Body));
+        });
     }
 
     // if/while bodies are single statements; wrap in a block for safety.
@@ -634,10 +641,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 return;
 
             case TirParameter p:
-                if (p.Def != null && _loopParamNames.TryGetValue(p.Def, out var loopName))
-                    Write(loopName);
-                else
-                    Write(CppWriter.EscapeName(p.Def?.Name ?? "?"));
+                Write(NameOf(p));
                 return;
 
             case TirTempRef tr when UsesCpuLambdas:
@@ -708,13 +712,18 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             }
 
             case TirAssign asg:
+                if (TryWriteRevision(asg))
+                    return;
                 WriteNode(asg.LValue);
                 Write(" = ");
                 WriteNode(asg.RValue);
                 return;
 
             case TirLambda lam when UsesCpuLambdas:
-                WriteCpuLambda(lam);
+                if (_cellLambdas.TryGetValue(lam, out var cells))
+                    Write(cells.Construction);
+                else
+                    WriteCpuLambda(lam);
                 return;
 
             case TirLambda lam:
@@ -793,8 +802,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         switch (lit.LiteralType)
         {
             case LiteralTypesEnum.Number:
-                // Cpu: Number is double, so a literal carries no f suffix (a float literal would round it).
-                Write(UsesCpuLambdas ? DoubleLiteral(value) : FloatLiteral(value));
+                Write(UsesCpuLambdas ? _w.CpuNumberLiteral(value) : FloatLiteral(value));
                 return;
             case LiteralTypesEnum.Integer:
                 Write(value);
@@ -833,7 +841,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         var type = _w.CppTypeName(d.Type);
         if (UsesCpuLambdas)
         {
-            Write(type == _w.NumberCpp ? "0.0" : type == "bool" ? "false" : type == "char" ? "'\\0'" : _w.IsScalarCpp(type) ? "0" : type + "{}");
+            Write(type == _w.NumberCpp ? _w.CpuNumberLiteral("0.0") : type == "bool" ? "false" : type == "char" ? "'\\0'" : _w.IsScalarCpp(type) ? "0" : type + "{}");
             return;
         }
         if (type.StartsWith("Array<") && type.EndsWith(">"))
@@ -998,6 +1006,9 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             return;
         }
 
+        if (TryWritePass(call))
+            return;
+
         // Everything else: a free-function call.
         RecordCall(name, args);
         WriteInRegion(call, () =>
@@ -1151,6 +1162,8 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             case "==": case "!=":
                 // Defined for scalars, for the vector types and for every emitted struct.
                 ok = sameType;
+                if (ok && !_w.IsScalarCpp(types[0]) && !_w.HoldsNoArenaMemory(args[0].Type))
+                    HostReason ??= $"it compares {types[0]} values";
                 break;
             case "&&": case "||": case "!":
                 ok = allBool;
@@ -1192,9 +1205,9 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         if (UsesCpuLambdas && op == "/" && TryNumberLiteral(args[1], out var divisor) && divisor == 0.0
             && TryNumberLiteral(args[0], out var dividend))
         {
-            Write(dividend == 0.0 ? "std::numeric_limits<double>::quiet_NaN()"
-                : dividend > 0 ? "std::numeric_limits<double>::infinity()"
-                : "(-std::numeric_limits<double>::infinity())");
+            Write(dividend == 0.0 ? $"std::numeric_limits<{_w.NumberCpp}>::quiet_NaN()"
+                : dividend > 0 ? $"std::numeric_limits<{_w.NumberCpp}>::infinity()"
+                : $"(-std::numeric_limits<{_w.NumberCpp}>::infinity())");
             return true;
         }
 

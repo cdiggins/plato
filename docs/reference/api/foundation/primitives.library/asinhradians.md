@@ -65,9 +65,9 @@ Law_AsinhOfHugeIsLogOfTwice(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 549
+### Line 557
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 549](../../../../../stdlib/foundation/primitives.library.plato#L549).
+**Source:** [stdlib/foundation/primitives.library.plato, line 557](../../../../../stdlib/foundation/primitives.library.plato#L557).
 
 ```plato
 

@@ -47,6 +47,6 @@ No change to the language. A pass is a call of `ParallelMapRange`, which the sta
 
 ## Done means
 
-- [ ] A pass over all cells, written once in Plato, runs on threads and on a card without a handwritten loop.
-- [ ] Two arrays that swap roles between steps are reused, so memory stays constant over a run.
+- [x] A pass over all cells, written once in Plato, runs on threads and on a card without a handwritten loop.
+- [x] Two arrays that swap roles between steps are reused, so memory stays constant over a run.
 - [ ] The 3D data hall runs that way, gives the same result as `native/host.cu`, and `host.cu` is deleted.

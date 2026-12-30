@@ -111,7 +111,7 @@
     inline bool TryParseNumber(const String& t, double& value) { return TryParseNumber(StringToUtf8(t), value); }
 
     inline bool IsNumberText(const String& t) { double v; return TryParseNumber(t, v); }
-    inline double NumberFromText(const String& t) { double v; return TryParseNumber(t, v) ? v : 0.0; }
+    inline number_t NumberFromText(const String& t) { double v; return static_cast<number_t>(TryParseNumber(t, v) ? v : 0.0); }
 
     // IsIntegerText / IntegerFromText: an optional sign and one or more digits, within int32_t (this dialect's
     // Integer); overflow is reported, never wrapped. The same results as the C# runtime's TextForms under cpu64i32.

@@ -456,9 +456,9 @@ Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 246
+### Line 254
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 246](../../../../../stdlib/foundation/primitives.library.plato#L246).
+**Source:** [stdlib/foundation/primitives.library.plato, line 254](../../../../../stdlib/foundation/primitives.library.plato#L254).
 
 ```plato
 

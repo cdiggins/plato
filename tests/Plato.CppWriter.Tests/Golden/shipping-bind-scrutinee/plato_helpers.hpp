@@ -1,24 +1,24 @@
 // helpers: names the body writer emits, and structural hashing.
 // A fragment of plato_cpu.hpp: included by it, in order, inside namespace plato. Not self-contained.
 
-    // ---- Helpers the body writer emits (names as in the GPU prelude, on double) ----
+    // ---- Helpers the body writer emits (names as in the GPU prelude, on Number) ----
 
-    inline double min_(double a, double b) { return a < b ? a : b; }
-    inline double max_(double a, double b) { return a > b ? a : b; }
-    inline int32_t min_(int32_t a, int32_t b) { return a < b ? a : b; }
-    inline int32_t max_(int32_t a, int32_t b) { return a > b ? a : b; }
-    template <class T> inline T clamp_(T x, T lo, T hi) { return min_(max_(x, lo), hi); }
-    template <class T> inline T mix_(T a, T b, double t) { return a * (1.0 - t) + b * t; }
-    inline double saturate_(double x) { return clamp_(x, 0.0, 1.0); }
-    inline double dot_(double a, double b) { return a * b; }
-    inline double length_(double x) { return std::fabs(x); }
-    inline double sign_(double x) { return x > 0.0 ? 1.0 : (x < 0.0 ? -1.0 : 0.0); }
-    inline double fract_(double x) { return x - std::floor(x); }
-    inline double step_(double edge, double x) { return x < edge ? 0.0 : 1.0; }
-    inline double smoothstep_(double e0, double e1, double x)
+    PLATO_CELL inline number_t min_(number_t a, number_t b) { return a < b ? a : b; }
+    PLATO_CELL inline number_t max_(number_t a, number_t b) { return a > b ? a : b; }
+    PLATO_CELL inline int32_t min_(int32_t a, int32_t b) { return a < b ? a : b; }
+    PLATO_CELL inline int32_t max_(int32_t a, int32_t b) { return a > b ? a : b; }
+    template <class T> PLATO_CELL inline T clamp_(T x, T lo, T hi) { return min_(max_(x, lo), hi); }
+    template <class T> PLATO_CELL inline T mix_(T a, T b, number_t t) { return a * (number_t(1.0) - t) + b * t; }
+    PLATO_CELL inline number_t saturate_(number_t x) { return clamp_(x, number_t(0.0), number_t(1.0)); }
+    PLATO_CELL inline number_t dot_(number_t a, number_t b) { return a * b; }
+    PLATO_CELL inline number_t length_(number_t x) { return std::fabs(x); }
+    PLATO_CELL inline number_t sign_(number_t x) { return x > number_t(0.0) ? number_t(1.0) : (x < number_t(0.0) ? -number_t(1.0) : number_t(0.0)); }
+    PLATO_CELL inline number_t fract_(number_t x) { return x - std::floor(x); }
+    PLATO_CELL inline number_t step_(number_t edge, number_t x) { return x < edge ? number_t(0.0) : number_t(1.0); }
+    PLATO_CELL inline number_t smoothstep_(number_t e0, number_t e1, number_t x)
     {
-        const double t = clamp_((x - e0) / (e1 - e0), 0.0, 1.0);
-        return t * t * (3.0 - 2.0 * t);
+        const number_t t = clamp_((x - e0) / (e1 - e0), number_t(0.0), number_t(1.0));
+        return t * t * (number_t(3.0) - number_t(2.0) * t);
     }
 
     // ---- Hashing (structural; not .NET's randomised HashCode, so values differ from C# by design) ----

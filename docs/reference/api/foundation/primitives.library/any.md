@@ -44,9 +44,9 @@ Law_SourceAsciiAlphabets(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 259
+### Line 267
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 259](../../../../../stdlib/foundation/primitives.library.plato#L259).
+**Source:** [stdlib/foundation/primitives.library.plato, line 267](../../../../../stdlib/foundation/primitives.library.plato#L267).
 
 ```plato
 

@@ -1,5 +1,5 @@
-// Law library for ParallelMapRange (stdlib/foundation/intrinsics.library.plato) and
-// ParallelMap (stdlib/foundation/primitives.library.plato).
+// Law library for ParallelMapRange (stdlib/foundation/intrinsics.library.plato), and for
+// ParallelMap and ParallelRevise (stdlib/foundation/primitives.library.plato).
 //
 // Same harness and conventions as foundation.laws.plato: Law_-prefixed Boolean
 // functions, invoked with seeded pseudorandom instances. The one claim is that
@@ -25,6 +25,14 @@ library ParallelMapLaws
     Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
         => xs.Count.ParallelMapRange(i => 3.ParallelMapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x))
             .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
+
+    // ParallelRevise gives the chosen places f's values and leaves the others. Each f here reads only
+    // its own place and unchosen ones, as the precondition asks.
+    Law_ParallelReviseChangesTheChosen(xs: Array<Number>): Boolean
+        => xs.ParallelRevise(i => i % 2 == 1, (a, i) => a[i] * 2.0 + a[i - 1])
+            .SameNumbers(xs.Count.MapRange(i => i % 2 == 1 ? xs[i] * 2.0 + xs[i - 1] : xs[i]));
+    Law_ParallelReviseOfNothingChosenIsTheSame(xs: Array<Number>): Boolean
+        => xs.ParallelRevise(i => false, (a, i) => a[i] + 1.0).SameNumbers(xs);
 
     //==
     // Helpers. No Law_ prefix, so the runner ignores them.

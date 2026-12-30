@@ -348,9 +348,9 @@ Law_PrefixPrecedesExtension(s: String, a: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 273
+### Line 281
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 273](../../../../../stdlib/foundation/primitives.library.plato#L273).
+**Source:** [stdlib/foundation/primitives.library.plato, line 281](../../../../../stdlib/foundation/primitives.library.plato#L281).
 
 ```plato
 
@@ -359,9 +359,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Elements[n];
 ```
 
-### Line 277
+### Line 285
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 277](../../../../../stdlib/foundation/primitives.library.plato#L277).
+**Source:** [stdlib/foundation/primitives.library.plato, line 285](../../../../../stdlib/foundation/primitives.library.plato#L285).
 
 ```plato
 
@@ -370,9 +370,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Elements[row * self.ColumnCount + column];
 ```
 
-### Line 323
+### Line 331
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 323](../../../../../stdlib/foundation/primitives.library.plato#L323).
+**Source:** [stdlib/foundation/primitives.library.plato, line 331](../../../../../stdlib/foundation/primitives.library.plato#L331).
 
 ```plato
 
@@ -381,9 +381,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Elements[n];
 ```
 
-### Line 327
+### Line 335
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 327](../../../../../stdlib/foundation/primitives.library.plato#L327).
+**Source:** [stdlib/foundation/primitives.library.plato, line 335](../../../../../stdlib/foundation/primitives.library.plato#L335).
 
 ```plato
 

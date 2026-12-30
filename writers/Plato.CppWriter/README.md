@@ -100,13 +100,47 @@ missing reachable function. Without roots, check the skipped count yourself.
 Compile the generated `plato_functions_*.cpp` and all `plato_json*.cpp` files and link them with a
 host that includes `plato_functions.hpp`. Test the calls your application needs.
 
-The [CPU writer](CppWriter.Cpu.cs) uses `double` for `Number`, `int32_t` for `Integer`,
+The [CPU writer](CppWriter.Cpu.cs) uses `double` for `Number` unless told otherwise, `int32_t` for `Integer`,
 ordinary structs for vectors and a case tag plus payload fields for closed sums.
 The [CPU runtime](prelude/plato_cpu.hpp) includes separate headers for the arena,
 UTF-16 string views, arrays and builders. Keep the generated headers together.
 Resetting the thread-local arena runs destructors for nontrivial elements and
 invalidates views into its storage. Copy any arena-backed text the host needs
 after reset.
+
+### Passes: loops for threads and a graphics card
+
+A pass is a call of `ParallelMapRange(n, f)`: an array of `f(0)` to `f(n - 1)`, in any order. With `--cpp-passes`
+the writer turns each `f` into a named struct that holds what `f` uses. The same generated files then make two programs:
+
+- `cl` runs every pass on the threads that the host supplies. [plato_threads.hpp](prelude/plato_threads.hpp) has a thread
+  pool for hosts without one; set `plato::parallel_ambient().executor` to its `executor()`.
+  The policy beside it is tuned for rows of unequal cost, which threads take in small pieces. For a grid whose cells cost
+  the same, set `claims_per_thread` to 1 and `claim_ns` high: a thread then works on much the same cells in each pass, and finds them in its cache.
+- `nvcc -x cu` runs a pass as a kernel when a card can run everything `f` reaches. A card runs no code that allocates,
+  uses text or function values, or calls itself. The other passes run on the threads.
+
+A function that hands its parameter `f` on to `ParallelMapRange` works the same way: the lambdas that its callers supply are passes.
+
+`plato_passes.txt` names each pass and says where it runs, with the reason when that is the host. It also lists the loops
+with passes that cannot release memory as described below, and why. Arrays move between
+the host and the card when the other one reads them, so generated code and hosts read `xs[i]` as before.
+
+Two forms of loop need no new array for each turn:
+
+- `xs = xs.ParallelRevise(chosen, f)` writes over the chosen places of `xs` in a loop that uses `xs` for nothing else. The first
+  turn copies `xs`, so an array that came from outside the loop does not change. Red-black sweeps have this form. `f` may read
+  no chosen place but its own; nothing checks this, and a breach gives results that depend on the order.
+- A loop that calls passes and carries numbers, arrays of plain values and records of these releases what each turn
+  made, except what the loop carries on. A long run then holds as much memory as a short one. These loops keep everything until
+  they end: one with a `return` inside; one that carries a `List`, a `Buffer`, arrays of arrays, text or a sum with arrays; and one
+  that revises an array in place and also makes arrays with other passes. Move the sweeps into a function of their own. A turn
+  copies every array of the turn before that the loop still carries, so an array made once and carried through many turns costs
+  a copy in each.
+
+`--cpp-number=float` makes `Number` a 32-bit number, and does not combine with `--cpp-simd-kernels`. Compile with `NDEBUG` for speed: without it, every array read is checked.
+[plato_passes.hpp](prelude/plato_passes.hpp) and [plato_card.hpp](prelude/plato_card.hpp) describe the runtime, and
+[PassTests.cs](../../tests/Plato.CppWriter.Tests/PassTests.cs) has a small solver that uses all of this.
 
 ## Default C++ and CUDA
 

@@ -6,13 +6,13 @@
     template <class T>
     struct Array
     {
-        const T* data = nullptr;
+        ArrayData<T> data = nullptr;
         int32_t count = 0;
         // CLR array defaults are null; an explicitly constructed empty view is [].
         bool has_value = false;
         Array() = default;
-        Array(const T* values, int32_t size) : data(values), count(size), has_value(true) {}
-        const T& operator[](int32_t i) const
+        PLATO_CELL Array(ArrayData<T> values, int32_t size) : data(values), count(size), has_value(true) {}
+        PLATO_CELL const T& operator[](int32_t i) const
         {
             PLATO_ASSERT(i >= 0 && i < count);
             return data[i];
@@ -50,17 +50,17 @@
         return Array<T>{ p, n };
     }
 
-    template <class T> inline int32_t ToCount(Array<T> xs) { return xs.count; }
+    template <class T> PLATO_CELL inline int32_t ToCount(Array<T> xs) { return xs.count; }
     // Internal immutable read: large values may bind directly to borrowed call
     // parameters. The reference is valid only while the array's region is alive.
 #if PLATO_BORROW_READS
-    template <class T> inline const T& array_at_readonly(Array<T> xs, int32_t i)
+    template <class T> PLATO_CELL inline const T& array_at_readonly(Array<T> xs, int32_t i)
 #else
-    template <class T> inline ReadOnlyParameter<T> array_at_readonly(Array<T> xs, int32_t i)
+    template <class T> PLATO_CELL inline ReadOnlyParameter<T> array_at_readonly(Array<T> xs, int32_t i)
 #endif
     { PLATO_ASSERT(i >= 0 && i < xs.count); return xs.data[i]; }
     // Preserve the public value-returning accessor contract for host callers.
-    template <class T> inline T At(Array<T> xs, int32_t i) { return array_at_readonly(xs, i); }
+    template <class T> PLATO_CELL inline T At(Array<T> xs, int32_t i) { return array_at_readonly(xs, i); }
 
     // MapRange: f(0) to f(n - 1), each once, in index order; n <= 0 gives the empty array.
     template <class F>
@@ -212,7 +212,7 @@
         PLATO_ASSERT(from >= 0 && exclusiveTo <= xs.count);
         if (from < 0) from = 0;
         if (exclusiveTo > xs.count) exclusiveTo = xs.count;
-        return exclusiveTo <= from ? make_array_empty<T>() : Array<T>{ xs.data + from, exclusiveTo - from };
+        return exclusiveTo <= from ? make_array_empty<T>() : Array<T>{ array_from<T>(xs.data, from), exclusiveTo - from };
     }
     template <class T> inline Array<T> Take(Array<T> xs, int32_t n) { return Slice(xs, 0, n); }
     template <class T> inline Array<T> Skip(Array<T> xs, int32_t n) { return Slice(xs, n, xs.count); }

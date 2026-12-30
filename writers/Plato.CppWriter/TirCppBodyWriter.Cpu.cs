@@ -62,6 +62,28 @@ public partial class TirCppBodyWriter
         return written;
     }
 
+    /// <summary>A loop that runs statements before it tests. With <paramref name="turns"/>, the name of a
+    /// <c>loop_turns</c>, each turn releases its memory but for the arrays of the variables <paramref name="kept"/>.</summary>
+    private void WriteGuardedLoop(IEnumerable<TirNode> before, TirNode condition, TirNode body, string turns = null, string kept = null)
+    {
+        WriteLine("while (true)");
+        WriteStartBlock();
+        WriteInLoop(() =>
+        {
+            if (turns != null)
+                WriteLine($"plato::loop_turn {turns}_turn({turns});");
+            foreach (var statement in before)
+                WriteCpuStatementOrExpression(statement);
+            Write("if (!(");
+            WriteNode(condition);
+            WriteLine(turns == null ? ")) break;" : $")) {{ {turns}_turn.cancel(); break; }}");
+            WriteStatement(Blockify(body));
+            if (turns != null)
+                WriteLine($"{turns}_turn.keep({kept});");
+        });
+        WriteEndBlock();
+    }
+
     /// <summary>The declaration keyword for a lowered-loop parameter bound to <paramref name="element"/>:
     /// <c>const auto&amp;</c> when it reads an array element and the parameter is never written.</summary>
     private string ElementBinding(ParameterDef parameter, string element)
@@ -228,18 +250,8 @@ public partial class TirCppBodyWriter
                 WriteLine(";");
                 return;
             case TirGuardedLoop loop:
-                WriteLine("while (true)");
-                WriteStartBlock();
-                WriteInLoop(() =>
-                {
-                    foreach (var statement in loop.Test.Statements)
-                        WriteCpuStatementOrExpression(statement);
-                    Write("if (!(");
-                    WriteNode(loop.Test.Value);
-                    WriteLine(")) break;");
-                    WriteStatement(Blockify(loop.Body));
-                });
-                WriteEndBlock();
+                if (!TryWritePassLoop(loop))
+                    WriteGuardedLoop(loop.Test.Statements, loop.Test.Value, loop.Body);
                 return;
             case TirLoweredLoop ll:
                 WriteLoweredLoop(ll);

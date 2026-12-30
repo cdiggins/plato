@@ -64,9 +64,9 @@ Law_ParseNumberAgreesWithStringOnVariants(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 224
+### Line 232
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 224](../../../../../stdlib/foundation/primitives.library.plato#L224).
+**Source:** [stdlib/foundation/primitives.library.plato, line 232](../../../../../stdlib/foundation/primitives.library.plato#L232).
 
 ```plato
 

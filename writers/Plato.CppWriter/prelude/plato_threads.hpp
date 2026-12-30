@@ -1,5 +1,5 @@
-// ParallelMapPool.hpp: a fixed set of waiting threads behind a plato::ParallelExecutor, for the tests of
-// ParallelMapRange (ParallelMapCheck.cpp, ParallelMapTests.cs). A host brings its own pool.
+// plato_threads.hpp: a fixed set of waiting threads behind a plato::ParallelExecutor. Not part of plato_cpu.hpp, which starts
+// no thread: a host that has no pool of its own includes this file, and sets plato::parallel_ambient().executor to pool.executor().
 //
 // run(participants, body, context) calls body(context, slot) once for every slot in 0..participants-1 and returns
 // when every call has returned. The caller takes slot 0 and then every slot no thread has taken yet, so a call never

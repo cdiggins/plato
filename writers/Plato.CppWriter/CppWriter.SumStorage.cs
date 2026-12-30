@@ -49,7 +49,7 @@ namespace Ara3D.Geometry.CppWriter
             var cpp = CppTypeNameOrNull(ti);
             if (cpp == null)
                 return false;
-            if (CpuPrimitives.ContainsValue(cpp) || cpp == "Angle" || cpp == "Bytes" || cpp == "String" || cpp.StartsWith("Array<"))
+            if (IsScalarCpp(cpp) || cpp == "Angle" || cpp == "Bytes" || cpp == "String" || cpp.StartsWith("Array<"))
                 return true;
             var c = StructNames.Contains(ti.Name) ? ConcreteNamed(ti.Name) : null;
             if (c == null)

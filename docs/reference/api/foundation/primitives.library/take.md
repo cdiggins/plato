@@ -21,7 +21,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 147](../../../../../stdlib/foundation/primitives.library.plato#L147): Since TKT-350 (2026-10) MapRange is EAGER, so each one ALLOCATES AND FILLS
+- [Line 155](../../../../../stdlib/foundation/primitives.library.plato#L155): Since TKT-350 (2026-10) MapRange is EAGER, so each one ALLOCATES AND FILLS
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 142
+### Line 150
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 142](../../../../../stdlib/foundation/primitives.library.plato#L142).
+**Source:** [stdlib/foundation/primitives.library.plato, line 150](../../../../../stdlib/foundation/primitives.library.plato#L150).
 
 ```plato
 

@@ -53,10 +53,15 @@
         return static_cast<int32_t>(h);
     }
 
-    // NumberFromBytes: the correctly rounded Number the bytes spell, or NaN when they are not in the P21 real forms
+    // NumberFromBytes: the Number the bytes spell, rounded to 64 bits and then to number_t, or NaN when they are not in the P21 real forms
     // or the value overflows to infinity. The form is the one IsRealForm checks, over bytes.
     inline bool TryParseNumberBytes(Bytes t, double& value) { return TryParseNumber(reinterpret_cast<const char*>(t.data), static_cast<size_t>(t.count), value); }
-    inline double NumberFromBytes(Bytes b) { double v; return TryParseNumberBytes(b, v) ? v : std::numeric_limits<double>::quiet_NaN(); }
+    inline number_t NumberFromBytes(Bytes b)
+    {
+        double v;
+        const number_t x = TryParseNumberBytes(b, v) ? static_cast<number_t>(v) : std::numeric_limits<number_t>::quiet_NaN();
+        return std::isfinite(x) ? x : std::numeric_limits<number_t>::quiet_NaN();
+    }
 
     // Each byte maps to the same-valued Latin-1 UTF-16 code unit (never UTF-8 decoding). The String is in the arena.
     inline String ToText(Bytes b)
@@ -90,9 +95,16 @@
         return make_array(p, n);
     }
     inline Bytes Int32sToBytes(Array<int32_t> xs) { return BytesOfItems_(xs); }
-    inline Bytes Float64sToBytes(Array<double> xs) { return BytesOfItems_(xs); }
+    // The same numbers as R; the array itself when they are R already.
+    template <class R, class T>
+    inline Array<R> NumbersAs_(Array<T> xs)
+    {
+        if constexpr (std::is_same<R, T>::value) return xs;
+        else return MapRange(xs.count, [xs](int32_t i) { return static_cast<R>(xs.data[i]); });
+    }
+    inline Bytes Float64sToBytes(Array<number_t> xs) { return BytesOfItems_(NumbersAs_<double>(xs)); }
     inline Array<int32_t> BytesToInt32s(Bytes b) { return ItemsOfBytes_<int32_t>(b); }
-    inline Array<double> BytesToFloat64s(Bytes b) { return ItemsOfBytes_<double>(b); }
+    inline Array<number_t> BytesToFloat64s(Bytes b) { return NumbersAs_<number_t>(ItemsOfBytes_<double>(b)); }
 
     // JoinBytes: the parts end to end. More bytes than a count holds stop the program (PLATO_STOP), as an array that large does.
     inline Bytes JoinBytes(Array<Bytes> parts)

@@ -271,9 +271,9 @@ Law_SubstringCharactersAreTheSourceCharacters(s: String, start: Integer, count: 
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 369
+### Line 377
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 369](../../../../../stdlib/foundation/primitives.library.plato#L369).
+**Source:** [stdlib/foundation/primitives.library.plato, line 377](../../../../../stdlib/foundation/primitives.library.plato#L377).
 
 ```plato
 
@@ -282,9 +282,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a <= b ? b : a;
 ```
 
-### Line 439
+### Line 447
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 439](../../../../../stdlib/foundation/primitives.library.plato#L439).
+**Source:** [stdlib/foundation/primitives.library.plato, line 447](../../../../../stdlib/foundation/primitives.library.plato#L447).
 
 ```plato
 

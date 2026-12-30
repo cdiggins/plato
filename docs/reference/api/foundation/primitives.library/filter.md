@@ -114,9 +114,9 @@ Law_FilterCountIsTheCountOfKept(xs: Array<Number>): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 229
+### Line 237
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 229](../../../../../stdlib/foundation/primitives.library.plato#L229).
+**Source:** [stdlib/foundation/primitives.library.plato, line 237](../../../../../stdlib/foundation/primitives.library.plato#L237).
 
 ```plato
 

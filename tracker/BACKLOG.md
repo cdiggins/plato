@@ -50,6 +50,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-536](issues/compiler-536.md) | Attribute full optimizer recipe edge allocation regression | problem | p2 | M | med | compiler | ready |  |
 | [compiler-537](issues/compiler-537.md) | Preserve captured fields in nested statement lambda lowering | bug | p2 | M | med | compiler | ready |  |
 | [compiler-637](issues/compiler-637.md) | C++ writer runs out of memory on a second derivative that rebuilds the curve sum it is an arm of | bug | p2 | M | med | compiler | ready |  |
+| [compiler-668](issues/compiler-668.md) | C++ writer: Number % Number rounds both sides to 32 bits in the 64-bit profile | bug | p2 | S | med | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
@@ -78,6 +79,9 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-662](issues/compiler-662.md) | A sum's case with the sum's own name cannot be constructed | bug | p3 | S | low | compiler | ready |  |
 | [compiler-663](issues/compiler-663.md) | LawBudgetTests fails when the machine is busy: it times trials against a 0.4 s wall clock | debt | p3 | S | low | compiler | ready |  |
 | [compiler-667](issues/compiler-667.md) | C++ writer: a field named like its type hides that type from the fields after it | bug | p3 | S | low | compiler | ready |  |
+| [compiler-669](issues/compiler-669.md) | Passes: decide what a graphics card can run from the typed tree, and check the precondition of ParallelRevise | debt | p3 | M | med | compiler | ready |  |
+| [compiler-670](issues/compiler-670.md) | Optimizer: TirSumRefinement.Canonical has no limit on the nodes it builds from locals | debt | p3 | S | low | compiler | ready |  |
+| [compiler-671](issues/compiler-671.md) | Passes: arrays of many sizes are never reused on a card, and an array carried through a loop is copied every turn | debt | p3 | M | med | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |

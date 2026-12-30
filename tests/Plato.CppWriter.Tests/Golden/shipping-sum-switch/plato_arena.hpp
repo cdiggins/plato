@@ -17,6 +17,85 @@
 #pragma warning(pop)
 #endif
 
+    // Where the bytes of a block start.
+    inline unsigned char* arena_block_bytes(ArenaBlock* b) { return reinterpret_cast<unsigned char*>(b) + sizeof(ArenaBlock); }
+
+    // Every release of arena memory passes here: the block keeps its first `used` bytes.
+    inline void arena_block_empty(ArenaBlock* b, size_t used)
+    {
+#ifdef __CUDACC__
+        if (b->used > used) card::memory().forget(arena_block_bytes(b) + used, arena_block_bytes(b) + b->used);
+#endif
+        b->used = used;
+    }
+
+    inline void arena_block_free(ArenaBlock* b)
+    {
+        arena_block_empty(b, 0);
+#ifdef __CUDACC__
+        card::memory().arena_block_freed(b);
+#endif
+        std::free(b);
+    }
+
+    // Blocks that no arena of this thread uses: those of the turns of a loop (plato_passes.hpp) wait here for the next turn.
+    struct ArenaSpares
+    {
+        ArenaBlock* head = nullptr;
+        ~ArenaSpares()
+        {
+            while (head)
+            {
+                auto* next = head->next;
+                arena_block_free(head);
+                head = next;
+            }
+        }
+        void put(ArenaBlock* b)
+        {
+            arena_block_empty(b, 0);
+            b->next = head;
+            head = b;
+        }
+        // The smallest block with room for `bytes`, or null.
+        ArenaBlock* take(size_t bytes)
+        {
+            ArenaBlock** best = nullptr;
+            for (ArenaBlock** at = &head; *at; at = &(*at)->next)
+                if ((*at)->cap >= bytes && (!best || (*at)->cap < (*best)->cap))
+                    best = at;
+            if (!best) return nullptr;
+            ArenaBlock* b = *best;
+            *best = b->next;
+            return b;
+        }
+    };
+    inline ArenaSpares& arena_spares()
+    {
+        static thread_local ArenaSpares spares;
+        return spares;
+    }
+
+    // An empty block with room for `bytes`: a spare one, or a new one of at least `usual` bytes.
+    inline ArenaBlock* arena_block_make(size_t bytes, size_t usual)
+    {
+        ArenaBlock* b = arena_spares().take(bytes);
+        if (!b)
+        {
+            const size_t cap = usual > bytes ? usual : bytes;
+            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) PLATO_STOP();
+            b = static_cast<ArenaBlock*>(PLATO_MALLOC(sizeof(ArenaBlock) + cap));
+            if (!b) PLATO_STOP();
+            b->cap = cap;
+#ifdef __CUDACC__
+            card::memory().arena_block(b, arena_block_bytes(b) + cap);
+#endif
+        }
+        b->next = nullptr;
+        b->used = 0;
+        return b;
+    }
+
     struct ArenaCleanup
     {
         void* data;
@@ -53,7 +132,7 @@
             while (head)
             {
                 auto* next = head->next;
-                std::free(head);
+                arena_block_free(head);
                 head = next;
             }
         }
@@ -125,14 +204,7 @@
                 s.cur = s.cur->next;
                 continue;
             }
-            size_t cap = s.next_block > bytes ? s.next_block : bytes;
-            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) PLATO_STOP();
-            ArenaBlock* b = static_cast<ArenaBlock*>(PLATO_MALLOC(sizeof(ArenaBlock) + cap));
-            if (!b)
-                PLATO_STOP();
-            b->next = nullptr;
-            b->cap = cap;
-            b->used = 0;
+            ArenaBlock* b = arena_block_make(bytes, s.next_block);
             if (s.tail)
                 s.tail->next = b;
             else
@@ -196,14 +268,7 @@
                 s.cur = s.cur->next;
                 continue;
             }
-            size_t cap = s.next_block > bytes ? s.next_block : bytes;
-            if (cap > std::numeric_limits<size_t>::max() - sizeof(ArenaBlock)) PLATO_STOP();
-            ArenaBlock* b = static_cast<ArenaBlock*>(PLATO_MALLOC(sizeof(ArenaBlock) + cap));
-            if (!b)
-                PLATO_STOP();
-            b->next = nullptr;
-            b->cap = cap;
-            b->used = 0;
+            ArenaBlock* b = arena_block_make(bytes, s.next_block);
             if (s.tail)
                 s.tail->next = b;
             else
@@ -267,10 +332,10 @@
         if (mark.block != s.cur)
             for (auto* block = mark.block ? mark.block->next : s.head; block; block = block->next)
             {
-                block->used = 0;
+                arena_block_empty(block, 0);
                 if (block == s.cur) break;
             }
-        if (mark.block) mark.block->used = mark.used;
+        if (mark.block) arena_block_empty(mark.block, mark.used);
         s.cur = mark.block ? mark.block : s.head;
         s.bytes = mark.bytes;
     }
@@ -284,7 +349,7 @@
         s.destroy_from(0);
         ++s.generation;
         for (ArenaBlock* b = s.head; b; b = b->next)
-            b->used = 0;
+            arena_block_empty(b, 0);
         s.cur = s.head;
         s.bytes = 0;
     }

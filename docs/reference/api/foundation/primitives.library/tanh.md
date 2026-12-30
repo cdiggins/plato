@@ -73,9 +73,9 @@ Law_SinhAndTanhOfSmallAreTheirSeries(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 526
+### Line 534
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 526](../../../../../stdlib/foundation/primitives.library.plato#L526).
+**Source:** [stdlib/foundation/primitives.library.plato, line 534](../../../../../stdlib/foundation/primitives.library.plato#L534).
 
 ```plato
 

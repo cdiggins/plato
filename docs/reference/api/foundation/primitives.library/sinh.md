@@ -77,9 +77,9 @@ Law_SinhInvertsAsinh(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 510
+### Line 518
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 510](../../../../../stdlib/foundation/primitives.library.plato#L510).
+**Source:** [stdlib/foundation/primitives.library.plato, line 518](../../../../../stdlib/foundation/primitives.library.plato#L518).
 
 ```plato
 

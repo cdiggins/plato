@@ -118,6 +118,14 @@ library Primitives
     ParallelMap(xs: Array<$T1>, f: Function1<$T1, $T2>): Array<$T2>
         => ParallelMapRange(xs.Count, i => f(xs[i]));
 
+    // xs with f(xs, i) at each index i that is chosen, and its own element elsewhere. A
+    // host may overwrite xs where nothing else reads it, and in any order, so f(xs, i) must
+    // read no chosen place of xs other than i. A checkerboard sweep keeps to that: each cell
+    // reads itself and its neighbours, which have the other colour.
+    // (https://en.wikipedia.org/wiki/Gauss%E2%80%93Seidel_method)
+    ParallelRevise(xs: Array<$T>, chosen: Function1<Integer, Boolean>, f: Function2<Array<$T>, Integer, $T>): Array<$T>
+        => ParallelMapRange(xs.Count, i => chosen(i) ? f(xs, i) : xs[i]);
+
     // f applied to each disjoint adjacent PAIR: elements 0-1, 2-3, and so on.
     // Trailing elements that do not fill a pair are dropped.
     MapPairs(xs: Array<$T>, f: Function2<$T, $T, $TR>): Array<$TR>

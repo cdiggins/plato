@@ -156,6 +156,8 @@ namespace Ara3D.Geometry.CppWriter
         {
             public BatchFunction Batch;
             public FunctionDef Source;  // the Plato function whose body this is; null for generated and bodiless functions
+            public IReadOnlyList<PassFunction> Passes = Array.Empty<PassFunction>();  // written before the definition
+            public string HostReason;  // why a graphics card cannot run it, where the text does not show that
             public Action Reemit;       // emits Source again, to the end of the emitted list, after its body was replaced
             public string Label;
             public string Key;          // Name(paramType, ...) — what a call site must resolve to
@@ -310,7 +312,7 @@ namespace Ara3D.Geometry.CppWriter
             if (IsSegmentPipeline && name == "Character")
                 return "char";
             if (IsCpu && CpuPrimitives.TryGetValue(name, out var cpuPrim))
-                return cpuPrim;
+                return name == "Number" ? NumberCpp : cpuPrim;
             if (NativePrimitives.TryGetValue(name, out var prim))
                 return prim;
             if (!IsCpu && NativeVectors.TryGetValue(name, out var vec))
@@ -418,7 +420,8 @@ namespace Ara3D.Geometry.CppWriter
                 fields = new[] { "Radians" };
                 return true;
             }
-            var st = StructType(cppType);
+            // The Cpu dialect calls the library's operators: a product of Complex or Quaternion is not one of each field.
+            var st = IsCpu ? null : StructType(cppType);
             if (st == null)
                 return false;
             var names = new List<string>();
@@ -1291,6 +1294,8 @@ namespace Ara3D.Geometry.CppWriter
                 var body = new TirCppBodyWriter(this, tir);
                 Add(label, SignatureKey(fi.Name, new string[0]), sig, sig + body, body.Callees);
                 _emitted[^1].Source = fi.Implementation;
+                _emitted[^1].Passes = body.Passes;
+                _emitted[^1].HostReason = body.HostReason;
                 _emitted[^1].Reemit = () => { _claimedSignatures.Remove($"{fi.Name}()"); TryEmitConstant(fi); };
                 ConstantNames.Add(fi.Name);
             }
@@ -1669,6 +1674,8 @@ namespace Ara3D.Geometry.CppWriter
 
                 string definition;
                 List<CallSite> callees = null;
+                IReadOnlyList<PassFunction> passes = Array.Empty<PassFunction>();
+                string hostReason = null;
                 List<string> typeVars = null;
                 if (tir == null)
                 {
@@ -1698,6 +1705,8 @@ namespace Ara3D.Geometry.CppWriter
                     var bodyWriter = new TirCppBodyWriter(this, tir, ret, retPlato);
                     var bodyText = bodyWriter.ToString();
                     callees = bodyWriter.Callees;
+                    passes = bodyWriter.Passes;
+                    hostReason = bodyWriter.HostReason;
                     // The body can name more type variables than the signature; the header lists them all.
                     typeVars = CpuTemplateVarsInUse();
                     if (typeVars.Count > 0)
@@ -1720,6 +1729,8 @@ namespace Ara3D.Geometry.CppWriter
                 if (tir != null)
                 {
                     _emitted[^1].Source = fi.Implementation;
+                    _emitted[^1].Passes = passes;
+                    _emitted[^1].HostReason = hostReason;
                     _emitted[^1].Reemit = () => { _claimedSignatures.Remove(sigKey); TryEmitFunction(fi, ct, clone); };
                 }
             }

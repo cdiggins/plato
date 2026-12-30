@@ -102,7 +102,7 @@ public class ParallelMapTests
         var includes = writer.Files.Keys.Where(f => f.EndsWith(".cpp")).Select(f => $"#include \"{f}\"");
         File.WriteAllText(Path.Combine(output, "main.cpp"), string.Join("\n", includes) + """
 
-            #include "ParallelMapPool.hpp"
+            #include "plato_threads.hpp"
 
             int main()
             {

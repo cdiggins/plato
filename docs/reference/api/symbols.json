@@ -14218,7 +14218,7 @@
           "declaration": "Map(xs: Array<$T1>, f: Function1<$T1, $T2>): Array<$T2>"
         },
         {
-          "line": 296,
+          "line": 304,
           "declaration": "Map(xs: Array2D<$T1>, f: Function1<$T1, $T2>): Array2D<$T2>"
         }
       ]
@@ -14239,16 +14239,31 @@
       ]
     },
     {
-      "name": "MapPairs",
+      "name": "ParallelRevise",
       "kind": "function",
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
       "line": 120,
-      "page": "docs/reference/api/foundation/primitives.library/mappairs",
+      "page": "docs/reference/api/foundation/primitives.library/parallelrevise",
       "declarations": [
         {
           "line": 120,
+          "declaration": "ParallelRevise(xs: Array<$T>, chosen: Function1<Integer, Boolean>, f: Function2<Array<$T>, Integer, $T>): Array<$T>"
+        }
+      ]
+    },
+    {
+      "name": "MapPairs",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/primitives.library.plato",
+      "line": 128,
+      "page": "docs/reference/api/foundation/primitives.library/mappairs",
+      "declarations": [
+        {
+          "line": 128,
           "declaration": "MapPairs(xs: Array<$T>, f: Function2<$T, $T, $TR>): Array<$TR>"
         }
       ]
@@ -14259,11 +14274,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 125,
+      "line": 133,
       "page": "docs/reference/api/foundation/primitives.library/maptriplets",
       "declarations": [
         {
-          "line": 125,
+          "line": 133,
           "declaration": "MapTriplets(xs: Array<$T>, f: Function3<$T, $T, $T, $TR>): Array<$TR>"
         }
       ]
@@ -14274,11 +14289,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 129,
+      "line": 137,
       "page": "docs/reference/api/foundation/primitives.library/mapquartets",
       "declarations": [
         {
-          "line": 129,
+          "line": 137,
           "declaration": "MapQuartets(xs: Array<$T>, f: Function4<$T, $T, $T, $T, $TR>): Array<$TR>"
         }
       ]
@@ -14289,15 +14304,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 133,
+      "line": 141,
       "page": "docs/reference/api/foundation/primitives.library/zip",
       "declarations": [
         {
-          "line": 133,
+          "line": 141,
           "declaration": "Zip(xs: Array<$T1>, ys: Array<$T2>, f: Function2<$T1, $T2, $T3>): Array<$T3>"
         },
         {
-          "line": 138,
+          "line": 146,
           "declaration": "Zip(xs: Array<$T1>, ys: Array<$T2>, zs: Array<$T3>, f: Function3<$T1, $T2, $T3, $T4>): Array<$T4>"
         }
       ]
@@ -14308,11 +14323,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 142,
+      "line": 150,
       "page": "docs/reference/api/foundation/primitives.library/take",
       "declarations": [
         {
-          "line": 142,
+          "line": 150,
           "declaration": "Take(xs: Array<$T>, n: Integer): Array<$T>"
         }
       ]
@@ -14323,11 +14338,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 155,
+      "line": 163,
       "page": "docs/reference/api/foundation/primitives.library/skip",
       "declarations": [
         {
-          "line": 155,
+          "line": 163,
           "declaration": "Skip(xs: Array<$T>, n: Integer): Array<$T>"
         }
       ]
@@ -14338,11 +14353,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 159,
+      "line": 167,
       "page": "docs/reference/api/foundation/primitives.library/droplast",
       "declarations": [
         {
-          "line": 159,
+          "line": 167,
           "declaration": "DropLast(xs: Array<$T>, n: Integer): Array<$T>"
         }
       ]
@@ -14353,11 +14368,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 172,
+      "line": 180,
       "page": "docs/reference/api/foundation/primitives.library/takelast",
       "declarations": [
         {
-          "line": 172,
+          "line": 180,
           "declaration": "TakeLast(xs: Array<$T>, n: Integer): Array<$T>"
         }
       ]
@@ -14368,11 +14383,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 176,
+      "line": 184,
       "page": "docs/reference/api/foundation/primitives.library/subarray",
       "declarations": [
         {
-          "line": 176,
+          "line": 184,
           "declaration": "SubArray(xs: Array<$T>, from: Integer, count: Integer): Array<$T>"
         }
       ]
@@ -14383,11 +14398,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 182,
+      "line": 190,
       "page": "docs/reference/api/foundation/primitives.library/slice",
       "declarations": [
         {
-          "line": 182,
+          "line": 190,
           "declaration": "Slice(xs: Array<$T>, from: Integer, exclusiveTo: Integer): Array<$T>"
         }
       ]
@@ -14398,11 +14413,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 189,
+      "line": 197,
       "page": "docs/reference/api/foundation/primitives.library/everynth",
       "declarations": [
         {
-          "line": 189,
+          "line": 197,
           "declaration": "EveryNth(self: Array<$T>, n: Integer): Array<$T>"
         }
       ]
@@ -14413,11 +14428,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 194,
+      "line": 202,
       "page": "docs/reference/api/foundation/primitives.library/atmodulo",
       "declarations": [
         {
-          "line": 194,
+          "line": 202,
           "declaration": "AtModulo(xs: Array<$T>, n: Integer): $T"
         }
       ]
@@ -14428,11 +14443,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 201,
+      "line": 209,
       "page": "docs/reference/api/foundation/primitives.library/repeat",
       "declarations": [
         {
-          "line": 201,
+          "line": 209,
           "declaration": "Repeat(n: Integer, x: $T): Array<$T>"
         }
       ]
@@ -14443,11 +14458,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 209,
+      "line": 217,
       "page": "docs/reference/api/foundation/primitives.library/append",
       "declarations": [
         {
-          "line": 209,
+          "line": 217,
           "declaration": "Append(self: Array<$T>, value: $T): Array<$T>"
         }
       ]
@@ -14458,11 +14473,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 213,
+      "line": 221,
       "page": "docs/reference/api/foundation/primitives.library/prepend",
       "declarations": [
         {
-          "line": 213,
+          "line": 221,
           "declaration": "Prepend(self: Array<$T>, value: $T): Array<$T>"
         }
       ]
@@ -14473,11 +14488,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 217,
+      "line": 225,
       "page": "docs/reference/api/foundation/primitives.library/setat",
       "declarations": [
         {
-          "line": 217,
+          "line": 225,
           "declaration": "SetAt(self: Array<$T>, index: Integer, value: $T): Array<$T>"
         }
       ]
@@ -14488,11 +14503,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 224,
+      "line": 232,
       "page": "docs/reference/api/foundation/primitives.library/concatenate",
       "declarations": [
         {
-          "line": 224,
+          "line": 232,
           "declaration": "Concatenate(xs: Array<$T>, ys: Array<$T>): Array<$T>"
         }
       ]
@@ -14503,11 +14518,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 229,
+      "line": 237,
       "page": "docs/reference/api/foundation/primitives.library/filter",
       "declarations": [
         {
-          "line": 229,
+          "line": 237,
           "declaration": "Filter(xs: Array<$T>, keep: Function1<$T, Boolean>): Array<$T>"
         }
       ]
@@ -14518,11 +14533,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 246,
+      "line": 254,
       "page": "docs/reference/api/foundation/primitives.library/all",
       "declarations": [
         {
-          "line": 246,
+          "line": 254,
           "declaration": "All(xs: Array<$T>, f: Function1<$T, Boolean>): Boolean"
         }
       ]
@@ -14533,11 +14548,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 259,
+      "line": 267,
       "page": "docs/reference/api/foundation/primitives.library/any",
       "declarations": [
         {
-          "line": 259,
+          "line": 267,
           "declaration": "Any(xs: Array<$T>, f: Function1<$T, Boolean>): Boolean"
         }
       ]
@@ -14548,15 +14563,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 263,
+      "line": 271,
       "page": "docs/reference/api/foundation/primitives.library/count",
       "declarations": [
         {
-          "line": 263,
+          "line": 271,
           "declaration": "Count(self: Array2D<$T>): Integer"
         },
         {
-          "line": 316,
+          "line": 324,
           "declaration": "Count(self: Array3D<$T>): Integer"
         }
       ]
@@ -14567,23 +14582,23 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 273,
+      "line": 281,
       "page": "docs/reference/api/foundation/primitives.library/at",
       "declarations": [
         {
-          "line": 273,
+          "line": 281,
           "declaration": "At(self: Array2D<$T>, n: Integer): $T"
         },
         {
-          "line": 277,
+          "line": 285,
           "declaration": "At(self: Array2D<$T>, column: Integer, row: Integer): $T"
         },
         {
-          "line": 323,
+          "line": 331,
           "declaration": "At(self: Array3D<$T>, n: Integer): $T"
         },
         {
-          "line": 327,
+          "line": 335,
           "declaration": "At(self: Array3D<$T>, column: Integer, row: Integer, layer: Integer): $T"
         }
       ]
@@ -14594,11 +14609,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 281,
+      "line": 289,
       "page": "docs/reference/api/foundation/primitives.library/makearray2d",
       "declarations": [
         {
-          "line": 281,
+          "line": 289,
           "declaration": "MakeArray2D(columns: Integer, rows: Integer, f: Function2<Integer, Integer, $T>): Array2D<$T>"
         }
       ]
@@ -14609,11 +14624,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 288,
+      "line": 296,
       "page": "docs/reference/api/foundation/primitives.library/column",
       "declarations": [
         {
-          "line": 288,
+          "line": 296,
           "declaration": "Column(self: Array2D<$T>, col: Integer): Array<$T>"
         }
       ]
@@ -14624,11 +14639,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 292,
+      "line": 300,
       "page": "docs/reference/api/foundation/primitives.library/row",
       "declarations": [
         {
-          "line": 292,
+          "line": 300,
           "declaration": "Row(self: Array2D<$T>, row: Integer): Array<$T>"
         }
       ]
@@ -14639,11 +14654,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 303,
+      "line": 311,
       "page": "docs/reference/api/foundation/primitives.library/slices",
       "declarations": [
         {
-          "line": 303,
+          "line": 311,
           "declaration": "Slices(xs: Array<$T>, size: Integer): Array2D<$T>"
         }
       ]
@@ -14654,11 +14669,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 311,
+      "line": 319,
       "page": "docs/reference/api/foundation/primitives.library/cartesianproduct",
       "declarations": [
         {
-          "line": 311,
+          "line": 319,
           "declaration": "CartesianProduct(columns: Array<$TColumn>, rows: Array<$TRow>, func: Function2<$TColumn, $TRow, $TResult>): Array2D<$TResult>"
         }
       ]
@@ -14669,11 +14684,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 331,
+      "line": 339,
       "page": "docs/reference/api/foundation/primitives.library/makearray3d",
       "declarations": [
         {
-          "line": 331,
+          "line": 339,
           "declaration": "MakeArray3D(columns: Integer, rows: Integer, layers: Integer, f: Function3<Integer, Integer, Integer, $T>): Array3D<$T>"
         }
       ]
@@ -14684,15 +14699,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 339,
+      "line": 347,
       "page": "docs/reference/api/foundation/primitives.library/abs",
       "declarations": [
         {
-          "line": 339,
+          "line": 347,
           "declaration": "Abs(self: Integer): Integer"
         },
         {
-          "line": 394,
+          "line": 402,
           "declaration": "Abs(self: Number): Number"
         }
       ]
@@ -14703,15 +14718,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 361,
+      "line": 369,
       "page": "docs/reference/api/foundation/primitives.library/sign",
       "declarations": [
         {
-          "line": 361,
+          "line": 369,
           "declaration": "Sign(self: Integer): Integer"
         },
         {
-          "line": 425,
+          "line": 433,
           "declaration": "Sign(self: Number): Integer"
         }
       ]
@@ -14722,15 +14737,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 365,
+      "line": 373,
       "page": "docs/reference/api/foundation/primitives.library/min",
       "declarations": [
         {
-          "line": 365,
+          "line": 373,
           "declaration": "Min(a: Integer, b: Integer): Integer"
         },
         {
-          "line": 435,
+          "line": 443,
           "declaration": "Min(self: Number, other: Number): Number"
         }
       ]
@@ -14741,15 +14756,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 369,
+      "line": 377,
       "page": "docs/reference/api/foundation/primitives.library/max",
       "declarations": [
         {
-          "line": 369,
+          "line": 377,
           "declaration": "Max(a: Integer, b: Integer): Integer"
         },
         {
-          "line": 439,
+          "line": 447,
           "declaration": "Max(self: Number, other: Number): Number"
         }
       ]
@@ -14760,15 +14775,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 373,
+      "line": 381,
       "page": "docs/reference/api/foundation/primitives.library/zero",
       "declarations": [
         {
-          "line": 373,
+          "line": 381,
           "declaration": "Zero(_: Integer): Integer"
         },
         {
-          "line": 564,
+          "line": 572,
           "declaration": "Zero(_: Number): Number"
         }
       ]
@@ -14779,15 +14794,15 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 382,
+      "line": 390,
       "page": "docs/reference/api/foundation/primitives.library/one",
       "declarations": [
         {
-          "line": 382,
+          "line": 390,
           "declaration": "One(_: Integer): Integer"
         },
         {
-          "line": 574,
+          "line": 582,
           "declaration": "One(_: Number): Number"
         }
       ]
@@ -14798,11 +14813,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 386,
+      "line": 394,
       "page": "docs/reference/api/foundation/primitives.library/range",
       "declarations": [
         {
-          "line": 386,
+          "line": 394,
           "declaration": "Range(self: Integer): Array<Integer>"
         }
       ]
@@ -14813,11 +14828,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 430,
+      "line": 438,
       "page": "docs/reference/api/foundation/primitives.library/copysign",
       "declarations": [
         {
-          "line": 430,
+          "line": 438,
           "declaration": "CopySign(self: Number, y: Number): Number"
         }
       ]
@@ -14828,11 +14843,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 443,
+      "line": 451,
       "page": "docs/reference/api/foundation/primitives.library/square",
       "declarations": [
         {
-          "line": 443,
+          "line": 451,
           "declaration": "Square(self: Number): Number"
         }
       ]
@@ -14843,11 +14858,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 450,
+      "line": 458,
       "page": "docs/reference/api/foundation/primitives.library/reciprocal",
       "declarations": [
         {
-          "line": 450,
+          "line": 458,
           "declaration": "Reciprocal(self: Number): Number"
         }
       ]
@@ -14858,11 +14873,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 455,
+      "line": 463,
       "page": "docs/reference/api/foundation/primitives.library/ceiling",
       "declarations": [
         {
-          "line": 455,
+          "line": 463,
           "declaration": "Ceiling(self: Number): Number"
         }
       ]
@@ -14873,11 +14888,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 464,
+      "line": 472,
       "page": "docs/reference/api/foundation/primitives.library/truncate",
       "declarations": [
         {
-          "line": 464,
+          "line": 472,
           "declaration": "Truncate(self: Number): Number"
         }
       ]
@@ -14888,11 +14903,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 468,
+      "line": 476,
       "page": "docs/reference/api/foundation/primitives.library/wrapinto",
       "declarations": [
         {
-          "line": 468,
+          "line": 476,
           "declaration": "WrapInto(t: Number, period: Number): Number"
         }
       ]
@@ -14903,11 +14918,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 482,
+      "line": 490,
       "page": "docs/reference/api/foundation/primitives.library/log",
       "declarations": [
         {
-          "line": 482,
+          "line": 490,
           "declaration": "Log(self: Number, newBase: Number): Number"
         }
       ]
@@ -14918,11 +14933,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 491,
+      "line": 499,
       "page": "docs/reference/api/foundation/primitives.library/log2",
       "declarations": [
         {
-          "line": 491,
+          "line": 499,
           "declaration": "Log2(self: Number): Number"
         }
       ]
@@ -14933,11 +14948,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 495,
+      "line": 503,
       "page": "docs/reference/api/foundation/primitives.library/log10",
       "declarations": [
         {
-          "line": 495,
+          "line": 503,
           "declaration": "Log10(self: Number): Number"
         }
       ]
@@ -14948,11 +14963,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 500,
+      "line": 508,
       "page": "docs/reference/api/foundation/primitives.library/tan",
       "declarations": [
         {
-          "line": 500,
+          "line": 508,
           "declaration": "Tan(self: Number): Number"
         }
       ]
@@ -14963,11 +14978,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 510,
+      "line": 518,
       "page": "docs/reference/api/foundation/primitives.library/sinh",
       "declarations": [
         {
-          "line": 510,
+          "line": 518,
           "declaration": "Sinh(self: Number): Number"
         }
       ]
@@ -14978,11 +14993,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 522,
+      "line": 530,
       "page": "docs/reference/api/foundation/primitives.library/cosh",
       "declarations": [
         {
-          "line": 522,
+          "line": 530,
           "declaration": "Cosh(self: Number): Number"
         }
       ]
@@ -14993,11 +15008,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 526,
+      "line": 534,
       "page": "docs/reference/api/foundation/primitives.library/tanh",
       "declarations": [
         {
-          "line": 526,
+          "line": 534,
           "declaration": "Tanh(self: Number): Number"
         }
       ]
@@ -15008,11 +15023,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 533,
+      "line": 541,
       "page": "docs/reference/api/foundation/primitives.library/acosradians",
       "declarations": [
         {
-          "line": 533,
+          "line": 541,
           "declaration": "AcosRadians(self: Number): Number"
         }
       ]
@@ -15023,11 +15038,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 537,
+      "line": 545,
       "page": "docs/reference/api/foundation/primitives.library/asinradians",
       "declarations": [
         {
-          "line": 537,
+          "line": 545,
           "declaration": "AsinRadians(self: Number): Number"
         }
       ]
@@ -15038,11 +15053,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 541,
+      "line": 549,
       "page": "docs/reference/api/foundation/primitives.library/atanradians",
       "declarations": [
         {
-          "line": 541,
+          "line": 549,
           "declaration": "AtanRadians(self: Number): Number"
         }
       ]
@@ -15053,11 +15068,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 545,
+      "line": 553,
       "page": "docs/reference/api/foundation/primitives.library/acoshradians",
       "declarations": [
         {
-          "line": 545,
+          "line": 553,
           "declaration": "AcoshRadians(self: Number): Number"
         }
       ]
@@ -15068,11 +15083,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 549,
+      "line": 557,
       "page": "docs/reference/api/foundation/primitives.library/asinhradians",
       "declarations": [
         {
-          "line": 549,
+          "line": 557,
           "declaration": "AsinhRadians(self: Number): Number"
         }
       ]
@@ -15083,11 +15098,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 560,
+      "line": 568,
       "page": "docs/reference/api/foundation/primitives.library/atanhradians",
       "declarations": [
         {
-          "line": 560,
+          "line": 568,
           "declaration": "AtanhRadians(self: Number): Number"
         }
       ]
@@ -15098,11 +15113,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 578,
+      "line": 586,
       "page": "docs/reference/api/foundation/primitives.library/tau",
       "declarations": [
         {
-          "line": 578,
+          "line": 586,
           "declaration": "Tau(_: Number): Number"
         }
       ]
@@ -15113,11 +15128,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 582,
+      "line": 590,
       "page": "docs/reference/api/foundation/primitives.library/e",
       "declarations": [
         {
-          "line": 582,
+          "line": 590,
           "declaration": "E(_: Number): Number"
         }
       ]
@@ -15128,11 +15143,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/primitives.library.plato",
-      "line": 587,
+      "line": 595,
       "page": "docs/reference/api/foundation/primitives.library/isfinite",
       "declarations": [
         {
-          "line": 587,
+          "line": 595,
           "declaration": "IsFinite(self: Number): Boolean"
         }
       ]

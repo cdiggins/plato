@@ -417,6 +417,18 @@ Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
         .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
 ```
 
+### Law_ParallelReviseChangesTheChosen
+
+[stdlib/tests/parallel-map.laws.plato, line 31](../../../../../stdlib/tests/parallel-map.laws.plato#L31)
+
+```plato
+// ParallelRevise gives the chosen places f's values and leaves the others. Each f here reads only
+// its own place and unchosen ones, as the precondition asks.
+Law_ParallelReviseChangesTheChosen(xs: Array<Number>): Boolean
+    => xs.ParallelRevise(i => i % 2 == 1, (a, i) => a[i] * 2.0 + a[i - 1])
+        .SameNumbers(xs.Count.MapRange(i => i % 2 == 1 ? xs[i] * 2.0 + xs[i - 1] : xs[i]));
+```
+
 ### Law_CollapsingATetrahedronEdgeLeavesIt
 
 [stdlib/tests/remeshing.laws.plato, line 159](../../../../../stdlib/tests/remeshing.laws.plato#L159)

@@ -59,9 +59,9 @@ Law_WrapOfTinyNegativeExcludesThePeriod(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 468
+### Line 476
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 468](../../../../../stdlib/foundation/primitives.library.plato#L468).
+**Source:** [stdlib/foundation/primitives.library.plato, line 476](../../../../../stdlib/foundation/primitives.library.plato#L476).
 
 ```plato
 

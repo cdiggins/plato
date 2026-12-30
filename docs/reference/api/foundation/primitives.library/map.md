@@ -153,9 +153,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => MapRange(xs.Count, i => f(xs[i]));
 ```
 
-### Line 296
+### Line 304
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 296](../../../../../stdlib/foundation/primitives.library.plato#L296).
+**Source:** [stdlib/foundation/primitives.library.plato, line 304](../../../../../stdlib/foundation/primitives.library.plato#L304).
 
 ```plato
 

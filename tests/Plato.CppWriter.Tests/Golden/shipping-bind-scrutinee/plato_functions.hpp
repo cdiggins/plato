@@ -1841,6 +1841,7 @@ int32_t Compare(Bytes a, Bytes b);
 bool IsEmpty(Bytes self);
 bool IsNotEmpty(Bytes self);
 bool IsSingleton(Bytes self);
+template<class TV0, class F0, class F1> Array<TV0> ParallelRevise(Array<TV0> xs, F0 chosen, F1 f);
 template<class TV0, class TV1, class F0> Array<TV1> MapPairs(Array<TV0> xs, F0 f);
 template<class TV0, class TV1, class F0> Array<TV1> MapTriplets(Array<TV0> xs, F0 f);
 template<class TV0, class TV1, class F0> Array<TV1> MapQuartets(Array<TV0> xs, F0 f);
@@ -4874,6 +4875,8 @@ template<class TV0, class F0> Array3D<TV0> MakeArray3D(int32_t columns, int32_t 
     Array<TV0> elements = MapRange((plane * layers), [=](int32_t i) -> TV0 { return (f)((i % columns), ((i / columns) % rows), (i / plane)); });
     return Array3D<TV0>{ elements, columns, rows, layers };
 }
+
+template<class TV0, class F0, class F1> Array<TV0> ParallelRevise(Array<TV0> xs, F0 chosen, F1 f) { return ParallelMapRange(ToCount(xs), [=](int32_t i) -> TV0 { return ((chosen)(i) ? (f)(xs, i) : At(xs, i)); }); }
 
 template<class TV0, class TV1, class F0> Array<TV1> MapPairs(Array<TV0> xs, F0 f) { return MapRange((ToCount(xs) / 2), [=](int32_t i) -> TV1 { return (f)(At(xs, (i * 2)), At(xs, ((i * 2) + 1))); }); }
 

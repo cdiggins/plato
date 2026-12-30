@@ -22,6 +22,7 @@ See also: [Library guide](../../library/README.md).
 - [Hash](primitives.library/hash.md)
 - [Map](primitives.library/map.md)
 - [ParallelMap](primitives.library/parallelmap.md)
+- [ParallelRevise](primitives.library/parallelrevise.md)
 - [MapPairs](primitives.library/mappairs.md)
 - [MapTriplets](primitives.library/maptriplets.md)
 - [MapQuartets](primitives.library/mapquartets.md)

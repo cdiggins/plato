@@ -116,9 +116,9 @@ Law_SuperEllipseExponentOnePerimeterIsDiamond(se: SuperEllipse): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 443
+### Line 451
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 443](../../../../../stdlib/foundation/primitives.library.plato#L443).
+**Source:** [stdlib/foundation/primitives.library.plato, line 451](../../../../../stdlib/foundation/primitives.library.plato#L451).
 
 ```plato
 

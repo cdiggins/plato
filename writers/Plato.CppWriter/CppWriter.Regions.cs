@@ -22,7 +22,7 @@ namespace Ara3D.Geometry.CppWriter
             var cpp = CppTypeNameOrNull(ti);
             if (cpp == null)
                 return false;
-            if (CpuPrimitives.ContainsValue(cpp) || cpp == "Angle")
+            if (IsScalarCpp(cpp) || cpp == "Angle")
                 return true;
             if (cpp == "String")
                 return false;

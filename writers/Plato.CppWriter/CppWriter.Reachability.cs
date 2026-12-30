@@ -121,6 +121,9 @@ namespace Ara3D.Geometry.CppWriter
         private static readonly Regex SkippedLabel = new(@"^(?:[^:]*\.)?([^.:(]+)", RegexOptions.Compiled);
         private static readonly Regex SkippedCallee = new(@": calls '([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
 
+        // These call nothing that Plato defines, so the words in them ask for no function.
+        private static readonly HashSet<string> PassFragments = new() { "plato_card.hpp", "plato_passes.hpp", "plato_threads.hpp" };
+
         private HashSet<string> Roots() => CpuOptions.Roots.Concat(CpuOptions.PruneRoots).ToHashSet();
 
         private static IEnumerable<string> CppIdentifiers(string text)
@@ -174,7 +177,7 @@ namespace Ara3D.Geometry.CppWriter
             var structs = structText.Keys.ToHashSet();
             var roots = Roots();
 
-            var names = roots.Concat(roots.Select(FunctionName)).Concat(CppCpuPrelude.FilesFor(CpuOptions).SelectMany(f => CppIdentifiers(f.Value))).ToHashSet();
+            var names = roots.Concat(roots.Select(FunctionName)).Concat(CppCpuPrelude.FilesFor(CpuOptions).Where(f => !PassFragments.Contains(f.Key)).SelectMany(f => CppIdentifiers(f.Value))).ToHashSet();
             var keptStructs = names.Where(structs.Contains).ToHashSet();
             var kept = new HashSet<Emitted>();
             var pending = new Queue<Emitted>();
@@ -225,7 +228,7 @@ namespace Ara3D.Geometry.CppWriter
                 {
                     changed = true;
                     var e = pending.Dequeue();
-                    foreach (var id in CppIdentifiers(e.Definition))
+                    foreach (var id in CppIdentifiers(WithPasses(e, _ => false)))
                     {
                         names.Add(id);
                         if (structs.Contains(id))

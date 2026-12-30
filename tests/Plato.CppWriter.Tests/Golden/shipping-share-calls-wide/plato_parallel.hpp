@@ -19,7 +19,9 @@
 //   3. How that changes. A thread times each claim and takes more rows next time when the claim was short and fewer
 //      when it was long (NextClaim), so cheap rows are taken in bulk and dear rows one at a time.
 // Rows of equal cost are the case this is tuned for; rows of unequal cost cost at most one claim on one thread.
-// The price on the serial path is one clock read per row.
+// The price on the serial path is one clock read per row, or per batch of rows whose cost is known.
+// A caller that makes the same call again and again can keep the cost of a row between calls (known_row_ns). Such a call
+// starts at step 2, so a short loop does not spend most of its time under the clock of one thread.
 //
 // What it needs. Threads from a ParallelExecutor: the prelude starts none. Until the host sets one
 // (parallel_ambient), every call is MapRange. A host thread that runs rows of the host's own parallel loops holds
@@ -283,11 +285,11 @@
         // part-filled block per thread behind until the caller rolls back.
         constexpr size_t first_block = size_t(1) << 16;
 
-        template <class R, class F>
+        // Calls (*f)(i) for the rows from `first` to `end`.
+        template <class F>
         struct Job
         {
             F* f;
-            R* rows;
             int64_t end;
             int32_t chunk;
             int participants;
@@ -297,10 +299,11 @@
             ArenaState* slots;
             std::atomic<int64_t> next;
             std::atomic<int32_t> claims{ 0 };
+            std::atomic<uint64_t> busy{ 0 };   // ticks spent in rows, all threads
 
-            Job(F* f_, R* rows_, int64_t first, int64_t end_, const ParallelPlan& plan, const ParallelPolicy* policy_,
+            Job(F* f_, int64_t first, int64_t end_, const ParallelPlan& plan, const ParallelPolicy* policy_,
                 double tick_ns_, ArenaState* caller_, ArenaState* slots_)
-                : f(f_), rows(rows_), end(end_), chunk(plan.chunk), participants(plan.participants), policy(policy_),
+                : f(f_), end(end_), chunk(plan.chunk), participants(plan.participants), policy(policy_),
                   tick_ns(tick_ns_), caller(caller_), slots(slots_), next(first) {}
 
             // Leaves no rows to claim once a thread is done, whether it found none left or a row threw.
@@ -315,6 +318,7 @@
                 const EndClaims ends{ *this };
                 int64_t want = chunk;
                 int32_t made = 0;
+                uint64_t spent = 0;
                 for (;;)
                 {
                     int64_t lo = next.load(std::memory_order_relaxed), take = 0;
@@ -323,6 +327,7 @@
                         if (lo >= end)
                         {
                             claims.fetch_add(made, std::memory_order_relaxed);
+                            busy.fetch_add(spent, std::memory_order_relaxed);
                             return;
                         }
                         const int64_t cap = GuidedCap(end - lo, participants, *policy);
@@ -331,8 +336,10 @@
                     ++made;
                     const uint64_t t0 = ticks();
                     for (int64_t i = lo; i < lo + take; ++i)
-                        rows[i] = (*f)(static_cast<int32_t>(i));
-                    want = NextClaim(take, static_cast<double>(ticks() - t0) * tick_ns, *policy);
+                        (*f)(static_cast<int32_t>(i));
+                    const uint64_t took = ticks() - t0;
+                    spent += took;
+                    want = NextClaim(take, static_cast<double>(took) * tick_ns, *policy);
                 }
             }
 
@@ -355,22 +362,21 @@
         };
     }
 
-    // ParallelMapRange with the executor and the policy given: no ambient state is read.
+    // Calls f(i) once for every i in 0..n-1, as the contract above says of rows. f leaves its result where no other row looks.
+    // known_row_ns: what a row cost in an earlier call of the same kind, or 0; the call replaces it with what a row cost now.
     template <class F>
-    inline auto ParallelMapRangeOn(const ParallelExecutor& executor, const ParallelPolicy& policy, int32_t n, F f,
-                                   ParallelStats* stats = nullptr) -> Array<std::decay_t<decltype(f(int32_t(0)))>>
+    inline void ParallelForRangeOn(const ParallelExecutor& executor, const ParallelPolicy& policy, int32_t n, F f,
+                                   ParallelStats* stats = nullptr, double* known_row_ns = nullptr)
     {
-        using R = std::decay_t<decltype(f(int32_t(0)))>;
         if (stats) { *stats = ParallelStats{}; stats->rows = n < 0 ? 0 : n; }
         if (n <= 0)
-            return Array<R>{ nullptr, 0 };
-        R* p = arena_alloc<R>(n);
+            return;
         if (n < 2 || executor.threads <= 1 || !executor.run || parallel_depth != 0)
         {
             for (int32_t i = 0; i < n; ++i)
-                p[i] = f(i);
+                f(i);
             if (stats) stats->probed = n;
-            return Array<R>{ p, n };
+            return;
         }
 
         const double tick_ns = parallel_detail::ns_per_tick();
@@ -378,20 +384,27 @@
         const uint64_t start = parallel_detail::ticks();
         uint64_t window_start = start, last = start;
         int32_t done = 0, window_rows = 0, windows = 0;
-        double row_ns = 0;
+        double row_ns = known_row_ns ? *known_row_ns : 0;
         ParallelPlan plan;
-        while (done < n)
+        if (row_ns > 0)
+            plan = PlanParallel(n, row_ns, executor.threads, policy);
+        // The clock costs as much as a cheap row, so rows known to be cheap are timed in batches of about a tenth of a window.
+        const double fit = row_ns > 0 ? static_cast<double>(policy.probe_ns) / 10 / row_ns : 1;
+        const int32_t batch = fit <= 1 ? 1 : fit >= n ? n : static_cast<int32_t>(fit);
+        while (done < n && plan.participants <= 1)
         {
-            p[done] = f(done);
-            ++done;
-            ++window_rows;
+            const int32_t rows = batch < n - done ? batch : n - done;
+            for (int32_t i = 0; i < rows; ++i)
+                f(done + i);
+            done += rows;
+            window_rows += rows;
             if (done == n)
                 break;
             const uint64_t t = parallel_detail::ticks();
             if (t - window_start >= window_ticks)
             {
                 ++windows;
-                row_ns = EstimateRowNs(static_cast<double>(t - window_start) * tick_ns, window_rows, static_cast<double>(t - last) * tick_ns);
+                row_ns = EstimateRowNs(static_cast<double>(t - window_start) * tick_ns, window_rows, static_cast<double>(t - last) * tick_ns / rows);
                 plan = PlanParallel(n - done, row_ns, executor.threads, policy);
                 if (plan.participants > 1)
                     break;
@@ -410,7 +423,10 @@
             stats->chunk = done < n ? plan.chunk : 0;
         }
         if (done == n)
-            return Array<R>{ p, n };
+        {
+            if (known_row_ns) *known_row_ns = static_cast<double>(parallel_detail::ticks() - start) * tick_ns / n;
+            return;
+        }
 
         ArenaState& caller = arena_state();
         const int participants = plan.participants;
@@ -419,8 +435,8 @@
         for (int j = 0; j < participants; ++j) slots[j].next_block = parallel_detail::first_block;
         arena_lend_spares(caller, slots.get(), participants);
 
-        parallel_detail::Job<R, F> job(&f, p, done, n, plan, &policy, tick_ns, &caller, slots.get());
-        executor.run(executor.self, participants, &parallel_detail::Job<R, F>::body, &job);
+        parallel_detail::Job<F> job(&f, done, n, plan, &policy, tick_ns, &caller, slots.get());
+        executor.run(executor.self, participants, &parallel_detail::Job<F>::body, &job);
 
         for (int j = 0; j < participants; ++j)
         {
@@ -428,8 +444,19 @@
             const int32_t blocks = arena_adopt(caller, slots[j]);
             if (stats) { stats->adopted_bytes += bytes; stats->adopted_blocks += blocks; }
         }
+        if (known_row_ns) *known_row_ns = static_cast<double>(job.busy.load(std::memory_order_relaxed)) * tick_ns / (n - done);
         if (stats) stats->claims = job.claims.load(std::memory_order_relaxed);
-        return Array<R>{ p, n };
+    }
+
+    // ParallelMapRange with the executor and the policy given: no ambient state is read.
+    template <class F>
+    inline auto ParallelMapRangeOn(const ParallelExecutor& executor, const ParallelPolicy& policy, int32_t n, F f,
+                                   ParallelStats* stats = nullptr, double* known_row_ns = nullptr) -> Array<std::decay_t<decltype(f(int32_t(0)))>>
+    {
+        using R = std::decay_t<decltype(f(int32_t(0)))>;
+        R* p = arena_alloc<R>(n);
+        ParallelForRangeOn(executor, policy, n, [p, &f](int32_t i) { p[i] = f(i); }, stats, known_row_ns);
+        return Array<R>{ p, n < 0 ? 0 : n };
     }
 
     // ---- The ambient executor and policy, for callers that cannot pass them: generated code ----
@@ -447,6 +474,13 @@
     {
         static thread_local ParallelAmbient ambient;
         return ambient;
+    }
+
+    template <class F>
+    inline void ParallelForRange(int32_t n, F f)
+    {
+        const ParallelAmbient& a = parallel_ambient();
+        ParallelForRangeOn(a.executor, a.policy, n, std::move(f), a.stats);
     }
 
     template <class F>

@@ -351,9 +351,9 @@ Law_AngleBetweenIsTheTurnBetween(turns: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 365
+### Line 373
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 365](../../../../../stdlib/foundation/primitives.library.plato#L365).
+**Source:** [stdlib/foundation/primitives.library.plato, line 373](../../../../../stdlib/foundation/primitives.library.plato#L373).
 
 ```plato
 
@@ -362,9 +362,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a <= b ? a : b;
 ```
 
-### Line 435
+### Line 443
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 435](../../../../../stdlib/foundation/primitives.library.plato#L435).
+**Source:** [stdlib/foundation/primitives.library.plato, line 443](../../../../../stdlib/foundation/primitives.library.plato#L443).
 
 ```plato
 

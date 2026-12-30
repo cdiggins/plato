@@ -31,9 +31,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 373
+### Line 381
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 373](../../../../../stdlib/foundation/primitives.library.plato#L373).
+**Source:** [stdlib/foundation/primitives.library.plato, line 381](../../../../../stdlib/foundation/primitives.library.plato#L381).
 
 ```plato
 
@@ -47,9 +47,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 0;
 ```
 
-### Line 564
+### Line 572
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 564](../../../../../stdlib/foundation/primitives.library.plato#L564).
+**Source:** [stdlib/foundation/primitives.library.plato, line 572](../../../../../stdlib/foundation/primitives.library.plato#L572).
 
 ```plato
 

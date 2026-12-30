@@ -60,9 +60,9 @@ Law_CatenoidSatisfiesItsProfile(s: Catenoid, uv: UvCoordinate): Boolean {
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 587
+### Line 595
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 587](../../../../../stdlib/foundation/primitives.library.plato#L587).
+**Source:** [stdlib/foundation/primitives.library.plato, line 595](../../../../../stdlib/foundation/primitives.library.plato#L595).
 
 ```plato
 

@@ -39,6 +39,7 @@ namespace Ara3D.Geometry.CppWriter
                 return text;
             text = SetMacro(text, "PLATO_BORROW_MIN_BYTES", o.BorrowMinBytes.ToString(System.Globalization.CultureInfo.InvariantCulture));
             text = SetMacro(text, "PLATO_BORROW_NON_TRIVIAL", o.BorrowNonTrivial ? "1" : "0");
+            text = SetMacro(text, "PLATO_NUMBER", o.FloatNumbers ? "float" : "double");
             return SetMacro(text, "PLATO_BORROW_READS", o.BorrowReads ? "1" : "0");
         }
 

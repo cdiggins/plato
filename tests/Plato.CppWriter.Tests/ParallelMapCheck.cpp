@@ -2,7 +2,7 @@
 // arena hand-over, and the measured cost where it does not help. Built and run by ParallelMapTests.
 // Usage: parallel.exe [threads]. Prints "ok" and exits 0, or the failed checks and exits 1.
 #include "plato_cpu.hpp"
-#include "ParallelMapPool.hpp"
+#include "plato_threads.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -458,6 +458,37 @@ static void test_decision(const ParallelExecutor& ex)
 }
 
 // Informational: what the function costs where it does not help.
+// The cost of a row that a caller keeps between calls.
+static void test_known_cost(const ParallelExecutor& ex)
+{
+    if (ex.threads < 2) return;
+    ParallelPolicy p;
+    p.grain_ns = 100000;
+    double cost = 0;
+    ParallelStats st;
+    const auto dear = [](int32_t) { return spin_ns(20000); };
+    ParallelMapRangeOn(ex, p, 200, dear, &st, &cost);
+    CHECK(st.probed > 0 && cost > 10000);
+    ParallelMapRangeOn(ex, p, 200, dear, &st, &cost);
+    CHECK(st.probed == 0 && st.participants > 1);
+
+    const double before = cost;
+    bool caught = false;
+    try { ParallelForRangeOn(ex, p, 200, [](int32_t i) { if (i == 50) throw std::runtime_error("row"); spin_ns(1000); }, nullptr, &cost); }
+    catch (const std::runtime_error&) { caught = true; }
+    CHECK(caught && cost == before);
+
+    // A cost that no longer holds lasts for one call. Every row still runs once.
+    const auto cheap = [](int32_t i) { return i * 2; };
+    ParallelMapRangeOn(ex, p, 1000, cheap, &st, &cost);
+    CHECK(cost < before / 10);
+    const Array<int32_t> made = ParallelMapRangeOn(ex, p, 1000, cheap, &st, &cost);
+    CHECK(st.participants == 1 && st.probed == 1000);
+    bool right = made.count == 1000;
+    for (int32_t i = 0; i < made.count; i++) right = right && made[i] == i * 2;
+    CHECK(right);
+}
+
 static void report_costs(const ParallelExecutor& ex)
 {
     const int n = 2000000;
@@ -502,6 +533,7 @@ int main(int argc, char** argv)
     test_throw_ends_claims(ex);
     test_adopt_without_memory();
     test_decision(ex);
+    test_known_cost(ex);
     report_costs(ex);
     // The ambient form reads the executor the host set.
     parallel_ambient().executor = ex;

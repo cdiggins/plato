@@ -1,6 +1,9 @@
 // core: the String type, UTF-8 and UTF-16 conversion, the function-value trait.
 // A fragment of plato_cpu.hpp: included by it, in order, inside namespace plato. Not self-contained.
 
+    // Plato's Number.
+    using number_t = PLATO_NUMBER;
+
     // String: an immutable view of UTF-16 code units, a pointer and a length. It is trivially copyable and trivially
     // destructible, like Array<T> and Bytes, so a record that holds one is copied bit for bit and needs no destructor.
     // The units a String views are never written once the view exists. They live in one of three places:

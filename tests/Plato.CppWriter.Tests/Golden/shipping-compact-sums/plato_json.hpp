@@ -302,7 +302,8 @@
 
     // from_json / to_json: scalars, std::string and Array<T> here; the generated structs add theirs.
     inline void from_json(const Json& j, double& v) { v = j.as_number(); }
-    inline void from_json(const Json& j, int32_t& v) { v = ToInteger(j.as_number()); }
+    inline void from_json(const Json& j, float& v) { v = static_cast<float>(j.as_number()); }
+    inline void from_json(const Json& j, int32_t& v) { v = integer_of(j.as_number()); }
     inline void from_json(const Json& j, bool& v) { v = j.as_bool(); }
     inline void from_json(const Json& j, char16_t& v)
     {

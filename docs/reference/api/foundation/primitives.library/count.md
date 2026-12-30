@@ -415,6 +415,18 @@ Law_ParallelMapRangeNestsAsMapRange(xs: Array<Number>): Boolean
         .SameNumbers(xs.Count.MapRange(i => 3.MapRange(j => xs[i] + j.ToNumber).Reduce(0.0, (a, x) => a + x)));
 ```
 
+### Law_ParallelReviseChangesTheChosen
+
+[stdlib/tests/parallel-map.laws.plato, line 31](../../../../../stdlib/tests/parallel-map.laws.plato#L31)
+
+```plato
+// ParallelRevise gives the chosen places f's values and leaves the others. Each f here reads only
+// its own place and unchosen ones, as the precondition asks.
+Law_ParallelReviseChangesTheChosen(xs: Array<Number>): Boolean
+    => xs.ParallelRevise(i => i % 2 == 1, (a, i) => a[i] * 2.0 + a[i - 1])
+        .SameNumbers(xs.Count.MapRange(i => i % 2 == 1 ? xs[i] * 2.0 + xs[i - 1] : xs[i]));
+```
+
 ### Law_CollapsingATetrahedronEdgeLeavesIt
 
 [stdlib/tests/remeshing.laws.plato, line 159](../../../../../stdlib/tests/remeshing.laws.plato#L159)
@@ -947,9 +959,9 @@ Law_ConvexTriangulationIsAFullFan(p: ConvexPolygon2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 263
+### Line 271
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 263](../../../../../stdlib/foundation/primitives.library.plato#L263).
+**Source:** [stdlib/foundation/primitives.library.plato, line 271](../../../../../stdlib/foundation/primitives.library.plato#L271).
 
 ```plato
 
@@ -964,9 +976,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Elements.Count;
 ```
 
-### Line 316
+### Line 324
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 316](../../../../../stdlib/foundation/primitives.library.plato#L316).
+**Source:** [stdlib/foundation/primitives.library.plato, line 324](../../../../../stdlib/foundation/primitives.library.plato#L324).
 
 ```plato
 

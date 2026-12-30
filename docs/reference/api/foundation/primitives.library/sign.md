@@ -52,9 +52,9 @@ Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boole
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 361
+### Line 369
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 361](../../../../../stdlib/foundation/primitives.library.plato#L361).
+**Source:** [stdlib/foundation/primitives.library.plato, line 369](../../../../../stdlib/foundation/primitives.library.plato#L369).
 
 ```plato
 
@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => 0 <= self ? (self <= 0 ? 0 : 1) : -1;
 ```
 
-### Line 425
+### Line 433
 
-**Source:** [stdlib/foundation/primitives.library.plato, line 425](../../../../../stdlib/foundation/primitives.library.plato#L425).
+**Source:** [stdlib/foundation/primitives.library.plato, line 433](../../../../../stdlib/foundation/primitives.library.plato#L433).
 
 ```plato
 

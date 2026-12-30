@@ -22,6 +22,7 @@ public sealed record SwitchParameter(string Expectation, Func<string, bool> IsVa
 {
     public static SwitchParameter PositiveInt { get; } = new("a positive integer", v => int.TryParse(v, out var n) && n >= 1);
     public static SwitchParameter Text { get; } = new("a value", v => v.Length > 0);
+    public static SwitchParameter NumberType { get; } = new("float or double", v => v is "float" or "double");
     public static SwitchParameter AnyText { get; } = new("a value", _ => true);
 }
 
@@ -125,6 +126,10 @@ public static class WriterSwitches
         new("cpp-stream-flatmap", Cpu, Cpu, "loops"),
         // 2026-11-07 (plato-brep docs/plans/cpp-simd-under-tolerance-2026-11-07.md): the record arithmetic of Policies/SimdKernels.cs is also written as AVX2 kernel calls under #if PLATO_SIMD.
         new("cpp-simd-kernels", Cpu),
+        // compiler-665: ParallelMapRange over named structs, which nvcc compiles into kernels; ParallelRevise in place; loops whose turns release their memory.
+        new("cpp-passes", Cpu),
+        // compiler-665: --cpp-number=float makes Number a 32-bit number; double when absent.
+        new("cpp-number", Cpu) { Parameter = SwitchParameter.NumberType },
         // The most lines of definitions in one emitted function unit; CppCpuOptions.DefaultUnitLines (5000) when absent.
         new("cpp-unit-lines", Cpu) { Parameter = SwitchParameter.PositiveInt },
         // --cpp-prune-to-roots=A,B writes only what --cpp-roots and A,B (functions or types a host names) reach; absent, everything.

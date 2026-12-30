@@ -72,6 +72,11 @@ namespace Ara3D.Geometry.CppWriter
         /// <summary>--cpp-simd-kernels (2026-11-07, off by default): the functions of <see cref="Policies.SimdKernels"/> are also written as
         /// calls into the AVX2 kernels of prelude/plato_simd.hpp under <c>#if PLATO_SIMD</c>; the scalar body stays in the <c>#else</c>.</summary>
         public bool SimdKernels { get; init; }
+        /// <summary>--cpp-passes (compiler-665): the callback of a ParallelMapRange is a struct that a graphics card can run when <c>nvcc</c> compiles the
+        /// program, a loop revises an array in place where it can, and a loop with passes releases the memory of each turn.</summary>
+        public bool Passes { get; init; }
+        /// <summary>--cpp-number=float: Number is a 32-bit number in the generated code and its runtime.</summary>
+        public bool FloatNumbers { get; init; }
         /// <summary>The code-shape decisions; null means <see cref="CppPolicies.For"/> of these options.</summary>
         public CppPolicies Policies { get; init; }
         public static readonly CppCpuOptions Default = new CppCpuOptions(false, false, false, false, Array.Empty<string>());
@@ -103,6 +108,8 @@ namespace Ara3D.Geometry.CppWriter
                 ScalarRegionHeavy = s.Value("cpp-scalar-region-heavy")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 StreamFlatMap = s.On("cpp-stream-flatmap"),
                 SimdKernels = s.On("cpp-simd-kernels"),
+                Passes = s.On("cpp-passes"),
+                FloatNumbers = s.Value("cpp-number") == "float",
                 UnitLines = s.Int("cpp-unit-lines", DefaultUnitLines),
                 PruneRoots = s.Value("cpp-prune-to-roots")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 DemandBodies = s.On("cpp-demand-bodies"),
@@ -193,8 +200,12 @@ namespace Ara3D.Geometry.CppWriter
         };
 
         /// <summary>C++ spelling of Number / Integer in this dialect ("float"/"int" in Cpp and Cuda).</summary>
-        public string NumberCpp => IsCpu ? "double" : "float";
+        public string NumberCpp => IsCpu && !CpuOptions.FloatNumbers ? "double" : "float";
         public string IntegerCpp => IsCpu ? "int32_t" : "int";
+
+        /// <summary>A Number literal of this dialect: its suffix keeps a 32-bit program from computing in 64 bits.</summary>
+        public string CpuNumberLiteral(string text)
+            => CpuOptions.FloatNumbers ? TirCppBodyWriter.FloatLiteral(text) : TirCppBodyWriter.DoubleLiteral(text);
 
         public bool IsNumberCpp(string cpp) => cpp == NumberCpp;
         public bool IsIntegerCpp(string cpp) => cpp == IntegerCpp;
@@ -371,9 +382,10 @@ namespace Ara3D.Geometry.CppWriter
 
         private string CpuDefaultValueExpr(string cppType)
         {
+            if (cppType == NumberCpp)
+                return CpuNumberLiteral("0.0");
             switch (cppType)
             {
-                case "double": return "0.0";
                 case "int32_t": return "0";
                 case "bool": return "false";
                 case "char16_t": return "'\\0'";
@@ -685,6 +697,8 @@ namespace Ara3D.Geometry.CppWriter
 
         private CppWriter WriteAllCpu()
         {
+            if (CpuOptions.FloatNumbers && CpuOptions.SimdKernels)
+                throw new InvalidOperationException("--cpp-simd-kernels computes with 64-bit numbers and cannot be used with --cpp-number=float.");
             ComputeStructs();
             WriteCpuReflection();
             CollectConstants();
@@ -698,6 +712,7 @@ namespace Ara3D.Geometry.CppWriter
 
             var live = KeptFromRoots(_emitted.Where(e => !e.Pruned).ToList());
             FunctionsEmitted = live.Count(e => !e.Provided);
+            WritePassFiles(live);
 
             foreach (var file in CppCpuPrelude.FilesFor(CpuOptions))
                 Files[file.Key] = new StringBuilder(file.Value);
@@ -824,7 +839,7 @@ namespace Ara3D.Geometry.CppWriter
 
         private IEnumerable<(string Name, List<CppField> Fields, ConcreteType Type)> AllCpuStructs()
         {
-            yield return ("Angle", new List<CppField> { new CppField("Radians", null, "double") }, null);
+            yield return ("Angle", new List<CppField> { new CppField("Radians", null, NumberCpp) }, null);
             foreach (var c in _structTypes)
                 yield return (c.TypeDef.Name, StructFieldsOf(c), c);
         }
@@ -860,7 +875,7 @@ inline int32_t hash_(const Bytes& b) { return Hash(b); }
 inline int32_t hash_(const String& s) { int32_t h = 17; for (char16_t c : s) h = mix_(h, (int32_t)c); return h; }
 template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
 
-".Replace("\r\n", "\n"));  // the literal must not inherit the checkout's line endings
+".Replace("\r\n", "\n").Replace("inline bool eq_", (CpuOptions.Passes ? "PLATO_CELL " : "") + "inline bool eq_"));  // the literal must not inherit the checkout's line endings
             foreach (var s in CpuStructs())
             {
                 var n = s.Name;
@@ -874,11 +889,14 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 }
                 var tn = SelfTypeName(n, s.Type);
                 var tp = TemplatePrefix(s.Type);
-                sb.Append($"{tp}inline bool operator==(const {tn}& a, const {tn}& b) {{ return {cond}; }}\n");
-                sb.Append($"{tp}inline bool operator!=(const {tn}& a, const {tn}& b) {{ return !(a == b); }}\n");
+                var cell = CpuOptions.Passes && (s.Type == null || s.Fields.All(f => HoldsNoArenaMemory(f.Type))) ? "PLATO_CELL " : "";
+                sb.Append($"{tp}{cell}inline bool operator==(const {tn}& a, const {tn}& b) {{ return {cond}; }}\n");
+                sb.Append($"{tp}{cell}inline bool operator!=(const {tn}& a, const {tn}& b) {{ return !(a == b); }}\n");
                 if (tp.Length > 0)
                     sb.Append($"{tp}inline int32_t hash_(const {tn}& a){GenericHashBody(s)}\n");
             }
+            if (CpuOptions.Passes)
+                sb.Append("\n// The arrays in each record, for plato_passes.hpp\n").Append(ArrayVisitors());
             sb.Append("\n// JSON (definitions in plato_json.cpp)\n");
             foreach (var s in CpuStructs().Where(s => GenericParamNames(s.Type).Count == 0))
             {
@@ -940,10 +958,10 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                 var ps = GenericParamNames(s.Type);
                 var decl = ps.Select(p => $"std::declval<{p}>()").JoinStringsWithComma();
                 var vals = s.Fields.Select(f => EscapeName(f.Name)).JoinStringsWithComma();
-                sb.Append($"    template <class R, class = decltype(R{{ {decl} }})> operator R() const {{ return R{{ {vals} }}; }}\n");
+                sb.Append($"    template <class R, class = decltype(R{{ {decl} }})> {(CpuOptions.Passes ? "PLATO_CELL " : "")}operator R() const {{ return R{{ {vals} }}; }}\n");
             }
             if (s.Name != "Angle" && s.Fields.Count == 1 && !(s.Type != null && s.Type.TypeDef.IsSum) && GenericParamNames(s.Type).Count == 0)
-                sb.Append($"    operator {QualifiedInPlato(CppTypeName(s.Fields[0]))}() const {{ return {EscapeName(s.Fields[0].Name)}; }}\n");
+                sb.Append($"    {(CpuOptions.Passes && HoldsNoArenaMemory(s.Fields[0].Type) ? "PLATO_CELL " : "")}operator {QualifiedInPlato(CppTypeName(s.Fields[0]))}() const {{ return {EscapeName(s.Fields[0].Name)}; }}\n");
             sb.Append("};\n");
             AppendDeductionGuide(sb, s);
             sb.Append("\n");
@@ -989,19 +1007,19 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
         private string BuildCpuFunctionsHeader(List<Emitted> live)
         {
             var sb = new StringBuilder();
-            sb.Append(Banner).Append("#pragma once\n#include \"plato_types.hpp\"\n\nnamespace plato {\n\n// ---- Prototypes ----\n");
-            foreach (var e in live.Where(e => !e.Provided))
+            sb.Append(Banner).Append($"#pragma once\n#include \"plato_types.hpp\"\n{(CpuOptions.Passes ? "#include \"plato_cells.hpp\"\n" : "")}\nnamespace plato {{\n\n// ---- Prototypes ----\n");
+            foreach (var e in live.Where(e => !e.Provided && !IsCell(e)))
                 sb.Append(e.Prototype).Append(";\n");
             sb.Append("\n// ---- Template definitions (a template must be defined where it is instantiated) ----\n");
             foreach (var e in live.Where(e => !e.Provided && e.IsTemplate))
-                sb.Append(e.Definition.TrimEnd('\r', '\n')).Append("\n\n");
+                sb.Append(DefinitionOf(e).TrimEnd('\r', '\n')).Append("\n\n");
             sb.Append("} // namespace plato\n");
             return sb.ToString();
         }
 
         private IEnumerable<string> BuildCpuFunctionFiles(List<Emitted> live)
-            => BuildCpuDefinitionFiles(live.Where(e => !e.Provided && !e.IsTemplate)
-                    .Select(e => e.Definition),
+            => BuildCpuDefinitionFiles(live.Where(e => !e.Provided && !e.IsTemplate && !IsCell(e))
+                    .Select(DefinitionOf),
                 "#include \"plato_types.hpp\"\n#include \"plato_functions.hpp\"\n",
                 UnitKind.Functions);
 
@@ -1035,15 +1053,15 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
         private void WriteCpuReflection()
         {
             // Angle: radians as a one-field struct; the Plato library sees it through these.
-            AddGenerated("CreateFromComponent", new[] { "Angle", "double" },
-                "PLATO_FN Angle CreateFromComponent(Angle _, double x)", " { return Angle{ x }; }");
-            AddGenerated("CreateFromComponents", new[] { "Angle", "double" },
-                "PLATO_FN Angle CreateFromComponents(Angle _, double x)", " { return Angle{ x }; }");
+            AddGenerated("CreateFromComponent", new[] { "Angle", NumberCpp },
+                $"PLATO_FN Angle CreateFromComponent(Angle _, {NumberCpp} x)", " { return Angle{ x }; }");
+            AddGenerated("CreateFromComponents", new[] { "Angle", NumberCpp },
+                $"PLATO_FN Angle CreateFromComponents(Angle _, {NumberCpp} x)", " { return Angle{ x }; }");
             AddGenerated("At", new[] { "Angle", "int32_t" },
-                "PLATO_FN double At(Angle self, int32_t i)", " { return self.Radians; }");
+                $"PLATO_FN {NumberCpp} At(Angle self, int32_t i)", " { return self.Radians; }");
             AddGenerated("Count", new[] { "Angle" }, "PLATO_FN int32_t ToCount(Angle self)", " { return 1; }");
             AddGenerated("NumComponents", new[] { "Angle" }, "PLATO_FN int32_t NumComponents(Angle self)", " { return 1; }");
-            AddGenerated("Components", new[] { "Angle" }, "PLATO_FN double Components(Angle self)", " { return self.Radians; }");
+            AddGenerated("Components", new[] { "Angle" }, $"PLATO_FN {NumberCpp} Components(Angle self)", " { return self.Radians; }");
 
             foreach (var s in CpuStructs().Where(s => GenericParamNames(s.Type).Count == 0))
             {
@@ -1106,7 +1124,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             {
                 if (byKey.TryGetValue(SignatureKey(c.Name, c.Types), out var hit) && Ok(hit))
                     return hit;
-                var promoted = c.Types.Select(t => t == "int32_t" ? "double" : t);
+                var promoted = c.Types.Select(t => t == "int32_t" ? NumberCpp : t);
                 if (byKey.TryGetValue(SignatureKey(c.Name, promoted), out hit) && Ok(hit))
                     return hit;
             }
@@ -1128,7 +1146,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
                     if (IsTemplateParamType(ps[i]))
                         match = t == null;
                     else
-                        match = t == ps[i] || t == "int32_t" && ps[i] == "double";
+                        match = t == ps[i] || t == "int32_t" && ps[i] == NumberCpp;
                 }
                 if (match)
                     return e;
