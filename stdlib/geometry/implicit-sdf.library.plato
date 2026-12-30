@@ -638,8 +638,11 @@ library ImplicitSdf
     // allocating a field.
     //
     // Each fidelity claim below (`implicit-sdf.concepts.plato`) is stated for
-    // exact operands; feed it a lower bound and the result is a lower bound, feed
-    // it something that is not a bound and neither is the result.
+    // exact operands. Union and Intersection also keep a lower bound a lower bound.
+    // The rest do not: subtracting or complementing turns depth into distance, so an
+    // operand that is too deep inside becomes too far outside, and blending needs
+    // operands that change no faster than distance does. The ellipsoid fails both.
+    // From an operand that is not a bound, no operator makes one.
 
     // The union of two sampled distances: the minimum. Exact.
     UnionDistance(a: Number, b: Number): Number
@@ -1404,8 +1407,8 @@ library ImplicitSdf
     // tree obeying the "nodes only reference lower-indexed nodes" invariant.
     //
     // Fidelity is the leaves' and the combinators': exact leaves under Union stay
-    // exact, every other combinator lands on a lower bound, and one leaf that is
-    // not a bound makes the whole tree unsafe to march. The per-operator claims
+    // exact, every other combinator over them lands on a lower bound, and one leaf that
+    // is not a bound makes the whole tree unsafe to march. The per-operator claims
     // are in the distance-operator section above.
 
     // The combination operator applied to two child distances.
@@ -1459,5 +1462,35 @@ library ImplicitSdf
 
     // The tree's signed distance at a point: the distance its root node produces.
     Eval(tree: SdfTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number
+        => tree.EvalNodeAt(tree.Root, primitives, point);
+
+    // The distance operator of the same name as a CSG operation.
+    ToSdfCombine(operation: CsgOperation): SdfCombine
+        => match (operation) {
+            Union => SdfCombine.Union;
+            Intersection => SdfCombine.Intersection;
+            Difference => SdfCombine.Difference;
+            SmoothUnion(radius) => SdfCombine.SmoothUnion(radius);
+            SmoothIntersection(radius) => SdfCombine.SmoothIntersection(radius);
+            SmoothDifference(radius) => SdfCombine.SmoothDifference(radius);
+        };
+
+    // The distance one CSG node produces. A CSG tree may store its nodes in any order,
+    // so it terminates because no node is its own descendant.
+    EvalNode(node: CsgNode3D, tree: CsgTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number =>
+        match (node) {
+            Leaf(primitive) => primitives[primitive.Value].Eval(point);
+            Interior(operation, left, right) =>
+                operation.ToSdfCombine.Apply(
+                    tree.EvalNodeAt(left, primitives, point),
+                    tree.EvalNodeAt(right, primitives, point));
+        };
+
+    // The distance the node at the given index produces.
+    EvalNodeAt(tree: CsgTree3D, index: CsgNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number
+        => tree.Nodes[index.Value].EvalNode(tree, primitives, point);
+
+    // The tree's signed distance at a point: the distance its root node produces.
+    Eval(tree: CsgTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number
         => tree.EvalNodeAt(tree.Root, primitives, point);
 }

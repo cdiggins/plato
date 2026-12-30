@@ -946,6 +946,8 @@ library FieldsImplicits
     //
     //  - The ellipsoid, the ellipse, the elliptical arc, the superellipse and the solids
     //    given by planes are LOWER BOUNDS.
+    //  - A CSG tree is exact outside only under Union of exact primitives. Its own
+    //    comment covers the rest.
     //  - A thickened arc or polyline is exact outside, but reports too small a depth
     //    where its band overlaps itself.
     //  - The quad patch in space is exact only while its four corners are coplanar, and
@@ -1406,6 +1408,47 @@ library FieldsImplicits
             var b = ring.Points.AtModulo(i + 1);
             return a.X.Max(b.X) <= 0.0 ? Number.MaxValue : DistanceToSegment(a, b, point);
         }).Reduce(Number.MaxValue, (nearest, d) => nearest.Min(d));
+
+    // The distance to a convex solid given by its faces: negative inside. Inside, the
+    // nearest face is the one whose plane is nearest; outside, every face is measured.
+    // Exact. Precondition: the mesh is closed, convex and not empty, and its faces are
+    // planar, have area, and wind counter-clockwise seen from outside. A concave mesh
+    // gets a wrong sign.
+    ToConvexSdf(mesh: PolygonMesh3D): FunctionSdf3D
+    {
+        var faces = mesh.FaceCount.MapRange(i => Polygon3D(mesh.FacePositions(i)));
+        var behindFaces = ConvexVolume(faces.Map(f => f.SupportingPlane)).ToSdf;
+        return FunctionSdf3D(p =>
+        {
+            var outermost = behindFaces.Eval(p);
+            return outermost <= 0.0 ? outermost
+                : faces.Reduce(Number.MaxValue, (nearest, f) => nearest.Min(f.ClosestPoint(p).Distance(p)));
+        });
+    }
+
+    // The distance to the Platonic solid of circumscribed radius one about the origin:
+    // negative inside.
+    ToSdf(s: PlatonicSolid): FunctionSdf3D
+        => s.PolygonMesh3D.ToConvexSdf;
+
+    // The field of a CSG tree whose leaves index into `primitives`. A LOWER BOUND when
+    // every primitive's field is exact, and exact outside when the operations are all
+    // Union as well. A primitive that is itself only a lower bound is safe under Union
+    // and Intersection. Subtracting one that is too deep inside, or blending one, is
+    // NOT A BOUND: the ellipsoid is such a primitive.
+    // Precondition: the root and every child index name a node, every leaf index names
+    // a primitive, no node is its own descendant, and the smooth radii are positive.
+    ToSdf(tree: CsgTree3D, primitives: Array<FunctionSdf3D>): FunctionSdf3D
+        => FunctionSdf3D(p => tree.Eval(primitives, p));
+
+    // The distance to the slab: negative between its two planes. An interval stored
+    // backwards holds no point, and the field is then positive everywhere.
+    ToSdf(s: Slab3D): FunctionSdf3D
+        => FunctionSdf3D(p => s.Interval.SignedDistance(p.PositionVector.Dot(s.Normal.Vector)));
+
+    // The planar slab, between its two lines.
+    ToSdf(s: Slab2D): FunctionSdf2D
+        => FunctionSdf2D(p => s.Interval.SignedDistance(p.PositionVector.Dot(s.Normal.Vector)));
 
     // The plane as the field of the half-space BEHIND it: negative on the back side,
     // positive on the side Normal points to. A plane has no thickness, so this is

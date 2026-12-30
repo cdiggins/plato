@@ -398,6 +398,12 @@ library Intervals
         return e < 0.0.Turns || e > 1.0.Turns ? 1.0.Turns : e;
     }
 
+    // The signed distance from a number to the interval's nearer end: negative strictly
+    // inside, zero at an end. An interval stored backwards holds nothing, and every
+    // number is then outside it.
+    SignedDistance(self: NumberInterval, value: Number): Number
+        => (self.Start - value).Max(value - self.End);
+
     // True when the arc covers every direction, allowing for ends a full turn apart
     // that were stored a rounding step closer.
     IsFullTurn(self: AngleInterval): Boolean

@@ -20,9 +20,6 @@ have none, so they cannot be combined with the others as distance fields.
 
 ## The shapes
 
-- `Slab2D` and `Slab3D`: the region between two parallel lines or planes. One line each.
-- `PlatonicSolid`: exact from its faces, or by folding as `DistanceToRegularPyramid` does.
-- `CsgTree3D`: the fields of its leaves combined by minimum and maximum. A lower bound outside.
 - `LoftedSolid` and `SweptSolid`: no closed form. Convert through their meshes.
 - `TriangleMesh3D` and `PolygonMesh3D`: the nearest face gives an unsigned distance. A sign for a
   closed mesh needs angle-weighted normals or a generalized winding number, and a bounding-volume
@@ -30,7 +27,12 @@ have none, so they cannot be combined with the others as distance fields.
 
 ## Done means
 
-- [ ] The slabs, the Platonic solids and the CSG tree convert, each with laws in
+- [x] The slabs, the Platonic solids and the CSG tree convert, each with laws in
       `stdlib/tests/shape-sdf.laws.plato`
 - [ ] A closed triangle mesh converts with the right sign near edges and corners
 - [ ] Lofts and sweeps convert through their meshes, or are dropped with a reason
+
+## Next
+
+`ArchimedeanSolid` and `CatalanSolid` can convert in one line each through `ToConvexSdf`, which
+takes any closed convex mesh with flat faces.
