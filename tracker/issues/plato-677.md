@@ -2,14 +2,14 @@
 id: plato-677
 title: Two Archimedean solids have rectangles where they should have squares
 type: bug
-status: ready
+status: done
 priority: p3
 effort: S
 risk: low
 area: plato
 sprint: 
 created: 2026-12-30
-closed:
+closed: 2026-12-30
 links: [plato-674, plato-297]
 ---
 
@@ -34,8 +34,15 @@ length, as the constants of `Expand` and `Snub` already do.
 
 ## Done means
 
-- [ ] Every edge of both solids has the same length, with a law
-- [ ] `Law_ArchimedeanDepthsAreTheKnownOnes` in `stdlib/tests/shape-sdf.laws.plato` covers all
+- [x] Every edge of both solids has the same length, with a law
+- [x] `Law_ArchimedeanDepthsAreTheKnownOnes` in `stdlib/tests/shape-sdf.laws.plato` covers all
       thirteen; the circumscribed radii at edge length one are 2.3176109 and 3.8023945
-- [ ] The comments on `Bevel` in `polyhedra.library.plato`, and on `ToSdf(s: ArchimedeanSolid)`,
-      no longer mention rectangles
+- [x] The comments on the two solids in `polyhedra.library.plato`, and on
+      `ToSdf(s: ArchimedeanSolid)`, no longer mention rectangles
+
+## Outcome
+
+`Bevel(mesh, fraction, shrink)` cuts each face to twice its sides, then shrinks it in its own plane.
+The edges are equal at shrink 1 / (3 - sqrt 2) for the cube and phi / sqrt 5 for the dodecahedron.
+The plain `Bevel(mesh)` still makes rectangles. It stays, with a comment saying so, because two
+demos apply it to any mesh, and no equal-edge parameters are known for those.

@@ -3,6 +3,8 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-30 — [plato-677](issues/plato-677.md) — Two Archimedean solids have rectangles where they should have squares — done (c8e07da3)
+- 2026-12-30 — [plato-412](issues/plato-412.md) — ToSdf: concrete geometry shapes as signed distance fields — done (1fa15aad)
 - 2026-12-29 — [compiler-665](issues/compiler-665.md) — C++ writer: loops over a grid of cells that run on threads or a graphics card — done (30a569f9)
 - 2026-12-29 — [compiler-664](issues/compiler-664.md) — C++ writer: nvcc rejects the conversion operator of a struct whose field has the name of its type — done (faa4185a)
 - 2026-12-29 — [compiler-655](issues/compiler-655.md) — A lambda inside a nested construction still takes the first type with the field it reads — done (c9e41267)
