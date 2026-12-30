@@ -46,7 +46,7 @@ catch (Exception e) when (e is UnsupportedConstructException or InvalidOperation
 {
     return Fail(e.Message);
 }
-catch (AggregateException e) when (e.GetBaseException() is InvalidOperationException first)
+catch (AggregateException e) when (e.Flatten().InnerExceptions[0] is InvalidOperationException first)
 {
     return Fail(first.Message);
 }
