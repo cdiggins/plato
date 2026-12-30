@@ -1029,8 +1029,7 @@ library ImplicitSdf
         var toEdges = EdgeOffset(ba, pa).LengthSquared
             .Min(EdgeOffset(cb, pb).LengthSquared)
             .Min(EdgeOffset(ac, pc).LengthSquared);
-        var toPlane = normal.Dot(pa) * normal.Dot(pa) / normal.LengthSquared;
-        return (insideVotes < 2 ? toEdges : toPlane).Sqrt;
+        return insideVotes < 2 ? toEdges.Sqrt : (normal.Dot(pa) / normal.Magnitude).Abs;
     }
 
     // The unsigned distance from a point to the quadrilateral patch with the given

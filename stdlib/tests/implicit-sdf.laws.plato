@@ -336,6 +336,16 @@ library ImplicitSdfLaws
                 Point3D(c.X, c.Y, 0.0))
             .LawEq(DistanceToTriangle(p, a, b, c).Max(0.0));
 
+    // Ten million units across, the distance still fits in 32 bits.
+    Law_LargePatchKeepsItsDistance(height: Number): Boolean
+    {
+        var size = 10000000.0;
+        var h = size * (1.0 + height.Abs.FractionalPart);
+        var distance = UnsignedDistanceToTriangle(Point3D(size * 0.25, size * 0.25, h),
+            Point3D(0.0, 0.0, 0.0), Point3D(size, 0.0, 0.0), Point3D(0.0, size, 0.0));
+        return (distance / h - 1.0).Abs <= 0.0001;
+    }
+
     // A patch with two corners in one place is a segment, and with all three a point.
     Law_CollapsedPatchIsASegment(p: Point3D, a: Point3D, b: Point3D): Boolean
         => UnsignedDistanceToTriangle(p, a, a, b).LawEq(DistanceToSegment(a, b, p))
