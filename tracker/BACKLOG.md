@@ -183,6 +183,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-607](issues/compiler-607.md) | Matching a sum returned by indexed access can fail without a typed helper | bug | ? | ? | ? | compiler | idea |  |
 | [compiler-608](issues/compiler-608.md) | Investigate missing semicolons when CSharpProgram builds foundation without loop lowering | bug | ? | ? | ? | compiler | idea |  |
 | [compiler-618](issues/compiler-618.md) | Interpreter resolves array membership to an ISet host obligation | bug | ? | ? | ? | compiler | idea |  |
+| [compiler-691](issues/compiler-691.md) | Lift a function to another kind of number (duals, intervals, batches) as one compiler pass | idea | ? | ? | ? | compiler | idea |  |
 | [plato-077](issues/plato-077.md) | Sum types + pattern matching in Plato (RFC first) | idea | ? | ? | ? | plato | idea |  |
 | [plato-078](issues/plato-078.md) | Revive and productionize the Plato TypeScript writer | feature | ? | ? | ? | plato | idea |  |
 | [plato-079](issues/plato-079.md) | Option/Result partiality cleanup of Plato stdlib | debt | ? | ? | ? | plato | idea |  |
@@ -204,7 +205,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-249](issues/plato-249.md) | Physics simulation capabilities (rigid and soft body) | idea | ? | ? | ? | plato | idea |  |
 | [plato-250](issues/plato-250.md) | Basic numerical integration techniques | idea | ? | ? | ? | plato | idea |  |
 | [plato-251](issues/plato-251.md) | Simple LLM demo written in Plato | idea | ? | ? | ? | plato | idea |  |
-| [plato-252](issues/plato-252.md) | Automatic differentiation for Plato (forward-mode TIR pass, then reverse) | idea | ? | ? | ? | plato | idea |  |
+| [plato-252](issues/plato-252.md) | Automatic differentiation for Plato (forward mode by lifting to dual numbers; reverse mode deferred) | idea | ? | ? | ? | plato | idea |  |
 | [plato-253](issues/plato-253.md) | Diagnostics quality pass: file:line:col spans, source snippets, did-you-mean | idea | ? | ? | ? | plato | idea |  |
 | [plato-254](issues/plato-254.md) | Interval arithmetic (guaranteed-enclosure numeric type) | idea | ? | ? | ? | plato | idea |  |
 | [plato-255](issues/plato-255.md) | Robust geometric predicates (exact/filtered orientation, incircle, intersection) | idea | ? | ? | ? | plato | idea |  |
