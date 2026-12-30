@@ -4,6 +4,16 @@
 
 namespace plato {
 
+double MinComponent(VectorN self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? acc : x); }); }
+
+double MaxComponent(VectorN self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? x : acc); }); }
+
+double AvgComponent(VectorN self) { return (SumComponents(self) / ToNumber(ToCount(self))); }
+
+double Magnitude(VectorN self) { return Sqrt(MagnitudeSquared(self)); }
+
+double MagnitudeSquared(VectorN self) { return SumSqrComponents(self); }
+
 double Dot(VectorN a, VectorN b)
 {
     auto _s7 = ComponentArray(ZipComponents(a, b, [=](double x_0_3, double y_1_4) -> double { return (x_0_3 * y_1_4); }));

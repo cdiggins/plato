@@ -4,6 +4,10 @@
 
 namespace plato {
 
+bool IsNegative(Mass self) { return (Amount(self) < 0.0); }
+
+int32_t Sign(Mass self) { return Sign(Amount(self)); }
+
 Mass Abs(Mass self) { return (IsNegative(self) ? Negative(self) : self); }
 
 Mass AbsoluteDifference(Mass a, Mass b) { return (((Subtract(a, b).Kilograms <= 0.0) ? (!(Subtract(a, b).Kilograms == 0.0)) : false) ? Mass{ (-Subtract(a, b).Kilograms) } : Subtract(a, b)); }

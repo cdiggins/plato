@@ -4,6 +4,10 @@
 
 namespace plato {
 
+DualNumber Multiply(DualNumber x, double scalar) { return DualNumber{ (x.Value * scalar), (x.Derivative * scalar) }; }
+
+DualNumber Divide(DualNumber a, DualNumber b) { return DualNumber{ (a.Value / b.Value), (((a.Derivative * b.Value) - (a.Value * b.Derivative)) / (b.Value * b.Value)) }; }
+
 DualNumber Divide(DualNumber x, double scalar) { return DualNumber{ (x.Value / scalar), (x.Derivative / scalar) }; }
 
 DualNumber Modulo(DualNumber x, double scalar) { return DualNumber{ fmodf(x.Value, scalar), x.Derivative }; }
@@ -4998,9 +5002,5 @@ Mass FromAmount(Mass _, double x) { return Mass{ x }; }
 bool IsZero(Mass self) { return (Amount(self) == 0.0); }
 
 bool IsPositive(Mass self) { return (0.0 < Amount(self)); }
-
-bool IsNegative(Mass self) { return (Amount(self) < 0.0); }
-
-int32_t Sign(Mass self) { return Sign(Amount(self)); }
 
 } // namespace plato

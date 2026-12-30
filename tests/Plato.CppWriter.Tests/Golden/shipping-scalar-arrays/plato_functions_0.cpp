@@ -2597,6 +2597,8 @@ double ParameterOf(NumberInterval self, double x) { return ((x - self.Start) / (
 
 NumberInterval Overlap(NumberInterval a, NumberInterval b) { return NumberInterval{ ((a.Start <= b.Start) ? b.Start : a.Start), ((a.End <= b.End) ? a.End : b.End) }; }
 
+double SignedDistance(NumberInterval self, double value) { return (((self.Start - value) <= (value - self.End)) ? (value - self.End) : (self.Start - value)); }
+
 double Extent(NumberInterval self) { return (self.End - self.Start); }
 
 bool IsForward(NumberInterval self) { return (self.Start <= self.End); }
@@ -2660,6 +2662,8 @@ Angle Span(AngleInterval self)
     Angle e = Angle{ (UnwrappedEnd(self).Radians - self.Start.Radians) };
     return ((LessThan(e, Angle{ (0.0 * (2.0 * Pi(0.0))) }) ? true : LessThan(Angle{ (1.0 * (2.0 * Pi(0.0))) }, e)) ? Angle{ (1.0 * (2.0 * Pi(0.0))) } : e);
 }
+
+bool IsFullTurn(AngleInterval self) { return ((1.0 - Max(((Abs((Abs((self.Start.Radians / (2.0 * Pi(0.0)))) + 1.0)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))) <= (Span(self).Radians / (2.0 * Pi(0.0)))); }
 
 bool Contains(AngleInterval self, Angle a) { return (Angle{ WrapInto(Angle{ (a.Radians - self.Start.Radians) }.Radians, Angle{ (1.0 * (2.0 * Pi(0.0))) }.Radians) }.Radians <= Span(self).Radians); }
 
@@ -4998,9 +5002,5 @@ Point2D Transform(Point2D p, Transform2D t)
     Number3 v = Add(Add(Number3{ (m.Row1.X * p.X), (m.Row1.Y * p.X), (m.Row1.Z * p.X) }, Number3{ (m.Row2.X * p.Y), (m.Row2.Y * p.Y), (m.Row2.Z * p.Y) }), m.Row3);
     return Point2D{ (v.X / v.Z), (v.Y / v.Z) };
 }
-
-Point2D Multiply(Point2D p, Transform2D t) { return Transform(p, t); }
-
-Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
 
 } // namespace plato

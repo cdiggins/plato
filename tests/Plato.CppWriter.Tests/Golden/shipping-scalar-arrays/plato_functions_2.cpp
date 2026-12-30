@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Array<Density> LinearSpace(Density a, Density b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Density* _a1 = plato::arena_alloc<Density>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
 Array<Density> LinearSpaceExclusive(Density a, Density b, int32_t count)
 {
     auto _s1 = count;
@@ -4988,15 +5002,5 @@ Array<double> ComponentArray(VectorN self)
 double SumComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + x); }); }
 
 double SumSqrComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + (x * x)); }); }
-
-double MinComponent(VectorN self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? acc : x); }); }
-
-double MaxComponent(VectorN self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? x : acc); }); }
-
-double AvgComponent(VectorN self) { return (SumComponents(self) / ToNumber(ToCount(self))); }
-
-double Magnitude(VectorN self) { return Sqrt(MagnitudeSquared(self)); }
-
-double MagnitudeSquared(VectorN self) { return SumSqrComponents(self); }
 
 } // namespace plato
