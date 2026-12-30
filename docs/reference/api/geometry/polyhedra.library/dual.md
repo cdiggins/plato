@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PlatonicDualIsInvolution
 
-[stdlib/tests/polyhedra.laws.plato, line 14](../../../../../stdlib/tests/polyhedra.laws.plato#L14)
+[stdlib/tests/polyhedra.laws.plato, line 15](../../../../../stdlib/tests/polyhedra.laws.plato#L15)
 
 ```plato
 Law_PlatonicDualIsInvolution(k: PlatonicSolid): Boolean
@@ -31,7 +31,7 @@ Law_PlatonicDualIsInvolution(k: PlatonicSolid): Boolean
 
 ### Law_ArchimedeanDualIsInvolution
 
-[stdlib/tests/polyhedra.laws.plato, line 17](../../../../../stdlib/tests/polyhedra.laws.plato#L17)
+[stdlib/tests/polyhedra.laws.plato, line 18](../../../../../stdlib/tests/polyhedra.laws.plato#L18)
 
 ```plato
 Law_ArchimedeanDualIsInvolution(k: ArchimedeanSolid): Boolean
@@ -40,7 +40,7 @@ Law_ArchimedeanDualIsInvolution(k: ArchimedeanSolid): Boolean
 
 ### Law_CatalanDualIsInvolution
 
-[stdlib/tests/polyhedra.laws.plato, line 20](../../../../../stdlib/tests/polyhedra.laws.plato#L20)
+[stdlib/tests/polyhedra.laws.plato, line 21](../../../../../stdlib/tests/polyhedra.laws.plato#L21)
 
 ```plato
 Law_CatalanDualIsInvolution(k: CatalanSolid): Boolean
@@ -89,9 +89,9 @@ Law_NormalizedMotorIsOrthogonal(t: Vector3D, axis: Vector3D, turns: Number): Boo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 284
+### Line 283
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 284](../../../../../stdlib/geometry/polyhedra.library.plato#L284).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 283](../../../../../stdlib/geometry/polyhedra.library.plato#L283).
 
 ```plato
 
@@ -102,9 +102,9 @@ Copied from source, comments included. A comment records intent. The body is the
             self.VertexCount.MapRange(v => self.DualFaceOfVertex(VertexIndex(v))));
 ```
 
-### Line 942
+### Line 993
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 942](../../../../../stdlib/geometry/polyhedra.library.plato#L942).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 993](../../../../../stdlib/geometry/polyhedra.library.plato#L993).
 
 ```plato
 
@@ -133,9 +133,9 @@ Copied from source, comments included. A comment records intent. The body is the
         };
 ```
 
-### Line 966
+### Line 1017
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 966](../../../../../stdlib/geometry/polyhedra.library.plato#L966).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 1017](../../../../../stdlib/geometry/polyhedra.library.plato#L1017).
 
 ```plato
 
@@ -159,9 +159,9 @@ Copied from source, comments included. A comment records intent. The body is the
         };
 ```
 
-### Line 985
+### Line 1036
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 985](../../../../../stdlib/geometry/polyhedra.library.plato#L985).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 1036](../../../../../stdlib/geometry/polyhedra.library.plato#L1036).
 
 ```plato
 

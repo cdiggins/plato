@@ -16,7 +16,19 @@ Octahedron(_: PolygonMesh3D): PolygonMesh3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BevelHasEqualEdgesOnTriangleSeeds
+
+[stdlib/tests/polyhedra.laws.plato, line 40](../../../../../stdlib/tests/polyhedra.laws.plato#L40)
+
+```plato
+// Bevel on seeds whose corners join three faces and four. The tetrahedron gives the
+// truncated octahedron, and the octahedron the truncated cuboctahedron.
+Law_BevelHasEqualEdgesOnTriangleSeeds(): Boolean
+    => PolyhedraEdgesAreEqual(PolygonMesh3D.Tetrahedron.Bevel(1.0 / 3.0, 0.5))
+    && PolyhedraEdgesAreEqual(PolygonMesh3D.Octahedron.Bevel(1.0 / 3.0, 2.0 - Number.SqrtTwo));
+```
 
 ## Used by
 
@@ -28,9 +40,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1052
+### Line 1103
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 1052](../../../../../stdlib/geometry/polyhedra.library.plato#L1052).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 1103](../../../../../stdlib/geometry/polyhedra.library.plato#L1103).
 
 ```plato
 

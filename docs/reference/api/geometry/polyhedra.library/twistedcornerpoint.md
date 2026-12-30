@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 382](../../../../../stdlib/geometry/polyhedra.library.plato#L382): numbering is the CORNER numbering of `meshes-polygon.library.plato`, exactly
+- [Line 381](../../../../../stdlib/geometry/polyhedra.library.plato#L381): numbering is the CORNER numbering of `meshes-polygon.library.plato`, exactly
 - [Line 398](../../../../../stdlib/geometry/polyhedra.library.plato#L398): normalizes the result onto the unit sphere.
 
 ## Used by
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 371
+### Line 370
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 371](../../../../../stdlib/geometry/polyhedra.library.plato#L371).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 370](../../../../../stdlib/geometry/polyhedra.library.plato#L370).
 
 ```plato
 
@@ -58,12 +58,13 @@ Copied from source, comments included. A comment records intent. The body is the
     //
     //   expand    one QUAD per edge                       (the pulled-apart edge)
     //   snub      two TRIANGLES per edge                  (the quad, split with a twist)
-    //   bevel     truncate of ambo (the Conway identity b = ta), nothing new
     //
     // plus one face per original vertex in both cases (the reversed vertex ring,
-    // shared with truncate). Preconditions as for the other operators: a closed
-    // manifold mesh with convex faces. The `shrink` and `twist` parameters are free;
-    // the values that make the result UNIFORM (all edges equal) depend on the seed
+    // shared with truncate). Bevel cuts each face to twice its sides before shrinking
+    // it, so it has two new vertices per corner; it too leaves a quad per edge and a
+    // face per vertex. Preconditions as for the other operators: a closed
+    // manifold mesh with convex faces. The `fraction`, `shrink` and `twist` parameters
+    // are free; the values that make the result UNIFORM (all edges equal) depend on the seed
     // and are recorded at the call sites in the expanded catalog above.
     // Snub is chiral: the twist sign picks the enantiomer, and the triangle split
     // below matches a POSITIVE (counter-clockwise seen from outside) twist.

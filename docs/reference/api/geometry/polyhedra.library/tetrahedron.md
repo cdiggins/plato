@@ -18,6 +18,18 @@ Tetrahedron(_: PolygonMesh3D): PolygonMesh3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_BevelHasEqualEdgesOnTriangleSeeds
+
+[stdlib/tests/polyhedra.laws.plato, line 40](../../../../../stdlib/tests/polyhedra.laws.plato#L40)
+
+```plato
+// Bevel on seeds whose corners join three faces and four. The tetrahedron gives the
+// truncated octahedron, and the octahedron the truncated cuboctahedron.
+Law_BevelHasEqualEdgesOnTriangleSeeds(): Boolean
+    => PolyhedraEdgesAreEqual(PolygonMesh3D.Tetrahedron.Bevel(1.0 / 3.0, 0.5))
+    && PolyhedraEdgesAreEqual(PolygonMesh3D.Octahedron.Bevel(1.0 / 3.0, 2.0 - Number.SqrtTwo));
+```
+
 ### Law_TetrahedronFieldMeasuresItsDepth
 
 [stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)
@@ -53,7 +65,7 @@ Law_FlatTetrahedronContainsNothing(a: Point3D, u: Vector3D, v: Vector3D, q: Poin
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1010](../../../../../stdlib/geometry/polyhedra.library.plato#L1010): projected onto the unit sphere so the circumscribed radius is one. Read as
+- [Line 1061](../../../../../stdlib/geometry/polyhedra.library.plato#L1061): projected onto the unit sphere so the circumscribed radius is one. Read as
 
 ## Used by
 
@@ -65,9 +77,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1004
+### Line 1055
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 1004](../../../../../stdlib/geometry/polyhedra.library.plato#L1004).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 1055](../../../../../stdlib/geometry/polyhedra.library.plato#L1055).
 
 ```plato
 

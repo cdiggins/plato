@@ -32,6 +32,7 @@ See also: [Library guide](../../library/README.md).
 - [ToTriangleMesh](meshes-polygon.library/totrianglemesh.md)
 - [CornerFace](meshes-polygon.library/cornerface.md)
 - [NextCorner](meshes-polygon.library/nextcorner.md)
+- [PreviousCorner](meshes-polygon.library/previouscorner.md)
 - [CornerDestination](meshes-polygon.library/cornerdestination.md)
 - [CornerLerp](meshes-polygon.library/cornerlerp.md)
 - [TwinCorner](meshes-polygon.library/twincorner.md)

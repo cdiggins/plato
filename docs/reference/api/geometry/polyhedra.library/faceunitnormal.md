@@ -24,8 +24,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 237](../../../../../stdlib/geometry/polyhedra.library.plato#L237): Precondition for all three: a closed manifold mesh with convex faces.
-- [Line 239](../../../../../stdlib/geometry/polyhedra.library.plato#L239): NONE of them normalizes the result onto the unit sphere. That is deliberate:
+- [Line 236](../../../../../stdlib/geometry/polyhedra.library.plato#L236): Precondition for all three: a closed manifold mesh with convex faces.
+- [Line 238](../../../../../stdlib/geometry/polyhedra.library.plato#L238): NONE of them normalizes the result onto the unit sphere. That is deliberate:
 
 ## Used by
 
@@ -37,9 +37,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 215
+### Line 214
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 215](../../../../../stdlib/geometry/polyhedra.library.plato#L215).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 214](../../../../../stdlib/geometry/polyhedra.library.plato#L214).
 
 ```plato
 

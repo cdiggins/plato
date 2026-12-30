@@ -39,9 +39,9 @@ Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1036
+### Line 1087
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 1036](../../../../../stdlib/geometry/polyhedra.library.plato#L1036).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 1087](../../../../../stdlib/geometry/polyhedra.library.plato#L1087).
 
 ```plato
 

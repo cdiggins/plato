@@ -28,9 +28,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 889
+### Line 940
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 889](../../../../../stdlib/geometry/polyhedra.library.plato#L889).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 940](../../../../../stdlib/geometry/polyhedra.library.plato#L940).
 
 ```plato
 

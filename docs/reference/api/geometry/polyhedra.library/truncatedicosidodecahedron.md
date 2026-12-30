@@ -5,7 +5,8 @@
 
 ## Summary
 
-> 30 squares + 20 hexagons + 12 decagons on 120 vertices
+> 30 squares + 20 hexagons + 12 decagons on 120 vertices; the fraction is the
+> truncated dodecahedron's, and it is uniform at shrink = phi / sqrt(5)
 > (https://en.wikipedia.org/wiki/Truncated\_icosidodecahedron).
 
 ## Signature
@@ -28,16 +29,17 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 197
+### Line 195
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 197](../../../../../stdlib/geometry/polyhedra.library.plato#L197).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 195](../../../../../stdlib/geometry/polyhedra.library.plato#L195).
 
 ```plato
 
-    // 30 squares + 20 hexagons + 12 decagons on 120 vertices
+    // 30 squares + 20 hexagons + 12 decagons on 120 vertices; the fraction is the
+    // truncated dodecahedron's, and it is uniform at shrink = phi / sqrt(5)
     // (https://en.wikipedia.org/wiki/Truncated_icosidodecahedron).
     TruncatedIcosidodecahedron(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Dodecahedron.Bevel;
+        => PolygonMesh3D.Dodecahedron.Bevel(1.0 / (2.0 + Number.Phi), Number.Phi / 5.0.Sqrt);
 ```
 
 See also: [Library guide](../../../library/README.md).

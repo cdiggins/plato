@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 330](../../../../../stdlib/geometry/polyhedra.library.plato#L330): its own degree (https://en.wikipedia.org/wiki/Truncation\_(geometry)).
+- [Line 329](../../../../../stdlib/geometry/polyhedra.library.plato#L329): its own degree (https://en.wikipedia.org/wiki/Truncation\_(geometry)).
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 326
+### Line 325
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 326](../../../../../stdlib/geometry/polyhedra.library.plato#L326).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 325](../../../../../stdlib/geometry/polyhedra.library.plato#L325).
 
 ```plato
 
@@ -55,9 +55,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.CornerCount.MapRange(c => self.CornerLerp(CornerIndex(c), fraction));
 ```
 
-### Line 339
+### Line 338
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 339](../../../../../stdlib/geometry/polyhedra.library.plato#L339).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 338](../../../../../stdlib/geometry/polyhedra.library.plato#L338).
 
 ```plato
 

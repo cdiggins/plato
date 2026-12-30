@@ -31,6 +31,15 @@ type PolygonMesh3D
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_ArchimedeanEdgesAreEqual
+
+[stdlib/tests/polyhedra.laws.plato, line 35](../../../../../stdlib/tests/polyhedra.laws.plato#L35)
+
+```plato
+Law_ArchimedeanEdgesAreEqual(): Boolean
+    => ArchimedeanSolid.All.All(s => PolyhedraEdgesAreEqual(s.PolygonMesh3D));
+```
+
 ### Law_PlatonicFieldsMatchTheirTriangles
 
 [stdlib/tests/shape-sdf.laws.plato, line 715](../../../../../stdlib/tests/shape-sdf.laws.plato#L715)
@@ -55,7 +64,7 @@ Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
 
 ### Law_ArchimedeanMeshesAreConvex
 
-[stdlib/tests/shape-sdf.laws.plato, line 831](../../../../../stdlib/tests/shape-sdf.laws.plato#L831)
+[stdlib/tests/shape-sdf.laws.plato, line 828](../../../../../stdlib/tests/shape-sdf.laws.plato#L828)
 
 ```plato
 Law_ArchimedeanMeshesAreConvex(): Boolean
@@ -64,7 +73,7 @@ Law_ArchimedeanMeshesAreConvex(): Boolean
 
 ### Law_FirstSevenCatalanMeshesAreConvex
 
-[stdlib/tests/shape-sdf.laws.plato, line 835](../../../../../stdlib/tests/shape-sdf.laws.plato#L835)
+[stdlib/tests/shape-sdf.laws.plato, line 832](../../../../../stdlib/tests/shape-sdf.laws.plato#L832)
 
 ```plato
 // In two halves, because the larger duals take most of a law's time limit.
@@ -74,7 +83,7 @@ Law_FirstSevenCatalanMeshesAreConvex(): Boolean
 
 ### Law_LastSixCatalanMeshesAreConvex
 
-[stdlib/tests/shape-sdf.laws.plato, line 838](../../../../../stdlib/tests/shape-sdf.laws.plato#L838)
+[stdlib/tests/shape-sdf.laws.plato, line 835](../../../../../stdlib/tests/shape-sdf.laws.plato#L835)
 
 ```plato
 Law_LastSixCatalanMeshesAreConvex(): Boolean
@@ -83,7 +92,7 @@ Law_LastSixCatalanMeshesAreConvex(): Boolean
 
 ### Law_ArchimedeanFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 841](../../../../../stdlib/tests/shape-sdf.laws.plato#L841)
+[stdlib/tests/shape-sdf.laws.plato, line 838](../../../../../stdlib/tests/shape-sdf.laws.plato#L838)
 
 ```plato
 Law_ArchimedeanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean
@@ -95,7 +104,7 @@ Law_ArchimedeanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: 
 
 ### Law_CatalanFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 847](../../../../../stdlib/tests/shape-sdf.laws.plato#L847)
+[stdlib/tests/shape-sdf.laws.plato, line 844](../../../../../stdlib/tests/shape-sdf.laws.plato#L844)
 
 ```plato
 Law_CatalanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean

@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 358
+### Line 357
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 358](../../../../../stdlib/geometry/polyhedra.library.plato#L358).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 357](../../../../../stdlib/geometry/polyhedra.library.plato#L357).
 
 ```plato
 
@@ -45,9 +45,9 @@ Copied from source, comments included. A comment records intent. The body is the
                     self.VertexCount.MapRange(v => self.TruncateFaceOfVertex(VertexIndex(v)))));
 ```
 
-### Line 367
+### Line 366
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 367](../../../../../stdlib/geometry/polyhedra.library.plato#L367).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 366](../../../../../stdlib/geometry/polyhedra.library.plato#L366).
 
 ```plato
 

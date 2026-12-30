@@ -80,7 +80,7 @@ Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
 
 ### Law_ArchimedeanFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 841](../../../../../stdlib/tests/shape-sdf.laws.plato#L841)
+[stdlib/tests/shape-sdf.laws.plato, line 838](../../../../../stdlib/tests/shape-sdf.laws.plato#L838)
 
 ```plato
 Law_ArchimedeanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean
@@ -92,7 +92,7 @@ Law_ArchimedeanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: 
 
 ### Law_CatalanFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 847](../../../../../stdlib/tests/shape-sdf.laws.plato#L847)
+[stdlib/tests/shape-sdf.laws.plato, line 844](../../../../../stdlib/tests/shape-sdf.laws.plato#L844)
 
 ```plato
 Law_CatalanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean

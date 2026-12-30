@@ -27477,71 +27477,71 @@
           "declaration": "ToSdf(s: ArchimedeanSolid): FunctionSdf3D"
         },
         {
-          "line": 1439,
+          "line": 1437,
           "declaration": "ToSdf(s: CatalanSolid): FunctionSdf3D"
         },
         {
-          "line": 1444,
+          "line": 1442,
           "declaration": "ToSdf(tree: CsgTree3D, primitives: Array<FunctionSdf3D>): FunctionSdf3D"
         },
         {
-          "line": 1454,
+          "line": 1452,
           "declaration": "ToSdf(s: Slab3D): FunctionSdf3D"
         },
         {
-          "line": 1459,
+          "line": 1457,
           "declaration": "ToSdf(s: Slab2D): FunctionSdf2D"
         },
         {
-          "line": 1463,
+          "line": 1461,
           "declaration": "ToSdf(pl: Plane): FunctionSdf3D"
         },
         {
-          "line": 1470,
+          "line": 1468,
           "declaration": "ToSdf(h: HalfSpace): FunctionSdf3D"
         },
         {
-          "line": 1475,
+          "line": 1473,
           "declaration": "ToSdf(h: HalfPlane2D): FunctionSdf2D"
         },
         {
-          "line": 1479,
+          "line": 1477,
           "declaration": "ToSdf(l: Line2D): FunctionSdf2D"
         },
         {
-          "line": 1484,
+          "line": 1482,
           "declaration": "ToSdf(l: Line2D, radius: Number): FunctionSdf2D"
         },
         {
-          "line": 1489,
+          "line": 1487,
           "declaration": "ToSdf(l: Line3D): FunctionSdf3D"
         },
         {
-          "line": 1493,
+          "line": 1491,
           "declaration": "ToSdf(l: Line3D, radius: Number): FunctionSdf3D"
         },
         {
-          "line": 1497,
+          "line": 1495,
           "declaration": "ToSdf(t: Triangle2D): FunctionSdf2D"
         },
         {
-          "line": 1502,
+          "line": 1500,
           "declaration": "ToSdf(q: Quad2D): FunctionSdf2D"
         },
         {
-          "line": 1507,
+          "line": 1505,
           "declaration": "ToSdf(t: Triangle3D): FunctionSdf3D"
         },
         {
-          "line": 1515,
+          "line": 1513,
           "declaration": "ToSdf(t: Triangle3D, thickness: Number): FunctionSdf3D"
         },
         {
-          "line": 1521,
+          "line": 1519,
           "declaration": "ToSdf(q: Quad3D): FunctionSdf3D"
         },
         {
-          "line": 1526,
+          "line": 1524,
           "declaration": "ToSdf(q: Quad3D, thickness: Number): FunctionSdf3D"
         }
       ]
@@ -27586,15 +27586,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1531,
+      "line": 1529,
       "page": "docs/reference/api/geometry/fields-implicits.library/valueattime",
       "declarations": [
         {
-          "line": 1531,
+          "line": 1529,
           "declaration": "ValueAtTime(self: ITimeVaryingScalarField2D, point: Point2D, time: Instant): Number"
         },
         {
-          "line": 1566,
+          "line": 1564,
           "declaration": "ValueAtTime(self: ITimeVaryingScalarField3D, point: Point3D, time: Instant): Number"
         }
       ]
@@ -27605,23 +27605,23 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1552,
+      "line": 1550,
       "page": "docs/reference/api/geometry/fields-implicits.library/changebetween",
       "declarations": [
         {
-          "line": 1552,
+          "line": 1550,
           "declaration": "ChangeBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Number"
         },
         {
-          "line": 1576,
+          "line": 1574,
           "declaration": "ChangeBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Number"
         },
         {
-          "line": 1605,
+          "line": 1603,
           "declaration": "ChangeBetween(self: ITimeVaryingVectorField2D, point: Point2D, earlier: Instant, later: Instant): Vector2D"
         },
         {
-          "line": 1784,
+          "line": 1782,
           "declaration": "ChangeBetween(self: ITimeVaryingVectorField3D, point: Point3D, earlier: Instant, later: Instant): Vector3D"
         }
       ]
@@ -27632,15 +27632,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1556,
+      "line": 1554,
       "page": "docs/reference/api/geometry/fields-implicits.library/hasincreasedbetween",
       "declarations": [
         {
-          "line": 1556,
+          "line": 1554,
           "declaration": "HasIncreasedBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Boolean"
         },
         {
-          "line": 1580,
+          "line": 1578,
           "declaration": "HasIncreasedBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Boolean"
         }
       ]
@@ -27651,15 +27651,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1561,
+      "line": 1559,
       "page": "docs/reference/api/geometry/fields-implicits.library/hasdecreasedbetween",
       "declarations": [
         {
-          "line": 1561,
+          "line": 1559,
           "declaration": "HasDecreasedBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Boolean"
         },
         {
-          "line": 1585,
+          "line": 1583,
           "declaration": "HasDecreasedBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Boolean"
         }
       ]
@@ -27670,15 +27670,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1590,
+      "line": 1588,
       "page": "docs/reference/api/geometry/fields-implicits.library/vectorattime",
       "declarations": [
         {
-          "line": 1590,
+          "line": 1588,
           "declaration": "VectorAtTime(self: ITimeVaryingVectorField2D, point: Point2D, time: Instant): Vector2D"
         },
         {
-          "line": 1769,
+          "line": 1767,
           "declaration": "VectorAtTime(self: ITimeVaryingVectorField3D, point: Point3D, time: Instant): Vector3D"
         }
       ]
@@ -27689,15 +27689,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1601,
+      "line": 1599,
       "page": "docs/reference/api/geometry/fields-implicits.library/magnitudeattime",
       "declarations": [
         {
-          "line": 1601,
+          "line": 1599,
           "declaration": "MagnitudeAtTime(self: ITimeVaryingVectorField2D, point: Point2D, time: Instant): Number"
         },
         {
-          "line": 1780,
+          "line": 1778,
           "declaration": "MagnitudeAtTime(self: ITimeVaryingVectorField3D, point: Point3D, time: Instant): Number"
         }
       ]
@@ -27708,11 +27708,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1609,
+      "line": 1607,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsetx",
       "declarations": [
         {
-          "line": 1609,
+          "line": 1607,
           "declaration": "MarchingSquaresCornerOffsetX(c: Integer): Integer"
         }
       ]
@@ -27723,11 +27723,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1624,
+      "line": 1622,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsety",
       "declarations": [
         {
-          "line": 1624,
+          "line": 1622,
           "declaration": "MarchingSquaresCornerOffsetY(c: Integer): Integer"
         }
       ]
@@ -27738,11 +27738,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1628,
+      "line": 1626,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescasetable",
       "declarations": [
         {
-          "line": 1628,
+          "line": 1626,
           "declaration": "MarchingSquaresCaseTable(_: Line2D): Array<Integer>"
         }
       ]
@@ -27753,11 +27753,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1668,
+      "line": 1666,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornervalue",
       "declarations": [
         {
-          "line": 1668,
+          "line": 1666,
           "declaration": "MarchingSquaresCornerValue(cell: IntegerVector2, corner: Integer, valueAt: Function2<Integer, Integer, Number>): Number"
         }
       ]
@@ -27768,11 +27768,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1678,
+      "line": 1676,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerpoint",
       "declarations": [
         {
-          "line": 1678,
+          "line": 1676,
           "declaration": "MarchingSquaresCornerPoint(cell: IntegerVector2, corner: Integer, pointAt: Function2<Integer, Integer, Point2D>): Point2D"
         }
       ]
@@ -27783,11 +27783,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1685,
+      "line": 1683,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerbit",
       "declarations": [
         {
-          "line": 1685,
+          "line": 1683,
           "declaration": "MarchingSquaresCornerBit(cell: IntegerVector2, corner: Integer, valueAt: Function2<Integer, Integer, Number>, isoLevel: Number): Integer"
         }
       ]
@@ -27798,11 +27798,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1689,
+      "line": 1687,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescase",
       "declarations": [
         {
-          "line": 1689,
+          "line": 1687,
           "declaration": "MarchingSquaresCase(cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, isoLevel: Number): Integer"
         }
       ]
@@ -27813,11 +27813,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1696,
+      "line": 1694,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaressegmentcount",
       "declarations": [
         {
-          "line": 1696,
+          "line": 1694,
           "declaration": "MarchingSquaresSegmentCount(table: Array<Integer>, c: Integer): Integer"
         }
       ]
@@ -27828,11 +27828,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1700,
+      "line": 1698,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaresedgepoint",
       "declarations": [
         {
-          "line": 1700,
+          "line": 1698,
           "declaration": "MarchingSquaresEdgePoint(edge: Integer, cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27843,11 +27843,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1716,
+      "line": 1714,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescell",
       "declarations": [
         {
-          "line": 1716,
+          "line": 1714,
           "declaration": "MarchingSquaresCell(table: Array<Integer>, cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27858,11 +27858,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1728,
+      "line": 1726,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquareslattice",
       "declarations": [
         {
-          "line": 1728,
+          "line": 1726,
           "declaration": "MarchingSquaresLattice(nodeCounts: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27873,11 +27873,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1750,
+      "line": 1748,
       "page": "docs/reference/api/geometry/fields-implicits.library/isocontour",
       "declarations": [
         {
-          "line": 1750,
+          "line": 1748,
           "declaration": "IsoContour(self: IScalarField2D, domain: Bounds2D, resolution: IntegerVector2, isoLevel: Number): Array<Line2D>"
         }
       ]
@@ -27888,11 +27888,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1761,
+      "line": 1759,
       "page": "docs/reference/api/geometry/fields-implicits.library/isocontournode",
       "declarations": [
         {
-          "line": 1761,
+          "line": 1759,
           "declaration": "IsoContourNode(domain: Bounds2D, resolution: IntegerVector2, i: Integer, j: Integer): Point2D"
         }
       ]
@@ -34892,16 +34892,31 @@
       ]
     },
     {
-      "name": "CornerDestination",
+      "name": "PreviousCorner",
       "kind": "function",
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
       "line": 197,
-      "page": "docs/reference/api/geometry/meshes-polygon.library/cornerdestination",
+      "page": "docs/reference/api/geometry/meshes-polygon.library/previouscorner",
       "declarations": [
         {
           "line": 197,
+          "declaration": "PreviousCorner(self: PolygonMesh3D, corner: CornerIndex): CornerIndex"
+        }
+      ]
+    },
+    {
+      "name": "CornerDestination",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/meshes-polygon.library.plato",
+      "line": 205,
+      "page": "docs/reference/api/geometry/meshes-polygon.library/cornerdestination",
+      "declarations": [
+        {
+          "line": 205,
           "declaration": "CornerDestination(self: PolygonMesh3D, corner: CornerIndex): VertexIndex"
         }
       ]
@@ -34912,11 +34927,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 202,
+      "line": 210,
       "page": "docs/reference/api/geometry/meshes-polygon.library/cornerlerp",
       "declarations": [
         {
-          "line": 202,
+          "line": 210,
           "declaration": "CornerLerp(self: PolygonMesh3D, corner: CornerIndex, t: Number): Point3D"
         }
       ]
@@ -34927,11 +34942,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 208,
+      "line": 216,
       "page": "docs/reference/api/geometry/meshes-polygon.library/twincorner",
       "declarations": [
         {
-          "line": 208,
+          "line": 216,
           "declaration": "TwinCorner(self: PolygonMesh3D, corner: CornerIndex): CornerIndex"
         }
       ]
@@ -34942,11 +34957,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 227,
+      "line": 235,
       "page": "docs/reference/api/geometry/meshes-polygon.library/rotatearoundvertex",
       "declarations": [
         {
-          "line": 227,
+          "line": 235,
           "declaration": "RotateAroundVertex(self: PolygonMesh3D, corner: CornerIndex): CornerIndex"
         }
       ]
@@ -34957,11 +34972,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 233,
+      "line": 241,
       "page": "docs/reference/api/geometry/meshes-polygon.library/vertexdegree",
       "declarations": [
         {
-          "line": 233,
+          "line": 241,
           "declaration": "VertexDegree(self: PolygonMesh3D, vertex: VertexIndex): Integer"
         }
       ]
@@ -34972,11 +34987,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 243,
+      "line": 251,
       "page": "docs/reference/api/geometry/meshes-polygon.library/firstcornerofvertex",
       "declarations": [
         {
-          "line": 243,
+          "line": 251,
           "declaration": "FirstCornerOfVertex(self: PolygonMesh3D, vertex: VertexIndex): CornerIndex"
         }
       ]
@@ -34987,11 +35002,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 251,
+      "line": 259,
       "page": "docs/reference/api/geometry/meshes-polygon.library/vertexcornerring",
       "declarations": [
         {
-          "line": 251,
+          "line": 259,
           "declaration": "VertexCornerRing(self: PolygonMesh3D, vertex: VertexIndex): Array<CornerIndex>"
         }
       ]
@@ -35002,11 +35017,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 263,
+      "line": 271,
       "page": "docs/reference/api/geometry/meshes-polygon.library/reversedvertexcornerring",
       "declarations": [
         {
-          "line": 263,
+          "line": 271,
           "declaration": "ReversedVertexCornerRing(self: PolygonMesh3D, vertex: VertexIndex): Array<CornerIndex>"
         }
       ]
@@ -35017,11 +35032,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 273,
+      "line": 281,
       "page": "docs/reference/api/geometry/meshes-polygon.library/cornerpair",
       "declarations": [
         {
-          "line": 273,
+          "line": 281,
           "declaration": "CornerPair(self: PolygonMesh3D, corner: CornerIndex): VertexPair"
         }
       ]
@@ -35032,11 +35047,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 286,
+      "line": 294,
       "page": "docs/reference/api/geometry/meshes-polygon.library/firstcornerofedge",
       "declarations": [
         {
-          "line": 286,
+          "line": 294,
           "declaration": "FirstCornerOfEdge(self: PolygonMesh3D, corner: CornerIndex): CornerIndex"
         }
       ]
@@ -35047,11 +35062,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 296,
+      "line": 304,
       "page": "docs/reference/api/geometry/meshes-polygon.library/iscanonicalcorner",
       "declarations": [
         {
-          "line": 296,
+          "line": 304,
           "declaration": "IsCanonicalCorner(self: PolygonMesh3D, corner: CornerIndex): Boolean"
         }
       ]
@@ -35062,11 +35077,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 301,
+      "line": 309,
       "page": "docs/reference/api/geometry/meshes-polygon.library/cornerundirectededge",
       "declarations": [
         {
-          "line": 301,
+          "line": 309,
           "declaration": "CornerUndirectedEdge(self: PolygonMesh3D, corner: CornerIndex): UndirectedEdgeIndex"
         }
       ]
@@ -35077,11 +35092,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 309,
+      "line": 317,
       "page": "docs/reference/api/geometry/meshes-polygon.library/canonicalcornerofundirectededge",
       "declarations": [
         {
-          "line": 309,
+          "line": 317,
           "declaration": "CanonicalCornerOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): CornerIndex"
         }
       ]
@@ -35092,11 +35107,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 341,
+      "line": 349,
       "page": "docs/reference/api/geometry/meshes-polygon.library/cornertouchesvertex",
       "declarations": [
         {
-          "line": 341,
+          "line": 349,
           "declaration": "CornerTouchesVertex(self: PolygonMesh3D, corner: CornerIndex, vertex: VertexIndex): Boolean"
         }
       ]
@@ -35107,11 +35122,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 345,
+      "line": 353,
       "page": "docs/reference/api/geometry/meshes-polygon.library/verticesofface",
       "declarations": [
         {
-          "line": 345,
+          "line": 353,
           "declaration": "VerticesOfFace(self: PolygonMesh3D, face: FaceIndex): Array<VertexIndex>"
         }
       ]
@@ -35122,11 +35137,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 353,
+      "line": 361,
       "page": "docs/reference/api/geometry/meshes-polygon.library/undirectededgesofface",
       "declarations": [
         {
-          "line": 353,
+          "line": 361,
           "declaration": "UndirectedEdgesOfFace(self: PolygonMesh3D, face: FaceIndex): Array<UndirectedEdgeIndex>"
         }
       ]
@@ -35137,11 +35152,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 358,
+      "line": 366,
       "page": "docs/reference/api/geometry/meshes-polygon.library/facesofvertex",
       "declarations": [
         {
-          "line": 358,
+          "line": 366,
           "declaration": "FacesOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<FaceIndex>"
         }
       ]
@@ -35152,11 +35167,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 372,
+      "line": 380,
       "page": "docs/reference/api/geometry/meshes-polygon.library/undirectededgesofvertex",
       "declarations": [
         {
-          "line": 372,
+          "line": 380,
           "declaration": "UndirectedEdgesOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<UndirectedEdgeIndex>"
         }
       ]
@@ -35167,11 +35182,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 382,
+      "line": 390,
       "page": "docs/reference/api/geometry/meshes-polygon.library/verticesofundirectededge",
       "declarations": [
         {
-          "line": 382,
+          "line": 390,
           "declaration": "VerticesOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): VertexPair"
         }
       ]
@@ -35182,11 +35197,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/meshes-polygon.library.plato",
-      "line": 397,
+      "line": 405,
       "page": "docs/reference/api/geometry/meshes-polygon.library/facesofundirectededge",
       "declarations": [
         {
-          "line": 397,
+          "line": 405,
           "declaration": "FacesOfUndirectedEdge(self: PolygonMesh3D, edge: UndirectedEdgeIndex): Array<FaceIndex>"
         }
       ]
@@ -40483,11 +40498,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 184,
+      "line": 181,
       "page": "docs/reference/api/geometry/polyhedra.library/rhombicosidodecahedron",
       "declarations": [
         {
-          "line": 184,
+          "line": 181,
           "declaration": "Rhombicosidodecahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40498,11 +40513,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 190,
+      "line": 187,
       "page": "docs/reference/api/geometry/polyhedra.library/truncatedcuboctahedron",
       "declarations": [
         {
-          "line": 190,
+          "line": 187,
           "declaration": "TruncatedCuboctahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40513,11 +40528,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 197,
+      "line": 195,
       "page": "docs/reference/api/geometry/polyhedra.library/truncatedicosidodecahedron",
       "declarations": [
         {
-          "line": 197,
+          "line": 195,
           "declaration": "TruncatedIcosidodecahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40528,11 +40543,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 202,
+      "line": 201,
       "page": "docs/reference/api/geometry/polyhedra.library/snubcube",
       "declarations": [
         {
-          "line": 202,
+          "line": 201,
           "declaration": "SnubCube(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40543,11 +40558,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 210,
+      "line": 209,
       "page": "docs/reference/api/geometry/polyhedra.library/snubdodecahedron",
       "declarations": [
         {
-          "line": 210,
+          "line": 209,
           "declaration": "SnubDodecahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40558,11 +40573,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 215,
+      "line": 214,
       "page": "docs/reference/api/geometry/polyhedra.library/faceunitnormal",
       "declarations": [
         {
-          "line": 215,
+          "line": 214,
           "declaration": "FaceUnitNormal(self: PolygonMesh3D, face: Integer): Vector3D"
         }
       ]
@@ -40573,11 +40588,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 262,
+      "line": 261,
       "page": "docs/reference/api/geometry/polyhedra.library/polarvertices",
       "declarations": [
         {
-          "line": 262,
+          "line": 261,
           "declaration": "PolarVertices(self: PolygonMesh3D): Array<Point3D>"
         }
       ]
@@ -40588,11 +40603,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 277,
+      "line": 276,
       "page": "docs/reference/api/geometry/polyhedra.library/dualfaceofvertex",
       "declarations": [
         {
-          "line": 277,
+          "line": 276,
           "declaration": "DualFaceOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<VertexIndex>"
         }
       ]
@@ -40603,23 +40618,23 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 284,
+      "line": 283,
       "page": "docs/reference/api/geometry/polyhedra.library/dual",
       "declarations": [
         {
-          "line": 284,
+          "line": 283,
           "declaration": "Dual(self: PolygonMesh3D): PolygonMesh3D"
         },
         {
-          "line": 942,
+          "line": 993,
           "declaration": "Dual(self: PlatonicSolid): PlatonicSolid"
         },
         {
-          "line": 966,
+          "line": 1017,
           "declaration": "Dual(self: ArchimedeanSolid): CatalanSolid"
         },
         {
-          "line": 985,
+          "line": 1036,
           "declaration": "Dual(self: CatalanSolid): ArchimedeanSolid"
         }
       ]
@@ -40630,11 +40645,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 290,
+      "line": 289,
       "page": "docs/reference/api/geometry/polyhedra.library/undirectededgemidpoints",
       "declarations": [
         {
-          "line": 290,
+          "line": 289,
           "declaration": "UndirectedEdgeMidpoints(self: PolygonMesh3D): Array<Point3D>"
         }
       ]
@@ -40645,11 +40660,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 307,
+      "line": 306,
       "page": "docs/reference/api/geometry/polyhedra.library/ambofaceofface",
       "declarations": [
         {
-          "line": 307,
+          "line": 306,
           "declaration": "AmboFaceOfFace(self: PolygonMesh3D, face: Integer): Array<VertexIndex>"
         }
       ]
@@ -40660,11 +40675,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 312,
+      "line": 311,
       "page": "docs/reference/api/geometry/polyhedra.library/ambofaceofvertex",
       "declarations": [
         {
-          "line": 312,
+          "line": 311,
           "declaration": "AmboFaceOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<VertexIndex>"
         }
       ]
@@ -40675,11 +40690,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 318,
+      "line": 317,
       "page": "docs/reference/api/geometry/polyhedra.library/ambo",
       "declarations": [
         {
-          "line": 318,
+          "line": 317,
           "declaration": "Ambo(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40690,15 +40705,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 326,
+      "line": 325,
       "page": "docs/reference/api/geometry/polyhedra.library/truncationpoints",
       "declarations": [
         {
-          "line": 326,
+          "line": 325,
           "declaration": "TruncationPoints(self: PolygonMesh3D, fraction: Number): Array<Point3D>"
         },
         {
-          "line": 339,
+          "line": 338,
           "declaration": "TruncationPoints(self: PolygonMesh3D): Array<Point3D>"
         }
       ]
@@ -40709,11 +40724,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 343,
+      "line": 342,
       "page": "docs/reference/api/geometry/polyhedra.library/truncatefaceofface",
       "declarations": [
         {
-          "line": 343,
+          "line": 342,
           "declaration": "TruncateFaceOfFace(self: PolygonMesh3D, face: Integer): Array<VertexIndex>"
         }
       ]
@@ -40724,11 +40739,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 352,
+      "line": 351,
       "page": "docs/reference/api/geometry/polyhedra.library/truncatefaceofvertex",
       "declarations": [
         {
-          "line": 352,
+          "line": 351,
           "declaration": "TruncateFaceOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<VertexIndex>"
         }
       ]
@@ -40739,15 +40754,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 358,
+      "line": 357,
       "page": "docs/reference/api/geometry/polyhedra.library/truncate",
       "declarations": [
         {
-          "line": 358,
+          "line": 357,
           "declaration": "Truncate(self: PolygonMesh3D, fraction: Number): PolygonMesh3D"
         },
         {
-          "line": 367,
+          "line": 366,
           "declaration": "Truncate(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40758,11 +40773,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 371,
+      "line": 370,
       "page": "docs/reference/api/geometry/polyhedra.library/twistedcornerpoint",
       "declarations": [
         {
-          "line": 371,
+          "line": 370,
           "declaration": "TwistedCornerPoint(self: PolygonMesh3D, corner: CornerIndex, shrink: Number, twist: Angle): Point3D"
         }
       ]
@@ -40888,16 +40903,110 @@
       ]
     },
     {
-      "name": "Bevel",
+      "name": "BevelPoints",
       "kind": "function",
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
       "line": 504,
-      "page": "docs/reference/api/geometry/polyhedra.library/bevel",
+      "page": "docs/reference/api/geometry/polyhedra.library/bevelpoints",
       "declarations": [
         {
           "line": 504,
+          "declaration": "BevelPoints(self: PolygonMesh3D, corner: CornerIndex, fraction: Number, shrink: Number): Array<Point3D>"
+        }
+      ]
+    },
+    {
+      "name": "BevelVertexTowardNext",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/polyhedra.library.plato",
+      "line": 514,
+      "page": "docs/reference/api/geometry/polyhedra.library/bevelvertextowardnext",
+      "declarations": [
+        {
+          "line": 514,
+          "declaration": "BevelVertexTowardNext(corner: CornerIndex): VertexIndex"
+        }
+      ]
+    },
+    {
+      "name": "BevelVertexTowardPrevious",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/polyhedra.library.plato",
+      "line": 518,
+      "page": "docs/reference/api/geometry/polyhedra.library/bevelvertextowardprevious",
+      "declarations": [
+        {
+          "line": 518,
+          "declaration": "BevelVertexTowardPrevious(corner: CornerIndex): VertexIndex"
+        }
+      ]
+    },
+    {
+      "name": "BevelFaceOfFace",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/polyhedra.library.plato",
+      "line": 521,
+      "page": "docs/reference/api/geometry/polyhedra.library/bevelfaceofface",
+      "declarations": [
+        {
+          "line": 521,
+          "declaration": "BevelFaceOfFace(self: PolygonMesh3D, face: Integer): Array<VertexIndex>"
+        }
+      ]
+    },
+    {
+      "name": "BevelFaceOfVertex",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/polyhedra.library.plato",
+      "line": 526,
+      "page": "docs/reference/api/geometry/polyhedra.library/bevelfaceofvertex",
+      "declarations": [
+        {
+          "line": 526,
+          "declaration": "BevelFaceOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<VertexIndex>"
+        }
+      ]
+    },
+    {
+      "name": "BevelFaceOfEdge",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/polyhedra.library.plato",
+      "line": 531,
+      "page": "docs/reference/api/geometry/polyhedra.library/bevelfaceofedge",
+      "declarations": [
+        {
+          "line": 531,
+          "declaration": "BevelFaceOfEdge(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
+        }
+      ]
+    },
+    {
+      "name": "Bevel",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/polyhedra.library.plato",
+      "line": 542,
+      "page": "docs/reference/api/geometry/polyhedra.library/bevel",
+      "declarations": [
+        {
+          "line": 542,
+          "declaration": "Bevel(self: PolygonMesh3D, fraction: Number, shrink: Number): PolygonMesh3D"
+        },
+        {
+          "line": 556,
           "declaration": "Bevel(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -40908,11 +41017,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 511,
+      "line": 562,
       "page": "docs/reference/api/geometry/polyhedra.library/faceapexpoints",
       "declarations": [
         {
-          "line": 511,
+          "line": 562,
           "declaration": "FaceApexPoints(self: PolygonMesh3D, height: Number): Array<Point3D>"
         }
       ]
@@ -40923,11 +41032,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 540,
+      "line": 591,
       "page": "docs/reference/api/geometry/polyhedra.library/apexvertex",
       "declarations": [
         {
-          "line": 540,
+          "line": 591,
           "declaration": "ApexVertex(self: PolygonMesh3D, face: FaceIndex): VertexIndex"
         }
       ]
@@ -40938,11 +41047,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 545,
+      "line": 596,
       "page": "docs/reference/api/geometry/polyhedra.library/kisfaceofcorner",
       "declarations": [
         {
-          "line": 545,
+          "line": 596,
           "declaration": "KisFaceOfCorner(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -40953,11 +41062,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 561,
+      "line": 612,
       "page": "docs/reference/api/geometry/polyhedra.library/kis",
       "declarations": [
         {
-          "line": 561,
+          "line": 612,
           "declaration": "Kis(self: PolygonMesh3D, height: Number): PolygonMesh3D"
         }
       ]
@@ -40968,11 +41077,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 567,
+      "line": 618,
       "page": "docs/reference/api/geometry/polyhedra.library/joinfaceofedge",
       "declarations": [
         {
-          "line": 567,
+          "line": 618,
           "declaration": "JoinFaceOfEdge(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -40983,11 +41092,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 586,
+      "line": 637,
       "page": "docs/reference/api/geometry/polyhedra.library/join",
       "declarations": [
         {
-          "line": 586,
+          "line": 637,
           "declaration": "Join(self: PolygonMesh3D, height: Number): PolygonMesh3D"
         }
       ]
@@ -40998,11 +41107,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 592,
+      "line": 643,
       "page": "docs/reference/api/geometry/polyhedra.library/needlefacesofedge",
       "declarations": [
         {
-          "line": 592,
+          "line": 643,
           "declaration": "NeedleFacesOfEdge(self: PolygonMesh3D, corner: CornerIndex): Array<Array<VertexIndex>>"
         }
       ]
@@ -41013,11 +41122,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 611,
+      "line": 662,
       "page": "docs/reference/api/geometry/polyhedra.library/needle",
       "declarations": [
         {
-          "line": 611,
+          "line": 662,
           "declaration": "Needle(self: PolygonMesh3D, height: Number): PolygonMesh3D"
         }
       ]
@@ -41028,11 +41137,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 617,
+      "line": 668,
       "page": "docs/reference/api/geometry/polyhedra.library/subdividedvertices",
       "declarations": [
         {
-          "line": 617,
+          "line": 668,
           "declaration": "SubdividedVertices(self: PolygonMesh3D): Array<Point3D>"
         }
       ]
@@ -41043,11 +41152,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 645,
+      "line": 696,
       "page": "docs/reference/api/geometry/polyhedra.library/edgemidvertex",
       "declarations": [
         {
-          "line": 645,
+          "line": 696,
           "declaration": "EdgeMidVertex(self: PolygonMesh3D, corner: CornerIndex): VertexIndex"
         }
       ]
@@ -41058,11 +41167,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 649,
+      "line": 700,
       "page": "docs/reference/api/geometry/polyhedra.library/facecentroidvertex",
       "declarations": [
         {
-          "line": 649,
+          "line": 700,
           "declaration": "FaceCentroidVertex(self: PolygonMesh3D, corner: CornerIndex): VertexIndex"
         }
       ]
@@ -41073,11 +41182,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 653,
+      "line": 704,
       "page": "docs/reference/api/geometry/polyhedra.library/orthofaceofcorner",
       "declarations": [
         {
-          "line": 653,
+          "line": 704,
           "declaration": "OrthoFaceOfCorner(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -41088,11 +41197,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 661,
+      "line": 712,
       "page": "docs/reference/api/geometry/polyhedra.library/ortho",
       "declarations": [
         {
-          "line": 661,
+          "line": 712,
           "declaration": "Ortho(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41103,11 +41212,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 670,
+      "line": 721,
       "page": "docs/reference/api/geometry/polyhedra.library/metafirstfaceofcorner",
       "declarations": [
         {
-          "line": 670,
+          "line": 721,
           "declaration": "MetaFirstFaceOfCorner(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -41118,11 +41227,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 676,
+      "line": 727,
       "page": "docs/reference/api/geometry/polyhedra.library/metasecondfaceofcorner",
       "declarations": [
         {
-          "line": 676,
+          "line": 727,
           "declaration": "MetaSecondFaceOfCorner(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -41133,11 +41242,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 682,
+      "line": 733,
       "page": "docs/reference/api/geometry/polyhedra.library/meta",
       "declarations": [
         {
-          "line": 682,
+          "line": 733,
           "declaration": "Meta(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41148,11 +41257,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 693,
+      "line": 744,
       "page": "docs/reference/api/geometry/polyhedra.library/gyrovertices",
       "declarations": [
         {
-          "line": 693,
+          "line": 744,
           "declaration": "GyroVertices(self: PolygonMesh3D): Array<Point3D>"
         }
       ]
@@ -41163,11 +41272,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 704,
+      "line": 755,
       "page": "docs/reference/api/geometry/polyhedra.library/gyroseedvertex",
       "declarations": [
         {
-          "line": 704,
+          "line": 755,
           "declaration": "GyroSeedVertex(self: PolygonMesh3D, vertex: VertexIndex): VertexIndex"
         }
       ]
@@ -41178,11 +41287,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 708,
+      "line": 759,
       "page": "docs/reference/api/geometry/polyhedra.library/gyrocentroidvertex",
       "declarations": [
         {
-          "line": 708,
+          "line": 759,
           "declaration": "GyroCentroidVertex(self: PolygonMesh3D, face: FaceIndex): VertexIndex"
         }
       ]
@@ -41193,11 +41302,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 712,
+      "line": 763,
       "page": "docs/reference/api/geometry/polyhedra.library/gyrofaceofcorner",
       "declarations": [
         {
-          "line": 712,
+          "line": 763,
           "declaration": "GyroFaceOfCorner(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -41208,11 +41317,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 724,
+      "line": 775,
       "page": "docs/reference/api/geometry/polyhedra.library/gyro",
       "declarations": [
         {
-          "line": 724,
+          "line": 775,
           "declaration": "Gyro(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41223,11 +41332,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 734,
+      "line": 785,
       "page": "docs/reference/api/geometry/polyhedra.library/chamfervertices",
       "declarations": [
         {
-          "line": 734,
+          "line": 785,
           "declaration": "ChamferVertices(self: PolygonMesh3D, shrink: Number): Array<Point3D>"
         }
       ]
@@ -41238,11 +41347,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 759,
+      "line": 810,
       "page": "docs/reference/api/geometry/polyhedra.library/chamferseedvertex",
       "declarations": [
         {
-          "line": 759,
+          "line": 810,
           "declaration": "ChamferSeedVertex(self: PolygonMesh3D, vertex: VertexIndex): VertexIndex"
         }
       ]
@@ -41253,11 +41362,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 763,
+      "line": 814,
       "page": "docs/reference/api/geometry/polyhedra.library/chamferfaceofedge",
       "declarations": [
         {
-          "line": 763,
+          "line": 814,
           "declaration": "ChamferFaceOfEdge(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -41268,11 +41377,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 778,
+      "line": 829,
       "page": "docs/reference/api/geometry/polyhedra.library/chamfer",
       "declarations": [
         {
-          "line": 778,
+          "line": 829,
           "declaration": "Chamfer(self: PolygonMesh3D, shrink: Number): PolygonMesh3D"
         }
       ]
@@ -41283,11 +41392,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 790,
+      "line": 841,
       "page": "docs/reference/api/geometry/polyhedra.library/propellervertices",
       "declarations": [
         {
-          "line": 790,
+          "line": 841,
           "declaration": "PropellerVertices(self: PolygonMesh3D): Array<Point3D>"
         }
       ]
@@ -41298,11 +41407,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 799,
+      "line": 850,
       "page": "docs/reference/api/geometry/polyhedra.library/propellerfaceofcorner",
       "declarations": [
         {
-          "line": 799,
+          "line": 850,
           "declaration": "PropellerFaceOfCorner(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>"
         }
       ]
@@ -41313,11 +41422,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 809,
+      "line": 860,
       "page": "docs/reference/api/geometry/polyhedra.library/propeller",
       "declarations": [
         {
-          "line": 809,
+          "line": 860,
           "declaration": "Propeller(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41328,11 +41437,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 821,
+      "line": 872,
       "page": "docs/reference/api/geometry/polyhedra.library/zip",
       "declarations": [
         {
-          "line": 821,
+          "line": 872,
           "declaration": "Zip(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41343,11 +41452,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 832,
+      "line": 883,
       "page": "docs/reference/api/geometry/polyhedra.library/reversedface",
       "declarations": [
         {
-          "line": 832,
+          "line": 883,
           "declaration": "ReversedFace(self: PolygonMesh3D, face: Integer): Array<VertexIndex>"
         }
       ]
@@ -41358,11 +41467,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 839,
+      "line": 890,
       "page": "docs/reference/api/geometry/polyhedra.library/reflect",
       "declarations": [
         {
-          "line": 839,
+          "line": 890,
           "declaration": "Reflect(self: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41373,11 +41482,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 849,
+      "line": 900,
       "page": "docs/reference/api/geometry/polyhedra.library/facearea",
       "declarations": [
         {
-          "line": 849,
+          "line": 900,
           "declaration": "FaceArea(self: PolygonMesh3D, face: Integer): Number"
         }
       ]
@@ -41388,11 +41497,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 870,
+      "line": 921,
       "page": "docs/reference/api/geometry/polyhedra.library/faceareas",
       "declarations": [
         {
-          "line": 870,
+          "line": 921,
           "declaration": "FaceAreas(self: PolygonMesh3D): Array<Number>"
         }
       ]
@@ -41403,11 +41512,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 874,
+      "line": 925,
       "page": "docs/reference/api/geometry/polyhedra.library/totalfacearea",
       "declarations": [
         {
-          "line": 874,
+          "line": 925,
           "declaration": "TotalFaceArea(self: PolygonMesh3D): Number"
         }
       ]
@@ -41418,11 +41527,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 879,
+      "line": 930,
       "page": "docs/reference/api/geometry/polyhedra.library/enclosedvolume",
       "declarations": [
         {
-          "line": 879,
+          "line": 930,
           "declaration": "EnclosedVolume(self: PolygonMesh3D): Number"
         }
       ]
@@ -41433,11 +41542,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 889,
+      "line": 940,
       "page": "docs/reference/api/geometry/polyhedra.library/corneredgelength",
       "declarations": [
         {
-          "line": 889,
+          "line": 940,
           "declaration": "CornerEdgeLength(self: PolygonMesh3D, corner: CornerIndex): Number"
         }
       ]
@@ -41448,11 +41557,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 894,
+      "line": 945,
       "page": "docs/reference/api/geometry/polyhedra.library/undirectededgelengths",
       "declarations": [
         {
-          "line": 894,
+          "line": 945,
           "declaration": "UndirectedEdgeLengths(self: PolygonMesh3D): Array<Number>"
         }
       ]
@@ -41463,11 +41572,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 903,
+      "line": 954,
       "page": "docs/reference/api/geometry/polyhedra.library/edgelengthratio",
       "declarations": [
         {
-          "line": 903,
+          "line": 954,
           "declaration": "EdgeLengthRatio(self: PolygonMesh3D): Number"
         }
       ]
@@ -41478,11 +41587,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 915,
+      "line": 966,
       "page": "docs/reference/api/geometry/polyhedra.library/faceplanaritydeviation",
       "declarations": [
         {
-          "line": 915,
+          "line": 966,
           "declaration": "FacePlanarityDeviation(self: PolygonMesh3D, face: Integer): Number"
         }
       ]
@@ -41493,11 +41602,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 927,
+      "line": 978,
       "page": "docs/reference/api/geometry/polyhedra.library/planaritydeviation",
       "declarations": [
         {
-          "line": 927,
+          "line": 978,
           "declaration": "PlanarityDeviation(self: PolygonMesh3D): Number"
         }
       ]
@@ -41508,11 +41617,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 933,
+      "line": 984,
       "page": "docs/reference/api/geometry/polyhedra.library/sphericity",
       "declarations": [
         {
-          "line": 933,
+          "line": 984,
           "declaration": "Sphericity(self: PolygonMesh3D): Number"
         }
       ]
@@ -41523,11 +41632,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 1004,
+      "line": 1055,
       "page": "docs/reference/api/geometry/polyhedra.library/tetrahedron",
       "declarations": [
         {
-          "line": 1004,
+          "line": 1055,
           "declaration": "Tetrahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41538,11 +41647,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 1036,
+      "line": 1087,
       "page": "docs/reference/api/geometry/polyhedra.library/cube",
       "declarations": [
         {
-          "line": 1036,
+          "line": 1087,
           "declaration": "Cube(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41553,11 +41662,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 1052,
+      "line": 1103,
       "page": "docs/reference/api/geometry/polyhedra.library/octahedron",
       "declarations": [
         {
-          "line": 1052,
+          "line": 1103,
           "declaration": "Octahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41568,11 +41677,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 1067,
+      "line": 1118,
       "page": "docs/reference/api/geometry/polyhedra.library/dodecahedron",
       "declarations": [
         {
-          "line": 1067,
+          "line": 1118,
           "declaration": "Dodecahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]
@@ -41583,11 +41692,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/polyhedra.library.plato",
-      "line": 1091,
+      "line": 1142,
       "page": "docs/reference/api/geometry/polyhedra.library/icosahedron",
       "declarations": [
         {
-          "line": 1091,
+          "line": 1142,
           "declaration": "Icosahedron(_: PolygonMesh3D): PolygonMesh3D"
         }
       ]

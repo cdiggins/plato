@@ -16,18 +16,7 @@ TruncatedCube(_: PolygonMesh3D): PolygonMesh3D
 
 ## Laws
 
-These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
-
-### Law_TruncatedCubeAndTetrahedronHaveEqualEdges
-
-[stdlib/tests/polyhedra.laws.plato, line 36](../../../../../stdlib/tests/polyhedra.laws.plato#L36)
-
-```plato
-// The truncated dodecahedron is left out: the interpreter recomputes its seed
-// on every access and takes minutes.
-Law_TruncatedCubeAndTetrahedronHaveEqualEdges(cube: Boolean): Boolean
-    => PolyhedraEdgesAreEqual(cube ? PolygonMesh3D.TruncatedCube : PolygonMesh3D.TruncatedTetrahedron);
-```
+No declared law names this symbol.
 
 ## Used by
 

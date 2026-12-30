@@ -23,8 +23,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 320](../../../../../stdlib/geometry/meshes-polygon.library.plato#L320): requires a closed manifold: every body is a corner scan, and an edge is
-- [Line 323](../../../../../stdlib/geometry/meshes-polygon.library.plato#L323): Cost: `CornerUndirectedEdge` is already quadratic in corner count, so the
+- [Line 328](../../../../../stdlib/geometry/meshes-polygon.library.plato#L328): requires a closed manifold: every body is a corner scan, and an edge is
+- [Line 331](../../../../../stdlib/geometry/meshes-polygon.library.plato#L331): Cost: `CornerUndirectedEdge` is already quadratic in corner count, so the
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 309
+### Line 317
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 309](../../../../../stdlib/geometry/meshes-polygon.library.plato#L309).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 317](../../../../../stdlib/geometry/meshes-polygon.library.plato#L317).
 
 ```plato
 

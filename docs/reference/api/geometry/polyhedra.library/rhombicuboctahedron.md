@@ -17,12 +17,6 @@ Rhombicuboctahedron(_: PolygonMesh3D): PolygonMesh3D
 
 No declared law names this symbol.
 
-## Notes from the source
-
-Comment lines in this name's slices that state a limit, quoted as written.
-
-- [Line 176](../../../../../stdlib/geometry/polyhedra.library.plato#L176): planarity exact, edge lengths not all equal.
-
 ## Used by
 
 - [Solids, constructive geometry and boundary representation](../../../library/geometry/solids-brep.md)
@@ -48,15 +42,12 @@ Copied from source, comments included. A comment records intent. The body is the
     // over a Platonic seed. Together
     // with the base catalog this names all thirteen Archimedeans.
     //
-    // The `shrink` / `twist` constants below are the values that make each result
+    // The `fraction` / `shrink` / `twist` constants below are the values that make each result
     // UNIFORM — every edge the same length (verified numerically to 1e-15 relative
-    // spread). The expand shrinks have closed forms; the snub constants are the
+    // spread). The expand and bevel constants have closed forms; the snub constants are the
     // roots of the usual snub polynomials (tribonacci-flavoured for the cube) and
     // are recorded as solved decimals. Twists are positive, picking the
     // counter-clockwise enantiomer of each chiral snub; negate them for the mirror.
-    //
-    // Bevel's vertex faces are rectangles rather than squares: topology and
-    // planarity exact, edge lengths not all equal.
 
     //==
     // Expand family (https://en.wikipedia.org/wiki/Rhombicuboctahedron).

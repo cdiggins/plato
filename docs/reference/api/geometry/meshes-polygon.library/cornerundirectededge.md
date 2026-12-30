@@ -47,9 +47,9 @@ Law_EdgeCountsAgreeOnAnyFaces(i: Integer, j: Integer, k: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 301
+### Line 309
 
-**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 301](../../../../../stdlib/geometry/meshes-polygon.library.plato#L301).
+**Source:** [stdlib/geometry/meshes-polygon.library.plato, line 309](../../../../../stdlib/geometry/meshes-polygon.library.plato#L309).
 
 ```plato
 

@@ -5,7 +5,8 @@
 
 ## Summary
 
-> 12 squares + 8 hexagons + 6 octagons on 48 vertices.
+> 12 squares + 8 hexagons + 6 octagons on 48 vertices; the fraction is the
+> truncated cube's, and it is uniform at shrink = 1 / (3 - sqrt(2)).
 
 ## Signature
 
@@ -27,18 +28,19 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 190
+### Line 187
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 190](../../../../../stdlib/geometry/polyhedra.library.plato#L190).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 187](../../../../../stdlib/geometry/polyhedra.library.plato#L187).
 
 ```plato
 
     //==
     // Bevel family (https://en.wikipedia.org/wiki/Truncated_cuboctahedron).
 
-    // 12 squares + 8 hexagons + 6 octagons on 48 vertices.
+    // 12 squares + 8 hexagons + 6 octagons on 48 vertices; the fraction is the
+    // truncated cube's, and it is uniform at shrink = 1 / (3 - sqrt(2)).
     TruncatedCuboctahedron(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Cube.Bevel;
+        => PolygonMesh3D.Cube.Bevel(1.0 / (2.0 + Number.SqrtTwo), 1.0 / (3.0 - Number.SqrtTwo));
 ```
 
 See also: [Library guide](../../../library/README.md).

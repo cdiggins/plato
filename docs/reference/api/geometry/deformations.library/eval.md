@@ -1381,7 +1381,7 @@ Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size:
 
 ### Law_ArchimedeanDepthsAreTheKnownOnes
 
-[stdlib/tests/shape-sdf.laws.plato, line 807](../../../../../stdlib/tests/shape-sdf.laws.plato#L807)
+[stdlib/tests/shape-sdf.laws.plato, line 805](../../../../../stdlib/tests/shape-sdf.laws.plato#L805)
 
 ```plato
 // The depth at the centre tells the solids apart, so a name that gave another
@@ -1389,26 +1389,23 @@ Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size:
 // radius, from the edge length and that face's sides: a regular n-gon of edge e has
 // corners at e / (2 sin(180 degrees / n)) from its own centre.
 // (https://en.wikipedia.org/wiki/Archimedean_solid)
-// Solids 5 and 11, the truncated cuboctahedron and icosidodecahedron, are left out:
-// Bevel builds them with rectangles for squares, so their depths differ.
 Law_ArchimedeanDepthsAreTheKnownOnes(): Boolean
 {
-    var solids = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12];
-    var circumradii = [1.1726039, 1.0, 1.7788236, 1.5811388, 1.3987663, 1.3437134,
-        1.6180340, 2.9694490, 2.4780187, 2.2329505, 2.1558374];
-    var sides = [6, 4, 8, 6, 4, 4, 5, 10, 6, 5, 5];
-    return 11.MapRange(i => i).All(i =>
+    var circumradii = [1.1726039, 1.0, 1.7788236, 1.5811388, 1.3987663, 2.3176109, 1.3437134,
+        1.6180340, 2.9694490, 2.4780187, 2.2329505, 3.8023945, 2.1558374];
+    var sides = [6, 4, 8, 6, 4, 8, 4, 5, 10, 6, 5, 10, 5];
+    return 13.MapRange(i => i).All(i =>
     {
         var toCorner = 0.5 / (circumradii[i] * (0.5 / sides[i].ToNumber).Turns.Sin);
         var depth = (1.0 - toCorner * toCorner).Sqrt;
-        return (ArchimedeanSolid.All[solids[i]].ToSdf.Eval(Point3D(0.0, 0.0, 0.0)) + depth).Abs <= 0.0001;
+        return (ArchimedeanSolid.All[i].ToSdf.Eval(Point3D(0.0, 0.0, 0.0)) + depth).Abs <= 0.0001;
     });
 }
 ```
 
 ### Law_CatalanDepthsAreThoseOfTheirDuals
 
-[stdlib/tests/shape-sdf.laws.plato, line 824](../../../../../stdlib/tests/shape-sdf.laws.plato#L824)
+[stdlib/tests/shape-sdf.laws.plato, line 821](../../../../../stdlib/tests/shape-sdf.laws.plato#L821)
 
 ```plato
 // A Catalan solid has one depth under all its faces. Its dual's corners lie on the

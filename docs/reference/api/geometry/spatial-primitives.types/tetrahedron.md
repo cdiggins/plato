@@ -20,6 +20,18 @@ type Tetrahedron
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_BevelHasEqualEdgesOnTriangleSeeds
+
+[stdlib/tests/polyhedra.laws.plato, line 40](../../../../../stdlib/tests/polyhedra.laws.plato#L40)
+
+```plato
+// Bevel on seeds whose corners join three faces and four. The tetrahedron gives the
+// truncated octahedron, and the octahedron the truncated cuboctahedron.
+Law_BevelHasEqualEdgesOnTriangleSeeds(): Boolean
+    => PolyhedraEdgesAreEqual(PolygonMesh3D.Tetrahedron.Bevel(1.0 / 3.0, 0.5))
+    && PolyhedraEdgesAreEqual(PolygonMesh3D.Octahedron.Bevel(1.0 / 3.0, 2.0 - Number.SqrtTwo));
+```
+
 ### Law_TetrahedronFieldMeasuresItsDepth
 
 [stdlib/tests/shape-sdf.laws.plato, line 227](../../../../../stdlib/tests/shape-sdf.laws.plato#L227)

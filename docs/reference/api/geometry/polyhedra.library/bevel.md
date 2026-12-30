@@ -5,20 +5,34 @@
 
 ## Summary
 
-> Bevel (omnitruncation): the Conway identity b = ta — truncate the ambo.
-> Cube -> truncated cuboctahedron. Topologically exact; the vertex faces
-> come out as rectangles rather than squares (the uniform bevel is not
-> reachable by literal truncation), which a caller may accept or relax.
+> Bevel (omnitruncation): each face is cut to twice its sides as Truncate cuts it,
+> then shrunk in its own plane; a quad appears per edge and a 2n-gon per degree-n
+> vertex. Cube -> truncated cuboctahedron. The fraction must be above 0 and below a
+> half, the shrink above 0 and below 1. The new faces are flat on a regular seed.
+> V' = 2C, E' = 3C, F' = F + V + E.
 
 ## Signature
 
 ```plato
+Bevel(self: PolygonMesh3D, fraction: Number, shrink: Number): PolygonMesh3D
 Bevel(self: PolygonMesh3D): PolygonMesh3D
 ```
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_BevelHasEqualEdgesOnTriangleSeeds
+
+[stdlib/tests/polyhedra.laws.plato, line 40](../../../../../stdlib/tests/polyhedra.laws.plato#L40)
+
+```plato
+// Bevel on seeds whose corners join three faces and four. The tetrahedron gives the
+// truncated octahedron, and the octahedron the truncated cuboctahedron.
+Law_BevelHasEqualEdgesOnTriangleSeeds(): Boolean
+    => PolyhedraEdgesAreEqual(PolygonMesh3D.Tetrahedron.Bevel(1.0 / 3.0, 0.5))
+    && PolyhedraEdgesAreEqual(PolygonMesh3D.Octahedron.Bevel(1.0 / 3.0, 2.0 - Number.SqrtTwo));
+```
 
 ## Used by
 
@@ -26,20 +40,40 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [polyhedra.library](../polyhedra.library.md). Kind: function. 1 declaration in source order.
+**File:** [polyhedra.library](../polyhedra.library.md). Kind: function. 2 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 504
+### Line 542
 
-**Source:** [stdlib/geometry/polyhedra.library.plato, line 504](../../../../../stdlib/geometry/polyhedra.library.plato#L504).
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 542](../../../../../stdlib/geometry/polyhedra.library.plato#L542).
 
 ```plato
 
-    // Bevel (omnitruncation): the Conway identity b = ta — truncate the ambo.
-    // Cube -> truncated cuboctahedron. Topologically exact; the vertex faces
-    // come out as rectangles rather than squares (the uniform bevel is not
-    // reachable by literal truncation), which a caller may accept or relax.
+    // Bevel (omnitruncation): each face is cut to twice its sides as Truncate cuts it,
+    // then shrunk in its own plane; a quad appears per edge and a 2n-gon per degree-n
+    // vertex. Cube -> truncated cuboctahedron. The fraction must be above 0 and below a
+    // half, the shrink above 0 and below 1. The new faces are flat on a regular seed.
+    // V' = 2C, E' = 3C, F' = F + V + E.
+    Bevel(self: PolygonMesh3D, fraction: Number, shrink: Number): PolygonMesh3D
+        => PolygonMeshOfFaces(
+            self.CornerCount.MapRange(c => c).FlatMap(c => self.BevelPoints(CornerIndex(c), fraction, shrink)),
+            Concatenate(
+                Concatenate(
+                    self.FaceCount.MapRange(f => self.BevelFaceOfFace(f)),
+                    self.VertexCount.MapRange(v => self.BevelFaceOfVertex(VertexIndex(v)))),
+                self.EdgeStitchFaces((m, c) => [m.BevelFaceOfEdge(c)])));
+```
+
+### Line 556
+
+**Source:** [stdlib/geometry/polyhedra.library.plato, line 556](../../../../../stdlib/geometry/polyhedra.library.plato#L556).
+
+```plato
+
+    // The bevel of a mesh whose uniform fraction and shrink are not known, by the Conway
+    // identity b = ta: truncate the ambo. Its faces meet as the other bevel's do, but
+    // its quads are rectangles for every regular seed except the tetrahedron.
     Bevel(self: PolygonMesh3D): PolygonMesh3D
         => self.Ambo.Truncate;
 ```
