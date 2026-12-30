@@ -56,6 +56,8 @@ moves to [`archive/`](archive).
 
 - [Heterogeneous components in Pulse](design/pulse-heterogeneous-components.md)
   — combine controls with private state and manage their lifetimes across frames.
+- [Automatic differentiation: alternatives to lifting](design/automatic-differentiation-alternatives.md)
+  — ideas compared with the proposed compiler pass, and a recommendation to build it with five changes.
 - [Plato language strategy](design/plato-language-strategy.md)
   — how to evaluate language improvements across authoring, correctness, verification and performance.
 - [A Plato interpreter for WebGPU](design/plato-wgsl-vm.md)
