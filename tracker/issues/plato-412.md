@@ -2,14 +2,14 @@
 id: plato-412
 title: ToSdf: concrete geometry shapes as signed distance fields
 type: feature
-status: in-progress
+status: done
 priority: p2
 effort: M
 risk: low
 area: plato
 sprint: 
 created: 2026-08-02
-closed:
+closed: 2026-12-30
 links: [stdlib/geometry/fields-implicits.library.plato, stdlib/geometry/implicit-sdf.library.plato, stdlib/tests/implicit-sdf.laws.plato, tracker/issues/plato-409.md]
 ---
 
@@ -89,6 +89,4 @@ from the origin; undoing a `Pose3D` turns world coordinates first and does not.
 
 ## Not here
 
-A triangle-mesh conversion belongs in its own issue: the minimum over per-face unsigned fields is
-itself unsigned, and recovering a sign for a closed mesh needs an angle-weighted pseudonormal or a
-generalized winding number, plus a BVH to make it affordable.
+Triangle meshes, lofts, sweeps, CSG trees, slabs and Platonic solids: plato-674.
