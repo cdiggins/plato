@@ -56,6 +56,11 @@ public static class TirSumRefinement
     public const int DefaultMaxClones = 2000;
     /// <summary>A callee whose expression body has at most this many nodes is a value of its arguments: its key is its body's key.</summary>
     public const int NormalizeBodyNodes = 40;
+    /// <summary>The longest key of a value. A key repeats an argument's key wherever the callee's body or a local's reader repeats
+    /// the argument, so without a limit nested calls multiply its length (TKT-1638): at one time a key of plato-brep's mesher had
+    /// 950 million characters. This limit left that generated code as it was. A value whose key would be longer has none, so
+    /// its case tests stay; a local bound to it is still known by its own name.</summary>
+    public const int MaxKeyLength = 4096;
     public const int SubjectsDepth = 12;
     public const int SubjectsPerBody = 96;
 
@@ -181,11 +186,18 @@ public static class TirSumRefinement
         }
 
         /// <summary>The identity of a pure value, or null for anything else (a lambda, a conditional, an assigned name, an array
-        /// literal). Parameters are <c>&lt;Pi&gt;</c>, locals <c>&lt;vN&gt;</c> unless bound to a value, so a key without
+        /// literal, a key over <see cref="MaxKeyLength"/>). Parameters are <c>&lt;Pi&gt;</c>, locals <c>&lt;vN&gt;</c> unless bound to a value, so a key without
         /// <c>&lt;v</c> is a value of the parameters alone.</summary>
         public string KeyOf(TirNode n)
         {
-            n = TirRewrite.StripCoerce(n);
+            var key = UnboundedKeyOf(TirRewrite.StripCoerce(n));
+            return key == null || key.Length > MaxKeyLength ? null : key;
+        }
+
+        /// <summary>One node's key over the bounded keys of its operands. A call whose callee has a template can repeat an operand
+        /// many times, and <see cref="Substitute"/> limits it; any other key is at most its operands' keys and a head.</summary>
+        private string UnboundedKeyOf(TirNode n)
+        {
             switch (n)
             {
                 case TirParameter p when p.Def != null && !_assigned.Contains(p.Def):
@@ -199,7 +211,7 @@ public static class TirSumRefinement
                 case TirTypeRef t:
                     return "<T:" + t.TypeDef?.Name + ">";
                 case TirCall c when c.Callee != null:
-                    return Compound(c, c.Args) ;
+                    return Compound(c);
                 case TirCall c when c.Name != null:
                     return CompoundOf("F~" + c.Name + ":" + c.EmissionKind, c.Args);
                 case TirNew nw:
@@ -214,26 +226,46 @@ public static class TirSumRefinement
             }
         }
 
-        private string Compound(TirCall c, IReadOnlyList<TirNode> args)
+        private string Compound(TirCall c)
+        {
+            var parts = KeysOf(c.Args);
+            if (parts == null)
+                return null;
+            // A small pure callee is a value of its arguments: its key is its body's key with the arguments in.
+            var template = BodyTemplate(c);
+            return template != null ? Substitute(template, parts) : FunctionToken(c.Callee) + "(" + string.Join(",", parts) + ")";
+        }
+
+        /// <summary>The key of each argument, or null when one has none.</summary>
+        private string[] KeysOf(IReadOnlyList<TirNode> args)
         {
             var parts = new string[args.Count];
             for (var i = 0; i < args.Count; i++)
                 if ((parts[i] = KeyOf(args[i])) == null)
                     return null;
-            // A small pure callee is a value of its arguments: its key is its body's key with the arguments in.
-            var template = BodyTemplate(c);
-            if (template != null)
-                return ParamToken.Replace(template, m => parts[int.Parse(m.Groups[1].Value)]);
-            return FunctionToken(c.Callee) + "(" + string.Join(",", parts) + ")";
+            return parts;
+        }
+
+        /// <summary>A key over a callee's parameters as a key over its caller's, with <paramref name="argKeys"/> in place of the
+        /// parameters; null when a parameter it names has no key or the result is over <see cref="MaxKeyLength"/>. The length is
+        /// known before the text is built.</summary>
+        private static string Substitute(string key, IReadOnlyList<string> argKeys)
+        {
+            var length = (long)key.Length;
+            foreach (Match m in ParamToken.Matches(key))
+            {
+                var argKey = argKeys[int.Parse(m.Groups[1].Value)];
+                if (argKey == null)
+                    return null;
+                length += argKey.Length - m.Length;
+            }
+            return length > MaxKeyLength ? null : ParamToken.Replace(key, m => argKeys[int.Parse(m.Groups[1].Value)]);
         }
 
         private string CompoundOf(string head, IReadOnlyList<TirNode> args)
         {
-            var parts = new string[args.Count];
-            for (var i = 0; i < args.Count; i++)
-                if ((parts[i] = KeyOf(args[i])) == null)
-                    return null;
-            return head + "(" + string.Join(",", parts) + ")";
+            var parts = KeysOf(args);
+            return parts == null ? null : head + "(" + string.Join(",", parts) + ")";
         }
 
         /// <summary>The body key of a small expression callee over <c>&lt;Pi&gt;</c>, or null when the callee is not that
@@ -585,14 +617,8 @@ public static class TirSumRefinement
                 Dictionary<ParameterDef, TirNode> map = null;
                 foreach (var s in Subjects(calleeTir, TirInliner.TrustedTypeName(_tir, call.Args[0], _host, _owner), depth + 1))
                 {
-                    var missing = false;
-                    var key = ParamToken.Replace(s.Key, m =>
-                    {
-                        var k = argKeys[int.Parse(m.Groups[1].Value)];
-                        if (k == null) missing = true;
-                        return k ?? "";
-                    });
-                    if (missing || key.Contains("<v") || !seen.Add(key + "|" + s.Sum.Name))
+                    var key = Substitute(s.Key, argKeys);
+                    if (key == null || key.Contains("<v") || !seen.Add(key + "|" + s.Sum.Name))
                         continue;
                     if (map == null)
                     {

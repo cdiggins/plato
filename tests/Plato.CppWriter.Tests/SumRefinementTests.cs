@@ -30,6 +30,26 @@ public class SumRefinementTests
                 return m * 2.0;
             }
             Outer(b: Box): Number => b.Helper + b.Tag;
+            Power16(n: Number): Number => n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n;
+            Sized(n: Number): Shape => n > 0.0 ? Shape.Circle(n) : Shape.Dot;
+            ShortSubject(n: Number): Number
+                => match (n.Power16.Sized) {
+                    Circle(r) => match (n.Power16.Sized) { Circle(q) => q + r; Rect(w, h) => w; Dot => 1.0; };
+                    Rect(w, h) => h;
+                    Dot => 3.0;
+                };
+            LongSubject(n: Number): Number
+                => match (n.Power16.Power16.Power16.Power16.Sized) {
+                    Circle(r) => match (n.Power16.Power16.Power16.Power16.Sized) { Circle(q) => q + r; Rect(w, h) => w; Dot => 1.0; };
+                    Rect(w, h) => h;
+                    Dot => 3.0;
+                };
+            // The text of this value over n would be 16 to the 8th times as long as the text of n.
+            Repeated(s: Shape, n: Number): Number
+            {
+                var m = n.Power16.Power16.Power16.Power16.Power16.Power16.Power16.Power16;
+                return m * s.Nested;
+            }
             ViaRead(b: Box): Number
                 => match (b.Inner) {
                     Circle(r) => match (b.Inner) { Circle(q) => q + r; Rect(w, h) => w; Dot => 1.0; };
@@ -51,7 +71,7 @@ public class SumRefinementTests
         }
         """;
 
-    private static readonly string[] Roots = { "Measure", "Nested", "Twice", "ViaRead", "Outer", "Helper" };
+    private static readonly string[] Roots = { "Measure", "Nested", "Twice", "ViaRead", "Outer", "Helper", "Repeated", "ShortSubject", "LongSubject" };
 
     private static string Emit(bool refine) => Emit(refine, null, out _);
 
@@ -121,6 +141,23 @@ public class SumRefinementTests
         Assert.That(names, Is.EqualTo(names.OrderBy(n => n, StringComparer.Ordinal)));
         Assert.That(writer.SumClonesRefused, Is.EqualTo(3 - budget));
         Assert.That(Emit(true, "Outer", out _, budget), Is.EqualTo(first));
+    }
+
+    /// <summary>TKT-1638: the pass overflowed the longest string .NET can hold and the generation stopped.</summary>
+    [Test]
+    public void A_value_too_long_to_name_does_not_stop_the_pass()
+    {
+        var refined = Emit(true);
+        Assert.That(Body(refined, "Repeated"), Does.Contain("Power16(Power16("));
+        Assert.That(KindTests(Body(refined, "Nested")), Is.EqualTo(2), "the rest is refined as before");
+    }
+
+    [Test]
+    public void A_match_on_a_value_too_long_to_name_keeps_its_tests()
+    {
+        var refined = Emit(true);
+        Assert.That(KindTests(Body(refined, "ShortSubject")), Is.EqualTo(2), "the inner match is on the value the outer one tested");
+        Assert.That(KindTests(Body(refined, "LongSubject")), Is.EqualTo(4), "that is not known here, so the inner match stays");
     }
 
     [Test]
