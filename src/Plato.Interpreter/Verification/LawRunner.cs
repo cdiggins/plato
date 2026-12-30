@@ -678,7 +678,8 @@ public static class LawReport
             _ => r.Message ?? "",
         };
 
-    private static string OneLine(string text)
+    /// <summary>A text on one line without tabs, cut to <see cref="MaxDetail"/> characters.</summary>
+    public static string OneLine(string text)
     {
         var flat = string.Join(" ", text.Split(new[] { '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)).Trim();
         return flat.Length <= MaxDetail ? flat : flat.Substring(0, MaxDetail) + "...";

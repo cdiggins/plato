@@ -12,6 +12,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
 BACKENDS = ("csharp", "typescript", "rust", "glsl", "wgsl", "cpp", "cuda")
+DROPPED = [f"Witness_Box{n}" for n in range(16)]
 
 
 def cases(folder: Path) -> dict[str, tuple[list[str], int]]:
@@ -40,6 +41,15 @@ library RepShapes
     RadiusOr(a: RepShape, other: Integer): Integer
         => match (a) { Ball(q) => q; _ => other; };
     Law_Always(b: Boolean): Boolean => true;
+}
+""",
+        # Every witness faults at once, and there are more than the fifteen slow witnesses a run lists.
+        "dropped": """type Boolean { }
+type Box { Full: Boolean; }
+library Boxes
+{
+    Unwritten(b: Boolean): Box;
+""" + "".join(f"    {name}(): Box => Unwritten(true);\n" for name in DROPPED) + """    Law_Always(b: Box): Boolean => true;
 }
 """,
         "empty": None,
@@ -75,6 +85,7 @@ library RepShapes
         "run-csharp": ["run", str(folder / "wildcard"), "--laws", "--backend=csharp"],
     }.items():
         result[f"wildcard-{name}"] = (args, 1)
+    result["dropped-witnesses"] = (["run", str(folder / "dropped"), "--laws"], 0)
     for name, args in {
         "ambiguous": ["a", "b", "c"],
         "scalar": ["--scalar=float"],
@@ -126,6 +137,10 @@ def check(cli: Path, folder: Path, commands: dict) -> dict:
                     raise AssertionError(f"{name}: {code} is not named with its file and line: {run.stderr}")
             if any((output / "wildcard").iterdir()):
                 raise AssertionError(f"{name}: a malformed match must stop generation before output")
+        if name == "dropped-witnesses":
+            named = re.findall(r"(?m)^witness +\S*\.(Witness_\w+) +[\d.]+s +\S", run.stdout)
+            if sorted(named) != sorted(DROPPED):
+                raise AssertionError(f"{name}: a run must name every witness it dropped: {run.stdout}")
         results[name] = {"exit": run.returncode, "stderr": run.stderr.strip()}
     for backend in BACKENDS:
         if not any((output / backend).iterdir()):

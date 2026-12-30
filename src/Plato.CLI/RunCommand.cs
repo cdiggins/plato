@@ -241,8 +241,11 @@ namespace Ara3D.Geometry.CLI
             // The slowest laws and witnesses, so a long sweep names what it spent its time on.
             foreach (var r in results.OrderByDescending(r => r.Elapsed).Take(15))
                 Console.WriteLine($"slow       {r.Name}  {r.Elapsed.TotalSeconds:F2}s over {r.Trials} cases");
-            foreach (var w in runner.Witnesses.Where(w => w.Fault != null || w.Elapsed.TotalSeconds >= 1).OrderByDescending(w => w.Elapsed).Take(15))
-                Console.WriteLine($"witness    {w.Name}  {w.Elapsed.TotalSeconds:F2}s" + (w.Fault != null ? $"  {w.Fault}" : ""));
+            foreach (var w in runner.Witnesses.Where(w => w.Fault == null && w.Elapsed.TotalSeconds >= 1).OrderByDescending(w => w.Elapsed).Take(15))
+                Console.WriteLine($"witness    {w.Name}  {w.Elapsed.TotalSeconds:F2}s");
+            // Every dropped witness, however fast it faulted: a law that still had other values ran on fewer cases and does not say so.
+            foreach (var w in runner.Witnesses.Where(w => w.Fault != null).OrderBy(w => w.Name, StringComparer.Ordinal))
+                Console.WriteLine($"witness    {w.Name}  {w.Elapsed.TotalSeconds:F2}s  {LawReport.OneLine(w.Fault)}");
             var lawTime = TimeSpan.FromTicks(results.Sum(r => r.Elapsed.Ticks));
             var witnessTime = TimeSpan.FromTicks(runner.Witnesses.Sum(w => w.Elapsed.Ticks));
             Console.WriteLine($"{results.Count} laws: " + string.Join(", ", counts.OrderBy(kv => kv.Key).Select(kv => $"{kv.Value} {kv.Key.ToString().ToLowerInvariant()}"))
