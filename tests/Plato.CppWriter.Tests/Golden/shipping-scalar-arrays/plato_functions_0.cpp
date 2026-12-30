@@ -4848,7 +4848,7 @@ DualNumber Square(DualNumber x) { return DualNumber{ (x.Value * x.Value), ((2.0 
 
 DualNumber Reciprocal(DualNumber x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), (x.Derivative / (2.0 * Sqrt(x.Value))) }; }
+DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(DualNumber x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
@@ -4862,7 +4862,21 @@ DualNumber Cos(DualNumber x) { return DualNumber{ Cos(x.Value), ((-Sin(x.Value))
 
 DualNumber Tan(DualNumber x) { return DualNumber{ (Sin(x.Value) / Cos(x.Value)), (x.Derivative / Square(Cos(x.Value))) }; }
 
+DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan2Radians(self.Value, x.Value), (((x.Value * self.Derivative) - (self.Value * x.Derivative)) / ((x.Value * x.Value) + (self.Value * self.Value))) }; }
+
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
+
+bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
+
+bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+
+DualNumber Min(DualNumber a, DualNumber b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+
+DualNumber Max(DualNumber a, DualNumber b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+
+DualNumber Floor(DualNumber x) { return DualNumber{ Floor(x.Value), 0.0 }; }
+
+DualNumber ToRound(DualNumber x, int32_t digits) { return DualNumber{ ToRound(x.Value, digits), 0.0 }; }
 
 bool IsZero(DualNumber x) { return (x == Zero(x)); }
 
@@ -4988,19 +5002,6 @@ double DistanceSquared(Point2D a, Point2D b)
 {
     Vector2D _cr0 = Subtract(Vector2D{ b.X, b.Y }, Vector2D{ a.X, a.Y });
     return ((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y));
-}
-
-int32_t Hash(Point2D self) { return BitwiseXor((Hash(self.X) * 31), Hash(self.Y)); }
-
-Point2D Transform(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
-
-Point2D Multiply(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
-
-Point2D Transform(Point2D p, Transform2D t)
-{
-    Matrix3x3 m = t.Matrix;
-    Number3 v = Add(Add(Number3{ (m.Row1.X * p.X), (m.Row1.Y * p.X), (m.Row1.Z * p.X) }, Number3{ (m.Row2.X * p.Y), (m.Row2.Y * p.Y), (m.Row2.Z * p.Y) }), m.Row3);
-    return Point2D{ (v.X / v.Z), (v.Y / v.Z) };
 }
 
 } // namespace plato

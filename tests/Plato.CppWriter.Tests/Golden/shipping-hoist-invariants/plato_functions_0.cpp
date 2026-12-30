@@ -3072,7 +3072,7 @@ DualNumber Square(DualNumber x) { return DualNumber{ (x.Value * x.Value), ((2.0 
 
 DualNumber Reciprocal(DualNumber x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), (x.Derivative / (2.0 * Sqrt(x.Value))) }; }
+DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(DualNumber x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
@@ -3086,7 +3086,21 @@ DualNumber Cos(DualNumber x) { return DualNumber{ Cos(x.Value), ((-Sin(x.Value))
 
 DualNumber Tan(DualNumber x) { return DualNumber{ (Sin(x.Value) / Cos(x.Value)), (x.Derivative / Square(Cos(x.Value))) }; }
 
+DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan2Radians(self.Value, x.Value), (((x.Value * self.Derivative) - (self.Value * x.Derivative)) / ((x.Value * x.Value) + (self.Value * self.Value))) }; }
+
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
+
+bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
+
+bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+
+DualNumber Min(DualNumber a, DualNumber b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+
+DualNumber Max(DualNumber a, DualNumber b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+
+DualNumber Floor(DualNumber x) { return DualNumber{ Floor(x.Value), 0.0 }; }
+
+DualNumber ToRound(DualNumber x, int32_t digits) { return DualNumber{ ToRound(x.Value, digits), 0.0 }; }
 
 bool IsZero(DualNumber x) { return (x == Zero(x)); }
 
@@ -4989,19 +5003,5 @@ Angle Wrap(Angle self, Angle period) { return Angle{ WrapInto(self.Radians, peri
 Angle LerpShortest(Angle a, Angle b, double t) { return Angle{ (a.Radians + (Normalize(Angle{ (b.Radians - a.Radians) }).Radians * t)) }; }
 
 bool EquivalentAngle(Angle a, Angle b) { return (Abs(Normalize(Angle{ (b.Radians - a.Radians) }).Radians) <= Max(((Abs(Max(Max(((0.0 <= a.Radians) ? a.Radians : (-a.Radians)), ((0.0 <= b.Radians) ? b.Radians : (-b.Radians))), (2.0 * Pi(0.0)))) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
-
-double Cos(Angle self) { return Cos(self.Radians); }
-
-double Sin(Angle self) { return Sin(self.Radians); }
-
-double Tan(Angle self) { return (Sin(self.Radians) / Cos(self.Radians)); }
-
-Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(self.Radians), Cos(self.Radians) }; }
-
-double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
-
-double Sinh(Angle self) { return Sinh(self.Radians); }
-
-double Tanh(Angle self) { return ((((0.0 <= self.Radians) ? self.Radians : (-self.Radians)) < 1.0) ? (Sinh(self.Radians) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self.Radians) ? self.Radians : (-self.Radians)))) + 1.0))), self.Radians)); }
 
 } // namespace plato

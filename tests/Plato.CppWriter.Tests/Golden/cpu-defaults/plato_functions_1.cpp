@@ -4,6 +4,34 @@
 
 namespace plato {
 
+Array<Capacitance> LinearSpaceExclusive(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Capacitance* _a1 = plato::arena_alloc<Capacitance>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval1_1s0 = _i1;
+        int32_t _e1_0 = _eval1_1s0;
+        auto _eval2_1s1 = _e1_0;
+        double _e1_1 = (ToNumber(_eval2_1s1) / ToNumber(count));
+        auto _eval0_1 = _e1_1;
+        _a1[_i1] = Lerp(a, b, _eval0_1);
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+Capacitance Add(Capacitance a, Capacitance b) { PLATO_STOP(); }
+
+Capacitance Subtract(Capacitance a, Capacitance b) { PLATO_STOP(); }
+
+Capacitance Negative(Capacitance x) { PLATO_STOP(); }
+
+Capacitance Zero(Capacitance x) { PLATO_STOP(); }
+
+int32_t Hash(Capacitance x) { PLATO_STOP(); }
+
 Capacitance Lerp(Capacitance a, Capacitance b, double t) { PLATO_STOP(); }
 
 bool LessThanOrEquals(Capacitance a, Capacitance b) { PLATO_STOP(); }
@@ -4974,33 +5002,5 @@ double Mean(WeibullDistribution x) { PLATO_STOP(); }
 double Variance(WeibullDistribution x) { PLATO_STOP(); }
 
 double Pdf(WeibullDistribution x, double value) { PLATO_STOP(); }
-
-double Cdf(WeibullDistribution x, double value) { PLATO_STOP(); }
-
-double Mean(ParetoDistribution x) { PLATO_STOP(); }
-
-double Variance(ParetoDistribution x) { PLATO_STOP(); }
-
-double Pdf(ParetoDistribution x, double value) { PLATO_STOP(); }
-
-double Cdf(ParetoDistribution x, double value) { PLATO_STOP(); }
-
-double Mean(TriangularDistribution x) { PLATO_STOP(); }
-
-double Variance(TriangularDistribution x) { PLATO_STOP(); }
-
-double Pdf(TriangularDistribution x, double value) { PLATO_STOP(); }
-
-double Cdf(TriangularDistribution x, double value) { PLATO_STOP(); }
-
-double Mean(VonMisesDistribution x) { PLATO_STOP(); }
-
-double Variance(VonMisesDistribution x) { PLATO_STOP(); }
-
-double Pdf(VonMisesDistribution x, double value) { PLATO_STOP(); }
-
-double Cdf(VonMisesDistribution x, double value) { PLATO_STOP(); }
-
-double Mean(GammaDistribution x) { PLATO_STOP(); }
 
 } // namespace plato

@@ -3059,7 +3059,7 @@ DualNumber Square(DualNumber x) { return DualNumber{ (x.Value * x.Value), ((2.0 
 
 DualNumber Reciprocal(DualNumber x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), (x.Derivative / (2.0 * Sqrt(x.Value))) }; }
+DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(DualNumber x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
@@ -3073,7 +3073,21 @@ DualNumber Cos(DualNumber x) { return DualNumber{ Cos(x.Value), ((-Sin(x.Value))
 
 DualNumber Tan(DualNumber x) { return DualNumber{ (Sin(x.Value) / Cos(x.Value)), (x.Derivative / Square(Cos(x.Value))) }; }
 
+DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan2Radians(self.Value, x.Value), (((x.Value * self.Derivative) - (self.Value * x.Derivative)) / ((x.Value * x.Value) + (self.Value * self.Value))) }; }
+
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
+
+bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
+
+bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+
+DualNumber Min(DualNumber a, DualNumber b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+
+DualNumber Max(DualNumber a, DualNumber b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+
+DualNumber Floor(DualNumber x) { return DualNumber{ Floor(x.Value), 0.0 }; }
+
+DualNumber ToRound(DualNumber x, int32_t digits) { return DualNumber{ ToRound(x.Value, digits), 0.0 }; }
 
 bool IsZero(DualNumber x) { return (x == Zero(x)); }
 
@@ -4988,19 +5002,5 @@ SolidAngle Greater(SolidAngle a, SolidAngle b) { return (LessThanOrEquals(a, b) 
 bool Between(SolidAngle x, SolidAngle lower, SolidAngle upper) { return (LessThanOrEquals(lower, x) ? LessThanOrEquals(x, upper) : false); }
 
 SolidAngle Clamp(SolidAngle x, SolidAngle lower, SolidAngle upper) { return Lesser(Greater(x, lower), upper); }
-
-SolidAngle Min3(SolidAngle a, SolidAngle b, SolidAngle c) { return Lesser(Lesser(a, b), c); }
-
-SolidAngle Max3(SolidAngle a, SolidAngle b, SolidAngle c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(SolidAngle a, SolidAngle b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-SolidAngle Double(SolidAngle x) { return Add(x, x); }
-
-SolidAngle Half(SolidAngle x) { return Divide(x, 2.0); }
-
-SolidAngle Third(SolidAngle x) { return Divide(x, 3.0); }
-
-SolidAngle Quarter(SolidAngle x) { return Divide(x, 4.0); }
 
 } // namespace plato

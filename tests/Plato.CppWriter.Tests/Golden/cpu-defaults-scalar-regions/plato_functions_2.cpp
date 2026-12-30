@@ -4,6 +4,20 @@
 
 namespace plato {
 
+double Mean(UniformDistribution x) { PLATO_STOP(); }
+
+double Variance(UniformDistribution x) { PLATO_STOP(); }
+
+double Pdf(UniformDistribution x, double value) { PLATO_STOP(); }
+
+double Cdf(UniformDistribution x, double value) { PLATO_STOP(); }
+
+double Variance(NormalDistribution x) { PLATO_STOP(); }
+
+double Pdf(NormalDistribution x, double value) { PLATO_STOP(); }
+
+double Cdf(NormalDistribution x, double value) { PLATO_STOP(); }
+
 double Mean(LogNormalDistribution x) { PLATO_STOP(); }
 
 double Variance(LogNormalDistribution x) { PLATO_STOP(); }

@@ -4,6 +4,20 @@
 
 namespace plato {
 
+double Cos(Angle self) { return Cos(self.Radians); }
+
+double Sin(Angle self) { return Sin(self.Radians); }
+
+double Tan(Angle self) { return (Sin(self.Radians) / Cos(self.Radians)); }
+
+Tuple2<double, double> SinCos(Angle self) { return Tuple2<double, double>{ Sin(self.Radians), Cos(self.Radians) }; }
+
+double Cosh(Angle self) { return ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0); }
+
+double Sinh(Angle self) { return Sinh(self.Radians); }
+
+double Tanh(Angle self) { return ((((0.0 <= self.Radians) ? self.Radians : (-self.Radians)) < 1.0) ? (Sinh(self.Radians) / ((Exp(self.Radians) + Exp((-self.Radians))) / 2.0)) : CopySign((1.0 - (2.0 / (Exp((2.0 * ((0.0 <= self.Radians) ? self.Radians : (-self.Radians)))) + 1.0))), self.Radians)); }
+
 Angle Add(Angle a, Angle b) { return Angle{ (a.Radians + b.Radians) }; }
 
 Angle Subtract(Angle a, Angle b) { return Angle{ (a.Radians - b.Radians) }; }
@@ -4989,19 +5003,5 @@ int32_t Compare(Duration a, Duration b) { return ((a == b) ? 0 : (LessThanOrEqua
 Duration Double(Duration x) { return Add(x, x); }
 
 Duration Half(Duration x) { return Divide(x, 2.0); }
-
-Duration Third(Duration x) { return Divide(x, 3.0); }
-
-Duration Quarter(Duration x) { return Divide(x, 4.0); }
-
-Duration Eighth(Duration x) { return Divide(x, 8.0); }
-
-Duration Sixteenth(Duration x) { return Divide(x, 16.0); }
-
-Duration Tenth(Duration x) { return Divide(x, 10.0); }
-
-Duration Hundredth(Duration x) { return Divide(x, 100.0); }
-
-Duration Thousandth(Duration x) { return Divide(x, 1000.0); }
 
 } // namespace plato

@@ -3052,7 +3052,7 @@ DualNumber Square(DualNumber x) { return DualNumber{ (x.Value * x.Value), ((2.0 
 
 DualNumber Reciprocal(DualNumber x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), (x.Derivative / (2.0 * Sqrt(x.Value))) }; }
+DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(DualNumber x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
@@ -3066,7 +3066,21 @@ DualNumber Cos(DualNumber x) { return DualNumber{ Cos(x.Value), ((-Sin(x.Value))
 
 DualNumber Tan(DualNumber x) { return DualNumber{ (Sin(x.Value) / Cos(x.Value)), (x.Derivative / Square(Cos(x.Value))) }; }
 
+DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan2Radians(self.Value, x.Value), (((x.Value * self.Derivative) - (self.Value * x.Derivative)) / ((x.Value * x.Value) + (self.Value * self.Value))) }; }
+
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
+
+bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
+
+bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+
+DualNumber Min(DualNumber a, DualNumber b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+
+DualNumber Max(DualNumber a, DualNumber b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+
+DualNumber Floor(DualNumber x) { return DualNumber{ Floor(x.Value), 0.0 }; }
+
+DualNumber ToRound(DualNumber x, int32_t digits) { return DualNumber{ ToRound(x.Value, digits), 0.0 }; }
 
 bool IsZero(DualNumber x) { return (x == Zero(x)); }
 
@@ -4984,19 +4998,5 @@ SolidAngle MidPoint(SolidAngle a, SolidAngle b) { return Lerp(a, b, 0.5); }
 SolidAngle LerpClamped(SolidAngle a, SolidAngle b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 SolidAngle SmoothLerp(SolidAngle a, SolidAngle b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

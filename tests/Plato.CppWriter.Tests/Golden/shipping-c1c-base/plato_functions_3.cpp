@@ -4,6 +4,27 @@
 
 namespace plato {
 
+Vector3D Transform(Vector3D self, Quaternion rotation)
+{
+    double x2 = (rotation.X + rotation.X);
+    double y2 = (rotation.Y + rotation.Y);
+    double z2 = (rotation.Z + rotation.Z);
+    double wx2 = (rotation.W * x2);
+    double wy2 = (rotation.W * y2);
+    double wz2 = (rotation.W * z2);
+    double xx2 = (rotation.X * x2);
+    double xy2 = (rotation.X * y2);
+    double xz2 = (rotation.X * z2);
+    double yy2 = (rotation.Y * y2);
+    double yz2 = (rotation.Y * z2);
+    double zz2 = (rotation.Z * z2);
+    return Vector3D{ (((self.X * ((1.0 - yy2) - zz2)) + (self.Y * (xy2 - wz2))) + (self.Z * (xz2 + wy2))), (((self.X * (xy2 + wz2)) + (self.Y * ((1.0 - xx2) - zz2))) + (self.Z * (yz2 - wx2))), (((self.X * (xz2 - wy2)) + (self.Y * (yz2 + wx2))) + (self.Z * ((1.0 - xx2) - yy2))) };
+}
+
+Vector3D TransformNormal(Vector3D self, Matrix4x4 matrix) { return Vector3D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)), (((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) }; }
+
+int32_t Hash(Vector3D self) { return BitwiseXor((BitwiseXor((Hash(self.X) * 31), Hash(self.Y)) * 31), Hash(self.Z)); }
+
 double SumSquares3(Vector3D v)
 {
     auto _s3 = ToCount(v);

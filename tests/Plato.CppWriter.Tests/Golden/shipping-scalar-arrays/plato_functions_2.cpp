@@ -4,6 +4,10 @@
 
 namespace plato {
 
+Density LerpClamped(Density a, Density b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+Density SmoothLerp(Density a, Density b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
 Array<Density> LinearSpace(Density a, Density b, int32_t count)
 {
     auto _s1 = count;
@@ -4998,9 +5002,5 @@ Array<double> ComponentArray(VectorN self)
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;
 }
-
-double SumComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + x); }); }
-
-double SumSqrComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + (x * x)); }); }
 
 } // namespace plato

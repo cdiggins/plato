@@ -4,6 +4,12 @@
 
 namespace plato {
 
+SolidAngle MidPoint(SolidAngle a, SolidAngle b) { return Lerp(a, b, 0.5); }
+
+SolidAngle LerpClamped(SolidAngle a, SolidAngle b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
+
+SolidAngle SmoothLerp(SolidAngle a, SolidAngle b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
 Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
 {
     auto _s1 = count;
@@ -4997,11 +5003,5 @@ Pose3D ToPose3D(Translation3D x) { PLATO_STOP(); }
 AffineTransform2D ToAffineTransform2D(Scaling2D x) { PLATO_STOP(); }
 
 AffineTransform3D ToAffineTransform3D(Scaling3D x) { PLATO_STOP(); }
-
-AffineTransform2D ToAffineTransform2D(UniformScaling2D x) { PLATO_STOP(); }
-
-AffineTransform3D ToAffineTransform3D(UniformScaling3D x) { PLATO_STOP(); }
-
-AffineTransform2D ToAffineTransform2D(Reflection2D x) { PLATO_STOP(); }
 
 } // namespace plato

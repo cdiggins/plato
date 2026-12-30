@@ -4,6 +4,10 @@
 
 namespace plato {
 
+double SumComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + x); }); }
+
+double SumSqrComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + (x * x)); }); }
+
 double MinComponent(VectorN self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? acc : x); }); }
 
 double MaxComponent(VectorN self) { return ReduceComponents(self, At(self, 0), [=](double acc, double x) -> double { return ((acc <= x) ? x : acc); }); }

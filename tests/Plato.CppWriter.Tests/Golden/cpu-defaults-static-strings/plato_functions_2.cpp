@@ -4,6 +4,34 @@
 
 namespace plato {
 
+double Cdf(WeibullDistribution x, double value) { PLATO_STOP(); }
+
+double Mean(ParetoDistribution x) { PLATO_STOP(); }
+
+double Variance(ParetoDistribution x) { PLATO_STOP(); }
+
+double Pdf(ParetoDistribution x, double value) { PLATO_STOP(); }
+
+double Cdf(ParetoDistribution x, double value) { PLATO_STOP(); }
+
+double Mean(TriangularDistribution x) { PLATO_STOP(); }
+
+double Variance(TriangularDistribution x) { PLATO_STOP(); }
+
+double Pdf(TriangularDistribution x, double value) { PLATO_STOP(); }
+
+double Cdf(TriangularDistribution x, double value) { PLATO_STOP(); }
+
+double Mean(VonMisesDistribution x) { PLATO_STOP(); }
+
+double Variance(VonMisesDistribution x) { PLATO_STOP(); }
+
+double Pdf(VonMisesDistribution x, double value) { PLATO_STOP(); }
+
+double Cdf(VonMisesDistribution x, double value) { PLATO_STOP(); }
+
+double Mean(GammaDistribution x) { PLATO_STOP(); }
+
 double Variance(GammaDistribution x) { PLATO_STOP(); }
 
 double Pdf(GammaDistribution x, double value) { PLATO_STOP(); }

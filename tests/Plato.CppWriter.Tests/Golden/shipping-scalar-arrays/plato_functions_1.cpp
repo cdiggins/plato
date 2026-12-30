@@ -4,6 +4,19 @@
 
 namespace plato {
 
+int32_t Hash(Point2D self) { return BitwiseXor((Hash(self.X) * 31), Hash(self.Y)); }
+
+Point2D Transform(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
+
+Point2D Multiply(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
+
+Point2D Transform(Point2D p, Transform2D t)
+{
+    Matrix3x3 m = t.Matrix;
+    Number3 v = Add(Add(Number3{ (m.Row1.X * p.X), (m.Row1.Y * p.X), (m.Row1.Z * p.X) }, Number3{ (m.Row2.X * p.Y), (m.Row2.Y * p.Y), (m.Row2.Z * p.Y) }), m.Row3);
+    return Point2D{ (v.X / v.Z), (v.Y / v.Z) };
+}
+
 Point2D Multiply(Point2D p, Transform2D t) { return Transform(p, t); }
 
 Point2D Transform(Point2D p, Translation2D t) { return FromOffset(p, Add(Vector2D{ p.X, p.Y }, t.Vector)); }
@@ -4989,9 +5002,5 @@ Density Billion(Density x) { return Multiply(x, 1000000000.0); }
 Density ToPercent(Density x, double percent) { return Multiply(x, (percent / 100.0)); }
 
 Density MidPoint(Density a, Density b) { return Lerp(a, b, 0.5); }
-
-Density LerpClamped(Density a, Density b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
-
-Density SmoothLerp(Density a, Density b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
 
 } // namespace plato

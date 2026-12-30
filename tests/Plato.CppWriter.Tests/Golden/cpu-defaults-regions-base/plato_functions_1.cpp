@@ -4,6 +4,20 @@
 
 namespace plato {
 
+int32_t Compare(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
+
+Capacitance Double(ReadOnlyParameter<Capacitance> x) { return Add(x, x); }
+
+Capacitance Half(ReadOnlyParameter<Capacitance> x) { return Divide(x, 2.0); }
+
+Capacitance Third(ReadOnlyParameter<Capacitance> x) { return Divide(x, 3.0); }
+
+Capacitance Quarter(ReadOnlyParameter<Capacitance> x) { return Divide(x, 4.0); }
+
+Capacitance Eighth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 8.0); }
+
+Capacitance Sixteenth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 16.0); }
+
 Capacitance Tenth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 10.0); }
 
 Capacitance Hundredth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 100.0); }
@@ -4988,19 +5002,5 @@ AmountOfSubstance Divide(AmountOfSubstance x, double scalar) { PLATO_STOP(); }
 AmountOfSubstance Modulo(AmountOfSubstance x, double scalar) { PLATO_STOP(); }
 
 int32_t Hash(RandomState x) { PLATO_STOP(); }
-
-double Mean(UniformDistribution x) { PLATO_STOP(); }
-
-double Variance(UniformDistribution x) { PLATO_STOP(); }
-
-double Pdf(UniformDistribution x, double value) { PLATO_STOP(); }
-
-double Cdf(UniformDistribution x, double value) { PLATO_STOP(); }
-
-double Variance(NormalDistribution x) { PLATO_STOP(); }
-
-double Pdf(NormalDistribution x, double value) { PLATO_STOP(); }
-
-double Cdf(NormalDistribution x, double value) { PLATO_STOP(); }
 
 } // namespace plato

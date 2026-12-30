@@ -2964,7 +2964,7 @@ DualNumber Square(DualNumber x) { return DualNumber{ (x.Value * x.Value), ((2.0 
 
 DualNumber Reciprocal(DualNumber x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), (x.Derivative / (2.0 * Sqrt(x.Value))) }; }
+DualNumber Sqrt(DualNumber x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(DualNumber x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
@@ -2978,7 +2978,21 @@ DualNumber Cos(DualNumber x) { return DualNumber{ Cos(x.Value), ((-Sin(x.Value))
 
 DualNumber Tan(DualNumber x) { return DualNumber{ (Sin(x.Value) / Cos(x.Value)), (x.Derivative / Square(Cos(x.Value))) }; }
 
+DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan2Radians(self.Value, x.Value), (((x.Value * self.Derivative) - (self.Value * x.Derivative)) / ((x.Value * x.Value) + (self.Value * self.Value))) }; }
+
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
+
+bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
+
+bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+
+DualNumber Min(DualNumber a, DualNumber b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+
+DualNumber Max(DualNumber a, DualNumber b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+
+DualNumber Floor(DualNumber x) { return DualNumber{ Floor(x.Value), 0.0 }; }
+
+DualNumber ToRound(DualNumber x, int32_t digits) { return DualNumber{ ToRound(x.Value, digits), 0.0 }; }
 
 bool IsZero(DualNumber x) { return (x == Zero(x)); }
 
@@ -4988,19 +5002,5 @@ int32_t Hash(Speed x) { PLATO_STOP(); }
 Speed Lerp(Speed a, Speed b, double t) { PLATO_STOP(); }
 
 bool LessThanOrEquals(Speed a, Speed b) { PLATO_STOP(); }
-
-double Amount(Speed x) { PLATO_STOP(); }
-
-Speed FromAmount(Speed _, double x) { PLATO_STOP(); }
-
-Speed Multiply(Speed x, double scalar) { PLATO_STOP(); }
-
-Speed Divide(Speed x, double scalar) { PLATO_STOP(); }
-
-Speed Modulo(Speed x, double scalar) { PLATO_STOP(); }
-
-Acceleration StandardGravity(Acceleration _) { return Acceleration{ 9.80665 }; }
-
-bool LessThan(Acceleration a, Acceleration b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
 
 } // namespace plato

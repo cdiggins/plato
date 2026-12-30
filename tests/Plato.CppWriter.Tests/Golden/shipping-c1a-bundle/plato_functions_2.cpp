@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Rotor3D Square(Rotor3D x) { return Multiply(x, x); }
+
+Rotor3D Cube(Rotor3D x) { return Multiply(Multiply(x, x), x); }
+
+Rotor3D Pow4(Rotor3D x) { return Square(Square(x)); }
+
+Rotor3D Pow5(Rotor3D x) { return Multiply(Square(Square(x)), x); }
+
+AffineTransform3D ToAffineTransform3D(Rotor3D x) { PLATO_STOP(); }
+
+Rotor3D Multiply(Rotor3D a, Rotor3D b) { PLATO_STOP(); }
+
+Pose3D ToPose3D(Rotor3D x) { PLATO_STOP(); }
+
 Quaternion ToQuaternion(Rotor3D x) { PLATO_STOP(); }
 
 bool LessThan(Duration a, Duration b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }

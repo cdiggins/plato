@@ -4,6 +4,20 @@
 
 namespace plato {
 
+double Amount(Speed x) { PLATO_STOP(); }
+
+Speed FromAmount(Speed _, double x) { PLATO_STOP(); }
+
+Speed Multiply(Speed x, double scalar) { PLATO_STOP(); }
+
+Speed Divide(Speed x, double scalar) { PLATO_STOP(); }
+
+Speed Modulo(Speed x, double scalar) { PLATO_STOP(); }
+
+Acceleration StandardGravity(Acceleration _) { return Acceleration{ 9.80665 }; }
+
+bool LessThan(Acceleration a, Acceleration b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
+
 bool GreaterThan(Acceleration a, Acceleration b) { return LessThan(b, a); }
 
 bool GreaterThanOrEquals(Acceleration a, Acceleration b) { return LessThanOrEquals(b, a); }

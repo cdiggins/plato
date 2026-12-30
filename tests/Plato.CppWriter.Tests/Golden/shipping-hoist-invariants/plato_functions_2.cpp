@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Duration Third(Duration x) { return Divide(x, 3.0); }
+
+Duration Quarter(Duration x) { return Divide(x, 4.0); }
+
+Duration Eighth(Duration x) { return Divide(x, 8.0); }
+
+Duration Sixteenth(Duration x) { return Divide(x, 16.0); }
+
+Duration Tenth(Duration x) { return Divide(x, 10.0); }
+
+Duration Hundredth(Duration x) { return Divide(x, 100.0); }
+
+Duration Thousandth(Duration x) { return Divide(x, 1000.0); }
+
 Duration Millionth(Duration x) { return Divide(x, 1000000.0); }
 
 Duration Billionth(Duration x) { return Divide(x, 1000000000.0); }

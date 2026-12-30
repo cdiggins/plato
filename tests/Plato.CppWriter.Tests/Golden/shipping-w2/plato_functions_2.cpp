@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Array<Pose2D> LinearSpaceExclusive(ReadOnlyParameter<Pose2D> a, ReadOnlyParameter<Pose2D> b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Pose2D* _a1 = plato::arena_alloc<Pose2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
 AffineTransform2D ToAffineTransform2D(Pose2D x) { PLATO_STOP(); }
 
 Pose2D Lerp(Pose2D a, Pose2D b, double t) { PLATO_STOP(); }

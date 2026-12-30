@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Angle Third(Angle x) { return Divide(x, 3.0); }
+
+Angle Quarter(Angle x) { return Divide(x, 4.0); }
+
+Angle Eighth(Angle x) { return Divide(x, 8.0); }
+
+Angle Sixteenth(Angle x) { return Divide(x, 16.0); }
+
+Angle Tenth(Angle x) { return Divide(x, 10.0); }
+
+Angle Hundredth(Angle x) { return Divide(x, 100.0); }
+
+Angle Thousandth(Angle x) { return Divide(x, 1000.0); }
+
 Angle Millionth(Angle x) { return Divide(x, 1000000.0); }
 
 Angle Billionth(Angle x) { return Divide(x, 1000000000.0); }
@@ -4985,20 +4999,6 @@ Array<Pose2D> LinearSpace(Pose2D a, Pose2D b, int32_t count)
     {
         auto _eval0_1 = _i1;
         _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
-
-Array<Pose2D> LinearSpaceExclusive(Pose2D a, Pose2D b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Pose2D* _a1 = plato::arena_alloc<Pose2D>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
     }
     auto _lp1 = plato::make_array(_a1, _n1);
     return _lp1;

@@ -4,6 +4,28 @@
 
 namespace plato {
 
+Array<Strain> LinearSpaceExclusive(Strain a, Strain b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Strain* _a1 = plato::arena_alloc<Strain>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = Lerp(a, b, (ToNumber(_eval0_1) / ToNumber(count)));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
+double Amount(Mass x) { return x.Kilograms; }
+
+Mass FromAmount(Mass _, double x) { return Mass{ x }; }
+
+bool IsZero(Mass self) { return (Amount(self) == 0.0); }
+
+bool IsPositive(Mass self) { return (0.0 < Amount(self)); }
+
 bool IsNegative(Mass self) { return (Amount(self) < 0.0); }
 
 int32_t Sign(Mass self) { return Sign(Amount(self)); }
@@ -4972,26 +4994,5 @@ Vector3D Reflect(Vector3D self, Vector3D normal) { return Subtract(self, Multipl
 Vector3D Transform(Vector3D self, Matrix4x4 matrix) { return Vector3D{ ((((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)) + matrix.Row4.X), ((((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)) + matrix.Row4.Y), ((((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) + matrix.Row4.Z) }; }
 
 Vector3D Multiply(Vector3D self, Matrix4x4 matrix) { return Vector3D{ ((((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)) + matrix.Row4.X), ((((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)) + matrix.Row4.Y), ((((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) + matrix.Row4.Z) }; }
-
-Vector3D Transform(Vector3D self, Quaternion rotation)
-{
-    double x2 = (rotation.X + rotation.X);
-    double y2 = (rotation.Y + rotation.Y);
-    double z2 = (rotation.Z + rotation.Z);
-    double wx2 = (rotation.W * x2);
-    double wy2 = (rotation.W * y2);
-    double wz2 = (rotation.W * z2);
-    double xx2 = (rotation.X * x2);
-    double xy2 = (rotation.X * y2);
-    double xz2 = (rotation.X * z2);
-    double yy2 = (rotation.Y * y2);
-    double yz2 = (rotation.Y * z2);
-    double zz2 = (rotation.Z * z2);
-    return Vector3D{ (((self.X * ((1.0 - yy2) - zz2)) + (self.Y * (xy2 - wz2))) + (self.Z * (xz2 + wy2))), (((self.X * (xy2 + wz2)) + (self.Y * ((1.0 - xx2) - zz2))) + (self.Z * (yz2 - wx2))), (((self.X * (xz2 - wy2)) + (self.Y * (yz2 + wx2))) + (self.Z * ((1.0 - xx2) - yy2))) };
-}
-
-Vector3D TransformNormal(Vector3D self, Matrix4x4 matrix) { return Vector3D{ (((self.X * matrix.Row1.X) + (self.Y * matrix.Row2.X)) + (self.Z * matrix.Row3.X)), (((self.X * matrix.Row1.Y) + (self.Y * matrix.Row2.Y)) + (self.Z * matrix.Row3.Y)), (((self.X * matrix.Row1.Z) + (self.Y * matrix.Row2.Z)) + (self.Z * matrix.Row3.Z)) }; }
-
-int32_t Hash(Vector3D self) { return BitwiseXor((BitwiseXor((Hash(self.X) * 31), Hash(self.Y)) * 31), Hash(self.Z)); }
 
 } // namespace plato

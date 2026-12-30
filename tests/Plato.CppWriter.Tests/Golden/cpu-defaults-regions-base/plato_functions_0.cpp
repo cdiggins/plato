@@ -3083,7 +3083,7 @@ DualNumber Square(ReadOnlyParameter<DualNumber> x) { return DualNumber{ (x.Value
 
 DualNumber Reciprocal(ReadOnlyParameter<DualNumber> x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Sqrt(x.Value), (x.Derivative / (2.0 * Sqrt(x.Value))) }; }
+DualNumber Sqrt(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(ReadOnlyParameter<DualNumber> x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
@@ -3097,7 +3097,21 @@ DualNumber Cos(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Cos(x.Value
 
 DualNumber Tan(ReadOnlyParameter<DualNumber> x) { return DualNumber{ (Sin(x.Value) / Cos(x.Value)), (x.Derivative / Square(Cos(x.Value))) }; }
 
+DualNumber Atan2Radians(ReadOnlyParameter<DualNumber> self, ReadOnlyParameter<DualNumber> x) { return DualNumber{ Atan2Radians(self.Value, x.Value), (((x.Value * self.Derivative) - (self.Value * x.Derivative)) / ((x.Value * x.Value) + (self.Value * self.Value))) }; }
+
 DualNumber Abs(ReadOnlyParameter<DualNumber> x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
+
+bool LessThanOrEquals(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (a.Value <= b.Value); }
+
+bool LessThan(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+
+DualNumber Min(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+
+DualNumber Max(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+
+DualNumber Floor(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Floor(x.Value), 0.0 }; }
+
+DualNumber ToRound(ReadOnlyParameter<DualNumber> x, int32_t digits) { return DualNumber{ ToRound(x.Value, digits), 0.0 }; }
 
 bool IsZero(ReadOnlyParameter<DualNumber> x) { return (x == Zero(x)); }
 
@@ -4989,19 +5003,5 @@ Capacitance Clamp(ReadOnlyParameter<Capacitance> x, ReadOnlyParameter<Capacitanc
 Capacitance Min3(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, ReadOnlyParameter<Capacitance> c) { return Lesser(Lesser(a, b), c); }
 
 Capacitance Max3(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, ReadOnlyParameter<Capacitance> c) { return Greater(Greater(a, b), c); }
-
-int32_t Compare(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
-
-Capacitance Double(ReadOnlyParameter<Capacitance> x) { return Add(x, x); }
-
-Capacitance Half(ReadOnlyParameter<Capacitance> x) { return Divide(x, 2.0); }
-
-Capacitance Third(ReadOnlyParameter<Capacitance> x) { return Divide(x, 3.0); }
-
-Capacitance Quarter(ReadOnlyParameter<Capacitance> x) { return Divide(x, 4.0); }
-
-Capacitance Eighth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 8.0); }
-
-Capacitance Sixteenth(ReadOnlyParameter<Capacitance> x) { return Divide(x, 16.0); }
 
 } // namespace plato

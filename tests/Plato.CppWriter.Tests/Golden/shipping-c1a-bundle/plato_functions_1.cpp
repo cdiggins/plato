@@ -4,6 +4,20 @@
 
 namespace plato {
 
+double Amount(Inductance x) { PLATO_STOP(); }
+
+Inductance FromAmount(Inductance _, double x) { PLATO_STOP(); }
+
+Inductance Multiply(Inductance x, double scalar) { PLATO_STOP(); }
+
+Inductance Divide(Inductance x, double scalar) { PLATO_STOP(); }
+
+Inductance Modulo(Inductance x, double scalar) { PLATO_STOP(); }
+
+double Turns(Angle x) { return (x.Radians / (2.0 * Pi(0.0))); }
+
+double Degrees(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 360.0); }
+
 double Gradians(Angle x) { return ((x.Radians / (2.0 * Pi(0.0))) * 400.0); }
 
 double ArcMinutes(Angle x) { return (((x.Radians / (2.0 * Pi(0.0))) * 360.0) * 60.0); }
@@ -4988,19 +5002,5 @@ Rotor2D Pow4(Rotor2D x) { return Square(Square(x)); }
 Rotor2D Pow5(Rotor2D x) { return Multiply(Square(Square(x)), x); }
 
 Rotor2D Multiply(Rotor2D a, Rotor2D b) { PLATO_STOP(); }
-
-Rotor3D Square(Rotor3D x) { return Multiply(x, x); }
-
-Rotor3D Cube(Rotor3D x) { return Multiply(Multiply(x, x), x); }
-
-Rotor3D Pow4(Rotor3D x) { return Square(Square(x)); }
-
-Rotor3D Pow5(Rotor3D x) { return Multiply(Square(Square(x)), x); }
-
-AffineTransform3D ToAffineTransform3D(Rotor3D x) { PLATO_STOP(); }
-
-Rotor3D Multiply(Rotor3D a, Rotor3D b) { PLATO_STOP(); }
-
-Pose3D ToPose3D(Rotor3D x) { PLATO_STOP(); }
 
 } // namespace plato

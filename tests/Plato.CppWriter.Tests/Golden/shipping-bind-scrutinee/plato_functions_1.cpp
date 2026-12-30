@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Array<SolidAngle> LinearSpace(SolidAngle a, SolidAngle b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    SolidAngle* _a1 = plato::arena_alloc<SolidAngle>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
 Array<SolidAngle> LinearSpaceExclusive(SolidAngle a, SolidAngle b, int32_t count)
 {
     auto _s1 = count;
@@ -4989,19 +5003,5 @@ AffineTransform2D ToAffineTransform2D(UniformScaling2D x) { PLATO_STOP(); }
 AffineTransform3D ToAffineTransform3D(UniformScaling3D x) { PLATO_STOP(); }
 
 AffineTransform2D ToAffineTransform2D(Reflection2D x) { PLATO_STOP(); }
-
-AffineTransform3D ToAffineTransform3D(Reflection3D x) { PLATO_STOP(); }
-
-AffineTransform2D ToAffineTransform2D(RotationAbout2D x) { PLATO_STOP(); }
-
-Pose2D ToPose2D(RotationAbout2D x) { PLATO_STOP(); }
-
-AffineTransform3D ToAffineTransform3D(RotationAbout3D x) { PLATO_STOP(); }
-
-Pose3D ToPose3D(RotationAbout3D x) { PLATO_STOP(); }
-
-AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { PLATO_STOP(); }
-
-AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { PLATO_STOP(); }
 
 } // namespace plato
