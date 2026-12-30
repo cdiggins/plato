@@ -84,17 +84,18 @@ public class TypeScriptTypeWriter : CodeBuilder<TypeScriptTypeWriter>, ITypeToTy
                && matches.All(f => f.ParameterNames.Count > 0 && f.ParameterNames[0] != "_");
     }
 
-    public bool HasFieldNamed(string name)
-        => HasFieldNamed(TypeDef, name);
+    /// <summary>
+    /// True when `name`, read from a receiver of this type, is a field rather than a method.
+    /// A receiver whose type is unknown (null or Any) or not concrete (a concept, a type parameter) may stand
+    /// for the type being written, so the fields of that type count for it too. They do not count
+    /// for another concrete type: in a type with a field Floor, x.Floor() of a number is a call.
+    /// </summary>
+    public bool ReadsField(TypeDef receiver, string name)
+        => HasField(receiver, name)
+           || (receiver == null || receiver.Name == "Any" || !receiver.IsConcrete()) && HasField(TypeDef, name);
 
-    public bool HasFieldNamed(TypeDef type, string name)
+    private static bool HasField(TypeDef type, string name)
         => type?.Fields.Any(f => f.Name == name) == true;
-
-    public bool HasFieldNamed(TypeExpression type, string name)
-        // The receiver's declared type may be a concept (no fields) even though the
-        // ground receiver is the current concrete type, so check both.
-        => type?.Def?.Fields.Any(f => f.Name == name) == true
-           || TypeDef?.Fields.Any(f => f.Name == name) == true;
 
     public TypeScriptTypeWriter WriteConcreteType(ConcreteType ct)
     {

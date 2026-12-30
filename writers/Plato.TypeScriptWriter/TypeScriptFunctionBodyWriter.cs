@@ -194,7 +194,7 @@ public class TypeScriptFunctionBodyWriter : CodeBuilder<TypeScriptFunctionBodyWr
     /// Best-effort receiver type: parameters and variables carry their declared type,
     /// and chains of no-argument field reads (this.Min.X) are followed field-by-field.
     /// Anything else (real method calls, operators) resolves to null and the caller
-    /// falls back to the current concrete type — mirroring HasFieldNamed on the TIR path.
+    /// lets ReadsField decide by the current concrete type, as on the TIR path.
     /// </summary>
     private TypeDef ResolveReceiverTypeDef(Expression e)
     {
@@ -249,12 +249,13 @@ public class TypeScriptFunctionBodyWriter : CodeBuilder<TypeScriptFunctionBodyWr
                     if (returnDefs.Count == 1 && returnDefs[0] != null)
                         return returnDefs[0];
                 }
-                // The arithmetic operators preserve the type of their first operand.
+                // The arithmetic operators preserve the type of their first operand, unless that is a
+                // scalar: a number times a vector is a vector.
                 var opName = (fc.Function as RefSymbol)?.Name;
                 if (fc.Args.Count >= 1
                     && (opName == "Multiply" || opName == "Divide" || opName == "Add"
                         || opName == "Subtract" || opName == "Negative" || opName == "Modulo"))
-                    return recv;
+                    return fc.Args.Count == 2 && recv?.Fields.Count == 0 ? ResolveReceiverTypeDef(fc.Args[1]) : recv;
                 return null;
             }
             default:
@@ -310,11 +311,9 @@ public class TypeScriptFunctionBodyWriter : CodeBuilder<TypeScriptFunctionBodyWr
             Write(arg);
         Write(".").Write(functionCall.Function);
 
-        // Field access stays a property read only when the receiver type, or the
-        // current concrete type as a fallback, actually declares that field.
+        // A field is read without parentheses.
         if (functionCall.Args.Count == 1 && !functionCall.HasArgList
-            && (TypeWriter.HasFieldNamed(ResolveReceiverTypeDef(functionCall.Args[0]), f.Name)
-                || TypeWriter.HasFieldNamed(f.Name)))
+            && TypeWriter.ReadsField(ResolveReceiverTypeDef(functionCall.Args[0]), f.Name))
             return this;
 
         return Write("(").WriteCommaList(functionCall.Args.Skip(1)).Write(")");

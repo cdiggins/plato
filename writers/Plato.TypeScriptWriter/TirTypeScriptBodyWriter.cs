@@ -465,11 +465,10 @@ public class TirTypeScriptBodyWriter : CodeBuilder<TirTypeScriptBodyWriter>
         Write(".");
         Write(name);
 
-        // Field access stays a property read only when the receiver type, or the
-        // current concrete type as a fallback, actually declares that field.
+        // A field is read without parentheses.
         if (args.Count == 1
             && (call.EmissionKind == EmissionKind.Property || call.EmissionKind == EmissionKind.Conversion)
-            && _tw.HasFieldNamed(receiver.Type, name))
+            && _tw.ReadsField(receiver.Type?.Def, name))
             return;
 
         Write("(");

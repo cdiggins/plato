@@ -136,6 +136,41 @@ library Points {
             Assert.That(writer.TirFallbackBodies, Is.Zero);
         }
 
+        // compiler-678: a field of the type being written does not make x.Floor of a number a field.
+        [TestCase(true)]
+        [TestCase(false)]
+        public static void AFieldNamedLikeAFunctionLeavesItsCallsAlone(bool useTir)
+        {
+            const string source = @"
+type Number { }
+concept Leveled { Level(x: Self): Number; }
+type Room implements Leveled { Floor: Number; Level: Number; }
+type Function1<T0, TR> { }
+library Rooms {
+    Add(a: Number, b: Number): Number;
+    Floor(x: Number): Number;
+    Above(r: Room, x: Number): Number => x.Floor + r.Floor;
+    Raised(r: Leveled, x: Number): Number => r.Level + x.Floor;
+    Multiply(a: Number, b: Number): Number;
+    Multiply(a: Number, r: Room): Room => new Room(a * r.Floor, r.Level);
+    Taller(r: Room, a: Number): Number => (a * r).Floor;
+    Apply(r: Room, f: Function1<Room, Number>): Number => f(r);
+    Asked(r: Room): Number => r.Apply(q => q.Floor);
+}";
+            var parser = CommonParsers.PlatoParser(new ParserInput(source, "rooms.plato"), Ara3D.Logging.Logger.Null);
+            Assert.That(parser.Succeeded, Is.True, parser.ParserErrorsString);
+            var compilation = new Compilation(Ara3D.Logging.Logger.Null, new[] { parser.Cst!.ToAst() });
+            Assert.That(compilation.SymbolFactory.Errors, Is.Empty);
+            var writer = new TypeScriptWriter(compilation, "unused-room-test") { UseTir = useTir, NativeOperators = false };
+            writer.WriteAll();
+            var ts = writer.Files["plato.g.ts"].ToString();
+
+            Assert.That(ts, Does.Contain("Above(x: number): number { return x.Floor().Add(this.Floor); }"));
+            Assert.That(ts, Does.Contain("Raised(x: number): number { return this.Level.Add(x.Floor()); }"));
+            Assert.That(ts, Does.Match(@"Taller\(a: number\): number { return .*\.Floor; }"));
+            Assert.That(ts, Does.Match(@"Asked\(\): number { return .*q\.Floor\); }"));
+        }
+
         // compiler-603: a conditional operand must stay inside the division.
         [Test]
         public static void NativeNumberOperatorsKeepTheirGrouping()
