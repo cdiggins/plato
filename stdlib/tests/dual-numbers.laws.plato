@@ -147,6 +147,56 @@ library DualNumbersLaws
         => x.Value >= 0.5;
 
     //==
+    // Comparison.
+
+    Law_DualsCompareByValue(a: DualNumber, b: DualNumber): Boolean
+        => (a <= b) == (a.Value <= b.Value) && (a < b) == (a.Value < b.Value)
+        && a <= DualNumber(a.Value, b.Derivative) && !(a < DualNumber(a.Value, b.Derivative));
+
+    // Guarded away from the kink where the operands tie.
+    Law_DualMinIsRate(a: DualNumber, b: DualNumber): Boolean
+        => !Premise_DualMinIsRate(a, b)
+        || a.Min(b).IsRateOf(t => a.ValueAt(t).Min(b.ValueAt(t)), FasterRate(a, b));
+
+    Premise_DualMinIsRate(a: DualNumber, b: DualNumber): Boolean
+        => (a.Value - b.Value).Abs >= 0.05;
+
+    Law_DualMaxIsRate(a: DualNumber, b: DualNumber): Boolean
+        => !Premise_DualMaxIsRate(a, b)
+        || a.Max(b).IsRateOf(t => a.ValueAt(t).Max(b.ValueAt(t)), FasterRate(a, b));
+
+    Premise_DualMaxIsRate(a: DualNumber, b: DualNumber): Boolean
+        => (a.Value - b.Value).Abs >= 0.05;
+
+    // On a tie the second operand is taken, rate and all.
+    Law_DualMinAndMaxTakeSecondOnTie(value: Number, r: Number, s: Number): Boolean
+        => DualNumber(value, r).Min(DualNumber(value, s)) == DualNumber(value, s)
+        && DualNumber(value, r).Max(DualNumber(value, s)) == DualNumber(value, s);
+
+    //==
+    // Rounding, guarded away from the jumps.
+
+    Law_DualFloorIsRate(x: DualNumber): Boolean
+        => !Premise_DualFloorIsRate(x)
+        || x.Floor.IsRateOf(t => x.ValueAt(t).Floor, x.Derivative);
+
+    Premise_DualFloorIsRate(x: DualNumber): Boolean
+        => (x.Value - (x.Value + 0.5).Floor).Abs >= 0.05;
+
+    // Rounding to no digits and to one digit; the jumps are at odd multiples of half a
+    // unit and of half a tenth.
+    Law_DualRoundIsRate(x: DualNumber): Boolean
+        => !Premise_DualRoundIsRate(x)
+        || x.Round(0).IsRateOf(t => x.ValueAt(t).Round(0), x.Derivative)
+        && x.Round(1).IsRateOf(t => x.ValueAt(t).Round(1), x.Derivative);
+
+    Premise_DualRoundIsRate(x: DualNumber): Boolean
+    {
+        var tenths = x.Value * 10.0;
+        return (x.Value - x.Value.Floor - 0.5).Abs >= 0.02 && (tenths - tenths.Floor - 0.5).Abs >= 0.1;
+    }
+
+    //==
     // Trigonometry and magnitude.
 
     Law_DualSinIsRate(x: DualNumber): Boolean
@@ -162,6 +212,14 @@ library DualNumbersLaws
 
     Premise_DualTanIsRate(x: DualNumber): Boolean
         => x.Value.Cos.Abs >= 0.25;
+
+    // Guarded away from the origin and from the jump on the negative x axis.
+    Law_DualAtan2IsRate(y: DualNumber, x: DualNumber): Boolean
+        => !Premise_DualAtan2IsRate(y, x)
+        || y.Atan2Radians(x).IsRateOf(t => y.ValueAt(t).Atan2Radians(x.ValueAt(t)), FasterRate(y, x));
+
+    Premise_DualAtan2IsRate(y: DualNumber, x: DualNumber): Boolean
+        => y.Value.Abs >= 0.5 || x.Value >= 0.5;
 
     // Guarded away from the kink at zero.
     Law_DualAbsIsRate(x: DualNumber): Boolean

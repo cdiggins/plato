@@ -460,6 +460,15 @@ library Numbers
     Tan(x: DualNumber): DualNumber
         => (x.Value.Tan, x.Derivative / x.Value.Cos.Square);
 
+    // atan2(y, x)' = (x * y' - y * x') / (x^2 + y^2). Precondition: the point (x, y)
+    // is not the origin, where the angle is undefined. On the negative x axis, where
+    // the angle jumps by a turn, this is the rate on either side of the jump.
+    // https://en.wikipedia.org/wiki/Atan2#Derivative
+    Atan2Radians(self: DualNumber, x: DualNumber): DualNumber
+        => (self.Value.Atan2Radians(x.Value),
+            (x.Value * self.Derivative - self.Value * x.Derivative)
+                / (x.Value.Square + self.Value.Square));
+
     //==
     // # Magnitude
 
@@ -467,6 +476,47 @@ library Numbers
     // absolute value has no derivative.
     Abs(x: DualNumber): DualNumber
         => (x.Value.Abs, x.Value.Sign.ToNumber * x.Derivative);
+
+    //==
+    // # Comparison
+    //
+    // A dual compares by its Value, so a branch on duals takes the side the same
+    // branch on Numbers takes, and its derivative is that of the side taken. `==`
+    // on duals is not a comparison of Values: like every record it compares both
+    // fields.
+
+    // True when the value of a is at most that of b.
+    LessThanOrEquals(a: DualNumber, b: DualNumber): Boolean
+        => a.Value <= b.Value;
+
+    // True when the value of a is below that of b.
+    LessThan(a: DualNumber, b: DualNumber): Boolean
+        => a.Value < b.Value;
+
+    // The dual with the smaller Value. Where the Values tie, the minimum has a kink
+    // and no derivative; the rate of b is returned, which is a subgradient (the rate
+    // of one of the two sides) and not a derivative.
+    // https://en.wikipedia.org/wiki/Subderivative
+    Min(a: DualNumber, b: DualNumber): DualNumber
+        => a < b ? a : b;
+
+    // The dual with the larger Value. On a tie, the rate of b, a subgradient as in `Min`.
+    Max(a: DualNumber, b: DualNumber): DualNumber
+        => b < a ? a : b;
+
+    //==
+    // # Rounding
+    //
+    // A rounded value is a staircase: flat between its jumps, so its rate is zero. At
+    // a jump there is no derivative and the rate is still reported as zero.
+
+    // floor(x)' = 0.
+    Floor(x: DualNumber): DualNumber
+        => x.Value.Floor.DualConstant;
+
+    // round(x)' = 0, at any number of digits.
+    Round(x: DualNumber, digits: Integer): DualNumber
+        => x.Value.Round(digits).DualConstant;
 
     //==
     // # Modified Bessel functions I0 and I1
