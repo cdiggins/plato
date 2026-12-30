@@ -27,6 +27,7 @@ No declared law names this symbol.
 - [Transform points by a rotation and a translation](../../../cookbook/transform-points.md)
 - [Mapping Plato to C#](../../../implementation/csharp.md)
 - [Language cheat sheet](../../../language/cheatsheet.md)
+- [Functions, receivers, and lambdas](../../../language/functions.md)
 - [Plato reference](../../../README.md)
 - [Interfaces: what a type can do](../../../start/tour/interfaces.md)
 - [Products: values with named fields](../../../start/tour/products.md)

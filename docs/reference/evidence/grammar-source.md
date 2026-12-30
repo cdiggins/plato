@@ -77,7 +77,9 @@ The parser sources. The parser accepts forms the type checker rejects. A product
         public Rule StringInterpolationContent => Node(Braced(Expression) | StringLiteralChar);
         public Rule StringInterpolation => Node("$" + AdvanceOnFail + "\"" + StringInterpolationContent.ZeroOrMore() + "\"");
         public Rule FunctionArgKeyword => Node(Keywords("ref", "out", "in", "params"));
-        public Rule FunctionArg => Node(FunctionArgKeyword.ZeroOrMore() + Expression);
+        // `half: 0.5`. A name must be followed directly by its colon, so the ':' of `f(b ? x : y)` stays the conditional's.
+        public Rule ArgumentName => Node(Identifier + Sym(":"));
+        public Rule FunctionArg => Node(ArgumentName.Optional() + FunctionArgKeyword.ZeroOrMore() + Expression);
         public Rule FunctionArgs => Node(ParenthesizedList(FunctionArg));
 
         // Sum-type pattern matching (an EXPRESSION form, usable anywhere an expression is).

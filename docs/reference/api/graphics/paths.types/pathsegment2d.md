@@ -35,6 +35,7 @@ Implements: [IValue](../../foundation/core.concepts/ivalue.md), `EndPoint`, `Con
 
 ## Used by
 
+- [Functions, receivers, and lambdas](../../../language/functions.md)
 - [Paths, paint, strokes and text](../../../library/graphics/paths-text.md)
 
 ## Source

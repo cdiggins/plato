@@ -29,6 +29,7 @@ No declared law names this symbol.
 - [Mapping Plato to C#](../../../implementation/csharp.md)
 - [Discrepancies and unfinished specification work](../../../implementation/discrepancies.md)
 - [Language cheat sheet](../../../language/cheatsheet.md)
+- [Functions, receivers, and lambdas](../../../language/functions.md)
 - [Number profiles and scientific arithmetic](../../../language/numbers.md)
 - [Sums and exhaustive matching](../../../language/sums.md)
 - [Functions as mathematical objects](../../../library/foundation/functions.md)
