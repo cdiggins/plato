@@ -1,0 +1,52 @@
+// Solids as data, and for each distance function its interval sibling: the same question asked of a whole box of
+// points at once. The point versions of ToBall, ToBox and ToRing are the ray marcher's, in
+// demos/webgpu-raymarcher/plato/scene.plato.
+
+// Kind 0 is a ball of radius Size.X. Kind 1 is a box of half sizes Size, rounded by Rounding. Kind 2 is a ring
+// around the y axis of radius Size.X and thickness Size.Y.
+type Solid { Middle: Vector3D; Kind: Integer; Size: Vector3D; Rounding: Number; }
+
+// The rays of a picture. Across and Upward reach its edges from the point one unit ahead of the eye.
+type View { Eye: Vector3D; Ahead: Vector3D; Across: Vector3D; Upward: Vector3D; }
+
+library SolidsOverBoxes
+{
+    // Each body is the point version's with Box for Vector3D and Interval for Number.
+    ToBall(p: Box, radius: Number): Interval => p.Length - radius;
+
+    ToBox(p: Box, half: Vector3D, rounding: Number): Interval
+    {
+        var q = new Box(p.X.Abs - (half.X - rounding), p.Y.Abs - (half.Y - rounding), p.Z.Abs - (half.Z - rounding));
+        return q.UpperOf(0.0).Length + q.Largest.Min(0.0) - rounding;
+    }
+
+    ToRing(p: Box, radius: Number, thickness: Number): Interval
+        => new Box(new Box(p.X, 0.0.Exactly, p.Z).Length - radius, p.Y, 0.0.Exactly).Length - thickness;
+}
+
+library SolidsAsData
+{
+    Distance(s: Solid, p: Vector3D): Number
+        => s.Kind == 0 ? (p - s.Middle).ToBall(s.Size.X)
+            : s.Kind == 1 ? (p - s.Middle).ToBox(s.Size, s.Rounding)
+            : (p - s.Middle).ToRing(s.Size.X, s.Size.Y);
+
+    // Holds the distance from every point of the box.
+    DistanceOver(s: Solid, b: Box): Interval
+        => s.Kind == 0 ? (b - s.Middle).ToBall(s.Size.X)
+            : s.Kind == 1 ? (b - s.Middle).ToBox(s.Size, s.Rounding)
+            : (b - s.Middle).ToRing(s.Size.X, s.Size.Y);
+}
+
+library Views
+{
+    // Holds every point at depths s on the rays through a rectangle x, y of the picture, which runs from -1 to 1 both
+    // ways: a slice of the pyramid that a tile sees. The ray through (x, y) has the direction
+    // Ahead + Across * x + Upward * y, and depth is counted in lengths of that direction, which is not of length 1.
+    PointsAlong(v: View, x: Interval, y: Interval, s: Interval): Box
+        => v.Eye + (v.Ahead + (v.Across.Times(x) + v.Upward.Times(y))).Times(s);
+
+    // How long the directions of the rays through a rectangle of the picture are.
+    DirectionLengths(v: View, x: Interval, y: Interval): Interval
+        => (v.Ahead + (v.Across.Times(x) + v.Upward.Times(y))).Length;
+}

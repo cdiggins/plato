@@ -1,0 +1,64 @@
+// Numbers known only between two bounds, and the arithmetic that keeps the bounds safe: the result of an operation
+// holds every value the operation can give for numbers inside its arguments. It may hold more.
+
+type Interval { Low: Number; High: Number; }
+
+// A box of space with its sides along the axes: every point whose coordinates are inside the three intervals.
+type Box { X: Interval; Y: Interval; Z: Interval; }
+
+library Intervals
+{
+    Exactly(x: Number): Interval => new Interval(x, x);
+
+    Add(a: Interval, b: Interval): Interval => new Interval(a.Low + b.Low, a.High + b.High);
+    Add(a: Interval, x: Number): Interval => new Interval(a.Low + x, a.High + x);
+    Subtract(a: Interval, x: Number): Interval => new Interval(a.Low - x, a.High - x);
+
+    // Either end of the result can come from any pair of ends.
+    //
+    // Named, not Multiply, because the C++ and CUDA writer does not call a Multiply declared for a record of numbers
+    // (compiler-693). It writes a * b as the product of the low ends and the product of the high ends, which is wrong
+    // for intervals. Add and the Subtract of a number are spelled with operators because end by end is right for them.
+    Times(a: Interval, b: Interval): Interval
+    {
+        var p = a.Low * b.Low;
+        var q = a.Low * b.High;
+        var r = a.High * b.Low;
+        var s = a.High * b.High;
+        return new Interval(p.Min(q).Min(r.Min(s)), p.Max(q).Max(r.Max(s)));
+    }
+    Times(a: Interval, x: Number): Interval
+        => x < 0.0 ? new Interval(a.High * x, a.Low * x) : new Interval(a.Low * x, a.High * x);
+
+    Abs(a: Interval): Interval
+        => a.Low >= 0.0 ? a : a.High <= 0.0 ? new Interval(-a.High, -a.Low) : new Interval(0.0, (-a.Low).Max(a.High));
+
+    // Not a * a, which forgets that both factors are the same number and gives a negative low end for [-1, 1].
+    Square(a: Interval): Interval
+    {
+        var size = a.Abs;
+        return new Interval(size.Low * size.Low, size.High * size.High);
+    }
+
+    // The part below zero has no root and is left out.
+    Sqrt(a: Interval): Interval => new Interval(a.Low.Max(0.0).Sqrt, a.High.Max(0.0).Sqrt);
+
+    Max(a: Interval, b: Interval): Interval => new Interval(a.Low.Max(b.Low), a.High.Max(b.High));
+    Min(a: Interval, x: Number): Interval => new Interval(a.Low.Min(x), a.High.Min(x));
+    Max(a: Interval, x: Number): Interval => new Interval(a.Low.Max(x), a.High.Max(x));
+}
+
+library Boxes
+{
+    Add(a: Box, b: Box): Box => new Box(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+    Add(v: Vector3D, b: Box): Box => new Box(b.X + v.X, b.Y + v.Y, b.Z + v.Z);
+    Subtract(b: Box, v: Vector3D): Box => new Box(b.X - v.X, b.Y - v.Y, b.Z - v.Z);
+    Times(b: Box, a: Interval): Box => new Box(b.X.Times(a), b.Y.Times(a), b.Z.Times(a));
+
+    // Every multiple of the vector by a number in the interval.
+    Times(v: Vector3D, a: Interval): Box => new Box(a.Times(v.X), a.Times(v.Y), a.Times(v.Z));
+
+    UpperOf(b: Box, x: Number): Box => new Box(b.X.Max(x), b.Y.Max(x), b.Z.Max(x));
+    Largest(b: Box): Interval => b.X.Max(b.Y).Max(b.Z);
+    Length(b: Box): Interval => (b.X.Square + b.Y.Square + b.Z.Square).Sqrt;
+}
