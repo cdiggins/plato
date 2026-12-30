@@ -616,7 +616,7 @@ library ShapeSdfLaws
 
     // The rectangle from `inner` to `outer` beside the axis, centred on the origin.
     WallSection(inner: Number, outer: Number, height: Number): PolygonWithHoles2D
-        => PolygonWithHoles2D(Polygon2D([Point2D(inner, height * -0.5), Point2D(outer, height * -0.5),
+        => (Polygon2D([Point2D(inner, height * -0.5), Point2D(outer, height * -0.5),
             Point2D(outer, height * 0.5), Point2D(inner, height * 0.5)]), []);
 
     Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
