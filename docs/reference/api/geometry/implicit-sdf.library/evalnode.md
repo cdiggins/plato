@@ -13,6 +13,7 @@
 ```plato
 EvalNode(node: SdfNode2D, tree: SdfTree2D, primitives: Array<FunctionSdf2D>, point: Point2D): Number
 EvalNode(node: SdfNode3D, tree: SdfTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number
+EvalNode(node: CsgNode3D, tree: CsgTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number
 ```
 
 ## Laws
@@ -25,13 +26,13 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [implicit-sdf.library](../implicit-sdf.library.md). Kind: function. 2 declarations in source order.
+**File:** [implicit-sdf.library](../implicit-sdf.library.md). Kind: function. 3 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1426
+### Line 1429
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1426](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1426).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1429](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1429).
 
 ```plato
 
@@ -47,9 +48,9 @@ Copied from source, comments included. A comment records intent. The body is the
         };
 ```
 
-### Line 1445
+### Line 1448
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1445](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1445).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1448](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1448).
 
 ```plato
 
@@ -59,6 +60,24 @@ Copied from source, comments included. A comment records intent. The body is the
             Leaf(primitive) => primitives[primitive.Value].Eval(point);
             Interior(combine, left, right) =>
                 combine.Apply(
+                    tree.EvalNodeAt(left, primitives, point),
+                    tree.EvalNodeAt(right, primitives, point));
+        };
+```
+
+### Line 1477
+
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1477](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1477).
+
+```plato
+
+    // The distance one CSG node produces. A CSG tree may store its nodes in any order,
+    // so it terminates because no node is its own descendant.
+    EvalNode(node: CsgNode3D, tree: CsgTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number =>
+        match (node) {
+            Leaf(primitive) => primitives[primitive.Value].Eval(point);
+            Interior(operation, left, right) =>
+                operation.ToSdfCombine.Apply(
                     tree.EvalNodeAt(left, primitives, point),
                     tree.EvalNodeAt(right, primitives, point));
         };

@@ -12,6 +12,7 @@
 ```plato
 EvalNodeAt(tree: SdfTree2D, index: SdfNodeIndex, primitives: Array<FunctionSdf2D>, point: Point2D): Number
 EvalNodeAt(tree: SdfTree3D, index: SdfNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number
+EvalNodeAt(tree: CsgTree3D, index: CsgNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number
 ```
 
 ## Laws
@@ -24,13 +25,13 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [implicit-sdf.library](../implicit-sdf.library.md). Kind: function. 2 declarations in source order.
+**File:** [implicit-sdf.library](../implicit-sdf.library.md). Kind: function. 3 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1437
+### Line 1440
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1437](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1437).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1440](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1440).
 
 ```plato
 
@@ -39,14 +40,25 @@ Copied from source, comments included. A comment records intent. The body is the
         => tree.Nodes[index.Value].EvalNode(tree, primitives, point);
 ```
 
-### Line 1455
+### Line 1458
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1455](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1455).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1458](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1458).
 
 ```plato
 
     // The distance the node at the given index produces.
     EvalNodeAt(tree: SdfTree3D, index: SdfNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number
+        => tree.Nodes[index.Value].EvalNode(tree, primitives, point);
+```
+
+### Line 1488
+
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1488](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1488).
+
+```plato
+
+    // The distance the node at the given index produces.
+    EvalNodeAt(tree: CsgTree3D, index: CsgNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number
         => tree.Nodes[index.Value].EvalNode(tree, primitives, point);
 ```
 

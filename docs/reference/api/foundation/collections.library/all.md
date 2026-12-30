@@ -215,6 +215,108 @@ Law_AFlipNeverInvertsATriangle(k: Integer): Boolean
 }
 ```
 
+### Law_SlabFieldsMeasureFromBothFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 686](../../../../../stdlib/tests/shape-sdf.laws.plato#L686)
+
+```plato
+// Measured from both sides: `gap` beyond each face, and at half the depth.
+Law_SlabFieldsMeasureFromBothFaces(axis: Vector3D, turns: Number, start: Number, width: Number, gap: Number, slide: Number): Boolean
+{
+    var w = width.SolidSize;
+    var interval = NumberInterval(start, start + w);
+    var n = axis.SolidAxis;
+    var side = AxisFrame(Point3D(0.0, 0.0, 0.0), n).XAxis.Vector * slide;
+    var a = turns.Turns;
+    var m = Direction2D(Vector2D(a.Cos, a.Sin));
+    var along = Vector2D(-a.Sin, a.Cos) * slide;
+    var solid = Slab3D(n, interval).ToSdf;
+    var flat = Slab2D(m, interval).ToSdf;
+    return [start - gap.Abs, start + w + gap.Abs].All(d =>
+            (solid.Eval((n.Vector * d + side).ToPoint) - gap.Abs).Abs <= 0.002
+            && (flat.Eval((m.Vector * d + along).ToPoint) - gap.Abs).Abs <= 0.002)
+        && (solid.Eval((n.Vector * (start + w * 0.5) + side).ToPoint) + w * 0.5).Abs <= 0.002
+        && (flat.Eval((m.Vector * (start + w * 0.5) + along).ToPoint) + w * 0.5).Abs <= 0.002
+        && Slab3D(n, NumberInterval(start + w, start)).ToSdf.Eval((n.Vector * slide).ToPoint) > 0.0;
+}
+```
+
+### Law_PlatonicFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+
+```plato
+// Every solid against the triangles of its mesh. The ball through the face centres
+// lies inside it, and the unit ball holds it.
+Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
+    => PlatonicSolid.All.All(s =>
+    {
+        var p = (offset * 0.2).ToPoint;
+        var mesh = s.PolygonMesh3D;
+        var triangles = mesh.ToTriangleMesh;
+        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
+            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
+        var value = s.ToSdf.Eval(p);
+        var size = p.PositionVector.Magnitude;
+        return (value.Abs - nearest).Abs <= 0.002
+            && (size < 1.0 || value >= -0.002)
+            && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
+            && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
+                && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
+    });
+```
+
+### Law_CsgFieldAppliesEachOperation
+
+[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+
+```plato
+// Two balls under each operation, on either side of the root, and once more nested.
+Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Number, p: Point3D): Boolean
+{
+    var balls = [Sphere(a, r.SolidSize).ToSdf, Sphere(b, 1.0).ToSdf];
+    var x = balls[0].Eval(p);
+    var y = balls[1].Eval(p);
+    var k = radius.SolidSize;
+    var expected = [x.Min(y), x.Max(y), x.Max(-y), SmoothUnionDistance(x, y, k),
+        SmoothIntersectionDistance(x, y, k), SmoothDifferenceDistance(x, y, k)];
+    var operations = [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference,
+        CsgOperation.SmoothUnion(k), CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)];
+    return 6.MapRange(i => i).All(i =>
+    {
+        // The root comes first, so its children stand at higher indices.
+        var nodes = [CsgNode3D.Interior(CsgOperation.Difference, CsgNodeIndex(2), CsgNodeIndex(1)),
+            CsgNode3D.Interior(operations[i], CsgNodeIndex(2), CsgNodeIndex(3)),
+            CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1))];
+        return CsgTree3D(nodes, CsgNodeIndex(1)).ToSdf(balls).Eval(p).LawEq(expected[i])
+            && CsgTree3D(nodes, CsgNodeIndex(0)).ToSdf(balls).Eval(p).LawEq(x.Max(-expected[i]));
+    });
+}
+```
+
+### Law_CsgFieldChangesNoFasterThanDistance
+
+[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+
+```plato
+// Over exact primitives no operation changes the field faster than distance, which
+// is what makes it a lower bound.
+Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size: Vector3D, radius: Number, p: Point3D, step: Vector3D): Boolean
+{
+    var fields = [Sphere(a, r.SolidSize).ToSdf, TiltedBox(b, size, size, r).ToSdf];
+    var k = radius.SolidSize;
+    var q = p + step;
+    return [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference, CsgOperation.SmoothUnion(k),
+        CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)].All(operation =>
+    {
+        var tree = CsgTree3D([CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1)),
+            CsgNode3D.Interior(operation, CsgNodeIndex(0), CsgNodeIndex(1))], CsgNodeIndex(2));
+        var field = tree.ToSdf(fields);
+        return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
+    });
+}
+```
+
 ### Law_SortedIndicesIsStable
 
 [stdlib/tests/sorting.laws.plato, line 27](../../../../../stdlib/tests/sorting.laws.plato#L27)

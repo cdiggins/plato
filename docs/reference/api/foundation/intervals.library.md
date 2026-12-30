@@ -45,6 +45,7 @@ See also: [Library guide](../../library/README.md).
 - [Overlap](intervals.library/overlap.md)
 - [UnwrappedEnd](intervals.library/unwrappedend.md)
 - [Span](intervals.library/span.md)
+- [SignedDistance](intervals.library/signeddistance.md)
 - [IsFullTurn](intervals.library/isfullturn.md)
 - [ThenTransform](intervals.library/thentransform.md)
 - [Transform](intervals.library/transform.md)

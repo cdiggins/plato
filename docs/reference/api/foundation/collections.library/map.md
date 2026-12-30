@@ -84,7 +84,7 @@ Law_FieldOfSixPlanesIsALowerBoundOfTheBox(center: Point3D, size: Vector3D, axis:
 
 ### Law_ExtrudedFieldMatchesThePrism
 
-[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+[stdlib/tests/shape-sdf.laws.plato, line 604](../../../../../stdlib/tests/shape-sdf.laws.plato#L604)
 
 ```plato
 // Two routes to one notched prism, for a height of either sign.

@@ -172,9 +172,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Lerp(0.5);
 ```
 
-### Line 419
+### Line 425
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 419](../../../../../stdlib/foundation/intervals.library.plato#L419).
+**Source:** [stdlib/foundation/intervals.library.plato, line 425](../../../../../stdlib/foundation/intervals.library.plato#L425).
 
 ```plato
 

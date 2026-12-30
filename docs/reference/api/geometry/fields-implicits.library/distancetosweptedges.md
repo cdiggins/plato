@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1393
+### Line 1395
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1393](../../../../../stdlib/geometry/fields-implicits.library.plato#L1393).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1395](../../../../../stdlib/geometry/fields-implicits.library.plato#L1395).
 
 ```plato
 
@@ -43,9 +43,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (nearest, hole) => nearest.Min(hole.DistanceToSweptEdges(point)));
 ```
 
-### Line 1400
+### Line 1402
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1400](../../../../../stdlib/geometry/fields-implicits.library.plato#L1400).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1402](../../../../../stdlib/geometry/fields-implicits.library.plato#L1402).
 
 ```plato
 

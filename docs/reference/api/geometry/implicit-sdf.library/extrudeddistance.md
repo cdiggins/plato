@@ -33,7 +33,7 @@ Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Numbe
 
 ### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
 
-[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+[stdlib/tests/shape-sdf.laws.plato, line 652](../../../../../stdlib/tests/shape-sdf.laws.plato#L652)
 
 ```plato
 // Part of a turn of a rectangle standing on the axis is an extruded pie slice.
@@ -52,7 +52,7 @@ Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, r
 
 ### Law_PartOfAPipeIsAnExtrudedOutline
 
-[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+[stdlib/tests/shape-sdf.laws.plato, line 666](../../../../../stdlib/tests/shape-sdf.laws.plato#L666)
 
 ```plato
 // Part of a pipe: its section away from the axis, compared with an extruded outline
@@ -84,9 +84,9 @@ Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Numbe
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 795
+### Line 798
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 795](../../../../../stdlib/geometry/implicit-sdf.library.plato#L795).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 798](../../../../../stdlib/geometry/implicit-sdf.library.plato#L798).
 
 ```plato
 

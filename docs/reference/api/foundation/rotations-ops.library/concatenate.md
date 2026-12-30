@@ -53,7 +53,7 @@ Law_ParseNumberAgreesWithStringOnVariants(x: Number): Boolean
 
 ### Law_PartOfAPipeIsAnExtrudedOutline
 
-[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+[stdlib/tests/shape-sdf.laws.plato, line 666](../../../../../stdlib/tests/shape-sdf.laws.plato#L666)
 
 ```plato
 // Part of a pipe: its section away from the axis, compared with an extruded outline

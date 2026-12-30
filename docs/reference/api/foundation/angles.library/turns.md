@@ -423,7 +423,7 @@ Law_EllipticalArcOfEqualRadiiIsTheCircularArc(center: Point2D, radius: Number, t
 
 ### Law_RevolvedRectangleIsTheCylinderOrThePipe
 
-[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+[stdlib/tests/shape-sdf.laws.plato, line 622](../../../../../stdlib/tests/shape-sdf.laws.plato#L622)
 
 ```plato
 Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
@@ -443,7 +443,7 @@ Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inn
 
 ### Law_RevolvedHoleIsACavity
 
-[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+[stdlib/tests/shape-sdf.laws.plato, line 637](../../../../../stdlib/tests/shape-sdf.laws.plato#L637)
 
 ```plato
 // A hole in the profile leaves a ring-shaped cavity inside the cylinder.
@@ -459,6 +459,32 @@ Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: 
     var around = Cylinder(center, line.Direction, outer + 1.0, h + 2.0).ToSdf.Eval(p);
     var cavity = CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p);
     return (solid.ToSdf.Eval(p) - around.Max(-cavity)).Abs <= 0.002;
+}
+```
+
+### Law_SlabFieldsMeasureFromBothFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 686](../../../../../stdlib/tests/shape-sdf.laws.plato#L686)
+
+```plato
+// Measured from both sides: `gap` beyond each face, and at half the depth.
+Law_SlabFieldsMeasureFromBothFaces(axis: Vector3D, turns: Number, start: Number, width: Number, gap: Number, slide: Number): Boolean
+{
+    var w = width.SolidSize;
+    var interval = NumberInterval(start, start + w);
+    var n = axis.SolidAxis;
+    var side = AxisFrame(Point3D(0.0, 0.0, 0.0), n).XAxis.Vector * slide;
+    var a = turns.Turns;
+    var m = Direction2D(Vector2D(a.Cos, a.Sin));
+    var along = Vector2D(-a.Sin, a.Cos) * slide;
+    var solid = Slab3D(n, interval).ToSdf;
+    var flat = Slab2D(m, interval).ToSdf;
+    return [start - gap.Abs, start + w + gap.Abs].All(d =>
+            (solid.Eval((n.Vector * d + side).ToPoint) - gap.Abs).Abs <= 0.002
+            && (flat.Eval((m.Vector * d + along).ToPoint) - gap.Abs).Abs <= 0.002)
+        && (solid.Eval((n.Vector * (start + w * 0.5) + side).ToPoint) + w * 0.5).Abs <= 0.002
+        && (flat.Eval((m.Vector * (start + w * 0.5) + along).ToPoint) + w * 0.5).Abs <= 0.002
+        && Slab3D(n, NumberInterval(start + w, start)).ToSdf.Eval((n.Vector * slide).ToPoint) > 0.0;
 }
 ```
 

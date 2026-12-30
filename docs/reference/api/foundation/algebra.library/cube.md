@@ -15,7 +15,19 @@ Cube(x: IMultiplicative): IMultiplicative
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CubeFieldIsTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+
+```plato
+Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
+{
+    var p = (offset * 0.2).ToPoint;
+    return (PlatonicSolid.Cube.ToSdf.Eval(p) - DistanceToBox(p, Vector3D(1.0, 1.0, 1.0) * (1.0 / 3.0).Sqrt)).Abs <= 0.002;
+}
+```
 
 ## Used by
 

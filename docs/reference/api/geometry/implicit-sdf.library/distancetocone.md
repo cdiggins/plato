@@ -67,9 +67,9 @@ Law_ConeAxisAndRim(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 935
+### Line 938
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 935](../../../../../stdlib/geometry/implicit-sdf.library.plato#L935).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 938](../../../../../stdlib/geometry/implicit-sdf.library.plato#L938).
 
 ```plato
 

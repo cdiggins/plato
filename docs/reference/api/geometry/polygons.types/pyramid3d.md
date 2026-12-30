@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PolygonSolidFieldsMatchTheRegularOnes
 
-[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+[stdlib/tests/shape-sdf.laws.plato, line 574](../../../../../stdlib/tests/shape-sdf.laws.plato#L574)
 
 ```plato
 Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean

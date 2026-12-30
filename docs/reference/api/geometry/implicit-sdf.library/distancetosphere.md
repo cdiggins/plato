@@ -61,9 +61,9 @@ Law_CircleIsSphereSlice(p: Point2D, radius: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 853
+### Line 856
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 853](../../../../../stdlib/geometry/implicit-sdf.library.plato#L853).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 856](../../../../../stdlib/geometry/implicit-sdf.library.plato#L856).
 
 ```plato
 

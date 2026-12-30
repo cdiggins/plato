@@ -55,7 +55,7 @@ Some are historical. A file with no marker is not certified correct. Triage live
 ## stdlib/geometry/fields-implicits.library.plato
 
 - [Line 47](../../../stdlib/geometry/fields-implicits.library.plato#L47): // TODO(interface-gap): a numeric finite-difference gradient would need to sample
-- [Line 1489](../../../stdlib/geometry/fields-implicits.library.plato#L1489): // TODO(interface-gap): an average rate of change would divide the value change
+- [Line 1532](../../../stdlib/geometry/fields-implicits.library.plato#L1532): // TODO(interface-gap): an average rate of change would divide the value change
 
 ## stdlib/geometry/intervals-transforms-deformable.library.plato
 

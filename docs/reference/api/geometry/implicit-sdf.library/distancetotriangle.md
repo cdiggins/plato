@@ -78,9 +78,9 @@ Law_DegenerateQuadIsTriangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D): Bo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1109
+### Line 1112
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1109](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1109).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1112](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1112).
 
 ```plato
 

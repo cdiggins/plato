@@ -21,8 +21,8 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1406](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1406): Fidelity is the leaves' and the combinators': exact leaves under Union stay
-- [Line 1407](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1407): exact, every other combinator lands on a lower bound, and one leaf that is
+- [Line 1409](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1409): Fidelity is the leaves' and the combinators': exact leaves under Union stay
+- [Line 1410](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1410): exact, every other combinator over them lands on a lower bound, and one leaf that
 
 ## Used by
 
@@ -35,9 +35,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1397
+### Line 1400
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1397](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1397).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1400](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1400).
 
 ```plato
 
@@ -50,8 +50,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // tree obeying the "nodes only reference lower-indexed nodes" invariant.
     //
     // Fidelity is the leaves' and the combinators': exact leaves under Union stay
-    // exact, every other combinator lands on a lower bound, and one leaf that is
-    // not a bound makes the whole tree unsafe to march. The per-operator claims
+    // exact, every other combinator over them lands on a lower bound, and one leaf that
+    // is not a bound makes the whole tree unsafe to march. The per-operator claims
     // are in the distance-operator section above.
 
     // The combination operator applied to two child distances.

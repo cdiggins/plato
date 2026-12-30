@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RegularSolidFieldsMatchTheirMeshes
 
-[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+[stdlib/tests/shape-sdf.laws.plato, line 557](../../../../../stdlib/tests/shape-sdf.laws.plato#L557)
 
 ```plato
 Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean

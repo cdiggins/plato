@@ -152,7 +152,7 @@ Law_EllipticalArcOfEqualRadiiIsTheCircularArc(center: Point2D, radius: Number, t
 
 ### Law_RevolvedRectangleIsTheCylinderOrThePipe
 
-[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+[stdlib/tests/shape-sdf.laws.plato, line 622](../../../../../stdlib/tests/shape-sdf.laws.plato#L622)
 
 ```plato
 Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
@@ -172,7 +172,7 @@ Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inn
 
 ### Law_RevolvedHoleIsACavity
 
-[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+[stdlib/tests/shape-sdf.laws.plato, line 637](../../../../../stdlib/tests/shape-sdf.laws.plato#L637)
 
 ```plato
 // A hole in the profile leaves a ring-shaped cavity inside the cylinder.

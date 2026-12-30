@@ -117,7 +117,7 @@ Law_SegmentFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number
 
 ### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
 
-[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+[stdlib/tests/shape-sdf.laws.plato, line 652](../../../../../stdlib/tests/shape-sdf.laws.plato#L652)
 
 ```plato
 // Part of a turn of a rectangle standing on the axis is an extruded pie slice.

@@ -77,9 +77,9 @@ Law_CollinearTriangleIsSegmentDistance(p: Point2D, a: Point2D, b: Point2D): Bool
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 929
+### Line 932
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 929](../../../../../stdlib/geometry/implicit-sdf.library.plato#L929).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 932](../../../../../stdlib/geometry/implicit-sdf.library.plato#L932).
 
 ```plato
 
@@ -90,9 +90,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => DistanceToSegment(a, b, p) - radius;
 ```
 
-### Line 1097
+### Line 1100
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1097](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1097).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1100](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1100).
 
 ```plato
 

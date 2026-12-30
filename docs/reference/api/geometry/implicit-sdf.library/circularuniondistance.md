@@ -56,9 +56,9 @@ Law_CircularUnionAwayFromSeamIsUnion(x: Number, y: Number, z: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 735
+### Line 738
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 735](../../../../../stdlib/geometry/implicit-sdf.library.plato#L735).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 738](../../../../../stdlib/geometry/implicit-sdf.library.plato#L738).
 
 ```plato
 

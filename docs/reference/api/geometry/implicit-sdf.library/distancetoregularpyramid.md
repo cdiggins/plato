@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1286](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1286): into one half wedge, where a few triangles bound the solid. The cost does not
+- [Line 1289](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1289): into one half wedge, where a few triangles bound the solid. The cost does not
 
 ## Used by
 
@@ -36,9 +36,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1281
+### Line 1284
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1281](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1281).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1284](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1284).
 
 ```plato
 

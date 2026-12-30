@@ -64,6 +64,10 @@ ToSdf(s: Antiprism): FunctionSdf3D
 ToSdf(c: SphericalCap): FunctionSdf3D
 ToSdf(s: ExtrudedSolid): FunctionSdf3D
 ToSdf(s: RevolvedSolid): FunctionSdf3D
+ToSdf(s: PlatonicSolid): FunctionSdf3D
+ToSdf(tree: CsgTree3D, primitives: Array<FunctionSdf3D>): FunctionSdf3D
+ToSdf(s: Slab3D): FunctionSdf3D
+ToSdf(s: Slab2D): FunctionSdf2D
 ToSdf(pl: Plane): FunctionSdf3D
 ToSdf(h: HalfSpace): FunctionSdf3D
 ToSdf(h: HalfPlane2D): FunctionSdf2D
@@ -864,7 +868,7 @@ Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector
 
 ### Law_RegularSolidFieldsMatchTheirMeshes
 
-[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+[stdlib/tests/shape-sdf.laws.plato, line 557](../../../../../stdlib/tests/shape-sdf.laws.plato#L557)
 
 ```plato
 Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
@@ -887,7 +891,7 @@ Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: 
 
 ### Law_PolygonSolidFieldsMatchTheRegularOnes
 
-[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+[stdlib/tests/shape-sdf.laws.plato, line 574](../../../../../stdlib/tests/shape-sdf.laws.plato#L574)
 
 ```plato
 Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
@@ -906,7 +910,7 @@ Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radiu
 
 ### Law_WedgeFieldMatchesItsFaces
 
-[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+[stdlib/tests/shape-sdf.laws.plato, line 588](../../../../../stdlib/tests/shape-sdf.laws.plato#L588)
 
 ```plato
 // A leaning wedge, against its five faces.
@@ -928,7 +932,7 @@ Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: 
 
 ### Law_ExtrudedFieldMatchesThePrism
 
-[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+[stdlib/tests/shape-sdf.laws.plato, line 604](../../../../../stdlib/tests/shape-sdf.laws.plato#L604)
 
 ```plato
 // Two routes to one notched prism, for a height of either sign.
@@ -945,7 +949,7 @@ Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, 
 
 ### Law_RevolvedRectangleIsTheCylinderOrThePipe
 
-[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+[stdlib/tests/shape-sdf.laws.plato, line 622](../../../../../stdlib/tests/shape-sdf.laws.plato#L622)
 
 ```plato
 Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
@@ -965,7 +969,7 @@ Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inn
 
 ### Law_RevolvedHoleIsACavity
 
-[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+[stdlib/tests/shape-sdf.laws.plato, line 637](../../../../../stdlib/tests/shape-sdf.laws.plato#L637)
 
 ```plato
 // A hole in the profile leaves a ring-shaped cavity inside the cylinder.
@@ -986,7 +990,7 @@ Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: 
 
 ### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
 
-[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+[stdlib/tests/shape-sdf.laws.plato, line 652](../../../../../stdlib/tests/shape-sdf.laws.plato#L652)
 
 ```plato
 // Part of a turn of a rectangle standing on the axis is an extruded pie slice.
@@ -1005,7 +1009,7 @@ Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, r
 
 ### Law_PartOfAPipeIsAnExtrudedOutline
 
-[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+[stdlib/tests/shape-sdf.laws.plato, line 666](../../../../../stdlib/tests/shape-sdf.laws.plato#L666)
 
 ```plato
 // Part of a pipe: its section away from the axis, compared with an extruded outline
@@ -1027,13 +1031,128 @@ Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Numbe
 }
 ```
 
+### Law_SlabFieldsMeasureFromBothFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 686](../../../../../stdlib/tests/shape-sdf.laws.plato#L686)
+
+```plato
+// Measured from both sides: `gap` beyond each face, and at half the depth.
+Law_SlabFieldsMeasureFromBothFaces(axis: Vector3D, turns: Number, start: Number, width: Number, gap: Number, slide: Number): Boolean
+{
+    var w = width.SolidSize;
+    var interval = NumberInterval(start, start + w);
+    var n = axis.SolidAxis;
+    var side = AxisFrame(Point3D(0.0, 0.0, 0.0), n).XAxis.Vector * slide;
+    var a = turns.Turns;
+    var m = Direction2D(Vector2D(a.Cos, a.Sin));
+    var along = Vector2D(-a.Sin, a.Cos) * slide;
+    var solid = Slab3D(n, interval).ToSdf;
+    var flat = Slab2D(m, interval).ToSdf;
+    return [start - gap.Abs, start + w + gap.Abs].All(d =>
+            (solid.Eval((n.Vector * d + side).ToPoint) - gap.Abs).Abs <= 0.002
+            && (flat.Eval((m.Vector * d + along).ToPoint) - gap.Abs).Abs <= 0.002)
+        && (solid.Eval((n.Vector * (start + w * 0.5) + side).ToPoint) + w * 0.5).Abs <= 0.002
+        && (flat.Eval((m.Vector * (start + w * 0.5) + along).ToPoint) + w * 0.5).Abs <= 0.002
+        && Slab3D(n, NumberInterval(start + w, start)).ToSdf.Eval((n.Vector * slide).ToPoint) > 0.0;
+}
+```
+
+### Law_PlatonicFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+
+```plato
+// Every solid against the triangles of its mesh. The ball through the face centres
+// lies inside it, and the unit ball holds it.
+Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
+    => PlatonicSolid.All.All(s =>
+    {
+        var p = (offset * 0.2).ToPoint;
+        var mesh = s.PolygonMesh3D;
+        var triangles = mesh.ToTriangleMesh;
+        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
+            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
+        var value = s.ToSdf.Eval(p);
+        var size = p.PositionVector.Magnitude;
+        return (value.Abs - nearest).Abs <= 0.002
+            && (size < 1.0 || value >= -0.002)
+            && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
+            && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
+                && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
+    });
+```
+
+### Law_CubeFieldIsTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+
+```plato
+Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
+{
+    var p = (offset * 0.2).ToPoint;
+    return (PlatonicSolid.Cube.ToSdf.Eval(p) - DistanceToBox(p, Vector3D(1.0, 1.0, 1.0) * (1.0 / 3.0).Sqrt)).Abs <= 0.002;
+}
+```
+
+### Law_CsgFieldAppliesEachOperation
+
+[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+
+```plato
+// Two balls under each operation, on either side of the root, and once more nested.
+Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Number, p: Point3D): Boolean
+{
+    var balls = [Sphere(a, r.SolidSize).ToSdf, Sphere(b, 1.0).ToSdf];
+    var x = balls[0].Eval(p);
+    var y = balls[1].Eval(p);
+    var k = radius.SolidSize;
+    var expected = [x.Min(y), x.Max(y), x.Max(-y), SmoothUnionDistance(x, y, k),
+        SmoothIntersectionDistance(x, y, k), SmoothDifferenceDistance(x, y, k)];
+    var operations = [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference,
+        CsgOperation.SmoothUnion(k), CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)];
+    return 6.MapRange(i => i).All(i =>
+    {
+        // The root comes first, so its children stand at higher indices.
+        var nodes = [CsgNode3D.Interior(CsgOperation.Difference, CsgNodeIndex(2), CsgNodeIndex(1)),
+            CsgNode3D.Interior(operations[i], CsgNodeIndex(2), CsgNodeIndex(3)),
+            CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1))];
+        return CsgTree3D(nodes, CsgNodeIndex(1)).ToSdf(balls).Eval(p).LawEq(expected[i])
+            && CsgTree3D(nodes, CsgNodeIndex(0)).ToSdf(balls).Eval(p).LawEq(x.Max(-expected[i]));
+    });
+}
+```
+
+### Law_CsgFieldChangesNoFasterThanDistance
+
+[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+
+```plato
+// Over exact primitives no operation changes the field faster than distance, which
+// is what makes it a lower bound.
+Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size: Vector3D, radius: Number, p: Point3D, step: Vector3D): Boolean
+{
+    var fields = [Sphere(a, r.SolidSize).ToSdf, TiltedBox(b, size, size, r).ToSdf];
+    var k = radius.SolidSize;
+    var q = p + step;
+    return [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference, CsgOperation.SmoothUnion(k),
+        CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)].All(operation =>
+    {
+        var tree = CsgTree3D([CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1)),
+            CsgNode3D.Interior(operation, CsgNodeIndex(0), CsgNodeIndex(1))], CsgNodeIndex(2));
+        var field = tree.ToSdf(fields);
+        return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
+    });
+}
+```
+
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
 - [Line 945](../../../../../stdlib/geometry/fields-implicits.library.plato#L945): that: every field here is EXACT (`implicit-sdf.concepts.plato`), except these:
-- [Line 949](../../../../../stdlib/geometry/fields-implicits.library.plato#L949):  - A thickened arc or polyline is exact outside, but reports too small a depth
-- [Line 951](../../../../../stdlib/geometry/fields-implicits.library.plato#L951):  - The quad patch in space is exact only while its four corners are coplanar, and
+- [Line 949](../../../../../stdlib/geometry/fields-implicits.library.plato#L949):  - A CSG tree is exact outside only under Union of exact primitives. Its own
+- [Line 951](../../../../../stdlib/geometry/fields-implicits.library.plato#L951):  - A thickened arc or polyline is exact outside, but reports too small a depth
+- [Line 953](../../../../../stdlib/geometry/fields-implicits.library.plato#L953):  - The quad patch in space is exact only while its four corners are coplanar, and
 
 ## Used by
 
@@ -1041,7 +1160,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 ## Source
 
-**File:** [fields-implicits.library](../fields-implicits.library.md). Kind: function. 67 declarations in source order.
+**File:** [fields-implicits.library](../fields-implicits.library.md). Kind: function. 71 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -1069,6 +1188,8 @@ Copied from source, comments included. A comment records intent. The body is the
     //
     //  - The ellipsoid, the ellipse, the elliptical arc, the superellipse and the solids
     //    given by planes are LOWER BOUNDS.
+    //  - A CSG tree is exact outside only under Union of exact primitives. Its own
+    //    comment covers the rest.
     //  - A thickened arc or polyline is exact outside, but reports too small a depth
     //    where its band overlaps itself.
     //  - The quad patch in space is exact only while its four corners are coplanar, and
@@ -1095,9 +1216,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => s.Center.Between(p).Magnitude - s.Radius);
 ```
 
-### Line 973
+### Line 975
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 973](../../../../../stdlib/geometry/fields-implicits.library.plato#L973).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 975](../../../../../stdlib/geometry/fields-implicits.library.plato#L975).
 
 ```plato
 
@@ -1106,9 +1227,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => c.Center.Between(p).Magnitude - c.Radius);
 ```
 
-### Line 977
+### Line 979
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 977](../../../../../stdlib/geometry/fields-implicits.library.plato#L977).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 979](../../../../../stdlib/geometry/fields-implicits.library.plato#L979).
 
 ```plato
 
@@ -1117,9 +1238,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => DistanceToCapsule(p, c.A, c.B, c.Radius));
 ```
 
-### Line 981
+### Line 983
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 981](../../../../../stdlib/geometry/fields-implicits.library.plato#L981).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 983](../../../../../stdlib/geometry/fields-implicits.library.plato#L983).
 
 ```plato
 
@@ -1128,9 +1249,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToCapsule(p, c.A, c.B, c.Radius));
 ```
 
-### Line 985
+### Line 987
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 985](../../../../../stdlib/geometry/fields-implicits.library.plato#L985).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 987](../../../../../stdlib/geometry/fields-implicits.library.plato#L987).
 
 ```plato
 
@@ -1143,9 +1264,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 993
+### Line 995
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 993](../../../../../stdlib/geometry/fields-implicits.library.plato#L993).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 995](../../../../../stdlib/geometry/fields-implicits.library.plato#L995).
 
 ```plato
 
@@ -1158,9 +1279,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1001
+### Line 1003
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1001](../../../../../stdlib/geometry/fields-implicits.library.plato#L1001).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1003](../../../../../stdlib/geometry/fields-implicits.library.plato#L1003).
 
 ```plato
 
@@ -1176,9 +1297,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1012
+### Line 1014
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1012](../../../../../stdlib/geometry/fields-implicits.library.plato#L1012).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1014](../../../../../stdlib/geometry/fields-implicits.library.plato#L1014).
 
 ```plato
 
@@ -1188,9 +1309,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToCappedCylinder(AxialPoint(c.Center, c.Axis.Vector, p), c.Height * 0.5, c.Radius));
 ```
 
-### Line 1017
+### Line 1019
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1017](../../../../../stdlib/geometry/fields-implicits.library.plato#L1017).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1019](../../../../../stdlib/geometry/fields-implicits.library.plato#L1019).
 
 ```plato
 
@@ -1205,9 +1326,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1027
+### Line 1029
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1027](../../../../../stdlib/geometry/fields-implicits.library.plato#L1027).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1029](../../../../../stdlib/geometry/fields-implicits.library.plato#L1029).
 
 ```plato
 
@@ -1217,9 +1338,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToCappedCone(AxialPoint(f.Center, f.Axis.Vector, p), f.Height * 0.5, f.BottomRadius, f.TopRadius));
 ```
 
-### Line 1032
+### Line 1034
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1032](../../../../../stdlib/geometry/fields-implicits.library.plato#L1032).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1034](../../../../../stdlib/geometry/fields-implicits.library.plato#L1034).
 
 ```plato
 
@@ -1240,9 +1361,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1048
+### Line 1050
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1048](../../../../../stdlib/geometry/fields-implicits.library.plato#L1048).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1050](../../../../../stdlib/geometry/fields-implicits.library.plato#L1050).
 
 ```plato
 
@@ -1256,9 +1377,9 @@ Copied from source, comments included. A comment records intent. The body is the
             - (s.OuterRadius - s.InnerRadius) * 0.5);
 ```
 
-### Line 1057
+### Line 1059
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1057](../../../../../stdlib/geometry/fields-implicits.library.plato#L1057).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1059](../../../../../stdlib/geometry/fields-implicits.library.plato#L1059).
 
 ```plato
 
@@ -1275,9 +1396,9 @@ Copied from source, comments included. A comment records intent. The body is the
         });
 ```
 
-### Line 1069
+### Line 1071
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1069](../../../../../stdlib/geometry/fields-implicits.library.plato#L1069).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1071](../../../../../stdlib/geometry/fields-implicits.library.plato#L1071).
 
 ```plato
 
@@ -1291,9 +1412,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (distance, plane) => distance.Max(plane.SignedDistance(p))));
 ```
 
-### Line 1078
+### Line 1080
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1078](../../../../../stdlib/geometry/fields-implicits.library.plato#L1078).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1080](../../../../../stdlib/geometry/fields-implicits.library.plato#L1080).
 
 ```plato
 
@@ -1302,9 +1423,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => ConvexVolume(s.Boundaries.Map(h => h.Boundary)).ToSdf;
 ```
 
-### Line 1082
+### Line 1084
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1082](../../../../../stdlib/geometry/fields-implicits.library.plato#L1082).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1084](../../../../../stdlib/geometry/fields-implicits.library.plato#L1084).
 
 ```plato
 
@@ -1316,9 +1437,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToTorus(AxialPoint(t.Center, t.Axis.Vector, p), t.MajorRadius, t.MinorRadius));
 ```
 
-### Line 1089
+### Line 1091
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1089](../../../../../stdlib/geometry/fields-implicits.library.plato#L1089).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1091](../../../../../stdlib/geometry/fields-implicits.library.plato#L1091).
 
 ```plato
 
@@ -1332,9 +1453,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1098
+### Line 1100
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1098](../../../../../stdlib/geometry/fields-implicits.library.plato#L1098).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1100](../../../../../stdlib/geometry/fields-implicits.library.plato#L1100).
 
 ```plato
 
@@ -1348,9 +1469,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToRing(a.Center.Between(p).ToPoint, (a.InnerRadius + a.OuterRadius) * 0.5, a.OuterRadius - a.InnerRadius));
 ```
 
-### Line 1107
+### Line 1109
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1107](../../../../../stdlib/geometry/fields-implicits.library.plato#L1107).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1109](../../../../../stdlib/geometry/fields-implicits.library.plato#L1109).
 
 ```plato
 
@@ -1360,9 +1481,9 @@ Copied from source, comments included. A comment records intent. The body is the
             LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
 ```
 
-### Line 1112
+### Line 1114
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1112](../../../../../stdlib/geometry/fields-implicits.library.plato#L1112).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1114](../../../../../stdlib/geometry/fields-implicits.library.plato#L1114).
 
 ```plato
 
@@ -1375,9 +1496,9 @@ Copied from source, comments included. A comment records intent. The body is the
             LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
 ```
 
-### Line 1120
+### Line 1122
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1120](../../../../../stdlib/geometry/fields-implicits.library.plato#L1120).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1122](../../../../../stdlib/geometry/fields-implicits.library.plato#L1122).
 
 ```plato
 
@@ -1386,9 +1507,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.ToSdf(0.0);
 ```
 
-### Line 1124
+### Line 1126
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1124](../../../../../stdlib/geometry/fields-implicits.library.plato#L1124).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1126](../../../../../stdlib/geometry/fields-implicits.library.plato#L1126).
 
 ```plato
 
@@ -1402,9 +1523,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1133
+### Line 1135
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1133](../../../../../stdlib/geometry/fields-implicits.library.plato#L1133).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1135](../../../../../stdlib/geometry/fields-implicits.library.plato#L1135).
 
 ```plato
 
@@ -1418,9 +1539,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1142
+### Line 1144
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1142](../../../../../stdlib/geometry/fields-implicits.library.plato#L1142).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1144](../../../../../stdlib/geometry/fields-implicits.library.plato#L1144).
 
 ```plato
 
@@ -1435,9 +1556,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1152
+### Line 1154
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1152](../../../../../stdlib/geometry/fields-implicits.library.plato#L1152).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1154](../../../../../stdlib/geometry/fields-implicits.library.plato#L1154).
 
 ```plato
 
@@ -1451,9 +1572,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1161
+### Line 1163
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1161](../../../../../stdlib/geometry/fields-implicits.library.plato#L1161).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1163](../../../../../stdlib/geometry/fields-implicits.library.plato#L1163).
 
 ```plato
 
@@ -1465,9 +1586,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1168
+### Line 1170
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1168](../../../../../stdlib/geometry/fields-implicits.library.plato#L1168).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1170](../../../../../stdlib/geometry/fields-implicits.library.plato#L1170).
 
 ```plato
 
@@ -1480,9 +1601,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1176
+### Line 1178
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1176](../../../../../stdlib/geometry/fields-implicits.library.plato#L1176).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1178](../../../../../stdlib/geometry/fields-implicits.library.plato#L1178).
 
 ```plato
 
@@ -1494,9 +1615,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1183
+### Line 1185
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1183](../../../../../stdlib/geometry/fields-implicits.library.plato#L1183).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1185](../../../../../stdlib/geometry/fields-implicits.library.plato#L1185).
 
 ```plato
 
@@ -1510,9 +1631,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1192
+### Line 1194
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1192](../../../../../stdlib/geometry/fields-implicits.library.plato#L1192).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1194](../../../../../stdlib/geometry/fields-implicits.library.plato#L1194).
 
 ```plato
 
@@ -1523,9 +1644,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToRegularPolygon(LocalOffset(g.Center, g.Rotation, p).ToPoint, g.CircumRadius, g.SideCount));
 ```
 
-### Line 1198
+### Line 1200
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1198](../../../../../stdlib/geometry/fields-implicits.library.plato#L1198).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1200](../../../../../stdlib/geometry/fields-implicits.library.plato#L1200).
 
 ```plato
 
@@ -1536,9 +1657,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToStar(LocalOffset(s.Center, s.Rotation, p).ToPoint, s.OuterRadius, s.InnerRadius, s.PointCount));
 ```
 
-### Line 1204
+### Line 1206
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1204](../../../../../stdlib/geometry/fields-implicits.library.plato#L1204).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1206](../../../../../stdlib/geometry/fields-implicits.library.plato#L1206).
 
 ```plato
 
@@ -1550,9 +1671,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1211
+### Line 1213
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1211](../../../../../stdlib/geometry/fields-implicits.library.plato#L1211).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1213](../../../../../stdlib/geometry/fields-implicits.library.plato#L1213).
 
 ```plato
 
@@ -1562,9 +1683,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => g.Points.SignedDistanceToPolygon(p));
 ```
 
-### Line 1216
+### Line 1218
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1216](../../../../../stdlib/geometry/fields-implicits.library.plato#L1216).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1218](../../../../../stdlib/geometry/fields-implicits.library.plato#L1218).
 
 ```plato
 
@@ -1573,9 +1694,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => g.Points.SignedDistanceToPolygon(p));
 ```
 
-### Line 1220
+### Line 1222
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1220](../../../../../stdlib/geometry/fields-implicits.library.plato#L1220).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1222](../../../../../stdlib/geometry/fields-implicits.library.plato#L1222).
 
 ```plato
 
@@ -1588,9 +1709,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (distance, hole) => distance.Max(-hole.Points.SignedDistanceToPolygon(p))));
 ```
 
-### Line 1228
+### Line 1230
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1228](../../../../../stdlib/geometry/fields-implicits.library.plato#L1228).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1230](../../../../../stdlib/geometry/fields-implicits.library.plato#L1230).
 
 ```plato
 
@@ -1605,9 +1726,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1238
+### Line 1240
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1238](../../../../../stdlib/geometry/fields-implicits.library.plato#L1238).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1240](../../../../../stdlib/geometry/fields-implicits.library.plato#L1240).
 
 ```plato
 
@@ -1617,9 +1738,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => l.ToSdf(0.0);
 ```
 
-### Line 1243
+### Line 1245
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1243](../../../../../stdlib/geometry/fields-implicits.library.plato#L1243).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1245](../../../../../stdlib/geometry/fields-implicits.library.plato#L1245).
 
 ```plato
 
@@ -1629,9 +1750,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => l.Points.ClosestPointOnChain(l.Closed, p).Distance(p) - radius);
 ```
 
-### Line 1248
+### Line 1250
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1248](../../../../../stdlib/geometry/fields-implicits.library.plato#L1248).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1250](../../../../../stdlib/geometry/fields-implicits.library.plato#L1250).
 
 ```plato
 
@@ -1640,9 +1761,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => l.ToSdf(0.0);
 ```
 
-### Line 1252
+### Line 1254
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1252](../../../../../stdlib/geometry/fields-implicits.library.plato#L1252).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1254](../../../../../stdlib/geometry/fields-implicits.library.plato#L1254).
 
 ```plato
 
@@ -1652,9 +1773,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => l.Points.ClosestPointOnChain(l.Closed, p).Distance(p) - radius);
 ```
 
-### Line 1257
+### Line 1259
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1257](../../../../../stdlib/geometry/fields-implicits.library.plato#L1257).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1259](../../../../../stdlib/geometry/fields-implicits.library.plato#L1259).
 
 ```plato
 
@@ -1663,9 +1784,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => d.ToSdf(0.0);
 ```
 
-### Line 1261
+### Line 1263
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1261](../../../../../stdlib/geometry/fields-implicits.library.plato#L1261).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1263](../../../../../stdlib/geometry/fields-implicits.library.plato#L1263).
 
 ```plato
 
@@ -1675,9 +1796,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToCappedCylinder(AxialPoint(d.Center, d.Normal.Vector, p), 0.0, d.Radius) - thickness * 0.5);
 ```
 
-### Line 1266
+### Line 1268
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1266](../../../../../stdlib/geometry/fields-implicits.library.plato#L1266).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1268](../../../../../stdlib/geometry/fields-implicits.library.plato#L1268).
 
 ```plato
 
@@ -1687,9 +1808,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => g.ToSdf(0.0);
 ```
 
-### Line 1271
+### Line 1273
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1271](../../../../../stdlib/geometry/fields-implicits.library.plato#L1271).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1273](../../../../../stdlib/geometry/fields-implicits.library.plato#L1273).
 
 ```plato
 
@@ -1698,9 +1819,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => g.ClosestPoint(p).Distance(p) - thickness * 0.5);
 ```
 
-### Line 1275
+### Line 1277
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1275](../../../../../stdlib/geometry/fields-implicits.library.plato#L1275).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1277](../../../../../stdlib/geometry/fields-implicits.library.plato#L1277).
 
 ```plato
 
@@ -1721,9 +1842,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1291
+### Line 1293
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1291](../../../../../stdlib/geometry/fields-implicits.library.plato#L1291).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1293](../../../../../stdlib/geometry/fields-implicits.library.plato#L1293).
 
 ```plato
 
@@ -1732,9 +1853,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => Prism3D(Polygon3D([w.Base.A, w.Base.B, w.Base.C]), w.Offset).ToSdf;
 ```
 
-### Line 1295
+### Line 1297
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1295](../../../../../stdlib/geometry/fields-implicits.library.plato#L1295).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1297](../../../../../stdlib/geometry/fields-implicits.library.plato#L1297).
 
 ```plato
 
@@ -1754,9 +1875,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1310
+### Line 1312
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1310](../../../../../stdlib/geometry/fields-implicits.library.plato#L1310).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1312](../../../../../stdlib/geometry/fields-implicits.library.plato#L1312).
 
 ```plato
 
@@ -1771,9 +1892,9 @@ Copied from source, comments included. A comment records intent. The body is the
         });
 ```
 
-### Line 1320
+### Line 1322
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1320](../../../../../stdlib/geometry/fields-implicits.library.plato#L1320).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1322](../../../../../stdlib/geometry/fields-implicits.library.plato#L1322).
 
 ```plato
 
@@ -1784,9 +1905,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToRegularPyramid(LocalOffset(s.Frame, p).ToPoint, s.Height * 0.5, s.Radius, s.SideCount));
 ```
 
-### Line 1326
+### Line 1328
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1326](../../../../../stdlib/geometry/fields-implicits.library.plato#L1326).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1328](../../../../../stdlib/geometry/fields-implicits.library.plato#L1328).
 
 ```plato
 
@@ -1803,9 +1924,9 @@ Copied from source, comments included. A comment records intent. The body is the
         });
 ```
 
-### Line 1338
+### Line 1340
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1338](../../../../../stdlib/geometry/fields-implicits.library.plato#L1338).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1340](../../../../../stdlib/geometry/fields-implicits.library.plato#L1340).
 
 ```plato
 
@@ -1816,9 +1937,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToAntiprism(LocalOffset(s.Frame, p).ToPoint, s.Height * 0.5, s.Radius, s.SideCount));
 ```
 
-### Line 1344
+### Line 1346
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1344](../../../../../stdlib/geometry/fields-implicits.library.plato#L1344).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1346](../../../../../stdlib/geometry/fields-implicits.library.plato#L1346).
 
 ```plato
 
@@ -1832,9 +1953,9 @@ Copied from source, comments included. A comment records intent. The body is the
         });
 ```
 
-### Line 1353
+### Line 1355
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1353](../../../../../stdlib/geometry/fields-implicits.library.plato#L1353).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1355](../../../../../stdlib/geometry/fields-implicits.library.plato#L1355).
 
 ```plato
 
@@ -1851,9 +1972,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1365
+### Line 1367
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1365](../../../../../stdlib/geometry/fields-implicits.library.plato#L1365).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1367](../../../../../stdlib/geometry/fields-implicits.library.plato#L1367).
 
 ```plato
 
@@ -1886,9 +2007,61 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1409
+### Line 1428
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1409](../../../../../stdlib/geometry/fields-implicits.library.plato#L1409).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1428](../../../../../stdlib/geometry/fields-implicits.library.plato#L1428).
+
+```plato
+
+    // The distance to the Platonic solid of circumscribed radius one about the origin:
+    // negative inside.
+    ToSdf(s: PlatonicSolid): FunctionSdf3D
+        => s.PolygonMesh3D.ToConvexSdf;
+```
+
+### Line 1433
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1433](../../../../../stdlib/geometry/fields-implicits.library.plato#L1433).
+
+```plato
+
+    // The field of a CSG tree whose leaves index into `primitives`. A LOWER BOUND when
+    // every primitive's field is exact, and exact outside when the operations are all
+    // Union as well. A primitive that is itself only a lower bound is safe under Union
+    // and Intersection. Subtracting one that is too deep inside, or blending one, is
+    // NOT A BOUND: the ellipsoid is such a primitive.
+    // Precondition: the root and every child index name a node, every leaf index names
+    // a primitive, no node is its own descendant, and the smooth radii are positive.
+    ToSdf(tree: CsgTree3D, primitives: Array<FunctionSdf3D>): FunctionSdf3D
+        => FunctionSdf3D(p => tree.Eval(primitives, p));
+```
+
+### Line 1443
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1443](../../../../../stdlib/geometry/fields-implicits.library.plato#L1443).
+
+```plato
+
+    // The distance to the slab: negative between its two planes. An interval stored
+    // backwards holds no point, and the field is then positive everywhere.
+    ToSdf(s: Slab3D): FunctionSdf3D
+        => FunctionSdf3D(p => s.Interval.SignedDistance(p.PositionVector.Dot(s.Normal.Vector)));
+```
+
+### Line 1448
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1448](../../../../../stdlib/geometry/fields-implicits.library.plato#L1448).
+
+```plato
+
+    // The planar slab, between its two lines.
+    ToSdf(s: Slab2D): FunctionSdf2D
+        => FunctionSdf2D(p => s.Interval.SignedDistance(p.PositionVector.Dot(s.Normal.Vector)));
+```
+
+### Line 1452
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1452](../../../../../stdlib/geometry/fields-implicits.library.plato#L1452).
 
 ```plato
 
@@ -1900,9 +2073,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => pl.SignedDistance(p));
 ```
 
-### Line 1416
+### Line 1459
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1416](../../../../../stdlib/geometry/fields-implicits.library.plato#L1416).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1459](../../../../../stdlib/geometry/fields-implicits.library.plato#L1459).
 
 ```plato
 
@@ -1912,9 +2085,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => h.Boundary.SignedDistance(p));
 ```
 
-### Line 1421
+### Line 1464
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1421](../../../../../stdlib/geometry/fields-implicits.library.plato#L1421).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1464](../../../../../stdlib/geometry/fields-implicits.library.plato#L1464).
 
 ```plato
 
@@ -1923,9 +2096,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => h.SignedDistance(p));
 ```
 
-### Line 1425
+### Line 1468
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1425](../../../../../stdlib/geometry/fields-implicits.library.plato#L1425).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1468](../../../../../stdlib/geometry/fields-implicits.library.plato#L1468).
 
 ```plato
 
@@ -1935,9 +2108,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToSegment(l.A, l.B, p));
 ```
 
-### Line 1430
+### Line 1473
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1430](../../../../../stdlib/geometry/fields-implicits.library.plato#L1430).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1473](../../../../../stdlib/geometry/fields-implicits.library.plato#L1473).
 
 ```plato
 
@@ -1947,9 +2120,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToCapsule(p, l.A, l.B, radius));
 ```
 
-### Line 1435
+### Line 1478
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1435](../../../../../stdlib/geometry/fields-implicits.library.plato#L1435).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1478](../../../../../stdlib/geometry/fields-implicits.library.plato#L1478).
 
 ```plato
 
@@ -1958,9 +2131,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => DistanceToSegment(l.A, l.B, p));
 ```
 
-### Line 1439
+### Line 1482
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1439](../../../../../stdlib/geometry/fields-implicits.library.plato#L1439).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1482](../../../../../stdlib/geometry/fields-implicits.library.plato#L1482).
 
 ```plato
 
@@ -1969,9 +2142,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => DistanceToCapsule(p, l.A, l.B, radius));
 ```
 
-### Line 1443
+### Line 1486
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1443](../../../../../stdlib/geometry/fields-implicits.library.plato#L1443).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1486](../../../../../stdlib/geometry/fields-implicits.library.plato#L1486).
 
 ```plato
 
@@ -1981,9 +2154,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToTriangle(p, t.A, t.B, t.C));
 ```
 
-### Line 1448
+### Line 1491
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1448](../../../../../stdlib/geometry/fields-implicits.library.plato#L1448).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1491](../../../../../stdlib/geometry/fields-implicits.library.plato#L1491).
 
 ```plato
 
@@ -1993,9 +2166,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToQuad(p, q.A, q.B, q.C, q.D));
 ```
 
-### Line 1453
+### Line 1496
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1453](../../../../../stdlib/geometry/fields-implicits.library.plato#L1453).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1496](../../../../../stdlib/geometry/fields-implicits.library.plato#L1496).
 
 ```plato
 
@@ -2008,9 +2181,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => UnsignedDistanceToTriangle(p, t.A, t.B, t.C));
 ```
 
-### Line 1461
+### Line 1504
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1461](../../../../../stdlib/geometry/fields-implicits.library.plato#L1461).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1504](../../../../../stdlib/geometry/fields-implicits.library.plato#L1504).
 
 ```plato
 
@@ -2021,9 +2194,9 @@ Copied from source, comments included. A comment records intent. The body is the
             UnsignedDistanceToTriangle(p, t.A, t.B, t.C) - thickness * 0.5);
 ```
 
-### Line 1467
+### Line 1510
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1467](../../../../../stdlib/geometry/fields-implicits.library.plato#L1467).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1510](../../../../../stdlib/geometry/fields-implicits.library.plato#L1510).
 
 ```plato
 
@@ -2033,9 +2206,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => UnsignedDistanceToQuad(p, q.A, q.B, q.C, q.D));
 ```
 
-### Line 1472
+### Line 1515
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1472](../../../../../stdlib/geometry/fields-implicits.library.plato#L1472).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1515](../../../../../stdlib/geometry/fields-implicits.library.plato#L1515).
 
 ```plato
 

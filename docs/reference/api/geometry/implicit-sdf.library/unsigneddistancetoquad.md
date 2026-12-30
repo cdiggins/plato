@@ -71,9 +71,9 @@ Law_ConcaveQuadDistanceIsZeroOnThePatch(start: Integer): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1034
+### Line 1037
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1034](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1034).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1037](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1037).
 
 ```plato
 

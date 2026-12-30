@@ -38,9 +38,9 @@ Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolea
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 790
+### Line 793
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 790](../../../../../stdlib/geometry/implicit-sdf.library.plato#L790).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 793](../../../../../stdlib/geometry/implicit-sdf.library.plato#L793).
 
 ```plato
 

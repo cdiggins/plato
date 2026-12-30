@@ -59,7 +59,7 @@ Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector
 
 ### Law_WedgeFieldMatchesItsFaces
 
-[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+[stdlib/tests/shape-sdf.laws.plato, line 588](../../../../../stdlib/tests/shape-sdf.laws.plato#L588)
 
 ```plato
 // A leaning wedge, against its five faces.

@@ -113,3 +113,4 @@ See also: [Library guide](../../library/README.md).
 - [Apply](implicit-sdf.library/apply.md)
 - [EvalNode](implicit-sdf.library/evalnode.md)
 - [EvalNodeAt](implicit-sdf.library/evalnodeat.md)
+- [ToSdfCombine](implicit-sdf.library/tosdfcombine.md)

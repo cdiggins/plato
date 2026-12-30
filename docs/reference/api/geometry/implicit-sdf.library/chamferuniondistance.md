@@ -48,9 +48,9 @@ Law_ChamferUnionIsCommutative(a: Number, b: Number, width: Number): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 705](../../../../../stdlib/geometry/implicit-sdf.library.plato#L705): Chamfered and exactly-filleted CSG.
-- [Line 709](../../../../../stdlib/geometry/implicit-sdf.library.plato#L709): a 45-degree bevel, and a true circular arc. `SmoothUnionDistance` is cheaper
-- [Line 710](../../../../../stdlib/geometry/implicit-sdf.library.plato#L710): than either but its blend is a polynomial approximation of an arc, not an arc.
+- [Line 708](../../../../../stdlib/geometry/implicit-sdf.library.plato#L708): Chamfered and exactly-filleted CSG.
+- [Line 712](../../../../../stdlib/geometry/implicit-sdf.library.plato#L712): a 45-degree bevel, and a true circular arc. `SmoothUnionDistance` is cheaper
+- [Line 713](../../../../../stdlib/geometry/implicit-sdf.library.plato#L713): than either but its blend is a polynomial approximation of an arc, not an arc.
 
 ## Used by
 
@@ -62,9 +62,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 703
+### Line 706
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 703](../../../../../stdlib/geometry/implicit-sdf.library.plato#L703).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 706](../../../../../stdlib/geometry/implicit-sdf.library.plato#L706).
 
 ```plato
 

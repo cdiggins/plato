@@ -1107,7 +1107,7 @@ Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector
 
 ### Law_RegularSolidFieldsMatchTheirMeshes
 
-[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+[stdlib/tests/shape-sdf.laws.plato, line 557](../../../../../stdlib/tests/shape-sdf.laws.plato#L557)
 
 ```plato
 Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
@@ -1130,7 +1130,7 @@ Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: 
 
 ### Law_PolygonSolidFieldsMatchTheRegularOnes
 
-[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+[stdlib/tests/shape-sdf.laws.plato, line 574](../../../../../stdlib/tests/shape-sdf.laws.plato#L574)
 
 ```plato
 Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
@@ -1149,7 +1149,7 @@ Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radiu
 
 ### Law_WedgeFieldMatchesItsFaces
 
-[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+[stdlib/tests/shape-sdf.laws.plato, line 588](../../../../../stdlib/tests/shape-sdf.laws.plato#L588)
 
 ```plato
 // A leaning wedge, against its five faces.
@@ -1171,7 +1171,7 @@ Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: 
 
 ### Law_ExtrudedFieldMatchesThePrism
 
-[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+[stdlib/tests/shape-sdf.laws.plato, line 604](../../../../../stdlib/tests/shape-sdf.laws.plato#L604)
 
 ```plato
 // Two routes to one notched prism, for a height of either sign.
@@ -1188,7 +1188,7 @@ Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, 
 
 ### Law_RevolvedRectangleIsTheCylinderOrThePipe
 
-[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+[stdlib/tests/shape-sdf.laws.plato, line 622](../../../../../stdlib/tests/shape-sdf.laws.plato#L622)
 
 ```plato
 Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
@@ -1208,7 +1208,7 @@ Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inn
 
 ### Law_RevolvedHoleIsACavity
 
-[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+[stdlib/tests/shape-sdf.laws.plato, line 637](../../../../../stdlib/tests/shape-sdf.laws.plato#L637)
 
 ```plato
 // A hole in the profile leaves a ring-shaped cavity inside the cylinder.
@@ -1229,7 +1229,7 @@ Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: 
 
 ### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
 
-[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+[stdlib/tests/shape-sdf.laws.plato, line 652](../../../../../stdlib/tests/shape-sdf.laws.plato#L652)
 
 ```plato
 // Part of a turn of a rectangle standing on the axis is an extruded pie slice.
@@ -1248,7 +1248,7 @@ Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, r
 
 ### Law_PartOfAPipeIsAnExtrudedOutline
 
-[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+[stdlib/tests/shape-sdf.laws.plato, line 666](../../../../../stdlib/tests/shape-sdf.laws.plato#L666)
 
 ```plato
 // Part of a pipe: its section away from the axis, compared with an extruded outline
@@ -1267,6 +1267,120 @@ Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Numbe
     var outline = Polygon2D(Concatenate(ArcPoints(middle, outer, sweep), 101.MapRange(i => bore[100 - i])));
     return (RevolvedSolid(WallSection(r, outer, h), line, sweep).ToSdf.Eval(p)
         - ExtrudedDistance(outline.ToSdf.Eval(Point2D(q.X, q.Y)), q.Z, h * 0.5)).Abs <= 0.002 + outer * 0.0005;
+}
+```
+
+### Law_SlabFieldsMeasureFromBothFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 686](../../../../../stdlib/tests/shape-sdf.laws.plato#L686)
+
+```plato
+// Measured from both sides: `gap` beyond each face, and at half the depth.
+Law_SlabFieldsMeasureFromBothFaces(axis: Vector3D, turns: Number, start: Number, width: Number, gap: Number, slide: Number): Boolean
+{
+    var w = width.SolidSize;
+    var interval = NumberInterval(start, start + w);
+    var n = axis.SolidAxis;
+    var side = AxisFrame(Point3D(0.0, 0.0, 0.0), n).XAxis.Vector * slide;
+    var a = turns.Turns;
+    var m = Direction2D(Vector2D(a.Cos, a.Sin));
+    var along = Vector2D(-a.Sin, a.Cos) * slide;
+    var solid = Slab3D(n, interval).ToSdf;
+    var flat = Slab2D(m, interval).ToSdf;
+    return [start - gap.Abs, start + w + gap.Abs].All(d =>
+            (solid.Eval((n.Vector * d + side).ToPoint) - gap.Abs).Abs <= 0.002
+            && (flat.Eval((m.Vector * d + along).ToPoint) - gap.Abs).Abs <= 0.002)
+        && (solid.Eval((n.Vector * (start + w * 0.5) + side).ToPoint) + w * 0.5).Abs <= 0.002
+        && (flat.Eval((m.Vector * (start + w * 0.5) + along).ToPoint) + w * 0.5).Abs <= 0.002
+        && Slab3D(n, NumberInterval(start + w, start)).ToSdf.Eval((n.Vector * slide).ToPoint) > 0.0;
+}
+```
+
+### Law_PlatonicFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+
+```plato
+// Every solid against the triangles of its mesh. The ball through the face centres
+// lies inside it, and the unit ball holds it.
+Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
+    => PlatonicSolid.All.All(s =>
+    {
+        var p = (offset * 0.2).ToPoint;
+        var mesh = s.PolygonMesh3D;
+        var triangles = mesh.ToTriangleMesh;
+        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
+            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
+        var value = s.ToSdf.Eval(p);
+        var size = p.PositionVector.Magnitude;
+        return (value.Abs - nearest).Abs <= 0.002
+            && (size < 1.0 || value >= -0.002)
+            && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
+            && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
+                && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
+    });
+```
+
+### Law_CubeFieldIsTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+
+```plato
+Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
+{
+    var p = (offset * 0.2).ToPoint;
+    return (PlatonicSolid.Cube.ToSdf.Eval(p) - DistanceToBox(p, Vector3D(1.0, 1.0, 1.0) * (1.0 / 3.0).Sqrt)).Abs <= 0.002;
+}
+```
+
+### Law_CsgFieldAppliesEachOperation
+
+[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+
+```plato
+// Two balls under each operation, on either side of the root, and once more nested.
+Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Number, p: Point3D): Boolean
+{
+    var balls = [Sphere(a, r.SolidSize).ToSdf, Sphere(b, 1.0).ToSdf];
+    var x = balls[0].Eval(p);
+    var y = balls[1].Eval(p);
+    var k = radius.SolidSize;
+    var expected = [x.Min(y), x.Max(y), x.Max(-y), SmoothUnionDistance(x, y, k),
+        SmoothIntersectionDistance(x, y, k), SmoothDifferenceDistance(x, y, k)];
+    var operations = [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference,
+        CsgOperation.SmoothUnion(k), CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)];
+    return 6.MapRange(i => i).All(i =>
+    {
+        // The root comes first, so its children stand at higher indices.
+        var nodes = [CsgNode3D.Interior(CsgOperation.Difference, CsgNodeIndex(2), CsgNodeIndex(1)),
+            CsgNode3D.Interior(operations[i], CsgNodeIndex(2), CsgNodeIndex(3)),
+            CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1))];
+        return CsgTree3D(nodes, CsgNodeIndex(1)).ToSdf(balls).Eval(p).LawEq(expected[i])
+            && CsgTree3D(nodes, CsgNodeIndex(0)).ToSdf(balls).Eval(p).LawEq(x.Max(-expected[i]));
+    });
+}
+```
+
+### Law_CsgFieldChangesNoFasterThanDistance
+
+[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+
+```plato
+// Over exact primitives no operation changes the field faster than distance, which
+// is what makes it a lower bound.
+Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size: Vector3D, radius: Number, p: Point3D, step: Vector3D): Boolean
+{
+    var fields = [Sphere(a, r.SolidSize).ToSdf, TiltedBox(b, size, size, r).ToSdf];
+    var k = radius.SolidSize;
+    var q = p + step;
+    return [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference, CsgOperation.SmoothUnion(k),
+        CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)].All(operation =>
+    {
+        var tree = CsgTree3D([CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1)),
+            CsgNode3D.Interior(operation, CsgNodeIndex(0), CsgNodeIndex(1))], CsgNodeIndex(2));
+        var field = tree.ToSdf(fields);
+        return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
+    });
 }
 ```
 

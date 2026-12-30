@@ -68,12 +68,37 @@ Law_CollapsedPatchIsASegment(p: Point3D, a: Point3D, b: Point3D): Boolean
     && UnsignedDistanceToTriangle(p, a, a, a).LawEq(p.Distance(a));
 ```
 
+### Law_PlatonicFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+
+```plato
+// Every solid against the triangles of its mesh. The ball through the face centres
+// lies inside it, and the unit ball holds it.
+Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
+    => PlatonicSolid.All.All(s =>
+    {
+        var p = (offset * 0.2).ToPoint;
+        var mesh = s.PolygonMesh3D;
+        var triangles = mesh.ToTriangleMesh;
+        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
+            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
+        var value = s.ToSdf.Eval(p);
+        var size = p.PositionVector.Magnitude;
+        return (value.Abs - nearest).Abs <= 0.002
+            && (size < 1.0 || value >= -0.002)
+            && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
+            && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
+                && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
+    });
+```
+
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1003](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1003): zero exactly on it — and the name says so. Subtract a half-thickness to get a
-- [Line 1005](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1005): plate whose distance is exact.
+- [Line 1006](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1006): zero exactly on it — and the name says so. Subtract a half-thickness to get a
+- [Line 1008](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1008): plate whose distance is exact.
 
 ## Used by
 
@@ -85,9 +110,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 996
+### Line 999
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 996](../../../../../stdlib/geometry/implicit-sdf.library.plato#L996).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 999](../../../../../stdlib/geometry/implicit-sdf.library.plato#L999).
 
 ```plato
 

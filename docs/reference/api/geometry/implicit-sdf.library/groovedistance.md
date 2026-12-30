@@ -38,9 +38,9 @@ Law_ZeroDepthGrooveIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 785
+### Line 788
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 785](../../../../../stdlib/geometry/implicit-sdf.library.plato#L785).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 788](../../../../../stdlib/geometry/implicit-sdf.library.plato#L788).
 
 ```plato
 

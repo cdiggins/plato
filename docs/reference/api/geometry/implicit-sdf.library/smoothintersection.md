@@ -18,7 +18,58 @@ SmoothIntersection(a: BoundedSdf3D, b: BoundedSdf3D, blendRadius: Number): Bound
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CsgFieldAppliesEachOperation
+
+[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+
+```plato
+// Two balls under each operation, on either side of the root, and once more nested.
+Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Number, p: Point3D): Boolean
+{
+    var balls = [Sphere(a, r.SolidSize).ToSdf, Sphere(b, 1.0).ToSdf];
+    var x = balls[0].Eval(p);
+    var y = balls[1].Eval(p);
+    var k = radius.SolidSize;
+    var expected = [x.Min(y), x.Max(y), x.Max(-y), SmoothUnionDistance(x, y, k),
+        SmoothIntersectionDistance(x, y, k), SmoothDifferenceDistance(x, y, k)];
+    var operations = [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference,
+        CsgOperation.SmoothUnion(k), CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)];
+    return 6.MapRange(i => i).All(i =>
+    {
+        // The root comes first, so its children stand at higher indices.
+        var nodes = [CsgNode3D.Interior(CsgOperation.Difference, CsgNodeIndex(2), CsgNodeIndex(1)),
+            CsgNode3D.Interior(operations[i], CsgNodeIndex(2), CsgNodeIndex(3)),
+            CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1))];
+        return CsgTree3D(nodes, CsgNodeIndex(1)).ToSdf(balls).Eval(p).LawEq(expected[i])
+            && CsgTree3D(nodes, CsgNodeIndex(0)).ToSdf(balls).Eval(p).LawEq(x.Max(-expected[i]));
+    });
+}
+```
+
+### Law_CsgFieldChangesNoFasterThanDistance
+
+[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+
+```plato
+// Over exact primitives no operation changes the field faster than distance, which
+// is what makes it a lower bound.
+Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size: Vector3D, radius: Number, p: Point3D, step: Vector3D): Boolean
+{
+    var fields = [Sphere(a, r.SolidSize).ToSdf, TiltedBox(b, size, size, r).ToSdf];
+    var k = radius.SolidSize;
+    var q = p + step;
+    return [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference, CsgOperation.SmoothUnion(k),
+        CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)].All(operation =>
+    {
+        var tree = CsgTree3D([CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1)),
+            CsgNode3D.Interior(operation, CsgNodeIndex(0), CsgNodeIndex(1))], CsgNodeIndex(2));
+        var field = tree.ToSdf(fields);
+        return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
+    });
+}
+```
 
 ## Used by
 

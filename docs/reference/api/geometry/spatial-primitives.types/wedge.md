@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_WedgeFieldMatchesItsFaces
 
-[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+[stdlib/tests/shape-sdf.laws.plato, line 588](../../../../../stdlib/tests/shape-sdf.laws.plato#L588)
 
 ```plato
 // A leaning wedge, against its five faces.

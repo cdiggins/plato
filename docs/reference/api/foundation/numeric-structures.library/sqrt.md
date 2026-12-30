@@ -74,6 +74,18 @@ Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Numbe
 }
 ```
 
+### Law_CubeFieldIsTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+
+```plato
+Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
+{
+    var p = (offset * 0.2).ToPoint;
+    return (PlatonicSolid.Cube.ToSdf.Eval(p) - DistanceToBox(p, Vector3D(1.0, 1.0, 1.0) * (1.0 / 3.0).Sqrt)).Abs <= 0.002;
+}
+```
+
 ### Law_SuperEllipseExponentOnePerimeterIsDiamond
 
 [stdlib/tests/special-numerics.laws.plato, line 107](../../../../../stdlib/tests/special-numerics.laws.plato#L107)

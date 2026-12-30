@@ -530,7 +530,7 @@ Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
 
 ### Law_PolygonSolidFieldsMatchTheRegularOnes
 
-[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+[stdlib/tests/shape-sdf.laws.plato, line 574](../../../../../stdlib/tests/shape-sdf.laws.plato#L574)
 
 ```plato
 Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
@@ -549,7 +549,7 @@ Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radiu
 
 ### Law_ExtrudedFieldMatchesThePrism
 
-[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+[stdlib/tests/shape-sdf.laws.plato, line 604](../../../../../stdlib/tests/shape-sdf.laws.plato#L604)
 
 ```plato
 // Two routes to one notched prism, for a height of either sign.
@@ -561,6 +561,32 @@ Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, 
     var p = center + offset;
     var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
     return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_SlabFieldsMeasureFromBothFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 686](../../../../../stdlib/tests/shape-sdf.laws.plato#L686)
+
+```plato
+// Measured from both sides: `gap` beyond each face, and at half the depth.
+Law_SlabFieldsMeasureFromBothFaces(axis: Vector3D, turns: Number, start: Number, width: Number, gap: Number, slide: Number): Boolean
+{
+    var w = width.SolidSize;
+    var interval = NumberInterval(start, start + w);
+    var n = axis.SolidAxis;
+    var side = AxisFrame(Point3D(0.0, 0.0, 0.0), n).XAxis.Vector * slide;
+    var a = turns.Turns;
+    var m = Direction2D(Vector2D(a.Cos, a.Sin));
+    var along = Vector2D(-a.Sin, a.Cos) * slide;
+    var solid = Slab3D(n, interval).ToSdf;
+    var flat = Slab2D(m, interval).ToSdf;
+    return [start - gap.Abs, start + w + gap.Abs].All(d =>
+            (solid.Eval((n.Vector * d + side).ToPoint) - gap.Abs).Abs <= 0.002
+            && (flat.Eval((m.Vector * d + along).ToPoint) - gap.Abs).Abs <= 0.002)
+        && (solid.Eval((n.Vector * (start + w * 0.5) + side).ToPoint) + w * 0.5).Abs <= 0.002
+        && (flat.Eval((m.Vector * (start + w * 0.5) + along).ToPoint) + w * 0.5).Abs <= 0.002
+        && Slab3D(n, NumberInterval(start + w, start)).ToSdf.Eval((n.Vector * slide).ToPoint) > 0.0;
 }
 ```
 

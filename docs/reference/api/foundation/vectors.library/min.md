@@ -290,6 +290,59 @@ Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
 }
 ```
 
+### Law_PlatonicFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+
+```plato
+// Every solid against the triangles of its mesh. The ball through the face centres
+// lies inside it, and the unit ball holds it.
+Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
+    => PlatonicSolid.All.All(s =>
+    {
+        var p = (offset * 0.2).ToPoint;
+        var mesh = s.PolygonMesh3D;
+        var triangles = mesh.ToTriangleMesh;
+        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
+            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
+        var value = s.ToSdf.Eval(p);
+        var size = p.PositionVector.Magnitude;
+        return (value.Abs - nearest).Abs <= 0.002
+            && (size < 1.0 || value >= -0.002)
+            && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
+            && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
+                && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
+    });
+```
+
+### Law_CsgFieldAppliesEachOperation
+
+[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+
+```plato
+// Two balls under each operation, on either side of the root, and once more nested.
+Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Number, p: Point3D): Boolean
+{
+    var balls = [Sphere(a, r.SolidSize).ToSdf, Sphere(b, 1.0).ToSdf];
+    var x = balls[0].Eval(p);
+    var y = balls[1].Eval(p);
+    var k = radius.SolidSize;
+    var expected = [x.Min(y), x.Max(y), x.Max(-y), SmoothUnionDistance(x, y, k),
+        SmoothIntersectionDistance(x, y, k), SmoothDifferenceDistance(x, y, k)];
+    var operations = [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference,
+        CsgOperation.SmoothUnion(k), CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)];
+    return 6.MapRange(i => i).All(i =>
+    {
+        // The root comes first, so its children stand at higher indices.
+        var nodes = [CsgNode3D.Interior(CsgOperation.Difference, CsgNodeIndex(2), CsgNodeIndex(1)),
+            CsgNode3D.Interior(operations[i], CsgNodeIndex(2), CsgNodeIndex(3)),
+            CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1))];
+        return CsgTree3D(nodes, CsgNodeIndex(1)).ToSdf(balls).Eval(p).LawEq(expected[i])
+            && CsgTree3D(nodes, CsgNodeIndex(0)).ToSdf(balls).Eval(p).LawEq(x.Max(-expected[i]));
+    });
+}
+```
+
 ### Law_HyperbolicParaboloidCoversItsDomain
 
 [stdlib/tests/surfaces-shapes.laws.plato, line 319](../../../../../stdlib/tests/surfaces-shapes.laws.plato#L319)

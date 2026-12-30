@@ -27,9 +27,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1570
+### Line 1613
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1570](../../../../../stdlib/geometry/fields-implicits.library.plato#L1570).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1613](../../../../../stdlib/geometry/fields-implicits.library.plato#L1613).
 
 ```plato
 

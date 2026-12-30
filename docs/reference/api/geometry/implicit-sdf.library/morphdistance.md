@@ -49,9 +49,9 @@ Law_MorphAtOneIsSecond(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 696
+### Line 699
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 696](../../../../../stdlib/geometry/implicit-sdf.library.plato#L696).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 699](../../../../../stdlib/geometry/implicit-sdf.library.plato#L699).
 
 ```plato
 

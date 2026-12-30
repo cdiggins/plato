@@ -98,6 +98,18 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
         .LawEq(DistanceToBox(p, Vector3D(halfExtents.X, halfExtents.Y, 0.0)));
 ```
 
+### Law_CubeFieldIsTheBox
+
+[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+
+```plato
+Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
+{
+    var p = (offset * 0.2).ToPoint;
+    return (PlatonicSolid.Cube.ToSdf.Eval(p) - DistanceToBox(p, Vector3D(1.0, 1.0, 1.0) * (1.0 / 3.0).Sqrt)).Abs <= 0.002;
+}
+```
+
 ## Used by
 
 - [Fields, signed distance and deformations](../../../library/geometry/fields.md)
@@ -108,9 +120,9 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 871
+### Line 874
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 871](../../../../../stdlib/geometry/implicit-sdf.library.plato#L871).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 874](../../../../../stdlib/geometry/implicit-sdf.library.plato#L874).
 
 ```plato
 
@@ -128,9 +140,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1070
+### Line 1073
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1070](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1070).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1073](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1073).
 
 ```plato
 

@@ -7079,7 +7079,7 @@
           "declaration": "Center(self: IInterval<$T>): $T"
         },
         {
-          "line": 419,
+          "line": 425,
           "declaration": "Center(self: AngleInterval): Angle"
         }
       ]
@@ -7221,7 +7221,7 @@
           "declaration": "Contains(self: IInterval<$T>, value: $T): Boolean"
         },
         {
-          "line": 405,
+          "line": 411,
           "declaration": "Contains(self: AngleInterval, a: Angle): Boolean"
         }
       ]
@@ -7248,7 +7248,7 @@
           "declaration": "Overlaps(self: IInterval<$T>, other: IInterval<$T>): Boolean"
         },
         {
-          "line": 415,
+          "line": 421,
           "declaration": "Overlaps(self: AngleInterval, other: AngleInterval): Boolean"
         }
       ]
@@ -7347,7 +7347,7 @@
           "declaration": "ContainsInterval(self: IInterval<$T>, other: IInterval<$T>): Boolean"
         },
         {
-          "line": 410,
+          "line": 416,
           "declaration": "ContainsInterval(self: AngleInterval, other: AngleInterval): Boolean"
         }
       ]
@@ -7638,16 +7638,31 @@
       ]
     },
     {
-      "name": "IsFullTurn",
+      "name": "SignedDistance",
       "kind": "function",
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intervals.library.plato",
       "line": 400,
-      "page": "docs/reference/api/foundation/intervals.library/isfullturn",
+      "page": "docs/reference/api/foundation/intervals.library/signeddistance",
       "declarations": [
         {
           "line": 400,
+          "declaration": "SignedDistance(self: NumberInterval, value: Number): Number"
+        }
+      ]
+    },
+    {
+      "name": "IsFullTurn",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/intervals.library.plato",
+      "line": 406,
+      "page": "docs/reference/api/foundation/intervals.library/isfullturn",
+      "declarations": [
+        {
+          "line": 406,
           "declaration": "IsFullTurn(self: AngleInterval): Boolean"
         }
       ]
@@ -7658,23 +7673,23 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intervals.library.plato",
-      "line": 424,
+      "line": 430,
       "page": "docs/reference/api/foundation/intervals.library/thentransform",
       "declarations": [
         {
-          "line": 424,
+          "line": 430,
           "declaration": "ThenTransform(self: ITransformable2D, first: Transform2D, second: Transform2D): Self"
         },
         {
-          "line": 445,
+          "line": 451,
           "declaration": "ThenTransform(self: ITransformable2D, first: Transform2D, second: Transform2D, third: Transform2D): Self"
         },
         {
-          "line": 449,
+          "line": 455,
           "declaration": "ThenTransform(self: ITransformable3D, first: Transform3D, second: Transform3D): Self"
         },
         {
-          "line": 453,
+          "line": 459,
           "declaration": "ThenTransform(self: ITransformable3D, first: Transform3D, second: Transform3D, third: Transform3D): Self"
         }
       ]
@@ -7685,59 +7700,59 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/intervals.library.plato",
-      "line": 457,
+      "line": 463,
       "page": "docs/reference/api/foundation/intervals.library/transform",
       "declarations": [
         {
-          "line": 457,
+          "line": 463,
           "declaration": "Transform(self: IDeformable2D, transform: Rotation2D): Self"
         },
         {
-          "line": 476,
+          "line": 482,
           "declaration": "Transform(self: IDeformable2D, transform: Rotor2D): Self"
         },
         {
-          "line": 480,
+          "line": 486,
           "declaration": "Transform(self: IDeformable2D, transform: Pose2D): Self"
         },
         {
-          "line": 484,
+          "line": 490,
           "declaration": "Transform(self: IDeformable2D, transform: TrsTransform2D): Self"
         },
         {
-          "line": 488,
+          "line": 494,
           "declaration": "Transform(self: IDeformable2D, transform: AffineTransform2D): Self"
         },
         {
-          "line": 493,
+          "line": 499,
           "declaration": "Transform(self: IDeformable2D, transform: Transform2D): Self"
         },
         {
-          "line": 498,
+          "line": 504,
           "declaration": "Transform(self: IDeformable3D, transform: Quaternion): Self"
         },
         {
-          "line": 502,
+          "line": 508,
           "declaration": "Transform(self: IDeformable3D, transform: Rotor3D): Self"
         },
         {
-          "line": 506,
+          "line": 512,
           "declaration": "Transform(self: IDeformable3D, transform: Pose3D): Self"
         },
         {
-          "line": 510,
+          "line": 516,
           "declaration": "Transform(self: IDeformable3D, transform: Motor3D): Self"
         },
         {
-          "line": 514,
+          "line": 520,
           "declaration": "Transform(self: IDeformable3D, transform: TrsTransform3D): Self"
         },
         {
-          "line": 518,
+          "line": 524,
           "declaration": "Transform(self: IDeformable3D, transform: AffineTransform3D): Self"
         },
         {
-          "line": 522,
+          "line": 528,
           "declaration": "Transform(self: IDeformable3D, transform: Transform3D): Self"
         }
       ]
@@ -27242,267 +27257,283 @@
           "declaration": "ToSdf(s: Sphere): FunctionSdf3D"
         },
         {
-          "line": 973,
+          "line": 975,
           "declaration": "ToSdf(c: Circle): FunctionSdf2D"
         },
         {
-          "line": 977,
+          "line": 979,
           "declaration": "ToSdf(c: Capsule3D): FunctionSdf3D"
         },
         {
-          "line": 981,
+          "line": 983,
           "declaration": "ToSdf(c: Capsule2D): FunctionSdf2D"
         },
         {
-          "line": 985,
+          "line": 987,
           "declaration": "ToSdf(b: Box3D): FunctionSdf3D"
         },
         {
-          "line": 993,
+          "line": 995,
           "declaration": "ToSdf(b: Bounds3D): FunctionSdf3D"
         },
         {
-          "line": 1001,
+          "line": 1003,
           "declaration": "ToSdf(b: RoundedBox3D): FunctionSdf3D"
         },
         {
-          "line": 1012,
+          "line": 1014,
           "declaration": "ToSdf(c: Cylinder): FunctionSdf3D"
         },
         {
-          "line": 1017,
+          "line": 1019,
           "declaration": "ToSdf(c: Cone): FunctionSdf3D"
         },
         {
-          "line": 1027,
+          "line": 1029,
           "declaration": "ToSdf(f: ConicalFrustum): FunctionSdf3D"
         },
         {
-          "line": 1032,
+          "line": 1034,
           "declaration": "ToSdf(s: CylindricalShell): FunctionSdf3D"
         },
         {
-          "line": 1048,
+          "line": 1050,
           "declaration": "ToSdf(s: SphericalShell): FunctionSdf3D"
         },
         {
-          "line": 1057,
+          "line": 1059,
           "declaration": "ToSdf(t: Tetrahedron): FunctionSdf3D"
         },
         {
-          "line": 1069,
+          "line": 1071,
           "declaration": "ToSdf(v: ConvexVolume): FunctionSdf3D"
         },
         {
-          "line": 1078,
+          "line": 1080,
           "declaration": "ToSdf(s: ConvexPolytope3D): FunctionSdf3D"
         },
         {
-          "line": 1082,
+          "line": 1084,
           "declaration": "ToSdf(t: Torus): FunctionSdf3D"
         },
         {
-          "line": 1089,
+          "line": 1091,
           "declaration": "ToSdf(e: Ellipsoid): FunctionSdf3D"
         },
         {
-          "line": 1098,
+          "line": 1100,
           "declaration": "ToSdf(a: Annulus): FunctionSdf2D"
         },
         {
-          "line": 1107,
+          "line": 1109,
           "declaration": "ToSdf(s: CircularSegment): FunctionSdf2D"
         },
         {
-          "line": 1112,
+          "line": 1114,
           "declaration": "ToSdf(s: CircularSector): FunctionSdf2D"
         },
         {
-          "line": 1120,
+          "line": 1122,
           "declaration": "ToSdf(a: CircularArc2D): FunctionSdf2D"
         },
         {
-          "line": 1124,
+          "line": 1126,
           "declaration": "ToSdf(a: CircularArc2D, radius: Number): FunctionSdf2D"
         },
         {
-          "line": 1133,
+          "line": 1135,
           "declaration": "ToSdf(e: Ellipse): FunctionSdf2D"
         },
         {
-          "line": 1142,
+          "line": 1144,
           "declaration": "ToSdf(e: SuperEllipse): FunctionSdf2D"
         },
         {
-          "line": 1152,
+          "line": 1154,
           "declaration": "ToSdf(a: EllipticalArc2D): FunctionSdf2D"
         },
         {
-          "line": 1161,
+          "line": 1163,
           "declaration": "ToSdf(r: Rect2D): FunctionSdf2D"
         },
         {
-          "line": 1168,
+          "line": 1170,
           "declaration": "ToSdf(b: Bounds2D): FunctionSdf2D"
         },
         {
-          "line": 1176,
+          "line": 1178,
           "declaration": "ToSdf(b: OrientedBox2D): FunctionSdf2D"
         },
         {
-          "line": 1183,
+          "line": 1185,
           "declaration": "ToSdf(r: RoundedRect2D): FunctionSdf2D"
         },
         {
-          "line": 1192,
+          "line": 1194,
           "declaration": "ToSdf(g: RegularPolygon): FunctionSdf2D"
         },
         {
-          "line": 1198,
+          "line": 1200,
           "declaration": "ToSdf(s: RegularStar2D): FunctionSdf2D"
         },
         {
-          "line": 1204,
+          "line": 1206,
           "declaration": "ToSdf(g: Parallelogram2D): FunctionSdf2D"
         },
         {
-          "line": 1211,
+          "line": 1213,
           "declaration": "ToSdf(g: Polygon2D): FunctionSdf2D"
         },
         {
-          "line": 1216,
+          "line": 1218,
           "declaration": "ToSdf(g: ConvexPolygon2D): FunctionSdf2D"
         },
         {
-          "line": 1220,
+          "line": 1222,
           "declaration": "ToSdf(r: PolygonWithHoles2D): FunctionSdf2D"
         },
         {
-          "line": 1228,
+          "line": 1230,
           "declaration": "ToSdf(s: PolygonSet2D): FunctionSdf2D"
         },
         {
-          "line": 1238,
+          "line": 1240,
           "declaration": "ToSdf(l: Polyline2D): FunctionSdf2D"
         },
         {
-          "line": 1243,
+          "line": 1245,
           "declaration": "ToSdf(l: Polyline2D, radius: Number): FunctionSdf2D"
         },
         {
-          "line": 1248,
+          "line": 1250,
           "declaration": "ToSdf(l: Polyline3D): FunctionSdf3D"
         },
         {
-          "line": 1252,
+          "line": 1254,
           "declaration": "ToSdf(l: Polyline3D, radius: Number): FunctionSdf3D"
         },
         {
-          "line": 1257,
+          "line": 1259,
           "declaration": "ToSdf(d: Disk3D): FunctionSdf3D"
         },
         {
-          "line": 1261,
+          "line": 1263,
           "declaration": "ToSdf(d: Disk3D, thickness: Number): FunctionSdf3D"
         },
         {
-          "line": 1266,
+          "line": 1268,
           "declaration": "ToSdf(g: Polygon3D): FunctionSdf3D"
         },
         {
-          "line": 1271,
+          "line": 1273,
           "declaration": "ToSdf(g: Polygon3D, thickness: Number): FunctionSdf3D"
         },
         {
-          "line": 1275,
+          "line": 1277,
           "declaration": "ToSdf(g: Prism3D): FunctionSdf3D"
         },
         {
-          "line": 1291,
+          "line": 1293,
           "declaration": "ToSdf(w: Wedge): FunctionSdf3D"
         },
         {
-          "line": 1295,
+          "line": 1297,
           "declaration": "ToSdf(y: Pyramid3D): FunctionSdf3D"
         },
         {
-          "line": 1310,
+          "line": 1312,
           "declaration": "ToSdf(s: RegularPrism): FunctionSdf3D"
         },
         {
-          "line": 1320,
+          "line": 1322,
           "declaration": "ToSdf(s: RegularPyramid): FunctionSdf3D"
         },
         {
-          "line": 1326,
+          "line": 1328,
           "declaration": "ToSdf(s: SquarePyramid): FunctionSdf3D"
         },
         {
-          "line": 1338,
+          "line": 1340,
           "declaration": "ToSdf(s: Antiprism): FunctionSdf3D"
         },
         {
-          "line": 1344,
+          "line": 1346,
           "declaration": "ToSdf(c: SphericalCap): FunctionSdf3D"
         },
         {
-          "line": 1353,
+          "line": 1355,
           "declaration": "ToSdf(s: ExtrudedSolid): FunctionSdf3D"
         },
         {
-          "line": 1365,
+          "line": 1367,
           "declaration": "ToSdf(s: RevolvedSolid): FunctionSdf3D"
         },
         {
-          "line": 1409,
-          "declaration": "ToSdf(pl: Plane): FunctionSdf3D"
+          "line": 1428,
+          "declaration": "ToSdf(s: PlatonicSolid): FunctionSdf3D"
         },
         {
-          "line": 1416,
-          "declaration": "ToSdf(h: HalfSpace): FunctionSdf3D"
-        },
-        {
-          "line": 1421,
-          "declaration": "ToSdf(h: HalfPlane2D): FunctionSdf2D"
-        },
-        {
-          "line": 1425,
-          "declaration": "ToSdf(l: Line2D): FunctionSdf2D"
-        },
-        {
-          "line": 1430,
-          "declaration": "ToSdf(l: Line2D, radius: Number): FunctionSdf2D"
-        },
-        {
-          "line": 1435,
-          "declaration": "ToSdf(l: Line3D): FunctionSdf3D"
-        },
-        {
-          "line": 1439,
-          "declaration": "ToSdf(l: Line3D, radius: Number): FunctionSdf3D"
+          "line": 1433,
+          "declaration": "ToSdf(tree: CsgTree3D, primitives: Array<FunctionSdf3D>): FunctionSdf3D"
         },
         {
           "line": 1443,
-          "declaration": "ToSdf(t: Triangle2D): FunctionSdf2D"
+          "declaration": "ToSdf(s: Slab3D): FunctionSdf3D"
         },
         {
           "line": 1448,
+          "declaration": "ToSdf(s: Slab2D): FunctionSdf2D"
+        },
+        {
+          "line": 1452,
+          "declaration": "ToSdf(pl: Plane): FunctionSdf3D"
+        },
+        {
+          "line": 1459,
+          "declaration": "ToSdf(h: HalfSpace): FunctionSdf3D"
+        },
+        {
+          "line": 1464,
+          "declaration": "ToSdf(h: HalfPlane2D): FunctionSdf2D"
+        },
+        {
+          "line": 1468,
+          "declaration": "ToSdf(l: Line2D): FunctionSdf2D"
+        },
+        {
+          "line": 1473,
+          "declaration": "ToSdf(l: Line2D, radius: Number): FunctionSdf2D"
+        },
+        {
+          "line": 1478,
+          "declaration": "ToSdf(l: Line3D): FunctionSdf3D"
+        },
+        {
+          "line": 1482,
+          "declaration": "ToSdf(l: Line3D, radius: Number): FunctionSdf3D"
+        },
+        {
+          "line": 1486,
+          "declaration": "ToSdf(t: Triangle2D): FunctionSdf2D"
+        },
+        {
+          "line": 1491,
           "declaration": "ToSdf(q: Quad2D): FunctionSdf2D"
         },
         {
-          "line": 1453,
+          "line": 1496,
           "declaration": "ToSdf(t: Triangle3D): FunctionSdf3D"
         },
         {
-          "line": 1461,
+          "line": 1504,
           "declaration": "ToSdf(t: Triangle3D, thickness: Number): FunctionSdf3D"
         },
         {
-          "line": 1467,
+          "line": 1510,
           "declaration": "ToSdf(q: Quad3D): FunctionSdf3D"
         },
         {
-          "line": 1472,
+          "line": 1515,
           "declaration": "ToSdf(q: Quad3D, thickness: Number): FunctionSdf3D"
         }
       ]
@@ -27513,16 +27544,31 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1393,
+      "line": 1395,
       "page": "docs/reference/api/geometry/fields-implicits.library/distancetosweptedges",
       "declarations": [
         {
-          "line": 1393,
+          "line": 1395,
           "declaration": "DistanceToSweptEdges(profile: PolygonWithHoles2D, point: Point2D): Number"
         },
         {
-          "line": 1400,
+          "line": 1402,
           "declaration": "DistanceToSweptEdges(ring: Polygon2D, point: Point2D): Number"
+        }
+      ]
+    },
+    {
+      "name": "ToConvexSdf",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/fields-implicits.library.plato",
+      "line": 1411,
+      "page": "docs/reference/api/geometry/fields-implicits.library/toconvexsdf",
+      "declarations": [
+        {
+          "line": 1411,
+          "declaration": "ToConvexSdf(mesh: PolygonMesh3D): FunctionSdf3D"
         }
       ]
     },
@@ -27532,15 +27578,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1477,
+      "line": 1520,
       "page": "docs/reference/api/geometry/fields-implicits.library/valueattime",
       "declarations": [
         {
-          "line": 1477,
+          "line": 1520,
           "declaration": "ValueAtTime(self: ITimeVaryingScalarField2D, point: Point2D, time: Instant): Number"
         },
         {
-          "line": 1512,
+          "line": 1555,
           "declaration": "ValueAtTime(self: ITimeVaryingScalarField3D, point: Point3D, time: Instant): Number"
         }
       ]
@@ -27551,23 +27597,23 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1498,
+      "line": 1541,
       "page": "docs/reference/api/geometry/fields-implicits.library/changebetween",
       "declarations": [
         {
-          "line": 1498,
+          "line": 1541,
           "declaration": "ChangeBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Number"
         },
         {
-          "line": 1522,
+          "line": 1565,
           "declaration": "ChangeBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Number"
         },
         {
-          "line": 1551,
+          "line": 1594,
           "declaration": "ChangeBetween(self: ITimeVaryingVectorField2D, point: Point2D, earlier: Instant, later: Instant): Vector2D"
         },
         {
-          "line": 1730,
+          "line": 1773,
           "declaration": "ChangeBetween(self: ITimeVaryingVectorField3D, point: Point3D, earlier: Instant, later: Instant): Vector3D"
         }
       ]
@@ -27578,15 +27624,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1502,
+      "line": 1545,
       "page": "docs/reference/api/geometry/fields-implicits.library/hasincreasedbetween",
       "declarations": [
         {
-          "line": 1502,
+          "line": 1545,
           "declaration": "HasIncreasedBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Boolean"
         },
         {
-          "line": 1526,
+          "line": 1569,
           "declaration": "HasIncreasedBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Boolean"
         }
       ]
@@ -27597,15 +27643,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1507,
+      "line": 1550,
       "page": "docs/reference/api/geometry/fields-implicits.library/hasdecreasedbetween",
       "declarations": [
         {
-          "line": 1507,
+          "line": 1550,
           "declaration": "HasDecreasedBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Boolean"
         },
         {
-          "line": 1531,
+          "line": 1574,
           "declaration": "HasDecreasedBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Boolean"
         }
       ]
@@ -27616,15 +27662,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1536,
+      "line": 1579,
       "page": "docs/reference/api/geometry/fields-implicits.library/vectorattime",
       "declarations": [
         {
-          "line": 1536,
+          "line": 1579,
           "declaration": "VectorAtTime(self: ITimeVaryingVectorField2D, point: Point2D, time: Instant): Vector2D"
         },
         {
-          "line": 1715,
+          "line": 1758,
           "declaration": "VectorAtTime(self: ITimeVaryingVectorField3D, point: Point3D, time: Instant): Vector3D"
         }
       ]
@@ -27635,15 +27681,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1547,
+      "line": 1590,
       "page": "docs/reference/api/geometry/fields-implicits.library/magnitudeattime",
       "declarations": [
         {
-          "line": 1547,
+          "line": 1590,
           "declaration": "MagnitudeAtTime(self: ITimeVaryingVectorField2D, point: Point2D, time: Instant): Number"
         },
         {
-          "line": 1726,
+          "line": 1769,
           "declaration": "MagnitudeAtTime(self: ITimeVaryingVectorField3D, point: Point3D, time: Instant): Number"
         }
       ]
@@ -27654,11 +27700,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1555,
+      "line": 1598,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsetx",
       "declarations": [
         {
-          "line": 1555,
+          "line": 1598,
           "declaration": "MarchingSquaresCornerOffsetX(c: Integer): Integer"
         }
       ]
@@ -27669,11 +27715,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1570,
+      "line": 1613,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsety",
       "declarations": [
         {
-          "line": 1570,
+          "line": 1613,
           "declaration": "MarchingSquaresCornerOffsetY(c: Integer): Integer"
         }
       ]
@@ -27684,11 +27730,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1574,
+      "line": 1617,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescasetable",
       "declarations": [
         {
-          "line": 1574,
+          "line": 1617,
           "declaration": "MarchingSquaresCaseTable(_: Line2D): Array<Integer>"
         }
       ]
@@ -27699,11 +27745,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1614,
+      "line": 1657,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornervalue",
       "declarations": [
         {
-          "line": 1614,
+          "line": 1657,
           "declaration": "MarchingSquaresCornerValue(cell: IntegerVector2, corner: Integer, valueAt: Function2<Integer, Integer, Number>): Number"
         }
       ]
@@ -27714,11 +27760,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1624,
+      "line": 1667,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerpoint",
       "declarations": [
         {
-          "line": 1624,
+          "line": 1667,
           "declaration": "MarchingSquaresCornerPoint(cell: IntegerVector2, corner: Integer, pointAt: Function2<Integer, Integer, Point2D>): Point2D"
         }
       ]
@@ -27729,11 +27775,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1631,
+      "line": 1674,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerbit",
       "declarations": [
         {
-          "line": 1631,
+          "line": 1674,
           "declaration": "MarchingSquaresCornerBit(cell: IntegerVector2, corner: Integer, valueAt: Function2<Integer, Integer, Number>, isoLevel: Number): Integer"
         }
       ]
@@ -27744,11 +27790,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1635,
+      "line": 1678,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescase",
       "declarations": [
         {
-          "line": 1635,
+          "line": 1678,
           "declaration": "MarchingSquaresCase(cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, isoLevel: Number): Integer"
         }
       ]
@@ -27759,11 +27805,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1642,
+      "line": 1685,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaressegmentcount",
       "declarations": [
         {
-          "line": 1642,
+          "line": 1685,
           "declaration": "MarchingSquaresSegmentCount(table: Array<Integer>, c: Integer): Integer"
         }
       ]
@@ -27774,11 +27820,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1646,
+      "line": 1689,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaresedgepoint",
       "declarations": [
         {
-          "line": 1646,
+          "line": 1689,
           "declaration": "MarchingSquaresEdgePoint(edge: Integer, cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27789,11 +27835,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1662,
+      "line": 1705,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescell",
       "declarations": [
         {
-          "line": 1662,
+          "line": 1705,
           "declaration": "MarchingSquaresCell(table: Array<Integer>, cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27804,11 +27850,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1674,
+      "line": 1717,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquareslattice",
       "declarations": [
         {
-          "line": 1674,
+          "line": 1717,
           "declaration": "MarchingSquaresLattice(nodeCounts: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27819,11 +27865,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1696,
+      "line": 1739,
       "page": "docs/reference/api/geometry/fields-implicits.library/isocontour",
       "declarations": [
         {
-          "line": 1696,
+          "line": 1739,
           "declaration": "IsoContour(self: IScalarField2D, domain: Bounds2D, resolution: IntegerVector2, isoLevel: Number): Array<Line2D>"
         }
       ]
@@ -27834,11 +27880,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1707,
+      "line": 1750,
       "page": "docs/reference/api/geometry/fields-implicits.library/isocontournode",
       "declarations": [
         {
-          "line": 1707,
+          "line": 1750,
           "declaration": "IsoContourNode(domain: Bounds2D, resolution: IntegerVector2, i: Integer, j: Integer): Point2D"
         }
       ]
@@ -30205,20 +30251,24 @@
           "declaration": "Eval(self: PlacedSdf3D, point: Point3D): Number"
         },
         {
-          "line": 1359,
+          "line": 1362,
           "declaration": "Eval(self: SampledSdf2D, point: Point2D): Number {"
         },
         {
-          "line": 1381,
+          "line": 1384,
           "declaration": "Eval(self: SampledSdf3D, point: Point3D): Number {"
         },
         {
-          "line": 1441,
+          "line": 1444,
           "declaration": "Eval(tree: SdfTree2D, primitives: Array<FunctionSdf2D>, point: Point2D): Number"
         },
         {
-          "line": 1459,
+          "line": 1462,
           "declaration": "Eval(tree: SdfTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number"
+        },
+        {
+          "line": 1492,
+          "declaration": "Eval(tree: CsgTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number"
         }
       ]
     },
@@ -30963,11 +31013,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 647,
+      "line": 650,
       "page": "docs/reference/api/geometry/implicit-sdf.library/intersectiondistance",
       "declarations": [
         {
-          "line": 647,
+          "line": 650,
           "declaration": "IntersectionDistance(a: Number, b: Number): Number"
         }
       ]
@@ -30978,11 +31028,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 653,
+      "line": 656,
       "page": "docs/reference/api/geometry/implicit-sdf.library/subtractdistance",
       "declarations": [
         {
-          "line": 653,
+          "line": 656,
           "declaration": "SubtractDistance(a: Number, b: Number): Number"
         }
       ]
@@ -30993,11 +31043,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 658,
+      "line": 661,
       "page": "docs/reference/api/geometry/implicit-sdf.library/exclusiveordistance",
       "declarations": [
         {
-          "line": 658,
+          "line": 661,
           "declaration": "ExclusiveOrDistance(a: Number, b: Number): Number"
         }
       ]
@@ -31008,11 +31058,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 664,
+      "line": 667,
       "page": "docs/reference/api/geometry/implicit-sdf.library/smoothuniondistance",
       "declarations": [
         {
-          "line": 664,
+          "line": 667,
           "declaration": "SmoothUnionDistance(a: Number, b: Number, blendRadius: Number): Number {"
         }
       ]
@@ -31023,11 +31073,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 674,
+      "line": 677,
       "page": "docs/reference/api/geometry/implicit-sdf.library/smoothintersectiondistance",
       "declarations": [
         {
-          "line": 674,
+          "line": 677,
           "declaration": "SmoothIntersectionDistance(a: Number, b: Number, blendRadius: Number): Number"
         }
       ]
@@ -31038,11 +31088,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 681,
+      "line": 684,
       "page": "docs/reference/api/geometry/implicit-sdf.library/smoothdifferencedistance",
       "declarations": [
         {
-          "line": 681,
+          "line": 684,
           "declaration": "SmoothDifferenceDistance(a: Number, b: Number, blendRadius: Number): Number"
         }
       ]
@@ -31053,11 +31103,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 687,
+      "line": 690,
       "page": "docs/reference/api/geometry/implicit-sdf.library/complementdistance",
       "declarations": [
         {
-          "line": 687,
+          "line": 690,
           "declaration": "ComplementDistance(a: Number): Number"
         }
       ]
@@ -31068,11 +31118,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 696,
+      "line": 699,
       "page": "docs/reference/api/geometry/implicit-sdf.library/morphdistance",
       "declarations": [
         {
-          "line": 696,
+          "line": 699,
           "declaration": "MorphDistance(a: Number, b: Number, t: Number): Number"
         }
       ]
@@ -31083,11 +31133,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 703,
+      "line": 706,
       "page": "docs/reference/api/geometry/implicit-sdf.library/chamferuniondistance",
       "declarations": [
         {
-          "line": 703,
+          "line": 706,
           "declaration": "ChamferUnionDistance(a: Number, b: Number, width: Number): Number"
         }
       ]
@@ -31098,11 +31148,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 724,
+      "line": 727,
       "page": "docs/reference/api/geometry/implicit-sdf.library/chamferintersectiondistance",
       "declarations": [
         {
-          "line": 724,
+          "line": 727,
           "declaration": "ChamferIntersectionDistance(a: Number, b: Number, width: Number): Number"
         }
       ]
@@ -31113,11 +31163,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 729,
+      "line": 732,
       "page": "docs/reference/api/geometry/implicit-sdf.library/chamferdifferencedistance",
       "declarations": [
         {
-          "line": 729,
+          "line": 732,
           "declaration": "ChamferDifferenceDistance(a: Number, b: Number, width: Number): Number"
         }
       ]
@@ -31128,11 +31178,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 735,
+      "line": 738,
       "page": "docs/reference/api/geometry/implicit-sdf.library/circularuniondistance",
       "declarations": [
         {
-          "line": 735,
+          "line": 738,
           "declaration": "CircularUnionDistance(a: Number, b: Number, radius: Number): Number {"
         }
       ]
@@ -31143,11 +31193,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 743,
+      "line": 746,
       "page": "docs/reference/api/geometry/implicit-sdf.library/circularintersectiondistance",
       "declarations": [
         {
-          "line": 743,
+          "line": 746,
           "declaration": "CircularIntersectionDistance(a: Number, b: Number, radius: Number): Number {"
         }
       ]
@@ -31158,11 +31208,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 750,
+      "line": 753,
       "page": "docs/reference/api/geometry/implicit-sdf.library/circulardifferencedistance",
       "declarations": [
         {
-          "line": 750,
+          "line": 753,
           "declaration": "CircularDifferenceDistance(a: Number, b: Number, radius: Number): Number"
         }
       ]
@@ -31173,11 +31223,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 755,
+      "line": 758,
       "page": "docs/reference/api/geometry/implicit-sdf.library/exponentialsmoothuniondistance",
       "declarations": [
         {
-          "line": 755,
+          "line": 758,
           "declaration": "ExponentialSmoothUnionDistance(a: Number, b: Number, blendRadius: Number): Number"
         }
       ]
@@ -31188,11 +31238,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 766,
+      "line": 769,
       "page": "docs/reference/api/geometry/implicit-sdf.library/pipedistance",
       "declarations": [
         {
-          "line": 766,
+          "line": 769,
           "declaration": "PipeDistance(a: Number, b: Number, radius: Number): Number"
         }
       ]
@@ -31203,11 +31253,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 780,
+      "line": 783,
       "page": "docs/reference/api/geometry/implicit-sdf.library/engravedistance",
       "declarations": [
         {
-          "line": 780,
+          "line": 783,
           "declaration": "EngraveDistance(a: Number, b: Number, depth: Number): Number"
         }
       ]
@@ -31218,11 +31268,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 785,
+      "line": 788,
       "page": "docs/reference/api/geometry/implicit-sdf.library/groovedistance",
       "declarations": [
         {
-          "line": 785,
+          "line": 788,
           "declaration": "GrooveDistance(a: Number, b: Number, depth: Number, halfWidth: Number): Number"
         }
       ]
@@ -31233,11 +31283,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 790,
+      "line": 793,
       "page": "docs/reference/api/geometry/implicit-sdf.library/tonguedistance",
       "declarations": [
         {
-          "line": 790,
+          "line": 793,
           "declaration": "TongueDistance(a: Number, b: Number, height: Number, halfWidth: Number): Number"
         }
       ]
@@ -31248,11 +31298,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 795,
+      "line": 798,
       "page": "docs/reference/api/geometry/implicit-sdf.library/extrudeddistance",
       "declarations": [
         {
-          "line": 795,
+          "line": 798,
           "declaration": "ExtrudedDistance(planarDistance: Number, z: Number, halfHeight: Number): Number {"
         }
       ]
@@ -31263,11 +31313,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 815,
+      "line": 818,
       "page": "docs/reference/api/geometry/implicit-sdf.library/revolvedpoint",
       "declarations": [
         {
-          "line": 815,
+          "line": 818,
           "declaration": "RevolvedPoint(p: Point3D, offset: Number): Point2D"
         }
       ]
@@ -31278,15 +31328,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 824,
+      "line": 827,
       "page": "docs/reference/api/geometry/implicit-sdf.library/mirroredx",
       "declarations": [
         {
-          "line": 824,
+          "line": 827,
           "declaration": "MirroredX(p: Point3D): Point3D"
         },
         {
-          "line": 845,
+          "line": 848,
           "declaration": "MirroredX(p: Point2D): Point2D"
         }
       ]
@@ -31297,15 +31347,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 831,
+      "line": 834,
       "page": "docs/reference/api/geometry/implicit-sdf.library/mirroredy",
       "declarations": [
         {
-          "line": 831,
+          "line": 834,
           "declaration": "MirroredY(p: Point3D): Point3D"
         },
         {
-          "line": 849,
+          "line": 852,
           "declaration": "MirroredY(p: Point2D): Point2D"
         }
       ]
@@ -31316,11 +31366,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 835,
+      "line": 838,
       "page": "docs/reference/api/geometry/implicit-sdf.library/mirroredz",
       "declarations": [
         {
-          "line": 835,
+          "line": 838,
           "declaration": "MirroredZ(p: Point3D): Point3D"
         }
       ]
@@ -31331,11 +31381,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 839,
+      "line": 842,
       "page": "docs/reference/api/geometry/implicit-sdf.library/mirroredxz",
       "declarations": [
         {
-          "line": 839,
+          "line": 842,
           "declaration": "MirroredXZ(p: Point3D): Point3D"
         }
       ]
@@ -31346,11 +31396,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 853,
+      "line": 856,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetosphere",
       "declarations": [
         {
-          "line": 853,
+          "line": 856,
           "declaration": "DistanceToSphere(p: Point3D, radius: Number): Number"
         }
       ]
@@ -31361,15 +31411,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 871,
+      "line": 874,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetobox",
       "declarations": [
         {
-          "line": 871,
+          "line": 874,
           "declaration": "DistanceToBox(p: Point3D, halfExtents: Vector3D): Number {"
         },
         {
-          "line": 1070,
+          "line": 1073,
           "declaration": "DistanceToBox(p: Point2D, halfExtents: Vector2D): Number {"
         }
       ]
@@ -31380,15 +31430,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 884,
+      "line": 887,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoroundedbox",
       "declarations": [
         {
-          "line": 884,
+          "line": 887,
           "declaration": "DistanceToRoundedBox(p: Point3D, halfExtents: Vector3D, radius: Number): Number {"
         },
         {
-          "line": 1079,
+          "line": 1082,
           "declaration": "DistanceToRoundedBox(p: Point2D, halfExtents: Vector2D, radius: Number): Number {"
         }
       ]
@@ -31399,11 +31449,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 897,
+      "line": 900,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetotorus",
       "declarations": [
         {
-          "line": 897,
+          "line": 900,
           "declaration": "DistanceToTorus(p: Point3D, majorRadius: Number, tubeRadius: Number): Number {"
         }
       ]
@@ -31414,11 +31464,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 905,
+      "line": 908,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoverticalcapsule",
       "declarations": [
         {
-          "line": 905,
+          "line": 908,
           "declaration": "DistanceToVerticalCapsule(p: Point3D, height: Number, radius: Number): Number {"
         }
       ]
@@ -31429,11 +31479,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 912,
+      "line": 915,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocappedcylinder",
       "declarations": [
         {
-          "line": 912,
+          "line": 915,
           "declaration": "DistanceToCappedCylinder(p: Point3D, halfHeight: Number, radius: Number): Number {"
         }
       ]
@@ -31444,11 +31494,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 923,
+      "line": 926,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoplane",
       "declarations": [
         {
-          "line": 923,
+          "line": 926,
           "declaration": "DistanceToPlane(p: Point3D, normal: Vector3D, offset: Number): Number"
         }
       ]
@@ -31459,15 +31509,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 929,
+      "line": 932,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocapsule",
       "declarations": [
         {
-          "line": 929,
+          "line": 932,
           "declaration": "DistanceToCapsule(p: Point3D, a: Point3D, b: Point3D, radius: Number): Number"
         },
         {
-          "line": 1097,
+          "line": 1100,
           "declaration": "DistanceToCapsule(p: Point2D, a: Point2D, b: Point2D, radius: Number): Number"
         }
       ]
@@ -31478,11 +31528,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 935,
+      "line": 938,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocone",
       "declarations": [
         {
-          "line": 935,
+          "line": 938,
           "declaration": "DistanceToCone(p: Point3D, halfAngle: Angle, height: Number): Number {"
         }
       ]
@@ -31493,11 +31543,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 953,
+      "line": 956,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocappedcone",
       "declarations": [
         {
-          "line": 953,
+          "line": 956,
           "declaration": "DistanceToCappedCone(p: Point3D, halfHeight: Number, bottomRadius: Number, topRadius: Number): Number {"
         }
       ]
@@ -31508,11 +31558,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 975,
+      "line": 978,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoellipsoid",
       "declarations": [
         {
-          "line": 975,
+          "line": 978,
           "declaration": "DistanceToEllipsoid(p: Point3D, radii: Vector3D): Number {"
         }
       ]
@@ -31523,11 +31573,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 996,
+      "line": 999,
       "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetotriangle",
       "declarations": [
         {
-          "line": 996,
+          "line": 999,
           "declaration": "UnsignedDistanceToTriangle(p: Point3D, a: Point3D, b: Point3D, c: Point3D): Number {"
         }
       ]
@@ -31538,11 +31588,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1034,
+      "line": 1037,
       "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetoquad",
       "declarations": [
         {
-          "line": 1034,
+          "line": 1037,
           "declaration": "UnsignedDistanceToQuad(p: Point3D, a: Point3D, b: Point3D, c: Point3D, d: Point3D): Number {"
         }
       ]
@@ -31553,11 +31603,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1048,
+      "line": 1051,
       "page": "docs/reference/api/geometry/implicit-sdf.library/edgeoffset",
       "declarations": [
         {
-          "line": 1048,
+          "line": 1051,
           "declaration": "EdgeOffset(edge: Vector3D, toQuery: Vector3D): Vector3D"
         }
       ]
@@ -31568,11 +31618,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1056,
+      "line": 1059,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocircle",
       "declarations": [
         {
-          "line": 1056,
+          "line": 1059,
           "declaration": "DistanceToCircle(p: Point2D, radius: Number): Number"
         }
       ]
@@ -31583,11 +31633,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1091,
+      "line": 1094,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoring",
       "declarations": [
         {
-          "line": 1091,
+          "line": 1094,
           "declaration": "DistanceToRing(p: Point2D, radius: Number, thickness: Number): Number"
         }
       ]
@@ -31598,11 +31648,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1102,
+      "line": 1105,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoline",
       "declarations": [
         {
-          "line": 1102,
+          "line": 1105,
           "declaration": "DistanceToLine(p: Point2D, normal: Vector2D, offset: Number): Number"
         }
       ]
@@ -31613,11 +31663,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1109,
+      "line": 1112,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetotriangle",
       "declarations": [
         {
-          "line": 1109,
+          "line": 1112,
           "declaration": "DistanceToTriangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D): Number {"
         }
       ]
@@ -31628,11 +31678,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1131,
+      "line": 1134,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoquad",
       "declarations": [
         {
-          "line": 1131,
+          "line": 1134,
           "declaration": "DistanceToQuad(p: Point2D, a: Point2D, b: Point2D, c: Point2D, d: Point2D): Number {"
         }
       ]
@@ -31643,11 +31693,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1148,
+      "line": 1151,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoellipse",
       "declarations": [
         {
-          "line": 1148,
+          "line": 1151,
           "declaration": "DistanceToEllipse(p: Point2D, radii: Vector2D): Number"
         }
       ]
@@ -31658,11 +31708,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1155,
+      "line": 1158,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetosuperellipse",
       "declarations": [
         {
-          "line": 1155,
+          "line": 1158,
           "declaration": "DistanceToSuperEllipse(p: Point2D, radii: Vector2D, exponent: Number): Number"
         }
       ]
@@ -31673,11 +31723,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1171,
+      "line": 1174,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoconvexsuperellipse",
       "declarations": [
         {
-          "line": 1171,
+          "line": 1174,
           "declaration": "DistanceToConvexSuperEllipse(p: Point2D, radii: Vector2D, exponent: Number): Number {"
         }
       ]
@@ -31688,11 +31738,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1184,
+      "line": 1187,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoconcavesuperellipse",
       "declarations": [
         {
-          "line": 1184,
+          "line": 1187,
           "declaration": "DistanceToConcaveSuperEllipse(p: Point2D, radii: Vector2D, exponent: Number): Number {"
         }
       ]
@@ -31703,11 +31753,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1197,
+      "line": 1200,
       "page": "docs/reference/api/geometry/implicit-sdf.library/foldedtowedge",
       "declarations": [
         {
-          "line": 1197,
+          "line": 1200,
           "declaration": "FoldedToWedge(p: Point2D, count: Integer): Point2D {"
         }
       ]
@@ -31718,11 +31768,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1210,
+      "line": 1213,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetostar",
       "declarations": [
         {
-          "line": 1210,
+          "line": 1213,
           "declaration": "DistanceToStar(p: Point2D, outerRadius: Number, innerRadius: Number, pointCount: Integer): Number {"
         }
       ]
@@ -31733,11 +31783,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1225,
+      "line": 1228,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoregularpolygon",
       "declarations": [
         {
-          "line": 1225,
+          "line": 1228,
           "declaration": "DistanceToRegularPolygon(p: Point2D, circumRadius: Number, sideCount: Integer): Number"
         }
       ]
@@ -31748,11 +31798,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1232,
+      "line": 1235,
       "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetoarc",
       "declarations": [
         {
-          "line": 1232,
+          "line": 1235,
           "declaration": "UnsignedDistanceToArc(p: Point2D, radius: Number, halfAngle: Angle): Number {"
         }
       ]
@@ -31763,11 +31813,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1243,
+      "line": 1246,
       "page": "docs/reference/api/geometry/implicit-sdf.library/unsigneddistancetoellipticalarc",
       "declarations": [
         {
-          "line": 1243,
+          "line": 1246,
           "declaration": "UnsignedDistanceToEllipticalArc(p: Point2D, radii: Vector2D, middle: Angle, halfAngle: Angle): Number {"
         }
       ]
@@ -31778,11 +31828,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1255,
+      "line": 1258,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetocircularsegment",
       "declarations": [
         {
-          "line": 1255,
+          "line": 1258,
           "declaration": "DistanceToCircularSegment(p: Point2D, radius: Number, halfAngle: Angle): Number {"
         }
       ]
@@ -31793,11 +31843,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1267,
+      "line": 1270,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetosector",
       "declarations": [
         {
-          "line": 1267,
+          "line": 1270,
           "declaration": "DistanceToSector(p: Point2D, radius: Number, halfAngle: Angle): Number {"
         }
       ]
@@ -31808,11 +31858,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1281,
+      "line": 1284,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoregularpyramid",
       "declarations": [
         {
-          "line": 1281,
+          "line": 1284,
           "declaration": "DistanceToRegularPyramid(p: Point3D, halfHeight: Number, radius: Number, sideCount: Integer): Number {"
         }
       ]
@@ -31823,11 +31873,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1308,
+      "line": 1311,
       "page": "docs/reference/api/geometry/implicit-sdf.library/distancetoantiprism",
       "declarations": [
         {
-          "line": 1308,
+          "line": 1311,
           "declaration": "DistanceToAntiprism(p: Point3D, halfHeight: Number, radius: Number, sideCount: Integer): Number {"
         }
       ]
@@ -31838,11 +31888,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1335,
+      "line": 1338,
       "page": "docs/reference/api/geometry/implicit-sdf.library/latticecoordinate",
       "declarations": [
         {
-          "line": 1335,
+          "line": 1338,
           "declaration": "LatticeCoordinate(coordinate: Number, low: Number, high: Number, count: Integer): Number"
         }
       ]
@@ -31853,11 +31903,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1354,
+      "line": 1357,
       "page": "docs/reference/api/geometry/implicit-sdf.library/latticecellindex",
       "declarations": [
         {
-          "line": 1354,
+          "line": 1357,
           "declaration": "LatticeCellIndex(latticeCoordinate: Number, count: Integer): Integer"
         }
       ]
@@ -31868,11 +31918,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1373,
+      "line": 1376,
       "page": "docs/reference/api/geometry/implicit-sdf.library/layerbilinear",
       "declarations": [
         {
-          "line": 1373,
+          "line": 1376,
           "declaration": "LayerBilinear(self: SampledSdf3D, column: Integer, row: Integer, layer: Integer, fu: Number, fv: Number): Number {"
         }
       ]
@@ -31883,11 +31933,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1397,
+      "line": 1400,
       "page": "docs/reference/api/geometry/implicit-sdf.library/apply",
       "declarations": [
         {
-          "line": 1397,
+          "line": 1400,
           "declaration": "Apply(combine: SdfCombine, a: Number, b: Number): Number =>"
         }
       ]
@@ -31898,16 +31948,20 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1426,
+      "line": 1429,
       "page": "docs/reference/api/geometry/implicit-sdf.library/evalnode",
       "declarations": [
         {
-          "line": 1426,
+          "line": 1429,
           "declaration": "EvalNode(node: SdfNode2D, tree: SdfTree2D, primitives: Array<FunctionSdf2D>, point: Point2D): Number =>"
         },
         {
-          "line": 1445,
+          "line": 1448,
           "declaration": "EvalNode(node: SdfNode3D, tree: SdfTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number =>"
+        },
+        {
+          "line": 1477,
+          "declaration": "EvalNode(node: CsgNode3D, tree: CsgTree3D, primitives: Array<FunctionSdf3D>, point: Point3D): Number =>"
         }
       ]
     },
@@ -31917,16 +31971,35 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/implicit-sdf.library.plato",
-      "line": 1437,
+      "line": 1440,
       "page": "docs/reference/api/geometry/implicit-sdf.library/evalnodeat",
       "declarations": [
         {
-          "line": 1437,
+          "line": 1440,
           "declaration": "EvalNodeAt(tree: SdfTree2D, index: SdfNodeIndex, primitives: Array<FunctionSdf2D>, point: Point2D): Number"
         },
         {
-          "line": 1455,
+          "line": 1458,
           "declaration": "EvalNodeAt(tree: SdfTree3D, index: SdfNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number"
+        },
+        {
+          "line": 1488,
+          "declaration": "EvalNodeAt(tree: CsgTree3D, index: CsgNodeIndex, primitives: Array<FunctionSdf3D>, point: Point3D): Number"
+        }
+      ]
+    },
+    {
+      "name": "ToSdfCombine",
+      "kind": "function",
+      "tier": "geometry",
+      "status": "Supported",
+      "source": "stdlib/geometry/implicit-sdf.library.plato",
+      "line": 1466,
+      "page": "docs/reference/api/geometry/implicit-sdf.library/tosdfcombine",
+      "declarations": [
+        {
+          "line": 1466,
+          "declaration": "ToSdfCombine(operation: CsgOperation): SdfCombine"
         }
       ]
     },

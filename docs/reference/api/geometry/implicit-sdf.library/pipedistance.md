@@ -38,9 +38,9 @@ Law_PipeIsCommutative(a: Number, b: Number, radius: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 766
+### Line 769
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 766](../../../../../stdlib/geometry/implicit-sdf.library.plato#L766).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 769](../../../../../stdlib/geometry/implicit-sdf.library.plato#L769).
 
 ```plato
 

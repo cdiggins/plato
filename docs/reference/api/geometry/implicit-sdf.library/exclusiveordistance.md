@@ -39,9 +39,9 @@ Law_ExclusiveOrIsCommutative(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 658
+### Line 661
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 658](../../../../../stdlib/geometry/implicit-sdf.library.plato#L658).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 661](../../../../../stdlib/geometry/implicit-sdf.library.plato#L661).
 
 ```plato
 

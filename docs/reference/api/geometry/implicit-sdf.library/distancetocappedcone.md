@@ -75,9 +75,9 @@ Law_ConeIsDegenerateCappedCone(p: Point3D, x: Number, y: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 953
+### Line 956
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 953](../../../../../stdlib/geometry/implicit-sdf.library.plato#L953).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 956](../../../../../stdlib/geometry/implicit-sdf.library.plato#L956).
 
 ```plato
 

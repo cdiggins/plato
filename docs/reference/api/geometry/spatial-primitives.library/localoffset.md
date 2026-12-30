@@ -55,7 +55,7 @@ Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Numbe
 
 ### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
 
-[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+[stdlib/tests/shape-sdf.laws.plato, line 652](../../../../../stdlib/tests/shape-sdf.laws.plato#L652)
 
 ```plato
 // Part of a turn of a rectangle standing on the axis is an extruded pie slice.
@@ -74,7 +74,7 @@ Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, r
 
 ### Law_PartOfAPipeIsAnExtrudedOutline
 
-[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+[stdlib/tests/shape-sdf.laws.plato, line 666](../../../../../stdlib/tests/shape-sdf.laws.plato#L666)
 
 ```plato
 // Part of a pipe: its section away from the axis, compared with an extruded outline

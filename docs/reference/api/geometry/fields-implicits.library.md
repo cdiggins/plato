@@ -73,6 +73,7 @@ See also: [Library guide](../../library/README.md).
 - [Shell](fields-implicits.library/shell.md)
 - [ToSdf](fields-implicits.library/tosdf.md)
 - [DistanceToSweptEdges](fields-implicits.library/distancetosweptedges.md)
+- [ToConvexSdf](fields-implicits.library/toconvexsdf.md)
 - [ValueAtTime](fields-implicits.library/valueattime.md)
 - [ChangeBetween](fields-implicits.library/changebetween.md)
 - [HasIncreasedBetween](fields-implicits.library/hasincreasedbetween.md)

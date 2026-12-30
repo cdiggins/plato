@@ -61,9 +61,9 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1131
+### Line 1134
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1131](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1131).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1134](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1134).
 
 ```plato
 

@@ -483,6 +483,29 @@ Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number
 }
 ```
 
+### Law_CsgFieldChangesNoFasterThanDistance
+
+[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+
+```plato
+// Over exact primitives no operation changes the field faster than distance, which
+// is what makes it a lower bound.
+Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size: Vector3D, radius: Number, p: Point3D, step: Vector3D): Boolean
+{
+    var fields = [Sphere(a, r.SolidSize).ToSdf, TiltedBox(b, size, size, r).ToSdf];
+    var k = radius.SolidSize;
+    var q = p + step;
+    return [CsgOperation.Union, CsgOperation.Intersection, CsgOperation.Difference, CsgOperation.SmoothUnion(k),
+        CsgOperation.SmoothIntersection(k), CsgOperation.SmoothDifference(k)].All(operation =>
+    {
+        var tree = CsgTree3D([CsgNode3D.Leaf(ItemIndex(0)), CsgNode3D.Leaf(ItemIndex(1)),
+            CsgNode3D.Interior(operation, CsgNodeIndex(0), CsgNodeIndex(1))], CsgNodeIndex(2));
+        var field = tree.ToSdf(fields);
+        return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
+    });
+}
+```
+
 ### Law_CapsuleWithOneCentreIsABall
 
 [stdlib/tests/solids.laws.plato, line 86](../../../../../stdlib/tests/solids.laws.plato#L86)

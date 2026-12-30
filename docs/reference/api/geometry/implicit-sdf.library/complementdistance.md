@@ -53,9 +53,9 @@ Law_SubtractIsIntersectWithComplementOperator(a: Number, b: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 687
+### Line 690
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 687](../../../../../stdlib/geometry/implicit-sdf.library.plato#L687).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 690](../../../../../stdlib/geometry/implicit-sdf.library.plato#L690).
 
 ```plato
 

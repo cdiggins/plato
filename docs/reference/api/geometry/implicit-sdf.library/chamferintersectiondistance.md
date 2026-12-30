@@ -41,9 +41,9 @@ Law_ChamferDifferenceIsIntersectWithComplement(a: Number, b: Number, width: Numb
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 724
+### Line 727
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 724](../../../../../stdlib/geometry/implicit-sdf.library.plato#L724).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 727](../../../../../stdlib/geometry/implicit-sdf.library.plato#L727).
 
 ```plato
 

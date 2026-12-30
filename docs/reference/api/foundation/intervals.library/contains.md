@@ -673,9 +673,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Start <= value && value <= self.End;
 ```
 
-### Line 405
+### Line 411
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 405](../../../../../stdlib/foundation/intervals.library.plato#L405).
+**Source:** [stdlib/foundation/intervals.library.plato, line 411](../../../../../stdlib/foundation/intervals.library.plato#L411).
 
 ```plato
 

@@ -76,9 +76,9 @@ Law_ExponentialSmoothUnionStaysNearTheUnion(a: Number, b: Number, blendRadius: N
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 755
+### Line 758
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 755](../../../../../stdlib/geometry/implicit-sdf.library.plato#L755).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 758](../../../../../stdlib/geometry/implicit-sdf.library.plato#L758).
 
 ```plato
 

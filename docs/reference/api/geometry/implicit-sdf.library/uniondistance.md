@@ -107,7 +107,7 @@ Law_ExponentialSmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius
 Comment lines in this name's slices that state a limit, quoted as written.
 
 - [Line 638](../../../../../stdlib/geometry/implicit-sdf.library.plato#L638): allocating a field.
-- [Line 641](../../../../../stdlib/geometry/implicit-sdf.library.plato#L641): exact operands; feed it a lower bound and the result is a lower bound, feed
+- [Line 641](../../../../../stdlib/geometry/implicit-sdf.library.plato#L641): exact operands. Union and Intersection also keep a lower bound a lower bound.
 
 ## Used by
 
@@ -134,8 +134,11 @@ Copied from source, comments included. A comment records intent. The body is the
     // allocating a field.
     //
     // Each fidelity claim below (`implicit-sdf.concepts.plato`) is stated for
-    // exact operands; feed it a lower bound and the result is a lower bound, feed
-    // it something that is not a bound and neither is the result.
+    // exact operands. Union and Intersection also keep a lower bound a lower bound.
+    // The rest do not: subtracting or complementing turns depth into distance, so an
+    // operand that is too deep inside becomes too far outside, and blending needs
+    // operands that change no faster than distance does. The ellipsoid fails both.
+    // From an operand that is not a bound, no operator makes one.
 
     // The union of two sampled distances: the minimum. Exact.
     UnionDistance(a: Number, b: Number): Number
