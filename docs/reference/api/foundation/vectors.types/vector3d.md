@@ -124,7 +124,7 @@ Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boole
 
 ### Law_CubeFieldIsTheBox
 
-[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+[stdlib/tests/shape-sdf.laws.plato, line 729](../../../../../stdlib/tests/shape-sdf.laws.plato#L729)
 
 ```plato
 Law_CubeFieldIsTheBox(offset: Vector3D): Boolean

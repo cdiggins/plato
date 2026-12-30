@@ -101,7 +101,7 @@ Law_EveryEmptyRectangleIsTheUnionIdentity(b: Bounds2D, p: Point2D): Boolean
 
 ### Law_CsgFieldAppliesEachOperation
 
-[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+[stdlib/tests/shape-sdf.laws.plato, line 736](../../../../../stdlib/tests/shape-sdf.laws.plato#L736)
 
 ```plato
 // Two balls under each operation, on either side of the root, and once more nested.
@@ -129,7 +129,7 @@ Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Numb
 
 ### Law_CsgFieldChangesNoFasterThanDistance
 
-[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+[stdlib/tests/shape-sdf.laws.plato, line 759](../../../../../stdlib/tests/shape-sdf.laws.plato#L759)
 
 ```plato
 // Over exact primitives no operation changes the field faster than distance, which

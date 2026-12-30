@@ -22,7 +22,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_PlatonicFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+[stdlib/tests/shape-sdf.laws.plato, line 715](../../../../../stdlib/tests/shape-sdf.laws.plato#L715)
 
 ```plato
 // Every solid against the triangles of its mesh. The ball through the face centres
@@ -32,17 +32,66 @@ Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
     {
         var p = (offset * 0.2).ToPoint;
         var mesh = s.PolygonMesh3D;
-        var triangles = mesh.ToTriangleMesh;
-        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
-            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
         var value = s.ToSdf.Eval(p);
         var size = p.PositionVector.Magnitude;
-        return (value.Abs - nearest).Abs <= 0.002
+        return (value.Abs - DistanceToTriangles(mesh, p)).Abs <= 0.002
             && (size < 1.0 || value >= -0.002)
             && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
             && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
                 && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
     });
+```
+
+### Law_ArchimedeanMeshesAreConvex
+
+[stdlib/tests/shape-sdf.laws.plato, line 831](../../../../../stdlib/tests/shape-sdf.laws.plato#L831)
+
+```plato
+Law_ArchimedeanMeshesAreConvex(): Boolean
+    => ArchimedeanSolid.All.All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+```
+
+### Law_FirstSevenCatalanMeshesAreConvex
+
+[stdlib/tests/shape-sdf.laws.plato, line 835](../../../../../stdlib/tests/shape-sdf.laws.plato#L835)
+
+```plato
+// In two halves, because the larger duals take most of a law's time limit.
+Law_FirstSevenCatalanMeshesAreConvex(): Boolean
+    => 7.MapRange(i => CatalanSolid.All[i]).All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+```
+
+### Law_LastSixCatalanMeshesAreConvex
+
+[stdlib/tests/shape-sdf.laws.plato, line 838](../../../../../stdlib/tests/shape-sdf.laws.plato#L838)
+
+```plato
+Law_LastSixCatalanMeshesAreConvex(): Boolean
+    => 6.MapRange(i => CatalanSolid.All[i + 7]).All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+```
+
+### Law_ArchimedeanFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 841](../../../../../stdlib/tests/shape-sdf.laws.plato#L841)
+
+```plato
+Law_ArchimedeanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean
+{
+    var s = ArchimedeanSolid.All[(index % 13).Abs];
+    return MatchesItsTriangles(s.ToSdf, s.PolygonMesh3D, face, (offset * 0.2).ToPoint);
+}
+```
+
+### Law_CatalanFieldsMatchTheirTriangles
+
+[stdlib/tests/shape-sdf.laws.plato, line 847](../../../../../stdlib/tests/shape-sdf.laws.plato#L847)
+
+```plato
+Law_CatalanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean
+{
+    var s = CatalanSolid.All[(index % 13).Abs];
+    return MatchesItsTriangles(s.ToSdf, s.PolygonMesh3D, face, (offset * 0.2).ToPoint);
+}
 ```
 
 ## Used by

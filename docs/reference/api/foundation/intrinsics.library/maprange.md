@@ -415,7 +415,7 @@ Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Numbe
 
 ### Law_CsgFieldAppliesEachOperation
 
-[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+[stdlib/tests/shape-sdf.laws.plato, line 736](../../../../../stdlib/tests/shape-sdf.laws.plato#L736)
 
 ```plato
 // Two balls under each operation, on either side of the root, and once more nested.
@@ -439,6 +439,68 @@ Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Numb
             && CsgTree3D(nodes, CsgNodeIndex(0)).ToSdf(balls).Eval(p).LawEq(x.Max(-expected[i]));
     });
 }
+```
+
+### Law_ArchimedeanDepthsAreTheKnownOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 807](../../../../../stdlib/tests/shape-sdf.laws.plato#L807)
+
+```plato
+// The depth at the centre tells the solids apart, so a name that gave another
+// solid's mesh fails. It is the distance to the nearest face at unit circumscribed
+// radius, from the edge length and that face's sides: a regular n-gon of edge e has
+// corners at e / (2 sin(180 degrees / n)) from its own centre.
+// (https://en.wikipedia.org/wiki/Archimedean_solid)
+// Solids 5 and 11, the truncated cuboctahedron and icosidodecahedron, are left out:
+// Bevel builds them with rectangles for squares, so their depths differ.
+Law_ArchimedeanDepthsAreTheKnownOnes(): Boolean
+{
+    var solids = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12];
+    var circumradii = [1.1726039, 1.0, 1.7788236, 1.5811388, 1.3987663, 1.3437134,
+        1.6180340, 2.9694490, 2.4780187, 2.2329505, 2.1558374];
+    var sides = [6, 4, 8, 6, 4, 4, 5, 10, 6, 5, 5];
+    return 11.MapRange(i => i).All(i =>
+    {
+        var toCorner = 0.5 / (circumradii[i] * (0.5 / sides[i].ToNumber).Turns.Sin);
+        var depth = (1.0 - toCorner * toCorner).Sqrt;
+        return (ArchimedeanSolid.All[solids[i]].ToSdf.Eval(Point3D(0.0, 0.0, 0.0)) + depth).Abs <= 0.0001;
+    });
+}
+```
+
+### Law_CatalanDepthsAreThoseOfTheirDuals
+
+[stdlib/tests/shape-sdf.laws.plato, line 824](../../../../../stdlib/tests/shape-sdf.laws.plato#L824)
+
+```plato
+// A Catalan solid has one depth under all its faces. Its dual's corners lie on the
+// unit sphere, and duality turns that sphere into the one its faces touch, scaled
+// by the dual's depth.
+Law_CatalanDepthsAreThoseOfTheirDuals(): Boolean
+    => 13.MapRange(i => i).All(i =>
+    {
+        var middle = Point3D(0.0, 0.0, 0.0);
+        return (CatalanSolid.All[i].ToSdf.Eval(middle) - ArchimedeanSolid.All[i].ToSdf.Eval(middle)).Abs <= 0.0001;
+    });
+```
+
+### Law_FirstSevenCatalanMeshesAreConvex
+
+[stdlib/tests/shape-sdf.laws.plato, line 835](../../../../../stdlib/tests/shape-sdf.laws.plato#L835)
+
+```plato
+// In two halves, because the larger duals take most of a law's time limit.
+Law_FirstSevenCatalanMeshesAreConvex(): Boolean
+    => 7.MapRange(i => CatalanSolid.All[i]).All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+```
+
+### Law_LastSixCatalanMeshesAreConvex
+
+[stdlib/tests/shape-sdf.laws.plato, line 838](../../../../../stdlib/tests/shape-sdf.laws.plato#L838)
+
+```plato
+Law_LastSixCatalanMeshesAreConvex(): Boolean
+    => 6.MapRange(i => CatalanSolid.All[i + 7]).All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
 ```
 
 ### Law_SortedIndicesIsStable

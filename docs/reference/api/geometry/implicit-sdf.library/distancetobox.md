@@ -100,7 +100,7 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 ### Law_CubeFieldIsTheBox
 
-[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+[stdlib/tests/shape-sdf.laws.plato, line 729](../../../../../stdlib/tests/shape-sdf.laws.plato#L729)
 
 ```plato
 Law_CubeFieldIsTheBox(offset: Vector3D): Boolean

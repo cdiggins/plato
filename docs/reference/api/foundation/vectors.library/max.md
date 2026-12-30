@@ -256,7 +256,7 @@ Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: 
 
 ### Law_CsgFieldAppliesEachOperation
 
-[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+[stdlib/tests/shape-sdf.laws.plato, line 736](../../../../../stdlib/tests/shape-sdf.laws.plato#L736)
 
 ```plato
 // Two balls under each operation, on either side of the root, and once more nested.

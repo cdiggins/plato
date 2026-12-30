@@ -189,7 +189,7 @@ Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boole
 
 ### Law_PlatonicFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+[stdlib/tests/shape-sdf.laws.plato, line 715](../../../../../stdlib/tests/shape-sdf.laws.plato#L715)
 
 ```plato
 // Every solid against the triangles of its mesh. The ball through the face centres
@@ -199,12 +199,9 @@ Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
     {
         var p = (offset * 0.2).ToPoint;
         var mesh = s.PolygonMesh3D;
-        var triangles = mesh.ToTriangleMesh;
-        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
-            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
         var value = s.ToSdf.Eval(p);
         var size = p.PositionVector.Magnitude;
-        return (value.Abs - nearest).Abs <= 0.002
+        return (value.Abs - DistanceToTriangles(mesh, p)).Abs <= 0.002
             && (size < 1.0 || value >= -0.002)
             && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
             && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01

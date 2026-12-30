@@ -485,7 +485,7 @@ Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number
 
 ### Law_CsgFieldChangesNoFasterThanDistance
 
-[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+[stdlib/tests/shape-sdf.laws.plato, line 759](../../../../../stdlib/tests/shape-sdf.laws.plato#L759)
 
 ```plato
 // Over exact primitives no operation changes the field faster than distance, which

@@ -27474,66 +27474,74 @@
         },
         {
           "line": 1433,
+          "declaration": "ToSdf(s: ArchimedeanSolid): FunctionSdf3D"
+        },
+        {
+          "line": 1439,
+          "declaration": "ToSdf(s: CatalanSolid): FunctionSdf3D"
+        },
+        {
+          "line": 1444,
           "declaration": "ToSdf(tree: CsgTree3D, primitives: Array<FunctionSdf3D>): FunctionSdf3D"
         },
         {
-          "line": 1443,
+          "line": 1454,
           "declaration": "ToSdf(s: Slab3D): FunctionSdf3D"
         },
         {
-          "line": 1448,
+          "line": 1459,
           "declaration": "ToSdf(s: Slab2D): FunctionSdf2D"
         },
         {
-          "line": 1452,
+          "line": 1463,
           "declaration": "ToSdf(pl: Plane): FunctionSdf3D"
         },
         {
-          "line": 1459,
+          "line": 1470,
           "declaration": "ToSdf(h: HalfSpace): FunctionSdf3D"
         },
         {
-          "line": 1464,
+          "line": 1475,
           "declaration": "ToSdf(h: HalfPlane2D): FunctionSdf2D"
         },
         {
-          "line": 1468,
+          "line": 1479,
           "declaration": "ToSdf(l: Line2D): FunctionSdf2D"
         },
         {
-          "line": 1473,
+          "line": 1484,
           "declaration": "ToSdf(l: Line2D, radius: Number): FunctionSdf2D"
         },
         {
-          "line": 1478,
+          "line": 1489,
           "declaration": "ToSdf(l: Line3D): FunctionSdf3D"
         },
         {
-          "line": 1482,
+          "line": 1493,
           "declaration": "ToSdf(l: Line3D, radius: Number): FunctionSdf3D"
         },
         {
-          "line": 1486,
+          "line": 1497,
           "declaration": "ToSdf(t: Triangle2D): FunctionSdf2D"
         },
         {
-          "line": 1491,
+          "line": 1502,
           "declaration": "ToSdf(q: Quad2D): FunctionSdf2D"
         },
         {
-          "line": 1496,
+          "line": 1507,
           "declaration": "ToSdf(t: Triangle3D): FunctionSdf3D"
         },
         {
-          "line": 1504,
+          "line": 1515,
           "declaration": "ToSdf(t: Triangle3D, thickness: Number): FunctionSdf3D"
         },
         {
-          "line": 1510,
+          "line": 1521,
           "declaration": "ToSdf(q: Quad3D): FunctionSdf3D"
         },
         {
-          "line": 1515,
+          "line": 1526,
           "declaration": "ToSdf(q: Quad3D, thickness: Number): FunctionSdf3D"
         }
       ]
@@ -27578,15 +27586,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1520,
+      "line": 1531,
       "page": "docs/reference/api/geometry/fields-implicits.library/valueattime",
       "declarations": [
         {
-          "line": 1520,
+          "line": 1531,
           "declaration": "ValueAtTime(self: ITimeVaryingScalarField2D, point: Point2D, time: Instant): Number"
         },
         {
-          "line": 1555,
+          "line": 1566,
           "declaration": "ValueAtTime(self: ITimeVaryingScalarField3D, point: Point3D, time: Instant): Number"
         }
       ]
@@ -27597,23 +27605,23 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1541,
+      "line": 1552,
       "page": "docs/reference/api/geometry/fields-implicits.library/changebetween",
       "declarations": [
         {
-          "line": 1541,
+          "line": 1552,
           "declaration": "ChangeBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Number"
         },
         {
-          "line": 1565,
+          "line": 1576,
           "declaration": "ChangeBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Number"
         },
         {
-          "line": 1594,
+          "line": 1605,
           "declaration": "ChangeBetween(self: ITimeVaryingVectorField2D, point: Point2D, earlier: Instant, later: Instant): Vector2D"
         },
         {
-          "line": 1773,
+          "line": 1784,
           "declaration": "ChangeBetween(self: ITimeVaryingVectorField3D, point: Point3D, earlier: Instant, later: Instant): Vector3D"
         }
       ]
@@ -27624,15 +27632,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1545,
+      "line": 1556,
       "page": "docs/reference/api/geometry/fields-implicits.library/hasincreasedbetween",
       "declarations": [
         {
-          "line": 1545,
+          "line": 1556,
           "declaration": "HasIncreasedBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Boolean"
         },
         {
-          "line": 1569,
+          "line": 1580,
           "declaration": "HasIncreasedBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Boolean"
         }
       ]
@@ -27643,15 +27651,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1550,
+      "line": 1561,
       "page": "docs/reference/api/geometry/fields-implicits.library/hasdecreasedbetween",
       "declarations": [
         {
-          "line": 1550,
+          "line": 1561,
           "declaration": "HasDecreasedBetween(self: ITimeVaryingScalarField2D, point: Point2D, earlier: Instant, later: Instant): Boolean"
         },
         {
-          "line": 1574,
+          "line": 1585,
           "declaration": "HasDecreasedBetween(self: ITimeVaryingScalarField3D, point: Point3D, earlier: Instant, later: Instant): Boolean"
         }
       ]
@@ -27662,15 +27670,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1579,
+      "line": 1590,
       "page": "docs/reference/api/geometry/fields-implicits.library/vectorattime",
       "declarations": [
         {
-          "line": 1579,
+          "line": 1590,
           "declaration": "VectorAtTime(self: ITimeVaryingVectorField2D, point: Point2D, time: Instant): Vector2D"
         },
         {
-          "line": 1758,
+          "line": 1769,
           "declaration": "VectorAtTime(self: ITimeVaryingVectorField3D, point: Point3D, time: Instant): Vector3D"
         }
       ]
@@ -27681,15 +27689,15 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1590,
+      "line": 1601,
       "page": "docs/reference/api/geometry/fields-implicits.library/magnitudeattime",
       "declarations": [
         {
-          "line": 1590,
+          "line": 1601,
           "declaration": "MagnitudeAtTime(self: ITimeVaryingVectorField2D, point: Point2D, time: Instant): Number"
         },
         {
-          "line": 1769,
+          "line": 1780,
           "declaration": "MagnitudeAtTime(self: ITimeVaryingVectorField3D, point: Point3D, time: Instant): Number"
         }
       ]
@@ -27700,11 +27708,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1598,
+      "line": 1609,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsetx",
       "declarations": [
         {
-          "line": 1598,
+          "line": 1609,
           "declaration": "MarchingSquaresCornerOffsetX(c: Integer): Integer"
         }
       ]
@@ -27715,11 +27723,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1613,
+      "line": 1624,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescorneroffsety",
       "declarations": [
         {
-          "line": 1613,
+          "line": 1624,
           "declaration": "MarchingSquaresCornerOffsetY(c: Integer): Integer"
         }
       ]
@@ -27730,11 +27738,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1617,
+      "line": 1628,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescasetable",
       "declarations": [
         {
-          "line": 1617,
+          "line": 1628,
           "declaration": "MarchingSquaresCaseTable(_: Line2D): Array<Integer>"
         }
       ]
@@ -27745,11 +27753,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1657,
+      "line": 1668,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornervalue",
       "declarations": [
         {
-          "line": 1657,
+          "line": 1668,
           "declaration": "MarchingSquaresCornerValue(cell: IntegerVector2, corner: Integer, valueAt: Function2<Integer, Integer, Number>): Number"
         }
       ]
@@ -27760,11 +27768,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1667,
+      "line": 1678,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerpoint",
       "declarations": [
         {
-          "line": 1667,
+          "line": 1678,
           "declaration": "MarchingSquaresCornerPoint(cell: IntegerVector2, corner: Integer, pointAt: Function2<Integer, Integer, Point2D>): Point2D"
         }
       ]
@@ -27775,11 +27783,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1674,
+      "line": 1685,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescornerbit",
       "declarations": [
         {
-          "line": 1674,
+          "line": 1685,
           "declaration": "MarchingSquaresCornerBit(cell: IntegerVector2, corner: Integer, valueAt: Function2<Integer, Integer, Number>, isoLevel: Number): Integer"
         }
       ]
@@ -27790,11 +27798,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1678,
+      "line": 1689,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescase",
       "declarations": [
         {
-          "line": 1678,
+          "line": 1689,
           "declaration": "MarchingSquaresCase(cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, isoLevel: Number): Integer"
         }
       ]
@@ -27805,11 +27813,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1685,
+      "line": 1696,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaressegmentcount",
       "declarations": [
         {
-          "line": 1685,
+          "line": 1696,
           "declaration": "MarchingSquaresSegmentCount(table: Array<Integer>, c: Integer): Integer"
         }
       ]
@@ -27820,11 +27828,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1689,
+      "line": 1700,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquaresedgepoint",
       "declarations": [
         {
-          "line": 1689,
+          "line": 1700,
           "declaration": "MarchingSquaresEdgePoint(edge: Integer, cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27835,11 +27843,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1705,
+      "line": 1716,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquarescell",
       "declarations": [
         {
-          "line": 1705,
+          "line": 1716,
           "declaration": "MarchingSquaresCell(table: Array<Integer>, cell: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27850,11 +27858,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1717,
+      "line": 1728,
       "page": "docs/reference/api/geometry/fields-implicits.library/marchingsquareslattice",
       "declarations": [
         {
-          "line": 1717,
+          "line": 1728,
           "declaration": "MarchingSquaresLattice(nodeCounts: IntegerVector2, valueAt: Function2<Integer, Integer, Number>, pointAt: Function2<Integer, Integer, Point2D>, isoLevel: Number)"
         }
       ]
@@ -27865,11 +27873,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1739,
+      "line": 1750,
       "page": "docs/reference/api/geometry/fields-implicits.library/isocontour",
       "declarations": [
         {
-          "line": 1739,
+          "line": 1750,
           "declaration": "IsoContour(self: IScalarField2D, domain: Bounds2D, resolution: IntegerVector2, isoLevel: Number): Array<Line2D>"
         }
       ]
@@ -27880,11 +27888,11 @@
       "tier": "geometry",
       "status": "Supported",
       "source": "stdlib/geometry/fields-implicits.library.plato",
-      "line": 1750,
+      "line": 1761,
       "page": "docs/reference/api/geometry/fields-implicits.library/isocontournode",
       "declarations": [
         {
-          "line": 1750,
+          "line": 1761,
           "declaration": "IsoContourNode(domain: Bounds2D, resolution: IntegerVector2, i: Integer, j: Integer): Point2D"
         }
       ]

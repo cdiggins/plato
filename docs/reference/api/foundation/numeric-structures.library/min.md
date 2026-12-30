@@ -287,34 +287,9 @@ Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
 }
 ```
 
-### Law_PlatonicFieldsMatchTheirTriangles
-
-[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
-
-```plato
-// Every solid against the triangles of its mesh. The ball through the face centres
-// lies inside it, and the unit ball holds it.
-Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
-    => PlatonicSolid.All.All(s =>
-    {
-        var p = (offset * 0.2).ToPoint;
-        var mesh = s.PolygonMesh3D;
-        var triangles = mesh.ToTriangleMesh;
-        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
-            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
-        var value = s.ToSdf.Eval(p);
-        var size = p.PositionVector.Magnitude;
-        return (value.Abs - nearest).Abs <= 0.002
-            && (size < 1.0 || value >= -0.002)
-            && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
-            && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
-                && s.ToSdf.Eval((c.PositionVector * 1.1).ToPoint) > 0.01);
-    });
-```
-
 ### Law_CsgFieldAppliesEachOperation
 
-[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+[stdlib/tests/shape-sdf.laws.plato, line 736](../../../../../stdlib/tests/shape-sdf.laws.plato#L736)
 
 ```plato
 // Two balls under each operation, on either side of the root, and once more nested.

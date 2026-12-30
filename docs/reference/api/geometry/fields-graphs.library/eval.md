@@ -1288,7 +1288,7 @@ Law_SlabFieldsMeasureFromBothFaces(axis: Vector3D, turns: Number, start: Number,
 
 ### Law_PlatonicFieldsMatchTheirTriangles
 
-[stdlib/tests/shape-sdf.laws.plato, line 707](../../../../../stdlib/tests/shape-sdf.laws.plato#L707)
+[stdlib/tests/shape-sdf.laws.plato, line 715](../../../../../stdlib/tests/shape-sdf.laws.plato#L715)
 
 ```plato
 // Every solid against the triangles of its mesh. The ball through the face centres
@@ -1298,12 +1298,9 @@ Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
     {
         var p = (offset * 0.2).ToPoint;
         var mesh = s.PolygonMesh3D;
-        var triangles = mesh.ToTriangleMesh;
-        var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
-            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
         var value = s.ToSdf.Eval(p);
         var size = p.PositionVector.Magnitude;
-        return (value.Abs - nearest).Abs <= 0.002
+        return (value.Abs - DistanceToTriangles(mesh, p)).Abs <= 0.002
             && (size < 1.0 || value >= -0.002)
             && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
             && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
@@ -1313,7 +1310,7 @@ Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
 
 ### Law_CubeFieldIsTheBox
 
-[stdlib/tests/shape-sdf.laws.plato, line 724](../../../../../stdlib/tests/shape-sdf.laws.plato#L724)
+[stdlib/tests/shape-sdf.laws.plato, line 729](../../../../../stdlib/tests/shape-sdf.laws.plato#L729)
 
 ```plato
 Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
@@ -1325,7 +1322,7 @@ Law_CubeFieldIsTheBox(offset: Vector3D): Boolean
 
 ### Law_CsgFieldAppliesEachOperation
 
-[stdlib/tests/shape-sdf.laws.plato, line 731](../../../../../stdlib/tests/shape-sdf.laws.plato#L731)
+[stdlib/tests/shape-sdf.laws.plato, line 736](../../../../../stdlib/tests/shape-sdf.laws.plato#L736)
 
 ```plato
 // Two balls under each operation, on either side of the root, and once more nested.
@@ -1353,7 +1350,7 @@ Law_CsgFieldAppliesEachOperation(a: Point3D, b: Point3D, r: Number, radius: Numb
 
 ### Law_CsgFieldChangesNoFasterThanDistance
 
-[stdlib/tests/shape-sdf.laws.plato, line 754](../../../../../stdlib/tests/shape-sdf.laws.plato#L754)
+[stdlib/tests/shape-sdf.laws.plato, line 759](../../../../../stdlib/tests/shape-sdf.laws.plato#L759)
 
 ```plato
 // Over exact primitives no operation changes the field faster than distance, which
@@ -1372,6 +1369,49 @@ Law_CsgFieldChangesNoFasterThanDistance(a: Point3D, b: Point3D, r: Number, size:
         return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
     });
 }
+```
+
+### Law_ArchimedeanDepthsAreTheKnownOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 807](../../../../../stdlib/tests/shape-sdf.laws.plato#L807)
+
+```plato
+// The depth at the centre tells the solids apart, so a name that gave another
+// solid's mesh fails. It is the distance to the nearest face at unit circumscribed
+// radius, from the edge length and that face's sides: a regular n-gon of edge e has
+// corners at e / (2 sin(180 degrees / n)) from its own centre.
+// (https://en.wikipedia.org/wiki/Archimedean_solid)
+// Solids 5 and 11, the truncated cuboctahedron and icosidodecahedron, are left out:
+// Bevel builds them with rectangles for squares, so their depths differ.
+Law_ArchimedeanDepthsAreTheKnownOnes(): Boolean
+{
+    var solids = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12];
+    var circumradii = [1.1726039, 1.0, 1.7788236, 1.5811388, 1.3987663, 1.3437134,
+        1.6180340, 2.9694490, 2.4780187, 2.2329505, 2.1558374];
+    var sides = [6, 4, 8, 6, 4, 4, 5, 10, 6, 5, 5];
+    return 11.MapRange(i => i).All(i =>
+    {
+        var toCorner = 0.5 / (circumradii[i] * (0.5 / sides[i].ToNumber).Turns.Sin);
+        var depth = (1.0 - toCorner * toCorner).Sqrt;
+        return (ArchimedeanSolid.All[solids[i]].ToSdf.Eval(Point3D(0.0, 0.0, 0.0)) + depth).Abs <= 0.0001;
+    });
+}
+```
+
+### Law_CatalanDepthsAreThoseOfTheirDuals
+
+[stdlib/tests/shape-sdf.laws.plato, line 824](../../../../../stdlib/tests/shape-sdf.laws.plato#L824)
+
+```plato
+// A Catalan solid has one depth under all its faces. Its dual's corners lie on the
+// unit sphere, and duality turns that sphere into the one its faces touch, scaled
+// by the dual's depth.
+Law_CatalanDepthsAreThoseOfTheirDuals(): Boolean
+    => 13.MapRange(i => i).All(i =>
+    {
+        var middle = Point3D(0.0, 0.0, 0.0);
+        return (CatalanSolid.All[i].ToSdf.Eval(middle) - ArchimedeanSolid.All[i].ToSdf.Eval(middle)).Abs <= 0.0001;
+    });
 ```
 
 ### Law_CapsuleWithOneCentreIsABall
