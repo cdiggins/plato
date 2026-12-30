@@ -1431,6 +1431,17 @@ library FieldsImplicits
     ToSdf(s: PlatonicSolid): FunctionSdf3D
         => s.PolygonMesh3D.ToConvexSdf;
 
+    // The Archimedean solid of circumscribed radius one, likewise. The truncated
+    // cuboctahedron and icosidodecahedron follow their meshes, whose square faces are
+    // rectangles.
+    ToSdf(s: ArchimedeanSolid): FunctionSdf3D
+        => s.PolygonMesh3D.ToConvexSdf;
+
+    // The Catalan solid of circumscribed radius one, likewise. Only its farthest corners
+    // reach that radius.
+    ToSdf(s: CatalanSolid): FunctionSdf3D
+        => s.PolygonMesh3D.ToConvexSdf;
+
     // The field of a CSG tree whose leaves index into `primitives`. A LOWER BOUND when
     // every primitive's field is exact, and exact outside when the operations are all
     // Union as well. A primitive that is itself only a lower bound is safe under Union

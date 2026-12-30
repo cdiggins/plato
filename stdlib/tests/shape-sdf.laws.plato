@@ -702,6 +702,14 @@ library ShapeSdfLaws
             && Slab3D(n, NumberInterval(start + w, start)).ToSdf.Eval((n.Vector * slide).ToPoint) > 0.0;
     }
 
+    // The distance to the nearest triangle of the mesh, without a sign.
+    DistanceToTriangles(mesh: PolygonMesh3D, p: Point3D): Number
+    {
+        var triangles = mesh.ToTriangleMesh;
+        return triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
+            triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
+    }
+
     // Every solid against the triangles of its mesh. The ball through the face centres
     // lies inside it, and the unit ball holds it.
     Law_PlatonicFieldsMatchTheirTriangles(offset: Vector3D): Boolean
@@ -709,12 +717,9 @@ library ShapeSdfLaws
         {
             var p = (offset * 0.2).ToPoint;
             var mesh = s.PolygonMesh3D;
-            var triangles = mesh.ToTriangleMesh;
-            var nearest = triangles.Faces.Reduce(Number.MaxValue, (d, f) => d.Min(UnsignedDistanceToTriangle(p,
-                triangles.Positions[f.A], triangles.Positions[f.B], triangles.Positions[f.C])));
             var value = s.ToSdf.Eval(p);
             var size = p.PositionVector.Magnitude;
-            return (value.Abs - nearest).Abs <= 0.002
+            return (value.Abs - DistanceToTriangles(mesh, p)).Abs <= 0.002
                 && (size < 1.0 || value >= -0.002)
                 && (size > mesh.FaceCentroid(0).PositionVector.Magnitude || value <= 0.002)
                 && mesh.FaceCentroids.All(c => s.ToSdf.Eval((c.PositionVector * 0.9).ToPoint) < -0.01
@@ -764,5 +769,84 @@ library ShapeSdfLaws
             var field = tree.ToSdf(fields);
             return (field.Eval(p) - field.Eval(q)).Abs <= p.Distance(q) + 0.002;
         });
+    }
+
+    //==
+    // Archimedean and Catalan solids. The convexity laws visit all 26; the field laws
+    // pick one by number.
+
+    // What ToConvexSdf asks of a mesh. Euler's count, V - E + F = 2, fails for an empty
+    // mesh and for one with a face missing. No corner stands in front of any face, so
+    // the solid is convex with its faces turned outward.
+    MeetsConvexSdfPrecondition(mesh: PolygonMesh3D): Boolean
+        => 2 * (mesh.VertexCount + mesh.FaceCount) - mesh.CornerCount == 4
+        && mesh.PlanarityDeviation <= 0.0001
+        && mesh.FaceAreas.All(area => area > 0.0001)
+        && mesh.FaceCount.MapRange(i => Polygon3D(mesh.FacePositions(i)).SupportingPlane).All(plane =>
+            mesh.Positions.All(v => plane.SignedDistance(v) <= 0.0001));
+
+    // The field against the triangles of the mesh, with the sign just inside and just
+    // outside the middle of the face numbered `face`. Every one of these solids holds
+    // the ball of radius 0.5 about the origin.
+    MatchesItsTriangles(field: FunctionSdf3D, mesh: PolygonMesh3D, face: Integer, p: Point3D): Boolean
+    {
+        var c = mesh.FaceCentroid((face % mesh.FaceCount).Abs).PositionVector;
+        return (field.Eval(p).Abs - DistanceToTriangles(mesh, p)).Abs <= 0.002
+            && field.Eval((c * 0.95).ToPoint) < -0.01
+            && field.Eval((c * 1.05).ToPoint) > 0.01
+            && field.Eval(Point3D(0.0, 0.0, 0.0)) < -0.5;
+    }
+
+    // The depth at the centre tells the solids apart, so a name that gave another
+    // solid's mesh fails. It is the distance to the nearest face at unit circumscribed
+    // radius, from the edge length and that face's sides: a regular n-gon of edge e has
+    // corners at e / (2 sin(180 degrees / n)) from its own centre.
+    // (https://en.wikipedia.org/wiki/Archimedean_solid)
+    // Solids 5 and 11, the truncated cuboctahedron and icosidodecahedron, are left out:
+    // Bevel builds them with rectangles for squares, so their depths differ.
+    Law_ArchimedeanDepthsAreTheKnownOnes(): Boolean
+    {
+        var solids = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12];
+        var circumradii = [1.1726039, 1.0, 1.7788236, 1.5811388, 1.3987663, 1.3437134,
+            1.6180340, 2.9694490, 2.4780187, 2.2329505, 2.1558374];
+        var sides = [6, 4, 8, 6, 4, 4, 5, 10, 6, 5, 5];
+        return 11.MapRange(i => i).All(i =>
+        {
+            var toCorner = 0.5 / (circumradii[i] * (0.5 / sides[i].ToNumber).Turns.Sin);
+            var depth = (1.0 - toCorner * toCorner).Sqrt;
+            return (ArchimedeanSolid.All[solids[i]].ToSdf.Eval(Point3D(0.0, 0.0, 0.0)) + depth).Abs <= 0.0001;
+        });
+    }
+
+    // A Catalan solid has one depth under all its faces. Its dual's corners lie on the
+    // unit sphere, and duality turns that sphere into the one its faces touch, scaled
+    // by the dual's depth.
+    Law_CatalanDepthsAreThoseOfTheirDuals(): Boolean
+        => 13.MapRange(i => i).All(i =>
+        {
+            var middle = Point3D(0.0, 0.0, 0.0);
+            return (CatalanSolid.All[i].ToSdf.Eval(middle) - ArchimedeanSolid.All[i].ToSdf.Eval(middle)).Abs <= 0.0001;
+        });
+
+    Law_ArchimedeanMeshesAreConvex(): Boolean
+        => ArchimedeanSolid.All.All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+
+    // In two halves, because the larger duals take most of a law's time limit.
+    Law_FirstSevenCatalanMeshesAreConvex(): Boolean
+        => 7.MapRange(i => CatalanSolid.All[i]).All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+
+    Law_LastSixCatalanMeshesAreConvex(): Boolean
+        => 6.MapRange(i => CatalanSolid.All[i + 7]).All(s => MeetsConvexSdfPrecondition(s.PolygonMesh3D));
+
+    Law_ArchimedeanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean
+    {
+        var s = ArchimedeanSolid.All[(index % 13).Abs];
+        return MatchesItsTriangles(s.ToSdf, s.PolygonMesh3D, face, (offset * 0.2).ToPoint);
+    }
+
+    Law_CatalanFieldsMatchTheirTriangles(index: Integer, face: Integer, offset: Vector3D): Boolean
+    {
+        var s = CatalanSolid.All[(index % 13).Abs];
+        return MatchesItsTriangles(s.ToSdf, s.PolygonMesh3D, face, (offset * 0.2).ToPoint);
     }
 }

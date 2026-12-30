@@ -29,10 +29,6 @@ have none, so they cannot be combined with the others as distance fields.
 
 - [x] The slabs, the Platonic solids and the CSG tree convert, each with laws in
       `stdlib/tests/shape-sdf.laws.plato`
+- [x] The Archimedean and Catalan solids convert, with laws that all 26 meshes are convex
 - [ ] A closed triangle mesh converts with the right sign near edges and corners
 - [ ] Lofts and sweeps convert through their meshes, or are dropped with a reason
-
-## Next
-
-`ArchimedeanSolid` and `CatalanSolid` can convert in one line each through `ToConvexSdf`, which
-takes any closed convex mesh with flat faces.
