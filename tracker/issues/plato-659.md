@@ -2,14 +2,14 @@
 id: plato-659
 title: Let a C# patch replace functions that are struct members
 type: idea
-status: idea
+status: done
 priority: "?"
 effort: M
 risk: med
 area: plato
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-30
 links: [plato-656]
 ---
 
@@ -17,7 +17,7 @@ The incremental C# path (`ExtensionStyleWriter.WriteReplacements`, tried in `exp
 function that the generated C# keeps inside a struct, such as `Eval` of `PerlinNoise3D`. Only extension methods call
 through a replaceable function pointer. Every interface obligation is a struct member, so many edits need a whole build.
 
-Two ways, neither tried:
+Two ways, of which the first was built (`WriteStructMembers`) and the second was not tried:
 
 - Give struct members a pointer too: the member forwards its receiver and arguments to a static function pointer.
 - Use .NET's Hot Reload (`MetadataUpdater.ApplyUpdate` with the output of Roslyn's `EmitDifference`), which edits a
@@ -25,4 +25,4 @@ Two ways, neither tried:
 
 ## Done means
 
-- [ ] `Eval` of `PerlinNoise3D` is patched in the experiment's C# program and agrees with the interpreter.
+- [x] `Eval` of `PerlinNoise3D` is patched in the experiment's C# program and agrees with the interpreter.

@@ -120,6 +120,7 @@ public class ExtensionStylePlan
     private readonly List<MovedExtensionMember> _fieldCollisionMembers = new();
     public IReadOnlyList<MovedExtensionMember> FieldCollisionMembers => _fieldCollisionMembers;
     public string FieldCollisionClassName { get; internal set; }
+    public ConcreteType ConcreteType { get; }
 
     public bool HasFieldCollision(Ara3D.Geometry.Compiler.Symbols.FunctionDef callee)
         => callee != null && _fieldCollisionMembers.Any(m => ReferenceEquals(m.Function.Implementation, callee));
@@ -127,6 +128,7 @@ public class ExtensionStylePlan
 
     public ExtensionStylePlan(CSharpWriter writer, ConcreteType ct)
     {
+        ConcreteType = ct;
         var typeDef = ct.TypeDef;
         var typeWriter = new CSharpTypeWriter(writer, typeDef);
         var fieldNames = typeDef.Fields.Select(f => f.Name).ToList();
@@ -299,47 +301,79 @@ public static class ExtensionStyleWriter
             {
                 var className = plan.FieldCollisionClassName;
                 takenNames.Add(className);
-                writer.BodiesOutsideLibraries.UnionWith(plan.FieldCollisionMembers.Select(m => m.Function.Implementation));
-                writer.WriteFile($"{className}.g.cs", () => WriteLibraryClass(writer, className, plan.FieldCollisionMembers.ToList()));
+                WriteClassFile(className, plan.FieldCollisionMembers.ToList());
             }
 
         foreach (var libGroup in writer.MovedMembers.GroupBy(m => m.LibraryName))
         {
-            var className = AllocateClassName(libGroup.Key, takenNames);
+            WriteClassFile(AllocateClassName(libGroup.Key, takenNames), libGroup.ToList());
+        }
 
-            var members = libGroup.ToList();
+        void WriteClassFile(string className, List<MovedExtensionMember> members)
+        {
+            writer.ExtensionClasses.Add((className, members));
             writer.WriteFile($"{className}.g.cs", () => WriteLibraryClass(writer, className, members));
         }
     }
 
+    /// <summary>The name of the class that <see cref="WriteStructMembers"/> gives the members of a type.</summary>
+    public static string StructMemberClass(string type)
+        => type + "__Members";
+
     /// <summary>
-    /// The library class files that hold only these functions, by the name of their Plato library, after
-    /// <c>Compilation.ReplaceBodies</c> gave the functions new bodies: what a small assembly needs to stand in for them in
-    /// a running program. <paramref name="obstacle"/> says why there are none: a type error, a body that cannot be
-    /// written, or a function with a body that is no extension method (a constant, or a member kept in a struct, on any of
-    /// its types). Requires a writer that has written the program with no optimization on: several copy a body into its
-    /// callers, and a copy would go on running.
+    /// The bodies the structs hold, once more as static methods that take the receiver first, in one class per type
+    /// (<see cref="StructMemberClass"/>), by class name. A program whose struct members call these can have them replaced
+    /// as <see cref="WriteReplacements"/> describes. Requires a writer that has written the program in extension style with
+    /// no optimization on.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> WriteReplacements(CSharpWriter writer, IReadOnlyCollection<FunctionDef> replaced, out string obstacle)
+    public static IReadOnlyDictionary<string, string> WriteStructMembers(CSharpWriter writer)
+    {
+        RequireNoOptimization(writer);
+        return writer.StructMemberClasses.ToDictionary(c => c.Name, c => ClassText(writer, c.Name, c.Members));
+    }
+
+    private static void RequireNoOptimization(CSharpWriter writer)
     {
         if (writer.InlineCalls || writer.InlineStatements || writer.Switches.Names.Count > 0)
             throw new System.InvalidOperationException("Replacements need a writer with no optimization on.");
+    }
+
+    private static string ClassText(CSharpWriter writer, string className, IReadOnlyList<MovedExtensionMember> members)
+    {
+        var file = $"{className}.replacement.g.cs";
+        writer.WriteFile(file, () => WriteLibraryClass(writer, className, members.ToList()));
+        writer.Files.Remove(file, out var text);
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// The classes of extension methods and of struct members (<see cref="WriteStructMembers"/>) reduced to these functions,
+    /// by class name, after <c>Compilation.ReplaceBodies</c> gave the functions new bodies: what a small assembly needs to
+    /// stand in for them in a running program. <paramref name="obstacle"/> says why there are none: a type error, a body
+    /// that cannot be written, or a function whose body, on any of its types, is in neither kind of class: a constant, a
+    /// property, a generic method, a member of a generic type, or a function on an array or another runtime type.
+    /// Requires a writer that has written the program with no optimization on: several copy a body into its callers, and a
+    /// copy would go on running.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> WriteReplacements(CSharpWriter writer, IReadOnlyCollection<FunctionDef> replaced, out string obstacle)
+    {
+        RequireNoOptimization(writer);
         var files = new Dictionary<string, string>();
         var errors = writer.RefreshBodies(replaced);
-        var members = writer.MovedMembers.Where(m => replaced.Contains(m.Function.Implementation)).ToList();
-        var missing = replaced.FirstOrDefault(f => writer.BodiesOutsideLibraries.Contains(f) || members.All(m => m.Function.Implementation != f));
+        var classes = writer.ExtensionClasses.Concat(writer.StructMemberClasses)
+            .Select(c => (c.Name, Members: c.Members.Where(m => replaced.Contains(m.Function.Implementation)).ToList()))
+            .Where(c => c.Members.Count > 0).ToList();
+        var written = classes.SelectMany(c => c.Members).Select(m => m.Function.Implementation).ToHashSet();
+        var isFixed = replaced.FirstOrDefault(writer.FixedBodies.Contains);
+        var missing = replaced.FirstOrDefault(f => !written.Contains(f));
         obstacle = errors.Count > 0 ? $"type error: {errors[0].Message}"
-            : missing != null ? $"the generated C# has a body of {missing.Name} that is not an extension method" : null;
+            : isFixed != null ? $"the generated C# has a body of {isFixed.Name} that cannot be replaced: a constant, a property, a generic method, a member of a generic type, or a function on an array or another runtime type"
+            : missing != null ? $"the generated C# has no body of {missing.Name}" : null;
         if (obstacle != null)
             return files;
         var degraded = writer.DegradedBodies.Count;
-        foreach (var library in members.GroupBy(m => m.LibraryName))
-        {
-            var file = $"{library.Key}.replacement.g.cs";
-            writer.WriteFile(file, () => WriteLibraryClass(writer, library.Key, library.ToList()));
-            files.Add(library.Key, writer.Files[file].ToString());
-            writer.Files.Remove(file);
-        }
+        foreach (var (name, members) in classes)
+            files.Add(name, ClassText(writer, name, members));
         if (writer.DegradedBodies.Count > degraded)
             obstacle = writer.DegradedBodies[^1];
         return files;
@@ -363,7 +397,7 @@ public static class ExtensionStyleWriter
             var sigKey = $"{fi.Name}{fi.GenericsString}({fi.ParameterTypes.JoinStringsWithComma()})";
             if (!emittedSignatures.Add(sigKey))
             {
-                writer.BodiesOutsideLibraries.Add(m.Function.Implementation);
+                writer.FixedBodies.Add(m.Function.Implementation);
                 continue;
             }
 

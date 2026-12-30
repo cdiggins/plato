@@ -383,10 +383,35 @@ namespace Ara3D.Geometry.CSharpWriter
         private TirEmitSource _tirSource;
         private TirEmitSource TirSource => _tirSource ?? (_tirSource = new TirEmitSource(Compilation, new Compiler.Checking.ElaborationOptions(BindScrutinees, SinkBindings)));
 
-        /// <summary>The functions with a body written somewhere other than as the extension method of a library class: in a
-        /// struct, as a constant, or in a field-collision class. <see cref="ExtensionStyleWriter.WriteReplacements"/> cannot
-        /// stand in for that body, so it refuses the function.</summary>
-        internal HashSet<FunctionDef> BodiesOutsideLibraries { get; } = new HashSet<FunctionDef>();
+        /// <summary>The functions with a body that <see cref="ExtensionStyleWriter.WriteReplacements"/> cannot stand in for: a
+        /// constant, a property, a generic method, a member of a generic type, a function on a runtime type such as an array,
+        /// or one left out because C# already has a method with its signature.</summary>
+        internal HashSet<FunctionDef> FixedBodies { get; } = new HashSet<FunctionDef>();
+
+        /// <summary>Extension style: the functions with a body that were written as methods of a struct that is not generic.
+        /// <see cref="ExtensionStyleWriter.WriteStructMembers"/> writes the same bodies as static methods.</summary>
+        private readonly List<MovedExtensionMember> _structMembers = new List<MovedExtensionMember>();
+
+        /// <summary>The classes of static methods that repeat the bodies in the structs, one per type, with what each holds.</summary>
+        internal IEnumerable<(string Name, IReadOnlyList<MovedExtensionMember> Members)> StructMemberClasses
+            => _structMembers.GroupBy(m => m.ConcreteType).Select(g => (ExtensionStyleWriter.StructMemberClass(g.Key.TypeDef.Name), (IReadOnlyList<MovedExtensionMember>)g.ToList()));
+
+        /// <summary>Records a method about to be written into a struct for <see cref="StructMemberClasses"/>, or returns false
+        /// when it is not one of those.</summary>
+        internal bool RecordStructMember(CSharpFunctionInfo f, TypeDef type)
+        {
+            if (!ExtensionStyle || f.Body == null || type == null || type.TypeParameters.Count > 0 || f.AllGenerics.Count > 0
+                || f.IsProperty || f.NumParameters == 0 || !ExtensionPlans.TryGetValue(type, out var plan))
+                return false;
+            _structMembers.Add(new MovedExtensionMember(f.Function, plan.ConcreteType, f.Function.Implementation.OwnerType.Name, plan));
+            return true;
+        }
+
+        /// <summary>The names of the static classes whose methods <see cref="ExtensionStyleWriter.WriteReplacements"/> can replace.</summary>
+        public IReadOnlySet<string> ExtensionClassNames => ExtensionClasses.Select(c => c.Name).ToHashSet();
+
+        /// <summary>The classes of extension methods that were written, with what each holds.</summary>
+        internal List<(string Name, IReadOnlyList<MovedExtensionMember> Members)> ExtensionClasses { get; } = new();
 
         /// <summary>Drops what this writer derived from the old bodies of these functions and checks the new ones
         /// (<see cref="TirEmitSource.Refresh"/>); returns their type errors.</summary>

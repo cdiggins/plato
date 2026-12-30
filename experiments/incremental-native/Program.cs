@@ -46,7 +46,7 @@ var edits = new (string Function, string File, string Original, Func<int, string
 {
     ("SmootherStep", "algebra.library.plato", "x * x * x * (x * (x * 6.0 - 15.0) + 10.0)", round => $"x * x * x * (x * (x * 6.0 - 15.0) + 10.{round})"),
     ("LatticeGradient3D", "noise.library.plato", "return (r * a.Cos, r * a.Sin, z);", round => $"return (r * a.Cos, r * a.Sin, z * 1.{round});"),
-    // Last, since C# refuses it and cannot be compared until it is undone.
+    // An interface asks for this one, so the generated C# has it as a struct member.
     ("Eval of PerlinNoise3D", "noise.library.plato", "return lo.Lerp(hi, w) * 1.1547005383792515", round => $"return lo.Lerp(hi, w) * 1.{round}"),
 };
 var current = edits.Select(e => e.Original).ToArray();

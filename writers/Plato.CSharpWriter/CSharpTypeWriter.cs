@@ -333,8 +333,6 @@ public class CSharpTypeWriter : CodeBuilder<CSharpTypeWriter>, ITypeToCSharp
         if (f.Body == null)
             return WriteBodyText(CSharpWriter.BodilessStub(f.Name) + Environment.NewLine);
 
-        Writer.BodiesOutsideLibraries.Add(f.Function.Implementation);
-
         // Bodied member/static: emitted from the monomorphized TIR (Elaborate → Monomorphize →
         // Emit) — the SOLE C# body writer since the legacy CSharpFunctionBodyWriter was retired
         // (consolidation plan C4). A member-instance body renders with `this`; a static body (a
@@ -394,16 +392,24 @@ public class CSharpTypeWriter : CodeBuilder<CSharpTypeWriter>, ITypeToCSharp
             var constraints = $"where Self : {selfType}";
             var retType = f.Function.ReturnType.Name == selfTypeName ? "Self" : f.ReturnType;
             var extensionSignature = $"{CSharpFunctionInfo.Annotation}public static {retType} {f.Name}<{generics}>(this {parameters}) {constraints}";
-            return Write($"{extensionSignature}").WriteBody(f, true);
+            return Write($"{extensionSignature}").WriteFixedBody(f, true);
         }
         else
         {
-            return Write($"{f.ExtensionSignature}").WriteBody(f, true);
+            return Write($"{f.ExtensionSignature}").WriteFixedBody(f, true);
         }
     }
 
     public CSharpTypeWriter WriteStaticFunction(CSharpFunctionInfo fi)
-        => Write($"{fi.StaticSignature}").WriteBody(fi, true);
+        => Write($"{fi.StaticSignature}").WriteFixedBody(fi, true);
+
+    /// <summary>Writes a body that <see cref="ExtensionStyleWriter.WriteReplacements"/> cannot stand in for.</summary>
+    private CSharpTypeWriter WriteFixedBody(CSharpFunctionInfo f, bool isStatic)
+    {
+        if (f.Body != null)
+            Writer.FixedBodies.Add(f.Function.Implementation);
+        return WriteBody(f, isStatic);
+    }
 
     // Plato overloads on RETURN type; C# does not. Two declarations that reduce to the same C#
     // member signature on one type (Array2D.Map -> Array2D<T2> and the Container Map ->
@@ -420,7 +426,10 @@ public class CSharpTypeWriter : CodeBuilder<CSharpTypeWriter>, ITypeToCSharp
             //WriteLine($"// {f.Function.SignatureId}; [{f.Function.Substitutions}]; {f.Function.TypeVariableAnalysis}");
             WriteJsonIgnoreIfProperty(f);
             Write(f.MethodSignature);
-            WriteBody(f, false);
+            if (Writer.RecordStructMember(f, TypeDef))
+                WriteBody(f, false);
+            else
+                WriteFixedBody(f, false);
         }
         else
         {

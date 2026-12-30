@@ -14,13 +14,25 @@ namespace PlatoCppWriterTests;
 public class ReplacedBodyOutputTests
 {
     // Doubled is an extension method on Pair, and a struct member on Box<T>, whose members all stay in the struct.
+    // Entire is a struct member of Pair, since its interface asks for it. More is one on Trio, and an extension method on Pair.
+    // Origin is a static member of Pair. Hidden shares its name with a field of Trio, so it goes to a class of its own there.
     private const string Program = """
         interface IPart { Part(x: Self): Number; }
-        type Pair implements IPart { A: Number; }
+        interface IEntire { Entire(x: Self): Number; }
+        interface ICore { Core(x: Self): Number; }
+        interface IMore { More(x: Self, n: Number): Number; }
+        type Pair implements IPart, IEntire, ICore { A: Number; }
+        type Trio implements ICore, IMore { B: Number; Hidden: Number; }
         type Box<T> implements IPart { Value: T; Size: Number; }
         library Kept
         {
             Part(x: Pair): Number => x.A;
+            Core(x: Pair): Number => x.A;
+            Core(x: Trio): Number => x.B;
+            Entire(x: Pair): Number => x.A + 1.0;
+            More(x: ICore, n: Number): Number => x.Core + n;
+            Origin(_: Pair): Number => 7.0;
+            Hidden(x: Trio, n: Number): Number => x.B * n;
             Part(x: Box<$T>): Number => x.Size;
             Leaf(x: Number): Number => x + 1.0;
             Caller(x: Number): Number => Leaf(x);
@@ -65,10 +77,49 @@ public class ReplacedBodyOutputTests
     }
 
     [Test]
-    public void CSharp_replacement_is_refused_when_one_type_keeps_the_function_as_a_member()
+    public void CSharp_replacement_of_a_struct_member_is_a_static_method_of_the_members_class()
+    {
+        var files = ReplaceCSharp("x.A + 1.0", "x.A + 2.0", out var obstacle);
+        Assert.That(obstacle, Is.Null);
+        Assert.That(files.Keys, Is.EqualTo(new[] { ExtensionStyleWriter.StructMemberClass("Pair") }));
+        Assert.That(files.Values.Single(), Does.Contain("Entire(this Pair x)").And.Contain("2").And.Not.Contain("Doubled"));
+    }
+
+    [Test]
+    public void CSharp_replacement_covers_the_struct_member_and_the_extension_method_of_one_function()
+    {
+        var files = ReplaceCSharp("x.Core + n;", "x.Core + n + 2.0;", out var obstacle);
+        Assert.That(obstacle, Is.Null);
+        Assert.That(files.Keys, Is.EquivalentTo(new[] { "Kept", ExtensionStyleWriter.StructMemberClass("Trio") }));
+        Assert.That(files["Kept"], Does.Contain("More(this Pair x"));
+        Assert.That(files[ExtensionStyleWriter.StructMemberClass("Trio")], Does.Contain("More(this Trio x"));
+    }
+
+    [TestCase("=> 7.0;", "=> 8.0;", "Origin(this Pair _")]
+    [TestCase("x.B * n", "x.B * n * 2.0", "Hidden(this Trio x")]
+    public void CSharp_replacement_covers_statics_and_functions_named_as_a_field(string old, string replacement, string signature)
+    {
+        var files = ReplaceCSharp(old, replacement, out var obstacle);
+        Assert.That(obstacle, Is.Null);
+        Assert.That(files.Values.Single(), Does.Contain(signature));
+    }
+
+    [Test]
+    public void CSharp_struct_members_are_all_written_again_as_static_methods()
+    {
+        var writer = WrittenCSharp(Compile(Parse(Program)));
+        var classes = ExtensionStyleWriter.WriteStructMembers(writer);
+        Assert.That(classes[ExtensionStyleWriter.StructMemberClass("Pair")], Does.Contain("Entire(this Pair x").And.Contain("Origin(this Pair _"));
+        Assert.That(classes[ExtensionStyleWriter.StructMemberClass("Trio")], Does.Contain("More(this Trio x"));
+        Assert.That(classes.Keys, Has.None.EqualTo(ExtensionStyleWriter.StructMemberClass("Box")));
+        Assert.That(writer.Files.Keys, Has.None.Contains("__Members"), "the copies are no part of the program's own files");
+    }
+
+    [Test]
+    public void CSharp_replacement_is_refused_when_a_generic_type_has_the_function_as_a_member()
     {
         ReplaceCSharp("x.Part + x.Part;", "x.Part + x.Part + x.Part;", out var obstacle);
-        Assert.That(obstacle, Does.Contain("Doubled").And.Contain("not an extension method"));
+        Assert.That(obstacle, Does.Contain("Doubled").And.Contain("member of a generic type"));
     }
 
     private static CppPatch PatchCpp(string old, string replacement)
@@ -89,10 +140,16 @@ public class ReplacedBodyOutputTests
     {
         var tree = Parse(Program);
         var compilation = Compile(tree);
-        var writer = new CSharpWriter(compilation, "unused") { ExtensionStyle = true };
-        writer.WriteAll();
+        var writer = WrittenCSharp(compilation);
         Assert.That(writer.MovedMembers.Select(m => m.Function.Name), Has.Some.EqualTo("Doubled"), "the test needs Doubled moved for one type");
         return ExtensionStyleWriter.WriteReplacements(writer, Edit(compilation, tree, old, replacement), out obstacle);
+    }
+
+    private static CSharpWriter WrittenCSharp(Compilation compilation)
+    {
+        var writer = new CSharpWriter(compilation, "unused") { ExtensionStyle = true };
+        writer.WriteAll();
+        return writer;
     }
 
     /// <summary>The one function whose body holds <paramref name="old"/>, with its new body in place.</summary>
@@ -108,7 +165,7 @@ public class ReplacedBodyOutputTests
     {
         var library = Directory.GetFiles(PlatoSource.FindRepoFolder("stdlib/foundation"), "*.plato").Select(PlatoSource.ParseFile);
         var compilation = new Compilation(Ara3D.Logging.Logger.Null, library.Append(program).ToList());
-        Assert.That(compilation.CompletedCompilation, Is.True, string.Join("; ", compilation.Diagnostics.Take(3)));
+        Assert.That(compilation.CompletedCompilation, Is.True, string.Join("; ", compilation.SymbolFactory.Errors.Select(e => e.Message).Concat(compilation.Diagnostics.Select(d => d.ToString())).Take(3)));
         return compilation;
     }
 

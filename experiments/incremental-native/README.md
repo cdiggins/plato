@@ -17,7 +17,10 @@ writing its address into the entry. Callers are not compiled again, because they
   A patch is compiled against the program's precompiled header. It allocates from the program's arena, through entry 0
   of the table, so arrays can pass between DLLs.
 - **C#.** `ExtensionStyleWriter.WriteReplacements` writes the edited functions. `PatchableCSharp` adds the function
-  pointers by rewriting the generated text, then compiles in process with Roslyn.
+  pointers by rewriting the generated text, then compiles in process with Roslyn. Some functions, such as those that
+  an interface asks for, are methods of the generated struct and not extension methods.
+  `ExtensionStyleWriter.WriteStructMembers` writes their bodies again as static methods, and the struct's methods call
+  those through pointers. `Eval` of `PerlinNoise3D`, one of the edits, is such a function.
 
 ## Running it
 
@@ -35,8 +38,8 @@ took an edit disagrees with the interpreter.
 
 - **Signatures, types and new functions.** Only bodies change. Anything else needs the program built again.
 - **C++ templates and C# generics.** Their callers hold copies of them, so a patch is refused with the reason.
-- **C# members kept inside their type, and constants.** Only extension methods have a pointer. A function that is a
-  member on even one of its types is refused. One of the edits, `Eval` of `PerlinNoise3D`, is there to show this.
+- **C# constants, properties, members of generic types, and functions on arrays or other runtime types.** These have no
+  pointer. A function that is one of them on even one of its types is refused.
 - **Plato's optimizations.** They are all off, since several copy one function's body into another, and a copy would
   keep running the old body. The compiled code is therefore slower than a normal build.
 - **Unloading.** Replaced DLLs and assemblies stay loaded until the program ends, because a value may still refer to
@@ -46,6 +49,6 @@ took an edit disagrees with the interpreter.
 - **Running while patching.** Nothing may execute in the program while a patch goes in.
 
 .NET's own Hot Reload (`MetadataUpdater.ApplyUpdate` with Roslyn's edit-and-continue output) is an alternative to the C#
-half that was not tried. It might also reach members and generic functions.
+half that was not tried. It might also reach generic functions.
 
 Measurements are in dated reports under [`docs/reports/`](../../docs/reports/).
