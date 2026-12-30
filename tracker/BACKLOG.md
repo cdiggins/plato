@@ -36,6 +36,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-636](issues/plato-636.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
+| [compiler-689](issues/compiler-689.md) | Plato's own time dominates a small native build | feature | p1 | L | low | compiler | ready |  |
+| [compiler-690](issues/compiler-690.md) | The inliner replaces a call by the body of an overload that the interpreter would not run | bug | p1 | M | med | compiler | ready |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
 | [plato-369](issues/plato-369.md) | Burn down stdlib type-checker diagnostics to zero | debt | p1 | M | med | plato | ready |  |
@@ -50,8 +52,12 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-537](issues/compiler-537.md) | Preserve captured fields in nested statement lambda lowering | bug | p2 | M | med | compiler | ready |  |
 | [compiler-637](issues/compiler-637.md) | C++ writer runs out of memory on a second derivative that rebuilds the curve sum it is an arm of | bug | p2 | M | med | compiler | ready |  |
 | [compiler-668](issues/compiler-668.md) | C++ writer: Number % Number rounds both sides to 32 bits in the 64-bit profile | bug | p2 | S | med | compiler | ready |  |
-| [compiler-676](issues/compiler-676.md) | The interpreter picks an overload whose type argument does not match: Pair<Integer> runs a function on Pair<Number> | bug | p2 | S | med | compiler | ready |  |
 | [compiler-678](issues/compiler-678.md) | TypeScript: a field that shares its name with a function drops the call's parentheses | bug | p2 | S | med | compiler | ready |  |
+| [compiler-682](issues/compiler-682.md) | The C++ of a Plato function Hash(Integer) does not compile | bug | p2 | S | low | compiler | ready |  |
+| [compiler-683](issues/compiler-683.md) | Interpreter: a shift count outside 0 to 31 under cpu64i32 is not masked as in C++ | bug | p2 | S | low | compiler | ready |  |
+| [compiler-684](issues/compiler-684.md) | Interpreter and C++ differ on the integer of a NaN | bug | p2 | S | low | compiler | ready |  |
+| [compiler-685](issues/compiler-685.md) | Native code for the constructs the flat lowering refuses | feature | p2 | L | low | compiler | ready |  |
+| [compiler-686](issues/compiler-686.md) | Call LLVM as a library in place of the opt and llc processes | feature | p2 | M | low | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
@@ -83,6 +89,9 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-671](issues/compiler-671.md) | Passes: arrays of many sizes are never reused on a card, and an array carried through a loop is copied every turn | debt | p3 | M | med | compiler | ready |  |
 | [compiler-672](issues/compiler-672.md) | GLSL, Rust and TypeScript writers: a type that stands for a value may be written as a name | bug | p3 | S | low | compiler | ready |  |
 | [compiler-673](issues/compiler-673.md) | C++ writer: two copies of the rule for a type's default value | debt | p3 | S | low | compiler | ready |  |
+| [compiler-680](issues/compiler-680.md) | The C# writer runs a function on an interface where a more specific one on Couple<Number> was chosen | bug | p3 | M | med | compiler | ready |  |
+| [compiler-687](issues/compiler-687.md) | The function cache of native builds only grows | debt | p3 | S | low | compiler | ready |  |
+| [compiler-688](issues/compiler-688.md) | Give the Visual Studio tool lookup and the inlining host one home each | debt | p3 | S | low | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |

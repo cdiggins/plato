@@ -141,7 +141,9 @@ known. There are four routes, tried in this order for a `TirCall`:
 
 Overload choice (`ResolveByValues`) scores each candidate by the checker's tiers, summed over
 the arguments; ties go to an implementation over an interface declaration, then to a bodied
-function, then to declaration order. A bare group name in value position (`One`, `Zero`,
+function, then to declaration order. A type fits only when its type arguments agree: a
+`Pair<Integer>` is no `Pair<Number>`, as for the checker. An argument the value does not know, because
+a generic body made it, or knows only as an interface, agrees with any. A bare group name in value position (`One`, `Zero`,
 `Epsilon`) resolves to the nullary function returning the expected type, or to the
 `_`-receiver function of that type.
 
@@ -149,11 +151,12 @@ function, then to declaration order. A bare group name in value position (`One`,
 
 The checker admits a fixed set of conversions at a boundary, and the elaborator records most of
 them as `TirCoerce` nodes. The interpreter applies the same set, in `CoerceTo`, at every place
-the TIR does not spell one out: a function's return, a constructor's fields, and the arguments of
-an overload chosen at run time.
+the TIR does not spell one out: a function's return, the fields of a constructor or a sum's case, and the
+arguments of an overload chosen at run time.
 
 - `Integer` to `Number`.
-- A tuple to the struct of the same shape (`(x, y)` returned where a `Point2D` is declared).
+- A tuple to the struct of the same shape (`(x, y)` returned where a `Point2D` is declared), or to
+  another tuple, element by element.
 - A one-field struct to its field's type (the compiler's single-field cast, `Number(a: Angle)`).
 - A user conversion: a one-parameter function named after the target type that takes the source
   type.

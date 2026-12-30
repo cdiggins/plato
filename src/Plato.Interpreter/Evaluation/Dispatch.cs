@@ -92,7 +92,9 @@ public sealed partial class Interpreter
         {
             if (bindings.TryGetValue(param.Name, out var bound) && IsBindable(bound))
             {
-                var inner = MatchCost(bound, arg, bindings);
+                if (bound.Def.Name == arg?.Def?.Name)
+                    return MayBeSame(bound, arg) ? 1 : null;
+                var inner = MatchCost(bound, arg);
                 return inner == null ? null : Math.Max(1, inner.Value);
             }
             if (IsBindable(arg))
@@ -104,18 +106,9 @@ public sealed partial class Interpreter
         if (arg?.Def == null)
             return null;
         if (param.Def.IsInterface())
-        {
-            var instance = ConceptClosure.FindInstance(arg, param.Def.Name);
-            if (instance == null)
-                return null;
-            Unify(param, instance, bindings);
-            return 2;
-        }
+            return Implements(arg, param, bindings) ? 2 : null;
         if (arg.Def.Name == param.Def.Name)
-        {
-            Unify(param, arg, bindings);
-            return 0;
-        }
+            return Unify(param, arg, bindings) ? 0 : null;
         if (arg.Def.Name == "Integer" && param.Def.Name == "Number")
             return 3;
         if (HasConversion(arg, param))
@@ -127,21 +120,64 @@ public sealed partial class Interpreter
     private static bool IsBindable(TypeExpression t)
         => t?.Def != null && !t.IsTypeVariable && !t.IsTypeParameter && t.Name != "Self" && t.Name != "Any";
 
-    /// <summary>Binds the type variables in a pattern's type arguments to the actual's, positionally.</summary>
-    private static void Unify(TypeExpression pattern, TypeExpression actual, Dictionary<string, TypeExpression> bindings)
+    /// <summary>Matches the type arguments of a parameter's type against those of a value's, binding the
+    /// type variables the parameter mentions; false when they differ. As for the checker, a
+    /// <c>Pair&lt;Integer&gt;</c> is no <c>Pair&lt;Number&gt;</c> (compiler-676). What a value does not know about
+    /// its own type (a variable, Any), or knows only as an interface, matches.</summary>
+    private static bool Unify(TypeExpression param, TypeExpression arg, Dictionary<string, TypeExpression> bindings)
     {
-        var n = Math.Min(pattern.TypeArgs.Count, actual.TypeArgs.Count);
+        var n = Math.Min(param.TypeArgs.Count, arg.TypeArgs.Count);
         for (var i = 0; i < n; i++)
         {
-            var p = pattern.TypeArgs[i];
-            var a = actual.TypeArgs[i];
-            if (p?.Def == null || !IsBindable(a))
+            var p = param.TypeArgs[i];
+            var a = arg.TypeArgs[i];
+            if (p?.Def == null || p.Name == "Self" || p.Name == "Any" || !IsBindable(a))
                 continue;
             if (p.IsTypeVariable || p.IsTypeParameter)
-                bindings.TryAdd(p.Name, a);
-            else
-                Unify(p, a, bindings);
+            {
+                if (!bindings.TryGetValue(p.Name, out var bound))
+                    bindings[p.Name] = a;
+                else if (!MayBeSame(bound, a))
+                    return false;
+            }
+            else if (p.Def.Name == a.Def.Name ? !Unify(p, a, bindings) : !a.Def.IsInterface())
+                return false;
         }
+        return true;
+    }
+
+    /// <summary>Whether two types can be one type. A variable in either is unknown: it belongs to the
+    /// body that made a value or to a declaration, not to the parameter list being matched, and is never
+    /// looked up in the bindings.</summary>
+    private static bool MayBeSame(TypeExpression a, TypeExpression b)
+    {
+        if (IsAbstract(a) || IsAbstract(b))
+            return true;
+        if (a.Def.Name != b.Def.Name)
+            return false;
+        for (var i = 0; i < Math.Min(a.TypeArgs.Count, b.TypeArgs.Count); i++)
+            if (!MayBeSame(a.TypeArgs[i], b.TypeArgs[i]))
+                return false;
+        return true;
+    }
+
+    /// <summary>Whether a type is, or implements, an instance of an interface that matches the
+    /// parameter's. A type may implement two instances of one interface, so each is tried; only the
+    /// one that matches binds variables.</summary>
+    private static bool Implements(TypeExpression arg, TypeExpression param, Dictionary<string, TypeExpression> bindings)
+    {
+        foreach (var instance in ConceptClosure.InstancesOf(arg).Prepend(arg))
+        {
+            if (instance?.Def?.Name != param.Def.Name)
+                continue;
+            var tried = new Dictionary<string, TypeExpression>(bindings);
+            if (!Unify(param, instance, tried))
+                continue;
+            foreach (var (name, type) in tried)
+                bindings[name] = type;
+            return true;
+        }
+        return false;
     }
 
     /// <summary>A user conversion (a one-parameter function named after the target type that takes
@@ -423,7 +459,7 @@ public sealed partial class Interpreter
                 {
                     var sumCase = tk.Type.Def.Cases.FirstOrDefault(c => c.Name == name);
                     if (sumCase != null && sumCase.Fields.Count == args.Length - 1)
-                        return new PlatoSum(SumInstance(tk.Type, call), sumCase, args.Skip(1).ToArray());
+                        return ConstructCase(SumInstance(tk.Type, call), sumCase, args.Skip(1));
                     break;
                 }
                 case PlatoRecord r when args.Length == 1:
@@ -577,7 +613,7 @@ public sealed partial class Interpreter
 
     /// <summary>The structural conversions the checker admits at a boundary, applied when they fit
     /// and the value returned unchanged otherwise: Integer to Number, a tuple to the same-shape
-    /// struct, a one-field struct to its field's type, and a user conversion named after the
+    /// struct or tuple, element by element, a one-field struct to its field's type, and a user conversion named after the
     /// target.</summary>
     public object CoerceTo(object value, TypeExpression to)
         => TryCoerce(value, to).value;
@@ -589,8 +625,11 @@ public sealed partial class Interpreter
         if (to.IsTypeVariable || to.IsTypeParameter || to.Name == "Self" || to.Def.IsInterface())
             return (true, value);
         var from = TypeOf(value);
-        if (from.Def.Name == to.Def.Name)
+        var sameHead = from.Def.Name == to.Def.Name;
+        if (sameHead && (to.TypeArgs.Count == 0 || MayBeSame(from, to)))
             return (true, value);
+        if (sameHead && value is PlatoRecord tuple && IsTuple(tuple.Def) && to.TypeArgs.Count == tuple.Fields.Length)
+            return (true, new PlatoRecord(to, tuple.Fields.Select((x, i) => CoerceTo(x, to.TypeArgs[i])).ToArray()));
         if (value is long l && to.Def.Name == "Number")
             return (true, Numbers.ToNumber(l));
         if (value is PlatoRecord r)
@@ -604,7 +643,7 @@ public sealed partial class Interpreter
             if (f.Parameters.Count == 1 && f.FunctionType != FunctionType.Constructor
                 && MatchCost(f.Parameters[0].Type, from) is 0 or 2)
                 return (true, Apply(f, new[] { value }, null));
-        return (false, value);
+        return (sameHead, value);
     }
 
     private static bool IsTuple(TypeDef def)
@@ -622,10 +661,40 @@ public sealed partial class Interpreter
             args = tuple.Fields;
         if (args.Count != def.Fields.Count)
             throw new EvaluationException($"{def.Name} has {def.Fields.Count} fields, got {args.Count} values");
+        var types = InstanceFieldTypes(def, type);
         var fields = new object[args.Count];
         for (var i = 0; i < fields.Length; i++)
-            fields[i] = CoerceTo(args[i], def.Fields[i].Type);
+            fields[i] = CoerceTo(args[i], types == null ? def.Fields[i].Type : types[i]);
         return new PlatoRecord(type ?? def.ToTypeExpression(), fields);
+    }
+
+    /// <summary>A value of a sum's case, each argument coerced to its field's type.</summary>
+    private PlatoSum ConstructCase(TypeExpression type, SumCaseDef sumCase, IEnumerable<object> args)
+    {
+        var types = InstanceFieldTypes(sumCase, type);
+        var fields = args.ToArray();
+        for (var i = 0; i < fields.Length; i++)
+            fields[i] = CoerceTo(fields[i], types == null ? sumCase.Fields[i].Type : types[i]);
+        return new PlatoSum(type, sumCase, fields);
+    }
+
+    private readonly Dictionary<(object, int), TypeExpression[]> _instanceFieldTypes = new Dictionary<(object, int), TypeExpression[]>();
+
+    /// <summary>The field types of a product (a <see cref="TypeDef"/>) or a <see cref="SumCaseDef"/> in one
+    /// ground instance of a generic type: the field <c>First: T</c> of a <c>Couple&lt;Number&gt;</c> takes a
+    /// Number. Null when the declared types are the ones to use. Asked on every construction, so a type
+    /// that is not generic costs one test, and an answer is kept.</summary>
+    private TypeExpression[] InstanceFieldTypes(object declaration, TypeExpression instance)
+    {
+        if (instance == null || instance.TypeArgs.Count == 0)
+            return null;
+        var key = (declaration, TypeId(instance));
+        if (_instanceFieldTypes.TryGetValue(key, out var types))
+            return types;
+        if (TypeSubstitution.IsGround(instance))
+            types = (declaration is SumCaseDef sumCase ? sumCase.Fields.Select(f => f.Type) : ((TypeDef)declaration).Fields.Select(f => f.Type))
+                .Select(t => Solver.Instantiate(t, instance)).ToArray();
+        return _instanceFieldTypes[key] = types;
     }
 
     private object NewValue(TypeExpression type, IReadOnlyList<object> args)

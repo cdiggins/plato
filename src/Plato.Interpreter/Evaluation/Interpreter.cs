@@ -352,7 +352,7 @@ public sealed partial class Interpreter
 
             case FunctionType.SumFactory:
             {
-                return new PlatoSum(SumInstance(f.OwnerType.ToTypeExpression(), site), CaseNamed(f.OwnerType, f.Name), args.ToArray());
+                return ConstructCase(SumInstance(f.OwnerType.ToTypeExpression(), site), CaseNamed(f.OwnerType, f.Name), args);
             }
 
             case FunctionType.SumEquality:
