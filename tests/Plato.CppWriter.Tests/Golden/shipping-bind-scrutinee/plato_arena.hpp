@@ -103,14 +103,17 @@
         void (*destroy)(void*, int32_t);
     };
 
+    constexpr size_t arena_first_block = size_t(1) << 20;
+
     struct ArenaState
     {
         ArenaBlock* head = nullptr;
         ArenaBlock* tail = nullptr;
         ArenaBlock* cur = nullptr;
+        ArenaBlock* prev = nullptr;   // the block before cur, null when cur is the first; without a cur it says nothing
         size_t bytes = 0;
         size_t peak = 0;
-        size_t next_block = size_t(1) << 20;
+        size_t next_block = arena_first_block;
         size_t generation = 0;
         std::vector<ArenaCleanup> cleanups;
 
@@ -177,8 +180,60 @@
     }
 #endif
 
-    // Finds room in a later or new block; the bump path of arena_alloc_bytes failed.
-#if PLATO_ARENA_INLINE
+    // New blocks double in size up to this one. Memory is committed when a block is asked for, whether it is used or not, and
+    // every thread asks for its own: with 256 MiB a process of 22 threads could commit gigabytes that nobody touches.
+    constexpr size_t arena_largest_block = size_t(32) << 20;
+
+    inline size_t arena_block_room(const ArenaBlock* b) { return b->cap - b->used; }
+
+    // Takes the roomiest of the empty blocks behind the current one out of the chain, or null when there is none.
+    inline ArenaBlock* arena_take_roomiest(ArenaState& s)
+    {
+        ArenaBlock* before = s.cur;
+        if (!before || !before->next) return nullptr;
+        for (ArenaBlock* b = s.cur->next; b->next; b = b->next)
+            if (b->next->cap > before->next->cap) before = b;
+        ArenaBlock* const taken = before->next;
+        before->next = taken->next;
+        if (s.tail == taken) s.tail = before;
+        taken->next = nullptr;
+        return taken;
+    }
+
+    // Puts an empty block straight behind the current one, or first in an arena without blocks.
+    inline void arena_put_behind(ArenaState& s, ArenaBlock* b)
+    {
+        ArenaBlock*& link = s.cur ? s.cur->next : s.head;
+        b->next = link;
+        if (!link) s.tail = b;
+        link = b;
+    }
+
+    // An empty block with room for `bytes`: the roomiest of the chain, so that a small one does not run out at once, or a new
+    // one when even that is too small. A next block of the first size or more is taken without a search: code that rolls back at
+    // every row comes here at every row.
+    inline ArenaBlock* arena_take_block(ArenaState& s, size_t bytes)
+    {
+        ArenaBlock* const next = s.cur ? s.cur->next : nullptr;
+        if (next && next->cap >= bytes && next->cap >= arena_first_block)
+        {
+            s.cur->next = next->next;
+            if (s.tail == next) s.tail = s.cur;
+            return next;
+        }
+        if (ArenaBlock* b = arena_take_roomiest(s))
+        {
+            if (b->cap >= bytes) return b;
+            arena_put_behind(s, b);
+        }
+        ArenaBlock* const b = arena_block_make(bytes, s.next_block);
+        if (s.next_block < arena_largest_block)
+            s.next_block *= 2;
+        return b;
+    }
+
+    // Allocates in another block; the current one lacks the room. The block with more room left is the current one afterwards.
+    // When that is the old one, the other goes before it, where a rollback finds it (ArenaMark::prev).
 #ifdef _MSC_VER
     __declspec(noinline)
 #else
@@ -186,37 +241,31 @@
 #endif
     inline unsigned char* arena_alloc_slow(ArenaState& s, size_t bytes)
     {
-        for (;;)
+        ArenaBlock* const b = arena_take_block(s, bytes);
+        b->used = bytes;
+        if (s.cur && arena_block_room(s.cur) >= arena_block_room(b))
         {
-            if (s.cur && s.cur->cap - s.cur->used >= bytes)
-            {
-                unsigned char* p = reinterpret_cast<unsigned char*>(s.cur) + sizeof(ArenaBlock) + s.cur->used;
-                s.cur->used += bytes;
-                s.bytes += bytes;
-#if !PLATO_ARENA_LAZY_PEAK
-                if (s.bytes > s.peak)
-                    s.peak = s.bytes;
-#endif
-                return p;
-            }
-            if (s.cur && s.cur->next)
-            {
-                s.cur = s.cur->next;
-                continue;
-            }
-            ArenaBlock* b = arena_block_make(bytes, s.next_block);
-            if (s.tail)
-                s.tail->next = b;
-            else
-                s.head = b;
-            s.tail = b;
-            s.cur = b;
-            if (s.next_block < (size_t(256) << 20))
-                s.next_block *= 2;
+            (s.prev ? s.prev->next : s.head) = b;
+            b->next = s.cur;
+            s.prev = b;
         }
+        else
+        {
+            arena_put_behind(s, b);
+            s.prev = s.cur;
+            s.cur = b;
+        }
+        s.bytes += bytes;
+#if !PLATO_ARENA_LAZY_PEAK
+        if (s.bytes > s.peak)
+            s.peak = s.bytes;
+#endif
+        return arena_block_bytes(b);
     }
 
-#ifdef _MSC_VER
+#if !PLATO_ARENA_INLINE
+    inline
+#elif defined(_MSC_VER)
     __forceinline
 #else
     __attribute__((always_inline)) inline
@@ -229,9 +278,9 @@
             return nullptr;
         ArenaState& s = arena_state();
         ArenaBlock* c = s.cur;
-        if (c && c->cap - c->used >= bytes)
+        if (c && arena_block_room(c) >= bytes)
         {
-            unsigned char* p = reinterpret_cast<unsigned char*>(c) + sizeof(ArenaBlock) + c->used;
+            unsigned char* p = arena_block_bytes(c) + c->used;
             c->used += bytes;
             s.bytes += bytes;
 #if !PLATO_ARENA_LAZY_PEAK
@@ -242,44 +291,6 @@
         }
         return arena_alloc_slow(s, bytes);
     }
-#else
-    inline unsigned char* arena_alloc_bytes(size_t bytes)
-    {
-        if (bytes > std::numeric_limits<size_t>::max() - 15) PLATO_STOP();
-        bytes = (bytes + 15) & ~size_t(15);
-        if (bytes == 0)
-            return nullptr;
-        ArenaState& s = arena_state();
-        for (;;)
-        {
-            if (s.cur && s.cur->cap - s.cur->used >= bytes)
-            {
-                unsigned char* p = reinterpret_cast<unsigned char*>(s.cur) + sizeof(ArenaBlock) + s.cur->used;
-                s.cur->used += bytes;
-                s.bytes += bytes;
-#if !PLATO_ARENA_LAZY_PEAK
-                if (s.bytes > s.peak)
-                    s.peak = s.bytes;
-#endif
-                return p;
-            }
-            if (s.cur && s.cur->next)
-            {
-                s.cur = s.cur->next;
-                continue;
-            }
-            ArenaBlock* b = arena_block_make(bytes, s.next_block);
-            if (s.tail)
-                s.tail->next = b;
-            else
-                s.head = b;
-            s.tail = b;
-            s.cur = b;
-            if (s.next_block < (size_t(256) << 20))
-                s.next_block *= 2;
-        }
-    }
-#endif
 
     template <class T>
     inline T* arena_alloc(int32_t n)
@@ -310,12 +321,13 @@
         ArenaState* owner;
         ArenaBlock* block;
         size_t used, bytes, cleanups, generation;
+        ArenaBlock* prev;   // the block before `block`: what arena_adopt takes over and what a large request fills goes between the two
     };
 
     inline ArenaMark arena_mark()
     {
         auto& s = arena_state();
-        return { &s, s.cur, s.cur ? s.cur->used : 0, s.bytes, s.cleanups.size(), s.generation };
+        return { &s, s.cur, s.cur ? s.cur->used : 0, s.bytes, s.cleanups.size(), s.generation, s.cur ? s.prev : nullptr };
     }
 
     inline void arena_rollback(const ArenaMark& mark)
@@ -335,8 +347,29 @@
                 arena_block_empty(block, 0);
                 if (block == s.cur) break;
             }
-        if (mark.block) arena_block_empty(mark.block, mark.used);
+        if (mark.block)
+        {
+            // Blocks put before mark.block since the mark lie between it and mark.prev; empty, they go behind it.
+            ArenaBlock*& link = mark.prev ? mark.prev->next : s.head;
+            if (link != mark.block)
+            {
+                ArenaBlock* const first = link;
+                ArenaBlock* last = first;
+                while (last->next != mark.block)
+                {
+                    arena_block_empty(last, 0);
+                    last = last->next;
+                }
+                arena_block_empty(last, 0);
+                link = mark.block;
+                last->next = mark.block->next;
+                mark.block->next = first;
+                if (s.tail == mark.block) s.tail = last;
+            }
+            arena_block_empty(mark.block, mark.used);
+        }
         s.cur = mark.block ? mark.block : s.head;
+        s.prev = mark.prev;
         s.bytes = mark.bytes;
     }
 
@@ -351,6 +384,7 @@
         for (ArenaBlock* b = s.head; b; b = b->next)
             arena_block_empty(b, 0);
         s.cur = s.head;
+        s.prev = nullptr;
         s.bytes = 0;
     }
 

@@ -197,7 +197,7 @@
             arena_spares().put(s.head);
             s.head = next;
         }
-        s.tail = s.cur = nullptr;
+        s.tail = s.cur = s.prev = nullptr;
         s.bytes = 0;
         s.next_block = ArenaState().next_block;
         ++s.generation;

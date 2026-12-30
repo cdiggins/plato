@@ -3,6 +3,7 @@
 // Usage: parallel.exe [threads]. Prints "ok" and exits 0, or the failed checks and exits 1.
 #include "plato_cpu.hpp"
 #include "plato_threads.hpp"
+#include <cstring>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -397,6 +398,183 @@ static void test_adopt_without_memory()
     CHECK(g_live.load() == live);
 }
 
+// Whether the chain is as allocation, hand-over and rollback rely on: no block twice, `tail` last, `prev` before `cur`,
+// nothing in use after `cur`, and what the blocks use is what the arena counts.
+static bool chain_holds(const ArenaState& a)
+{
+    bool past = false, met = a.cur == nullptr;
+    const ArenaBlock* before = nullptr;
+    int count = 0;
+    size_t used = 0;
+    for (const ArenaBlock* b = a.head; b; before = b, b = b->next)
+    {
+        if (++count > 100000 || (past && b->used != 0)) return false;
+        used += b->used;
+        if (b == a.cur)
+        {
+            if (a.prev != before) return false;
+            past = met = true;
+        }
+    }
+    return met && a.tail == before && used == a.bytes;
+}
+
+static int blocks_of(const ArenaState& a)
+{
+    int count = 0;
+    for (const ArenaBlock* b = a.head; b; b = b->next) ++count;
+    return count;
+}
+
+// Allocations, hand-overs, marks and rollbacks in random order, from an arena without blocks: what is still allocated keeps
+// its bytes, the chain holds, and only an allocation adds a block.
+static void test_random_hand_overs()
+{
+    struct Piece { unsigned char* at; int32_t count; unsigned char value; };
+    struct Level { ArenaMark mark; size_t pieces; };
+    uint32_t seed = 1;
+    const auto below = [&seed](uint32_t n) { seed = seed * 1664525u + 1013904223u; return (seed >> 8) % n; };
+    ArenaState fresh;
+    ArenaExchange with(arena_state(), fresh);
+    std::vector<Piece> pieces;
+    unsigned char value = 0;
+    const int live = g_live.load();
+    std::vector<int> counted{ 0 };   // values with destructors allocated up to each level
+    int cleanups = 0;
+    const auto allocate = [&](int32_t count) {
+        auto* at = arena_alloc<unsigned char>(count);
+        std::memset(at, ++value, static_cast<size_t>(count));
+        pieces.push_back({ at, count, value });
+        if (below(4) == 0) { arena_alloc<Counted>(1); ++cleanups; }
+    };
+    bool chain = true, kept = true, returned = true, conserved = true;
+    const auto fill = [&](ArenaState& slot) {
+        ArenaExchange exchange(arena_state(), slot);
+        for (uint32_t i = below(4); i > 0; --i) allocate(static_cast<int32_t>(1 + below(50000)));
+    };
+    const ArenaMark start = arena_mark();
+    std::vector<Level> levels{ { start, 0 } };
+    ArenaState slots[2];   // kept from one hand-over to the next: an emptied arena is as good as a new one
+    for (int step = 0; step < 20000; ++step)
+    {
+        const uint32_t what = below(10);
+        if (what < 4) allocate(static_cast<int32_t>(1 + below(below(20) == 0 ? 400000 : 3000)));
+        else if (what < 7)
+        {
+            slots[0].next_block = slots[1].next_block = parallel_detail::first_block;
+            if (below(2)) arena_lend_spares(arena_state(), slots, 2);
+            for (auto& slot : slots)
+            {
+                fill(slot);
+                if (below(4) == 0)
+                {
+                    ArenaState inner;
+                    inner.next_block = parallel_detail::first_block;
+                    fill(inner);
+                    arena_adopt(slot, inner);
+                }
+                chain = chain && chain_holds(slot);
+                ArenaExchange exchange(arena_state(), slot);
+                const ArenaMark mark = arena_mark();
+                const size_t bytes = arena_bytes();
+                arena_alloc<unsigned char>(static_cast<int32_t>(1 + below(100000)));
+                arena_rollback(mark);
+                returned = returned && arena_bytes() == bytes;
+            }
+            for (auto& slot : slots)
+            {
+                const int blocks = blocks_of(arena_state()) + blocks_of(slot);
+                arena_adopt(arena_state(), slot);
+                conserved = conserved && blocks_of(arena_state()) == blocks && blocks_of(slot) == 0;
+            }
+        }
+        else if (what < 9) { levels.push_back({ arena_mark(), pieces.size() }); counted.push_back(cleanups); }
+        else
+        {
+            size_t to = below(4) == 0 ? below(static_cast<uint32_t>(levels.size())) : levels.size() - 1;
+            if (pieces.size() > 400) to = 0;
+            const int blocks = blocks_of(arena_state());
+            arena_rollback(levels[to].mark);
+            conserved = conserved && blocks_of(arena_state()) == blocks;
+            returned = returned && arena_bytes() == levels[to].mark.bytes && g_live.load() - live == counted[to];
+            cleanups = counted[to];
+            pieces.resize(levels[to].pieces);
+            levels.resize(to + 1);
+            counted.resize(to + 1);
+        }
+        chain = chain && chain_holds(arena_state());
+        for (const auto& piece : pieces)
+            kept = kept && piece.at[0] == piece.value && piece.at[piece.count / 2] == piece.value && piece.at[piece.count - 1] == piece.value;
+    }
+    CHECK(chain);
+    CHECK(kept);
+    CHECK(returned);
+    CHECK(conserved);
+    arena_rollback(start);
+    CHECK(arena_bytes() == 0 && g_live.load() == live);
+}
+
+// A request larger than the usual block gets one of its own, and small ones go on in the block that has room.
+static void test_large_requests_leave_the_room()
+{
+    ArenaState fresh;
+    ArenaExchange with(arena_state(), fresh);
+    ArenaState& a = arena_state();
+    for (int32_t i = 0; a.next_block < arena_largest_block; ++i) arena_alloc<unsigned char>(900000);
+    arena_alloc<unsigned char>(static_cast<int32_t>(arena_largest_block / 2 + 1000));   // starts a block of the largest size
+    const int blocks = blocks_of(a);
+    const ArenaMark mark = arena_mark();
+    for (int i = 0; i < 6; ++i)
+    {
+        arena_alloc<unsigned char>(static_cast<int32_t>(arena_largest_block + arena_first_block));
+        arena_alloc<unsigned char>(1000);
+    }
+    CHECK(a.next_block == arena_largest_block);
+    CHECK(blocks_of(a) == blocks + 6);
+    CHECK(chain_holds(a));
+    arena_rollback(mark);
+    CHECK(chain_holds(a) && blocks_of(a) == blocks + 6);
+}
+
+// Of the blocks it lends, a caller keeps the roomiest.
+static void test_caller_keeps_the_roomiest_spare()
+{
+    ArenaState fresh;
+    ArenaExchange with(arena_state(), fresh);
+    ArenaState& a = arena_state();
+    const ArenaMark mark = arena_mark();
+    for (int i = 0; i < 4; ++i) arena_alloc<unsigned char>(static_cast<int32_t>(a.next_block));
+    size_t largest = 0;
+    arena_rollback(mark);
+    for (ArenaBlock* b = a.cur->next; b; b = b->next) if (b->cap > largest) largest = b->cap;
+    ArenaState slots[2];
+    CHECK(arena_lend_spares(a, slots, 2) == 2);
+    CHECK(a.cur->next && a.cur->next->cap == largest && !a.cur->next->next && chain_holds(a));
+}
+
+// A caller of many parallel loops goes on filling its own block, so it asks for no new one at each loop.
+static void test_caller_keeps_its_room()
+{
+    const int loops = 8;
+    ArenaState fresh;
+    ArenaExchange with(arena_state(), fresh);
+    for (int loop = 0; loop < loops; ++loop)
+    {
+        arena_alloc<unsigned char>(100000);   // more than a slot's first block has
+        ArenaState slot;
+        slot.next_block = parallel_detail::first_block;
+        {
+            ArenaExchange exchange(arena_state(), slot);
+            arena_alloc<unsigned char>(2000);
+        }
+        arena_adopt(arena_state(), slot);
+    }
+    size_t held = 0;
+    for (ArenaBlock* b = arena_state().head; b; b = b->next) held += b->cap;
+    CHECK(held <= (size_t(1) << 20) + loops * parallel_detail::first_block);
+    std::printf("  %d loops: %zu KB allocated in %zu KB of blocks\n", loops, arena_bytes() >> 10, held >> 10);
+}
+
 // The decision under the default policy.
 static void test_decision(const ParallelExecutor& ex)
 {
@@ -532,6 +710,10 @@ int main(int argc, char** argv)
     test_throws(ex, true);
     test_throw_ends_claims(ex);
     test_adopt_without_memory();
+    test_random_hand_overs();
+    test_large_requests_leave_the_room();
+    test_caller_keeps_the_roomiest_spare();
+    test_caller_keeps_its_room();
     test_decision(ex);
     test_known_cost(ex);
     report_costs(ex);

@@ -165,6 +165,7 @@
         std::swap(a.head, b.head);
         std::swap(a.tail, b.tail);
         std::swap(a.cur, b.cur);
+        std::swap(a.prev, b.prev);
         std::swap(a.bytes, b.bytes);
         std::swap(a.peak, b.peak);
         std::swap(a.next_block, b.next_block);
@@ -189,42 +190,37 @@
         ArenaExchange& operator=(const ArenaExchange&) = delete;
     };
 
-    // Shares the empty blocks that follow into's current block among the states slots[0..count-1] and `into` itself,
-    // in turn, so that threads allocating for `into` start in memory `into` already owns and `into` keeps a share
-    // for its own rows. Returns the number of blocks lent. arena_adopt gives every one of them back;
-    // without it they are freed with the slots.
+    // Shares the empty blocks that follow into's current block among the states slots[0..count-1], in turn, so that threads
+    // allocating for `into` start in memory `into` already owns. `into` keeps the roomiest for its own rows: without one it
+    // would ask for a new block. Returns the number of blocks lent. arena_adopt gives every one of
+    // them back; without it they are freed with the slots.
     inline int arena_lend_spares(ArenaState& into, ArenaState* slots, int count)
     {
         if (!into.cur || count <= 0)
             return 0;
+        ArenaBlock* const own = arena_take_roomiest(into);
         ArenaBlock* spare = into.cur->next;
         into.cur->next = nullptr;
         into.tail = into.cur;
+        if (own) arena_put_behind(into, own);
         int lent = 0;
-        for (int k = 0; spare; ++k)
+        for (; spare; ++lent)
         {
             ArenaBlock* b = spare;
             spare = b->next;
             b->next = nullptr;
             b->used = 0;
-            const int lane = k % (count + 1);
-            if (lane == count)
-            {
-                into.tail->next = b;
-                into.tail = b;
-                continue;
-            }
-            ArenaState& s = slots[lane];
-            if (s.tail) s.tail->next = b; else s.head = s.cur = b;
+            ArenaState& s = slots[lent % count];
+            if (s.tail) s.tail->next = b; else { s.head = s.cur = b; s.prev = nullptr; }
             s.tail = b;
-            ++lent;
         }
         return lent;
     }
 
-    // Appends everything `from` holds to `into` at into's current position and leaves `from` empty: the blocks keep
-    // their addresses, so every pointer into them stays valid, and a rollback of `into` to an earlier mark empties
-    // them and runs their cleanups. Returns the number of blocks moved. Throws std::bad_alloc, with both unchanged, when
+    // Hands everything `from` holds to `into` and leaves `from` empty: the blocks keep their addresses, so every pointer
+    // into them stays valid, and a rollback of `into` to an earlier mark empties them and runs their cleanups. Of the two
+    // current blocks the one with more room stays current: were it always from's, a caller of many parallel loops would
+    // leave most of a large block behind at each. Returns the number of blocks moved. Throws std::bad_alloc, with both unchanged, when
     // into's cleanup list cannot grow.
     inline int32_t arena_adopt(ArenaState& into, ArenaState& from)
     {
@@ -235,19 +231,39 @@
         if (from.head)
         {
             for (ArenaBlock* b = from.head; b; b = b->next) ++blocks;
-            ArenaBlock* after = into.cur ? into.cur->next : into.head;
-            if (into.cur) into.cur->next = from.head; else into.head = from.head;
-            from.tail->next = after;
-            if (!after) into.tail = from.tail;
-            // Blocks that hold nothing go back behind the current block as spares; the current block stays.
-            if (from.bytes > 0 || !into.cur)
-                into.cur = from.cur ? from.cur : from.head;
+            const bool filled = from.bytes > 0;
+            if (into.cur && filled && arena_block_room(into.cur) >= arena_block_room(from.cur))
+            {
+                // The blocks that hold something go before the current one; those left stay in `from` for the step below.
+                ArenaBlock* const spare = from.cur->next;
+                (into.prev ? into.prev->next : into.head) = from.head;
+                from.cur->next = into.cur;
+                into.prev = from.cur;
+                from.head = spare;
+            }
+            else if (filled || !into.cur)
+            {
+                ArenaBlock* const after = into.cur ? into.cur->next : nullptr;
+                (into.cur ? into.cur->next : into.head) = from.head;
+                into.prev = from.prev ? from.prev : into.cur;
+                into.cur = from.cur;
+                if (!after) into.tail = from.tail;
+                from.tail->next = after;
+                from.head = nullptr;
+            }
+            // Blocks that hold nothing go behind the current one as spares.
+            if (from.head)
+            {
+                from.tail->next = into.cur->next;
+                if (!into.cur->next) into.tail = from.tail;
+                into.cur->next = from.head;
+            }
         }
         into.bytes += from.bytes;
 #if !PLATO_ARENA_LAZY_PEAK
         if (into.bytes > into.peak) into.peak = into.bytes;
 #endif
-        from.head = from.tail = from.cur = nullptr;
+        from.head = from.tail = from.cur = from.prev = nullptr;
         from.bytes = 0;
         return blocks;
     }
