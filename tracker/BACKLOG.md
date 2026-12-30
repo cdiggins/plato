@@ -128,6 +128,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-602](issues/compiler-602.md) | Generic lambda resolves a record Count field to a collection intrinsic | bug | p2 | M | ? | compiler | idea |  |
 | [compiler-626](issues/compiler-626.md) | Decide the fate of the array materializer | problem | p2 | S | med | compiler | idea |  |
 | [compiler-666](issues/compiler-666.md) | TypeScript writer: a constant that shares its name with a field loses its Constants prefix | bug | p2 | S | low | compiler | idea |  |
+| [compiler-693](issues/compiler-693.md) | The C++ and CUDA writer ignores a Multiply or Subtract declared for a record of numbers | bug | p2 | S | low | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
 | [plato-028](issues/plato-028.md) | Consumer-driven refactoring direction (Earcut gaps, query vocabulary, topology) | feature | p2 | L | med | plato | idea |  |
