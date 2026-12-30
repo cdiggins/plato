@@ -9,6 +9,12 @@ public sealed class MsvcToolchain
     private readonly string _include;
     private readonly string _lib;
 
+    /// <summary>The folder of cl and link.</summary>
+    public string Bin => _bin;
+
+    /// <summary>The folders of the C runtime and Windows import libraries, separated by semicolons, as in LIB.</summary>
+    public string LibraryPath => _lib;
+
     public MsvcToolchain()
     {
         var programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -28,8 +34,8 @@ public sealed class MsvcToolchain
         _lib = string.Join(";", new[] { "ucrt", "um" }.Select(d => Path.Combine(kits, "Lib", sdk, d, "x64")).Prepend(Path.Combine(tools, "lib", "x64")));
     }
 
-    /// <summary>Runs <c>cl</c> or <c>link</c> in a folder and waits for it; throws with the first errors when it fails.</summary>
-    public void Run(string tool, string arguments, string folder)
+    /// <summary>Runs <c>cl</c> or <c>link</c> in a folder and waits for its output; throws with the first errors when it fails.</summary>
+    public string Run(string tool, string arguments, string folder)
     {
         var info = new ProcessStartInfo(Path.Combine(_bin, tool + ".exe"), arguments)
         {
@@ -44,5 +50,6 @@ public sealed class MsvcToolchain
         process.WaitForExit();
         if (process.ExitCode != 0)
             throw new InvalidOperationException($"{tool} failed:\n" + string.Join("\n", (output + errors.Result).Split('\n').Where(l => l.Contains("error")).Take(12)));
+        return output;
     }
 }

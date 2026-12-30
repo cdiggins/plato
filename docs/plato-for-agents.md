@@ -74,6 +74,8 @@ In `stdlib/`, one file holds exactly one **kind** of declaration, with no cap on
 | `writers/Plato.GlslWriter/` | GLSL ES 3.00 / WebGL2 backend (POC). |
 | `writers/Plato.WgslWriter/` | WGSL / WebGPU backend. |
 | `writers/Plato.CppWriter/` | Experimental C++17, CUDA and host CPU targets. |
+| `src/Plato.FlatIr/`, `src/Plato.FlatIr.Lowering/` | A flat low-level representation below the optimizer passes, and the lowering to it. |
+| `writers/Plato.LlvmWriter/` | Prototype: flat functions to native code through LLVM, with a cache of compiled functions. |
 | `src/Plato.Intrinsics/` | The **live** handwritten C# runtime that discharges the intrinsic contract. |
 
 ---

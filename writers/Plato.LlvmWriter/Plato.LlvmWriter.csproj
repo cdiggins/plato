@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64</Platforms>
+    <RootNamespace>Ara3D.Geometry.LlvmWriter</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\experiments\incremental-native\MsvcToolchain.cs" Link="MsvcToolchain.cs" />
+    <ProjectReference Include="..\..\src\Plato.FlatIr\Plato.FlatIr.csproj" />
+  </ItemGroup>
+</Project>
