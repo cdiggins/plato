@@ -129,7 +129,9 @@ type ExtrudedSolid
 // The solid swept by revolving a planar profile about an axis
 // (https://en.wikipedia.org/wiki/Solid_of_revolution). The profile's X
 // coordinate is the radial distance from the axis and its Y coordinate runs
-// along the axis; a partial sweep over Angles is capped by two flat faces.
+// along the axis; a partial sweep over Angles is capped by two flat faces. Angles
+// turn from the X axis of `AxisFrame(Axis.Origin, Axis.Direction)` towards its Y
+// axis. The profile stays at X >= 0.
 type RevolvedSolid
     implements ISolid
 {

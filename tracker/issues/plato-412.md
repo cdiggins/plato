@@ -76,19 +76,15 @@ deliberately-not-ported catalog work.
       `RegularStar2D`, `Parallelogram2D`, `Polygon2D`, `ConvexPolygon2D`, `PolygonWithHoles2D`,
       `CircularSector`, `CircularArc2D`, `Polyline2D`, and `Ellipse` (a lower bound)
 
-- [ ] The shapes under "Still without a `ToSdf`" convert, or are dropped with a reason
-
-## Still without a `ToSdf`
-
-`CircularSegment`, `SuperEllipse`, `EllipticalArc2D`, `PolygonSet2D`, `Polygon3D`, `SphericalCap`, `Wedge`,
-`Prism3D`, `Pyramid3D`, `RegularPrism`, `RegularPyramid`, `SquarePyramid`, `Antiprism`, `ExtrudedSolid` and
-`RevolvedSolid`. The prisms and the extruded and revolved solids need no new formula: `ExtrudedDistance` and
-`RevolvedPoint` lift the outlines that now convert.
+- [x] The last fifteen convert: `CircularSegment`, `SuperEllipse` and `EllipticalArc2D` (lower
+      bounds), `PolygonSet2D`, `Polygon3D`, `SphericalCap`, `Wedge`, `Prism3D`, `Pyramid3D`,
+      `RegularPrism`, `RegularPyramid`, `SquarePyramid`, `Antiprism`, `ExtrudedSolid` and
+      `RevolvedSolid`
 
 ## Placement
 
-Two helpers do the frame change these need: `LocalOffset` for a centre and an orientation, and
-`AxialPoint` for a centre and an axis. Both subtract the centre first, which keeps precision far
+Two helpers do the frame change these need: `LocalOffset` for a centre and an orientation or for a
+frame, and `AxialPoint` for a centre and an axis. Both subtract the centre first, which keeps precision far
 from the origin; undoing a `Pose3D` turns world coordinates first and does not.
 
 ## Not here

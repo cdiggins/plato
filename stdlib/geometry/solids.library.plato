@@ -91,6 +91,14 @@ library Solids
             f.Origin.Y + f.XAxis.Vector.Y * local.X + f.YAxis.Vector.Y * local.Y + f.ZAxis.Vector.Y * local.Z,
             f.Origin.Z + f.XAxis.Vector.Z * local.X + f.YAxis.Vector.Z * local.Y + f.ZAxis.Vector.Z * local.Z);
 
+    // The displacement from the frame's origin to a world point, along the frame's own
+    // axes: the inverse of PointInFrame.
+    LocalOffset(f: Frame3D, point: Point3D): Vector3D
+    {
+        var v = f.Origin.Between(point);
+        return (v.Dot(f.XAxis.Vector), v.Dot(f.YAxis.Vector), v.Dot(f.ZAxis.Vector));
+    }
+
     // A right-handed orthonormal frame at `center` whose Z axis is `axis`. The X
     // axis is chosen by crossing `axis` with whichever world axis it is least
     // aligned with, so the construction never degenerates; the resulting azimuth

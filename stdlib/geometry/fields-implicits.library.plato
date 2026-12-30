@@ -944,7 +944,8 @@ library FieldsImplicits
     // the primitives portable and the placement in one place. Fidelity follows from
     // that: every field here is EXACT (`implicit-sdf.concepts.plato`), except these:
     //
-    //  - The ellipsoid, the ellipse and the solids given by planes are LOWER BOUNDS.
+    //  - The ellipsoid, the ellipse, the elliptical arc, the superellipse and the solids
+    //    given by planes are LOWER BOUNDS.
     //  - A thickened arc or polyline is exact outside, but reports too small a depth
     //    where its band overlaps itself.
     //  - The quad patch in space is exact only while its four corners are coplanar, and
@@ -957,13 +958,14 @@ library FieldsImplicits
     //    the boundary, positive outside.
     //  - An unbounded HALF-REGION (a plane, a half-space, a half-plane) gives the
     //    signed field of the region behind its boundary.
-    //  - A ZERO-THICKNESS shape (a segment, a polyline or an arc; a disk, triangle or
-    //    quad patch in space) has no interior for a sign to describe, so its field is
+    //  - A ZERO-THICKNESS shape (a segment, a polyline or an arc; a disk, polygon,
+    //    triangle or quad patch in space) has no interior for a sign to describe, so its field is
     //    non-negative everywhere and zero only on the shape itself. It is still a
     //    usable distance field — ray marching and offsetting work — but `IsInside` is
     //    false everywhere, and a Boolean subtraction against it removes nothing. Use
     //    the overload taking a radius or a thickness to get the solid form instead,
-    //    which is the shape's Minkowski sum with a ball.
+    //    which is the shape's Minkowski sum with a ball. The elliptical arc has no
+    //    such overload: offsetting a bound does not give a band of even width.
 
     // The distance to the sphere's surface: negative inside the ball.
     ToSdf(s: Sphere): FunctionSdf3D
@@ -1103,18 +1105,18 @@ library FieldsImplicits
         : FunctionSdf2D(p =>
             DistanceToRing(a.Center.Between(p).ToPoint, (a.InnerRadius + a.OuterRadius) * 0.5, a.OuterRadius - a.InnerRadius));
 
+    // The distance to the region between the chord and its arc: negative inside.
+    ToSdf(s: CircularSegment): FunctionSdf2D
+        => FunctionSdf2D(p => DistanceToCircularSegment(
+            LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
+
     // The distance to the pie slice: negative inside. A sweep of a full turn, or of
     // more, is the disk.
     ToSdf(s: CircularSector): FunctionSdf2D
-    {
-        // Ends a full turn apart may be stored a rounding step closer, and the slice
-        // would then keep its two straight sides.
-        var slack = (s.Sweep.Start.Turns.Abs + 1.0).RoundingErrorAt;
-        return s.Sweep.Span.Turns >= 1.0 - slack
-            ? s.Circle.ToSdf
-            : FunctionSdf2D(p => DistanceToSector(
-                LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
-    }
+        => s.Sweep.IsFullTurn
+        ? s.Circle.ToSdf
+        : FunctionSdf2D(p => DistanceToSector(
+            LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
 
     // The distance to the arc. Zero-thickness: non-negative everywhere.
     ToSdf(a: CircularArc2D): FunctionSdf2D
@@ -1136,6 +1138,25 @@ library FieldsImplicits
     {
         var radii = Vector2D(e.SemiAxes.X, e.SemiAxes.Y);
         return FunctionSdf2D(p => DistanceToEllipse(LocalOffset(e.Center, e.Rotation, p).ToPoint, radii));
+    }
+
+    // The superellipse's field: negative inside, zero on the curve. A LOWER BOUND, and
+    // too deep inside; see DistanceToSuperEllipse. Precondition: both semi-axes and the
+    // exponent are positive.
+    ToSdf(e: SuperEllipse): FunctionSdf2D
+    {
+        var radii = Vector2D(e.SemiAxes.X, e.SemiAxes.Y);
+        return FunctionSdf2D(p =>
+            DistanceToSuperEllipse(LocalOffset(e.Center, e.Rotation, p).ToPoint, radii, e.Exponent));
+    }
+
+    // The elliptical arc's field: zero on the arc, positive everywhere else. A LOWER
+    // BOUND; see UnsignedDistanceToEllipticalArc. Precondition: both radii are positive.
+    ToSdf(a: EllipticalArc2D): FunctionSdf2D
+    {
+        var radii = Vector2D(a.Radii.X, a.Radii.Y);
+        return FunctionSdf2D(p => UnsignedDistanceToEllipticalArc(
+            LocalOffset(a.Center, a.Rotation, p).ToPoint, radii, a.Angles.Center, a.Angles.Span * 0.5));
     }
 
     // The distance to the rectangle: negative inside.
@@ -1205,6 +1226,16 @@ library FieldsImplicits
             r.Boundary.Points.SignedDistanceToPolygon(p),
             (distance, hole) => distance.Max(-hole.Points.SignedDistanceToPolygon(p))));
 
+    // The distance to the nearest component: negative inside any of them. Exact on both
+    // sides, because the type's components are disjoint. An empty set has no nearest
+    // point, and its field is the largest number everywhere.
+    ToSdf(s: PolygonSet2D): FunctionSdf2D
+    {
+        var fields = s.Polygons.Map(r => r.ToSdf);
+        return FunctionSdf2D(p =>
+            fields.Reduce(Number.MaxValue, (distance, field) => distance.Min(field.Eval(p))));
+    }
+
     // The distance to the chain of segments. Zero-thickness, closed or not: for the
     // region inside a closed chain, convert the Polygon2D.
     ToSdf(l: Polyline2D): FunctionSdf2D
@@ -1232,6 +1263,149 @@ library FieldsImplicits
     ToSdf(d: Disk3D, thickness: Number): FunctionSdf3D
         => FunctionSdf3D(p =>
             DistanceToCappedCylinder(AxialPoint(d.Center, d.Normal.Vector, p), 0.0, d.Radius) - thickness * 0.5);
+
+    // The distance to the planar polygon in space. Zero-thickness: non-negative
+    // everywhere. Every query visits every edge.
+    ToSdf(g: Polygon3D): FunctionSdf3D
+        => g.ToSdf(0.0);
+
+    // The polygon given a thickness, with rounded edges. A true signed field.
+    ToSdf(g: Polygon3D, thickness: Number): FunctionSdf3D
+        => FunctionSdf3D(p => g.ClosestPoint(p).Distance(p) - thickness * 0.5);
+
+    // The distance to the prism's surface, leaning or not: negative inside. The far end
+    // is the base displaced by Offset, so it is measured by displacing the query back.
+    ToSdf(g: Prism3D): FunctionSdf3D
+    {
+        var base = g.Base.ToSdf;
+        var points = g.Base.Points;
+        return FunctionSdf3D(p =>
+        {
+            var toEnds = base.Eval(p).Min(base.Eval(p - g.Offset));
+            var unsigned = points.Count.MapRange(i => UnsignedDistanceToQuad(p, points[i], points.AtModulo(i + 1),
+                    points.AtModulo(i + 1) + g.Offset, points[i] + g.Offset))
+                .Reduce(toEnds, (nearest, d) => nearest.Min(d));
+            return g.Contains(p) ? -unsigned : unsigned;
+        });
+    }
+
+    // The triangular prism.
+    ToSdf(w: Wedge): FunctionSdf3D
+        => Prism3D(Polygon3D([w.Base.A, w.Base.B, w.Base.C]), w.Offset).ToSdf;
+
+    // The distance to the pyramid's surface, base included: negative inside. The apex
+    // may stand anywhere off the base plane, and the base need not be convex.
+    ToSdf(y: Pyramid3D): FunctionSdf3D
+    {
+        var base = y.Base.ToSdf;
+        var points = y.Base.Points;
+        return FunctionSdf3D(p =>
+        {
+            var unsigned = points.Count.MapRange(i =>
+                    UnsignedDistanceToTriangle(p, points[i], points.AtModulo(i + 1), y.Apex))
+                .Reduce(base.Eval(p), (nearest, d) => nearest.Min(d));
+            return y.Contains(p) ? -unsigned : unsigned;
+        });
+    }
+
+    // The distance to the regular prism's surface: negative inside. Precondition: Radius and
+    // Height are positive, and SideCount >= 3.
+    ToSdf(s: RegularPrism): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(s.Frame, p);
+            return ExtrudedDistance(
+                DistanceToRegularPolygon(Point2D(q.X, q.Y), s.Radius, s.SideCount), q.Z, s.Height * 0.5);
+        });
+
+    // The distance to the regular pyramid's surface: negative inside. Precondition: Radius and
+    // Height are positive, and SideCount >= 3.
+    ToSdf(s: RegularPyramid): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToRegularPyramid(LocalOffset(s.Frame, p).ToPoint, s.Height * 0.5, s.Radius, s.SideCount));
+
+    // The distance to the square pyramid's surface: negative inside. Turned an eighth of
+    // a turn, its base has a corner towards +X, as the regular pyramid's does.
+    // Precondition: BaseLength and Height are positive.
+    ToSdf(s: SquarePyramid): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(s.Frame, p);
+            var c = 0.5.Sqrt;
+            return DistanceToRegularPyramid(
+                Point3D((q.X + q.Y) * c, (q.Y - q.X) * c, q.Z), s.Height * 0.5, s.BaseLength * c, 4);
+        });
+
+    // The distance to the antiprism's surface: negative inside. Precondition: Radius and
+    // Height are positive, and SideCount >= 3.
+    ToSdf(s: Antiprism): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToAntiprism(LocalOffset(s.Frame, p).ToPoint, s.Height * 0.5, s.Radius, s.SideCount));
+
+    // The distance to the spherical cap's surface, flat face included: negative inside.
+    // Seen beside its axis the cap is a circular segment.
+    ToSdf(c: SphericalCap): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var q = AxialPoint(c.Sphere.Center, c.Axis.Vector, p);
+            return DistanceToCircularSegment(Point2D(q.Y, q.X), c.Sphere.Radius, c.PolarAngle);
+        });
+
+    // The distance to the extruded solid's surface, both ends included: negative inside.
+    // The solid runs from the frame's XY plane to Height along its Z axis.
+    ToSdf(s: ExtrudedSolid): FunctionSdf3D
+    {
+        var profile = s.Profile.ToSdf;
+        return FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(s.Placement, p);
+            return ExtrudedDistance(profile.Eval(Point2D(q.X, q.Y)), q.Z - s.Height * 0.5, s.Height.Abs * 0.5);
+        });
+    }
+
+    // The distance to the revolved solid's surface, with the two flat faces of a partial
+    // sweep: negative inside. A profile edge that lies on the axis sweeps out no
+    // surface. Precondition: the profile stays at X >= 0.
+    ToSdf(s: RevolvedSolid): FunctionSdf3D
+    {
+        var frame = AxisFrame(s.Axis.Origin, s.Axis.Direction);
+        var profile = s.Profile.ToSdf;
+        var half = s.Angles.Span * 0.5;
+        return FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(frame, p);
+            var radial = Vector2D(q.X, q.Y).Magnitude;
+            var section = Point2D(radial, q.Z);
+            var swept = s.Profile.DistanceToSweptEdges(section);
+            var covered = s.Profile.Contains(section);
+
+            // The angle from the nearer flat face, positive within the sweep.
+            var turned = LocalOffset(Point2D(0.0, 0.0), s.Angles.Center, Point2D(q.X, q.Y));
+            var within = half - turned.Y.Abs.Atan2(turned.X);
+            var onFace = profile.Eval(Point2D(radial * within.Cos, q.Z)).Max(0.0);
+            var toFace = Vector2D(radial * within.Sin, onFace).Magnitude;
+            return s.Angles.IsFullTurn ? (covered ? -swept : swept)
+                : within.Turns < 0.0 ? toFace
+                : covered ? -swept.Min(toFace)
+                : swept;
+        });
+    }
+
+    // The distance from a point of the half-plane X >= 0 to the profile edges that sweep
+    // out a surface about the Y axis: all but those lying on it.
+    DistanceToSweptEdges(profile: PolygonWithHoles2D, point: Point2D): Number
+        => profile.Holes.Reduce(
+            profile.Boundary.DistanceToSweptEdges(point),
+            (nearest, hole) => nearest.Min(hole.DistanceToSweptEdges(point)));
+
+    // The same over one ring.
+    DistanceToSweptEdges(ring: Polygon2D, point: Point2D): Number
+        => ring.Points.Count.MapRange(i =>
+        {
+            var a = ring.Points[i];
+            var b = ring.Points.AtModulo(i + 1);
+            return a.X.Max(b.X) <= 0.0 ? Number.MaxValue : DistanceToSegment(a, b, point);
+        }).Reduce(Number.MaxValue, (nearest, d) => nearest.Min(d));
 
     // The plane as the field of the half-space BEHIND it: negative on the back side,
     // positive on the side Normal points to. A plane has no thickness, so this is

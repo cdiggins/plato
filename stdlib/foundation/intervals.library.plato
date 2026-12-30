@@ -398,6 +398,11 @@ library Intervals
         return e < 0.0.Turns || e > 1.0.Turns ? 1.0.Turns : e;
     }
 
+    // True when the arc covers every direction, allowing for ends a full turn apart
+    // that were stored a rounding step closer.
+    IsFullTurn(self: AngleInterval): Boolean
+        => self.Span.Turns >= 1.0 - (self.Start.Turns.Abs + 1.0).RoundingErrorAt;
+
     // True when the direction `a` lies on the arc, endpoints inclusive: its CCW offset
     // from Start, reduced to [0, one turn), does not exceed the Span.
     Contains(self: AngleInterval, a: Angle): Boolean
