@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <RootNamespace>Ara3D.Geometry.NativeBenchmarks</RootNamespace>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Plato.CLI\Plato.CLI.csproj" />
+    <ProjectReference Include="..\..\..\src\Plato.Interpreter\Plato.Interpreter.csproj" />
+    <ProjectReference Include="..\..\..\src\Plato.FlatIr.Lowering\Plato.FlatIr.Lowering.csproj" />
+    <ProjectReference Include="..\..\..\writers\Plato.CppWriter\Plato.CppWriter.csproj" />
+    <ProjectReference Include="..\..\..\writers\Plato.LlvmWriter\Plato.LlvmWriter.csproj" />
+    <ProjectReference Include="..\..\..\parakeet\Parakeet.Parsers\Ara3D.Parakeet.Parsers.csproj" />
+    <PackageReference Include="Ara3D.SDK.Core" Version="$(Ara3DVersion)" />
+  </ItemGroup>
+</Project>

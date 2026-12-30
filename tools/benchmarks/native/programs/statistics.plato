@@ -1,0 +1,27 @@
+// The small benchmark: a sum over an index range, a sum over an array, and a new array from an old one.
+
+library Statistics
+{
+    Sum(xs: Array<Number>): Number => xs.Reduce(0.0, (total, x) => total + x);
+    Mean(xs: Array<Number>): Number => xs.Sum / xs.Count.ToNumber;
+
+    // The mean of the squared distances from the mean.
+    Variance(xs: Array<Number>): Number
+    {
+        var mean = xs.Mean;
+        return xs.Reduce(0.0, (total, x) => total + (x - mean).Square) / xs.Count.ToNumber;
+    }
+
+    // The values moved and scaled to mean 0 and variance 1.
+    Standardized(xs: Array<Number>): Array<Number>
+    {
+        var mean = xs.Mean;
+        var scale = 1.0 / xs.Variance.Sqrt;
+        return xs.Map(x => (x - mean) * scale);
+    }
+
+    // The area under a cubic from 0 to 1, from the heights at the middles of n strips.
+    CubicArea(a: Number, b: Number, c: Number, d: Number, n: Integer): Number
+        => n.MapRange(i => (i.ToNumber + 0.5) / n.ToNumber)
+            .Reduce(0.0, (total, x) => total + (((a * x + b) * x + c) * x + d)) / n.ToNumber;
+}

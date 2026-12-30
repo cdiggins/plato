@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Platforms>AnyCPU;x64</Platforms>
+    <RootNamespace>PlatoLlvmWriterTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.3.2" />
+    <PackageReference Include="NUnit" Version="3.13.3" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.4.2" />
+    <PackageReference Include="NUnit.Analyzers" Version="3.3.0" />
+    <PackageReference Include="Ara3D.SDK.Core" Version="$(Ara3DVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\benchmarks\native\Plato.NativeBenchmarks.csproj" />
+    <ProjectReference Include="..\..\src\Plato.FlatIr.Lowering\Plato.FlatIr.Lowering.csproj" />
+    <ProjectReference Include="..\..\src\Plato.Compiler\Plato.Compiler.csproj" />
+    <ProjectReference Include="..\..\writers\Plato.LlvmWriter\Plato.LlvmWriter.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="constructs.plato" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

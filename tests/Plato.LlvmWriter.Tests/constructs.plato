@@ -1,0 +1,204 @@
+// One function for each thing that the lowering to flat code could get wrong. The tests compare all with the interpreter.
+
+type Pair { First: Number; Second: Number; }
+type Marked { Flag: Boolean; Count: Integer; Place: Vector3D; On: Boolean; }
+type Nested { Inner: Pair; Marks: Marked; Last: Integer; }
+type Holder { Values: Array<Number>; Size: Integer; }
+type Box<T> { Content: T; Other: T; }
+
+library Scalars
+{
+    // Only counts from 0 to 31: past those the interpreter differs from the C++ (compiler-683).
+    Shifts(x: Integer, n: Integer): Integer => x.ShiftLeft(n.BitwiseAnd(31)) + x.ShiftRight(n.BitwiseAnd(31));
+    Overflows(x: Integer, y: Integer): Integer => x * y + x - y;
+    // Not of a NaN, where the interpreter differs from the C++ (compiler-684).
+    Truncated(x: Number): Integer => x == x ? x.ToInteger : 7;
+    Rounded(x: Number): Number => x.Floor + (-x).Floor;
+    Powers(x: Number, y: Number): Number => x.Pow(y) + x.Exp;
+    Waves(x: Number): Pair => new Pair(x.Sin, x.Cos);
+    Ordered(x: Number, y: Number): Integer => (x < y ? 1 : 0) + (x <= y ? 2 : 0) + (x > y ? 4 : 0) + (x >= y ? 8 : 0) + (x == y ? 16 : 0);
+    Logic(a: Boolean, b: Boolean, c: Boolean): Boolean => a && !b || c && (b || !a);
+    // Sums in an order that shows whether it was kept.
+    InOrder(a: Number, b: Number, c: Number, d: Number): Number => a + b + c + d - (a + (b + (c + d)));
+    ByMinusZero(x: Number): Number => 1.0 / (0.0 * x) + (0.0 - x) - (-x);
+}
+
+library Records
+{
+    Turned(n: Nested): Nested
+        => new Nested(new Pair(n.Inner.Second, n.Inner.First), new Marked(!n.Marks.Flag, n.Last, n.Marks.Place * 2.0, n.Marks.Flag), n.Marks.Count);
+    TurnedTwice(n: Nested): Nested => n.Turned.Turned;
+    Chosen(a: Nested, b: Nested, first: Boolean): Nested => first ? a : b.Turned;
+    Boxed(x: Number, v: Vector3D): Number
+    {
+        var a = new Box<Number>(x, x + 1.0);
+        var b = new Box<Vector3D>(v, v * x);
+        return a.Content * a.Other + b.Content.Dot(b.Other);
+    }
+}
+
+library Flow
+{
+    // The new values depend on the old ones of the other variable.
+    Swapped(a: Number, b: Number, n: Integer): Pair
+    {
+        var x = a;
+        var y = b;
+        var i = 0;
+        while (i < n)
+        {
+            var old = x;
+            x = y;
+            y = old + 1.0;
+            i = i + 1;
+        }
+        return new Pair(x, y);
+    }
+
+    FirstAbove(xs: Array<Number>, limit: Number): Integer
+    {
+        var i = 0;
+        while (i < xs.Count)
+        {
+            if (xs[i] > limit)
+                return i;
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    // Two loops, a return from the inner one, and names used again.
+    PairSum(xs: Array<Number>, sum: Number): Integer
+    {
+        var i = 0;
+        while (i < xs.Count)
+        {
+            var j = i + 1;
+            while (j < xs.Count)
+            {
+                var both = xs[i] + xs[j];
+                if (both == sum)
+                    return i * 100 + j;
+                if (both > sum)
+                    j = j + 1;
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    // The second operand may only be read when the first allows it.
+    Guarded(xs: Array<Number>, i: Integer): Boolean => i >= 0 && i < xs.Count && xs[i] > 0.0;
+    GuardedChoice(xs: Array<Number>, i: Integer): Number => i < 0 || i >= xs.Count ? -1.0 : xs[i];
+
+    Fibonacci(n: Integer): Integer => n < 2 ? n : (n - 1).Fibonacci + (n - 2).Fibonacci;
+    IsEven(n: Integer): Boolean => n <= 0 ? true : (n - 1).IsOdd;
+    IsOdd(n: Integer): Boolean => n <= 0 ? false : (n - 1).IsEven;
+
+    // Conditions that assign.
+    AssignedInCondition(x: Number): Number
+    {
+        var a = 0.0;
+        if ((a = x) > 0.0)
+            a = a + 1.0;
+        return a;
+    }
+    CountedInCondition(n: Integer): Integer
+    {
+        var i = n.BitwiseAnd(15);
+        var turns = 0;
+        while ((i = i - 1) > 0)
+            turns = turns + 1;
+        return turns * 100 + i;
+    }
+
+    ReturnedFromBoth(x: Number): Number { if (x > 0.0) return x; else return -x * 2.0; }
+    ReturnedFromAll(x: Number, y: Number): Number
+    {
+        if (x > 0.0) { if (y > 0.0) return x; else return y; }
+        else { return x * y; }
+    }
+
+    // Only a return ends the loop.
+    UntilAbove(x: Number, limit: Number): Number
+    {
+        var a = x;
+        while (true)
+        {
+            if (!(a <= limit) || !(-1000.0 <= a) || 1000.0 <= a)
+                return a;
+            a = a + 1.0;
+        }
+    }
+
+    BranchedRecord(v: Vector3D, n: Integer): Vector3D
+    {
+        var r = v;
+        if (n > 5)
+            r = r * 2.0;
+        else if (n > 2)
+            r = new Vector3D(r.Y, r.X, n.ToNumber);
+        return r + v;
+    }
+}
+
+type Percent { Value: Number; }
+type Share { Value: Number; }
+type Weight { Value: Number; }
+
+library Conversions
+{
+    Share(p: Percent): Share => new Share(p.Value / 100.0);
+    Scaled(s: Share, x: Number): Number => s.Value * x;
+    ScaledByPercent(p: Percent, x: Number): Number => p.Scaled(x);
+    AsShare(p: Percent): Share => p;
+
+    // A record of one field becomes that field, whatever a function of the name does.
+    Number(w: Weight): Number => w.Value / 100.0;
+    OfWeight(w: Weight): Number => w;
+}
+
+// The optimizer takes these for the array operations of the standard library.
+library ArrayOperations
+{
+    All(xs: Array<$T>, test: Function1<$T, Boolean>): Boolean => xs.Reduce(true, (all, x) => all && test(x));
+    Any(xs: Array<$T>, test: Function1<$T, Boolean>): Boolean => xs.Reduce(false, (any, x) => any || test(x));
+    Map(xs: Array<$T>, f: Function2<$T, Integer, $U>): Array<$U> => xs.Count.MapRange(i => f(xs[i], i));
+    Zip(xs: Array<$T>, ys: Array<$U>, f: Function2<$T, $U, $V>): Array<$V>
+        => (xs.Count < ys.Count ? xs.Count : ys.Count).MapRange(i => f(xs[i], ys[i]));
+}
+
+library ArrayWork
+{
+    Places(n: Integer, scale: Number): Array<Vector3D> => n.MapRange(i => new Vector3D(i.ToNumber, scale, i.ToNumber * scale));
+    Flags(xs: Array<Number>): Array<Boolean> => xs.Map(x => x > 0.0);
+    MarksOf(xs: Array<Number>): Array<Marked> => xs.Map(x => new Marked(x > 1.0, x.Truncated, new Vector3D(x, -x, 0.0), x == x));
+    Table(n: Integer): Array<Array<Number>> => n.MapRange(i => i.MapRange(j => (i * 10 + j).ToNumber));
+    Middle(ps: Array<Vector3D>): Vector3D => ps.Reduce(new Vector3D(0.0, 0.0, 0.0), (sum, p) => sum + p) * (1.0 / ps.Count.ToNumber);
+    Held(xs: Array<Number>, k: Number): Holder => new Holder(xs.Map(x => x * k), xs.Count);
+    HeldTotal(h: Holder): Number => h.Values.Reduce(h.Size.ToNumber, (sum, x) => sum + x);
+    Chained(xs: Array<Number>): Number => xs.Map(x => x * 2.0).Map(x => x + 1.0).Reduce(0.0, (sum, x) => sum * 0.5 + x);
+    Extremes(xs: Array<Number>): Pair => xs.Reduce(new Pair(1.0e30, -1.0e30), (e, x) => new Pair(e.First.Min(x), e.Second.Max(x)));
+    CountedWith(xs: Array<Number>, test: Function1<Number, Boolean>): Integer => xs.Reduce(0, (n, x) => test(x) ? n + 1 : n);
+    Positives(xs: Array<Number>, limit: Number): Integer => xs.CountedWith(x => x > limit) + xs.CountedWith(x => x < -limit) * 100;
+    // The function keeps the first value of a.
+    CapturedEarly(x: Number): Number
+    {
+        var a = x;
+        var f = y => y + a;
+        a = a + 1.0;
+        return f(x) * a;
+    }
+    // A function that takes a function, used within the argument of itself.
+    Dominating(xs: Array<Number>, ys: Array<Number>): Integer => xs.CountedWith(x => ys.CountedWith(y => y > x) == 0);
+    AllAbove(xs: Array<Number>, k: Number): Boolean => xs.All(x => x > k.Sin);
+    AnyAbove(xs: Array<Number>, k: Number): Boolean => xs.Any(x => x > k.Sin * 2.0);
+    AnyOf(xs: Array<Number>, test: Function1<Number, Boolean>): Boolean => xs.Any(test);
+    AnyOdd(xs: Array<Number>): Boolean => xs.AnyOf(x => x.Truncated.BitwiseAnd(1) == 1);
+    Ramped(xs: Array<Number>): Array<Number> => xs.Map((x, i) => x * i.ToNumber);
+    Products(xs: Array<Number>, ys: Array<Number>): Array<Number> => xs.Zip(ys, (x, y) => x * y);
+    ChosenTotal(xs: Array<Number>, plain: Boolean): Number => plain ? 0.0 : xs.Reduce(1.0, (p, x) => p * x);
+    // More values than are passed in registers.
+    Weighted(xs: Array<Number>, n: Nested): Array<Number> => xs.Map(x => x * n.Inner.First + n.Marks.Place.X - n.Last.ToNumber);
+}
