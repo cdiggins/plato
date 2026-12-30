@@ -416,11 +416,13 @@ library Numbers
     Reciprocal(x: DualNumber): DualNumber
         => (x.Value.Reciprocal, -x.Derivative / x.Value.Square);
 
-    // (sqrt x)' = x' / (2 * sqrt x). Precondition: Value is strictly positive
-    // (the rule divides by the root, so zero is excluded even though the
-    // square root itself is defined there).
+    // (sqrt x)' = x' / (2 * sqrt x), and zero where x does not change, so that the
+    // length of a constant zero vector has zero rate and not 0 / 0.
+    // The same happens to a zero that only touches zero, such as x * x at x = 0, whose
+    // root |x| has no derivative there: the rate reported is zero.
+    // Precondition: Value is not negative, and is positive where Derivative is non-zero.
     Sqrt(x: DualNumber): DualNumber
-        => (x.Value.Sqrt, x.Derivative / (2.0 * x.Value.Sqrt));
+        => (x.Value.Sqrt, x.Derivative == 0.0 ? 0.0 : x.Derivative / (2.0 * x.Value.Sqrt));
 
     // A constant real power: (x^p)' = p * x^(p-1) * x'. Precondition: IValue is
     // non-zero when power is less than one, where x^(p-1) is infinite.

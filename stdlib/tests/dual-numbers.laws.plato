@@ -124,6 +124,10 @@ library DualNumbersLaws
     Premise_DualSqrtIsRate(x: DualNumber): Boolean
         => x.Value >= 0.5;
 
+    Law_DualSqrtOfConstantHasZeroRate(x: Number): Boolean
+        => x.Abs.DualConstant.Sqrt == x.Abs.Sqrt.DualConstant
+        && 0.0.DualConstant.Sqrt == 0.0.DualConstant;
+
     Law_DualPowIsRate(x: DualNumber, power: Number): Boolean
         => !Premise_DualPowIsRate(x, power)
         || x.Pow(power).IsRateOf(t => x.ValueAt(t).Pow(power), x.Derivative);
