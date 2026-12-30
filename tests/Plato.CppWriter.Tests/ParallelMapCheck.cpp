@@ -536,6 +536,38 @@ static void test_large_requests_leave_the_room()
     CHECK(chain_holds(a) && blocks_of(a) == blocks + 6);
 }
 
+// An emptied arena starts again in a block of usual size, not in the one made for a large request.
+static void test_an_emptied_arena_starts_in_a_usual_block()
+{
+    for (const bool reset : { false, true })
+    {
+        ArenaState fresh;
+        ArenaExchange with(arena_state(), fresh);
+        ArenaState& a = arena_state();
+        const ArenaMark empty = arena_mark();
+        arena_alloc<unsigned char>(1000);
+        for (int i = 0; i < 2; ++i) arena_alloc<unsigned char>(static_cast<int32_t>(arena_largest_block + arena_first_block));
+        CHECK(a.head->cap > arena_largest_block);
+        if (reset) arena_reset(); else arena_rollback(empty);
+        CHECK(a.cur == a.head && a.head->cap <= arena_largest_block);
+        CHECK(chain_holds(a) && blocks_of(a) == 3);
+    }
+}
+
+// Doubling stops at the largest usual size, whatever size a host asked for next.
+static void test_doubling_stops_at_the_largest_block()
+{
+    ArenaState fresh;
+    ArenaExchange with(arena_state(), fresh);
+    ArenaState& a = arena_state();
+    a.next_block = arena_largest_block / 8 * 5;
+    for (int i = 0; i < 3; ++i)
+    {
+        arena_alloc<unsigned char>(static_cast<int32_t>(a.next_block));
+        CHECK(a.next_block <= arena_largest_block);
+    }
+}
+
 // Of the blocks it lends, a caller keeps the roomiest.
 static void test_caller_keeps_the_roomiest_spare()
 {
@@ -712,6 +744,8 @@ int main(int argc, char** argv)
     test_adopt_without_memory();
     test_random_hand_overs();
     test_large_requests_leave_the_room();
+    test_an_emptied_arena_starts_in_a_usual_block();
+    test_doubling_stops_at_the_largest_block();
     test_caller_keeps_the_roomiest_spare();
     test_caller_keeps_its_room();
     test_decision(ex);

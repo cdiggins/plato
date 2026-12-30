@@ -209,6 +209,21 @@
         link = b;
     }
 
+    // Makes a block of usual size the first of an arena whose blocks are all empty, when it has one. A block made for one large
+    // request can stand first, and a host that frees what lies behind the current block would keep that one.
+    inline void arena_usual_block_first(ArenaState& s)
+    {
+        if (!s.head || s.head->cap <= arena_largest_block) return;
+        ArenaBlock* before = s.head;
+        while (before->next && before->next->cap > arena_largest_block) before = before->next;
+        ArenaBlock* const b = before->next;
+        if (!b) return;
+        before->next = b->next;
+        if (s.tail == b) s.tail = before;
+        b->next = s.head;
+        s.head = b;
+    }
+
     // An empty block with room for `bytes`: the roomiest of the chain, so that a small one does not run out at once, or a new
     // one when even that is too small. A next block of the first size or more is taken without a search: code that rolls back at
     // every row comes here at every row.
@@ -227,8 +242,7 @@
             arena_put_behind(s, b);
         }
         ArenaBlock* const b = arena_block_make(bytes, s.next_block);
-        if (s.next_block < arena_largest_block)
-            s.next_block *= 2;
+        s.next_block = s.next_block < arena_largest_block / 2 ? s.next_block * 2 : arena_largest_block;
         return b;
     }
 
@@ -368,6 +382,8 @@
             }
             arena_block_empty(mark.block, mark.used);
         }
+        else
+            arena_usual_block_first(s);
         s.cur = mark.block ? mark.block : s.head;
         s.prev = mark.prev;
         s.bytes = mark.bytes;
@@ -383,6 +399,7 @@
         ++s.generation;
         for (ArenaBlock* b = s.head; b; b = b->next)
             arena_block_empty(b, 0);
+        arena_usual_block_first(s);
         s.cur = s.head;
         s.prev = nullptr;
         s.bytes = 0;
