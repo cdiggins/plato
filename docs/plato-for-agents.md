@@ -165,7 +165,7 @@ dotnet run --project src\Plato.CLI -c Release -- ^
 
 ### WGSL (experimental)
 
-- **Demo:** `demos/webgpu-raytracer/` — a WebGPU path tracer generated as WGSL and TypeScript.
+- **Demos:** `demos/webgpu-raytracer/` — a WebGPU path tracer, and `demos/webgpu-raymarcher/` — a ray marcher over distance fields. Both are generated as WGSL and TypeScript.
 - **Command:** as for GLSL, with `--wgsl`.
 - **Output:** `plato.wgsl` and `plato.layout.json`. `Array<T>` parameters are storage buffers. Details: [`writers/Plato.WgslWriter/README.md`](../writers/Plato.WgslWriter/README.md).
 

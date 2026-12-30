@@ -42,6 +42,7 @@ demos/
     geometry-samples/           Cargo crate; WASM browser demo; conformance tests
   glsl/                         Plato → GLSL PoC studio
   webgpu-raytracer/             Path tracer: Plato → WGSL and TypeScript
+  webgpu-raymarcher/            Ray marcher over distance fields: Plato → WGSL and TypeScript
   site/
     index.html                  Landing page for the GitHub Pages site
 ```

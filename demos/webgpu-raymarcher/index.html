@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Plato ray marcher</title>
+<style>
+  :root { color-scheme: dark; font: 13px/1.4 system-ui, sans-serif; color: #eceef2; accent-color: #e9b454; }
+  html, body { margin: 0; height: 100%; background: #14161a; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -3px; }
+  canvas:active { cursor: grabbing; }
+  output, details { position: fixed; background: #15181ee0; border-radius: 8px; }
+  output { left: 12px; bottom: 12px; padding: 6px 10px; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+  details { right: 12px; top: 12px; width: 232px; max-height: calc(100% - 24px); overflow: auto; }
+  summary { padding: 9px 14px; font-weight: 600; cursor: pointer; }
+  details > div { padding: 0 14px 14px; }
+  p { margin: 0 0 4px; color: #a9afba; }
+  label { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 8px 0; }
+  input[type=range] { grid-column: 1 / -1; width: 100%; margin: 3px 0 0; }
+</style>
+<canvas tabindex="0" aria-label="Solids that melt together, a twisted tower and linked rings. Arrow keys turn the view, plus and minus zoom."></canvas>
+<details open>
+  <summary>Controls</summary>
+  <div>
+    <p>Drag to turn, scroll or pinch to zoom.</p>
+    <label>Move the drops <input id="moving" type="checkbox" checked></label>
+    <label>Melting <input id="melt" type="range" min="0.02" max="0.8" step="0.01" value="0.4"></label>
+    <label>Twist of the tower <input id="twist" type="range" min="0" max="2" step="0.01" value="0.9"></label>
+    <label>Polish of the floor <input id="polish" type="range" min="0" max="0.6" step="0.01" value="0.12"></label>
+    <label>Direction of the sun <input id="sunTurn" type="range" min="0" max="360" value="35"></label>
+    <label>Height of the sun <input id="sunHeight" type="range" min="8" max="85" value="38"></label>
+  </div>
+</details>
+<output>Compiling for the GPU…</output>
+<script type="module" src="dist/main.js"></script>
+</html>

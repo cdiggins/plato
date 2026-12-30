@@ -1,0 +1,92 @@
+{
+  "Scene": {
+    "size": 128,
+    "fields": [
+      {
+        "name": "Eye",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Columns",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Ahead",
+        "type": "vec3f",
+        "offset": 16
+      },
+      {
+        "name": "Melt",
+        "type": "f32",
+        "offset": 28
+      },
+      {
+        "name": "Across",
+        "type": "vec3f",
+        "offset": 32
+      },
+      {
+        "name": "Twist",
+        "type": "f32",
+        "offset": 44
+      },
+      {
+        "name": "Upward",
+        "type": "vec3f",
+        "offset": 48
+      },
+      {
+        "name": "Polish",
+        "type": "f32",
+        "offset": 60
+      },
+      {
+        "name": "Sun",
+        "type": "vec3f",
+        "offset": 64
+      },
+      {
+        "name": "Rows",
+        "type": "f32",
+        "offset": 76
+      },
+      {
+        "name": "DropA",
+        "type": "vec3f",
+        "offset": 80
+      },
+      {
+        "name": "DropB",
+        "type": "vec3f",
+        "offset": 96
+      },
+      {
+        "name": "DropC",
+        "type": "vec3f",
+        "offset": 112
+      }
+    ]
+  },
+  "Surface": {
+    "size": 32,
+    "fields": [
+      {
+        "name": "Color",
+        "type": "vec3f",
+        "offset": 0
+      },
+      {
+        "name": "Distance",
+        "type": "f32",
+        "offset": 12
+      },
+      {
+        "name": "Mirror",
+        "type": "f32",
+        "offset": 16
+      }
+    ]
+  }
+}

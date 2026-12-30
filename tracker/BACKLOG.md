@@ -50,6 +50,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-637](issues/compiler-637.md) | C++ writer runs out of memory on a second derivative that rebuilds the curve sum it is an arm of | bug | p2 | M | med | compiler | ready |  |
 | [compiler-668](issues/compiler-668.md) | C++ writer: Number % Number rounds both sides to 32 bits in the 64-bit profile | bug | p2 | S | med | compiler | ready |  |
 | [compiler-676](issues/compiler-676.md) | The interpreter picks an overload whose type argument does not match: Pair<Integer> runs a function on Pair<Number> | bug | p2 | S | med | compiler | ready |  |
+| [compiler-678](issues/compiler-678.md) | TypeScript: a field that shares its name with a function drops the call's parentheses | bug | p2 | S | med | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
@@ -91,6 +92,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-467](issues/plato-467.md) | plato_laws does not run the Linter, so a missing interface function (LINT001) passes the warm server and fails the CLI lint | bug | p3 | S | low | plato | ready |  |
 | [plato-674](issues/plato-674.md) | ToSdf for triangle meshes, lofts, sweeps, CSG trees, slabs and Platonic solids | feature | p3 | M | low | plato | ready |  |
 | [repo-497](issues/repo-497.md) | Parameterize array receiver emission test cases | debt | p3 | S | low | repo | ready |  |
+| [repo-679](issues/repo-679.md) | Demos: the ray tracer and the ray marcher each have their own code for drag, pinch, wheel and keys | debt | p3 | S | low | repo | ready |  |
 | [stdlib-645](issues/stdlib-645.md) | Smaller defects left by the library review of 2026-12-24 | bug | p3 | M | low | stdlib | ready |  |
 | [compiler-461](issues/compiler-461.md) | A body whose lambdas capture only lambda-bound names is emitted as => /*?*/ | bug | ? | ? | ? | compiler | ready |  |
 | [compiler-548](issues/compiler-548.md) | Navigation facts: BodyShape records (normalised body hashes) (TKT-1262 C1) | feature | ? | ? | ? | compiler | ready |  |

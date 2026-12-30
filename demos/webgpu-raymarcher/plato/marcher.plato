@@ -1,0 +1,142 @@
+// Follows light through a scene that is given by distances. PixelColor is the whole picture.
+//
+// A ray steps by the distance to the nearest surface, which cannot take it through one. This is sphere tracing, of
+// Hart (1996). It asks the scene for SurfaceAt, and for the eye, the
+// edges and size of the picture, and the sun. Another scene that has these can take the place of scene.plato.
+
+library Marcher
+{
+    // Farther than this nothing is looked for. The haze hides the end.
+    FarEnd(): Number => 40.0;
+    // Closer than this counts as on the surface.
+    Touching(): Number => 0.0006;
+    MostSteps(): Integer => 180;
+
+    // How far along a ray the first surface is. FarEnd if there is none, or if the ray runs out of steps, as a few do
+    // that pass close along a surface.
+    Reach(s: Scene, origin: Vector3D, direction: Vector3D): Number
+    {
+        var t = 0.0;
+        var steps = 0;
+        while (steps < MostSteps && t < FarEnd)
+        {
+            var distance = s.SurfaceAt(origin + direction * t).Distance;
+            // The picture's precision falls with the distance from the eye, and so does what counts as touching.
+            if (distance < Touching * (1.0 + t)) return t;
+            t = t + distance;
+            steps = steps + 1;
+        }
+        return FarEnd;
+    }
+
+    // The share of the sun that reaches a place, from 0 to 1. A ray that only just misses something is partly shaded,
+    // as at the soft edge of a shadow.
+    Sunlit(s: Scene, origin: Vector3D): Number
+    {
+        var share = 1.0;
+        var t = 0.02;
+        var steps = 0;
+        while (steps < 70 && t < 9.0)
+        {
+            var distance = s.SurfaceAt(origin + s.Sun * t).Distance;
+            if (distance < Touching) return 0.0;
+            share = share.Min(14.0 * distance / t);
+            t = t + distance.Clamp(0.015, 0.4);
+            steps = steps + 1;
+        }
+        return share * share * (3.0 - 2.0 * share);
+    }
+
+    // One corner of a tetrahedron, times the distance there. The four add up to the direction of the normal.
+    SlopeToward(s: Scene, p: Vector3D, corner: Vector3D): Vector3D
+        => corner * s.SurfaceAt(p + corner * 0.0008).Distance;
+
+    NormalAt(s: Scene, p: Vector3D): Vector3D
+        => (s.SlopeToward(p, new Vector3D(1.0, -1.0, -1.0)) + s.SlopeToward(p, new Vector3D(-1.0, 1.0, -1.0))
+            + s.SlopeToward(p, new Vector3D(-1.0, -1.0, 1.0)) + s.SlopeToward(p, new Vector3D(1.0, 1.0, 1.0))).Normalize;
+
+    // How open a place is, from 0 to 1: whether the distance grows as fast as the height above it. Corners are darker.
+    Openness(s: Scene, p: Vector3D, normal: Vector3D): Number
+    {
+        var missing = 0.0;
+        var weight = 1.0;
+        var height = 0.05;
+        while (height < 0.7)
+        {
+            missing = missing + weight * (height - s.SurfaceAt(p + normal * height).Distance).Max(0.0);
+            weight = weight * 0.6;
+            height = height + 0.13;
+        }
+        return (1.0 - 1.1 * missing).Clamp(0.15, 1.0);
+    }
+
+    // The sky, with the glow around the sun.
+    SkyToward(s: Scene, direction: Vector3D): Vector3D
+    {
+        var glow = direction.Dot(s.Sun).Max(0.0).Pow(24.0) * 0.35;
+        return new Vector3D(0.42, 0.50, 0.58).Blend(new Vector3D(0.08, 0.19, 0.42), direction.Y.Max(0.0).Sqrt)
+            + new Vector3D(1.0, 0.78, 0.5) * glow;
+    }
+
+    // The light that a matte surface sends back, with a highlight.
+    LightFrom(s: Scene, p: Vector3D, normal: Vector3D, color: Vector3D, direction: Vector3D): Vector3D
+    {
+        var facing = normal.Dot(s.Sun).Max(0.0);
+        var sunlit = facing > 0.0 ? s.Sunlit(p + normal * 0.004) : 0.0;
+        var sky = new Vector3D(0.15, 0.14, 0.13).Blend(new Vector3D(0.26, 0.33, 0.44), 0.5 + 0.5 * normal.Y) * s.Openness(p, normal);
+        var shine = normal.Dot((s.Sun - direction).Normalize).Max(0.0).Pow(70.0) * 0.4 * sunlit;
+        return color.Times(sky + new Vector3D(1.35, 1.17, 0.92) * (facing * sunlit)) + new Vector3D(shine, shine, shine);
+    }
+
+    // What the eye sees in a direction of length 1: the first surface, and what that surface mirrors.
+    LightAlong(s: Scene, start: Vector3D): Vector3D
+    {
+        var origin = s.Eye;
+        var direction = start;
+        var light = new Vector3D(0.0, 0.0, 0.0);
+        var share = 1.0;
+        var bounces = 0;
+        while (bounces < 3 && share > 0.02)
+        {
+            var t = s.Reach(origin, direction);
+            var sky = s.SkyToward(direction);
+            if (t >= FarEnd) return light + sky * share;
+            var p = origin + direction * t;
+            var surface = s.SurfaceAt(p);
+            var normal = s.NormalAt(p);
+            // A surface mirrors more at a slant. This is Schlick's approximation, times the square root of the mirroring
+            // seen straight on, so that a surface that mirrors nothing there stays matte at a slant too.
+            var slant = (1.0 + direction.Dot(normal)).Clamp(0.0, 1.0);
+            var mirrored = surface.Mirror + (1.0 - surface.Mirror) * surface.Mirror.Sqrt * slant.Square.Square * slant;
+            var haze = 1.0 - (-0.0022 * t * t).Exp;
+            light = light + s.LightFrom(p, normal, surface.Color, direction).Blend(sky, haze) * (share * (1.0 - mirrored * (1.0 - haze)));
+            share = share * mirrored * (1.0 - haze);
+            origin = p + normal * 0.004;
+            direction = direction.Reflect(normal);
+            bounces = bounces + 1;
+        }
+        return light;
+    }
+
+    // From light to what the display shows: the film curve of Narkowicz (2015), then its gamma.
+    Shown(x: Number): Number
+        => (x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14)).Clamp(0.0, 1.0).Pow(0.4545);
+
+    // The color of a pixel, counted from the top left: red, green and blue from 0 to 1. Side is how many samples it has
+    // across, and as many down.
+    PixelColor(s: Scene, column: Number, row: Number, side: Number): Vector3D
+    {
+        var sum = new Vector3D(0.0, 0.0, 0.0);
+        var i = 0.0;
+        while (i < side * side)
+        {
+            var down = (i / side).Floor;
+            var x = 2.0 * (column + (i - down * side + 0.5) / side) / s.Columns - 1.0;
+            var y = 1.0 - 2.0 * (row + (down + 0.5) / side) / s.Rows;
+            sum = sum + s.LightAlong((s.Ahead + s.Across * x + s.Upward * y).Normalize);
+            i = i + 1.0;
+        }
+        var mean = sum * (1.0 / (side * side));
+        return new Vector3D(mean.X.Shown, mean.Y.Shown, mean.Z.Shown);
+    }
+}

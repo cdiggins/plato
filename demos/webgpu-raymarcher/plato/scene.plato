@@ -1,0 +1,112 @@
+// What the picture shows: solids given by their distance from a point, and how they combine.
+
+// What the page can change, and the camera. The GPU and the page's own code read the same record.
+type Scene
+{
+    Eye: Vector3D;
+    Columns: Number;
+    Ahead: Vector3D;
+    // How far the drops and the stone reach for each other.
+    Melt: Number;
+    // Across and Upward reach the edges of the picture from the point one unit ahead of the eye.
+    Across: Vector3D;
+    // How far the tower turns, in radians for each unit of height.
+    Twist: Number;
+    Upward: Vector3D;
+    // The share of light that the floor mirrors when seen straight on.
+    Polish: Number;
+    // The direction to the sun, of length 1.
+    Sun: Vector3D;
+    Rows: Number;
+    // The middles of the three drops: see DropPlace.
+    DropA: Vector3D;
+    DropB: Vector3D;
+    DropC: Vector3D;
+}
+
+// The nearest surface to a point: how far it is, negative inside, and what it is made of.
+type Surface { Color: Vector3D; Distance: Number; Mirror: Number; }
+
+library Solids
+{
+    // The distances below are never more than the true one, so a ray can step by them.
+    ToBall(p: Vector3D, radius: Number): Number => p.Length - radius;
+
+    // A box of these half sizes, with its edges rounded by this much. The rounding is inside the box.
+    ToBox(p: Vector3D, half: Vector3D, rounding: Number): Number
+    {
+        var q = new Vector3D(p.X.Abs - half.X + rounding, p.Y.Abs - half.Y + rounding, p.Z.Abs - half.Z + rounding);
+        return q.UpperOf(new Vector3D(0.0, 0.0, 0.0)).Length + q.Largest.Min(0.0) - rounding;
+    }
+
+    // A ring around the y axis.
+    ToRing(p: Vector3D, radius: Number, thickness: Number): Number
+        => new Vector3D(new Vector3D(p.X, 0.0, p.Z).Length - radius, p.Y, 0.0).Length - thickness;
+
+    // The point, turned around the y axis.
+    TurnedBy(p: Vector3D, angle: Number): Vector3D
+        => new Vector3D(p.X * angle.Cos - p.Z * angle.Sin, p.Y, p.X * angle.Sin + p.Z * angle.Cos);
+
+    // A square tower that turns as it rises. Turning stretches space more the farther it is from the axis, so the
+    // distance is made smaller to match. How much smaller changes from place to place too, which the 0.93 allows for.
+    ToTower(p: Vector3D, twist: Number): Number
+    {
+        var reach = new Vector3D(p.X, 0.0, p.Z).Length * twist;
+        return p.TurnedBy(p.Y * twist).ToBox(new Vector3D(0.42, 1.25, 0.42), 0.06) * 0.93 / (1.0 + reach * reach).Sqrt;
+    }
+}
+
+library Surfaces
+{
+    Of(distance: Number, color: Vector3D, mirror: Number): Surface => new Surface(color, distance, mirror);
+
+    // Both surfaces: at each point, the nearer.
+    With(a: Surface, b: Surface): Surface => a.Distance < b.Distance ? a : b;
+
+    // Both, melted together where their distances differ by less than the reach. The materials mix as well.
+    Melted(a: Surface, b: Surface, reach: Number): Surface
+    {
+        var share = (0.5 + 0.5 * (b.Distance - a.Distance) / reach).Clamp(0.0, 1.0);
+        return new Surface(b.Color.Blend(a.Color, share),
+            b.Distance.Mix(a.Distance, share) - reach * share * (1.0 - share), b.Mirror.Mix(a.Mirror, share));
+    }
+}
+
+library Contents
+{
+    // Where drop i is after so many seconds, on its way up and down above the stone. The page asks once for a frame,
+    // because the marcher asks for the scene hundreds of times for each pixel.
+    DropPlace(seconds: Number, i: Number): Vector3D
+    {
+        var turn = seconds * 0.5 + i * 2.1;
+        return new Vector3D(0.42 * turn.Cos, 1.05 + 0.5 * (seconds * 0.7 + i * 1.7).Sin, 0.42 * turn.Sin);
+    }
+
+    Drop(p: Vector3D, middle: Vector3D, color: Vector3D): Surface => (p - middle).ToBall(0.3).Of(color, 0.06);
+
+    // A stone with three drops that melt into it and into one another.
+    Drops(s: Scene, p: Vector3D): Surface
+        => (p - new Vector3D(0.0, 0.3, 0.0)).ToBox(new Vector3D(0.75, 0.3, 0.75), 0.12).Of(new Vector3D(0.38, 0.34, 0.29), 0.03)
+            .Melted(p.Drop(s.DropA, new Vector3D(0.75, 0.10, 0.03)), s.Melt)
+            .Melted(p.Drop(s.DropB, new Vector3D(0.85, 0.40, 0.02)), s.Melt)
+            .Melted(p.Drop(s.DropC, new Vector3D(0.55, 0.03, 0.14)), s.Melt);
+
+    // Two rings linked through each other, both touching the floor. The first stands upright. The second is tilted by
+    // 52 degrees, whose cosine and sine are the numbers here.
+    StandingRing(p: Vector3D): Number => new Vector3D(p.X, p.Z, p.Y - 0.58).ToRing(0.46, 0.12);
+    LeaningRing(p: Vector3D): Number
+        => new Vector3D(p.X - 0.46, (p.Y - 0.58) * 0.6157 - p.Z * 0.788, (p.Y - 0.58) * 0.788 + p.Z * 0.6157).ToRing(0.58, 0.12);
+    Rings(p: Vector3D): Surface
+        => p.StandingRing.Of(new Vector3D(0.80, 0.82, 0.85), 0.35).With(p.LeaningRing.Of(new Vector3D(0.04, 0.20, 0.45), 0.08));
+
+    // Tiles, darker where they alternate.
+    TileShade(p: Vector3D): Vector3D
+        => new Vector3D(0.30, 0.32, 0.35) * ((p.X.Floor + p.Z.Floor).ToInteger.BitwiseAnd(1) == 1 ? 0.4 : 1.0);
+
+    // Everything there is, asked at a point.
+    SurfaceAt(s: Scene, p: Vector3D): Surface
+        => p.Y.Of(p.TileShade, s.Polish)
+            .With(s.Drops(p))
+            .With((p - new Vector3D(-2.1, 1.25, -0.5)).ToTower(s.Twist).Of(new Vector3D(0.05, 0.32, 0.23), 0.05))
+            .With((p - new Vector3D(1.75, 0.0, 0.5)).Rings);
+}
