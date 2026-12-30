@@ -67,17 +67,18 @@ dotnet test tests/Plato.LlvmWriter.Tests -c Release
 ```
 
 runs every function of the benchmark programs that takes and returns data, and compares the bits with the
-interpreter's. The other commands also build the generated C++:
+interpreter's. This also builds the generated C++, compares with its results, and times builds and calls on both paths:
 
 ```powershell
-dotnet run -c Release --project tools/benchmarks/native -- accuracy --calls=full
+dotnet run -c Release --project tools/benchmarks/native -- all --calls=full
 ```
 
-```powershell
-dotnet run -c Release --project tools/benchmarks/native -- times
-```
+The result is 1 if two numbers differ. Microsoft's compiler makes that so: it turns `0.0 <= x ? x : -x` into an absolute value, which
+is 0 and not -0 for an `x` of -0. The interpreter and clang give -0.
 
-`times` measures builds and calls on both paths. It needs an idle machine. Results are in dated reports named
+`accuracy` in place of `all` compares only, and `times` measures only.
+
+Times need an idle machine. Results are in dated reports named
 `native-llvm-*` in [`docs/reports/`](../../docs/reports/).
 
 ## Limits

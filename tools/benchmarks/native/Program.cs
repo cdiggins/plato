@@ -13,6 +13,8 @@ const string Usage = """
         Compares the results of every function of the benchmark programs bit by bit. Returns 1 if two numbers differ.
     Plato.NativeBenchmarks times [--program=<name>] [--runs=<n>] [--skip=builds|calls] [--cpp=clang|cl|none] [--passes=<list>;<list>]
         Times builds and calls through LLVM and through C++.
+    Plato.NativeBenchmarks all
+        Does what accuracy and times do, with the options of both.
     A list of passes is short, O2, or anything that opt -passes= takes.
     accuracy and times write to --work=<folder>, a new temporary folder when absent.
     """;
@@ -23,7 +25,7 @@ IReadOnlyList<BenchmarkProgram> Programs() => Value("program") is not { } name ?
 string Work() => Path.GetFullPath(Value("work") ?? Directory.CreateTempSubdirectory("plato-native-").FullName);
 LlvmProcessTools Tools(string passes) => new(LlvmToolPaths.Find(), passes switch { "short" => LlvmPasses.Short, "O2" => LlvmPasses.O2, _ => passes });
 string[] PassLists() => (Value("passes") ?? "short;O2").Split(';');
-IReadOnlyList<CppCompiler> Compilers(string? absent) => (Value("cpp") ?? absent) switch
+IReadOnlyList<CppCompiler> Compilers() => Value("cpp") switch
 {
     null => new CppCompiler[] { new Clang(), new Msvc() }, "clang" => new[] { new Clang() }, "cl" => new[] { new Msvc() }, "none" => Array.Empty<CppCompiler>(),
     var other => throw new ArgumentException($"No C++ compiler is called {other}."),
@@ -36,12 +38,17 @@ try
         "build" when args.Length > 1 && Value("roots") != null => Build(),
         "accuracy" => CompareResults(),
         "times" => Time(),
+        "all" => Math.Max(CompareResults(), Time()),
         _ => Fail(Usage),
     };
 }
 catch (Exception e) when (e is UnsupportedConstructException or InvalidOperationException or ArgumentException or IOException)
 {
     return Fail(e.Message);
+}
+catch (AggregateException e) when (e.GetBaseException() is InvalidOperationException first)
+{
+    return Fail(first.Message);
 }
 
 int Fail(string message)
@@ -83,7 +90,7 @@ int Build()
 
 int CompareResults()
 {
-    var compiler = Compilers("clang").FirstOrDefault();
+    var compilers = Compilers().DefaultIfEmpty<CppCompiler?>(null).ToList();
     var options = Value("calls") switch
     {
         null or "quick" => AccuracyOptions.Quick, "full" => AccuracyOptions.Full,
@@ -91,9 +98,9 @@ int CompareResults()
     };
     var work = Work();
     var differs = false;
-    foreach (var (program, passes) in Programs().SelectMany(p => PassLists().Select(l => (p, l))))
+    foreach (var (program, passes, compiler) in Programs().SelectMany(p => PassLists().SelectMany(l => compilers.Select(c => (p, l, c)))))
     {
-        var r = Accuracy.Run(program, Tools(passes), compiler, options, Path.Combine(work, program.Name, FunctionKeys.Hash(passes)));
+        var r = Accuracy.Run(program, Tools(passes), compiler, options, Path.Combine(work, "accuracy", program.Name, FunctionKeys.Hash(passes + compiler?.Name)));
         var numbers = r.Mismatches.Where(m => !m.IsNaNBits).ToList();
         // Nothing compared is no success either.
         differs |= numbers.Count > 0 || r.InterpreterCalls == 0 || compiler != null && r.CppCalls == 0;
@@ -115,7 +122,7 @@ int Time()
     {
         var folder = Path.Combine(work, program.Name);
         if (Value("skip") != "builds")
-            foreach (var s in BuildTimes.Measure(program, folder, PassLists(), Compilers(null), runs))
+            foreach (var s in BuildTimes.Measure(program, folder, PassLists(), Compilers(), runs))
                 Console.WriteLine($"{program.Name} | {s.Path} | {s.Build} | {s.Step} | {s.Median:0.###} | {s.Seconds.Min():0.###} to {s.Seconds.Max():0.###}");
         if (Value("skip") != "calls")
             foreach (var t in Calls(program, folder))
@@ -133,7 +140,7 @@ IReadOnlyList<CallTime> Calls(BenchmarkProgram program, string folder)
     var libraries = new List<(string, NativeProgram)>();
     foreach (var passes in PassLists())
         libraries.Add(($"LLVM, {passes} passes", new(NativeBuild.Run(flat.Module, Tools(passes), Path.Combine(folder, "calls"), NativeBuildOptions.Default).Library)));
-    foreach (var compiler in Compilers(null))
+    foreach (var compiler in Compilers())
     {
         var generated = Path.Combine(folder, $"calls-{(compiler is Clang ? "clang" : "cl")}");
         CppBaseline.Generate(sources, program.Roots, generated, false);
