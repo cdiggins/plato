@@ -29,7 +29,9 @@ public sealed partial class Interpreter
     public int MaxDepth { get; set; } = 20_000;
 
     /// <summary>When set, an activation that starts after this instant faults with "time budget
-    /// exceeded", so a caller can bound one evaluation (the law runner sets it per law).</summary>
+    /// exceeded", so a caller can bound one evaluation (the law runner sets it per law). It moves later by the
+    /// time <see cref="GetTir"/> spends on each body, so an evaluation is not charged for bodies that
+    /// another one would have found elaborated (TKT-1082). Results in <see cref="Memo"/> still carry over.</summary>
     public DateTime? Deadline { get; set; }
 
     /// <summary>When set, an activation that starts after this instant faults with
@@ -99,7 +101,9 @@ public sealed partial class Interpreter
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
         var result = _checker.Check(f);
         tir = _elaborator.Elaborate(result);
-        _elaborationTicks += System.Diagnostics.Stopwatch.GetTimestamp() - start;
+        var end = System.Diagnostics.Stopwatch.GetTimestamp();
+        _elaborationTicks += end - start;
+        Deadline += System.Diagnostics.Stopwatch.GetElapsedTime(start, end);
         _tir[f] = tir;
         return tir;
     }

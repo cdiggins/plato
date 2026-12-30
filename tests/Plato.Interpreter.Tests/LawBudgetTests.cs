@@ -45,6 +45,7 @@ public class LawBudgetTests
         }
         public object ToInterpreterValue(object value) => _inner.ToInterpreterValue(value);
         public void SetDeadline(DateTime? deadline) { Deadline = deadline; _inner.SetDeadline(deadline); }
+        public TimeSpan PreparationTime => _inner.PreparationTime;
         public object Invoke(FunctionDef function, object[] args)
         {
             var witness = function.Name.StartsWith("Witness_");
@@ -68,6 +69,48 @@ public class LawBudgetTests
                         Assert.That(thread.Join(TimeSpan.FromSeconds(10)), Is.True, "bounded worker must finish");
             LawStarted.Dispose();
         }
+    }
+
+    /// <summary>A law over a chain of functions whose untaken branches are long, so nearly all of its first
+    /// run is elaboration.</summary>
+    private static string LongToElaborate(int functions)
+        => "library ElaborationFixture\n{\n    Link0(x: Integer): Integer => x;\n"
+           + string.Concat(Enumerable.Range(1, functions).Select(i =>
+               $"    Link{i}(x: Integer): Integer => x > 1000 ? {string.Join(" + ", Enumerable.Repeat("x * 2", 60))} : Link{i - 1}(x);\n"))
+           + $"    Law_Chain(): Boolean => Link{functions}(3) == 3;\n}}\n";
+
+    [Test]
+    public void The_deadline_moves_by_the_time_spent_elaborating()
+    {
+        var interpreter = new Ara3D.Geometry.Interpreter.Interpreter(LawRunnerSelectionTests.CompileSource(LongToElaborate(20)), NumberProfile.Cpu64);
+        var start = DateTime.UtcNow.AddHours(1);
+        interpreter.Deadline = start;
+        for (var pass = 0; pass < 2; pass++) // the second pass finds every body elaborated
+            foreach (var function in interpreter.Functions)
+                interpreter.GetTir(function);
+        Assert.That(interpreter.ElaborationTime, Is.GreaterThan(TimeSpan.Zero));
+        Assert.That(interpreter.Deadline - start, Is.EqualTo(interpreter.ElaborationTime).Within(TimeSpan.FromMilliseconds(1)));
+    }
+
+    [Test]
+    public void Elaborating_a_body_on_first_use_is_not_charged_to_the_law()
+    {
+        var compilation = LawRunnerSelectionTests.CompileSource(LongToElaborate(200));
+        (LawResult Result, TimeSpan Elaboration) ColdRun(double? budget)
+        {
+            var interpreter = new Ara3D.Geometry.Interpreter.Interpreter(compilation, NumberProfile.Cpu64);
+            var runner = new LawRunner(interpreter, new LawRunOptions { BudgetSeconds = budget });
+            var result = runner.Run(runner.AllLaws.Single(f => f.Name == "Law_Chain"));
+            return (result, interpreter.ElaborationTime);
+        }
+        ColdRun(null); // .NET compiles the interpreter itself here
+        var (free, elaboration) = ColdRun(null);
+        TestContext.Out.WriteLine($"elaboration {elaboration.TotalMilliseconds:F0} ms, law {free.Elapsed.TotalMilliseconds:F0} ms");
+        Assert.That(free.Status, Is.EqualTo(LawStatus.Pass), free.ToString());
+        Assert.That(free.Elapsed, Is.LessThan(elaboration / 2));
+        // The deadline moves with the clock: a budget that elaboration alone would exceed is kept.
+        var (bounded, _) = ColdRun(elaboration.TotalSeconds / 2);
+        Assert.That(bounded.Status, Is.EqualTo(LawStatus.Pass), bounded.ToString());
     }
 
     private static (LawRunner Runner, DelayedBackend Backend) Create(LawBackendKind kind, int parallel)

@@ -34,6 +34,11 @@ public interface ILawBackend
     /// <summary>Makes the next evaluations fault once this instant passes; null lifts the limit.
     /// A backend that cannot interrupt a call ignores it.</summary>
     void SetDeadline(DateTime? deadline);
+
+    /// <summary>Time spent so far preparing functions on their first call, which no law or witness is
+    /// charged for: which law reaches a function first depends on the order of the run (TKT-1082). Zero in a backend
+    /// that cannot tell this time from evaluation.</summary>
+    TimeSpan PreparationTime { get; }
 }
 
 /// <summary>The interpreter itself as a backend: values pass through unchanged.</summary>
@@ -55,4 +60,6 @@ public sealed class InterpreterBackend : ILawBackend
     public object ToInterpreterValue(object v) => v;
 
     public void SetDeadline(DateTime? deadline) => Interpreter.Deadline = deadline;
+
+    public TimeSpan PreparationTime => Interpreter.ElaborationTime;
 }

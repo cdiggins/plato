@@ -53,6 +53,7 @@ public class DifferentialBackendTests
         public string Name => "lying";
         public bool SupportsParallel => true;
         public void SetDeadline(DateTime? deadline) { }
+        public TimeSpan PreparationTime => TimeSpan.Zero;
         public object FromInterpreterValue(object v) => _real.FromInterpreterValue(v);
         public object ToInterpreterValue(object v) => _real.ToInterpreterValue(v);
         public object Invoke(FunctionDef f, object[] args)

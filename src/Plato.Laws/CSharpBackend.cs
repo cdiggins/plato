@@ -47,6 +47,8 @@ public sealed class CSharpBackend : ILawBackend
     public string Name => "csharp";
     public bool SupportsParallel => true;
     public void SetDeadline(DateTime? deadline) { }
+    /// <summary>Zero: .NET compiles a method inside its first call and does not say how long it took.</summary>
+    public TimeSpan PreparationTime => TimeSpan.Zero;
 
     public object FromInterpreterValue(object v)
     {

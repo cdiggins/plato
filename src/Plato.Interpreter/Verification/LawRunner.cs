@@ -75,8 +75,8 @@ public sealed class LawRunOptions
     public int IntegerMin { get; set; } = -1;
     public int IntegerMax { get; set; } = 12;
     public int Seed { get; set; } = 0;
-    /// <summary>Seconds one law may take over all its cases, excluding domain/witness preparation,
-    /// before it is reported as an error,
+    /// <summary>Seconds one law may take over all its cases, excluding domain/witness preparation
+    /// and <see cref="ILawBackend.PreparationTime"/>, before it is reported as an error,
     /// with its elapsed time; null for no limit. The interpreter stops the law at the budget; a
     /// compiled backend lets it finish and judges the time it took.</summary>
     public double? BudgetSeconds { get; set; } = DefaultBudgetSeconds;
@@ -85,7 +85,7 @@ public sealed class LawRunOptions
     /// is left to finish in the background and the law is reported as an error. Null waits.</summary>
     public double? AbandonSeconds { get; set; } = 120;
     /// <summary>Seconds one <c>Witness_*</c> may take before it is dropped as faulted, naming the
-    /// cap; null takes <see cref="AbandonSeconds"/>. The interpreter stops the witness at the cap; a
+    /// cap; null takes <see cref="AbandonSeconds"/>. Preparation time is excluded, as for a law. The interpreter stops the witness at the cap; a
     /// compiled witness is abandoned on its thread. Without it one slow witness held a whole sweep
     /// before any law ran (TKT-485).</summary>
     public double? WitnessBudgetSeconds { get; set; }
@@ -306,15 +306,25 @@ public sealed class LawRunner
         return domains;
     }
 
+    /// <summary>The time since it was made, without what the backend spent preparing functions.</summary>
+    private sealed class EvaluationClock
+    {
+        private readonly ILawBackend _backend;
+        private readonly TimeSpan _prepared;
+        private readonly Stopwatch _wall = Stopwatch.StartNew();
+        public EvaluationClock(ILawBackend backend) => (_backend, _prepared) = (backend, backend.PreparationTime);
+        public TimeSpan Elapsed => _wall.Elapsed - (_backend.PreparationTime - _prepared);
+    }
+
     private LawResult Evaluate(FunctionDef law, List<Domain> domains)
     {
-        var sw = Stopwatch.StartNew();
+        var sw = new EvaluationClock(Backend);
         Backend.SetDeadline(Options.BudgetSeconds is double b ? DateTime.UtcNow.AddSeconds(b) : null);
         try { return EvaluateCases(law, domains, sw); }
         finally { Backend.SetDeadline(null); }
     }
 
-    private LawResult EvaluateCases(FunctionDef law, List<Domain> domains, Stopwatch sw)
+    private LawResult EvaluateCases(FunctionDef law, List<Domain> domains, EvaluationClock sw)
     {
         var exhaustive = domains.All(d => d.Finite != null)
                          && domains.Aggregate(1L, (n, d) => n * d.Finite.Count) <= Options.MaxExhaustive;
@@ -393,14 +403,14 @@ public sealed class LawRunner
     /// <summary>The message the interpreter faults with at its deadline (Interpreter.Activate).</summary>
     public const string TimeBudgetMessage = "time budget exceeded";
 
-    private static string OverBudget(Stopwatch sw, double? budget)
+    private static string OverBudget(EvaluationClock sw, double? budget)
         => $"took {sw.Elapsed.TotalSeconds:F2}s, over the {budget ?? 0:0.#}s budget";
 
     /// <summary>The arguments as interpreter values, so a report formats them.</summary>
     private object[] Report(object[] args)
         => args.Select(Backend.ToInterpreterValue).ToArray();
 
-    private LawResult Failure(FunctionDef law, LawStatus status, int trials, bool exhaustive, object[] args, string message, Stopwatch sw)
+    private LawResult Failure(FunctionDef law, LawStatus status, int trials, bool exhaustive, object[] args, string message, EvaluationClock sw)
         => new LawResult
         {
             Law = law, Status = status, Trials = trials, Exhaustive = exhaustive, Witness = Report(args),
@@ -537,7 +547,7 @@ public sealed class LawRunner
                 args = new object[] { new TypeToken(f.Parameters[0].Type) };
             else
                 continue;
-            var sw = Stopwatch.StartNew();
+            var sw = new EvaluationClock(Backend);
             var (value, fault) = InvokeWitness(f, args);
             if (fault == null)
                 list.Add(value);

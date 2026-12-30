@@ -24,6 +24,7 @@ public class DifferentialFaultTests
         public string Name => "controlled-compiled-fault";
         public bool SupportsParallel => true;
         public void SetDeadline(DateTime? deadline) { }
+        public TimeSpan PreparationTime => TimeSpan.Zero;
         public object FromInterpreterValue(object value) => value;
         public object ToInterpreterValue(object value) => convert == null ? value : convert(value);
         public object Invoke(FunctionDef function, object[] args) => invoke();

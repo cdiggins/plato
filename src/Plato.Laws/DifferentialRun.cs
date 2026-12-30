@@ -220,13 +220,11 @@ public sealed class DifferentialBackend : ILawBackend
 
     public string Name => LawBackends.DifferentialName;
     public bool SupportsParallel => false;
-    private DateTime? _deadline;
 
-    public void SetDeadline(DateTime? deadline)
-    {
-        _deadline = deadline;
-        Interpreted.SetDeadline(deadline);
-    }
+    /// <summary>The interpreter holds the one deadline, which it moves by the time it spends elaborating.</summary>
+    public void SetDeadline(DateTime? deadline) => Interpreted.SetDeadline(deadline);
+
+    public TimeSpan PreparationTime => Interpreted.PreparationTime;
 
     public object FromInterpreterValue(object v)
         => v is TypeToken ? new DifferentialValue(v, v) : new DifferentialValue(v, Compiled.FromInterpreterValue(v));
@@ -236,8 +234,7 @@ public sealed class DifferentialBackend : ILawBackend
 
     public object Invoke(FunctionDef f, object[] args)
     {
-        var deadline = _deadline;
-        CheckDeadline(deadline);
+        CheckDeadline(Interpreted.Interpreter.Deadline);
         var interpArgs = args.Select(a => a is DifferentialValue d ? d.Interpreter : a).ToArray();
         var hostArgs = args.Select(a => a is DifferentialValue d ? d.Host : a).ToArray();
 
@@ -246,6 +243,7 @@ public sealed class DifferentialBackend : ILawBackend
         try { mine = Interpreted.Invoke(f, interpArgs); }
         catch (EvaluationException e) when (e.Message.StartsWith(LawRunner.TimeBudgetMessage, StringComparison.Ordinal)) { throw; }
         catch (EvaluationException e) { mineFault = e; }
+        var deadline = Interpreted.Interpreter.Deadline;
         CheckDeadline(deadline);
         var compiled = Compiled;
         return CompleteCompiled(report => Compare(compiled, f, interpArgs, hostArgs,

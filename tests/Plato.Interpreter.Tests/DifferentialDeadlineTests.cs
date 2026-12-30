@@ -31,6 +31,7 @@ public class DifferentialDeadlineTests
         public string Name => "controlled-compiled";
         public bool SupportsParallel => parallel;
         public void SetDeadline(DateTime? deadline) { }
+        public TimeSpan PreparationTime => TimeSpan.Zero;
         public object FromInterpreterValue(object value) => value;
         public object ToInterpreterValue(object value)
         {

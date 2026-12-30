@@ -34,6 +34,7 @@ public class DifferentialWitnessCapTests
         public string Name => "controlled-compiled";
         public bool SupportsParallel => true;
         public void SetDeadline(DateTime? deadline) { }
+        public TimeSpan PreparationTime => TimeSpan.Zero;
         public object FromInterpreterValue(object value) => value;
 
         private void Pause(BlockAt phase)

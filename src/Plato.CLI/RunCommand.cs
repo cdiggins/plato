@@ -250,7 +250,7 @@ namespace Ara3D.Geometry.CLI
             var witnessTime = TimeSpan.FromTicks(runner.Witnesses.Sum(w => w.Elapsed.Ticks));
             Console.WriteLine($"{results.Count} laws: " + string.Join(", ", counts.OrderBy(kv => kv.Key).Select(kv => $"{kv.Value} {kv.Key.ToString().ToLowerInvariant()}"))
                               + $"; backend {backend.Name}"
-                              + (kind == LawBackendKind.Interpreter ? $"; {interp.ElaboratedCount} bodies elaborated in {interp.ElaborationTime.TotalSeconds:F1}s; {interp.ResolutionCount} run-time resolutions" : "")
+                              + (kind != LawBackendKind.CSharp ? $"; {interp.ElaboratedCount} bodies elaborated in {interp.ElaborationTime.TotalSeconds:F1}s; {interp.ResolutionCount} run-time resolutions" : "")
                               + $"; {runner.Witnesses.Count} witnesses {witnessTime.TotalSeconds:F1}s; laws {lawTime.TotalSeconds:F1}s summed, {(timer.Elapsed - ready).TotalSeconds:F1}s wall; total {timer.Elapsed.TotalSeconds:F1}s");
 
             // Every disagreement, witnesses included (a differing witness is dropped, so no law line
