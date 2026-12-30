@@ -422,7 +422,8 @@ library Numbers
     Sqrt(x: DualNumber): DualNumber
         => (x.Value.Sqrt, x.Derivative / (2.0 * x.Value.Sqrt));
 
-    // A constant real power: (x^p)' = p * x^(p-1) * x'.
+    // A constant real power: (x^p)' = p * x^(p-1) * x'. Precondition: IValue is
+    // non-zero when power is less than one, where x^(p-1) is infinite.
     // https://en.wikipedia.org/wiki/Power_rule
     Pow(x: DualNumber, power: Number): DualNumber
         => (x.Value.Pow(power),

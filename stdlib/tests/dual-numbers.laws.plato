@@ -1,0 +1,169 @@
+// Law library for the differentiation rules of `DualNumber`
+// (`foundation/numbers.library.plato`), each checked against a central difference of
+// the same operation on `Number`.
+//
+// Same conventions as `foundation.laws.plato`: `Law_*` Boolean functions hold for
+// all values of their parameters, and a `Premise_*` function is the domain its law
+// is guarded by, so a law whose domain is never drawn is reported.
+//
+// A dual is read as a moving Number: Value at time zero, changing at the rate
+// Derivative. A rule is right when the dual it returns is the value and the rate of
+// the ordinary operation on the moving Numbers. Both operands of a binary rule move,
+// so the terms for each are checked together.
+library DualNumbersLaws
+{
+    // The Number a dual stands for at time t.
+    ValueAt(self: DualNumber, t: Number): Number
+        => self.Value + self.Derivative * t;
+
+    // The step at which rounding and truncation error of a central difference balance:
+    // the cube root of the unit roundoff, at either width of Number.
+    // https://en.wikipedia.org/wiki/Numerical_differentiation#Step_size
+    DualStep(_: Number): Number
+        => Number.UnitRoundoff.Cbrt;
+
+    // True when `rule` holds the value of f at time zero and its rate of change there.
+    // `speed` is the largest rate among the operands; it shortens the step so that no
+    // operand moves further than `DualStep`.
+    //
+    // The tolerance on the rate is 256 squared steps, about 6e-9 in 64 bits and 4e-3 in
+    // 32: room for the truncation error of the steepest operations below and for the
+    // rounding of their operands. It is scaled by the reference, never by the rule, so a
+    // rule that returns an infinity fails.
+    IsRateOf(rule: DualNumber, f: Function1<Number, Number>, speed: Number): Boolean
+    {
+        var step = Number.DualStep;
+        var rate = CentralDifference(f, 0.0, step / (1.0 + speed.Abs));
+        var value = f(0.0);
+        return rule.Value.NumbersClose(value, 4.0)
+            && (rule.Derivative - rate).Abs <= step * step * 256.0 * (1.0 + value.Abs + rate.Abs);
+    }
+
+    // The larger rate of two operands.
+    FasterRate(a: DualNumber, b: DualNumber): Number
+        => a.Derivative.Abs.Max(b.Derivative.Abs);
+
+    //==
+    // Seeding and constants.
+
+    Law_DualVariableHasUnitRate(x: Number): Boolean
+        => x.DualVariable.IsRateOf(t => x + t, 1.0);
+
+    Law_DualConstantHasZeroRate(x: Number): Boolean
+        => x.DualConstant.IsRateOf(t => x, 0.0);
+
+    Law_DualIdentitiesAndLimitsAreConstants(): Boolean
+        => DualNumber.Zero == 0.0.DualConstant
+        && DualNumber.One == 1.0.DualConstant
+        && DualNumber.MinValue == Number.MinValue.DualConstant
+        && DualNumber.MaxValue == Number.MaxValue.DualConstant;
+
+    //==
+    // Arithmetic.
+
+    Law_DualAddIsRate(a: DualNumber, b: DualNumber): Boolean
+        => (a + b).IsRateOf(t => a.ValueAt(t) + b.ValueAt(t), FasterRate(a, b));
+
+    Law_DualSubtractIsRate(a: DualNumber, b: DualNumber): Boolean
+        => (a - b).IsRateOf(t => a.ValueAt(t) - b.ValueAt(t), FasterRate(a, b));
+
+    Law_DualNegativeIsRate(x: DualNumber): Boolean
+        => (-x).IsRateOf(t => -x.ValueAt(t), x.Derivative);
+
+    Law_DualMultiplyIsRate(a: DualNumber, b: DualNumber): Boolean
+        => (a * b).IsRateOf(t => a.ValueAt(t) * b.ValueAt(t), FasterRate(a, b));
+
+    Law_DualScaleIsRate(x: DualNumber, scalar: Number): Boolean
+        => (x * scalar).IsRateOf(t => x.ValueAt(t) * scalar, x.Derivative);
+
+    Law_DualDivideIsRate(a: DualNumber, b: DualNumber): Boolean
+        => !Premise_DualDivideIsRate(a, b)
+        || (a / b).IsRateOf(t => a.ValueAt(t) / b.ValueAt(t), FasterRate(a, b));
+
+    Premise_DualDivideIsRate(a: DualNumber, b: DualNumber): Boolean
+        => b.Value.Abs >= 0.5;
+
+    Law_DualDivideByScalarIsRate(x: DualNumber, scalar: Number): Boolean
+        => !Premise_DualDivideByScalarIsRate(x, scalar)
+        || (x / scalar).IsRateOf(t => x.ValueAt(t) / scalar, x.Derivative);
+
+    Premise_DualDivideByScalarIsRate(x: DualNumber, scalar: Number): Boolean
+        => scalar.Abs >= 0.5;
+
+    // Guarded away from the wrap points, where the remainder jumps.
+    Law_DualModuloIsRate(x: DualNumber, scalar: Number): Boolean
+        => !Premise_DualModuloIsRate(x, scalar)
+        || x.Modulo(scalar).IsRateOf(t => x.ValueAt(t).Modulo(scalar), x.Derivative);
+
+    Premise_DualModuloIsRate(x: DualNumber, scalar: Number): Boolean
+    {
+        var turns = x.Value / scalar;
+        return scalar.Abs >= 0.5 && (turns - (turns + 0.5).Floor).Abs >= 0.05;
+    }
+
+    Law_DualLerpIsRate(a: DualNumber, b: DualNumber, amount: Number): Boolean
+        => a.Lerp(b, amount).IsRateOf(t => a.ValueAt(t).Lerp(b.ValueAt(t), amount), FasterRate(a, b));
+
+    //==
+    // Powers, roots, exponential and logarithm.
+
+    Law_DualSquareIsRate(x: DualNumber): Boolean
+        => x.Square.IsRateOf(t => x.ValueAt(t).Square, x.Derivative);
+
+    Law_DualReciprocalIsRate(x: DualNumber): Boolean
+        => !Premise_DualReciprocalIsRate(x)
+        || x.Reciprocal.IsRateOf(t => x.ValueAt(t).Reciprocal, x.Derivative);
+
+    Premise_DualReciprocalIsRate(x: DualNumber): Boolean
+        => x.Value.Abs >= 0.5;
+
+    Law_DualSqrtIsRate(x: DualNumber): Boolean
+        => !Premise_DualSqrtIsRate(x)
+        || x.Sqrt.IsRateOf(t => x.ValueAt(t).Sqrt, x.Derivative);
+
+    Premise_DualSqrtIsRate(x: DualNumber): Boolean
+        => x.Value >= 0.5;
+
+    Law_DualPowIsRate(x: DualNumber, power: Number): Boolean
+        => !Premise_DualPowIsRate(x, power)
+        || x.Pow(power).IsRateOf(t => x.ValueAt(t).Pow(power), x.Derivative);
+
+    // A negative base has a real power only when the power is whole.
+    Premise_DualPowIsRate(x: DualNumber, power: Number): Boolean
+        => power.Abs <= 4.0 && (x.Value >= 0.5 || x.Value <= -0.5 && power == power.Floor);
+
+    Law_DualExpIsRate(x: DualNumber): Boolean
+        => x.Exp.IsRateOf(t => x.ValueAt(t).Exp, x.Derivative);
+
+    Law_DualNaturalLogIsRate(x: DualNumber): Boolean
+        => !Premise_DualNaturalLogIsRate(x)
+        || x.NaturalLog.IsRateOf(t => x.ValueAt(t).NaturalLog, x.Derivative);
+
+    Premise_DualNaturalLogIsRate(x: DualNumber): Boolean
+        => x.Value >= 0.5;
+
+    //==
+    // Trigonometry and magnitude.
+
+    Law_DualSinIsRate(x: DualNumber): Boolean
+        => x.Sin.IsRateOf(t => x.ValueAt(t).Sin, x.Derivative);
+
+    Law_DualCosIsRate(x: DualNumber): Boolean
+        => x.Cos.IsRateOf(t => x.ValueAt(t).Cos, x.Derivative);
+
+    // Guarded away from the poles.
+    Law_DualTanIsRate(x: DualNumber): Boolean
+        => !Premise_DualTanIsRate(x)
+        || x.Tan.IsRateOf(t => x.ValueAt(t).Tan, x.Derivative);
+
+    Premise_DualTanIsRate(x: DualNumber): Boolean
+        => x.Value.Cos.Abs >= 0.25;
+
+    // Guarded away from the kink at zero.
+    Law_DualAbsIsRate(x: DualNumber): Boolean
+        => !Premise_DualAbsIsRate(x)
+        || x.Abs.IsRateOf(t => x.ValueAt(t).Abs, x.Derivative);
+
+    Premise_DualAbsIsRate(x: DualNumber): Boolean
+        => x.Value.Abs >= 0.05;
+}
