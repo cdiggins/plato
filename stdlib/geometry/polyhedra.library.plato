@@ -165,15 +165,12 @@ library Polyhedra
     // over a Platonic seed. Together
     // with the base catalog this names all thirteen Archimedeans.
     //
-    // The `shrink` / `twist` constants below are the values that make each result
+    // The `fraction` / `shrink` / `twist` constants below are the values that make each result
     // UNIFORM — every edge the same length (verified numerically to 1e-15 relative
-    // spread). The expand shrinks have closed forms; the snub constants are the
+    // spread). The expand and bevel constants have closed forms; the snub constants are the
     // roots of the usual snub polynomials (tribonacci-flavoured for the cube) and
     // are recorded as solved decimals. Twists are positive, picking the
     // counter-clockwise enantiomer of each chiral snub; negate them for the mirror.
-    //
-    // Bevel's vertex faces are rectangles rather than squares: topology and
-    // planarity exact, edge lengths not all equal.
 
     //==
     // Expand family (https://en.wikipedia.org/wiki/Rhombicuboctahedron).
@@ -191,14 +188,16 @@ library Polyhedra
     //==
     // Bevel family (https://en.wikipedia.org/wiki/Truncated_cuboctahedron).
 
-    // 12 squares + 8 hexagons + 6 octagons on 48 vertices.
+    // 12 squares + 8 hexagons + 6 octagons on 48 vertices; the fraction is the
+    // truncated cube's, and it is uniform at shrink = 1 / (3 - sqrt(2)).
     TruncatedCuboctahedron(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Cube.Bevel;
+        => PolygonMesh3D.Cube.Bevel(1.0 / (2.0 + Number.SqrtTwo), 1.0 / (3.0 - Number.SqrtTwo));
 
-    // 30 squares + 20 hexagons + 12 decagons on 120 vertices
+    // 30 squares + 20 hexagons + 12 decagons on 120 vertices; the fraction is the
+    // truncated dodecahedron's, and it is uniform at shrink = phi / sqrt(5)
     // (https://en.wikipedia.org/wiki/Truncated_icosidodecahedron).
     TruncatedIcosidodecahedron(_: PolygonMesh3D): PolygonMesh3D
-        => PolygonMesh3D.Dodecahedron.Bevel;
+        => PolygonMesh3D.Dodecahedron.Bevel(1.0 / (2.0 + Number.Phi), Number.Phi / 5.0.Sqrt);
 
     //==
     // Snub family — chiral; these are the counter-clockwise enantiomers.
@@ -384,12 +383,13 @@ library Polyhedra
     //
     //   expand    one QUAD per edge                       (the pulled-apart edge)
     //   snub      two TRIANGLES per edge                  (the quad, split with a twist)
-    //   bevel     truncate of ambo (the Conway identity b = ta), nothing new
     //
     // plus one face per original vertex in both cases (the reversed vertex ring,
-    // shared with truncate). Preconditions as for the other operators: a closed
-    // manifold mesh with convex faces. The `shrink` and `twist` parameters are free;
-    // the values that make the result UNIFORM (all edges equal) depend on the seed
+    // shared with truncate). Bevel cuts each face to twice its sides before shrinking
+    // it, so it has two new vertices per corner; it too leaves a quad per edge and a
+    // face per vertex. Preconditions as for the other operators: a closed
+    // manifold mesh with convex faces. The `fraction`, `shrink` and `twist` parameters
+    // are free; the values that make the result UNIFORM (all edges equal) depend on the seed
     // and are recorded at the call sites in the expanded catalog above.
     // Snub is chiral: the twist sign picks the enantiomer, and the triangle split
     // below matches a POSITIVE (counter-clockwise seen from outside) twist.
@@ -502,10 +502,61 @@ library Polyhedra
             self.TwistedFacePoints(shrink, twist),
             self.ExpansionFaces((m, c) => m.SnubFacesOfEdge(c)));
 
-    // Bevel (omnitruncation): the Conway identity b = ta — truncate the ambo.
-    // Cube -> truncated cuboctahedron. Topologically exact; the vertex faces
-    // come out as rectangles rather than squares (the uniform bevel is not
-    // reachable by literal truncation), which a caller may accept or relax.
+    // The two new vertices a bevel puts at a corner, each on the corner's face: one
+    // toward the next corner, then one toward the previous. Both sit `fraction` of the
+    // way along their edge and are then pulled toward the face's centroid by `shrink`.
+    BevelPoints(self: PolygonMesh3D, corner: CornerIndex, fraction: Number, shrink: Number): Array<Point3D>
+    {
+        var centroid = self.FaceCentroid(self.CornerFace(corner).Value);
+        return [centroid.Lerp(self.CornerLerp(corner, fraction), shrink),
+                centroid.Lerp(self.CornerLerp(self.PreviousCorner(corner), 1.0 - fraction), shrink)];
+    }
+
+    // Where BevelPoints' two vertices stand in the bevel's vertex table.
+    BevelVertexTowardNext(corner: CornerIndex): VertexIndex
+        => VertexIndex(corner.Value * 2);
+
+    BevelVertexTowardPrevious(corner: CornerIndex): VertexIndex
+        => VertexIndex(corner.Value * 2 + 1);
+
+    // The copy of an original face, with two vertices for each of its corners.
+    BevelFaceOfFace(self: PolygonMesh3D, face: Integer): Array<VertexIndex>
+        => self.FaceArity(face).MapRange(slot => self.FaceCorner(face, slot))
+            .FlatMap(c => [c.BevelVertexTowardPrevious, c.BevelVertexTowardNext]);
+
+    // The face left where a vertex was, with two vertices for each corner there.
+    BevelFaceOfVertex(self: PolygonMesh3D, vertex: VertexIndex): Array<VertexIndex>
+        => self.ReversedVertexCornerRing(vertex)
+            .FlatMap(c => [c.BevelVertexTowardNext, c.BevelVertexTowardPrevious]);
+
+    // The quad left where an edge was, wound as ExpandFaceOfEdge winds it.
+    // Precondition: `corner` is canonical.
+    BevelFaceOfEdge(self: PolygonMesh3D, corner: CornerIndex): Array<VertexIndex>
+    {
+        var twin = self.TwinCorner(corner);
+        return [self.NextCorner(corner).BevelVertexTowardPrevious,
+                corner.BevelVertexTowardNext,
+                self.NextCorner(twin).BevelVertexTowardPrevious,
+                twin.BevelVertexTowardNext];
+    }
+
+    // Bevel (omnitruncation): each face is cut to twice its sides as Truncate cuts it,
+    // then shrunk in its own plane; a quad appears per edge and a 2n-gon per degree-n
+    // vertex. Cube -> truncated cuboctahedron. The fraction must be above 0 and below a
+    // half, the shrink above 0 and below 1. The new faces are flat on a regular seed.
+    // V' = 2C, E' = 3C, F' = F + V + E.
+    Bevel(self: PolygonMesh3D, fraction: Number, shrink: Number): PolygonMesh3D
+        => PolygonMeshOfFaces(
+            self.CornerCount.MapRange(c => c).FlatMap(c => self.BevelPoints(CornerIndex(c), fraction, shrink)),
+            Concatenate(
+                Concatenate(
+                    self.FaceCount.MapRange(f => self.BevelFaceOfFace(f)),
+                    self.VertexCount.MapRange(v => self.BevelFaceOfVertex(VertexIndex(v)))),
+                self.EdgeStitchFaces((m, c) => [m.BevelFaceOfEdge(c)])));
+
+    // The bevel of a mesh whose uniform fraction and shrink are not known, by the Conway
+    // identity b = ta: truncate the ambo. Its faces meet as the other bevel's do, but
+    // its quads are rectangles for every regular seed except the tetrahedron.
     Bevel(self: PolygonMesh3D): PolygonMesh3D
         => self.Ambo.Truncate;
 

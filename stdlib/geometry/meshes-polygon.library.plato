@@ -195,6 +195,14 @@ library MeshesPolygon
         return self.FaceCorner(face, corner.Value - self.Faces.Offsets[face] + 1);
     }
 
+    // The previous corner around the same face, wrapping from the first corner
+    // to the last. Precondition: the corner is present.
+    PreviousCorner(self: PolygonMesh3D, corner: CornerIndex): CornerIndex
+    {
+        var face = self.CornerFace(corner).Value;
+        return self.FaceCorner(face, corner.Value - self.Faces.Offsets[face] + self.FaceArity(face) - 1);
+    }
+
     // The vertex a corner points AT, reading the corner as a directed edge: the
     // vertex of the next corner of the same face.
     CornerDestination(self: PolygonMesh3D, corner: CornerIndex): VertexIndex

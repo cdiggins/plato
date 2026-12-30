@@ -1,4 +1,5 @@
-// Law library for the polyhedral dual kind maps (stdlib/polyhedra.library.plato).
+// Law library for the polyhedral dual kind maps and the edge lengths of the named
+// solids (stdlib/polyhedra.library.plato).
 //
 // Same harness and conventions as foundation.laws.plato: Law_-prefixed Boolean
 // functions, merged with stdlib/ only by tools/regen-forward-conformance.ps1.
@@ -21,7 +22,7 @@ library PolyhedraLaws
         => k.Dual.Dual == k;
 
     //==
-    // The Archimedean solids made by truncation have edges of one length.
+    // The Archimedean solids have edges of one length.
 
     PolyhedraEdgesAreEqual(mesh: PolygonMesh3D): Boolean
     {
@@ -31,8 +32,12 @@ library PolyhedraLaws
         return lengths.All(x => (x - lengths.First).Abs <= 0.001 * lengths.First);
     }
 
-    // The truncated dodecahedron is left out: the interpreter recomputes its seed
-    // on every access and takes minutes.
-    Law_TruncatedCubeAndTetrahedronHaveEqualEdges(cube: Boolean): Boolean
-        => PolyhedraEdgesAreEqual(cube ? PolygonMesh3D.TruncatedCube : PolygonMesh3D.TruncatedTetrahedron);
+    Law_ArchimedeanEdgesAreEqual(): Boolean
+        => ArchimedeanSolid.All.All(s => PolyhedraEdgesAreEqual(s.PolygonMesh3D));
+
+    // Bevel on seeds whose corners join three faces and four. The tetrahedron gives the
+    // truncated octahedron, and the octahedron the truncated cuboctahedron.
+    Law_BevelHasEqualEdgesOnTriangleSeeds(): Boolean
+        => PolyhedraEdgesAreEqual(PolygonMesh3D.Tetrahedron.Bevel(1.0 / 3.0, 0.5))
+        && PolyhedraEdgesAreEqual(PolygonMesh3D.Octahedron.Bevel(1.0 / 3.0, 2.0 - Number.SqrtTwo));
 }

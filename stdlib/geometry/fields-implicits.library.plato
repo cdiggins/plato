@@ -1431,9 +1431,7 @@ library FieldsImplicits
     ToSdf(s: PlatonicSolid): FunctionSdf3D
         => s.PolygonMesh3D.ToConvexSdf;
 
-    // The Archimedean solid of circumscribed radius one, likewise. The truncated
-    // cuboctahedron and icosidodecahedron follow their meshes, whose square faces are
-    // rectangles.
+    // The Archimedean solid of circumscribed radius one, likewise.
     ToSdf(s: ArchimedeanSolid): FunctionSdf3D
         => s.PolygonMesh3D.ToConvexSdf;
 
