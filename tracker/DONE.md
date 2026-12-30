@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-29 — [compiler-665](issues/compiler-665.md) — C++ writer: loops over a grid of cells that run on threads or a graphics card — done (30a569f9)
 - 2026-12-29 — [compiler-664](issues/compiler-664.md) — C++ writer: nvcc rejects the conversion operator of a struct whose field has the name of its type — done (faa4185a)
 - 2026-12-29 — [compiler-655](issues/compiler-655.md) — A lambda inside a nested construction still takes the first type with the field it reads — done (c9e41267)
 - 2026-12-29 — [plato-656](issues/plato-656.md) — Spike: put one edited function into a running C++ or C# program — done (c07a5a5f)

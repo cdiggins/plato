@@ -2,14 +2,14 @@
 id: compiler-665
 title: C++ writer: loops over a grid of cells that run on threads or a graphics card
 type: feature
-status: in-progress
+status: done
 priority: p2
 effort: L
 risk: med
 area: compiler
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-29
 links: []
 ---
 
@@ -49,4 +49,11 @@ No change to the language. A pass is a call of `ParallelMapRange`, which the sta
 
 - [x] A pass over all cells, written once in Plato, runs on threads and on a card without a handwritten loop.
 - [x] Two arrays that swap roles between steps are reused, so memory stays constant over a run.
-- [ ] The 3D data hall runs that way, gives the same result as `native/host.cu`, and `host.cu` is deleted.
+- [x] The 3D data hall runs that way, gives the same result as `native/host.cu`, and `host.cu` is deleted.
+
+## Outcome
+
+`--cpp-passes` and `--cpp-number=float` (30a569f9). The hall runs that way in ifc-loader (f1b80c7), where `python tools/native.py compare`
+checks the programs against the step of the page. On threads and on the larger grids of a card it takes
+the time of `host.cu` or less. On the two smaller grids a card took up to a fifth longer, on a busy machine; finding each array's
+address before a launch is the likely cause, and was not measured apart. Left over: compiler-668, compiler-669, compiler-671.
