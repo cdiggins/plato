@@ -922,7 +922,14 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
         /// <summary>A C++ type with the namespace on each name that Plato supplies: these start with a capital, those of C++ do not.
         /// Inside a struct a field hides a type of the same name (<c>Angle Angle;</c>), and nvcc then rejects the bare name in an operator. The type names no template parameter.</summary>
         private static string QualifiedInPlato(string cppType)
-            => System.Text.RegularExpressions.Regex.Replace(cppType, @"(?<![\w:])[A-Z]\w*", "plato::$0");
+            => PlatoTypeNameInCpp.Replace(cppType, "plato::$0");
+
+        private static readonly System.Text.RegularExpressions.Regex PlatoTypeNameInCpp = new(@"(?<![\w:])[A-Z]\w*");
+
+        /// <summary>The type of a field, qualified on each name that a field of the same struct hides: after <c>Duration Duration;</c>
+        /// the bare name means the field, so <c>Duration Delay;</c> does not compile. Only the Cpu dialect has its structs in a namespace.</summary>
+        private string FieldTypeBesides(string cppType, IReadOnlyCollection<string> fieldNames)
+            => PlatoTypeNameInCpp.Replace(cppType, m => fieldNames.Contains(m.Value) ? (IsCpu ? "plato::" : "::") + m.Value : m.Value);
 
         /// <summary>The definition of one struct as plato_types.hpp spells it.</summary>
         private void AppendCpuStruct(StringBuilder sb, (string Name, List<CppField> Fields, ConcreteType Type) s)
@@ -934,21 +941,26 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             {
                 if (s.Type != null && s.Type.TypeDef.IsSum)
                 {
-                    sb.Append(Sums.MemberDeclarations(s.Name, s.Type.TypeDef.Cases, CppTypeName));
+                    // A layout may put a case's fields in a struct of their own, under their short names.
+                    var names = s.Type.TypeDef.Cases.SelectMany(c => c.Fields).Select(f => EscapeName(f.Name)).Except(GenericParamNames(s.Type)).ToHashSet();
+                    sb.Append(Sums.MemberDeclarations(s.Name, s.Type.TypeDef.Cases, f => FieldTypeBesides(CppTypeName(f), names)));
                     // A case need not mention every parameter. The instantiated sum supplies them all.
                     if (s.Type.TypeDef.TypeParameters.Count > 0)
                         foreach (var cs in s.Type.TypeDef.Cases)
                         {
-                            var names = cs.Fields.Select((_, i) => $"p{i}").ToList();
-                            var parameters = cs.Fields.Zip(names, (f, name) =>
+                            var values = cs.Fields.Select((_, i) => $"p{i}").ToList();
+                            var parameters = cs.Fields.Zip(values, (f, name) =>
                                 $"{CppTypeName(new CppField(f.FlatName, f.Type))} {name}");
                             sb.Append($"    static {s.Name} make_{cs.Name}({parameters.JoinStringsWithComma()})");
-                            sb.Append(Sums.Construct(s.Name, cs, names)).Append("\n");
+                            sb.Append(Sums.Construct(s.Name, cs, values)).Append("\n");
                         }
                 }
                 else
+                {
+                    var names = s.Fields.Select(f => EscapeName(f.Name)).ToHashSet();
                     foreach (var f in s.Fields)
-                        sb.Append($"    {CppTypeName(f)} {EscapeName(f.Name)};\n");
+                        sb.Append($"    {FieldTypeBesides(CppTypeName(f), names)} {EscapeName(f.Name)};\n");
+                }
             }
             // A one-field wrapper unwraps implicitly, as the C# struct's implicit operator does
             // (a typed index passes where the intrinsic wants an int32_t).
@@ -1119,7 +1131,7 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
 
         private Emitted FindCpu(CallSite c, Dictionary<string, Emitted> byKey, ILookup<string, Emitted> byName, bool aliveOnly)
         {
-            bool Ok(Emitted e) => e != null && (!aliveOnly || !e.Pruned);
+            bool Ok(Emitted e) => e != null && (!aliveOnly || !e.Pruned) && !TakesAnotherKind(e, c);
             if (c.Types.All(t => t != null))
             {
                 if (byKey.TryGetValue(SignatureKey(c.Name, c.Types), out var hit) && Ok(hit))
@@ -1197,8 +1209,8 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             if (c.Types.Count > 0 && c.Types[0] != null && c.Types[0].StartsWith("Array<") && CpuPreludeArrayNames.Contains(c.Name))
                 return true;
             // An argument whose type is an interface (written "?") resolves by C++ overload on the concrete
-            // type at the instantiation, when the prelude or a generated member of that name exists.
-            if (c.Types.Any(t => t == null) && (byName[c.Name].Any() || PreludeNames.Contains(c.Name) || PreludeNames.Contains(FunctionName(c.Name))))
+            // type at the instantiation, when the prelude or a generated member of that name takes the other arguments.
+            if (c.Types.Any(t => t == null) && (PreludeNames.Contains(c.Name) || PreludeNames.Contains(FunctionName(c.Name)) || byName[c.Name].Any(e => MayTake(e, c))))
                 return true;
             // The prelude's PlatoList / PlatoBuffer define Count, At, Add, AddRange, Set, Freeze, EmptyList.
             if (c.Types.Count > 0 && c.Types[0] != null && (c.Types[0].StartsWith("List<") || c.Types[0].StartsWith("Buffer<"))
@@ -1208,6 +1220,37 @@ template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }
             // otherwise a library function (PlainLoop(Array<UvCoordinate>)) that was never emitted would pass.
             return c.Types.Count > 0 && c.Types[0] != null && c.Types[0].StartsWith("Array<")
                    && !byName[c.Name].Any() && PreludeNames.Contains(c.Name);
+        }
+
+        /// <summary>Whether C++ overload resolution may choose a function for a call some of whose argument types are unknown: it is
+        /// written, and it takes each argument whose type is known, as it is or by an implicit conversion.</summary>
+        private bool MayTake(Emitted e, CallSite c)
+        {
+            if (e.Pruned || !e.Key.EndsWith(")") || TakesAnotherKind(e, c))
+                return false;
+            var ps = KeyParameters(e.Key);
+            return ps.Count == c.Types.Count && ps.Zip(c.Types, (p, t) => t == null || Takes(p, t)).All(b => b);
+
+            bool Takes(string parameter, string type)
+                => parameter == type
+                   || type == "int32_t" && parameter == NumberCpp
+                   || TrySingleFieldOfType(type, parameter)
+                   || parameter == NumberCpp && TrySingleFieldOfType(type, "int32_t")
+                   || type.StartsWith("Tuple") && StructNames.Contains(parameter)
+                   || IsTemplateParamType(parameter)
+                   || e.TemplateVars != null && System.Text.RegularExpressions.Regex.IsMatch(type, "^" + System.Text.RegularExpressions.Regex.Replace(
+                       parameter, @"\w+|\W+", m => e.TemplateVars.Contains(m.Value) ? ".+" : System.Text.RegularExpressions.Regex.Escape(m.Value)) + "$");
+        }
+
+        /// <summary>Whether the call passes a function where <paramref name="e"/> takes a value of an interface, or the reverse. Both are
+        /// template parameters, and neither has a type at the call, so only this tells Deform(self, mapping) from Deform(self, deformation).</summary>
+        private static bool TakesAnotherKind(Emitted e, CallSite c)
+        {
+            if (c.Untyped == null || e.Provided || !e.IsTemplate || !e.Key.EndsWith(")"))
+                return false;
+            var ps = KeyParameters(e.Key);
+            return ps.Count == c.Untyped.Count && ps.Zip(c.Untyped, (p, a) =>
+                a == UntypedArgument.Function && e.InterfaceVars.Contains(p) || a == UntypedArgument.Interface && IsTemplateParamType(p)).Any(b => b);
         }
 
         private static HashSet<string> _preludeNames;

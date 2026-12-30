@@ -44,8 +44,6 @@ took an edit disagrees with the interpreter.
 - **Parallel loops in a patch.** Only the arena is shared between DLLs. A patched body that calls `ParallelMapRange`
   finds no executor and runs on one thread.
 - **Running while patching.** Nothing may execute in the program while a patch goes in.
-- **The whole library.** `brep.*` and `motion-graphics.*` are left out: the C++ generated for them does not compile with
-  MSVC, with or without this experiment.
 
 .NET's own Hot Reload (`MetadataUpdater.ApplyUpdate` with Roslyn's edit-and-continue output) is an alternative to the C#
 half that was not tried. It might also reach members and generic functions.

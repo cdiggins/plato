@@ -37,11 +37,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
     {
         if (CppWriter.UntrackedHofNames.Contains(name))
             return;
-        Callees.Add(new CppWriter.CallSite
-        {
-            Name = name,
-            Types = args.Select(a => _w.CppTypeNameOrNull(a.Type)).ToList(),
-        });
+        Callees.Add(_w.CallTo(name, args.ToList()));
     }
 
     private readonly string _retCpp;
@@ -952,13 +948,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
             if (tagType == null)
                 throw new CppUnsupportedException($"static call on unrepresentable type '{ttr.TypeDef?.Name}'");
             if (!CppWriter.UntrackedHofNames.Contains(name))
-            {
-                Callees.Add(new CppWriter.CallSite
-                {
-                    Name = name,
-                    Types = args.Select((a, i) => i == 0 ? tagType : _w.CppTypeNameOrNull(a.Type)).ToList(),
-                });
-            }
+                Callees.Add(_w.CallTo(name, args, tagType));
             WriteInRegion(call, () =>
             {
                 Write($"{_w.FunctionName(name)}(");

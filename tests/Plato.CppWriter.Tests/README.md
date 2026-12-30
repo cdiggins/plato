@@ -21,6 +21,10 @@ Sources are found by walking up from the test binaries to `demos/plato-src` and 
 the tests follow the repo rather than a configured path. Generated output goes to
 `%TEMP%\plato-cpp-tests\<library>-<dialect>`.
 
+`WholeLibraryTests` writes the foundation, geometry and graphics folders of `stdlib` as host CPU C++ and compiles every
+file with MSVC. It is the only test that holds all of the library, so it finds a type or function that no smaller test uses.
+It runs nothing.
+
 ## The two CUDA modes
 
 `Toolchain.FindNvcc` decides, and the chosen mode is printed in the test output:

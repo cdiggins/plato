@@ -337,7 +337,7 @@ struct ColorHSL
 struct ColorStop
 {
     double Position;
-    Color Color;
+    plato::Color Color;
 };
 
 struct ColorGradient
@@ -669,7 +669,7 @@ struct HomogeneousPoint3D
 struct PolarCoordinate
 {
     double Radius;
-    Angle Angle;
+    plato::Angle Angle;
 };
 
 struct CylindricalCoordinate
@@ -949,7 +949,7 @@ struct UnitOfMeasure
 {
     String Name;
     String Symbol;
-    Dimension Dimension;
+    plato::Dimension Dimension;
     double ScaleToSI;
     double OffsetToSI;
 };
@@ -1410,7 +1410,7 @@ struct EulerAngles
 
 struct Rotation2D
 {
-    Angle Angle;
+    plato::Angle Angle;
     operator plato::Angle() const { return Angle; }
 };
 
@@ -1897,7 +1897,7 @@ struct Shape
 
 struct LayoutedGraph
 {
-    Graph Graph;
+    plato::Graph Graph;
     Array<Point2D> Positions;
 };
 
@@ -2008,7 +2008,7 @@ struct NormalDistribution3D
 struct AxisAngle
 {
     Direction3D Axis;
-    Angle Angle;
+    plato::Angle Angle;
 };
 
 template <class K, class V> struct SmallMap

@@ -21,7 +21,7 @@ const int timedSamples = 2_000_000;
 var profile = NumberProfile.Cpu64I32;
 var folders = new[] { "stdlib/foundation", "stdlib/geometry", "stdlib/graphics", "experiments/incremental-native" }.Select(f => Path.Combine(repo, f));
 var front = new Stages();
-var source = front.Time("parse and compile", () => new PlatoSource(LawProgram.SourceFiles(folders, false, Array.Empty<string>()).Where(IsCompiledByMsvc).ToList()));
+var source = front.Time("parse and compile", () => new PlatoSource(LawProgram.SourceFiles(folders, false, Array.Empty<string>()).ToList()));
 Console.WriteLine($"front end        {front}");
 var interpreter = new Interpreter(source.Compilation, profile);
 
@@ -65,10 +65,6 @@ foreach (var engine in engines)
     Speed(engine.Name, engine.Run, timedSamples);
 Console.WriteLine(failures == 0 ? "\nall answers agree" : $"\n{failures} FAILED");
 return failures == 0 ? 0 : 1;
-
-// The C++ writer's output for these files does not compile with MSVC, patchable or not. See README.md.
-static bool IsCompiledByMsvc(string path)
-    => !Path.GetFileName(path).StartsWith("brep.") && !Path.GetFileName(path).StartsWith("motion-graphics.");
 
 double RunInterpreter(int n)
     => Convert.ToDouble(interpreter.Call("NoiseSum", (long)n));

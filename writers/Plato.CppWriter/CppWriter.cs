@@ -169,6 +169,7 @@ namespace Ara3D.Geometry.CppWriter
             public string PruneReason;
             public bool Provided;       // the prelude defines it; nothing is written
             public List<string> TemplateVars;  // type variables ($T, _T0) emitted as template parameters; null when none
+            public IReadOnlyList<string> InterfaceVars = Array.Empty<string>();  // those of TemplateVars that stand for an interface-typed parameter
             public bool Pruned;         // dropped because a callee was skipped
             public bool FromInterface;  // an interface member instantiated for its owner (a concrete overload of the same shape wins)
             public int Ordinal;         // the place in whole-program emission order, which demand-driven emission restores
@@ -181,7 +182,24 @@ namespace Ara3D.Geometry.CppWriter
             public string Name;
             /// <summary>Argument types in C++ terms; a null entry means the type is not representable.</summary>
             public List<string> Types;
+            /// <summary>What each argument without a type is; null when all have one.</summary>
+            public List<UntypedArgument> Untyped;
             public override string ToString() => SignatureKey(Name, Types);
+        }
+
+        /// <summary>What an argument is whose type has no C++ name. Unknown also stands for an argument that has one.</summary>
+        public enum UntypedArgument { Unknown, Function, Interface }
+
+        /// <summary>The record of a call. <paramref name="tagType"/> replaces the type of the first argument when a type stands there.</summary>
+        internal CallSite CallTo(string name, IReadOnlyList<TirNode> args, string tagType = null)
+        {
+            var types = args.Select((a, i) => i == 0 && tagType != null ? tagType : CppTypeNameOrNull(a.Type)).ToList();
+            var untyped = !IsCpu || types.All(t => t != null) ? null : args.Select((a, i) =>
+                types[i] != null ? UntypedArgument.Unknown
+                : a is TirLambda || PlatoTypeName(a.Type)?.StartsWith("Function") == true ? UntypedArgument.Function
+                : a.Type != null && IsInterfaceParameter(TypeInstance.Create(a.Type)) ? UntypedArgument.Interface
+                : UntypedArgument.Unknown).ToList();
+            return new CallSite { Name = name, Types = types, Untyped = untyped };
         }
 
         private readonly List<Emitted> _emitted = new List<Emitted>();
@@ -734,8 +752,9 @@ namespace Ara3D.Geometry.CppWriter
                 WriteLine($"struct {c.TypeDef.Name}");
                 WriteLine("{");
                 IndentLevel++;
+                var names = c.TypeDef.Fields.Select(f => EscapeName(f.Name)).ToHashSet();
                 foreach (var f in c.TypeDef.Fields)
-                    WriteLine($"{CppTypeName(f.Type)} {EscapeName(f.Name)};");
+                    WriteLine($"{FieldTypeBesides(CppTypeName(f.Type), names)} {EscapeName(f.Name)};");
                 IndentLevel--;
                 WriteLine("};");
                 WriteLine();
@@ -1725,6 +1744,10 @@ namespace Ara3D.Geometry.CppWriter
                 Add(label, SignatureKey(emitName, paramTypes), sig, definition, callees, typeVars);
                 if ((!IsCpu || IsSegmentPipeline) && tir != null && typeVars.Count == 0)
                     _emitted[^1].Batch = new BatchFunction(fi.Name, FunctionName(fi.Name), paramTypes, ret);
+                // The declared type, since the checker may have put a type variable in the place of the interface.
+                if (typeVars?.Count > 0 && fi.Implementation is { } declared)
+                    _emitted[^1].InterfaceVars = paramTypes.Where((type, i) => typeVars.Contains(type)
+                        && IsInterfaceParameter(TypeInstance.Create(declared.Parameters[i].Type))).ToList();
                 _emitted[_emitted.Count - 1].FromInterface = fi.Kind != FunctionInstanceKind.ConcreteType;
                 if (tir != null)
                 {
