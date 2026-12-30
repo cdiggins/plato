@@ -66,7 +66,7 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 372](../../../../../stdlib/tests/implicit-sdf.laws.plato#L372)
+[stdlib/tests/implicit-sdf.laws.plato, line 382](../../../../../stdlib/tests/implicit-sdf.laws.plato#L382)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed

@@ -52,9 +52,9 @@ Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Numbe
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 914
+### Line 912
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 914](../../../../../stdlib/geometry/implicit-sdf.library.plato#L914).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 912](../../../../../stdlib/geometry/implicit-sdf.library.plato#L912).
 
 ```plato
 

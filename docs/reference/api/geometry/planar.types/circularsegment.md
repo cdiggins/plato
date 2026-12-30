@@ -38,6 +38,21 @@ Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
 }
 ```
 
+### Law_SegmentFieldMatchesItsOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 398](../../../../../stdlib/tests/shape-sdf.laws.plato#L398)
+
+```plato
+Law_SegmentFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var outline = Polygon2D(ArcPoints(center, r, sweep));
+    return (CircularSegment(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
 ## Concepts
 
 Implements: [IGeometry2D](../geometry.concepts/igeometry2d.md), [IClosedShape](../geometry.concepts/iclosedshape.md), [IConvexShape](../geometry.concepts/iconvexshape.md), [IConnected](../geometry.concepts/iconnected.md), [IArea](../geometry.concepts/iarea.md), [IBounded2D](../geometry.concepts/ibounded2d.md), [ICentroid2D](../geometry.concepts/icentroid2d.md), [IContainsPoint2D](../geometry.concepts/icontainspoint2d.md).

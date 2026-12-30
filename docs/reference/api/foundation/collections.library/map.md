@@ -82,6 +82,23 @@ Law_FieldOfSixPlanesIsALowerBoundOfTheBox(center: Point3D, size: Vector3D, axis:
 }
 ```
 
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ### Law_SortedIndicesIsStable
 
 [stdlib/tests/sorting.laws.plato, line 27](../../../../../stdlib/tests/sorting.laws.plato#L27)

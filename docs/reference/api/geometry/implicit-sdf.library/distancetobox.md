@@ -62,7 +62,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_AxisAlignedQuadIsBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 359](../../../../../stdlib/tests/implicit-sdf.laws.plato#L359)
+[stdlib/tests/implicit-sdf.laws.plato, line 369](../../../../../stdlib/tests/implicit-sdf.laws.plato#L369)
 
 ```plato
 // The quad on the four corners of an axis-aligned rectangle is that rectangle,
@@ -81,7 +81,7 @@ Law_AxisAlignedQuadIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 372](../../../../../stdlib/tests/implicit-sdf.laws.plato#L372)
+[stdlib/tests/implicit-sdf.laws.plato, line 382](../../../../../stdlib/tests/implicit-sdf.laws.plato#L382)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -108,9 +108,9 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 873
+### Line 871
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 873](../../../../../stdlib/geometry/implicit-sdf.library.plato#L873).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 871](../../../../../stdlib/geometry/implicit-sdf.library.plato#L871).
 
 ```plato
 
@@ -128,9 +128,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1073
+### Line 1070
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1073](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1073).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1070](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1070).
 
 ```plato
 

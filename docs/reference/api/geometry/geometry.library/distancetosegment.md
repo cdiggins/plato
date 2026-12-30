@@ -20,7 +20,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_CollapsedPatchIsASegment
 
-[stdlib/tests/implicit-sdf.laws.plato, line 340](../../../../../stdlib/tests/implicit-sdf.laws.plato#L340)
+[stdlib/tests/implicit-sdf.laws.plato, line 350](../../../../../stdlib/tests/implicit-sdf.laws.plato#L350)
 
 ```plato
 // A patch with two corners in one place is a segment, and with all three a point.

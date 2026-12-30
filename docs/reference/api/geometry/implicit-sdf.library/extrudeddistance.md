@@ -7,9 +7,7 @@
 
 > The extruded distance: a planar shape swept along Z from -halfHeight to
 > +halfHeight. planarDistance is the source's distance at (p.X, p.Y) and z is
-> p.Z. Exact wherever the planar distance is, except in the wedge outside a rim
-> where the wall and cap meet, which is a lower bound — the two constraints are
-> combined, not measured jointly. (IQ: opExtrusion.)
+> p.Z. Exact wherever the planar distance is. (IQ: opExtrusion.)
 
 ## Signature
 
@@ -31,6 +29,49 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_ExtrudedCircleIsCappedCylinder(p: Point3D, radius: Number, halfHeight: Number): Boolean
     => ExtrudedDistance(DistanceToCircle(Point2D(p.X, p.Y), radius), p.Z, halfHeight)
         .LawEq(DistanceToCappedCylinder(Point3D(p.X, p.Z, p.Y), halfHeight, radius));
+```
+
+### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
+
+[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+
+```plato
+// Part of a turn of a rectangle standing on the axis is an extruded pie slice.
+Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, radius: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var slice = CircularSector(Circle(Point2D(0.0, 0.0), r), sweep).ToSdf.Eval(Point2D(q.X, q.Y));
+    return (RevolvedSolid(WallSection(0.0, r, h), line, sweep).ToSdf.Eval(p) - ExtrudedDistance(slice, q.Z, h * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfAPipeIsAnExtrudedOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+
+```plato
+// Part of a pipe: its section away from the axis, compared with an extruded outline
+// of chords.
+Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var middle = Point2D(0.0, 0.0);
+    var bore = ArcPoints(middle, r, sweep);
+    var outline = Polygon2D(Concatenate(ArcPoints(middle, outer, sweep), 101.MapRange(i => bore[100 - i])));
+    return (RevolvedSolid(WallSection(r, outer, h), line, sweep).ToSdf.Eval(p)
+        - ExtrudedDistance(outline.ToSdf.Eval(Point2D(q.X, q.Y)), q.Z, h * 0.5)).Abs <= 0.002 + outer * 0.0005;
+}
 ```
 
 ## Used by
@@ -62,9 +103,7 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // The extruded distance: a planar shape swept along Z from -halfHeight to
     // +halfHeight. planarDistance is the source's distance at (p.X, p.Y) and z is
-    // p.Z. Exact wherever the planar distance is, except in the wedge outside a rim
-    // where the wall and cap meet, which is a lower bound — the two constraints are
-    // combined, not measured jointly. (IQ: opExtrusion.)
+    // p.Z. Exact wherever the planar distance is. (IQ: opExtrusion.)
     ExtrudedDistance(planarDistance: Number, z: Number, halfHeight: Number): Number {
         var w = Vector2D(planarDistance, z.Abs - halfHeight);
         return w.X.Max(w.Y).Min(0.0)

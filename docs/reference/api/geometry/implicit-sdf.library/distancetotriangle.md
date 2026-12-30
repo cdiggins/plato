@@ -47,7 +47,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_CollinearTriangleIsSegmentDistance
 
-[stdlib/tests/implicit-sdf.laws.plato, line 348](../../../../../stdlib/tests/implicit-sdf.laws.plato#L348)
+[stdlib/tests/implicit-sdf.laws.plato, line 358](../../../../../stdlib/tests/implicit-sdf.laws.plato#L358)
 
 ```plato
 // A collinear triangle has no interior, so its field must be the unsigned
@@ -59,7 +59,7 @@ Law_CollinearTriangleIsSegmentDistance(p: Point2D, a: Point2D, b: Point2D): Bool
 
 ### Law_DegenerateQuadIsTriangle
 
-[stdlib/tests/implicit-sdf.laws.plato, line 353](../../../../../stdlib/tests/implicit-sdf.laws.plato#L353)
+[stdlib/tests/implicit-sdf.laws.plato, line 363](../../../../../stdlib/tests/implicit-sdf.laws.plato#L363)
 
 ```plato
 // Repeating a vertex turns the quad into the triangle on its other three, so the
@@ -78,9 +78,9 @@ Law_DegenerateQuadIsTriangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D): Bo
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1112
+### Line 1109
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1112](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1112).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1109](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1109).
 
 ```plato
 

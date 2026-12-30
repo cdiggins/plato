@@ -29,6 +29,21 @@ Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
     => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
 ```
 
+### Law_FieldOfAPolygonSetIsTheNearestComponent
+
+[stdlib/tests/shape-sdf.laws.plato, line 526](../../../../../stdlib/tests/shape-sdf.laws.plato#L526)
+
+```plato
+Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
+{
+    var left = PolygonWithHoles2D(Notched(3.0), []);
+    var right = PolygonWithHoles2D(Notched(4.0).Deform(q => q + Vector2D(5.0, -2.0)), []);
+    var distance = PolygonSet2D([left, right]).ToSdf.Eval(p);
+    return distance.LawEq(left.ToSdf.Eval(p).Min(right.ToSdf.Eval(p)))
+        && PolygonSet2D([]).ToSdf.Eval(p) > 1000000.0;
+}
+```
+
 ## Concepts
 
 Implements: [IGeometry2D](../geometry.concepts/igeometry2d.md), [IClosedShape](../geometry.concepts/iclosedshape.md), [IArea](../geometry.concepts/iarea.md), [IBounded2D](../geometry.concepts/ibounded2d.md), [IContainsPoint2D](../geometry.concepts/icontainspoint2d.md), [IDeformable2D](../../foundation/transforms.concepts/ideformable2d.md), [IMesh2D](../meshes.concepts/imesh2d.md).

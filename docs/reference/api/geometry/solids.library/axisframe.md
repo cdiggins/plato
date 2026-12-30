@@ -18,7 +18,147 @@ AxisFrame(center: Point3D, axis: Direction3D): Frame3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FieldOfATriangularPolygonIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 535](../../../../../stdlib/tests/shape-sdf.laws.plato#L535)
+
+```plato
+Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector3D, p: Point3D): Boolean
+{
+    var f = AxisFrame(a, x.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var polygon = Polygon3D([a, b, c]);
+    return (polygon.ToSdf.Eval(p) - Triangle3D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+        && (polygon.ToSdf(0.5).Eval(p) - polygon.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
+
+### Law_RegularSolidFieldsMatchTheirMeshes
+
+[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+
+```plato
+Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var prism = RegularPrism(f, n, r, h);
+    var pyramid = RegularPyramid(f, n, r, h);
+    var square = SquarePyramid(f, r, h);
+    var antiprism = Antiprism(f, n, r, h);
+    return (prism.ToSdf.Eval(p) - DistanceToConvexMesh(prism.ToPolygonMesh, p)).Abs <= 0.002
+        && (pyramid.ToSdf.Eval(p) - DistanceToConvexMesh(pyramid.ToPolygonMesh, p)).Abs <= 0.002
+        && (square.ToSdf.Eval(p) - DistanceToConvexMesh(square.ToPolygonMesh, p)).Abs <= 0.002
+        && (antiprism.ToSdf.Eval(p) - DistanceToConvexMesh(antiprism.ToPolygonMesh, p)).Abs <= 0.002;
+}
+```
+
+### Law_PolygonSolidFieldsMatchTheRegularOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+
+```plato
+Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var ring = RegularRing(f, n, r, h * -0.5);
+    var apex = f.PointInFrame(Point3D(0.0, 0.0, h * 0.5));
+    return (Prism3D(ring, f.ZAxis.Vector * h).ToSdf.Eval(p) - RegularPrism(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (Pyramid3D(ring, apex).ToSdf.Eval(p) - RegularPyramid(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_WedgeFieldMatchesItsFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+
+```plato
+// A leaning wedge, against its five faces.
+Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: Vector2D, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(a, axis.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var sweep = f.XAxis.Vector * lean.X + f.YAxis.Vector * lean.Y + f.ZAxis.Vector * size.Z.SolidSize;
+    var wedge = Wedge(Triangle3D(a, b, c), sweep);
+    var faces = [Polygon3D([a, c, b]), Polygon3D([a + sweep, b + sweep, c + sweep]),
+        Polygon3D([a, b, b + sweep, a + sweep]), Polygon3D([b, c, c + sweep, b + sweep]),
+        Polygon3D([c, a, a + sweep, c + sweep])];
+    var p = a + offset;
+    return (wedge.ToSdf.Eval(p) - DistanceToConvexFaces(faces, p)).Abs <= 0.002
+        && (wedge.ToSdf.Eval(wedge.Centroid) - DistanceToConvexFaces(faces, wedge.Centroid)).Abs <= 0.002;
+}
+```
+
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
+
+[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+
+```plato
+// Part of a turn of a rectangle standing on the axis is an extruded pie slice.
+Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, radius: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var slice = CircularSector(Circle(Point2D(0.0, 0.0), r), sweep).ToSdf.Eval(Point2D(q.X, q.Y));
+    return (RevolvedSolid(WallSection(0.0, r, h), line, sweep).ToSdf.Eval(p) - ExtrudedDistance(slice, q.Z, h * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfAPipeIsAnExtrudedOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+
+```plato
+// Part of a pipe: its section away from the axis, compared with an extruded outline
+// of chords.
+Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var middle = Point2D(0.0, 0.0);
+    var bore = ArcPoints(middle, r, sweep);
+    var outline = Polygon2D(Concatenate(ArcPoints(middle, outer, sweep), 101.MapRange(i => bore[100 - i])));
+    return (RevolvedSolid(WallSection(r, outer, h), line, sweep).ToSdf.Eval(p)
+        - ExtrudedDistance(outline.ToSdf.Eval(Point2D(q.X, q.Y)), q.Z, h * 0.5)).Abs <= 0.002 + outer * 0.0005;
+}
+```
 
 ## Used by
 
@@ -30,9 +170,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 93
+### Line 101
 
-**Source:** [stdlib/geometry/solids.library.plato, line 93](../../../../../stdlib/geometry/solids.library.plato#L93).
+**Source:** [stdlib/geometry/solids.library.plato, line 101](../../../../../stdlib/geometry/solids.library.plato#L101).
 
 ```plato
 

@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
+[stdlib/tests/implicit-sdf.laws.plato, line 439](../../../../../stdlib/tests/implicit-sdf.laws.plato#L439)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.

@@ -16,7 +16,43 @@ PointInFrame(f: Frame3D, local: Point3D): Point3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PolygonSolidFieldsMatchTheRegularOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+
+```plato
+Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var ring = RegularRing(f, n, r, h * -0.5);
+    var apex = f.PointInFrame(Point3D(0.0, 0.0, h * 0.5));
+    return (Prism3D(ring, f.ZAxis.Vector * h).ToSdf.Eval(p) - RegularPrism(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (Pyramid3D(ring, apex).ToSdf.Eval(p) - RegularPyramid(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Used by
 

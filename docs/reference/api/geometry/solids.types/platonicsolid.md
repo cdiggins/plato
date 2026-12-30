@@ -35,9 +35,9 @@ Its declaration lists no implemented interface.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 225
+### Line 227
 
-**Source:** [stdlib/geometry/solids.types.plato, line 225](../../../../../stdlib/geometry/solids.types.plato#L225).
+**Source:** [stdlib/geometry/solids.types.plato, line 227](../../../../../stdlib/geometry/solids.types.plato#L227).
 
 ```plato
 

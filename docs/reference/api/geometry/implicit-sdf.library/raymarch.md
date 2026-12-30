@@ -28,7 +28,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_RayFromInsideHitsAhead
 
-[stdlib/tests/implicit-sdf.laws.plato, line 396](../../../../../stdlib/tests/implicit-sdf.laws.plato#L396)
+[stdlib/tests/implicit-sdf.laws.plato, line 406](../../../../../stdlib/tests/implicit-sdf.laws.plato#L406)
 
 ```plato
 // A ray starting inside a solid hits where it leaves, ahead of its origin.

@@ -58,6 +58,21 @@ Law_ArcFieldMatchesItsPoints(center: Point2D, radius: Number, start: Number, ext
 }
 ```
 
+### Law_EllipticalArcOfEqualRadiiIsTheCircularArc
+
+[stdlib/tests/shape-sdf.laws.plato, line 506](../../../../../stdlib/tests/shape-sdf.laws.plato#L506)
+
+```plato
+Law_EllipticalArcOfEqualRadiiIsTheCircularArc(center: Point2D, radius: Number, turns: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    return (EllipticalArc2D(center, Number2(r, r), turns.Turns, sweep).ToSdf.Eval(p)
+        - CircularArc2D(center, r, AngleInterval(sweep.Start + turns.Turns, sweep.End + turns.Turns)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ### Law_RevolutionClosesOnWholeTurns
 
 [stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)

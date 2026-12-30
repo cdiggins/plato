@@ -33,9 +33,9 @@ Implements: [ISolid](../surfaces-solids.concepts/isolid.md).
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 151
+### Line 153
 
-**Source:** [stdlib/geometry/solids.types.plato, line 151](../../../../../stdlib/geometry/solids.types.plato#L151).
+**Source:** [stdlib/geometry/solids.types.plato, line 153](../../../../../stdlib/geometry/solids.types.plato#L153).
 
 ```plato
 

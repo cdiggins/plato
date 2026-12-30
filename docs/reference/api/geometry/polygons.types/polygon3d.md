@@ -18,7 +18,62 @@ type Polygon3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FieldOfATriangularPolygonIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 535](../../../../../stdlib/tests/shape-sdf.laws.plato#L535)
+
+```plato
+Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector3D, p: Point3D): Boolean
+{
+    var f = AxisFrame(a, x.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var polygon = Polygon3D([a, b, c]);
+    return (polygon.ToSdf.Eval(p) - Triangle3D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+        && (polygon.ToSdf(0.5).Eval(p) - polygon.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
+
+### Law_WedgeFieldMatchesItsFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+
+```plato
+// A leaning wedge, against its five faces.
+Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: Vector2D, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(a, axis.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var sweep = f.XAxis.Vector * lean.X + f.YAxis.Vector * lean.Y + f.ZAxis.Vector * size.Z.SolidSize;
+    var wedge = Wedge(Triangle3D(a, b, c), sweep);
+    var faces = [Polygon3D([a, c, b]), Polygon3D([a + sweep, b + sweep, c + sweep]),
+        Polygon3D([a, b, b + sweep, a + sweep]), Polygon3D([b, c, c + sweep, b + sweep]),
+        Polygon3D([c, a, a + sweep, c + sweep])];
+    var p = a + offset;
+    return (wedge.ToSdf.Eval(p) - DistanceToConvexFaces(faces, p)).Abs <= 0.002
+        && (wedge.ToSdf.Eval(wedge.Centroid) - DistanceToConvexFaces(faces, wedge.Centroid)).Abs <= 0.002;
+}
+```
+
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

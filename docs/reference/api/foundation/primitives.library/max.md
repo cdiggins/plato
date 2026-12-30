@@ -97,7 +97,7 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
+[stdlib/tests/implicit-sdf.laws.plato, line 439](../../../../../stdlib/tests/implicit-sdf.laws.plato#L439)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -172,6 +172,83 @@ Law_TurnedRectangleFieldIsTheDistanceToTheClosestPoint(center: Point2D, size: Ve
     return HasSign(distance, s.Contains(p))
         && (distance.Max(0.0) - p.Distance(s.ClosestPoint(p))).Abs <= 0.002
         && (distance - Polygon2D(TurnedCorners(s)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 440](../../../../../stdlib/tests/shape-sdf.laws.plato#L440)
+
+```plato
+// Exponents from 0.4 to 6.4, against 200 chords of the rim. The field never exceeds
+// the signed distance to them, and outside it falls short by a bounded factor: the
+// aspect of the radii from one upwards, and the square root of two between the tips
+// below that.
+Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, power: Number, offset: Vector2D): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var s = SuperEllipse(center, Number2(a, b), turns.Turns, 0.4 + power.Abs.FractionalPart * 6.0);
+    var rim = 200.MapRange(i =>
+    {
+        var t = (i.ToNumber / 200.0).Turns;
+        return center + WorldOffset(s.Rotation, Vector2D(
+            a * SignedPower(t.Cos, 2.0 / s.Exponent), b * SignedPower(t.Sin, 2.0 / s.Exponent)));
+    });
+    var p = center + offset;
+    var q = LocalOffset(center, s.Rotation, p);
+    var value = s.ToSdf.Eval(p);
+    var nearest = Polyline2D(rim, true).ToSdf.Eval(p);
+    var share = s.Exponent >= 1.0 ? a * b / (a * a + b * b)
+        : q.X.Abs < a && q.Y.Abs < b ? 0.5.Sqrt
+        : 0.0;
+    var error = 0.002 + a.Max(b) * 0.01;
+    return s.ToSdf.Eval(rim[(power * 100.0).Floor.Abs.ToInteger % 200]).Abs <= 0.002
+        && HasSign(value, s.Contains(p))
+        && value <= (s.Contains(p) ? -nearest : nearest) + error
+        && (s.Contains(p) || value >= nearest * share - error);
+}
+```
+
+### Law_EllipticalArcFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 493](../../../../../stdlib/tests/shape-sdf.laws.plato#L493)
+
+```plato
+// Never more than the distance to the arc's chords, and never less than that times
+// the ratio of the radii.
+Law_EllipticalArcFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, start: Number, extent: Number, offset: Vector2D, along: Number): Boolean
+{
+    var x = size.X.SolidSize;
+    var y = size.Y.SolidSize;
+    var a = EllipticalArc2D(center, Number2(x, y), turns.Turns, SweepOf(start, extent));
+    var value = a.ToSdf.Eval(center + offset);
+    var nearest = Polyline2D(101.MapRange(i => a.Eval(i.ToNumber / 100.0)), false).ToSdf.Eval(center + offset);
+    var error = 0.002 + x.Max(y) * 0.0005;
+    return a.ToSdf.Eval(a.Eval(along.Abs.FractionalPart)).Abs <= 0.002
+        && value <= nearest + error
+        && value >= nearest * x.Min(y) / x.Max(y) - error;
+}
+```
+
+### Law_RevolvedHoleIsACavity
+
+[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+
+```plato
+// A hole in the profile leaves a ring-shaped cavity inside the cylinder.
+Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var section = PolygonWithHoles2D(WallSection(0.0, outer + 1.0, h + 2.0).Boundary, [WallSection(r, outer, h).Boundary]);
+    var solid = RevolvedSolid(section, line, AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    var around = Cylinder(center, line.Direction, outer + 1.0, h + 2.0).ToSdf.Eval(p);
+    var cavity = CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p);
+    return (solid.ToSdf.Eval(p) - around.Max(-cavity)).Abs <= 0.002;
 }
 ```
 

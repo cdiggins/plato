@@ -18,6 +18,7 @@ See also: [Library guide](../../library/README.md).
 - [SquarePoint](solids.library/squarepoint.md)
 - [UnitSpherePoint](solids.library/unitspherepoint.md)
 - [PointInFrame](solids.library/pointinframe.md)
+- [LocalOffset](solids.library/localoffset.md)
 - [AxisFrame](solids.library/axisframe.md)
 - [Eval](solids.library/eval.md)
 - [ClosedU](solids.library/closedu.md)

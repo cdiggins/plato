@@ -61,6 +61,28 @@ Law_TetrahedronFieldMeasuresItsDepth(a: Point3D, size: Vector3D, mirrored: Boole
 }
 ```
 
+### Law_WedgeFieldMatchesItsFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+
+```plato
+// A leaning wedge, against its five faces.
+Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: Vector2D, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(a, axis.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var sweep = f.XAxis.Vector * lean.X + f.YAxis.Vector * lean.Y + f.ZAxis.Vector * size.Z.SolidSize;
+    var wedge = Wedge(Triangle3D(a, b, c), sweep);
+    var faces = [Polygon3D([a, c, b]), Polygon3D([a + sweep, b + sweep, c + sweep]),
+        Polygon3D([a, b, b + sweep, a + sweep]), Polygon3D([b, c, c + sweep, b + sweep]),
+        Polygon3D([c, a, a + sweep, c + sweep])];
+    var p = a + offset;
+    return (wedge.ToSdf.Eval(p) - DistanceToConvexFaces(faces, p)).Abs <= 0.002
+        && (wedge.ToSdf.Eval(wedge.Centroid) - DistanceToConvexFaces(faces, wedge.Centroid)).Abs <= 0.002;
+}
+```
+
 ### Law_TetrahedronContainsItsCentroid
 
 [stdlib/tests/spatial-structures.laws.plato, line 213](../../../../../stdlib/tests/spatial-structures.laws.plato#L213)

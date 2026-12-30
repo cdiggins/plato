@@ -30,9 +30,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1324
+### Line 1498
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1324](../../../../../stdlib/geometry/fields-implicits.library.plato#L1324).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1498](../../../../../stdlib/geometry/fields-implicits.library.plato#L1498).
 
 ```plato
 
@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.EvalAtTime(point, later) - self.EvalAtTime(point, earlier);
 ```
 
-### Line 1348
+### Line 1522
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1348](../../../../../stdlib/geometry/fields-implicits.library.plato#L1348).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1522](../../../../../stdlib/geometry/fields-implicits.library.plato#L1522).
 
 ```plato
 
@@ -52,9 +52,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.EvalAtTime(point, later) - self.EvalAtTime(point, earlier);
 ```
 
-### Line 1377
+### Line 1551
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1377](../../../../../stdlib/geometry/fields-implicits.library.plato#L1377).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1551](../../../../../stdlib/geometry/fields-implicits.library.plato#L1551).
 
 ```plato
 
@@ -63,9 +63,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.EvalAtTime(point, later) - self.EvalAtTime(point, earlier);
 ```
 
-### Line 1556
+### Line 1730
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1556](../../../../../stdlib/geometry/fields-implicits.library.plato#L1556).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1730](../../../../../stdlib/geometry/fields-implicits.library.plato#L1730).
 
 ```plato
 

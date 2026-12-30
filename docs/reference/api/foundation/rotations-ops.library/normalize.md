@@ -132,6 +132,23 @@ Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): B
 }
 ```
 
+### Law_SuperEllipseOfPowerOneIsTheDiamond
+
+[stdlib/tests/shape-sdf.laws.plato, line 466](../../../../../stdlib/tests/shape-sdf.laws.plato#L466)
+
+```plato
+// At exponent one the shape is the diamond, and beside a side the field is exact.
+Law_SuperEllipseOfPowerOneIsTheDiamond(size: Vector2D, along: Number, gap: Number): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var t = along.Abs.FractionalPart;
+    var out = Vector2D(b, a).Normalize * gap.Abs;
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(a, b), 0.0.Turns, 1.0);
+    return (s.ToSdf.Eval(Point2D(a * t, b * (1.0 - t)) + out) - gap.Abs).Abs <= 0.002;
+}
+```
+
 ### Law_NormalizedMotorIsOrthogonal
 
 [stdlib/tests/transforms.laws.plato, line 183](../../../../../stdlib/tests/transforms.laws.plato#L183)

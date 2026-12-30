@@ -20,7 +20,30 @@ type SquarePyramid
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RegularSolidFieldsMatchTheirMeshes
+
+[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+
+```plato
+Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var prism = RegularPrism(f, n, r, h);
+    var pyramid = RegularPyramid(f, n, r, h);
+    var square = SquarePyramid(f, r, h);
+    var antiprism = Antiprism(f, n, r, h);
+    return (prism.ToSdf.Eval(p) - DistanceToConvexMesh(prism.ToPolygonMesh, p)).Abs <= 0.002
+        && (pyramid.ToSdf.Eval(p) - DistanceToConvexMesh(pyramid.ToPolygonMesh, p)).Abs <= 0.002
+        && (square.ToSdf.Eval(p) - DistanceToConvexMesh(square.ToPolygonMesh, p)).Abs <= 0.002
+        && (antiprism.ToSdf.Eval(p) - DistanceToConvexMesh(antiprism.ToPolygonMesh, p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 
@@ -36,9 +59,9 @@ Implements: [IConvexSolid](../surfaces-solids.concepts/iconvexsolid.md), [IParam
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 200
+### Line 202
 
-**Source:** [stdlib/geometry/solids.types.plato, line 200](../../../../../stdlib/geometry/solids.types.plato#L200).
+**Source:** [stdlib/geometry/solids.types.plato, line 202](../../../../../stdlib/geometry/solids.types.plato#L202).
 
 ```plato
 

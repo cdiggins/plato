@@ -17,13 +17,28 @@ Deform(self: LoftedSolid, mapping: Function1<Point3D, Point3D>): LoftedSolid
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_FieldOfAPolygonSetIsTheNearestComponent
+
+[stdlib/tests/shape-sdf.laws.plato, line 526](../../../../../stdlib/tests/shape-sdf.laws.plato#L526)
+
+```plato
+Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
+{
+    var left = PolygonWithHoles2D(Notched(3.0), []);
+    var right = PolygonWithHoles2D(Notched(4.0).Deform(q => q + Vector2D(5.0, -2.0)), []);
+    var distance = PolygonSet2D([left, right]).ToSdf.Eval(p);
+    return distance.LawEq(left.ToSdf.Eval(p).Min(right.ToSdf.Eval(p)))
+        && PolygonSet2D([]).ToSdf.Eval(p) > 1000000.0;
+}
+```
 
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 519](../../../../../stdlib/geometry/solids.library.plato#L519): carries a placement frame, an axis or a path curve, and a point mapping
+- [Line 527](../../../../../stdlib/geometry/solids.library.plato#L527): carries a placement frame, an axis or a path curve, and a point mapping
 
 ## Used by
 
@@ -35,9 +50,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 508
+### Line 516
 
-**Source:** [stdlib/geometry/solids.library.plato, line 508](../../../../../stdlib/geometry/solids.library.plato#L508).
+**Source:** [stdlib/geometry/solids.library.plato, line 516](../../../../../stdlib/geometry/solids.library.plato#L516).
 
 ```plato
 

@@ -57,7 +57,7 @@ Law_VerticalCapsuleIsCapsuleAlongY(p: Point3D, height: Number, radius: Number): 
 
 ### Law_CollinearTriangleIsSegmentDistance
 
-[stdlib/tests/implicit-sdf.laws.plato, line 348](../../../../../stdlib/tests/implicit-sdf.laws.plato#L348)
+[stdlib/tests/implicit-sdf.laws.plato, line 358](../../../../../stdlib/tests/implicit-sdf.laws.plato#L358)
 
 ```plato
 // A collinear triangle has no interior, so its field must be the unsigned
@@ -77,9 +77,9 @@ Law_CollinearTriangleIsSegmentDistance(p: Point2D, a: Point2D, b: Point2D): Bool
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 931
+### Line 929
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 931](../../../../../stdlib/geometry/implicit-sdf.library.plato#L931).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 929](../../../../../stdlib/geometry/implicit-sdf.library.plato#L929).
 
 ```plato
 
@@ -90,9 +90,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => DistanceToSegment(a, b, p) - radius;
 ```
 
-### Line 1100
+### Line 1097
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1100](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1100).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1097](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1097).
 
 ```plato
 

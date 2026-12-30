@@ -60,6 +60,114 @@ Law_NearestPointsOfCrossingLinesAreTheCrossing(
 }
 ```
 
+### Law_CapFieldMatchesTheRevolvedSection
+
+[stdlib/tests/shape-sdf.laws.plato, line 408](../../../../../stdlib/tests/shape-sdf.laws.plato#L408)
+
+```plato
+// The cap is the solid of revolution of half its section.
+Law_CapFieldMatchesTheRevolvedSection(center: Point3D, axis: Vector3D, radius: Number, spread: Number, offset: Vector3D): Boolean
+{
+    var r = radius.SolidSize;
+    var cap = SphericalCap(Sphere(center, r), axis.SolidAxis, (0.01 + spread.Abs.FractionalPart * 0.49).Turns);
+    var foot = Point2D(0.0, r * cap.PolarAngle.Cos);
+    var rim = 101.MapRange(i =>
+    {
+        var a = cap.PolarAngle * (1.0 - i.ToNumber / 100.0);
+        return i == 100 ? Point2D(0.0, r) : Point2D(r * a.Sin, r * a.Cos);
+    });
+    var section = PolygonWithHoles2D(Polygon2D(rim.Append(foot)), []);
+    var turned = RevolvedSolid(section, InfiniteLine3D(center, cap.Axis), AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    return HasSign(cap.ToSdf.Eval(p), cap.Contains(p))
+        && (cap.ToSdf.Eval(p) - turned.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_RevolvedRectangleIsTheCylinderOrThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+
+```plato
+Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var whole = AngleInterval(start.Turns, (start + 1.0).Turns);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    return (RevolvedSolid(WallSection(0.0, r, h), line, whole).ToSdf.Eval(p)
+            - Cylinder(center, line.Direction, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (RevolvedSolid(WallSection(r, outer, h), line, whole).ToSdf.Eval(p)
+            - CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RevolvedHoleIsACavity
+
+[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+
+```plato
+// A hole in the profile leaves a ring-shaped cavity inside the cylinder.
+Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var section = PolygonWithHoles2D(WallSection(0.0, outer + 1.0, h + 2.0).Boundary, [WallSection(r, outer, h).Boundary]);
+    var solid = RevolvedSolid(section, line, AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    var around = Cylinder(center, line.Direction, outer + 1.0, h + 2.0).ToSdf.Eval(p);
+    var cavity = CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p);
+    return (solid.ToSdf.Eval(p) - around.Max(-cavity)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
+
+[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+
+```plato
+// Part of a turn of a rectangle standing on the axis is an extruded pie slice.
+Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, radius: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var slice = CircularSector(Circle(Point2D(0.0, 0.0), r), sweep).ToSdf.Eval(Point2D(q.X, q.Y));
+    return (RevolvedSolid(WallSection(0.0, r, h), line, sweep).ToSdf.Eval(p) - ExtrudedDistance(slice, q.Z, h * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfAPipeIsAnExtrudedOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+
+```plato
+// Part of a pipe: its section away from the axis, compared with an extruded outline
+// of chords.
+Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var middle = Point2D(0.0, 0.0);
+    var bore = ArcPoints(middle, r, sweep);
+    var outline = Polygon2D(Concatenate(ArcPoints(middle, outer, sweep), 101.MapRange(i => bore[100 - i])));
+    return (RevolvedSolid(WallSection(r, outer, h), line, sweep).ToSdf.Eval(p)
+        - ExtrudedDistance(outline.ToSdf.Eval(Point2D(q.X, q.Y)), q.Z, h * 0.5)).Abs <= 0.002 + outer * 0.0005;
+}
+```
+
 ### Law_RevolutionClosesOnWholeTurns
 
 [stdlib/tests/surfaces.laws.plato, line 27](../../../../../stdlib/tests/surfaces.laws.plato#L27)

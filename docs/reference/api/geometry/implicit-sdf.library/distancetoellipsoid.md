@@ -36,9 +36,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 977
+### Line 975
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 977](../../../../../stdlib/geometry/implicit-sdf.library.plato#L977).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 975](../../../../../stdlib/geometry/implicit-sdf.library.plato#L975).
 
 ```plato
 

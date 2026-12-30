@@ -28,10 +28,13 @@ ToSdf(s: ConvexPolytope3D): FunctionSdf3D
 ToSdf(t: Torus): FunctionSdf3D
 ToSdf(e: Ellipsoid): FunctionSdf3D
 ToSdf(a: Annulus): FunctionSdf2D
+ToSdf(s: CircularSegment): FunctionSdf2D
 ToSdf(s: CircularSector): FunctionSdf2D
 ToSdf(a: CircularArc2D): FunctionSdf2D
 ToSdf(a: CircularArc2D, radius: Number): FunctionSdf2D
 ToSdf(e: Ellipse): FunctionSdf2D
+ToSdf(e: SuperEllipse): FunctionSdf2D
+ToSdf(a: EllipticalArc2D): FunctionSdf2D
 ToSdf(r: Rect2D): FunctionSdf2D
 ToSdf(b: Bounds2D): FunctionSdf2D
 ToSdf(b: OrientedBox2D): FunctionSdf2D
@@ -42,12 +45,25 @@ ToSdf(g: Parallelogram2D): FunctionSdf2D
 ToSdf(g: Polygon2D): FunctionSdf2D
 ToSdf(g: ConvexPolygon2D): FunctionSdf2D
 ToSdf(r: PolygonWithHoles2D): FunctionSdf2D
+ToSdf(s: PolygonSet2D): FunctionSdf2D
 ToSdf(l: Polyline2D): FunctionSdf2D
 ToSdf(l: Polyline2D, radius: Number): FunctionSdf2D
 ToSdf(l: Polyline3D): FunctionSdf3D
 ToSdf(l: Polyline3D, radius: Number): FunctionSdf3D
 ToSdf(d: Disk3D): FunctionSdf3D
 ToSdf(d: Disk3D, thickness: Number): FunctionSdf3D
+ToSdf(g: Polygon3D): FunctionSdf3D
+ToSdf(g: Polygon3D, thickness: Number): FunctionSdf3D
+ToSdf(g: Prism3D): FunctionSdf3D
+ToSdf(w: Wedge): FunctionSdf3D
+ToSdf(y: Pyramid3D): FunctionSdf3D
+ToSdf(s: RegularPrism): FunctionSdf3D
+ToSdf(s: RegularPyramid): FunctionSdf3D
+ToSdf(s: SquarePyramid): FunctionSdf3D
+ToSdf(s: Antiprism): FunctionSdf3D
+ToSdf(c: SphericalCap): FunctionSdf3D
+ToSdf(s: ExtrudedSolid): FunctionSdf3D
+ToSdf(s: RevolvedSolid): FunctionSdf3D
 ToSdf(pl: Plane): FunctionSdf3D
 ToSdf(h: HalfSpace): FunctionSdf3D
 ToSdf(h: HalfPlane2D): FunctionSdf2D
@@ -648,13 +664,376 @@ Law_ChainFieldIsTheNearestSegment(a: Point3D, b: Point3D, c: Point3D, p: Point3D
 }
 ```
 
+### Law_SegmentFieldMatchesItsOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 398](../../../../../stdlib/tests/shape-sdf.laws.plato#L398)
+
+```plato
+Law_SegmentFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var outline = Polygon2D(ArcPoints(center, r, sweep));
+    return (CircularSegment(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_CapFieldMatchesTheRevolvedSection
+
+[stdlib/tests/shape-sdf.laws.plato, line 408](../../../../../stdlib/tests/shape-sdf.laws.plato#L408)
+
+```plato
+// The cap is the solid of revolution of half its section.
+Law_CapFieldMatchesTheRevolvedSection(center: Point3D, axis: Vector3D, radius: Number, spread: Number, offset: Vector3D): Boolean
+{
+    var r = radius.SolidSize;
+    var cap = SphericalCap(Sphere(center, r), axis.SolidAxis, (0.01 + spread.Abs.FractionalPart * 0.49).Turns);
+    var foot = Point2D(0.0, r * cap.PolarAngle.Cos);
+    var rim = 101.MapRange(i =>
+    {
+        var a = cap.PolarAngle * (1.0 - i.ToNumber / 100.0);
+        return i == 100 ? Point2D(0.0, r) : Point2D(r * a.Sin, r * a.Cos);
+    });
+    var section = PolygonWithHoles2D(Polygon2D(rim.Append(foot)), []);
+    var turned = RevolvedSolid(section, InfiniteLine3D(center, cap.Axis), AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    return HasSign(cap.ToSdf.Eval(p), cap.Contains(p))
+        && (cap.ToSdf.Eval(p) - turned.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_CapOfHalfATurnIsTheBall
+
+[stdlib/tests/shape-sdf.laws.plato, line 425](../../../../../stdlib/tests/shape-sdf.laws.plato#L425)
+
+```plato
+Law_CapOfHalfATurnIsTheBall(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+{
+    var ball = Sphere(center, radius.SolidSize);
+    return (SphericalCap(ball, axis.SolidAxis, 0.5.Turns).ToSdf.Eval(center + offset)
+        - ball.ToSdf.Eval(center + offset)).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 440](../../../../../stdlib/tests/shape-sdf.laws.plato#L440)
+
+```plato
+// Exponents from 0.4 to 6.4, against 200 chords of the rim. The field never exceeds
+// the signed distance to them, and outside it falls short by a bounded factor: the
+// aspect of the radii from one upwards, and the square root of two between the tips
+// below that.
+Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, power: Number, offset: Vector2D): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var s = SuperEllipse(center, Number2(a, b), turns.Turns, 0.4 + power.Abs.FractionalPart * 6.0);
+    var rim = 200.MapRange(i =>
+    {
+        var t = (i.ToNumber / 200.0).Turns;
+        return center + WorldOffset(s.Rotation, Vector2D(
+            a * SignedPower(t.Cos, 2.0 / s.Exponent), b * SignedPower(t.Sin, 2.0 / s.Exponent)));
+    });
+    var p = center + offset;
+    var q = LocalOffset(center, s.Rotation, p);
+    var value = s.ToSdf.Eval(p);
+    var nearest = Polyline2D(rim, true).ToSdf.Eval(p);
+    var share = s.Exponent >= 1.0 ? a * b / (a * a + b * b)
+        : q.X.Abs < a && q.Y.Abs < b ? 0.5.Sqrt
+        : 0.0;
+    var error = 0.002 + a.Max(b) * 0.01;
+    return s.ToSdf.Eval(rim[(power * 100.0).Floor.Abs.ToInteger % 200]).Abs <= 0.002
+        && HasSign(value, s.Contains(p))
+        && value <= (s.Contains(p) ? -nearest : nearest) + error
+        && (s.Contains(p) || value >= nearest * share - error);
+}
+```
+
+### Law_SuperEllipseOfPowerOneIsTheDiamond
+
+[stdlib/tests/shape-sdf.laws.plato, line 466](../../../../../stdlib/tests/shape-sdf.laws.plato#L466)
+
+```plato
+// At exponent one the shape is the diamond, and beside a side the field is exact.
+Law_SuperEllipseOfPowerOneIsTheDiamond(size: Vector2D, along: Number, gap: Number): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var t = along.Abs.FractionalPart;
+    var out = Vector2D(b, a).Normalize * gap.Abs;
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(a, b), 0.0.Turns, 1.0);
+    return (s.ToSdf.Eval(Point2D(a * t, b * (1.0 - t)) + out) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsExactBeyondATip
+
+[stdlib/tests/shape-sdf.laws.plato, line 477](../../../../../stdlib/tests/shape-sdf.laws.plato#L477)
+
+```plato
+// Beyond a tip, the tip is nearest, whatever the exponent.
+Law_SuperEllipseFieldIsExactBeyondATip(size: Vector2D, power: Number, gap: Number): Boolean
+{
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(size.X.SolidSize, size.X.SolidSize), 0.0.Turns, 0.4 + power.Abs.FractionalPart * 0.6);
+    return (s.ToSdf.Eval(Point2D(s.SemiAxes.X + gap.Abs, 0.0)) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseOfPowerTwoIsTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 483](../../../../../stdlib/tests/shape-sdf.laws.plato#L483)
+
+```plato
+Law_SuperEllipseOfPowerTwoIsTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var axes = Number2(size.X.SolidSize, size.Y.SolidSize);
+    var p = center + offset;
+    return (SuperEllipse(center, axes, turns.Turns, 2.0).ToSdf.Eval(p)
+        - Ellipse(center, axes, turns.Turns).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_EllipticalArcFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 493](../../../../../stdlib/tests/shape-sdf.laws.plato#L493)
+
+```plato
+// Never more than the distance to the arc's chords, and never less than that times
+// the ratio of the radii.
+Law_EllipticalArcFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, start: Number, extent: Number, offset: Vector2D, along: Number): Boolean
+{
+    var x = size.X.SolidSize;
+    var y = size.Y.SolidSize;
+    var a = EllipticalArc2D(center, Number2(x, y), turns.Turns, SweepOf(start, extent));
+    var value = a.ToSdf.Eval(center + offset);
+    var nearest = Polyline2D(101.MapRange(i => a.Eval(i.ToNumber / 100.0)), false).ToSdf.Eval(center + offset);
+    var error = 0.002 + x.Max(y) * 0.0005;
+    return a.ToSdf.Eval(a.Eval(along.Abs.FractionalPart)).Abs <= 0.002
+        && value <= nearest + error
+        && value >= nearest * x.Min(y) / x.Max(y) - error;
+}
+```
+
+### Law_EllipticalArcOfEqualRadiiIsTheCircularArc
+
+[stdlib/tests/shape-sdf.laws.plato, line 506](../../../../../stdlib/tests/shape-sdf.laws.plato#L506)
+
+```plato
+Law_EllipticalArcOfEqualRadiiIsTheCircularArc(center: Point2D, radius: Number, turns: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    return (EllipticalArc2D(center, Number2(r, r), turns.Turns, sweep).ToSdf.Eval(p)
+        - CircularArc2D(center, r, AngleInterval(sweep.Start + turns.Turns, sweep.End + turns.Turns)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_FieldOfAPolygonSetIsTheNearestComponent
+
+[stdlib/tests/shape-sdf.laws.plato, line 526](../../../../../stdlib/tests/shape-sdf.laws.plato#L526)
+
+```plato
+Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
+{
+    var left = PolygonWithHoles2D(Notched(3.0), []);
+    var right = PolygonWithHoles2D(Notched(4.0).Deform(q => q + Vector2D(5.0, -2.0)), []);
+    var distance = PolygonSet2D([left, right]).ToSdf.Eval(p);
+    return distance.LawEq(left.ToSdf.Eval(p).Min(right.ToSdf.Eval(p)))
+        && PolygonSet2D([]).ToSdf.Eval(p) > 1000000.0;
+}
+```
+
+### Law_FieldOfATriangularPolygonIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 535](../../../../../stdlib/tests/shape-sdf.laws.plato#L535)
+
+```plato
+Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector3D, p: Point3D): Boolean
+{
+    var f = AxisFrame(a, x.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var polygon = Polygon3D([a, b, c]);
+    return (polygon.ToSdf.Eval(p) - Triangle3D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+        && (polygon.ToSdf(0.5).Eval(p) - polygon.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
+
+### Law_RegularSolidFieldsMatchTheirMeshes
+
+[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+
+```plato
+Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var prism = RegularPrism(f, n, r, h);
+    var pyramid = RegularPyramid(f, n, r, h);
+    var square = SquarePyramid(f, r, h);
+    var antiprism = Antiprism(f, n, r, h);
+    return (prism.ToSdf.Eval(p) - DistanceToConvexMesh(prism.ToPolygonMesh, p)).Abs <= 0.002
+        && (pyramid.ToSdf.Eval(p) - DistanceToConvexMesh(pyramid.ToPolygonMesh, p)).Abs <= 0.002
+        && (square.ToSdf.Eval(p) - DistanceToConvexMesh(square.ToPolygonMesh, p)).Abs <= 0.002
+        && (antiprism.ToSdf.Eval(p) - DistanceToConvexMesh(antiprism.ToPolygonMesh, p)).Abs <= 0.002;
+}
+```
+
+### Law_PolygonSolidFieldsMatchTheRegularOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+
+```plato
+Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var ring = RegularRing(f, n, r, h * -0.5);
+    var apex = f.PointInFrame(Point3D(0.0, 0.0, h * 0.5));
+    return (Prism3D(ring, f.ZAxis.Vector * h).ToSdf.Eval(p) - RegularPrism(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (Pyramid3D(ring, apex).ToSdf.Eval(p) - RegularPyramid(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_WedgeFieldMatchesItsFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+
+```plato
+// A leaning wedge, against its five faces.
+Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: Vector2D, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(a, axis.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var sweep = f.XAxis.Vector * lean.X + f.YAxis.Vector * lean.Y + f.ZAxis.Vector * size.Z.SolidSize;
+    var wedge = Wedge(Triangle3D(a, b, c), sweep);
+    var faces = [Polygon3D([a, c, b]), Polygon3D([a + sweep, b + sweep, c + sweep]),
+        Polygon3D([a, b, b + sweep, a + sweep]), Polygon3D([b, c, c + sweep, b + sweep]),
+        Polygon3D([c, a, a + sweep, c + sweep])];
+    var p = a + offset;
+    return (wedge.ToSdf.Eval(p) - DistanceToConvexFaces(faces, p)).Abs <= 0.002
+        && (wedge.ToSdf.Eval(wedge.Centroid) - DistanceToConvexFaces(faces, wedge.Centroid)).Abs <= 0.002;
+}
+```
+
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RevolvedRectangleIsTheCylinderOrThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+
+```plato
+Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var whole = AngleInterval(start.Turns, (start + 1.0).Turns);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    return (RevolvedSolid(WallSection(0.0, r, h), line, whole).ToSdf.Eval(p)
+            - Cylinder(center, line.Direction, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (RevolvedSolid(WallSection(r, outer, h), line, whole).ToSdf.Eval(p)
+            - CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RevolvedHoleIsACavity
+
+[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+
+```plato
+// A hole in the profile leaves a ring-shaped cavity inside the cylinder.
+Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var section = PolygonWithHoles2D(WallSection(0.0, outer + 1.0, h + 2.0).Boundary, [WallSection(r, outer, h).Boundary]);
+    var solid = RevolvedSolid(section, line, AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    var around = Cylinder(center, line.Direction, outer + 1.0, h + 2.0).ToSdf.Eval(p);
+    var cavity = CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p);
+    return (solid.ToSdf.Eval(p) - around.Max(-cavity)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
+
+[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+
+```plato
+// Part of a turn of a rectangle standing on the axis is an extruded pie slice.
+Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, radius: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var slice = CircularSector(Circle(Point2D(0.0, 0.0), r), sweep).ToSdf.Eval(Point2D(q.X, q.Y));
+    return (RevolvedSolid(WallSection(0.0, r, h), line, sweep).ToSdf.Eval(p) - ExtrudedDistance(slice, q.Z, h * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfAPipeIsAnExtrudedOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+
+```plato
+// Part of a pipe: its section away from the axis, compared with an extruded outline
+// of chords.
+Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var middle = Point2D(0.0, 0.0);
+    var bore = ArcPoints(middle, r, sweep);
+    var outline = Polygon2D(Concatenate(ArcPoints(middle, outer, sweep), 101.MapRange(i => bore[100 - i])));
+    return (RevolvedSolid(WallSection(r, outer, h), line, sweep).ToSdf.Eval(p)
+        - ExtrudedDistance(outline.ToSdf.Eval(Point2D(q.X, q.Y)), q.Z, h * 0.5)).Abs <= 0.002 + outer * 0.0005;
+}
+```
+
 ## Notes from the source
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
 - [Line 945](../../../../../stdlib/geometry/fields-implicits.library.plato#L945): that: every field here is EXACT (`implicit-sdf.concepts.plato`), except these:
-- [Line 948](../../../../../stdlib/geometry/fields-implicits.library.plato#L948):  - A thickened arc or polyline is exact outside, but reports too small a depth
-- [Line 950](../../../../../stdlib/geometry/fields-implicits.library.plato#L950):  - The quad patch in space is exact only while its four corners are coplanar, and
+- [Line 949](../../../../../stdlib/geometry/fields-implicits.library.plato#L949):  - A thickened arc or polyline is exact outside, but reports too small a depth
+- [Line 951](../../../../../stdlib/geometry/fields-implicits.library.plato#L951):  - The quad patch in space is exact only while its four corners are coplanar, and
 
 ## Used by
 
@@ -662,7 +1041,7 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 ## Source
 
-**File:** [fields-implicits.library](../fields-implicits.library.md). Kind: function. 51 declarations in source order.
+**File:** [fields-implicits.library](../fields-implicits.library.md). Kind: function. 67 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -688,7 +1067,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // the primitives portable and the placement in one place. Fidelity follows from
     // that: every field here is EXACT (`implicit-sdf.concepts.plato`), except these:
     //
-    //  - The ellipsoid, the ellipse and the solids given by planes are LOWER BOUNDS.
+    //  - The ellipsoid, the ellipse, the elliptical arc, the superellipse and the solids
+    //    given by planes are LOWER BOUNDS.
     //  - A thickened arc or polyline is exact outside, but reports too small a depth
     //    where its band overlaps itself.
     //  - The quad patch in space is exact only while its four corners are coplanar, and
@@ -701,22 +1081,23 @@ Copied from source, comments included. A comment records intent. The body is the
     //    the boundary, positive outside.
     //  - An unbounded HALF-REGION (a plane, a half-space, a half-plane) gives the
     //    signed field of the region behind its boundary.
-    //  - A ZERO-THICKNESS shape (a segment, a polyline or an arc; a disk, triangle or
-    //    quad patch in space) has no interior for a sign to describe, so its field is
+    //  - A ZERO-THICKNESS shape (a segment, a polyline or an arc; a disk, polygon,
+    //    triangle or quad patch in space) has no interior for a sign to describe, so its field is
     //    non-negative everywhere and zero only on the shape itself. It is still a
     //    usable distance field — ray marching and offsetting work — but `IsInside` is
     //    false everywhere, and a Boolean subtraction against it removes nothing. Use
     //    the overload taking a radius or a thickness to get the solid form instead,
-    //    which is the shape's Minkowski sum with a ball.
+    //    which is the shape's Minkowski sum with a ball. The elliptical arc has no
+    //    such overload: offsetting a bound does not give a band of even width.
 
     // The distance to the sphere's surface: negative inside the ball.
     ToSdf(s: Sphere): FunctionSdf3D
         => FunctionSdf3D(p => s.Center.Between(p).Magnitude - s.Radius);
 ```
 
-### Line 971
+### Line 973
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 971](../../../../../stdlib/geometry/fields-implicits.library.plato#L971).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 973](../../../../../stdlib/geometry/fields-implicits.library.plato#L973).
 
 ```plato
 
@@ -725,9 +1106,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => c.Center.Between(p).Magnitude - c.Radius);
 ```
 
-### Line 975
+### Line 977
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 975](../../../../../stdlib/geometry/fields-implicits.library.plato#L975).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 977](../../../../../stdlib/geometry/fields-implicits.library.plato#L977).
 
 ```plato
 
@@ -736,9 +1117,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => DistanceToCapsule(p, c.A, c.B, c.Radius));
 ```
 
-### Line 979
+### Line 981
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 979](../../../../../stdlib/geometry/fields-implicits.library.plato#L979).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 981](../../../../../stdlib/geometry/fields-implicits.library.plato#L981).
 
 ```plato
 
@@ -747,9 +1128,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToCapsule(p, c.A, c.B, c.Radius));
 ```
 
-### Line 983
+### Line 985
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 983](../../../../../stdlib/geometry/fields-implicits.library.plato#L983).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 985](../../../../../stdlib/geometry/fields-implicits.library.plato#L985).
 
 ```plato
 
@@ -762,9 +1143,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 991
+### Line 993
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 991](../../../../../stdlib/geometry/fields-implicits.library.plato#L991).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 993](../../../../../stdlib/geometry/fields-implicits.library.plato#L993).
 
 ```plato
 
@@ -777,9 +1158,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 999
+### Line 1001
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 999](../../../../../stdlib/geometry/fields-implicits.library.plato#L999).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1001](../../../../../stdlib/geometry/fields-implicits.library.plato#L1001).
 
 ```plato
 
@@ -795,9 +1176,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1010
+### Line 1012
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1010](../../../../../stdlib/geometry/fields-implicits.library.plato#L1010).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1012](../../../../../stdlib/geometry/fields-implicits.library.plato#L1012).
 
 ```plato
 
@@ -807,9 +1188,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToCappedCylinder(AxialPoint(c.Center, c.Axis.Vector, p), c.Height * 0.5, c.Radius));
 ```
 
-### Line 1015
+### Line 1017
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1015](../../../../../stdlib/geometry/fields-implicits.library.plato#L1015).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1017](../../../../../stdlib/geometry/fields-implicits.library.plato#L1017).
 
 ```plato
 
@@ -824,9 +1205,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1025
+### Line 1027
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1025](../../../../../stdlib/geometry/fields-implicits.library.plato#L1025).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1027](../../../../../stdlib/geometry/fields-implicits.library.plato#L1027).
 
 ```plato
 
@@ -836,9 +1217,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToCappedCone(AxialPoint(f.Center, f.Axis.Vector, p), f.Height * 0.5, f.BottomRadius, f.TopRadius));
 ```
 
-### Line 1030
+### Line 1032
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1030](../../../../../stdlib/geometry/fields-implicits.library.plato#L1030).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1032](../../../../../stdlib/geometry/fields-implicits.library.plato#L1032).
 
 ```plato
 
@@ -859,9 +1240,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1046
+### Line 1048
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1046](../../../../../stdlib/geometry/fields-implicits.library.plato#L1046).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1048](../../../../../stdlib/geometry/fields-implicits.library.plato#L1048).
 
 ```plato
 
@@ -875,9 +1256,9 @@ Copied from source, comments included. A comment records intent. The body is the
             - (s.OuterRadius - s.InnerRadius) * 0.5);
 ```
 
-### Line 1055
+### Line 1057
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1055](../../../../../stdlib/geometry/fields-implicits.library.plato#L1055).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1057](../../../../../stdlib/geometry/fields-implicits.library.plato#L1057).
 
 ```plato
 
@@ -894,9 +1275,9 @@ Copied from source, comments included. A comment records intent. The body is the
         });
 ```
 
-### Line 1067
+### Line 1069
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1067](../../../../../stdlib/geometry/fields-implicits.library.plato#L1067).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1069](../../../../../stdlib/geometry/fields-implicits.library.plato#L1069).
 
 ```plato
 
@@ -910,9 +1291,9 @@ Copied from source, comments included. A comment records intent. The body is the
             (distance, plane) => distance.Max(plane.SignedDistance(p))));
 ```
 
-### Line 1076
+### Line 1078
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1076](../../../../../stdlib/geometry/fields-implicits.library.plato#L1076).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1078](../../../../../stdlib/geometry/fields-implicits.library.plato#L1078).
 
 ```plato
 
@@ -921,9 +1302,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => ConvexVolume(s.Boundaries.Map(h => h.Boundary)).ToSdf;
 ```
 
-### Line 1080
+### Line 1082
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1080](../../../../../stdlib/geometry/fields-implicits.library.plato#L1080).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1082](../../../../../stdlib/geometry/fields-implicits.library.plato#L1082).
 
 ```plato
 
@@ -935,9 +1316,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToTorus(AxialPoint(t.Center, t.Axis.Vector, p), t.MajorRadius, t.MinorRadius));
 ```
 
-### Line 1087
+### Line 1089
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1087](../../../../../stdlib/geometry/fields-implicits.library.plato#L1087).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1089](../../../../../stdlib/geometry/fields-implicits.library.plato#L1089).
 
 ```plato
 
@@ -951,9 +1332,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1096
+### Line 1098
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1096](../../../../../stdlib/geometry/fields-implicits.library.plato#L1096).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1098](../../../../../stdlib/geometry/fields-implicits.library.plato#L1098).
 
 ```plato
 
@@ -967,29 +1348,36 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToRing(a.Center.Between(p).ToPoint, (a.InnerRadius + a.OuterRadius) * 0.5, a.OuterRadius - a.InnerRadius));
 ```
 
-### Line 1105
+### Line 1107
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1105](../../../../../stdlib/geometry/fields-implicits.library.plato#L1105).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1107](../../../../../stdlib/geometry/fields-implicits.library.plato#L1107).
+
+```plato
+
+    // The distance to the region between the chord and its arc: negative inside.
+    ToSdf(s: CircularSegment): FunctionSdf2D
+        => FunctionSdf2D(p => DistanceToCircularSegment(
+            LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
+```
+
+### Line 1112
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1112](../../../../../stdlib/geometry/fields-implicits.library.plato#L1112).
 
 ```plato
 
     // The distance to the pie slice: negative inside. A sweep of a full turn, or of
     // more, is the disk.
     ToSdf(s: CircularSector): FunctionSdf2D
-    {
-        // Ends a full turn apart may be stored a rounding step closer, and the slice
-        // would then keep its two straight sides.
-        var slack = (s.Sweep.Start.Turns.Abs + 1.0).RoundingErrorAt;
-        return s.Sweep.Span.Turns >= 1.0 - slack
-            ? s.Circle.ToSdf
-            : FunctionSdf2D(p => DistanceToSector(
-                LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
-    }
+        => s.Sweep.IsFullTurn
+        ? s.Circle.ToSdf
+        : FunctionSdf2D(p => DistanceToSector(
+            LocalOffset(s.Circle.Center, s.Sweep.Center, p).ToPoint, s.Circle.Radius, s.Sweep.Span * 0.5));
 ```
 
-### Line 1118
+### Line 1120
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1118](../../../../../stdlib/geometry/fields-implicits.library.plato#L1118).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1120](../../../../../stdlib/geometry/fields-implicits.library.plato#L1120).
 
 ```plato
 
@@ -998,9 +1386,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => a.ToSdf(0.0);
 ```
 
-### Line 1122
+### Line 1124
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1122](../../../../../stdlib/geometry/fields-implicits.library.plato#L1122).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1124](../../../../../stdlib/geometry/fields-implicits.library.plato#L1124).
 
 ```plato
 
@@ -1014,9 +1402,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1131
+### Line 1133
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1131](../../../../../stdlib/geometry/fields-implicits.library.plato#L1131).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1133](../../../../../stdlib/geometry/fields-implicits.library.plato#L1133).
 
 ```plato
 
@@ -1030,9 +1418,42 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1140
+### Line 1142
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1140](../../../../../stdlib/geometry/fields-implicits.library.plato#L1140).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1142](../../../../../stdlib/geometry/fields-implicits.library.plato#L1142).
+
+```plato
+
+    // The superellipse's field: negative inside, zero on the curve. A LOWER BOUND, and
+    // too deep inside; see DistanceToSuperEllipse. Precondition: both semi-axes and the
+    // exponent are positive.
+    ToSdf(e: SuperEllipse): FunctionSdf2D
+    {
+        var radii = Vector2D(e.SemiAxes.X, e.SemiAxes.Y);
+        return FunctionSdf2D(p =>
+            DistanceToSuperEllipse(LocalOffset(e.Center, e.Rotation, p).ToPoint, radii, e.Exponent));
+    }
+```
+
+### Line 1152
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1152](../../../../../stdlib/geometry/fields-implicits.library.plato#L1152).
+
+```plato
+
+    // The elliptical arc's field: zero on the arc, positive everywhere else. A LOWER
+    // BOUND; see UnsignedDistanceToEllipticalArc. Precondition: both radii are positive.
+    ToSdf(a: EllipticalArc2D): FunctionSdf2D
+    {
+        var radii = Vector2D(a.Radii.X, a.Radii.Y);
+        return FunctionSdf2D(p => UnsignedDistanceToEllipticalArc(
+            LocalOffset(a.Center, a.Rotation, p).ToPoint, radii, a.Angles.Center, a.Angles.Span * 0.5));
+    }
+```
+
+### Line 1161
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1161](../../../../../stdlib/geometry/fields-implicits.library.plato#L1161).
 
 ```plato
 
@@ -1044,9 +1465,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1147
+### Line 1168
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1147](../../../../../stdlib/geometry/fields-implicits.library.plato#L1147).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1168](../../../../../stdlib/geometry/fields-implicits.library.plato#L1168).
 
 ```plato
 
@@ -1059,9 +1480,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1155
+### Line 1176
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1155](../../../../../stdlib/geometry/fields-implicits.library.plato#L1155).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1176](../../../../../stdlib/geometry/fields-implicits.library.plato#L1176).
 
 ```plato
 
@@ -1073,9 +1494,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1162
+### Line 1183
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1162](../../../../../stdlib/geometry/fields-implicits.library.plato#L1162).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1183](../../../../../stdlib/geometry/fields-implicits.library.plato#L1183).
 
 ```plato
 
@@ -1089,9 +1510,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1171
+### Line 1192
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1171](../../../../../stdlib/geometry/fields-implicits.library.plato#L1171).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1192](../../../../../stdlib/geometry/fields-implicits.library.plato#L1192).
 
 ```plato
 
@@ -1102,9 +1523,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToRegularPolygon(LocalOffset(g.Center, g.Rotation, p).ToPoint, g.CircumRadius, g.SideCount));
 ```
 
-### Line 1177
+### Line 1198
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1177](../../../../../stdlib/geometry/fields-implicits.library.plato#L1177).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1198](../../../../../stdlib/geometry/fields-implicits.library.plato#L1198).
 
 ```plato
 
@@ -1115,9 +1536,9 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToStar(LocalOffset(s.Center, s.Rotation, p).ToPoint, s.OuterRadius, s.InnerRadius, s.PointCount));
 ```
 
-### Line 1183
+### Line 1204
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1183](../../../../../stdlib/geometry/fields-implicits.library.plato#L1183).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1204](../../../../../stdlib/geometry/fields-implicits.library.plato#L1204).
 
 ```plato
 
@@ -1129,9 +1550,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1190
+### Line 1211
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1190](../../../../../stdlib/geometry/fields-implicits.library.plato#L1190).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1211](../../../../../stdlib/geometry/fields-implicits.library.plato#L1211).
 
 ```plato
 
@@ -1141,9 +1562,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => g.Points.SignedDistanceToPolygon(p));
 ```
 
-### Line 1195
+### Line 1216
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1195](../../../../../stdlib/geometry/fields-implicits.library.plato#L1195).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1216](../../../../../stdlib/geometry/fields-implicits.library.plato#L1216).
 
 ```plato
 
@@ -1152,9 +1573,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => g.Points.SignedDistanceToPolygon(p));
 ```
 
-### Line 1199
+### Line 1220
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1199](../../../../../stdlib/geometry/fields-implicits.library.plato#L1199).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1220](../../../../../stdlib/geometry/fields-implicits.library.plato#L1220).
 
 ```plato
 
@@ -1167,9 +1588,26 @@ Copied from source, comments included. A comment records intent. The body is the
             (distance, hole) => distance.Max(-hole.Points.SignedDistanceToPolygon(p))));
 ```
 
-### Line 1207
+### Line 1228
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1207](../../../../../stdlib/geometry/fields-implicits.library.plato#L1207).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1228](../../../../../stdlib/geometry/fields-implicits.library.plato#L1228).
+
+```plato
+
+    // The distance to the nearest component: negative inside any of them. Exact on both
+    // sides, because the type's components are disjoint. An empty set has no nearest
+    // point, and its field is the largest number everywhere.
+    ToSdf(s: PolygonSet2D): FunctionSdf2D
+    {
+        var fields = s.Polygons.Map(r => r.ToSdf);
+        return FunctionSdf2D(p =>
+            fields.Reduce(Number.MaxValue, (distance, field) => distance.Min(field.Eval(p))));
+    }
+```
+
+### Line 1238
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1238](../../../../../stdlib/geometry/fields-implicits.library.plato#L1238).
 
 ```plato
 
@@ -1179,9 +1617,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => l.ToSdf(0.0);
 ```
 
-### Line 1212
+### Line 1243
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1212](../../../../../stdlib/geometry/fields-implicits.library.plato#L1212).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1243](../../../../../stdlib/geometry/fields-implicits.library.plato#L1243).
 
 ```plato
 
@@ -1191,9 +1629,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => l.Points.ClosestPointOnChain(l.Closed, p).Distance(p) - radius);
 ```
 
-### Line 1217
+### Line 1248
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1217](../../../../../stdlib/geometry/fields-implicits.library.plato#L1217).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1248](../../../../../stdlib/geometry/fields-implicits.library.plato#L1248).
 
 ```plato
 
@@ -1202,9 +1640,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => l.ToSdf(0.0);
 ```
 
-### Line 1221
+### Line 1252
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1221](../../../../../stdlib/geometry/fields-implicits.library.plato#L1221).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1252](../../../../../stdlib/geometry/fields-implicits.library.plato#L1252).
 
 ```plato
 
@@ -1214,9 +1652,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => l.Points.ClosestPointOnChain(l.Closed, p).Distance(p) - radius);
 ```
 
-### Line 1226
+### Line 1257
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1226](../../../../../stdlib/geometry/fields-implicits.library.plato#L1226).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1257](../../../../../stdlib/geometry/fields-implicits.library.plato#L1257).
 
 ```plato
 
@@ -1225,9 +1663,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => d.ToSdf(0.0);
 ```
 
-### Line 1230
+### Line 1261
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1230](../../../../../stdlib/geometry/fields-implicits.library.plato#L1230).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1261](../../../../../stdlib/geometry/fields-implicits.library.plato#L1261).
 
 ```plato
 
@@ -1237,9 +1675,220 @@ Copied from source, comments included. A comment records intent. The body is the
             DistanceToCappedCylinder(AxialPoint(d.Center, d.Normal.Vector, p), 0.0, d.Radius) - thickness * 0.5);
 ```
 
-### Line 1235
+### Line 1266
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1235](../../../../../stdlib/geometry/fields-implicits.library.plato#L1235).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1266](../../../../../stdlib/geometry/fields-implicits.library.plato#L1266).
+
+```plato
+
+    // The distance to the planar polygon in space. Zero-thickness: non-negative
+    // everywhere. Every query visits every edge.
+    ToSdf(g: Polygon3D): FunctionSdf3D
+        => g.ToSdf(0.0);
+```
+
+### Line 1271
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1271](../../../../../stdlib/geometry/fields-implicits.library.plato#L1271).
+
+```plato
+
+    // The polygon given a thickness, with rounded edges. A true signed field.
+    ToSdf(g: Polygon3D, thickness: Number): FunctionSdf3D
+        => FunctionSdf3D(p => g.ClosestPoint(p).Distance(p) - thickness * 0.5);
+```
+
+### Line 1275
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1275](../../../../../stdlib/geometry/fields-implicits.library.plato#L1275).
+
+```plato
+
+    // The distance to the prism's surface, leaning or not: negative inside. The far end
+    // is the base displaced by Offset, so it is measured by displacing the query back.
+    ToSdf(g: Prism3D): FunctionSdf3D
+    {
+        var base = g.Base.ToSdf;
+        var points = g.Base.Points;
+        return FunctionSdf3D(p =>
+        {
+            var toEnds = base.Eval(p).Min(base.Eval(p - g.Offset));
+            var unsigned = points.Count.MapRange(i => UnsignedDistanceToQuad(p, points[i], points.AtModulo(i + 1),
+                    points.AtModulo(i + 1) + g.Offset, points[i] + g.Offset))
+                .Reduce(toEnds, (nearest, d) => nearest.Min(d));
+            return g.Contains(p) ? -unsigned : unsigned;
+        });
+    }
+```
+
+### Line 1291
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1291](../../../../../stdlib/geometry/fields-implicits.library.plato#L1291).
+
+```plato
+
+    // The triangular prism.
+    ToSdf(w: Wedge): FunctionSdf3D
+        => Prism3D(Polygon3D([w.Base.A, w.Base.B, w.Base.C]), w.Offset).ToSdf;
+```
+
+### Line 1295
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1295](../../../../../stdlib/geometry/fields-implicits.library.plato#L1295).
+
+```plato
+
+    // The distance to the pyramid's surface, base included: negative inside. The apex
+    // may stand anywhere off the base plane, and the base need not be convex.
+    ToSdf(y: Pyramid3D): FunctionSdf3D
+    {
+        var base = y.Base.ToSdf;
+        var points = y.Base.Points;
+        return FunctionSdf3D(p =>
+        {
+            var unsigned = points.Count.MapRange(i =>
+                    UnsignedDistanceToTriangle(p, points[i], points.AtModulo(i + 1), y.Apex))
+                .Reduce(base.Eval(p), (nearest, d) => nearest.Min(d));
+            return y.Contains(p) ? -unsigned : unsigned;
+        });
+    }
+```
+
+### Line 1310
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1310](../../../../../stdlib/geometry/fields-implicits.library.plato#L1310).
+
+```plato
+
+    // The distance to the regular prism's surface: negative inside. Precondition: Radius and
+    // Height are positive, and SideCount >= 3.
+    ToSdf(s: RegularPrism): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(s.Frame, p);
+            return ExtrudedDistance(
+                DistanceToRegularPolygon(Point2D(q.X, q.Y), s.Radius, s.SideCount), q.Z, s.Height * 0.5);
+        });
+```
+
+### Line 1320
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1320](../../../../../stdlib/geometry/fields-implicits.library.plato#L1320).
+
+```plato
+
+    // The distance to the regular pyramid's surface: negative inside. Precondition: Radius and
+    // Height are positive, and SideCount >= 3.
+    ToSdf(s: RegularPyramid): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToRegularPyramid(LocalOffset(s.Frame, p).ToPoint, s.Height * 0.5, s.Radius, s.SideCount));
+```
+
+### Line 1326
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1326](../../../../../stdlib/geometry/fields-implicits.library.plato#L1326).
+
+```plato
+
+    // The distance to the square pyramid's surface: negative inside. Turned an eighth of
+    // a turn, its base has a corner towards +X, as the regular pyramid's does.
+    // Precondition: BaseLength and Height are positive.
+    ToSdf(s: SquarePyramid): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(s.Frame, p);
+            var c = 0.5.Sqrt;
+            return DistanceToRegularPyramid(
+                Point3D((q.X + q.Y) * c, (q.Y - q.X) * c, q.Z), s.Height * 0.5, s.BaseLength * c, 4);
+        });
+```
+
+### Line 1338
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1338](../../../../../stdlib/geometry/fields-implicits.library.plato#L1338).
+
+```plato
+
+    // The distance to the antiprism's surface: negative inside. Precondition: Radius and
+    // Height are positive, and SideCount >= 3.
+    ToSdf(s: Antiprism): FunctionSdf3D
+        => FunctionSdf3D(p =>
+            DistanceToAntiprism(LocalOffset(s.Frame, p).ToPoint, s.Height * 0.5, s.Radius, s.SideCount));
+```
+
+### Line 1344
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1344](../../../../../stdlib/geometry/fields-implicits.library.plato#L1344).
+
+```plato
+
+    // The distance to the spherical cap's surface, flat face included: negative inside.
+    // Seen beside its axis the cap is a circular segment.
+    ToSdf(c: SphericalCap): FunctionSdf3D
+        => FunctionSdf3D(p =>
+        {
+            var q = AxialPoint(c.Sphere.Center, c.Axis.Vector, p);
+            return DistanceToCircularSegment(Point2D(q.Y, q.X), c.Sphere.Radius, c.PolarAngle);
+        });
+```
+
+### Line 1353
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1353](../../../../../stdlib/geometry/fields-implicits.library.plato#L1353).
+
+```plato
+
+    // The distance to the extruded solid's surface, both ends included: negative inside.
+    // The solid runs from the frame's XY plane to Height along its Z axis.
+    ToSdf(s: ExtrudedSolid): FunctionSdf3D
+    {
+        var profile = s.Profile.ToSdf;
+        return FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(s.Placement, p);
+            return ExtrudedDistance(profile.Eval(Point2D(q.X, q.Y)), q.Z - s.Height * 0.5, s.Height.Abs * 0.5);
+        });
+    }
+```
+
+### Line 1365
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1365](../../../../../stdlib/geometry/fields-implicits.library.plato#L1365).
+
+```plato
+
+    // The distance to the revolved solid's surface, with the two flat faces of a partial
+    // sweep: negative inside. A profile edge that lies on the axis sweeps out no
+    // surface. Precondition: the profile stays at X >= 0.
+    ToSdf(s: RevolvedSolid): FunctionSdf3D
+    {
+        var frame = AxisFrame(s.Axis.Origin, s.Axis.Direction);
+        var profile = s.Profile.ToSdf;
+        var half = s.Angles.Span * 0.5;
+        return FunctionSdf3D(p =>
+        {
+            var q = LocalOffset(frame, p);
+            var radial = Vector2D(q.X, q.Y).Magnitude;
+            var section = Point2D(radial, q.Z);
+            var swept = s.Profile.DistanceToSweptEdges(section);
+            var covered = s.Profile.Contains(section);
+
+            // The angle from the nearer flat face, positive within the sweep.
+            var turned = LocalOffset(Point2D(0.0, 0.0), s.Angles.Center, Point2D(q.X, q.Y));
+            var within = half - turned.Y.Abs.Atan2(turned.X);
+            var onFace = profile.Eval(Point2D(radial * within.Cos, q.Z)).Max(0.0);
+            var toFace = Vector2D(radial * within.Sin, onFace).Magnitude;
+            return s.Angles.IsFullTurn ? (covered ? -swept : swept)
+                : within.Turns < 0.0 ? toFace
+                : covered ? -swept.Min(toFace)
+                : swept;
+        });
+    }
+```
+
+### Line 1409
+
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1409](../../../../../stdlib/geometry/fields-implicits.library.plato#L1409).
 
 ```plato
 
@@ -1251,9 +1900,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => pl.SignedDistance(p));
 ```
 
-### Line 1242
+### Line 1416
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1242](../../../../../stdlib/geometry/fields-implicits.library.plato#L1242).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1416](../../../../../stdlib/geometry/fields-implicits.library.plato#L1416).
 
 ```plato
 
@@ -1263,9 +1912,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => h.Boundary.SignedDistance(p));
 ```
 
-### Line 1247
+### Line 1421
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1247](../../../../../stdlib/geometry/fields-implicits.library.plato#L1247).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1421](../../../../../stdlib/geometry/fields-implicits.library.plato#L1421).
 
 ```plato
 
@@ -1274,9 +1923,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => h.SignedDistance(p));
 ```
 
-### Line 1251
+### Line 1425
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1251](../../../../../stdlib/geometry/fields-implicits.library.plato#L1251).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1425](../../../../../stdlib/geometry/fields-implicits.library.plato#L1425).
 
 ```plato
 
@@ -1286,9 +1935,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToSegment(l.A, l.B, p));
 ```
 
-### Line 1256
+### Line 1430
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1256](../../../../../stdlib/geometry/fields-implicits.library.plato#L1256).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1430](../../../../../stdlib/geometry/fields-implicits.library.plato#L1430).
 
 ```plato
 
@@ -1298,9 +1947,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToCapsule(p, l.A, l.B, radius));
 ```
 
-### Line 1261
+### Line 1435
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1261](../../../../../stdlib/geometry/fields-implicits.library.plato#L1261).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1435](../../../../../stdlib/geometry/fields-implicits.library.plato#L1435).
 
 ```plato
 
@@ -1309,9 +1958,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => DistanceToSegment(l.A, l.B, p));
 ```
 
-### Line 1265
+### Line 1439
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1265](../../../../../stdlib/geometry/fields-implicits.library.plato#L1265).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1439](../../../../../stdlib/geometry/fields-implicits.library.plato#L1439).
 
 ```plato
 
@@ -1320,9 +1969,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => DistanceToCapsule(p, l.A, l.B, radius));
 ```
 
-### Line 1269
+### Line 1443
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1269](../../../../../stdlib/geometry/fields-implicits.library.plato#L1269).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1443](../../../../../stdlib/geometry/fields-implicits.library.plato#L1443).
 
 ```plato
 
@@ -1332,9 +1981,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToTriangle(p, t.A, t.B, t.C));
 ```
 
-### Line 1274
+### Line 1448
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1274](../../../../../stdlib/geometry/fields-implicits.library.plato#L1274).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1448](../../../../../stdlib/geometry/fields-implicits.library.plato#L1448).
 
 ```plato
 
@@ -1344,9 +1993,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf2D(p => DistanceToQuad(p, q.A, q.B, q.C, q.D));
 ```
 
-### Line 1279
+### Line 1453
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1279](../../../../../stdlib/geometry/fields-implicits.library.plato#L1279).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1453](../../../../../stdlib/geometry/fields-implicits.library.plato#L1453).
 
 ```plato
 
@@ -1359,9 +2008,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => UnsignedDistanceToTriangle(p, t.A, t.B, t.C));
 ```
 
-### Line 1287
+### Line 1461
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1287](../../../../../stdlib/geometry/fields-implicits.library.plato#L1287).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1461](../../../../../stdlib/geometry/fields-implicits.library.plato#L1461).
 
 ```plato
 
@@ -1372,9 +2021,9 @@ Copied from source, comments included. A comment records intent. The body is the
             UnsignedDistanceToTriangle(p, t.A, t.B, t.C) - thickness * 0.5);
 ```
 
-### Line 1293
+### Line 1467
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1293](../../../../../stdlib/geometry/fields-implicits.library.plato#L1293).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1467](../../../../../stdlib/geometry/fields-implicits.library.plato#L1467).
 
 ```plato
 
@@ -1384,9 +2033,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => FunctionSdf3D(p => UnsignedDistanceToQuad(p, q.A, q.B, q.C, q.D));
 ```
 
-### Line 1298
+### Line 1472
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1298](../../../../../stdlib/geometry/fields-implicits.library.plato#L1298).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1472](../../../../../stdlib/geometry/fields-implicits.library.plato#L1472).
 
 ```plato
 

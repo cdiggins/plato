@@ -52,7 +52,7 @@ Law_ExponentialSmoothUnionIsNoGreaterThanUnion(a: Number, b: Number, blendRadius
 
 ### Law_ExponentialSmoothUnionStaysNearTheUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 407](../../../../../stdlib/tests/implicit-sdf.laws.plato#L407)
+[stdlib/tests/implicit-sdf.laws.plato, line 417](../../../../../stdlib/tests/implicit-sdf.laws.plato#L417)
 
 ```plato
 // The blend adds at most blendRadius * ln 2, at every distance.

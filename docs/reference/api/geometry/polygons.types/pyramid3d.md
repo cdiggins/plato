@@ -18,7 +18,26 @@ type Pyramid3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_PolygonSolidFieldsMatchTheRegularOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+
+```plato
+Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var ring = RegularRing(f, n, r, h * -0.5);
+    var apex = f.PointInFrame(Point3D(0.0, 0.0, h * 0.5));
+    return (Prism3D(ring, f.ZAxis.Vector * h).ToSdf.Eval(p) - RegularPrism(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (Pyramid3D(ring, apex).ToSdf.Eval(p) - RegularPyramid(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

@@ -54,9 +54,9 @@ Law_MirrorXZIsBothFolds(p: Point3D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 826
+### Line 824
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 826](../../../../../stdlib/geometry/implicit-sdf.library.plato#L826).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 824](../../../../../stdlib/geometry/implicit-sdf.library.plato#L824).
 
 ```plato
 
@@ -68,9 +68,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => (p.X.Abs, p.Y, p.Z);
 ```
 
-### Line 847
+### Line 845
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 847](../../../../../stdlib/geometry/implicit-sdf.library.plato#L847).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 845](../../../../../stdlib/geometry/implicit-sdf.library.plato#L845).
 
 ```plato
 

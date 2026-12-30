@@ -907,6 +907,369 @@ Law_ChainFieldIsTheNearestSegment(a: Point3D, b: Point3D, c: Point3D, p: Point3D
 }
 ```
 
+### Law_SegmentFieldMatchesItsOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 398](../../../../../stdlib/tests/shape-sdf.laws.plato#L398)
+
+```plato
+Law_SegmentFieldMatchesItsOutline(center: Point2D, radius: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var outline = Polygon2D(ArcPoints(center, r, sweep));
+    return (CircularSegment(Circle(center, r), sweep).ToSdf.Eval(p) - outline.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_CapFieldMatchesTheRevolvedSection
+
+[stdlib/tests/shape-sdf.laws.plato, line 408](../../../../../stdlib/tests/shape-sdf.laws.plato#L408)
+
+```plato
+// The cap is the solid of revolution of half its section.
+Law_CapFieldMatchesTheRevolvedSection(center: Point3D, axis: Vector3D, radius: Number, spread: Number, offset: Vector3D): Boolean
+{
+    var r = radius.SolidSize;
+    var cap = SphericalCap(Sphere(center, r), axis.SolidAxis, (0.01 + spread.Abs.FractionalPart * 0.49).Turns);
+    var foot = Point2D(0.0, r * cap.PolarAngle.Cos);
+    var rim = 101.MapRange(i =>
+    {
+        var a = cap.PolarAngle * (1.0 - i.ToNumber / 100.0);
+        return i == 100 ? Point2D(0.0, r) : Point2D(r * a.Sin, r * a.Cos);
+    });
+    var section = PolygonWithHoles2D(Polygon2D(rim.Append(foot)), []);
+    var turned = RevolvedSolid(section, InfiniteLine3D(center, cap.Axis), AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    return HasSign(cap.ToSdf.Eval(p), cap.Contains(p))
+        && (cap.ToSdf.Eval(p) - turned.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_CapOfHalfATurnIsTheBall
+
+[stdlib/tests/shape-sdf.laws.plato, line 425](../../../../../stdlib/tests/shape-sdf.laws.plato#L425)
+
+```plato
+Law_CapOfHalfATurnIsTheBall(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+{
+    var ball = Sphere(center, radius.SolidSize);
+    return (SphericalCap(ball, axis.SolidAxis, 0.5.Turns).ToSdf.Eval(center + offset)
+        - ball.ToSdf.Eval(center + offset)).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 440](../../../../../stdlib/tests/shape-sdf.laws.plato#L440)
+
+```plato
+// Exponents from 0.4 to 6.4, against 200 chords of the rim. The field never exceeds
+// the signed distance to them, and outside it falls short by a bounded factor: the
+// aspect of the radii from one upwards, and the square root of two between the tips
+// below that.
+Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, power: Number, offset: Vector2D): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var s = SuperEllipse(center, Number2(a, b), turns.Turns, 0.4 + power.Abs.FractionalPart * 6.0);
+    var rim = 200.MapRange(i =>
+    {
+        var t = (i.ToNumber / 200.0).Turns;
+        return center + WorldOffset(s.Rotation, Vector2D(
+            a * SignedPower(t.Cos, 2.0 / s.Exponent), b * SignedPower(t.Sin, 2.0 / s.Exponent)));
+    });
+    var p = center + offset;
+    var q = LocalOffset(center, s.Rotation, p);
+    var value = s.ToSdf.Eval(p);
+    var nearest = Polyline2D(rim, true).ToSdf.Eval(p);
+    var share = s.Exponent >= 1.0 ? a * b / (a * a + b * b)
+        : q.X.Abs < a && q.Y.Abs < b ? 0.5.Sqrt
+        : 0.0;
+    var error = 0.002 + a.Max(b) * 0.01;
+    return s.ToSdf.Eval(rim[(power * 100.0).Floor.Abs.ToInteger % 200]).Abs <= 0.002
+        && HasSign(value, s.Contains(p))
+        && value <= (s.Contains(p) ? -nearest : nearest) + error
+        && (s.Contains(p) || value >= nearest * share - error);
+}
+```
+
+### Law_SuperEllipseOfPowerOneIsTheDiamond
+
+[stdlib/tests/shape-sdf.laws.plato, line 466](../../../../../stdlib/tests/shape-sdf.laws.plato#L466)
+
+```plato
+// At exponent one the shape is the diamond, and beside a side the field is exact.
+Law_SuperEllipseOfPowerOneIsTheDiamond(size: Vector2D, along: Number, gap: Number): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var t = along.Abs.FractionalPart;
+    var out = Vector2D(b, a).Normalize * gap.Abs;
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(a, b), 0.0.Turns, 1.0);
+    return (s.ToSdf.Eval(Point2D(a * t, b * (1.0 - t)) + out) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsExactBeyondATip
+
+[stdlib/tests/shape-sdf.laws.plato, line 477](../../../../../stdlib/tests/shape-sdf.laws.plato#L477)
+
+```plato
+// Beyond a tip, the tip is nearest, whatever the exponent.
+Law_SuperEllipseFieldIsExactBeyondATip(size: Vector2D, power: Number, gap: Number): Boolean
+{
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(size.X.SolidSize, size.X.SolidSize), 0.0.Turns, 0.4 + power.Abs.FractionalPart * 0.6);
+    return (s.ToSdf.Eval(Point2D(s.SemiAxes.X + gap.Abs, 0.0)) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseOfPowerTwoIsTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 483](../../../../../stdlib/tests/shape-sdf.laws.plato#L483)
+
+```plato
+Law_SuperEllipseOfPowerTwoIsTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var axes = Number2(size.X.SolidSize, size.Y.SolidSize);
+    var p = center + offset;
+    return (SuperEllipse(center, axes, turns.Turns, 2.0).ToSdf.Eval(p)
+        - Ellipse(center, axes, turns.Turns).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_EllipticalArcFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 493](../../../../../stdlib/tests/shape-sdf.laws.plato#L493)
+
+```plato
+// Never more than the distance to the arc's chords, and never less than that times
+// the ratio of the radii.
+Law_EllipticalArcFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, start: Number, extent: Number, offset: Vector2D, along: Number): Boolean
+{
+    var x = size.X.SolidSize;
+    var y = size.Y.SolidSize;
+    var a = EllipticalArc2D(center, Number2(x, y), turns.Turns, SweepOf(start, extent));
+    var value = a.ToSdf.Eval(center + offset);
+    var nearest = Polyline2D(101.MapRange(i => a.Eval(i.ToNumber / 100.0)), false).ToSdf.Eval(center + offset);
+    var error = 0.002 + x.Max(y) * 0.0005;
+    return a.ToSdf.Eval(a.Eval(along.Abs.FractionalPart)).Abs <= 0.002
+        && value <= nearest + error
+        && value >= nearest * x.Min(y) / x.Max(y) - error;
+}
+```
+
+### Law_EllipticalArcOfEqualRadiiIsTheCircularArc
+
+[stdlib/tests/shape-sdf.laws.plato, line 506](../../../../../stdlib/tests/shape-sdf.laws.plato#L506)
+
+```plato
+Law_EllipticalArcOfEqualRadiiIsTheCircularArc(center: Point2D, radius: Number, turns: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    return (EllipticalArc2D(center, Number2(r, r), turns.Turns, sweep).ToSdf.Eval(p)
+        - CircularArc2D(center, r, AngleInterval(sweep.Start + turns.Turns, sweep.End + turns.Turns)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_FieldOfAPolygonSetIsTheNearestComponent
+
+[stdlib/tests/shape-sdf.laws.plato, line 526](../../../../../stdlib/tests/shape-sdf.laws.plato#L526)
+
+```plato
+Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
+{
+    var left = PolygonWithHoles2D(Notched(3.0), []);
+    var right = PolygonWithHoles2D(Notched(4.0).Deform(q => q + Vector2D(5.0, -2.0)), []);
+    var distance = PolygonSet2D([left, right]).ToSdf.Eval(p);
+    return distance.LawEq(left.ToSdf.Eval(p).Min(right.ToSdf.Eval(p)))
+        && PolygonSet2D([]).ToSdf.Eval(p) > 1000000.0;
+}
+```
+
+### Law_FieldOfATriangularPolygonIsTheTriangle
+
+[stdlib/tests/shape-sdf.laws.plato, line 535](../../../../../stdlib/tests/shape-sdf.laws.plato#L535)
+
+```plato
+Law_FieldOfATriangularPolygonIsTheTriangle(a: Point3D, x: Vector3D, size: Vector3D, p: Point3D): Boolean
+{
+    var f = AxisFrame(a, x.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var polygon = Polygon3D([a, b, c]);
+    return (polygon.ToSdf.Eval(p) - Triangle3D(a, b, c).ToSdf.Eval(p)).Abs <= 0.002
+        && (polygon.ToSdf(0.5).Eval(p) - polygon.ToSdf.Eval(p) + 0.25).Abs <= 0.002;
+}
+```
+
+### Law_RegularSolidFieldsMatchTheirMeshes
+
+[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+
+```plato
+Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var prism = RegularPrism(f, n, r, h);
+    var pyramid = RegularPyramid(f, n, r, h);
+    var square = SquarePyramid(f, r, h);
+    var antiprism = Antiprism(f, n, r, h);
+    return (prism.ToSdf.Eval(p) - DistanceToConvexMesh(prism.ToPolygonMesh, p)).Abs <= 0.002
+        && (pyramid.ToSdf.Eval(p) - DistanceToConvexMesh(pyramid.ToPolygonMesh, p)).Abs <= 0.002
+        && (square.ToSdf.Eval(p) - DistanceToConvexMesh(square.ToPolygonMesh, p)).Abs <= 0.002
+        && (antiprism.ToSdf.Eval(p) - DistanceToConvexMesh(antiprism.ToPolygonMesh, p)).Abs <= 0.002;
+}
+```
+
+### Law_PolygonSolidFieldsMatchTheRegularOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+
+```plato
+Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var ring = RegularRing(f, n, r, h * -0.5);
+    var apex = f.PointInFrame(Point3D(0.0, 0.0, h * 0.5));
+    return (Prism3D(ring, f.ZAxis.Vector * h).ToSdf.Eval(p) - RegularPrism(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (Pyramid3D(ring, apex).ToSdf.Eval(p) - RegularPyramid(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_WedgeFieldMatchesItsFaces
+
+[stdlib/tests/shape-sdf.laws.plato, line 587](../../../../../stdlib/tests/shape-sdf.laws.plato#L587)
+
+```plato
+// A leaning wedge, against its five faces.
+Law_WedgeFieldMatchesItsFaces(a: Point3D, axis: Vector3D, size: Vector3D, lean: Vector2D, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(a, axis.SolidAxis);
+    var b = a + f.XAxis.Vector * size.X.SolidSize;
+    var c = a + f.YAxis.Vector * size.Y.SolidSize;
+    var sweep = f.XAxis.Vector * lean.X + f.YAxis.Vector * lean.Y + f.ZAxis.Vector * size.Z.SolidSize;
+    var wedge = Wedge(Triangle3D(a, b, c), sweep);
+    var faces = [Polygon3D([a, c, b]), Polygon3D([a + sweep, b + sweep, c + sweep]),
+        Polygon3D([a, b, b + sweep, a + sweep]), Polygon3D([b, c, c + sweep, b + sweep]),
+        Polygon3D([c, a, a + sweep, c + sweep])];
+    var p = a + offset;
+    return (wedge.ToSdf.Eval(p) - DistanceToConvexFaces(faces, p)).Abs <= 0.002
+        && (wedge.ToSdf.Eval(wedge.Centroid) - DistanceToConvexFaces(faces, wedge.Centroid)).Abs <= 0.002;
+}
+```
+
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RevolvedRectangleIsTheCylinderOrThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+
+```plato
+Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var whole = AngleInterval(start.Turns, (start + 1.0).Turns);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    return (RevolvedSolid(WallSection(0.0, r, h), line, whole).ToSdf.Eval(p)
+            - Cylinder(center, line.Direction, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (RevolvedSolid(WallSection(r, outer, h), line, whole).ToSdf.Eval(p)
+            - CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RevolvedHoleIsACavity
+
+[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+
+```plato
+// A hole in the profile leaves a ring-shaped cavity inside the cylinder.
+Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var section = PolygonWithHoles2D(WallSection(0.0, outer + 1.0, h + 2.0).Boundary, [WallSection(r, outer, h).Boundary]);
+    var solid = RevolvedSolid(section, line, AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    var around = Cylinder(center, line.Direction, outer + 1.0, h + 2.0).ToSdf.Eval(p);
+    var cavity = CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p);
+    return (solid.ToSdf.Eval(p) - around.Max(-cavity)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfARevolvedRectangleIsAnExtrudedSlice
+
+[stdlib/tests/shape-sdf.laws.plato, line 651](../../../../../stdlib/tests/shape-sdf.laws.plato#L651)
+
+```plato
+// Part of a turn of a rectangle standing on the axis is an extruded pie slice.
+Law_PartOfARevolvedRectangleIsAnExtrudedSlice(center: Point3D, axis: Vector3D, radius: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var slice = CircularSector(Circle(Point2D(0.0, 0.0), r), sweep).ToSdf.Eval(Point2D(q.X, q.Y));
+    return (RevolvedSolid(WallSection(0.0, r, h), line, sweep).ToSdf.Eval(p) - ExtrudedDistance(slice, q.Z, h * 0.5)).Abs <= 0.002;
+}
+```
+
+### Law_PartOfAPipeIsAnExtrudedOutline
+
+[stdlib/tests/shape-sdf.laws.plato, line 665](../../../../../stdlib/tests/shape-sdf.laws.plato#L665)
+
+```plato
+// Part of a pipe: its section away from the axis, compared with an extruded outline
+// of chords.
+Law_PartOfAPipeIsAnExtrudedOutline(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, extent: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    var q = LocalOffset(AxisFrame(center, line.Direction), p);
+    var middle = Point2D(0.0, 0.0);
+    var bore = ArcPoints(middle, r, sweep);
+    var outline = Polygon2D(Concatenate(ArcPoints(middle, outer, sweep), 101.MapRange(i => bore[100 - i])));
+    return (RevolvedSolid(WallSection(r, outer, h), line, sweep).ToSdf.Eval(p)
+        - ExtrudedDistance(outline.ToSdf.Eval(Point2D(q.X, q.Y)), q.Z, h * 0.5)).Abs <= 0.002 + outer * 0.0005;
+}
+```
+
 ### Law_CapsuleWithOneCentreIsABall
 
 [stdlib/tests/solids.laws.plato, line 86](../../../../../stdlib/tests/solids.laws.plato#L86)
@@ -1473,7 +1836,7 @@ Law_HelicalTubeHasNoJumps(u: Number): Boolean {
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 231](../../../../../stdlib/geometry/solids.library.plato#L231): exactly on the profile edges and the quad mesh is EXACT, not an approximation.
+- [Line 239](../../../../../stdlib/geometry/solids.library.plato#L239): exactly on the profile edges and the quad mesh is EXACT, not an approximation.
 
 ## Used by
 
@@ -1485,9 +1848,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 106
+### Line 114
 
-**Source:** [stdlib/geometry/solids.library.plato, line 106](../../../../../stdlib/geometry/solids.library.plato#L106).
+**Source:** [stdlib/geometry/solids.library.plato, line 114](../../../../../stdlib/geometry/solids.library.plato#L114).
 
 ```plato
 
@@ -1504,9 +1867,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 120
+### Line 128
 
-**Source:** [stdlib/geometry/solids.library.plato, line 120](../../../../../stdlib/geometry/solids.library.plato#L120).
+**Source:** [stdlib/geometry/solids.library.plato, line 128](../../../../../stdlib/geometry/solids.library.plato#L128).
 
 ```plato
 
@@ -1520,9 +1883,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 131
+### Line 139
 
-**Source:** [stdlib/geometry/solids.library.plato, line 131](../../../../../stdlib/geometry/solids.library.plato#L131).
+**Source:** [stdlib/geometry/solids.library.plato, line 139](../../../../../stdlib/geometry/solids.library.plato#L139).
 
 ```plato
 
@@ -1538,9 +1901,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 144
+### Line 152
 
-**Source:** [stdlib/geometry/solids.library.plato, line 144](../../../../../stdlib/geometry/solids.library.plato#L144).
+**Source:** [stdlib/geometry/solids.library.plato, line 152](../../../../../stdlib/geometry/solids.library.plato#L152).
 
 ```plato
 
@@ -1554,9 +1917,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 155
+### Line 163
 
-**Source:** [stdlib/geometry/solids.library.plato, line 155](../../../../../stdlib/geometry/solids.library.plato#L155).
+**Source:** [stdlib/geometry/solids.library.plato, line 163](../../../../../stdlib/geometry/solids.library.plato#L163).
 
 ```plato
 
@@ -1572,9 +1935,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 168
+### Line 176
 
-**Source:** [stdlib/geometry/solids.library.plato, line 168](../../../../../stdlib/geometry/solids.library.plato#L168).
+**Source:** [stdlib/geometry/solids.library.plato, line 176](../../../../../stdlib/geometry/solids.library.plato#L176).
 
 ```plato
 
@@ -1588,9 +1951,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 179
+### Line 187
 
-**Source:** [stdlib/geometry/solids.library.plato, line 179](../../../../../stdlib/geometry/solids.library.plato#L179).
+**Source:** [stdlib/geometry/solids.library.plato, line 187](../../../../../stdlib/geometry/solids.library.plato#L187).
 
 ```plato
 
@@ -1615,9 +1978,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 201
+### Line 209
 
-**Source:** [stdlib/geometry/solids.library.plato, line 201](../../../../../stdlib/geometry/solids.library.plato#L201).
+**Source:** [stdlib/geometry/solids.library.plato, line 209](../../../../../stdlib/geometry/solids.library.plato#L209).
 
 ```plato
 
@@ -1644,9 +2007,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 225
+### Line 233
 
-**Source:** [stdlib/geometry/solids.library.plato, line 225](../../../../../stdlib/geometry/solids.library.plato#L225).
+**Source:** [stdlib/geometry/solids.library.plato, line 233](../../../../../stdlib/geometry/solids.library.plato#L233).
 
 ```plato
 
@@ -1665,9 +2028,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 241
+### Line 249
 
-**Source:** [stdlib/geometry/solids.library.plato, line 241](../../../../../stdlib/geometry/solids.library.plato#L241).
+**Source:** [stdlib/geometry/solids.library.plato, line 249](../../../../../stdlib/geometry/solids.library.plato#L249).
 
 ```plato
 
@@ -1681,9 +2044,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 252
+### Line 260
 
-**Source:** [stdlib/geometry/solids.library.plato, line 252](../../../../../stdlib/geometry/solids.library.plato#L252).
+**Source:** [stdlib/geometry/solids.library.plato, line 260](../../../../../stdlib/geometry/solids.library.plato#L260).
 
 ```plato
 
@@ -1697,9 +2060,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 263
+### Line 271
 
-**Source:** [stdlib/geometry/solids.library.plato, line 263](../../../../../stdlib/geometry/solids.library.plato#L263).
+**Source:** [stdlib/geometry/solids.library.plato, line 271](../../../../../stdlib/geometry/solids.library.plato#L271).
 
 ```plato
 

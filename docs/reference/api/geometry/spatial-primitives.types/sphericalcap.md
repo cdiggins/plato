@@ -19,7 +19,44 @@ type SphericalCap
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_CapFieldMatchesTheRevolvedSection
+
+[stdlib/tests/shape-sdf.laws.plato, line 408](../../../../../stdlib/tests/shape-sdf.laws.plato#L408)
+
+```plato
+// The cap is the solid of revolution of half its section.
+Law_CapFieldMatchesTheRevolvedSection(center: Point3D, axis: Vector3D, radius: Number, spread: Number, offset: Vector3D): Boolean
+{
+    var r = radius.SolidSize;
+    var cap = SphericalCap(Sphere(center, r), axis.SolidAxis, (0.01 + spread.Abs.FractionalPart * 0.49).Turns);
+    var foot = Point2D(0.0, r * cap.PolarAngle.Cos);
+    var rim = 101.MapRange(i =>
+    {
+        var a = cap.PolarAngle * (1.0 - i.ToNumber / 100.0);
+        return i == 100 ? Point2D(0.0, r) : Point2D(r * a.Sin, r * a.Cos);
+    });
+    var section = PolygonWithHoles2D(Polygon2D(rim.Append(foot)), []);
+    var turned = RevolvedSolid(section, InfiniteLine3D(center, cap.Axis), AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    return HasSign(cap.ToSdf.Eval(p), cap.Contains(p))
+        && (cap.ToSdf.Eval(p) - turned.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_CapOfHalfATurnIsTheBall
+
+[stdlib/tests/shape-sdf.laws.plato, line 425](../../../../../stdlib/tests/shape-sdf.laws.plato#L425)
+
+```plato
+Law_CapOfHalfATurnIsTheBall(center: Point3D, axis: Vector3D, radius: Number, offset: Vector3D): Boolean
+{
+    var ball = Sphere(center, radius.SolidSize);
+    return (SphericalCap(ball, axis.SolidAxis, 0.5.Turns).ToSdf.Eval(center + offset)
+        - ball.ToSdf.Eval(center + offset)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

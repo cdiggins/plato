@@ -72,6 +72,7 @@ See also: [Library guide](../../library/README.md).
 - [SmoothDifference](fields-implicits.library/smoothdifference.md)
 - [Shell](fields-implicits.library/shell.md)
 - [ToSdf](fields-implicits.library/tosdf.md)
+- [DistanceToSweptEdges](fields-implicits.library/distancetosweptedges.md)
 - [ValueAtTime](fields-implicits.library/valueattime.md)
 - [ChangeBetween](fields-implicits.library/changebetween.md)
 - [HasIncreasedBetween](fields-implicits.library/hasincreasedbetween.md)

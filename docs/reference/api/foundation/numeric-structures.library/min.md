@@ -98,7 +98,7 @@ Law_ZeroHeightTongueIsUnchanged(a: Number, b: Number, halfWidth: Number): Boolea
 
 ### Law_ExponentialSmoothUnionStaysNearTheUnion
 
-[stdlib/tests/implicit-sdf.laws.plato, line 407](../../../../../stdlib/tests/implicit-sdf.laws.plato#L407)
+[stdlib/tests/implicit-sdf.laws.plato, line 417](../../../../../stdlib/tests/implicit-sdf.laws.plato#L417)
 
 ```plato
 // The blend adds at most blendRadius * ln 2, at every distance.
@@ -248,6 +248,42 @@ Law_ChainFieldIsTheNearestSegment(a: Point3D, b: Point3D, c: Point3D, p: Point3D
     return Polyline3D([a, b, c], false).ToSdf.Eval(p).LawEq(open)
         && Polyline3D([a, b, c], true).ToSdf.Eval(p).LawEq(open.Min(Line3D(c, a).ToSdf.Eval(p)))
         && Polyline3D([a, b, c], false).ToSdf(0.5).Eval(p).LawEq(open - 0.5);
+}
+```
+
+### Law_EllipticalArcFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 493](../../../../../stdlib/tests/shape-sdf.laws.plato#L493)
+
+```plato
+// Never more than the distance to the arc's chords, and never less than that times
+// the ratio of the radii.
+Law_EllipticalArcFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, start: Number, extent: Number, offset: Vector2D, along: Number): Boolean
+{
+    var x = size.X.SolidSize;
+    var y = size.Y.SolidSize;
+    var a = EllipticalArc2D(center, Number2(x, y), turns.Turns, SweepOf(start, extent));
+    var value = a.ToSdf.Eval(center + offset);
+    var nearest = Polyline2D(101.MapRange(i => a.Eval(i.ToNumber / 100.0)), false).ToSdf.Eval(center + offset);
+    var error = 0.002 + x.Max(y) * 0.0005;
+    return a.ToSdf.Eval(a.Eval(along.Abs.FractionalPart)).Abs <= 0.002
+        && value <= nearest + error
+        && value >= nearest * x.Min(y) / x.Max(y) - error;
+}
+```
+
+### Law_FieldOfAPolygonSetIsTheNearestComponent
+
+[stdlib/tests/shape-sdf.laws.plato, line 526](../../../../../stdlib/tests/shape-sdf.laws.plato#L526)
+
+```plato
+Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
+{
+    var left = PolygonWithHoles2D(Notched(3.0), []);
+    var right = PolygonWithHoles2D(Notched(4.0).Deform(q => q + Vector2D(5.0, -2.0)), []);
+    var distance = PolygonSet2D([left, right]).ToSdf.Eval(p);
+    return distance.LawEq(left.ToSdf.Eval(p).Min(right.ToSdf.Eval(p)))
+        && PolygonSet2D([]).ToSdf.Eval(p) > 1000000.0;
 }
 ```
 

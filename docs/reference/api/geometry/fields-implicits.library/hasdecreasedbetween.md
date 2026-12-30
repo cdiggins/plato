@@ -29,9 +29,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1333
+### Line 1507
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1333](../../../../../stdlib/geometry/fields-implicits.library.plato#L1333).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1507](../../../../../stdlib/geometry/fields-implicits.library.plato#L1507).
 
 ```plato
 
@@ -41,9 +41,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.EvalAtTime(point, later) < self.EvalAtTime(point, earlier);
 ```
 
-### Line 1357
+### Line 1531
 
-**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1357](../../../../../stdlib/geometry/fields-implicits.library.plato#L1357).
+**Source:** [stdlib/geometry/fields-implicits.library.plato, line 1531](../../../../../stdlib/geometry/fields-implicits.library.plato#L1531).
 
 ```plato
 

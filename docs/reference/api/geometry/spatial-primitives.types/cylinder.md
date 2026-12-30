@@ -80,6 +80,47 @@ Law_PipeFieldMatchesThePipe(center: Point3D, axis: Vector3D, height: Number, inn
 }
 ```
 
+### Law_RevolvedRectangleIsTheCylinderOrThePipe
+
+[stdlib/tests/shape-sdf.laws.plato, line 621](../../../../../stdlib/tests/shape-sdf.laws.plato#L621)
+
+```plato
+Law_RevolvedRectangleIsTheCylinderOrThePipe(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, start: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var whole = AngleInterval(start.Turns, (start + 1.0).Turns);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    return (RevolvedSolid(WallSection(0.0, r, h), line, whole).ToSdf.Eval(p)
+            - Cylinder(center, line.Direction, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (RevolvedSolid(WallSection(r, outer, h), line, whole).ToSdf.Eval(p)
+            - CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_RevolvedHoleIsACavity
+
+[stdlib/tests/shape-sdf.laws.plato, line 636](../../../../../stdlib/tests/shape-sdf.laws.plato#L636)
+
+```plato
+// A hole in the profile leaves a ring-shaped cavity inside the cylinder.
+Law_RevolvedHoleIsACavity(center: Point3D, axis: Vector3D, inner: Number, wall: Number, height: Number, offset: Vector3D): Boolean
+{
+    var line = InfiniteLine3D(center, axis.SolidAxis);
+    var r = inner.SolidSize;
+    var outer = r + wall.SolidSize;
+    var h = height.SolidSize;
+    var section = PolygonWithHoles2D(WallSection(0.0, outer + 1.0, h + 2.0).Boundary, [WallSection(r, outer, h).Boundary]);
+    var solid = RevolvedSolid(section, line, AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    var around = Cylinder(center, line.Direction, outer + 1.0, h + 2.0).ToSdf.Eval(p);
+    var cavity = CylindricalShell(center, line.Direction, h, r, outer).ToSdf.Eval(p);
+    return (solid.ToSdf.Eval(p) - around.Max(-cavity)).Abs <= 0.002;
+}
+```
+
 ### Law_CylinderMeshFacesOutward
 
 [stdlib/tests/solids.laws.plato, line 54](../../../../../stdlib/tests/solids.laws.plato#L54)

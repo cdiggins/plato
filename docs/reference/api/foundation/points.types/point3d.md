@@ -251,9 +251,25 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
         .LawEq(DistanceToTriangle(p, a, b, c).Max(0.0));
 ```
 
+### Law_LargePatchKeepsItsDistance
+
+[stdlib/tests/implicit-sdf.laws.plato, line 340](../../../../../stdlib/tests/implicit-sdf.laws.plato#L340)
+
+```plato
+// Ten million units across, the distance still fits in 32 bits.
+Law_LargePatchKeepsItsDistance(height: Number): Boolean
+{
+    var size = 10000000.0;
+    var h = size * (1.0 + height.Abs.FractionalPart);
+    var distance = UnsignedDistanceToTriangle(Point3D(size * 0.25, size * 0.25, h),
+        Point3D(0.0, 0.0, 0.0), Point3D(size, 0.0, 0.0), Point3D(0.0, size, 0.0));
+    return (distance / h - 1.0).Abs <= 0.0001;
+}
+```
+
 ### Law_FlatQuadPatchIsFlatBox
 
-[stdlib/tests/implicit-sdf.laws.plato, line 372](../../../../../stdlib/tests/implicit-sdf.laws.plato#L372)
+[stdlib/tests/implicit-sdf.laws.plato, line 382](../../../../../stdlib/tests/implicit-sdf.laws.plato#L382)
 
 ```plato
 // The same rectangle as a patch in space is a box of zero depth, whose signed
@@ -272,7 +288,7 @@ Law_FlatQuadPatchIsFlatBox(p: Point3D, halfExtents: Vector2D): Boolean
 
 ### Law_GradientIsRadialFarFromTheOrigin
 
-[stdlib/tests/implicit-sdf.laws.plato, line 387](../../../../../stdlib/tests/implicit-sdf.laws.plato#L387)
+[stdlib/tests/implicit-sdf.laws.plato, line 397](../../../../../stdlib/tests/implicit-sdf.laws.plato#L397)
 
 ```plato
 // The gradient of a unit sphere is the outward radial, also where 32-bit
@@ -288,7 +304,7 @@ Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boo
 
 ### Law_RayFromInsideHitsAhead
 
-[stdlib/tests/implicit-sdf.laws.plato, line 396](../../../../../stdlib/tests/implicit-sdf.laws.plato#L396)
+[stdlib/tests/implicit-sdf.laws.plato, line 406](../../../../../stdlib/tests/implicit-sdf.laws.plato#L406)
 
 ```plato
 // A ray starting inside a solid hits where it leaves, ahead of its origin.
@@ -305,7 +321,7 @@ Law_RayFromInsideHitsAhead(start: Vector3D, direction: Vector3D): Boolean
 
 ### Law_ConcaveQuadDistanceIsZeroOnThePatch
 
-[stdlib/tests/implicit-sdf.laws.plato, line 443](../../../../../stdlib/tests/implicit-sdf.laws.plato#L443)
+[stdlib/tests/implicit-sdf.laws.plato, line 453](../../../../../stdlib/tests/implicit-sdf.laws.plato#L453)
 
 ```plato
 // An arrowhead, reflex at its third corner, taken from each corner in turn:
@@ -510,6 +526,42 @@ Law_ShellsWithoutAHoleAreSolid(axis: Vector3D, radius: Number): Boolean
     return SphericalShell(middle, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
         && CylindricalShell(middle, axis.SolidAxis, r * 4.0, 0.0, r).ToSdf.Eval(middle).LawEq(-r)
         && Annulus(Point2D(0.0, 0.0), 0.0, r).ToSdf.Eval(Point2D(0.0, 0.0)).LawEq(-r);
+}
+```
+
+### Law_PolygonSolidFieldsMatchTheRegularOnes
+
+[stdlib/tests/shape-sdf.laws.plato, line 573](../../../../../stdlib/tests/shape-sdf.laws.plato#L573)
+
+```plato
+Law_PolygonSolidFieldsMatchTheRegularOnes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var ring = RegularRing(f, n, r, h * -0.5);
+    var apex = f.PointInFrame(Point3D(0.0, 0.0, h * 0.5));
+    return (Prism3D(ring, f.ZAxis.Vector * h).ToSdf.Eval(p) - RegularPrism(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002
+        && (Pyramid3D(ring, apex).ToSdf.Eval(p) - RegularPyramid(f, n, r, h).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
+### Law_ExtrudedFieldMatchesThePrism
+
+[stdlib/tests/shape-sdf.laws.plato, line 603](../../../../../stdlib/tests/shape-sdf.laws.plato#L603)
+
+```plato
+// Two routes to one notched prism, for a height of either sign.
+Law_ExtrudedFieldMatchesThePrism(center: Point3D, axis: Vector3D, size: Number, height: Number, downward: Boolean, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var outline = Notched(size.SolidSize);
+    var h = height.SolidSize * (downward ? -1.0 : 1.0);
+    var p = center + offset;
+    var prism = Prism3D(Polygon3D(outline.Points.Map(q => f.PointInFrame(Point3D(q.X, q.Y, 0.0)))), f.ZAxis.Vector * h);
+    return (ExtrudedSolid(PolygonWithHoles2D(outline, []), f, h).ToSdf.Eval(p) - prism.ToSdf.Eval(p)).Abs <= 0.002;
 }
 ```
 

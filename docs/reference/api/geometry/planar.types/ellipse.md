@@ -36,6 +36,20 @@ Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number
 }
 ```
 
+### Law_SuperEllipseOfPowerTwoIsTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 483](../../../../../stdlib/tests/shape-sdf.laws.plato#L483)
+
+```plato
+Law_SuperEllipseOfPowerTwoIsTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var axes = Number2(size.X.SolidSize, size.Y.SolidSize);
+    var p = center + offset;
+    return (SuperEllipse(center, axes, turns.Turns, 2.0).ToSdf.Eval(p)
+        - Ellipse(center, axes, turns.Turns).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ### Law_SuperEllipseExponentTwoPerimeterIsEllipse
 
 [stdlib/tests/special-numerics.laws.plato, line 99](../../../../../stdlib/tests/special-numerics.laws.plato#L99)

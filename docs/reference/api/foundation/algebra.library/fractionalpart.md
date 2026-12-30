@@ -18,6 +18,22 @@ FractionalPart(x: IReal): IReal
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_LargePatchKeepsItsDistance
+
+[stdlib/tests/implicit-sdf.laws.plato, line 340](../../../../../stdlib/tests/implicit-sdf.laws.plato#L340)
+
+```plato
+// Ten million units across, the distance still fits in 32 bits.
+Law_LargePatchKeepsItsDistance(height: Number): Boolean
+{
+    var size = 10000000.0;
+    var h = size * (1.0 + height.Abs.FractionalPart);
+    var distance = UnsignedDistanceToTriangle(Point3D(size * 0.25, size * 0.25, h),
+        Point3D(0.0, 0.0, 0.0), Point3D(size, 0.0, 0.0), Point3D(0.0, size, 0.0));
+    return (distance / h - 1.0).Abs <= 0.0001;
+}
+```
+
 ### Law_WrapOfTinyNegativeExcludesThePeriod
 
 [stdlib/tests/numbers.laws.plato, line 77](../../../../../stdlib/tests/numbers.laws.plato#L77)
@@ -79,6 +95,116 @@ Law_EllipsoidFieldIsALowerBound(center: Point3D, size: Vector3D, axis: Vector3D,
     var s = TiltedEllipsoid(center, size, axis, turns);
     var p = center + offset;
     return s.ToSdf.Eval(p) <= p.Distance(s.Eval(UvCoordinate(u.Abs.FractionalPart, v.Abs.FractionalPart))) + 0.002;
+}
+```
+
+### Law_CapFieldMatchesTheRevolvedSection
+
+[stdlib/tests/shape-sdf.laws.plato, line 408](../../../../../stdlib/tests/shape-sdf.laws.plato#L408)
+
+```plato
+// The cap is the solid of revolution of half its section.
+Law_CapFieldMatchesTheRevolvedSection(center: Point3D, axis: Vector3D, radius: Number, spread: Number, offset: Vector3D): Boolean
+{
+    var r = radius.SolidSize;
+    var cap = SphericalCap(Sphere(center, r), axis.SolidAxis, (0.01 + spread.Abs.FractionalPart * 0.49).Turns);
+    var foot = Point2D(0.0, r * cap.PolarAngle.Cos);
+    var rim = 101.MapRange(i =>
+    {
+        var a = cap.PolarAngle * (1.0 - i.ToNumber / 100.0);
+        return i == 100 ? Point2D(0.0, r) : Point2D(r * a.Sin, r * a.Cos);
+    });
+    var section = PolygonWithHoles2D(Polygon2D(rim.Append(foot)), []);
+    var turned = RevolvedSolid(section, InfiniteLine3D(center, cap.Axis), AngleInterval(0.0.Turns, 1.0.Turns));
+    var p = center + offset;
+    return HasSign(cap.ToSdf.Eval(p), cap.Contains(p))
+        && (cap.ToSdf.Eval(p) - turned.ToSdf.Eval(p)).Abs <= 0.002 + r * 0.0005;
+}
+```
+
+### Law_SuperEllipseFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 440](../../../../../stdlib/tests/shape-sdf.laws.plato#L440)
+
+```plato
+// Exponents from 0.4 to 6.4, against 200 chords of the rim. The field never exceeds
+// the signed distance to them, and outside it falls short by a bounded factor: the
+// aspect of the radii from one upwards, and the square root of two between the tips
+// below that.
+Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, power: Number, offset: Vector2D): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var s = SuperEllipse(center, Number2(a, b), turns.Turns, 0.4 + power.Abs.FractionalPart * 6.0);
+    var rim = 200.MapRange(i =>
+    {
+        var t = (i.ToNumber / 200.0).Turns;
+        return center + WorldOffset(s.Rotation, Vector2D(
+            a * SignedPower(t.Cos, 2.0 / s.Exponent), b * SignedPower(t.Sin, 2.0 / s.Exponent)));
+    });
+    var p = center + offset;
+    var q = LocalOffset(center, s.Rotation, p);
+    var value = s.ToSdf.Eval(p);
+    var nearest = Polyline2D(rim, true).ToSdf.Eval(p);
+    var share = s.Exponent >= 1.0 ? a * b / (a * a + b * b)
+        : q.X.Abs < a && q.Y.Abs < b ? 0.5.Sqrt
+        : 0.0;
+    var error = 0.002 + a.Max(b) * 0.01;
+    return s.ToSdf.Eval(rim[(power * 100.0).Floor.Abs.ToInteger % 200]).Abs <= 0.002
+        && HasSign(value, s.Contains(p))
+        && value <= (s.Contains(p) ? -nearest : nearest) + error
+        && (s.Contains(p) || value >= nearest * share - error);
+}
+```
+
+### Law_SuperEllipseOfPowerOneIsTheDiamond
+
+[stdlib/tests/shape-sdf.laws.plato, line 466](../../../../../stdlib/tests/shape-sdf.laws.plato#L466)
+
+```plato
+// At exponent one the shape is the diamond, and beside a side the field is exact.
+Law_SuperEllipseOfPowerOneIsTheDiamond(size: Vector2D, along: Number, gap: Number): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var t = along.Abs.FractionalPart;
+    var out = Vector2D(b, a).Normalize * gap.Abs;
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(a, b), 0.0.Turns, 1.0);
+    return (s.ToSdf.Eval(Point2D(a * t, b * (1.0 - t)) + out) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsExactBeyondATip
+
+[stdlib/tests/shape-sdf.laws.plato, line 477](../../../../../stdlib/tests/shape-sdf.laws.plato#L477)
+
+```plato
+// Beyond a tip, the tip is nearest, whatever the exponent.
+Law_SuperEllipseFieldIsExactBeyondATip(size: Vector2D, power: Number, gap: Number): Boolean
+{
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(size.X.SolidSize, size.X.SolidSize), 0.0.Turns, 0.4 + power.Abs.FractionalPart * 0.6);
+    return (s.ToSdf.Eval(Point2D(s.SemiAxes.X + gap.Abs, 0.0)) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_EllipticalArcFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 493](../../../../../stdlib/tests/shape-sdf.laws.plato#L493)
+
+```plato
+// Never more than the distance to the arc's chords, and never less than that times
+// the ratio of the radii.
+Law_EllipticalArcFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, start: Number, extent: Number, offset: Vector2D, along: Number): Boolean
+{
+    var x = size.X.SolidSize;
+    var y = size.Y.SolidSize;
+    var a = EllipticalArc2D(center, Number2(x, y), turns.Turns, SweepOf(start, extent));
+    var value = a.ToSdf.Eval(center + offset);
+    var nearest = Polyline2D(101.MapRange(i => a.Eval(i.ToNumber / 100.0)), false).ToSdf.Eval(center + offset);
+    var error = 0.002 + x.Max(y) * 0.0005;
+    return a.ToSdf.Eval(a.Eval(along.Abs.FractionalPart)).Abs <= 0.002
+        && value <= nearest + error
+        && value >= nearest * x.Min(y) / x.Max(y) - error;
 }
 ```
 

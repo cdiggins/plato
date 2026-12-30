@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1158
+### Line 1210
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1158](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1158).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1210](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1210).
 
 ```plato
 
@@ -45,12 +45,8 @@ Copied from source, comments included. A comment records intent. The body is the
     // does not grow with the number of tips. Exact. Precondition: pointCount >= 3 and
     // both radii are positive. (IQ: sdStar.)
     DistanceToStar(p: Point2D, outerRadius: Number, innerRadius: Number, pointCount: Integer): Number {
-        var n = pointCount.ToNumber;
-        var tips = p.Y.Atan2(p.X).Turns * n;
-        var folded = ((tips - (tips + 0.5).Floor).Abs / n).Turns;
-        var halfStep = (0.5 / n).Turns;
-        var size = p.PositionVector.Magnitude;
-        var q = Point2D(size * folded.Cos, size * folded.Sin);
+        var q = FoldedToWedge(p, pointCount);
+        var halfStep = (0.5 / pointCount.ToNumber).Turns;
         var tip = Point2D(outerRadius, 0.0);
         var corner = Point2D(innerRadius * halfStep.Cos, innerRadius * halfStep.Sin);
         var unsigned = DistanceToSegment(tip, corner, q);

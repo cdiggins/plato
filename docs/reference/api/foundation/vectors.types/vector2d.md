@@ -74,7 +74,7 @@ Law_BoxIsBoxSlice(p: Point2D, halfExtents: Vector2D): Boolean {
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
+[stdlib/tests/implicit-sdf.laws.plato, line 439](../../../../../stdlib/tests/implicit-sdf.laws.plato#L439)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.
@@ -90,7 +90,7 @@ Law_TwistStretchIsWithinItsFactor(p: Point3D, step: Vector3D, turnsPerUnit: Numb
 
 ### Law_RepetitionExtentIsTheLastCellsFace
 
-[stdlib/tests/implicit-sdf.laws.plato, line 458](../../../../../stdlib/tests/implicit-sdf.laws.plato#L458)
+[stdlib/tests/implicit-sdf.laws.plato, line 468](../../../../../stdlib/tests/implicit-sdf.laws.plato#L468)
 
 ```plato
 // RepetitionExtent is the outer face of the last cell: half a period past
@@ -118,6 +118,73 @@ Law_EllipseFieldMatchesTheEllipse(center: Point2D, size: Vector2D, turns: Number
     return s.ToSdf.Eval(rim).Abs <= 0.002
         && HasSign(s.ToSdf.Eval(p), s.Contains(p))
         && s.ToSdf.Eval(p) <= p.Distance(rim) + 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 440](../../../../../stdlib/tests/shape-sdf.laws.plato#L440)
+
+```plato
+// Exponents from 0.4 to 6.4, against 200 chords of the rim. The field never exceeds
+// the signed distance to them, and outside it falls short by a bounded factor: the
+// aspect of the radii from one upwards, and the square root of two between the tips
+// below that.
+Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, power: Number, offset: Vector2D): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var s = SuperEllipse(center, Number2(a, b), turns.Turns, 0.4 + power.Abs.FractionalPart * 6.0);
+    var rim = 200.MapRange(i =>
+    {
+        var t = (i.ToNumber / 200.0).Turns;
+        return center + WorldOffset(s.Rotation, Vector2D(
+            a * SignedPower(t.Cos, 2.0 / s.Exponent), b * SignedPower(t.Sin, 2.0 / s.Exponent)));
+    });
+    var p = center + offset;
+    var q = LocalOffset(center, s.Rotation, p);
+    var value = s.ToSdf.Eval(p);
+    var nearest = Polyline2D(rim, true).ToSdf.Eval(p);
+    var share = s.Exponent >= 1.0 ? a * b / (a * a + b * b)
+        : q.X.Abs < a && q.Y.Abs < b ? 0.5.Sqrt
+        : 0.0;
+    var error = 0.002 + a.Max(b) * 0.01;
+    return s.ToSdf.Eval(rim[(power * 100.0).Floor.Abs.ToInteger % 200]).Abs <= 0.002
+        && HasSign(value, s.Contains(p))
+        && value <= (s.Contains(p) ? -nearest : nearest) + error
+        && (s.Contains(p) || value >= nearest * share - error);
+}
+```
+
+### Law_SuperEllipseOfPowerOneIsTheDiamond
+
+[stdlib/tests/shape-sdf.laws.plato, line 466](../../../../../stdlib/tests/shape-sdf.laws.plato#L466)
+
+```plato
+// At exponent one the shape is the diamond, and beside a side the field is exact.
+Law_SuperEllipseOfPowerOneIsTheDiamond(size: Vector2D, along: Number, gap: Number): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var t = along.Abs.FractionalPart;
+    var out = Vector2D(b, a).Normalize * gap.Abs;
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(a, b), 0.0.Turns, 1.0);
+    return (s.ToSdf.Eval(Point2D(a * t, b * (1.0 - t)) + out) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_FieldOfAPolygonSetIsTheNearestComponent
+
+[stdlib/tests/shape-sdf.laws.plato, line 526](../../../../../stdlib/tests/shape-sdf.laws.plato#L526)
+
+```plato
+Law_FieldOfAPolygonSetIsTheNearestComponent(p: Point2D): Boolean
+{
+    var left = PolygonWithHoles2D(Notched(3.0), []);
+    var right = PolygonWithHoles2D(Notched(4.0).Deform(q => q + Vector2D(5.0, -2.0)), []);
+    var distance = PolygonSet2D([left, right]).ToSdf.Eval(p);
+    return distance.LawEq(left.ToSdf.Eval(p).Min(right.ToSdf.Eval(p)))
+        && PolygonSet2D([]).ToSdf.Eval(p) > 1000000.0;
 }
 ```
 

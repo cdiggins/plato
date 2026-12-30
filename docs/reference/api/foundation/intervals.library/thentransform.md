@@ -32,9 +32,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 419
+### Line 424
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 419](../../../../../stdlib/foundation/intervals.library.plato#L419).
+**Source:** [stdlib/foundation/intervals.library.plato, line 424](../../../../../stdlib/foundation/intervals.library.plato#L424).
 
 ```plato
 
@@ -60,9 +60,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Transform(first).Transform(second);
 ```
 
-### Line 440
+### Line 445
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 440](../../../../../stdlib/foundation/intervals.library.plato#L440).
+**Source:** [stdlib/foundation/intervals.library.plato, line 445](../../../../../stdlib/foundation/intervals.library.plato#L445).
 
 ```plato
 
@@ -71,9 +71,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Transform(first).Transform(second).Transform(third);
 ```
 
-### Line 444
+### Line 449
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 444](../../../../../stdlib/foundation/intervals.library.plato#L444).
+**Source:** [stdlib/foundation/intervals.library.plato, line 449](../../../../../stdlib/foundation/intervals.library.plato#L449).
 
 ```plato
 
@@ -82,9 +82,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => self.Transform(first).Transform(second);
 ```
 
-### Line 448
+### Line 453
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 448](../../../../../stdlib/foundation/intervals.library.plato#L448).
+**Source:** [stdlib/foundation/intervals.library.plato, line 453](../../../../../stdlib/foundation/intervals.library.plato#L453).
 
 ```plato
 

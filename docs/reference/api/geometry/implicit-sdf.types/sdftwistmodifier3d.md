@@ -21,7 +21,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 
 ### Law_TwistTurnsTheShapeByItsAngle
 
-[stdlib/tests/implicit-sdf.laws.plato, line 421](../../../../../stdlib/tests/implicit-sdf.laws.plato#L421)
+[stdlib/tests/implicit-sdf.laws.plato, line 431](../../../../../stdlib/tests/implicit-sdf.laws.plato#L431)
 
 ```plato
 // A twist turns the slice at height z by AnglePerUnit times z, the same way
@@ -36,7 +36,7 @@ Law_TwistTurnsTheShapeByItsAngle(p: Point3D, turnsPerUnit: Number): Boolean
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
+[stdlib/tests/implicit-sdf.laws.plato, line 439](../../../../../stdlib/tests/implicit-sdf.laws.plato#L439)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.

@@ -35,9 +35,9 @@ Implements: [ISolid](../surfaces-solids.concepts/isolid.md), [IDeformable3D](../
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 140
+### Line 142
 
-**Source:** [stdlib/geometry/solids.types.plato, line 140](../../../../../stdlib/geometry/solids.types.plato#L140).
+**Source:** [stdlib/geometry/solids.types.plato, line 142](../../../../../stdlib/geometry/solids.types.plato#L142).
 
 ```plato
 

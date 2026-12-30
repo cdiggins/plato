@@ -68,9 +68,9 @@ Copied from source, comments included. A comment records intent. The body is the
         => other.IsEmpty || (self.Contains(other.Start) && self.Contains(other.End));
 ```
 
-### Line 405
+### Line 410
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 405](../../../../../stdlib/foundation/intervals.library.plato#L405).
+**Source:** [stdlib/foundation/intervals.library.plato, line 410](../../../../../stdlib/foundation/intervals.library.plato#L410).
 
 ```plato
 

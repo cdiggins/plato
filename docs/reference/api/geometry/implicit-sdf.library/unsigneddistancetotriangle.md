@@ -40,9 +40,25 @@ Law_PlanarTriangleAgreesWithSpatialPatch(p: Point2D, a: Point2D, b: Point2D, c: 
         .LawEq(DistanceToTriangle(p, a, b, c).Max(0.0));
 ```
 
-### Law_CollapsedPatchIsASegment
+### Law_LargePatchKeepsItsDistance
 
 [stdlib/tests/implicit-sdf.laws.plato, line 340](../../../../../stdlib/tests/implicit-sdf.laws.plato#L340)
+
+```plato
+// Ten million units across, the distance still fits in 32 bits.
+Law_LargePatchKeepsItsDistance(height: Number): Boolean
+{
+    var size = 10000000.0;
+    var h = size * (1.0 + height.Abs.FractionalPart);
+    var distance = UnsignedDistanceToTriangle(Point3D(size * 0.25, size * 0.25, h),
+        Point3D(0.0, 0.0, 0.0), Point3D(size, 0.0, 0.0), Point3D(0.0, size, 0.0));
+    return (distance / h - 1.0).Abs <= 0.0001;
+}
+```
+
+### Law_CollapsedPatchIsASegment
+
+[stdlib/tests/implicit-sdf.laws.plato, line 350](../../../../../stdlib/tests/implicit-sdf.laws.plato#L350)
 
 ```plato
 // A patch with two corners in one place is a segment, and with all three a point.
@@ -56,8 +72,8 @@ Law_CollapsedPatchIsASegment(p: Point3D, a: Point3D, b: Point3D): Boolean
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 1005](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1005): zero exactly on it — and the name says so. Subtract a half-thickness to get a
-- [Line 1007](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1007): plate whose distance is exact.
+- [Line 1003](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1003): zero exactly on it — and the name says so. Subtract a half-thickness to get a
+- [Line 1005](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1005): plate whose distance is exact.
 
 ## Used by
 
@@ -69,9 +85,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 998
+### Line 996
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 998](../../../../../stdlib/geometry/implicit-sdf.library.plato#L998).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 996](../../../../../stdlib/geometry/implicit-sdf.library.plato#L996).
 
 ```plato
 
@@ -110,8 +126,7 @@ Copied from source, comments included. A comment records intent. The body is the
         var toEdges = EdgeOffset(ba, pa).LengthSquared
             .Min(EdgeOffset(cb, pb).LengthSquared)
             .Min(EdgeOffset(ac, pc).LengthSquared);
-        var toPlane = normal.Dot(pa) * normal.Dot(pa) / normal.LengthSquared;
-        return (insideVotes < 2 ? toEdges : toPlane).Sqrt;
+        return insideVotes < 2 ? toEdges.Sqrt : (normal.Dot(pa) / normal.Magnitude).Abs;
     }
 ```
 

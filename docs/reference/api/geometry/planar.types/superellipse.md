@@ -21,6 +21,85 @@ type SuperEllipse
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_SuperEllipseFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 440](../../../../../stdlib/tests/shape-sdf.laws.plato#L440)
+
+```plato
+// Exponents from 0.4 to 6.4, against 200 chords of the rim. The field never exceeds
+// the signed distance to them, and outside it falls short by a bounded factor: the
+// aspect of the radii from one upwards, and the square root of two between the tips
+// below that.
+Law_SuperEllipseFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, power: Number, offset: Vector2D): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var s = SuperEllipse(center, Number2(a, b), turns.Turns, 0.4 + power.Abs.FractionalPart * 6.0);
+    var rim = 200.MapRange(i =>
+    {
+        var t = (i.ToNumber / 200.0).Turns;
+        return center + WorldOffset(s.Rotation, Vector2D(
+            a * SignedPower(t.Cos, 2.0 / s.Exponent), b * SignedPower(t.Sin, 2.0 / s.Exponent)));
+    });
+    var p = center + offset;
+    var q = LocalOffset(center, s.Rotation, p);
+    var value = s.ToSdf.Eval(p);
+    var nearest = Polyline2D(rim, true).ToSdf.Eval(p);
+    var share = s.Exponent >= 1.0 ? a * b / (a * a + b * b)
+        : q.X.Abs < a && q.Y.Abs < b ? 0.5.Sqrt
+        : 0.0;
+    var error = 0.002 + a.Max(b) * 0.01;
+    return s.ToSdf.Eval(rim[(power * 100.0).Floor.Abs.ToInteger % 200]).Abs <= 0.002
+        && HasSign(value, s.Contains(p))
+        && value <= (s.Contains(p) ? -nearest : nearest) + error
+        && (s.Contains(p) || value >= nearest * share - error);
+}
+```
+
+### Law_SuperEllipseOfPowerOneIsTheDiamond
+
+[stdlib/tests/shape-sdf.laws.plato, line 466](../../../../../stdlib/tests/shape-sdf.laws.plato#L466)
+
+```plato
+// At exponent one the shape is the diamond, and beside a side the field is exact.
+Law_SuperEllipseOfPowerOneIsTheDiamond(size: Vector2D, along: Number, gap: Number): Boolean
+{
+    var a = size.X.SolidSize;
+    var b = size.Y.SolidSize;
+    var t = along.Abs.FractionalPart;
+    var out = Vector2D(b, a).Normalize * gap.Abs;
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(a, b), 0.0.Turns, 1.0);
+    return (s.ToSdf.Eval(Point2D(a * t, b * (1.0 - t)) + out) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseFieldIsExactBeyondATip
+
+[stdlib/tests/shape-sdf.laws.plato, line 477](../../../../../stdlib/tests/shape-sdf.laws.plato#L477)
+
+```plato
+// Beyond a tip, the tip is nearest, whatever the exponent.
+Law_SuperEllipseFieldIsExactBeyondATip(size: Vector2D, power: Number, gap: Number): Boolean
+{
+    var s = SuperEllipse(Point2D(0.0, 0.0), Number2(size.X.SolidSize, size.X.SolidSize), 0.0.Turns, 0.4 + power.Abs.FractionalPart * 0.6);
+    return (s.ToSdf.Eval(Point2D(s.SemiAxes.X + gap.Abs, 0.0)) - gap.Abs).Abs <= 0.002;
+}
+```
+
+### Law_SuperEllipseOfPowerTwoIsTheEllipse
+
+[stdlib/tests/shape-sdf.laws.plato, line 483](../../../../../stdlib/tests/shape-sdf.laws.plato#L483)
+
+```plato
+Law_SuperEllipseOfPowerTwoIsTheEllipse(center: Point2D, size: Vector2D, turns: Number, offset: Vector2D): Boolean
+{
+    var axes = Number2(size.X.SolidSize, size.Y.SolidSize);
+    var p = center + offset;
+    return (SuperEllipse(center, axes, turns.Turns, 2.0).ToSdf.Eval(p)
+        - Ellipse(center, axes, turns.Turns).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
+
 ### Law_SuperEllipseExponentTwoPerimeterIsEllipse
 
 [stdlib/tests/special-numerics.laws.plato, line 99](../../../../../stdlib/tests/special-numerics.laws.plato#L99)

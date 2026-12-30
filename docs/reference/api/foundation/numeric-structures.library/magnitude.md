@@ -106,7 +106,7 @@ Law_SubtractIsReversedBetween2D(a: Point2D, b: Point2D): Boolean
 
 ### Law_GradientIsRadialFarFromTheOrigin
 
-[stdlib/tests/implicit-sdf.laws.plato, line 387](../../../../../stdlib/tests/implicit-sdf.laws.plato#L387)
+[stdlib/tests/implicit-sdf.laws.plato, line 397](../../../../../stdlib/tests/implicit-sdf.laws.plato#L397)
 
 ```plato
 // The gradient of a unit sphere is the outward radial, also where 32-bit
@@ -122,7 +122,7 @@ Law_GradientIsRadialFarFromTheOrigin(offset: Vector3D, direction: Vector3D): Boo
 
 ### Law_TwistStretchIsWithinItsFactor
 
-[stdlib/tests/implicit-sdf.laws.plato, line 429](../../../../../stdlib/tests/implicit-sdf.laws.plato#L429)
+[stdlib/tests/implicit-sdf.laws.plato, line 439](../../../../../stdlib/tests/implicit-sdf.laws.plato#L439)
 
 ```plato
 // No short step grows by more than the Lipschitz factor.

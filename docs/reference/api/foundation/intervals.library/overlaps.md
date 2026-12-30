@@ -129,9 +129,9 @@ Copied from source, comments included. A comment records intent. The body is the
         && self.Start <= other.End && other.Start <= self.End;
 ```
 
-### Line 410
+### Line 415
 
-**Source:** [stdlib/foundation/intervals.library.plato, line 410](../../../../../stdlib/foundation/intervals.library.plato#L410).
+**Source:** [stdlib/foundation/intervals.library.plato, line 415](../../../../../stdlib/foundation/intervals.library.plato#L415).
 
 ```plato
 

@@ -103,9 +103,9 @@ Law_VerticalCapsuleIsCapsuleAlongY(p: Point3D, height: Number, radius: Number): 
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 907
+### Line 905
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 907](../../../../../stdlib/geometry/implicit-sdf.library.plato#L907).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 905](../../../../../stdlib/geometry/implicit-sdf.library.plato#L905).
 
 ```plato
 

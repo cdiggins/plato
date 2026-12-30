@@ -18,7 +18,43 @@ type EllipticalArc2D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_EllipticalArcFieldIsALowerBound
+
+[stdlib/tests/shape-sdf.laws.plato, line 493](../../../../../stdlib/tests/shape-sdf.laws.plato#L493)
+
+```plato
+// Never more than the distance to the arc's chords, and never less than that times
+// the ratio of the radii.
+Law_EllipticalArcFieldIsALowerBound(center: Point2D, size: Vector2D, turns: Number, start: Number, extent: Number, offset: Vector2D, along: Number): Boolean
+{
+    var x = size.X.SolidSize;
+    var y = size.Y.SolidSize;
+    var a = EllipticalArc2D(center, Number2(x, y), turns.Turns, SweepOf(start, extent));
+    var value = a.ToSdf.Eval(center + offset);
+    var nearest = Polyline2D(101.MapRange(i => a.Eval(i.ToNumber / 100.0)), false).ToSdf.Eval(center + offset);
+    var error = 0.002 + x.Max(y) * 0.0005;
+    return a.ToSdf.Eval(a.Eval(along.Abs.FractionalPart)).Abs <= 0.002
+        && value <= nearest + error
+        && value >= nearest * x.Min(y) / x.Max(y) - error;
+}
+```
+
+### Law_EllipticalArcOfEqualRadiiIsTheCircularArc
+
+[stdlib/tests/shape-sdf.laws.plato, line 506](../../../../../stdlib/tests/shape-sdf.laws.plato#L506)
+
+```plato
+Law_EllipticalArcOfEqualRadiiIsTheCircularArc(center: Point2D, radius: Number, turns: Number, start: Number, extent: Number, offset: Vector2D): Boolean
+{
+    var r = radius.SolidSize;
+    var sweep = SweepOf(start, extent);
+    var p = center + offset;
+    return (EllipticalArc2D(center, Number2(r, r), turns.Turns, sweep).ToSdf.Eval(p)
+        - CircularArc2D(center, r, AngleInterval(sweep.Start + turns.Turns, sweep.End + turns.Turns)).ToSdf.Eval(p)).Abs <= 0.002;
+}
+```
 
 ## Concepts
 

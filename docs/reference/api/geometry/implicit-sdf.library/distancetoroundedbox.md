@@ -51,9 +51,9 @@ Law_RoundedBox2DAtZeroRadiusIsBox(p: Point2D, halfExtents: Vector2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 886
+### Line 884
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 886](../../../../../stdlib/geometry/implicit-sdf.library.plato#L886).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 884](../../../../../stdlib/geometry/implicit-sdf.library.plato#L884).
 
 ```plato
 
@@ -71,9 +71,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 1082
+### Line 1079
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1082](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1082).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1079](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1079).
 
 ```plato
 

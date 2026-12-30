@@ -44,9 +44,9 @@ Law_LineIsPlaneSlice(p: Point2D, normal: Vector2D, offset: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 1105
+### Line 1102
 
-**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1105](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1105).
+**Source:** [stdlib/geometry/implicit-sdf.library.plato, line 1102](../../../../../stdlib/geometry/implicit-sdf.library.plato#L1102).
 
 ```plato
 

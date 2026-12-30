@@ -455,9 +455,9 @@ Law_HoledTriangulationFacesHaveDistinctCorners(r: PolygonWithHoles2D): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 325
+### Line 333
 
-**Source:** [stdlib/geometry/solids.library.plato, line 325](../../../../../stdlib/geometry/solids.library.plato#L325).
+**Source:** [stdlib/geometry/solids.library.plato, line 333](../../../../../stdlib/geometry/solids.library.plato#L333).
 
 ```plato
 
@@ -475,9 +475,9 @@ Copied from source, comments included. A comment records intent. The body is the
             PlatonicSolid.Icosahedron];
 ```
 
-### Line 338
+### Line 346
 
-**Source:** [stdlib/geometry/solids.library.plato, line 338](../../../../../stdlib/geometry/solids.library.plato#L338).
+**Source:** [stdlib/geometry/solids.library.plato, line 346](../../../../../stdlib/geometry/solids.library.plato#L346).
 
 ```plato
 
@@ -498,9 +498,9 @@ Copied from source, comments included. A comment records intent. The body is the
             ArchimedeanSolid.SnubDodecahedron];
 ```
 
-### Line 354
+### Line 362
 
-**Source:** [stdlib/geometry/solids.library.plato, line 354](../../../../../stdlib/geometry/solids.library.plato#L354).
+**Source:** [stdlib/geometry/solids.library.plato, line 362](../../../../../stdlib/geometry/solids.library.plato#L362).
 
 ```plato
 

@@ -19,7 +19,30 @@ ToPolygonMesh(s: Antiprism): PolygonMesh3D
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_RegularSolidFieldsMatchTheirMeshes
+
+[stdlib/tests/shape-sdf.laws.plato, line 556](../../../../../stdlib/tests/shape-sdf.laws.plato#L556)
+
+```plato
+Law_RegularSolidFieldsMatchTheirMeshes(center: Point3D, axis: Vector3D, radius: Number, height: Number, sides: Integer, offset: Vector3D): Boolean
+{
+    var f = AxisFrame(center, axis.SolidAxis);
+    var n = (sides % 7).Abs + 3;
+    var r = radius.SolidSize;
+    var h = height.SolidSize;
+    var p = center + offset;
+    var prism = RegularPrism(f, n, r, h);
+    var pyramid = RegularPyramid(f, n, r, h);
+    var square = SquarePyramid(f, r, h);
+    var antiprism = Antiprism(f, n, r, h);
+    return (prism.ToSdf.Eval(p) - DistanceToConvexMesh(prism.ToPolygonMesh, p)).Abs <= 0.002
+        && (pyramid.ToSdf.Eval(p) - DistanceToConvexMesh(pyramid.ToPolygonMesh, p)).Abs <= 0.002
+        && (square.ToSdf.Eval(p) - DistanceToConvexMesh(square.ToPolygonMesh, p)).Abs <= 0.002
+        && (antiprism.ToSdf.Eval(p) - DistanceToConvexMesh(antiprism.ToPolygonMesh, p)).Abs <= 0.002;
+}
+```
 
 ## Used by
 
@@ -31,9 +54,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 448
+### Line 456
 
-**Source:** [stdlib/geometry/solids.library.plato, line 448](../../../../../stdlib/geometry/solids.library.plato#L448).
+**Source:** [stdlib/geometry/solids.library.plato, line 456](../../../../../stdlib/geometry/solids.library.plato#L456).
 
 ```plato
 
@@ -53,9 +76,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 463
+### Line 471
 
-**Source:** [stdlib/geometry/solids.library.plato, line 463](../../../../../stdlib/geometry/solids.library.plato#L463).
+**Source:** [stdlib/geometry/solids.library.plato, line 471](../../../../../stdlib/geometry/solids.library.plato#L471).
 
 ```plato
 
@@ -74,9 +97,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 477
+### Line 485
 
-**Source:** [stdlib/geometry/solids.library.plato, line 477](../../../../../stdlib/geometry/solids.library.plato#L477).
+**Source:** [stdlib/geometry/solids.library.plato, line 485](../../../../../stdlib/geometry/solids.library.plato#L485).
 
 ```plato
 
@@ -94,9 +117,9 @@ Copied from source, comments included. A comment records intent. The body is the
     }
 ```
 
-### Line 490
+### Line 498
 
-**Source:** [stdlib/geometry/solids.library.plato, line 490](../../../../../stdlib/geometry/solids.library.plato#L490).
+**Source:** [stdlib/geometry/solids.library.plato, line 498](../../../../../stdlib/geometry/solids.library.plato#L498).
 
 ```plato
 
