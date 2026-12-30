@@ -3,6 +3,8 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-30 — [plato-658](issues/plato-658.md) — Generated C++ for Brep Deform does not compile with MSVC: no matching overload — done (4b8d84db)
+- 2026-12-30 — [plato-657](issues/plato-657.md) — Generated C++ for Tween does not compile with MSVC: a field has the name of its type — done (4b8d84db)
 - 2026-12-30 — [compiler-675](issues/compiler-675.md) — Named arguments in calls, constructors and sum cases — done: named arguments for functions, constructors and sum cases
 - 2026-12-30 — [plato-677](issues/plato-677.md) — Two Archimedean solids have rectangles where they should have squares — done (c8e07da3)
 - 2026-12-30 — [plato-412](issues/plato-412.md) — ToSdf: concrete geometry shapes as signed distance fields — done (1fa15aad)

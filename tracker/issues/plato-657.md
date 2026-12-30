@@ -2,14 +2,14 @@
 id: plato-657
 title: Generated C++ for Tween does not compile with MSVC: a field has the name of its type
 type: bug
-status: ready
+status: done
 priority: p2
 effort: S
 risk: low
 area: plato
 sprint: 
 created: 2026-12-29
-closed:
+closed: 2026-12-30
 links: []
 ---
 
@@ -24,10 +24,10 @@ Duration Delay;   // error C2327: 'plato::Tween<T>::Duration': is not a type nam
 After the first line, `Duration` names the field. Every program that includes `plato_types.hpp` of the whole library
 fails to compile with MSVC. Writing the field's type as `::plato::Duration` compiles.
 
-The experiment `experiments/incremental-native/` leaves `motion-graphics.*` out for this reason (`IsCompiledByMsvc` in
-its `Program.cs`).
+The writer now qualifies each name in a field's type that a field of the same struct hides. `FieldNamedAsTypeTests` holds the
+rule, and `WholeLibraryTests` compiles all of `stdlib` with MSVC.
 
 ## Done means
 
-- [ ] The C++ of `stdlib/graphics` compiles with MSVC, checked by a test with a field named after its type.
-- [ ] `experiments/incremental-native` compiles `motion-graphics.*` too.
+- [x] The C++ of `stdlib/graphics` compiles with MSVC, checked by a test with a field named after its type.
+- [x] `experiments/incremental-native` compiles `motion-graphics.*` too.

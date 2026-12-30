@@ -16,6 +16,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-540](issues/compiler-540.md) | Destroy native scratch values on rollback and reset | bug | p1 | M | med | compiler | in-progress |  |
 | [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
 | [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
+| [compiler-681](issues/compiler-681.md) | A flat low-level IR with an LLVM IR printer, a function cache and parallel native compilation | feature | p1 | L | med | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
@@ -68,8 +69,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-465](issues/plato-465.md) | Warm server: a renamed or deleted declaration stays alive at a compiled path; plato_check reports a phantom CHK203 | bug | p2 | M | med | plato | ready |  |
 | [plato-466](issues/plato-466.md) | plato_laws: a parse or compile failure answers ok=false with errors that a client reading typeErrors and results never sees (0 laws, 0 type errors) | bug | p2 | S | low | plato | ready |  |
 | [plato-653](issues/plato-653.md) | TypeScript writer drops the parentheses of a call when any type has a field of the same name | bug | p2 | S | low | plato | ready |  |
-| [plato-657](issues/plato-657.md) | Generated C++ for Tween does not compile with MSVC: a field has the name of its type | bug | p2 | S | low | plato | ready |  |
-| [plato-658](issues/plato-658.md) | Generated C++ for Brep Deform does not compile with MSVC: no matching overload | bug | p2 | S | low | plato | ready |  |
 | [repo-512](issues/repo-512.md) | C# build recorder project mode calls missing run_build | bug | p2 | S | low | repo | ready |  |
 | [stdlib-639](issues/stdlib-639.md) | Give each stdlib algorithm one home: edge table, B-spline evaluation, frame transforms, running sums, bounds | debt | p2 | L | med | stdlib | ready |  |
 | [stdlib-640](issues/stdlib-640.md) | Replace the quadratic stdlib algorithms whose comments say Plato has no loop, builder or sort | debt | p2 | M | med | stdlib | ready |  |
