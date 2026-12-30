@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64</Platforms>
+    <RootNamespace>Ara3D.Geometry.FlatIr.Lowering</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Plato.FlatIr\Plato.FlatIr.csproj" />
+    <ProjectReference Include="..\Plato.Compiler\Plato.Compiler.csproj" />
+    <ProjectReference Include="..\Plato.Optimizer\Plato.Optimizer.csproj" />
+    <PackageReference Include="Ara3D.SDK.Core" Version="$(Ara3DVersion)" />
+  </ItemGroup>
+</Project>
