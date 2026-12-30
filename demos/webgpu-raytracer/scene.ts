@@ -57,8 +57,12 @@ export function buildScene(detail = 1): Scene {
 
 /** The arrays as the generated functions take them: nodes, triangles, normals, materials. */
 export function platoArrays(scene: Scene) {
-    const array = <T>(xs: readonly T[]) => new Arr<T>(xs.length, i => xs[i]);
-    return [array(scene.nodes), array(scene.triangles), array(scene.normals), array(scene.materials)] as const;
+    return [platoArray(scene.nodes), platoArray(scene.triangles), platoArray(scene.normals), platoArray(scene.materials)] as const;
+}
+
+/** An array as the generated functions take it. */
+export function platoArray<T>(xs: readonly T[]): Arr<T> {
+    return new Arr<T>(xs.length, i => xs[i]);
 }
 
 function toArray<T>(xs: { Count(): number; At(i: number): T }): T[] {

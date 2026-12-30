@@ -80,7 +80,7 @@ The denoiser knows nothing of triangles or materials, so another scene can use i
 
 ## Checks and timings
 
-In the browser's console:
+`npm run check-tree` checks that a ray finds triangles that lie on top of each other. The other checks run in the browser's console:
 
 ```js
 await rayTracer.compare()            // the same samples on both processors, and insideOut, the triangles that face inward: should be 0

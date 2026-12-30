@@ -136,6 +136,7 @@ library Boxes
 library Trees
 {
     BinCount(): Integer => 16;
+    // The most triangles in a leaf. Node.Leaf has room for 7.
     LeafSize(): Integer => 4;
 
     // Which of the bins across the range along an axis holds the point.
@@ -148,7 +149,7 @@ library Trees
     }
 
     // The last bin of the left side at the split that is cheapest by the surface area heuristic,
-    // or -1 when no split leaves triangles on both sides.
+    // or -1 when no split leaves triangles on both sides at a cost below 1.0e30.
     CheapestSplit(bins: Integer, boxes: Buffer<Box>, counts: Buffer<Integer>): Integer
     {
         // rightCosts[i] is the cost of the bins after i.
@@ -234,9 +235,11 @@ library Trees
                 }
                 split = BinCount.CheapestSplit(binBoxes, binCounts);
             }
-            if (split >= 0)
+            if (b.Count > LeafSize)
             {
-                // Move the triangles of the left bins to the front.
+                // Move the triangles of the left bins to the front. When there is no such split, as when
+                // all the boxes share one middle, the first half in order goes left.
+                var half = b.First + b.Count.ShiftRight(1);
                 var leftBox = NoBox;
                 var rightBox = NoBox;
                 var next = b.First;
@@ -244,7 +247,7 @@ library Trees
                 while (i < last)
                 {
                     var item = order[i];
-                    if (middles.BinOf(boxes[item].Middle, axis) <= split)
+                    if (split >= 0 ? middles.BinOf(boxes[item].Middle, axis) <= split : i < half)
                     {
                         leftBox = leftBox.Around(boxes[item]);
                         order = order.Set(i, order[next]);
