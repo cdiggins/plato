@@ -95,7 +95,7 @@ internal static class NavigationBuilder
     /// <summary>The binder resolves a wrapper node by resolving its single child and then records
     /// the SAME symbol against the wrapper, overwriting the inner node. So the node stored for a
     /// local is the statement wrapper, and the declaration has to be unwrapped back out of it.</summary>
-    private static AstNode Unwrap(AstNode node) => node switch
+    internal static AstNode Unwrap(AstNode node) => node switch
     {
         AstMulti m when m.Nodes.Count == 1 => Unwrap(m.Nodes[0]),
         AstParenthesized p when p.Inner != null => Unwrap(p.Inner),

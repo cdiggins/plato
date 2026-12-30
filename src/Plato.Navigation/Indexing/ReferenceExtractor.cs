@@ -1,5 +1,6 @@
 // Extracts source references from compiler-bound syntax for navigation queries.
 using Ara3D.Geometry.AST;
+using Ara3D.Geometry.Compiler.Checking;
 using Ara3D.Geometry.Compiler.Symbols;
 
 namespace Ara3D.Geometry.Navigation;
@@ -22,6 +23,12 @@ internal static class ReferenceExtractor
 
         foreach (var kv in factory.SymbolsToNodes)
         {
+            foreach (var (name, meanings) in resolver.ArgumentNames(kv.Key, kv.Value))
+            {
+                var file = NavigationBuilder.FileOf(bound, name, fileOfNode);
+                refs.Add(new RefRecord(refs.Count, RefKind.Value, name.Text, file, Span.From(name), meanings));
+            }
+
             if (kv.Key is not RefSymbol r)
                 continue;
 
@@ -118,6 +125,41 @@ internal static class ReferenceExtractor
             var id = OfSymbol(def);
             return id >= 0 ? new[] { id } : Array.Empty<int>();
         }
+
+        /// <summary>The names given to the arguments of a call or construction, each with the parameters or fields it could
+        /// mean: those of every overload that the names fit.</summary>
+        public IEnumerable<(AstIdentifier Name, IReadOnlyList<int> Targets)> ArgumentNames(Symbol symbol, AstNode node)
+        {
+            var (names, functions) = (symbol, NavigationBuilder.Unwrap(node)) switch
+            {
+                (FunctionCall { ArgNames: not null } fc, AstInvoke call) => (call.ArgumentNames,
+                    ((fc.Function as FunctionGroupRefSymbol)?.Def?.Functions ?? new List<FunctionDef>())
+                        .Select(f => (Names: ArgumentOrder.NamesOf(f), Parts: PartsOf(f), Skip: IsCaseOf(f, fc) ? 1 : 0)).ToList()),
+                (NewExpression { ArgNames: not null, Type.Def: { } type }, AstNew made) => (made.ArgumentNames,
+                    new[] { (Names: ArgumentOrder.NamesOf(type), Parts: IdsOf(type.Fields), Skip: 0) }.ToList()),
+                _ => (null, null)
+            };
+            if (names == null || functions == null)
+                yield break;
+            var texts = names.Select(n => n?.Text).ToList();
+            var fits = functions.Where(f => ArgumentOrder.Of(f.Names, texts.Skip(f.Skip).ToList()).Fits).ToList();
+            foreach (var name in names.Where(n => n != null))
+                yield return (name, fits.Select(f => f.Parts[f.Names.ToList().IndexOf(name.Text)])
+                    .Where(i => i >= 0).Distinct().ToList());
+        }
+
+        /// <summary>The definitions that a function's parameters are called after: for a constructor the fields of its type,
+        /// and for a sum's case the fields of the case, which only the syntax tree declares.</summary>
+        private IReadOnlyList<int> PartsOf(FunctionDef f)
+            => f.FunctionType == FunctionType.Constructor && f.OwnerType.Fields.Count == f.Parameters.Count ? IdsOf(f.OwnerType.Fields)
+                : f.FunctionType == FunctionType.SumFactory && _factory.SymbolsToNodes.GetValueOrDefault(f.OwnerType) is AstTypeDeclaration sum
+                    ? sum.Cases.First(c => c.Name.Text == f.Name).Fields.Select(x => _nodeToDef.GetValueOrDefault(x, -1)).ToList()
+                : IdsOf(f.Parameters);
+
+        private IReadOnlyList<int> IdsOf(IEnumerable<Symbol> symbols) => symbols.Select(OfSymbol).ToList();
+
+        private static bool IsCaseOf(FunctionDef f, FunctionCall fc)
+            => f.FunctionType == FunctionType.SumFactory && fc.Args.Count > 0 && SumCaseAccess.ReceiverTypeName(fc.Args[0]) == f.OwnerType;
 
         private int OfFunction(FunctionDef f)
             => f == null ? -1

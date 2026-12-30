@@ -14,6 +14,9 @@ public enum ExprKind
     BlockLambda,
     /// <summary>A match: the value matched, then the body of each arm.</summary>
     Match,
+    /// <summary>An argument written `name: value`. Text is the name; Parts[0] is the value. It can stand only in the
+    /// argument list of a call or construction, so no rule may move it into an operator or a tuple.</summary>
+    NamedArgument,
     Other
 }
 
@@ -42,10 +45,13 @@ public sealed record Expr(ExprKind Kind, int Begin, int End, string Text, IReadO
     public bool IsLiteral(string text) => Core is { Kind: ExprKind.Literal } e && e.Text == text;
     public bool IsName(string name) => Core is { Kind: ExprKind.Name } e && e.Text == name;
 
-    /// <summary>The receiver and arguments when this calls the named member (`x.Name` or `x.Name(a)`), else null.</summary>
+    /// <summary>Whether an argument of this call or construction is given by name.</summary>
+    public bool NamesArguments => Parts.Any(p => p.Kind == ExprKind.NamedArgument);
+
+    /// <summary>The receiver and arguments when this calls the named member (`x.Name` or `x.Name(a)`) by position, else null.</summary>
     public IReadOnlyList<Expr>? MemberCall(string name, int arguments)
         => arguments == 0 && Kind == ExprKind.Member && Text == name ? Parts
-            : Kind == ExprKind.Call && Parts.Count == arguments + 1 && Parts[0] is { Kind: ExprKind.Member } m && m.Text == name
+            : Kind == ExprKind.Call && !NamesArguments && Parts.Count == arguments + 1 && Parts[0] is { Kind: ExprKind.Member } m && m.Text == name
                 ? Parts.Skip(1).Prepend(m.Parts[0]).ToList()
                 : null;
 

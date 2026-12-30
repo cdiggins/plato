@@ -48,19 +48,24 @@ namespace Ara3D.Geometry.Compiler.Checking
         /// case's field count — so no member or library function reachable on a VALUE is shadowed.</summary>
         public static TypeDef ResolvePayload(FunctionCall fc, string memberName)
         {
+            var c = PayloadCase(fc, memberName);
+            return c != null && c.Fields.Count == fc.Args.Count - 1 ? ReceiverTypeName(fc.Args[0]) : null;
+        }
+
+        /// <summary>The case with fields that a call of the form <c>Sum.Case(args)</c> names, whether or not it gives them all.</summary>
+        public static SumCaseDef PayloadCase(FunctionCall fc, string memberName)
+        {
             if (fc == null || !fc.HasArgList || fc.Args.Count < 2)
                 return null;
             var td = ReceiverTypeName(fc.Args[0]);
-            if (td == null || !td.IsSum)
-                return null;
-            var c = td.Cases.FirstOrDefault(x => x.Name == memberName);
-            return c != null && c.Fields.Count > 0 && c.Fields.Count == fc.Args.Count - 1 ? td : null;
+            var c = td != null && td.IsSum ? td.Cases.FirstOrDefault(x => x.Name == memberName) : null;
+            return c != null && c.Fields.Count > 0 ? c : null;
         }
 
         /// <summary>The type a receiver expression NAMES (as opposed to the type it HAS): a bare type
         /// reference, or the type expression the binder substitutes when the name is a type AND a
         /// function group (<c>Axis3D</c> is both a type and a <c>SignedAxes</c> member).</summary>
-        private static TypeDef ReceiverTypeName(Expression e)
+        public static TypeDef ReceiverTypeName(Expression e)
             => (e as TypeRefSymbol)?.Def ?? (e as TypeExpression)?.Def;
     }
 }

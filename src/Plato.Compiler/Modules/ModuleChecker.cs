@@ -98,8 +98,7 @@ namespace Ara3D.Geometry.Compiler.Modules
                         for (var i = 0; i < chosen.ArgKinds.Count; i++)
                             if (chosen.ArgKinds[i] == ArgMatchKind.Conversion)
                             {
-                                // `Sum.Case(x)` names its type as a first argument, which the chosen function does not take.
-                                var argument = chosen.Call.Args[^(chosen.ArgKinds.Count - i)];
+                                var argument = chosen.Arguments[i];
                                 CheckConversion(from, result.Solver, result.TypeOf(argument), chosen.ParameterTypes[i], () => NodeOf(argument, result, call));
                             }
                     }

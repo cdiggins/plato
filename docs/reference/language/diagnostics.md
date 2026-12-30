@@ -38,6 +38,12 @@ The checker, the elaborator, and the linter report the codes below. The table is
 | CHK204 | Informational unresolved polymorphic tie deferred to specialization |
 | CHK205 | A known bound does not license an operation on a generic parameter |
 | CHK206 | A function call's inferred type violates a declared function bound |
+| CHK207 | No function of that name has a parameter with the name given, or its parameters have no names |
+| CHK208 | A parameter is given twice, by position and by name or by name twice |
+| CHK209 | An argument by position follows a named one |
+| CHK210 | A call with named arguments leaves a parameter out |
+| CHK211 | Several functions fit the named arguments equally well and put them in different places, or cannot be told apart yet; give the arguments by position |
+| CHK214 | A more specific function could take over the call and has one of the names in another place, or does not have it; give the arguments by position |
 | CHK300-CHK307 | Sum and match well-formedness, including optional generic-sum restriction |
 | CHK308 | Stored existential interface has no usable object-safe view |
 | CHK309 | Constructed type argument violates a declaration bound |
@@ -48,7 +54,7 @@ The checker, the elaborator, and the linter report the codes below. The table is
 | LINT001 | Missing interface member; can lead to runtime throwing implementations |
 | LINT006/LINT007 | Builder storage violates field/container restrictions |
 
-[Solver](../../../src/Plato.Compiler/Checking/Solver.cs), [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs), [TypeConstraintChecker](../../../src/Plato.Compiler/Checking/TypeConstraintChecker.cs), and [Linter](../../../src/Plato.Compiler/Analysis/Linter.cs) are the authorities for these codes.
+[Solver](../../../src/Plato.Compiler/Checking/Solver.cs), its [named calls](../../../src/Plato.Compiler/Checking/Solver.NamedCalls.cs), [SumTypeChecker](../../../src/Plato.Compiler/Checking/SumTypeChecker.cs), [TypeConstraintChecker](../../../src/Plato.Compiler/Checking/TypeConstraintChecker.cs), and [Linter](../../../src/Plato.Compiler/Analysis/Linter.cs) are the authorities for these codes.
 
 ## What the command line shows
 

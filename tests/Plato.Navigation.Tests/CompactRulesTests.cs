@@ -148,6 +148,16 @@ public static class CompactRulesTests
     public static void NewIsDroppedWhereNoFunctionTakesItsPlace(string signature, string before, string after)
         => Assert.That(Fixed(signature, before), Is.EqualTo(after));
 
+    // A tuple's elements and an operator's operands have no names.
+    [TestCase("F(a: Number): Point", "=> new Point(X: a, Y: 1.0);", "=> Point(X: a, Y: 1.0);")]
+    [TestCase("F(a: Number): Point", "=> new Point(a, Y: 1.0);", "=> Point(a, Y: 1.0);")]
+    [TestCase("F(a: Number): Sorted", "=> new Sorted(High: a, Low: 1.0);", "=> new Sorted(High: a, Low: 1.0);")]
+    [TestCase("F(a: Boolean, b: Boolean): Boolean", "=> a.And(b: b);", "=> a.And(b: b);")]
+    [TestCase("F(a: Boolean, b: Boolean): Boolean", "=> a.Same(b: b ? true : false);", "=> a.Same(b: b);")]
+    [TestCase("F(xs: Array<Number>): Array<Number>", "=> xs.FlatMap(f: x => x > 0.0 ? [x] : []);", "=> xs.FlatMap(f: x => x > 0.0 ? [x] : []);")]
+    public static void ANamedArgumentStaysInItsCall(string signature, string before, string after)
+        => Assert.That(Fixed(signature, before), Is.EqualTo(after));
+
     [Test]
     public static void AFunctionNamedAfterItsTypeKeepsNew()
         => Assert.That(Check("library Subject { Slot(x: Integer): Slot => new Slot(x); }"), Is.Empty, "Slot(x) would call itself");
@@ -164,6 +174,7 @@ public static class CompactRulesTests
     [TestCase("F(xs: Array<Number>): Array<Number>", "=> xs.Reduce([], (all, x) => x > 1.0 ? all.Append(x) : all);", "SIM011")]
     [TestCase("F(p: Part): Part", "=> (p.Name, p.Size, 2.0, p.Count);", "SIM012")]
     [TestCase("F(p: Part): Part", "=> Part(p.Name, p.Size, 2.0, p.Count).Checked;", "SIM012")]
+    [TestCase("F(p: Part): Part", "=> Part(Size: p.Size, Name: p.Name, Count: p.Count, Mass: 2.0).Checked;", "SIM012")]
     [TestCase("F(a: Number): Number", "{ var b = a * 2.0; return b + 1.0; }", "SIM013")]
     public static void AShapeThatNeedsJudgementIsReportedAndNeverApplied(string signature, string body, string code)
     {

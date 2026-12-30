@@ -317,12 +317,16 @@ internal sealed class Flattened
         AstConstant c => "lit:" + c.TypeEnum,
         AstLeaf l => "leaf:" + l.Text,
         AstBinaryOp op => $"op:{op.Op}/{arity}",
-        AstInvoke inv => $"call{(inv.HasArgList ? "()" : "")}/{arity}",
+        AstInvoke inv => $"call{(inv.HasArgList ? "()" : "")}/{arity}{Names(inv.ArgumentNames)}",
+        AstNew { ArgumentNames: not null } n => $"{nameof(AstNew)}/{arity}{Names(n.ArgumentNames)}",
         AstTypeNode t => $"type:{(t.Name.Text.StartsWith('$') ? "$" : t.Name.Text)}/{arity}",
         AstMatchArm arm => $"arm:{arm.CaseName.Text}/{arity}",
         AstParameterDeclaration => $"param/{arity}",
         _ => $"{node.GetType().Name}/{arity}"
     };
+
+    private static string Names(IReadOnlyList<AstIdentifier?>? names)
+        => names == null ? "" : ":" + string.Join(",", names.Select(n => n?.Text));
 
     /// <summary>Child nodes in source order. The AST's own <c>Children</c> omits several (binary operands,
     /// parenthesised and array contents), so it is not used.</summary>

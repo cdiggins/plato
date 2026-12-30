@@ -90,7 +90,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                         ? fc.Function
                         : Expr(fc.Function);
                     var args = fc.Args.Select(Expr).ToArray();
-                    return new FunctionCall(callee, fc.HasArgList, args);
+                    return new FunctionCall(callee, fc.HasArgList, fc.ArgNames, args);
                 }
 
                 case ConditionalExpression c:
@@ -104,7 +104,7 @@ namespace Ara3D.Geometry.Compiler.Checking
 
                 case NewExpression n:
                     // Type expression is not normalized; only the constructor arguments are.
-                    return new NewExpression(n.Type, n.Args.Select(Expr).ToArray());
+                    return new NewExpression(n.Type, n.ArgNames, n.Args.Select(Expr).ToArray());
 
                 case ArrayLiteral a:
                     return new ArrayLiteral(a.Expressions.Select(Expr).ToArray());

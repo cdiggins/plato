@@ -199,6 +199,8 @@ public static class Simplifier
 
             foreach (var result in Results(method.Body))
             {
+                if (result is AstInvoke { ArgumentNames: not null })
+                    continue; // a tuple's elements have no names
                 var call = CallAt(text, result);
                 if (call == null || call.Value.Name != returns || call.Value.ArgCount != fields)
                     continue;
@@ -603,7 +605,8 @@ public static class Simplifier
 
         /// <summary>The body with every parameter replaced by its position and every run of
         /// whitespace collapsed to one space. An identifier directly after a `.` is a member name,
-        /// never a parameter, so `self.Value` survives a parameter called Value.</summary>
+        /// never a parameter, so `self.Value` survives a parameter called Value; nor is the name of an argument, as `near`
+        /// in `Mix(near: x)`.</summary>
         private static string? BodyKey(string text, AstMethodDeclaration declaration)
         {
             if (BodySlice(text, declaration) is not { Length: > 0 } slice)
@@ -636,7 +639,10 @@ public static class Simplifier
                 while (j < slice.Length && (char.IsLetterOrDigit(slice[j]) || slice[j] == '_')) j++;
                 var word = slice[i..j];
                 var member = sb.Length > 0 && sb[^1] == '.';
-                sb.Append(!member && positions.TryGetValue(word, out var k) ? $"${k}" : word);
+                var next = j;
+                while (next < slice.Length && char.IsWhiteSpace(slice[next])) next++;
+                var argumentName = next < slice.Length && slice[next] == ':' && sb.ToString().TrimEnd() is { Length: > 0 } before && before[^1] is '(' or ',';
+                sb.Append(!member && !argumentName && positions.TryGetValue(word, out var k) ? $"${k}" : word);
                 i = j;
             }
             return sb.ToString();

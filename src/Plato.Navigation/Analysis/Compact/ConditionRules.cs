@@ -52,7 +52,7 @@ public static class ConditionRules
         if (site.Node.MemberCall("Negative", 0) is [var positive])
             return As("Negative", Piece.Prefix("-", Piece.Of(source, positive)));
         if (site.Node is { Kind: ExprKind.Call, Parts: [{ Kind: ExprKind.Member, Text: var name } member, var right] }
-            && NamedOperators.Contains(name))
+            && right.Kind != ExprKind.NamedArgument && NamedOperators.Contains(name))
         {
             var op = Operators.NameToBinaryOperator(name);
             return As(name, Piece.Binary(Piece.Of(source, member.Parts[0]), op, Piece.Of(source, right), $" {op} "));

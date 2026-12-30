@@ -51,7 +51,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                 return false;
             var only = fits[0].cand;
             if (only.Ret == null || IsVar(only.Ret) || IsFunctionShaped(only.Ret)
-                || !Enumerable.Range(0, args.Count).All(k => known[k] != null || TakesAnyType(only, k)))
+                || !Enumerable.Range(0, args.Count).All(k => known[k] != null || TakesAnyType(only, only.ParameterOf(k))))
                 return false;
             CommitCandidate(only, args, oc);
             return true;

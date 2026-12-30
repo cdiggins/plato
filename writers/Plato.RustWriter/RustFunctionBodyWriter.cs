@@ -202,6 +202,9 @@ public class RustFunctionBodyWriter : CodeBuilder<RustFunctionBodyWriter>
 
     public RustFunctionBodyWriter WriteFunctionCall(FunctionCall functionCall)
     {
+        if (functionCall.ArgNames != null)
+            throw new NotSupportedException($"'{Function.Name}' names the arguments of a call, and only its Typed IR has them in order");
+
         // If there are no arguments, it is a constant.
         if (functionCall.Args.Count == 0)
         {
@@ -273,6 +276,8 @@ public class RustFunctionBodyWriter : CodeBuilder<RustFunctionBodyWriter>
 
             case NewExpression newExpression:
             {
+                if (newExpression.ArgNames != null)
+                    throw new NotSupportedException($"'{Function.Name}' names the arguments of a construction, and only its Typed IR has them in order");
                 // Use the bare type name: generic arguments are inferred in Rust
                 // expression position (turbofish is not required).
                 var typeName = TypeName(newExpression.Type);

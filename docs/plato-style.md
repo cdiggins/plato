@@ -64,9 +64,14 @@ This works for the whole `=>` body and for a `return`. It also works for an argu
 - another branch of the same `? :` or `match` has a named type: use tuples in every branch or in none
 - the value is an array element or a lambda's result: write `[Point2D(1.0, 2.0)]`
 - the type has one field: write `VertexIndex(i)`
+- an argument needs its name: a tuple has none, so write `Circle(Center: p, Radius: 2.0)`; the simplifier drops only the `new`
 - the function called is overloaded: `F((1.0, 2.0))` silently picks one overload
 
 Where the name is needed, write `T(x)`, not `new T(x)`. That includes `List<T>()` and `Buffer<T>(n)`. A function named `T` never hides the constructor: one with the constructor's argument types is an error. SIM001 is more careful and leaves `new` wherever a function named `T` takes as many arguments.
+
+### Naming arguments
+
+Write `name: value` for a literal whose meaning the function's name does not give, and for a literal beside another argument of the same type, which the checker cannot tell from it: `s.Fit(low: 0.1, high: 2.0)`. Do not name the only argument, or one that a variable already names: `Lerp(a, b, t)`, not `Lerp(a, b, t: t)`. No tool checks this. [`SEMANTICS.md`](SEMANTICS.md) has the rules for matching names.
 
 ## 3. Use operators, not their method names
 

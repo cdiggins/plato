@@ -291,6 +291,20 @@ public static class SimplifierDuplicateBodyTests
     private static List<SimplifyEdit> Check(params (string Name, string Text)[] files)
         => Simplifier.Check(files.Select(f => Parse(f.Name, f.Text)).ToList());
 
+    /// <summary>The two bodies give `Mix` its arguments the other way round, though each parameter is named after the
+    /// argument it goes to in one of them.</summary>
+    [TestCase("Mix(near: near, far: far)", "Mix(near: near, far: far)", 0)]
+    [TestCase("Mix(near, far)", "Mix(near, far)", 1)]
+    public static void TheNameOfAnArgumentIsNotAParameter(string concrete, string general, int edits)
+        => Assert.That(Check(("a.library.plato", $$"""
+            library Blends
+            {
+                Blend(s: SdfNodeIndex, far: Integer, near: Integer): Integer => {{(edits == 0 ? concrete : concrete.Replace("near, far", "far, near"))}};
+                Blend(s: IIndex, near: Integer, far: Integer): Integer => {{general}};
+            }
+            """), ("b.types.plato", "type SdfNodeIndex implements IIndex { Value: Integer; }"),
+            ("collections.concepts.plato", Concepts)).Count(e => e.Code == "SIM003"), Is.EqualTo(edits));
+
     /// <summary>The `1ae4ecc` case: `Hash(self: SdfNodeIndex)` was byte-identical to the derived
     /// `Hash(self: IIndex)`, and `LessThanOrEquals` matches even though its second parameter is the
     /// concrete type where the interface version spells the interface.</summary>

@@ -59,11 +59,11 @@ namespace Ara3D.Geometry.Compiler.Checking
                         callee.FunctionType == FunctionType.SumFactory ? $"case {callee.Name}" : "constructor call",
                         rc.Call);
 
-                for (var i = 0; i < rc.ArgKinds.Count && i < rc.Call.Args.Count; i++)
+                for (var i = 0; i < rc.ArgKinds.Count; i++)
                     if (rc.ArgKinds[i] == ArgMatchKind.Conversion
-                        && system.ExprTypes.TryGetValue(rc.Call.Args[i], out var argType) && IsTuple(solver, argType)
+                        && system.ExprTypes.TryGetValue(rc.Arguments[i], out var argType) && IsTuple(solver, argType)
                         && SealedAgainst(rc.ParameterTypes[i]) is TypeDef converted)
-                        yield return Error(converted, "tuple conversion", rc.Call.Args[i]);
+                        yield return Error(converted, "tuple conversion", rc.Arguments[i]);
             }
 
             foreach (var cc in system.Coercions)

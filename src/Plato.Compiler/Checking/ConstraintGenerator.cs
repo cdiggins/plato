@@ -303,6 +303,12 @@ namespace Ara3D.Geometry.Compiler.Checking
             if (n.Type?.Def != null && n.Type.TypeArgs.Count > 0)
                 System.Equate(n.Type, new TypeExpression(n.Type.Def, n.Type.Def.TypeParameters.Select(_ => Vars.Fresh("G")).ToArray()), n);
 
+            if (n.ArgNames != null)
+            {
+                CheckNamedConstruction(n);
+                return;
+            }
+
             var expected = ConstructionTypes(n.Type, n.Args.Count);
             if (expected != null && expected.Count == n.Args.Count)
             {
@@ -315,6 +321,29 @@ namespace Ara3D.Geometry.Compiler.Checking
             if (expected != null)
                 System.Add(new OverloadConstraint(null, n.Type.Name, Vars.Fresh("New"), argTypes,
                     Array.Empty<FunctionDef>(), n));
+        }
+
+        private void CheckNamedConstruction(NewExpression n)
+        {
+            var types = ConstructionTypes(n.Type, n.Args.Count);
+            var fields = types != null && !n.Type.Def.IsUnique ? ArgumentOrder.NamesOf(n.Type.Def) : Array.Empty<string>();
+            var order = ArgumentOrder.Of(fields, n.ArgNames);
+            if (!ReportNameBeforePosition(n.ArgNames, n) && !order.Fits)
+                Solver.ReportMisfit(n.Type?.Name, order, fields, System.Diagnostics, n);
+            for (var i = 0; order.Fits && i < types.Count; i++)
+                CheckConverts(n.Args[order.ArgumentOf[i]], types[i]);
+            if (!order.Fits)
+                foreach (var a in n.Args)
+                    Synthesize(a);
+        }
+
+        private bool ReportNameBeforePosition(IReadOnlyList<string> argNames, Symbol origin)
+        {
+            if (!(ArgumentOrder.NameBeforePosition(argNames) is { } name))
+                return false;
+            System.Diagnostics.Add(new CheckDiagnostic(DiagnosticSeverity.Error, "CHK209",
+                $"An argument by position follows the named argument '{name}'; name it too, or move it first", origin));
+            return true;
         }
 
         /// <summary>The types a construction of <paramref name="type"/> takes: its fields, with the written type
@@ -339,6 +368,17 @@ namespace Ara3D.Geometry.Compiler.Checking
         private TypeExpression SynthesizeCall(FunctionCall fc)
         {
             var argTypes = fc.Args.Select(Synthesize).ToList();
+            if (fc.ArgNames != null)
+            {
+                if (ReportNameBeforePosition(fc.ArgNames, fc))
+                    return Vars.Fresh("Ret");
+                if (!(fc.Function is FunctionGroupRefSymbol))
+                {
+                    System.Diagnostics.Add(new CheckDiagnostic(DiagnosticSeverity.Error, "CHK207",
+                        $"'{fc.ArgNames.First(x => x != null)}' cannot be named: a function held in a value has no parameter names", fc));
+                    return Vars.Fresh("Ret");
+                }
+            }
 
             switch (fc.Function)
             {
@@ -361,19 +401,24 @@ namespace Ara3D.Geometry.Compiler.Checking
                     // arguments against the sum's own synthesized factory only, so the qualified
                     // form means exactly the named case even when the bare name collides.
                     var payloadSum = SumCaseAccess.ResolvePayload(fc, g.Name);
+                    // With names, a case that is not given all its fields is reported as itself, unless a function takes the call.
+                    if (payloadSum == null && fc.ArgNames != null && SumCaseAccess.PayloadCase(fc, g.Name) != null
+                        && g.Def?.Functions.Any(f => ArgumentOrder.Of(ArgumentOrder.NamesOf(f), fc.ArgNames).Fits) != true)
+                        payloadSum = SumCaseAccess.ReceiverTypeName(fc.Args[0]);
                     if (payloadSum != null)
                     {
                         var factories = (g.Def?.Functions ?? Enumerable.Empty<FunctionDef>())
                             .Where(f => f.FunctionType == FunctionType.SumFactory && f.OwnerType == payloadSum)
                             .ToList();
                         var payloadResult = Vars.Fresh("Ret");
-                        System.Add(new OverloadConstraint(fc, g.Name, payloadResult, argTypes.Skip(1).ToList(), factories, fc));
+                        System.Add(new OverloadConstraint(fc, g.Name, payloadResult, argTypes.Skip(1).ToList(), factories, fc,
+                            fc.ArgNames?.Skip(1).ToList()));
                         return payloadResult;
                     }
 
                     var candidates = g.Def?.Functions?.ToList() ?? new List<FunctionDef>();
                     var result = Vars.Fresh("Ret");
-                    System.Add(new OverloadConstraint(fc, g.Name, result, argTypes, candidates, fc));
+                    System.Add(new OverloadConstraint(fc, g.Name, result, argTypes, candidates, fc, fc.ArgNames));
                     return result;
                 }
 

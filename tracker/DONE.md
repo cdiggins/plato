@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-30 — [compiler-675](issues/compiler-675.md) — Named arguments in calls, constructors and sum cases — done: named arguments for functions, constructors and sum cases
 - 2026-12-30 — [plato-677](issues/plato-677.md) — Two Archimedean solids have rectangles where they should have squares — done (c8e07da3)
 - 2026-12-30 — [plato-412](issues/plato-412.md) — ToSdf: concrete geometry shapes as signed distance fields — done (1fa15aad)
 - 2026-12-29 — [compiler-665](issues/compiler-665.md) — C++ writer: loops over a grid of cells that run on threads or a graphics card — done (30a569f9)

@@ -59,6 +59,15 @@ public class BodyShapeTests
         Assert.That(hashes, Is.Unique);
     }
 
+    [Test]
+    public void TheNamesOfArgumentsChangeTheHash()
+    {
+        var facts = Build(Library(
+            "F(x: Number, y: Number): Number => Helper(a: x, b: y);\nG(x: Number, y: Number): Number => Helper(b: x, a: y);",
+            "H(x: Number, y: Number): Number => Helper(x, y);\nHelper(a: Number, b: Number): Number => a;"));
+        Assert.That(new[] { "F", "G", "H" }.Select(m => HashOf(facts, m)).ToList(), Is.Unique);
+    }
+
     private static BodyShape ShapeOf(Facts facts, string method)
         => facts.Table<BodyShape>(BodyShapes.ShapeTable).Single(s => s.DefinitionId == facts.Def(method, DefKind.Method).Id);
 

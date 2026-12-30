@@ -206,9 +206,12 @@ namespace Ara3D.Geometry.AST
     {
         public AstTypeNode Type { get; }
         public IReadOnlyList<AstNode> Arguments { get; }
-        public AstNew(ILocation location, AstTypeNode type, params AstNode[] arguments) : base(location) => (Type, Arguments) = (type, arguments);
+        /// <summary>The name written before each argument, null for one given by position; null when no argument has a name.</summary>
+        public IReadOnlyList<AstIdentifier> ArgumentNames { get; }
+        public AstNew(ILocation location, AstTypeNode type, IReadOnlyList<AstIdentifier> argumentNames, params AstNode[] arguments) : base(location)
+            => (Type, ArgumentNames, Arguments) = (type, argumentNames, arguments);
         public override IEnumerable<AstNode> Children => Arguments.Append(Type);
-        public override string ToString() => $"new {Type}({string.Join(",", Arguments)})";
+        public override string ToString() => $"new {Type}({AstArguments.ToText(Arguments, ArgumentNames)})";
     }
 
     public class AstInvoke : AstNode
@@ -216,9 +219,20 @@ namespace Ara3D.Geometry.AST
         public AstNode Function { get; }
         public IReadOnlyList<AstNode> Arguments { get; }
         public bool HasArgList { get; }
-        public AstInvoke(ILocation location, AstNode function, bool hasArgList, params AstNode[] arguments) : base(location) => (Function, HasArgList, Arguments) = (function, hasArgList, arguments);
+        /// <summary>As <see cref="AstNew.ArgumentNames"/>; the receiver of `a.F(b)` is the first argument and has no name.</summary>
+        public IReadOnlyList<AstIdentifier> ArgumentNames { get; }
+        public AstInvoke(ILocation location, AstNode function, bool hasArgList, params AstNode[] arguments) : this(location, function, hasArgList, null, arguments) { }
+        public AstInvoke(ILocation location, AstNode function, bool hasArgList, IReadOnlyList<AstIdentifier> argumentNames, AstNode[] arguments) : base(location)
+            => (Function, HasArgList, ArgumentNames, Arguments) = (function, hasArgList, argumentNames, arguments);
         public override IEnumerable<AstNode> Children => Arguments.Append(Function);
-        public override string ToString() => $"{Function}({string.Join(",", Arguments)})";
+        public override string ToString() => $"{Function}({AstArguments.ToText(Arguments, ArgumentNames)})";
+    }
+
+    public static class AstArguments
+    {
+        /// <summary>The arguments as written: `1,high: 2`.</summary>
+        public static string ToText(IReadOnlyList<AstNode> arguments, IReadOnlyList<AstIdentifier> names)
+            => string.Join(",", arguments.Select((a, i) => names?[i] == null ? $"{a}" : $"{names[i].Text}: {a}"));
     }
 
     // One arm of a match expression: a case name, an optional positional binder list (identifiers

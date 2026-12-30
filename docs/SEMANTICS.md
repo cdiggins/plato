@@ -220,6 +220,20 @@ access `a.b` *is* the call `b(a)`, and `a.b(c)` *is* `b(a, c)`; there is no othe
 Consequently a **no-argument call needs no parentheses**: `v.Magnitude`, `x.Sqr` (uniform access —
 callers cannot tell a computed value from a stored field, and fields are accessed the same way).
 
+**A call may name its arguments.** After any arguments given by position, the rest may be written
+`name: value`, in any order: `Lerp(a, b, t: 0.5)`, `a.Lerp(t: 0.5, b: b)`. The names are those of the
+parameters; for a constructor they are the fields (`Circle(Center: p, Radius: 2.0)`), and for a sum's
+case the fields of the case. A call means the same in whatever order its names are written, and
+arguments are evaluated in the order of the parameters. Names also choose between overloads: a function
+is considered only if every name is one of its parameters and every parameter gets one argument. A
+parameter named `_` cannot be named, nor can those of a function held in a value, or an element of a
+tuple, an array or an index. Every argument is still required; there are no default values.
+
+A named call is refused where its names could come to mean something else: when the functions it fits
+equally well put them in different places (CHK211), and when a function on a more specific type, which
+could take over the call, has one of them in another place or does not have it (CHK214). A function that
+fulfils an interface's may use other names for the parameters; the interface's names are the ones to write.
+
 **Statics.** A first parameter named `_` means the function does not use its receiver's value,
 only its type; it is called on the type name: `Number.Pi`, `Matrix4x4.CreateTranslation(v)`.
 A type name in expression position (including `Self`) denotes the type for exactly this purpose.

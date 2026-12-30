@@ -92,7 +92,7 @@ namespace Ara3D.Geometry.CSharpWriter
             var determined = TypeResolver.GetType(fc);
             var args = fc.Args.Select(a => InlineExpression(a, replacements)).ToList();
             var r = new TypedExpression(
-                new FunctionCall(fc.Function, fc.HasArgList, args.Cast<Expression>().ToArray()), determined, usage);
+                new FunctionCall(fc.Function, fc.HasArgList, fc.ArgNames, args.Cast<Expression>().ToArray()), determined, usage);
 
             if (fc.Function is TypeRefSymbol trs)
             {

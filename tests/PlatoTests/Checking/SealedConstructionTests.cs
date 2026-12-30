@@ -48,6 +48,8 @@ type Verdict
     = Pass
     | Fail(Reason: Number);
 
+type Holder = Held(Checked: CheckedMesh) | Empty;
+
 type Free
 {
     Value: Number;
@@ -68,6 +70,8 @@ library Checks
     ForgeTuple(m: Mesh): CheckedMesh => (m, 1.0);
     UseChecked(c: CheckedMesh): Number => c.Tolerance;
     ForgeArgument(m: Mesh): Number => UseChecked((m, 1.0));
+    ForgeInCase(m: Mesh): Holder => Holder.Held((m, 1.0));
+    ForgeInNamedCase(m: Mesh): Holder => Holder.Held(Checked: (m, 1.0));
     ForgeCase(): Verdict => Verdict.Pass;
     ForgePayloadCase(x: Number): Verdict => Verdict.Fail(x);
     ForgeDefault(): CheckedMesh => default;
@@ -121,6 +125,8 @@ library Checks
         [TestCase("ForgeNew", "new")]
         [TestCase("ForgeTuple", "tuple conversion")]
         [TestCase("ForgeArgument", "tuple conversion")]
+        [TestCase("ForgeInCase", "tuple conversion")]
+        [TestCase("ForgeInNamedCase", "tuple conversion")]
         [TestCase("ForgeDefault", "default")]
         public static void A_proof_record_constructed_outside_its_checker_is_CHK311(string function, string how)
         {

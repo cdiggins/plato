@@ -188,13 +188,16 @@ namespace Ara3D.Geometry.Compiler.Symbols
     {
         public TypeExpression Type { get; }
         public IReadOnlyList<Expression> Args { get; }
-        public NewExpression(TypeExpression type, params Expression[] args)
+        /// <summary>As <see cref="FunctionCall.ArgNames"/>.</summary>
+        public IReadOnlyList<string> ArgNames { get; }
+        public NewExpression(TypeExpression type, params Expression[] args) : this(type, null, args) { }
+        public NewExpression(TypeExpression type, IReadOnlyList<string> argNames, Expression[] args)
             : base(args)
-            => (Type, Args) = (type, args);
+            => (Type, ArgNames, Args) = (type, argNames, args);
         public override string Name => "new";
         public override string ToString() => $"new {Type}({string.Join(", ", Args)})";
         public override Symbol Rewrite(Func<Symbol, Symbol> f) 
-            => f(new NewExpression(Type.Rewrite(f) as TypeExpression, Args.Select(a => a?.Rewrite(f) as Expression).ToArray()));
+            => f(new NewExpression(Type.Rewrite(f) as TypeExpression, ArgNames, Args.Select(a => a?.Rewrite(f) as Expression).ToArray()));
     }
 
     public class FunctionCall : Expression
@@ -203,11 +206,19 @@ namespace Ara3D.Geometry.Compiler.Symbols
         public bool HasArgList { get; }
         public IReadOnlyList<Expression> Args { get; }
 
+        /// <summary>The name written before each argument, null for one given by position; null when no argument has a name.
+        /// <see cref="Args"/> are in the order written: only the checker knows the parameter each goes to.</summary>
+        public IReadOnlyList<string> ArgNames { get; }
+
         public FunctionCall(Expression function, bool hasArgList, params Expression[] args)
+            : this(function, hasArgList, null, args) { }
+
+        public FunctionCall(Expression function, bool hasArgList, IReadOnlyList<string> argNames, Expression[] args)
             : base(args.Prepend(function).ToArray())
         {
             Function = function;
             HasArgList = hasArgList;
+            ArgNames = argNames;
             if (Function == null)
                 Debug.WriteLine("Unexpected empty function");
             Args = args;
@@ -220,7 +231,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
             => $"{Function}({string.Join(", ", Args)})";
 
         public override Symbol Rewrite(Func<Symbol, Symbol> f) => f(new FunctionCall(
-            Function?.Rewrite(f) as Expression, HasArgList, 
+            Function?.Rewrite(f) as Expression, HasArgList, ArgNames,
             Args.Select(a => a?.Rewrite(f) as Expression).ToArray()));
     }
 

@@ -118,7 +118,12 @@ public sealed class ExprReader
     }
 
     private Expr[] Arguments(CstFunctionArgs? args)
-        => args == null ? Array.Empty<Expr>() : args.FunctionArg.Nodes.Select(a => Read(a.Expression.Node)).ToArray();
+        => args == null ? Array.Empty<Expr>() : args.FunctionArg.Nodes.Select(Argument).ToArray();
+
+    private Expr Argument(CstFunctionArg a)
+        => a.ArgumentName.Node is { } name
+            ? new Expr(ExprKind.NamedArgument, Range(a).Begin, Range(a).End, name.Identifier.Node.Text.Trim(), new[] { Read(a.Expression.Node) })
+            : Read(a.Expression.Node);
 
     private Expr[] Below(CstNode node) => Outermost(node).Select(x => x.Expr).ToArray();
 

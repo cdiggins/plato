@@ -43,7 +43,8 @@ last column says what differs. The Plato cell links the rule.
 | extension method `x.F(y)` | `x.F(y)`, the same as `F(x, y)` | Receiver-first calls are a core language rule, not a lookup category. See [receivers](../language/functions.md). |
 | property `x.Length` | `x.Length` | A stored field and a computed member with no extra argument share one spelling; in generated C# a computed member is a method. See [functions](../language/functions.md). |
 | `static` classes group functions | `library Name { ... }` | A library name does not qualify a call. Every declaration shares one global scope and one overload group per name. See [model](../language/model.md). |
-| overloads, no named or default arguments | overloads by parameter types | Resolution uses parameter types, generic bindings, capabilities, and conversions. See [functions](../language/functions.md). |
+| overloads | overloads by parameter types | Resolution uses parameter types, generic bindings, capabilities, and conversions. See [functions](../language/functions.md). |
+| named arguments `F(x: 1)` | `F(x: 1)` | Names follow every argument given by position. There are no default values. See [named arguments](../language/functions.md#named-arguments). |
 | `Func<A, R>` | `Function1<A, R>` | `Function0` and up; the last type argument is the result. See [generics](../language/generics.md). |
 | `x => x * 2` | `x => x * 2` | Parameter types come from the target signature. A lambda captures a snapshot of outer values. See [lambdas](../language/functions.md). |
 | `ref`, `out`, `in` | none | Parameters are values. See [state and builders](../language/state-and-builders.md). |

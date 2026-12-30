@@ -9,7 +9,8 @@ public static class RecordRules
 
     /// <summary>`new T(a, b)` is `(a, b)` where T is the declared result, and `T(a, b)` elsewhere. `new` stays where a
     /// function named T takes as many arguments, since `T(a, b)` calls that function, and on `List` and `Buffer`,
-    /// which have no fields. A tuple always constructs, whatever functions exist.</summary>
+    /// which have no fields. A tuple always constructs, whatever functions exist, but its elements have no names, so
+    /// `T(X: a, Y: b)` keeps its type.</summary>
     public static Rewrite? New(Site site)
     {
         if (site.Node is not { Kind: ExprKind.New } made)
@@ -18,7 +19,7 @@ public static class RecordRules
         if (declarations.Fields(type)?.Count != count || count == 0)
             return null;
         var arguments = site.Source[site.Source.Text.IndexOf('(', made.Begin), made.End];
-        return site.IsResult && type == site.Body.ResultType && count > 1 && declarations.HasTuple(count)
+        return site.IsResult && type == site.Body.ResultType && count > 1 && !made.NamesArguments && declarations.HasTuple(count)
                 ? site.Replace(Simplifier.NewOperator, $"'{type}' is already the declared return type; the tuple alone says it", new Piece(arguments, Expr.Tightest))
             : type == made.Text && !declarations.HasFunction(type, count)
                 ? site.Replace(Simplifier.NewOperator, $"'{type}(...)' constructs without 'new'", new Piece(type + arguments, Expr.Tightest))
@@ -40,8 +41,9 @@ public static class RecordRules
             || site.Body.Name.StartsWith("With", StringComparison.Ordinal))
             return null;
         var copied = arguments.Zip(fields)
-            .Where(x => x.First.Core.MemberCall(x.Second, 0) != null)
-            .GroupBy(x => site.Source[x.First.Core.Parts[0]])
+            .Select(x => x.First is { Kind: ExprKind.NamedArgument } named ? (Value: named.Parts[0].Core, Field: named.Text) : (Value: x.First.Core, Field: x.Second))
+            .Where(x => x.Value.MemberCall(x.Field, 0) != null)
+            .GroupBy(x => site.Source[x.Value.Parts[0]])
             .Select(g => g.Count()).DefaultIfEmpty(0).Max();
         return copied >= fields.Count - 2 && copied < fields.Count
             ? site.Report(Simplifier.FieldCopy, $"copies {copied} of the {fields.Count} fields of '{type}' to change the rest: write a 'With' function beside the type")

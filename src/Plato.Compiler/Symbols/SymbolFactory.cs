@@ -365,8 +365,11 @@ namespace Ara3D.Geometry.Compiler.Symbols
         {
             var args = astNew.Arguments.Select(ResolveExpr).ToArray();
             var type = ResolveType(astNew.Type);
-            return new NewExpression(type, args);
+            return new NewExpression(type, NameTexts(astNew.ArgumentNames), args);
         }
+
+        private static IReadOnlyList<string> NameTexts(IReadOnlyList<AstIdentifier> names)
+            => names?.Select(n => n?.Text).ToList();
 
         public Symbol ResolveFunctionCall(AstInvoke astInvoke)
         {
@@ -401,7 +404,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
                 }
             }
 
-            return new FunctionCall(funcRef, astInvoke.HasArgList, args);
+            return new FunctionCall(funcRef, astInvoke.HasArgList, NameTexts(astInvoke.ArgumentNames), args);
         }
 
         public Symbol InternalResolve(AstNode node)

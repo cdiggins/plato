@@ -219,7 +219,9 @@ namespace Ara3D.Geometry.Compiler.Checking
                     return ElaborateMatch(m, type);
 
                 case NewExpression n:
-                    return new TirNew(n.Type, n.Args.Select(ElaborateExpr).ToList(), type ?? n.Type, n);
+                    return ArgumentsByField(n) is { } byField
+                        ? new TirNew(n.Type, byField.Select(ElaborateExpr).ToList(), type ?? n.Type, n)
+                        : new TirUnresolved(n, "the named arguments do not fit the fields");
 
                 case ArrayLiteral arr:
                     return new TirArray(arr.Expressions.Select(ElaborateExpr).ToList(), type, arr);
@@ -259,6 +261,14 @@ namespace Ara3D.Geometry.Compiler.Checking
             }
         }
 
+        /// <summary>The arguments of `new T(...)` in the order of T's fields; null when names do not fit them.</summary>
+        private static IReadOnlyList<Expression> ArgumentsByField(NewExpression n)
+            => n.ArgNames == null ? n.Args
+                : ArgumentOrder.Of(ArgumentOrder.NamesOf(n.Type.Def), n.ArgNames).ArgumentOf?.Select(i => n.Args[i]).ToList();
+
+        private TirNode UnmatchedNames(FunctionCall fc)
+            => new TirUnresolved(fc, "the named arguments fit no function", fc.Args.Select(ElaborateExpr).ToList());
+
         private TirNode ElaborateCall(FunctionCall fc)
         {
             var type = TypeOf(fc);
@@ -285,8 +295,12 @@ namespace Ara3D.Geometry.Compiler.Checking
             if (fc.Function is FunctionGroupRefSymbol pg && SumCaseAccess.ResolvePayload(fc, pg.Name) is TypeDef psum)
             {
                 var sumType = type ?? psum.ToTypeExpression();
+                var made = _result != null && _result.ResolvedCalls.TryGetValue(fc, out var m) ? m : null;
+                if (made == null && fc.ArgNames != null)
+                    return UnmatchedNames(fc);
+                var payload = made?.Arguments ?? fc.Args.Skip(1);
                 return new TirCall(null, EmissionKind.StaticMethod, null, sumType,
-                    fc.Args.Select(ElaborateExpr).ToList(), sumType, fc, pg.Name);
+                    payload.Prepend(fc.Args[0]).Select(ElaborateExpr).ToList(), sumType, fc, pg.Name);
             }
 
             // Applying a function VALUE (function-typed parameter/variable, a lambda, or another
@@ -307,23 +321,27 @@ namespace Ara3D.Geometry.Compiler.Checking
                 var kind = DeriveEmissionKind(rc.Callee, fc);
                 var paramTypes = rc.ParameterTypes?.Select(t => _result.Solver.Zonk(t)).ToList();
                 var returnType = _result.Solver.Zonk(rc.ReturnType);
-                var args = new List<TirNode>(fc.Args.Count);
-                for (var i = 0; i < fc.Args.Count; i++)
+                var args = new List<TirNode>(rc.Arguments.Count);
+                for (var i = 0; i < rc.Arguments.Count; i++)
                 {
-                    var inner = ElaborateExpr(fc.Args[i]);
+                    var inner = ElaborateExpr(rc.Arguments[i]);
                     if (inner != null && rc.ArgKinds != null && i < rc.ArgKinds.Count
                         && rc.ArgKinds[i] == ArgMatchKind.Conversion)
                     {
                         var toType = paramTypes != null && i < paramTypes.Count ? paramTypes[i] : null;
                         var conv = rc.ArgConversions != null && i < rc.ArgConversions.Count ? rc.ArgConversions[i] : null;
-                        inner = new TirCoerce(inner, inner.Type, toType, conv, fc.Args[i]);
+                        inner = new TirCoerce(inner, inner.Type, toType, conv, rc.Arguments[i]);
                     }
                     args.Add(inner);
                 }
                 return ShortCircuit(new TirCall(rc.Callee, kind, paramTypes, returnType ?? type, args, type ?? returnType, fc));
             }
 
-            // Unresolved named call: emit a SYNTACTIC TirCall (null callee). Emission needs only
+            // The order of named arguments is that of the function chosen, and none was; an error says why.
+            if (fc.ArgNames != null)
+                return UnmatchedNames(fc);
+
+            // Unresolved call by name: emit a SYNTACTIC TirCall (null callee). Emission needs only
             // name + shape — exactly what the current writer uses — so an unresolvable call (a
             // handwritten intrinsic member the compiler cannot see, an ambiguous group) is still
             // rendered faithfully. Whether the body counts as ground is decided by its TYPES: an

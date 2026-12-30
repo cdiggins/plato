@@ -136,7 +136,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
                     return new BlockStatement(blockStatement.Symbols.RewriteList(f));
 
                 case NewExpression newExpression:
-                    return new NewExpression(newExpression.Type.TypedRewrite(f), newExpression.Args.RewriteList(f));
+                    return new NewExpression(newExpression.Type.TypedRewrite(f), newExpression.ArgNames, newExpression.Args.RewriteList(f));
 
                 case CommentStatement commentStatement:
                     return self;
@@ -148,7 +148,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
                         conditionalExpression.IfFalse.TypedRewrite(f));
                 
                 case FunctionCall functionCall:
-                    return new FunctionCall(functionCall.Function.TypedRewrite(f), functionCall.HasArgList, functionCall.Args.RewriteList(f));
+                    return new FunctionCall(functionCall.Function.TypedRewrite(f), functionCall.HasArgList, functionCall.ArgNames, functionCall.Args.RewriteList(f));
 
                 case FunctionGroupRefSymbol functionGroupRefSymbol:
                     return self;

@@ -264,6 +264,9 @@ public class TypeScriptFunctionBodyWriter : CodeBuilder<TypeScriptFunctionBodyWr
 
     public TypeScriptFunctionBodyWriter WriteFunctionCall(FunctionCall functionCall, string type = null)
     {
+        if (functionCall.ArgNames != null)
+            throw new NotSupportedException($"'{Function.Name}' names the arguments of a call, and only its Typed IR has them in order");
+
         // If there are no arguments, it is a constant.
         if (functionCall.Args.Count == 0)
         {
@@ -337,6 +340,8 @@ public class TypeScriptFunctionBodyWriter : CodeBuilder<TypeScriptFunctionBodyWr
 
             case NewExpression newExpression:
             {
+                if (newExpression.ArgNames != null)
+                    throw new NotSupportedException($"'{Function.Name}' names the arguments of a construction, and only its Typed IR has them in order");
                 var typeName = Function.ToTypeScriptType(newExpression.Type);
                 if (typeName.StartsWith("Tuple") && !string.IsNullOrEmpty(type) && type != typeName)
                     typeName = type;

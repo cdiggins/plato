@@ -129,6 +129,11 @@ namespace Ara3D.Geometry.Compiler.Checking
         {
             public FunctionDef Function;
             public TypeExpression[] Ps;
+
+            /// <summary>For each parameter, the index of its argument; null when the call names none and they are the same.</summary>
+            public IReadOnlyList<int> ArgumentOf;
+            public int ArgumentAt(int parameter) => ArgumentOf == null ? parameter : ArgumentOf[parameter];
+            public int ParameterOf(int argument) => Enumerable.Range(0, Ps.Length).First(p => ArgumentAt(p) == argument);
             public TypeExpression Ret;
             public Dictionary<string, TypeExpression> ConceptOf = new Dictionary<string, TypeExpression>();
 
@@ -170,13 +175,22 @@ namespace Ara3D.Geometry.Compiler.Checking
             {
                 if (f.Parameters.Count != args.Count)
                     continue;
+                IReadOnlyList<int> argumentOf = null;
+                if (oc.ArgNames != null)
+                {
+                    argumentOf = ArgumentOrder.Of(ArgumentOrder.NamesOf(f), oc.ArgNames).ArgumentOf;
+                    if (argumentOf == null)
+                        continue;
+                }
                 var cand = InstantiateCandidate(f);
+                cand.ArgumentOf = argumentOf;
                 var scratch = new TypeBindings(Substitution);
                 var cost = 0;
                 var ok = true;
+                // In parameter order, so that a call means the same in whatever order its names are written.
                 for (var i = 0; i < args.Count; i++)
                 {
-                    var m = MatchArg(args[i], cand.Ps[i], cand, scratch);
+                    var m = MatchArg(args[cand.ArgumentAt(i)], cand.Ps[i], cand, scratch);
                     if (!m.ok) { ok = false; break; }
                     cost += m.cost;
                 }
@@ -282,8 +296,8 @@ namespace Ara3D.Geometry.Compiler.Checking
 
             if (viable.Count == 0)
             {
-                // Last resort: the "callee" may name a FIELD whose value is itself a function.
-                if (TryResolveFieldInvocation(oc, args))
+                // Last resort: the "callee" may name a FIELD whose value is itself a function. Its parameters have no names.
+                if (oc.ArgNames == null && TryResolveFieldInvocation(oc, args))
                     return true;
 
                 // Every candidate matched its arguments and was rejected by its own declared bound
@@ -302,8 +316,14 @@ namespace Ara3D.Geometry.Compiler.Checking
                 // `==` / `!=` between two values of one record or array type (TKT-1168). The
                 // interpreter (ShapeDerived) and the C# and C++ writers compare these structurally,
                 // as they do a sum (SumEquality); the checker declared no overload for them.
-                if (TryResolveStructuralEquality(oc, args))
+                if (oc.ArgNames == null && TryResolveStructuralEquality(oc, args))
                     return true;
+
+                if (oc.ArgNames != null)
+                {
+                    ReportNamedMismatch(oc, args);
+                    return true;
+                }
 
                 Report(DiagnosticSeverity.Error, "CHK201",
                     $"No overload of '{oc.Name}' matches argument types ({string.Join(", ", args)})", oc.Origin);
@@ -353,7 +373,16 @@ namespace Ara3D.Geometry.Compiler.Checking
             var rets = zonkedRets.Select(r => r?.ToString() ?? "?").Distinct().ToList();
             var allVarReturns = zonkedRets.All(r => r != null && IsVar(r));
 
-            if (rets.Count == 1 || allVarReturns)
+            // Several functions are left for the types to tell apart later, and by then the names are gone.
+            var agreeOnNames = oc.ArgNames == null || winners.All(w => w.ArgumentOf.SequenceEqual(winners[0].ArgumentOf));
+            if (oc.ArgNames != null && !(agreeOnNames && (rets.Count == 1 || allVarReturns))
+                && (!agreeOnNames || args.Any(HasVar)))
+            {
+                Report(DiagnosticSeverity.Error, "CHK211",
+                    $"The named arguments of '{oc.Name}' fit {winners.Count} functions equally well, such as "
+                    + $"{Signature(winners[0].Function)} and {Signature(winners[1].Function)}; give the arguments by position", oc.Origin);
+            }
+            else if (rets.Count == 1 || allVarReturns)
             {
                 CommitCandidate(winners[0], args, oc);
                 Report(DiagnosticSeverity.Info, "CHK202",
@@ -487,6 +516,7 @@ namespace Ara3D.Geometry.Compiler.Checking
             var kinds = new ArgMatchKind[args.Count];
             var conversions = new IFunction[args.Count];
             var paramTypes = new TypeExpression[args.Count];
+            args = Enumerable.Range(0, args.Count).Select(p => args[cand.ArgumentAt(p)]).ToList(); // in parameter order
             for (var i = 0; i < args.Count; i++)
             {
                 var m = MatchArg(args[i], cand.Ps[i], cand, Substitution);
@@ -521,6 +551,9 @@ namespace Ara3D.Geometry.Compiler.Checking
 
             Unify(oc.Result, cand.Ret, Substitution, oc.Origin, record: true);
 
+            if (oc.ArgNames != null)
+                ReportNamesThatCouldMove(oc, cand, args.Select((a, i) => Zonk(kinds[i] == ArgMatchKind.Conversion ? paramTypes[i] : a, Substitution)).ToList());
+
             // Record the committed decision (only for real calls; synthetic unit-test constraints
             // carry a null Call). Zonk after the result unify so the signature is as ground as
             // possible. Re-zonk the parameter types too, in case element inference sharpened them.
@@ -529,13 +562,13 @@ namespace Ara3D.Geometry.Compiler.Checking
                 for (var i = 0; i < paramTypes.Length; i++)
                     paramTypes[i] = Zonk(paramTypes[i], Substitution);
                 ResolvedCalls[oc.Call] = new ResolvedCall(
-                    oc.Call, cand.Function, paramTypes, Zonk(cand.Ret, Substitution), kinds, conversions);
+                    oc.Call, cand.Function, paramTypes, Zonk(cand.Ret, Substitution), kinds, conversions, cand.ArgumentOf);
             }
         }
 
         /// <summary>Whether candidate <paramref name="a"/> is STRICTLY more specific than
         /// <paramref name="b"/>: every parameter of <paramref name="a"/> is a subtype-or-equal of the
-        /// corresponding parameter of <paramref name="b"/>, and at least one is a strict subtype
+        /// parameter with the same argument in <paramref name="b"/>, and at least one is a strict subtype
         /// (implements/inherits it). Used to break equal-cost ties toward the most-derived overload,
         /// mirroring C#'s better-function-member rule.</summary>
         private bool MoreSpecific(Candidate a, Candidate b, TypeBindings sub)
@@ -546,7 +579,7 @@ namespace Ara3D.Geometry.Compiler.Checking
             for (var i = 0; i < a.Ps.Length; i++)
             {
                 var pa = SpecificityType(a, i, sub);
-                var pb = SpecificityType(b, i, sub);
+                var pb = SpecificityType(b, b.ParameterOf(a.ArgumentAt(i)), sub);
                 if (pa?.Def == null || pb?.Def == null)
                     return false; // not comparable — do not claim more-specific
                 if (pa.Def.Name == pb.Def.Name)

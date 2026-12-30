@@ -47,6 +47,33 @@ uses parameter types, generic bindings, capabilities, and conversions. Library n
 do not separate otherwise identical functions. See
 [resolution](../implementation/type-checking.md).
 
+## Named arguments
+
+An argument may carry the name of its parameter. Names follow any arguments given by
+position, in any order. These calls are the same:
+
+```plato
+a.Lerp(b, 0.5)
+a.Lerp(b, t: 0.5)
+a.Lerp(t: 0.5, b: b)
+```
+
+A constructor takes the names of the fields, and a [sum](sums.md) case the names of its
+own fields:
+
+```plato
+Circle(Center: p, Radius: 2.0)
+PathSegment2D.Quadratic(Control: c, EndPoint: p)
+```
+
+Name an argument when it is a literal whose meaning the function's name does not give,
+or when it stands beside another of the same type. The checker cannot see that two
+`Number` arguments are swapped.
+
+There are no default values: a call gives every argument. A tuple has no names, so
+`(X: 1.0, Y: 2.0)` does not parse. A name becomes part of a function's public interface
+once a caller writes it. [Diagnostics](diagnostics.md) lists the errors, CHK207 to CHK214.
+
 ## Higher-order functions
 
 ```plato

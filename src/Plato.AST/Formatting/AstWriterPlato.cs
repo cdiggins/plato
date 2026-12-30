@@ -152,7 +152,8 @@ namespace Ara3D.Geometry.AST
                 case AstInvoke astInvoke:
                     return Write(astInvoke.Function)
                         .Write("( ")
-                        .WriteCommaList(astInvoke.Arguments, Write)
+                        .WriteCommaList(astInvoke.Arguments.Select((a, i) => (Argument: a, Name: astInvoke.ArgumentNames?[i])),
+                            (w, x) => (x.Name == null ? w : w.Write(x.Name).Write(": ")).Write(x.Argument))
                         .Write(")");
 
                 case AstLambda astLambda:

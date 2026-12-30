@@ -96,7 +96,7 @@ namespace Ara3D.Geometry.AST
                 }
                 else if (postfix.FunctionArgs.Present)
                 {
-                    r = new AstInvoke(expr, r, true,
+                    r = new AstInvoke(expr, r, true, ArgumentNames(postfix.FunctionArgs.Node),
                         postfix.FunctionArgs.Node.FunctionArg.Nodes.Select(n => ToAst<CstExpression>(n.Expression)).ToArray());
                 }
                 else if (postfix.Indexer.Present)
@@ -115,15 +115,17 @@ namespace Ara3D.Geometry.AST
                     // a.b(c, d) => b(a, c, d);
 
                     var hasArgList = false;
+                    IReadOnlyList<AstIdentifier> names = null;
                     if (nextPostfix != null && nextPostfix.FunctionArgs.Present)
                     {
                         i++;
                         hasArgList = true;
                         args.AddRange(nextPostfix.FunctionArgs.Node.FunctionArg.Nodes.Select(n => ToAst(n.Expression)));
+                        names = ArgumentNames(nextPostfix.FunctionArgs.Node)?.Prepend(null).ToList();
                     }
 
                     var func = postfix.MemberAccess.Node.Identifier.ToAst();
-                    r = new AstInvoke(expr, func, hasArgList, args.ToArray());
+                    r = new AstInvoke(expr, func, hasArgList, names, args.ToArray());
                 }
                 else if (postfix.TernaryOperation.Present)
                 {
@@ -391,13 +393,13 @@ namespace Ara3D.Geometry.AST
                 var typeAsExpr = ToAst(newOp.TypeExpr);
                 var args = newOp.FunctionArgs.Node.FunctionArg.Nodes.Select(ToAst);
 
-                return new AstNew(expr.NewOperation.Node, (AstTypeNode)typeAsExpr, args.ToArray());
+                return new AstNew(expr.NewOperation.Node, (AstTypeNode)typeAsExpr, ArgumentNames(newOp.FunctionArgs.Node), args.ToArray());
             }
             if (expr.GenericConstruction.Present)
             {
                 // `List<Number>()` is `new List<Number>()`: the written type arguments already say it constructs.
                 var construction = expr.GenericConstruction.Node;
-                return new AstNew(construction, (AstTypeNode)ToAst(construction.TypeExpr),
+                return new AstNew(construction, (AstTypeNode)ToAst(construction.TypeExpr), ArgumentNames(construction.FunctionArgs.Node),
                     construction.FunctionArgs.Node.FunctionArg.Nodes.Select(ToAst).ToArray());
             }
             if (expr.ParenthesizedExpression.Present)
@@ -871,6 +873,12 @@ namespace Ara3D.Geometry.AST
 
             throw new NotImplementedException($"{node}");
         }
+
+        // The name written before each argument, null for one given by position; null when none has a name.
+        private static IReadOnlyList<AstIdentifier> ArgumentNames(CstFunctionArgs args)
+            => args.FunctionArg.Nodes.Any(a => a.ArgumentName.Present)
+                ? args.FunctionArg.Nodes.Select(a => a.ArgumentName.Present ? a.ArgumentName.Node.Identifier.Node.ToAst() : null).ToList()
+                : null;
 
         public static AstNode ToAst(this CstFunctionArg functionArg)
         {

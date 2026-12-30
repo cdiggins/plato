@@ -43,6 +43,9 @@ namespace Ara3D.Geometry.Compiler.Checking
     {
         public FunctionCall Call { get; }
         public FunctionDef Callee { get; }
+        /// <summary>The arguments in the order of the callee's parameters, as every list below. `Sum.Case(x)` has a first
+        /// argument, the type, that the callee does not take and that is not here.</summary>
+        public IReadOnlyList<Expression> Arguments { get; }
         /// <summary>The instantiated (zonked) parameter types — the declared signature with generic
         /// holes filled and interface parameters kept as the interface.</summary>
         public IReadOnlyList<TypeExpression> ParameterTypes { get; }
@@ -54,9 +57,13 @@ namespace Ara3D.Geometry.Compiler.Checking
 
         public ResolvedCall(FunctionCall call, FunctionDef callee,
             IReadOnlyList<TypeExpression> parameterTypes, TypeExpression returnType,
-            IReadOnlyList<ArgMatchKind> argKinds, IReadOnlyList<IFunction> argConversions)
-            => (Call, Callee, ParameterTypes, ReturnType, ArgKinds, ArgConversions)
+            IReadOnlyList<ArgMatchKind> argKinds, IReadOnlyList<IFunction> argConversions, IReadOnlyList<int> argumentOf = null)
+        {
+            (Call, Callee, ParameterTypes, ReturnType, ArgKinds, ArgConversions)
                 = (call, callee, parameterTypes, returnType, argKinds, argConversions);
+            var written = call.Args.Skip(call.Args.Count - argKinds.Count).ToList();
+            Arguments = argumentOf == null ? written : argumentOf.Select(i => written[i]).ToList();
+        }
 
         public override string ToString()
             => $"{Callee?.Name}({string.Join(", ", ParameterTypes)}) -> {ReturnType} [{string.Join(",", ArgKinds)}]";
@@ -101,11 +108,13 @@ namespace Ara3D.Geometry.Compiler.Checking
         public TypeExpression Result { get; }
         public IReadOnlyList<TypeExpression> ArgTypes { get; }
         public IReadOnlyList<FunctionDef> Candidates { get; }
+        /// <summary>The name of each argument, null for one given by position; null when no argument has a name.</summary>
+        public IReadOnlyList<string> ArgNames { get; }
 
         public OverloadConstraint(FunctionCall call, string name, TypeExpression result,
-            IReadOnlyList<TypeExpression> argTypes, IReadOnlyList<FunctionDef> candidates, Symbol origin)
+            IReadOnlyList<TypeExpression> argTypes, IReadOnlyList<FunctionDef> candidates, Symbol origin, IReadOnlyList<string> argNames = null)
             : base(origin)
-            => (Call, Name, Result, ArgTypes, Candidates) = (call, name, result, argTypes, candidates);
+            => (Call, Name, Result, ArgTypes, Candidates, ArgNames) = (call, name, result, argTypes, candidates, argNames);
 
         public override string ToString()
             => $"{Name}({string.Join(", ", ArgTypes)}) -> {Result} [{Candidates.Count} candidates]";
