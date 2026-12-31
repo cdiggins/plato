@@ -18,4 +18,13 @@ links: []
 - [x] Rebuild the parser and emitter with identical source across generations.
 - [ ] Verify the full language against the shipping compiler, including diagnostics and generated output.
 - [ ] Compare optimized native and C# compilation on identical workloads with checked outputs and demonstrate at least 5x speedup.
-- [ ] Measure implementation size and document reusable stage boundaries and data structures.
+- [x] Measure implementation size and document reusable stage boundaries and data structures.
+
+## Verification boundary
+
+The structured compiler rebuilds itself. Its generated C++ is different from
+the shipping CPU writer's output. The two products agree byte for byte when
+compiling the parser and the compiler. See the [reproduction commands](../../experiments/plato-core/README.md#compare-the-native-and-managed-bootstrap).
+The fresh process comparison includes different amounts of checking. The warm
+comparison did not meet the speed target. Full binding, checking and diagnostic
+parity remain open, including interfaces, generic constraints and general sums.

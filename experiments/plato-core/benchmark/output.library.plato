@@ -1,0 +1,4 @@
+library BootMeasurement
+{
+    BootOutput(bytes: Bytes): String => BootCompile(bytes).ValueOr("");
+}

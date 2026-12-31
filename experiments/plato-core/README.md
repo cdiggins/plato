@@ -113,6 +113,7 @@ python experiments/plato-core/rebuild.py .temp/parser
 powershell -File tools/dotnet-build-record.ps1 -Project experiments/plato-core/benchmark/Benchmark.csproj -TargetName bootstrap-benchmark
 python experiments/plato-core/benchmark.py .temp/parser
 python experiments/plato-core/benchmark.py .temp/parser --parser
+python experiments/plato-core/compare_cli.py .temp/parser
 ```
 
 The [benchmark](benchmark.py) calls the same Plato function, `BootCompile`,
@@ -125,6 +126,23 @@ compiling their output. The C# host invokes the generated method via
 reflection. The shipping C# compiler performs additional binding and
 checking and emits a different C++ representation. These measurements
 do not establish performance or output parity with that compiler.
+
+[The fresh-process comparison](compare_cli.py) times the shipping CLI
+and bootstrap building the structured compiler. It alternates the run
+order. The CLI reads foundation, resolves types and writes the CPU runtime
+and C++ translation units. The bootstrap reads the portable dependencies
+from its source list and writes one C++ file against the supplied header.
+Timing includes process startup and file I/O. The two sets of C++ files
+have different layouts. The [product test](benchmark/products.cpp)
+compiles both and requires identical emitted bytes when each compiles
+the parser and the compiler. Native C++ compilation and product tests run
+outside the timing interval.
+
+The size comparison counts physical lines including comments and blanks.
+It includes all source files in the bootstrap recipe, the driver and
+the runtime. The C# total covers the AST, compiler and C++ writer projects,
+excluding build artifacts. The checked core, tests and benchmarks are
+outside the bootstrap count. These implementations have different scope.
 
 ## Structured source and runtime
 

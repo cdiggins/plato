@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-01T23:13:15-05:00",
+  "updated_at": "2026-12-31T02:18:18-05:00",
   "note": "Written by tools/record-gates.py at 2026-11-01T23:13:15-05:00.",
   "gates": [
     {
@@ -127,7 +127,7 @@
     "roots": "stdlib + stdlib-tests"
   },
   "csharp_builds": {
-    "updated_at": "2026-11-01T22:52:07-05:00",
+    "updated_at": "2026-12-31T02:18:18-05:00",
     "targets": {
       "forward-conformance": {
         "built_at": "2026-08-02T15:27:35-04:00",
@@ -547,14 +547,35 @@
         "by_code": {},
         "by_category": {},
         "warning_by_code": {}
+      },
+      "bootstrap-benchmark": {
+        "built_at": "2026-12-31T02:18:18-05:00",
+        "project": "C:\\Users\\cdigg\\git\\plato\\experiments\\plato-core\\benchmark\\Benchmark.csproj",
+        "log": "C:\\Users\\cdigg\\git\\plato\\.temp\\csharp-build-logs\\bootstrap-benchmark.log",
+        "configuration": "Release",
+        "exit_code": 0,
+        "total_errors": 0,
+        "total_warnings": 16,
+        "summary_errors": 0,
+        "summary_warnings": 16,
+        "by_code": {},
+        "by_category": {},
+        "warning_by_code": {
+          "CS8602": 4,
+          "CS8604": 4,
+          "CS8618": 4,
+          "CS0108": 2,
+          "CS0162": 1,
+          "CS8601": 1
+        }
       }
     },
-    "latest_target": "cpp-borrowing-options",
+    "latest_target": "bootstrap-benchmark",
     "latest": {
-      "target": "cpp-borrowing-options",
+      "target": "bootstrap-benchmark",
       "total_errors": 0,
-      "total_warnings": 0,
-      "built_at": "2026-11-01T22:52:07-05:00",
+      "total_warnings": 16,
+      "built_at": "2026-12-31T02:18:18-05:00",
       "exit_code": 0,
       "by_category": {},
       "by_code_top": {}
