@@ -98,6 +98,11 @@ library Boxes
     result["generation-options"] = ([str(folder / "a"), str(folder / "b"), f"--out={output / 'options'}",
         "--optimize", "--optimize-arrays", "--inline", "--static-abstract", "--loops", "--fuse",
         "--inline-report", f"--dump-tir={folder / 'tir'}", "--profile=cpu64", "--csharp-style=extensions"], 0)
+    (folder / "roots.txt").write_text("# what the host calls\nPick\n", encoding="utf-8")
+    for name, file, code in (("roots-file", "roots.txt", 0), ("roots-file-missing", "none.txt", 1)):
+        (output / name).mkdir()
+        result[name] = ([str(folder / "a"), str(folder / "b"), f"--out={output / name}", "--cpp", "--profile=cpu64i32",
+                         f"--cpp-roots=@{folder / file}"], code)
     for option in ("--methods", "--no-properties", "--no-tir", "--opitmize", "--profile", "--inline=true"):
         result[f"rejected:{option}"] = ([str(folder / "a"), str(folder / "b"),
                                         f"--out={output / 'rejected'}", option], 1)
@@ -137,6 +142,11 @@ def check(cli: Path, folder: Path, commands: dict) -> dict:
                     raise AssertionError(f"{name}: {code} is not named with its file and line: {run.stderr}")
             if any((output / "wildcard").iterdir()):
                 raise AssertionError(f"{name}: a malformed match must stop generation before output")
+        if name == "roots-file-missing":
+            if not run.stderr.startswith("--cpp-roots: cannot read the names in"):
+                raise AssertionError(f"{name}: wrong diagnostic: {run.stderr}")
+            if any((output / name).iterdir()) or "Opening files" in run.stdout:
+                raise AssertionError(f"{name}: a file of names that is missing must stop before input/output")
         if name == "dropped-witnesses":
             named = re.findall(r"(?m)^witness +\S*\.(Witness_\w+) +[\d.]+s +\S", run.stdout)
             if sorted(named) != sorted(DROPPED):

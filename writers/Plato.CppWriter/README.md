@@ -109,6 +109,8 @@ The [CLI](../../src/Plato.CLI/GenerateCommand.cs) enables inlining for this prof
 The optional `--cpp-roots=A,B` checks named functions and the calls the writer recorded
 from them. It can return an error **after writing files** for an unknown root or a
 missing reachable function. Without roots, check the skipped count yourself.
+For a list too long for a command line, give a file, as in `--cpp-roots=@roots.txt`: names on lines or between commas,
+with `#` before a comment. `--cpp-prune-to-roots`, `--cpp-scalar-region-heavy` and `--refine-split` take one too.
 Compile the generated `plato_functions_*.cpp` and all `plato_json*.cpp` files and link them with a
 host that includes `plato_functions.hpp`. Test the calls your application needs.
 

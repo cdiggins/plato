@@ -163,6 +163,32 @@ public class WriterSwitchesTests
     }
 
     [Test]
+    public void NamesComeFromAFileWhereTheCommandLineIsTooShortForThem()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var names = Enumerable.Range(0, 4000).Select(n => $"Law_Number{n}").ToArray();
+            var (file, empty) = (Path.Combine(folder, "roots.txt"), Path.Combine(folder, "empty.txt"));
+            File.WriteAllText(file, "# the roots\r\n" + string.Join("\n", names) + "  # the last\n\nA, B\n");
+            File.WriteAllText(empty, "# nothing\n");
+            var all = string.Join(",", names) + ",A,B";
+            Assert.That(all, Has.Length.GreaterThan(40_000));
+            Assert.That(WriterSwitches.WithNamesFromFiles(new[] { "in", "--cpp", $"--cpp-prune-to-roots=@{file}", "--cpp-roots=A" }),
+                Is.EqualTo(new[] { "in", "--cpp", $"--cpp-prune-to-roots={all}", "--cpp-roots=A" }));
+            var other = new[] { $"--out=@{file}", "--cpp-number=@float", $"@{file}" }; // not switches that take names
+            Assert.That(WriterSwitches.WithNamesFromFiles(other), Is.EqualTo(other));
+            foreach (var path in new[] { empty, Path.Combine(folder, "missing.txt"), folder, "" })
+                Assert.That(() => WriterSwitches.WithNamesFromFiles(new[] { $"--cpp-roots=@{path}" }),
+                    Throws.ArgumentException.With.Message.StartsWith("--cpp-roots: "), path);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Test]
     public void SumLayoutRowsAreCppOnlyAndOnByDefaultForCpu()
     {
         var off = WriterSwitches.Resolve(new[] { "--cpp", "--no-cpp-sum-switch", "--no-cpp-sum-compact", "--no-cpp-static-strings" }, WriterTarget.Cpu);

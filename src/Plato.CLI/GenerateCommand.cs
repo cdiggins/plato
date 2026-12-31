@@ -67,6 +67,15 @@ internal static class GenerateCommand
             return 1;
         }
         var target = cpu ? WriterTarget.Cpu : typeScript || rust || glsl || wgsl || cpp || cuda ? WriterTarget.Other : WriterTarget.CSharp;
+        try
+        {
+            args = WriterSwitches.WithNamesFromFiles(args);
+        }
+        catch (ArgumentException e)
+        {
+            Console.Error.WriteLine(e.Message);
+            return 1;
+        }
         // The switch table (WriterSwitches) decides defaults, the targets each switch applies to and its dependency.
         var resolved = WriterSwitches.Resolve(args, target);
         var switchError = WriterSwitches.Check(resolved, target);

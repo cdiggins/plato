@@ -23,7 +23,8 @@ public sealed record SwitchParameter(string Expectation, Func<string, bool> IsVa
     public static SwitchParameter PositiveInt { get; } = new("a positive integer", v => int.TryParse(v, out var n) && n >= 1);
     public static SwitchParameter Text { get; } = new("a value", v => v.Length > 0);
     public static SwitchParameter NumberType { get; } = new("float or double", v => v is "float" or "double");
-    public static SwitchParameter AnyText { get; } = new("a value", _ => true);
+    /// <summary>Names between commas, or <c>@FILE</c> for a file that holds them (<see cref="WriterSwitches.WithNamesFromFiles"/>).</summary>
+    public static SwitchParameter Names { get; } = new("names separated by commas, or @FILE", _ => true);
 }
 
 /// <summary>One writer switch: its name without dashes, the targets it applies to, the targets it is on by default
@@ -93,13 +94,13 @@ public static class WriterSwitches
         new("refine-sums", Cpu, Cpu),
         // --refine-split=A,B: each named function is wrapped at entry in a match on the sum value its callees test most, and the
         // calls below it go to clones specialized per case; --refine-clones=N caps the clones (default 2000). Off until measured.
-        new("refine-split", Cpu, Requires: "refine-sums") { Parameter = SwitchParameter.AnyText },
+        new("refine-split", Cpu, Requires: "refine-sums") { Parameter = SwitchParameter.Names },
         new("refine-clones", Cpu, Requires: "refine-sums") { Parameter = SwitchParameter.PositiveInt },
         new("owned-arrays", CS),
         new("stack-arrays", CS, Requires: "owned-arrays"),
         new("span-params", CS, Requires: "owned-arrays"),
         // C++ (Cpu dialect) only. --cpp-roots names the functions whose reachable set must all be emitted.
-        new("cpp-roots", Cpu) { Parameter = SwitchParameter.AnyText },
+        new("cpp-roots", Cpu) { Parameter = SwitchParameter.Names },
         // Native copy removal (on for Cpu since timing window 1, 2026-11-04; see CppCpuOptions): the parameter borrow rule and borrowed reads.
         new("cpp-borrow-params", Cpu, Cpu),
         new("cpp-borrow-reads", Cpu, Cpu),
@@ -117,7 +118,7 @@ public static class WriterSwitches
         // TKT-1211, on for Cpu since 2026-11-06 (c211 at 22 threads x0.62, peak 102 MB to 25 MB, ten files identical): a call whose result holds no arena memory, made inside a function whose result does, runs between an arena mark and a rollback.
         new("cpp-scalar-regions", Cpu, Cpu),
         // TKT-1211: with cpp-scalar-regions, wrap only calls that reach one of these functions (the heaviest allocators of a tally).
-        new("cpp-scalar-region-heavy", Cpu, Requires: "cpp-scalar-regions") { Parameter = SwitchParameter.AnyText },
+        new("cpp-scalar-region-heavy", Cpu, Requires: "cpp-scalar-regions") { Parameter = SwitchParameter.Names },
         // TKT-1208: an array literal is one call to plato::make_literal<T>(a, b, ...) instead of an immediately invoked lambda
         // (1,360 of the mesher's 2,904 lambda literals); off until plato-brep measures the link and pins it.
         new("cpp-literal-calls", Cpu),
@@ -133,7 +134,7 @@ public static class WriterSwitches
         // The most lines of definitions in one emitted function unit; CppCpuOptions.DefaultUnitLines (5000) when absent.
         new("cpp-unit-lines", Cpu) { Parameter = SwitchParameter.PositiveInt },
         // --cpp-prune-to-roots=A,B writes only what --cpp-roots and A,B (functions or types a host names) reach; absent, everything.
-        new("cpp-prune-to-roots", Cpu) { Parameter = SwitchParameter.AnyText },
+        new("cpp-prune-to-roots", Cpu) { Parameter = SwitchParameter.Names },
         // With --cpp-prune-to-roots, only the bodies the roots demand go through the optimizer, not every body of the program.
         new("cpp-demand-bodies", Cpu),
     };
@@ -157,6 +158,31 @@ public static class WriterSwitches
     /// <summary>The first <c>--no-</c> option that names no writer switch, or null.</summary>
     public static string? UnknownNegation(IEnumerable<string> args)
         => args.FirstOrDefault(a => a.StartsWith("--no-", StringComparison.Ordinal) && !IsSpelling(a));
+
+    /// <summary>The arguments, with <c>--name=@FILE</c> replaced by <c>--name=A,B</c> for each switch that takes names, because
+    /// Windows allows a command line of 32,767 characters. The file has names on lines or between commas; <c>#</c> starts a
+    /// comment. Call it before <see cref="Resolve(IEnumerable{string}, WriterTarget)"/>, which reads no files; only generate does,
+    /// because these switches are for C++. Throws <see cref="ArgumentException"/>, naming the switch, for a file that cannot be read or has no names.</summary>
+    public static string[] WithNamesFromFiles(IEnumerable<string> args)
+        => args.Select(WithNamesFromFile).ToArray();
+
+    private static string WithNamesFromFile(string arg)
+    {
+        var at = arg.IndexOf("=@", StringComparison.Ordinal);
+        if (at < 0 || !arg.StartsWith("--", StringComparison.Ordinal) || Find(arg[2..at])?.Parameter != SwitchParameter.Names) return arg;
+        var path = arg[(at + 2)..];
+        try
+        {
+            var names = File.ReadLines(path).SelectMany(line => line.Split('#')[0]
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList();
+            return names.Count > 0 ? arg[..(at + 1)] + string.Join(",", names)
+                : throw new ArgumentException($"{arg[..at]}: no names in {path}.");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException || e is ArgumentException && path.Length == 0)
+        {
+            throw new ArgumentException($"{arg[..at]}: cannot read the names in '{path}'. {e.Message}", e);
+        }
+    }
 
     /// <summary>Resolves the switches of an argument list. <paramref name="csharpTarget"/> says whether the
     /// output is C# (C# defaults apply) or something else (every switch starts off).</summary>
