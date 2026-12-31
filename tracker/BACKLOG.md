@@ -59,6 +59,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-695](issues/compiler-695.md) | Native code: Standardized runs slower than its C++, and the short pass list has not proved itself | bug | p2 | S | low | compiler | ready |  |
 | [compiler-697](issues/compiler-697.md) | Reading a grammar rule rebuilds all its parts | bug | p2 | S | low | compiler | ready |  |
 | [compiler-698](issues/compiler-698.md) | The native compiler and its watch live in a benchmark tool, where Plato.CLI cannot reach them | debt | p2 | M | low | compiler | ready |  |
+| [compiler-706](issues/compiler-706.md) | C++: a < b between plain values is written as two comparisons | bug | p2 | S | low | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
