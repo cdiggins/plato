@@ -1,0 +1,13 @@
+type MappingHolder { Mapping: Function1<Integer, Integer>; }
+type BinaryHolder { Mapping: Function2<Integer, Integer, Integer>; }
+type Stored<T> { Function: Function1<T, T>; }
+library FieldCalls
+{
+    Offset(n: Integer): MappingHolder => MappingHolder(x => x + n);
+    SubtractBy(n: Integer): BinaryHolder => BinaryHolder((a, b) => a - b - n);
+    UseStored(x: Stored<Integer>, value: Integer): Integer => x.Function(value);
+    RunMapping(f: Function1<Integer, Integer>, value: Integer): Integer => f(value);
+    Law_FieldCalls(): Boolean => Offset(5).Mapping(4) == 9
+        && SubtractBy(2).Mapping(11, 4) == 5
+        && RunMapping(Offset(7).Mapping, 2) == 9;
+}

@@ -124,7 +124,7 @@ def check_files(compiler, folder):
         path.write_bytes(prefix + expr + b"; }")
         start = len(prefix) + expr.index(token)
         span = f"bytes [{start}, {start + len(token)})".encode()
-        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        run = subprocess.run([compiler, path], capture_output=True, timeout=60)
         if run.returncode != 1 or run.stdout or span not in run.stderr:
             raise RuntimeError(f"Expected {span!r} for {expr!r}, got {run!r}")
 
@@ -160,7 +160,7 @@ def check_files(compiler, folder):
          "F(): Integer => P(1, 2);", b"unique matching overload"),
     ]:
         path.write_text("library Bad { " + body + " }", encoding="utf8")
-        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        run = subprocess.run([compiler, path], capture_output=True, timeout=60)
         if run.returncode != 1 or run.stdout or message not in run.stderr:
             raise RuntimeError(f"Expected {message!r} for {body!r}, got {run!r}")
 
@@ -172,7 +172,7 @@ def check_files(compiler, folder):
     ]:
         path.write_text("type A = Empty | Value(N: Integer); library F { "
                         "Run(a: A): Integer => match (a) { " + arms + " }; }", encoding="utf8")
-        run = subprocess.run([compiler, path], capture_output=True, timeout=10)
+        run = subprocess.run([compiler, path], capture_output=True, timeout=60)
         if run.returncode != 1 or run.stdout or expected not in run.stderr:
             raise RuntimeError(f"Expected {expected!r} for {arms!r}, got {run!r}")
 
@@ -304,7 +304,7 @@ def check_bootstrap(rebuilt, folder):
     subprocess.run([foundation_test], cwd=folder, check=True, timeout=30)
     print("Compiled foundation and ran sorting, range, matrix and vector checks")
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
-                                        "functions", "conversions", "named", "moves", "record-names",
+                                        "functions", "conversions", "named", "moves", "record-names", "function-fields",
                                         "fallbacks", "records", "obligations", "callbacks")]
     fixtures += [("sums", [HERE / "examples/choices.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),

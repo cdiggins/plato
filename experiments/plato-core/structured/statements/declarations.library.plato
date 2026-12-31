@@ -21,7 +21,7 @@ library BootDeclarations
                 while (tree.Tokens.At(close).End < node.End) close = close + 1;
                 if (tree.Tokens.At(close).Text == ">")
                 {
-                    if (ids.Count <= 10 && token.Text == CoreCppJoin(["Function", (ids.Count - 1).DecimalText]))
+                    if (BootFunctionShape(token.Text, ids.Count))
                         return Result.Ok(BootFunctionType(ids, parts));
                     return Result.Ok(CoreCppJoin([name, "<", BootArguments(ids, 0, -1, parts), ">"]));
                 }
@@ -135,6 +135,8 @@ library BootDeclarations
             getters = getters.Add(CoreCppJoin([prefix, "inline const ", kind, "& ", field, "(const ", instance,
                 "& value) { return value.", field, "; } "]));
             var setter = prefix == "" ? "template<class = void> " : prefix;
+            var call = BootFieldCall(tree, id - 1, parts, setter, instance, field);
+            if (call != "") getters = getters.Add(call);
             getters = getters.Add(CoreCppJoin([setter, "inline ", instance, " p_With", BootCaseName(tree, id),
                 "(", instance, " value, const ", kind, "& item) { value.", field, " = item; return value; } "]));
             j = j + 1;

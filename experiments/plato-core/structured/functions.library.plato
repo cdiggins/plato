@@ -1,5 +1,34 @@
 library BootFunctions
 {
+    BootFunctionShape(name: String, count: Integer): Boolean
+        => count > 0 && count <= 10 && name.Count == 9
+            && name == CoreCppJoin(["Function", (count - 1).DecimalText]);
+
+    // The one-argument getter still returns the function value. A call
+    // with additional arguments dispatches to this typed forwarding overload.
+    BootFieldCall(tree: SyntaxTree, typeId: Integer, parts: Buffer<String>, prefix: String, receiver: String, field: String): String
+    {
+        var name = BootCaseName(tree, typeId);
+        if (name.Count != 9 || tree.Nodes.At(typeId).First == typeId) return "";
+        var args = BootChildrenOf(tree, typeId);
+        if (args.Count < 2 || !BootFunctionShape(name, args.Count)) return "";
+        var last = args.Count - 1;
+        var signature = new List<String>().Add(prefix).Add("inline ").Add(parts.At(args.At(last)))
+            .Add(" ").Add(field).Add("(const ").Add(receiver).Add("& value");
+        var values = new List<String>();
+        var j = 0;
+        while (j < last)
+        {
+            var arg = CoreCppJoin(["a", j.DecimalText]);
+            signature = signature.Add(", const ").Add(parts.At(args.At(j))).Add("& ").Add(arg);
+            if (j > 0) values = values.Add(", ");
+            values = values.Add(arg);
+            j = j + 1;
+        }
+        return CoreCppJoin([CoreCppJoin(signature.Freeze()), ") { return value.", field, "(",
+            CoreCppJoin(values.Freeze()), "); } "]);
+    }
+
     // FunctionN<T0, ..., R> stores the result last. Borrow each argument
     // exactly as a named function does so either form can be passed.
     BootFunctionType(ids: Array<Integer>, parts: Buffer<String>): String
