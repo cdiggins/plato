@@ -22,6 +22,21 @@ library CoreOverloadLaws
         };
     }
 
+    // A and D share a bucket in a table of size three. Lookup and duplicate
+    // detection both have to skip the unrelated declaration in the chain.
+    Law_CoreBindHashCollision(): Boolean
+    {
+        var ps = CoreNoBindParameters();
+        var a = CoreDeclaration("A", ps, CoreType.CoreInteger, [CoreTerm.TermLiteral(1)], 0);
+        var d = CoreDeclaration("D", ps, CoreType.CoreBoolean, [CoreTerm.TermBoolean(false)], 0);
+        var caller = CoreDeclaration("main", ps, CoreType.CoreInteger, [CoreTerm.TermCall("A", [0].Take(0))], 0);
+        if (!CoreBindRejects(CoreSource([a, d, a]), 2, -1, CoreProblem.DuplicateFunction)) return false;
+        return match (CoreBind(CoreSource([a, d, caller]))) {
+            Err(error) => false;
+            Ok(program) => program.Functions[2].Nodes[0] == CoreExpr.CoreCall(CoreFunctionId(0), new List<CoreExprId>().Freeze());
+        };
+    }
+
     Law_CoreBindDuplicateSignatures(): Boolean
     {
         var a = CoreParameter("i", CoreType.CoreInteger);

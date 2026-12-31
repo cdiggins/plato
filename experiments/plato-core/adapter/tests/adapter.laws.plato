@@ -29,12 +29,22 @@ library CoreAdapterLaws
     }
 
     Law_CoreAdapterExpressions(): Boolean
-        => CoreAdapterRejects("library A { F(): Integer => 5 / 3; }")
-            && CoreAdapterRejects("library A { F(): Integer => (F)(1); }")
+        => CoreAdapterRejects("library A { F(): Integer => (F)(1); }")
             && CoreAdapterRejects("library A { F(): Integer => F()(); }")
             && CoreAdapterRejects("library A { F(): Integer => (1, 2); }")
             && CoreAdapterRejects("library A { F(): Integer => 0x1; }")
             && CoreAdapterRejects("library A { F(): Integer => 1.2; }");
+
+    Law_CoreAdapterNegation(): Boolean
+    {
+        var text = "library A { F(x: Integer): Integer => -(x + 1); }";
+        return CoreAdapterProblem("library A { G(): Integer => -true; }".ToBytes, CoreProblem.WrongOperandType, "-")
+            && match (CoreAdapt(text.ToBytes.ParseSource)) {
+                Err(problem) => false;
+                Ok(input) => input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermLiteral(0)
+                    && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermSubtract(3, 2);
+            };
+    }
 
     Law_CoreAdapterLimits(): Boolean
     {

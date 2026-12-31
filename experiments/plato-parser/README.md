@@ -53,7 +53,8 @@ edge storage and keeps nested call arguments together.
 
 The parser handles product and sum declarations, interfaces, libraries,
 generic types and constraints, expression and block bodies, locals, assignment,
-if, while, return, calls, indexing, arrays, grouping and tuples, lambdas,
+if, while, do-while, for, foreach, return, calls with positional or named
+arguments, generic constructors, indexing, arrays, grouping and tuples, lambdas,
 match, conditional and binary expressions. Tuple syntax shares Group with
 parentheses. An explicit stack runs the predictive rules and precedence
 climbing. There is no recursive host call per nested expression.
@@ -61,7 +62,7 @@ climbing. There is no recursive host call per nested expression.
 This is a syntax experiment. The shipping CLI still uses Parakeet. Passing
 the corpus does not establish full AST or diagnostic equivalence. Literal
 suffixes, interpolation, verbatim strings, casts, typed local declarations,
-for loops and the full set of legacy productions are outside the tested
+multiple declarations in a for initializer and the full set of legacy productions are outside the tested
 subset. Quoted ranges do not validate escape semantics or character width.
 Resolution, checking, execution and code generation remain separate stages.
 See the [design](../../docs/design/plato-parser.md) and the

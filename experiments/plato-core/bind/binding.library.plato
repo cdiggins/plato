@@ -15,22 +15,35 @@ library CoreBinding
         if (invalid >= 0)
             return Result.Err(CoreDiagnostic(-1 - invalid, -1, CoreProblem.InvalidSignature));
         var layouts = result.ValueOr(new List<CoreLayout>().Freeze());
+        var countFunctions = source.Functions.Count;
+        var heads = new Buffer<Integer>(countFunctions);
+        var links = new Buffer<Integer>(countFunctions);
         var i = 0;
+        while (i < countFunctions)
+        {
+            heads = heads.Set(i, -1);
+            i = i + 1;
+        }
+        i = 0;
         while (i < source.Functions.Count)
         {
             var declaration = source.Functions[i];
             var problem = CoreSignatureProblem(declaration, products, sums);
             if (problem != CoreProblem.NoProblem) return Result.Err(CoreDiagnostic(i, -1, problem));
-            var k = 0;
-            while (k < i)
+            var bucket = CoreNameBucket(declaration.Name, countFunctions);
+            var k = heads.At(bucket);
+            links = links.Set(i, k);
+            heads = heads.Set(bucket, i);
+            while (k >= 0)
             {
                 if (CoreSameSignature(source.Functions[k], declaration))
                     return Result.Err(CoreDiagnostic(i, -1, CoreProblem.DuplicateFunction));
-                k = k + 1;
+                k = links.At(k);
             }
             i = i + 1;
         }
 
+        var signatures = CoreSignatureIndex(source.Functions, heads.Freeze(), links.Freeze());
         var functions = new List<CoreFunction>();
         i = 0;
         while (i < source.Functions.Count)
@@ -47,7 +60,7 @@ library CoreBinding
             while (j < count)
             {
                 var scope = CoreBindScope(fn.Parameters, fn.ResultType, products, layouts, sums, locals, j, end, count, fn.Nodes);
-                var bound = CoreBindTerm(fn.Nodes[j], scope, facts, source);
+                var bound = CoreBindTerm(fn.Nodes[j], scope, facts, signatures);
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
                     return Result.Err(CoreDiagnostic(i, j, failure));
@@ -82,7 +95,7 @@ library CoreBinding
         return Result.Ok(CoreProgram(functions.Freeze()));
     }
 
-    CoreBindTerm(term: CoreTerm, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
+    CoreBindTerm(term: CoreTerm, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSignatureIndex): Result<CoreBindStep, CoreProblem>
         => match (term) {
             TermLiteral(value) => CoreValueStep(CoreExpr.CoreInt(value), CoreType.CoreInteger, scope.End);
             TermBoolean(value) => CoreValueStep(CoreExpr.CoreBool(value), CoreType.CoreBoolean, scope.End);
@@ -92,6 +105,7 @@ library CoreBinding
             TermAdd(a, b) => CoreBindBinary(CoreExpr.CoreAdd(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
             TermSubtract(a, b) => CoreBindBinary(CoreExpr.CoreSubtract(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
             TermMultiply(a, b) => CoreBindBinary(CoreExpr.CoreMultiply(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreInteger, scope, facts);
+            TermDivision(a, b, remainder) => CoreBindBinary(CoreExpr.CoreDivision(CoreExprId(a), CoreExprId(b), remainder), a, b, CoreType.CoreInteger, scope, facts);
             TermLessEqual(a, b) => CoreBindBinary(CoreExpr.CoreLessEqual(CoreExprId(a), CoreExprId(b)), a, b, CoreType.CoreBoolean, scope, facts);
             TermTest(op, a, b) => CoreBindTest(op, a, b, scope, facts);
             TermNot(input) => CoreBindNot(input, scope, facts);

@@ -113,6 +113,7 @@ library CoreInterpreter
             CoreAdd(a, b) => Result.Ok(skip);
             CoreSubtract(a, b) => Result.Ok(skip);
             CoreMultiply(a, b) => Result.Ok(skip);
+            CoreDivision(a, b, remainder) => Result.Ok(skip);
             CoreLessEqual(a, b) => Result.Ok(skip);
             CoreTest(op, left, right) => Result.Ok(skip);
             CoreNot(input) => Result.Ok(skip);
@@ -174,6 +175,10 @@ library CoreInterpreter
             CoreMultiply(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
                 Ok(pair) => Result.Ok(CoreValue.CoreScalar(pair.Left * pair.Right));
+            };
+            CoreDivision(left, right, remainder) => match (CoreEvalBoth(frame, locals, left, right)) {
+                Err(error) => Result.Err(error);
+                Ok(pair) => CoreDivide(frame.Entry, pair, remainder);
             };
             CoreLessEqual(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {
                 Err(error) => Result.Err(error);
@@ -268,6 +273,15 @@ library CoreInterpreter
             i = i + 1;
         }
         return Result.Ok(CoreValue.CorePayload(items.Freeze()));
+    }
+
+    // The C# integer runtime rejects an unrepresentable quotient for both / and %.
+    CoreDivide(entry: CoreFunctionId, pair: CoreOperands, remainder: Boolean): Result<CoreValue, CoreEvalError>
+    {
+        if (pair.Right == 0) return Result.Err(CoreEvalError.CoreZeroDivisor(entry));
+        if (pair.Left == -2147483647 - 1 && pair.Right == -1)
+            return Result.Err(CoreEvalError.CoreDivisionOverflow(entry));
+        return Result.Ok(CoreValue.CoreScalar(remainder ? pair.Left % pair.Right : pair.Left / pair.Right));
     }
 
     // Stop at the first error. Both operands see the same caller.

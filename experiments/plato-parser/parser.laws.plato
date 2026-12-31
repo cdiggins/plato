@@ -39,6 +39,42 @@ library SyntaxLaws
             && n.At(n.Count - 5).Kind == "Index";
     }
 
+    Law_ParserConstruction(): Boolean
+    {
+        var tree = "List<Integer>().Add(0)".ToBytes.ParseFormula;
+        var n = tree.Nodes;
+        var pair = "F(a < b, c > (d))".ToBytes.ParseFormula;
+        return tree.Problems.Count == 0 && n.Count == 6
+            && n.At(2).Kind == "New" && n.At(2).First == 0 && n.At(2).Anchor == 0
+            && n.At(2).End == 15 && n.At(5).Kind == "Call"
+            && "Box<Array<$T>, Integer[]>(x)".ToBytes.ParseFormula.Problems.Count == 0
+            && pair.Problems.Count == 0 && pair.Nodes.At(3).Kind == "Binary"
+            && pair.Nodes.At(7).Kind == "Binary"
+            && "A < b + c > (d)".ToBytes.ParseFormula.Nodes.At(7).Kind == "Binary"
+            && "List<Array<".ToBytes.ParseFormula.Problems.Count == 1;
+    }
+
+    Law_ParserLoops(): Boolean
+    {
+        var source = "library L { F(xs: Array<Integer>): Integer { var n = 0; foreach (var x in xs) { do { n = n + x; } while (false); } for (var i = 0; i < 3; i = i + 1) n = n + i; return n; } }";
+        var tree = source.ToBytes.ParseSource;
+        return tree.Problems.Count == 0 && tree.Nodes.Any(n => n.Kind == "ForEach")
+            && tree.Nodes.Any(n => n.Kind == "DoWhile")
+            && tree.Nodes.Any(n => n.Kind == "For")
+            && tree.Nodes.Any(n => n.Kind == "ForStep");
+    }
+
+    Law_ParserNamedArguments(): Boolean
+    {
+        var tree = "a.Lerp(b, t: ok ? x : y)".ToBytes.ParseFormula;
+        var n = tree.Nodes;
+        return tree.Problems.Count == 0 && n.At(n.Count - 1).Kind == "Call"
+            && n.At(n.Count - 2).Kind == "NamedArgument"
+            && n.At(n.Count - 3).Kind == "Conditional"
+            && "(x: a, b)".ToBytes.ParseFormula.Problems.Count == 1
+            && "F(t:)".ToBytes.ParseFormula.Problems.Count == 1;
+    }
+
     Law_ParserRecovery(): Boolean
     {
         var tree = "library L { Bad(): Integer => x + ; Good(): Integer => 1; }".ToBytes.ParseSource;

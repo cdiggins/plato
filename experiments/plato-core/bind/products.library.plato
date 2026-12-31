@@ -25,7 +25,7 @@ library CoreProductBinding
         return CoreValueStep(node, CoreType.CoreRecord(product), scope.End);
     }
 
-    CoreBindMember(receiver: Integer, name: String, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
+    CoreBindMember(receiver: Integer, name: String, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSignatureIndex): Result<CoreBindStep, CoreProblem>
     {
         if (!CoreVisible(receiver, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
         if (CoreIsBuilder(facts.At(receiver).Kind))

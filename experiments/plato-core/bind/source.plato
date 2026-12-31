@@ -16,6 +16,7 @@ type CoreTerm =
     | TermAdd(Left: Integer, Right: Integer)
     | TermSubtract(Left: Integer, Right: Integer)
     | TermMultiply(Left: Integer, Right: Integer)
+    | TermDivision(Left: Integer, Right: Integer, Remainder: Boolean)
     | TermLessEqual(Left: Integer, Right: Integer)
     | TermTest(Op: CorePredicate, Left: Integer, Right: Integer)
     | TermNot(Input: Integer)
@@ -43,6 +44,15 @@ type CoreDeclaration
 }
 
 type CoreSource { Functions: Array<CoreDeclaration>; }
+
+// Each bucket links declarations in reverse source order. -1 ends each chain.
+// IDs stay in source order for diagnostics, emission and forward references.
+type CoreSignatureIndex
+{
+    Functions: Array<CoreDeclaration>;
+    Heads: Array<Integer>;
+    Links: Array<Integer>;
+}
 
 type CoreSum
 {

@@ -49,6 +49,7 @@ type CoreExpr =
     | CoreAdd(Left: CoreExprId, Right: CoreExprId)
     | CoreSubtract(Left: CoreExprId, Right: CoreExprId)
     | CoreMultiply(Left: CoreExprId, Right: CoreExprId)
+    | CoreDivision(Left: CoreExprId, Right: CoreExprId, Remainder: Boolean)
     | CoreLessEqual(Left: CoreExprId, Right: CoreExprId)
     | CoreTest(Op: CorePredicate, Left: CoreExprId, Right: CoreExprId)
     | CoreNot(Input: CoreExprId)

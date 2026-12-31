@@ -1,5 +1,18 @@
 library CoreTyping
 {
+    // Bucket count is positive. Full names decide equality even when hashes collide.
+    CoreNameBucket(name: String, count: Integer): Integer
+    {
+        var hash = 0;
+        var i = 0;
+        while (i < name.Count)
+        {
+            hash = hash.CombineHash(name.At(i).ToInteger);
+            i = i + 1;
+        }
+        return hash.BitwiseAnd(2147483647) % count;
+    }
+
     CoreParameterIndex(ps: Array<CoreParameter>, name: String): Integer
     {
         var i = 0;
@@ -106,7 +119,7 @@ library CoreTyping
         return true;
     }
 
-    CoreBindCall(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSource): Result<CoreBindStep, CoreProblem>
+    CoreBindCall(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSignatureIndex): Result<CoreBindStep, CoreProblem>
     {
         var i = 0;
         while (i < ids.Count)
@@ -124,8 +137,9 @@ library CoreTyping
         var target = -1;
         var selected = CoreInference(false, CoreType.CoreAbsent, CoreType.CoreAbsent);
         var ambiguous = false;
-        i = 0;
-        while (i < source.Functions.Count)
+        if (source.Functions.Count == 0) return CoreBindBuiltin(name, ids, scope, facts);
+        i = source.Heads[CoreNameBucket(name, source.Heads.Count)];
+        while (i >= 0)
         {
             var fn = source.Functions[i];
             if (fn.Name == name)
@@ -149,7 +163,7 @@ library CoreTyping
                     problem = CoreProblem.WrongArgumentType;
                 }
             }
-            i = i + 1;
+            i = source.Links[i];
         }
         if (ambiguous) return Result.Err(CoreProblem.AmbiguousCall);
         if (target >= 0)

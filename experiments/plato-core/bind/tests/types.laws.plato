@@ -44,6 +44,8 @@ library CoreTypeLaws
         => CoreRejectOperand(CoreTerm.TermAdd(1, 0))
             && CoreRejectOperand(CoreTerm.TermSubtract(0, 1))
             && CoreRejectOperand(CoreTerm.TermMultiply(1, 0))
+            && CoreRejectOperand(CoreTerm.TermDivision(1, 0, false))
+            && CoreRejectOperand(CoreTerm.TermDivision(0, 1, true))
             && CoreRejectOperand(CoreTerm.TermLessEqual(0, 1))
             && CoreRejectOperand(CoreTerm.TermChoose(0, 0, 0));
 

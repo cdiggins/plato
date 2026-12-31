@@ -18,6 +18,25 @@ library CoreEvaluationLaws
         return CoreProgram([product, end]);
     }
 
+    Law_CoreEvalDivision(): Boolean
+    {
+        var entry = CoreFunctionId(0);
+        var ps = [CoreType.CoreInteger, CoreType.CoreInteger];
+        var i = 0;
+        while (i < 2)
+        {
+            var operation = CoreExpr.CoreDivision(CoreExprId(0), CoreExprId(1), i == 1);
+            var fn = CoreFunction(ps, CoreType.CoreInteger, [CoreExpr.CoreArg(0), CoreExpr.CoreArg(1), operation], CoreExprId(2));
+            var program = CoreProgram([fn]);
+            if (CoreEvaluateArgs(program, entry, [-7, 3], 1).ValueOr(0) != (i == 1 ? -1 : -2)) return false;
+            var sentinel = CoreEvalError.CoreMissingEntry(entry);
+            if (CoreEvaluateArgs(program, entry, [7, 0], 1).ErrorOr(sentinel) != CoreEvalError.CoreZeroDivisor(entry)) return false;
+            if (CoreEvaluateArgs(program, entry, [-2147483647 - 1, -1], 1).ErrorOr(sentinel) != CoreEvalError.CoreDivisionOverflow(entry)) return false;
+            i = i + 1;
+        }
+        return true;
+    }
+
     // Exactly enough depth. Evaluating the recursive arm at zero would fail.
     Law_CoreEvalLazyRecursion(): Boolean
         => CoreEvaluate(CoreEvalProduct(), CoreFunctionId(0), 3, 5).ValueOr(0) == 12;

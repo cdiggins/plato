@@ -120,6 +120,17 @@ library CoreBodies
             }
             else if (node.Kind == "Arm" || CoreConsumedByParent(tree, i))
                 ids = ids.Set(i - begin, -1);
+            // Direct decimal literals are parsed with their sign to admit INT_MIN.
+            // Other operands use ordinary checked integer subtraction.
+            else if (node.Kind == "Prefix" && token.Text == "-" && last >= 0)
+            {
+                var zero = terms.Count;
+                terms = terms.Add(CoreTerm.TermLiteral(0));
+                terms = terms.Add(CoreTerm.TermSubtract(zero, last));
+                ids = ids.Set(i - begin, zero + 1);
+                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.CoreTokenSpan);
+            }
             else if (node.Kind == "Name")
             {
                 var reference = CorePatternName(patterns, i, begin, token.Text, ids);

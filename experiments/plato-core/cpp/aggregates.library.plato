@@ -39,18 +39,4 @@ library CoreCppAggregates
             "    if (end <= first || first >= std::int64_t(s.size())) return {};", nl,
             "    return s.substr(first, end - first);", nl,
             "}", nl]);
-
-    // Numeric units preserve embedded NULs and avoid C++ escape rules.
-    CoreCppText(units: Array<Integer>): String
-    {
-        var parts = new List<String>().Add("std::u16string{");
-        var i = 0;
-        while (i < units.Count)
-        {
-            if (i > 0) parts = parts.Add(", ");
-            parts = parts.Add("char16_t(").Add(units.At(i).DecimalText).Add(")");
-            i = i + 1;
-        }
-        return CoreCppJoin(parts.Add("}").Freeze());
-    }
 }

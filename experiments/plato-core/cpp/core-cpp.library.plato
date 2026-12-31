@@ -1,23 +1,5 @@
 library CoreCpp
 {
-    CoreCppJoin(parts: Array<String>): String
-    {
-        var text = new List<Character>();
-        var i = 0;
-        while (i < parts.Count)
-        {
-            var part = parts.At(i);
-            var j = 0;
-            while (j < part.Count)
-            {
-                text = text.Add(part.At(j));
-                j = j + 1;
-            }
-            i = i + 1;
-        }
-        return FromCharacters(text.Freeze());
-    }
-
     CoreCppType(kind: CoreType): String
         => match (kind) {
             CoreBoolean => "bool";
@@ -148,6 +130,8 @@ library CoreCpp
             CoreAdd(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "+", b));
             CoreSubtract(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "-", b));
             CoreMultiply(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "*", b));
+            CoreDivision(a, b, remainder) => CoreCppValue(index, CoreCppJoin([
+                "CoreDivide(", a.CoreCppUse, ", ", b.CoreCppUse, remainder ? ", true)" : ", false)"]));
             CoreLessEqual(a, b) => CoreCppValue(index, CoreCppJoin([a.CoreCppUse, " <= ", b.CoreCppUse]));
             CoreNot(input) => CoreCppValue(index, CoreCppJoin(["!", input.CoreCppUse]));
             CoreTest(op, a, b) => CoreCppValue(index, CoreCppJoin([a.CoreCppUse, op.CoreCppPredicate, b.CoreCppUse]));
@@ -177,6 +161,10 @@ library CoreCpp
         parts = parts.Add("#include <type_traits>").Add(nl);
         parts = parts.Add("template<class T> using CoreArray = std::conditional_t<std::is_same_v<T, char16_t>, CoreSlots, std::vector<T>>;").Add(nl);
         parts = parts.Add("#include <stdexcept>").Add(nl);
+        parts = parts.Add("inline std::int32_t CoreDivide(std::int32_t a, std::int32_t b, bool remainder) {").Add(nl);
+        parts = parts.Add("    if (!b) throw std::domain_error(std::string());").Add(nl);
+        parts = parts.Add("    if (a == INT32_MIN && b == -1) throw std::overflow_error(std::string());").Add(nl);
+        parts = parts.Add("    return remainder ? a % b : a / b;").Add(nl).Add("}").Add(nl);
         parts = parts.Add("inline CoreSlots CoreBuffer(std::int32_t size) {").Add(nl);
         parts = parts.Add("    if (size < 0) throw std::length_error(std::string());").Add(nl);
         parts = parts.Add("    return CoreSlots(size);").Add(nl).Add("}").Add(nl);

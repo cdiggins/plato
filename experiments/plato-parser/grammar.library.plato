@@ -40,6 +40,54 @@ library SyntaxGrammar
         return ts.At(i).Text == ")" && ts.At(i + 1).Text == "=>";
     }
 
+    // Speculate with the same type productions used by the parser. Discard
+    // TypeRef actions so a failed probe leaves no rows or diagnostics.
+    TypeEnd(ts: Array<SyntaxToken>, pos: Integer): Integer
+    {
+        var pending = new List<String>();
+        pending = pending.Add("@type");
+        var top = 0;
+        var i = pos;
+        while (top >= 0)
+        {
+            var rule = pending.At(top);
+            top = top - 1;
+            if (rule.At(0).ToInteger == 64)
+            {
+                var actions = DeclarationRules(rule, ts.At(i).Text);
+                var j = actions.Count;
+                while (j > 0)
+                {
+                    j = j - 1;
+                    var action = actions.At(j);
+                    if (action != "" && action != "TypeRef")
+                    {
+                        top = top + 1;
+                        if (top == pending.Count)
+                            pending = pending.Add(action);
+                        else
+                            pending = pending.Set(top, action);
+                    }
+                }
+            }
+            else if (ts.At(i).AcceptSyntax(rule))
+                i = i + 1;
+            else
+                return -1;
+        }
+        return i;
+    }
+
+    // As in Parakeet, F(a < b, c > (d)) must remain two comparisons.
+    StartsConstruction(ts: Array<SyntaxToken>, pos: Integer): Boolean
+    {
+        if (ts.At(pos).Kind != "name" || ts.At(pos + 1).Text != "<") return false;
+        var initial = ts.At(pos).Text.At(0).ToInteger;
+        if (initial < 65 || initial > 90) return false;
+        var end = ts.TypeEnd(pos);
+        return end > pos && ts.At(end - 1).Text == ">" && ts.At(end).Text == "(";
+    }
+
     OperandRules(ts: Array<SyntaxToken>, pos: Integer): Array<String>
     {
         var t = ts.At(pos);
@@ -51,6 +99,7 @@ library SyntaxGrammar
         if (x == "(") return ["(", "@expr", "@moreArgs", ")", "Group"];
         if (x == "[") return ["[", "@items", "]", "Array"];
         if (x == "new") return ["new", "@type", "(", "@args", ")", "New"];
+        if (ts.StartsConstruction(pos)) return ["@type", "(", "@args", ")", "New"];
         if (x == "match") return ["match", "(", "@expr", ")", "{", "@arm", "@arms", "}", "Match"];
         if (x == "true" || x == "false" || t.Kind == "number" || t.Kind == "quoted")
             return ["#literal", "Literal"];
@@ -119,6 +168,9 @@ library SyntaxGrammar
         if (x == "{") return ["@block"];
         if (x == "if") return ["if", "(", "@expr", ")", "@stmt", "@else", "If"];
         if (x == "while") return ["while", "(", "@expr", ")", "@stmt", "While"];
+        if (x == "foreach") return ["foreach", "(", "@type", "#name", "in", "@expr", ")", "@stmt", "ForEach"];
+        if (x == "do") return ["do", "@stmt", "while", "(", "@expr", ")", ";", "DoWhile"];
+        if (x == "for") return ["for", "(", "@init", ";", "@condition", ";", "@step", ")", "@stmt", "For"];
         if (x == "return") return ["return", "@optionalExpr", ";", "Return"];
         if (x == "var") return ["var", "#name", "=", "@expr", ";", "Local"];
         if (x == ";") return [";"];
@@ -138,12 +190,19 @@ library SyntaxGrammar
         if (r == "@block") return ["{", "@statements", "}", "Block"];
         if (r == "@statements") return x == "}" ? [""] : ["@stmt", "@statements"];
         if (r == "@stmt") return x.StatementRules;
+        if (r == "@init") return x == ";" ? [""] : ["@type", "#name", "=", "@expr", "ForInit"];
+        if (r == "@condition") return x == ";" ? [""] : ["@expr", "ForCondition"];
+        if (r == "@step") return x == ")" ? [""] : ["@expr", "@moreArgs", "ForStep"];
         if (r == "@else") return x == "else" ? ["else", "@stmt"] : [""];
         if (r == "@optionalExpr") return x == ";" ? [""] : ["@expr"];
         if (r == "@expr" || r == "@unary" || r == "@right") return ["@operand", "@tail"];
         if (r == "@operand") return ts.OperandRules(pos);
         if (r == "@tail") return x.TailRules(f.Minimum);
-        if (r == "@args") return x == ")" ? [""] : ["@expr", "@moreArgs"];
+        if (r == "@args") return x == ")" ? [""] : ["@argument", "@nextArgument"];
+        if (r == "@argument")
+            return ts.At(pos).Kind == "name" && ts.At(pos + 1).Text == ":"
+                ? ["#name", ":", "@expr", "NamedArgument"] : ["@expr"];
+        if (r == "@nextArgument") return x == "," ? [",", "@argument", "@nextArgument"] : [""];
         if (r == "@items") return x == "]" ? [""] : ["@expr", "@moreItems"];
         if (r == "@moreItems") return x == "," ? [",", "@items"] : [""];
         if (r == "@moreArgs") return x == "," ? [",", "@expr", "@moreArgs"] : [""];

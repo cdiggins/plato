@@ -9,6 +9,8 @@ type CoreEvalError =
     CoreMissingEntry(Target: CoreFunctionId)
     | CoreWrongArgumentCount(Target: CoreFunctionId)
     | CoreExpectedScalar(Target: CoreFunctionId)
+    | CoreZeroDivisor(Target: CoreFunctionId)
+    | CoreDivisionOverflow(Target: CoreFunctionId)
     | CoreBounds(Target: CoreFunctionId, Index: Integer)
     | CoreNegativeSize(Target: CoreFunctionId, Size: Integer)
     | CoreInvalidBoolean(Target: CoreFunctionId)

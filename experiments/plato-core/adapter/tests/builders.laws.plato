@@ -1,5 +1,15 @@
 library CoreAdapterBuilderLaws
 {
+    Law_CoreAdapterBareBuilders(): Boolean
+    {
+        var text = "library A { F(): Integer { var xs = List<Integer>(); var b = Buffer<Integer>(xs.Count); return b.Count; } }";
+        return match (CoreAdapt(text.ToBytes.ParseSource)) {
+            Err(problem) => false;
+            Ok(input) => input.Source.Functions.At(0).Nodes.At(0) == CoreTerm.TermNewList
+                && input.Source.Functions.At(0).Nodes.At(4) == CoreTerm.TermNewBuffer(3);
+        };
+    }
+
     Law_CoreAdapterBuilderList(): Boolean
     {
         var text = "library A { F(): Array<Integer> { var xs = new List<Integer>(); xs = xs.Add(1); return xs.Freeze(); } }";

@@ -1,0 +1,6 @@
+library Division
+{
+    Quotient(a: Integer, b: Integer): Integer => a / b;
+    Remainder(a: Integer, b: Integer): Integer => a % b;
+    Safe(a: Integer, b: Integer): Integer => b == 0 ? -a : a + a / b % 3;
+}

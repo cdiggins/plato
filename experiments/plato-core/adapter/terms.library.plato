@@ -12,7 +12,7 @@ library CoreSyntaxTerms
             return tree.Tokens.At(node.Anchor + 1).Text == "(" || tree.Tokens.At(node.Anchor + 1).Text == "=";
         if (node.Kind == "Member")
             return tree.Tokens.At(node.Anchor + 2).Text == "(";
-        if (node.Kind != "Literal" || i + 1 == tree.Nodes.Count) return false;
+        if (node.Kind != "Literal" || tree.Tokens.At(node.Anchor).Kind != "number" || i + 1 == tree.Nodes.Count) return false;
         var next = tree.Nodes.At(i + 1);
         return next.Kind == "Prefix" && tree.Tokens.At(next.Anchor).Text == "-";
     }
@@ -63,7 +63,7 @@ library CoreSyntaxTerms
     {
         var node = tree.Nodes.At(i);
         var ts = tree.Tokens;
-        var start = node.Anchor + 1;
+        var start = ts.At(node.Anchor).Text == "new" ? node.Anchor + 1 : node.Anchor;
         var name = ts.At(start).Text;
         // Integer and its enclosing type precede all argument nodes. A
         // single size expression must cover every node after those two.
@@ -106,6 +106,7 @@ library CoreSyntaxTerms
             if (text == "+") return Result.Ok(CoreTerm.TermAdd(previous, last));
             if (text == "-") return Result.Ok(CoreTerm.TermSubtract(previous, last));
             if (text == "*") return Result.Ok(CoreTerm.TermMultiply(previous, last));
+            if (text == "/" || text == "%") return Result.Ok(CoreTerm.TermDivision(previous, last, text == "%"));
             if (text == "<=") return Result.Ok(CoreTerm.TermLessEqual(previous, last));
             if (text == "==") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreEqual, previous, last));
             if (text == "!=") return Result.Ok(CoreTerm.TermTest(CorePredicate.CoreUnequal, previous, last));
