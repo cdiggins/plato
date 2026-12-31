@@ -1,0 +1,7 @@
+type Sample { Values: Array<Integer>; }
+type Holder<T> { Item: T; }
+library DerivedProducts
+{
+    Same(x: Holder<Sample>, y: Holder<Sample>): Boolean => x == y;
+    Changed(x: Sample): Sample => x.WithValues([4, 5]);
+}

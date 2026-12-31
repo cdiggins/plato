@@ -135,6 +135,8 @@ library BootDeclarations
             init = init.Add(j == 0 ? " : " : ", ").Add(field).Add("(").Add(field).Add(")");
             getters = getters.Add(CoreCppJoin([prefix, "inline const ", kind, "& ", field, "(const ", instance,
                 "& value) { return value.", field, "; } "]));
+            getters = getters.Add(CoreCppJoin([prefix, "inline ", instance, " p_With", BootCaseName(tree, id),
+                "(", instance, " value, const ", kind, "& item) { value.", field, " = item; return value; } "]));
             j = j + 1;
         }
         return Result.Ok(CoreCppJoin([CoreCppJoin(fields.Freeze()), BootTupleShape(tree, constructor, ids, parts),

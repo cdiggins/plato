@@ -43,6 +43,10 @@ public:
     }
     auto size() const { return used; }
     bool empty() const { return !used; }
+    friend bool operator==(const Array& a, const Array& b) {
+        return a.used == b.used && (!a.used || std::equal(a.begin(), a.end(), b.begin()));
+    }
+    friend bool operator!=(const Array& a, const Array& b) { return !(a == b); }
     auto begin() const { return static_cast<const T*>(data_); }
     auto end() const { return used ? begin()+used : begin(); }
     auto end() { return used ? data_+used : data_; }

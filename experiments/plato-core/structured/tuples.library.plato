@@ -35,27 +35,30 @@ library BootTuples
     // conversion would change its shape, so compare signatures exactly.
     BootTupleShape(tree: SyntaxTree, name: String, ids: Array<Integer>, parts: Buffer<String>): String
     {
-        if (!BootTupleArity(ids.Count)) return "";
-        var tuple = name == BootName(BootTupleName(ids.Count));
+        var shaped = BootTupleArity(ids.Count);
+        var tuple = shaped && name == BootName(BootTupleName(ids.Count));
         var types = new List<String>();
         var fields = new List<String>();
         var j = 0;
         while (j < ids.Count)
         {
             var id = ids.At(j);
-            if (j > 0) types = types.Add(", ");
-            types = types.Add(parts.At(id - 1));
-            if (tuple)
+            if (shaped)
             {
-                if (j > 0) fields = fields.Add(", ");
-                fields = fields.Add(BootName(tree.Tokens.At(tree.Nodes.At(id).Anchor).Text));
+                if (j > 0) types = types.Add(", ");
+                types = types.Add(parts.At(id - 1));
             }
+            if (j > 0) fields = fields.Add(", ");
+            fields = fields.Add(BootName(tree.Tokens.At(tree.Nodes.At(id).Anchor).Text));
             j = j + 1;
         }
-        var shape = CoreCppJoin(["using BootFields = void(", CoreCppJoin(types.Freeze()), "); "]);
+        var args = CoreCppJoin(fields.Freeze());
+        var values = CoreCppJoin(["auto BootValues() const { return std::tie(", args, "); } "]);
+        if (!shaped) return values;
+        var shape = CoreCppJoin([values, "using BootFields = void(", CoreCppJoin(types.Freeze()), "); "]);
         if (!tuple) return shape;
         return CoreCppJoin([shape, "template<class R, class = std::enable_if_t<",
             "std::is_same_v<BootFields, typename R::BootFields>>> operator R() const { return R(",
-            CoreCppJoin(fields.Freeze()), "); } "]);
+            args, "); } "]);
     }
 }

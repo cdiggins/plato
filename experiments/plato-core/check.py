@@ -116,7 +116,7 @@ def check_files(compiler, folder):
         check_program(compiler, folder, name, example_path)
 
     # An astral character distinguishes UTF-8 offsets from UTF-16 and scalar offsets.
-    prefix = "/*😀*/ library F { Run(): Integer => ".encode()
+    prefix = "/*ðŸ˜€*/ library F { Run(): Integer => ".encode()
     path = folder / "invalid.plato"
     for expr, token in [(b"Missing()", b"Missing"), (b"1 + false", b"+"),
                         (b"2147483648", b"2147483648"), (b"1 / true", b"/"),
@@ -250,7 +250,7 @@ def check_structured(compiler, folder, objects):
         raise RuntimeError("Generated parser changed its own C++ source")
     print("Generated parser reproduced its C++ source byte for byte")
     bad = folder / "bad-second.plato"
-    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 0x1; }".encode())
+    bad.write_bytes("/*ðŸ˜€*/ library Bad { F(): Integer => 0x1; }".encode())
     start = bad.read_bytes().index(b"0x1")
     failure = subprocess.run([rebuilt, "--structured", inputs[0], bad],
                              capture_output=True, timeout=15)
@@ -302,7 +302,7 @@ def check_bootstrap(rebuilt, folder):
     print("Emitted foundation source, without compiling it")
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
                                         "functions", "conversions", "named", "moves", "record-names",
-                                        "fallbacks")]
+                                        "fallbacks", "records")]
     fixtures += [("sums", [HERE / "examples/choices.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",
