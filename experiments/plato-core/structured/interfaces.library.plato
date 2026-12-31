@@ -133,7 +133,7 @@ library BootInterfaces
         }
         var hasHeader = header > 0 || tree.Tokens.At(BootTypeBody(tree, node.Anchor + 2)).Text == "sealed";
         var members = BootMembers(tree, ids);
-        if (i > 0 && tree.Nodes.At(i - 1).Kind == "Case") return BootSum(tree, i, members, parts, bounds, hasHeader);
+        if (i > 0 && tree.Nodes.At(i - 1).Kind == "Case") return BootSum(tree, i, members, parts, bounds, hasHeader, name);
         return BootRecord(tree, i, members, parts, bounds, hasHeader, name);
     }
 }

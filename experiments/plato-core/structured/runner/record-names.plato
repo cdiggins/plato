@@ -1,10 +1,15 @@
 type Swatch { Color: Color; }
+type State = Ready | Count(Value: Integer);
+type Summary { State: State; }
 type Color { Red: Integer; }
 type Length { Meters: Integer; }
 type Package { Length: Integer; }
 type Position { X: Integer; }
 library Names
 {
+    ReadState(s: Summary): Integer => match (s.State) { Ready => 0; Count(n) => n; };
+    Law_SharedSumName(): Boolean
+        => ReadState(Summary(State.Ready)) == 0 && ReadState(Summary(State.Count(Value: 4))) == 4;
     Length(p: Position): Integer => p.X;
     Shade(i: Integer): Color => Swatch(Color(i)).Color;
     Measure(i: Integer): Integer => Length(i).Meters + Position(i).Length + Package(i).Length;

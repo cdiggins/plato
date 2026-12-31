@@ -28,7 +28,7 @@ library BootProgram
             if (issue.Expected != "") return Result.Err(issue);
         }
         if ((kind == "Call" || kind == "New") && BootHasLabels(tree, ids))
-            return BootNamedCall(tree, sums, i, ids, parts);
+            return BootNamedCall(tree, sums, i, ids, parts, names);
         if (kind == "New" && ids.Count > 0)
         {
             var record = BootNewRecord(tree, ids, parts);
@@ -49,7 +49,7 @@ library BootProgram
             {
                 if (kind == "Member" && tree.Tokens.At(tree.Nodes.At(i).Anchor + 2).Text == "(")
                     return Result.Ok("");
-                return BootConstruct(tree, sum, member, ids, parts);
+                return BootConstruct(tree, sum, member, ids, parts, names);
             }
         }
         return BootIsStatement(kind) ? BootStatement(tree, i, ids, parts) : BootExpression(tree, i, ids, parts);

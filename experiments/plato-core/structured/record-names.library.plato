@@ -24,7 +24,7 @@ library BootRecordNames
             var id = root.At(i);
             var node = tree.Nodes.At(id);
             if (node.Kind == "Type" && tree.Tokens.At(node.Anchor).Text == "type"
-                && (node.First == id || tree.Nodes.At(id - 1).Kind != "Case"))
+                && BootSumName(tree, id) != "Result")
             {
                 var slot = BootNameSlot(tree, slots, BootSumName(tree, id));
                 slots = slots.Set(slot, id + 1);
