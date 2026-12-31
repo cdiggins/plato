@@ -15,7 +15,11 @@ library BootDeclarations
                 var close = node.Anchor + 2;
                 while (tree.Tokens.At(close).End < node.End) close = close + 1;
                 if (tree.Tokens.At(close).Text == ">")
+                {
+                    if (ids.Count <= 10 && token.Text == CoreCppJoin(["Function", (ids.Count - 1).DecimalText]))
+                        return Result.Ok(BootFunctionType(ids, parts));
                     return Result.Ok(CoreCppJoin([name, "<", BootArguments(ids, 0, -1, parts), ">"]));
+                }
             }
         }
         return Result.Err(SyntaxProblem("named type or collection", token.Text, node.Start, node.End));

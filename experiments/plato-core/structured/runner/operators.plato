@@ -1,0 +1,16 @@
+type Distance { Value: Integer; }
+library OperatorExamples
+{
+    Add(a: Distance, b: Distance): Distance => Distance(a.Value + b.Value);
+    Multiply(a: Distance, b: Integer): Distance => Distance(a.Value * b);
+    Negative(a: Distance): Distance => Distance(-a.Value);
+    LessThan(a: Distance, b: Distance): Boolean => a.Value < b.Value;
+    Equals(a: Distance, b: Distance): Boolean => a.Value == b.Value;
+    Opposite(a: Distance, b: Distance): Boolean => -(a + b) == Distance(-5);
+    Compare(a: Distance, b: Distance): Boolean => a * 2 < b;
+    Flags(a: Integer, b: Integer): Integer => (a & ~b) | (a ^ b);
+    Guard(xs: Array<Integer>): Boolean => And(xs.Count > 0, xs.At(0) > 0);
+    Skip(xs: Array<Integer>): Boolean => (xs.Count == 0).Or(xs.At(0) == 42);
+    Identity(_: Integer): Integer => 123;
+    StaticReceiver(): Integer => Integer.Identity;
+}

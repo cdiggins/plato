@@ -289,10 +289,86 @@ inline p_Number BootNegate(p_Number value) { return -value; }
 // A mixed pair widens the integer exactly before the arithmetic.
 template<class A, class B>
 using BootFloating = std::enable_if_t<
-    std::is_same_v<A, p_Number> || std::is_same_v<B, p_Number>, p_Number>;
+    std::is_arithmetic_v<A> && std::is_arithmetic_v<B>
+    && (std::is_same_v<A, p_Number> || std::is_same_v<B, p_Number>), p_Number>;
 
 template<class A, class B> BootFloating<A,B> p_AddInt(A a, B b) { return a + b; }
 template<class A, class B> BootFloating<A,B> p_SubInt(A a, B b) { return a - b; }
 template<class A, class B> BootFloating<A,B> p_MulInt(A a, B b) { return a * b; }
 template<class A, class B> BootFloating<A,B> p_DivInt(A a, B b) { return a / b; }
 template<class A, class B> BootFloating<A,B> p_RemInt(A a, B b) { return std::fmod(a, b); }
+
+// Concrete FunctionN parameters use std::function. The array intrinsics
+// take the callable directly so a lambda can be inlined at each use.
+#include <functional>
+
+template<class F> auto p_MapRange(p_Integer count, const F& f)
+{
+    p_Array<std::decay_t<decltype(f(count))>> result;
+    if (count <= 0) return result;
+    result.reserve(count);
+    for (p_Integer i = 0; i < count; ++i) result.push_back(f(i));
+    return result;
+}
+
+template<class F> auto p_ParallelMapRange(p_Integer count, const F& f)
+{
+    return p_MapRange(count, f);
+}
+
+template<class T, class U, class F> U p_Reduce(const p_Array<T>& xs, U state, const F& f)
+{
+    for (const auto& value : xs) state = f(state, value);
+    return state;
+}
+
+template<class T, class F> auto p_FlatMap(const p_Array<T>& xs, const F& f)
+{
+    std::decay_t<decltype(f(std::declval<const T&>()))> result;
+    for (const auto& value : xs) {
+        const auto& row = f(value);
+        result.insert(result.end(), row.begin(), row.end());
+    }
+    return result;
+}
+
+// Dependent calls use argument-dependent lookup after the generated
+// declarations are visible. A missing named operation removes the candidate.
+template<class A, class B> auto p_AddInt(const A& a, const B& b)
+    -> decltype(p_Add(a, b)) { return p_Add(a, b); }
+template<class A, class B> auto p_SubInt(const A& a, const B& b)
+    -> decltype(p_Subtract(a, b)) { return p_Subtract(a, b); }
+template<class A, class B> auto p_MulInt(const A& a, const B& b)
+    -> decltype(p_Multiply(a, b)) { return p_Multiply(a, b); }
+template<class A, class B> auto p_DivInt(const A& a, const B& b)
+    -> decltype(p_Divide(a, b)) { return p_Divide(a, b); }
+template<class A, class B> auto p_RemInt(const A& a, const B& b)
+    -> decltype(p_Modulo(a, b)) { return p_Modulo(a, b); }
+template<class A, class B> auto operator==(const A& a, const B& b)
+    -> decltype(p_Equals(a, b)) { return p_Equals(a, b); }
+template<class A, class B> auto operator!=(const A& a, const B& b)
+    -> decltype(p_NotEquals(a, b)) { return p_NotEquals(a, b); }
+template<class A, class B> auto operator<(const A& a, const B& b)
+    -> decltype(p_LessThan(a, b)) { return p_LessThan(a, b); }
+template<class A, class B> auto operator>(const A& a, const B& b)
+    -> decltype(p_GreaterThan(a, b)) { return p_GreaterThan(a, b); }
+template<class A, class B> auto operator<=(const A& a, const B& b)
+    -> decltype(p_LessThanOrEquals(a, b)) { return p_LessThanOrEquals(a, b); }
+template<class A, class B> auto operator>=(const A& a, const B& b)
+    -> decltype(p_GreaterThanOrEquals(a, b)) { return p_GreaterThanOrEquals(a, b); }
+template<class A, class B> auto operator&(const A& a, const B& b)
+    -> decltype(p_BitwiseAnd(a, b)) { return p_BitwiseAnd(a, b); }
+template<class A, class B> auto operator|(const A& a, const B& b)
+    -> decltype(p_BitwiseOr(a, b)) { return p_BitwiseOr(a, b); }
+template<class A, class B> auto operator^(const A& a, const B& b)
+    -> decltype(p_XOr(a, b)) { return p_XOr(a, b); }
+template<class A, class B> auto operator&&(const A& a, const B& b)
+    -> decltype(p_And(a, b)) { return p_And(a, b); }
+template<class A, class B> auto operator||(const A& a, const B& b)
+    -> decltype(p_Or(a, b)) { return p_Or(a, b); }
+template<class A> auto BootNegate(const A& a)
+    -> decltype(p_Negative(a)) { return p_Negative(a); }
+template<class A> auto operator!(const A& a)
+    -> decltype(p_Not(a)) { return p_Not(a); }
+template<class A> auto operator~(const A& a)
+    -> decltype(p_Complement(a)) { return p_Complement(a); }

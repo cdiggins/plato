@@ -259,7 +259,7 @@ def check_bootstrap(rebuilt, folder):
         elif result.stderr != expected_error:
             raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
     runner = HERE / "structured/runner"
-    fixtures = [("loops", []), ("sums", [HERE / "examples/choices.plato"]), ("numbers", []), ("tuples", []),
+    fixtures = [("loops", []), ("sums", [HERE / "examples/choices.plato"]), ("numbers", []), ("tuples", []), ("operators", []), ("functions", []),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"])]
     for name, dependencies in fixtures:
         output = subprocess.check_output([bootstrap, "--structured", *dependencies, runner / f"{name}.plato"],

@@ -51,10 +51,12 @@ library BootExpressionLaws
             && BootFormula("Any(xs, (n) => n < limit)")
             == "p_Any(p_xs, [=](const auto& p_n) { return (p_n < p_limit); })";
 
-    Law_CoreBootLambdaLimits(): Boolean
-        => BootFormula("(x, y) => x") == "unsupported"
-            && BootFormula("() => true") == "unsupported"
-            && BootFormula("x => { return true; }") == "unsupported";
+    Law_CoreBootLambdaBinders(): Boolean
+        => BootFormula("(x, y) => x") == "[=](const auto& p_x, const auto& p_y) { return p_x; }"
+            && BootFormula("() => true") == "[=]() { return true; }"
+            && BootFormula("x => { return true; }") == "[=](const auto& p_x) { return true; }"
+            && BootFormula("(x, x) => x") == "unsupported"
+            && BootFormula("() => {}") == "unsupported";
 
     Law_CoreBootArithmetic(): Boolean
         => BootFormula("x / y % z * 2") == "p_MulInt(p_RemInt(p_DivInt(p_x, p_y), p_z), 2)"
@@ -69,7 +71,7 @@ library BootExpressionLaws
             && BootFormula("018") == "18";
 
     Law_CoreBootUnsupported(): Boolean
-        => BootFormula("~x") == "unsupported"
+        => BootFormula("~x") == "(~p_x)"
             && BootFormula("F()()") == "unsupported"
             && BootFormula("(x, y)") == "unsupported"
             && BootFormula("new List<Item>(n)") == "unsupported";

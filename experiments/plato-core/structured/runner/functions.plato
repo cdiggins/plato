@@ -1,0 +1,18 @@
+library FunctionExamples
+{
+    Zero(f: Function0<Integer>): Integer => f();
+    Apply(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);
+    Fold(x: Integer, f: Function2<Integer, Integer, Integer>): Integer => f(x, 3);
+    Combine(f: Function3<Integer, Integer, Integer, Integer>): Integer => f(2, 3, 4);
+    Square(x: Integer): Integer => x * x;
+    Capture(n: Integer): Integer => Zero(() => n) + Apply(n, Square);
+    Ordered(n: Integer): Integer => Fold(n, (a, b) => a - b);
+    Three(): Integer => Combine((a, b, c) => a + b * c);
+    Prefix(n: Integer): Integer
+    {
+        var values = n.MapRange(i => { var next = i + 1; return next; });
+        return values.Reduce(0, (acc, value) => acc * 10 + value);
+    }
+    Pairs(n: Integer): Array<Integer> => n.ParallelMapRange(i => i).FlatMap(x => [x, -x]);
+    Nested(n: Integer): Integer => Apply(n, x => Apply(2, y => n + x + y));
+}

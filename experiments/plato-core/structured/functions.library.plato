@@ -1,0 +1,55 @@
+library BootFunctions
+{
+    // FunctionN<T0, ..., R> stores the result last. Borrow each argument
+    // exactly as a named function does so either form can be passed.
+    BootFunctionType(ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        var last = ids.Count - 1;
+        var text = new List<String>().Add("std::function<").Add(parts.At(ids.At(last))).Add("(");
+        var i = 0;
+        while (i < last)
+        {
+            if (i > 0) text = text.Add(", ");
+            text = text.Add("const ").Add(parts.At(ids.At(i))).Add("&");
+            i = i + 1;
+        }
+        return CoreCppJoin(text.Add(")>").Freeze());
+    }
+
+    // Binders are stored as tokens. Only the body is a syntax child.
+    BootLambda(tree: SyntaxTree, node: SyntaxNode, body: Integer, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var first = tree.Tokens.At(node.Anchor).Text == "(" ? node.Anchor + 1 : node.Anchor;
+        var i = first;
+        // Capture by value so nested closures never borrow an outer parameter.
+        var text = new List<String>().Add("[=](");
+        while (tree.Tokens.At(i).Kind == "name")
+        {
+            var token = tree.Tokens.At(i);
+            if (i - first >= 18)
+                return Result.Err(SyntaxProblem("at most nine lambda parameters", token.Text, token.Start, token.End));
+            var j = first;
+            while (j < i)
+            {
+                if (tree.Tokens.At(j).Text == token.Text)
+                    return Result.Err(SyntaxProblem("distinct lambda parameters", token.Text, token.Start, token.End));
+                j = j + 2;
+            }
+            if (i > first) text = text.Add(", ");
+            text = text.Add("const auto& ").Add(BootName(token.Text));
+            i = i + 1;
+            if (tree.Tokens.At(i).Text == ",") i = i + 1;
+        }
+        text = text.Add(") ");
+        var block = tree.Nodes.At(body);
+        if (block.Kind == "Block")
+        {
+            if (block.First == body || tree.Nodes.At(body - 1).Kind != "Return")
+                return Result.Err(SyntaxProblem("final lambda return", block.Kind, block.Start, block.End));
+            text = text.Add(parts.At(body));
+        }
+        else
+            text = text.Add("{ return ").Add(parts.At(body)).Add("; }");
+        return Result.Ok(CoreCppJoin(text.Freeze()));
+    }
+}
