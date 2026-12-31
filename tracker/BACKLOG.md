@@ -140,8 +140,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-626](issues/compiler-626.md) | Decide the fate of the array materializer | problem | p2 | S | med | compiler | idea |  |
 | [compiler-666](issues/compiler-666.md) | TypeScript writer: a constant that shares its name with a field loses its Constants prefix | bug | p2 | S | low | compiler | idea |  |
 | [compiler-701](issues/compiler-701.md) | Compare the shader output of a lifted box gradient with one that keeps vec3 tangents | problem | p2 | S | low | compiler | idea |  |
-| [compiler-715](issues/compiler-715.md) | nvcc rejects the default CUDA output of the standard library's foundation and geometry tiers | bug | p2 | M | med | compiler | idea |  |
 | [compiler-719](issues/compiler-719.md) | Reuse compiled functions between builds in the bootstrapped compiler's LLVM route | idea | p2 | M | med | compiler | idea |  |
+| [compiler-720](issues/compiler-720.md) | The default CUDA output skips basic vector operations of the standard library | debt | p2 | M | med | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
 | [plato-028](issues/plato-028.md) | Consumer-driven refactoring direction (Earcut gaps, query vocabulary, topology) | feature | p2 | L | med | plato | idea |  |

@@ -1,6 +1,5 @@
 // Solids as data, and for each distance function its interval sibling: the same question asked of a whole box of
-// points at once. The point versions of ToBall, ToBox and ToRing are the ray marcher's, in
-// demos/webgpu-raymarcher/plato/scene.plato. The interval arithmetic is the standard library's, in
+// points at once. The numbers and vectors are the standard library's, and so is the interval arithmetic, in
 // stdlib/future/enclosures.library.plato and enclosures-space.library.plato.
 
 // Kind 0 is a ball of radius Size.X. Kind 1 is a box of half sizes Size, rounded by Rounding. Kind 2 is a ring
@@ -10,10 +9,40 @@ type Solid { Middle: Vector3D; Kind: Integer; Size: Vector3D; Rounding: Number; 
 // The rays of a picture. Across and Upward reach its edges from the point one unit ahead of the eye.
 type View { Eye: Vector3D; Ahead: Vector3D; Across: Vector3D; Upward: Vector3D; }
 
+library SolidsAtPoints
+{
+    // The library's Magnitude adds the squares by way of an array of components, which costs too much at every step
+    // of a ray. So do its DistanceToSphere, DistanceToRoundedBox and DistanceToTorus, which the three distances
+    // below repeat over this length. compiler-720 is to make the library's own as cheap.
+    LengthOf(v: Vector3D): Number => v.Dot(v).Sqrt;
+
+    // The distances are never more than the true one, so a ray can step by them.
+    ToBall(p: Vector3D, radius: Number): Number => p.LengthOf - radius;
+
+    // A box of these half sizes, with its edges rounded by this much. The rounding is inside the box.
+    ToBox(p: Vector3D, half: Vector3D, rounding: Number): Number
+    {
+        var q = new Vector3D(p.X.Abs - half.X + rounding, p.Y.Abs - half.Y + rounding, p.Z.Abs - half.Z + rounding);
+        return new Vector3D(q.X.Max(0.0), q.Y.Max(0.0), q.Z.Max(0.0)).LengthOf + q.X.Max(q.Y.Max(q.Z)).Min(0.0) - rounding;
+    }
+
+    // A ring around the y axis.
+    ToRing(p: Vector3D, radius: Number, thickness: Number): Number
+        => new Vector3D(new Vector3D(p.X, 0.0, p.Z).LengthOf - radius, p.Y, 0.0).LengthOf - thickness;
+
+    // The library's Cross builds a tuple, and with --inline its Lerp, Min and Max of two vectors go through an array
+    // of components. The CUDA writer writes neither (compiler-720).
+    Blend(a: Vector3D, b: Vector3D, t: Number): Vector3D => a * (1.0 - t) + b * t;
+    LowerOf(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X.Min(b.X), a.Y.Min(b.Y), a.Z.Min(b.Z));
+    UpperOf(a: Vector3D, b: Vector3D): Vector3D => new Vector3D(a.X.Max(b.X), a.Y.Max(b.Y), a.Z.Max(b.Z));
+    CrossOf(a: Vector3D, b: Vector3D): Vector3D
+        => new Vector3D(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
+}
+
 library SolidsOverBoxes
 {
-    // Each body is the point version's with Vector3DEnclosure for Vector3D and NumberEnclosure for Number, and with
-    // each square written as a square.
+    // Each body is that of the library's point version with Vector3DEnclosure for the point and NumberEnclosure for
+    // Number, and with each square written as a square.
     ToBall(p: Vector3DEnclosure, radius: Number): NumberEnclosure => p.Length - radius.EnclosureConstant;
 
     ToBox(p: Vector3DEnclosure, half: Vector3D, rounding: Number): NumberEnclosure

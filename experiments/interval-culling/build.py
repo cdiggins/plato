@@ -17,15 +17,16 @@ for folder in (sources, generated):
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
 
-# The tool takes folders. The numbers and vectors are the ray tracer's, and the point distances the ray marcher's.
-# The interval arithmetic is the standard library's.
-for file in [root / "demos/webgpu-raytracer/plato/core.plato", root / "demos/webgpu-raymarcher/plato/scene.plato",
-             *sorted((root / "stdlib/future").glob("enclosures*.types.plato")),
+# The tool takes folders, and --inline writes the library functions that are built from function values. The numbers
+# and vectors are the standard library's. So is the interval arithmetic, of which only the enclosure files are taken
+# from the tier that does not ship.
+for file in [*sorted((root / "stdlib/future").glob("enclosures*.types.plato")),
              *sorted((root / "stdlib/future").glob("enclosures*.library.plato")),
              *sorted((here / "plato").glob("*.plato"))]:
     shutil.copy(file, sources)
 cli = root / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
-log = subprocess.run(["dotnet", str(cli), str(sources), f"--out={generated}", "--cuda"], capture_output=True, text=True)
+log = subprocess.run(["dotnet", str(cli), str(root / "stdlib/foundation"), str(root / "stdlib/geometry"), str(sources),
+                      f"--out={generated}", "--cuda", "--inline"], capture_output=True, text=True)
 library = generated / "plato.cu"
 if log.returncode != 0 or not library.exists():
     sys.exit(log.stdout + log.stderr)

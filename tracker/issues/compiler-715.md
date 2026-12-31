@@ -2,14 +2,14 @@
 id: compiler-715
 title: nvcc rejects the default CUDA output of the standard library's foundation and geometry tiers
 type: bug
-status: idea
+status: done
 priority: p2
 effort: M
 risk: med
 area: compiler
 sprint: 
 created: 2026-12-31
-closed:
+closed: 2026-12-31
 links: []
 ---
 

@@ -8,7 +8,7 @@ The measurements and the verdict are in the [report](../../docs/reports/interval
 
 A distance function such as `ToBox(p, half, rounding)` takes a point. Its interval sibling takes a `Vector3DEnclosure`, which is three intervals, and returns a `NumberEnclosure`, an interval that holds the distance from every point of the box. If the low end of that interval is above zero, no point of the box touches the solid.
 
-A sibling's body is the point version's body with `Vector3DEnclosure` for `Vector3D` and `NumberEnclosure` for `Number`. Compare `ToBox` in [solids.plato](plato/solids.plato) with `ToBox` in the ray marcher's [scene.plato](../../demos/webgpu-raymarcher/plato/scene.plato). The interval arithmetic that makes this work is the standard library's: [enclosures.library.plato](../../stdlib/future/enclosures.library.plato) for numbers and [enclosures-space.library.plato](../../stdlib/future/enclosures-space.library.plato) for points.
+A sibling's body is the point version's body with `Vector3DEnclosure` for `Vector3D` and `NumberEnclosure` for `Number`. Compare the two versions of `ToBox` in [solids.plato](plato/solids.plato). The interval arithmetic that makes this work is the standard library's: [enclosures.library.plato](../../stdlib/future/enclosures.library.plato) for numbers and [enclosures-space.library.plato](../../stdlib/future/enclosures-space.library.plato) for points.
 
 The idea and the tiles are from Keeter, "Massively Parallel Rendering of Complex Closed-Form Implicit Surfaces" (SIGGRAPH 2020). That renderer evaluates the surface at every pixel or voxel. This one follows rays by sphere tracing, as the [ray marcher demo](../../demos/webgpu-raymarcher/README.md) does, so its regions are the parts of space that rays pass through.
 
@@ -23,9 +23,8 @@ The idea and the tiles are from Keeter, "Massively Parallel Rendering of Complex
 | Part | Source | Language |
 |---|---|---|
 | Intervals, boxes and their arithmetic | the standard library's `enclosures*.plato` in [stdlib/future](../../stdlib/future/) | Plato |
-| The few declarations those files need that the demos' core lacks | [foundation.plato](plato/foundation.plato) | Plato |
-| Solids as data, interval siblings of the distance functions, the rays of a tile | [solids.plato](plato/solids.plato) | Plato |
-| Point distance functions, numbers and vectors | the demos' `scene.plato` and `core.plato` | Plato |
+| Solids as data, their point distance functions and the interval siblings of those, the rays of a tile | [solids.plato](plato/solids.plato) | Plato |
+| Numbers and vectors | the standard library's [foundation](../../stdlib/foundation/) and [geometry](../../stdlib/geometry/) tiers, generated with `--inline` | Plato |
 | Scenes, lists, kernels, sphere tracing over a list, timing, picture comparison | [main.cu](main.cu) | CUDA C++, by hand |
 
 The loops over solids are by hand because the default CUDA target gives Plato arrays a fixed capacity, which a scene of thousands of solids exceeds.

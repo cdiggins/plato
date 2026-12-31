@@ -749,8 +749,8 @@ int main(int argc, char** argv)
     Frame f;
     float3 eye = make_float3(0.0f, 7.0f, -17.0f);
     float3 ahead = Normalize(make_float3(0.0f, 0.8f, 0.0f) - eye);
-    float3 right = Normalize(Cross(make_float3(0.0f, 1.0f, 0.0f), ahead));
-    float3 up = Cross(ahead, right);
+    float3 right = Normalize(CrossOf(make_float3(0.0f, 1.0f, 0.0f), ahead));
+    float3 up = CrossOf(ahead, right);
     f.view = View{ eye, ahead, right * (0.42f * columns / rows), up * 0.42f };
     f.columns = columns;
     f.rows = rows;
@@ -763,7 +763,7 @@ int main(int argc, char** argv)
     f.slack = 2.0f * 1.7320508f * NORMAL_REACH + 0.0005f;
     f.split = split;
     f.shortest = 0.02f;
-    f.widest = Max(Length(f.view.Across), Length(f.view.Upward));
+    f.widest = Max(LengthOf(f.view.Across), LengthOf(f.view.Upward));
     f.pace = 1.0f;
     f.shadows = shadows;
 
@@ -782,7 +782,7 @@ int main(int argc, char** argv)
     const Solid* asked = solids.data;
     std::vector<float> reach(count);
     for (int i = 0; i < count; i++)
-        reach[i] = scene[i].Kind == 0 ? scene[i].Size.x : scene[i].Kind == 1 ? Length(scene[i].Size) : scene[i].Size.x + scene[i].Size.y;
+        reach[i] = scene[i].Kind == 0 ? scene[i].Size.x : scene[i].Kind == 1 ? LengthOf(scene[i].Size) : scene[i].Size.x + scene[i].Size.y;
     if (balls)
     {
         std::vector<Solid> around = scene;
@@ -804,7 +804,7 @@ int main(int argc, char** argv)
     }
     boxed.low = boxed.low - make_float3(boxed.pad, boxed.pad, boxed.pad);
     top = top + make_float3(boxed.pad, boxed.pad, boxed.pad);
-    boxed.cell = Largest(top - boxed.low) / cellsAlong;
+    boxed.cell = MaxComponent(top - boxed.low) / cellsAlong;
     boxed.along[0] = (int)ceilf((top.x - boxed.low.x) / boxed.cell);
     boxed.along[1] = (int)ceilf((top.y - boxed.low.y) / boxed.cell);
     boxed.along[2] = (int)ceilf((top.z - boxed.low.z) / boxed.cell);
