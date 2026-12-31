@@ -1,0 +1,118 @@
+// Sealing is a source-level restriction. The host's generated constructor
+// remains public. Only headers are scanned until a sealed type is found.
+library BootSealed
+{
+    BootSealStart(tree: SyntaxTree, id: Integer): Integer
+    {
+        var t = tree.Nodes.At(id).Anchor + 2;
+        while (tree.Tokens.At(t).Text != "{" && tree.Tokens.At(t).Text != "=")
+        {
+            if (tree.Tokens.At(t).Text == "sealed") return t + 2;
+            t = t + 1;
+        }
+        return -1;
+    }
+
+    BootSealDeclarations(tree: SyntaxTree): Array<Integer>
+    {
+        var ids = new List<Integer>();
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            var kind = tree.Nodes.At(i).Kind;
+            if (kind == "Type" || kind == "Case" || (kind == "Method" && tree.Nodes.At(i - 1).Kind != "TypeRef"))
+                ids = ids.Add(i);
+            i = i + 1;
+        }
+        return ids.Freeze();
+    }
+
+    BootReturns(tree: SyntaxTree, method: Integer, name: String): Boolean
+    {
+        var ids = BootChildrenOf(tree, method);
+        return BootCaseName(tree, ids.At(BootResultIndex(tree, ids))) == name;
+    }
+
+    BootHasFactory(tree: SyntaxTree, decls: Array<Integer>, factory: String, name: String): Boolean
+    {
+        var i = 0;
+        while (i < decls.Count)
+        {
+            var id = decls.At(i);
+            if (tree.Nodes.At(id).Kind == "Method" && BootCaseName(tree, id) == factory && BootReturns(tree, id, name))
+                return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
+    BootAllows(tree: SyntaxTree, first: Integer, name: String): Boolean
+    {
+        var j = first;
+        while (tree.Tokens.At(j).Text != name)
+        {
+            if (tree.Tokens.At(j + 1).Text != ",") return false;
+            j = j + 2;
+        }
+        return true;
+    }
+
+    BootCheckSeal(tree: SyntaxTree, typeId: Integer, first: Integer, decls: Array<Integer>): SyntaxProblem
+    {
+        var name = BootSumName(tree, typeId);
+        var t = first;
+        var more = true;
+        while (more)
+        {
+            var candidate = tree.Tokens.At(t);
+            if (!BootHasFactory(tree, decls, candidate.Text, name))
+                return SyntaxProblem("named factory returning the sealed type", candidate.Text, candidate.Start, candidate.End);
+            more = tree.Tokens.At(t + 1).Text == ",";
+            t = t + 2;
+        }
+        var i = 0;
+        while (i < decls.Count)
+        {
+            var id = decls.At(i);
+            if (tree.Nodes.At(id).Kind == "Method")
+            {
+                var returnsType = BootReturns(tree, id, name);
+                if (!returnsType || !BootAllows(tree, first, BootCaseName(tree, id)))
+                {
+                    var invalid = BootForbidden(tree, decls, id, name, returnsType);
+                    if (invalid >= 0)
+                    {
+                        var node = tree.Nodes.At(invalid);
+                        return SyntaxProblem("CHK311: authorized construction of sealed type", name, node.Start, node.End);
+                    }
+                }
+            }
+            i = i + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+
+    BootCheckSeals(tree: SyntaxTree): SyntaxProblem
+    {
+        var i = tree.Nodes.Count - 2;
+
+        var types = new List<Integer>();
+        while (i >= 0)
+        {
+            if (tree.Nodes.At(i).Kind == "Type" && BootSealStart(tree, i) >= 0)
+                types = types.Add(i);
+            i = tree.Nodes.At(i).First - 1;
+        }
+        if (types.Count == 0) return SyntaxProblem("", "", 0, 0);
+        var signatures = BootSealDeclarations(tree);
+        i = types.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            var id = types.At(i);
+            var error = BootCheckSeal(tree, id, BootSealStart(tree, id), signatures);
+            if (error.Expected != "") return error;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+}

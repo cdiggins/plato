@@ -1,0 +1,34 @@
+library BootSealLaws
+{
+    BootSealDiagnostic(text: String): String
+        => BootCompile(text.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+
+    BootSealForge(body: String): Boolean
+    {
+        var head = "type Tuple2<T, U> { A: T; B: U; } type Approved sealed by Check { X: Integer; Y: Integer; } type Holder = Full(Item: Approved) | Empty; library L { Check(n: Integer): Approved => Approved(n, 1); Read(x: Approved): Integer => x.X; ";
+        return BootSealDiagnostic(CoreCppJoin([head, body, " }"])) == "CHK311: authorized construction of sealed type";
+    }
+
+    Law_CoreBootSealFactory(): Boolean
+        => BootSealDiagnostic("type A sealed by Validate { X: Integer; } library L { Validate(): Integer => 1; }") == "named factory returning the sealed type"
+            && BootSealDiagnostic("type A sealed by Check, Validate { X: Integer; } library L { Check(): A => A(1); }") == "named factory returning the sealed type"
+            && BootSealForge("Check(): Integer => Read(Approved(1, 2));");
+
+    Law_CoreBootSealValue(): Boolean
+        => BootSealForge("Forge(): Approved => Approved(1, 2);")
+            && BootSealForge("Forge(): Approved => new Approved(1, 2);")
+            && BootSealForge("Forge(): Approved => default;")
+            && BootSealForge("Forge(): Approved => (1, 2);")
+            && BootSealForge("Forge(): Integer => Read((1, 2));")
+            && BootSealForge("Forge(): Holder => Holder.Full((1, 2));")
+            && BootSealForge("Forge(): Holder => Holder.Full(Item: (1, 2));");
+
+    Law_CoreBootSealSum(): Boolean
+    {
+        var head = "type V sealed by Judge = Pass | Fail(Code: Integer); library L { Judge(): V => V.Pass; ";
+        var expected = "CHK311: authorized construction of sealed type";
+        return BootSealDiagnostic(CoreCppJoin([head, "Forge(): V => V.Pass; }"])) == expected
+            && BootSealDiagnostic(CoreCppJoin([head, "Forge(): V => V.Fail(4); }"])) == expected
+            && BootSealDiagnostic(CoreCppJoin([head, "Inspect(): Integer => match (Judge()) { Pass => 1; Fail(x) => x; }; }"])) == "";
+    }
+}

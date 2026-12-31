@@ -1,0 +1,98 @@
+// Postorder lets each expression propagate tuple/default origins without
+// recursive walks. A conversion matters at a return or a parameter boundary.
+library BootConstruction
+{
+    BootConversionArgument(tree: SyntaxTree, decls: Array<Integer>, call: Array<Integer>, index: Integer, name: String): Boolean
+    {
+        var target = tree.Nodes.At(call.At(0));
+        var member = target.Kind == "Member";
+        var callee = tree.Tokens.At(target.Anchor + (member ? 1 : 0)).Text;
+        var arg = tree.Nodes.At(call.At(index));
+        var named = arg.Kind == "NamedArgument";
+        var k = 0;
+        while (k < decls.Count)
+        {
+            var id = decls.At(k);
+            var kind = tree.Nodes.At(id).Kind;
+            var fn = kind == "Type" ? BootSumName(tree, id) : BootCaseName(tree, id);
+            if (fn == callee)
+            {
+                var fields = BootMembers(tree, BootChildrenOf(tree, id));
+                var receiver = member && kind == "Method" ? 1 : 0;
+                if (BootResultIndex(tree, fields) == call.Count - 1 + receiver)
+                {
+                    var j = index - 1 + receiver;
+                    if (named)
+                    {
+                        j = 0;
+                        while (j < fields.Count && BootCaseName(tree, fields.At(j)) != tree.Tokens.At(arg.Anchor).Text) j = j + 1;
+                    }
+                    if (j < fields.Count && tree.Nodes.At(fields.At(j)).Kind == "Parameter" && BootCaseName(tree, fields.At(j) - 1) == name)
+                        return true;
+                }
+            }
+            k = k + 1;
+        }
+        return false;
+    }
+
+    BootForbidden(tree: SyntaxTree, decls: Array<Integer>, method: Integer, name: String, returnsType: Boolean): Integer
+    {
+        var first = tree.Nodes.At(method - 1).First;
+        var convert = new Buffer<Boolean>(method - first);
+        var i = first;
+        while (i < method)
+        {
+            var node = tree.Nodes.At(i);
+            var kind = node.Kind;
+            var needs = kind == "Name" && tree.Tokens.At(node.Anchor).Text == "default";
+            if (kind == "Member" && tree.Nodes.At(i - 1).Kind == "Name" && BootCaseName(tree, i - 1) == name)
+                return i;
+            if (kind == "Call" || kind == "New")
+            {
+                var call = BootChildrenOf(tree, i);
+                var target = call.At(0);
+                if ((kind == "New" || tree.Nodes.At(target).Kind == "Name") && BootCaseName(tree, target) == name)
+                    return i;
+                var j = 1;
+                while (j < call.Count)
+                {
+                    if (convert.At(call.At(j) - first) && BootConversionArgument(tree, decls, call, j, name)) return call.At(j);
+                    j = j + 1;
+                }
+            }
+            if (kind == "Group") needs = tree.Nodes.At(i - 1).First > node.First || convert.At(i - 1 - first);
+            if (kind == "NamedArgument" || kind == "Arm" || (kind == "Return" && node.First < i))
+                needs = convert.At(i - 1 - first);
+            if (kind == "Conditional" || kind == "Match")
+            {
+                var branch = i - 1;
+                while (branch > node.First)
+                {
+                    needs = needs || convert.At(branch - first);
+                    branch = tree.Nodes.At(branch).First - 1;
+                }
+            }
+            if (kind == "TypedLocal" && convert.At(i - 1 - first) && BootCaseName(tree, tree.Nodes.At(i - 1).First - 1) == name)
+                return i;
+            if (returnsType && needs && (kind == "Return" || i == method - 1)) return i;
+            convert = convert.Set(i - first, needs);
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    BootNewRecord(tree: SyntaxTree, ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        var typeId = ids.At(0);
+        var name = BootCaseName(tree, typeId);
+        var i = tree.Nodes.Count - 2;
+        while (i >= 0)
+        {
+            if (tree.Nodes.At(i).Kind == "Type" && BootSumName(tree, i) == name && (i == 0 || tree.Nodes.At(i - 1).Kind != "Case"))
+                return CoreCppJoin([parts.At(typeId), "(", BootArguments(ids, 1, -1, parts), ")"]);
+            i = tree.Nodes.At(i).First - 1;
+        }
+        return "";
+    }
+}

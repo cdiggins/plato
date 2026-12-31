@@ -1,0 +1,14 @@
+type Ticket sealed by Confirm, Mirror { Value: Integer; Valid: Boolean; }
+type Verdict sealed by Decide = Pass | Fail(Reason: Integer);
+library SealedTests
+{
+    Confirm(x: Integer): Ticket => Ticket(x, x > 0);
+    Confirm(x: Boolean): Ticket => new Ticket(0, x);
+    Mirror(x: Integer): Ticket => (x, true);
+    Decide(): Verdict => Verdict.Pass;
+    Decide(x: Integer): Verdict => Verdict.Fail(x);
+    Inspect(v: Verdict): Integer => match (v) { Pass => 0; Fail(reason) => reason; };
+    ReadTicket(t: Ticket): Integer => t.Valid ? t.Value : -1;
+    CheckTicket(): Boolean => ReadTicket(Confirm(3)) == 3 && ReadTicket(Confirm(false)) == -1
+        && Inspect(Decide()) == 0 && Inspect(Decide(7)) == 7 && Mirror(12).Value == 12;
+}
