@@ -32,7 +32,7 @@ library CoreCppLaws
         var ids = [CoreExprId(2), CoreExprId(0)];
         return CoreCppSignature(12, args, CoreType.CoreInteger) == "std::int32_t CoreFn12(bool x0, std::int32_t x1)"
             && CoreCppSignature(0, args.Take(0), CoreType.CoreBoolean) == "bool CoreFn0()"
-            && CoreCppCall(CoreFunctionId(12), ids) == "CoreFn12(n2(), n0())"
+            && CoreCppCall(CoreFunctionId(12), ids) == "([&]() { auto&& a0 = n2(); auto&& a1 = n0(); return CoreFn12(a0, a1); }())"
             && CoreCppCall(CoreFunctionId(0), ids.Take(0)) == "CoreFn0()";
     }
 

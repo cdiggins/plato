@@ -206,7 +206,7 @@ library CoreBodies
                 outer = outer.Set(depth, visible);
                 depth = depth + 1;
             }
-            else if (owner < 0 || node.Kind == "ForCondition")
+            else if (owner < 0 || node.Kind == "ForCondition" || node.Kind == "NamedArgument")
                 ids = ids.Set(i - begin, last);
             else if (node.Kind == "Group")
             {
@@ -304,7 +304,7 @@ library CoreBodies
                 var previous = b < node.First ? -1 : ids.At(b - begin);
                 var first = c < node.First ? -1 : ids.At(c - begin);
                 var term = node.Kind == "Match" ? CoreReadMatch(tree, i, begin, patterns, ids)
-                    : (node.Kind == "Call" || node.Kind == "Array" ? CoreReadInputs(tree, i, ids, begin)
+                    : (CoreIsInputGroup(tree, i, products) ? CoreReadInputs(tree, i, ids, begin)
                         : CoreAdaptTerm(tree, i, last, previous, first));
                 var error = term.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (error.Expected != "") return Result.Err(error);

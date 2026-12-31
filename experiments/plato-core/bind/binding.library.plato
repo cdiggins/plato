@@ -125,13 +125,16 @@ library CoreBinding
             TermTest(op, a, b) => CoreBindTest(op, a, b, scope, facts);
             TermNot(input) => CoreBindNot(input, scope, facts);
             TermChoose(c, yes, no) => CoreBindChoice(c, yes, no, scope, facts);
+            TermNamedCall(qualifier, name, inputs, labels) => qualifier == ""
+                ? CoreBindArguments(name, inputs, labels, scope, facts, source)
+                : CoreBindVariant(qualifier, name, inputs, labels, scope, facts);
             TermCall(name, inputs) => CoreBindCall(name, inputs, scope, facts, source);
             TermMember(receiver, name) => CoreBindMember(receiver, name, scope, facts, source);
             TermArray(inputs) => CoreBindArray(inputs, scope, facts);
             TermIndex(receiver, offset) => CoreBindIndex(receiver, offset, scope, facts);
             TermText(units) => CoreBindText(units, scope.End);
             TermCharacter(unit) => CoreBindCharacter(unit, scope.End);
-            TermVariant(typeName, caseName, inputs) => CoreBindVariant(typeName, caseName, inputs, scope, facts);
+            TermVariant(typeName, caseName, inputs) => CoreBindVariant(typeName, caseName, inputs, [""].Take(0), scope, facts);
             TermExtract(subject, caseName, position) => CoreBindExtract(subject, caseName, position, scope, facts);
             TermMatch(subject, arms) => CoreBindMatch(subject, arms, scope, facts);
             TermLet(name, input) => CoreBindStore(name, input, true, CoreType.CoreAbsent, false, scope, facts);

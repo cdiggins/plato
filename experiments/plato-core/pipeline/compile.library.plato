@@ -18,6 +18,7 @@ library CoreCompiler
             InvalidPattern => "pattern matching the case fields";
             UnknownParameter => "declared parameter";
             WrongArity => "matching argument count";
+            InvalidArgumentNames => "each parameter supplied exactly once by position or name";
             InvalidSignature => "valid function signature";
             InvalidBuilder => "unique live builder with updates assigned to its owner";
             WrongOperandType => "operand of the required type";

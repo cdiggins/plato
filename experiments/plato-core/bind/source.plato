@@ -22,6 +22,9 @@ type CoreTerm =
     | TermNot(Input: Integer)
     | TermChoose(Condition: Integer, Yes: Integer, No: Integer)
     | TermCall(Target: String, Inputs: Array<Integer>)
+    // Only the trailing, named arguments have labels. An empty qualifier
+    // names a function or product, a nonempty one names a sum.
+    | TermNamedCall(Qualifier: String, Target: String, Inputs: Array<Integer>, Labels: Array<String>)
     | TermLet(Name: String, Input: Integer)
     | TermDeclare(Name: String, Input: Integer, Expected: CoreType, ReadOnly: Boolean)
     | TermBeginScope(End: Integer)
@@ -98,6 +101,7 @@ type CoreProblem =
     | InvalidPattern
     | UnknownParameter
     | WrongArity
+    | InvalidArgumentNames
     | InvalidSignature
     | InvalidBuilder
     | WrongOperandType

@@ -1,0 +1,97 @@
+library CoreNamedArguments
+{
+    // Names occupy a suffix. If every remaining parameter is named once,
+    // selecting in declaration order yields a permutation of all the inputs.
+    // No permutation or temporary is needed on the positional path.
+    CoreArgumentOrder(ids: Array<Integer>, labels: Array<String>, ps: Array<CoreParameter>): Array<Integer>
+    {
+        if (labels.Count == 0) return ids;
+        if (ids.Count != ps.Count || labels.Count > ids.Count) return ids.Take(0);
+        var ordered = new Buffer<Integer>(ids.Count);
+        var start = ids.Count - labels.Count;
+        var i = 0;
+        while (i < start)
+        {
+            ordered = ordered.Set(i, ids.At(i));
+            i = i + 1;
+        }
+        while (i < ids.Count)
+        {
+            var name = ps.At(i).Name;
+            if (name == "_" || name == "") return ids.Take(0);
+            var j = 0;
+            while (j < labels.Count && labels.At(j) != name) j = j + 1;
+            if (j == labels.Count) return ids.Take(0);
+            ordered = ordered.Set(i, ids.At(start + j));
+            i = i + 1;
+        }
+        return ordered.Freeze();
+    }
+
+    // The subset has no declaration file for builtins. These are the
+    // parameter spellings of the corresponding foundation intrinsics.
+    CoreBuiltinLabels(name: String, text: Boolean): Array<String>
+    {
+        if (name == "Substring") return ["s", "start", "count"];
+        if (name == "At") return [text ? "s" : "xs", "n"];
+        if (name == "FromCharacters") return ["cs"];
+        if (name == "ToCharacter" || name == "ToInteger") return ["self"];
+        if (name == "Add") return ["xs", "x"];
+        if (name == "Set") return ["xs", "i", "x"];
+        if (name == "Freeze" || name == "Count") return ["xs"];
+        return [""].Take(0);
+    }
+
+    CoreBuiltinOrder(name: String, ids: Array<Integer>, labels: Array<String>, facts: Buffer<CoreNodeFact>): Array<Integer>
+    {
+        if (labels.Count == 0) return ids;
+        var text = false;
+        var i = 0;
+        while (i < ids.Count)
+        {
+            if (facts.At(ids.At(i)).Kind == CoreType.CoreString) text = true;
+            i = i + 1;
+        }
+        var ps = CoreBuiltinLabels(name, text).Map(s => CoreParameter(s, CoreType.CoreAbsent));
+        return CoreArgumentOrder(ids, labels, ps);
+    }
+
+    // Reject a named generic call if specializing its arguments could select a
+    // concrete overload that assigns different meanings to those names.
+    CoreUnstableNames(fn: CoreDeclaration, ids: Array<Integer>, labels: Array<String>, source: CoreSignatureIndex,
+        facts: Buffer<CoreNodeFact>): Boolean
+    {
+        var i = source.Heads[CoreNameBucket(fn.Name, source.Heads.Count)];
+        while (i >= 0)
+        {
+            var other = source.Functions.At(i);
+            if (other.Name == fn.Name && other.Parameters.Count == ids.Count)
+            {
+                var changed = false;
+                var specific = false;
+                var fits = true;
+                var j = 0;
+                while (j < ids.Count && fits)
+                {
+                    var p = other.Parameters.At(j);
+                    var original = fn.Parameters.At(j);
+                    if (j >= ids.Count - labels.Count && p.Name != original.Name) changed = true;
+                    var actual = facts.At(ids.At(j)).Kind;
+                    if (p.Kind != original.Kind)
+                    {
+                        if (original.Kind == CoreType.CoreGeneric || original.Kind == CoreType.CoreGenericArray)
+                            specific = true;
+                        else fits = false;
+                        if (p.Kind != actual && actual != CoreType.CoreGeneric
+                            && !(actual == CoreType.CoreGenericArray && CoreArrayElement(p.Kind) != CoreType.CoreAbsent))
+                            fits = false;
+                    }
+                    j = j + 1;
+                }
+                if (fits && specific && changed) return true;
+            }
+            i = source.Links[i];
+        }
+        return false;
+    }
+}

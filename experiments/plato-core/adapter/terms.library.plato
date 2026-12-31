@@ -17,6 +17,18 @@ library CoreSyntaxTerms
         return next.Kind == "Prefix" && tree.Tokens.At(next.Anchor).Text == "-";
     }
 
+    // A plain explicit constructor has one type node instead of a call target.
+    // Generic List and Buffer constructions still belong to CoreReadBuilder.
+    CoreIsInputGroup(tree: SyntaxTree, i: Integer, products: Array<CoreProduct>): Boolean
+    {
+        var node = tree.Nodes.At(i);
+        if (node.Kind == "Call" || node.Kind == "Array") return true;
+        if (node.Kind != "New" || tree.Tokens.At(node.Anchor).Text != "new"
+            || tree.Tokens.At(node.Anchor + 2).Text != "(") return false;
+        var name = tree.Tokens.At(node.Anchor + 1).Text;
+        return products.Any(p => p.Name == name);
+    }
+
     // In a call the leftmost child is the target. Its subtree can include
     // a receiver, which supplies the first argument without a member read.
     CoreReadInputs(tree: SyntaxTree, i: Integer, ids: Buffer<Integer>, begin: Integer): Result<CoreTerm, SyntaxProblem>
@@ -24,15 +36,23 @@ library CoreSyntaxTerms
         var node = tree.Nodes.At(i);
         var array = node.Kind == "Array";
         var count = 0;
+        var named = 0;
         var j = i - 1;
         while (j >= node.First && (array || tree.Nodes.At(j).First > node.First))
         {
+            if (tree.Nodes.At(j).Kind == "NamedArgument")
+            {
+                var label = tree.Tokens.At(tree.Nodes.At(j).Anchor);
+                if (array || named != count || label.Text == "_")
+                    return Result.Err(SyntaxProblem("trailing named arguments", label.Text, label.Start, label.End));
+                named = named + 1;
+            }
             count = count + 1;
             j = tree.Nodes.At(j).First - 1;
         }
         var first = j + 1;
         var receiver = -1;
-        if (!array)
+        if (!array && node.Kind != "New")
         {
             var target = tree.Nodes.At(j);
             if (target.Kind == "Member" && target.Anchor + 2 == node.Anchor)
@@ -43,6 +63,8 @@ library CoreSyntaxTerms
             else if (target.Kind != "Name" || target.Anchor + 1 != node.Anchor)
                 return Result.Err(SyntaxProblem("direct or receiver call", "call", node.Start, node.End));
         }
+        var positional = count - named;
+        var labels = new Buffer<String>(named);
         var inputs = new Buffer<Integer>(count);
         if (receiver >= 0) inputs = inputs.Set(0, receiver);
         j = i - 1;
@@ -50,13 +72,18 @@ library CoreSyntaxTerms
         {
             count = count - 1;
             inputs = inputs.Set(count, ids.At(j - begin));
+            if (count >= positional)
+                labels = labels.Set(count - positional, tree.Tokens.At(tree.Nodes.At(j).Anchor).Text);
             j = tree.Nodes.At(j).First - 1;
         }
         var values = inputs.Freeze();
         if (array) return Result.Ok(CoreTerm.TermArray(values));
-        if (receiver == -2)
-            return Result.Ok(CoreTerm.TermVariant(tree.Tokens.At(node.Anchor - 3).Text, tree.Tokens.At(node.Anchor - 1).Text, values));
-        return Result.Ok(CoreTerm.TermCall(tree.Tokens.At(node.Anchor - 1).Text, values));
+        var name = tree.Tokens.At(node.Kind == "New" ? node.Anchor + 1 : node.Anchor - 1).Text;
+        var qualifier = receiver == -2 ? tree.Tokens.At(node.Anchor - 3).Text : "";
+        if (named > 0)
+            return Result.Ok(CoreTerm.TermNamedCall(qualifier, name, values, labels.Freeze()));
+        if (receiver == -2) return Result.Ok(CoreTerm.TermVariant(qualifier, name, values));
+        return Result.Ok(CoreTerm.TermCall(name, values));
     }
 
     CoreReadBuilder(tree: SyntaxTree, i: Integer, last: Integer): Result<CoreTerm, SyntaxProblem>
@@ -72,7 +99,8 @@ library CoreSyntaxTerms
             && ts.At(start + 3).Text == ">" && ts.At(start + 4).Text == "(")
         {
             if (name == "List" && i == args) return Result.Ok(CoreTerm.TermNewList);
-            if (name == "Buffer" && i > args && tree.Nodes.At(i - 1).First == args && last >= 0)
+            if (name == "Buffer" && i > args && tree.Nodes.At(i - 1).Kind != "NamedArgument"
+                && tree.Nodes.At(i - 1).First == args && last >= 0)
                 return Result.Ok(CoreTerm.TermNewBuffer(last));
         }
         return Result.Err(SyntaxProblem("new List<Integer>() or new Buffer<Integer>(size)", name, node.Start, node.End));

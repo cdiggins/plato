@@ -52,6 +52,7 @@ library CoreBuilderBindingLaws
             && CoreBuilderRejected([make, letX, xs, CoreTerm.TermLet("ys", 2)], 3)
             && CoreBuilderRejected([make, letX, xs, CoreTerm.TermSet("xs", 2)], 3)
             && CoreBuilderRejected([make, letX, xs, zero, append], 4)
+            && CoreBuilderRejected([make, letX, xs, CoreTerm.TermCall("Add", [2, 2]), CoreTerm.TermSet("xs", 3)], 3)
             && CoreBuilderRejected([make, letX, xs, zero, append, CoreTerm.TermSet("ys", 4)], 4)
             && CoreBuilderRejected([zero, CoreTerm.TermNewBuffer(0), CoreTerm.TermLet("xs", 1), xs,
                 CoreTerm.TermCall("Add", [3, 0]), CoreTerm.TermSet("xs", 4)], 4);

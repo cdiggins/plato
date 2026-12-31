@@ -120,25 +120,45 @@ library CoreTyping
     }
 
     CoreBindCall(name: String, ids: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSignatureIndex): Result<CoreBindStep, CoreProblem>
+        => CoreBindArguments(name, ids, [""].Take(0), scope, facts, source);
+
+    CoreBindArguments(name: String, ids: Array<Integer>, labels: Array<String>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, source: CoreSignatureIndex): Result<CoreBindStep, CoreProblem>
     {
+        if (labels.Count > ids.Count) return Result.Err(CoreProblem.InvalidArgumentNames);
+        var builder = false;
         var i = 0;
         while (i < ids.Count)
         {
             if (!CoreVisible(ids[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
-            if (i > 0 && CoreIsBuilder(facts.At(ids[i]).Kind)) return Result.Err(CoreProblem.InvalidBuilder);
+            if (CoreIsBuilder(facts.At(ids[i]).Kind))
+            {
+                if (builder) return Result.Err(CoreProblem.InvalidBuilder);
+                builder = true;
+            }
             i = i + 1;
         }
-        if (ids.Count > 0 && CoreIsBuilder(facts.At(ids[0]).Kind))
-            return CoreBindBuilderCall(name, ids, scope, facts);
-
+        if (builder)
+        {
+            var inputs = CoreBuiltinOrder(name, ids, labels, facts);
+            if (inputs.Count != ids.Count) return Result.Err(CoreProblem.InvalidArgumentNames);
+            if (!CoreIsBuilder(facts.At(inputs.At(0)).Kind)) return Result.Err(CoreProblem.InvalidBuilder);
+            return CoreBindBuilderCall(name, inputs, scope, facts);
+        }
         var product = CoreProductSlot(scope.Products, name);
-        if (product >= 0) return CoreBindPack(product, ids, scope, facts);
+        if (product >= 0)
+        {
+            var fields = scope.Products.At(product).Fields;
+            if (fields.Count != ids.Count) return Result.Err(CoreProblem.WrongArity);
+            var inputs = CoreArgumentOrder(ids, labels, fields);
+            if (inputs.Count != ids.Count) return Result.Err(CoreProblem.InvalidArgumentNames);
+            return CoreBindPack(product, inputs, scope, facts);
+        }
         var problem = CoreProblem.UnknownFunction;
         var target = -1;
         var selected = CoreInference(false, CoreType.CoreAbsent, CoreType.CoreAbsent);
+        var ordered = ids;
         var ambiguous = false;
-        if (source.Functions.Count == 0) return CoreBindBuiltin(name, ids, scope, facts);
-        i = source.Heads[CoreNameBucket(name, source.Heads.Count)];
+        i = source.Functions.Count == 0 ? -1 : source.Heads[CoreNameBucket(name, source.Heads.Count)];
         while (i >= 0)
         {
             var fn = source.Functions[i];
@@ -147,20 +167,22 @@ library CoreTyping
                 if (problem == CoreProblem.UnknownFunction) problem = CoreProblem.WrongArity;
                 if (ids.Count == fn.Parameters.Count)
                 {
-                    var candidate = CoreInferArguments(fn, ids, facts);
-                    if (candidate.Matches && candidate.ArgumentType == CoreType.CoreAbsent)
+                    var inputs = CoreArgumentOrder(ids, labels, fn.Parameters);
+                    if (inputs.Count == ids.Count)
                     {
-                        var node = CoreExpr.CoreCall(CoreFunctionId(i), ids.Map(id => CoreExprId(id)));
-                        return CoreValueStep(node, fn.ResultType, scope.End);
+                        var candidate = CoreInferArguments(fn, inputs, facts);
+                        var exact = candidate.ArgumentType == CoreType.CoreAbsent;
+                        var wasExact = target >= 0 && selected.ArgumentType == CoreType.CoreAbsent;
+                        if (candidate.Matches && (exact || !wasExact))
+                        {
+                            ambiguous = target >= 0 && exact == wasExact;
+                            target = i;
+                            selected = candidate;
+                            ordered = inputs;
+                        }
+                        problem = CoreProblem.WrongArgumentType;
                     }
-                    // Keep looking for an exact overload, even after a generic tie.
-                    if (candidate.Matches)
-                    {
-                        ambiguous = target >= 0;
-                        target = i;
-                        selected = candidate;
-                    }
-                    problem = CoreProblem.WrongArgumentType;
+                    else if (problem == CoreProblem.WrongArity) problem = CoreProblem.InvalidArgumentNames;
                 }
             }
             i = source.Links[i];
@@ -168,12 +190,17 @@ library CoreTyping
         if (ambiguous) return Result.Err(CoreProblem.AmbiguousCall);
         if (target >= 0)
         {
-            var call = CoreExpr.CoreGenericCall(CoreFunctionId(target), selected.ArgumentType, ids.Map(id => CoreExprId(id)));
+            var args = ordered.Map(id => CoreExprId(id));
+            if (selected.ArgumentType == CoreType.CoreAbsent)
+                return CoreValueStep(CoreExpr.CoreCall(CoreFunctionId(target), args), selected.ResultType, scope.End);
+            if (labels.Count > 0 && CoreUnstableNames(source.Functions.At(target), ordered, labels, source, facts))
+                return Result.Err(CoreProblem.AmbiguousCall);
+            var call = CoreExpr.CoreGenericCall(CoreFunctionId(target), selected.ArgumentType, args);
             return CoreValueStep(call, selected.ResultType, scope.End);
         }
-        // A declared name owns its overload set, even when no signature matches.
-        if (problem == CoreProblem.UnknownFunction)
-            return CoreBindBuiltin(name, ids, scope, facts);
-        return Result.Err(problem);
+        if (problem != CoreProblem.UnknownFunction) return Result.Err(problem);
+        var inputs = CoreBuiltinOrder(name, ids, labels, facts);
+        if (inputs.Count != ids.Count) return Result.Err(CoreProblem.InvalidArgumentNames);
+        return CoreBindBuiltin(name, inputs, scope, facts);
     }
 }

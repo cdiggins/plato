@@ -29,7 +29,7 @@ library CoreSumBinding
             CoreAbsent => -1;
         };
 
-    CoreBindVariant(typeName: String, caseName: String, inputs: Array<Integer>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    CoreBindVariant(typeName: String, caseName: String, inputs: Array<Integer>, labels: Array<String>, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
         var sum = CoreSumSlot(scope.Sums, typeName);
         if (sum < 0) return Result.Err(CoreProblem.UnknownCase);
@@ -44,8 +44,10 @@ library CoreSumBinding
             if (!CoreVisible(inputs[i], scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
             i = i + 1;
         }
-        if (!CoreMatches(fields, inputs, facts)) return Result.Err(CoreProblem.WrongArgumentType);
-        var node = CoreExpr.CoreVariant(sum, tag, inputs.Map(id => CoreExprId(id)));
+        var ordered = CoreArgumentOrder(inputs, labels, fields);
+        if (ordered.Count != inputs.Count) return Result.Err(CoreProblem.InvalidArgumentNames);
+        if (!CoreMatches(fields, ordered, facts)) return Result.Err(CoreProblem.WrongArgumentType);
+        var node = CoreExpr.CoreVariant(sum, tag, ordered.Map(id => CoreExprId(id)));
         return CoreValueStep(node, CoreType.CoreSumType(sum), scope.End);
     }
 

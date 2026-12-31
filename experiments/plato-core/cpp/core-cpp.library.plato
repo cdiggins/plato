@@ -47,7 +47,27 @@ library CoreCpp
     }
 
     CoreCppCall(target: CoreFunctionId, inputs: Array<CoreExprId>): String
-        => CoreCppJoin(["CoreFn", target.Index.DecimalText, "(", CoreCppInputs(inputs), ")"]);
+        => CoreCppApply(CoreCppJoin(["CoreFn", target.Index.DecimalText]), inputs);
+
+    // C++17 does not specify the order of function arguments. Bind them
+    // separately within this lazy expression so the first fault agrees
+    // with the evaluator and an unselected branch still does no work.
+    CoreCppApply(target: String, inputs: Array<CoreExprId>): String
+    {
+        if (inputs.Count < 2) return CoreCppJoin([target, "(", CoreCppInputs(inputs), ")"]);
+        var body = new List<String>().Add("([&]() { ");
+        var args = new List<String>();
+        var i = 0;
+        while (i < inputs.Count)
+        {
+            var name = CoreCppJoin(["a", i.DecimalText]);
+            body = body.Add("auto&& ").Add(name).Add(" = ").Add(inputs.At(i).CoreCppUse).Add("; ");
+            if (i > 0) args = args.Add(", ");
+            args = args.Add(name);
+            i = i + 1;
+        }
+        return CoreCppJoin([CoreCppJoin(body.Freeze()), "return ", target, "(", CoreCppJoin(args.Freeze()), "); }())"]);
+    }
 
     CoreCppInputs(inputs: Array<CoreExprId>): String
     {
@@ -108,8 +128,8 @@ library CoreCpp
             CoreLocal(slot) => CoreCppRead(index, "v", slot);
             CorePack(product, inputs) => CoreCppValue(index, CoreCppJoin(
                 [CoreCppRecordType(product), "{{", CoreCppInputs(inputs), "}}"]));
-            CoreNestedPack(product, inputs, widths) => CoreCppValue(index, CoreCppJoin(
-                ["CoreMake<", product.DecimalText, ">(", CoreCppInputs(inputs), ")"]));
+            CoreNestedPack(product, inputs, widths) => CoreCppValue(index,
+                CoreCppApply(CoreCppJoin(["CoreMake<", product.DecimalText, ">"]), inputs));
             CoreSliceField(product, baseId, offset, width) => CoreCppValue(index, CoreCppJoin(
                 ["CoreProject<", product.DecimalText, ">(", baseId.CoreCppUse, ", ",
                     offset.DecimalText, ", ", width.DecimalText, ")"]));
@@ -126,8 +146,8 @@ library CoreCpp
             CoreAsChar(input) => CoreCppValue(index, CoreCppJoin(["char16_t(", input.CoreCppUse, ")"]));
             CoreAsInt(input) => CoreCppValue(index, CoreCppJoin(["std::int32_t(", input.CoreCppUse, ")"]));
             CoreCharsToString(input) => CoreCppValue(index, CoreCppJoin(["CoreFromChars(", input.CoreCppUse, ")"]));
-            CoreTextSlice(baseId, start, length) => CoreCppValue(index, CoreCppJoin(
-                ["CoreSubstring(", baseId.CoreCppUse, ", ", start.CoreCppUse, ", ", length.CoreCppUse, ")"]));
+            CoreTextSlice(baseId, start, length) => CoreCppValue(index,
+                CoreCppApply("CoreSubstring", [baseId, start, length]));
             CoreCount(baseId) => CoreCppSize(index, baseId);
             CoreAt(baseId, offset) => CoreCppElement(index, baseId, offset);
             CoreAdd(a, b) => CoreCppValue(index, CoreCppArithmetic(a, "+", b));
@@ -141,8 +161,8 @@ library CoreCpp
             CoreChoose(condition, yes, no) => CoreCppValue(index, CoreCppJoin(
                 [condition.CoreCppUse, " ? ", yes.CoreCppUse, " : ", no.CoreCppUse]));
             CoreCall(target, inputs) => CoreCppValue(index, CoreCppCall(target, inputs));
-            CoreGenericCall(target, kind, inputs) => CoreCppValue(index, CoreCppJoin([
-                "CoreFn", target.Index.DecimalText, "<", kind.CoreCppType, ">(", CoreCppInputs(inputs), ")"]));
+            CoreGenericCall(target, kind, inputs) => CoreCppValue(index, CoreCppApply(
+                CoreCppJoin(["CoreFn", target.Index.DecimalText, "<", kind.CoreCppType, ">"]), inputs));
         };
 
     CoreCppValue(index: Integer, body: String): String

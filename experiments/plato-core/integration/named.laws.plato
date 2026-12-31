@@ -1,0 +1,65 @@
+library CoreNamedLaws
+{
+    Law_CoreNamedFunction(): Boolean
+    {
+        var text = "library A { F(x: Integer): Integer => x.Join(b: 2, a: 3); Join(x: Integer, a: Integer, b: Integer): Integer => x * 100 + a * 10 + b; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(e) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 1, 2).ValueOr(0) == 132;
+        };
+    }
+
+    Law_CoreNamedFields(): Boolean
+    {
+        var text = "type P { X: Integer; Y: Integer; } type Choice = Some(X: Integer, Y: Integer) | None; library A { F(): Integer => G(new P(Y: 2, X: 4), Choice.Some(Y: 3, X: 1)); G(p: P, c: Choice): Integer => match (c) { Some(x, y) => (p.X - p.Y) * 10 + x - y; None => 0; }; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(e) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 0, 2).ValueOr(0) == 18;
+        };
+    }
+
+    Law_CoreNamedOverload(): Boolean
+    {
+        var text = "library A { F(): Integer => Get(other: false, value: 4) + Get(flag: true, amount: 2); Get(value: $T, other: Boolean): $T => value; Get(flag: Boolean, amount: Integer): Integer => amount * 2; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(e) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 0, 2).ValueOr(0) == 8;
+        };
+    }
+
+    Law_CoreNamedOrder(): Boolean
+    {
+        var text = "library A { F(): Integer => G(second: [0][1], first: 1 / 0); G(first: Integer, second: Integer): Integer => first; }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(e) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 0, 2).ErrorOr(CoreEvalError.CoreBounds(CoreFunctionId(0), 0)) == CoreEvalError.CoreZeroDivisor(CoreFunctionId(0));
+        };
+    }
+
+    CoreNamedRejects(text: String): Boolean
+        => match (CoreCheckSource(text.ToBytes)) { Err(e) => true; Ok(p) => false; };
+
+    Law_CoreNamedInvalid(): Boolean
+        => CoreNamedRejects("library L { F(a: Integer, b: Integer): Integer => F(a: a, b); }")
+            && CoreNamedRejects("library L { F(a: Integer, b: Integer): Integer => F(a: a, a: b); }")
+            && CoreNamedRejects("library L { F(a: Integer, b: Integer): Integer => F(a, a: b); }")
+            && CoreNamedRejects("library L { F(a: Integer, b: Integer): Integer => F(a: a); }")
+            && CoreNamedRejects("library L { F(a: Integer): Integer => F(A: a); }")
+            && CoreNamedRejects("library L { F(_: Integer): Integer => F(_: 1); }")
+            && CoreNamedRejects("library L { F(a: Integer): Integer => new F(a: a); }")
+            && CoreNamedRejects("type P { X: Integer; } library L { F(): P => new P(x: 2); }")
+            && CoreNamedRejects("type S = One(X: Integer) | None; library L { F(): S => S.One(x: 2); }");
+
+    Law_CoreNamedAmbiguity(): Boolean
+        => CoreNamedRejects("library L { F(a: Integer, b: Boolean): Integer => a; F(b: Boolean, a: Integer): Integer => a; G(): Integer => F(a: 2, b: true); }")
+            && CoreNamedRejects("library L { F(v: $T, x: Integer): Integer => x; F(v: Integer, y: Integer): Integer => y; G(a: $T): Integer => F(a, x: 1); }");
+
+    Law_CoreNamedBuilder(): Boolean
+    {
+        var text = "library A { F(): Integer { var xs = new List<Integer>(); xs = xs.Add(x: 7); return At(n: 0, xs: xs); } }";
+        return match (CoreCheckSource(text.ToBytes)) {
+            Err(e) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 0, 1).ValueOr(0) == 7;
+        };
+    }
+}

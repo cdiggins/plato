@@ -1,0 +1,25 @@
+type Cell { X: Integer; Y: Integer; }
+type Path = Step(X: Integer, Y: Integer) | Stop;
+
+library NamedExamples
+{
+    Score(n: Integer): Integer
+        => n.Join(b: 2, a: 3) + Value(new Cell(Y: 6, X: 4), Path.Step(Y: 1, X: 7));
+
+    Join(n: Integer, a: Integer, b: Integer): Integer => n * 100 + a * 10 + b;
+
+    Value(c: Cell, p: Path): Integer
+        => match (p) {
+            Step(x, y) => c.X - c.Y + x - y;
+            Stop => 0;
+        };
+
+    FirstFault(n: Integer): Integer
+        => Join(b: [0][n + 1], n: 1 / n, a: 2);
+
+    Overloaded(): Integer
+        => Get(other: false, value: 4) + Get(flag: true, amount: 2);
+
+    Get(value: $T, other: Boolean): $T => value;
+    Get(flag: Boolean, amount: Integer): Integer => amount * 2;
+}
