@@ -11,3 +11,10 @@ library FieldCalls
         && SubtractBy(2).Mapping(11, 4) == 5
         && RunMapping(Offset(7).Mapping, 2) == 9;
 }
+
+type Delay { Eval: Function0<Integer>; }
+library Delays
+{
+    Force(x: Delay): Integer => (x.Eval)() + x.Eval()() + Eval(x)();
+    Law_Delay(): Boolean => Force(Delay(() => 7)) == 21;
+}

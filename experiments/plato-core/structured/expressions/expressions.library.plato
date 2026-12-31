@@ -5,6 +5,10 @@ library BootExpressions
     BootCall(tree: SyntaxTree, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
     {
         var target = tree.Nodes.At(ids.At(0));
+        // A field read such as x.Eval() can itself return a function.
+        // Only a further call applies that value, as in (x.Eval)() or x.Eval()().
+        if (target.Kind == "Group" || target.Kind == "Call")
+            return Result.Ok(CoreCppJoin([parts.At(ids.At(0)), "(", BootArguments(ids, 1, -1, parts), ")"]));
         if (target.Kind != "Name" && target.Kind != "Member")
             return Result.Err(SyntaxProblem("direct or receiver call", target.Kind, target.Start, target.End));
         // The fragment for a standalone member already calls a getter. Use

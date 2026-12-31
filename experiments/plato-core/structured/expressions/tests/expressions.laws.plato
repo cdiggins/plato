@@ -32,6 +32,13 @@ library BootExpressionLaws
             && BootFormula("xs.Slice(lo, hi).ToText()") == "p_ToText(p_Slice(p_xs, p_lo, p_hi))"
             && BootFormula("F(xs[i], G())") == "p_F(p_At(p_xs, p_i), p_G())";
 
+    Law_CoreBootReturnedFunction(): Boolean
+        => BootFormula("x.Eval()") == "p_Eval(p_x)"
+            && BootFormula("(x.Eval)()") == "(p_Eval(p_x))()"
+            && BootFormula("x.Eval()()") == "p_Eval(p_x)()"
+            && BootFormula("Eval(x)()") == "p_Eval(p_x)()"
+            && BootFormula("f(x)(y)") == "p_f(p_x)(p_y)";
+
     Law_CoreBootCondition(): Boolean
         => BootFormula("!ok || i >= n ? -1 : n - i")
             == "(((!p_ok) || (p_i >= p_n)) ? BootNegate(1) : p_SubInt(p_n, p_i))"
@@ -72,7 +79,7 @@ library BootExpressionLaws
 
     Law_CoreBootUnsupported(): Boolean
         => BootFormula("~x") == "(~p_x)"
-            && BootFormula("F()()") == "unsupported"
+            && BootFormula("1()") == "unsupported"
             && BootFormula("(x, y)") == "unsupported"
             && BootFormula("new List<Item>(n)") == "unsupported";
 }
