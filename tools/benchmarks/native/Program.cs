@@ -7,8 +7,9 @@ using Ara3D.Geometry.LlvmWriter;
 using Ara3D.Geometry.NativeBenchmarks;
 
 const string Usage = """
-    Plato.NativeBenchmarks build <folder> --roots=A,B [--out=<file.dll>] [--cache=<folder>] [--passes=<list>] [--threads=<n>] [--dump] [--json]
+    Plato.NativeBenchmarks build <folder> --roots=A,B [--out=<file.dll>] [--cache=<folder>] [--passes=<list>] [--threads=<n>] [--dump] [--json] [--watch]
         Compiles the functions A and B of the Plato files in a folder, and all they call, to a library.
+        With --watch it goes on, and builds again after each change to the files, until it is stopped.
     Plato.NativeBenchmarks accuracy [--program=<name>] [--cpp=clang|cl|none] [--calls=quick|full] [--passes=<list>;<list>]
         Compares the results of every function of the benchmark programs bit by bit. Returns 1 if two numbers differ.
     Plato.NativeBenchmarks times [--program=<name>] [--runs=<n>] [--skip=builds|calls] [--cpp=clang|cl|none] [--passes=<list>;<list>]
@@ -42,14 +43,17 @@ try
         _ => Fail(Usage),
     };
 }
-catch (Exception e) when (e is UnsupportedConstructException or InvalidOperationException or ArgumentException or IOException)
+catch (Exception e) when (IsExpected(e))
 {
-    return Fail(e.Message);
+    return Fail(Message(e));
 }
-catch (AggregateException e) when (e.Flatten().InnerExceptions[0] is InvalidOperationException first)
-{
-    return Fail(first.Message);
-}
+
+// What a mistake in the program, the arguments or the tools throws, as opposed to one in this code.
+static bool IsExpected(Exception e)
+    => e is UnsupportedConstructException or InvalidOperationException or ArgumentException or IOException
+       || e is AggregateException all && all.Flatten().InnerExceptions[0] is InvalidOperationException;
+
+static string Message(Exception e) => e is AggregateException all ? all.Flatten().InnerExceptions[0].Message : e.Message;
 
 int Fail(string message)
 {
@@ -59,33 +63,40 @@ int Fail(string message)
 
 int Build()
 {
-    var start = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds;
-    var clock = Stopwatch.StartNew();
-    double Lap()
+    var (watch, roots) = (new FolderWatch(args[1]), Value("roots")!.Split(','));
+    var options = NativeBuildOptions.Default with { Threads = Value("threads") is { } n ? int.Parse(n) : NativeBuildOptions.Default.Threads };
+    var compiler = new NativeCompiler(Tools(Value("passes") ?? "short"), Value("cache") ?? Path.Combine(Path.GetTempPath(), "plato-function-cache"), options);
+    Action<FlatModule>? dump = args.Contains("--dump") ? module => Console.WriteLine(module.ToText()) : null;
+    if (!args.Contains("--watch"))
     {
-        var seconds = clock.Elapsed.TotalSeconds;
-        clock.Restart();
-        return seconds;
+        BuildOnce((DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds);
+        return 0;
+    }
+    for (var start = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds; ; start = 0)
+    {
+        try
+        {
+            BuildOnce(start);
+        }
+        catch (Exception e)
+        {
+            // The program is being edited, so nothing that goes wrong with one version of it ends the watch.
+            Fail(IsExpected(e) ? Message(e) : e.ToString());
+        }
+        watch.WaitForChange();
     }
 
-    var compilation = PlatoFrontEnd.Check(Directory.GetFiles(args[1], "*.plato", SearchOption.AllDirectories));
-    var check = Lap();
-    var lowering = PlatoFrontEnd.Lowering(compilation);
-    var module = lowering.Lower(Value("roots")!.Split(',').Select(lowering.Root).ToList()).Module;
-    var lower = Lap();
-    if (args.Contains("--dump"))
-        Console.WriteLine(module.ToText());
-    var threads = Value("threads") is { } n ? int.Parse(n) : NativeBuildOptions.Default.Threads;
-    var cache = Value("cache") ?? Path.Combine(Path.GetTempPath(), "plato-function-cache");
-    var built = NativeBuild.Run(module, Tools(Value("passes") ?? "short"), cache, NativeBuildOptions.Default with { Threads = threads });
-    if (Value("out") is { } file)
-        File.Copy(built.Library, file, true);
-    var report = new BuildTimes.Report(Value("out") ?? built.Library, start, check, lower, built.Keys.TotalSeconds, built.Compile.TotalSeconds, built.Link.TotalSeconds,
-        built.Compiled.Count, built.Reused, built.Batches);
-    Console.WriteLine(args.Contains("--json") ? JsonSerializer.Serialize(report)
-        : $"{report.Library}\n{report.Compiled} functions compiled in {report.Batches} batches, {report.Reused} found in the cache\n"
-          + $"seconds: start {start:F2}, check {check:F2}, lower {lower:F2}, hash {report.Keys:F2}, compile {report.Compile:F2}, link {report.Link:F2}");
-    return 0;
+    void BuildOnce(double start)
+    {
+        var o = compiler.Build(watch.Files(), roots, dump);
+        if (Value("out") is { } file)
+            File.Copy(o.Library, file, true);
+        var r = BuildTimes.Report.Of(o, Value("out") ?? o.Library, start);
+        Console.WriteLine(args.Contains("--json") ? JsonSerializer.Serialize(r)
+            : o.Built == null ? $"{r.Library}\nnothing changed since an earlier build\nseconds: start {start:F2}, read {r.Read:F2}"
+            : $"{r.Library}\n{r.FilesParsed} files parsed, {r.Compiled} functions compiled in {r.Batches} batches, {r.Reused} found in the cache\n"
+              + $"seconds: start {start:F2}, read {r.Read:F2}, check {r.Check:F2}, lower {r.Lower:F2}, hash {r.Keys:F2}, compile {r.Compile:F2}, link {r.Link:F2}");
+    }
 }
 
 int CompareResults()

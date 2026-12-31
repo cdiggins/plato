@@ -18,16 +18,20 @@ public sealed record LlvmToolPaths(string Opt, string Llc, string Linker)
             : Directory.GetDirectories(packs, "*.Cross.android-x64").SelectMany(Directory.GetDirectories).Select(d => Path.Combine(d, "tools"))
                 .Where(d => File.Exists(Path.Combine(d, "opt.exe")) && File.Exists(Path.Combine(d, "llc.exe"))).Order(StringComparer.Ordinal).LastOrDefault();
         return new(Tool("PLATO_OPT", "opt", workload), Tool("PLATO_LLC", "llc", workload),
-            Environment.GetEnvironmentVariable("PLATO_LINKER") ?? Path.Combine(new MsvcToolchain().Bin, "link.exe"));
+            Environment.GetEnvironmentVariable("PLATO_LINKER") is { } linker ? File.Exists(linker) ? linker : OnPath(linker, null)
+                    ?? throw new InvalidOperationException($"PLATO_LINKER names {linker}, which is neither a file nor on the PATH.")
+                : Path.Combine(new MsvcToolchain().Bin, "link.exe"));
     }
 
     private static string Tool(string variable, string name, string? folder)
     {
-        var folders = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Append(folder);
-        return Environment.GetEnvironmentVariable(variable)
-            ?? folders.Where(f => !string.IsNullOrWhiteSpace(f)).Select(f => Path.Combine(f!, name + ".exe")).FirstOrDefault(File.Exists)
+        return Environment.GetEnvironmentVariable(variable) ?? OnPath(name, folder)
             ?? throw new InvalidOperationException($"LLVM's {name} was not found. Put it on the PATH, or its path in {variable}.");
     }
+
+    private static string? OnPath(string name, string? otherFolder)
+        => (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Append(otherFolder).Where(f => !string.IsNullOrWhiteSpace(f))
+            .Select(f => Path.Combine(f!, Path.ChangeExtension(name, ".exe"))).FirstOrDefault(File.Exists);
 }
 
 public sealed class LlvmProcessTools : ILlvmTools
@@ -35,10 +39,11 @@ public sealed class LlvmProcessTools : ILlvmTools
     private readonly LlvmToolPaths _paths;
     private readonly string _passes;
     private readonly string _libraries;
+    private readonly string _linker;
 
     public string Triple => "x86_64-pc-windows-msvc";
     public string Version { get; }
-    public string Settings => $"{Version}\n{Triple}\n{_passes}\n{CodeGeneration}\n{_paths.Linker}";
+    public string Settings => $"{Version}\n{Triple}\n{_passes}\n{CodeGeneration}\n{_linker}\n{_libraries}";
 
     // The processor is the oldest of the target, as clang and MSVC assume when they are not told of one.
     private const string CodeGeneration = "-O2 -filetype=obj -mcpu=x86-64 -fp-contract=off -function-sections";
@@ -48,6 +53,7 @@ public sealed class LlvmProcessTools : ILlvmTools
         (_paths, _passes) = (paths, passes);
         Version = VersionOf(paths.Opt) + "; " + VersionOf(paths.Llc);
         _libraries = new MsvcToolchain().LibraryPath;
+        _linker = VersionOf(paths.Linker);
     }
 
     private static string VersionOf(string tool)

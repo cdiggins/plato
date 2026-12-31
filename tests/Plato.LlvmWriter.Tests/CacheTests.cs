@@ -96,21 +96,4 @@ public class CacheTests
         Assert.That((one.Batches, many.Batches), Is.EqualTo((1, 6)));
         Assert.That(many.Compiled, Is.EquivalentTo(one.Compiled));
     }
-
-    private sealed class StandIn : ILlvmTools
-    {
-        public string Settings { get; init; } = "stand-in";
-        public bool Fails { get; init; }
-        public string Triple => "none";
-
-        public void Compile(string ir, string objectFile)
-        {
-            if (Fails)
-                throw new InvalidOperationException("no");
-            File.WriteAllText(objectFile, ir);
-        }
-
-        public void Link(IReadOnlyList<string> objectFiles, IReadOnlyList<(string Name, string Symbol)> exports, string library)
-            => File.WriteAllText(library, string.Join("\n", exports));
-    }
 }

@@ -38,9 +38,24 @@ other function has. Each root becomes an export `void Name(const void* arguments
 - `arena` is where the arrays of the result go. [LlvmRuntime](LlvmRuntime.cs) says what it must hold, and
   [HostArena](../../tools/benchmarks/native/HostArena.cs) is one.
 
+With `--watch` the command does not end. It builds again whenever a file in the folder changes, and prints the path of the new library. This
+is the fastest way to work on a program: .NET has compiled the compiler already, and files that did not change stay parsed. A mistake in the program is
+printed, and the next save tries again. Stop it with Ctrl+C.
+
 `--dump` prints the flat functions, and `--threads` and `--passes=O2` change how LLVM runs.
 
-## The cache
+## What a build reuses
+
+| What | Found by | Kept |
+|---|---|---|
+| The library of a whole program | the texts of its files, the roots, the tools and the compiler ([ProgramRecords](ProgramRecords.cs)) | on disk |
+| The object code of a function | its flat text and what it calls ([FunctionCache](FunctionCache.cs)) | on disk |
+| The syntax tree of a file | its path and text | in memory, under `--watch` |
+
+Resolving names, checking types and lowering run again on the whole program after any edit. For programs of the size of the benchmarks they are a
+small part of a build, and nothing can then be out of date. [NativeCompiler](../../tools/benchmarks/native/NativeCompiler.cs) puts the three together.
+
+## The cache of functions
 
 The key of a function is a hash of its flat text, of the keys of the functions it calls, and of the target, the passes
 and the tools. A Plato function depends on nothing else, so a function whose key is known is never compiled again: not

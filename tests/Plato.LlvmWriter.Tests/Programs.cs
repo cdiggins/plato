@@ -9,7 +9,7 @@ namespace PlatoLlvmWriterTests;
 
 public static class Programs
 {
-    private static readonly string Core = BenchmarkProgram.All[0].Files[0];
+    public static string Core { get; } = BenchmarkProgram.All[0].Files[0];
 
     public static BenchmarkProgram Constructs { get; } = new("constructs", new[] { Core, Path.Combine(AppContext.BaseDirectory, "constructs.plato") },
         Array.Empty<string>(), ("", ""));

@@ -37,7 +37,10 @@ public sealed record BenchmarkProgram(string Name, IReadOnlyList<string> Files, 
         {
             var copy = Path.Combine(folder, Path.GetFileName(f));
             var text = Regex.Replace(File.ReadAllText(f), @"\bHash\b", "Scrambled");
-            File.WriteAllText(copy, edit == 0 ? text : text.Replace(Edit.Old, Edit.New.Replace("#", edit.ToString())));
+            var staged = edit == 0 ? text : text.Replace(Edit.Old, Edit.New.Replace("#", edit.ToString()));
+            // A file that stays the same is left alone, as an editor would.
+            if (!File.Exists(copy) || File.ReadAllText(copy) != staged)
+                File.WriteAllText(copy, staged);
             return copy;
         }).ToList();
     }

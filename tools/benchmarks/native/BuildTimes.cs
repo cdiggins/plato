@@ -14,7 +14,13 @@ public sealed record StepTime(string Path, string Build, string Step, IReadOnlyL
 public static class BuildTimes
 {
     /// <summary>What a build through LLVM prints: seconds for each step, and how many functions it compiled and found.</summary>
-    public sealed record Report(string Library, double Start, double Check, double Lower, double Keys, double Compile, double Link, int Compiled, int Reused, int Batches);
+    public sealed record Report(string Library, double Start, double Read, double Check, double Lower, double Keys, double Compile, double Link,
+        int FilesParsed, int Compiled, int Reused, int Batches)
+    {
+        public static Report Of(NativeOutcome o, string library, double start)
+            => new(library, start, o.Read.TotalSeconds, o.Check.TotalSeconds, o.Lower.TotalSeconds, o.Built?.Keys.TotalSeconds ?? 0, o.Built?.Compile.TotalSeconds ?? 0,
+                o.Built?.Link.TotalSeconds ?? 0, o.FilesParsed, o.Built?.Compiled.Count ?? 0, o.Built?.Reused ?? 0, o.Built?.Batches ?? 0);
+    }
 
     private const string OneAtATime = "clean, one at a time";
     private const string AtOnce = "clean, several at once";
@@ -53,23 +59,46 @@ public static class BuildTimes
             program.Stage(sources, run);
             times.Add(path, "one function edited", Build(program, sources, cache, passes, threads));
         }
+        Watched(times, path, program, folder, passes, run);
+    }
+
+    // The same edit, and taking it back, while a compiler watches the files. The time is from before the file is written to when the library is reported.
+    private static void Watched(Times times, string path, BenchmarkProgram program, string folder, string passes, int run)
+    {
+        var (sources, cache) = (Path.Combine(folder, "watched"), Path.Combine(folder, $"cache-{FunctionKeys.Hash(passes)}-watched-{run}"));
+        program.Stage(sources);
+        using var compiler = new RunningTool("dotnet", Arguments(program, sources, cache, passes, Threads).Append("--watch"));
+        Next();
+        foreach (var (name, edit) in new[] { ("one function edited, watched", run), ("edit taken back, watched", 0) })
+        {
+            var timer = Stopwatch.StartNew();
+            program.Stage(sources, edit);
+            var report = Next();
+            times.Add(path, name, Steps(report, timer.Elapsed.TotalSeconds));
+        }
+
+        Report Next() => JsonSerializer.Deserialize<Report>(compiler.ReadLine())!;
     }
 
     private static IEnumerable<(string, double)> Build(BenchmarkProgram program, string sources, string cache, string passes, int threads)
     {
-        var self = Path.Combine(AppContext.BaseDirectory, "Plato.NativeBenchmarks.dll");
-        var (output, time) = Processes.Run("dotnet", new[]
-        {
-            self, "build", sources, $"--roots={string.Join(",", program.Roots)}", $"--cache={cache}", $"--passes={passes}", $"--threads={threads}", "--json",
-        });
-        var r = JsonSerializer.Deserialize<Report>(output)!;
-        var platonic = time.TotalSeconds - r.Compile - r.Link;
-        return new[]
-        {
-            ("Plato", platonic), ("  of that, check", r.Check), ("  of that, lower and hash", r.Lower + r.Keys), ("compile", r.Compile), ("link", r.Link),
-            ("native part", r.Compile + r.Link), ("total", time.TotalSeconds), ("functions compiled", r.Compiled), ("functions reused", r.Reused),
-        };
+        var (output, time) = Processes.Run("dotnet", Arguments(program, sources, cache, passes, threads));
+        return Steps(JsonSerializer.Deserialize<Report>(output)!, time.TotalSeconds);
     }
+
+    private static IEnumerable<string> Arguments(BenchmarkProgram program, string sources, string cache, string passes, int threads)
+        => new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "Plato.NativeBenchmarks.dll"), "build", sources, $"--roots={string.Join(",", program.Roots)}",
+            $"--cache={cache}", $"--passes={passes}", $"--threads={threads}", "--json",
+        };
+
+    private static IEnumerable<(string, double)> Steps(Report r, double total)
+        => new[]
+        {
+            ("Plato", total - r.Compile - r.Link), ("  of that, check", r.Check), ("  of that, lower and hash", r.Lower + r.Keys), ("compile", r.Compile), ("link", r.Link),
+            ("native part", r.Compile + r.Link), ("total", total), ("files parsed", r.FilesParsed), ("functions compiled", r.Compiled), ("functions reused", r.Reused),
+        };
 
     // Clean builds and one after an edit. The library is linked with all its functions, since none is exported.
     private static void Cpp(Times times, BenchmarkProgram program, string folder, CppCompiler compiler, bool prune, int run)
