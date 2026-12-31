@@ -115,19 +115,6 @@ template<class T, class Predicate> p_Boolean p_Any(const p_Array<T>& xs, Predica
     return false;
 }
 
-// Bytes.Slice calls SubBytes(from, exclusiveTo - from) and clips both ends.
-inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusiveTo)
-{
-    auto length = p_SubInt(exclusiveTo, from);
-    if (length <= 0 || from >= p_Count(bytes)) return {};
-    if (from < 0) {
-        length += from;
-        if (length <= 0) return {};
-        from = 0;
-    }
-    return bytes.substr(from, length);
-}
-
 // Bytes.ToText widens each unsigned byte. The parser checks UTF-8 in Plato.
 inline p_String p_ToText(const p_Bytes& bytes)
 {
@@ -358,15 +345,18 @@ template<class T, class F> auto p_FlatMap(const p_Array<T>& xs, const F& f)
 
 // Dependent calls use argument-dependent lookup after the generated
 // declarations are visible. A missing named operation removes the candidate.
-template<class A, class B> auto p_AddInt(const A& a, const B& b)
+template<class A, class B>
+using BootCustom = std::enable_if_t<!std::is_arithmetic_v<A> || !std::is_arithmetic_v<B>, int>;
+
+template<class A, class B, BootCustom<A, B> = 0> auto p_AddInt(const A& a, const B& b)
     -> decltype(p_Add(a, b)) { return p_Add(a, b); }
-template<class A, class B> auto p_SubInt(const A& a, const B& b)
+template<class A, class B, BootCustom<A, B> = 0> auto p_SubInt(const A& a, const B& b)
     -> decltype(p_Subtract(a, b)) { return p_Subtract(a, b); }
-template<class A, class B> auto p_MulInt(const A& a, const B& b)
+template<class A, class B, BootCustom<A, B> = 0> auto p_MulInt(const A& a, const B& b)
     -> decltype(p_Multiply(a, b)) { return p_Multiply(a, b); }
-template<class A, class B> auto p_DivInt(const A& a, const B& b)
+template<class A, class B, BootCustom<A, B> = 0> auto p_DivInt(const A& a, const B& b)
     -> decltype(p_Divide(a, b)) { return p_Divide(a, b); }
-template<class A, class B> auto p_RemInt(const A& a, const B& b)
+template<class A, class B, BootCustom<A, B> = 0> auto p_RemInt(const A& a, const B& b)
     -> decltype(p_Modulo(a, b)) { return p_Modulo(a, b); }
 template<class A, class B> auto operator==(const A& a, const B& b)
     -> decltype(p_Equals(a, b)) { return p_Equals(a, b); }
@@ -412,3 +402,12 @@ template<class Target, class Source> struct BootConversion {};
     template<class T, class = std::enable_if_t<std::is_arithmetic_v<T>>, \
              class = decltype(&BootConversion<T, Type>::apply)> \
     operator T() const { return BootConversion<T, Type>::apply(*this); }
+
+#include "scalars.hpp"
+#include "text.hpp"
+#include "bytes.hpp"
+
+inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusiveTo)
+{
+    return p_SubBytes(bytes, from, p_SubInt(exclusiveTo, from));
+}

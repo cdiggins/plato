@@ -260,6 +260,18 @@ def check_structured(compiler, folder, objects):
     return rebuilt, parser
 
 
+def check_intrinsics(bootstrap, folder):
+    runner = HERE / "structured/runner"
+    output = subprocess.check_output([bootstrap, "--structured", runner / "bytes.plato"], timeout=30)
+    (folder / "bytes.cpp").write_bytes(output)
+    for name in ("scalars", "bytes"):
+        for arena in (False, True):
+            exe = compile_cpp(folder, name + ("-arena" if arena else ""),
+                              [runner / f"{name}-check.cpp"],
+                              defines=["PLATO_BOOT_ARENA"] if arena else [])
+            subprocess.run([exe], cwd=folder, check=True, timeout=30)
+
+
 def check_bootstrap(rebuilt, folder):
     inputs = compiler_sources()
     source = subprocess.check_output([rebuilt, "--structured", *inputs], timeout=90)
@@ -282,6 +294,7 @@ def check_bootstrap(rebuilt, folder):
         elif result.stderr != expected_error:
             raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
     runner = HERE / "structured/runner"
+    check_intrinsics(bootstrap, folder)
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
                                         "functions", "conversions", "named")]
     fixtures += [("sums", [HERE / "examples/choices.plato"]),

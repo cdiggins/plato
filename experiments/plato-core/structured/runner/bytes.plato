@@ -1,0 +1,37 @@
+library BootByteChecks
+{
+    Law_BootByteSlices(): Boolean
+    {
+        var b = "abcd".ToBytes;
+        return b.SubBytes(-2, 4) == "ab".ToBytes && b.SubBytes(3, 2147483647) == "d".ToBytes
+            && b.SubBytes(1, 2).SubBytes(1, 2) == "c".ToBytes
+            && b.SubBytes(1, -1).Count == 0 && b.SubBytes(8, 4).Count == 0;
+    }
+
+    Law_BootByteOrder(): Boolean
+        => FromIntegers([127]) <= FromIntegers([128]) && "a".ToBytes <= "ab".ToBytes
+            && "a".ToBytes.Hash == -468965076 && "".ToBytes.Hash == -2128831035;
+
+    Law_BootByteIntegers(): Boolean
+    {
+        var words = Int32sToBytes([258, -1]);
+        var view = JoinBytes(["a".ToBytes, "".ToBytes, words, "b".ToBytes]).SubBytes(1, 9);
+        var xs = view.BytesToInt32s;
+        return words == FromIntegers([2, 1, 0, 0, 255, 255, 255, 255])
+            && xs.Count == 2 && xs.At(0) == 258 && xs.At(1) == -1;
+    }
+
+    Law_BootByteNumbers(): Boolean
+    {
+        var words = Float64sToBytes([1.0, -0.5]);
+        var view = JoinBytes(["a".ToBytes, words, "b".ToBytes]).SubBytes(1, 17);
+        var xs = view.BytesToFloat64s;
+        return words == FromIntegers([0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 224, 191])
+            && xs.Count == 2 && xs.At(0) == 1.0 && xs.At(1) == -0.5;
+    }
+
+    Law_BootByteReal(): Boolean
+        => "-0.5E-3".ToBytes.NumberFromBytes == -0.0005 && ".5".ToBytes.NumberFromBytes == 0.5
+            && "1.".ToBytes.NumberFromBytes == 1.0 && "+2".ToBytes.NumberFromBytes == 2.0
+            && "1e".ToBytes.NumberFromBytes.IsNaN && "1e9999".ToBytes.NumberFromBytes.IsNaN;
+}

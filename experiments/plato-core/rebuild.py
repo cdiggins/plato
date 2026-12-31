@@ -5,22 +5,22 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from check import HERE, compile_cpp, compiler_sources
+from check import HERE, compile_cpp, compiler_sources, runtime_header
 
 
 def rebuild(seed, output):
     inputs = compiler_sources()
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
-        runtime = HERE / "structured/runtime/boot.hpp"
-        header = seed.parent / "boot.hpp"
+        runtime = runtime_header()
+        header = (seed.parent / "boot.hpp").read_bytes()
         source = folder / "compiler.cpp"
         for generation in range(1, 4):
             emitted = subprocess.check_output([seed, "--structured", *inputs], timeout=90)
             if not emitted:
                 raise RuntimeError("The compiler emitted no source")
             if (source.exists() and source.read_bytes() == emitted
-                    and (folder / "boot.hpp").read_bytes() == runtime.read_bytes()):
+                    and (folder / "boot.hpp").read_bytes() == runtime):
                 output.mkdir(parents=True, exist_ok=True)
                 for path in (source, folder / "boot.hpp", seed):
                     shutil.copy2(path, output)
@@ -28,7 +28,7 @@ def rebuild(seed, output):
                 return
             if generation < 3:
                 # Generated C++ belongs to its emitter's runtime generation.
-                shutil.copy2(header, folder)
+                (folder / "boot.hpp").write_bytes(header)
                 header = runtime
                 source.write_bytes(emitted)
                 seed = compile_cpp(folder, "bootstrap", [HERE / "pipeline/main.cpp"],
