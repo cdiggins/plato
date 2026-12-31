@@ -1,0 +1,19 @@
+//==
+// # Enclosures
+//
+// The carrier of interval arithmetic: a number known only to lie between two bounds.
+// The rules are in `enclosures.library.plato`.
+
+// A number that is not known exactly: it is some value from Low to High, both included.
+// The arithmetic over it returns bounds that hold the result for every value the
+// operands may have, so a function evaluated on an enclosure is bounded over the whole
+// range at once. This is not `NumberInterval`, which is a range of values with a start,
+// an end and a direction, and has no arithmetic.
+// Invariant: Low <= High. Low may be minus infinity and High plus infinity.
+// (https://en.wikipedia.org/wiki/Interval_arithmetic)
+type NumberEnclosure
+    implements IValue
+{
+    Low: Number;
+    High: Number;
+}

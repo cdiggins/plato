@@ -49,8 +49,9 @@ first.
    names the operation. That error is how a user learns a function is not differentiable or not
    boundable.
 
-One function of the carrier is known to the compiler by name: the one that makes a carrier from a
-constant (`DualConstant`), used where a constant meets a value that varies.
+Two functions of a carrier are known to the compiler by name: the one that makes a carrier from a
+constant (`DualConstant`), used where a constant meets a value that varies, and, for a carrier that
+can answer, the one that `==` on Numbers becomes (`HasSameValue`).
 
 The rules for each carrier therefore have one home, the library, where laws can check them. The
 compiler holds no table of derivatives or interval rules. The output is ordinary TIR, so every
@@ -77,7 +78,17 @@ explicit test `Survey_of_the_library` tries the whole library and groups what is
 - **Refuses, by name:** a stored function whose body is not known (one passed to the function being
   lifted, or supplied by the host), sums that hold a `Number`, a varying value put in a field,
   local, parameter, array, branch or result of an interface type, recursive types, and `==` on
-  values that vary.
+  arrays and sums that vary.
+- **`==` compares by value** (decided by the owner, 2026-12-30), as `<=` does, and records field by
+  field, so a branch takes the side the plain function takes. It is a rule of its own,
+  `HasSameValue`, because `==` on `DualNumber` itself compares both fields and hashing relies on
+  that. The price: a rule that tests its derivative for zero gets a wrong second derivative
+  wherever that derivative passes through zero, and nothing reports it. The `Sqrt` rule had this
+  form and was rewritten; a new rule must test the value.
+- **A second carrier, `NumberEnclosure`** ([[plato-254]]), needed no change to the pass: a library type,
+  its rules, and one line that names them in `NumberCarrier`. `EnclosureTests` lifts branch-free
+  distance functions and checks that the bounds hold. What does not carry over is reach: far more of
+  the library is refused than for duals, because intervals cannot decide a comparison.
 - **Code writers are untried.** A lifted record has no library members, so a writer must supply the
   ones the lifter keeps by shape: `At`, `Count` and `FromComponents`.
 
@@ -89,19 +100,16 @@ explicit test `Survey_of_the_library` tries the whole library and groups what is
   holds a compiled lambda and nothing to lift. Its maker has to be lifted instead, so the compiler must see
   the expression that made it. If a gradient is wanted from any field at run time, the field has to
   store its lifted form too, which changes a public type; that is not decided.
-- **`==` on values that vary.** By-value comparison takes the branch the original takes, but a rule
-  that tests its derivative for zero then gets a wrong second derivative wherever that derivative
-  passes through zero. The `Sqrt` rule had this form and was rewritten.
 - **What stays unlifted.** Integers, Booleans and indexes stay as they are. A comparison needs
   the carrier to say what it means: a dual compares by its value. The carrier must declare
   `LessThan` as well as `LessThanOrEquals`, because the generic `<` is `a <= b && a != b` and `!=`
   on a record compares every field.
 - **Branches on an interval.** A comparison of two intervals can be undecided, so a branch cannot
-  be chosen. Straight-line code and `Min`/`Max`/select lift directly; loops and general branches
-  need both sides evaluated and joined, or a refusal. This is the hardest case and decides how
-  general the facility can honestly claim to be.
-- **Outward rounding.** A guaranteed interval needs each bound rounded away from the result.
-  Shader targets give no control over rounding; see [[plato-254]].
+  be chosen. Straight-line code and `Min`/`Max` lift directly. A function that compares is refused
+  today; to lift it, both sides have to be evaluated and joined, which is work for the pass and not
+  for a carrier's rules. The pass is general over arithmetic and not yet over branches.
+- **Outward rounding.** Done in plain arithmetic for targets that round to nearest; see
+  [[plato-254]] for where that fails.
 - **Where the pass sits.** After elaboration and before the optimizer passes, so they
   shorten the lifted code. Whether the flat representation (`src/Plato.FlatIr/`) is a better
   place is open: it has no records or overloads left, so step 1 would be unnecessary, but step 2 could no

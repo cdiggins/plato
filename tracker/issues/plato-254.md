@@ -33,6 +33,39 @@ need care given the collision.
   predicates ([[plato-255]]) and exact rationals ([[plato-244]]); an interval is also the natural
   container for a tolerance policy.
 
+## What exists
+
+`NumberEnclosure` in `stdlib/future/enclosures.types.plato`, with its rules and laws beside it. The
+name keeps it apart from `NumberInterval`. It is an experiment for [[compiler-691]], whose pass
+lifts a function of Numbers to it; no shipping code uses it.
+
+- **Containment** has a law for each rule, and `EnclosureTests` checks each rounded operation
+  against exact whole-number arithmetic.
+- **Rounding.** Each computed bound moves outward by one to three units in the last place, in plain
+  Plato arithmetic: a relative step plus the smallest Number. It needs no rounding mode and holds at
+  32 and 64 bits where the target rounds to nearest. It fails near zero on a target that flushes
+  tiny numbers to zero, as many GPUs do. A constant computed before it meets an interval keeps its
+  own rounding error, which the bounds do not include.
+- **Undefined results.** A divisor that may be zero gives the whole line. A bound that comes out as
+  NaN becomes infinite. The root leaves out the negative part of its operand.
+- **Comparisons** (`<=`, `<`, `==`) are refused when a function is lifted, with the operation named.
+- **Tightness.** The lifted distance to a box is its exact range up to rounding, and so is that to a
+  rounded box and a plane. A sphere, torus or cylinder is looser in the cells that straddle a
+  centre plane, because `Dot` writes a square as `x * x`, whose factors are taken to vary apart.
+  The capsule between two points is the loosest: its point occurs several times. There, on a
+  grid, the bound proves fewer cells empty than the distance at a cell's centre against the
+  cell's radius does. `Tightness_of_the_bounds` prints the comparison.
+
+Still to do:
+
+- Recognize `x * x` as a square, or have the library's `Dot` of a vector with itself say `Square`.
+  The interval versions written by hand in `experiments/interval-culling/` do, and are exact for
+  the sphere.
+- Rules for `Sin`, `Cos`, `Exp`, `Pow` and `Floor`. The accuracy of the first four is not guaranteed by
+  any target, so their outward step has to be larger and justified.
+- Branches: evaluate both sides of an undecided comparison and join them. This is what most of the
+  refused library functions need.
+
 ## Design notes
 
 - `type Interval { Lo: Number; Hi: Number }` implementing the arithmetic interfaces, with correct

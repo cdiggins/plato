@@ -1,0 +1,135 @@
+// Law library for the interval arithmetic of `NumberEnclosure`
+// (`enclosures.library.plato`).
+//
+// Same conventions as `stdlib/tests/foundation.laws.plato`. Each rule has a containment law: the
+// ordinary operation, applied to values inside the operands, gives a value inside the
+// result. Containment alone would accept a rule that always answers "anything", so each
+// law also asks that known operands give a result no wider than rounding explains.
+//
+// `future` is outside the law suite, so nothing runs these on its own:
+//
+//     plato run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/future stdlib/tests --laws --filter=EnclosuresLaws
+//
+// These laws check containment of the rounded result. `EnclosureTests` in
+// `tests/Plato.Interpreter.Tests` checks the exact real result with whole-number arithmetic.
+library EnclosuresLaws
+{
+    // The enclosure with these two bounds, in either order.
+    EnclosureOf(a: Number, b: Number): NumberEnclosure
+        => (a.Min(b), a.Max(b));
+
+    // True when p holds for both bounds of the enclosure and for one value between, which t picks.
+    HoldsWithin(self: NumberEnclosure, t: Number, p: Function1<Number, Boolean>): Boolean
+        => p(self.Low) && p(self.High)
+        && p((self.Low + (self.High - self.Low) * (t - t.Floor)).Clamp(self.Low, self.High));
+
+    // True when bound lies no farther from x than a few outward roundings move it. A bound of
+    // zero moves too, by the smallest Number, which no relative test allows for.
+    IsRoundedFrom(bound: Number, x: Number): Boolean
+        => bound.NumbersClose(x, 16.0) || (bound - x).Abs <= Number.MinNormal;
+
+    // True when the enclosure holds x and nothing far from it.
+    IsTightAbout(self: NumberEnclosure, x: Number): Boolean
+        => self.Encloses(x) && self.Low.IsRoundedFrom(x) && self.High.IsRoundedFrom(x);
+
+    Law_EnclosureHoldsItsBounds(a: Number, b: Number): Boolean
+        => EnclosureOf(a, b).Encloses(a) && EnclosureOf(a, b).Encloses(b)
+        && a.EnclosureConstant.Encloses(a) && !a.EnclosureConstant.Encloses(a + 1.0);
+
+    Law_RoundedDownAndUpMove(x: Number): Boolean
+        => x.RoundedDown < x && x < x.RoundedUp
+        && x.RoundedDown.IsRoundedFrom(x) && x.RoundedUp.IsRoundedFrom(x);
+
+    Law_EnclosureAddHolds(a: Number, b: Number, c: Number, d: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(c, d).HoldsWithin(t * 7.0, y =>
+            (EnclosureOf(a, b) + EnclosureOf(c, d)).Encloses(x + y)))
+        && (a.EnclosureConstant + c.EnclosureConstant).IsTightAbout(a + c);
+
+    Law_EnclosureSubtractHolds(a: Number, b: Number, c: Number, d: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(c, d).HoldsWithin(t * 7.0, y =>
+            (EnclosureOf(a, b) - EnclosureOf(c, d)).Encloses(x - y)))
+        && (a.EnclosureConstant - c.EnclosureConstant).IsTightAbout(a - c);
+
+    Law_EnclosureNegativeHolds(a: Number, b: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => (-EnclosureOf(a, b)).Encloses(-x))
+        && (-a.EnclosureConstant).IsTightAbout(-a);
+
+    Law_EnclosureMultiplyHolds(a: Number, b: Number, c: Number, d: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(c, d).HoldsWithin(t * 7.0, y =>
+            (EnclosureOf(a, b) * EnclosureOf(c, d)).Encloses(x * y)))
+        && (a.EnclosureConstant * c.EnclosureConstant).IsTightAbout(a * c);
+
+    Law_EnclosureReciprocalHolds(a: Number, b: Number, t: Number): Boolean
+        => !Premise_EnclosureReciprocalHolds(a, b, t)
+        || EnclosureOf(a, b).HoldsWithin(t, x => x == 0.0 || EnclosureOf(a, b).Reciprocal.Encloses(1.0 / x))
+            && a.EnclosureConstant.Reciprocal.IsTightAbout(1.0 / a);
+
+    Premise_EnclosureReciprocalHolds(a: Number, b: Number, t: Number): Boolean
+        => a != 0.0;
+
+    Law_EnclosureDivideHolds(a: Number, b: Number, c: Number, d: Number, t: Number): Boolean
+        => !Premise_EnclosureDivideHolds(a, b, c, d, t)
+        || EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(c, d).HoldsWithin(t * 7.0, y =>
+                y == 0.0 || (EnclosureOf(a, b) / EnclosureOf(c, d)).Encloses(x / y)))
+            && (a.EnclosureConstant / c.EnclosureConstant).IsTightAbout(a / c);
+
+    Premise_EnclosureDivideHolds(a: Number, b: Number, c: Number, d: Number, t: Number): Boolean
+        => c != 0.0;
+
+    // A divisor that may be zero allows any quotient, except of zero itself.
+    Law_EnclosureDivideByZeroIsUnbounded(a: Number, c: Number, x: Number): Boolean
+        => !Premise_EnclosureDivideByZeroIsUnbounded(a, c, x)
+        || (a.EnclosureConstant / EnclosureOf(-c.Abs, c.Abs)).Encloses(x);
+
+    Premise_EnclosureDivideByZeroIsUnbounded(a: Number, c: Number, x: Number): Boolean
+        => a != 0.0;
+
+    Law_EnclosureAbsHolds(a: Number, b: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(a, b).Abs.Encloses(x.Abs))
+        && EnclosureOf(a, b).Abs.Low >= 0.0
+        && a.EnclosureConstant.Abs.IsTightAbout(a.Abs);
+
+    // Never looser than the product, whose lower bound can be negative.
+    Law_EnclosureSquareHolds(a: Number, b: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(a, b).Square.Encloses(x * x))
+        && EnclosureOf(a, b).Square.Low >= (EnclosureOf(a, b) * EnclosureOf(a, b)).Low.Max(0.0)
+        && EnclosureOf(a, b).Square.High <= (EnclosureOf(a, b) * EnclosureOf(a, b)).High
+        && a.EnclosureConstant.Square.IsTightAbout(a * a);
+
+    Law_EnclosureSqrtHolds(a: Number, b: Number, t: Number): Boolean
+        => EnclosureOf(a, b.Abs).HoldsWithin(t, x => x < 0.0 || EnclosureOf(a, b.Abs).Sqrt.Encloses(x.Sqrt))
+        && a.Abs.EnclosureConstant.Sqrt.IsTightAbout(a.Abs.Sqrt);
+
+    Law_EnclosureMinAndMaxHold(a: Number, b: Number, c: Number, d: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(c, d).HoldsWithin(t * 7.0, y =>
+            EnclosureOf(a, b).Min(EnclosureOf(c, d)).Encloses(x.Min(y))
+            && EnclosureOf(a, b).Max(EnclosureOf(c, d)).Encloses(x.Max(y))))
+        && a.EnclosureConstant.Min(c.EnclosureConstant) == a.Min(c).EnclosureConstant
+        && a.EnclosureConstant.Max(c.EnclosureConstant) == a.Max(c).EnclosureConstant;
+
+    Law_EnclosureClampHolds(a: Number, b: Number, lower: Number, width: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x =>
+            EnclosureOf(a, b).Clamp(lower.EnclosureConstant, (lower + width.Abs).EnclosureConstant)
+                .Encloses(x.Clamp(lower, lower + width.Abs)))
+        && a.EnclosureConstant.Clamp(lower.EnclosureConstant, (lower + width.Abs).EnclosureConstant)
+            .IsTightAbout(a.Clamp(lower, lower + width.Abs));
+
+    // The bounds of a wide operand are those of the exact range, not merely outside it.
+    Law_WideEnclosuresAreTight(k: Number): Boolean
+    {
+        var wide = EnclosureOf(-2.0 * k, k);
+        var product = wide * EnclosureOf(3.0, 4.0);
+        var quotient = wide / EnclosureOf(2.0, 4.0);
+        return product.Low.IsRoundedFrom(k.Min(-2.0 * k) * 4.0) && product.High.IsRoundedFrom(k.Max(-2.0 * k) * 4.0)
+            && quotient.Low.IsRoundedFrom(k.Min(-2.0 * k) * 0.5) && quotient.High.IsRoundedFrom(k.Max(-2.0 * k) * 0.5)
+            && wide.Abs == NumberEnclosure(0.0, 2.0 * k.Abs);
+    }
+
+    // A bound that is not known never closes the interval.
+    Law_UndefinedResultsAreUnbounded(x: Number, a: Number): Boolean
+        => (Number.MaxValue * 2.0).EnclosureConstant.Encloses(x)
+        && (Number.MaxValue * 2.0 - Number.MaxValue * 2.0).EnclosureConstant.Encloses(x)
+        && (Number.MaxValue * 2.0 - Number.MaxValue * 2.0).RoundedDown <= x
+        && x <= (Number.MaxValue * 2.0 - Number.MaxValue * 2.0).RoundedUp
+        && EnclosureOf(-1.0 - a.Abs, -1.0).Sqrt.Encloses(x);
+}

@@ -1,0 +1,133 @@
+//==
+// # Enclosures
+//
+// Interval arithmetic over `NumberEnclosure`. Every rule keeps one promise, containment:
+// for any values inside the operands at which the ordinary operation is defined, its result
+// lies inside the result here. Values at which it is not defined are left out: the root of
+// [-1, 1] is [0, 1], so a function that goes on to turn NaN into a number, as
+// x.Sqrt.Min(5.0) does, is not bounded where x is negative. The result may hold more,
+// because each operand is taken to vary on its own: x - x over [0, 1] gives [-1, 1].
+//
+// ROUNDING. A computed bound is moved outward by at least one unit in the last place, so
+// the result holds the exact real result and not only the rounded one. The proof
+// needs each operation to round to nearest, as IEEE 754 asks of the four operations and
+// the square root. A target that flushes tiny numbers to zero does not meet that near
+// zero. A bound that comes out as NaN is not known, and becomes infinite.
+//
+// COMPARISON is absent on purpose. Whether a < b holds can be undecided for two
+// enclosures, and a Boolean cannot say so. A function that branches on a comparison has no
+// enclosure until its branch is written with `Min`, `Max`, `Abs` or `Clamp`.
+//
+// Not to be shipped before compiler-693 is fixed: the C++ writer took a declared `Multiply` or
+// `Subtract` on a record of Numbers to be field by field, which gives bounds that hold nothing.
+
+library Enclosures
+{
+    //==
+    // # Making and reading
+
+    // The enclosure of one known number. An infinity or NaN is the trace of a computation
+    // that failed, and says nothing.
+    EnclosureConstant(self: Number): NumberEnclosure
+        => self.Abs <= Number.MaxValue ? NumberEnclosure(self, self) : NumberEnclosure.Unbounded;
+
+    // True when x is a value the enclosure allows.
+    Encloses(self: NumberEnclosure, x: Number): Boolean
+        => self.Low <= x && x <= self.High;
+
+    // Everything: the enclosure that says nothing about its number.
+    Unbounded(_: NumberEnclosure): NumberEnclosure
+        => (-(Number.MaxValue * 2.0), Number.MaxValue * 2.0);
+
+    //==
+    // # Outward rounding
+
+    // A Number below every real that rounds to self, by one to three units in the last
+    // place. An overflow to plus infinity stands for a real above MaxValue, so it comes
+    // down to MaxValue. NaN gives minus infinity.
+    RoundedDown(self: Number): Number
+        => self.IsNaN
+            ? -(Number.MaxValue * 2.0)
+            : self.Min(Number.MaxValue)
+                - (self.Min(Number.MaxValue).Abs * (Number.UnitRoundoff * 2.0) + Number.Epsilon);
+
+    // A Number above every real that rounds to self.
+    RoundedUp(self: Number): Number
+        => -(-self).RoundedDown;
+
+    // Two computed bounds, each moved outward.
+    RoundedOutward(low: Number, high: Number): NumberEnclosure
+        => (low.RoundedDown, high.RoundedUp);
+
+    //==
+    // # Arithmetic
+
+    Add(a: NumberEnclosure, b: NumberEnclosure): NumberEnclosure
+        => RoundedOutward(a.Low + b.Low, a.High + b.High);
+
+    Subtract(a: NumberEnclosure, b: NumberEnclosure): NumberEnclosure
+        => RoundedOutward(a.Low - b.High, a.High - b.Low);
+
+    // Exact: a sign change does not round.
+    Negative(x: NumberEnclosure): NumberEnclosure
+        => (-x.High, -x.Low);
+
+    // The product of two bounds. A zero bound makes it zero even against an infinite one,
+    // which stands for values without limit and never for infinity itself.
+    BoundProduct(a: Number, b: Number): Number
+        => a == 0.0 || b == 0.0 ? 0.0 : a * b;
+
+    // A bound of the product is the product of some pair of bounds.
+    Multiply(a: NumberEnclosure, b: NumberEnclosure): NumberEnclosure
+    {
+        var p = a.Low.BoundProduct(b.Low);
+        var q = a.Low.BoundProduct(b.High);
+        var r = a.High.BoundProduct(b.Low);
+        var s = a.High.BoundProduct(b.High);
+        return RoundedOutward(p.Min(q).Min(r.Min(s)), p.Max(q).Max(r.Max(s)));
+    }
+
+    // Unbounded when x may be zero, where the reciprocal has no limit on either side.
+    Reciprocal(x: NumberEnclosure): NumberEnclosure
+        => x.Encloses(0.0)
+            ? NumberEnclosure.Unbounded
+            : RoundedOutward(1.0 / x.High, 1.0 / x.Low);
+
+    Divide(a: NumberEnclosure, b: NumberEnclosure): NumberEnclosure
+        => a * b.Reciprocal;
+
+    //==
+    // # Shape of a number
+
+    // Exact.
+    Abs(x: NumberEnclosure): NumberEnclosure
+        => (x.Low.Max(-x.High).Max(0.0), x.High.Max(-x.Low));
+
+    // Tighter than x * x, which does not know that both factors are the same number: over
+    // [-1, 1] that gives [-1, 1] and this gives [0, 1].
+    Square(x: NumberEnclosure): NumberEnclosure
+    {
+        var size = x.Abs;
+        return ((size.Low * size.Low).RoundedDown.Max(0.0), (size.High * size.High).RoundedUp);
+    }
+
+    // The values below zero have no root and are left out. Unbounded when that leaves none.
+    Sqrt(x: NumberEnclosure): NumberEnclosure
+        => x.High < 0.0
+            ? NumberEnclosure.Unbounded
+            : NumberEnclosure(x.Low.Max(0.0).Sqrt.RoundedDown.Max(0.0), x.High.Sqrt.RoundedUp);
+
+    //==
+    // # Choice
+    //
+    // Exact, and decided for every operand, where a branch on a comparison would not be.
+
+    Min(a: NumberEnclosure, b: NumberEnclosure): NumberEnclosure
+        => (a.Low.Min(b.Low), a.High.Min(b.High));
+
+    Max(a: NumberEnclosure, b: NumberEnclosure): NumberEnclosure
+        => (a.Low.Max(b.Low), a.High.Max(b.High));
+
+    Clamp(x: NumberEnclosure, lower: NumberEnclosure, upper: NumberEnclosure): NumberEnclosure
+        => x.Max(lower).Min(upper);
+}
