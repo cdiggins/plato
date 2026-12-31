@@ -14,8 +14,6 @@ public class LoweringTests
     [TestCase("library L { G(f: Function1<Number, Number>, x: Number): Number => x > 0.0 ? G(f, x - 1.0) : f(x); F(x: Number): Number => G(y => y * 2.0, x); }", "F", "calls itself")]
     [TestCase("library I { Divide(x: Integer, y: Integer): Integer; } library L { F(x: Integer): Integer => x / 3; }", "F", "Divide")]
     [TestCase("library L { F(xs: Array<Number>): Array<Number> { var n = 0.0; return xs.Map(x => { n = n + x; return n; }); } }", "F", "assigns to n")]
-    [TestCase("interface IShape { } type Circle implements IShape { R: Number; } library L { D(x: IShape): Integer => 1; D(x: Circle): Integer => 2; T(x: IShape): Integer => x.D * 2; F(c: Circle): Integer => c.T; }", "F", "closer one")]
-    [TestCase("interface IShape { } type Circle implements IShape { R: Number; } library L { D(x: IShape, y: IShape): Integer => 1; D(x: Circle, y: IShape): Integer => 2; T(x: IShape): Integer => x.D(x); F(c: Circle): Integer => c.T; }", "F", "closer one")]
     [TestCase("type Percent { Value: Number; } type Fraction { Value: Number; } library L { Fraction(p: Percent): Fraction => p; F(p: Percent): Fraction => p.Fraction; }", "F", "needs itself")]
     public void WhatIsNotCoveredIsNamed(string source, string root, string construct)
     {

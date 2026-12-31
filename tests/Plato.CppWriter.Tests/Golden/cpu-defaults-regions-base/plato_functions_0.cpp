@@ -3820,11 +3820,11 @@ bool IsPositive(double x) { return ((0.0 <= x) ? (!(0.0 == x)) : false); }
 
 bool IsNegative(double x) { return ((x <= 0.0) ? (!(x == 0.0)) : false); }
 
-bool AlmostEqual(double x, double y, double tolerance) { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }
+bool AlmostEqual(double x, double y, double tolerance) { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }
 
-bool AlmostZero(double x, double tolerance) { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }
+bool AlmostZero(double x, double tolerance) { return (((0.0 <= x) ? x : (-x)) <= tolerance); }
 
-bool AlmostZeroOrOne(double x, double tolerance) { return (((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance) ? true : (((((x - 1.0) <= 0.0) ? (!((x - 1.0) == 0.0)) : false) ? (-(x - 1.0)) : (x - 1.0)) <= tolerance)); }
+bool AlmostZeroOrOne(double x, double tolerance) { return ((((0.0 <= x) ? x : (-x)) <= tolerance) ? true : (((0.0 <= (x - 1.0)) ? (x - 1.0) : (-(x - 1.0))) <= tolerance)); }
 
 double Saturate(double x) { return Lesser(((x <= 0.0) ? 0.0 : x), 1.0); }
 

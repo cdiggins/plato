@@ -1626,11 +1626,10 @@ namespace Ara3D.Geometry.CppWriter
                 TirFunction tir = null;
                 if (fi.Implementation?.Body != null)
                 {
-                    tir = TirSource.TryGetGroundTir(fi.Implementation, ct.TypeDef)
-                          ?? TirSource.TryGetStaticTir(fi.Implementation);
+                    tir = TirSource.TryGetInstanceTir(fi.Implementation, ct.TypeDef);
                     if (tir == null)
                     {
-                        Skipped.Add($"{label}: no ground TIR (unresolved generics?)");
+                        Skipped.Add($"{label}: {TirSource.Refusal(fi.Implementation, ct.TypeDef.Name) ?? "no ground TIR (unresolved generics?)"}");
                         return;
                     }
                     tir = clone != null ? CppTirPipeline.Run(clone.Tir, this, owner, clone.Facts)
@@ -1756,7 +1755,7 @@ namespace Ara3D.Geometry.CppWriter
                 _emitted[_emitted.Count - 1].FromInterface = fi.Kind != FunctionInstanceKind.ConcreteType;
                 if (tir != null)
                 {
-                    _emitted[^1].Source = fi.Implementation;
+                    _emitted[^1].Source = TirSource.BodyOwner(fi.Implementation, ct.TypeDef.Name);
                     _emitted[^1].Passes = passes;
                     _emitted[^1].HostReason = hostReason;
                     _emitted[^1].Reemit = () => { _claimedSignatures.Remove(sigKey); TryEmitFunction(fi, ct, clone); };

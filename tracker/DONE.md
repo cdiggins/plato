@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-31 — [compiler-690](issues/compiler-690.md) — The inliner replaces a call by the body of an overload that the interpreter would not run — done: interpreter, monomorphizer, inliner and flat lowering choose overloads by one rule (OverloadChoice); what cannot follow it is refused with a reason
 - 2026-12-30 — [compiler-694](issues/compiler-694.md) — The default C++ and CUDA target has no mapping for Sin, Cos and ToInteger — done (ecf3a0a9)
 - 2026-12-30 — [compiler-693](issues/compiler-693.md) — The C++ and CUDA writer ignores a Multiply or Subtract declared for a record of numbers — done (d39c203f)
 - 2026-12-30 — [compiler-689](issues/compiler-689.md) — Plato's own time dominates a small native build — done (4fc1e425)

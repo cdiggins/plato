@@ -69,7 +69,7 @@ namespace Ara3D.Geometry.CppWriter
         private TirFunction SourceTir(FunctionInstance fi, ConcreteType ct)
             => fi.Implementation?.Body == null || fi.ParameterNames.Count == 0
                 ? null
-                : TirSource.TryGetGroundTir(fi.Implementation, ct.TypeDef) ?? TirSource.TryGetStaticTir(fi.Implementation);
+                : TirSource.TryGetInstanceTir(fi.Implementation, ct.TypeDef);
 
         /// <summary>The functions the emission loop tries for a type, before it knows which members
         /// <see cref="EmitArrayLikeMembers"/> handled. A few bodies optimized here are never emitted.</summary>

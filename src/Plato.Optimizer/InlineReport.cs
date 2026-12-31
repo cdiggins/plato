@@ -29,6 +29,7 @@ public enum InlineRefusal
     MutableCapture,
     CallableSignatureMismatch,
     ExpansionBudget,
+    OpenOverload,        // the types of the arguments do not decide yet which overload the call runs
 }
 
 /// <summary>Per-generation aggregation of inliner activity: every refusal keyed by

@@ -26,6 +26,10 @@ namespace Ara3D.Geometry.Compiler.Checking
         // name the node that stopped it (ExplainMissing).
         private readonly Dictionary<(FunctionDef, string), TirFunction> _partialTirByKey
             = new Dictionary<(FunctionDef, string), TirFunction>();
+        // The instances that run the body of another function, because it fits their types better.
+        private readonly Dictionary<(FunctionDef, string), FunctionDef> _runs = new Dictionary<(FunctionDef, string), FunctionDef>();
+        // The instances without a body to write, though their own could be specialized, and why.
+        private readonly Dictionary<(FunctionDef, string), string> _refusals = new Dictionary<(FunctionDef, string), string>();
         private readonly Dictionary<FunctionDef, TirFunction> _elaborated;
         private readonly Compilation _compilation;
         private readonly Monomorphizer _mono;
@@ -70,9 +74,18 @@ namespace Ara3D.Geometry.Compiler.Checking
             return results.SelectMany(r => r.Errors).ToList();
         }
 
-        private static void RemoveStale(Dictionary<(FunctionDef, string), TirFunction> bodies, HashSet<FunctionDef> stale)
+        /// <summary>These functions, and every function with an instance that runs the body of one of them, because it fits the
+        /// types of that instance better (<see cref="Monomorphizer.MonomorphizeAll"/>).</summary>
+        public IReadOnlyCollection<FunctionDef> WithInstancesThatRun(IReadOnlyCollection<FunctionDef> functions)
+            => _runs.Where(r => functions.Contains(r.Value)).Select(r => r.Key.Item1).Concat(functions).ToHashSet();
+
+        /// <summary>The function whose body the instance of a function for this type runs.</summary>
+        public FunctionDef BodyOwner(FunctionDef original, string concreteTypeName)
+            => _runs.TryGetValue((original, concreteTypeName), out var runs) ? runs : original;
+
+        private void RemoveStale(Dictionary<(FunctionDef, string), TirFunction> bodies, HashSet<FunctionDef> stale)
         {
-            foreach (var key in bodies.Keys.Where(k => stale.Contains(k.Item1)).ToList())
+            foreach (var key in bodies.Keys.Where(k => stale.Contains(BodyOwner(k.Item1, k.Item2))).ToList())
                 bodies.Remove(key);
         }
 
@@ -87,11 +100,18 @@ namespace Ara3D.Geometry.Compiler.Checking
 
             foreach (var m in _mono.MonomorphizeAll(elaborated))
             {
-                if (!m.HasBody)
-                    continue;
                 var key = (m.Original, m.ConcreteType?.Name);
                 if (m.Original == null || key.Item2 == null)
                     continue;
+                if (m.Runs == m.Original)
+                    _runs.Remove(key);
+                else
+                    _runs[key] = m.Runs;
+                if (m.Refusal != null)
+                    _refusals[key] = m.Refusal;
+                if (!m.HasBody || m.Refusal != null)
+                    continue;
+                _refusals.Remove(key);
                 if (m.IsFullyGround)
                 {
                     if (!_groundTirByKey.ContainsKey(key))
@@ -216,6 +236,18 @@ namespace Ara3D.Geometry.Compiler.Checking
                     ? tir
                     : null;
 
+        /// <summary>The body to write for an instance: the ground one, or else the unspecialized one, unless there is a
+        /// <see cref="Refusal"/>.</summary>
+        public TirFunction TryGetInstanceTir(FunctionDef original, TypeDef concreteType)
+            => TryGetGroundTir(original, concreteType) ?? (Refusal(original, concreteType?.Name) == null ? TryGetStaticTir(original) : null);
+
+        /// <summary>Why neither the specialized nor the unspecialized body of a function may be written for this type, or null:
+        /// it would be the body of a function that the program does not run.</summary>
+        public string Refusal(FunctionDef original, string concreteTypeName)
+            => original == null ? null : _refusals.TryGetValue((original, concreteTypeName), out var why) ? why
+                : _runs.ContainsKey((original, concreteTypeName)) && TryGetGroundTir(original, concreteTypeName) == null
+                    ? "another overload fits these types better, and its body is not ground" : null;
+
         /// <summary>The OPEN-GENERIC monomorphized TIR body for a (source function, concrete type):
         /// specialized as far as the concrete receiver allows, with the type variables the emitted
         /// C# signature declares as its own type parameters left open. Null unless the body is
@@ -237,6 +269,8 @@ namespace Ara3D.Geometry.Compiler.Checking
         {
             if (original == null || concreteTypeName == null)
                 return "no function or receiver type";
+            if (Refusal(original, concreteTypeName) is { } why)
+                return why;
             if (!_elaborated.TryGetValue(original, out var elaborated) || elaborated?.Body == null)
                 return "not elaborated (the checker produced no result for it)";
             if (!_partialTirByKey.TryGetValue((original, concreteTypeName), out var tir))

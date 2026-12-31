@@ -26,6 +26,40 @@ public class AccuracyTests
         Assert.That(result.InterpreterCalls, Is.GreaterThan(500));
     }
 
+    // In T, U and V the checker chooses the overload for two tokens. The interpreter chooses again for the types of the values (compiler-690).
+    [Test]
+    public void ACallRunsTheOverloadForItsArguments()
+    {
+        var file = Path.Combine(Programs.NewFolder(), "overloads.plato");
+        File.WriteAllText(file, """
+            interface IToken { }
+            type Coin implements IToken { R: Number; }
+            type Stamp implements IToken { W: Number; }
+            library L
+            {
+                D(x: IToken): Integer => 1;
+                D(x: Coin): Integer => x.R > 0.0 ? 2 : 3;
+                D(x: IToken, y: IToken): Integer => 1;
+                D(x: Coin, y: IToken): Integer => x.R > 0.0 ? 2 : 3;
+                D(x: IToken, y: Stamp): Integer { var n = 4; while (n < 9) n = n + 2; return y.W > 0.0 ? n : 5; }
+                E(x: IToken, y: IToken): Integer => 1;
+                E(x: Coin, y: Coin): Integer => 2;
+                W(x: IToken, y: IToken): Integer => x.E(y);
+                T(x: IToken): Integer => x.D * 2;
+                U(x: IToken): Integer => x.D(x);
+                V(x: IToken, y: IToken): Integer => x.D(y) + 1;
+                F(c: Coin): Integer => c.T;
+                G(c: Coin): Integer => c.U;
+                H(s: Stamp): Integer => s.T + s.U * 10;
+                J(c: Coin, s: Stamp): Integer => c.E(s) + c.E(c) * 10 + c.W(s) * 100 + c.W(c) * 1000 + s.W(c) * 10000;
+                I(c: Coin, s: Stamp): Integer => s.V(c) + s.V(s) * 10 + c.V(c) * 100;
+            }
+            """);
+        var result = Accuracy.Run(new("overloads", new[] { Programs.Constructs.Files[0], file }, Array.Empty<string>(), ("", "")), Programs.Tools(), null, AccuracyOptions.Quick, Programs.NewFolder());
+        Assert.That(result.Mismatches, Is.Empty);
+        Assert.That(result.Omitted, Is.Empty);
+    }
+
     [Test]
     public void AWrongOperationIsNoticed()
     {

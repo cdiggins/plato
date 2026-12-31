@@ -159,12 +159,19 @@ public static partial class TirInliner
             return Refuse(nullaryRefusal);
         }
 
+        // The checker may have chosen the callee for an interface or a variable.
+        call = ChooseAgain(call, callerTir, host, ownerTypeName);
+        if (call == null)
+            return Refuse(InlineRefusal.OpenOverload);
+        if (call.Callee.Body == null)
+            return Refuse(InlineRefusal.NoCalleeBody);
+
         // The callee's body, specialized for the receiver's solved concrete type. The receiver
         // type comes from TRUSTED sources (the caller's zonked signature for parameters, the
         // literal type for literals) before the node's own type: loosely-solved node types
         // (Self-unifies-anything) can name a different specialization than the emitted surface.
         var receiverTypeName = TrustedTypeName(callerTir, call.Args[0], host, ownerTypeName);
-        var calleeTir = host.TryGetGroundTirByTypeName(call.Callee, receiverTypeName);
+        var calleeTir = BodyFor(call, receiverTypeName, callerTir, host, ownerTypeName);
         var calleeBody = calleeTir?.Body;
         if (calleeBody == null)
             return Refuse(InlineRefusal.NoGroundTir);

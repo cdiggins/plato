@@ -4900,17 +4900,7 @@ Instant Max3(Instant a, Instant b, Instant c) { return Greater(Greater(a, b), c)
 
 int32_t Compare(Instant a, Instant b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-Instant Add(Instant x, Duration delta) { return FromOffset(x, Add(Offset(x), delta)); }
-
-Duration Between(Instant a, Instant b) { return Subtract(Offset(b), Offset(a)); }
-
 Instant Origin(Instant x) { return FromOffset(x, Zero(Offset(x))); }
-
-Instant Subtract(Instant x, Duration delta) { return Add(x, Negative(delta)); }
-
-Duration Subtract(Instant a, Instant b) { return Between(b, a); }
-
-Instant Lerp(Instant a, Instant b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
 bool LessThanOrEquals(Instant a, Instant b) { PLATO_STOP(); }
 
@@ -4991,5 +4981,19 @@ Pose2D MidPoint(Pose2D a, Pose2D b) { return Lerp(a, b, 0.5); }
 Pose2D LerpClamped(Pose2D a, Pose2D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Pose2D SmoothLerp(Pose2D a, Pose2D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
+
+Array<Pose2D> LinearSpace(Pose2D a, Pose2D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Pose2D* _a1 = plato::arena_alloc<Pose2D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
 
 } // namespace plato

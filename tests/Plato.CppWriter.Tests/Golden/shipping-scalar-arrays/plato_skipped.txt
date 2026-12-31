@@ -1,0 +1,2 @@
+Integer.Cube: another overload fits these types better, and its body cannot stand here
+Motor3D.Compose: another overload fits these types better, and its body cannot stand here

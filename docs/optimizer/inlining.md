@@ -21,6 +21,13 @@ not GHC's full simplifier or a profile-guided cost model.
 body lookup, concrete receiver context and reporting from the rewrite. It substitutes parameters,
 rebinds `Self` and renames conflicting bound lambda parameters for C# emission.
 
+Before each expansion the pass asks [OverloadChoice](../../src/Plato.Compiler/Checking/OverloadChoice.cs)
+which function the call runs. The checker chose for the types written in a generic body; once an
+inlined argument has a concrete type, another overload can fit better, and the interpreter would run
+that one. While an argument is still known only as an interface or a variable, and its type could
+decide for another function, the call stays. The [tests](../../tests/Plato.CppWriter.Tests/ChosenOverloadTests.cs)
+compare the interpreter with compiled C++.
+
 The pass requires a suitable expression body and resolved types. Statement bodies, unresolved
 names, eta-forwarding shapes and unsupported capture situations are refused. Expensive arguments
 cannot simply be duplicated; the cheap-expression and parameter-use checks limit substitution.

@@ -3619,7 +3619,7 @@ Instant Add(Instant x, Duration delta) { return FromOffset(x, Add(Offset(x), del
 
 Duration Between(Instant a, Instant b) { return Subtract(Offset(b), Offset(a)); }
 
-Instant Origin(Instant x) { return FromOffset(x, Zero(Offset(x))); }
+Instant Origin(Instant x) { return FromOffset(x, Duration{ 0.0 }); }
 
 Instant Subtract(Instant x, Duration delta) { return Add(x, Negative(delta)); }
 
@@ -4245,9 +4245,9 @@ Vector2D OneMinus(Vector2D self) { return MapComponents(self, [=](double x) -> d
 
 Vector2D RoundedToNearest(Vector2D self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(Vector2D a, Vector2D b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(Vector2D a, Vector2D b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(Vector2D self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(Vector2D self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(Vector2D self, Vector2D lower, Vector2D upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 
@@ -4310,7 +4310,7 @@ Angle AngleBetween(Vector2D a, Vector2D b)
     return Angle{ (Angle{ Atan2Radians(Sqrt(((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y))), Sqrt(((0.0 + (_cr1.X * _cr1.X)) + (_cr1.Y * _cr1.Y)))) }.Radians * 2.0) };
 }
 
-Vector2D ScaledToLength(Vector2D self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
+Vector2D ScaledToLength(Vector2D self, double length) { return Multiply(Normalize(self), length); }
 
 Vector2D Clamp(Vector2D self, Vector2D lo, Vector2D hi)
 {
@@ -4672,9 +4672,9 @@ Vector3D OneMinus(Vector3D self) { return MapComponents(self, [=](double x) -> d
 
 Vector3D RoundedToNearest(Vector3D self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(Vector3D a, Vector3D b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(Vector3D a, Vector3D b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(Vector3D self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(Vector3D self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(Vector3D self, Vector3D lower, Vector3D upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 
@@ -4737,7 +4737,7 @@ Angle AngleBetween(Vector3D a, Vector3D b)
     return Angle{ (Angle{ Atan2Radians(Sqrt((((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y)) + (_cr0.Z * _cr0.Z))), Sqrt((((0.0 + (_cr1.X * _cr1.X)) + (_cr1.Y * _cr1.Y)) + (_cr1.Z * _cr1.Z)))) }.Radians * 2.0) };
 }
 
-Vector3D ScaledToLength(Vector3D self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
+Vector3D ScaledToLength(Vector3D self, double length) { return Multiply(Normalize(self), length); }
 
 Vector3D Clamp(Vector3D self, Vector3D lo, Vector3D hi)
 {
@@ -4985,9 +4985,9 @@ VectorN OneMinus(VectorN self) { return MapComponents(self, [=](double x) -> dou
 
 VectorN RoundedToNearest(VectorN self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(VectorN a, VectorN b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(VectorN a, VectorN b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(VectorN self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(VectorN self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(VectorN self, VectorN lower, VectorN upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 

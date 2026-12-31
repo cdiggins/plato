@@ -16,6 +16,7 @@ public class ReplacedBodyOutputTests
     // Doubled is an extension method on Pair, and a struct member on Box<T>, whose members all stay in the struct.
     // Entire is a struct member of Pair, since its interface asks for it. More is one on Trio, and an extension method on Pair.
     // Origin is a static member of Pair. Hidden shares its name with a field of Trio, so it goes to a class of its own there.
+    // The first Paired and the first Level are for any two cores; on Pair each runs the body of the second, which fits closer.
     private const string Program = """
         interface IPart { Part(x: Self): Number; }
         interface IEntire { Entire(x: Self): Number; }
@@ -36,6 +37,12 @@ public class ReplacedBodyOutputTests
             Part(x: Box<$T>): Number => x.Size;
             Leaf(x: Number): Number => x + 1.0;
             Caller(x: Number): Number => Leaf(x);
+            Paired(x: ICore, y: ICore): Number => 3.0;
+            Paired(x: Pair, y: ICore): Number => x.A * 4.0;
+            Level(x: ICore, y: ICore): Number => 3.5;
+            Level(x: Pair, y: Pair): Number => x.A * 4.5;
+            Scaled(x: ICore, y: ICore, scale: Number): Number => scale * 7.5;
+            Scaled(x: Pair, y: ICore, factor: Number): Number => factor * 8.5;
             Doubled(x: IPart): Number => x.Part + x.Part;
             Applied(x: Number, f: Function1<Number, Number>): Number => f(x);
         }
@@ -122,6 +129,31 @@ public class ReplacedBodyOutputTests
         Assert.That(obstacle, Does.Contain("Doubled").And.Contain("member of a generic type"));
     }
 
+    [Test]
+    public void CSharp_replacement_covers_another_functions_instance_that_runs_the_body()
+    {
+        var files = ReplaceCSharp("x.A * 4.0", "x.A * 6.0", out var obstacle);
+        Assert.That(obstacle, Is.Null);
+        var text = string.Concat(files.Values);
+        Assert.That(text.Split("6D").Length - 1, Is.EqualTo(2), text);
+    }
+
+    // The instance of the first Scaled on Pair ran the old body, and cannot run the new one, which binds the name of its parameter.
+    [Test]
+    public void CSharp_replacement_is_refused_when_an_instance_can_no_longer_run_the_body()
+    {
+        ReplaceCSharp("factor * 8.5", "Applied(factor, scale => scale * 8.5)", out var obstacle);
+        Assert.That(obstacle, Does.Contain("Scaled").And.Contain("another overload fits these types better"));
+    }
+
+    [Test]
+    public void Cpp_patch_covers_another_functions_instance_that_runs_the_body()
+    {
+        var patch = PatchCpp("x.A * 4.5", "x.A * 6.5");
+        Assert.That(patch.Obstacle, Is.Null);
+        Assert.That(patch.Source, Does.Contain("6.5").And.Not.Contain("3.5"));
+    }
+
     private static CppPatch PatchCpp(string old, string replacement)
     {
         var (replaced, writer) = EditedCpp(old, replacement);
@@ -155,10 +187,10 @@ public class ReplacedBodyOutputTests
     /// <summary>The one function whose body holds <paramref name="old"/>, with its new body in place.</summary>
     private static IReadOnlyList<FunctionDef> Edit(Compilation compilation, AstNode tree, string old, string replacement)
     {
-        var name = Program.Split('\n').Single(line => line.Contains(old)).Trim().Split('(')[0];
+        var line = Program.Split('\n').Single(line => line.Contains(old)).Trim();
         var replaced = compilation.ReplaceBodies(tree, Parse(Program.Replace(old, replacement)));
         Assert.That(replaced, Is.Not.Null, compilation.ReplaceBodiesObstacle);
-        return replaced.Where(f => f.Name == name).ToList();
+        return replaced.Where(f => line.StartsWith($"{f.Name}({f.Parameters[0].Name}: {f.Parameters[0].Type.Name}")).ToList();
     }
 
     private static Compilation Compile(AstNode program)

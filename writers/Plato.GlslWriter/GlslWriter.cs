@@ -502,11 +502,10 @@ namespace Ara3D.Geometry.GlslWriter
                 TirFunction tir = null;
                 if (fi.Implementation?.Body != null)
                 {
-                    tir = TirSource.TryGetGroundTir(fi.Implementation, ct.TypeDef)
-                          ?? TirSource.TryGetStaticTir(fi.Implementation);
+                    tir = TirSource.TryGetInstanceTir(fi.Implementation, ct.TypeDef);
                     if (tir == null)
                     {
-                        Skipped.Add($"{label}: no ground TIR (unresolved generics?)");
+                        Skipped.Add($"{label}: {TirSource.Refusal(fi.Implementation, ct.TypeDef.Name) ?? "no ground TIR (unresolved generics?)"}");
                         return;
                     }
                 }

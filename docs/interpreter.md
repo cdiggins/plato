@@ -121,7 +121,8 @@ known. There are four routes, tried in this order for a `TirCall`:
 1. **Static callee.** The elaborator resolved the call to one `FunctionDef`. A field reads the
    slot; a constructor builds the record; a cast returns its argument; a sum factory builds the
    case; the sum's generated equality compares structurally; a library function with a body runs
-   it; a bodiless one goes to the host table.
+   it; a bodiless one goes to the host table. A library function with a parameter typed by an
+   interface or a variable is chosen again first, since another may fit the values strictly better.
 2. **Interface declaration, re-dispatched.** When the static callee is an interface member, the
    call is resolved again by the receiver's run-time type: a field of that type with the member's
    name, then a library function over the concrete type, then one over an interface the type
@@ -139,7 +140,9 @@ known. There are four routes, tried in this order for a `TirCall`:
    `At` over the fields, or over a single indexable field; `Components`, `NumComponents`,
    `FromComponents`; `FieldNames`, `FieldValues`, `TypeName`.
 
-Overload choice (`ResolveByValues`) scores each candidate by the checker's tiers, summed over
+Overload choice is not the interpreter's own: it asks
+[`OverloadChoice`](../src/Plato.Compiler/Checking/OverloadChoice.cs), as do the monomorphizer, the inliner and the
+flat lowering, so compiled code runs the function that the interpreter runs, or the writer names the one it left out. It scores each candidate by the checker's tiers, summed over
 the arguments; ties go to an implementation over an interface declaration, then to a bodied
 function, then to declaration order. A type fits only when its type arguments agree: a
 `Pair<Integer>` is no `Pair<Number>`, as for the checker. An argument the value does not know, because
@@ -452,14 +455,6 @@ compared, not the calls inside them, so a wrong helper shows up through the laws
 What the interpreter does not do yet, found by running the STEP design folder and the stdlib
 laws; the dated report has the counts and the exact messages.
 
-- A static callee is applied as resolved, and only an interface *declaration* is re-dispatched.
-  When the checker resolved a call on a type-variable-typed expression to a generic *library*
-  function whose parameter is an interface (`Add(x: IOriginBased<$D>, delta: $D)` chosen for
-  `x.Offset + delta`, whose operands are vectors), the interpreter runs that body with a receiver
-  that does not implement the interface, and the next member call on it is reported as a host
-  obligation (`IOriginBased.Offset on Vector3D`) that no body could discharge. The fix is to
-  re-resolve a static callee whose declared parameters the run-time arguments do not fit, by the
-  same tiers the syntactic route uses.
 - `Type.Name` in value position, where `Name`'s first parameter is a value rather than `_`
   (`Point2D.Origin` with `Origin(x: IOriginBased<$D>)`), passes the type token as the value and
   faults at the first field read.

@@ -33,6 +33,7 @@ namespace Ara3D.Geometry.Compiler.Checking
         // Per-call walk state (the pass is single-threaded; reset at the top of Specialize).
         private TypeSubstitution _sub = TypeSubstitution.Empty;
         private MonomorphizeStats _stats = new MonomorphizeStats();
+        private string _refusal;
 
         private readonly ElaborationOptions _elaboration;
 
@@ -91,38 +92,35 @@ namespace Ara3D.Geometry.Compiler.Checking
 
                 TirFunction tir = null;
                 var stats = new MonomorphizeStats();
-                if (rf.Original?.Body != null && tirByOriginal.TryGetValue(rf.Original, out var baseTir))
+                _refusal = null;
+                var closer = CloserTo(rf);
+                var takesCloser = closer != null && CanRun(rf, closer);
+                var runs = takesCloser ? closer.Function : rf.Original;
+                if (runs?.Body != null && tirByOriginal.TryGetValue(runs, out var baseTir))
                 {
+                    var bodySub = takesCloser
+                        ? TypeSubstitution.FromSignature(runs, rf.ParameterTypes, rf.ReturnType).WithSelf(rf.ReifiedType?.Self) : sub;
                     // ALSO pair the solver-ZONKED signature: the TIR body's residual variables are
                     // in terminal zonked form ($G14, $Ret0), not the declared form ($T), so only
                     // the zonked pairing can bind them (declared keys stay, and win, for the
                     // reifier cross-check).
                     if (baseTir.ZonkedParameterTypes != null || baseTir.ZonkedReturnType != null)
-                        sub = sub.MergedWith(TypeSubstitution.FromSignature(
+                        bodySub = bodySub.MergedWith(TypeSubstitution.FromSignature(
                             baseTir.ZonkedParameterTypes, baseTir.ZonkedReturnType,
                             rf.ParameterTypes, rf.ReturnType));
-                    tir = Specialize(baseTir, sub, stats);
-
-                    // Residual grounding: variables the signature pairing cannot reach can still
-                    // be determined by the GROUND context — the reified return type at the
-                    // function's return positions (a tuple result pairs against the concrete
-                    // struct's fields) and the reified Self type's own interface instances (a
-                    // leftover IArrayLike<$x> pairs against Self's IArrayLike<Number>). Derive
-                    // those bindings from the first specialization and re-specialize.
-                    if (!tir.AllNodes.All(NodeIsGround))
-                    {
-                        var extra = DeriveResidualBindings(tir, rf.ReifiedType?.Self, rf.ReturnType);
-                        if (extra != null && !extra.IsEmpty)
-                        {
-                            sub = sub.MergedWith(extra);
-                            stats = new MonomorphizeStats();
-                            tir = Specialize(baseTir, sub, stats);
-                        }
-                    }
+                    (tir, bodySub, stats) = SpecializeFully(baseTir, bodySub, rf.ReifiedType?.Self, rf.ReturnType);
+                    if (takesCloser)
+                        tir = WithParametersOf(rf, tir);
+                    else
+                        sub = bodySub;
                 }
 
                 var ground = tir != null && tir.AllNodes.All(NodeIsGround);
-                results.Add(new MonomorphizedFunction(rf, sub, tir, stats, ground));
+                results.Add(new MonomorphizedFunction(rf, sub, tir, stats, ground)
+                {
+                    Runs = runs,
+                    Refusal = closer != null && !takesCloser ? "another overload fits these types better, and its body cannot stand here" : _refusal,
+                });
             }
 
             // Library functions whose FIRST parameter is already a CONCRETE type are not reified
@@ -150,22 +148,61 @@ namespace Ara3D.Geometry.Compiler.Checking
                     .FromSignature(baseTir.ZonkedParameterTypes, baseTir.ZonkedReturnType,
                         f.Parameters.Select(p => p.Type).ToList(), f.ReturnType)
                     .WithSelf(self);
-                var stats = new MonomorphizeStats();
-                var tir = Specialize(baseTir, sub, stats);
-                if (!tir.AllNodes.All(NodeIsGround))
-                {
-                    var extra = DeriveResidualBindings(tir, self, f.ReturnType);
-                    if (extra != null && !extra.IsEmpty)
-                    {
-                        sub = sub.MergedWith(extra);
-                        stats = new MonomorphizeStats();
-                        tir = Specialize(baseTir, sub, stats);
-                    }
-                }
+                _refusal = null;
+                (var tir, sub, var stats) = SpecializeFully(baseTir, sub, self, f.ReturnType);
                 results.Add(new MonomorphizedFunction(null, sub, tir, stats,
-                    tir.AllNodes.All(NodeIsGround), f, firstType));
+                    tir.AllNodes.All(NodeIsGround), f, firstType) { Runs = f, Refusal = _refusal });
             }
             return results;
+        }
+
+        // Residual grounding: variables the signature pairing cannot reach can still be determined by the
+        // GROUND context, the reified return type at the function's return positions (a tuple result pairs
+        // against the concrete struct's fields) and the reified Self type's own interface instances (a leftover
+        // IArrayLike<$x> pairs against Self's IArrayLike<Number>). Derive those bindings from the first
+        // specialization and specialize again.
+        private (TirFunction Tir, TypeSubstitution Substitution, MonomorphizeStats Stats) SpecializeFully(
+            TirFunction f, TypeSubstitution sub, TypeExpression self, TypeExpression returnType)
+        {
+            var stats = new MonomorphizeStats();
+            var tir = Specialize(f, sub, stats);
+            if (tir.AllNodes.All(NodeIsGround))
+                return (tir, sub, stats);
+            var extra = DeriveResidualBindings(tir, self, returnType);
+            if (extra.IsEmpty)
+                return (tir, sub, stats);
+            sub = sub.MergedWith(extra);
+            stats = new MonomorphizeStats();
+            return (Specialize(f, sub, stats), sub, stats);
+        }
+
+        /// <summary>The function that fits the types of an instance better than its own, or null. For an instance on Circle,
+        /// <c>D(x: IShape, y: IShape)</c> takes two circles, and a <c>D(x: Circle, y: IShape)</c> fits them better. One
+        /// without a body (a constructor, a field, the equality of a sum) is left to the writers.</summary>
+        private OverloadMatch CloserTo(ReifiedFunction instance)
+            => instance.Original is { } f && Compilation.Overloads is { } overloads
+                && overloads.CloserForAll(f, instance.ParameterTypes) is { Function.Body: not null } closer ? closer : null;
+
+        /// <summary>Whether the body of a closer function can stand in an instance: it needs no conversion of an argument,
+        /// returns the type that the instance declares, and binds no name that a parameter gets there.</summary>
+        private static bool CanRun(ReifiedFunction instance, OverloadMatch closer)
+            => !Enumerable.Range(0, closer.Costs.Count).Any(closer.Converts)
+                && OverloadChoice.MayStandFor(TirCallChoice.ResultType(closer.Function, instance.ParameterTypes), instance.ReturnType)
+                && !closer.Function.Body.GetSymbolTree().Any(s => s is ParameterDef or VariableDef && NamesGiven(instance, closer.Function).Contains(((DefSymbol)s).Name));
+
+        private static IEnumerable<string> NamesGiven(ReifiedFunction instance, FunctionDef closer)
+            => instance.Original.Parameters.Zip(closer.Parameters, (to, from) => (To: to.Name, From: from.Name)).Where(n => n.To != n.From).Select(n => n.To);
+
+        /// <summary>A body with the parameters that an instance declares, in the place of its own.</summary>
+        private static TirFunction WithParametersOf(ReifiedFunction instance, TirFunction tir)
+        {
+            var parameters = instance.Original.Parameters;
+            var values = tir.Parameters.Select((p, i) => (p, i))
+                .ToDictionary(x => x.p, x => new TirParameter(parameters[x.i], instance.ParameterTypes[x.i], null));
+            TirNode Replace(TirNode n)
+                => n is TirParameter p && p.Def != null && values.TryGetValue(p.Def, out var value) ? value
+                    : n == null ? null : n.WithChildren(n.Children.Select(Replace).ToList());
+            return new TirFunction(tir.Original, parameters, tir.ReturnType, Replace(tir.Body));
         }
 
         // --- specializer ---------------------------------------------------------
@@ -295,7 +332,14 @@ namespace Ara3D.Geometry.Compiler.Checking
                 }
             }
 
-            return new TirCall(callee, call.EmissionKind, ps, ret, args, type, call.Origin, call.Name);
+            var specialized = new TirCall(callee, call.EmissionKind, ps, ret, args, type, call.Origin, call.Name);
+            // While the types do not decide, the call keeps its callee; the inliner and the flat lowering ask again.
+            var types = args.Select(TirCallChoice.KnownType).ToList();
+            var chosen = Compilation?.Overloads?.ChooseAgain(specialized, types) ?? specialized;
+            if (!TirCallChoice.ChangesType(specialized, chosen, types, type))
+                return chosen;
+            _refusal = $"it calls {call.Name}, whose overload for these types returns {TirCallChoice.ResultType(chosen.Callee, types)} and not {type}";
+            return specialized;
         }
 
         private static bool IsSelfConstrainedInterface(TypeExpression t)
@@ -579,6 +623,13 @@ namespace Ara3D.Geometry.Compiler.Checking
         public FunctionDef Original => _original ?? Reified?.Original;
         public TypeDef ConcreteType => _concreteType ?? Reified?.ReifiedType?.Type;
         public bool HasBody => Tir != null;
+
+        /// <summary>Why this body must not be written: the interpreter would run another, which cannot stand here. Null if it may.</summary>
+        public string Refusal { get; init; }
+
+        /// <summary>The function whose body this is: the closer one if its body can stand here, or else <see cref="Original"/>.
+        /// <see cref="TirFunction.Original"/> does not tell: it is the normalized copy of a function.</summary>
+        public FunctionDef Runs { get; init; }
 
         public MonomorphizedFunction(ReifiedFunction reified, TypeSubstitution substitution,
             TirFunction tir, MonomorphizeStats stats, bool isFullyGround,

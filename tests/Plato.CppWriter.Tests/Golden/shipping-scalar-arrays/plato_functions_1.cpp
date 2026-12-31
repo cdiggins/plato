@@ -258,31 +258,31 @@ Point3D ThenTransform(Point3D self, Transform3D first, Transform3D second, Trans
 
 double Distance(PointN a, PointN b)
 {
-    auto _s2 = ComponentArray(Subtract(VectorN{ b.Components }, VectorN{ a.Components }));
-    double _lp2 = 0.0;
-    int32_t _n2 = _s2.count;
-    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
+    auto _s7 = ComponentArray(ZipComponents(VectorN{ b.Components }, VectorN{ a.Components }, [=](double x_0_3, double y_1_4) -> double { return (x_0_3 - y_1_4); }));
+    double _lp7 = 0.0;
+    int32_t _n7 = _s7.count;
+    for (int32_t _i7 = 0; _i7 < _n7; _i7++)
     {
-        auto _eval0_2 = _lp2;
-        auto _eval1_2 = _s2.data[_i2];
-        _lp2 = (_eval0_2 + (_eval1_2 * _eval1_2));
+        auto _eval0_7 = _lp7;
+        auto _eval1_7 = _s7.data[_i7];
+        _lp7 = (_eval0_7 + (_eval1_7 * _eval1_7));
     }
-    double _eval2 = _lp2;
+    double _eval2 = _lp7;
     return Sqrt(_eval2);
 }
 
 double DistanceSquared(PointN a, PointN b)
 {
-    auto _s2 = ComponentArray(Subtract(VectorN{ b.Components }, VectorN{ a.Components }));
-    double _lp2 = 0.0;
-    int32_t _n2 = _s2.count;
-    for (int32_t _i2 = 0; _i2 < _n2; _i2++)
+    auto _s4 = ComponentArray(ZipComponents(VectorN{ b.Components }, VectorN{ a.Components }, [=](double x_0, double y_1) -> double { return (x_0 - y_1); }));
+    double _lp4 = 0.0;
+    int32_t _n4 = _s4.count;
+    for (int32_t _i4 = 0; _i4 < _n4; _i4++)
     {
-        auto _eval0_2 = _lp2;
-        auto _eval1_2 = _s2.data[_i2];
-        _lp2 = (_eval0_2 + (_eval1_2 * _eval1_2));
+        auto _eval0_4 = _lp4;
+        auto _eval1_4 = _s4.data[_i4];
+        _lp4 = (_eval0_4 + (_eval1_4 * _eval1_4));
     }
-    return _lp2;
+    return _lp4;
 }
 
 VectorN Offset(PointN p) { return VectorN{ p.Components }; }
@@ -323,9 +323,9 @@ Array<PointN> LinearSpaceExclusive(PointN a, PointN b, int32_t count)
     return _lp1;
 }
 
-PointN Add(PointN x, VectorN delta) { return FromOffset(x, Add(Offset(x), delta)); }
+PointN Add(PointN x, VectorN delta) { return FromOffset(x, ZipComponents(Offset(x), delta, [=](double x_0, double y) -> double { return (x_0 + y); })); }
 
-VectorN Between(PointN a, PointN b) { return Subtract(Offset(b), Offset(a)); }
+VectorN Between(PointN a, PointN b) { return ZipComponents(Offset(b), Offset(a), [=](double x, double y) -> double { return (x - y); }); }
 
 PointN Origin(PointN x) { return FromOffset(x, VectorN{ Repeat(ToCount(Offset(x).Components), 0.0) }); }
 
@@ -776,11 +776,11 @@ bool IsPositive(double x) { return ((0.0 <= x) ? (!(0.0 == x)) : false); }
 
 bool IsNegative(double x) { return ((x <= 0.0) ? (!(x == 0.0)) : false); }
 
-bool AlmostEqual(double x, double y, double tolerance) { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }
+bool AlmostEqual(double x, double y, double tolerance) { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }
 
-bool AlmostZero(double x, double tolerance) { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }
+bool AlmostZero(double x, double tolerance) { return (((0.0 <= x) ? x : (-x)) <= tolerance); }
 
-bool AlmostZeroOrOne(double x, double tolerance) { return (((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance) ? true : (((((x - 1.0) <= 0.0) ? (!((x - 1.0) == 0.0)) : false) ? (-(x - 1.0)) : (x - 1.0)) <= tolerance)); }
+bool AlmostZeroOrOne(double x, double tolerance) { return ((((0.0 <= x) ? x : (-x)) <= tolerance) ? true : (((0.0 <= (x - 1.0)) ? (x - 1.0) : (-(x - 1.0))) <= tolerance)); }
 
 double Saturate(double x) { return Lesser(((x <= 0.0) ? 0.0 : x), 1.0); }
 

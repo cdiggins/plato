@@ -27,7 +27,7 @@ public sealed class ProgramLowering
         _compilation = compilation;
         _bodies = bodies;
         _layouts = new(compilation);
-        _named = new(_compilation.FunctionDefinitions.ToList());
+        _named = new(_compilation.FunctionDefinitions);
     }
 
     private IEnumerable<FunctionDef> Functions

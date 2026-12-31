@@ -100,14 +100,20 @@ public static partial class TirInliner
                 return coerce.WithChildren(new[] { Expand(coerce.Inner, prefix) });
             if (node is TirCall nested)
                 node = Simplify(ExposeCallback((TirCall)ExpandOperands(nested, prefix)));
-            if (node is not TirCall call)
+            if (node is not TirCall written)
                 return node;
+            var call = written;
             TirNode Refuse(string reason)
             {
-                _host.InlineReport?.RecordSite(_owner, _caller.Original, call, reason);
-                return call;
+                _host.InlineReport?.RecordSite(_owner, _caller.Original, written, reason);
+                return written;
             }
             if (call.Callee?.Body == null || call.Args.Count == 0)
+                return Refuse("no body or nullary call");
+            call = ChooseAgain(call, _caller, _host, _owner);
+            if (call == null)
+                return Refuse("open overload");
+            if (call.Callee.Body == null)
                 return Refuse("no body or nullary call");
             var receiver = TrustedTypeName(_caller, call.Args[0], _host, _owner);
             var callee = _host.TryGetGroundTirByTypeName(call.Callee, receiver);

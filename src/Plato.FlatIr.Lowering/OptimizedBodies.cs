@@ -27,8 +27,10 @@ public sealed class OptimizedBodies
         _compilation = compilation;
         _source = new(compilation, new(switches.On("bind-scrutinee"), switches.On("sink-bindings")));
         _passes = PassRegistry.Shared.Resolve(passes);
-        _context = new(compilation, switches, new InlineHost(compilation, _source, new(compilation.FunctionDefinitions.ToList())));
+        _context = new(compilation, switches, new InlineHost(compilation, _source));
     }
+
+    public OverloadChoice Overloads => _compilation.Overloads;
 
     /// <summary>The function that a call with arguments of these types runs. Where the declaration has a type variable or
     /// an interface, the argument decides.</summary>
@@ -73,14 +75,13 @@ public sealed class OptimizedBodies
             return PassRegistry.Run(tir, _passes, _context.ForBody(null));
     }
 
-    // Withholds a body when the arguments of a call may decide for another function. Such calls are left to the lowering, which checks them.
-    private sealed record InlineHost(Compilation Compilation, TirEmitSource Source, NamedFunctions Functions) : ITirInlineHost
+    private sealed record InlineHost(Compilation Compilation, TirEmitSource Source) : ITirInlineHost
     {
         public bool InlineCalls => true;
         public bool InlineScalarBodies => false;
         public InlineReport? InlineReport => null;
-        public TirFunction TryGetGroundTirByTypeName(FunctionDef original, string typeName) => Functions.CanHaveCloser(original) ? null! : Source.TryGetGroundTir(original, typeName);
-        public TirFunction TryGetStaticTir(FunctionDef original) => Functions.CanHaveCloser(original) ? null! : Source.TryGetStaticTir(original);
+        public TirFunction TryGetGroundTirByTypeName(FunctionDef original, string typeName) => Source.TryGetGroundTir(original, typeName);
+        public TirFunction TryGetStaticTir(FunctionDef original) => Source.TryGetStaticTir(original);
         public bool IsConcreteTypeName(string name) => name is "Number" or "Integer" or "Boolean" or "Character" or "String";
         public bool IsScalarPrimitiveName(string name) => IsConcreteTypeName(name);
         public ISet<string>? TryGetKnownMemberNames(string typeName) => null;

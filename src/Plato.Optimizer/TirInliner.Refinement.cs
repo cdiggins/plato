@@ -11,13 +11,15 @@ public static partial class TirInliner
     internal const int RefinementBodyNodes = 1200;
 
     /// <summary>The callee body <see cref="TirSumRefinement"/> would see if it expanded <paramref name="call"/>: the
-    /// ground specialization for the receiver's trusted type, or null.</summary>
+    /// ground specialization for the receiver's trusted type, or null. Null too for a call that runs another function
+    /// than its callee, or may do so, and for one whose arguments the specialization was not made for: the pass names
+    /// clones by the callee and the receiver.</summary>
     internal static TirFunction GroundCallee(TirCall call, TirFunction callerTir, ITirInlineHost host, string ownerTypeName)
     {
-        if (call?.Callee == null || call.Args.Count == 0)
+        if (call?.Callee == null || call.Args.Count == 0 || ChooseAgain(call, callerTir, host, ownerTypeName) != call)
             return null;
         var receiverTypeName = TrustedTypeName(callerTir, call.Args[0], host, ownerTypeName);
-        return host.TryGetGroundTirByTypeName(call.Callee, receiverTypeName);
+        return FitsInstance(call, receiverTypeName, callerTir, host, ownerTypeName) ? host.TryGetGroundTirByTypeName(call.Callee, receiverTypeName) : null;
     }
 
     /// <summary>One call expanded under the inliner's rules except the body size, which is <see cref="RefinementBodyNodes"/>:

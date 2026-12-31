@@ -74,143 +74,25 @@ public sealed partial class Interpreter
         return new TypeExpression(def, args.Select(a => a ?? PrimitiveType("Any")).ToArray());
     }
 
-    /// <summary>How well a run-time argument type fits a declared parameter type, by the checker's
-    /// tiers: 0 exact, 1 generic, 2 interface, 3 conversion; null when it does not fit.</summary>
-    public int? MatchCost(TypeExpression param, TypeExpression arg)
-        => MatchCost(param, arg, new Dictionary<string, TypeExpression>());
-
-    /// <summary>As <see cref="MatchCost(TypeExpression, TypeExpression)"/>, with the type variables
-    /// one parameter list shares: the first argument that mentions a variable (directly, or through
-    /// the type arguments of the interface instance it implements) binds it, and a later argument
-    /// must fit the binding. <c>Subtract(x: IDifference&lt;$D&gt;, delta: $D)</c> on two Point2D
-    /// values does not fit, because Point2D binds $D to Vector2D.</summary>
-    private int? MatchCost(TypeExpression param, TypeExpression arg, Dictionary<string, TypeExpression> bindings)
-    {
-        if (param?.Def == null)
-            return 1;
-        if (param.IsTypeVariable || param.IsTypeParameter)
-        {
-            if (bindings.TryGetValue(param.Name, out var bound) && IsBindable(bound))
-            {
-                if (bound.Def.Name == arg?.Def?.Name)
-                    return MayBeSame(bound, arg) ? 1 : null;
-                var inner = MatchCost(bound, arg);
-                return inner == null ? null : Math.Max(1, inner.Value);
-            }
-            if (IsBindable(arg))
-                bindings[param.Name] = arg;
-            return 1;
-        }
-        if (param.Name == "Self" || param.Name == "Any")
-            return 1;
-        if (arg?.Def == null)
-            return null;
-        if (param.Def.IsInterface())
-            return Implements(arg, param, bindings) ? 2 : null;
-        if (arg.Def.Name == param.Def.Name)
-            return Unify(param, arg, bindings) ? 0 : null;
-        if (arg.Def.Name == "Integer" && param.Def.Name == "Number")
-            return 3;
-        if (HasConversion(arg, param))
-            return 3;
-        return null;
-    }
-
-    /// <summary>A type that can stand as a binding: concrete, not a variable, parameter or Any.</summary>
-    private static bool IsBindable(TypeExpression t)
-        => t?.Def != null && !t.IsTypeVariable && !t.IsTypeParameter && t.Name != "Self" && t.Name != "Any";
-
-    /// <summary>Matches the type arguments of a parameter's type against those of a value's, binding the
-    /// type variables the parameter mentions; false when they differ. As for the checker, a
-    /// <c>Pair&lt;Integer&gt;</c> is no <c>Pair&lt;Number&gt;</c> (compiler-676). What a value does not know about
-    /// its own type (a variable, Any), or knows only as an interface, matches.</summary>
-    private static bool Unify(TypeExpression param, TypeExpression arg, Dictionary<string, TypeExpression> bindings)
-    {
-        var n = Math.Min(param.TypeArgs.Count, arg.TypeArgs.Count);
-        for (var i = 0; i < n; i++)
-        {
-            var p = param.TypeArgs[i];
-            var a = arg.TypeArgs[i];
-            if (p?.Def == null || p.Name == "Self" || p.Name == "Any" || !IsBindable(a))
-                continue;
-            if (p.IsTypeVariable || p.IsTypeParameter)
-            {
-                if (!bindings.TryGetValue(p.Name, out var bound))
-                    bindings[p.Name] = a;
-                else if (!MayBeSame(bound, a))
-                    return false;
-            }
-            else if (p.Def.Name == a.Def.Name ? !Unify(p, a, bindings) : !a.Def.IsInterface())
-                return false;
-        }
-        return true;
-    }
-
-    /// <summary>Whether two types can be one type. A variable in either is unknown: it belongs to the
-    /// body that made a value or to a declaration, not to the parameter list being matched, and is never
-    /// looked up in the bindings.</summary>
-    private static bool MayBeSame(TypeExpression a, TypeExpression b)
-    {
-        if (IsAbstract(a) || IsAbstract(b))
-            return true;
-        if (a.Def.Name != b.Def.Name)
-            return false;
-        for (var i = 0; i < Math.Min(a.TypeArgs.Count, b.TypeArgs.Count); i++)
-            if (!MayBeSame(a.TypeArgs[i], b.TypeArgs[i]))
-                return false;
-        return true;
-    }
-
-    /// <summary>Whether a type is, or implements, an instance of an interface that matches the
-    /// parameter's. A type may implement two instances of one interface, so each is tried; only the
-    /// one that matches binds variables.</summary>
-    private static bool Implements(TypeExpression arg, TypeExpression param, Dictionary<string, TypeExpression> bindings)
-    {
-        foreach (var instance in ConceptClosure.InstancesOf(arg).Prepend(arg))
-        {
-            if (instance?.Def?.Name != param.Def.Name)
-                continue;
-            var tried = new Dictionary<string, TypeExpression>(bindings);
-            if (!Unify(param, instance, tried))
-                continue;
-            foreach (var (name, type) in tried)
-                bindings[name] = type;
-            return true;
-        }
-        return false;
-    }
-
-    /// <summary>A user conversion (a one-parameter function named after the target type that takes
-    /// the source type) or the compiler's single-field cast exists from one type to another.</summary>
-    private bool HasConversion(TypeExpression from, TypeExpression to)
-    {
-        foreach (var f in FunctionsNamed(to.Def.Name))
-            if (f.Parameters.Count == 1 && f.Parameters[0].Type?.Def?.Name == from.Def.Name
-                && f.FunctionType != FunctionType.Constructor)
-                return true;
-        return from.Def.IsConcrete() && from.Def.Fields.Count == 1
-               && from.Def.Fields[0].Type?.Def?.Name == to.Def.Name;
-    }
-
     // --- resolution ------------------------------------------------------------
 
-    /// <summary>The best overload of a name for these argument values, by summed tier cost; ties go
-    /// to an implementation over an interface declaration, then to a bodied function, then to
-    /// declaration order. Arguments needing a conversion come back converted.</summary>
+    private OverloadChoice Overloads => Compilation.Overloads;
+
+    /// <summary>The best overload of a name for these argument values (<see cref="OverloadChoice.Best"/>).
+    /// Arguments needing a conversion come back converted.</summary>
     public FunctionDef ResolveByValues(string name, IReadOnlyList<object> args, out object[] converted,
         bool allowInterfaceDeclarations = true)
-        => ResolveByValues(name, args, out converted, out _, allowInterfaceDeclarations);
-
-    /// <summary>A resolution outcome, memoized per (name, argument types): the winner, its summed
-    /// cost, and the per-argument tier costs that say which arguments need converting.</summary>
-    private sealed class Resolution
     {
-        public FunctionDef Best;
-        public int BestCost;
-        public int[] Costs;
+        if (!TryMemoized(name, allowInterfaceDeclarations, args, out var r))
+        {
+            ResolutionCount++;
+            r = Remember(Overloads.Best(name, args.Select(TypeOf).ToList(), allowInterfaceDeclarations));
+        }
+        converted = r == null ? args as object[] ?? args.ToArray() : Converted(r, args);
+        return r?.Function;
     }
 
-    private readonly Dictionary<ShapeKey, Resolution> _resolutions = new Dictionary<ShapeKey, Resolution>();
+    private readonly Dictionary<ShapeKey, OverloadMatch> _resolutions = new Dictionary<ShapeKey, OverloadMatch>();
     private readonly Dictionary<TypeExpression, int> _typeIds = new Dictionary<TypeExpression, int>(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, int> _typeIdsByText = new Dictionary<string, int>(StringComparer.Ordinal);
     private readonly ShapeKey _probe = new ShapeKey();
@@ -269,7 +151,7 @@ public sealed partial class Interpreter
     /// <summary>The memoized resolution for this head and these argument values, when there is
     /// one; otherwise the probe key stays set for <see cref="Remember"/>. No delegate is made,
     /// since this runs on every dispatched call.</summary>
-    private bool TryMemoized(object head, bool flag, IReadOnlyList<object> args, out Resolution r)
+    private bool TryMemoized(object head, bool flag, IReadOnlyList<object> args, out OverloadMatch r)
     {
         _probe.Set(head, flag, args, this);
         return _resolutions.TryGetValue(_probe, out r);
@@ -277,115 +159,46 @@ public sealed partial class Interpreter
 
     /// <summary>Stores the resolution of the shape <see cref="TryMemoized"/> last missed; call it
     /// before anything else can dispatch.</summary>
-    private Resolution Remember(Resolution r)
+    private OverloadMatch Remember(OverloadMatch r)
     {
         _resolutions[_probe.Copy()] = r;
         return r;
     }
 
-    private FunctionDef ResolveByValues(string name, IReadOnlyList<object> args, out object[] converted,
-        out int bestCost, bool allowInterfaceDeclarations)
-    {
-        if (!TryMemoized(name, allowInterfaceDeclarations, args, out var r))
-            r = Remember(Resolve(name, args.Select(TypeOf).ToList(), allowInterfaceDeclarations));
-        bestCost = r.BestCost;
-        converted = Converted(r, args);
-        return r.Best;
-    }
-
     /// <summary>The arguments with each one the resolution marks as needing a conversion converted,
     /// in a copy; the same array when none does (argument arrays are never written once
     /// evaluated: an activation binds a copy).</summary>
-    private object[] Converted(Resolution r, IReadOnlyList<object> args)
+    private object[] Converted(OverloadMatch r, IReadOnlyList<object> args)
     {
         object[] converted = null;
-        if (r.Best != null && r.Costs != null)
-            for (var i = 0; i < args.Count; i++)
-                if (r.Costs[i] == 3)
-                {
-                    converted ??= args.ToArray();
-                    converted[i] = CoerceTo(converted[i], r.Best.Parameters[i].Type);
-                }
+        for (var i = 0; i < args.Count; i++)
+            if (r.Converts(i))
+            {
+                converted ??= args.ToArray();
+                converted[i] = CoerceTo(converted[i], r.Function.Parameters[i].Type);
+            }
         return converted ?? args as object[] ?? args.ToArray();
     }
 
-    private Resolution Resolve(string name, IReadOnlyList<TypeExpression> argTypes, bool allowInterfaceDeclarations)
-    {
-        ResolutionCount++;
-        var argCount = argTypes.Count;
-        FunctionDef best = null;
-        var bestCost = int.MaxValue;
-        var bestRank = int.MaxValue;
-        foreach (var f in FunctionsNamed(name))
-        {
-            if (f.Parameters.Count != argCount)
-                continue;
-            if (!allowInterfaceDeclarations && f.FunctionType == FunctionType.Interface)
-                continue;
-            var costs = CostsOf(f, argTypes);
-            if (costs == null)
-                continue;
-            var cost = costs.Sum();
-            var rank = (f.FunctionType == FunctionType.Interface ? 2 : 0) + (f.Body == null && f.FunctionType == FunctionType.Library ? 1 : 0);
-            if (cost < bestCost || (cost == bestCost && rank < bestRank))
-            {
-                best = f;
-                bestCost = cost;
-                bestRank = rank;
-            }
-        }
-        return new Resolution { Best = best, BestCost = bestCost, Costs = best == null ? null : CostsOf(best, argTypes) };
-    }
+    private readonly Dictionary<FunctionDef, bool> _choosesAgain = new Dictionary<FunctionDef, bool>();
 
-    /// <summary>The tier cost of each argument against its parameter, with the type variables
-    /// bound across the list; null when some argument does not fit.</summary>
-    private int[] CostsOf(FunctionDef f, IReadOnlyList<TypeExpression> argTypes)
-    {
-        var bindings = new Dictionary<string, TypeExpression>();
-        var costs = new int[argTypes.Count];
-        for (var i = 0; i < argTypes.Count; i++)
-        {
-            var c = MatchCost(f.Parameters[i].Type, argTypes[i], bindings);
-            if (c == null)
-                return null;
-            costs[i] = c.Value;
-        }
-        return costs;
-    }
-
-    private int? CostOf(FunctionDef f, IReadOnlyList<TypeExpression> argTypes)
-        => CostsOf(f, argTypes)?.Sum();
-
-    private static bool IsAbstract(TypeExpression t)
-        => t?.Def == null || t.IsTypeVariable || t.IsTypeParameter || t.Name == "Self" || t.Name == "Any" || t.Def.IsInterface();
-
-    /// <summary>A statically resolved callee with an abstract parameter (an interface, a type
-    /// variable) was chosen inside a generic body, before the argument types were known. Once the
-    /// values are known, a non-interface overload that fits them strictly better takes over, the
-    /// decision the monomorphizer makes after substitution; a callee the values do not fit at
-    /// all is replaced by whichever one they do fit. Arguments needing a conversion come back
-    /// converted.</summary>
-    private readonly Dictionary<FunctionDef, bool> _hasAbstractParameter = new Dictionary<FunctionDef, bool>();
-
+    /// <summary>The function that a call of <paramref name="f"/> runs for these values
+    /// (<see cref="OverloadChoice.Closer"/>). Arguments needing a conversion come back converted.</summary>
     private FunctionDef Redispatch(FunctionDef f, ref IReadOnlyList<object> args)
     {
-        if (!_hasAbstractParameter.TryGetValue(f, out var abstractParams))
-            _hasAbstractParameter[f] = abstractParams = f.Parameters.Any(p => IsAbstract(p.Type));
-        if (!abstractParams)
+        if (!_choosesAgain.TryGetValue(f, out var choosesAgain))
+            _choosesAgain[f] = choosesAgain = OverloadChoice.ChoosesAgain(f);
+        if (!choosesAgain)
             return f;
-        if (!TryMemoized(f, false, args, out var r))
+        if (!TryMemoized(f, false, args, out var closer))
         {
-            var argTypes = args.Select(TypeOf).ToList();
-            var own = CostOf(f, argTypes);
-            var candidate = Resolve(f.Name, argTypes, allowInterfaceDeclarations: false);
-            r = Remember(candidate.Best == null || ReferenceEquals(candidate.Best, f) || (own != null && candidate.BestCost >= own.Value)
-                ? new Resolution { Best = f, BestCost = own ?? 0, Costs = null }
-                : candidate);
+            ResolutionCount++;
+            closer = Remember(Overloads.Closer(f, args.Select(TypeOf).ToList()));
         }
-        if (ReferenceEquals(r.Best, f))
+        if (closer == null)
             return f;
-        args = Converted(r, args);
-        return r.Best;
+        args = Converted(closer, args);
+        return closer.Function;
     }
 
     /// <summary>A call written type-level on a named-receiver function (<c>Point2D.Origin</c>,
@@ -603,7 +416,7 @@ public sealed partial class Interpreter
         if (to?.Def == null)
             return value;
         var fd = conversion as FunctionDef ?? (conversion as ReifiedFunction)?.Original;
-        if (fd != null && fd.FunctionType != FunctionType.Constructor && MatchCost(fd.Parameters[0].Type, TypeOf(value)) is 0 or 1 or 2)
+        if (fd != null && fd.FunctionType != FunctionType.Constructor && Overloads.MatchCost(fd.Parameters[0].Type, TypeOf(value)) is 0 or 1 or 2)
             return Apply(fd, new[] { value }, null);
         var r = TryCoerce(value, to);
         if (r.ok)
@@ -626,7 +439,7 @@ public sealed partial class Interpreter
             return (true, value);
         var from = TypeOf(value);
         var sameHead = from.Def.Name == to.Def.Name;
-        if (sameHead && (to.TypeArgs.Count == 0 || MayBeSame(from, to)))
+        if (sameHead && (to.TypeArgs.Count == 0 || OverloadChoice.MayBeSame(from, to)))
             return (true, value);
         if (sameHead && value is PlatoRecord tuple && IsTuple(tuple.Def) && to.TypeArgs.Count == tuple.Fields.Length)
             return (true, new PlatoRecord(to, tuple.Fields.Select((x, i) => CoerceTo(x, to.TypeArgs[i])).ToArray()));
@@ -641,7 +454,7 @@ public sealed partial class Interpreter
         }
         foreach (var f in FunctionsNamed(to.Def.Name))
             if (f.Parameters.Count == 1 && f.FunctionType != FunctionType.Constructor
-                && MatchCost(f.Parameters[0].Type, from) is 0 or 2)
+                && Overloads.MatchCost(f.Parameters[0].Type, from) is 0 or 2)
                 return (true, Apply(f, new[] { value }, null));
         return (sameHead, value);
     }

@@ -4,9 +4,8 @@ Turns a checked Plato program into [flat functions](../Plato.FlatIr/README.md). 
 of the functions a host calls, and gives a verified module of those and everything they need.
 
 The bodies come from the compiler's typed representation, after the shared optimizer passes that the caller names
-([OptimizedBodies](OptimizedBodies.cs)). This project adds no optimizer of its own, and resolves no calls: it takes the
-overloads the checker chose. The interpreter chooses again from the types of the arguments, so where a closer overload
-exists the two could differ, and the lowering refuses the call.
+([OptimizedBodies](OptimizedBodies.cs)). This project adds no optimizer of its own, and no rule for overloads: a call runs
+the function that [OverloadChoice](../Plato.Compiler/Checking/OverloadChoice.cs) gives for the types of its arguments, as in the interpreter.
 
 ## What it covers
 

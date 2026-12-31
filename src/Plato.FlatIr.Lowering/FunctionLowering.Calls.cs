@@ -60,10 +60,14 @@ internal sealed partial class FunctionLowering
     private PlatoValue CallTo(FunctionDef callee, IReadOnlyList<PlatoValue> arguments, TypeExpression? result)
     {
         var types = arguments.Select(TypeOf).ToList();
-        // The checker chose for the declared types. The interpreter chooses again for those of the arguments.
-        if (_functions.Closer(callee, types) is { } nearer)
-            throw Unsupported($"a call of {callee.OwnerType.Name}.{callee.Name}, for which {nearer.OwnerType.Name} has a closer one");
-        var f = _bodies.Concrete(callee, types, result);
+        // The checker chose for the declared types, which can be interfaces. Those of the arguments may decide for another function.
+        if (!_bodies.Overloads.TryCloser(callee, types, out var closer))
+            throw Unsupported($"a call of {callee.Name} for arguments of the open types {string.Join(", ", types)}");
+        if (closer is { Function.Body: null })
+            throw Unsupported($"a call that means {closer.Function.OwnerType.Name}.{callee.Name}, which has no body");
+        var f = _bodies.Concrete(closer?.Function ?? callee, types, closer == null ? result : null);
+        if (closer != null && result != null && !OverloadChoice.MayStandFor(f.ReturnType, result))
+            throw Unsupported($"a call of {callee.Name} whose overload for these arguments returns {f.ReturnType} and not {result}");
         return arguments.Any(a => a is FunctionValue) ? Inlined(f, arguments) : DirectCall(f, arguments.Select(Data).ToList());
     }
 

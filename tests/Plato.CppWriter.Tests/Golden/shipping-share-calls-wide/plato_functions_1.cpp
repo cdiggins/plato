@@ -4820,17 +4820,7 @@ Instant Max3(Instant a, Instant b, Instant c) { return Greater(Greater(a, b), c)
 
 int32_t Compare(Instant a, Instant b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-Instant Add(Instant x, Duration delta) { return FromOffset(x, Add(Offset(x), delta)); }
-
-Duration Between(Instant a, Instant b) { return Subtract(Offset(b), Offset(a)); }
-
 Instant Origin(Instant x) { return FromOffset(x, Zero(Offset(x))); }
-
-Instant Subtract(Instant x, Duration delta) { return Add(x, Negative(delta)); }
-
-Duration Subtract(Instant a, Instant b) { return Between(b, a); }
-
-Instant Lerp(Instant a, Instant b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
 bool LessThanOrEquals(Instant a, Instant b) { PLATO_STOP(); }
 
@@ -5003,5 +4993,15 @@ AffineTransform2D ToAffineTransform2D(UniformScaling2D x) { PLATO_STOP(); }
 AffineTransform3D ToAffineTransform3D(UniformScaling3D x) { PLATO_STOP(); }
 
 AffineTransform2D ToAffineTransform2D(Reflection2D x) { PLATO_STOP(); }
+
+AffineTransform3D ToAffineTransform3D(Reflection3D x) { PLATO_STOP(); }
+
+AffineTransform2D ToAffineTransform2D(RotationAbout2D x) { PLATO_STOP(); }
+
+Pose2D ToPose2D(RotationAbout2D x) { PLATO_STOP(); }
+
+AffineTransform3D ToAffineTransform3D(RotationAbout3D x) { PLATO_STOP(); }
+
+Pose3D ToPose3D(RotationAbout3D x) { PLATO_STOP(); }
 
 } // namespace plato

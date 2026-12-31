@@ -4,6 +4,8 @@ Angle.LessThanOrEquals: Angle intrinsic without a C++ (cpu64i32) mapping
 Angle.Amount: Angle intrinsic without a C++ (cpu64i32) mapping
 Angle.FromAmount: Angle intrinsic without a C++ (cpu64i32) mapping
 Angle.Modulo: Angle intrinsic without a C++ (cpu64i32) mapping
+Instant.Add: it calls Add, whose overload for these types returns Number and not Duration
+Instant.Between: it calls Subtract, whose overload for these types returns Number and not Duration
 Angle.LessThan: calls 'LessThanOrEquals(Angle, Angle)', which is not emitted
 Angle.GreaterThan: calls 'LessThan(Angle, Angle)', which is not emitted
 Angle.GreaterThanOrEquals: calls 'LessThanOrEquals(Angle, Angle)', which is not emitted
@@ -18,3 +20,6 @@ Angle.LerpClamped: calls 'Lerp(Angle, Angle, double)', which is not emitted
 Angle.SmoothLerp: calls 'Lerp(Angle, Angle, double)', which is not emitted
 Angle.LinearSpace: calls 'Lerp(Angle, Angle, double)', which is not emitted
 Angle.LinearSpaceExclusive: calls 'Lerp(Angle, Angle, double)', which is not emitted
+Instant.Subtract: calls 'Add(Instant, Duration)', which is not emitted
+Instant.Subtract: calls 'Between(Instant, Instant)', which is not emitted
+Instant.Lerp: calls 'Add(Instant, Duration)', which is not emitted

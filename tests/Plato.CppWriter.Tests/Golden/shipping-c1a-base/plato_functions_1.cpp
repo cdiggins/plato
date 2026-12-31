@@ -4806,17 +4806,7 @@ Instant Max3(Instant a, Instant b, Instant c) { return Greater(Greater(a, b), c)
 
 int32_t Compare(Instant a, Instant b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-Instant Add(Instant x, Duration delta) { return FromOffset(x, Add(Offset(x), delta)); }
-
-Duration Between(Instant a, Instant b) { return Subtract(Offset(b), Offset(a)); }
-
 Instant Origin(Instant x) { return FromOffset(x, Zero(Offset(x))); }
-
-Instant Subtract(Instant x, Duration delta) { return Add(x, Negative(delta)); }
-
-Duration Subtract(Instant a, Instant b) { return Between(b, a); }
-
-Instant Lerp(Instant a, Instant b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
 bool LessThanOrEquals(Instant a, Instant b) { PLATO_STOP(); }
 
@@ -5003,5 +4993,15 @@ Pose3D ToPose3D(RotationAbout3D x) { PLATO_STOP(); }
 AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { PLATO_STOP(); }
 
 AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { PLATO_STOP(); }
+
+double At(Vector2D self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
+
+int32_t ToCount(Vector2D self) { return 2; }
+
+int32_t NumComponents(Vector2D self) { return 2; }
+
+Array<double> Components(Vector2D self) { double* p = arena_alloc<double>(2); p[0] = self.X; p[1] = self.Y; return make_array(p, 2); }
+
+Vector2D CreateFromComponents(Vector2D _, Array<double> c) { return Vector2D{ c.data[0], c.data[1] }; }
 
 } // namespace plato

@@ -92,6 +92,7 @@ namespace Ara3D.Geometry.Compiler
                     .Concat(LibraryDefinitionsByName.Values.SelectMany(ld => ld.Functions))
                     .ToList();
                 Log($"Found {FunctionDefinitions.Count} functions");
+                _overloads = new Lazy<Checking.OverloadChoice>(() => new Checking.OverloadChoice(FunctionDefinitions));
 
                 Phases.Mark("gather function definitions");
                 Log("Checking semantics");
@@ -266,6 +267,11 @@ namespace Ara3D.Geometry.Compiler
 
         public Dictionary<string, ReifiedType> ReifiedTypes { get; }
         public Dictionary<string, List<ReifiedFunction>> ReifiedFunctionsByName { get; }
+
+        private readonly Lazy<Checking.OverloadChoice> _overloads;
+
+        /// <summary>Which function a call runs once the types of its arguments are known. Null before the functions are.</summary>
+        public Checking.OverloadChoice Overloads => _overloads?.Value;
 
         public List<string> SemanticErrors { get; } = new List<string>();
         public List<string> SemanticWarnings { get; } = new List<string>();

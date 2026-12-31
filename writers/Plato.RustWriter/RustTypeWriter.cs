@@ -122,9 +122,10 @@ public class RustTypeWriter : CodeBuilder<RustTypeWriter>, ITypeToRust
         // else (constants, Arr methods, free array functions). Legacy writer as the fallback.
         if (Writer.UseTir && f.Function?.Implementation?.Body != null)
         {
+            if (TypeDef != null && !isStatic && Writer.TirSource.Refusal(f.Function.Implementation, TypeDef.Name) is { } why)
+                return WriteTrimmed($" {{ unimplemented!(\"{f.Name}: {why}\") }}");
             var tir = TypeDef != null && !isStatic
-                ? Writer.TryGetGroundTir(f.Function.Implementation, TypeDef)
-                    ?? Writer.TryGetStaticTir(f.Function.Implementation)
+                ? Writer.TirSource.TryGetInstanceTir(f.Function.Implementation, TypeDef)
                 : Writer.TryGetStaticTir(f.Function.Implementation);
             if (tir != null)
             {

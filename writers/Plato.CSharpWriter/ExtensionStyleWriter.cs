@@ -359,12 +359,12 @@ public static class ExtensionStyleWriter
     {
         RequireNoOptimization(writer);
         var files = new Dictionary<string, string>();
-        var errors = writer.RefreshBodies(replaced);
+        var errors = writer.RefreshBodies(replaced, out var affected);
         var classes = writer.ExtensionClasses.Concat(writer.StructMemberClasses)
-            .Select(c => (c.Name, Members: c.Members.Where(m => replaced.Contains(m.Function.Implementation)).ToList()))
+            .Select(c => (c.Name, Members: c.Members.Where(m => affected.Contains(m.Function.Implementation)).ToList()))
             .Where(c => c.Members.Count > 0).ToList();
         var written = classes.SelectMany(c => c.Members).Select(m => m.Function.Implementation).ToHashSet();
-        var isFixed = replaced.FirstOrDefault(writer.FixedBodies.Contains);
+        var isFixed = affected.FirstOrDefault(writer.FixedBodies.Contains);
         var missing = replaced.FirstOrDefault(f => !written.Contains(f));
         obstacle = errors.Count > 0 ? $"type error: {errors[0].Message}"
             : isFixed != null ? $"the generated C# has a body of {isFixed.Name} that cannot be replaced: a constant, a property, a generic method, a member of a generic type, or a function on an array or another runtime type"

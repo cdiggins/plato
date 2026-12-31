@@ -384,17 +384,7 @@ Instant Max3(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b, ReadOnl
 
 int32_t Compare(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-Instant Add(ReadOnlyParameter<Instant> x, ReadOnlyParameter<Duration> delta) { return FromOffset(x, Add(Offset(x), delta)); }
-
-Duration Between(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b) { return Subtract(Offset(b), Offset(a)); }
-
 Instant Origin(ReadOnlyParameter<Instant> x) { return FromOffset(x, Zero(Offset(x))); }
-
-Instant Subtract(ReadOnlyParameter<Instant> x, ReadOnlyParameter<Duration> delta) { return Add(x, Negative(delta)); }
-
-Duration Subtract(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b) { return Between(b, a); }
-
-Instant Lerp(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b, double t) { return Add(a, Multiply(Between(a, b), t)); }
 
 bool LessThanOrEquals(Instant a, Instant b) { PLATO_STOP(); }
 

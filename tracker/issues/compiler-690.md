@@ -2,14 +2,14 @@
 id: compiler-690
 title: The inliner replaces a call by the body of an overload that the interpreter would not run
 type: bug
-status: ready
+status: done
 priority: p1
 effort: M
 risk: med
 area: compiler
 sprint: 
 created: 2026-12-30
-closed:
+closed: 2026-12-31
 links: [compiler-681, compiler-676]
 ---
 

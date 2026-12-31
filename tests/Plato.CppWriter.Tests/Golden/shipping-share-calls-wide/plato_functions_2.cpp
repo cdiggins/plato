@@ -4,16 +4,6 @@
 
 namespace plato {
 
-AffineTransform3D ToAffineTransform3D(Reflection3D x) { PLATO_STOP(); }
-
-AffineTransform2D ToAffineTransform2D(RotationAbout2D x) { PLATO_STOP(); }
-
-Pose2D ToPose2D(RotationAbout2D x) { PLATO_STOP(); }
-
-AffineTransform3D ToAffineTransform3D(RotationAbout3D x) { PLATO_STOP(); }
-
-Pose3D ToPose3D(RotationAbout3D x) { PLATO_STOP(); }
-
 AffineTransform2D ToAffineTransform2D(ScalingAbout2D x) { PLATO_STOP(); }
 
 AffineTransform3D ToAffineTransform3D(ScalingAbout3D x) { PLATO_STOP(); }

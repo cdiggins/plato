@@ -4136,12 +4136,7 @@ Instant Clamp(ReadOnlyParameter<Instant> x, ReadOnlyParameter<Instant> lower, Re
 Instant Min3(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b, ReadOnlyParameter<Instant> c);
 Instant Max3(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b, ReadOnlyParameter<Instant> c);
 int32_t Compare(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b);
-Instant Add(ReadOnlyParameter<Instant> x, ReadOnlyParameter<Duration> delta);
-Duration Between(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b);
 Instant Origin(ReadOnlyParameter<Instant> x);
-Instant Subtract(ReadOnlyParameter<Instant> x, ReadOnlyParameter<Duration> delta);
-Duration Subtract(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b);
-Instant Lerp(ReadOnlyParameter<Instant> a, ReadOnlyParameter<Instant> b, double t);
 bool LessThanOrEquals(Instant a, Instant b);
 Duration Offset(Instant x);
 Instant FromOffset(Instant _, Duration d);

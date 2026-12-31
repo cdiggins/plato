@@ -819,9 +819,9 @@ Number2 OneMinus(Number2 self) { return MapComponents(self, [=](double x) -> dou
 
 Number2 RoundedToNearest(Number2 self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(Number2 a, Number2 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(Number2 a, Number2 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(Number2 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(Number2 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(Number2 self, Number2 lower, Number2 upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 
@@ -888,9 +888,9 @@ Angle AngleBetween(Number2 a, Number2 b)
     return Angle{ (Angle{ Atan2Radians(Sqrt(((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y))), Sqrt(((0.0 + (_cr1.X * _cr1.X)) + (_cr1.Y * _cr1.Y)))) }.Radians * 2.0) };
 }
 
-Number2 ScaledToLength(Number2 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
+Number2 ScaledToLength(Number2 self, double length) { return Multiply(Normalize(self), length); }
 
-Number2 Saturate(Number2 self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
+Number2 Saturate(Number2 self) { return Min(Max(self, Zero(self)), One(self)); }
 
 Number2 NormalizeOr(Number2 self, Number2 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
 
@@ -1126,9 +1126,9 @@ Number3 OneMinus(Number3 self) { return MapComponents(self, [=](double x) -> dou
 
 Number3 RoundedToNearest(Number3 self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(Number3 a, Number3 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(Number3 a, Number3 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(Number3 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(Number3 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(Number3 self, Number3 lower, Number3 upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 
@@ -1195,9 +1195,9 @@ Angle AngleBetween(Number3 a, Number3 b)
     return Angle{ (Angle{ Atan2Radians(Sqrt((((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y)) + (_cr0.Z * _cr0.Z))), Sqrt((((0.0 + (_cr1.X * _cr1.X)) + (_cr1.Y * _cr1.Y)) + (_cr1.Z * _cr1.Z)))) }.Radians * 2.0) };
 }
 
-Number3 ScaledToLength(Number3 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
+Number3 ScaledToLength(Number3 self, double length) { return Multiply(Normalize(self), length); }
 
-Number3 Saturate(Number3 self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
+Number3 Saturate(Number3 self) { return Min(Max(self, Zero(self)), One(self)); }
 
 Number3 NormalizeOr(Number3 self, Number3 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
 
@@ -1452,9 +1452,9 @@ Number4 OneMinus(Number4 self) { return MapComponents(self, [=](double x) -> dou
 
 Number4 RoundedToNearest(Number4 self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(Number4 a, Number4 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(Number4 a, Number4 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(Number4 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(Number4 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(Number4 self, Number4 lower, Number4 upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 
@@ -1521,9 +1521,9 @@ Angle AngleBetween(Number4 a, Number4 b)
     return Angle{ (Angle{ Atan2Radians(Sqrt(((((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y)) + (_cr0.Z * _cr0.Z)) + (_cr0.W * _cr0.W))), Sqrt(((((0.0 + (_cr1.X * _cr1.X)) + (_cr1.Y * _cr1.Y)) + (_cr1.Z * _cr1.Z)) + (_cr1.W * _cr1.W)))) }.Radians * 2.0) };
 }
 
-Number4 ScaledToLength(Number4 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
+Number4 ScaledToLength(Number4 self, double length) { return Multiply(Normalize(self), length); }
 
-Number4 Saturate(Number4 self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
+Number4 Saturate(Number4 self) { return Min(Max(self, Zero(self)), One(self)); }
 
 Number4 NormalizeOr(Number4 self, Number4 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
 
@@ -1753,9 +1753,9 @@ Number8 OneMinus(Number8 self) { return MapComponents(self, [=](double x) -> dou
 
 Number8 RoundedToNearest(Number8 self) { return MapComponents(self, [=](double x) -> double { return Floor((x + (1.0 / 2.0))); }); }
 
-bool AlmostEqual(Number8 a, Number8 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((((x - y) <= 0.0) ? (!((x - y) == 0.0)) : false) ? (-(x - y)) : (x - y)) <= tolerance); }); }
+bool AlmostEqual(Number8 a, Number8 b, double tolerance) { return AllZipComponents(a, b, [=](double x, double y) -> bool { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }); }
 
-bool AlmostZero(Number8 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return ((((x <= 0.0) ? (!(x == 0.0)) : false) ? (-x) : x) <= tolerance); }); }
+bool AlmostZero(Number8 self, double tolerance) { return AllComponents(self, [=](double x) -> bool { return (((0.0 <= x) ? x : (-x)) <= tolerance); }); }
 
 bool Between(Number8 self, Number8 lower, Number8 upper) { return AllZipComponents(self, lower, upper, [=](double x, double a, double b) -> bool { return ((a <= x) ? (x <= b) : false); }); }
 
@@ -1822,15 +1822,11 @@ Angle AngleBetween(Number8 a, Number8 b)
     return Angle{ (Angle{ Atan2Radians(Sqrt(((((((((0.0 + (_cr0.X0 * _cr0.X0)) + (_cr0.X1 * _cr0.X1)) + (_cr0.X2 * _cr0.X2)) + (_cr0.X3 * _cr0.X3)) + (_cr0.X4 * _cr0.X4)) + (_cr0.X5 * _cr0.X5)) + (_cr0.X6 * _cr0.X6)) + (_cr0.X7 * _cr0.X7))), Sqrt(((((((((0.0 + (_cr1.X0 * _cr1.X0)) + (_cr1.X1 * _cr1.X1)) + (_cr1.X2 * _cr1.X2)) + (_cr1.X3 * _cr1.X3)) + (_cr1.X4 * _cr1.X4)) + (_cr1.X5 * _cr1.X5)) + (_cr1.X6 * _cr1.X6)) + (_cr1.X7 * _cr1.X7)))) }.Radians * 2.0) };
 }
 
-Number8 ScaledToLength(Number8 self, double length) { return MapComponents(Normalize(self), [=](double x) -> double { return (x * length); }); }
+Number8 ScaledToLength(Number8 self, double length) { return Multiply(Normalize(self), length); }
 
-Number8 Clamp(Number8 self, Number8 lo, Number8 hi)
-{
-    Number8 _cr0 = Max(self, lo);
-    return FromComponents(Max(self, lo), ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(8); _lit0[0] = ((_cr0.X0 <= hi.X0) ? _cr0.X0 : hi.X0); _lit0[1] = ((_cr0.X1 <= hi.X1) ? _cr0.X1 : hi.X1); _lit0[2] = ((_cr0.X2 <= hi.X2) ? _cr0.X2 : hi.X2); _lit0[3] = ((_cr0.X3 <= hi.X3) ? _cr0.X3 : hi.X3); _lit0[4] = ((_cr0.X4 <= hi.X4) ? _cr0.X4 : hi.X4); _lit0[5] = ((_cr0.X5 <= hi.X5) ? _cr0.X5 : hi.X5); _lit0[6] = ((_cr0.X6 <= hi.X6) ? _cr0.X6 : hi.X6); _lit0[7] = ((_cr0.X7 <= hi.X7) ? _cr0.X7 : hi.X7); return plato::make_array(_lit0, 8); }()));
-}
+Number8 Clamp(Number8 self, Number8 lo, Number8 hi) { return Number8{ ((Max(self, lo).X0 <= hi.X0) ? Max(self, lo).X0 : hi.X0), ((Max(self, lo).X1 <= hi.X1) ? Max(self, lo).X1 : hi.X1), ((Max(self, lo).X2 <= hi.X2) ? Max(self, lo).X2 : hi.X2), ((Max(self, lo).X3 <= hi.X3) ? Max(self, lo).X3 : hi.X3), ((Max(self, lo).X4 <= hi.X4) ? Max(self, lo).X4 : hi.X4), ((Max(self, lo).X5 <= hi.X5) ? Max(self, lo).X5 : hi.X5), ((Max(self, lo).X6 <= hi.X6) ? Max(self, lo).X6 : hi.X6), ((Max(self, lo).X7 <= hi.X7) ? Max(self, lo).X7 : hi.X7) }; }
 
-Number8 Saturate(Number8 self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
+Number8 Saturate(Number8 self) { return Min(Max(self, Zero(self)), One(self)); }
 
 Number8 NormalizeOr(Number8 self, Number8 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
 

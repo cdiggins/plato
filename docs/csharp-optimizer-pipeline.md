@@ -260,6 +260,7 @@ generation so output is deterministic.
 | `NullaryRefused` | a nullary (`Constants.X`) call that failed the static-body rules |
 | `SelfRecursive` | callee resolves to the function being inlined into (would never settle) |
 | `NotScalarBody` | scalar-only mode: a parameter or the return type of the callee is not Number, Integer or Boolean |
+| `OpenOverload` | the types of the arguments do not decide yet which overload the call runs |
 
 The reasons trace to four rules in the file header, all of which keep substitution from changing meaning or
 duplicating work: expression bodies only; a parameter used more than once accepts only a cheap argument

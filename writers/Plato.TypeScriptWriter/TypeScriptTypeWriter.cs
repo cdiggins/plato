@@ -188,9 +188,10 @@ public class TypeScriptTypeWriter : CodeBuilder<TypeScriptTypeWriter>, ITypeToTy
     {
         if (Writer.UseTir && f.Function?.Implementation?.Body != null)
         {
+            if (TypeDef != null && !isStatic && Writer.TirSource.Refusal(f.Function.Implementation, TypeDef.Name) is { } why)
+                return $" {{ return Intrinsics.ThrowNotImplemented('{f.Name}: {why}'); }}";
             var tir = TypeDef != null && !isStatic
-                ? Writer.TryGetGroundTir(f.Function.Implementation, TypeDef)
-                    ?? Writer.TryGetStaticTir(f.Function.Implementation)
+                ? Writer.TirSource.TryGetInstanceTir(f.Function.Implementation, TypeDef)
                 : Writer.TryGetStaticTir(f.Function.Implementation);
             if (tir != null)
             {

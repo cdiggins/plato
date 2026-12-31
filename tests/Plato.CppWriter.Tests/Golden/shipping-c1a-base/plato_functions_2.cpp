@@ -4,16 +4,6 @@
 
 namespace plato {
 
-double At(Vector2D self, int32_t i) { return (i <= 0 ? self.X : self.Y); }
-
-int32_t ToCount(Vector2D self) { return 2; }
-
-int32_t NumComponents(Vector2D self) { return 2; }
-
-Array<double> Components(Vector2D self) { double* p = arena_alloc<double>(2); p[0] = self.X; p[1] = self.Y; return make_array(p, 2); }
-
-Vector2D CreateFromComponents(Vector2D _, Array<double> c) { return Vector2D{ c.data[0], c.data[1] }; }
-
 Vector2D CreateFromComponent(Vector2D _, double x) { return Vector2D{ x, x }; }
 
 Vector2D Reverse(Vector2D self) { return Vector2D{ self.Y, self.X }; }

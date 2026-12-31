@@ -54,11 +54,11 @@ public sealed class WgslWriter
         var tirs = new TirEmitSource(_compilation, new ElaborationOptions(BindMatchScrutinees: true));
         var result = new Dictionary<string, Candidate>();
 
-        void Add(string label, TirFunction? tir, FunctionInstance? f = null)
+        void Add(string label, TirFunction? tir, FunctionInstance? f = null, string? refusal = null)
         {
             if (tir == null)
             {
-                _skipped.Add($"{label}: no fully typed body");
+                _skipped.Add($"{label}: {refusal ?? "no fully typed body"}");
                 return;
             }
             var parameterTypes = tir.ZonkedParameterTypes ?? tir.Parameters.Select((p, i) => Concrete(p.Type, f?.ParameterTypes[i])).ToList();
@@ -75,7 +75,7 @@ public sealed class WgslWriter
                          .Select(g => FunctionSelection.ChooseBestFunction(g, out _))
                          .Concat(type.UnimplementedFunctions)
                          .Where(f => f?.Implementation?.Body != null))
-                Add($"{type.TypeDef.Name}.{f.Name}", tirs.TryGetGroundTir(f.Implementation, type.TypeDef) ?? tirs.TryGetStaticTir(f.Implementation), f);
+                Add($"{type.TypeDef.Name}.{f.Name}", tirs.TryGetInstanceTir(f.Implementation, type.TypeDef), f, tirs.Refusal(f.Implementation, type.TypeDef.Name));
         return result.Values.ToList();
     }
 

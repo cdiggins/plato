@@ -415,11 +415,16 @@ namespace Ara3D.Geometry.CSharpWriter
 
         /// <summary>Drops what this writer derived from the old bodies of these functions and checks the new ones
         /// (<see cref="TirEmitSource.Refresh"/>); returns their type errors.</summary>
-        internal IReadOnlyList<CheckDiagnostic> RefreshBodies(IReadOnlyCollection<FunctionDef> replaced)
+        /// <param name="affected">These functions, and those with an instance that ran the body of one of them, or runs it now.</param>
+        internal IReadOnlyList<CheckDiagnostic> RefreshBodies(IReadOnlyCollection<FunctionDef> replaced, out IReadOnlySet<FunctionDef> affected)
         {
-            foreach (var key in _optimized.Keys.Where(k => replaced.Contains(k.Item1)).ToList())
+            var before = TirSource.WithInstancesThatRun(replaced);
+            var errors = TirSource.Refresh(replaced);
+            var all = before.Concat(TirSource.WithInstancesThatRun(replaced)).ToHashSet();
+            foreach (var key in _optimized.Keys.Where(k => all.Contains(k.Item1)).ToList())
                 _optimized.Remove(key);
-            return TirSource.Refresh(replaced);
+            affected = all;
+            return errors;
         }
 
         /// <summary>The fully-ground monomorphized TIR body for a (source function, concrete type),

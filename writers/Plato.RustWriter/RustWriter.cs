@@ -71,11 +71,8 @@ namespace Ara3D.Geometry.RustWriter
 
         // Lazily built the first time a TIR is requested (UseTir only).
         private Compiler.Checking.TirEmitSource _tirSource;
-        private Compiler.Checking.TirEmitSource TirSource
+        internal Compiler.Checking.TirEmitSource TirSource
             => _tirSource ?? (_tirSource = new Compiler.Checking.TirEmitSource(Compilation));
-
-        public Compiler.Checking.TirFunction TryGetGroundTir(FunctionDef original, TypeDef concreteType)
-            => UseTir ? TirSource.TryGetGroundTir(original, concreteType) : null;
 
         public Compiler.Checking.TirFunction TryGetStaticTir(FunctionDef original)
             => UseTir ? TirSource.TryGetStaticTir(original) : null;
