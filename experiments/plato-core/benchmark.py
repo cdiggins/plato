@@ -97,7 +97,10 @@ if __name__ == "__main__":
     parser.add_argument("--managed", type=Path, default=BENCH / "bin/Release/net8.0/Benchmark.dll",
                         help="Release build of the managed benchmark driver")
     parser.add_argument("--trials", type=int, default=11)
-    parser.add_argument("--parser", action="store_true", help="Compile just the parser")
+    workload = parser.add_mutually_exclusive_group()
+    workload.add_argument("--parser", action="store_true", help="Compile just the parser")
+    workload.add_argument("--foundation", action="store_true",
+                          help="Compile the complete forward foundation library")
     parser.add_argument("--minimum-speedup", type=float, default=0,
                         help="Fail when the unrounded ratio of median times falls below this value")
     args = parser.parse_args()
@@ -106,7 +109,9 @@ if __name__ == "__main__":
     if not math.isfinite(args.minimum_speedup) or args.minimum_speedup < 0:
         parser.error("expected a finite nonnegative minimum speedup")
     source_size()
-    ratio = compare(args.bundle, parser_sources() if args.parser else compiler_sources(),
-                    args.trials, args.managed.resolve())
+    files = parser_sources() if args.parser else compiler_sources()
+    if args.foundation:
+        files = sorted((ROOT / "stdlib/foundation").glob("*.plato"))
+    ratio = compare(args.bundle, files, args.trials, args.managed.resolve())
     if ratio < args.minimum_speedup:
         raise SystemExit(f"Below the requested {args.minimum_speedup:g}x speedup")

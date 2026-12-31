@@ -115,6 +115,7 @@ python experiments/plato-core/rebuild.py .temp/parser
 powershell -File tools/dotnet-build-record.ps1 -Project experiments/plato-core/benchmark/Benchmark.csproj -TargetName bootstrap-benchmark
 python experiments/plato-core/benchmark.py .temp/parser --trials 61 --minimum-speedup 5
 python experiments/plato-core/benchmark.py .temp/parser --parser --trials 61 --minimum-speedup 5
+python experiments/plato-core/benchmark.py .temp/parser --foundation --trials 61 --minimum-speedup 5
 python experiments/plato-core/compare_cli.py .temp/parser
 ```
 
@@ -141,7 +142,9 @@ from its source list and writes one C++ file against the supplied header.
 Timing includes process startup and file I/O. The two sets of C++ files
 have different layouts. The [product test](benchmark/products.cpp)
 compiles both and requires identical emitted bytes when each compiles
-the parser and the compiler. Native C++ compilation and product tests run
+the parser, compiler and foundation. It compares diagnostic messages and
+byte ranges for malformed syntax, missing match arms and builder reuse.
+Native C++ compilation and product tests run
 outside the timing interval.
 
 The size comparison counts physical lines including comments and blanks.
@@ -165,7 +168,10 @@ Receiver calls and field reads use free functions. String literals are
 emitted as UTF-16 code units. Nonempty array literals infer a shared
 element type. Empty literals default to string arrays. Unary expression
 lambdas support local predicates such as the argument to Any.
-The [native fixtures](structured/runner/) exercise generic sums and matches,
+The [foundation check](structured/runner/foundation-check.cpp) builds the
+complete emitted foundation library and executes representative sorting,
+range, matrix and vector operations. The [native fixtures](structured/runner/)
+exercise generic sums and matches,
 tuple construction, sealed products, interface bounds, overloaded operators,
 conversions, contextual defaults and higher-order functions. The integration
 check also compiles and executes the [language tour](../../docs/reference/implementation/examples/tour).
@@ -186,8 +192,7 @@ parameter before evaluation. The builder pass checks direct uses including
 rebinding, lambda capture and consumption by `Freeze`. It does not infer the
 effects of arbitrary helpers or resolve all overloads by type.
 
-The
-[UTF-8 validator](../../stdlib/foundation/utf8.library.plato) and
+The [UTF-8 validator](../../stdlib/foundation/utf8.library.plato) and
 [ASCII classifiers](../../stdlib/foundation/ascii.library.plato) compile
 from their original sources. Unsupported syntax can fail during emission
 or native compilation. The structured mode does not enforce the default
