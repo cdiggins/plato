@@ -3084,7 +3084,7 @@ DualNumber Square(ReadOnlyParameter<DualNumber> x) { return DualNumber{ (x.Value
 
 DualNumber Reciprocal(ReadOnlyParameter<DualNumber> x) { return DualNumber{ (1.0 / x.Value), ((-x.Derivative) / (x.Value * x.Value)) }; }
 
-DualNumber Sqrt(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Sqrt(x.Value), ((x.Derivative == 0.0) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
+DualNumber Sqrt(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Sqrt(x.Value), (((x.Value <= 0.0) ? (((0.0 <= x.Derivative) ? x.Derivative : (-x.Derivative)) <= 0.0) : false) ? 0.0 : (x.Derivative / (2.0 * Sqrt(x.Value)))) }; }
 
 DualNumber Pow(ReadOnlyParameter<DualNumber> x, double power) { return DualNumber{ Pow(x.Value, power), ((power * Pow(x.Value, (power - 1.0))) * x.Derivative) }; }
 
