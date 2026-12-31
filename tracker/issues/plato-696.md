@@ -28,4 +28,4 @@ hold `!a.Contains(b)`. The Plato parser may read that as `(!a).Contains(b)`.
 
 ## Done means
 
-- [ ] `check.py --native-host` passes.
+- [x] `check.py --native-host` passes.
