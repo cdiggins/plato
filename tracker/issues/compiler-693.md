@@ -2,14 +2,14 @@
 id: compiler-693
 title: The C++ and CUDA writer ignores a Multiply or Subtract declared for a record of numbers
 type: bug
-status: idea
+status: done
 priority: p2
 effort: S
 risk: low
 area: compiler
 sprint: 
 created: 2026-12-30
-closed:
+closed: 2026-12-30
 links: [experiments/interval-culling/plato/intervals.plato, writers/Plato.CppWriter/TirCppBodyWriter.cs, docs/reports/interval-culling-2026-12-30.md]
 ---
 

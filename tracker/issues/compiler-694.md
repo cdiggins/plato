@@ -2,14 +2,14 @@
 id: compiler-694
 title: The default C++ and CUDA target has no mapping for Sin, Cos and ToInteger
 type: bug
-status: idea
+status: done
 priority: p3
 effort: S
 risk: low
 area: compiler
 sprint: 
 created: 2026-12-30
-closed:
+closed: 2026-12-30
 links: [docs/reports/interval-culling-2026-12-30.md, writers/Plato.CppWriter/README.md]
 ---
 

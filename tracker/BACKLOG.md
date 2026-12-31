@@ -131,7 +131,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-602](issues/compiler-602.md) | Generic lambda resolves a record Count field to a collection intrinsic | bug | p2 | M | ? | compiler | idea |  |
 | [compiler-626](issues/compiler-626.md) | Decide the fate of the array materializer | problem | p2 | S | med | compiler | idea |  |
 | [compiler-666](issues/compiler-666.md) | TypeScript writer: a constant that shares its name with a field loses its Constants prefix | bug | p2 | S | low | compiler | idea |  |
-| [compiler-693](issues/compiler-693.md) | The C++ and CUDA writer ignores a Multiply or Subtract declared for a record of numbers | bug | p2 | S | low | compiler | idea |  |
 | [compiler-701](issues/compiler-701.md) | Compare the shader output of a lifted box gradient with one that keeps vec3 tangents | problem | p2 | S | low | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
@@ -155,8 +154,9 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-469](issues/compiler-469.md) | Retire inactive parser and symbol XML writer sketches | debt | p3 | S | low | compiler | idea |  |
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
 | [compiler-660](issues/compiler-660.md) | BindMatchScrutinees repeats a computed scrutinee written without parentheses | bug | p3 | S | low | compiler | idea |  |
-| [compiler-694](issues/compiler-694.md) | The default C++ and CUDA target has no mapping for Sin, Cos and ToInteger | bug | p3 | S | low | compiler | idea |  |
 | [compiler-699](issues/compiler-699.md) | Reuse checked and lowered functions once a natively built program is large | idea | p3 | L | med | compiler | idea |  |
+| [compiler-704](issues/compiler-704.md) | The C++ and CUDA writer can still bypass a declared operator through an interface or inside a record | bug | p3 | S | low | compiler | idea |  |
+| [compiler-705](issues/compiler-705.md) | The default C++ and CUDA target leaves number limits and Hash unmapped, and Round ignores its digits | bug | p3 | S | low | compiler | idea |  |
 | [plato-024](issues/plato-024.md) | Plato.RustWriter — generate working Rust | feature | p3 | L | med | plato | idea |  |
 | [plato-235](issues/plato-235.md) | GLSL overload erasure picks the winner by emission order, not by intent | problem | p3 | M | med | plato | idea |  |
 | [plato-334](issues/plato-334.md) | Query/solve result types share no interface: success flag spelled four ways | debt | p3 | M | low | plato | idea |  |
