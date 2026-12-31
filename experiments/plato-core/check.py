@@ -299,10 +299,13 @@ def check_bootstrap(rebuilt, folder):
     emitted = subprocess.check_output([bootstrap, "--structured", *foundation], timeout=180)
     if b"p_SortedIndices(" not in emitted or b"struct p_Integer " in emitted:
         raise RuntimeError("Expected foundation algorithms and host-provided primitive types")
-    print("Emitted foundation source, without compiling it")
+    (folder / "foundation.cpp").write_bytes(emitted)
+    foundation_test = compile_cpp(folder, "foundation", [runner / "foundation-check.cpp"])
+    subprocess.run([foundation_test], cwd=folder, check=True, timeout=30)
+    print("Compiled foundation and ran sorting, range, matrix and vector checks")
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
                                         "functions", "conversions", "named", "moves", "record-names",
-                                        "fallbacks", "records", "obligations")]
+                                        "fallbacks", "records", "obligations", "callbacks")]
     fixtures += [("sums", [HERE / "examples/choices.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",

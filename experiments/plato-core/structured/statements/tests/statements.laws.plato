@@ -27,7 +27,7 @@ library BootStatementLaws
 
     Law_CoreBootRecord(): Boolean
         => BootFirstDeclaration("type Row { Cells: Array<Integer>; }")
-            == "struct p_Row { p_Array<p_Integer> p_Cells; auto BootValues() const { return std::tie(p_Cells); } BOOT_CONVERSIONS(p_Row) p_Row() = default; explicit p_Row(const p_Array<p_Integer>& p_Cells) : p_Cells(p_Cells) {} }; inline const p_Array<p_Integer>& p_Cells(const p_Row& value) { return value.p_Cells; } inline p_Row p_WithCells(p_Row value, const p_Array<p_Integer>& item) { value.p_Cells = item; return value; } ";
+            == "struct p_Row { p_Array<p_Integer> p_Cells; auto BootValues() const { return std::tie(p_Cells); } BOOT_CONVERSIONS(p_Row) p_Row() = default; explicit p_Row(const p_Array<p_Integer>& p_Cells) : p_Cells(p_Cells) {} }; inline const p_Array<p_Integer>& p_Cells(const p_Row& value) { return value.p_Cells; } template<class = void> inline p_Row p_WithCells(p_Row value, const p_Array<p_Integer>& item) { value.p_Cells = item; return value; } ";
 
     Law_CoreBootMethod(): Boolean
         => BootFirstDeclaration("library A { Same(xs: List<Item>): List<Item> => xs; }")

@@ -1,0 +1,54 @@
+// A lambda does not deduce a std::function specialization in C++17. For
+// generic callback parameters deduce the callable itself and constrain it
+// with Plato's declared argument and result types.
+library BootCallbacks
+{
+    BootGenericCallback(tree: SyntaxTree, id: Integer): Boolean
+    {
+        var node = tree.Nodes.At(id);
+        if (node.First == id || BootCaseName(tree, id).Count != 9) return false;
+        var j = node.First;
+        while (j < id)
+        {
+            if (BootCaseName(tree, j) == "$")
+            {
+                var arity = BootChildrenOf(tree, id).Count - 1;
+                return arity <= 9 && BootCaseName(tree, id) == CoreCppJoin(["Function", arity.DecimalText]);
+            }
+            j = j + 1;
+        }
+        return false;
+    }
+
+    BootCallbackName(tree: SyntaxTree, id: Integer): String
+        => CoreCppJoin(["f_", BootCaseName(tree, id + 1)]);
+
+    BootInvocation(tree: SyntaxTree, id: Integer, parts: Buffer<String>): String
+    {
+        var args = BootChildrenOf(tree, id);
+        var text = new List<String>().Add("const ").Add(BootCallbackName(tree, id)).Add("&");
+        var i = 0;
+        while (i + 1 < args.Count)
+        {
+            text = text.Add(", const ").Add(parts.At(args.At(i))).Add("&");
+            i = i + 1;
+        }
+        return CoreCppJoin(text.Freeze());
+    }
+
+    // A direct result variable can be absent from every ordinary parameter.
+    // Its default must never reference itself, as in Function1<$T, $T>.
+    BootCallbackResult(tree: SyntaxTree, id: Integer, name: String): Boolean
+    {
+        var result = tree.Nodes.At(id - 1).Anchor;
+        if (tree.Tokens.At(result).Text != "$" || tree.Tokens.At(result + 1).Text != name) return false;
+        var j = tree.Nodes.At(id).First;
+        while (j < id - 1)
+        {
+            var pos = tree.Nodes.At(j).Anchor;
+            if (tree.Tokens.At(pos).Text == "$" && tree.Tokens.At(pos + 1).Text == name) return false;
+            j = j + 1;
+        }
+        return true;
+    }
+}

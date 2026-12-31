@@ -1,0 +1,14 @@
+library CallbackExamples
+{
+    Project(xs: Array<$T>, f: Function1<$T, $U>): Array<$U> => xs.Count.MapRange(i => f(xs[i]));
+    Pairwise(xs: Array<$A>, ys: Array<$B>, f: Function2<$A, $B, $R>): Array<$R>
+        => xs.Count.MapRange(i => f(xs[i], ys[i]));
+    Same(x: $T, f: Function1<$T, $T>): $T => f(x);
+    Test(x: $T, f: Function1<$T, Boolean>): Boolean => f(x);
+    Evaluate(f: Function0<$U>): $U => f();
+    PlusOne(x: Integer): Integer => x + 1;
+    Law_Callbacks(): Boolean
+        => Project([1, 2], x => x > 1)[1] && Project([1, 2], PlusOne)[0] == 2
+            && Pairwise([2], [3.0], (x, y) => x.ToNumber + y)[0] == 5.0
+            && Same(1, x => x + 1) == 2 && Test(3, x => x > 1) && Evaluate(() => 4) == 4;
+}

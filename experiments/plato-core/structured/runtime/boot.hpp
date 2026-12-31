@@ -86,7 +86,7 @@ inline p_Boolean p_Between(p_Integer x, p_Integer lower, p_Integer upper)
 
 inline p_Integer p_ToInteger(p_Character c) { return c; }
 
-template<class Sequence> p_Integer p_Count(const Sequence& xs)
+template<class Sequence> auto p_Count(const Sequence& xs) -> decltype(xs.size(), p_Integer{})
 {
     if (xs.size() > INT32_MAX) throw std::length_error("Plato sequence exceeds Integer range");
     return p_Integer(xs.size());
@@ -111,7 +111,11 @@ template<class T, class... Rest> p_Array<T> p_ArrayOf(T first, Rest... rest)
     return result;
 }
 
-template<class T, class Predicate> p_Boolean p_Any(const p_Array<T>& xs, Predicate predicate)
+// The concrete Array<T> library overload is more specialized than this
+// bootstrap fallback. Leave it in charge when compiling foundation itself.
+template<class Sequence, class Predicate>
+auto p_Any(const Sequence& xs, const Predicate& predicate)
+    -> decltype(predicate(*xs.begin()), p_Boolean{})
 {
     for (const auto& item : xs)
         if (predicate(item)) return true;
