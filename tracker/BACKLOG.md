@@ -62,6 +62,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-707](issues/compiler-707.md) | A closer overload that returns another type breaks generic callers, and the checker says nothing | bug | p2 | M | med | compiler | ready |  |
 | [compiler-708](issues/compiler-708.md) | C#, Rust and TypeScript write a call whose overload the open argument types do not decide | bug | p2 | M | med | compiler | ready |  |
 | [compiler-713](issues/compiler-713.md) | == on two records that a real conversion maps to one value calls them equal, though their fields differ | bug | p2 | M | med | compiler | ready |  |
+| [compiler-717](issues/compiler-717.md) | Preserve Function0 field reads before nested invocation in the C# writer | bug | p2 | S | ? | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
