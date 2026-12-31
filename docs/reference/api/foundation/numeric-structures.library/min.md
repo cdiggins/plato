@@ -37,6 +37,28 @@ Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
     => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
 ```
 
+### Law_DualMinIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 157](../../../../../stdlib/tests/dual-numbers.laws.plato#L157)
+
+```plato
+// Guarded away from the kink where the operands tie.
+Law_DualMinIsRate(a: DualNumber, b: DualNumber): Boolean
+    => !Premise_DualMinIsRate(a, b)
+    || a.Min(b).IsRateOf(t => a.ValueAt(t).Min(b.ValueAt(t)), FasterRate(a, b));
+```
+
+### Law_DualMinAndMaxTakeSecondOnTie
+
+[stdlib/tests/dual-numbers.laws.plato, line 172](../../../../../stdlib/tests/dual-numbers.laws.plato#L172)
+
+```plato
+// On a tie the second operand is taken, rate and all.
+Law_DualMinAndMaxTakeSecondOnTie(value: Number, r: Number, s: Number): Boolean
+    => DualNumber(value, r).Min(DualNumber(value, s)) == DualNumber(value, s)
+    && DualNumber(value, r).Max(DualNumber(value, s)) == DualNumber(value, s);
+```
+
 ### Law_BezierMapsItsXToItsY
 
 [stdlib/tests/easing.laws.plato, line 60](../../../../../stdlib/tests/easing.laws.plato#L60)

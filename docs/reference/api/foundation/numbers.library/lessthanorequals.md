@@ -16,6 +16,7 @@ LessThanOrEquals(a: Proportion, b: Proportion): Boolean
 LessThanOrEquals(a: Percent, b: Percent): Boolean
 LessThanOrEquals(a: Probability, b: Probability): Boolean
 LessThanOrEquals(a: Cardinal, b: Cardinal): Boolean
+LessThanOrEquals(a: DualNumber, b: DualNumber): Boolean
 ```
 
 ## Laws
@@ -31,7 +32,7 @@ No declared law names this symbol.
 
 ## Source
 
-**File:** [numbers.library](../numbers.library.md). Kind: function. 5 declarations in source order.
+**File:** [numbers.library](../numbers.library.md). Kind: function. 6 declarations in source order.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
@@ -93,6 +94,25 @@ Copied from source, comments included. A comment records intent. The body is the
 
     // Counts order exactly as their carrier integers do.
     LessThanOrEquals(a: Cardinal, b: Cardinal): Boolean
+        => a.Value <= b.Value;
+```
+
+### Line 485
+
+**Source:** [stdlib/foundation/numbers.library.plato, line 485](../../../../../stdlib/foundation/numbers.library.plato#L485).
+
+```plato
+
+    //==
+    // # Comparison
+    //
+    // A dual compares by its Value, so a branch on duals takes the side the same
+    // branch on Numbers takes, and its derivative is that of the side taken. `==`
+    // on duals is not a comparison of Values: like every record it compares both
+    // fields.
+
+    // True when the value of a is at most that of b.
+    LessThanOrEquals(a: DualNumber, b: DualNumber): Boolean
         => a.Value <= b.Value;
 ```
 

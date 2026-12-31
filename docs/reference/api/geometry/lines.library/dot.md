@@ -30,7 +30,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_ParallelLinesAreTheirPerpendicularDistanceApart(
     origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
 {
-    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    if (!Premise_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
     var u = direction.Normalize;
     var a = InfiniteLine3D(origin, Direction3D(u));
     var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
@@ -49,7 +49,7 @@ Law_ParallelLinesAreTheirPerpendicularDistanceApart(
 ```plato
 Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
 {
-    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    if (!Premise_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
     var t = normal.PlaneTangent;
     return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
         && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
@@ -63,7 +63,7 @@ Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
 ```plato
 Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
 {
-    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    if (!Premise_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
     var normal = u.Cross(v).Normalize;
     var reach = 2.0 * (u.Magnitude + v.Magnitude);
     var slack = 0.001 * (1.0 + reach + origin.Magnitude);

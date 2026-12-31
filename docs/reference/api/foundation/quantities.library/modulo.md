@@ -16,7 +16,18 @@ Modulo(x: IQuantity, scalar: Number): IQuantity
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualModuloIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 94](../../../../../stdlib/tests/dual-numbers.laws.plato#L94)
+
+```plato
+// Guarded away from the wrap points, where the remainder jumps.
+Law_DualModuloIsRate(x: DualNumber, scalar: Number): Boolean
+    => !Premise_DualModuloIsRate(x, scalar)
+    || x.Modulo(scalar).IsRateOf(t => x.ValueAt(t).Modulo(scalar), x.Derivative);
+```
 
 ## Used by
 

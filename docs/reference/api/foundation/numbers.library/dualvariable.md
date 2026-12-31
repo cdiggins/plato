@@ -16,7 +16,16 @@ DualVariable(self: Number): DualNumber
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualVariableHasUnitRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 49](../../../../../stdlib/tests/dual-numbers.laws.plato#L49)
+
+```plato
+Law_DualVariableHasUnitRate(x: Number): Boolean
+    => x.DualVariable.IsRateOf(t => x + t, 1.0);
+```
 
 ## Used by
 

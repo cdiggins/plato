@@ -17,6 +17,18 @@ One(self: IVector): IVector
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualIdentitiesAndLimitsAreConstants
+
+[stdlib/tests/dual-numbers.laws.plato, line 55](../../../../../stdlib/tests/dual-numbers.laws.plato#L55)
+
+```plato
+Law_DualIdentitiesAndLimitsAreConstants(): Boolean
+    => DualNumber.Zero == 0.0.DualConstant
+    && DualNumber.One == 1.0.DualConstant
+    && DualNumber.MinValue == Number.MinValue.DualConstant
+    && DualNumber.MaxValue == Number.MaxValue.DualConstant;
+```
+
 ### Law_SuperEllipseUnitCirclePerimeter
 
 [stdlib/tests/special-numerics.laws.plato, line 114](../../../../../stdlib/tests/special-numerics.laws.plato#L114)

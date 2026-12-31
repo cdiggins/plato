@@ -23,7 +23,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 538](../../../../../stdlib/foundation/numbers.library.plato#L538): Expected accuracy: ~1e-13 relative for moderate a and b (both \<= ~100).
+- [Line 597](../../../../../stdlib/foundation/numbers.library.plato#L597): Expected accuracy: ~1e-13 relative for moderate a and b (both \<= ~100).
 
 ## Used by
 
@@ -38,9 +38,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 529
+### Line 588
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 529](../../../../../stdlib/foundation/numbers.library.plato#L529).
+**Source:** [stdlib/foundation/numbers.library.plato, line 588](../../../../../stdlib/foundation/numbers.library.plato#L588).
 
 ```plato
 

@@ -64,9 +64,9 @@ Law_GammaIsFiniteWhereItsValueIs(): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 693
+### Line 752
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 693](../../../../../stdlib/foundation/numbers.library.plato#L693).
+**Source:** [stdlib/foundation/numbers.library.plato, line 752](../../../../../stdlib/foundation/numbers.library.plato#L752).
 
 ```plato
 

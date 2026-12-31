@@ -15,7 +15,20 @@ Round(self: Number, digits: Integer): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualRoundIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 188](../../../../../stdlib/tests/dual-numbers.laws.plato#L188)
+
+```plato
+// Rounding to no digits and to one digit; the jumps are at odd multiples of half a
+// unit and of half a tenth.
+Law_DualRoundIsRate(x: DualNumber): Boolean
+    => !Premise_DualRoundIsRate(x)
+    || x.Round(0).IsRateOf(t => x.ValueAt(t).Round(0), x.Derivative)
+    && x.Round(1).IsRateOf(t => x.ValueAt(t).Round(1), x.Derivative);
+```
 
 ## Source
 

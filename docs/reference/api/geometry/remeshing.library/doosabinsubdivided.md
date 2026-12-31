@@ -29,7 +29,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 Law_DooSabinCubeMovesWithTheCube(offset: Vector3D): Boolean
 {
-    if (!Premise_Law_DooSabinCubeMovesWithTheCube(offset)) { return true; }
+    if (!Premise_DooSabinCubeMovesWithTheCube(offset)) { return true; }
     return MeshCube(offset).DooSabinSubdivided.Positions.All(p => p.IsDooSabinCubeVertex(offset));
 }
 ```

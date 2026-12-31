@@ -50,9 +50,9 @@ Law_GammaRecurrenceAndLog(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 712
+### Line 771
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 712](../../../../../stdlib/foundation/numbers.library.plato#L712).
+**Source:** [stdlib/foundation/numbers.library.plato, line 771](../../../../../stdlib/foundation/numbers.library.plato#L771).
 
 ```plato
 

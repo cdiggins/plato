@@ -26,7 +26,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // radius whose axis is parallel to Z through (radius / 2, 0, 0).
 Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
 {
-    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    if (!Premise_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
     var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
         Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
         .Eval(t.Clamp(0.0, 1.0));
@@ -44,7 +44,7 @@ Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
 // (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
 Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
 {
-    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    if (!Premise_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
     var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
     return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
         <= 0.001 * scale.Square.Square;
@@ -79,6 +79,15 @@ Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
     var slack = side * (corner.Abs + side + 1.0).RoundingErrorAt;
     return (area.Z - side.Square).Abs <= slack && area.X.Abs <= slack && area.Y.Abs <= slack;
 }
+```
+
+### Law_DualSquareIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 110](../../../../../stdlib/tests/dual-numbers.laws.plato#L110)
+
+```plato
+Law_DualSquareIsRate(x: DualNumber): Boolean
+    => x.Square.IsRateOf(t => x.ValueAt(t).Square, x.Derivative);
 ```
 
 ### Law_CoshSquaredLessSinhSquaredIsOne

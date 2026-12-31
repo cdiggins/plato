@@ -52,6 +52,18 @@ Law_CoreDecimalLimits(): Boolean
 }
 ```
 
+### Law_DualIdentitiesAndLimitsAreConstants
+
+[stdlib/tests/dual-numbers.laws.plato, line 55](../../../../../stdlib/tests/dual-numbers.laws.plato#L55)
+
+```plato
+Law_DualIdentitiesAndLimitsAreConstants(): Boolean
+    => DualNumber.Zero == 0.0.DualConstant
+    && DualNumber.One == 1.0.DualConstant
+    && DualNumber.MinValue == Number.MinValue.DualConstant
+    && DualNumber.MaxValue == Number.MaxValue.DualConstant;
+```
+
 ## Used by
 
 - [If you know C#](../../../compare/csharp.md)

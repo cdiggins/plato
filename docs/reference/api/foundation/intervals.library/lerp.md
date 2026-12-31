@@ -21,6 +21,15 @@ Lerp(self: AngleInterval, t: Number): Angle
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualLerpIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 104](../../../../../stdlib/tests/dual-numbers.laws.plato#L104)
+
+```plato
+Law_DualLerpIsRate(a: DualNumber, b: DualNumber, amount: Number): Boolean
+    => a.Lerp(b, amount).IsRateOf(t => a.ValueAt(t).Lerp(b.ValueAt(t), amount), FasterRate(a, b));
+```
+
 ### Law_LerpAtZeroIsStart2D
 
 [stdlib/tests/foundation.laws.plato, line 182](../../../../../stdlib/tests/foundation.laws.plato#L182)

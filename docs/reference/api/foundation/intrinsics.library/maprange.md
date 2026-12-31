@@ -59,7 +59,7 @@ Law_PrefixPrecedesExtension(a: Bytes, b: Bytes): Boolean
 ```plato
 Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
 {
-    if (!Premise_Law_UnclampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    if (!Premise_UnclampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
     var degree = k.CurveDegree;
     var count = k.CurveControlCount(extra);
     var knots = (count + degree + 1).MapRange(i => i.ToNumber);
@@ -75,7 +75,7 @@ Law_UnclampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Nu
 ```plato
 Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
 {
-    if (!Premise_Law_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    if (!Premise_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
     var degree = k.CurveDegree;
     var count = k.CurveControlCount(extra);
     var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);

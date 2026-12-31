@@ -28,7 +28,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
 Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
 {
-    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    if (!Premise_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
     var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
     return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
         <= 0.001 * scale.Square.Square;
@@ -41,7 +41,7 @@ Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
 
 ```plato
 Law_LemniscateReachesBothTips(scale: Number): Boolean
-    => !Premise_Law_LemniscateReachesBothTips(scale)
+    => !Premise_LemniscateReachesBothTips(scale)
     || ((Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
     && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs);
 ```

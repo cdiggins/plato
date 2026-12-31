@@ -11008,6 +11008,10 @@
         {
           "line": 296,
           "declaration": "LessThanOrEquals(a: Cardinal, b: Cardinal): Boolean"
+        },
+        {
+          "line": 485,
+          "declaration": "LessThanOrEquals(a: DualNumber, b: DualNumber): Boolean"
         }
       ]
     },
@@ -11023,6 +11027,10 @@
         {
           "line": 171,
           "declaration": "LessThan(a: Rational, b: Rational): Boolean"
+        },
+        {
+          "line": 497,
+          "declaration": "LessThan(a: DualNumber, b: DualNumber): Boolean"
         }
       ]
     },
@@ -11122,11 +11130,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 424,
+      "line": 432,
       "page": "docs/reference/api/foundation/numbers.library/pow",
       "declarations": [
         {
-          "line": 424,
+          "line": 432,
           "declaration": "Pow(x: DualNumber, power: Number): DualNumber"
         }
       ]
@@ -11137,11 +11145,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 430,
+      "line": 439,
       "page": "docs/reference/api/foundation/numbers.library/exp",
       "declarations": [
         {
-          "line": 430,
+          "line": 439,
           "declaration": "Exp(x: DualNumber): DualNumber"
         }
       ]
@@ -11152,11 +11160,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 437,
+      "line": 446,
       "page": "docs/reference/api/foundation/numbers.library/naturallog",
       "declarations": [
         {
-          "line": 437,
+          "line": 446,
           "declaration": "NaturalLog(x: DualNumber): DualNumber"
         }
       ]
@@ -11167,11 +11175,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 441,
+      "line": 450,
       "page": "docs/reference/api/foundation/numbers.library/sin",
       "declarations": [
         {
-          "line": 441,
+          "line": 450,
           "declaration": "Sin(x: DualNumber): DualNumber"
         }
       ]
@@ -11182,11 +11190,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 450,
+      "line": 459,
       "page": "docs/reference/api/foundation/numbers.library/cos",
       "declarations": [
         {
-          "line": 450,
+          "line": 459,
           "declaration": "Cos(x: DualNumber): DualNumber"
         }
       ]
@@ -11197,12 +11205,27 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 454,
+      "line": 463,
       "page": "docs/reference/api/foundation/numbers.library/tan",
       "declarations": [
         {
-          "line": 454,
+          "line": 463,
           "declaration": "Tan(x: DualNumber): DualNumber"
+        }
+      ]
+    },
+    {
+      "name": "Atan2Radians",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 468,
+      "page": "docs/reference/api/foundation/numbers.library/atan2radians",
+      "declarations": [
+        {
+          "line": 468,
+          "declaration": "Atan2Radians(self: DualNumber, x: DualNumber): DualNumber"
         }
       ]
     },
@@ -11212,12 +11235,72 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 459,
+      "line": 477,
       "page": "docs/reference/api/foundation/numbers.library/abs",
       "declarations": [
         {
-          "line": 459,
+          "line": 477,
           "declaration": "Abs(x: DualNumber): DualNumber"
+        }
+      ]
+    },
+    {
+      "name": "Min",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 501,
+      "page": "docs/reference/api/foundation/numbers.library/min",
+      "declarations": [
+        {
+          "line": 501,
+          "declaration": "Min(a: DualNumber, b: DualNumber): DualNumber"
+        }
+      ]
+    },
+    {
+      "name": "Max",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 508,
+      "page": "docs/reference/api/foundation/numbers.library/max",
+      "declarations": [
+        {
+          "line": 508,
+          "declaration": "Max(a: DualNumber, b: DualNumber): DualNumber"
+        }
+      ]
+    },
+    {
+      "name": "Floor",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 512,
+      "page": "docs/reference/api/foundation/numbers.library/floor",
+      "declarations": [
+        {
+          "line": 512,
+          "declaration": "Floor(x: DualNumber): DualNumber"
+        }
+      ]
+    },
+    {
+      "name": "Round",
+      "kind": "function",
+      "tier": "foundation",
+      "status": "Supported",
+      "source": "stdlib/foundation/numbers.library.plato",
+      "line": 522,
+      "page": "docs/reference/api/foundation/numbers.library/round",
+      "declarations": [
+        {
+          "line": 522,
+          "declaration": "Round(x: DualNumber, digits: Integer): DualNumber"
         }
       ]
     },
@@ -11227,11 +11310,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 467,
+      "line": 526,
       "page": "docs/reference/api/foundation/numbers.library/besseliseriessum",
       "declarations": [
         {
-          "line": 467,
+          "line": 526,
           "declaration": "BesselISeriesSum(nu: Number, q: Number, k: Integer, term: Number): Number"
         }
       ]
@@ -11242,11 +11325,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 497,
+      "line": 556,
       "page": "docs/reference/api/foundation/numbers.library/besseliasymptoticsum",
       "declarations": [
         {
-          "line": 497,
+          "line": 556,
           "declaration": "BesselIAsymptoticSum(mu: Number, x: Number, k: Integer, term: Number): Number"
         }
       ]
@@ -11257,11 +11340,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 507,
+      "line": 566,
       "page": "docs/reference/api/foundation/numbers.library/besseli0",
       "declarations": [
         {
-          "line": 507,
+          "line": 566,
           "declaration": "BesselI0(x: Number): Number"
         }
       ]
@@ -11272,11 +11355,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 517,
+      "line": 576,
       "page": "docs/reference/api/foundation/numbers.library/besseli1",
       "declarations": [
         {
-          "line": 517,
+          "line": 576,
           "declaration": "BesselI1(x: Number): Number"
         }
       ]
@@ -11287,11 +11370,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 529,
+      "line": 588,
       "page": "docs/reference/api/foundation/numbers.library/logbeta",
       "declarations": [
         {
-          "line": 529,
+          "line": 588,
           "declaration": "LogBeta(a: Number, b: Number): Number"
         }
       ]
@@ -11302,11 +11385,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 551,
+      "line": 610,
       "page": "docs/reference/api/foundation/numbers.library/beta",
       "declarations": [
         {
-          "line": 551,
+          "line": 610,
           "declaration": "Beta(a: Number, b: Number): Number"
         }
       ]
@@ -11317,11 +11400,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 557,
+      "line": 616,
       "page": "docs/reference/api/foundation/numbers.library/lentzcontinuedfraction",
       "declarations": [
         {
-          "line": 557,
+          "line": 616,
           "declaration": "LentzContinuedFraction(first: Number, numerator: Function1<Integer, Number>,"
         }
       ]
@@ -11332,11 +11415,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 588,
+      "line": 647,
       "page": "docs/reference/api/foundation/numbers.library/betafractionnumerator",
       "declarations": [
         {
-          "line": 588,
+          "line": 647,
           "declaration": "BetaFractionNumerator(a: Number, b: Number, x: Number, j: Integer): Number"
         }
       ]
@@ -11347,11 +11430,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 599,
+      "line": 658,
       "page": "docs/reference/api/foundation/numbers.library/betacontinuedfraction",
       "declarations": [
         {
-          "line": 599,
+          "line": 658,
           "declaration": "BetaContinuedFraction(a: Number, b: Number, x: Number, m: Integer): Number"
         }
       ]
@@ -11362,11 +11445,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 605,
+      "line": 664,
       "page": "docs/reference/api/foundation/numbers.library/regularizedbeta",
       "declarations": [
         {
-          "line": 605,
+          "line": 664,
           "declaration": "RegularizedBeta(a: Number, b: Number, x: Number): Number"
         }
       ]
@@ -11377,11 +11460,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 624,
+      "line": 683,
       "page": "docs/reference/api/foundation/numbers.library/erf",
       "declarations": [
         {
-          "line": 624,
+          "line": 683,
           "declaration": "Erf(x: Number): Number"
         }
       ]
@@ -11392,11 +11475,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 649,
+      "line": 708,
       "page": "docs/reference/api/foundation/numbers.library/erfc",
       "declarations": [
         {
-          "line": 649,
+          "line": 708,
           "declaration": "Erfc(x: Number): Number"
         }
       ]
@@ -11407,11 +11490,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 660,
+      "line": 719,
       "page": "docs/reference/api/foundation/numbers.library/lanczossum",
       "declarations": [
         {
-          "line": 660,
+          "line": 719,
           "declaration": "LanczosSum(z: Number): Number"
         }
       ]
@@ -11422,11 +11505,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 693,
+      "line": 752,
       "page": "docs/reference/api/foundation/numbers.library/gamma",
       "declarations": [
         {
-          "line": 693,
+          "line": 752,
           "declaration": "Gamma(x: Number): Number"
         }
       ]
@@ -11437,11 +11520,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 712,
+      "line": 771,
       "page": "docs/reference/api/foundation/numbers.library/loggamma",
       "declarations": [
         {
-          "line": 712,
+          "line": 771,
           "declaration": "LogGamma(x: Number): Number"
         }
       ]
@@ -11452,11 +11535,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 728,
+      "line": 787,
       "page": "docs/reference/api/foundation/numbers.library/lowergammaseriessum",
       "declarations": [
         {
-          "line": 728,
+          "line": 787,
           "declaration": "LowerGammaSeriesSum(a: Number, x: Number, n: Integer, term: Number): Number"
         }
       ]
@@ -11467,11 +11550,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 763,
+      "line": 822,
       "page": "docs/reference/api/foundation/numbers.library/gammacontinuedfraction",
       "declarations": [
         {
-          "line": 763,
+          "line": 822,
           "declaration": "GammaContinuedFraction(a: Number, x: Number, k: Integer): Number"
         }
       ]
@@ -11482,11 +11565,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 772,
+      "line": 831,
       "page": "docs/reference/api/foundation/numbers.library/regularizedgammap",
       "declarations": [
         {
-          "line": 772,
+          "line": 831,
           "declaration": "RegularizedGammaP(a: Number, x: Number): Number"
         }
       ]
@@ -11497,11 +11580,11 @@
       "tier": "foundation",
       "status": "Supported",
       "source": "stdlib/foundation/numbers.library.plato",
-      "line": 788,
+      "line": 847,
       "page": "docs/reference/api/foundation/numbers.library/regularizedgammaq",
       "declarations": [
         {
-          "line": 788,
+          "line": 847,
           "declaration": "RegularizedGammaQ(a: Number, x: Number): Number"
         }
       ]

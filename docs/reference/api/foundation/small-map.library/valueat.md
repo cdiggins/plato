@@ -17,6 +17,244 @@ ValueAt(m: SmallMap<$K, $V>, key: $K): $V
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualAddIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 64](../../../../../stdlib/tests/dual-numbers.laws.plato#L64)
+
+```plato
+Law_DualAddIsRate(a: DualNumber, b: DualNumber): Boolean
+    => (a + b).IsRateOf(t => a.ValueAt(t) + b.ValueAt(t), FasterRate(a, b));
+```
+
+### Law_DualSubtractIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 67](../../../../../stdlib/tests/dual-numbers.laws.plato#L67)
+
+```plato
+Law_DualSubtractIsRate(a: DualNumber, b: DualNumber): Boolean
+    => (a - b).IsRateOf(t => a.ValueAt(t) - b.ValueAt(t), FasterRate(a, b));
+```
+
+### Law_DualNegativeIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 70](../../../../../stdlib/tests/dual-numbers.laws.plato#L70)
+
+```plato
+Law_DualNegativeIsRate(x: DualNumber): Boolean
+    => (-x).IsRateOf(t => -x.ValueAt(t), x.Derivative);
+```
+
+### Law_DualMultiplyIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 73](../../../../../stdlib/tests/dual-numbers.laws.plato#L73)
+
+```plato
+Law_DualMultiplyIsRate(a: DualNumber, b: DualNumber): Boolean
+    => (a * b).IsRateOf(t => a.ValueAt(t) * b.ValueAt(t), FasterRate(a, b));
+```
+
+### Law_DualScaleIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 76](../../../../../stdlib/tests/dual-numbers.laws.plato#L76)
+
+```plato
+Law_DualScaleIsRate(x: DualNumber, scalar: Number): Boolean
+    => (x * scalar).IsRateOf(t => x.ValueAt(t) * scalar, x.Derivative);
+```
+
+### Law_DualDivideIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 79](../../../../../stdlib/tests/dual-numbers.laws.plato#L79)
+
+```plato
+Law_DualDivideIsRate(a: DualNumber, b: DualNumber): Boolean
+    => !Premise_DualDivideIsRate(a, b)
+    || (a / b).IsRateOf(t => a.ValueAt(t) / b.ValueAt(t), FasterRate(a, b));
+```
+
+### Law_DualDivideByScalarIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 86](../../../../../stdlib/tests/dual-numbers.laws.plato#L86)
+
+```plato
+Law_DualDivideByScalarIsRate(x: DualNumber, scalar: Number): Boolean
+    => !Premise_DualDivideByScalarIsRate(x, scalar)
+    || (x / scalar).IsRateOf(t => x.ValueAt(t) / scalar, x.Derivative);
+```
+
+### Law_DualModuloIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 94](../../../../../stdlib/tests/dual-numbers.laws.plato#L94)
+
+```plato
+// Guarded away from the wrap points, where the remainder jumps.
+Law_DualModuloIsRate(x: DualNumber, scalar: Number): Boolean
+    => !Premise_DualModuloIsRate(x, scalar)
+    || x.Modulo(scalar).IsRateOf(t => x.ValueAt(t).Modulo(scalar), x.Derivative);
+```
+
+### Law_DualLerpIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 104](../../../../../stdlib/tests/dual-numbers.laws.plato#L104)
+
+```plato
+Law_DualLerpIsRate(a: DualNumber, b: DualNumber, amount: Number): Boolean
+    => a.Lerp(b, amount).IsRateOf(t => a.ValueAt(t).Lerp(b.ValueAt(t), amount), FasterRate(a, b));
+```
+
+### Law_DualSquareIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 110](../../../../../stdlib/tests/dual-numbers.laws.plato#L110)
+
+```plato
+Law_DualSquareIsRate(x: DualNumber): Boolean
+    => x.Square.IsRateOf(t => x.ValueAt(t).Square, x.Derivative);
+```
+
+### Law_DualReciprocalIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 113](../../../../../stdlib/tests/dual-numbers.laws.plato#L113)
+
+```plato
+Law_DualReciprocalIsRate(x: DualNumber): Boolean
+    => !Premise_DualReciprocalIsRate(x)
+    || x.Reciprocal.IsRateOf(t => x.ValueAt(t).Reciprocal, x.Derivative);
+```
+
+### Law_DualSqrtIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 120](../../../../../stdlib/tests/dual-numbers.laws.plato#L120)
+
+```plato
+Law_DualSqrtIsRate(x: DualNumber): Boolean
+    => !Premise_DualSqrtIsRate(x)
+    || x.Sqrt.IsRateOf(t => x.ValueAt(t).Sqrt, x.Derivative);
+```
+
+### Law_DualPowIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 131](../../../../../stdlib/tests/dual-numbers.laws.plato#L131)
+
+```plato
+Law_DualPowIsRate(x: DualNumber, power: Number): Boolean
+    => !Premise_DualPowIsRate(x, power)
+    || x.Pow(power).IsRateOf(t => x.ValueAt(t).Pow(power), x.Derivative);
+```
+
+### Law_DualExpIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 139](../../../../../stdlib/tests/dual-numbers.laws.plato#L139)
+
+```plato
+Law_DualExpIsRate(x: DualNumber): Boolean
+    => x.Exp.IsRateOf(t => x.ValueAt(t).Exp, x.Derivative);
+```
+
+### Law_DualNaturalLogIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 142](../../../../../stdlib/tests/dual-numbers.laws.plato#L142)
+
+```plato
+Law_DualNaturalLogIsRate(x: DualNumber): Boolean
+    => !Premise_DualNaturalLogIsRate(x)
+    || x.NaturalLog.IsRateOf(t => x.ValueAt(t).NaturalLog, x.Derivative);
+```
+
+### Law_DualMinIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 157](../../../../../stdlib/tests/dual-numbers.laws.plato#L157)
+
+```plato
+// Guarded away from the kink where the operands tie.
+Law_DualMinIsRate(a: DualNumber, b: DualNumber): Boolean
+    => !Premise_DualMinIsRate(a, b)
+    || a.Min(b).IsRateOf(t => a.ValueAt(t).Min(b.ValueAt(t)), FasterRate(a, b));
+```
+
+### Law_DualMaxIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 164](../../../../../stdlib/tests/dual-numbers.laws.plato#L164)
+
+```plato
+Law_DualMaxIsRate(a: DualNumber, b: DualNumber): Boolean
+    => !Premise_DualMaxIsRate(a, b)
+    || a.Max(b).IsRateOf(t => a.ValueAt(t).Max(b.ValueAt(t)), FasterRate(a, b));
+```
+
+### Law_DualFloorIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 179](../../../../../stdlib/tests/dual-numbers.laws.plato#L179)
+
+```plato
+Law_DualFloorIsRate(x: DualNumber): Boolean
+    => !Premise_DualFloorIsRate(x)
+    || x.Floor.IsRateOf(t => x.ValueAt(t).Floor, x.Derivative);
+```
+
+### Law_DualRoundIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 188](../../../../../stdlib/tests/dual-numbers.laws.plato#L188)
+
+```plato
+// Rounding to no digits and to one digit; the jumps are at odd multiples of half a
+// unit and of half a tenth.
+Law_DualRoundIsRate(x: DualNumber): Boolean
+    => !Premise_DualRoundIsRate(x)
+    || x.Round(0).IsRateOf(t => x.ValueAt(t).Round(0), x.Derivative)
+    && x.Round(1).IsRateOf(t => x.ValueAt(t).Round(1), x.Derivative);
+```
+
+### Law_DualSinIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 202](../../../../../stdlib/tests/dual-numbers.laws.plato#L202)
+
+```plato
+Law_DualSinIsRate(x: DualNumber): Boolean
+    => x.Sin.IsRateOf(t => x.ValueAt(t).Sin, x.Derivative);
+```
+
+### Law_DualCosIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 205](../../../../../stdlib/tests/dual-numbers.laws.plato#L205)
+
+```plato
+Law_DualCosIsRate(x: DualNumber): Boolean
+    => x.Cos.IsRateOf(t => x.ValueAt(t).Cos, x.Derivative);
+```
+
+### Law_DualTanIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 209](../../../../../stdlib/tests/dual-numbers.laws.plato#L209)
+
+```plato
+// Guarded away from the poles.
+Law_DualTanIsRate(x: DualNumber): Boolean
+    => !Premise_DualTanIsRate(x)
+    || x.Tan.IsRateOf(t => x.ValueAt(t).Tan, x.Derivative);
+```
+
+### Law_DualAtan2IsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 217](../../../../../stdlib/tests/dual-numbers.laws.plato#L217)
+
+```plato
+// Guarded away from the origin and from the jump on the negative x axis.
+Law_DualAtan2IsRate(y: DualNumber, x: DualNumber): Boolean
+    => !Premise_DualAtan2IsRate(y, x)
+    || y.Atan2Radians(x).IsRateOf(t => y.ValueAt(t).Atan2Radians(x.ValueAt(t)), FasterRate(y, x));
+```
+
+### Law_DualAbsIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 225](../../../../../stdlib/tests/dual-numbers.laws.plato#L225)
+
+```plato
+// Guarded away from the kink at zero.
+Law_DualAbsIsRate(x: DualNumber): Boolean
+    => !Premise_DualAbsIsRate(x)
+    || x.Abs.IsRateOf(t => x.ValueAt(t).Abs, x.Derivative);
+```
+
 ### Law_CoreMapUpdates
 
 [stdlib/tests/small-map.laws.plato, line 5](../../../../../stdlib/tests/small-map.laws.plato#L5)

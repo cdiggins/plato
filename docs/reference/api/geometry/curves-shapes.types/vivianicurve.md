@@ -30,7 +30,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 // radius whose axis is parallel to Z through (radius / 2, 0, 0).
 Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
 {
-    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    if (!Premise_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
     var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
         Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
         .Eval(t.Clamp(0.0, 1.0));

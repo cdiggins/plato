@@ -18,6 +18,16 @@ Pow(self: IVector, power: Number): IVector
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualPowIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 131](../../../../../stdlib/tests/dual-numbers.laws.plato#L131)
+
+```plato
+Law_DualPowIsRate(x: DualNumber, power: Number): Boolean
+    => !Premise_DualPowIsRate(x, power)
+    || x.Pow(power).IsRateOf(t => x.ValueAt(t).Pow(power), x.Derivative);
+```
+
 ### Law_RegularizedBetaWithAUnitShape
 
 [stdlib/tests/numbers.laws.plato, line 165](../../../../../stdlib/tests/numbers.laws.plato#L165)

@@ -50,9 +50,9 @@ Law_RegularizedGammaOfShapeOne(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 772
+### Line 831
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 772](../../../../../stdlib/foundation/numbers.library.plato#L772).
+**Source:** [stdlib/foundation/numbers.library.plato, line 831](../../../../../stdlib/foundation/numbers.library.plato#L831).
 
 ```plato
 

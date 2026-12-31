@@ -108,7 +108,7 @@ Law_OriginIsEpoch(t: Instant): Boolean
 
 ```plato
 Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vector3D): Boolean
-    => !Premise_Law_QuadricMinimizerFindsTheCorner(p, a, b, c)
+    => !Premise_QuadricMinimizerFindsTheCorner(p, a, b, c)
     || (MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b)).Add(MeshPlaneQuadric(p, c))
         .QuadricMinimizer((0.0, 0.0, 0.0))
         .Distance(Point3D(0.0, 0.0, 0.0) + p) <= 0.01 * (1.0 + p.Magnitude));
@@ -122,7 +122,7 @@ Law_QuadricMinimizerFindsTheCorner(p: Vector3D, a: Vector3D, b: Vector3D, c: Vec
 // One plane taken twice, and two planes: a flat patch and a straight crease.
 Law_QuadricMinimizerFallsBackWithoutACorner(p: Vector3D, a: Vector3D, b: Vector3D): Boolean
 {
-    if (!Premise_Law_QuadricMinimizerFallsBackWithoutACorner(p, a, b)) { return true; }
+    if (!Premise_QuadricMinimizerFallsBackWithoutACorner(p, a, b)) { return true; }
     var fallback = Point3D(1.0, 2.0, 3.0);
     var flat = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, a * 3.0));
     var crease = MeshPlaneQuadric(p, a).Add(MeshPlaneQuadric(p, b));

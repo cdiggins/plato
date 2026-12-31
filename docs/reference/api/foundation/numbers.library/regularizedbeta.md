@@ -65,9 +65,9 @@ Law_RegularizedBetaWithAUnitShape(t: Number, x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 605
+### Line 664
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 605](../../../../../stdlib/foundation/numbers.library.plato#L605).
+**Source:** [stdlib/foundation/numbers.library.plato, line 664](../../../../../stdlib/foundation/numbers.library.plato#L664).
 
 ```plato
 

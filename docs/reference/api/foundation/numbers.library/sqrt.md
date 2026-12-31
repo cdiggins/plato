@@ -5,9 +5,15 @@
 
 ## Summary
 
-> (sqrt x)' = x' / (2 \* sqrt x). Precondition: Value is strictly positive
-> (the rule divides by the root, so zero is excluded even though the
-> square root itself is defined there).
+> (sqrt x)' = x' / (2 \* sqrt x), and zero at a zero that does not change, so that
+> the length of a constant zero vector has zero rate and not 0 / 0.
+> The same happens to a zero that only touches zero, such as x \* x at x = 0, whose
+> root |x| has no derivative there: the rate reported is zero.
+> The zero is looked for in Value and only then in Derivative. A test of Derivative
+> alone gives the same rate, but a wrong second derivative wherever the first
+> passes through zero, as in sqrt(1 + x \* x) at x = 0. At a zero of Value the
+> second derivative is reported as zero even where another exists, as for sqrt(x^4).
+> Precondition: Value is not negative, and is positive where Derivative is non-zero.
 
 ## Signature
 
@@ -18,6 +24,26 @@ Sqrt(x: DualNumber): DualNumber
 ## Laws
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualSqrtIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 120](../../../../../stdlib/tests/dual-numbers.laws.plato#L120)
+
+```plato
+Law_DualSqrtIsRate(x: DualNumber): Boolean
+    => !Premise_DualSqrtIsRate(x)
+    || x.Sqrt.IsRateOf(t => x.ValueAt(t).Sqrt, x.Derivative);
+```
+
+### Law_DualSqrtOfConstantHasZeroRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 127](../../../../../stdlib/tests/dual-numbers.laws.plato#L127)
+
+```plato
+Law_DualSqrtOfConstantHasZeroRate(x: Number): Boolean
+    => x.Abs.DualConstant.Sqrt == x.Abs.Sqrt.DualConstant
+    && 0.0.DualConstant.Sqrt == 0.0.DualConstant;
+```
 
 ### Law_BinomialMassAtLargeTrialCount
 
@@ -225,11 +251,19 @@ Copied from source, comments included. A comment records intent. The body is the
 
 ```plato
 
-    // (sqrt x)' = x' / (2 * sqrt x). Precondition: Value is strictly positive
-    // (the rule divides by the root, so zero is excluded even though the
-    // square root itself is defined there).
+    // (sqrt x)' = x' / (2 * sqrt x), and zero at a zero that does not change, so that
+    // the length of a constant zero vector has zero rate and not 0 / 0.
+    // The same happens to a zero that only touches zero, such as x * x at x = 0, whose
+    // root |x| has no derivative there: the rate reported is zero.
+    // The zero is looked for in Value and only then in Derivative. A test of Derivative
+    // alone gives the same rate, but a wrong second derivative wherever the first
+    // passes through zero, as in sqrt(1 + x * x) at x = 0. At a zero of Value the
+    // second derivative is reported as zero even where another exists, as for sqrt(x^4).
+    // Precondition: Value is not negative, and is positive where Derivative is non-zero.
     Sqrt(x: DualNumber): DualNumber
-        => (x.Value.Sqrt, x.Derivative / (2.0 * x.Value.Sqrt));
+        => (x.Value.Sqrt, x.Value <= 0.0 && x.Derivative.Abs <= 0.0
+            ? 0.0
+            : x.Derivative / (2.0 * x.Value.Sqrt));
 ```
 
 See also: [Library guide](../../../library/README.md).

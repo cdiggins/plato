@@ -6835,7 +6835,7 @@
     },
     {
       "source": "stdlib/foundation/numbers.library.plato",
-      "sha256": "d597fcfe38132790f62052c109db1a4ca10cbef0a6b12c0ffe4cbc339e5a7b45",
+      "sha256": "a94133ba8a4e06d854f358cdb27cbc41cefb74c25b600afb66932ab2c8c62293",
       "tier": "foundation",
       "page": "docs/reference/api/foundation/numbers.library.md",
       "entries": [
@@ -7440,11 +7440,27 @@
           "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
         },
         {
+          "name": "LessThanOrEquals",
+          "kind": "function",
+          "start": 18347,
+          "end": 18792,
+          "line": 485,
+          "page": "docs/reference/api/foundation/numbers.library/lessthanorequals.md"
+        },
+        {
           "name": "LessThan",
           "kind": "function",
           "start": 7001,
           "end": 7195,
           "line": 171,
+          "page": "docs/reference/api/foundation/numbers.library/lessthan.md"
+        },
+        {
+          "name": "LessThan",
+          "kind": "function",
+          "start": 18792,
+          "end": 18927,
+          "line": 497,
           "page": "docs/reference/api/foundation/numbers.library/lessthan.md"
         },
         {
@@ -7491,216 +7507,256 @@
           "name": "Sqrt",
           "kind": "function",
           "start": 15357,
-          "end": 15656,
+          "end": 16283,
           "line": 418,
           "page": "docs/reference/api/foundation/numbers.library/sqrt.md"
         },
         {
           "name": "Pow",
           "kind": "function",
-          "start": 15656,
-          "end": 15906,
-          "line": 424,
+          "start": 16283,
+          "end": 16629,
+          "line": 432,
           "page": "docs/reference/api/foundation/numbers.library/pow.md"
         },
         {
           "name": "Exp",
           "kind": "function",
-          "start": 15906,
-          "end": 16067,
-          "line": 430,
+          "start": 16629,
+          "end": 16790,
+          "line": 439,
           "page": "docs/reference/api/foundation/numbers.library/exp.md"
         },
         {
           "name": "NaturalLog",
           "kind": "function",
-          "start": 16067,
-          "end": 16235,
-          "line": 437,
+          "start": 16790,
+          "end": 16958,
+          "line": 446,
           "page": "docs/reference/api/foundation/numbers.library/naturallog.md"
         },
         {
           "name": "Sin",
           "kind": "function",
-          "start": 16235,
-          "end": 16474,
-          "line": 441,
+          "start": 16958,
+          "end": 17197,
+          "line": 450,
           "page": "docs/reference/api/foundation/numbers.library/sin.md"
         },
         {
           "name": "Cos",
           "kind": "function",
-          "start": 16474,
-          "end": 16596,
-          "line": 450,
+          "start": 17197,
+          "end": 17319,
+          "line": 459,
           "page": "docs/reference/api/foundation/numbers.library/cos.md"
         },
         {
           "name": "Tan",
           "kind": "function",
-          "start": 16596,
-          "end": 16841,
-          "line": 454,
+          "start": 17319,
+          "end": 17564,
+          "line": 463,
           "page": "docs/reference/api/foundation/numbers.library/tan.md"
+        },
+        {
+          "name": "Atan2Radians",
+          "kind": "function",
+          "start": 17564,
+          "end": 18103,
+          "line": 468,
+          "page": "docs/reference/api/foundation/numbers.library/atan2radians.md"
         },
         {
           "name": "Abs",
           "kind": "function",
-          "start": 16841,
-          "end": 17085,
-          "line": 459,
+          "start": 18103,
+          "end": 18347,
+          "line": 477,
           "page": "docs/reference/api/foundation/numbers.library/abs.md"
+        },
+        {
+          "name": "Min",
+          "kind": "function",
+          "start": 18927,
+          "end": 19280,
+          "line": 501,
+          "page": "docs/reference/api/foundation/numbers.library/min.md"
+        },
+        {
+          "name": "Max",
+          "kind": "function",
+          "start": 19280,
+          "end": 19448,
+          "line": 508,
+          "page": "docs/reference/api/foundation/numbers.library/max.md"
+        },
+        {
+          "name": "Floor",
+          "kind": "function",
+          "start": 19448,
+          "end": 19746,
+          "line": 512,
+          "page": "docs/reference/api/foundation/numbers.library/floor.md"
+        },
+        {
+          "name": "Round",
+          "kind": "function",
+          "start": 19746,
+          "end": 19895,
+          "line": 522,
+          "page": "docs/reference/api/foundation/numbers.library/round.md"
         },
         {
           "name": "BesselISeriesSum",
           "kind": "function",
-          "start": 17085,
-          "end": 18718,
-          "line": 467,
+          "start": 19895,
+          "end": 21528,
+          "line": 526,
           "page": "docs/reference/api/foundation/numbers.library/besseliseriessum.md"
         },
         {
           "name": "BesselIAsymptoticSum",
           "kind": "function",
-          "start": 18718,
-          "end": 19240,
-          "line": 497,
+          "start": 21528,
+          "end": 22050,
+          "line": 556,
           "page": "docs/reference/api/foundation/numbers.library/besseliasymptoticsum.md"
         },
         {
           "name": "BesselI0",
           "kind": "function",
-          "start": 19240,
-          "end": 19625,
-          "line": 507,
+          "start": 22050,
+          "end": 22435,
+          "line": 566,
           "page": "docs/reference/api/foundation/numbers.library/besseli0.md"
         },
         {
           "name": "BesselI1",
           "kind": "function",
-          "start": 19625,
-          "end": 20150,
-          "line": 517,
+          "start": 22435,
+          "end": 22960,
+          "line": 576,
           "page": "docs/reference/api/foundation/numbers.library/besseli1.md"
         },
         {
           "name": "LogBeta",
           "kind": "function",
-          "start": 20150,
-          "end": 21253,
-          "line": 529,
+          "start": 22960,
+          "end": 24063,
+          "line": 588,
           "page": "docs/reference/api/foundation/numbers.library/logbeta.md"
         },
         {
           "name": "Beta",
           "kind": "function",
-          "start": 21253,
-          "end": 21502,
-          "line": 551,
+          "start": 24063,
+          "end": 24312,
+          "line": 610,
           "page": "docs/reference/api/foundation/numbers.library/beta.md"
         },
         {
           "name": "LentzContinuedFraction",
           "kind": "function",
-          "start": 21502,
-          "end": 22653,
-          "line": 557,
+          "start": 24312,
+          "end": 25463,
+          "line": 616,
           "page": "docs/reference/api/foundation/numbers.library/lentzcontinuedfraction.md"
         },
         {
           "name": "BetaFractionNumerator",
           "kind": "function",
-          "start": 22653,
-          "end": 23174,
-          "line": 588,
+          "start": 25463,
+          "end": 25984,
+          "line": 647,
           "page": "docs/reference/api/foundation/numbers.library/betafractionnumerator.md"
         },
         {
           "name": "BetaContinuedFraction",
           "kind": "function",
-          "start": 23174,
-          "end": 23579,
-          "line": 599,
+          "start": 25984,
+          "end": 26389,
+          "line": 658,
           "page": "docs/reference/api/foundation/numbers.library/betacontinuedfraction.md"
         },
         {
           "name": "RegularizedBeta",
           "kind": "function",
-          "start": 23579,
-          "end": 24535,
-          "line": 605,
+          "start": 26389,
+          "end": 27345,
+          "line": 664,
           "page": "docs/reference/api/foundation/numbers.library/regularizedbeta.md"
         },
         {
           "name": "Erf",
           "kind": "function",
-          "start": 24535,
-          "end": 25846,
-          "line": 624,
+          "start": 27345,
+          "end": 28656,
+          "line": 683,
           "page": "docs/reference/api/foundation/numbers.library/erf.md"
         },
         {
           "name": "Erfc",
           "kind": "function",
-          "start": 25846,
-          "end": 26399,
-          "line": 649,
+          "start": 28656,
+          "end": 29209,
+          "line": 708,
           "page": "docs/reference/api/foundation/numbers.library/erfc.md"
         },
         {
           "name": "LanczosSum",
           "kind": "function",
-          "start": 26399,
-          "end": 28068,
-          "line": 660,
+          "start": 29209,
+          "end": 30878,
+          "line": 719,
           "page": "docs/reference/api/foundation/numbers.library/lanczossum.md"
         },
         {
           "name": "Gamma",
           "kind": "function",
-          "start": 28068,
-          "end": 29024,
-          "line": 693,
+          "start": 30878,
+          "end": 31834,
+          "line": 752,
           "page": "docs/reference/api/foundation/numbers.library/gamma.md"
         },
         {
           "name": "LogGamma",
           "kind": "function",
-          "start": 29024,
-          "end": 29767,
-          "line": 712,
+          "start": 31834,
+          "end": 32577,
+          "line": 771,
           "page": "docs/reference/api/foundation/numbers.library/loggamma.md"
         },
         {
           "name": "LowerGammaSeriesSum",
           "kind": "function",
-          "start": 29767,
-          "end": 31409,
-          "line": 728,
+          "start": 32577,
+          "end": 34219,
+          "line": 787,
           "page": "docs/reference/api/foundation/numbers.library/lowergammaseriessum.md"
         },
         {
           "name": "GammaContinuedFraction",
           "kind": "function",
-          "start": 31409,
-          "end": 31924,
-          "line": 763,
+          "start": 34219,
+          "end": 34734,
+          "line": 822,
           "page": "docs/reference/api/foundation/numbers.library/gammacontinuedfraction.md"
         },
         {
           "name": "RegularizedGammaP",
           "kind": "function",
-          "start": 31924,
-          "end": 32735,
-          "line": 772,
+          "start": 34734,
+          "end": 35545,
+          "line": 831,
           "page": "docs/reference/api/foundation/numbers.library/regularizedgammap.md"
         },
         {
           "name": "RegularizedGammaQ",
           "kind": "function",
-          "start": 32735,
-          "end": 33473,
-          "line": 788,
+          "start": 35545,
+          "end": 36283,
+          "line": 847,
           "page": "docs/reference/api/foundation/numbers.library/regularizedgammaq.md"
         }
       ]

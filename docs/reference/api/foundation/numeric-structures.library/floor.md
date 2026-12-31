@@ -17,6 +17,16 @@ Floor(self: IVector): IVector
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualFloorIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 179](../../../../../stdlib/tests/dual-numbers.laws.plato#L179)
+
+```plato
+Law_DualFloorIsRate(x: DualNumber): Boolean
+    => !Premise_DualFloorIsRate(x)
+    || x.Floor.IsRateOf(t => x.ValueAt(t).Floor, x.Derivative);
+```
+
 ### Law_WrapIntoIsHalfOpenAndCongruent
 
 [stdlib/tests/numbers.laws.plato, line 65](../../../../../stdlib/tests/numbers.laws.plato#L65)

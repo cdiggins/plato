@@ -15,7 +15,17 @@ NaturalLog(x: DualNumber): DualNumber
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualNaturalLogIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 142](../../../../../stdlib/tests/dual-numbers.laws.plato#L142)
+
+```plato
+Law_DualNaturalLogIsRate(x: DualNumber): Boolean
+    => !Premise_DualNaturalLogIsRate(x)
+    || x.NaturalLog.IsRateOf(t => x.ValueAt(t).NaturalLog, x.Derivative);
+```
 
 ## Used by
 
@@ -30,9 +40,9 @@ No declared law names this symbol.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 437
+### Line 446
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 437](../../../../../stdlib/foundation/numbers.library.plato#L437).
+**Source:** [stdlib/foundation/numbers.library.plato, line 446](../../../../../stdlib/foundation/numbers.library.plato#L446).
 
 ```plato
 

@@ -26,7 +26,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Number): Boolean
 {
-    if (!Premise_Law_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
+    if (!Premise_ClampedBSplineBasisSumsToOne(p, k, extra, t)) { return true; }
     var degree = k.CurveDegree;
     var count = k.CurveControlCount(extra);
     var knots = (count + degree + 1).MapRange(i => (i - degree).Clamp(0, count - degree).ToNumber);
@@ -44,7 +44,7 @@ Law_ClampedBSplineBasisSumsToOne(p: Point3D, k: Integer, extra: Integer, t: Numb
 // radius whose axis is parallel to Z through (radius / 2, 0, 0).
 Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
 {
-    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    if (!Premise_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
     var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
         Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
         .Eval(t.Clamp(0.0, 1.0));
@@ -62,7 +62,7 @@ Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
 // (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
 Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
 {
-    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    if (!Premise_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
     var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
     return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
         <= 0.001 * scale.Square.Square;

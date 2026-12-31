@@ -19,6 +19,26 @@ Sqrt(self: Number): Number
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualSqrtIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 120](../../../../../stdlib/tests/dual-numbers.laws.plato#L120)
+
+```plato
+Law_DualSqrtIsRate(x: DualNumber): Boolean
+    => !Premise_DualSqrtIsRate(x)
+    || x.Sqrt.IsRateOf(t => x.ValueAt(t).Sqrt, x.Derivative);
+```
+
+### Law_DualSqrtOfConstantHasZeroRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 127](../../../../../stdlib/tests/dual-numbers.laws.plato#L127)
+
+```plato
+Law_DualSqrtOfConstantHasZeroRate(x: Number): Boolean
+    => x.Abs.DualConstant.Sqrt == x.Abs.Sqrt.DualConstant
+    && 0.0.DualConstant.Sqrt == 0.0.DualConstant;
+```
+
 ### Law_BinomialMassAtLargeTrialCount
 
 [stdlib/tests/random.laws.plato, line 24](../../../../../stdlib/tests/random.laws.plato#L24)

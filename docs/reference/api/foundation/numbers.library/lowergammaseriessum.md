@@ -24,7 +24,7 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 737](../../../../../stdlib/foundation/numbers.library.plato#L737): the split the count grows like sqrt(a). Expected accuracy: ~1e-13 relative
+- [Line 796](../../../../../stdlib/foundation/numbers.library.plato#L796): the split the count grows like sqrt(a). Expected accuracy: ~1e-13 relative
 
 ## Used by
 
@@ -39,9 +39,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 728
+### Line 787
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 728](../../../../../stdlib/foundation/numbers.library.plato#L728).
+**Source:** [stdlib/foundation/numbers.library.plato, line 787](../../../../../stdlib/foundation/numbers.library.plato#L787).
 
 ```plato
 

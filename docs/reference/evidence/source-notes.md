@@ -22,10 +22,10 @@ Some are historical. A file with no marker is not certified correct. Triage live
 
 ## stdlib/foundation/numbers.library.plato
 
-- [Line 483](../../../stdlib/foundation/numbers.library.plato#L483): // I0/I1 are the modified Bessel functions cited by the TODO(content)
-- [Line 540](../../../stdlib/foundation/numbers.library.plato#L540): // I_x(a, b) is the incomplete-beta function cited by the TODO(content)
-- [Line 674](../../../stdlib/foundation/numbers.library.plato#L674): // TODO(content) markers in 'random.library.plato',
-- [Line 742](../../../stdlib/foundation/numbers.library.plato#L742): // the TODO(content) markers on the gamma, chi-squared and Poisson CDFs in
+- [Line 542](../../../stdlib/foundation/numbers.library.plato#L542): // I0/I1 are the modified Bessel functions cited by the TODO(content)
+- [Line 599](../../../stdlib/foundation/numbers.library.plato#L599): // I_x(a, b) is the incomplete-beta function cited by the TODO(content)
+- [Line 733](../../../stdlib/foundation/numbers.library.plato#L733): // TODO(content) markers in 'random.library.plato',
+- [Line 801](../../../stdlib/foundation/numbers.library.plato#L801): // the TODO(content) markers on the gamma, chi-squared and Poisson CDFs in
 
 ## stdlib/foundation/numeric-structures.library.plato
 

@@ -17,6 +17,15 @@ Exp(x: DualNumber): DualNumber
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
 
+### Law_DualExpIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 139](../../../../../stdlib/tests/dual-numbers.laws.plato#L139)
+
+```plato
+Law_DualExpIsRate(x: DualNumber): Boolean
+    => x.Exp.IsRateOf(t => x.ValueAt(t).Exp, x.Derivative);
+```
+
 ### Law_GammaRecurrenceAndLog
 
 [stdlib/tests/numbers.laws.plato, line 133](../../../../../stdlib/tests/numbers.laws.plato#L133)
@@ -60,9 +69,9 @@ Law_RegularizedGammaOfShapeOne(x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 430
+### Line 439
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 430](../../../../../stdlib/foundation/numbers.library.plato#L430).
+**Source:** [stdlib/foundation/numbers.library.plato, line 439](../../../../../stdlib/foundation/numbers.library.plato#L439).
 
 ```plato
 

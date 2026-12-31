@@ -15,7 +15,17 @@ Reciprocal(x: DualNumber): DualNumber
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualReciprocalIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 113](../../../../../stdlib/tests/dual-numbers.laws.plato#L113)
+
+```plato
+Law_DualReciprocalIsRate(x: DualNumber): Boolean
+    => !Premise_DualReciprocalIsRate(x)
+    || x.Reciprocal.IsRateOf(t => x.ValueAt(t).Reciprocal, x.Derivative);
+```
 
 ## Used by
 

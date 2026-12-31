@@ -27,7 +27,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
 {
-    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    if (!Premise_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
     var t = normal.PlaneTangent;
     return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
         && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;

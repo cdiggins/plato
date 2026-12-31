@@ -5,7 +5,8 @@
 
 ## Summary
 
-> A constant real power: (x^p)' = p \* x^(p-1) \* x'.
+> A constant real power: (x^p)' = p \* x^(p-1) \* x'. Precondition: IValue is
+> non-zero when power is less than one, where x^(p-1) is infinite.
 > https://en.wikipedia.org/wiki/Power\_rule
 
 ## Signature
@@ -17,6 +18,16 @@ Pow(x: DualNumber, power: Number): DualNumber
 ## Laws
 
 These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualPowIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 131](../../../../../stdlib/tests/dual-numbers.laws.plato#L131)
+
+```plato
+Law_DualPowIsRate(x: DualNumber, power: Number): Boolean
+    => !Premise_DualPowIsRate(x, power)
+    || x.Pow(power).IsRateOf(t => x.ValueAt(t).Pow(power), x.Derivative);
+```
 
 ### Law_RegularizedBetaWithAUnitShape
 
@@ -48,13 +59,14 @@ Law_RegularizedBetaWithAUnitShape(t: Number, x: Number): Boolean
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 424
+### Line 432
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 424](../../../../../stdlib/foundation/numbers.library.plato#L424).
+**Source:** [stdlib/foundation/numbers.library.plato, line 432](../../../../../stdlib/foundation/numbers.library.plato#L432).
 
 ```plato
 
-    // A constant real power: (x^p)' = p * x^(p-1) * x'.
+    // A constant real power: (x^p)' = p * x^(p-1) * x'. Precondition: IValue is
+    // non-zero when power is less than one, where x^(p-1) is infinite.
     // https://en.wikipedia.org/wiki/Power_rule
     Pow(x: DualNumber, power: Number): DualNumber
         => (x.Value.Pow(power),

@@ -20,7 +20,28 @@ type DualNumber
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualsCompareByValue
+
+[stdlib/tests/dual-numbers.laws.plato, line 152](../../../../../stdlib/tests/dual-numbers.laws.plato#L152)
+
+```plato
+Law_DualsCompareByValue(a: DualNumber, b: DualNumber): Boolean
+    => (a <= b) == (a.Value <= b.Value) && (a < b) == (a.Value < b.Value)
+    && a <= DualNumber(a.Value, b.Derivative) && !(a < DualNumber(a.Value, b.Derivative));
+```
+
+### Law_DualMinAndMaxTakeSecondOnTie
+
+[stdlib/tests/dual-numbers.laws.plato, line 172](../../../../../stdlib/tests/dual-numbers.laws.plato#L172)
+
+```plato
+// On a tie the second operand is taken, rate and all.
+Law_DualMinAndMaxTakeSecondOnTie(value: Number, r: Number, s: Number): Boolean
+    => DualNumber(value, r).Min(DualNumber(value, s)) == DualNumber(value, s)
+    && DualNumber(value, r).Max(DualNumber(value, s)) == DualNumber(value, s);
+```
 
 ## Concepts
 

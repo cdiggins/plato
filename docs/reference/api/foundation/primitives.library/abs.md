@@ -29,7 +29,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 Law_ParallelLinesAreTheirPerpendicularDistanceApart(
     origin: Point3D, direction: Vector3D, offset: Vector3D, scale: Number): Boolean
 {
-    if (!Premise_Law_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
+    if (!Premise_ParallelLinesAreTheirPerpendicularDistanceApart(origin, direction, offset, scale)) { return true; }
     var u = direction.Normalize;
     var a = InfiniteLine3D(origin, Direction3D(u));
     var b = InfiniteLine3D(origin + offset, Direction3D((direction * scale).Normalize));
@@ -49,7 +49,7 @@ Law_ParallelLinesAreTheirPerpendicularDistanceApart(
 Law_NearestPointsOfCrossingLinesAreTheCrossing(
     crossing: Point3D, first: Vector3D, second: Vector3D, back: Number): Boolean
 {
-    if (!Premise_Law_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
+    if (!Premise_NearestPointsOfCrossingLinesAreTheCrossing(crossing, first, second, back)) { return true; }
     var u = first.Normalize;
     var v = second.Normalize;
     var nearest = ClosestPoints(
@@ -69,7 +69,7 @@ Law_NearestPointsOfCrossingLinesAreTheCrossing(
 // radius whose axis is parallel to Z through (radius / 2, 0, 0).
 Law_VivianiCurveLiesOnItsSphereAndCylinder(radius: Number, t: Number): Boolean
 {
-    if (!Premise_Law_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
+    if (!Premise_VivianiCurveLiesOnItsSphereAndCylinder(radius, t)) { return true; }
     var p = VivianiCurve(Frame3D((0.0, 0.0, 0.0), Direction3D(Vector3D.UnitX),
         Direction3D(Vector3D.UnitY), Direction3D(Vector3D.UnitZ)), radius)
         .Eval(t.Clamp(0.0, 1.0));
@@ -105,7 +105,7 @@ Law_VivianiCurveIsAWholeFigureEight(t: Number): Boolean
 // (x^2 + y^2)^2 = a^2 (x^2 - y^2), for every parameter.
 Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
 {
-    if (!Premise_Law_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
+    if (!Premise_LemniscateSatisfiesItsEquation(scale, t)) { return true; }
     var p = Lemniscate2D(scale).Eval(t.Clamp(0.0, 1.0));
     return ((p.X.Square + p.Y.Square).Square - scale.Square * (p.X.Square - p.Y.Square)).Abs
         <= 0.001 * scale.Square.Square;
@@ -118,7 +118,7 @@ Law_LemniscateSatisfiesItsEquation(scale: Number, t: Number): Boolean
 
 ```plato
 Law_LemniscateReachesBothTips(scale: Number): Boolean
-    => !Premise_Law_LemniscateReachesBothTips(scale)
+    => !Premise_LemniscateReachesBothTips(scale)
     || ((Lemniscate2D(scale).Eval(0.0).X - scale).Abs <= 0.001 * scale.Abs
     && (Lemniscate2D(scale).Eval(0.5).X + scale).Abs <= 0.001 * scale.Abs);
 ```
@@ -176,7 +176,7 @@ Law_RingVectorAreaSurvivesDistanceFromTheOrigin(k: Integer, m: Integer): Boolean
 ```plato
 Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
 {
-    if (!Premise_Law_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
+    if (!Premise_PlaneTangentIsAUnitPerpendicular(normal)) { return true; }
     var t = normal.PlaneTangent;
     return (t.Magnitude - 1.0).Abs <= 0.001 && t.Dot(normal.Normalize).Abs <= 0.001
         && (Vector3D(0.0, 0.0, 0.5).PlaneTangent.Magnitude - 1.0).Abs <= 0.001;
@@ -190,7 +190,7 @@ Law_PlaneTangentIsAUnitPerpendicular(normal: Vector3D): Boolean
 ```plato
 Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
 {
-    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    if (!Premise_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
     var centre = Point2D(3.0, -2.0);
     var from = start.Turns;
     var sector = CircularSector(Circle(centre, 2.0),
@@ -235,6 +235,27 @@ Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
     return distance >= chord - slack && distance <= 1.0 + slack
         && segment.Area >= 0.0;
 }
+```
+
+### Law_DualSqrtOfConstantHasZeroRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 127](../../../../../stdlib/tests/dual-numbers.laws.plato#L127)
+
+```plato
+Law_DualSqrtOfConstantHasZeroRate(x: Number): Boolean
+    => x.Abs.DualConstant.Sqrt == x.Abs.Sqrt.DualConstant
+    && 0.0.DualConstant.Sqrt == 0.0.DualConstant;
+```
+
+### Law_DualAbsIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 225](../../../../../stdlib/tests/dual-numbers.laws.plato#L225)
+
+```plato
+// Guarded away from the kink at zero.
+Law_DualAbsIsRate(x: DualNumber): Boolean
+    => !Premise_DualAbsIsRate(x)
+    || x.Abs.IsRateOf(t => x.ValueAt(t).Abs, x.Derivative);
 ```
 
 ### Law_BezierOnTheDiagonalIsTheIdentity
@@ -786,7 +807,7 @@ Law_DiscreteCdfStepsByTheMass(n: Integer, k: Integer): Boolean
 ```plato
 Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
 {
-    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    if (!Premise_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
     var normal = u.Cross(v).Normalize;
     var reach = 2.0 * (u.Magnitude + v.Magnitude);
     var slack = 0.001 * (1.0 + reach + origin.Magnitude);

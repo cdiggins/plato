@@ -30,7 +30,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 Law_DecimatingAFlatPatchStaysOnIt(origin: Vector3D, u: Vector3D, v: Vector3D): Boolean
 {
-    if (!Premise_Law_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
+    if (!Premise_DecimatingAFlatPatchStaysOnIt(origin, u, v)) { return true; }
     var normal = u.Cross(v).Normalize;
     var reach = 2.0 * (u.Magnitude + v.Magnitude);
     var slack = 0.001 * (1.0 + reach + origin.Magnitude);

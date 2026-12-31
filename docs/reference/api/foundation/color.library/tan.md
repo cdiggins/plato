@@ -15,7 +15,18 @@ Tan(_: Color8): Color8
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualTanIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 209](../../../../../stdlib/tests/dual-numbers.laws.plato#L209)
+
+```plato
+// Guarded away from the poles.
+Law_DualTanIsRate(x: DualNumber): Boolean
+    => !Premise_DualTanIsRate(x)
+    || x.Tan.IsRateOf(t => x.ValueAt(t).Tan, x.Derivative);
+```
 
 ## Used by
 

@@ -40,6 +40,27 @@ Law_EmptyPolygonSetHasEmptyBounds(k: Integer): Boolean
     => PolygonSet2D([]).Bounds.Min.X > PolygonSet2D([]).Bounds.Max.X;
 ```
 
+### Law_DualMaxIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 164](../../../../../stdlib/tests/dual-numbers.laws.plato#L164)
+
+```plato
+Law_DualMaxIsRate(a: DualNumber, b: DualNumber): Boolean
+    => !Premise_DualMaxIsRate(a, b)
+    || a.Max(b).IsRateOf(t => a.ValueAt(t).Max(b.ValueAt(t)), FasterRate(a, b));
+```
+
+### Law_DualMinAndMaxTakeSecondOnTie
+
+[stdlib/tests/dual-numbers.laws.plato, line 172](../../../../../stdlib/tests/dual-numbers.laws.plato#L172)
+
+```plato
+// On a tie the second operand is taken, rate and all.
+Law_DualMinAndMaxTakeSecondOnTie(value: Number, r: Number, s: Number): Boolean
+    => DualNumber(value, r).Min(DualNumber(value, s)) == DualNumber(value, s)
+    && DualNumber(value, r).Max(DualNumber(value, s)) == DualNumber(value, s);
+```
+
 ### Law_BoxIsBoxSlice
 
 [stdlib/tests/implicit-sdf.laws.plato, line 136](../../../../../stdlib/tests/implicit-sdf.laws.plato#L136)

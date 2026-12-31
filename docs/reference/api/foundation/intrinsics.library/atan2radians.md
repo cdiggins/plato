@@ -15,7 +15,18 @@ Atan2Radians(self: Number, x: Number): Number
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualAtan2IsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 217](../../../../../stdlib/tests/dual-numbers.laws.plato#L217)
+
+```plato
+// Guarded away from the origin and from the jump on the negative x axis.
+Law_DualAtan2IsRate(y: DualNumber, x: DualNumber): Boolean
+    => !Premise_DualAtan2IsRate(y, x)
+    || y.Atan2Radians(x).IsRateOf(t => y.ValueAt(t).Atan2Radians(x.ValueAt(t)), FasterRate(y, x));
+```
 
 ## Source
 

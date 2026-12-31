@@ -24,7 +24,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
 {
-    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    if (!Premise_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
     var centre = Point2D(3.0, -2.0);
     var from = start.Turns;
     var sector = CircularSector(Circle(centre, 2.0),
@@ -51,6 +51,15 @@ Law_ThinSegmentCentroidStaysBetweenChordAndArc(k: Integer): Boolean
     return distance >= chord - slack && distance <= 1.0 + slack
         && segment.Area >= 0.0;
 }
+```
+
+### Law_DualCosIsRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 205](../../../../../stdlib/tests/dual-numbers.laws.plato#L205)
+
+```plato
+Law_DualCosIsRate(x: DualNumber): Boolean
+    => x.Cos.IsRateOf(t => x.ValueAt(t).Cos, x.Derivative);
 ```
 
 ### Law_ConeIsDegenerateCappedCone

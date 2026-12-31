@@ -15,7 +15,38 @@ DualConstant(self: Number): DualNumber
 
 ## Laws
 
-No declared law names this symbol.
+These are declared laws. Whether each one passes is recorded by the law runner ([stdlib/VERIFICATION.md](../../../../../stdlib/VERIFICATION.md)), not by this page.
+
+### Law_DualConstantHasZeroRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 52](../../../../../stdlib/tests/dual-numbers.laws.plato#L52)
+
+```plato
+Law_DualConstantHasZeroRate(x: Number): Boolean
+    => x.DualConstant.IsRateOf(t => x, 0.0);
+```
+
+### Law_DualIdentitiesAndLimitsAreConstants
+
+[stdlib/tests/dual-numbers.laws.plato, line 55](../../../../../stdlib/tests/dual-numbers.laws.plato#L55)
+
+```plato
+Law_DualIdentitiesAndLimitsAreConstants(): Boolean
+    => DualNumber.Zero == 0.0.DualConstant
+    && DualNumber.One == 1.0.DualConstant
+    && DualNumber.MinValue == Number.MinValue.DualConstant
+    && DualNumber.MaxValue == Number.MaxValue.DualConstant;
+```
+
+### Law_DualSqrtOfConstantHasZeroRate
+
+[stdlib/tests/dual-numbers.laws.plato, line 127](../../../../../stdlib/tests/dual-numbers.laws.plato#L127)
+
+```plato
+Law_DualSqrtOfConstantHasZeroRate(x: Number): Boolean
+    => x.Abs.DualConstant.Sqrt == x.Abs.Sqrt.DualConstant
+    && 0.0.DualConstant.Sqrt == 0.0.DualConstant;
+```
 
 ## Notes from the source
 

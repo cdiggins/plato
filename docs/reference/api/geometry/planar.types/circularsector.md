@@ -28,7 +28,7 @@ These are declared laws. Whether each one passes is recorded by the law runner (
 ```plato
 Law_SectorContainsItsApexAndRadii(start: Number, sweep: Number, along: Number): Boolean
 {
-    if (!Premise_Law_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
+    if (!Premise_SectorContainsItsApexAndRadii(start, sweep, along)) { return true; }
     var centre = Point2D(3.0, -2.0);
     var from = start.Turns;
     var sector = CircularSector(Circle(centre, 2.0),

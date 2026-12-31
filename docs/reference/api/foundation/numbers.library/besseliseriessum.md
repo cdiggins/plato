@@ -24,10 +24,10 @@ No declared law names this symbol.
 
 Comment lines in this name's slices that state a limit, quoted as written.
 
-- [Line 473](../../../../../stdlib/foundation/numbers.library.plato#L473): (which is entire and fully double-accurate for small arguments) below the
-- [Line 476](../../../../../stdlib/foundation/numbers.library.plato#L476): series is summed to a fixed 60 terms (saturated well past double precision
-- [Line 478](../../../../../stdlib/foundation/numbers.library.plato#L478): truncation point at the split. Expected accuracy: ~1e-14 relative in 64
-- [Line 479](../../../../../stdlib/foundation/numbers.library.plato#L479): bits. Both overflow with exp(x) past
+- [Line 532](../../../../../stdlib/foundation/numbers.library.plato#L532): (which is entire and fully double-accurate for small arguments) below the
+- [Line 535](../../../../../stdlib/foundation/numbers.library.plato#L535): series is summed to a fixed 60 terms (saturated well past double precision
+- [Line 537](../../../../../stdlib/foundation/numbers.library.plato#L537): truncation point at the split. Expected accuracy: ~1e-14 relative in 64
+- [Line 538](../../../../../stdlib/foundation/numbers.library.plato#L538): bits. Both overflow with exp(x) past
 
 ## Used by
 
@@ -42,9 +42,9 @@ Comment lines in this name's slices that state a limit, quoted as written.
 
 Copied from source, comments included. A comment records intent. The body is the algorithm. Neither is a proof that the result is correct. Names resolve in the whole compilation.
 
-### Line 467
+### Line 526
 
-**Source:** [stdlib/foundation/numbers.library.plato, line 467](../../../../../stdlib/foundation/numbers.library.plato#L467).
+**Source:** [stdlib/foundation/numbers.library.plato, line 526](../../../../../stdlib/foundation/numbers.library.plato#L526).
 
 ```plato
 
