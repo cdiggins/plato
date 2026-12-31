@@ -1,0 +1,12 @@
+library NumberExamples
+{
+    NextAfterOne(): Number => 1.0000000000000002;
+    Tiny(): Number => 4.9406564584124654E-324;
+    Scale(x: Number): Number => x * 1.25e+2 - 2.0;
+    Increment(x: Number): Number => x + 1.0;
+    Quotient(a: Number, b: Number): Number => a / b;
+    Remainder(a: Number, b: Number): Number => a % b;
+    Flip(x: Number): Number => -x;
+    Widen(i: Integer): Number => i.ToNumber;
+    IntegerQuotient(a: Integer, b: Integer): Integer => a / b;
+}

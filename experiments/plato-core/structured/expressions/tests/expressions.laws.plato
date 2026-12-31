@@ -34,7 +34,7 @@ library BootExpressionLaws
 
     Law_CoreBootCondition(): Boolean
         => BootFormula("!ok || i >= n ? -1 : n - i")
-            == "(((!p_ok) || (p_i >= p_n)) ? p_SubInt(0, 1) : p_SubInt(p_n, p_i))"
+            == "(((!p_ok) || (p_i >= p_n)) ? BootNegate(1) : p_SubInt(p_n, p_i))"
             && BootFormula("a && (b != false)") == "(p_a && ((p_b != false)))";
 
     Law_CoreBootCollections(): Boolean
@@ -60,6 +60,13 @@ library BootExpressionLaws
         => BootFormula("x / y % z * 2") == "p_MulInt(p_RemInt(p_DivInt(p_x, p_y), p_z), 2)"
             && BootFormula("Result.Ok(x)") == "p_Ok(p_x)"
             && BootFormula("Result.Err(y)") == "p_Err(p_y)";
+
+    Law_CoreBootNumber(): Boolean
+        => BootFormula("1.0000000000000002") == "1.0000000000000002"
+            && BootFormula("1e-10") == "1e-10"
+            && BootFormula("-0.0") == "BootNegate(0.0)"
+            && BootFormula("0x1e2") == "unsupported"
+            && BootFormula("018") == "18";
 
     Law_CoreBootUnsupported(): Boolean
         => BootFormula("~x") == "unsupported"

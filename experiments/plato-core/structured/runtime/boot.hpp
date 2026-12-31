@@ -275,3 +275,24 @@ inline BootRange p_Range(p_Integer n) { return {n}; }
 // snapshots lvalues before the body can rebind them and moves temporaries.
 template<class T> p_Array<T> BootIteration(p_Array<T> items) { return items; }
 inline BootRange BootIteration(BootRange range) { return range; }
+
+// cpu64i32 pairs binary64 Number with signed 32-bit Integer. Preserve the
+// existing function names so earlier bootstrap generations can rebuild.
+#include <cmath>
+using p_Number = double;
+inline p_Number p_ToNumber(p_Integer value) { return value; }
+inline p_Number p_Abs(p_Number value) { return std::abs(value); }
+inline p_Integer BootNegate(p_Integer value) { return p_SubInt(0, value); }
+inline p_Number BootNegate(p_Number value) { return -value; }
+
+// Keep integer-only operands on their wrapping and checked operations.
+// A mixed pair widens the integer exactly before the arithmetic.
+template<class A, class B>
+using BootFloating = std::enable_if_t<
+    std::is_same_v<A, p_Number> || std::is_same_v<B, p_Number>, p_Number>;
+
+template<class A, class B> BootFloating<A,B> p_AddInt(A a, B b) { return a + b; }
+template<class A, class B> BootFloating<A,B> p_SubInt(A a, B b) { return a - b; }
+template<class A, class B> BootFloating<A,B> p_MulInt(A a, B b) { return a * b; }
+template<class A, class B> BootFloating<A,B> p_DivInt(A a, B b) { return a / b; }
+template<class A, class B> BootFloating<A,B> p_RemInt(A a, B b) { return std::fmod(a, b); }

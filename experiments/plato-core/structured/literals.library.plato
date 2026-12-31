@@ -17,6 +17,21 @@ library BootLiterals
         return CoreCppJoin(["u", quote, FromCharacters(chars.Freeze()), quote, "_plato"]);
     }
 
+    // ScanSource has already validated the exponent and decimal digits.
+    // Only inspect the first non-digit, so an E in a hex token is never
+    // treated as an exponent marker.
+    BootIsNumber(source: Bytes, token: SyntaxToken): Boolean
+    {
+        var i = token.Start;
+        while (i < token.End)
+        {
+            var c = source.At(i);
+            if (c < 48 || c > 57) return c == 46 || c == 69 || c == 101;
+            i = i + 1;
+        }
+        return false;
+    }
+
     BootLiteral(tree: SyntaxTree, i: Integer): Result<String, SyntaxProblem>
     {
         var token = tree.Tokens.At(tree.Nodes.At(i).Anchor);
@@ -24,6 +39,10 @@ library BootLiterals
         var none = SyntaxProblem("", "", 0, 0);
         if (token.Kind == "number")
         {
+            // C++ decimal floating literals are binary64. Preserve every
+            // source digit instead of rounding via a shorter representation.
+            if (BootIsNumber(tree.Source, token))
+                return Result.Ok(tree.Source.Slice(token.Start, token.End).ToText);
             var number = CoreDecimalValue(tree.Source, token, false);
             var error = number.ErrorOr(none);
             if (error.Expected != "") return Result.Err(error);

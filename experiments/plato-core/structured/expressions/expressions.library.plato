@@ -31,7 +31,7 @@ library BootExpressions
         }
         if (x == "==" || x == "!=" || x == "<" || x == "<=" || x == ">" || x == ">=" || x == "&&" || x == "||")
             return Result.Ok(CoreCppJoin(["(", left, " ", x, " ", right, ")"]));
-        return Result.Err(SyntaxProblem("comparison, logic or integer arithmetic", x, op.Start, op.End));
+        return Result.Err(SyntaxProblem("comparison, logic or arithmetic", x, op.Start, op.End));
     }
 
     // The binder is stored as tokens. Only the body is a syntax child.
@@ -73,7 +73,7 @@ library BootExpressions
             if (kind == "Member")
                 return Result.Ok(CoreCppJoin([BootName(tree.Tokens.At(node.Anchor + 1).Text), "(", item, ")"]));
             if (kind == "Prefix" && token.Text == "!") return Result.Ok(CoreCppJoin(["(!", item, ")"]));
-            if (kind == "Prefix" && token.Text == "-") return Result.Ok(CoreCppJoin(["p_SubInt(0, ", item, ")"]));
+            if (kind == "Prefix" && token.Text == "-") return Result.Ok(CoreCppJoin(["BootNegate(", item, ")"]));
         }
         if (ids.Count == 2)
         {
