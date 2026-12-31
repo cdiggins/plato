@@ -481,7 +481,7 @@ internal sealed class BodyLifter
             return new(new TirCoerce(v.Node, v.Type, to, null, null), to, false);
         if (v.Type.Def.Fields.Count == 1 && v.Type.Def.Fields[0].Type.Name == to.Name)
             return Field(v, v.Type.Def.Fields[0].Name);
-        return _lifter.Calls.Resolve(to.Name, new[] { v.Type }) is { } conversion && conversion.Callee.FunctionType != FunctionType.Constructor
+        return _lifter.Calls.Resolve(to.Name, new[] { v.Type }) is { } conversion && OverloadChoice.IsConversionTo(conversion.Callee, to.Def)
             ? Call(to.Name, conversion, new List<Value> { v }, null)
             : throw new LiftException($"a conversion from {v.Type} to {to}");
     }

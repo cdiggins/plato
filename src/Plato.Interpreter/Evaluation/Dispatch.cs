@@ -453,7 +453,7 @@ public sealed partial class Interpreter
                 return (true, r.Fields[0]);
         }
         foreach (var f in FunctionsNamed(to.Def.Name))
-            if (f.Parameters.Count == 1 && f.FunctionType != FunctionType.Constructor
+            if (OverloadChoice.IsConversionTo(f, to.Def)
                 && Overloads.MatchCost(f.Parameters[0].Type, from) is 0 or 2)
                 return (true, Apply(f, new[] { value }, null));
         return (sameHead, value);

@@ -268,13 +268,19 @@ namespace Ara3D.Geometry.Compiler.Checking
             return false;
         }
 
-        /// <summary>A user conversion (a one-parameter function named after the target type that takes
-        /// the source type) or the compiler's single-field cast exists from one type to another.</summary>
+        /// <summary>Whether a function is a user conversion to a type: it has one parameter, and the type is both its name
+        /// and what it returns. A function that only shares a type's name, such as <c>Sign(x: Number): Integer</c>
+        /// beside the type <c>Sign</c>, converts nothing (compiler-712).</summary>
+        public static bool IsConversionTo(FunctionDef f, TypeDef to)
+            => f.Parameters.Count == 1 && f.FunctionType != FunctionType.Constructor
+               && f.Name == to.Name && f.ReturnType?.Def?.Name == to.Name;
+
+        /// <summary>A user conversion that takes the source type (<see cref="IsConversionTo"/>) or the compiler's
+        /// single-field cast exists from one type to another.</summary>
         private bool HasConversion(TypeExpression from, TypeExpression to)
         {
             foreach (var f in _byName[to.Def.Name])
-                if (f.Parameters.Count == 1 && f.Parameters[0].Type?.Def?.Name == from.Def.Name
-                    && f.FunctionType != FunctionType.Constructor)
+                if (IsConversionTo(f, to.Def) && f.Parameters[0].Type?.Def?.Name == from.Def.Name)
                     return true;
             return from.Def.IsConcrete() && from.Def.Fields.Count == 1
                    && from.Def.Fields[0].Type?.Def?.Name == to.Def.Name;

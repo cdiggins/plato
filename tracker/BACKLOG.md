@@ -17,6 +17,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
 | [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
 | [compiler-709](issues/compiler-709.md) | Bootstrap the Plato compiler with native parity, full language coverage and fivefold speedup | feature | p1 | L | ? | compiler | in-progress |  |
+| [compiler-712](issues/compiler-712.md) | The interpreter takes a function that shares a type's name for a conversion, so == on two records can compare something else | bug | p1 | S | low | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
@@ -61,6 +62,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-698](issues/compiler-698.md) | The native compiler and its watch live in a benchmark tool, where Plato.CLI cannot reach them | debt | p2 | M | low | compiler | ready |  |
 | [compiler-707](issues/compiler-707.md) | A closer overload that returns another type breaks generic callers, and the checker says nothing | bug | p2 | M | med | compiler | ready |  |
 | [compiler-708](issues/compiler-708.md) | C#, Rust and TypeScript write a call whose overload the open argument types do not decide | bug | p2 | M | med | compiler | ready |  |
+| [compiler-713](issues/compiler-713.md) | == on two records that a real conversion maps to one value calls them equal, though their fields differ | bug | p2 | M | med | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
