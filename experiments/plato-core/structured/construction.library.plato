@@ -36,6 +36,66 @@ library BootConstruction
         return false;
     }
 
+    BootTupleRef(tree: SyntaxTree, id: Integer): Boolean
+    {
+        var name = BootCaseName(tree, id);
+        if (name == "(") return true;
+        if (name.Count < 6 || name.Count > 7) return false;
+        var arity = 2;
+        while (arity <= 10)
+        {
+            if (name == BootTupleName(arity)) return true;
+            arity = arity + 1;
+        }
+        return false;
+    }
+
+    // Tuple origins survive a parameter read and inferred local aliases.
+    // An explicit local type ends the conversion at the initializer.
+    BootTupleAlias(tree: SyntaxTree, method: Integer, i: Integer, first: Integer, convert: Buffer<Boolean>): Boolean
+    {
+        var name = BootCaseName(tree, i);
+        var j = i - 1;
+        while (j >= tree.Nodes.At(method).First)
+        {
+            var node = tree.Nodes.At(j);
+            if (j < first && node.Kind == "Parameter" && BootCaseName(tree, j) == name)
+                return BootTupleRef(tree, j - 1);
+            if (node.Kind == "Local" && tree.Tokens.At(node.Anchor + 1).Text == name)
+                return convert.At(j - 1 - first);
+            if (node.Kind == "TypedLocal")
+            {
+                var kind = tree.Nodes.At(j - 1).First - 1;
+                var pos = tree.Nodes.At(kind).Anchor;
+                while (tree.Tokens.At(pos).End < tree.Nodes.At(kind).End) pos = pos + 1;
+                if (tree.Tokens.At(pos + 1).Text == name) return BootTupleRef(tree, kind);
+            }
+            j = j - 1;
+        }
+        return false;
+    }
+
+    BootTupleCall(tree: SyntaxTree, decls: Array<Integer>, call: Array<Integer>): Boolean
+    {
+        var target = call.At(0);
+        var member = tree.Nodes.At(target).Kind == "Member";
+        if (!member && tree.Nodes.At(target).Kind == "Name" && BootTupleRef(tree, target)) return true;
+        var callee = tree.Tokens.At(tree.Nodes.At(target).Anchor + (member ? 1 : 0)).Text;
+        var i = 0;
+        while (i < decls.Count)
+        {
+            var id = decls.At(i);
+            if (tree.Nodes.At(id).Kind == "Method" && BootCaseName(tree, id) == callee)
+            {
+                var ids = BootChildrenOf(tree, id);
+                var result = BootResultIndex(tree, ids);
+                if (result == call.Count - 1 + (member ? 1 : 0) && BootTupleRef(tree, ids.At(result))) return true;
+            }
+            i = i + 1;
+        }
+        return false;
+    }
+
     BootForbidden(tree: SyntaxTree, decls: Array<Integer>, method: Integer, name: String, returnsType: Boolean): Integer
     {
         var first = tree.Nodes.At(method - 1).First;
@@ -46,12 +106,14 @@ library BootConstruction
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             var needs = kind == "Name" && tree.Tokens.At(node.Anchor).Text == "default";
+            if (kind == "Name" && !needs) needs = BootTupleAlias(tree, method, i, first, convert);
             if (kind == "Member" && tree.Nodes.At(i - 1).Kind == "Name" && BootCaseName(tree, i - 1) == name)
                 return i;
             if (kind == "Call" || kind == "New")
             {
                 var call = BootChildrenOf(tree, i);
                 var target = call.At(0);
+                needs = BootTupleCall(tree, decls, call);
                 if ((kind == "New" || tree.Nodes.At(target).Kind == "Name") && BootCaseName(tree, target) == name)
                     return i;
                 var j = 1;
@@ -61,7 +123,7 @@ library BootConstruction
                     j = j + 1;
                 }
             }
-            if (kind == "Group") needs = tree.Nodes.At(i - 1).First > node.First || convert.At(i - 1 - first);
+            if (kind == "Group" && i > node.First) needs = tree.Nodes.At(i - 1).First > node.First || convert.At(i - 1 - first);
             if (kind == "NamedArgument" || kind == "Arm" || (kind == "Return" && node.First < i))
                 needs = convert.At(i - 1 - first);
             if (kind == "Conditional" || kind == "Match")
@@ -86,6 +148,7 @@ library BootConstruction
     {
         var typeId = ids.At(0);
         var name = BootCaseName(tree, typeId);
+        if (name == "List" || name == "Buffer") return "";
         var i = tree.Nodes.Count - 2;
         while (i >= 0)
         {

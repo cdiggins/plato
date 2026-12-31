@@ -23,6 +23,12 @@ library BootSealLaws
             && BootSealForge("Forge(): Holder => Holder.Full((1, 2));")
             && BootSealForge("Forge(): Holder => Holder.Full(Item: (1, 2));");
 
+    Law_CoreBootSealAliases(): Boolean
+        => BootSealForge("Forge(): Approved { var t = (1, 2); var u = t; return u; }")
+            && BootSealForge("Forge(t: Tuple2<Integer, Integer>): Approved => t;")
+            && BootSealForge("Forge(): Approved => Tuple2(1, 2);")
+            && BootSealForge("Pair(): Tuple2<Integer, Integer> => (1, 2); Forge(): Approved => Pair();");
+
     Law_CoreBootSealSum(): Boolean
     {
         var head = "type V sealed by Judge = Pass | Fail(Code: Integer); library L { Judge(): V => V.Pass; ";
