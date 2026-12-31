@@ -4,18 +4,17 @@ library BootSumLaws
         => BootCompile(program.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
 
     Law_CoreBootSumCases(): Boolean
-        => BootRejectedSum("type Color = Red | Red;") == "unique case name"
+        => BootRejectedSum("type Color = Red | Red;") == "CHK305: unique case name"
             && BootRejectedSum("type A = First | Last; library F { Make(): A => A.Unknown; }") == "declared case"
             && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Make(): A => A.Item; }")
                 == "arguments matching the case";
 
     Law_CoreBootMatchShape(): Boolean
     {
-        var expected = "exhaustive match with matching payloads";
-        return BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item(x) => x; }; }") == expected
-            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item => 1; Empty => 0; }; }") == expected
-            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item(x) => x; Other => 0; }; }") == expected
-            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Empty => 1; Empty => 0; }; }") == "one arm per case";
+        return BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item(x) => x; }; }") == "CHK300: exhaustive match"
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item => 1; Empty => 0; }; }") == "CHK303: pattern matching the case fields"
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item(x) => x; Other => 0; }; }") == "CHK301: declared case of subject"
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Empty => 1; Empty => 0; }; }") == "CHK302: one arm per case";
     }
 
     Law_CoreBootResultLayout(): Boolean
@@ -29,5 +28,31 @@ library BootSumLaws
     {
         var program = "type Maybe<T> = Just(Value: T) | Nothing; library F { Or(m: Maybe<$T>, fallback: $T): $T => match (m) { Just(v) => v; Nothing => fallback; }; }";
         return BootCompile(program.ToBytes).ValueOr("").Count > 0;
+    }
+
+    Law_CoreBootMatchSubject(): Boolean
+    {
+        var a = "type A = Yes | No; type B = First | Last; library L { ";
+        return BootRejectedSum(CoreCppJoin([a, "F(x: Integer): Integer => match (x) { Yes => 1; No => 0; }; }"])) == "CHK304: match requires a sum type"
+            && BootRejectedSum(CoreCppJoin([a, "F(x: A): Integer => match (x) { First => 1; Last => 0; }; }"])) == "CHK301: declared case of subject"
+            && BootRejectedSum(CoreCppJoin([a, "F(x: A): Integer => match (x) { Yes => 1; _ => 0; }; }"])) == "CHK307: explicit case name";
+    }
+
+    Law_CoreBootMatchScope(): Boolean
+    {
+        var a = "type A = Yes | No; type Box { Data: A; } library L { ";
+        var arms = " { Yes => 1; No => 0; }";
+        return BootRejectedSum(CoreCppJoin([a, "F(x: Box): Integer { var y = x.Data; return match (y)", arms, "; } }"])) == ""
+            && BootRejectedSum(CoreCppJoin([a, "F(): Integer => match (G())", arms, "; G(): A => A.Yes; }"])) == ""
+            && BootRejectedSum(CoreCppJoin([a, "F(x: Integer): Integer { if (true) { var y = A.Yes; } var y = x; return match (y)", arms, "; } }"])) == "CHK304: match requires a sum type";
+    }
+
+    Law_CoreBootMatchNested(): Boolean
+    {
+        var a = "type A = Yes | No; type Outer = Some(Item: A) | Other; library L { ";
+        var arms = " { Yes => 1; No => 0; }";
+        return BootRejectedSum(CoreCppJoin([a, "F(x: Outer): Integer => match (x) { Some(y) => match (y)", arms, "; Other => 0; }; }"])) == ""
+            && BootRejectedSum(CoreCppJoin([a, "F(): Integer { A y = A.No; return match (y)", arms, "; } }"])) == ""
+            && BootRejectedSum(CoreCppJoin([a, "F(): Integer => match (1) ", arms, "; }"])) == "CHK304: match requires a sum type";
     }
 }

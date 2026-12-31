@@ -116,7 +116,7 @@ library BootSums
             var id = ids.At(j);
             var tag = BootCaseName(tree, id);
             if (BootFindCase(tree, ids, 0, j, tag) >= 0)
-                return Result.Err(SyntaxProblem("unique case name", tag, tree.Nodes.At(id).Start, tree.Nodes.At(id).End));
+                return Result.Err(SyntaxProblem("CHK305: unique case name", tag, tree.Nodes.At(id).Start, tree.Nodes.At(id).End));
             if (j > 0) tags = tags.Add(", ");
             tags = tags.Add("tag_").Add(tag);
             text = text.Add(parts.At(id));

@@ -1,0 +1,134 @@
+// Resolve the lexical declaration of a match subject before inspecting its
+// arms. An unrelated sum with the same tags cannot make a match well typed.
+library BootSubjects
+{
+    BootSumId(tree: SyntaxTree, sums: Array<Integer>, name: String): Integer
+    {
+        var j = 0;
+        while (j < sums.Count && BootSumName(tree, sums.At(j)) != name) j = j + 1;
+        return j < sums.Count ? sums.At(j) : -1;
+    }
+
+    // Resolve fields before overloads. Only a unanimous return type among
+    // arity-compatible declarations can type an inferred local.
+    BootSubjectCall(tree: SyntaxTree, name: String, arity: Integer, receiver: String): String
+    {
+        var roots = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var answer = "";
+        var i = 0;
+        while (i < roots.Count)
+        {
+            var id = roots.At(i);
+            var kind = tree.Nodes.At(id).Kind;
+            if (kind == "Type" && arity == 1 && BootSumName(tree, id) == receiver)
+            {
+                var fields = BootMembers(tree, BootChildrenOf(tree, id));
+                var field = BootFindCase(tree, fields, 0, fields.Count, name);
+                if (field >= 0 && tree.Nodes.At(field).Kind == "Parameter") return BootCaseName(tree, field - 1);
+            }
+            if (kind == "Library")
+            {
+                var methods = BootChildrenOf(tree, id);
+                var j = 0;
+                while (j < methods.Count)
+                {
+                    var fn = methods.At(j);
+                    if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == name)
+                    {
+                        var ids = BootChildrenOf(tree, fn);
+                        if (BootResultIndex(tree, ids) == arity && ids.Count > arity)
+                        {
+                            var result = BootCaseName(tree, ids.At(arity));
+                            if (answer != "" && answer != result) return "";
+                            answer = result;
+                        }
+                    }
+                    j = j + 1;
+                }
+            }
+            i = i + 1;
+        }
+        return answer;
+    }
+
+    BootSubjectLocal(tree: SyntaxTree, sums: Array<Integer>, first: Integer, links: Array<Integer>, id: Integer): String
+    {
+        var name = BootCaseName(tree, id);
+        var child = id;
+        while (child < first + links.Count)
+        {
+            var parent = links.At(child - first);
+            var scope = tree.Nodes.At(parent);
+            if (scope.Kind == "Arm")
+            {
+                var i = 0;
+                while (i < BootBinderCount(tree, parent))
+                {
+                    if (tree.Tokens.At(scope.Anchor + 2 + i * 2).Text == name)
+                    {
+                        var outer = links.At(parent - first);
+                        var value = BootChildrenOf(tree, outer).At(0);
+                        var owner = BootSubjectType(tree, sums, first, links, value);
+                        var sum = BootSumId(tree, sums, owner);
+                        if (sum < 0) return "";
+                        var cases = BootMembers(tree, BootChildrenOf(tree, sum));
+                        var tag = BootFindCase(tree, cases, 0, cases.Count, BootCaseName(tree, parent));
+                        if (tag < 0) return "";
+                        var args = BootChildrenOf(tree, tag);
+                        return i < args.Count ? BootCaseName(tree, args.At(i) - 1) : "";
+                    }
+                    i = i + 1;
+                }
+            }
+            // Only direct siblings preceding the current child are visible.
+            var j = tree.Nodes.At(child).First - 1;
+            while (j >= scope.First)
+            {
+                var kind = tree.Nodes.At(j).Kind;
+                if ((kind == "Parameter" || kind == "Local" || kind == "TypedLocal" || kind == "ForInit")
+                    && BootBuilderName(tree, j) == name)
+                {
+                    if (kind == "Local") return BootSubjectType(tree, sums, first, links, j - 1);
+                    var typeId = kind == "Parameter" ? j - 1 : tree.Nodes.At(j - 1).First - 1;
+                    return BootCaseName(tree, typeId);
+                }
+                j = tree.Nodes.At(j).First - 1;
+            }
+            child = parent;
+        }
+        return "";
+    }
+
+    BootSubjectType(tree: SyntaxTree, sums: Array<Integer>, first: Integer, links: Array<Integer>, id: Integer): String
+    {
+        var node = tree.Nodes.At(id);
+        if (node.Kind == "Name") return BootSubjectLocal(tree, sums, first, links, id);
+        if (node.Kind == "Group" && tree.Nodes.At(id - 1).First == node.First)
+            return BootSubjectType(tree, sums, first, links, id - 1);
+        if (node.Kind != "Member" && node.Kind != "Call") return "";
+        var args = BootChildrenOf(tree, id);
+        var target = node.Kind == "Call" ? args.At(0) : id;
+        var arity = node.Kind == "Call" ? args.Count - 1 : 0;
+        if (tree.Nodes.At(target).Kind == "Name")
+        {
+            var receiver = arity == 1 ? BootSubjectType(tree, sums, first, links, args.At(1)) : "";
+            return BootSubjectCall(tree, BootCaseName(tree, target), arity, receiver);
+        }
+        if (tree.Nodes.At(target).Kind != "Member") return "";
+        var sum = BootQualifier(tree, sums, target);
+        if (sum >= 0) return BootSumName(tree, sum);
+        var name = BootSumName(tree, target);
+        if (tree.Nodes.At(target - 1).Kind == "Name" && BootCaseName(tree, target - 1) == "Result"
+            && (name == "Ok" || name == "Err")) return "Result";
+        return BootSubjectCall(tree, name, arity + 1, BootSubjectType(tree, sums, first, links, target - 1));
+    }
+
+    BootSubject(tree: SyntaxTree, sums: Array<Integer>, matchId: Integer, id: Integer): String
+    {
+        var end = matchId + 1;
+        while (end < tree.Nodes.Count && tree.Nodes.At(end).Kind != "Method") end = end + 1;
+        if (end == tree.Nodes.Count) return "";
+        var first = tree.Nodes.At(end).First;
+        return BootSubjectType(tree, sums, first, BootParentIds(tree, first, end), id);
+    }
+}
