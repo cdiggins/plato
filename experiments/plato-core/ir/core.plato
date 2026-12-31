@@ -43,6 +43,9 @@ type CoreExpr =
     | CoreArg(Index: Integer)
     | CoreLocal(Slot: Integer)
     | CoreStore(Slot: Integer, Input: CoreExprId)
+    | CoreIf(Condition: CoreExprId, Split: Integer)
+    | CoreElse(End: Integer)
+    | CoreEndIf
     | CoreWhile(Condition: CoreExprId, End: Integer)
     | CoreEnd(Start: Integer)
     | CoreReturnIf(Condition: CoreExprId, Value: CoreExprId)

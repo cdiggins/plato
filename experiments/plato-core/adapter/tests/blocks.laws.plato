@@ -51,12 +51,15 @@ library CoreAdapterBlocks
         };
     }
 
+    Law_CoreAdapterBranchErrors(): Boolean
+        => CoreAdapterProblem("library A { F(): Integer { if (true) x = 1; return 2; } }".ToBytes, CoreProblem.UnknownLocal, "x")
+            && CoreAdapterProblem("library A { F(): Integer { var x = 0; if (1) x = 1; return x; } }".ToBytes, CoreProblem.WrongOperandType, "if")
+            && CoreAdapterProblem("library A { F(): Integer { var x = 0; if (true) x = 1; else x = false; return x; } }".ToBytes, CoreProblem.WrongAssignmentType, "x");
+
     Law_CoreAdapterInvalidGuards(): Boolean
         => CoreAdapterRejects("library A { F(): Integer { if (true) return 1; } }")
             && CoreAdapterRejects("library A { F(): Integer { if (true) return; return 2; } }")
             && CoreAdapterRejects("library A { F(): Integer { if (true) { return; } return 2; } }")
-            && CoreAdapterRejects("library A { F(): Integer { if (true) x = 1; return 2; } }")
-            && CoreAdapterRejects("library A { F(): Integer { if (true) {} return 2; } }")
             && CoreAdapterRejects("library A { F(): Integer { if (true) { var x = 1; return x; } return 2; } }")
             && CoreAdapterRejects("library A { F(): Integer { if (true) return 1; else return 3; return 2; } }")
             && CoreAdapterRejects("library A { F(): Integer { if (true) ; else return 3; return 2; } }")

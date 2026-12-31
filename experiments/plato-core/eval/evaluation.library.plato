@@ -86,6 +86,12 @@ library CoreInterpreter
             Ok(value) => Result.Ok(CoreStep(next, slot, value));
         };
 
+    CoreEnterBlock(frame: CoreFrame, locals: Buffer<CoreValue>, condition: CoreExprId, skip: CoreStep, end: Integer): Result<CoreStep, CoreEvalError>
+        => match (CoreScalarAt(frame, locals, condition)) {
+            Err(error) => Result.Err(error);
+            Ok(value) => Result.Ok(value == 1 ? skip : CoreStep(end + 1, -1, CoreValue.CoreScalar(0)));
+        };
+
     CoreEvalStep(frame: CoreFrame, locals: Buffer<CoreValue>, node: CoreExpr, next: Integer): Result<CoreStep, CoreEvalError>
     {
         var skip = CoreStep(next, -1, CoreValue.CoreScalar(0));
@@ -95,10 +101,10 @@ library CoreInterpreter
                 Err(error) => Result.Err(error);
                 Ok(value) => value == 1 ? CoreValueStepAt(frame, locals, input, -1, -1) : Result.Ok(skip);
             };
-            CoreWhile(condition, end) => match (CoreScalarAt(frame, locals, condition)) {
-                Err(error) => Result.Err(error);
-                Ok(value) => Result.Ok(value == 1 ? skip : CoreStep(end + 1, -1, CoreValue.CoreScalar(0)));
-            };
+            CoreIf(condition, split) => CoreEnterBlock(frame, locals, condition, skip, split);
+            CoreElse(end) => Result.Ok(CoreStep(end + 1, -1, CoreValue.CoreScalar(0)));
+            CoreEndIf => Result.Ok(skip);
+            CoreWhile(condition, end) => CoreEnterBlock(frame, locals, condition, skip, end);
             CoreEnd(start) => Result.Ok(CoreStep(start, -1, CoreValue.CoreScalar(0)));
             CoreAppendItem(slot, input) => CoreEvalAppend(frame, locals, slot, input, next);
             CoreSetItem(slot, offset, input) => CoreEvalSet(frame, locals, slot, offset, input, next);
@@ -162,6 +168,9 @@ library CoreInterpreter
             CoreNoOp => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreStore(slot, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreReturnIf(condition, input) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
+            CoreIf(condition, split) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
+            CoreElse(end) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
+            CoreEndIf => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreWhile(condition, end) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreEnd(start) => Result.Err(CoreEvalError.CoreExpectedValue(frame.Entry));
             CoreAdd(left, right) => match (CoreEvalBoth(frame, locals, left, right)) {

@@ -85,6 +85,9 @@ library CoreCpp
         => match (node) {
             CoreStore(slot, input) => CoreCppJoin([slot == index ? "auto " : "",
                 "v", slot.DecimalText, " = ", input.CoreCppUse, ";"]);
+            CoreIf(condition, split) => CoreCppJoin(["if (", condition.CoreCppUse, ") {"]);
+            CoreElse(end) => "} else {";
+            CoreEndIf => "}";
             CoreWhile(condition, end) => CoreCppJoin(["while (", condition.CoreCppUse, ") {"]);
             CoreEnd(start) => "}";
             CoreReturnIf(condition, value) => CoreCppJoin(["if (", condition.CoreCppUse, ") return ", value.CoreCppUse, ";"]);

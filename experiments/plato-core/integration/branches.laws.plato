@@ -1,0 +1,28 @@
+library CoreBranchLaws
+{
+    // Branches execute once, spend no loop budget, and skip failing operands.
+    Law_CoreBranches(): Boolean
+    {
+        var source = "library A { F(x: Integer): Integer { var y = 1; if (x < 0) { y = -x; y = y + 1; } else if (x == 0) y = 7; else y = 12 / x; if (y == 3) y = 11; return y; } }";
+        var entry = CoreFunctionId(0);
+        return match (CoreCheckSource(source.ToBytes)) {
+            Err(problem) => false;
+            Ok(p) => CoreEvaluateLimited(p, entry, [-5], 1, 0).ValueOr(0) == 6
+                && CoreEvaluateLimited(p, entry, [0], 1, 0).ValueOr(0) == 7
+                && CoreEvaluateLimited(p, entry, [4], 1, 0).ValueOr(0) == 11
+                && CoreEvaluateLimited(p, entry, [6], 1, 0).ValueOr(0) == 2;
+        };
+    }
+
+    Law_CoreLoopBranches(): Boolean
+    {
+        var source = "library A { F(n: Integer): Integer { var i = 0; var s = 0; while (i < n) { if (i % 2 == 0) { if (i == 4) return s; s = s + i; } else { s = s - 1; } i = i + 1; } return s; } }";
+        var entry = CoreFunctionId(0);
+        return match (CoreCheckSource(source.ToBytes)) {
+            Err(problem) => false;
+            Ok(p) => CoreEvaluate(p, entry, 2, 1).ValueOr(0) == -1
+                && CoreEvaluate(p, entry, 3, 1).ValueOr(0) == 1
+                && CoreEvaluate(p, entry, 10, 1).ValueOr(1) == 0;
+        };
+    }
+}

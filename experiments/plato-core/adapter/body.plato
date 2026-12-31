@@ -1,3 +1,9 @@
+type CoreControl
+{
+    Owners: Array<Integer>;
+    Splits: Array<Integer>;
+}
+
 type CoreBody
 {
     Terms: Array<CoreTerm>;

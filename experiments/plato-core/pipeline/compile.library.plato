@@ -7,7 +7,7 @@ library CoreCompiler
             DuplicateFunction => "unique function signature";
             DuplicateVariable => "unique variable name";
             UnknownLocal => "declared mutable local";
-            InvalidLoop => "well-scoped loop";
+            InvalidLoop => "well-scoped control block";
             WrongAssignmentType => "value matching the local type";
             UnknownFunction => "declared function";
             AmbiguousCall => "unique matching overload";

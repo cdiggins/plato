@@ -60,6 +60,21 @@ library CoreLocalLaws
             && CoreBindRejects(CoreLocalTest([condition, CoreTerm.TermEnd(0)], 0), 0, 1, CoreProblem.InvalidLoop);
     }
 
+    Law_CoreBindBranchMarkers(): Boolean
+    {
+        var test = CoreTerm.TermBoolean(true);
+        var first = CoreTerm.TermIf(0, 3, 5);
+        var arm = CoreTerm.TermLiteral(1);
+        var split = CoreTerm.TermElse(1, 5);
+        var close = CoreTerm.TermEndIf(1);
+        var leak = [test, first, arm, split, CoreTerm.TermAdd(2, 2), close];
+        var crossed = [test, first, CoreTerm.TermWhile(0, 4), split, CoreTerm.TermEnd(2), close];
+        return CoreBindRejects(CoreLocalTest(leak, 2), 0, 4, CoreProblem.InvalidChild)
+            && CoreBindRejects(CoreLocalTest(crossed, 2), 0, 2, CoreProblem.InvalidLoop)
+            && CoreBindRejects(CoreLocalTest([test, first, arm, split, arm, CoreTerm.TermEnd(1)], 2), 0, 1, CoreProblem.InvalidLoop)
+            && CoreBindRejects(CoreLocalTest([test, first, arm, arm, arm, close], 2), 0, 1, CoreProblem.InvalidLoop);
+    }
+
     Law_CoreBindLoopVisibility(): Boolean
     {
         var inner = [CoreTerm.TermBoolean(false), CoreTerm.TermWhile(0, 3), CoreTerm.TermLiteral(0), CoreTerm.TermEnd(1)];

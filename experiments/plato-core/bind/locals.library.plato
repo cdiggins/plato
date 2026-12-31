@@ -56,21 +56,43 @@ library CoreLocals
         return CoreValueStep(node, CoreType.CoreAbsent, scope.End);
     }
 
+    // Split equals End when there is no else. Each arm has its own lexical limit.
+    CoreBindIf(condition: Integer, split: Integer, end: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
+        if (split <= scope.Index || split > end || end >= scope.End || scope.Terms[end] != CoreTerm.TermEndIf(scope.Index))
+            return Result.Err(CoreProblem.InvalidLoop);
+        if (split < end && scope.Terms[split] != CoreTerm.TermElse(scope.Index, end))
+            return Result.Err(CoreProblem.InvalidLoop);
+        return CoreBindOpen(condition, split, CoreExpr.CoreIf(CoreExprId(condition), split), scope, facts);
+    }
+
+    CoreBindElse(start: Integer, end: Integer, scope: CoreBindScope): Result<CoreBindStep, CoreProblem>
+    {
+        // Only a verified opener can set the lexical limit to this marker.
+        if (scope.Index != scope.End || start < 0 || start >= scope.Index) return Result.Err(CoreProblem.InvalidLoop);
+        var fact = CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent, "");
+        return Result.Ok(CoreBindStep(CoreExpr.CoreElse(end), fact, end, ""));
+    }
+
     // A paired opener records the outer limit. Nested loops must close strictly inside it.
     CoreBindWhile(condition: Integer, end: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>, terms: Array<CoreTerm>): Result<CoreBindStep, CoreProblem>
     {
         if (end <= scope.Index || end >= scope.End || terms[end] != CoreTerm.TermEnd(scope.Index))
             return Result.Err(CoreProblem.InvalidLoop);
+        return CoreBindOpen(condition, end, CoreExpr.CoreWhile(CoreExprId(condition), end), scope, facts);
+    }
+
+    CoreBindOpen(condition: Integer, end: Integer, node: CoreExpr, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    {
         if (!CoreVisible(condition, scope.Index, facts)) return Result.Err(CoreProblem.InvalidChild);
         if (facts.At(condition).Kind != CoreType.CoreBoolean) return Result.Err(CoreProblem.WrongOperandType);
-        var node = CoreExpr.CoreWhile(CoreExprId(condition), end);
         return Result.Ok(CoreBindStep(node, CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent, ""), end, ""));
     }
 
-    CoreBindEnd(start: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
+    CoreBindClose(start: Integer, node: CoreExpr, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {
         if (scope.Index != scope.End || start < 0 || start >= scope.Index) return Result.Err(CoreProblem.InvalidLoop);
         var fact = CoreNodeFact(CoreType.CoreAbsent, scope.End, CoreType.CoreAbsent, "");
-        return Result.Ok(CoreBindStep(CoreExpr.CoreEnd(start), fact, facts.At(start).End, ""));
+        return Result.Ok(CoreBindStep(node, fact, facts.At(start).End, ""));
     }
 }

@@ -122,7 +122,10 @@ library CoreBinding
             TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
             TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
             TermReturnIf(condition, value) => CoreBindReturnIf(condition, value, scope, facts);
+            TermIf(condition, split, end) => CoreBindIf(condition, split, end, scope, facts);
+            TermElse(start, end) => CoreBindElse(start, end, scope);
+            TermEndIf(start) => CoreBindClose(start, CoreExpr.CoreEndIf, scope, facts);
             TermWhile(condition, end) => CoreBindWhile(condition, end, scope, facts, scope.Terms);
-            TermEnd(start) => CoreBindEnd(start, scope, facts);
+            TermEnd(start) => CoreBindClose(start, CoreExpr.CoreEnd(start), scope, facts);
         };
 }

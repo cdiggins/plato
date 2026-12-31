@@ -17,12 +17,30 @@ library CoreBodies
         return index;
     }
 
-    // Positive entries mark the loop whose body starts after a condition.
-    // A negative entry passes a guard's return value through its wrappers.
-    CoreControlOwners(tree: SyntaxTree, begin: Integer, end: Integer): Result<Array<Integer>, SyntaxProblem>
+    // Empty statements have no syntax node. Do not mistake an orphan else
+    // branch for the then branch, or silently discard an empty else.
+    CoreBranchCondition(tree: SyntaxTree, i: Integer): Integer
+    {
+        var ns = tree.Nodes;
+        var node = ns.At(i);
+        var last = ns.At(i - 1);
+        var previous = last.First - 1;
+        if (last.End != node.End || previous < node.First) return -1;
+        var hasElse = ns.At(previous).First > node.First;
+        if (hasElse && tree.Tokens.At(last.Anchor - 1).Text != "else") return -1;
+        var first = hasElse ? ns.At(previous) : last;
+        var condition = first.First - 1;
+        if (ns.At(condition).First != node.First || tree.Tokens.At(first.Anchor - 1).Text != ")") return -1;
+        return condition;
+    }
+
+    // Positive owners open a block after a condition. Negative owners pass
+    // through a wrapper. Splits identify the if whose else follows a node.
+    CoreControlOwners(tree: SyntaxTree, begin: Integer, end: Integer): Result<CoreControl, SyntaxProblem>
     {
         var ns = tree.Nodes;
         var owners = new Buffer<Integer>(end - begin);
+        var splits = new Buffer<Integer>(end - begin);
         var i = begin;
         while (i < end)
         {
@@ -37,14 +55,29 @@ library CoreBodies
             if (node.Kind == "If")
             {
                 var index = CoreGuardReturn(tree, i);
-                if (index < 0)
-                    return Result.Err(SyntaxProblem("single return value without else", "if", node.Start, node.End));
-                owners = owners.Set(index - begin, -1);
-                if (index == i - 2) owners = owners.Set(i - 1 - begin, -1);
+                if (index >= 0)
+                {
+                    owners = owners.Set(index - begin, -1);
+                    if (index == i - 2) owners = owners.Set(i - 1 - begin, -1);
+                }
+                else
+                {
+                    var condition = CoreBranchCondition(tree, i);
+                    if (condition < 0)
+                        return Result.Err(SyntaxProblem("conditional statement", "if", node.Start, node.End));
+                    owners = owners.Set(condition - begin, i);
+                    var thenEnd = ns.At(i - 1).First - 1;
+                    if (thenEnd > condition)
+                    {
+                        splits = splits.Set(thenEnd - begin, i);
+                        if (ns.At(thenEnd).Kind == "Block") owners = owners.Set(thenEnd - begin, -1);
+                    }
+                    if (ns.At(i - 1).Kind == "Block") owners = owners.Set(i - 1 - begin, -1);
+                }
             }
             i = i + 1;
         }
-        return Result.Ok(owners.Freeze());
+        return Result.Ok(CoreControl(owners.Freeze(), splits.Freeze()));
     }
 
     // The root expression is either the arrow body or the final return value.
@@ -67,7 +100,7 @@ library CoreBodies
         var control = CoreControlOwners(tree, begin, end);
         var problem = control.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (problem.Expected != "") return Result.Err(problem);
-        var owners = control.ValueOr([0].Take(0));
+        var sites = control.ValueOr(CoreControl([0].Take(0), [0].Take(0)));
         var patterns = CorePatternsAt(tree, begin, end);
         var visible = qualifiers;
         var ids = new Buffer<Integer>(end - begin);
@@ -83,7 +116,7 @@ library CoreBodies
             var b = a < node.First ? -1 : ns.At(a).First - 1;
             var c = b < node.First ? -1 : ns.At(b).First - 1;
             var last = a < node.First ? -1 : ids.At(a - begin);
-            var owner = owners.At(i - begin);
+            var owner = sites.Owners.At(i - begin);
             if (owner < 0)
                 ids = ids.Set(i - begin, last);
             else if (node.Kind == "Group")
@@ -94,6 +127,17 @@ library CoreBodies
             }
             else if (node.Kind == "Block" && ns.At(i + 1).Kind == "While")
                 ids = ids.Set(i - begin, -1);
+            else if (node.Kind == "If" && ids.At(i - begin) > 0)
+            {
+                var open = ids.At(i - begin);
+                var hasElse = c >= node.First;
+                var split = hasElse ? ids.At(b - begin) : terms.Count;
+                var test = ids.At((hasElse ? c : b) - begin);
+                terms = terms.Set(open, CoreTerm.TermIf(test, split, terms.Count));
+                if (hasElse) terms = terms.Set(split, CoreTerm.TermElse(open, terms.Count));
+                terms = terms.Add(CoreTerm.TermEndIf(open));
+                spans = spans.Add(token.CoreTokenSpan);
+            }
             else if (node.Kind == "While")
             {
                 var start = ids.At(i - begin);
@@ -161,9 +205,17 @@ library CoreBodies
                     : (node.Kind == "Member" ? node.Anchor + 1 : node.Anchor);
                 spans = spans.Add(ts.At(anchor).CoreTokenSpan);
             }
+            var branch = sites.Splits.At(i - begin);
+            if (branch > 0)
+            {
+                ids = ids.Set(i - begin, terms.Count);
+                terms = terms.Add(CoreTerm.TermElse(ids.At(branch - begin), -1));
+                spans = spans.Add(ts.At(ns.At(branch).Anchor).CoreTokenSpan);
+            }
             if (owner > 0)
             {
                 ids = ids.Set(owner - begin, terms.Count);
+                // The owner patches this placeholder once its children are complete.
                 terms = terms.Add(CoreTerm.TermWhile(ids.At(i - begin), -1));
                 spans = spans.Add(ts.At(ns.At(owner).Anchor).CoreTokenSpan);
             }
