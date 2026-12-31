@@ -1824,6 +1824,26 @@ namespace Ara3D.Geometry.CppWriter
                 case "Number.Ln": body = $"logf({a})"; return true;
                 case "Number.Log": body = $"(logf({a}) / logf({b}))"; return true;
                 case "Number.Pow": body = $"powf({a}, {b})"; return true;
+                case "Number.Sin": body = $"sinf({a})"; return true;
+                case "Number.Cos": body = $"cosf({a})"; return true;
+                // Toward zero, as the cast of the C# runtime and i32() of WGSL.
+                case "Number.ToInteger": body = $"int({a})"; return true;
+                case "Integer.BitwiseXor": body = $"({a} ^ {b})"; return true;
+                case "Integer.ShiftLeft": body = $"({a} << {b})"; return true;
+                case "Integer.ShiftRight": body = $"({a} >> {b})"; return true;
+                case "Integer.BitwiseNot": body = $"(~{a})"; return true;
+                case "Integer.MinValue": body = "(-2147483647 - 1)"; return true;
+                case "Integer.MaxValue": body = "2147483647"; return true;
+                case "Integer.ToCharacter": body = $"char({a})"; return true;
+                case "Number.Cbrt": body = $"cbrtf({a})"; return true;
+                case "Number.NaturalLog": body = $"logf({a})"; return true;
+                case "Number.FusedMultiplyAdd": body = $"fmaf({a}, {b}, {ps[2]})"; return true;
+                case "Number.Atan2Radians": body = $"atan2f({a}, {b})"; return true;
+                case "Number.Pi": body = "3.14159265358979323846f"; return true;
+                // By comparison, since device code has no std::isnan: only a NaN differs from itself, and only an infinity
+                // equals itself while its difference from itself is a NaN.
+                case "Number.IsNaN": body = $"({a} != {a})"; return true;
+                case "Number.IsInfinite": body = $"({a} == {a} && ({a} - {a}) != ({a} - {a}))"; return true;
                 case "Number.Acos": return TryWrapAngle($"acosf({a})", returnType, out body);
                 case "Number.Asin": return TryWrapAngle($"asinf({a})", returnType, out body);
                 case "Number.Atan": return TryWrapAngle($"atanf({a})", returnType, out body);

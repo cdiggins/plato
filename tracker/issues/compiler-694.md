@@ -35,5 +35,5 @@ Whether the same names are missing for the standard library's intrinsics, which 
 
 ## Done means
 
-- [ ] `demos/webgpu-raymarcher/plato` with the ray tracer's `core.plato` compiles with `--cuda` and nothing the
+- [x] `demos/webgpu-raymarcher/plato` with the ray tracer's `core.plato` compiles with `--cuda` and nothing the
       marcher needs is listed as skipped.
