@@ -339,6 +339,7 @@ internal sealed class Flattened
         AstMulti m => m.Nodes,
         AstBlock b => b.Statements,
         AstLoop l => new[] { l.Condition, l.Body },
+        AstForEach f => new[] { f.Element, f.Collection, f.Body },
         AstConditional c => new[] { c.Condition, c.IfTrue, c.IfFalse },
         AstIfStatement c => new[] { c.Condition, c.IfTrue, c.IfFalse },
         AstVarDef v => new AstNode?[] { v.Name, v.Type, v.Value },

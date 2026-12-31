@@ -12,7 +12,8 @@ namespace Ara3D.Geometry.Compiler.Symbols
     /// have equal shapes, in the same order, differ only in function bodies, comments and layout, so the symbols
     /// of the first can keep serving and take the bodies of the second
     /// (<see cref="Compilation.TryReplaceBodies"/>). Whether a function has a body at all is part of its shape:
-    /// a bodiless library function is an intrinsic.
+    /// a bodiless library function is an intrinsic. The body of a Range of one parameter is part of it too, because it
+    /// decides how a foreach in any other function is elaborated (<see cref="Checking.CountedForEach"/>).
     ///
     /// A field is written as its source text, so any change to one, layout included, is a change of shape: a
     /// field can carry a node the factory does not read today, and this comparison must not have to know.
@@ -60,7 +61,8 @@ namespace Ara3D.Geometry.Compiler.Symbols
             {
                 case AstMethodDeclaration md:
                     return $"method {md.Name.Text}({string.Join(",", md.Parameters.Select(Parameter))}): {Type(md.Type)}"
-                           + $" where {string.Join(",", md.Constraints.Select(Constraint))}{(md.Body == null ? ";" : " =")}";
+                           + $" where {string.Join(",", md.Constraints.Select(Constraint))}{(md.Body == null ? ";" : " =")}"
+                           + (md.Name.Text == "Range" && md.Parameters.Count == 1 ? md.Body?.GetRange().Text : "");
                 case AstFieldDeclaration fd:
                     var range = fd.Location?.GetRange();
                     return range?.End?.Input == null ? null : $"field {range.Text}";

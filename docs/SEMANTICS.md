@@ -194,9 +194,16 @@ Lerp(a: Number, b: Number, t: Number): Number {
 A block body may also use `if` statements, `while` loops, and assignment to a local already
 introduced by `var`. These elaborate to `TirIf`, `TirLoop` and `TirAssign`, and every backend
 writer emits them — C#, C++, Rust, TypeScript and GLSL each carry a `TirLoop` case. `do` and
-`for` desugar to the same loop node in `AstNodeFactory`. The parser recognizes `foreach`,
-but [resolution rejects it](../tracker/issues/compiler-583.md). Use `while`
-or an array operation when iterating over elements.
+`for` desugar to the same loop node in `AstNodeFactory`.
+
+`foreach (var x in xs) body` runs the body once for each element of the array `xs`, in index order.
+`xs` and its count are evaluated once, before the first iteration, so assigning a variable that
+`xs` was read from does not change the loop. `x` is a new local in each iteration and cannot be
+assigned. The element type can be written in place of `var`. `xs` must be an `Array`: a builder is
+refused, because the body could change it, and so are `Bytes`, `Array2D` and records that hold one array;
+use `xs.Count.Range` for those. `foreach (var i in n.Range)` counts `i` from 0 to `n - 1`
+and makes no array. Resolution turns the statement into the loop node, and elaboration removes
+the array of a `Range` that is `MapRange(n, i => i)`; the writers do not know the statement.
 
 They exist for the affine builders `List<T>` and `Buffer<T>`, whose contract — the effect
 classification, the construction and rebinding conventions, and the lint rules that police them —

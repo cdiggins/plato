@@ -87,7 +87,7 @@ code costs no run-time dispatch. See [model](../language/model.md).
 |---|---|---|
 | `total += x;`, `i++` | `total = total + x;`, `i = i + 1;` | Compound assignment and `++` are not supported. See [locals and loops](../language/state-and-builders.md). |
 | `while`, `do ... while`, C-style `for` | the same | Supported; `do` and `for` are rewritten to the `while` form. See [loop forms](../language/state-and-builders.md). |
-| `foreach` | none usable | It parses, but is not a library-authoring feature. Use `Map`, `Reduce`, and similar. See [loop forms](../language/state-and-builders.md). |
+| `foreach` | `foreach` | Only over an `Array`, which `n.Range` also counts as. The variable cannot be assigned, and there is no `break`. `Map` and `Reduce` are preferred where they fit. See [loop forms](../language/state-and-builders.md). |
 | `break`, `continue` | none | Put the exit test in the condition, `return`, or use an array function. See [state and builders](../language/state-and-builders.md). |
 | `List<T>`, `Add`, then use | `var xs = List<Integer>(); xs = xs.Add(v);` then `xs.Freeze()` | A unique builder: a mutator returns the builder and you rebind it, and `Freeze()` produces an immutable array. The discipline is lint- and runtime-checked, not statically proven. See [builders](../language/state-and-builders.md). |
 | `T[] a = new T[n]; a[i] = v;` | `Buffer<T>` with `Set` | Fixed slots for indexed writes during construction. See [builders](../language/state-and-builders.md). |

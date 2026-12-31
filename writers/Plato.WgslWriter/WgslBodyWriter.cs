@@ -83,7 +83,7 @@ public sealed class WgslBodyWriter
 
     private void Block(string head, IEnumerable<string> lines)
     {
-        Write(head + " {");
+        Write(head == "" ? "{" : head + " {");
         _lines.AddRange(lines.Select(l => "    " + l));
         Write("}");
     }
@@ -96,7 +96,10 @@ public sealed class WgslBodyWriter
                 return;
             case TirBlock b:
                 foreach (var s in b.Statements)
-                    Statement(s);
+                    if (s is TirBlock { Origin: BlockStatement })
+                        Block("", Capture(() => Statement(s)));
+                    else
+                        Statement(s);
                 return;
             case TirReturn r:
                 Return(r.Value);

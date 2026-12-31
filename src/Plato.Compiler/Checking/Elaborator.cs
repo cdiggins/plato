@@ -155,7 +155,7 @@ namespace Ara3D.Geometry.Compiler.Checking
                     return ElaborateExpr(es.Expression);
 
                 case BlockStatement b:
-                    return new TirBlock(b.Symbols.Select(ElaborateStatement).Where(n => n != null).ToList(), b);
+                    return CountedForEach.Rewrite(new TirBlock(b.Symbols.Select(ElaborateStatement).Where(n => n != null).ToList(), b));
 
                 case MultiStatement m:
                     return new TirBlock(m.Symbols.Select(ElaborateStatement).Where(n => n != null).ToList(), m);

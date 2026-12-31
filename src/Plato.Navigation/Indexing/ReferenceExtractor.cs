@@ -29,7 +29,8 @@ internal static class ReferenceExtractor
                 refs.Add(new RefRecord(refs.Count, RefKind.Value, name.Text, file, Span.From(name), meanings));
             }
 
-            if (kv.Key is not RefSymbol r)
+            // The calls and locals a foreach resolves to are written nowhere.
+            if (kv.Key is not RefSymbol r || kv.Value is AstForEach)
                 continue;
 
             // A reference with no targets is kept, not dropped: "Self", "Any" and the "default"

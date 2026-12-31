@@ -110,10 +110,7 @@ public class TirRustBodyWriter : CodeBuilder<TirRustBodyWriter>
                 return;
 
             case TirLet let:
-                Write("let mut ");
-                Write(RustTypeWriter.EscapeName(let.Def?.Name ?? "?"));
-                Write(" = ");
-                WriteNode(let.Value);
+                WriteNode(let);
                 WriteLine(";");
                 return;
 
@@ -198,6 +195,8 @@ public class TirRustBodyWriter : CodeBuilder<TirRustBodyWriter>
             case TirLet let:
                 Write($"let mut {RustTypeWriter.EscapeName(let.Def?.Name ?? "?")} = ");
                 WriteNode(let.Value);
+                if (let.Def != null)
+                    Write(RustFunctionBodyWriter.CopyOf(let.Def));
                 return;
 
             case TirDefault:

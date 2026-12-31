@@ -209,9 +209,8 @@ The ones agents most often rediscover the hard way:
   and [running example](docs/reference/implementation/examples/tour/sums.plato).
   `CHK306` applies only when a host opts into the generic restriction in
   [SumTypeChecker](src/Plato.Compiler/Checking/SumTypeChecker.cs).
-- **Use indexed loops or collection operations for iteration.** The parser recognizes
-  `foreach`, but [resolution](src/Plato.Compiler/Symbols/SymbolFactory.cs) rejects it
-  at the statement. Use `while`, `Map` or `Reduce`.
+- **`foreach` runs over an array or counts `n.Range`.** [Resolution](src/Plato.Compiler/Symbols/SymbolFactory.ForEach.cs)
+  turns it into a `while`. [When to use it, `Map`, `Reduce` or `while`](docs/reference/language/state-and-builders.md#loop-forms).
 - **Generated computed functions use C# methods.** Stored fields use field access (`p.X`).
   Handwritten runtime types retain some properties, for example [`Number.Sqrt`](src/Plato.Intrinsics/Number.cs).
   See `PrimitiveSurfaceOverrides` in the [C# writer](writers/Plato.CSharpWriter/CSharpWriter.cs).

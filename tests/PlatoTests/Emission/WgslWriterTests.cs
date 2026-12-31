@@ -63,6 +63,25 @@ public static class WgslWriterTests
     }
 
     [Test]
+    public static void TwoLoopsMayDeclareOneName()
+    {
+        var writer = Write("""
+            library Loops
+            {
+                Twofold(n: Integer): Integer
+                {
+                    var r = 0;
+                    for (var i = 0; i < n; i = i + 1) { r = r + i; }
+                    for (var i = 0; i < n; i = i + 1) { r = r + i; }
+                    return r;
+                }
+            }
+            """);
+        var text = writer.Files["plato.wgsl"].ToString().Replace("\r\n", "\n");
+        Assert.That(text.Split("\n    {\n        var i").Length, Is.EqualTo(3), text[Math.Max(0, text.IndexOf("fn Twofold"))..]);
+    }
+
+    [Test]
     public static void OverloadsKeepSeparateNames()
         => Assert.That(Function("Both_Number_Integer"), Does.Contain("(Twice_Number(x) + f32(Twice_Integer(i)))"));
 

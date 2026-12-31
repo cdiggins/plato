@@ -32,8 +32,9 @@ for known limits. The following details affect everyday source edits.
   See [interface storage and constraints](reference/language/interfaces.md).
 - In the forward library, only [primitive types](../stdlib/foundation/primitives.plato)
   may appear in [intrinsic signatures](plato-intrinsics-surface.md).
-- Rebinding locals in a loop is allowed. Use `while` and `i = i + 1` for indexed iteration.
-  Resolution rejects `foreach`. Follow the [builder discipline](reference/language/state-and-builders.md)
+- Rebinding locals in a loop is allowed. Use `foreach (var x in xs)` for the elements of an
+  array, `foreach (var i in n.Range)` to count from 0 to `n - 1`, and `while` to stop on a condition.
+  Where each result depends only on its index, use `Map` or `MapRange` instead. Follow the [builder discipline](reference/language/state-and-builders.md)
   even where ownership checks are incomplete.
 
 The [sum lesson](reference/implementation/examples/tour/sums.plato) uses this pattern.

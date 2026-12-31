@@ -202,13 +202,21 @@ namespace Ara3D.Geometry.Compiler.Symbols
 
     public class VariableDef : DefSymbol
     {
-        public VariableDef(Scope scope, string name, TypeExpression type, Expression value)
+        public VariableDef(Scope scope, string name, TypeExpression type, Expression value, bool isReadOnly = false, bool isForEachItems = false)
             : base(scope, type, name)
         {
             Value = value;
+            IsReadOnly = isReadOnly;
+            IsForEachItems = isForEachItems;
         }
 
         public Expression Value { get; }
+
+        /// <summary>The element of a foreach, which its body may not assign.</summary>
+        public bool IsReadOnly { get; }
+
+        /// <summary>What a foreach runs over: the checker requires an Array, so that no builder is held under a second name.</summary>
+        public bool IsForEachItems { get; }
 
         public override RefSymbol ToReference()
             => new VariableRefSymbol(this);
@@ -217,7 +225,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
             => new[] { Type };
 
         public override Symbol Rewrite(Func<Symbol, Symbol> f)
-            => f(new VariableDef(Scope, Name, Type, Value?.Rewrite(f) as Expression));
+            => f(new VariableDef(Scope, Name, Type, Value?.Rewrite(f) as Expression, IsReadOnly, IsForEachItems));
     }
 
     public class TypeDef : DefSymbol

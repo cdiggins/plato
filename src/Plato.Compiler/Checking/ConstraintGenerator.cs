@@ -133,6 +133,8 @@ namespace Ara3D.Geometry.Compiler.Checking
                     break;
                 case VariableDef v when v.Value != null:
                     var vt = Synthesize(v.Value);
+                    if (v.IsForEachItems)
+                        System.Equate(vt, Named("Array", Vars.Fresh("Element")), v);
                     if (v.Type != null && !IsUnannotated(v.Type))
                         System.Equate(vt, v.Type, v);
                     else

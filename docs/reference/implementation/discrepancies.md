@@ -8,7 +8,6 @@ This register keeps contradictions visible and remains a usable reference. It do
 |---|---|---|
 | Generic sums | Guidance corrected | AGENTS and the stdlib convention now distinguish default support from library vocabulary choices |
 | No runtime interface values | Documentation/source contradiction and open semantic boundary | SEMANTICS model/interfaces/non-features need constraint-versus-stored-value distinction |
-| Foreach | Unsupported, diagnosed during resolution | [compiler-583](../../../tracker/issues/compiler-583.md) records the diagnostic and regression tests |
 | TIR described as unused shadow output | Stale implementation comments and pipeline prose | compiler-pipeline and checker/IR class summaries should describe actual consumers |
 | Every C# no-argument member is a method | Overbroad host-mapping documentation | AGENTS, SEMANTICS and plato-for-agents need fields/runtime-property exceptions |
 | Overload summary omits tie details | Specification completeness improvement | SEMANTICS overload paragraph should state specificity, weighted totals, polymorphic deferral and ordering |
@@ -28,12 +27,6 @@ This register keeps contradictions visible and remains a usable reference. It do
 **Conflict.** Normative prose broadly denies runtime interface values and heterogeneous interface collections. [ExistentialConceptChecker](../../../src/Plato.Compiler/Checking/ExistentialConceptChecker.cs) recognizes interface-typed fields, including nested field type arguments, as existential storage when the owning type does not ground them. It rejects only view-less surfaces, with CHK308. [ConceptGrounding](../../../src/Plato.Compiler/Symbols/ConceptGrounding.cs) shares that distinction with C# rendering.
 
 **Consequence.** A clean-room implementation that follows only the blanket prose rejects declarations the checker accepts. Treating these interfaces as general object-oriented interfaces accepts too much. This reference distinguishes signature constraints from the implemented stored-view mechanism. Full runtime value semantics, boxing consequences, interpreter parity, and the exact usable surface still need a normative reconciliation.
-
-## Foreach is rejected during resolution
-
-The [AST factory](../../../src/Plato.AST/AstNodeFactory.cs) preserves the statement location. The [resolver](../../../src/Plato.Compiler/Symbols/SymbolFactory.cs) uses it to report unsupported iteration before code generation or execution.
-
-Use an indexed `while` or a collection operation. The [regression tests](../../../tests/PlatoTests/Checking/ForEachResolutionTests.cs) cover both empty and nonempty collections.
 
 ## TIR architecture: stale shadow-mode comments
 

@@ -179,9 +179,9 @@ for recognition, AST construction, resolution and checking. In particular,
   Distinguish unsupported syntax from a malformed expression.
 - Normalize indexing to `At`, tuples to `TupleN` and loop forms to the common
   loop shape only for AST comparisons. Preserve grouping and original ranges
-  for diagnostics. A parsed `foreach` fails resolution. Duplicate sum cases
+  for diagnostics. Duplicate sum cases
   belong to checking, as [compiler-588](../../tracker/issues/compiler-588.md)
-  illustrates. Neither should become a scanner error.
+  illustrates. They should not become a scanner error.
 
 Report a stable code, file, byte range, expected construct and actual token.
 Start with the first error. For `x +` expect an operand at [3,3).

@@ -76,6 +76,17 @@ namespace Ara3D.Geometry.AST
                 .WriteLine();
         }
 
+        public AstWriterPlato Write(AstForEach forEach)
+        {
+            return Write("foreach (var ")
+                .Write(forEach.Element.Name)
+                .Write(" in ")
+                .Write(forEach.Collection)
+                .WriteLine(")")
+                .Write(forEach.Body)
+                .WriteLine();
+        }
+
         public AstWriterPlato WriteTypedName(string ident, AstTypeNode type)
         {
             return Write(ident).Write(": ").Write(type);
@@ -165,6 +176,9 @@ namespace Ara3D.Geometry.AST
 
                 case AstLoop astLoop:
                     return Write(astLoop);
+
+                case AstForEach astForEach:
+                    return Write(astForEach);
 
                 case AstNoop astNoop:
                     return this;

@@ -11,7 +11,7 @@ The grammar recognizes some C#-like forms that sit outside the supported languag
 | Product/sum/primitive declarations, libraries, interfaces | Supported, subject to their specific well-formedness rules |
 | Expression/block bodies, return, local declarations, assignment | Supported core; assignment is local rebinding |
 | Conditionals, while, for/do desugaring | Supported mechanism; see loop caveats |
-| `foreach` | Parsed; current desugaring is incomplete |
+| `foreach` | Supported over arrays and `n.Range`; assigning its variable is an error |
 | `break`, `continue`, `yield`, `switch` | Parsed forms outside the supported elaboration subset |
 | `throw`, `try`, `catch`, `finally` | No source-language exception system |
 | `is`, `as`, `?.`, null, reflection-like forms | Do not use as checked language features |

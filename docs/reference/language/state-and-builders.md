@@ -26,9 +26,23 @@ for (var i = 0; i < n; i = i + 1) {
 }
 ```
 
-The parser recognizes `foreach`, but [resolution rejects it](../implementation/discrepancies.md). Use an indexed `while` to traverse a collection in order, `Map` to transform elements, or `Reduce` to accumulate a result.
+`foreach` runs its body once for each element of an array, in order. Over `n.Range` it counts from 0 to `n - 1` and makes no array:
 
-There is no supported `break`, `continue`, or `yield`. Write the exit test in the loop condition, return from the function, or use an array combinator. None of these forms guarantees termination.
+```plato
+foreach (var x in xs) { total = total + x; }
+foreach (var i in n.Range) { squares = squares.Add(i * i); }
+```
+
+The array and its count are read once, before the first iteration. The variable is a new local each time, and assigning it is an error. A builder cannot be the collection: call `Freeze()` first, or count with `xs.Count.Range`. The [resolver](../../../src/Plato.Compiler/Symbols/SymbolFactory.ForEach.cs) turns the statement into a counted `while`, and the [tests](../../../tests/Plato.CppWriter.Tests/ForEachTests.cs) run it in the interpreter and in compiled C++.
+
+| To do this | Use |
+|---|---|
+| Compute one result for each element or index | `Map`, `MapRange` |
+| Combine all elements into one value | `Reduce`, or a named function such as `SumOf` |
+| Fill builders, or keep several values | `foreach` |
+| Stop on a condition | `while` |
+
+There is no supported `break`, `continue`, or `yield`. Write the exit test in the loop condition, return from the function, or use an array combinator. A `foreach` always ends when its body does; the other loops do not guarantee termination.
 
 ## Builders
 
@@ -87,7 +101,7 @@ public Rule VarDecl => Node(TypeExpr + ListOfAtLeastOne(VarWithInitialization));
 public Rule UniqueKeyword => Node(Keyword("unique"));
 ```
 
-The grammar accepts `foreach`, `break`, `continue`, `++` and compound assignment. The checked
+The grammar accepts `break`, `continue`, `++` and compound assignment. The checked
 language does not support them; see [discrepancies](../implementation/discrepancies.md).
 
 ## Meaning

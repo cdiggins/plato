@@ -103,11 +103,15 @@ public class RustFunctionBodyWriter : CodeBuilder<RustFunctionBodyWriter>
 
             case VariableDef variable:
                 return Write("let mut ").Write(RustTypeWriter.EscapeName(variable.Name))
-                    .Write(" = ").Write(variable.Value).WriteLine(";");
+                    .Write(" = ").Write(variable.Value).Write(CopyOf(variable)).WriteLine(";");
         }
 
         throw new NotSupportedException();
     }
+
+    /// <summary>A foreach over a named array copies it, because an <c>Arr</c> would be moved and its first name lost.</summary>
+    public static string CopyOf(VariableDef variable)
+        => variable.IsForEachItems && variable.Value is ParameterRefSymbol or VariableRefSymbol ? ".clone()" : "";
 
     public string TypeName(TypeExpression typeExpression)
         => TypeWriter.ToRustTypeName(TypeInstance.Create(typeExpression));

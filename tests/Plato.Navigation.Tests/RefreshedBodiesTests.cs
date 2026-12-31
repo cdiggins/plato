@@ -42,6 +42,17 @@ public class RefreshedBodiesTests
         Assert.That(Text(source.TryGetGroundTirByNames("Number", "Whole")) ?? "", Does.Not.Contain("Twice"));
     }
 
+    // A foreach in any other function may have been elaborated by what this body said.
+    [Test]
+    public void The_body_of_a_Range_is_not_replaced_alone()
+    {
+        static IReadOnlyList<ParsedFile> With(string body) => Parse("library Kept { Range(x: Number): Number => " + body + "; }");
+        var before = With("x");
+        var compilation = CheckSupport.Compile(before);
+        Assert.That(compilation.BodyOnlyObstacle(KeptTree(before), KeptTree(With("x"))), Is.Null);
+        Assert.That(compilation.BodyOnlyObstacle(KeptTree(before), KeptTree(With("x + x"))), Is.Not.Null);
+    }
+
     private static (Compilation, TirEmitSource) Edited(string before, string after, out IReadOnlyList<CheckDiagnostic> errors)
     {
         var (oldFiles, newFiles) = (Parse(before), Parse(after));

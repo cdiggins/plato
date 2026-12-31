@@ -14,7 +14,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
     /// Used primarily to figure out what each name means, and what the type of each expression is.
     /// This allows us to figure out which methods will get called at run-time.
     /// </summary>
-    public class SymbolFactory
+    public partial class SymbolFactory
     {
         public SymbolFactory(ILogger logger)
         {
@@ -428,9 +428,10 @@ namespace Ara3D.Geometry.Compiler.Symbols
                         // properly resolve symbol" — which is exactly why a var written at two
                         // loop-nesting depths broke. Shadowing (a nested `var d`) still goes through
                         // the AstVarDef case, which binds a fresh VariableDef, so it is unaffected.
-                        return new Assignment(
-                            ResolveExpr(astAssign.Var),
-                            ResolveExpr(astAssign.Value));
+                        var target = ResolveExpr(astAssign.Var);
+                        if (target is VariableRefSymbol { Def: { IsReadOnly: true } })
+                            LogResolutionError($"The foreach variable {astAssign.Var.Text} cannot be assigned", astAssign);
+                        return new Assignment(target, ResolveExpr(astAssign.Value));
 
                     case AstBlock astBlock:
                         {
@@ -514,8 +515,7 @@ namespace Ara3D.Geometry.Compiler.Symbols
                             new VariableDef(ValueBindingsScope, astVarDef.Name, ResolveType(astVarDef.Type), ResolveExpr(astVarDef.Value)));
 
                     case AstForEach forEach:
-                        LogResolutionError("Unsupported foreach statement. Use a while loop with an explicit index.", forEach);
-                        return null;
+                        return ResolveForEach(forEach);
 
                     case AstLoop astLoop:
                         return new LoopStatement(Resolve(astLoop.Condition), Resolve(astLoop.Body));
