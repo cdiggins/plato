@@ -1,0 +1,12 @@
+type Swatch { Color: Color; }
+type Color { Red: Integer; }
+type Length { Meters: Integer; }
+type Package { Length: Integer; }
+type Position { X: Integer; }
+library Names
+{
+    Length(p: Position): Integer => p.X;
+    Shade(i: Integer): Color => Swatch(Color(i)).Color;
+    Measure(i: Integer): Integer => Length(i).Meters + Position(i).Length + Package(i).Length;
+    Law_RecordNames(): Boolean => Shade(7).Red == 7 && Measure(4) == 12;
+}

@@ -2,7 +2,7 @@ library BootTypeOrder
 {
     // Open addressing. Slots store one-based positions, with zero for empty.
     // The table has more slots than declarations. Compare names on collision.
-    BootTypeSlot(tree: SyntaxTree, types: Array<Integer>, table: Buffer<Integer>, name: String): Integer
+    BootNameHash(name: String, count: Integer): Integer
     {
         var hash = 0;
         var i = 0;
@@ -11,7 +11,12 @@ library BootTypeOrder
             hash = hash * 31 + name.At(i).ToInteger;
             i = i + 1;
         }
-        var slot = (hash % table.Count).Abs;
+        return (hash % count).Abs;
+    }
+
+    BootTypeSlot(tree: SyntaxTree, types: Array<Integer>, table: Buffer<Integer>, name: String): Integer
+    {
+        var slot = BootNameHash(name, table.Count);
         while (table.At(slot) != 0)
         {
             var id = types.At(table.At(slot) - 1);

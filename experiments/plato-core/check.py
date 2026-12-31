@@ -301,7 +301,7 @@ def check_bootstrap(rebuilt, folder):
         raise RuntimeError("Expected foundation algorithms and host-provided primitive types")
     print("Emitted foundation source, without compiling it")
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
-                                        "functions", "conversions", "named", "moves")]
+                                        "functions", "conversions", "named", "moves", "record-names")]
     fixtures += [("sums", [HERE / "examples/choices.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",
