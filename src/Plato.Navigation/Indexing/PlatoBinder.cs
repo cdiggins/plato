@@ -94,8 +94,16 @@ public sealed class BoundSnapshot
         if (!parser.Succeeded)
             return new ParsedFile(file, null, (head.Error == null ? parser.ErrorMessages.Select(e => e.ToString()!) : new[] { head.Error }).ToList());
 
-        return parser.Cst?.ToAst() is AstFile ast
-            ? new ParsedFile(file, ast, Array.Empty<string>())
-            : new ParsedFile(file, null, new[] { "Parse produced no AstFile" });
+        try
+        {
+            return parser.Cst?.ToAst() is AstFile ast
+                ? new ParsedFile(file, ast, Array.Empty<string>())
+                : new ParsedFile(file, null, new[] { "Parse produced no AstFile" });
+        }
+        catch (Exception e)
+        {
+            // The grammar accepts some things that Plato does not have, such as an assignment to a field. The syntax tree is where they are refused.
+            return new ParsedFile(file, null, new[] { e.Message });
+        }
     }
 }

@@ -1,7 +1,6 @@
 // Reuses parsed syntax trees according to source path and content hash.
 using Ara3D.Geometry.AST;
 using Ara3D.Geometry.Compiler.Utilities;
-using Ara3D.Parakeet.Grammars;
 
 namespace Ara3D.Geometry.Navigation;
 
@@ -35,15 +34,14 @@ public sealed class ParseCache
     }
 
     /// <summary>Equal to calling <see cref="Parse"/> on each file in turn; the files the cache lacks are parsed on
-    /// several threads.</summary>
+    /// several threads, whose stacks are large enough for any file, even when it is one file.</summary>
     public IReadOnlyList<ParsedFile> ParseAll(IReadOnlyList<SourceFile> files)
     {
         var missing = files.Where(f => !_entries.ContainsKey(KeyOf(f))).ToList();
-        if (missing.Count < 2)
+        if (missing.Count == 0)
             return files.Select(Parse).ToList();
 
-        // The grammar fills a shared Dictionary with each rule on first use, which only one thread may do.
-        _ = PlatoGrammar.Instance.GetRules().ToList();
+        GrammarRules.Prepare();
         foreach (var parsed in OrderedParallel.Map(missing, BoundSnapshot.ParseFile))
         {
             Misses++;

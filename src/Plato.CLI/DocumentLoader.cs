@@ -1,7 +1,7 @@
 // Parses many compiler input files at once, with the results and the log lines in file order.
+using Ara3D.Geometry.AST;
 using Ara3D.Geometry.Compiler.Utilities;
 using Ara3D.Logging;
-using Ara3D.Parakeet.Grammars;
 using Ara3D.Utils;
 
 namespace Ara3D.Geometry.CLI
@@ -16,9 +16,7 @@ namespace Ara3D.Geometry.CLI
             if (files.Count <= 1)
                 return files.Select(f => new Document(f, logger)).ToList();
 
-            // The grammar creates and caches a rule on first access in a shared Dictionary, which is not
-            // safe to fill from several threads. Create every rule now, before going parallel.
-            _ = PlatoGrammar.Instance.GetRules().ToList();
+            GrammarRules.Prepare();
 
             var quiet = ReferenceEquals(logger, Logger.Null);
             var parsed = OrderedParallel.Map(files, f =>

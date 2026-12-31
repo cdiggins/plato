@@ -160,9 +160,9 @@ namespace Ara3D.Geometry.CLI
                 SHA256.HashData(Encoding.UTF8.GetBytes(t));
             rows.Add(("hash contents (SHA-256, the warm server's change test)", Lap(), ""));
 
-            // `plato run` builds every rule before its parallel parse; the warm server parses one file and does not.
+            // `plato run` makes the rules before its parallel parse; the warm server parses one file and does not.
             if (reuse == null)
-                _ = PlatoGrammar.Instance.GetRules().ToList();
+                GrammarRules.Prepare();
             var rule = PlatoGrammar.Instance.StartRule;
             rows.Add(("build grammar rules", Lap(), reuse == null ? "as `plato run` does before a parallel parse" : "start rule only"));
 
