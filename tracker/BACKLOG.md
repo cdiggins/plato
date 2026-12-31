@@ -59,7 +59,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-695](issues/compiler-695.md) | Native code: Standardized runs slower than its C++, and the short pass list has not proved itself | bug | p2 | S | low | compiler | ready |  |
 | [compiler-697](issues/compiler-697.md) | Reading a grammar rule rebuilds all its parts | bug | p2 | S | low | compiler | ready |  |
 | [compiler-698](issues/compiler-698.md) | The native compiler and its watch live in a benchmark tool, where Plato.CLI cannot reach them | debt | p2 | M | low | compiler | ready |  |
-| [compiler-706](issues/compiler-706.md) | C++: a < b between plain values is written as two comparisons | bug | p2 | S | low | compiler | ready |  |
 | [compiler-707](issues/compiler-707.md) | A closer overload that returns another type breaks generic callers, and the checker says nothing | bug | p2 | M | med | compiler | ready |  |
 | [compiler-708](issues/compiler-708.md) | C#, Rust and TypeScript write a call whose overload the open argument types do not decide | bug | p2 | M | med | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
