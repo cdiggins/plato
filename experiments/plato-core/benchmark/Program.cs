@@ -9,7 +9,8 @@ using Ara3D.Utils;
 using Logger = Ara3D.Logging.Logger;
 
 // Build once, outside the measurement. The generated wrapper unwraps Result in Plato.
-var inputs = args.Skip(3).SelectMany(dir => Directory.GetFiles(dir, "*.plato").Order());
+var paired = args.ElementAtOrDefault(3) == "--paired";
+var inputs = args.Skip(paired ? 4 : 3).SelectMany(dir => Directory.GetFiles(dir, "*.plato").Order());
 var compilation = new Compilation(Logger.Null, inputs.Select(ReadAst).ToArray());
 var program = CSharpProgram.Build(compilation, NumberProfile.TryParse("cpu64i32"), lowerLoops: true);
 if (program.DegradedBodies.Count != 0)
@@ -27,6 +28,8 @@ File.WriteAllText(args[1], expected, new UTF8Encoding(false));
 var trials = int.Parse(args[2]);
 for (var i = -3; i < trials; ++i)
 {
+    if (paired && i >= 0 && Console.Read() != 'r')
+        throw new EndOfStreamException("Expected trial request");
     var start = Stopwatch.GetTimestamp();
     var actual = Run();
     var elapsed = Stopwatch.GetElapsedTime(start);

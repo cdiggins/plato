@@ -69,8 +69,10 @@ python experiments/plato-core/check.py --bundle .temp/parser
 ./.temp/parser/rebuilt.exe experiments/plato-core/examples/search.plato
 ```
 
-Place [boot.hpp](structured/runtime/boot.hpp) beside the generated file or
-add its directory to the C++ include path. Include the generated file in a
+Place the bundle's standalone `boot.hpp` beside the generated file or
+add the [runtime source directory](structured/runtime/) to the C++ include
+path. The bundle combines the scalar, text and byte modules in one header.
+Include the generated file in a
 caller and use `p_ScanSource`, `p_ParseSource` or `p_ParseFormula` with
 the original UTF-8 bytes in a `std::string`. The [comparison test](integration/parser-check.cpp)
 checks tokens, nodes, diagnostic messages and byte ranges against the
@@ -111,17 +113,21 @@ python experiments/plato-core/rebuild.py .temp/parser
 
 ```powershell
 powershell -File tools/dotnet-build-record.ps1 -Project experiments/plato-core/benchmark/Benchmark.csproj -TargetName bootstrap-benchmark
-python experiments/plato-core/benchmark.py .temp/parser
-python experiments/plato-core/benchmark.py .temp/parser --parser
+python experiments/plato-core/benchmark.py .temp/parser --trials 61 --minimum-speedup 5
+python experiments/plato-core/benchmark.py .temp/parser --parser --trials 61 --minimum-speedup 5
 python experiments/plato-core/compare_cli.py .temp/parser
 ```
 
 The [benchmark](benchmark.py) calls the same Plato function, `BootCompile`,
 on identical UTF-8 bytes in [generated C#](benchmark/Program.cs) and
-[optimized C++](benchmark/main.cpp). It warms each process, measures
-parsing through C++ emission and checks every result for stability.
-It compares output bytes before reporting median elapsed times. The
-timed region excludes loading files, generating the executables and
+[optimized C++](benchmark/main.cpp). It keeps both processes warm and alternates
+which one goes first on each pair of trials. Each process measures parsing
+through C++ emission and checks every result for stability. Waiting for the
+next trial and comparing outputs happen outside the timed interval.
+It checks that the bundle uses the current runtime and reproduces the compiler
+from the current sources. It compares managed and native output bytes before
+reporting median elapsed times. The optional threshold uses the unrounded ratio.
+The timed region excludes loading files, generating the executables and
 compiling their output. The C# host invokes the generated method via
 reflection. The shipping C# compiler performs additional binding and
 checking and emits a different C++ representation. These measurements
@@ -153,12 +159,34 @@ requires no array. Literal text borrows static UTF-16 storage. Dynamic
 strings share immutable storage across token, node and fragment copies.
 
 Input files are joined in argument order with one newline between files.
-Records must precede their uses. Method prototypes precede all bodies.
+The [record ordering pass](structured/order.library.plato) places by-value
+dependencies first and rejects cycles. Method prototypes precede all bodies.
 Receiver calls and field reads use free functions. String literals are
 emitted as UTF-16 code units. Nonempty array literals infer a shared
 element type. Empty literals default to string arrays. Unary expression
 lambdas support local predicates such as the argument to Any.
-The runtime implements integer `Between` and move-only list updates. The
+The [native fixtures](structured/runner/) exercise generic sums and matches,
+tuple construction, sealed products, interface bounds, overloaded operators,
+conversions, contextual defaults and higher-order functions. The integration
+check also compiles and executes the [language tour](../../docs/reference/implementation/examples/tour).
+
+Inside [the native compiler](pipeline/native.hpp), each call owns an
+[arena](pipeline/arena.hpp). Freezing a builder transfers its storage to an
+immutable [array](pipeline/array.hpp) whose copies share the same slice.
+Only trivially copyable elements can use this path. Text may borrow a frozen
+character slice until the call returns. The driver copies the result or
+diagnostic into independent storage before releasing the arena. Generated
+libraries outside the compiler use the owning runtime by default.
+
+The [scalar](structured/runtime/scalars.hpp), [text](structured/runtime/text.hpp)
+and [byte](structured/runtime/bytes.hpp) modules implement the corresponding
+foundation operations. Array callbacks run eagerly in index order, including
+`ParallelMapRange`, as in the C# runtime. Named calls order arguments by
+parameter before evaluation. The builder pass checks direct uses including
+rebinding, lambda capture and consumption by `Freeze`. It does not infer the
+effects of arbitrary helpers or resolve all overloads by type.
+
+The
 [UTF-8 validator](../../stdlib/foundation/utf8.library.plato) and
 [ASCII classifiers](../../stdlib/foundation/ascii.library.plato) compile
 from their original sources. Unsupported syntax can fail during emission
