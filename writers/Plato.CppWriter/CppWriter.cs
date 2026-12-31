@@ -1065,15 +1065,20 @@ namespace Ara3D.Geometry.CppWriter
         private void WriteReflectionHelpers()
         {
             WriteLine("// ---- Equals / NotEquals / GetHashCode ----");
+            // An equality that the program declares with a body for a type is the one its calls mean (compiler-693):
+            // the generated one, written first, would otherwise claim the signature.
+            var declared = Compilation.LibraryDefinitionsByName.Values.SelectMany(l => l.Functions)
+                .Where(f => f.Body != null && f.Parameters.Count == 2 && f.Parameters[0].Type.Name == f.Parameters[1].Type.Name)
+                .Select(f => (f.Name, Type: f.Parameters[0].Type.Name)).ToHashSet();
             void EmitPair(string type, string hashBody)
             {
                 var eqKey = SignatureKey("Equals", new[] { type, type });
-                if (_claimedSignatures.Add($"Equals({type}, {type})"))
+                if (!declared.Contains(("Equals", type)) && _claimedSignatures.Add($"Equals({type}, {type})"))
                 {
                     var sig = $"PLATO_FN bool Equals({type} a, {type} b)";
                     Add($"generated.Equals", eqKey, sig, $"{sig} {{ return a == b; }}", null);
                 }
-                if (_claimedSignatures.Add($"NotEquals({type}, {type})"))
+                if (!declared.Contains(("NotEquals", type)) && _claimedSignatures.Add($"NotEquals({type}, {type})"))
                 {
                     var sig = $"PLATO_FN bool NotEquals({type} a, {type} b)";
                     Add($"generated.NotEquals", SignatureKey("NotEquals", new[] { type, type }),

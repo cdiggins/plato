@@ -15,11 +15,7 @@ library Intervals
     Subtract(a: Interval, x: Number): Interval => new Interval(a.Low - x, a.High - x);
 
     // Either end of the result can come from any pair of ends.
-    //
-    // Named, not Multiply, because the C++ and CUDA writer does not call a Multiply declared for a record of numbers
-    // (compiler-693). It writes a * b as the product of the low ends and the product of the high ends, which is wrong
-    // for intervals. Add and the Subtract of a number are spelled with operators because end by end is right for them.
-    Times(a: Interval, b: Interval): Interval
+    Multiply(a: Interval, b: Interval): Interval
     {
         var p = a.Low * b.Low;
         var q = a.Low * b.High;
@@ -27,7 +23,7 @@ library Intervals
         var s = a.High * b.High;
         return new Interval(p.Min(q).Min(r.Min(s)), p.Max(q).Max(r.Max(s)));
     }
-    Times(a: Interval, x: Number): Interval
+    Multiply(a: Interval, x: Number): Interval
         => x < 0.0 ? new Interval(a.High * x, a.Low * x) : new Interval(a.Low * x, a.High * x);
 
     Abs(a: Interval): Interval
@@ -53,10 +49,10 @@ library Boxes
     Add(a: Box, b: Box): Box => new Box(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
     Add(v: Vector3D, b: Box): Box => new Box(b.X + v.X, b.Y + v.Y, b.Z + v.Z);
     Subtract(b: Box, v: Vector3D): Box => new Box(b.X - v.X, b.Y - v.Y, b.Z - v.Z);
-    Times(b: Box, a: Interval): Box => new Box(b.X.Times(a), b.Y.Times(a), b.Z.Times(a));
+    Multiply(b: Box, a: Interval): Box => new Box(b.X * a, b.Y * a, b.Z * a);
 
     // Every multiple of the vector by a number in the interval.
-    Times(v: Vector3D, a: Interval): Box => new Box(a.Times(v.X), a.Times(v.Y), a.Times(v.Z));
+    Multiply(v: Vector3D, a: Interval): Box => new Box(a * v.X, a * v.Y, a * v.Z);
 
     UpperOf(b: Box, x: Number): Box => new Box(b.X.Max(x), b.Y.Max(x), b.Z.Max(x));
     Largest(b: Box): Interval => b.X.Max(b.Y).Max(b.Z);

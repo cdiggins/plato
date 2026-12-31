@@ -1132,7 +1132,12 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         var vectorish = IsVectorArithmetic(types);
         var sameType = types.Distinct().Count() == 1;
         IReadOnlyList<string> sFields = null;
+        // A record that is not a native vector has only the arithmetic and equality the program gives it. Where the
+        // program declares the operator with a body, that body is its meaning: the product of two intervals is not
+        // the product of their ends (compiler-693).
+        var isDeclared = call.Callee?.Body != null;
         var structOps = types.Count > 0
+                        && !isDeclared
                         && _w.TryFloatComponents(types[0], out sFields)
                         && sFields.Count >= 2 && sFields.Count <= 4
                         && !CppWriter.IsVector(types[0])
@@ -1152,7 +1157,7 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
                 break;
             case "==": case "!=":
                 // Defined for scalars, for the vector types and for every emitted struct.
-                ok = sameType;
+                ok = sameType && (!isDeclared || UsesCpuLambdas || _w.IsScalarCpp(types[0]) || CppWriter.IsVector(types[0]));
                 if (ok && !_w.IsScalarCpp(types[0]) && !_w.HoldsNoArenaMemory(args[0].Type))
                     HostReason ??= $"it compares {types[0]} values";
                 break;

@@ -56,7 +56,7 @@ by field. A call that resolved to a function declared in the program stays a cal
 
 ## Done means
 
-- [ ] A C++ writer test declares a record of two numbers with a `Multiply` that is not field by field, and the
+- [x] A C++ writer test declares a record of two numbers with a `Multiply` that is not field by field, and the
       emitted body calls it.
-- [ ] `experiments/interval-culling/plato/intervals.plato` can spell its products `*` again, and the experiment's
+- [x] `experiments/interval-culling/plato/intervals.plato` can spell its products `*` again, and the experiment's
       audit still reports no solid culled by mistake.

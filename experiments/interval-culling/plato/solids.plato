@@ -44,9 +44,9 @@ library Views
     // ways: a slice of the pyramid that a tile sees. The ray through (x, y) has the direction
     // Ahead + Across * x + Upward * y, and depth is counted in lengths of that direction, which is not of length 1.
     PointsAlong(v: View, x: Interval, y: Interval, s: Interval): Box
-        => v.Eye + (v.Ahead + (v.Across.Times(x) + v.Upward.Times(y))).Times(s);
+        => v.Eye + (v.Ahead + (v.Across * x + v.Upward * y)) * s;
 
     // How long the directions of the rays through a rectangle of the picture are.
     DirectionLengths(v: View, x: Interval, y: Interval): Interval
-        => (v.Ahead + (v.Across.Times(x) + v.Upward.Times(y))).Length;
+        => (v.Ahead + (v.Across * x + v.Upward * y)).Length;
 }
