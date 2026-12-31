@@ -413,6 +413,8 @@ template<class Target, class Source> struct BootConversion {};
 #include "scalars.hpp"
 #include "text.hpp"
 #include "bytes.hpp"
+#include "interfaces.hpp"
+#include "products.hpp"
 
 template<class = void>
 inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusiveTo)

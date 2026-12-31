@@ -1,0 +1,25 @@
+library BootMembership
+{
+    // Where bounds constrain type arguments. Only implements and inherits
+    // contribute to the set of interfaces offered by the declaration.
+    BootMembershipOf(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, name: String): String
+    {
+        var parents = new List<String>();
+        var j = 0;
+        while (j < ids.Count && tree.Nodes.At(ids.At(j)).Kind == "TypeRef")
+        {
+            var id = ids.At(j);
+            if (tree.Tokens.At(tree.Nodes.At(id).Anchor - 1).Text != ":")
+            {
+                if (parents.Count > 0) parents = parents.Add(", ");
+                parents = parents.Add(parts.At(id));
+            }
+            j = j + 1;
+        }
+        if (parents.Count == 0) return "";
+        var pos = tree.Nodes.At(i).Anchor + 2;
+        var prefix = BootTypeParameters(tree, pos, true);
+        return CoreCppJoin([prefix == "" ? "template<> " : prefix, "struct BootInterfaces<", name,
+            BootTypeParameters(tree, pos, false), "> : BootParents<", CoreCppJoin(parents.Freeze()), "> {};"]);
+    }
+}

@@ -36,6 +36,7 @@ library BootBounds
     {
         if (concepts.Count == 0) return BootSignature(tree, i, ids, parts);
         var result = BootResultIndex(tree, ids);
+        var matches = new List<String>();
         var vars = new List<String>();
         var args = new List<String>();
         var j = 0;
@@ -51,6 +52,8 @@ library BootBounds
                 {
                     if (vars.Count > 0) vars = vars.Add(", ");
                     vars = vars.Add("class ").Add(name);
+                    if (matches.Count > 0) matches = matches.Add(" && ");
+                    matches = matches.Add("BootImplements<").Add(name).Add(", ").Add(parts.At(id)).Add(">");
                 }
                 args = args.Add("const ").Add(name).Add("& ").Add(BootName(BootCaseName(tree, field)));
             }
@@ -59,6 +62,10 @@ library BootBounds
         }
         var typeId = ids.At(result);
         var kind = BootConceptId(tree, concepts, typeId) >= 0 ? BootInterfaceVariable(tree, ids, typeId) : parts.At(typeId);
+        // Interface parameters erase to ordinary template variables. Keep
+        // their nominal constraints in the signature for overload selection.
+        if (matches.Count > 0)
+            kind = CoreCppJoin(["std::enable_if_t<", CoreCppJoin(matches.Freeze()), ", ", kind, ">"]);
         var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(typeId).End, CoreCppJoin(vars.Freeze()));
         return CoreCppJoin([prefix, kind, " ", BootName(BootCaseName(tree, i)), "(", CoreCppJoin(args.Freeze()), ")"]);
     }

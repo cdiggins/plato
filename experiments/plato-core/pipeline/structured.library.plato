@@ -65,6 +65,7 @@ library BootProgram
         var primitives = BootPrimitiveIds(tree);
         var names = BootRecordNamesOf(tree);
         var declarations = new List<String>();
+        var memberships = new List<String>();
         var contracts = new List<String>();
         var assertions = new List<String>();
         var parts = new Buffer<String>(tree.Nodes.Count);
@@ -84,6 +85,12 @@ library BootProgram
                 if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");
                 parts = parts.Set(i, text);
+                if (concepts.Count > 0 && (kind == "Type" || kind == "Concept"))
+                {
+                    var name = BootRecordName(tree, names, BootSumName(tree, i));
+                    var entry = BootMembershipOf(tree, i, ids, parts, name);
+                    if (entry != "") memberships = memberships.Add(entry).Add(nl);
+                }
                 if (kind == "Type" && text != "")
                 {
                     records = records.Add(i);
@@ -118,7 +125,8 @@ library BootProgram
         // contract and the prototypes it uses visible before that happens.
         var types = ordered.ValueOr("");
         return Result.Ok(CoreCppJoin([CoreCppJoin(declarations.Freeze()), concepts.Count == 0 ? types : "",
-            CoreCppJoin(signatures.Freeze()), CoreCppJoin(contracts.Freeze()), concepts.Count == 0 ? "" : types,
+            CoreCppJoin(memberships.Freeze()), CoreCppJoin(signatures.Freeze()), CoreCppJoin(contracts.Freeze()),
+            concepts.Count == 0 ? "" : types,
             CoreCppJoin(assertions.Freeze()), CoreCppJoin(bodies.Freeze())]));
     }
 

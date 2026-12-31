@@ -8,8 +8,18 @@ interface HasItem<T> { Item(self: Self): T; }
 interface Indexed<T> inherits HasItem<T> { At(self: Self, n: Integer): T; }
 type Row<T> implements Indexed<T> { Item: T; }
 type Sheet { RowValue: Row<Integer>; }
+interface First { Code(self: Self): Integer; }
+interface Child inherits First { }
+interface Second { Code(self: Self): Integer; }
+type Left implements Child { Code: Integer; }
+type Right implements Second { Code: Integer; }
+type Neither { Code: Integer; }
 library UsesInterfaces
 {
+    Selected(x: First): Integer => x.Code + 1;
+    Selected(x: Second): Integer => x.Code + 2;
+    Selected(x: Neither): Integer => x.Code;
+    CheckSelection(): Boolean => Left(5).Selected == 6 && Right(5).Selected == 7 && Neither(5).Selected == 5;
     At(self: Row<$T>, n: Integer): $T => self.Item;
     CheckIndexed(): Boolean => Sheet(Row(5)).RowValue.At(0) == 5;
     Read(a: Counter): Integer => a.X;
