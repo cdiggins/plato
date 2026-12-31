@@ -39,6 +39,20 @@ library SyntaxLaws
             && n.At(n.Count - 5).Kind == "Index";
     }
 
+    Law_ParserMemberSpans(): Boolean
+    {
+        var tree = "x.y.z".ToBytes.ParseFormula;
+        var bad = "x.)".ToBytes.ParseFormula;
+        var missing = "x.".ToBytes.ParseFormula;
+        return tree.Problems.Count == 0 && tree.Nodes.Count == 3
+            && tree.Nodes.At(2).Kind == "Member" && tree.Nodes.At(2).Anchor == 3
+            && tree.Nodes.At(2).First == 0 && tree.Nodes.At(2).Start == 0 && tree.Nodes.At(2).End == 5
+            && bad.Problems.Count == 1 && bad.Problems.At(0).Expected == "#name"
+            && bad.Problems.At(0).Found == ")" && bad.Problems.At(0).Start == 2
+            && missing.Problems.Count == 1 && missing.Problems.At(0).Found == "end"
+            && missing.Problems.At(0).Start == 2 && missing.Problems.At(0).End == 2;
+    }
+
     Law_ParserConstruction(): Boolean
     {
         var tree = "List<Integer>().Add(0)".ToBytes.ParseFormula;

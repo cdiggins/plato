@@ -3,8 +3,6 @@ library SourceParser
     AcceptSyntax(t: SyntaxToken, rule: String): Boolean
     {
         if (rule == "#name") return t.Kind == "name";
-        if (rule == "#literal")
-            return t.Kind == "number" || t.Kind == "quoted" || t.Text == "true" || t.Text == "false";
         return t.Text == rule;
     }
 
@@ -30,37 +28,104 @@ library SourceParser
     ParseSyntax(b: Bytes, expression: Boolean): SyntaxTree
     {
         var scan = b.ScanSource;
-        var ts = scan.Tokens;
+        return ParseTokens(b, expression, scan.Tokens, scan.Problems);
+    }
+
+    // Borrow the scan tables for the whole parse. Copying token arrays into
+    // an intermediate local is linear in the source size on native targets.
+    ParseTokens(b: Bytes, expression: Boolean, ts: Array<SyntaxToken>, problems: Array<SyntaxProblem>): SyntaxTree
+    {
         var nodes = new List<SyntaxNode>();
         var errors = new List<SyntaxProblem>();
         var stack = new List<SyntaxFrame>();
         var pos = 0;
         var top = -1;
-        if (scan.Problems.Count == 0)
+        if (problems.Count == 0)
         {
             stack = stack.Add(SyntaxFrame(expression ? "@expr" : "@file", -1, 0, 0, 0, 1));
             top = 0;
         }
         else
-            errors = errors.AddRange(scan.Problems);
+            errors = errors.AddRange(problems);
 
+        // Expansion and reduction can revisit the same lookahead many
+        // times. Snapshot a token only when the cursor advances.
+        var t = ts.At(0);
+        var lookahead = 0;
         while (top >= 0)
         {
+            if (lookahead != pos)
+            {
+                t = ts.At(pos);
+                lookahead = pos;
+            }
             var f = stack.At(top);
             top = f.Link;
             var r = f.Rule;
-            var t = ts.At(pos);
             var firstChar = r.At(0).ToInteger;
             var failed = false;
-            if (r == "@tail" && t.Text == "=" && f.Minimum == 1 && nodes.At(nodes.Count - 1).Kind != "Name")
-                failed = true;
-            else if (firstChar == 64)
+            if (firstChar == 64)
             {
-                // Tail actions extend the existing left subtree. Every other
-                // production starts a fresh range at the current cursor.
-                var begin = r == "@tail" ? f.Begin : pos;
-                var first = r == "@tail" ? f.First : nodes.Count;
-                var actions = f.ExpandSyntax(ts, pos);
+                var begin = pos;
+                var first = nodes.Count;
+                var actions = [];
+                var power = 0;
+                if (r == "@expr" || r == "@unary" || r == "@right")
+                {
+                    // Reuse the popped slot for the continuation. The operand
+                    // starts now and must complete before the tail executes.
+                    top = top + 1;
+                    stack = stack.Set(top, SyntaxFrame("@tail", f.Link, pos, first, pos, f.Minimum));
+                    var leaf = t.OperandLeaf(ts, pos);
+                    if (leaf == "")
+                        actions = ts.OperandRules(pos);
+                    else
+                    {
+                        nodes = nodes.Add(SyntaxNode(leaf, first, pos, t.Start, t.End));
+                        pos = pos + 1;
+                    }
+                }
+                else if (r == "@type" && t.Kind == "name"
+                    && ts.At(pos + 1).Text != "<" && ts.At(pos + 1).Text != "[")
+                {
+                    // An unparameterized name is the whole type unless
+                    // followed by type arguments or an array suffix.
+                    nodes = nodes.Add(SyntaxNode("TypeRef", first, pos, t.Start, t.End));
+                    pos = pos + 1;
+                }
+                else if (r == "@tail")
+                {
+                    begin = f.Begin;
+                    first = f.First;
+                    power = t.Text.BindingPower;
+                    if (power >= f.Minimum)
+                    {
+                        if (t.Text == ".")
+                        {
+                            // A member consumes only the dot and its name.
+                            // Leave this tail in place for the next suffix.
+                            pos = pos + 1;
+                            t = ts.At(pos);
+                            if (t.Kind == "name")
+                            {
+                                top = top + 1;
+                                nodes = nodes.Add(SyntaxNode("Member", first, pos - 1, ts.At(begin).Start, t.End));
+                                pos = pos + 1;
+                            }
+                            else
+                            {
+                                r = "#name";
+                                failed = true;
+                            }
+                        }
+                        else if (t.Text == "=" && nodes.At(nodes.Count - 1).Kind != "Name")
+                            failed = true;
+                        else
+                            actions = t.Text.TailRules;
+                    }
+                }
+                else
+                    actions = r.ExpandSyntax(ts, pos);
                 var j = actions.Count;
                 while (j > 0)
                 {
@@ -71,7 +136,7 @@ library SourceParser
                         var minPower = f.Minimum;
                         if (action == "@expr") minPower = 1;
                         if (action == "@unary") minPower = 12;
-                        if (action == "@right") minPower = t.Text.BindingPower + 1;
+                        if (action == "@right") minPower = power + 1;
                         var next = SyntaxFrame(action, top, begin, first, pos, minPower);
                         top = top + 1;
                         if (top == stack.Count)

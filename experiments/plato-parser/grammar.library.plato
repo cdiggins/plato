@@ -4,6 +4,8 @@ library SyntaxGrammar
 {
     BindingPower(op: String): Integer
     {
+        if (op == ")" || op == "," || op == ";" || op == "]") return 0;
+        if (op == "." || op == "(" || op == "[") return 13;
         if (op == "=") return 1;
         if (op == "?") return 2;
         if (op == "||") return 3;
@@ -15,7 +17,6 @@ library SyntaxGrammar
         if (op == "<" || op == ">" || op == "<=" || op == ">=") return 9;
         if (op == "+" || op == "-") return 10;
         if (op == "*" || op == "/" || op == "%") return 11;
-        if (op == "." || op == "(" || op == "[") return 13;
         return 0;
     }
 
@@ -88,6 +89,17 @@ library SyntaxGrammar
         return end > pos && ts.At(end - 1).Text == ">" && ts.At(end).Text == "(";
     }
 
+    // Most operands consume a single token. Check the few continuations
+    // that can turn a name into a lambda binder or constructor first.
+    OperandLeaf(t: SyntaxToken, ts: Array<SyntaxToken>, pos: Integer): String
+    {
+        if (t.Kind == "number" || t.Kind == "quoted") return "Literal";
+        if (t.Kind != "name" || t.Text == "new" || t.Text == "match") return "";
+        var next = ts.At(pos + 1).Text;
+        if (next == "=>" || (next == "<" && ts.StartsConstruction(pos))) return "";
+        return t.Text == "true" || t.Text == "false" ? "Literal" : "Name";
+    }
+
     OperandRules(ts: Array<SyntaxToken>, pos: Integer): Array<String>
     {
         var t = ts.At(pos);
@@ -101,15 +113,11 @@ library SyntaxGrammar
         if (x == "new") return ["new", "@type", "(", "@args", ")", "New"];
         if (ts.StartsConstruction(pos)) return ["@type", "(", "@args", ")", "New"];
         if (x == "match") return ["match", "(", "@expr", ")", "{", "@arm", "@arms", "}", "Match"];
-        if (x == "true" || x == "false" || t.Kind == "number" || t.Kind == "quoted")
-            return ["#literal", "Literal"];
         return ["#name", "Name"];
     }
 
-    TailRules(x: String, minimum: Integer): Array<String>
+    TailRules(x: String): Array<String>
     {
-        if (x.BindingPower < minimum) return [""];
-        if (x == ".") return [".", "#name", "Member", "@tail"];
         if (x == "(") return ["(", "@args", ")", "Call", "@tail"];
         if (x == "[") return ["[", "@expr", "]", "Index", "@tail"];
         if (x == "?") return ["?", "@expr", ":", "@expr", "Conditional"];
@@ -194,9 +202,8 @@ library SyntaxGrammar
         return ["@expr", ";", "Statement"];
     }
 
-    ExpandSyntax(f: SyntaxFrame, ts: Array<SyntaxToken>, pos: Integer): Array<String>
+    ExpandSyntax(r: String, ts: Array<SyntaxToken>, pos: Integer): Array<String>
     {
-        var r = f.Rule;
         var x = ts.At(pos).Text;
         if (r == "@file" && ts.At(pos).Kind == "end") return [""];
         if (r == "@body")
@@ -212,9 +219,6 @@ library SyntaxGrammar
         if (r == "@step") return x == ")" ? [""] : ["@expr", "@moreArgs", "ForStep"];
         if (r == "@else") return x == "else" ? ["else", "@stmt"] : [""];
         if (r == "@optionalExpr") return x == ";" ? [""] : ["@expr"];
-        if (r == "@expr" || r == "@unary" || r == "@right") return ["@operand", "@tail"];
-        if (r == "@operand") return ts.OperandRules(pos);
-        if (r == "@tail") return x.TailRules(f.Minimum);
         if (r == "@args") return x == ")" ? [""] : ["@argument", "@nextArgument"];
         if (r == "@argument")
             return ts.At(pos).Kind == "name" && ts.At(pos + 1).Text == ":"
