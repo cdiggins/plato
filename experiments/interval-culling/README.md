@@ -6,9 +6,9 @@ The measurements and the verdict are in the [report](../../docs/reports/interval
 
 ## The idea
 
-A distance function such as `ToBox(p, half, rounding)` takes a point. Its interval sibling takes a `Box`, which is three intervals, and returns an `Interval` that holds the distance from every point of the box. If the low end of that interval is above zero, no point of the box touches the solid.
+A distance function such as `ToBox(p, half, rounding)` takes a point. Its interval sibling takes a `Vector3DEnclosure`, which is three intervals, and returns a `NumberEnclosure`, an interval that holds the distance from every point of the box. If the low end of that interval is above zero, no point of the box touches the solid.
 
-A sibling's body is the point version's body with `Box` for `Vector3D` and `Interval` for `Number`. Compare `ToBox` in [solids.plato](plato/solids.plato) with `ToBox` in the ray marcher's [scene.plato](../../demos/webgpu-raymarcher/plato/scene.plato). The interval arithmetic that makes this work is [intervals.plato](plato/intervals.plato).
+A sibling's body is the point version's body with `Vector3DEnclosure` for `Vector3D` and `NumberEnclosure` for `Number`. Compare `ToBox` in [solids.plato](plato/solids.plato) with `ToBox` in the ray marcher's [scene.plato](../../demos/webgpu-raymarcher/plato/scene.plato). The interval arithmetic that makes this work is the standard library's: [enclosures.library.plato](../../stdlib/future/enclosures.library.plato) for numbers and [enclosures-space.library.plato](../../stdlib/future/enclosures-space.library.plato) for points.
 
 The idea and the tiles are from Keeter, "Massively Parallel Rendering of Complex Closed-Form Implicit Surfaces" (SIGGRAPH 2020). That renderer evaluates the surface at every pixel or voxel. This one follows rays by sphere tracing, as the [ray marcher demo](../../demos/webgpu-raymarcher/README.md) does, so its regions are the parts of space that rays pass through.
 
@@ -22,7 +22,8 @@ The idea and the tiles are from Keeter, "Massively Parallel Rendering of Complex
 
 | Part | Source | Language |
 |---|---|---|
-| Intervals, boxes and their arithmetic | [intervals.plato](plato/intervals.plato) | Plato |
+| Intervals, boxes and their arithmetic | the standard library's `enclosures*.plato` in [stdlib/future](../../stdlib/future/) | Plato |
+| The few declarations those files need that the demos' core lacks | [foundation.plato](plato/foundation.plato) | Plato |
 | Solids as data, interval siblings of the distance functions, the rays of a tile | [solids.plato](plato/solids.plato) | Plato |
 | Point distance functions, numbers and vectors | the demos' `scene.plato` and `core.plato` | Plato |
 | Scenes, lists, kernels, sphere tracing over a list, timing, picture comparison | [main.cu](main.cu) | CUDA C++, by hand |
@@ -73,14 +74,15 @@ One run of the program prints one line. Its options:
 
 ## How a run is checked
 
-- **The siblings themselves.** `--test` takes random solids and boxes, and checks that the distance from points of each box lies inside the interval that the sibling gives for the box. It checks the same for the rays of random tiles against the box from `PointsAlong`. Both counts of failures must be 0.
+- **The siblings themselves.** `--test` takes random solids and boxes, and checks that the distance from points of each box lies inside the interval that the sibling gives for the box. It checks the same for the rays of random tiles against the box from `PointsAlong`. Both counts of failures must be 0, with no allowance: the library rounds every bound outward.
 - **Tiles.** The solid that each ray hits when it asks the whole scene must be in the list of that pixel's tile (`culled_by_mistake` must be 0). The two pictures are also compared pixel by pixel. They are not identical: a shorter list lets a ray take longer steps, and a ray that passes within the touching distance of an edge can then land differently. `--floor` measures how many pixels differ from that cause alone.
 - **Grid.** The picture must equal, to the last bit, the picture made by asking the whole list inside the scene's box (`unequal_colors` and `unequal_reaches` must be 0). Both step by the distance to the box outside it, which the plain march of the whole scene does not, so against that one the grid's picture differs as the tiles' does.
 
 ## What it does not do
 
 - It does not derive the sibling. The interval functions are written by hand, to find out whether deriving them is worth building.
-- Interval ends are rounded to nearest, not outward. The cull adds a small slack to cover it.
+- The ends of the tiles' rectangles and the grid's cells are computed by hand in `main.cu` and rounded to nearest. The cull adds a small slack to cover it.
+- The [dated report](../../docs/reports/interval-culling-2026-12-30.md) measured an earlier interval type of this experiment's own, whose ends were rounded to nearest. The library's rounds each end outward, which costs the cull more arithmetic; rerun `run.py` for timings of the current build.
 - Solids are joined by the nearer distance only. Melting solids together, as the demo's `Melted` does, is not covered.
 - The tiles' lists serve rays from the eye only.
 - The grid asks every solid for every cell, with no levels, so building it costs time in proportion to cells times solids.

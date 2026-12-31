@@ -1,5 +1,7 @@
 # Interval culling for a ray marcher over many solids
 
+> Note of 2026-12-31: the experiment has since moved from its own interval type, measured here, to the standard library's `NumberEnclosure`, which rounds each bound outward. The timings below are of the earlier type; see the experiment's README.
+
 **Verdict.** Against a marcher that asks every solid at every step, culling with an interval version of the distance function is far more than ten times faster once the scene has about a hundred solids: 28 to 30 times at 100, about 185 times at 1,000 and 600 to 740 times at 10,000, on the graphics card, with the cost of culling included. It does not reach ten times for a scene the size of the ray marcher demo's: at 10 solids the gain is 4 times. Most of the gain comes from culling at all, not from the interval function. A hand-written ball around each solid gives lists a third longer for compact solids, and falls 4 times behind for long thin ones.
 
 **Recommendation.** Keep it as a library technique for now, and do not build a compiler feature for this alone. The interval version is a mechanical copy of the point version and was the smaller part of the work. If the general lifting pass proposed in compiler-691 (run a function over another kind of number: duals, intervals, batches) is built for derivatives, intervals should be one of its carriers, and this experiment is its test case.

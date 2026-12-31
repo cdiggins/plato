@@ -18,7 +18,10 @@ for folder in (sources, generated):
     folder.mkdir(parents=True)
 
 # The tool takes folders. The numbers and vectors are the ray tracer's, and the point distances the ray marcher's.
+# The interval arithmetic is the standard library's.
 for file in [root / "demos/webgpu-raytracer/plato/core.plato", root / "demos/webgpu-raymarcher/plato/scene.plato",
+             *sorted((root / "stdlib/future").glob("enclosures*.types.plato")),
+             *sorted((root / "stdlib/future").glob("enclosures*.library.plato")),
              *sorted((here / "plato").glob("*.plato"))]:
     shutil.copy(file, sources)
 cli = root / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"

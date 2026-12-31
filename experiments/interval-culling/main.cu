@@ -200,10 +200,10 @@ PLATO_FN Pixel MarchPixel(const Frame& f, const Scope& s, int column, int row)
 }
 
 // The part of the picture that a tile covers, as PointsAlong counts it: from -1 to 1 both ways.
-PLATO_FN Interval TileAcross(const Frame& f, int tile, int column)
-{ return Interval{ 2.0f * (column * tile) / f.columns - 1.0f, 2.0f * Min((column + 1) * tile, f.columns) / f.columns - 1.0f }; }
-PLATO_FN Interval TileDown(const Frame& f, int tile, int row)
-{ return Interval{ 1.0f - 2.0f * Min((row + 1) * tile, f.rows) / f.rows, 1.0f - 2.0f * (row * tile) / f.rows }; }
+PLATO_FN NumberEnclosure TileAcross(const Frame& f, int tile, int column)
+{ return NumberEnclosure{ 2.0f * (column * tile) / f.columns - 1.0f, 2.0f * Min((column + 1) * tile, f.columns) / f.columns - 1.0f }; }
+PLATO_FN NumberEnclosure TileDown(const Frame& f, int tile, int row)
+{ return NumberEnclosure{ 1.0f - 2.0f * Min((row + 1) * tile, f.rows) / f.rows, 1.0f - 2.0f * (row * tile) / f.rows }; }
 
 // Whether a ray through the rectangle x, y of the picture can come to touch the solid. False is proof that none
 // does: some set of boxes holds every point of those rays, and over each the solid's distance stays above touching.
@@ -211,9 +211,9 @@ PLATO_FN Interval TileDown(const Frame& f, int tile, int row)
 //
 // The pyramid of rays is cut into slices by depth, and a slice is one call of the interval sibling over the box that
 // PointsAlong gives. A slice that leaves the question open is halved, until it is about as long as it is wide.
-PLATO_FN bool CanTouch(const Frame& f, Solid solid, Interval x, Interval y)
+PLATO_FN bool CanTouch(const Frame& f, Solid solid, NumberEnclosure x, NumberEnclosure y)
 {
-    Interval lengths = DirectionLengths(f.view, x, y);
+    NumberEnclosure lengths = DirectionLengths(f.view, x, y);
     float width = Max(x.High - x.Low, y.High - y.Low) * f.widest;
     float from[32];
     float to[32];
@@ -225,7 +225,7 @@ PLATO_FN bool CanTouch(const Frame& f, Solid solid, Interval x, Interval y)
         waiting--;
         float near = from[waiting];
         float far = to[waiting];
-        Interval distance = DistanceOver(solid, PointsAlong(f.view, x, y, Interval{ near, far }));
+        NumberEnclosure distance = DistanceOver(solid, PointsAlong(f.view, x, y, NumberEnclosure{ near, far }));
         float touching = f.touching * (1.0f + far * lengths.High) + f.slack;
         if (distance.Low > touching) continue;
         if (distance.High <= touching) return true;
@@ -269,21 +269,21 @@ PLATO_FN void FillAt(const unsigned char* flags, Level parent, int tile, int acr
 }
 
 // The box of grid cell c.
-PLATO_FN Box CellBox(const Scope& s, int c)
+PLATO_FN Vector3DEnclosure CellBox(const Scope& s, int c)
 {
     int x = c % s.along[0], y = (c / s.along[0]) % s.along[1], z = c / (s.along[0] * s.along[1]);
-    return Box{ Interval{ s.low.x + x * s.cell, s.low.x + (x + 1) * s.cell }, Interval{ s.low.y + y * s.cell, s.low.y + (y + 1) * s.cell },
-        Interval{ s.low.z + z * s.cell, s.low.z + (z + 1) * s.cell } };
+    return Vector3DEnclosure{ NumberEnclosure{ s.low.x + x * s.cell, s.low.x + (x + 1) * s.cell }, NumberEnclosure{ s.low.y + y * s.cell, s.low.y + (y + 1) * s.cell },
+        NumberEnclosure{ s.low.z + z * s.cell, s.low.z + (z + 1) * s.cell } };
 }
 
 // A solid stays in a cell's list unless its distance is, over the whole cell, more than some other surface's: more
 // than `upper`, the least of the high ends. One that is dropped is the nearest surface at no point of the cell, so the
 // cell's list gives the same distance there as the whole scene. The small number allows for rounding.
-PLATO_FN bool StaysIn(Solid solid, Box cell, float upper) { return DistanceOver(solid, cell).Low <= upper + 1e-4f; }
+PLATO_FN bool StaysIn(Solid solid, Vector3DEnclosure cell, float upper) { return DistanceOver(solid, cell).Low <= upper + 1e-4f; }
 
 PLATO_FN int GridCountAt(const Scope& s, int c, float& upper)
 {
-    Box cell = CellBox(s, c);
+    Vector3DEnclosure cell = CellBox(s, c);
     upper = cell.Y.High;
     for (int i = 0; i < s.count; i++) upper = Min(upper, DistanceOver(s.solids[i], cell).High);
     int count = 0;
@@ -293,7 +293,7 @@ PLATO_FN int GridCountAt(const Scope& s, int c, float& upper)
 
 PLATO_FN void GridFillAt(const Scope& s, int c, float upper, int stride, int* lists)
 {
-    Box cell = CellBox(s, c);
+    Vector3DEnclosure cell = CellBox(s, c);
     int count = 0;
     for (int i = 0; i < s.count; i++)
         if (StaysIn(s.solids[i], cell, upper)) lists[(size_t)c * stride + count++] = i;
@@ -655,7 +655,7 @@ static double Mean(const std::vector<int>& xs)
 // the interval? And for random tiles and depths, are the points of the rays inside the box? Prints how many are not.
 static int TestSiblings(const Frame& f)
 {
-    const float allowed = 1e-4f;
+    const float allowed = 0.0f;
     size_t distances = 0, outside = 0, points = 0, astray = 0;
     for (int i = 0; i < 200000; i++)
     {
@@ -670,23 +670,23 @@ static int TestSiblings(const Frame& f)
         float3 middle = solid.Middle + make_float3(3.0f * Bell(), 3.0f * Bell(), 3.0f * Bell());
         float wide = powf(10.0f, -3.0f + 3.5f * Random());
         float3 half = make_float3(wide * Random(), wide * Random(), wide * Random());
-        Box box = Box{ Interval{ middle.x - half.x, middle.x + half.x }, Interval{ middle.y - half.y, middle.y + half.y },
-            Interval{ middle.z - half.z, middle.z + half.z } };
-        Interval over = DistanceOver(solid, box);
+        Vector3DEnclosure box = Vector3DEnclosure{ NumberEnclosure{ middle.x - half.x, middle.x + half.x }, NumberEnclosure{ middle.y - half.y, middle.y + half.y },
+            NumberEnclosure{ middle.z - half.z, middle.z + half.z } };
+        NumberEnclosure over = DistanceOver(solid, box);
         for (int k = 0; k < 16; k++)
         {
             // Corners and faces as well as the inside: an end of the interval is often reached there.
-            auto pick = [&](Interval a) { float r = Random(); return r < 0.25f ? a.Low : r < 0.5f ? a.High : a.Low + (a.High - a.Low) * Random(); };
+            auto pick = [&](NumberEnclosure a) { float r = Random(); return r < 0.25f ? a.Low : r < 0.5f ? a.High : a.Low + (a.High - a.Low) * Random(); };
             float distance = Distance(solid, make_float3(pick(box.X), pick(box.Y), pick(box.Z)));
             distances++;
             outside += distance < over.Low - allowed || distance > over.High + allowed;
         }
-        Interval x = Interval{ -1.0f + 2.0f * Random(), 0.0f }, y = Interval{ -1.0f + 2.0f * Random(), 0.0f }, depth = Interval{ 40.0f * Random(), 0.0f };
+        NumberEnclosure x = NumberEnclosure{ -1.0f + 2.0f * Random(), 0.0f }, y = NumberEnclosure{ -1.0f + 2.0f * Random(), 0.0f }, depth = NumberEnclosure{ 40.0f * Random(), 0.0f };
         x.High = x.Low + 0.2f * Random(); y.High = y.Low + 0.2f * Random(); depth.High = depth.Low + 5.0f * Random();
-        Box slice = PointsAlong(f.view, x, y, depth);
+        Vector3DEnclosure slice = PointsAlong(f.view, x, y, depth);
         for (int k = 0; k < 16; k++)
         {
-            auto pick = [&](Interval a) { float r = Random(); return r < 0.25f ? a.Low : r < 0.5f ? a.High : a.Low + (a.High - a.Low) * Random(); };
+            auto pick = [&](NumberEnclosure a) { float r = Random(); return r < 0.25f ? a.Low : r < 0.5f ? a.High : a.Low + (a.High - a.Low) * Random(); };
             float3 p = f.view.Eye + (f.view.Ahead + f.view.Across * pick(x) + f.view.Upward * pick(y)) * pick(depth);
             points++;
             astray += p.x < slice.X.Low - allowed || p.x > slice.X.High + allowed || p.y < slice.Y.Low - allowed || p.y > slice.Y.High + allowed
