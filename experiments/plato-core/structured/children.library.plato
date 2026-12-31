@@ -36,5 +36,34 @@ library BootChildren
         return CoreCppJoin(items.Freeze());
     }
 
+    // Type declarations carry their parameter list as tokens. The same
+    // spelling with and without class introduces and applies the template.
+    BootTypeBody(tree: SyntaxTree, pos: Integer): Integer
+    {
+        if (tree.Tokens.At(pos).Text != "<") return pos;
+        var i = pos + 1;
+        while (tree.Tokens.At(i).Text != ">") i = i + 1;
+        return i + 1;
+    }
+
+    BootTypeParameters(tree: SyntaxTree, pos: Integer, declare: Boolean): String
+    {
+        if (tree.Tokens.At(pos).Text != "<") return "";
+        var items = new List<String>().Add(declare ? "template<" : "<");
+        var i = pos + 1;
+        while (tree.Tokens.At(i).Text != ">")
+        {
+            var token = tree.Tokens.At(i).Text;
+            if (token == ",") items = items.Add(", ");
+            else
+            {
+                if (declare) items = items.Add("class ");
+                items = items.Add(BootName(token));
+            }
+            i = i + 1;
+        }
+        return CoreCppJoin(items.Add(declare ? "> " : ">").Freeze());
+    }
+
     BootName(name: String): String => CoreCppJoin(["p_", name]);
 }

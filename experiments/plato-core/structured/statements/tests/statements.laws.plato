@@ -51,9 +51,12 @@ library BootStatementLaws
             == "p_Integer p_F(const p_Integer& p_x, const p_Boolean& p_b) { for (auto p_i = p_x; p_b; p_i) { do { return p_i; } while (p_b); } return p_x; }"
             && BootFirstDeclaration("library A { F(x: Boolean): Boolean { for (;;) ; return x; } }") == "unsupported";
 
+    Law_CoreBootGenericRecord(): Boolean
+        => BootFirstDeclaration("type Row<T> { X: T; }")
+            == "template<class p_T> struct p_Row { p_T p_X; p_Row(const p_T& p_X) : p_X(p_X) {} }; template<class p_T> inline const p_T& p_X(const p_Row<p_T>& value) { return value.p_X; } ";
+
     Law_CoreBootUnsupportedDeclarations(): Boolean
-        => BootFirstDeclaration("type Row<T> { X: T; }") == "unsupported"
-            && BootFirstDeclaration("library A { F(x: Integer[]): Integer => x; }") == "unsupported"
+        => BootFirstDeclaration("library A { F(x: Integer[]): Integer => x; }") == "unsupported"
             && BootFirstDeclaration("library A { F(): Integer; }") == "unsupported";
 
     Law_CoreBootUnsupportedReturns(): Boolean

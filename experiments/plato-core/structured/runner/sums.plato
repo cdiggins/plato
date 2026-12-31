@@ -1,9 +1,24 @@
+type Pair<A, B> { First: A; Second: B; }
 type Maybe<T> = Just(Value: T) | Nothing;
 type Either<A, B> = Left(Item: A) | Right(Item: B);
 type Color = Red | Amber | Green;
 
 library SumTests
 {
+    Outcome(x: Integer): Result<Integer, Integer>
+    {
+        if (x > 0) return Result.Ok(x);
+        return Result.Err(-x);
+    }
+    ReadOutcome(x: Result<Integer, Integer>): Integer
+        => match (x) { Err(e) => e + 1; Ok(v) => v; };
+    FirstOf(p: Pair<$T, $U>): $T => p.First;
+    Value(x: Integer): Integer => Or(Maybe.Just(FirstOf(Pair(x, true))), -1);
+    Empty(): Integer
+    {
+        Maybe<Integer> m = Maybe.Nothing;
+        return Or(m, -1);
+    }
     Some(x: $T): Maybe<$T> => Maybe.Just(x);
     MaybeInt(x: Integer): Maybe<Integer> => x > 0 ? Maybe.Just(x) : Maybe.Nothing;
     Or(m: Maybe<$T>, fallback: $T): $T

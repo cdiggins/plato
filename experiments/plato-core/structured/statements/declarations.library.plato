@@ -95,10 +95,12 @@ library BootDeclarations
     {
         var node = tree.Nodes.At(i);
         var start = node.Anchor;
-        if (tree.Tokens.At(start).Text != "type" || tree.Tokens.At(start + 2).Text != "{" || (start > 0 && tree.Tokens.At(start - 1).Text == "unique"))
+        if (tree.Tokens.At(start).Text != "type" || tree.Tokens.At(BootTypeBody(tree, start + 2)).Text != "{" || (start > 0 && tree.Tokens.At(start - 1).Text == "unique"))
             return Result.Err(SyntaxProblem("plain record", node.Kind, node.Start, node.End));
         var name = BootName(tree.Tokens.At(start + 1).Text);
-        var fields = new List<String>().Add("struct ").Add(name).Add(" { ");
+        var prefix = BootTypeParameters(tree, start + 2, true);
+        var instance = CoreCppJoin([name, BootTypeParameters(tree, start + 2, false)]);
+        var fields = new List<String>().Add(prefix).Add("struct ").Add(name).Add(" { ");
         var ctor = new List<String>().Add(name).Add("(");
         var init = new List<String>();
         var getters = new List<String>();
@@ -112,7 +114,7 @@ library BootDeclarations
             if (j > 0) ctor = ctor.Add(", ");
             ctor = ctor.Add(parts.At(id));
             init = init.Add(j == 0 ? " : " : ", ").Add(field).Add("(").Add(field).Add(")");
-            getters = getters.Add(CoreCppJoin(["inline const ", kind, "& ", field, "(const ", name,
+            getters = getters.Add(CoreCppJoin([prefix, "inline const ", kind, "& ", field, "(const ", instance,
                 "& value) { return value.", field, "; } "]));
             j = j + 1;
         }

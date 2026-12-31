@@ -51,6 +51,20 @@ library BootMatches
         return CoreCppJoin(text.Add("return ").Add(parts.At(arm - 1)).Add("; } ").Freeze());
     }
 
+    // Result<T,E> uses variant indices directly, including when T equals E.
+    BootResultMatch(tree: SyntaxTree, ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        if (ids.Count != 3) return "";
+        var ok = BootFindCase(tree, ids, 1, 3, "Ok");
+        var err = BootFindCase(tree, ids, 1, 3, "Err");
+        if (ok < 0 || err < 0 || BootBinderCount(tree, ok) != 1 || BootBinderCount(tree, err) != 1) return "";
+        var value = BootName(tree.Tokens.At(tree.Nodes.At(ok).Anchor + 2).Text);
+        var problem = BootName(tree.Tokens.At(tree.Nodes.At(err).Anchor + 2).Text);
+        return CoreCppJoin(["([&](const auto& subject) { if (subject.index() == 0) { const auto& ", value,
+            " = std::get<0>(subject); return ", parts.At(ok - 1), "; } else { const auto& ", problem,
+            " = std::get<1>(subject); return ", parts.At(err - 1), "; } })(", parts.At(ids.At(0)), ")"]);
+    }
+
     BootMatch(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
     {
         var j = 1;
@@ -65,8 +79,12 @@ library BootMatches
         var k = 0;
         while (k < sums.Count && !BootCovers(tree, sums.At(k), ids)) k = k + 1;
         var node = tree.Nodes.At(i);
-        if (k == sums.Count)
+        if (k == sums.Count || BootSumName(tree, sums.At(k)) == "Result")
+        {
+            var native = BootResultMatch(tree, ids, parts);
+            if (native != "") return Result.Ok(native);
             return Result.Err(SyntaxProblem("exhaustive match with matching payloads", node.Kind, node.Start, node.End));
+        }
         var text = new List<String>().Add("([&](const auto& subject) { using Sum = std::decay_t<decltype(subject)>; ");
         text = text.Add("static_assert(std::variant_size_v<decltype(subject.value)> == ").Add((ids.Count - 1).DecimalText).Add("); ");
         j = 1;

@@ -18,6 +18,13 @@ library BootSumLaws
             && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Empty => 1; Empty => 0; }; }") == "one arm per case";
     }
 
+    Law_CoreBootResultLayout(): Boolean
+    {
+        var program = "type Result<T, E> = Ok(Value: T) | Err(Error: E); library F { Use(r: Result<Integer, Integer>): Integer => match (r) { Ok(n) => n; Err(e) => -e; }; }";
+        return BootCompile(program.ToBytes).ValueOr("").Count > 0
+            && BootRejectedSum("type Result<T, E> = Ok(Value: E) | Err(Error: T);") == "foundation Result layout";
+    }
+
     Law_CoreBootGenericSum(): Boolean
     {
         var program = "type Maybe<T> = Just(Value: T) | Nothing; library F { Or(m: Maybe<$T>, fallback: $T): $T => match (m) { Just(v) => v; Nothing => fallback; }; }";
