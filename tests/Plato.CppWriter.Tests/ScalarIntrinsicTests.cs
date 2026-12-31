@@ -43,6 +43,7 @@ public class ScalarIntrinsicTests
             Roots(x: Number): Number => x.Cbrt + x.NaturalLog + x.FusedMultiplyAdd(x, x) + x.Atan2Radians(x) + Number.Pi;
             IsUsable(x: Number): Boolean => !x.IsNaN && !x.IsInfinite;
             Bits(n: Integer): Integer => n.BitwiseNot + Integer.MinValue + Integer.MaxValue + n.ToCharacter.ToInteger;
+            Limits(x: Number): Number => x * Number.MaxValue + Number.MinValue + Number.Epsilon;
         }
         """;
 
@@ -54,6 +55,9 @@ public class ScalarIntrinsicTests
     [TestCase("Number.FusedMultiplyAdd", "fmaf(")]
     [TestCase("Number.Atan2Radians", "atan2f(")]
     [TestCase("Number.Pi", "3.14159265358979323846f")]
+    [TestCase("Number.MaxValue", "3.402823466e+38f")]
+    [TestCase("Number.MinValue", "(-3.402823466e+38f)")]
+    [TestCase("Number.Epsilon", "1.401298464e-45f")]
     [TestCase("Number.IsNaN", "(self != self)")]
     [TestCase("Number.IsInfinite", "(self == self && (self - self) != (self - self))")]
     [TestCase("Number.Sin", "sinf(")]
@@ -74,7 +78,7 @@ public class ScalarIntrinsicTests
 
     [Test]
     public void The_functions_that_use_them_are_written()
-        => Assert.That(Library.Value.Skipped.Where(l => l.Contains(".Roots:") || l.Contains(".IsUsable:") || l.Contains(".Bits:")), Is.Empty);
+        => Assert.That(Library.Value.Skipped.Where(l => l.Contains(".Roots:") || l.Contains(".IsUsable:") || l.Contains(".Bits:") || l.Contains(".Limits:")), Is.Empty);
 
     // The same declarations beside the ray tracer's small core, which nvcc accepts whole. It does not accept the whole
     // standard library in this dialect, for reasons that these functions have no part in.

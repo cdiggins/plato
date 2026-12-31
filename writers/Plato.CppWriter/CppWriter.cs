@@ -1853,6 +1853,11 @@ namespace Ara3D.Geometry.CppWriter
                 case "Number.FusedMultiplyAdd": body = $"fmaf({a}, {b}, {ps[2]})"; return true;
                 case "Number.Atan2Radians": body = $"atan2f({a}, {b})"; return true;
                 case "Number.Pi": body = "3.14159265358979323846f"; return true;
+                // The limits of the 32-bit Number of these dialects, as the library takes them: Epsilon is the smallest
+                // positive Number, not a rounding unit, and MaxValue * Epsilon gives the unit roundoff (numbers.library.plato).
+                case "Number.MaxValue": body = "3.402823466e+38f"; return true;
+                case "Number.MinValue": body = "(-3.402823466e+38f)"; return true;
+                case "Number.Epsilon": body = "1.401298464e-45f"; return true;
                 // By comparison, since device code has no std::isnan: only a NaN differs from itself, and only an infinity
                 // equals itself while its difference from itself is a NaN.
                 case "Number.IsNaN": body = $"({a} != {a})"; return true;
