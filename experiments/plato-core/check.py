@@ -186,20 +186,36 @@ def compiler_sources():
     ]
 
 
-def check_parser_laws(rebuilt, folder):
-    laws = HERE.parent / "plato-parser/parser.laws.plato"
-    names = re.findall(r"^\s*(Law_Parser\w+)\s*\(", laws.read_text(encoding="utf8"), re.M)
+def check_source_laws(rebuilt, folder, inputs, names, label):
     if not names or len(names) != len(set(names)):
-        raise RuntimeError(f"Expected distinct parser laws, found {names}")
-    output = subprocess.check_output([rebuilt, "--structured", *parser_sources(), laws], timeout=60)
+        raise RuntimeError(f"Expected distinct {label} laws, found {names}")
+    output = subprocess.check_output([rebuilt, "--structured", *inputs], timeout=60)
     (folder / "laws.cpp").write_bytes(output)
     main = folder / "test-laws.cpp"
     calls = [f'    if (!p_{name}()) {{ std::cerr << "{name} failed\\n"; return 1; }}' for name in names]
     main.write_text("\n".join(['#include "laws.cpp"', '#include <iostream>', "int main() {",
                                *calls, "    return 0;", "}"]), encoding="utf8")
-    exe = compile_cpp(folder, "parser-laws", [main])
+    exe = compile_cpp(folder, label + "-laws", [main])
     subprocess.run([exe], cwd=folder, check=True, timeout=30)
-    print(f"Rebuilt compiler passed {len(names)} original parser laws")
+    print(f"Rebuilt compiler passed {len(names)} original {label} laws")
+
+
+def check_parser_laws(rebuilt, folder):
+    laws = HERE.parent / "plato-parser/parser.laws.plato"
+    names = re.findall(r"^\s*(Law_Parser\w+)\s*\(", laws.read_text(encoding="utf8"), re.M)
+    check_source_laws(rebuilt, folder, [*parser_sources(), laws], names, "parser")
+
+
+def check_reference_tour(rebuilt, folder):
+    tour = ROOT / "docs/reference/implementation/examples/tour"
+    inputs = sorted(tour.glob("*.plato"))
+    names = [name for path in inputs for name in
+             re.findall(r"^\s*(Law_ReferenceTour\w+)\s*\(", path.read_text(encoding="utf8"), re.M)]
+    # This tour uses pair syntax. Supply the actual declaration from foundation.
+    types = (ROOT / "stdlib/foundation/primitives.types.plato").read_text(encoding="utf8")
+    pair = folder / "pair.plato"
+    pair.write_text(next(line for line in types.splitlines() if line.startswith("type Tuple2<")), encoding="utf8")
+    check_source_laws(rebuilt, folder, [pair, *inputs], names, "tour")
 
 
 def check_structured(compiler, folder, objects):
@@ -280,6 +296,7 @@ def check_native(source, host_cli, save, bundle):
             rebuilt, parser = check_structured(compiler, folder, generated)
             bootstrap = check_bootstrap(rebuilt, folder)
             check_parser_laws(bootstrap, folder)
+            check_reference_tour(bootstrap, folder)
             check_files(rebuilt, folder)
             host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
             if subprocess.check_output([host], text=True, timeout=10) != source:
