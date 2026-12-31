@@ -1,0 +1,69 @@
+library CoreIterations
+{
+    CoreLocalParameter(ts: Array<SyntaxToken>, pos: Integer, products: Array<CoreProduct>, sums: Array<CoreSum>): Result<CoreParameter, SyntaxProblem>
+    {
+        var token = ts.At(pos);
+        var kind = CoreReadType(ts, pos, products, sums);
+        var size = CoreTypeTokenCount(token, kind);
+        if ((token.Text == "List" || token.Text == "Buffer") && ts.At(pos + 1).Text == "<"
+            && ts.At(pos + 2).Text == "Integer" && ts.At(pos + 3).Text == ">")
+        {
+            size = 4;
+            kind = token.Text == "List" ? CoreType.CoreListType : CoreType.CoreBufferType;
+        }
+        if ((kind == CoreType.CoreAbsent && token.Text != "var") || ts.At(pos + size).Kind != "name")
+            return Result.Err(SyntaxProblem("supported local type", token.Text, token.Start, token.End));
+        return Result.Ok(CoreParameter(ts.At(pos + size).Text, kind));
+    }
+
+    // '#' cannot occur in source names. The two words encode a syntax
+    // position without allocating decimal digits or introducing collisions.
+    CoreHidden(i: Integer, role: Integer): String
+        => FromCharacters([35.ToCharacter, role.ToCharacter, (i / 65536).ToCharacter, (i % 65536).ToCharacter]);
+
+    // Capture the sequence once before the loop. Its count and index are
+    // referenced through expression nodes, so the test reads the current index.
+    CoreIterationStart(i: Integer, input: Integer, index: Integer, item: CoreParameter, range: Boolean): CoreLoopStart
+    {
+        var values = CoreHidden(i, 65);
+        var counter = CoreHidden(i, 73);
+        var read = index + 3;
+        var limit = range ? read : read + 1;
+        var offset = limit + 1;
+        var test = offset + 1;
+        var terms = new List<CoreTerm>();
+        terms = terms.Add(range ? CoreTerm.TermDeclare(values, input, CoreType.CoreInteger, true)
+            : CoreTerm.TermSnapshot(values, input));
+        terms = terms.Add(CoreTerm.TermLiteral(0)).Add(CoreTerm.TermLet(counter, index + 1));
+        terms = terms.Add(CoreTerm.TermName(values));
+        if (!range) terms = terms.Add(CoreTerm.TermMember(read, "Count"));
+        terms = terms.Add(CoreTerm.TermName(counter));
+        terms = terms.Add(CoreTerm.TermTest(CorePredicate.CoreBefore, offset, limit));
+        terms = terms.Add(CoreTerm.TermWhile(test, -1));
+        if (!range) terms = terms.Add(CoreTerm.TermIndex(read, offset));
+        terms = terms.Add(CoreTerm.TermDeclare(item.Name, range ? offset : test + 2, item.Kind, true));
+        return CoreLoopStart(terms.Freeze(), test + 1);
+    }
+
+    CoreStartLoop(visit: CoreVisit, input: Integer, index: Integer, item: CoreParameter): CoreLoopStart
+    {
+        if (visit.Action == "DoWhile")
+        {
+            var flag = CoreHidden(visit.Index, 68);
+            return CoreLoopStart([CoreTerm.TermBoolean(true), CoreTerm.TermLet(flag, index),
+                CoreTerm.TermName(flag), CoreTerm.TermWhile(index + 2, -1)], index + 3);
+        }
+        if (visit.Action == "For")
+            return visit.Input < 0
+                ? CoreLoopStart([CoreTerm.TermBoolean(true), CoreTerm.TermWhile(index, -1)], index + 1)
+                : CoreLoopStart([CoreTerm.TermWhile(input, -1)], index);
+        return CoreIterationStart(visit.Index, input, index, item, visit.Action == "Range");
+    }
+
+    CoreIterationStep(i: Integer, index: Integer): Array<CoreTerm>
+    {
+        var counter = CoreHidden(i, 73);
+        return [CoreTerm.TermName(counter), CoreTerm.TermLiteral(1),
+            CoreTerm.TermAdd(index, index + 1), CoreTerm.TermSet(counter, index + 2)];
+    }
+}

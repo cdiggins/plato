@@ -1,0 +1,111 @@
+library CoreSchedule
+{
+    CoreLoopError(node: SyntaxNode): SyntaxProblem
+        => SyntaxProblem("loop with a body and assignment updates", node.Kind, node.Start, node.End);
+
+    // Preserve node numbers for expression lookup. Schedule only statements
+    // in execution order, so a for update cannot run before the first turn.
+    CoreVisits(tree: SyntaxTree, begin: Integer, end: Integer, loops: Integer): Result<Array<CoreVisit>, SyntaxProblem>
+    {
+        var ns = tree.Nodes;
+        var order = new List<CoreVisit>();
+        // Without extended loops the original postorder already is the schedule.
+        if (loops == 0) return Result.Ok(order.Freeze());
+        // Each pending child owns a disjoint subtree. An active loop adds
+        // at most three pending actions besides those children.
+        var stack = new Buffer<CoreVisit>(end - begin + 3 * loops);
+        var top = 0;
+        var j = end - 1;
+        while (j >= begin)
+        {
+            stack = stack.Set(top, CoreVisit(j, "Expand", -1));
+            top = top + 1;
+            j = ns.At(j).First - 1;
+        }
+        while (top > 0)
+        {
+            top = top - 1;
+            var visit = stack.At(top);
+            var i = visit.Index;
+            var node = ns.At(i);
+            var k = node.Kind;
+            if (visit.Action != "Expand")
+                order = order.Add(visit);
+            else if (k == "For" || k == "ForEach" || k == "DoWhile")
+            {
+                order = order.Add(CoreVisit(i, "Scope", -1));
+                stack = stack.Set(top, CoreVisit(i, "Close", -1));
+                top = top + 1;
+                var body = i - 1;
+                var action = k;
+                var input = -1;
+                if (k == "DoWhile")
+                {
+                    body = ns.At(i - 1).First - 1;
+                    if (body < node.First) return Result.Err(CoreLoopError(node));
+                    stack = stack.Set(top, CoreVisit(i - 1, "Expand", -1));
+                    top = top + 1;
+                }
+                else if (body < node.First || ns.At(body).End != node.End)
+                    return Result.Err(CoreLoopError(node));
+                j = ns.At(body).First - 1;
+                if (k == "For" && j >= node.First && ns.At(j).Kind == "ForStep")
+                {
+                    var first = ns.At(j).First;
+                    j = j - 1;
+                    while (j >= first)
+                    {
+                        if (ns.At(j).Kind != "Assign") return Result.Err(CoreLoopError(ns.At(j)));
+                        stack = stack.Set(top, CoreVisit(j, "Step", -1));
+                        stack = stack.Set(top + 1, CoreVisit(j - 1, "Expand", -1));
+                        top = top + 2;
+                        j = ns.At(j).First - 1;
+                    }
+                }
+                if (k == "For" && j >= node.First && ns.At(j).Kind == "ForCondition") input = j - 1;
+                if (k == "ForEach")
+                {
+                    if (j < node.First) return Result.Err(CoreLoopError(node));
+                    while (ns.At(j).Kind == "Group" && ns.At(j - 1).First == ns.At(j).First) j = j - 1;
+                    if (ns.At(j).Kind == "Member" && tree.Tokens.At(ns.At(j).Anchor + 1).Text == "Range")
+                    {
+                        action = "Range";
+                        j = j - 1;
+                    }
+                    input = j;
+                }
+                stack = stack.Set(top, CoreVisit(i, "AfterBody", -1));
+                stack = stack.Set(top + 1, CoreVisit(body, "Expand", -1));
+                stack = stack.Set(top + 2, CoreVisit(i, action, input));
+                top = top + 3;
+                if (k == "ForEach")
+                {
+                    stack = stack.Set(top, CoreVisit(input, "Expand", -1));
+                    top = top + 1;
+                }
+                if (k == "For")
+                {
+                    while (j >= node.First)
+                    {
+                        stack = stack.Set(top, CoreVisit(j, "Expand", -1));
+                        top = top + 1;
+                        j = ns.At(j).First - 1;
+                    }
+                }
+            }
+            else
+            {
+                stack = stack.Set(top, CoreVisit(i, "Emit", -1));
+                top = top + 1;
+                j = i - 1;
+                while (j >= node.First)
+                {
+                    stack = stack.Set(top, CoreVisit(j, "Expand", -1));
+                    top = top + 1;
+                    j = ns.At(j).First - 1;
+                }
+            }
+        }
+        return Result.Ok(order.Freeze());
+    }
+}

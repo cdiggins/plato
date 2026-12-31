@@ -2,6 +2,8 @@ type CoreControl
 {
     Owners: Array<Integer>;
     Splits: Array<Integer>;
+    LoopCount: Integer;
+    ScopeCount: Integer;
 }
 
 type CoreBody
@@ -9,4 +11,18 @@ type CoreBody
     Terms: Array<CoreTerm>;
     Spans: Array<CoreSpan>;
     Root: Integer;
+}
+
+// The node number always addresses the original tree and its source spans.
+type CoreVisit
+{
+    Index: Integer;
+    Action: String;
+    Input: Integer;
+}
+
+type CoreLoopStart
+{
+    Terms: Array<CoreTerm>;
+    Opener: Integer;
 }

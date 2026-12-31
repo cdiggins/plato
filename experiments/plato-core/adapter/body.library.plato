@@ -41,15 +41,20 @@ library CoreBodies
         var ns = tree.Nodes;
         var owners = new Buffer<Integer>(end - begin);
         var splits = new Buffer<Integer>(end - begin);
+        var loops = 0;
+        var scoped = 0;
         var i = begin;
         while (i < end)
         {
             var node = ns.At(i);
+            if (node.Kind == "For" || node.Kind == "ForEach" || node.Kind == "DoWhile")
+                loops = loops + 1;
             if (node.Kind == "While")
             {
                 var body = ns.At(i - 1);
                 if (body.Kind != "Block")
                     return Result.Err(SyntaxProblem("braced loop body", body.Kind, body.Start, body.End));
+                scoped = scoped + 1;
                 owners = owners.Set(body.First - 1 - begin, i);
             }
             if (node.Kind == "If")
@@ -65,6 +70,7 @@ library CoreBodies
                     var condition = CoreBranchCondition(tree, i);
                     if (condition < 0)
                         return Result.Err(SyntaxProblem("conditional statement", "if", node.Start, node.End));
+                    scoped = scoped + 1;
                     owners = owners.Set(condition - begin, i);
                     var thenEnd = ns.At(i - 1).First - 1;
                     if (thenEnd > condition)
@@ -77,14 +83,14 @@ library CoreBodies
             }
             i = i + 1;
         }
-        return Result.Ok(CoreControl(owners.Freeze(), splits.Freeze()));
+        return Result.Ok(CoreControl(owners.Freeze(), splits.Freeze(), loops, scoped + 2 * loops));
     }
 
     // The root expression is either the arrow body or the final return value.
     CoreAdaptBody(tree: SyntaxTree, body: Integer): Result<CoreBody, SyntaxProblem>
-        => CoreScopedBody(tree, body, SmallSet([""].Take(0)));
+        => CoreScopedBody(tree, body, SmallSet([""].Take(0)), new List<CoreProduct>().Freeze(), new List<CoreSum>().Freeze());
 
-    CoreScopedBody(tree: SyntaxTree, body: Integer, qualifiers: SmallSet<String>): Result<CoreBody, SyntaxProblem>
+    CoreScopedBody(tree: SyntaxTree, body: Integer, qualifiers: SmallSet<String>, products: Array<CoreProduct>, sums: Array<CoreSum>): Result<CoreBody, SyntaxProblem>
     {
         var ns = tree.Nodes;
         var ts = tree.Tokens;
@@ -100,15 +106,28 @@ library CoreBodies
         var control = CoreControlOwners(tree, begin, end);
         var problem = control.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (problem.Expected != "") return Result.Err(problem);
-        var sites = control.ValueOr(CoreControl([0].Take(0), [0].Take(0)));
+        var sites = control.ValueOr(CoreControl([0].Take(0), [0].Take(0), 0, 0));
         var patterns = CorePatternsAt(tree, begin, end);
         var visible = qualifiers;
         var ids = new Buffer<Integer>(end - begin);
         var terms = new List<CoreTerm>();
         var spans = new List<CoreSpan>();
-        var i = begin;
-        while (i < end)
+        var schedule = CoreVisits(tree, begin, end, sites.LoopCount);
+        problem = schedule.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected != "") return Result.Err(problem);
+        var visits = schedule.ValueOr(new List<CoreVisit>().Freeze());
+        var scopes = new Buffer<Integer>(sites.LoopCount);
+        var bodies = new Buffer<Integer>(sites.LoopCount);
+        var outer = new Buffer<SmallSet<String>>(sites.ScopeCount);
+        var depth = 0;
+        var loopDepth = 0;
+        var cursor = 0;
+        var count = sites.LoopCount == 0 ? end - begin : visits.Count;
+        while (cursor < count)
         {
+            var visit = sites.LoopCount == 0 ? CoreVisit(begin + cursor, "Emit", -1) : visits.At(cursor);
+            var i = visit.Index;
+            var action = visit.Action;
             var node = ns.At(i);
             var token = ts.At(node.Anchor);
             // Each child's First points just past its preceding sibling.
@@ -117,7 +136,77 @@ library CoreBodies
             var c = b < node.First ? -1 : ns.At(b).First - 1;
             var last = a < node.First ? -1 : ids.At(a - begin);
             var owner = sites.Owners.At(i - begin);
-            if (owner < 0)
+            if (action == "Scope")
+            {
+                outer = outer.Set(depth, visible);
+                depth = depth + 1;
+                scopes = scopes.Set(loopDepth, terms.Count);
+                loopDepth = loopDepth + 1;
+                terms = terms.Add(CoreTerm.TermBeginScope(-1));
+                spans = spans.Add(token.CoreTokenSpan);
+            }
+            else if (action == "AfterBody")
+            {
+                var start = bodies.At(loopDepth - 1);
+                terms = terms.Set(start, CoreTerm.TermBeginScope(terms.Count));
+                terms = terms.Add(CoreTerm.TermLeaveScope(start));
+                spans = spans.Add(token.CoreTokenSpan);
+                depth = depth - 1;
+                visible = outer.At(depth);
+            }
+            else if (action == "Close")
+            {
+                var open = ids.At(i - begin);
+                loopDepth = loopDepth - 1;
+                var start = scopes.At(loopDepth);
+                if (node.Kind == "ForEach")
+                {
+                    terms = terms.AddRange(CoreIterationStep(i, terms.Count));
+                    while (spans.Count < terms.Count) spans = spans.Add(token.CoreTokenSpan);
+                }
+                if (node.Kind == "DoWhile")
+                {
+                    terms = terms.Add(CoreTerm.TermSet(CoreHidden(i, 68), last));
+                    spans = spans.Add(token.CoreTokenSpan);
+                }
+                terms = terms.Set(open, CoreTerm.TermWhile(open - 1, terms.Count));
+                terms = terms.Add(CoreTerm.TermEnd(open));
+                terms = terms.Set(start, CoreTerm.TermBeginScope(terms.Count));
+                terms = terms.Add(CoreTerm.TermLeaveScope(start));
+                spans = spans.Add(token.CoreTokenSpan).Add(token.CoreTokenSpan);
+                depth = depth - 1;
+                visible = outer.At(depth);
+            }
+            else if (action == "Step")
+            {
+                if (b != node.First || ns.At(b).Kind != "Name" || ns.At(b).Anchor + 1 != node.Anchor)
+                    return Result.Err(CoreLoopError(node));
+                var name = ts.At(ns.At(b).Anchor);
+                terms = terms.Add(CoreTerm.TermSet(name.Text, last));
+                spans = spans.Add(name.CoreTokenSpan);
+            }
+            else if (action != "Emit")
+            {
+                var item = CoreParameter("", CoreType.CoreAbsent);
+                if (node.Kind == "ForEach")
+                {
+                    var element = CoreLocalParameter(ts, node.Anchor + 2, products, sums);
+                    problem = element.ErrorOr(SyntaxProblem("", "", 0, 0));
+                    if (problem.Expected != "") return Result.Err(problem);
+                    item = element.ValueOr(item);
+                    visible = visible.Remove(item.Name);
+                }
+                var input = visit.Input < 0 ? -1 : ids.At(visit.Input - begin);
+                var prelude = CoreStartLoop(visit, input, terms.Count, item);
+                terms = terms.AddRange(prelude.Terms);
+                ids = ids.Set(i - begin, prelude.Opener);
+                bodies = bodies.Set(loopDepth - 1, terms.Count);
+                terms = terms.Add(CoreTerm.TermBeginScope(-1));
+                while (spans.Count < terms.Count) spans = spans.Add(token.CoreTokenSpan);
+                outer = outer.Set(depth, visible);
+                depth = depth + 1;
+            }
+            else if (owner < 0 || node.Kind == "ForCondition")
                 ids = ids.Set(i - begin, last);
             else if (node.Kind == "Group")
             {
@@ -125,11 +214,13 @@ library CoreBodies
                     return Result.Err(SyntaxProblem("single expression", "tuple", node.Start, node.End));
                 ids = ids.Set(i - begin, last);
             }
-            else if (node.Kind == "Block" && ns.At(i + 1).Kind == "While")
+            else if (node.Kind == "Block" && (ns.At(i + 1).Kind == "While" || loopDepth > 0))
                 ids = ids.Set(i - begin, -1);
             else if (node.Kind == "If" && ids.At(i - begin) > 0)
             {
                 var open = ids.At(i - begin);
+                depth = depth - 1;
+                visible = outer.At(depth);
                 var hasElse = c >= node.First;
                 var split = hasElse ? ids.At(b - begin) : terms.Count;
                 var test = ids.At((hasElse ? c : b) - begin);
@@ -140,11 +231,29 @@ library CoreBodies
             }
             else if (node.Kind == "While")
             {
+                depth = depth - 1;
+                visible = outer.At(depth);
                 var start = ids.At(i - begin);
                 var condition = ids.At(b - begin);
                 terms = terms.Set(start, CoreTerm.TermWhile(condition, terms.Count));
                 terms = terms.Add(CoreTerm.TermEnd(start));
                 spans = spans.Add(token.CoreTokenSpan);
+            }
+            else if (node.Kind == "Return" && loopDepth > 0 && last >= 0)
+            {
+                terms = terms.Add(CoreTerm.TermBoolean(true));
+                terms = terms.Add(CoreTerm.TermReturnIf(terms.Count - 1, last));
+                spans = spans.Add(token.CoreTokenSpan).Add(token.CoreTokenSpan);
+            }
+            else if (node.Kind == "TypedLocal" || node.Kind == "ForInit")
+            {
+                var local = CoreLocalParameter(ts, node.Anchor, products, sums);
+                problem = local.ErrorOr(SyntaxProblem("", "", 0, 0));
+                if (problem.Expected != "") return Result.Err(problem);
+                var binding = local.ValueOr(CoreParameter("", CoreType.CoreAbsent));
+                terms = terms.Add(CoreTerm.TermDeclare(binding.Name, last, binding.Kind, false));
+                spans = spans.Add(token.CoreTokenSpan);
+                visible = visible.Remove(binding.Name);
             }
             else if (node.Kind == "Local" || node.Kind == "Statement")
             {
@@ -206,20 +315,23 @@ library CoreBodies
                 spans = spans.Add(ts.At(anchor).CoreTokenSpan);
             }
             var branch = sites.Splits.At(i - begin);
-            if (branch > 0)
+            if (branch > 0 && (action == "Emit" || action == "Close"))
             {
+                visible = outer.At(depth - 1);
                 ids = ids.Set(i - begin, terms.Count);
                 terms = terms.Add(CoreTerm.TermElse(ids.At(branch - begin), -1));
                 spans = spans.Add(ts.At(ns.At(branch).Anchor).CoreTokenSpan);
             }
-            if (owner > 0)
+            if (owner > 0 && action == "Emit")
             {
+                outer = outer.Set(depth, visible);
+                depth = depth + 1;
                 ids = ids.Set(owner - begin, terms.Count);
                 // The owner patches this placeholder once its children are complete.
                 terms = terms.Add(CoreTerm.TermWhile(ids.At(i - begin), -1));
                 spans = spans.Add(ts.At(ns.At(owner).Anchor).CoreTokenSpan);
             }
-            i = i + 1;
+            cursor = cursor + 1;
         }
         return Result.Ok(CoreBody(terms.Freeze(), spans.Freeze(), ids.At(end - 1 - begin)));
     }

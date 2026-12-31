@@ -83,7 +83,7 @@ library CoreTyping
         => id >= 0 && id < index && facts.At(id).End > index && facts.At(id).Kind != CoreType.CoreAbsent;
 
     CoreValueStep(node: CoreExpr, kind: CoreType, end: Integer): Result<CoreBindStep, CoreProblem>
-        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, ""), end, ""));
+        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, false, ""), end, ""));
 
     CoreBindBinary(node: CoreExpr, a: Integer, b: Integer, result: CoreType, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {

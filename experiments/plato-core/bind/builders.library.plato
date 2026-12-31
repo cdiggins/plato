@@ -7,7 +7,7 @@ library CoreBuilderBinding
         => CoreIsBuilder(fact.Kind) && fact.Builder == "";
 
     CoreBuilderStep(node: CoreExpr, kind: CoreType, owner: String, end: Integer): Result<CoreBindStep, CoreProblem>
-        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, owner), end, ""));
+        => Result.Ok(CoreBindStep(node, CoreNodeFact(kind, end, CoreType.CoreAbsent, false, owner), end, ""));
 
     CoreBindBuffer(size: Integer, scope: CoreBindScope, facts: Buffer<CoreNodeFact>): Result<CoreBindStep, CoreProblem>
     {

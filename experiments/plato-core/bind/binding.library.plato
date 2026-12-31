@@ -55,6 +55,10 @@ library CoreBinding
             var nodes = new List<CoreExpr>();
             var facts = new Buffer<CoreNodeFact>(count);
             var locals = SmallMap(SmallSet([""].Take(0)), [0].Take(0));
+            // A fresh lexical environment is needed in each arm, including
+            // a second arm that declares a local with the same spelling.
+            var saved = new List<SmallMap<String, Integer>>();
+            var depth = 0;
             var end = count;
             var j = 0;
             while (j < count)
@@ -64,7 +68,7 @@ library CoreBinding
                 var failure = bound.ErrorOr(CoreProblem.NoProblem);
                 if (failure != CoreProblem.NoProblem)
                     return Result.Err(CoreDiagnostic(i, j, failure));
-                var step = bound.ValueOr(CoreBindStep(CoreExpr.CoreInt(0), CoreNodeFact(CoreType.CoreAbsent, 0, CoreType.CoreAbsent, ""), 0, ""));
+                var step = bound.ValueOr(CoreBindStep(CoreExpr.CoreInt(0), CoreNodeFact(CoreType.CoreAbsent, 0, CoreType.CoreAbsent, false, ""), 0, ""));
                 if (j > 0 && CoreIsConstruction(facts.At(j - 1)) && !CoreIsBuilder(step.Fact.LocalType))
                     return Result.Err(CoreDiagnostic(i, j - 1, CoreProblem.InvalidBuilder));
                 if (j + 1 == count && CoreIsConstruction(step.Fact))
@@ -73,7 +77,18 @@ library CoreBinding
                 if (step.Fact.Kind == CoreType.CoreIntegers && step.Fact.Builder != "")
                 {
                     var slot = locals.ValueAtOr(step.Fact.Builder, -1);
-                    facts = facts.Set(slot, CoreNodeFact(CoreType.CoreAbsent, count, CoreType.CoreAbsent, ""));
+                    facts = facts.Set(slot, CoreNodeFact(CoreType.CoreAbsent, count, CoreType.CoreAbsent, false, ""));
+                }
+                if (j == end)
+                {
+                    locals = saved.At(depth - 1);
+                    if (step.Node != CoreExpr.CoreElse(step.NextEnd)) depth = depth - 1;
+                }
+                else if (step.NextEnd < end)
+                {
+                    if (depth == saved.Count) saved = saved.Add(locals);
+                    else saved = saved.Set(depth, locals);
+                    depth = depth + 1;
                 }
                 if (step.NewLocal != "") locals = locals.Put(step.NewLocal, j);
                 facts = facts.Set(j, step.Fact);
@@ -119,8 +134,12 @@ library CoreBinding
             TermVariant(typeName, caseName, inputs) => CoreBindVariant(typeName, caseName, inputs, scope, facts);
             TermExtract(subject, caseName, position) => CoreBindExtract(subject, caseName, position, scope, facts);
             TermMatch(subject, arms) => CoreBindMatch(subject, arms, scope, facts);
-            TermLet(name, input) => CoreBindStore(name, input, true, scope, facts);
-            TermSet(name, input) => CoreBindStore(name, input, false, scope, facts);
+            TermLet(name, input) => CoreBindStore(name, input, true, CoreType.CoreAbsent, false, scope, facts);
+            TermDeclare(name, input, kind, fixed) => CoreBindStore(name, input, true, kind, fixed, scope, facts);
+            TermSnapshot(name, input) => CoreBindSnapshot(name, input, scope, facts);
+            TermBeginScope(end) => CoreBindScopeStart(end, scope);
+            TermLeaveScope(start) => CoreBindClose(start, CoreExpr.CoreNoOp, scope, facts);
+            TermSet(name, input) => CoreBindStore(name, input, false, CoreType.CoreAbsent, false, scope, facts);
             TermReturnIf(condition, value) => CoreBindReturnIf(condition, value, scope, facts);
             TermIf(condition, split, end) => CoreBindIf(condition, split, end, scope, facts);
             TermElse(start, end) => CoreBindElse(start, end, scope);

@@ -81,6 +81,6 @@ library CoreLocalLaws
         var local = [CoreTerm.TermBoolean(false), CoreTerm.TermWhile(0, 3), CoreTerm.TermLet("flag", 0), CoreTerm.TermEnd(1)];
         return CoreBindRejects(CoreLocalTest(inner, 2), 0, 2, CoreProblem.InvalidRoot)
             && CoreBindRejects(CoreLocalTest(inner.Append(CoreTerm.TermAdd(2, 2)), 4), 0, 4, CoreProblem.InvalidChild)
-            && CoreBindRejects(CoreLocalTest(local, 0), 0, 2, CoreProblem.InvalidLoop);
+            && CoreBindRejects(CoreLocalTest(local.Append(CoreTerm.TermName("flag")), 4), 0, 4, CoreProblem.UnknownParameter);
     }
 }

@@ -68,7 +68,7 @@ library CoreSyntaxAdapter
             var error = header.ErrorOr(SyntaxProblem("", "", 0, 0));
             if (error.Expected != "") return Result.Err(error);
             var h = header.ValueOr(CoreHeader(new List<CoreParameter>().Freeze(), CoreType.CoreAbsent));
-            var body = CoreScopedBody(tree, i - 1, CoreQualifiers(sumNames, h.Parameters));
+            var body = CoreScopedBody(tree, i - 1, CoreQualifiers(sumNames, h.Parameters), products, sums);
             error = body.ErrorOr(SyntaxProblem("", "", 0, 0));
             if (error.Expected != "") return Result.Err(error);
             var b = body.ValueOr(CoreBody(new List<CoreTerm>().Freeze(), new List<CoreSpan>().Freeze(), -1));

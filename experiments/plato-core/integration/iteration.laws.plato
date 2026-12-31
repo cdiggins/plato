@@ -1,0 +1,40 @@
+library CoreIterationLaws
+{
+    Law_CoreLoopRange(): Boolean
+    {
+        var source = "library A { F(n: Integer): Integer { Integer limit = n; var sum = 0; foreach (Integer i in limit.Range) { sum = sum + i; limit = 0; } return sum; } }";
+        return match (CoreCheckSource(source.ToBytes)) {
+            Err(problem) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 6, 1).ValueOr(-1) == 15
+                && CoreEvaluate(p, CoreFunctionId(0), -4, 1).ValueOr(-1) == 0;
+        };
+    }
+
+    Law_CoreLoopSnapshot(): Boolean
+    {
+        var source = "library A { F(): Integer { Array<Integer> xs = [1, 2, 3]; var sum = 0; foreach (var x in xs) { sum = sum + x; xs = []; } return sum; } }";
+        return match (CoreCheckSource(source.ToBytes)) {
+            Err(problem) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 0, 1).ValueOr(-1) == 6;
+        };
+    }
+
+    Law_CoreLoopOrder(): Boolean
+    {
+        var source = "library A { F(n: Integer): Integer { var s = 0; for (var i = 0; i < n; i = i + 1) foreach (var x in [i, 1]) s = s + x; do { s = s + 1; } while (s < 2); return s; } }";
+        return match (CoreCheckSource(source.ToBytes)) {
+            Err(problem) => false;
+            Ok(p) => CoreEvaluate(p, CoreFunctionId(0), 4, 1).ValueOr(-1) == 11
+                && CoreEvaluate(p, CoreFunctionId(0), 0, 1).ValueOr(-1) == 2;
+        };
+    }
+
+    Law_CoreLoopReturn(): Boolean
+    {
+        var source = "library A { F(n: Integer): Integer { foreach (var i in n.Range) return i; return -1; } }";
+        return match (CoreCheckSource(source.ToBytes)) {
+            Err(problem) => false;
+            Ok(p) => CoreEvaluateLimited(p, CoreFunctionId(0), [2147483647], 1, 0).ValueOr(-1) == 0;
+        };
+    }
+}
