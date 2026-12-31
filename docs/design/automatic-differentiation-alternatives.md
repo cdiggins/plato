@@ -9,7 +9,8 @@ tags: [autodiff, dual-numbers, compiler]
 
 # Automatic differentiation: alternatives to lifting
 
-**Status: a brainstorm and a recommendation. Nothing here is built or accepted.** It challenges the design in
+**Status: a brainstorm and a recommendation, not an accepted decision.** A prototype of lifting has been written since;
+compiler-691 says what it covers, and it already lifts only what depends on the input. It challenges the design in
 [compiler-691](../../tracker/issues/compiler-691.md) (lift a function to another kind of number) and
 [plato-252](../../tracker/issues/plato-252.md) (automatic differentiation). Those tickets remain the authority on
 the proposed design. This document states no timings, because none were taken.
@@ -34,8 +35,7 @@ brackets are the ideas, listed below, that each change comes from.
    and scaled. One set of scalar rules then gives a directional derivative or a whole gradient, and keeps reverse mode
    reachable.
 3. **Let the library give the derivative of a whole function** (10, 17), written with types it can already name. Without this
-   the box distance field returns NaN (not a number) inside the box and on its faces, and a solver is differentiated step by
-   step, which is wasteful and inherits its error.
+   a solver is differentiated step by step, which is wasteful and inherits its error.
 4. **Lift a stored function where it is created** (5), and store the derivative beside it.
 5. **Drop SIMD batches from the pass**, and treat intervals as a separate experiment that shares its code. This one comes
    from looking at how branches behave, not from an alternative.
@@ -177,17 +177,18 @@ or two-argument arctangent. Comparison matters most, because `Min` and `Max` are
 on them. This counts against lifting's readiness, not its design: the pass cannot handle a single box until the rules
 exist. The missing rules are few, since only operations without a Plato body need one.
 
-### 1. It returns NaN where the library is used most
+### 1. It returned NaN where the library is used most
 
 `DistanceToBox` in `stdlib/geometry/implicit-sdf.library.plato` clamps each offset with `Max(0.0)` and takes the
-`Magnitude`. At every point inside the box, and on its faces, that is the square root of zero. The present rule for `Sqrt` divides the incoming derivative, 0, by twice the root, 0. The result is NaN, which then spreads through the sum.
+`Magnitude`. At every point inside the box, and on its faces, that is the square root of zero. The rule for `Sqrt` at the time divided the incoming derivative, 0, by twice the root, 0. The result is NaN, which then spreads through the sum.
 
-This was run, not only reasoned: one component of that expression, written by hand with the present `DualNumber` rules and
+This was run, not only reasoned: one component of that expression, written by hand with the `DualNumber` rules of that time and
 evaluated by the interpreter, gave a NaN derivative. Today's central difference handles these points. So lifting without
 a fix would make the box worse, on the very surface where normals are asked for. `DistanceToRoundedBox` has the same form.
 
-The right answer cannot come from the scalar rule alone, which sees 0/0. It needs a rule for `Magnitude`: at the
-zero vector, the derivative is zero. JAX documents the same trap for functions that are defined piecewise.
+**Since fixed.** This document first said that only a rule for `Magnitude` as a whole could repair this. That was wrong. The
+`Sqrt` rule now returns zero when the value and its derivative are both zero, which covers this case. JAX documents
+the same trap for functions that are defined piecewise.
 
 ### 2. It lifts constants
 
@@ -240,7 +241,8 @@ the pass must hand them a concrete type for each use.
 
 The bound does more than save typing. A scalar rule that knows only that `T` adds and scales cannot do anything nonlinear to
 the derivative. That is the property reverse mode depends on (see below). `IScalable` also includes `Modulo`, which is not
-linear, so the bound should be a narrower interface.
+linear, so the bound should be a narrower interface
+([stdlib-700](../../tracker/issues/stdlib-700.md)).
 
 ### 4. Its rules cannot name what they need
 
@@ -317,11 +319,12 @@ Four laws, each run on seeded values by the existing harness:
 ## Order of work
 
 1. Two experiments by hand, before any compiler work. Write the box's gradient as lifting would and again with `vec3` tangents, and
-   compare the shader output. Write the box over intervals, and see whether its bounds are tight enough to use. These decide
-   between this recommendation and contender C.
+   compare the shader output ([compiler-701](../../tracker/issues/compiler-701.md)). Write the box over intervals, and see whether
+   its bounds are tight enough to use; the [interval culling report](../reports/interval-culling-2026-12-30.md) has since done
+   this by hand, with good results. These decide between this recommendation and contender C.
 2. The missing scalar rules with their laws, then `Dual<T>` with a narrower bound.
 3. The pass, with dependency tracking and exact matching, on free functions: sphere, box, torus.
-4. Tangent rules. Do not replace the finite-difference gradients in the library before this step.
+4. Tangent rules, before any solver is lifted.
 5. Stored functions, lifted where they are created.
 
 ## What would change this recommendation
