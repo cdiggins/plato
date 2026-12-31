@@ -52,7 +52,13 @@ inline p_String operator""_plato(const char16_t* text, std::size_t size)
 {
     return p_String(std::u16string_view(text, size));
 }
+#ifdef PLATO_BOOT_ARENA
+// The host owns the input throughout compilation. Derived byte sequences
+// either borrow a subrange or point into this invocation's arena.
+using p_Bytes = std::string_view;
+#else
 using p_Bytes = std::string;
+#endif
 
 // Compute modulo 2^32 and recover the signed result without signed overflow.
 inline p_Integer p_SignedBits(std::uint32_t bits)
@@ -125,19 +131,35 @@ inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusive
 // Bytes.ToText widens each unsigned byte. The parser checks UTF-8 in Plato.
 inline p_String p_ToText(const p_Bytes& bytes)
 {
+#ifdef PLATO_BOOT_ARENA
+    if (bytes.empty()) return {};
+    auto data = boot::Allocator<char16_t>().allocate(bytes.size());
+    auto next = data;
+    for (unsigned char value : bytes) ::new (next++) char16_t(value);
+    return p_String(std::u16string_view(data, bytes.size()));
+#else
     std::u16string result;
     result.reserve(bytes.size());
     for (unsigned char value : bytes) result.push_back(value);
     return result;
+#endif
 }
 
 // Byte conversion retains the low eight bits of each integer or UTF-16 unit.
 template<class Sequence> p_Bytes p_LowBytes(const Sequence& values)
 {
+#ifdef PLATO_BOOT_ARENA
+    if (values.empty()) return {};
+    auto data = boot::Allocator<char>().allocate(values.size());
+    auto next = data;
+    for (auto value : values) ::new (next++) char(static_cast<char>(value & 255));
+    return {data, values.size()};
+#else
     p_Bytes result;
     result.reserve(values.size());
     for (auto value : values) result.push_back(static_cast<char>(value & 255));
     return result;
+#endif
 }
 
 inline p_Bytes p_FromIntegers(const p_Array<p_Integer>& xs) { return p_LowBytes(xs); }
@@ -149,14 +171,17 @@ template<class T> struct p_List {
     p_Array<T> items;
     p_List() = default;
     explicit p_List(p_Integer length) : items(length) {}
-    p_List(p_List&&) = default;
+    p_List(p_List&& other) noexcept : items(std::exchange(other.items, {})) {}
     // Chained updates return the receiver. Self-assignment preserves storage.
     p_List& operator=(p_List&& other) noexcept
     {
-        if (this != &other) items = std::move(other.items);
+        if (this != &other) items = std::exchange(other.items, {});
         return *this;
     }
 };
+
+// The argument supplies the element type only, including inside generic methods.
+template<class T> p_List<T> p_EmptyList(const p_Array<T>&) { return {}; }
 
 template<class T> p_Integer p_Count(const p_List<T>& xs) { return p_Count(xs.items); }
 

@@ -27,7 +27,21 @@ int main()
     assert(values.begin() == copy.begin());
     numbers = p_AddRange(numbers, copy);
     assert(p_At(numbers, 1023) == 1023);
+    auto destination = p_EmptyList(values);
+    assert(p_Count(destination) == 0);
+    destination = std::move(numbers);
+    assert(p_Count(numbers) == 0 && p_Count(destination) == 1024);
+    auto transferred = std::move(destination);
+    assert(p_Count(destination) == 0 && p_At(transferred, 1) == 1);
+    const std::string input("\0\x80\xff", 3);
+    const auto slice = p_Slice(input, 1, 4);
+    assert(slice.data() == input.data() + 1 && slice.size() == 2);
+    const auto widened = p_ToText(input);
+    assert(widened.size() == 3 && widened[1] == 128 && widened[2] == 255);
+    const auto roundTrip = p_ToBytes(widened);
+    assert(p_ToBytes(p_ToText({})).empty());
     auto original = p_ToText("retained across nested calls");
     repeated();
+    assert(roundTrip == input);
     assert(p_ToBytes(original) == "retained across nested calls");
 }

@@ -3,7 +3,11 @@
 // The structured emitter spells non-ASCII literals as numeric code units.
 static std::string narrow(const std::u16string& text)
 {
-    return p_LowBytes(text);
+    // The compilation arena has already been released.
+    std::string bytes;
+    bytes.reserve(text.size());
+    for (auto unit : text) bytes.push_back(static_cast<char>(unit & 255));
+    return bytes;
 }
 #else
 #include "plato_types.hpp"
