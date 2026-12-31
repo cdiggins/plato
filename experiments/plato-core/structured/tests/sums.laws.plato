@@ -1,0 +1,26 @@
+library BootSumLaws
+{
+    BootRejectedSum(program: String): String
+        => BootCompile(program.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+
+    Law_CoreBootSumCases(): Boolean
+        => BootRejectedSum("type Color = Red | Red;") == "unique case name"
+            && BootRejectedSum("type A = First | Last; library F { Make(): A => A.Unknown; }") == "declared case"
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Make(): A => A.Item; }")
+                == "arguments matching the case";
+
+    Law_CoreBootMatchShape(): Boolean
+    {
+        var expected = "exhaustive match with matching payloads";
+        return BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item(x) => x; }; }") == expected
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item => 1; Empty => 0; }; }") == expected
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Item(x) => x; Other => 0; }; }") == expected
+            && BootRejectedSum("type A = Item(X: Integer) | Empty; library F { Get(a: A): Integer => match (a) { Empty => 1; Empty => 0; }; }") == "one arm per case";
+    }
+
+    Law_CoreBootGenericSum(): Boolean
+    {
+        var program = "type Maybe<T> = Just(Value: T) | Nothing; library F { Or(m: Maybe<$T>, fallback: $T): $T => match (m) { Just(v) => v; Nothing => fallback; }; }";
+        return BootCompile(program.ToBytes).ValueOr("").Count > 0;
+    }
+}

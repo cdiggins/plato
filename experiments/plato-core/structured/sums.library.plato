@@ -1,0 +1,140 @@
+// A sum is a nominal wrapper around a variant. Each case owns a distinct
+// record, even when several cases have the same fields or none at all.
+library BootSums
+{
+    BootSumIds(tree: SyntaxTree): Array<Integer>
+    {
+        var sums = new List<Integer>();
+        var ids = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var i = ids.At(j);
+            if (tree.Nodes.At(i).Kind == "Type" && i > 0 && tree.Nodes.At(i - 1).Kind == "Case")
+                sums = sums.Add(i);
+            j = j + 1;
+        }
+        return sums.Freeze();
+    }
+
+    BootSumName(tree: SyntaxTree, i: Integer): String
+        => tree.Tokens.At(tree.Nodes.At(i).Anchor + 1).Text;
+
+    BootCaseName(tree: SyntaxTree, i: Integer): String
+        => tree.Tokens.At(tree.Nodes.At(i).Anchor).Text;
+
+    BootFindCase(tree: SyntaxTree, ids: Array<Integer>, start: Integer, end: Integer, name: String): Integer
+    {
+        var j = start;
+        while (j < end)
+        {
+            if (BootCaseName(tree, ids.At(j)) == name) return ids.At(j);
+            j = j + 1;
+        }
+        return -1;
+    }
+
+    BootVariant(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        var name = BootCaseName(tree, i);
+        var fields = new List<String>().Add("struct tag_").Add(name).Add(" { ");
+        var args = new List<String>();
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            var field = BootName(BootCaseName(tree, id));
+            fields = fields.Add(parts.At(id - 1)).Add(" ").Add(field).Add("; ");
+            if (j > 0) args = args.Add(", ");
+            args = args.Add(field);
+            j = j + 1;
+        }
+        return CoreCppJoin([CoreCppJoin(fields.Freeze()), "}; static Self ", BootName(name),
+            "(", BootArguments(ids, 0, -1, parts), ") { return {tag_", name,
+            "{", CoreCppJoin(args.Freeze()), "}}; } "]);
+    }
+
+    BootSum(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var start = node.Anchor + 2;
+        var name = BootName(BootSumName(tree, i));
+        var text = new List<String>();
+        if (tree.Tokens.At(start).Text == "<")
+        {
+            text = text.Add("template<");
+            start = start + 1;
+            while (tree.Tokens.At(start).Text != ">")
+            {
+                var t = tree.Tokens.At(start).Text;
+                if (t == ",") text = text.Add(", ");
+                else text = text.Add("class ").Add(BootName(t));
+                start = start + 1;
+            }
+            text = text.Add("> ");
+            start = start + 1;
+        }
+        if (tree.Tokens.At(start).Text != "=")
+            return Result.Err(SyntaxProblem("unconstrained sum", node.Kind, node.Start, node.End));
+        text = text.Add("struct ").Add(name).Add(" { using Self = ").Add(name).Add("; ");
+        var tags = new List<String>();
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            var tag = BootCaseName(tree, id);
+            if (BootFindCase(tree, ids, 0, j, tag) >= 0)
+                return Result.Err(SyntaxProblem("unique case name", tag, tree.Nodes.At(id).Start, tree.Nodes.At(id).End));
+            if (j > 0) tags = tags.Add(", ");
+            tags = tags.Add("tag_").Add(tag);
+            text = text.Add(parts.At(id));
+            j = j + 1;
+        }
+        return Result.Ok(CoreCppJoin([CoreCppJoin(text.Freeze()), "std::variant<", CoreCppJoin(tags.Freeze()), "> value; };"]));
+    }
+
+    BootQualifier(tree: SyntaxTree, sums: Array<Integer>, member: Integer): Integer
+    {
+        if (tree.Nodes.At(member).Kind != "Member" || tree.Nodes.At(member - 1).Kind != "Name") return -1;
+        var name = BootCaseName(tree, member - 1);
+        var j = 0;
+        while (j < sums.Count)
+        {
+            if (BootSumName(tree, sums.At(j)) == name) return sums.At(j);
+            j = j + 1;
+        }
+        return -1;
+    }
+
+    // A case without data cannot deduce the parent's generic arguments.
+    // The declared return type supplies them in a factory or conditional.
+    BootCaseType(tree: SyntaxTree, sum: Integer, member: Integer, parts: Buffer<String>): String
+    {
+        var name = BootSumName(tree, sum);
+        if (tree.Tokens.At(tree.Nodes.At(sum).Anchor + 2).Text != "<") return BootName(name);
+        var i = member;
+        while (tree.Nodes.At(i).Kind != "Method" && tree.Nodes.At(i).Kind != "File") i = i + 1;
+        if (tree.Nodes.At(i).Kind == "Method")
+        {
+            var result = tree.Nodes.At(i - 1).First - 1;
+            if (result >= 0 && BootCaseName(tree, result) == name) return parts.At(result);
+        }
+        return "";
+    }
+
+    BootConstruct(tree: SyntaxTree, sum: Integer, member: Integer, args: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var token = tree.Tokens.At(tree.Nodes.At(member).Anchor + 1);
+        var cases = BootChildrenOf(tree, sum);
+        var id = BootFindCase(tree, cases, 0, cases.Count, token.Text);
+        if (id < 0) return Result.Err(SyntaxProblem("declared case", token.Text, token.Start, token.End));
+        var fields = BootChildrenOf(tree, id);
+        var count = args.Count - 1;
+        if (fields.Count != count)
+            return Result.Err(SyntaxProblem("arguments matching the case", token.Text, token.Start, token.End));
+        var kind = BootCaseType(tree, sum, member, parts);
+        if (kind == "")
+            return Result.Err(SyntaxProblem("generic sum result type", token.Text, token.Start, token.End));
+        return Result.Ok(CoreCppJoin([kind, "::", BootName(token.Text), "(", BootArguments(args, 1, -1, parts), ")"]));
+    }
+}

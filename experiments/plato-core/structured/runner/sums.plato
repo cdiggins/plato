@@ -1,0 +1,21 @@
+type Maybe<T> = Just(Value: T) | Nothing;
+type Either<A, B> = Left(Item: A) | Right(Item: B);
+type Color = Red | Amber | Green;
+
+library SumTests
+{
+    Some(x: $T): Maybe<$T> => Maybe.Just(x);
+    MaybeInt(x: Integer): Maybe<Integer> => x > 0 ? Maybe.Just(x) : Maybe.Nothing;
+    Or(m: Maybe<$T>, fallback: $T): $T
+        => match (m) { Just(v) => v; Nothing => fallback; };
+    GetEither(x: Integer): Either<Integer, Integer>
+        => x > 0 ? Either.Left(x) : Either.Right(-x);
+    Unwrap(m: Either<$T, $T>): $T
+        => match (m) { Right(y) => y; Left(x) => x; };
+    Hue(c: Color): Integer => match (c) { Amber => 2; Green => 3; Red => 1; };
+    Nested(x: Integer): Integer
+        => match (MaybeInt(x)) {
+            Just(n) => match (GetEither(n)) { Left(v) => v; Right(v) => 0; };
+            Nothing => -1;
+        };
+}

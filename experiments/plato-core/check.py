@@ -256,10 +256,12 @@ def check_bootstrap(rebuilt, folder):
         elif result.stderr != expected_error:
             raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
     runner = HERE / "structured/runner"
-    loops = subprocess.check_output([bootstrap, "--structured", runner / "loops.plato"], timeout=15)
-    (folder / "loops.cpp").write_bytes(loops)
-    caller = compile_cpp(folder, "loops", [runner / "loops-check.cpp"])
-    subprocess.run([caller], cwd=folder, check=True, timeout=10)
+    for name, dependencies in [("loops", []), ("sums", [HERE / "examples/choices.plato"])]:
+        output = subprocess.check_output([bootstrap, "--structured", *dependencies, runner / f"{name}.plato"],
+                                         timeout=15)
+        (folder / f"{name}.cpp").write_bytes(output)
+        caller = compile_cpp(folder, name, [runner / f"{name}-check.cpp"])
+        subprocess.run([caller], cwd=folder, check=True, timeout=10)
     print("Bootstrap reproduced compiler, parser and error output byte for byte")
     return bootstrap
 
