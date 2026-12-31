@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdexcept>
-#include "arena.hpp"
+#include "array.hpp"
 #define PLATO_BOOT_ARENA
 #include "compiler.cpp"
 #undef PLATO_BOOT_ARENA

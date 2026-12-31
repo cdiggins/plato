@@ -21,6 +21,8 @@ library BootProgram
         if (kind == "Arm") return Result.Ok("");
         if (kind == "Match") return BootMatch(tree, sums, i, ids, parts);
         if (kind == "Type" || kind == "Concept") return BootDeclaredType(tree, i, ids, parts, concepts);
+        if (kind == "Method" && BootIsConversion(tree, i, ids))
+            return BootDefinition(tree, ids.At(2), BootConversionSignature(tree, i, ids, parts, false), "", parts);
         if (kind == "Method" && concepts.Count > 0) return BootBoundMethod(tree, i, ids, parts, concepts);
         if (sums.Count > 0 && (kind == "Member" || kind == "Call"))
         {
@@ -76,7 +78,10 @@ library BootProgram
                 }
                 if (kind == "Method" && text != "")
                 {
-                    signatures = signatures.Add(BootInterfaceSignature(tree, i, ids, parts, concepts)).Add(";").Add(nl);
+                    var signature = BootIsConversion(tree, i, ids)
+                        ? BootConversionSignature(tree, i, ids, parts, true)
+                        : BootInterfaceSignature(tree, i, ids, parts, concepts);
+                    signatures = signatures.Add(signature).Add(";").Add(nl);
                     bodies = bodies.Add(text).Add(nl);
                 }
             }

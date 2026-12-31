@@ -19,6 +19,14 @@ int main()
     repeated();
     other.get();
     boot::Arena outer;
+    p_List<p_Integer> numbers;
+    for (int i = 0; i < 1024; ++i) numbers = p_Add(numbers, i);
+    const auto values = p_Freeze(numbers);
+    assert(p_Count(numbers) == 0 && p_Count(values) == 1024);
+    const auto copy = values;
+    assert(values.begin() == copy.begin());
+    numbers = p_AddRange(numbers, copy);
+    assert(p_At(numbers, 1023) == 1023);
     auto original = p_ToText("retained across nested calls");
     repeated();
     assert(p_ToBytes(original) == "retained across nested calls");

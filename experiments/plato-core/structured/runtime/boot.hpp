@@ -18,7 +18,7 @@ using p_Character = char16_t;
 // libraries keep independent ownership of all values.
 #ifdef PLATO_BOOT_ARENA
 using p_String = boot::Text;
-template<class T> using p_Array = std::vector<T, boot::Allocator<T>>;
+template<class T> using p_Array = boot::Array<T>;
 #else
 // Grammar keys and emitted fragments are immutable. Only literals can
 // borrow static storage. Dynamic text keeps its owner across tree copies.
@@ -180,7 +180,7 @@ template<class T> p_List<T> p_AddRange(p_List<T>& xs, const p_Array<T>& items)
     return std::move(xs);
 }
 
-template<class T> p_Array<T> p_Freeze(p_List<T>& xs) { return std::move(xs.items); }
+template<class T> p_Array<T> p_Freeze(p_List<T>& xs) { return std::exchange(xs.items, {}); }
 
 inline p_Integer p_MulInt(p_Integer a, p_Integer b)
 {
@@ -212,9 +212,8 @@ inline p_String p_FromCharacters(const p_Array<p_Character>& units)
 {
 #ifdef PLATO_BOOT_ARENA
     if (units.empty()) return {};
-    auto target = boot::Allocator<char16_t>().allocate(units.size());
-    std::uninitialized_copy(units.begin(), units.end(), target);
-    return p_String(std::u16string_view(target, units.size()));
+    // The frozen array remains live until this compilation returns.
+    return p_String(std::u16string_view(units.begin(), units.size()));
 #else
     return std::u16string(units.begin(), units.end());
 #endif
@@ -372,3 +371,19 @@ template<class A> auto operator!(const A& a)
     -> decltype(p_Not(a)) { return p_Not(a); }
 template<class A> auto operator~(const A& a)
     -> decltype(p_Complement(a)) { return p_Complement(a); }
+
+// Defer value initialization to the type supplied by the enclosing context.
+struct BootDefault {
+    template<class T> operator T() const { return T{}; }
+};
+
+// Each type-named Plato conversion specializes one exact pair. Only those
+// pairs make a constructor viable. Built-in targets cannot have constructors,
+// so conversions to scalars live on the source record instead.
+template<class Target, class Source> struct BootConversion {};
+#define BOOT_CONVERSIONS(Type) \
+    template<class S, class = decltype(&BootConversion<Type, S>::apply)> \
+    Type(const S& s) : Type(BootConversion<Type, S>::apply(s)) {} \
+    template<class T, class = std::enable_if_t<std::is_arithmetic_v<T>>, \
+             class = decltype(&BootConversion<T, Type>::apply)> \
+    operator T() const { return BootConversion<T, Type>::apply(*this); }

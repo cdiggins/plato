@@ -49,6 +49,7 @@ library BootExpressions
         var token = tree.Tokens.At(node.Anchor);
         if (kind == "Name")
         {
+            if (token.Text == "default") return Result.Ok("BootDefault{}");
             var name = BootName(token.Text);
             if ((token.Text == "Integer" || token.Text == "Number" || token.Text == "Boolean"
                 || token.Text == "Character" || token.Text == "String" || token.Text == "Bytes")

@@ -45,7 +45,7 @@ def compile_cpp(folder, name, sources, defines=(), optimize=False):
     else:
         compiler = ["c++", "-std=c++17", "-o", exe, "-I.", *("-D" + d for d in defines), *sources]
     if optimize:
-        compiler.insert(1, "/O2" if compiler[0] == "cl" else "-O3")
+        compiler[1:1] = ["/O2", "/GL", "/Ob3"] if compiler[0] == "cl" else ["-O3"]
     subprocess.run(compiler, cwd=folder, check=True, timeout=180)
     return exe
 
@@ -276,6 +276,7 @@ def check_bootstrap(rebuilt, folder):
             raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
     runner = HERE / "structured/runner"
     fixtures = [("loops", []), ("sums", [HERE / "examples/choices.plato"]), ("numbers", []), ("tuples", []), ("operators", []), ("functions", []),
+                ("conversions", []),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",
                             runner / "tuples.plato"])]

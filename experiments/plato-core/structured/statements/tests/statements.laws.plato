@@ -27,7 +27,7 @@ library BootStatementLaws
 
     Law_CoreBootRecord(): Boolean
         => BootFirstDeclaration("type Row { Cells: Array<Integer>; }")
-            == "struct p_Row { p_Array<p_Integer> p_Cells; p_Row(const p_Array<p_Integer>& p_Cells) : p_Cells(p_Cells) {} }; inline const p_Array<p_Integer>& p_Cells(const p_Row& value) { return value.p_Cells; } ";
+            == "struct p_Row { p_Array<p_Integer> p_Cells; BOOT_CONVERSIONS(p_Row) p_Row() = default; explicit p_Row(const p_Array<p_Integer>& p_Cells) : p_Cells(p_Cells) {} }; inline const p_Array<p_Integer>& p_Cells(const p_Row& value) { return value.p_Cells; } ";
 
     Law_CoreBootMethod(): Boolean
         => BootFirstDeclaration("library A { Same(xs: List<Item>): List<Item> => xs; }")
@@ -53,7 +53,7 @@ library BootStatementLaws
 
     Law_CoreBootGenericRecord(): Boolean
         => BootFirstDeclaration("type Row<T> { X: T; }")
-            == "template<class p_T> struct p_Row { p_T p_X; p_Row(const p_T& p_X) : p_X(p_X) {} }; template<class p_T> inline const p_T& p_X(const p_Row<p_T>& value) { return value.p_X; } ";
+            == "template<class p_T> struct p_Row { p_T p_X; BOOT_CONVERSIONS(p_Row) p_Row() = default; explicit p_Row(const p_T& p_X) : p_X(p_X) {} }; template<class p_T> inline const p_T& p_X(const p_Row<p_T>& value) { return value.p_X; } ";
 
     Law_CoreBootUnsupportedDeclarations(): Boolean
         => BootFirstDeclaration("library A { F(x: Integer[]): Integer => x; }") == "unsupported"

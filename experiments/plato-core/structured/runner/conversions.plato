@@ -1,0 +1,28 @@
+type Direction { A: Integer; B: Integer; }
+type Point { X: Integer; Y: Integer; }
+type Wrapper { Item: Point; }
+library ConversionExamples
+{
+    Point(v: Direction): Point => Point(v.A + 1, v.B + 2);
+    ViaReturn(v: Direction): Point => v;
+    ViaDirect(v: Direction): Point => Point(v);
+    ViaReceiver(v: Direction): Point => v.Point;
+    Score(offset: Integer, p: Point): Integer => offset + p.X + p.Y;
+    ViaArgument(v: Direction): Integer => Score(0, v);
+    SelectKind(x: Point): Integer => 1;
+    SelectKind(x: Direction): Integer => 2;
+    ViaExact(v: Direction): Integer => SelectKind(v);
+    ZeroPoint(): Point => default;
+    ZeroWrapper(): Wrapper => default;
+    ZeroScore(): Integer => Score(0, default);
+    Reset(flag: Boolean): Point => flag ? default : Point(8, 9);
+    ZeroScalar(): Integer => default;
+}
+library ConversionOracle
+{
+    Law_ConversionCases(): Boolean => ViaReturn(Direction(3, 5)).X == 4
+        && ViaDirect(Direction(3, 5)).Y == 7 && ViaArgument(Direction(3, 5)) == 11
+        && ViaReceiver(Direction(3,5)).X == 4 && ViaExact(Direction(3,5)) == 2;
+    Law_ConversionZero(): Boolean => ZeroPoint().X == 0 && ZeroWrapper().Item.Y == 0
+        && ZeroScalar() == 0 && ZeroScore() == 0 && Reset(true).Y == 0 && Reset(false).X == 8;
+}

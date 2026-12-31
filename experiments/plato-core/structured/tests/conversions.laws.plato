@@ -1,0 +1,19 @@
+library BootConversionLaws
+{
+    Law_CoreBootConversion(): Boolean
+    {
+        var text = "type A { Value: Integer; } library L { A(x: Boolean): A => A(x ? 1 : 0); }";
+        var nl = FromCharacters([10.ToCharacter]);
+        var record = "struct p_A { p_Integer p_Value; BOOT_CONVERSIONS(p_A) p_A() = default; explicit p_A(const p_Integer& p_Value) : p_Value(p_Value) {} }; inline const p_Integer& p_Value(const p_A& value) { return value.p_Value; } ";
+        var declaration = "template<> struct BootConversion<p_A, p_Boolean> { static p_A apply(const p_Boolean& p_x); };";
+        var body = "p_A BootConversion<p_A, p_Boolean>::apply(const p_Boolean& p_x) { return p_A((p_x ? 1 : 0)); }";
+        return BootCompile(text.ToBytes).ValueOr("") == CoreCppJoin([record, nl, declaration, nl, body, nl]);
+    }
+
+    Law_CoreBootDefault(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootCompile("library L { Zero(): Integer => default; }".ToBytes).ValueOr("")
+            == CoreCppJoin(["p_Integer p_Zero();", nl, "p_Integer p_Zero() { return BootDefault{}; }", nl]);
+    }
+}

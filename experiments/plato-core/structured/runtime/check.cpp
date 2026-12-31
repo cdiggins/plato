@@ -89,7 +89,8 @@ int main()
     assert(p_ValueOr(err, 0) == 0 && p_ErrorOr(err, 0) == 9);
     assert(p_MulInt(INT32_MAX, 2) == -2);
     assert(p_DivInt(-7, 3) == -2 && p_RemInt(-7, 3) == -1);
-    for (auto op : {p_DivInt, p_RemInt}) {
+    using Binary = p_Integer (*)(p_Integer, p_Integer);
+    for (Binary op : std::initializer_list<Binary>{p_DivInt, p_RemInt}) {
         try { op(INT32_MIN, -1); return 1; }
         catch (const std::overflow_error&) {}
         try { op(1, 0); return 1; }

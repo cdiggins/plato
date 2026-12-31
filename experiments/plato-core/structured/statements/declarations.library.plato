@@ -133,7 +133,7 @@ library BootDeclarations
             j = j + 1;
         }
         return Result.Ok(CoreCppJoin([CoreCppJoin(fields.Freeze()), BootTupleShape(tree, name, ids, parts),
-            CoreCppJoin(ctor.Freeze()), ")",
+            BootConstructors(name, ids.Count), CoreCppJoin(ctor.Freeze()), ")",
             CoreCppJoin(init.Freeze()), " {} }; ", CoreCppJoin(getters.Freeze())]));
     }
 }
