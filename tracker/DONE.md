@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-30 — [compiler-689](issues/compiler-689.md) — Plato's own time dominates a small native build — done (4fc1e425)
 - 2026-12-30 — [plato-659](issues/plato-659.md) — Let a C# patch replace functions that are struct members — done
 - 2026-12-30 — [compiler-681](issues/compiler-681.md) — A flat low-level IR with an LLVM IR printer, a function cache and parallel native compilation — done as a prototype (bb696cbd); compile-time goal missed, see docs/reports/native-llvm-2026-12-30.md
 - 2026-12-30 — [compiler-678](issues/compiler-678.md) — TypeScript: a field that shares its name with a function drops the call's parentheses — done: ReadsField decides by the receiver's type; 19 wrong lines of the generated stdlib are now calls

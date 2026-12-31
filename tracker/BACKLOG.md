@@ -35,7 +35,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-636](issues/plato-636.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
-| [compiler-689](issues/compiler-689.md) | Plato's own time dominates a small native build | feature | p1 | L | low | compiler | ready |  |
 | [compiler-690](issues/compiler-690.md) | The inliner replaces a call by the body of an overload that the interpreter would not run | bug | p1 | M | med | compiler | ready |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
@@ -58,6 +57,8 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-686](issues/compiler-686.md) | Call LLVM as a library in place of the opt and llc processes | feature | p2 | M | low | compiler | ready |  |
 | [compiler-692](issues/compiler-692.md) | GLSL and Rust: a field on any type makes every call of a function with its name a field read | bug | p2 | S | med | compiler | ready |  |
 | [compiler-695](issues/compiler-695.md) | Native code: Standardized runs slower than its C++, and the short pass list has not proved itself | bug | p2 | S | low | compiler | ready |  |
+| [compiler-697](issues/compiler-697.md) | Reading a grammar rule rebuilds all its parts | bug | p2 | S | low | compiler | ready |  |
+| [compiler-698](issues/compiler-698.md) | The native compiler and its watch live in a benchmark tool, where Plato.CLI cannot reach them | debt | p2 | M | low | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |
@@ -153,6 +154,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-487](issues/compiler-487.md) | Evaluate concrete storage and callback specialization | feature | p3 | L | med | compiler | idea |  |
 | [compiler-660](issues/compiler-660.md) | BindMatchScrutinees repeats a computed scrutinee written without parentheses | bug | p3 | S | low | compiler | idea |  |
 | [compiler-694](issues/compiler-694.md) | The default C++ and CUDA target has no mapping for Sin, Cos and ToInteger | bug | p3 | S | low | compiler | idea |  |
+| [compiler-699](issues/compiler-699.md) | Reuse checked and lowered functions once a natively built program is large | idea | p3 | L | med | compiler | idea |  |
 | [plato-024](issues/plato-024.md) | Plato.RustWriter — generate working Rust | feature | p3 | L | med | plato | idea |  |
 | [plato-235](issues/plato-235.md) | GLSL overload erasure picks the winner by emission order, not by intent | problem | p3 | M | med | plato | idea |  |
 | [plato-334](issues/plato-334.md) | Query/solve result types share no interface: success flag spelled four ways | debt | p3 | M | low | plato | idea |  |
