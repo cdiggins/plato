@@ -4866,6 +4866,8 @@ DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan
 
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
 
+bool HasSameValue(DualNumber a, DualNumber b) { return (a.Value == b.Value); }
+
 bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
 
 bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
@@ -4996,12 +4998,6 @@ double Distance(Point2D a, Point2D b)
 {
     Vector2D _cr0 = Subtract(Vector2D{ b.X, b.Y }, Vector2D{ a.X, a.Y });
     return Sqrt(((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y)));
-}
-
-double DistanceSquared(Point2D a, Point2D b)
-{
-    Vector2D _cr0 = Subtract(Vector2D{ b.X, b.Y }, Vector2D{ a.X, a.Y });
-    return ((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y));
 }
 
 } // namespace plato

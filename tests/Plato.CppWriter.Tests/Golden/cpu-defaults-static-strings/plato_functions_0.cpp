@@ -3139,6 +3139,8 @@ DualNumber Atan2Radians(ReadOnlyParameter<DualNumber> self, ReadOnlyParameter<Du
 
 DualNumber Abs(ReadOnlyParameter<DualNumber> x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
 
+bool HasSameValue(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (a.Value == b.Value); }
+
 bool LessThanOrEquals(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (a.Value <= b.Value); }
 
 bool LessThan(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }

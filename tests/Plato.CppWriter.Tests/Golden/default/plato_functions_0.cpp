@@ -2982,6 +2982,8 @@ DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan
 
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
 
+bool HasSameValue(DualNumber a, DualNumber b) { return (a.Value == b.Value); }
+
 bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
 
 bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
@@ -5000,7 +5002,5 @@ Speed Zero(Speed x) { PLATO_STOP(); }
 int32_t Hash(Speed x) { PLATO_STOP(); }
 
 Speed Lerp(Speed a, Speed b, double t) { PLATO_STOP(); }
-
-bool LessThanOrEquals(Speed a, Speed b) { PLATO_STOP(); }
 
 } // namespace plato

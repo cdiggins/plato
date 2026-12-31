@@ -489,7 +489,12 @@ library Numbers
     // A dual compares by its Value, so a branch on duals takes the side the same
     // branch on Numbers takes, and its derivative is that of the side taken. `==`
     // on duals is not a comparison of Values: like every record it compares both
-    // fields.
+    // fields. `HasSameValue` compares Values, and `==` on Numbers becomes it when a
+    // function is lifted to duals.
+
+    // True when a and b have the same value, whatever their derivatives.
+    HasSameValue(a: DualNumber, b: DualNumber): Boolean
+        => a.Value == b.Value;
 
     // True when the value of a is at most that of b.
     LessThanOrEquals(a: DualNumber, b: DualNumber): Boolean

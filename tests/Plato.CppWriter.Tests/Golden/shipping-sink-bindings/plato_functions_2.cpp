@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Array<Pose3D> LinearSpace(Pose3D a, Pose3D b, int32_t count)
+{
+    auto _s1 = count;
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    Pose3D* _a1 = plato::arena_alloc<Pose3D>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
 Array<Pose3D> LinearSpaceExclusive(Pose3D a, Pose3D b, int32_t count)
 {
     auto _s1 = count;

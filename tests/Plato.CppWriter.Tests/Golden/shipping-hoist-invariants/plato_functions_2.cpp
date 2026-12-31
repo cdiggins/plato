@@ -4,6 +4,8 @@
 
 namespace plato {
 
+Duration Half(Duration x) { return Divide(x, 2.0); }
+
 Duration Third(Duration x) { return Divide(x, 3.0); }
 
 Duration Quarter(Duration x) { return Divide(x, 4.0); }

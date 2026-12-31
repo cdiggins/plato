@@ -151,7 +151,8 @@ library DualNumbersLaws
 
     Law_DualsCompareByValue(a: DualNumber, b: DualNumber): Boolean
         => (a <= b) == (a.Value <= b.Value) && (a < b) == (a.Value < b.Value)
-        && a <= DualNumber(a.Value, b.Derivative) && !(a < DualNumber(a.Value, b.Derivative));
+        && a <= DualNumber(a.Value, b.Derivative) && !(a < DualNumber(a.Value, b.Derivative))
+        && a.HasSameValue(b) == (a.Value == b.Value) && a.HasSameValue(DualNumber(a.Value, b.Derivative));
 
     // Guarded away from the kink where the operands tie.
     Law_DualMinIsRate(a: DualNumber, b: DualNumber): Boolean

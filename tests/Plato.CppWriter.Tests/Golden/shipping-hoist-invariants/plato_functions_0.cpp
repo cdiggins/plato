@@ -3090,6 +3090,8 @@ DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan
 
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
 
+bool HasSameValue(DualNumber a, DualNumber b) { return (a.Value == b.Value); }
+
 bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
 
 bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
@@ -5001,7 +5003,5 @@ Angle Normalize(Angle self)
 Angle Wrap(Angle self, Angle period) { return Angle{ WrapInto(self.Radians, period.Radians) }; }
 
 Angle LerpShortest(Angle a, Angle b, double t) { return Angle{ (a.Radians + (Normalize(Angle{ (b.Radians - a.Radians) }).Radians * t)) }; }
-
-bool EquivalentAngle(Angle a, Angle b) { return (Abs(Normalize(Angle{ (b.Radians - a.Radians) }).Radians) <= Max(((Abs(Max(Max(((0.0 <= a.Radians) ? a.Radians : (-a.Radians)), ((0.0 <= b.Radians) ? b.Radians : (-b.Radians))), (2.0 * Pi(0.0)))) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
 
 } // namespace plato

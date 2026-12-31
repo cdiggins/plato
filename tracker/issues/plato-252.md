@@ -38,15 +38,14 @@ input, and has no step to tune.
 
 `DualNumber`, a value paired with its derivative, is in `stdlib/foundation/numbers.types.plato`,
 and its differentiation rules are in the dual-number section of
-`stdlib/foundation/numbers.library.plato`. As of 2026-12-30 nothing calls it and no law checks
-it. It cannot reach geometry: `Vector3D` and `Point3D` fix their fields as `Number`, and types
+`stdlib/foundation/numbers.library.plato`. Laws check
+them (`stdlib/tests/dual-numbers.laws.plato`); no library function calls them. On its own the type
+cannot reach geometry: `Vector3D` and `Point3D` fix their fields as `Number`, and types
 such as `FunctionSdf3D` store a `Function1<Point3D, Number>`, so a dual cannot pass through a
 distance field or a curve.
 
-The rules are incomplete. `DualNumber` implements `INumerical`, which has no ordering, so it has
-no comparison, `Floor`, `Round` or two-argument arctangent. `Number.Min` and `Number.Max` are
-written with a comparison, so they have no dual form yet, and distance fields are built from
-them.
+The lifting prototype of [[compiler-691]] carries it there. Some operations still have no rule, such
+as the cube root and a power whose exponent varies; a function that uses one is refused by name.
 
 [[plato-410]] (`FieldJet2D`/`FieldJet3D`, a value with its gradient, for fields) and its parent
 [[plato-409]] hand-write gradients, and name forward-mode differentiation over dual numbers as
@@ -87,8 +86,8 @@ target only: Enzyme, a tool that differentiates LLVM code, applied to the output
   derivatives would take one. Decide whether the first version needs it.
 - **Kinks.** `Abs`, `Min`, `Max` and `Clamp` need a stated convention where the two sides meet.
   The derivative of the chosen side is what a normal needs; [[plato-409]] discusses the same
-  seam and proposes picking one side at a tie. `Floor`, `Round` and comparisons: a zero
-  derivative, or a compile error.
+  seam and proposes picking one side at a tie. The rules pick one side today. Comparisons,
+  `==` included, compare by value.
 - **Iterative solvers.** Differentiating through each iteration of a root finder is wasteful and
   inherits its error. The implicit function theorem gives the derivative of a solved equation
   from the converged answer alone; decide whether solvers get hand-written dual overloads.

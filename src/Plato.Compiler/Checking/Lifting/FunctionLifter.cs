@@ -67,15 +67,23 @@ public sealed class FunctionLifter
             return known;
         var parameters = f.Parameters
             .Select((p, i) => new ParameterDef(p.Scope, p.Name, varies[i] ? Types.Lift(types[i]) : types[i], i)).ToArray();
+        return Make(key, Declare(f.Name, f, Types.Lift(returnType), parameters),
+            version => new BodyLifter(this, Elaborated(f), types, varies, returnType).Lift(version));
+    }
+
+    /// <summary>Keeps a function and builds its body, which may call it. A failure forgets both.</summary>
+    private FunctionDef Make(string key, FunctionDef version, Func<FunctionDef, TirFunction> body)
+    {
         var before = _made.Count;
-        var version = Keep(key, Declare(f.Name, f, Types.Lift(returnType), parameters));
+        _made.Add(key);
+        _versions[key] = version;
         try
         {
-            _bodies[version] = new BodyLifter(this, Elaborated(f), types, varies, returnType).Lift(version);
+            _bodies[version] = body(version);
         }
         catch (Exception e)
         {
-            (e as LiftException)?.Through.Add(f.Name);
+            (e as LiftException)?.Through.Add(version.Name);
             // A version finished on the way may call this one.
             foreach (var made in _made.Skip(before))
             {
@@ -88,12 +96,6 @@ public sealed class FunctionLifter
         return version;
     }
 
-    private FunctionDef Keep(string key, FunctionDef version)
-    {
-        _made.Add(key);
-        return _versions[key] = version;
-    }
-
     /// <summary>The function that turns a plain record into its lifted form, every Number in it constant.</summary>
     internal FunctionDef ConstantOf(TypeExpression type)
     {
@@ -101,9 +103,24 @@ public sealed class FunctionLifter
         if (_versions.TryGetValue(key, out var known))
             return known;
         var self = new ParameterDef(null, "self", type, 0);
-        var version = Keep(key, Declare(Carrier.Constant.Name, Carrier.Constant, Types.Lift(type), self));
-        _bodies[version] = BodyLifter.ConstantRecord(this, version, type);
-        return version;
+        return Make(key, Declare(Carrier.Constant.Name, Carrier.Constant, Types.Lift(type), self),
+            version => BodyLifter.ConstantRecord(this, version, type));
+    }
+
+    /// <summary>The function that compares two lifted Numbers, or two lifted records field by field, as <c>==</c>
+    /// compares the plain ones. Null when the carrier cannot, or the type is not a record.</summary>
+    internal FunctionDef EqualityOf(TypeExpression type)
+    {
+        if (Carrier.SameNumber == null || type.Name == "Number")
+            return Carrier.SameNumber;
+        if (type.Def.IsPrimitiveDeclaration || type.Def.IsSum || type.Def.Fields.Count == 0)
+            return null;
+        var key = $"equals({type})";
+        if (_versions.TryGetValue(key, out var known))
+            return known;
+        var parameters = new[] { "a", "b" }.Select((name, i) => new ParameterDef(null, name, Types.Lift(type), i)).ToArray();
+        return Make(key, Declare("Equals", Carrier.SameNumber, Carrier.SameNumber.ReturnType, parameters),
+            version => BodyLifter.EqualRecords(this, version, type));
     }
 
     /// <summary>A symbol for a synthesized function. It takes the body symbol of its source only to count as a

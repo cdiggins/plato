@@ -4,6 +4,8 @@
 
 namespace plato {
 
+bool LessThanOrEquals(Speed a, Speed b) { PLATO_STOP(); }
+
 double Amount(Speed x) { PLATO_STOP(); }
 
 Speed FromAmount(Speed _, double x) { PLATO_STOP(); }

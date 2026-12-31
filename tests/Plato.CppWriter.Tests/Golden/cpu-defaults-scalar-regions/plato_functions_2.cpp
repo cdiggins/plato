@@ -4,6 +4,8 @@
 
 namespace plato {
 
+int32_t Hash(RandomState x) { PLATO_STOP(); }
+
 double Mean(UniformDistribution x) { PLATO_STOP(); }
 
 double Variance(UniformDistribution x) { PLATO_STOP(); }

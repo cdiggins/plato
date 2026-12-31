@@ -4,6 +4,8 @@
 
 namespace plato {
 
+bool EquivalentAngle(Angle a, Angle b) { return (Abs(Normalize(Angle{ (b.Radians - a.Radians) }).Radians) <= Max(((Abs(Max(Max(((0.0 <= a.Radians) ? a.Radians : (-a.Radians)), ((0.0 <= b.Radians) ? b.Radians : (-b.Radians))), (2.0 * Pi(0.0)))) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) * 32.0), (Epsilon(0.0) / (UnitRoundoff(0.0) * 2.0)))); }
+
 double Cos(Angle self) { return Cos(self.Radians); }
 
 double Sin(Angle self) { return Sin(self.Radians); }
@@ -5001,7 +5003,5 @@ Duration Max3(Duration a, Duration b, Duration c) { return Greater(Greater(a, b)
 int32_t Compare(Duration a, Duration b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
 Duration Double(Duration x) { return Add(x, x); }
-
-Duration Half(Duration x) { return Divide(x, 2.0); }
 
 } // namespace plato

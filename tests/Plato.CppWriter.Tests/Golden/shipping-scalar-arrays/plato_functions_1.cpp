@@ -4,6 +4,12 @@
 
 namespace plato {
 
+double DistanceSquared(Point2D a, Point2D b)
+{
+    Vector2D _cr0 = Subtract(Vector2D{ b.X, b.Y }, Vector2D{ a.X, a.Y });
+    return ((0.0 + (_cr0.X * _cr0.X)) + (_cr0.Y * _cr0.Y));
+}
+
 int32_t Hash(Point2D self) { return BitwiseXor((Hash(self.X) * 31), Hash(self.Y)); }
 
 Point2D Transform(Point2D p, AffineTransform2D a) { return ToPoint(Transform(Vector2D{ p.X, p.Y }, a.Matrix)); }
@@ -4996,11 +5002,5 @@ Density Millionth(Density x) { return Divide(x, 1000000.0); }
 Density Billionth(Density x) { return Divide(x, 1000000000.0); }
 
 Density Million(Density x) { return Multiply(x, 1000000.0); }
-
-Density Billion(Density x) { return Multiply(x, 1000000000.0); }
-
-Density ToPercent(Density x, double percent) { return Multiply(x, (percent / 100.0)); }
-
-Density MidPoint(Density a, Density b) { return Lerp(a, b, 0.5); }
 
 } // namespace plato

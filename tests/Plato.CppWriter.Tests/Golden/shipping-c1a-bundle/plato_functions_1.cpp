@@ -4,6 +4,8 @@
 
 namespace plato {
 
+bool LessThanOrEquals(Inductance a, Inductance b) { PLATO_STOP(); }
+
 double Amount(Inductance x) { PLATO_STOP(); }
 
 Inductance FromAmount(Inductance _, double x) { PLATO_STOP(); }
@@ -5000,7 +5002,5 @@ Rotor2D Cube(Rotor2D x) { return Multiply(Multiply(x, x), x); }
 Rotor2D Pow4(Rotor2D x) { return Square(Square(x)); }
 
 Rotor2D Pow5(Rotor2D x) { return Multiply(Square(Square(x)), x); }
-
-Rotor2D Multiply(Rotor2D a, Rotor2D b) { PLATO_STOP(); }
 
 } // namespace plato

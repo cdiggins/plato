@@ -23,6 +23,22 @@ type LiftingPair
     Second: ILiftingShape;
 }
 
+type LiftingPlain
+{
+    Size: Number;
+}
+
+type LiftingNested
+{
+    Inner: LiftingPlain;
+    Outer: Number;
+}
+
+type LiftingList
+{
+    Items: Array<Number>;
+}
+
 // A field held as a function, as FunctionSdf3D holds one.
 type LiftingField
 {
@@ -77,6 +93,20 @@ library LiftingFixture
 
     IsAtOne(x: Number): Number
         => x == 1.0 ? x : 2.0 * x;
+
+    IsNotAtOne(x: Number): Number
+        => x != 1.0 ? x : 2.0 * x;
+
+    // Records compare field by field: x^2 at the corner (1, x), else 3 * x.
+    AtCorner(x: Number, y: Number): Number
+        => Point2D(x, y) == Point2D(1.0, x) ? x * x : 3.0 * x;
+
+    // A record inside a record, neither with an equality of its own.
+    IsSamePair(x: Number, y: Number): Number
+        => LiftingNested(LiftingPlain(x), 1.0) == LiftingNested(LiftingPlain(y), 1.0) ? x * x : 3.0 * x;
+
+    IsSameList(x: Number, y: Number): Number
+        => LiftingList([x]) == LiftingList([y]) ? x : 2.0 * x;
 
     LiftingArea(x: LiftingSquare): Number
         => x.Side * x.Side;

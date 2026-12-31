@@ -4,6 +4,20 @@
 
 namespace plato {
 
+Array<double> ComponentArray(VectorN self)
+{
+    auto _s1 = ToCount(self);
+    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
+    double* _a1 = plato::arena_alloc<double>(_n1);
+    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
+    {
+        auto _eval0_1 = _i1;
+        _a1[_i1] = At(self, _eval0_1);
+    }
+    auto _lp1 = plato::make_array(_a1, _n1);
+    return _lp1;
+}
+
 double SumComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + x); }); }
 
 double SumSqrComponents(VectorN self) { return ReduceComponents(self, 0.0, [=](double acc, double x) -> double { return (acc + (x * x)); }); }

@@ -4,6 +4,12 @@
 
 namespace plato {
 
+Density Billion(Density x) { return Multiply(x, 1000000000.0); }
+
+Density ToPercent(Density x, double percent) { return Multiply(x, (percent / 100.0)); }
+
+Density MidPoint(Density a, Density b) { return Lerp(a, b, 0.5); }
+
 Density LerpClamped(Density a, Density b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Density SmoothLerp(Density a, Density b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
@@ -4988,19 +4994,5 @@ bool Between(VectorN self, VectorN lower, VectorN upper) { return AllZipComponen
 bool IsFinite(VectorN self) { return AllComponents(self, [=](double x) -> bool { return ((!IsNaN(x)) ? (!IsInfinite(x)) : false); }); }
 
 bool HasNaN(VectorN self) { return AnyComponent(self, [=](double x) -> bool { return IsNaN(x); }); }
-
-Array<double> ComponentArray(VectorN self)
-{
-    auto _s1 = ToCount(self);
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    double* _a1 = plato::arena_alloc<double>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = At(self, _eval0_1);
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

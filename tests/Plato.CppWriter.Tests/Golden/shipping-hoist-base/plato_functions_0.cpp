@@ -3070,6 +3070,8 @@ DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan
 
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
 
+bool HasSameValue(DualNumber a, DualNumber b) { return (a.Value == b.Value); }
+
 bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
 
 bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
@@ -5001,7 +5003,5 @@ SolidAngle Billionth(SolidAngle x) { return Divide(x, 1000000000.0); }
 SolidAngle Million(SolidAngle x) { return Multiply(x, 1000000.0); }
 
 SolidAngle Billion(SolidAngle x) { return Multiply(x, 1000000000.0); }
-
-SolidAngle ToPercent(SolidAngle x, double percent) { return Multiply(x, (percent / 100.0)); }
 
 } // namespace plato

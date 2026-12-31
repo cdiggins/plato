@@ -87,6 +87,25 @@ internal sealed class BodyLifter
         return new TirFunction(version, version.Parameters, lifted, new TirNew(lifted, fields.Select(f => f.Node).ToList(), lifted, null));
     }
 
+    /// <summary>The body of <c>==</c> on a lifted record: the equality of each field in turn, up to the first that
+    /// differs.</summary>
+    public static TirFunction EqualRecords(FunctionLifter lifter, FunctionDef version, TypeExpression type)
+    {
+        var boolean = version.ReturnType;
+        var maker = new BodyLifter(lifter, new TirFunction(version, version.Parameters, boolean, null), new[] { type, type }, new[] { true, true }, boolean);
+        var records = version.Parameters.Select(p => new Value(new TirParameter(p, p.Type, null), type, true)).ToList();
+        var fields = type.Def.Fields.Select(f =>
+        {
+            var args = records.Select(r => maker.Field(r, f.Name)).ToList();
+            var types = args.Select(a => a.Type).ToList();
+            // A type that declares no Equals has the structural one, which resolves to no function.
+            return maker.Call("Equals", lifter.Calls.Resolve("Equals", types) ?? new CallTarget(null, types, boolean), args, null).Node;
+        }).ToList();
+        var body = fields.SkipLast(1).Reverse().Aggregate(fields[^1],
+            (rest, field) => new TirConditional(field, rest, new TirLiteral(false, LiteralTypesEnum.Boolean, boolean, null), boolean, null));
+        return new TirFunction(version, version.Parameters, boolean, body);
+    }
+
     // --- statements ---
 
     private static bool IsStatement(TirNode n)
@@ -345,6 +364,9 @@ internal sealed class BodyLifter
             return Field(Promote(args[0]), name);
         if (CarrierOverload(name, args, type) is { } rule)
             return Result(type, true, t => CallNode(rule, name, args.Select((a, i) => IsCarrier(rule.Parameters[i].Type) ? Promote(a) : a).ToList(), t, site));
+        if (name == "Equals" && callee?.Body == null && args.Count == 2 && _lifter.EqualityOf(args[0].Type) is { } equality)
+            // Under its own name, by which a second lift finds it again and not the carrier's `==`.
+            return Result(type, true, t => CallNode(equality, equality.Name, args.Select(Promote).ToList(), t, site));
         if (callee?.Body != null)
         {
             var version = Version(callee, ref args, type);

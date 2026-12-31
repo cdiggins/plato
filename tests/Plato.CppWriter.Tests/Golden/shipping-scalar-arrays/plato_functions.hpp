@@ -2031,6 +2031,7 @@ DualNumber Cos(DualNumber x);
 DualNumber Tan(DualNumber x);
 DualNumber Atan2Radians(DualNumber self, DualNumber x);
 DualNumber Abs(DualNumber x);
+bool HasSameValue(DualNumber a, DualNumber b);
 bool LessThanOrEquals(DualNumber a, DualNumber b);
 bool LessThan(DualNumber a, DualNumber b);
 DualNumber Min(DualNumber a, DualNumber b);

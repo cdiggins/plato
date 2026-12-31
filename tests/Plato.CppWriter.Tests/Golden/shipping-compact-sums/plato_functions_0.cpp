@@ -3102,6 +3102,8 @@ DualNumber Atan2Radians(DualNumber self, DualNumber x) { return DualNumber{ Atan
 
 DualNumber Abs(DualNumber x) { return DualNumber{ ((0.0 <= x.Value) ? x.Value : (-x.Value)), (ToNumber(((0.0 <= x.Value) ? ((x.Value <= 0.0) ? 0 : 1) : (-1))) * x.Derivative) }; }
 
+bool HasSameValue(DualNumber a, DualNumber b) { return (a.Value == b.Value); }
+
 bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
 
 bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
@@ -5001,7 +5003,5 @@ int32_t Compare(Angle a, Angle b) { return ((a.Radians == b.Radians) ? 0 : ((a.R
 int32_t Hash(Angle self) { return Hash(self.Radians); }
 
 Angle Double(Angle x) { return Add(x, x); }
-
-Angle Half(Angle x) { return Divide(x, 2.0); }
 
 } // namespace plato

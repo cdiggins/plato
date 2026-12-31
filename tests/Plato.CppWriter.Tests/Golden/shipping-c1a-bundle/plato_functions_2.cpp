@@ -4,6 +4,8 @@
 
 namespace plato {
 
+Rotor2D Multiply(Rotor2D a, Rotor2D b) { PLATO_STOP(); }
+
 Rotor3D Square(Rotor3D x) { return Multiply(x, x); }
 
 Rotor3D Cube(Rotor3D x) { return Multiply(Multiply(x, x), x); }

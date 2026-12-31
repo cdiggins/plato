@@ -4,6 +4,8 @@
 
 namespace plato {
 
+Capacitance Max3(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b, ReadOnlyParameter<Capacitance> c) { return Greater(Greater(a, b), c); }
+
 int32_t Compare(ReadOnlyParameter<Capacitance> a, ReadOnlyParameter<Capacitance> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
 Capacitance Double(ReadOnlyParameter<Capacitance> x) { return Add(x, x); }
@@ -5000,7 +5002,5 @@ AmountOfSubstance Multiply(AmountOfSubstance x, double scalar) { PLATO_STOP(); }
 AmountOfSubstance Divide(AmountOfSubstance x, double scalar) { PLATO_STOP(); }
 
 AmountOfSubstance Modulo(AmountOfSubstance x, double scalar) { PLATO_STOP(); }
-
-int32_t Hash(RandomState x) { PLATO_STOP(); }
 
 } // namespace plato

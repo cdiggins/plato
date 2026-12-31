@@ -4,6 +4,8 @@
 
 namespace plato {
 
+SolidAngle Clamp(SolidAngle x, SolidAngle lower, SolidAngle upper) { return Lesser(Greater(x, lower), upper); }
+
 SolidAngle Min3(SolidAngle a, SolidAngle b, SolidAngle c) { return Lesser(Lesser(a, b), c); }
 
 SolidAngle Max3(SolidAngle a, SolidAngle b, SolidAngle c) { return Greater(Greater(a, b), c); }
@@ -4989,19 +4991,5 @@ Pose3D MidPoint(Pose3D a, Pose3D b) { return Lerp(a, b, 0.5); }
 Pose3D LerpClamped(Pose3D a, Pose3D b, double t) { return Lerp(a, b, Lesser(((t <= 0.0) ? 0.0 : t), 1.0)); }
 
 Pose3D SmoothLerp(Pose3D a, Pose3D b, double t) { return Lerp(a, b, ((t * t) * (3.0 - (2.0 * t)))); }
-
-Array<Pose3D> LinearSpace(Pose3D a, Pose3D b, int32_t count)
-{
-    auto _s1 = count;
-    int32_t _n1 = (_s1 > 0 ? _s1 : 0);
-    Pose3D* _a1 = plato::arena_alloc<Pose3D>(_n1);
-    for (int32_t _i1 = 0; _i1 < _n1; _i1++)
-    {
-        auto _eval0_1 = _i1;
-        _a1[_i1] = ((_eval0_1 == (count - 1)) ? b : Lerp(a, b, (ToNumber(_eval0_1) / ToNumber((count - 1)))));
-    }
-    auto _lp1 = plato::make_array(_a1, _n1);
-    return _lp1;
-}
 
 } // namespace plato

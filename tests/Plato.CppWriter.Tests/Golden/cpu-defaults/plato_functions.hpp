@@ -1494,6 +1494,7 @@ DualNumber Cos(ReadOnlyParameter<DualNumber> x);
 DualNumber Tan(ReadOnlyParameter<DualNumber> x);
 DualNumber Atan2Radians(ReadOnlyParameter<DualNumber> self, ReadOnlyParameter<DualNumber> x);
 DualNumber Abs(ReadOnlyParameter<DualNumber> x);
+bool HasSameValue(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b);
 bool LessThanOrEquals(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b);
 bool LessThan(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b);
 DualNumber Min(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b);

@@ -14,33 +14,11 @@ public class LiftingTests
     private static readonly Ara3D.Geometry.Interpreter.Interpreter Interp = new(TestSupport.FullStdlib, NumberProfile.Cpu64);
     private static readonly FunctionLifter Lifter = new(TestSupport.FullStdlib, NumberCarrier.Dual(TestSupport.FullStdlib));
 
-    private static PlatoRecord Record(string type, params object[] fields)
-        => new(Interp.Compilation.GetTypeDef(type).ToTypeExpression(), fields);
+    private static readonly DistanceFunctions Shapes = new(Interp);
 
-    private static PlatoRecord Point(double[] p) => Record("Point3D", p.Cast<object>().ToArray());
-    private static PlatoRecord Vector(double x, double y, double z) => Record("Vector3D", x, y, z);
-    private static PlatoRecord Angle(double radians) => Record("Angle", radians);
-
-    /// <summary>The distance functions of implicit-sdf.library.plato, with the arguments after the point.</summary>
-    private static readonly Dictionary<string, object[]> Distances = new()
-    {
-        ["DistanceToSphere"] = new object[] { 1.5 },
-        ["DistanceToBox"] = new object[] { Vector(1, 1.5, 0.75) },
-        ["DistanceToRoundedBox"] = new object[] { Vector(1, 1.5, 0.75), 0.25 },
-        ["DistanceToTorus"] = new object[] { 1.5, 0.4 },
-        ["DistanceToVerticalCapsule"] = new object[] { 1.25, 0.5 },
-        ["DistanceToCappedCylinder"] = new object[] { 1.0, 0.75 },
-        ["DistanceToPlane"] = new object[] { Vector(0, 0.6, 0.8), 0.5 },
-        ["DistanceToCapsule"] = new object[] { Point(new[] { -1.0, 0, 0.5 }), Point(new[] { 1, 0.5, 0 }), 0.5 },
-        ["DistanceToCone"] = new object[] { Angle(0.5), 2.0 },
-        ["DistanceToCappedCone"] = new object[] { 1.0, 1.25, 0.5 },
-        ["DistanceToEllipsoid"] = new object[] { Vector(1, 1.5, 0.75) },
-    };
-
-    private static IEnumerable<string> DistanceNames => Distances.Keys;
-
-    private static FunctionDef Distance(string name)
-        => Interp.FunctionsNamed(name).Single(f => f.Parameters[0].Type.Name == "Point3D");
+    private static PlatoRecord Record(string type, params object[] fields) => Shapes.Record(type, fields);
+    private static PlatoRecord Point(double[] p) => Shapes.Point(p);
+    private static FunctionDef Distance(string name) => Shapes.Named(name);
 
     private static FunctionDef LiftedDistance(string name)
     {
@@ -77,12 +55,14 @@ public class LiftingTests
             yield return Enumerable.Range(0, 3).Select(_ => random.NextDouble() * 5 - 2.5).ToArray();
     }
 
+    private static IEnumerable<string> DistanceNames => Shapes.Names;
+
     [TestCaseSource(nameof(DistanceNames))]
     public void A_lifted_gradient_agrees_with_central_differences(string name)
     {
         var distance = Distance(name);
         var lifted = LiftedDistance(name);
-        var rest = Distances[name];
+        var rest = Shapes.ArgumentsOf(name);
         Assert.Multiple(() =>
         {
             foreach (var p in Points(200))
@@ -136,11 +116,37 @@ public class LiftingTests
         });
 
     [TestCase("ByCubeRoot", "Cbrt(Number)")]
-    [TestCase("IsAtOne", "Equals(Number, Number)")]
     [TestCase("CallsCubeRoot", "Cbrt(Number)")]
     public void An_operation_without_a_carrier_overload_is_named(string function, string operation)
         => Assert.That(() => LiftedFixture(function, true),
             Throws.TypeOf<LiftException>().With.Message.StartsWith($"{operation} has no overload for DualNumber, reached through"));
+
+    /// <summary>A branch on equality takes the side the plain function takes, whatever the derivatives.</summary>
+    [Test]
+    public void Equality_compares_by_value()
+        => Assert.Multiple(() =>
+        {
+            Assert.That(Differentiate("IsAtOne", 1), Is.EqualTo((1.0, 1.0)));
+            Assert.That(Differentiate("IsAtOne", 3), Is.EqualTo((6.0, 2.0)));
+            Assert.That(Differentiate("IsNotAtOne", 1), Is.EqualTo((2.0, 2.0)));
+            Assert.That(Differentiate("IsNotAtOne", 3), Is.EqualTo((3.0, 1.0)));
+            Assert.That(Differentiate("AtCorner", 1, 1.0), Is.EqualTo((1.0, 2.0)));
+            Assert.That(Differentiate("AtCorner", 1, 2.0), Is.EqualTo((3.0, 3.0)));
+            Assert.That(Differentiate("AtCorner", 2, 2.0), Is.EqualTo((6.0, 3.0)));
+            Assert.That(Differentiate("IsSamePair", 3, 3.0), Is.EqualTo((9.0, 6.0)));
+            Assert.That(Differentiate("IsSamePair", 3, 4.0), Is.EqualTo((9.0, 3.0)));
+            // Lifted twice, where the values are equal and the derivatives are not.
+            Assert.That(FixtureTwice("IsAtOne", (3.0, Along, Along)).Single(), Is.EqualTo(new Second(6, 2, 2, 0)));
+            Assert.That(FixtureTwice("IsAtOne", (1.0, Along, Along)).Single(), Is.EqualTo(new Second(1, 1, 1, 0)));
+            Assert.That(FixtureTwice("IsNotAtOne", (1.0, Along, Along)).Single(), Is.EqualTo(new Second(2, 2, 2, 0)));
+            Assert.That(FixtureTwice("AtCorner", (1.0, Along, Along), (1.0, null, null)).Single(), Is.EqualTo(new Second(1, 2, 2, 2)));
+            Assert.That(FixtureTwice("IsSamePair", (3.0, Along, Along), (3.0, null, null)).Single(), Is.EqualTo(new Second(9, 6, 6, 2)));
+        });
+
+    [Test]
+    public void Equality_of_arrays_is_refused_by_name()
+        => Assert.That(() => LiftedFixture("IsSameList", true, true),
+            Throws.TypeOf<LiftException>().With.Message.StartsWith("Equals(Array<Number>, Array<Number>) has no overload for DualNumber"));
 
     [Test]
     public void Equality_of_a_sum_that_holds_a_Number_is_refused()
@@ -371,29 +377,5 @@ public class LiftingTests
     /// other than by a <see cref="LiftException"/>.</summary>
     [Test, Explicit("A survey for compiler-691: prints what cannot be lifted")]
     public void Survey_of_the_library([Values(1, 2)] int times)
-    {
-        var outcomes = Interp.Functions
-            .Where(f => f.Body != null && f.OwnerType.Name is not "LiftingFixture" && !f.OwnerType.Name.EndsWith("Laws"))
-            .Select(f => (Function: f, Outcome: Survey(f, times))).Where(o => o.Outcome != null).ToList();
-        TestContext.Out.WriteLine($"{outcomes.Count} functions, {outcomes.Count(o => o.Outcome == "lifted")} lifted");
-        foreach (var g in outcomes.GroupBy(o => o.Outcome).OrderByDescending(g => g.Count()))
-            TestContext.Out.WriteLine($"{g.Count(),5}  {g.Key}  e.g. {string.Join(", ", g.Take(3).Select(o => o.Function.Name))}");
-        Assert.That(outcomes.Where(o => o.Outcome.StartsWith("CRASH")).Select(o => $"{o.Function}: {o.Outcome}"), Is.Empty);
-    }
-
-    private static string Survey(FunctionDef f, int times)
-    {
-        try
-        {
-            var varies = f.Parameters.Select(p => p.Type.Def.IsConcrete() && Lifter.Types.Changes(p.Type)).ToArray();
-            if (!varies.Any(v => v) || !Lifter.Types.Changes(f.ReturnType)
-                || f.Parameters.Any(p => !p.Type.Def.IsConcrete() || !TypeSubstitution.IsGround(p.Type)))
-                return null;
-            for (var i = 0; i < times; i++)
-                f = Lifter.Lift(f, varies);
-            return "lifted";
-        }
-        catch (LiftException e) { return e.Reason; }
-        catch (Exception e) { return $"CRASH {e.GetType().Name} {e.StackTrace?.Split('\n')[0].Trim()}"; }
-    }
+        => LiftingSurvey.Run(Interp, Lifter, times);
 }
