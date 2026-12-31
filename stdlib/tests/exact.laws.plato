@@ -1,0 +1,48 @@
+library ExactArithmeticLaws
+{
+    Law_ExactCarryAndBorrow(): Boolean
+    {
+        var one = ToBigInt(1);
+        var power = one.ShiftLeft(300);
+        var before = power - one;
+        return before.Limbs.Count == 20 && before.Limbs.At(19) == 32767
+            && (before + one - power).Sign == 0
+            && ((power + one) * before - (one.ShiftLeft(600) - one)).Sign == 0
+            && (Integer.MinValue.ToBigInt + Integer.MaxValue.ToBigInt + one).Sign == 0;
+    }
+
+    Law_ExactQuotient(): Boolean
+    {
+        var one = Dyadic(ToBigInt(1), 0);
+        var third = one.DivideTo(Dyadic(ToBigInt(-3), 0), 120);
+        var half = one.DivideTo(Dyadic(ToBigInt(65536), -15), 1);
+        return third.Valid && !third.Exact && third.Value.Exponent == -120
+            && third.Value.Coefficient.Sign == -1 && third.Value.Coefficient.Limbs.At(0) == 21845
+            && half.Valid && half.Exact && (half.Value + half.Value - one).Coefficient.Sign == 0
+            && !one.DivideTo(0.0.ToDyadic, 3).Valid && !one.DivideTo(one, -1).Valid;
+    }
+
+    Law_ExactExtremeProducts(): Boolean
+    {
+        var tiny = Number.Epsilon;
+        var huge = Number.MaxValue;
+        var small = DeterminantSign(tiny, 0.0, 0.0, tiny);
+        var large = DeterminantSign(huge, huge, huge, huge * 0.5);
+        return small.Valid && small.Escalated && small.Sign == 1
+            && large.Valid && large.Escalated && large.Sign == -1
+            && !DeterminantSign(huge + huge, 1.0, 1.0, 1.0).Valid;
+    }
+
+    Law_ExactTurn(): Boolean
+    {
+        var a = Point2D(0.0, 0.0);
+        var b = Point2D(1.0, 0.0);
+        var c = Point2D(0.0, 1.0);
+        var easy = OrientationSign(a, b, c);
+        var far = Point2D(Number.MaxValue, Number.MaxValue);
+        var hard = OrientationSign(far, b, c);
+        return easy.Valid && !easy.Escalated && easy.Sign == 1
+            && hard.Valid && hard.Escalated && hard.Sign == -1
+            && OrientationSign(far, a, a).Sign == 0;
+    }
+}

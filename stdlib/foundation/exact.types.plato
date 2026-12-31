@@ -1,0 +1,30 @@
+// Sign is -1 or +1 for a nonempty magnitude, zero for the empty magnitude.
+// Least significant limb first, each in [0, 32768), no high zero limbs.
+type BigInt implements IValue
+{
+    Sign: Integer;
+    Limbs: Array<Integer>;
+}
+
+// Exact value Coefficient * 2^Exponent. Representations need not be unique.
+type Dyadic implements IValue
+{
+    Coefficient: BigInt;
+    Exponent: Integer;
+}
+
+// Valid excludes division by zero and negative precision. Exact means no bits lost.
+type BinaryQuotient implements IValue
+{
+    Value: Dyadic;
+    Valid: Boolean;
+    Exact: Boolean;
+}
+
+// Sign is -1, 0 or +1. Invalid inputs have no sign. Escalated records exact evaluation.
+type PredicateSign implements IValue
+{
+    Sign: Integer;
+    Valid: Boolean;
+    Escalated: Boolean;
+}

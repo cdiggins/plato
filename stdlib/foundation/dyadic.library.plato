@@ -1,0 +1,128 @@
+// Exponents, their differences and all derived bit counts must fit Integer.
+library Dyadics
+{
+    // Exact for every finite Number, including subnormals. Float64sToBytes
+    // widens binary32 exactly. The leading bit is implicit only for normals.
+    ToDyadic(x: Number): Dyadic
+    {
+        var bytes = Float64sToBytes([x]);
+        var biased = (bytes.At(7) % 128) * 16 + bytes.At(6) / 16;
+        var high = bytes.At(6) % 16 + (biased == 0 ? 0 : 16);
+        var digits = List<Integer>();
+        var pending = 0;
+        var bits = 0;
+        var i = 0;
+        while (i < 6)
+        {
+            pending = pending + ShiftLeft(bytes.At(i), bits);
+            bits = bits + 8;
+            if (bits >= 15)
+            {
+                digits = digits.Add(pending % BigInt.LimbBase);
+                pending = pending / BigInt.LimbBase;
+                bits = bits - 15;
+            }
+            i = i + 1;
+        }
+        digits = digits.Add(pending + ShiftLeft(high, bits));
+        return (TrimMagnitude(x.Sign, digits.Freeze()), biased.Max(1) - 1075);
+    }
+
+    Add(a: Dyadic, b: Dyadic): Dyadic
+    {
+        if (a.Coefficient.Sign == 0)
+            return b;
+        if (b.Coefficient.Sign == 0)
+            return a;
+        var e = a.Exponent.Min(b.Exponent);
+        var x = a.Coefficient.ShiftLeft(a.Exponent - e);
+        var y = b.Coefficient.ShiftLeft(b.Exponent - e);
+        return (x + y, e);
+    }
+
+    Negative(a: Dyadic): Dyadic => (-a.Coefficient, a.Exponent);
+    Subtract(a: Dyadic, b: Dyadic): Dyadic => a + (-b);
+    Multiply(a: Dyadic, b: Dyadic): Dyadic
+        => (a.Coefficient * b.Coefficient, a.Exponent + b.Exponent);
+
+    // Truncate a/b toward zero on the grid 2^-fractionBits.
+    // Absolute error is strictly below one grid step. Check Valid before use.
+    DivideTo(a: Dyadic, b: Dyadic, fractionBits: Integer): BinaryQuotient
+    {
+        if (fractionBits < 0 || b.Coefficient.Sign == 0)
+            return (Dyadic(ToBigInt(0), 0), false, false);
+        var shift = a.Exponent - b.Exponent + fractionBits;
+        var x = a.Coefficient.ShiftLeft(shift.Max(0));
+        var y = b.Coefficient.ShiftLeft((-shift).Max(0));
+        return BinaryDivision(x, y, fractionBits);
+    }
+
+    // Divide magnitudes and attach the output scale. Precondition: y != 0.
+    // Single-limb division needs one pass. Otherwise append one bit at a
+    // time to the remainder. Since the previous remainder was below |y|,
+    // one conditional subtraction restores that invariant.
+    BinaryDivision(x: BigInt, y: BigInt, scale: Integer): BinaryQuotient
+    {
+        var i = x.Limbs.Count;
+        var digits = Buffer<Integer>(i);
+        var n = y.Limbs.Count;
+        var rem = Buffer<Integer>(n + 1);
+        var j = 0;
+        while (j <= n)
+        {
+            rem = rem.Set(j, 0);
+            j = j + 1;
+        }
+        while (i > 0)
+        {
+            i = i - 1;
+            var digit = x.Limbs.At(i);
+            var q = 0;
+            if (n == 1)
+            {
+                var v = rem.At(0) * BigInt.LimbBase + digit;
+                q = v / y.Limbs.At(0);
+                rem = rem.Set(0, v % y.Limbs.At(0));
+            }
+            else
+            {
+                var mask = BigInt.LimbBase / 2;
+                while (mask > 0)
+                {
+                    var carry = (digit / mask) % 2;
+                    j = 0;
+                    while (j < n)
+                    {
+                        var doubled = rem.At(j) * 2 + carry;
+                        rem = rem.Set(j, doubled % BigInt.LimbBase);
+                        carry = doubled / BigInt.LimbBase;
+                        j = j + 1;
+                    }
+                    j = n - 1;
+                    while (j >= 0 && rem.At(j) == y.Limbs.At(j))
+                        j = j - 1;
+                    if (carry > 0 || j < 0 || rem.At(j) > y.Limbs.At(j))
+                    {
+                        q = q + mask;
+                        var borrow = 0;
+                        j = 0;
+                        while (j < n)
+                        {
+                            var diff = rem.At(j) - y.Limbs.At(j) - borrow;
+                            borrow = diff < 0 ? 1 : 0;
+                            rem = rem.Set(j, diff + borrow * BigInt.LimbBase);
+                            j = j + 1;
+                        }
+                    }
+                    mask = mask / 2;
+                }
+            }
+            digits = digits.Set(i, q);
+        }
+        j = 0;
+        while (j < n && rem.At(j) == 0)
+            j = j + 1;
+        var coefficient = TrimMagnitude(x.Sign * y.Sign, digits.Freeze());
+        return (Dyadic(coefficient, -scale), true, j == n);
+    }
+}

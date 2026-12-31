@@ -227,8 +227,10 @@ type BetaDistribution implements IProbabilityDistribution{Alpha:Number;Beta:Numb
 type BezierCurve2D implements ICurve2D,IDeformable2D{ControlPoints:Array<Point2D>;}
 type BezierCurve3D implements ICurve3D,IDeformable3D{ControlPoints:Array<Point3D>;}
 type BezierPatch implements IParametricSurface,IDeformable3D{ControlPoints:Array2D<Point3D>;}
+type BigInt implements IValue{Sign:Integer;Limbs:Array<Integer>;}
 type BilinearPatch implements IParametricSurface,IDeformable3D{P00:Point3D;P10:Point3D;P01:Point3D;P11:Point3D;}
 type BinaryImage implements IImage{Size:IntegerSize2D;Values:Array<Boolean>;}
+type BinaryQuotient implements IValue{Value:Dyadic;Valid:Boolean;Exact:Boolean;}
 type BinningGrid2D implements IValue,ISpatialIndex2D{Bounds:Bounds2D;CellCounts:IntegerSize2D;BucketOffsets:Array<Integer>;ItemIndices:Array<ItemIndex>;}
 type BinningGrid3D implements IValue,ISpatialIndex3D{Bounds:Bounds3D;CellCounts:IntegerSize3D;BucketOffsets:Array<Integer>;ItemIndices:Array<ItemIndex>;}
 type BinomialDistribution implements IProbabilityDistribution{TrialCount:Integer;SuccessProbability:Probability;}
@@ -415,6 +417,7 @@ type DomainWarpNoise3D implements IValue,IScalarField3D{Basis:NoiseBasis;Seed:In
 type DualNumber implements INumerical{Value:Number;Derivative:Number;}
 type DupinCyclide implements IParametricSurface{MajorRadius:Number;MinorRadius:Number;Offset:Number;}
 type Duration implements IQuantity{Seconds:Number;}
+type Dyadic implements IValue{Coefficient:BigInt;Exponent:Integer;}
 type DynamicQuantity{Amount:Number;Unit:UnitOfMeasure;}
 type DynamicViscosity implements IQuantity{PascalSeconds:Number;}
 type EarClipNode{Vertex:VertexIndex;Prev:Integer;Next:Integer;Active:Boolean;}
@@ -787,6 +790,7 @@ type Pose3D implements IValue,IInterpolatable,IRigid3D{Position:Point3D;Orientat
 type PosterizeParameters implements IValue{Levels:Integer;}
 type Power implements IQuantity{Watts:Number;}
 type PowerSeries implements IValue{Center:Number;Coefficients:Array<Number>;}
+type PredicateSign implements IValue{Sign:Integer;Valid:Boolean;Escalated:Boolean;}
 type Pressure implements IQuantity{Pascals:Number;}
 type PrincipalCurvatures implements IValue{Minimum:Number;Maximum:Number;MinimumDirection:Direction3D;MaximumDirection:Direction3D;}
 type Prism3D implements IGeometry3D,IClosedShape,IConnected,IVolume,IBounded3D,ICentroid3D,IContainsPoint3D{Base:Polygon3D;Offset:Vector3D;}

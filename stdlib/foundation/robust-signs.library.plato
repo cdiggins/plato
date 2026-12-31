@@ -1,0 +1,41 @@
+library RobustSigns
+{
+    // Either product may include two rounded coordinate differences.
+    // Zero means uncertain, including overflow and tiny differences.
+    FilteredProductDifference(left: Number, right: Number): Integer
+    {
+        var delta = left - right;
+        var bound = (left.Abs + right.Abs).RoundingErrorAt;
+        return delta.Abs > bound ? delta.Sign : 0;
+    }
+
+    // Exact sign of a*d - b*c for finite inputs.
+    DeterminantSign(a: Number, b: Number, c: Number, d: Number): PredicateSign
+    {
+        var fast = FilteredProductDifference(a * d, b * c);
+        if (fast != 0)
+            return (fast, true, false);
+        if (!(a.IsFinite && b.IsFinite && c.IsFinite && d.IsFinite))
+            return (0, false, false);
+        var det = a.ToDyadic * d.ToDyadic - b.ToDyadic * c.ToDyadic;
+        return (det.Coefficient.Sign, true, true);
+    }
+
+    // Positive for counterclockwise order. Recompute the differences from
+    // the original points on escalation so cancellation cannot lose a turn.
+    OrientationSign(a: Point2D, b: Point2D, c: Point2D): PredicateSign
+    {
+        var left = (b.X - a.X) * (c.Y - a.Y);
+        var right = (b.Y - a.Y) * (c.X - a.X);
+        var fast = FilteredProductDifference(left, right);
+        if (fast != 0)
+            return (fast, true, false);
+        if (!(a.X.IsFinite && a.Y.IsFinite && b.X.IsFinite && b.Y.IsFinite && c.X.IsFinite && c.Y.IsFinite))
+            return (0, false, false);
+        var x = a.X.ToDyadic;
+        var y = a.Y.ToDyadic;
+        var p = (b.X.ToDyadic - x) * (c.Y.ToDyadic - y);
+        var q = (b.Y.ToDyadic - y) * (c.X.ToDyadic - x);
+        return ((p - q).Coefficient.Sign, true, true);
+    }
+}

@@ -1,0 +1,117 @@
+// All intermediate lengths and bit offsets must fit Integer and available storage.
+// Base 2^15 keeps a product plus a limb and carry below 2^30.
+library BigIntegers
+{
+    LimbBase(_: BigInt): Integer => 32768;
+
+    // Take the absolute value only after splitting, including for Integer.MinValue.
+    ToBigInt(x: Integer): BigInt
+    {
+        var n = x;
+        var digits = List<Integer>();
+        while (n != 0)
+        {
+            digits = digits.Add((n % BigInt.LimbBase).Abs);
+            n = n / BigInt.LimbBase;
+        }
+        return (x.Sign, digits.Freeze());
+    }
+
+    // Remove high zeros after subtraction or a final carry of zero.
+    TrimMagnitude(s: Integer, digits: Array<Integer>): BigInt
+    {
+        var n = digits.Count;
+        while (n > 0 && digits.At(n - 1) == 0)
+            n = n - 1;
+        return (n == 0 ? 0 : s, n == digits.Count ? digits : digits.Take(n));
+    }
+
+    CompareMagnitude(a: BigInt, b: BigInt): Integer
+    {
+        var i = a.Limbs.Count;
+        if (i != b.Limbs.Count)
+            return (i - b.Limbs.Count).Sign;
+        while (i > 0 && a.Limbs.At(i - 1) == b.Limbs.At(i - 1))
+            i = i - 1;
+        return i == 0 ? 0 : (a.Limbs.At(i - 1) - b.Limbs.At(i - 1)).Sign;
+    }
+
+    Negative(a: BigInt): BigInt => (-a.Sign, a.Limbs);
+
+    // The larger magnitude determines the sign. Borrow is a negative carry.
+    Add(a: BigInt, b: BigInt): BigInt
+    {
+        if (a.Sign == 0)
+            return b;
+        if (b.Sign == 0)
+            return a;
+        var swap = a.CompareMagnitude(b) < 0;
+        var x = swap ? b : a;
+        var y = swap ? a : b;
+        var direction = x.Sign * y.Sign;
+        var digits = List<Integer>();
+        var carry = 0;
+        var i = 0;
+        while (i < x.Limbs.Count)
+        {
+            var other = i < y.Limbs.Count ? y.Limbs.At(i) : 0;
+            var v = x.Limbs.At(i) + direction * other + carry;
+            carry = v < 0 ? -1 : (v >= BigInt.LimbBase ? 1 : 0);
+            digits = digits.Add(v - carry * BigInt.LimbBase);
+            i = i + 1;
+        }
+        if (carry > 0)
+            digits = digits.Add(carry);
+        return TrimMagnitude(x.Sign, digits.Freeze());
+    }
+
+    Subtract(a: BigInt, b: BigInt): BigInt => a + (-b);
+
+    Multiply(a: BigInt, b: BigInt): BigInt
+    {
+        if (a.Sign == 0 || b.Sign == 0)
+            return ToBigInt(0);
+        var digits = Buffer<Integer>(a.Limbs.Count + b.Limbs.Count);
+        var i = 0;
+        while (i < a.Limbs.Count)
+        {
+            var carry = 0;
+            var j = 0;
+            while (j < b.Limbs.Count)
+            {
+                var v = a.Limbs.At(i) * b.Limbs.At(j) + carry;
+                if (i > 0)
+                    v = v + digits.At(i + j);
+                digits = digits.Set(i + j, v % BigInt.LimbBase);
+                carry = v / BigInt.LimbBase;
+                j = j + 1;
+            }
+            digits = digits.Set(i + j, carry);
+            i = i + 1;
+        }
+        return TrimMagnitude(a.Sign * b.Sign, digits.Freeze());
+    }
+
+    // Precondition: bits >= 0.
+    ShiftLeft(a: BigInt, bits: Integer): BigInt
+    {
+        if (a.Sign == 0 || bits == 0)
+            return a;
+        var digits = List<Integer>();
+        while (digits.Count < bits / 15)
+            digits = digits.Add(0);
+        var factor = ShiftLeft(1, bits % 15);
+        var carry = 0;
+        var i = 0;
+        while (i < a.Limbs.Count)
+        {
+            var v = a.Limbs.At(i) * factor + carry;
+            digits = digits.Add(v % BigInt.LimbBase);
+            carry = v / BigInt.LimbBase;
+            i = i + 1;
+        }
+        if (carry > 0)
+            digits = digits.Add(carry);
+        return (a.Sign, digits.Freeze());
+    }
+}
