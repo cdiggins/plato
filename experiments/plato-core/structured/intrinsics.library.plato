@@ -1,0 +1,73 @@
+// A primitive has a host representation. Emitting a record for it would
+// shadow the host type. Likewise boot.hpp supplies the callable signatures
+// including its own choices of value, reference and template parameters.
+library BootIntrinsics
+{
+    BootPrimitiveIds(tree: SyntaxTree): Array<Integer>
+    {
+        var result = new List<Integer>();
+        var i = tree.Nodes.Count - 2;
+        while (i >= 0)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Type" && tree.Tokens.At(node.Anchor).Text == "primitive")
+                result = result.Add(i);
+            i = node.First - 1;
+        }
+        return result.Freeze();
+    }
+
+    BootPrimitive(tree: SyntaxTree, i: Integer, ids: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        if (BootHeaderCount(tree, ids) != ids.Count || BootSealStart(tree, i) >= 0)
+            return Result.Err(SyntaxProblem("primitive without fields, cases or seals", BootSumName(tree, i), node.Start, node.End));
+        return Result.Ok("");
+    }
+
+    BootPrimitiveArity(tree: SyntaxTree, primitives: Array<Integer>, name: String): Integer
+    {
+        var j = 0;
+        while (j < primitives.Count)
+        {
+            var id = primitives.At(j);
+            if (BootSumName(tree, id) == name)
+            {
+                var start = tree.Nodes.At(id).Anchor + 2;
+                return (BootTypeBody(tree, start) - start) / 2;
+            }
+            j = j + 1;
+        }
+        return -1;
+    }
+
+    BootObligationOwner(tree: SyntaxTree, i: Integer): Integer
+    {
+        var j = tree.Nodes.Count - 2;
+        while (tree.Nodes.At(j).First > i) j = tree.Nodes.At(j).First - 1;
+        return j;
+    }
+
+    BootIntrinsic(tree: SyntaxTree, i: Integer, primitives: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var owner = BootObligationOwner(tree, i);
+        if (tree.Nodes.At(owner).Kind == "Concept") return Result.Ok("");
+        var node = tree.Nodes.At(i);
+        if (BootSumName(tree, owner) != "Intrinsics")
+            return Result.Err(SyntaxProblem("method body", BootCaseName(tree, i), node.Start, node.End));
+        // Walk every reference in the signature, including nested types.
+        var j = node.First;
+        while (j < i)
+        {
+            var item = tree.Nodes.At(j);
+            if (item.Kind == "TypeRef")
+            {
+                var name = BootCaseName(tree, j);
+                if (name != "$" && BootPrimitiveArity(tree, primitives, name) != BootChildrenOf(tree, j).Count)
+                    return Result.Err(SyntaxProblem("declared primitive with matching arity", name, item.Start, item.End));
+            }
+            j = j + 1;
+        }
+        return Result.Ok("");
+    }
+}

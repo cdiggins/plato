@@ -1,0 +1,19 @@
+library Owner
+{
+    Move(): Integer { var xs = new List<Integer>(); xs = xs.Add(17); var ys = xs; return ys.Freeze().At(0); }
+    Rotate(): Integer {
+        var src = Buffer<Integer>(1);
+        var dst = Buffer<Integer>(1);
+        src = src.Set(0, 5);
+        dst = dst.Set(0, 6);
+        var count = 0;
+        while (count < 3) {
+            var tmp = src;
+            src = dst;
+            dst = tmp;
+            count = count + 1;
+        }
+        return src.Freeze().At(0) * 10 + dst.Freeze().At(0);
+    }
+    Law_AffineMove(): Boolean => Move() == 17 && Rotate() == 65;
+}

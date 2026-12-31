@@ -56,17 +56,6 @@ library BootBounds
     {
         var node = tree.Nodes.At(i);
         var body = ids.At(ids.Count - 1);
-        if (tree.Nodes.At(body).Kind == "TypeRef")
-        {
-            var k = 0;
-            while (k < concepts.Count)
-            {
-                var parent = tree.Nodes.At(concepts.At(k));
-                if (i >= parent.First && i < concepts.At(k)) return Result.Ok("");
-                k = k + 1;
-            }
-            return Result.Err(SyntaxProblem("method body", node.Kind, node.Start, node.End));
-        }
         var result = BootResultIndex(tree, ids);
         var checks = new List<String>();
         var j = 0;

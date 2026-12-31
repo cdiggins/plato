@@ -35,11 +35,11 @@ library BootStatementLaws
 
     Law_CoreBootNestedScopes(): Boolean
         => BootFirstDeclaration("library A { F(x: Boolean): Boolean { var y = x; while (x) if (y) return x; else { return y; } return y; } }")
-            == "p_Boolean p_F(const p_Boolean& p_x) { auto p_y = p_x; while (p_x) { if (p_y) { return p_x; } else { return p_y; } } return p_y; }";
+            == "p_Boolean p_F(const p_Boolean& p_x) { auto p_y = BootTransfer(p_x); while (p_x) { if (p_y) { return p_x; } else { return p_y; } } return p_y; }";
 
     Law_CoreBootTypedLocal(): Boolean
         => BootFirstDeclaration("library A { F(x: Array<Integer>): Array<Integer> { Array<Integer> y = x; return y; } }")
-            == "p_Array<p_Integer> p_F(const p_Array<p_Integer>& p_x) { p_Array<p_Integer> p_y = p_x; return p_y; }";
+            == "p_Array<p_Integer> p_F(const p_Array<p_Integer>& p_x) { p_Array<p_Integer> p_y = BootTransfer(p_x); return p_y; }";
 
     Law_CoreBootForEach(): Boolean
         => BootFirstDeclaration("library A { F(xs: Array<Integer>, y: Integer): Integer { foreach (var x in xs) return x; return y; } }")
@@ -48,7 +48,7 @@ library BootStatementLaws
 
     Law_CoreBootLoopForms(): Boolean
         => BootFirstDeclaration("library A { F(x: Integer, b: Boolean): Integer { for (var i = x; b; i) do { return i; } while (b); return x; } }")
-            == "p_Integer p_F(const p_Integer& p_x, const p_Boolean& p_b) { for (auto p_i = p_x; p_b; p_i) { do { return p_i; } while (p_b); } return p_x; }"
+            == "p_Integer p_F(const p_Integer& p_x, const p_Boolean& p_b) { for (auto p_i = BootTransfer(p_x); p_b; p_i) { do { return p_i; } while (p_b); } return p_x; }"
             && BootFirstDeclaration("library A { F(x: Boolean): Boolean { for (;;) ; return x; } }") == "unsupported";
 
     Law_CoreBootGenericRecord(): Boolean

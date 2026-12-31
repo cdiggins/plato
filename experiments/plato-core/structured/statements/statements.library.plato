@@ -55,7 +55,7 @@ library BootStatements
         var value = ids.At(ids.Count - 1);
         var expr = tree.Nodes.At(value);
         var empty = expr.Kind == "Array" && expr.First == value && tree.Tokens.At(node.Anchor).Text == "Array";
-        var init = empty ? "{}" : parts.At(value);
+        var init = empty ? "{}" : BootTransfer(tree, value, parts.At(value));
         var suffix = node.Kind == "ForInit" ? "" : ";";
         return CoreCppJoin([binding, " = ", init, suffix]);
     }

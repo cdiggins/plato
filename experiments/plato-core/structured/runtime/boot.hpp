@@ -411,3 +411,7 @@ inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusive
 {
     return p_SubBytes(bytes, from, p_SubInt(exclusiveTo, from));
 }
+
+// Transfer ownership only for the two builder types (Buffer aliases List).
+template<class T> const T& BootTransfer(const T& value) { return value; }
+template<class T> p_List<T>&& BootTransfer(p_List<T>& value) { return std::move(value); }

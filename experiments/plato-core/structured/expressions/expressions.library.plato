@@ -89,7 +89,7 @@ library BootExpressions
             if (kind == "Binary") return BootBinary(token, left, right);
             if (kind == "Index") return Result.Ok(CoreCppJoin(["p_At(", left, ", ", right, ")"]));
             if (kind == "Assign" && tree.Nodes.At(ids.At(0)).Kind == "Name")
-                return Result.Ok(CoreCppJoin(["(", left, " = ", right, ")"]));
+                return Result.Ok(CoreCppJoin(["(", left, " = ", BootTransfer(tree, ids.At(1), right), ")"]));
         }
         if (kind == "Conditional")
             return Result.Ok(CoreCppJoin(["(", parts.At(ids.At(0)), " ? ", parts.At(ids.At(1)),

@@ -1,0 +1,29 @@
+library BootIntrinsicLaws
+{
+    BootHostProblem(source: String): String
+        => BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+
+    Law_CoreBootIntrinsic(): Boolean
+    {
+        var source = "library Intrinsics { At(xs: Array<$T>, n: Integer): $T; } primitive Integer { } primitive Array<T> { }";
+        return BootCompile(source.ToBytes).ValueOr("failed") == "";
+    }
+
+    Law_CoreBootIntrinsicTypes(): Boolean
+    {
+        var head = "primitive Array<T> { } primitive Integer { } type P { } library Intrinsics { ";
+        var expected = "declared primitive with matching arity";
+        return BootHostProblem(CoreCppJoin([head, "F(x: Array<P>): Integer; }"])) == expected
+            && BootHostProblem(CoreCppJoin([head, "F(x: Integer): P; }"])) == expected
+            && BootHostProblem(CoreCppJoin([head, "F(x: Array): Integer; }"])) == expected
+            && BootHostProblem(CoreCppJoin([head, "F(x: Integer<Integer>): Integer; }"])) == expected;
+    }
+
+    Law_CoreBootPrimitive(): Boolean
+    {
+        var expected = "primitive without fields, cases or seals";
+        return BootHostProblem("primitive P { X: Integer; }") == expected
+            && BootHostProblem("primitive P = A | B;") == expected
+            && BootHostProblem("primitive Integer { } library L { F(x: Integer): Integer; }") == "method body";
+    }
+}

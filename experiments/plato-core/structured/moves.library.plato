@@ -1,0 +1,35 @@
+// Binding an immutable value preserves it. Only a builder changes owners.
+// The C++ overload resolves inferred local types, including generic builders.
+library BootMoves
+{
+    BootTransfer(tree: SyntaxTree, i: Integer, value: String): String
+        => tree.Nodes.At(i).Kind == "Name" && value != "BootDefault{}"
+            ? CoreCppJoin(["BootTransfer(", value, ")"]) : value;
+
+    // A move leaves a hole until a direct assignment in the same block.
+    // Nested control flow cannot witness restoration on every path.
+    BootBuilderRestore(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer): Integer
+    {
+        var name = BootCaseName(tree, use);
+        var stmt = links.At(use - first);
+        if (tree.Nodes.At(stmt).Kind == "Assign") stmt = links.At(stmt - first);
+        var block = links.At(stmt - first);
+        if (tree.Nodes.At(block).Kind != "Block") return -1;
+        var i = stmt + 1;
+        while (i < block)
+        {
+            if (tree.Nodes.At(i).Kind == "Name" && BootCaseName(tree, i) == name)
+            {
+                var assign = links.At(i - first);
+                if (tree.Nodes.At(assign).Kind != "Assign" || tree.Nodes.At(assign).First != i) return -1;
+                var statement = links.At(assign - first);
+                if (tree.Nodes.At(statement).Kind != "Statement" || links.At(statement - first) != block) return -1;
+                var rhs = tree.Nodes.At(assign - 1);
+                if (rhs.Kind == "New" || (rhs.Kind == "Name" && BootCaseName(tree, assign - 1) != name)) return i;
+                return -1;
+            }
+            i = i + 1;
+        }
+        return -1;
+    }
+}

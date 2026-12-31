@@ -15,9 +15,17 @@ library BootBuilderLaws
     Law_CoreBootBuilderUpdate(): Boolean
         => BootBuilderBody("xs.Add(1); return xs.Count;") == "builder rebound to its owner"
             && BootBuilderBody("var ys = xs.Add(1); return ys.Count;") == "builder rebound to its owner"
-            && BootBuilderBody("var ys = xs; return ys.Count;") == "unique builder owner"
+            && BootBuilderBody("var ys = xs; return xs.Count;") == "builder reassigned after move"
             && BootBuilderBody("var ys = new List<Integer>(); ys = xs.Add(1); return ys.Count;") == "builder rebound to its owner"
             && BootBuilderBody("var ys = new Buffer<Integer>(2); ys = ys.Add(3); return ys.Count;") == "fixed-size buffer update";
+
+    Law_CoreBootBuilderMove(): Boolean
+        => BootBuilderBody("var ys = xs; return ys.Freeze().Count;") == ""
+            && BootBuilderBody("var ys = xs; var zs = ys.Freeze(); return ys.Count;") == "live builder before Freeze"
+            && BootBuilderBody("var ys = xs; xs = new List<Integer>(); return xs.Count;") == ""
+            && BootBuilderBody("var ys = xs; if (true) xs = new List<Integer>(); return xs.Count;") == "builder reassigned after move"
+            && BootBuilderBody("while (true) { var ys = xs; } return 0;") == "builder reassigned before repeating loop"
+            && BootBuilderBody("var ys = new List<Integer>(); while (false) { var tmp = xs; xs = ys; ys = tmp; } return xs.Count;") == "";
 
     Law_CoreBootBuilderLabels(): Boolean
         => BootBuilderBody("var ys = Add(x: 2, xs: xs); return ys.Count;") == "builder rebound to its owner"

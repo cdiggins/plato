@@ -1,5 +1,5 @@
 // Builder effects follow the contracts in foundation/primitives.plato.
-// Only constructors and parameters introduce owners. Other calls may
+// Locals may take ownership from an existing binding. Other calls may
 // borrow an owner, as the compiler's own formatting helpers do.
 library BootBuilders
 {
@@ -40,6 +40,7 @@ library BootBuilders
                 if (kind == "Assign" && node.First == use) return "";
                 if (changed && kind == "Assign" && BootCaseName(tree, node.First) == name) return "";
                 if (changed) return "builder rebound to its owner";
+                if (child == use && (kind == "Local" || kind == "TypedLocal" || kind == "Assign")) return "Move";
                 if (kind == "ForEach") return "immutable array for foreach";
                 if (kind == "Index" || kind == "Return" || kind == "Method") return "";
                 return "unique builder owner";
@@ -54,18 +55,36 @@ library BootBuilders
         var name = BootBuilderName(tree, owner);
         var end = links.At(owner - first);
         var frozen = -1;
+        var moved = -1;
+        var restore = -1;
         var i = owner + 1;
         while (i < end)
         {
             var node = tree.Nodes.At(i);
             if (node.Kind == "Name" && BootCaseName(tree, i) == name)
             {
+                if (i == restore) moved = -1;
+                if (moved >= 0 && BootAfterFreeze(tree, first, links, moved, i))
+                    return SyntaxProblem("builder reassigned after move", name, node.Start, node.End);
                 if (frozen >= 0 && BootAfterFreeze(tree, first, links, frozen, i))
                     return SyntaxProblem("live builder before Freeze", name, node.Start, node.End);
                 if (BootBuilderCapture(tree, first, links, owner, i))
                     return SyntaxProblem("lambda without captured builder", name, node.Start, node.End);
                 var effect = BootBuilderUse(tree, first, links, i, fixedSize);
-                if (effect == "Freeze")
+                if (effect == "Move")
+                {
+                    var binding = links.At(i - first);
+                    if (tree.Nodes.At(binding).Kind != "Assign")
+                    {
+                        var error = BootOwnerUses(tree, first, links, binding, fixedSize);
+                        if (error.Expected != "") return error;
+                    }
+                    moved = i;
+                    restore = BootBuilderRestore(tree, first, links, i);
+                    if (restore < 0 && BootRepeatsFreeze(tree, first, links, owner, i))
+                        return SyntaxProblem("builder reassigned before repeating loop", name, node.Start, node.End);
+                }
+                else if (effect == "Freeze")
                 {
                     if (BootRepeatsFreeze(tree, first, links, owner, i))
                         return SyntaxProblem("single consumption outside a repeating loop", name, node.Start, node.End);
