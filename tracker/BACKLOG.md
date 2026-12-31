@@ -174,7 +174,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-414](issues/plato-414.md) | SdfBendModifier3D doc says it bends about the Y axis; the code rotates about Z | bug | p3 | S | low | plato | idea |  |
 | [plato-417](issues/plato-417.md) | Ear-clipping pass is O(n^2); a sound ear cache must invalidate on the reflex/convex flip | debt | p3 | M | med | plato | idea |  |
 | [plato-661](issues/plato-661.md) | TypeScript writer drops an implicit conversion that a library defines | bug | p3 | M | med | plato | idea |  |
-| [plato-696](issues/plato-696.md) | plato-core's native host check fails: the experimental parser disagrees with the C# parser on two stdlib files | bug | p3 | S | low | plato | idea |  |
 | [repo-514](issues/repo-514.md) | Optimizer fixtures assume the default test output directory | bug | p3 | S | low | repo | idea |  |
 | [stdlib-642](issues/stdlib-642.md) | Replace hand-written stdlib families with one generic each | debt | p3 | L | med | stdlib | idea |  |
 | [stdlib-646](issues/stdlib-646.md) | Split the four largest stdlib files along the cuts the library review gives | debt | p3 | S | low | stdlib | idea |  |

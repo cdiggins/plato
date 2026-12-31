@@ -2,14 +2,14 @@
 id: plato-696
 title: plato-core's native host check fails: the experimental parser disagrees with the C# parser on two stdlib files
 type: bug
-status: idea
+status: done
 priority: p3
 effort: S
 risk: low
 area: plato
 sprint: 
 created: 2026-12-30
-closed:
+closed: 2026-12-31
 links: [plato-625]
 ---
 
