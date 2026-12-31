@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-21
 closed:
-links: [plato-632, docs/reports/step-cuda-reliability-2026-12-21.md]
+links: [plato-632]
 ---
 
 ## Problem
@@ -25,3 +25,5 @@ Some STEP solids fail closed edge checks or still exceed the supported trim doma
 - [ ] Rerun the full corpus and compare coverage and geometric agreement against the archived reliability run.
 
 Renumbered on 2026-12-24: this issue was plato-610 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-610.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

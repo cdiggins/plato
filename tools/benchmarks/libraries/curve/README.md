@@ -31,7 +31,7 @@ Traversal from low to high indices leaves every subsequent pair intact.
 Reversing this order would change the result. The algorithm still performs
 quadratic work but uses linear temporary storage. Up to 32 temporary points
 use at most 768 bytes on the stack. Larger rows use a single managed array.
-Unlike the [STEP pair experiment](../../../experiments/BrepReuse/stages/levels.md),
+Unlike the pair experiment in plato-brep,
 the curve evaluation ends with a single point.
 
 The worker checks every coordinate bitwise at eight parameters, including

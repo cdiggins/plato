@@ -33,13 +33,13 @@ or buffered path. See [the emission tests](../../tests/Plato.CppWriter.Tests/Str
 ## Batch execution from Plato
 
 Use `--batch-roots` with the default `--cpp` or `--cuda` target to emit a
-translation unit for native execution. The [STEP example](../../experiments/step-batch/step.plato)
+translation unit for native execution. The [quote scan](../../tests/Plato.CppWriter.Tests/batch/quotes.plato)
 uses the same Plato source for both. Run from the repository root after
 building the CLI in Release mode.
 
 ```powershell
 New-Item -ItemType Directory -Force .temp/batches | Out-Null
-dotnet src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll demos/plato-src experiments/step-batch --out=.temp/batches --cuda --batch-roots=StepByte:StepCompose:StepEnd,StepTurn
+dotnet src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll demos/plato-src tests/Plato.CppWriter.Tests/batch --out=.temp/batches --cuda --batch-roots=QuoteOf:QuoteJoin:QuoteIsOpen,TwiceArea
 ```
 
 Compile only `plato_batch.cu` or `plato_batch.cpp`. It includes the generated
@@ -81,8 +81,20 @@ library from ordered Plato stage names. This experimental profile shares the
 CPU writer's double precision types and body lowering across both targets.
 It compacts record boundaries, publishes checked sparse tables, runs
 independent transformations and packs variable-sized indexed parts.
-The [stage contract and build example](../../experiments/step-pipeline/README.md)
-describe the supported builders, failure semantics and host interface.
+
+Name ten functions, in this order: lift, combine, boundary, decode, scale, resolve, transform, plan, assemble, rebase.
+The [segment tests](../../tests/Plato.CppWriter.Tests/SegmentTests.cs) hold the smallest complete example.
+
+* Lift, combine and boundary form a prefix scan over the bytes. Combine **must be associative**. Decode receives
+  each span between two boundaries; bytes after the last boundary are not decoded.
+* Decode returns a record with integers `Id` and `Error`. `Id` 0 means that there is no record. A positive `Id`
+  may occur once.
+* Scale reads the whole table once. Resolve reads it for each row and writes a new table, so a row may refer to a
+  later one. Transform makes one part from each row, with an integer `Error`.
+* Plan returns an array of jobs. Assemble returns `Points`, `Indices` and `Error` for each job, in any order.
+  Rebase moves each index by the offset of its part. Scale and plan run on one worker.
+* `plato_run` handles one call at a time. A result other than zero makes the whole output invalid: positive for an
+  error in the input, negative for a runtime or argument failure. When several rows fail, any of them may be reported.
 
 ## Host CPU
 

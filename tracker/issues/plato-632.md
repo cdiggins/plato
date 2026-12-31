@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-21
 closed: 2026-12-21
-links: [plato-631, docs/reports/step-cuda-ublox-2026-12-21.md]
+links: [plato-631]
 ---
 
 ## Problem
@@ -24,3 +24,5 @@ The general CUDA prototype rejects some industrial models and some exports have 
 - [x] Determine where the native c211 run stalls and repeat the full comparison with matching settings and per-file outcomes.
 
 Renumbered on 2026-12-24: this issue was plato-609 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-609.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

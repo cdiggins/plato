@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-21
 closed:
-links: [docs/reports/step-profile-2026-12-21.md, plato-635, plato-633, docs/reports/step-pipeline-2026-12-21.md]
+links: [plato-635, plato-633]
 ---
 
 ## Problem
@@ -25,3 +25,5 @@ The generated GPU pipeline spends more aggregate time than native C++ on the sha
 - [ ] Repeat the full corpus comparison and report elapsed time on the same accepted inputs.
 
 Renumbered on 2026-12-24: this issue was plato-613 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-613.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

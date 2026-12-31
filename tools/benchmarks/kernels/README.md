@@ -1,8 +1,7 @@
 # Generated Plato kernel benchmarks
 
 Use this suite to isolate the cost of a C# code generation choice before
-running [prepared BREP workloads](../optimizer/README.md) and
-[whole STEP meshes](../../experiments/BrepReuse/mesh/README.md).
+running [prepared BREP workloads](../optimizer/README.md).
 The inputs are [Plato functions](plato/kernels.library.plato), compiled with
 the checkout's foundation library. No STEP downloads or sibling repo required.
 

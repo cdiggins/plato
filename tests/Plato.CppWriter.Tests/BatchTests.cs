@@ -10,7 +10,7 @@ public class BatchTests
 {
     private static CppWriter Generate(CppDialect dialect)
     {
-        var files = new[] { "demos/plato-src", "experiments/step-batch" }
+        var files = new[] { "demos/plato-src", "tests/Plato.CppWriter.Tests/batch" }
             .Select(PlatoSource.FindRepoFolder)
             .SelectMany(folder => Directory.GetFiles(folder, "*.plato"));
         var source = new Compilation(Ara3D.Logging.Logger.Null, files.Select(PlatoSource.ParseFile).ToList());
@@ -23,11 +23,11 @@ public class BatchTests
     {
         var writer = Generate(dialect);
         Assert.That(writer.Files.Keys, Does.Not.Contain(file));
-        writer.WriteBatches("StepTurn,StepByte:StepCompose:StepEnd");
+        writer.WriteBatches("TwiceArea,QuoteOf:QuoteJoin:QuoteIsOpen");
         var output = writer.Files[file].ToString();
-        Assert.That(output, Does.Contain("plato_batch_StepTurn("));
-        Assert.That(output, Does.Contain("plato_batch_StepByte("));
-        Assert.That(output, Does.Contain("::StepCompose("));
+        Assert.That(output, Does.Contain("plato_batch_TwiceArea("));
+        Assert.That(output, Does.Contain("plato_batch_QuoteOf("));
+        Assert.That(output, Does.Contain("::QuoteJoin("));
         Assert.That(output.Contains("cub::DeviceScan::InclusiveScan"), Is.EqualTo(dialect == CppDialect.Cuda));
         Assert.That(output.Contains("cudaStream_t"), Is.EqualTo(dialect == CppDialect.Cuda));
     }
@@ -36,8 +36,8 @@ public class BatchTests
     public void RejectsInvalidBatchesBeforePublishing()
     {
         var writer = Generate(CppDialect.Cuda);
-        foreach (var spec in new[] { "", "Missing", "StepTurn,StepTurn", "StepByte:StepCompose",
-                     "StepByte:StepTurn:StepEnd", "StepByte:StepCompose:StepTurn", "StepTurn,Missing" })
+        foreach (var spec in new[] { "", "Missing", "TwiceArea,TwiceArea", "QuoteOf:QuoteJoin",
+                     "QuoteOf:TwiceArea:QuoteIsOpen", "QuoteOf:QuoteJoin:TwiceArea", "TwiceArea,Missing" })
         {
             Assert.Throws<ArgumentException>(() => writer.WriteBatches(spec), spec);
             Assert.That(writer.Files.Keys, Does.Not.Contain("plato_batch.cu"));

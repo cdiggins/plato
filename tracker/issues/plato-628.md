@@ -10,13 +10,13 @@ area: plato
 sprint:
 created: 2026-12-20
 closed: 2026-12-20
-links: [experiments/step-cuda/README.md]
+links: []
 ---
 
 ## Problem
 
 Prototype raw STEP file bytes to indexed GPU triangles without host decoding or intermediate readbacks.
-The [implementation plan](../../experiments/step-cuda/README.md) defines the first supported subset.
+The implementation plan defines the first supported subset.
 
 ## Done means
 
@@ -25,3 +25,5 @@ The [implementation plan](../../experiments/step-cuda/README.md) defines the fir
 - [x] Verify winding, closure, volume, changed coordinates and rejected inputs on hardware.
 
 Renumbered on 2026-12-24: this issue was plato-605 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-605.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

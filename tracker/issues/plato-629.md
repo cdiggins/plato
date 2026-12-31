@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-20
 closed: 2026-12-20
-links: [plato-628, experiments/step-cuda/README.md]
+links: [plato-628]
 ---
 
 ## Problem
@@ -25,3 +25,5 @@ to usable triangles, accounting for transfers, quality and scope differences.
 - [x] Compare the complete pipeline with the native Plato C++ mesher and publish reproducible results.
 
 Renumbered on 2026-12-24: this issue was plato-606 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-606.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

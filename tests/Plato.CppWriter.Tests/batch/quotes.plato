@@ -1,0 +1,22 @@
+// The smallest program with both kinds of batch: an elementwise map, and a scan whose state is carried in order.
+// The scan tells for each character whether an odd number of double quotes came up to and including it.
+
+type QuoteCount { Odd: Integer; }
+
+library QuoteScan
+{
+    ToInteger(c: Character): Integer;
+
+    QuoteOf(c: Character): QuoteCount
+        => new QuoteCount(c.ToInteger == 34 ? 1 : 0);
+
+    QuoteJoin(a: QuoteCount, b: QuoteCount): QuoteCount
+        => new QuoteCount(a.Odd == b.Odd ? 0 : 1);
+
+    QuoteIsOpen(q: QuoteCount): Boolean
+        => q.Odd == 1;
+
+    // Twice the signed area of a triangle.
+    TwiceArea(ax: Number, ay: Number, bx: Number, by: Number, cx: Number, cy: Number): Number
+        => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}

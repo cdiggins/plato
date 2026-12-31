@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-21
 closed: 2026-12-21
-links: [plato-634, experiments/step-batch/README.md]
+links: [plato-634]
 ---
 
 ## Problem
@@ -24,3 +24,5 @@ The writer can run maps and prefix scans, but the full STEP experiment still use
 - [x] Exercise ASCII through indexed triangles on both generated targets with no handwritten CUDA application code. Compare all u-blox inputs, quality and timing against the archived native and GPU results.
 
 Renumbered on 2026-12-24: this issue was plato-612 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-612.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

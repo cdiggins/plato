@@ -10,7 +10,7 @@ area: plato
 sprint:
 created: 2026-12-20
 closed:
-links: [plato-629, experiments/step-cuda/benchmark.py]
+links: [plato-629]
 ---
 
 ## Problem
@@ -24,7 +24,7 @@ Confirm the intended contract before diagnosing a mesher bug.
 
 ## Reproduce
 
-Run experiments/step-cuda/benchmark.py per its README and inspect unit-sphere
+In plato-brep, run experiments/step-cuda/benchmark.py per its README and inspect unit-sphere
 native-1 and native-4 in .temp/step-cuda/benchmark.json. The independent analytic
 check uses the nearest point of each inscribed triangle to the sphere center.
 
@@ -34,3 +34,5 @@ check uses the nearest point of each inscribed triangle to the sphere center.
 - [ ] Explain any semantic difference or capture a focused regression in the B-rep project.
 
 Renumbered on 2026-12-24: this issue was plato-607 until the merge with the remote main, where that id was taken. Commit messages before the merge use plato-607.
+
+The code and reports of this issue moved to the plato-brep repository on 2026-12-30.

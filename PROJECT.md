@@ -26,7 +26,7 @@ The owner's direction of 2026-12-27, for the work shared with [plato-brep](https
 
 **Generate a library.** **Actor and trigger** A host developer needs updated geometry operations. **Today** The host consumes a generated artifact. **With this project** Compile the required tiers and build the emitted project. **Done** The project builds without degraded bodies and passes its consumer checks. **Cost of failure** A host call can fail on a throwing stub.
 
-**Improve execution.** **Actor and trigger** A compiler contributor identifies an expensive operation. **Today** Generated loops and runtime calls can have different costs. **With this project** Compare [kernels](tools/benchmarks/kernels/README.md) and [STEP meshes](tools/experiments/BrepReuse/mesh/README.md) against a baseline. **Done** Checked outputs agree and the measurements identify the gain and its limits. **Cost of failure** A local improvement can hide a regression in a host.
+**Improve execution.** **Actor and trigger** A compiler contributor identifies an expensive operation. **Today** Generated loops and runtime calls can have different costs. **With this project** Compare [kernels](tools/benchmarks/kernels/README.md) against a baseline. **Done** Checked outputs agree and the measurements identify the gain and its limits. **Cost of failure** A local improvement can hide a regression in a host.
 
 ## Principles
 

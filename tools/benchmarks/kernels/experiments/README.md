@@ -58,5 +58,4 @@ and FusedBuilder.
 Limit these rewrites to stable reads and total operations. Interleaving
 folds can change which exception occurs first. Do not remove a builder
 if aliases, reads of its intermediate state or a later escape are possible.
-The [grid experiment](../../../experiments/BrepReuse/grid/README.md) tests
-a related allocation opportunity in actual meshing.
+An experiment in plato-brep tests a related allocation opportunity in actual meshing.
