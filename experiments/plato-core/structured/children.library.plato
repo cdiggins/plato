@@ -22,5 +22,19 @@ library BootChildren
         return ids.Freeze();
     }
 
+    BootArguments(ids: Array<Integer>, start: Integer, receiver: Integer, parts: Buffer<String>): String
+    {
+        var items = new List<String>();
+        if (receiver >= 0) items = items.Add(parts.At(receiver));
+        var j = start;
+        while (j < ids.Count)
+        {
+            if (j > start || receiver >= 0) items = items.Add(", ");
+            items = items.Add(parts.At(ids.At(j)));
+            j = j + 1;
+        }
+        return CoreCppJoin(items.Freeze());
+    }
+
     BootName(name: String): String => CoreCppJoin(["p_", name]);
 }

@@ -3,15 +3,46 @@
 // C++17 support for the structured parser. Values own their storage.
 #include <cstdint>
 #include <stdexcept>
+#include <memory>
+#include <string_view>
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using p_Integer = std::int32_t;
 using p_Boolean = bool;
 using p_Character = char16_t;
-using p_String = std::u16string;
+// Grammar keys and emitted fragments are immutable. Only literals can
+// borrow static storage. Dynamic text keeps its owner across tree copies.
+class p_String {
+    std::shared_ptr<const std::u16string> owner;
+    std::u16string_view literal;
+
+    explicit p_String(std::u16string_view text) : literal(text) {}
+    friend p_String operator""_plato(const char16_t*, std::size_t);
+    std::u16string_view view() const { return owner ? std::u16string_view(*owner) : literal; }
+public:
+    p_String() = default;
+    p_String(std::u16string text) : owner(std::make_shared<const std::u16string>(std::move(text))) {}
+    p_String(const char16_t* text) : p_String(std::u16string(text)) {}
+    p_String(const char16_t* text, std::size_t size) : p_String(std::u16string(text, size)) {}
+    p_String(std::initializer_list<char16_t> text) : p_String(std::u16string(text)) {}
+    auto data() const { return view().data(); }
+    auto size() const { return view().size(); }
+    auto empty() const { return view().empty(); }
+    auto begin() const { return view().begin(); }
+    auto end() const { return view().end(); }
+    auto at(std::size_t i) const { return view().at(i); }
+    friend bool operator==(const p_String& a, const p_String& b) { return a.view() == b.view(); }
+    friend bool operator!=(const p_String& a, const p_String& b) { return !(a == b); }
+};
+
+inline p_String operator""_plato(const char16_t* text, std::size_t size)
+{
+    return p_String(std::u16string_view(text, size));
+}
 using p_Bytes = std::string;
 template<class T> using p_Array = std::vector<T>;
 
@@ -86,7 +117,7 @@ inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusive
 // Bytes.ToText widens each unsigned byte. The parser checks UTF-8 in Plato.
 inline p_String p_ToText(const p_Bytes& bytes)
 {
-    p_String result;
+    std::u16string result;
     result.reserve(bytes.size());
     for (unsigned char value : bytes) result.push_back(value);
     return result;
@@ -104,26 +135,32 @@ template<class Sequence> p_Bytes p_LowBytes(const Sequence& values)
 inline p_Bytes p_FromIntegers(const p_Array<p_Integer>& xs) { return p_LowBytes(xs); }
 inline p_Bytes p_ToBytes(const p_String& text) { return p_LowBytes(text); }
 
-// Builder updates consume the old owner. Returning by value transfers the
-// vector through xs = p_Add(xs, item) without copying its existing elements.
+// Builder updates consume the old owner. Returning an rvalue reference lets
+// xs = p_Add(xs, item) reuse storage without moving the vector twice.
 template<class T> struct p_List {
     p_Array<T> items;
     p_List() = default;
+    explicit p_List(p_Integer length) : items(length) {}
     p_List(p_List&&) = default;
-    p_List& operator=(p_List&&) = default;
+    // Chained updates return the receiver. Self-assignment preserves storage.
+    p_List& operator=(p_List&& other) noexcept
+    {
+        if (this != &other) items = std::move(other.items);
+        return *this;
+    }
 };
 
 template<class T> p_Integer p_Count(const p_List<T>& xs) { return p_Count(xs.items); }
 
 template<class T> T p_At(const p_List<T>& xs, p_Integer i) { return p_At(xs.items, i); }
 
-template<class T> p_List<T> p_Add(p_List<T>& xs, T item)
+template<class T> p_List<T>&& p_Add(p_List<T>& xs, T item)
 {
     xs.items.push_back(std::move(item));
     return std::move(xs);
 }
 
-template<class T> p_List<T> p_Set(p_List<T>& xs, p_Integer i, T item)
+template<class T> p_List<T>&& p_Set(p_List<T>& xs, p_Integer i, T item)
 {
     xs.items.at(i) = std::move(item);
     return std::move(xs);
@@ -136,3 +173,90 @@ template<class T> p_List<T> p_AddRange(p_List<T>& xs, const p_Array<T>& items)
 }
 
 template<class T> p_Array<T> p_Freeze(p_List<T>& xs) { return std::move(xs.items); }
+
+inline p_Integer p_MulInt(p_Integer a, p_Integer b)
+{
+    return p_SignedBits(std::uint32_t(a) * std::uint32_t(b));
+}
+
+// The CLR traps both division and remainder for the overflowing quotient.
+inline void p_CheckDivision(p_Integer a, p_Integer b)
+{
+    if (b == 0) throw std::domain_error("division by zero");
+    if (a == INT32_MIN && b == -1) throw std::overflow_error("integer division overflow");
+}
+
+inline p_Integer p_DivInt(p_Integer a, p_Integer b)
+{
+    p_CheckDivision(a, b);
+    return a / b;
+}
+
+inline p_Integer p_RemInt(p_Integer a, p_Integer b)
+{
+    p_CheckDivision(a, b);
+    return a % b;
+}
+
+inline p_Integer p_Abs(p_Integer value) { return value < 0 ? p_SubInt(0, value) : value; }
+inline p_Character p_ToCharacter(p_Integer value) { return p_Character(value); }
+inline p_String p_FromCharacters(const p_Array<p_Character>& units)
+{
+    return std::u16string(units.begin(), units.end());
+}
+
+// Both builders transfer ownership on update. Only Buffer starts with slots.
+template<class T> using p_Buffer = p_List<T>;
+
+template<class T> p_List<T>&& p_Add(p_List<T>&& xs, T item)
+{
+    return p_Add(xs, std::move(item));
+}
+
+template<class T> p_Array<T> p_Freeze(p_List<T>&& xs) { return p_Freeze(xs); }
+
+// The enclosing return type supplies the other alternative of Ok and Err.
+// Indexing preserves the case even for Result<T,T>.
+template<class T, class E> using p_Result = std::variant<T, E>;
+
+template<std::size_t Tag, class V> struct p_Case {
+    V value;
+    template<class T, class E> operator p_Result<T,E>() &&
+    {
+        return p_Result<T,E>(std::in_place_index<Tag>, std::move(value));
+    }
+};
+
+template<class T> p_Case<0,T> p_Ok(T value) { return {std::move(value)}; }
+template<class E> p_Case<1,E> p_Err(E error) { return {std::move(error)}; }
+
+template<class T, class E> T p_ValueOr(const p_Result<T,E>& r, T fallback)
+{
+    return r.index() == 0 ? std::get<0>(r) : std::move(fallback);
+}
+
+template<class T, class E> E p_ErrorOr(const p_Result<T,E>& r, E fallback)
+{
+    return r.index() == 1 ? std::get<1>(r) : std::move(fallback);
+}
+
+// A range owns only its upper bound. The last increment reaches at most
+// INT32_MAX, and nonpositive counts have equal begin and end cursors.
+struct BootRange {
+    struct Cursor {
+        p_Integer index;
+        p_Integer operator*() const { return index; }
+        Cursor& operator++() { ++index; return *this; }
+        bool operator!=(Cursor other) const { return index != other.index; }
+    };
+    p_Integer count;
+    Cursor begin() const { return {0}; }
+    Cursor end() const { return {count > 0 ? count : 0}; }
+};
+
+inline BootRange p_Range(p_Integer n) { return {n}; }
+
+// Restrict foreach to arrays and counted ranges. Taking an array by value
+// snapshots lvalues before the body can rebind them and moves temporaries.
+template<class T> p_Array<T> BootIteration(p_Array<T> items) { return items; }
+inline BootRange BootIteration(BootRange range) { return range; }

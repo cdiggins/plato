@@ -1,7 +1,16 @@
+#ifdef PLATO_SELF_HOSTED
+#include "compiler.cpp"
+// The structured emitter spells non-ASCII literals as numeric code units.
+static std::string narrow(const p_String& text)
+{
+    return p_ToBytes(text);
+}
+#else
 #include "plato_types.hpp"
 #include "plato_functions.hpp"
 #ifdef PLATO_GENERATED_PARSER
 #include "../structured/bridge/tree.hpp"
+#endif
 #endif
 #include <fstream>
 #include <iostream>
@@ -26,6 +35,12 @@ static bool append(std::string& bytes, const char* name)
 int main(int argc, char** argv)
 {
     const bool structured = argc > 1 && std::string(argv[1]) == "--structured";
+#ifdef PLATO_SELF_HOSTED
+    if (!structured) {
+        std::cerr << "usage: bootstrap --structured file.plato [more.plato ...]\n";
+        return 2;
+    }
+#endif
     const int first = structured ? 2 : 1;
     if (argc <= first) {
         std::cerr << "usage: corec [--structured] file.plato [more.plato ...]\n";
@@ -41,6 +56,13 @@ int main(int argc, char** argv)
             return 2;
         }
     }
+#ifdef PLATO_SELF_HOSTED
+    const auto result = p_BootCompile(bytes);
+    if (result.index() == 1) {
+        const auto& error = std::get<1>(result);
+        const auto start = error.p_Start, end = error.p_End;
+        const auto expected = narrow(error.p_Expected), found = narrow(error.p_Found);
+#else
 #ifdef PLATO_GENERATED_PARSER
     const BootTree view(p_ParseSource(bytes));
     const auto result = structured ? plato::BootEmit(view.tree) : plato::CoreCompileTree(view.tree);
@@ -50,15 +72,21 @@ int main(int argc, char** argv)
 #endif
     if (result.Kind == result.Kind_Err) {
         const auto& error = result.As_Err.Error;
+        const auto start = error.Start, end = error.End;
+        const auto expected = plato::StringToUtf8(error.Expected), found = plato::StringToUtf8(error.Found);
+#endif
         auto input = inputs.front();
         for (const auto& item : inputs)
-            if (item.start <= static_cast<size_t>(error.Start)) input = item;
-        std::cerr << input.name << " bytes [" << error.Start - input.start << ", " << error.End - input.start
-                  << "): expected " << plato::StringToUtf8(error.Expected)
-                  << ", found " << plato::StringToUtf8(error.Found) << '\n';
+            if (item.start <= static_cast<size_t>(start)) input = item;
+        std::cerr << input.name << " bytes [" << start - input.start << ", " << end - input.start
+                  << "): expected " << expected << ", found " << found << '\n';
         return 1;
     }
     if (structured) std::cout << "#include \"boot.hpp\"\n";
+#ifdef PLATO_SELF_HOSTED
+    std::cout << narrow(std::get<0>(result));
+#else
     std::cout << plato::StringToUtf8(result.As_Ok.Value);
+#endif
     return std::cout ? 0 : 2;
 }

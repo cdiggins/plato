@@ -5,6 +5,8 @@ library BootProgram
     BootIsStatement(kind: String): Boolean
         => kind == "TypeRef" || kind == "Parameter" || kind == "Type" || kind == "Method"
             || kind == "Block" || kind == "If" || kind == "While" || kind == "Local"
+            || kind == "TypedLocal" || kind == "DoWhile" || kind == "For" || kind == "ForEach"
+            || kind == "ForInit" || kind == "ForCondition" || kind == "ForStep"
             || kind == "Statement" || kind == "Return";
 
     BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem>

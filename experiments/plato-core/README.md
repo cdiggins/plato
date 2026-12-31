@@ -88,7 +88,51 @@ passes the parsed data to the same Plato emitters without parsing twice.
 The check requires byte-identical C++ when rebuilding the parser from
 the same inputs. It then compiles and runs the original [parser laws](../plato-parser/parser.laws.plato)
 with the rebuilt compiler and compares both parsers on the shipping
-standard library. Building the emitter itself still requires the existing CLI.
+standard library. The rebuilt host then emits [the compiler itself](check.py). Compiling that
+source produces `bootstrap.exe`, which links only the structured runtime
+and the file driver. The check requires this executable to reproduce its
+own source, the parser and a diagnostic in a second input file byte for
+byte. The checked compiler and the initial seed still require the CLI.
+
+## Rebuild without the seed
+
+Use a bundle made by the commands above. Run this from the repository root
+in a C++17 developer shell. The script uses the same ordered input list
+and compiler flags as the integration check. The first generation uses
+the header shipped with the input compiler. The next uses the current
+runtime. The script publishes a new bundle in the `next` subdirectory
+only after an executable built with that runtime reproduces its input.
+
+```sh
+python experiments/plato-core/rebuild.py .temp/parser
+```
+
+## Compare the native and managed bootstrap
+
+```powershell
+powershell -File tools/dotnet-build-record.ps1 -Project experiments/plato-core/benchmark/Benchmark.csproj -TargetName bootstrap-benchmark
+python experiments/plato-core/benchmark.py .temp/parser
+python experiments/plato-core/benchmark.py .temp/parser --parser
+```
+
+The [benchmark](benchmark.py) calls the same Plato function, `BootCompile`,
+on identical UTF-8 bytes in [generated C#](benchmark/Program.cs) and
+[optimized C++](benchmark/main.cpp). It warms each process, measures
+parsing through C++ emission and checks every result for stability.
+It compares output bytes before reporting median elapsed times. The
+timed region excludes loading files, generating the executables and
+compiling their output. The C# host invokes the generated method via
+reflection. The shipping C# compiler performs additional binding and
+checking and emits a different C++ representation. These measurements
+do not establish performance or output parity with that compiler.
+
+## Structured source and runtime
+
+The [loop example](structured/runner/loops.plato) uses typed locals,
+`for`, `do-while` and `foreach`. Array iteration takes a snapshot before
+entering the loop. A counted range stores its upper bound once and
+requires no array. Literal text borrows static UTF-16 storage. Dynamic
+strings share immutable storage across token, node and fragment copies.
 
 Input files are joined in argument order with one newline between files.
 Records must precede their uses. Method prototypes precede all bodies.
@@ -136,7 +180,9 @@ Write one or more library blocks with explicit parameter and result types.
 They share a function namespace. Calls select
 an overload by name and ordered parameter types. Use signed decimal
 32-bit literals, Boolean literals, grouping, direct calls, `+`, `-`, `*`,
-`<`, `<=`, `>`, `>=` and `condition ? yes : no`. Unary minus applies to decimal literals.
+`<`, `<=`, `>`, `>=` and `condition ? yes : no`. Unary minus applies to integer expressions.
+Signed integer `/` truncates toward zero and `%` gives the remainder.
+Both reject a zero divisor and the minimum signed integer paired with -1.
 Use `==` and `!=` on two integers, Booleans, characters or strings of the
 same type. Boolean expressions support `!`, `&&` and `||`. The latter two
 skip their right operand when the left determines the result.
@@ -190,8 +236,10 @@ outside the subset.
 
 The adapter builds [named declarations](bind/source.plato) and a separate
 span table keyed by declaration and node position for diagnostics.
-A diagnostic at node `-1` applies to the declaration. The binder uses
-case-sensitive linear lookup for small programs.
+A diagnostic at node `-1` applies to the declaration. The binder builds a [function index](bind/source.plato) with an array of
+bucket heads and one link per declaration. Each lookup follows one chain
+and checks full case-sensitive names and signatures. Overloads share a
+chain and hash collisions cannot select a different function.
 It returns the first problem, including in unreachable nodes.
 
 Use the `cpu64i32` profile for matching signed 32-bit arithmetic. Boolean
@@ -200,10 +248,12 @@ as 0 and 1. A function body can be an expression or a block ending in a
 final return. A guard of the form `if (condition) return value;` can
 exit the function early, including from inside a loop. The condition
 must be Boolean. Only a taken guard evaluates its return expression.
-General conditional statements and `else` branches remain unsupported.
+Conditional statements can assign existing locals in either branch,
+nest inside loops and use `else if`. A branch cannot introduce a local.
+See the [branch example](examples/branches.plato).
 Declare locals with `var` at function scope and reassign them
 without changing type. A local `List<Integer>` or `Buffer<Integer>` has one
-owner. Assign each `Add` (list only) or `Set` result back to that owner.
+owner. Constructors accept an optional `new` keyword. Assign each `Add` (list only) or `Set` result back to that owner.
 Use `Count`, `At` or indexing to read it. `Freeze()` consumes the builder
 and returns an integer array. Keep the freeze outside loops. Only the
 frozen array can cross function boundaries. Native C++ updates the vector

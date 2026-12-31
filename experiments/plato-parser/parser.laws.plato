@@ -64,6 +64,18 @@ library SyntaxLaws
             && tree.Nodes.Any(n => n.Kind == "ForStep");
     }
 
+    Law_ParserTypedLocal(): Boolean
+    {
+        var source = "library L { F(a: Array<Integer>): Integer { Array<Integer> b = a; Integer i = b[0]; i = i + 1; return i; } }";
+        var tree = source.ToBytes.ParseSource;
+        var n = tree.Nodes;
+        return tree.Problems.Count == 0 && n.At(7).Kind == "TypedLocal"
+            && n.At(7).First == 4 && n.At(5).Kind == "TypeRef" && n.At(6).Kind == "Name"
+            && n.At(12).Kind == "TypedLocal" && n.At(12).First == 8
+            && n.At(18).Kind == "Statement"
+            && "library L { F(): Integer { Integer i = ; return i; } }".ToBytes.ParseSource.Problems.Count > 0;
+    }
+
     Law_ParserNamedArguments(): Boolean
     {
         var tree = "a.Lerp(b, t: ok ? x : y)".ToBytes.ParseFormula;

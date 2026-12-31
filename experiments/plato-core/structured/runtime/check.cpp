@@ -10,6 +10,13 @@ template<class F> void expect_bounds(F read)
 
 static void check_bytes()
 {
+    const auto literal = u"a\0b"_plato;
+    assert(literal == p_String(u"a\0b", 3));
+    auto owned = p_ToText("copied across syntax trees");
+    const auto copy = owned;
+    assert(owned.data() == copy.data());
+    owned = u"replaced"_plato;
+    assert(copy == u"copied across syntax trees"_plato);
     p_Bytes bytes;
     for (int i = 0; i < 256; ++i) bytes.push_back(static_cast<char>(i));
     auto text = p_ToText(bytes);
@@ -48,6 +55,11 @@ static void check_arrays()
 
 static void check_builders()
 {
+    p_Buffer<p_Character> chars(2);
+    chars = p_Set(chars, 1, p_ToCharacter(65));
+    assert(p_FromCharacters(p_Freeze(chars)) == p_String(u"\0A", 2));
+    auto integers = p_Freeze(p_Add(p_Add(p_List<int>(), 1), 2));
+    assert(integers == p_ArrayOf(1, 2));
     p_List<p_String> names;
     names = p_Add(names, p_String(u"one"));
     names = p_AddRange(names, p_Array<p_String>{u"two", u"three"});
@@ -72,6 +84,17 @@ static void check_builders()
 
 int main()
 {
+    p_Result<int, int> ok = p_Ok(4), err = p_Err(9);
+    assert(p_ValueOr(ok, 0) == 4 && p_ErrorOr(ok, 0) == 0);
+    assert(p_ValueOr(err, 0) == 0 && p_ErrorOr(err, 0) == 9);
+    assert(p_MulInt(INT32_MAX, 2) == -2);
+    assert(p_DivInt(-7, 3) == -2 && p_RemInt(-7, 3) == -1);
+    for (auto op : {p_DivInt, p_RemInt}) {
+        try { op(INT32_MIN, -1); return 1; }
+        catch (const std::overflow_error&) {}
+        try { op(1, 0); return 1; }
+        catch (const std::domain_error&) {}
+    }
     assert(p_AddInt(INT32_MAX, 1) == INT32_MIN);
     assert(p_SubInt(INT32_MIN, 1) == INT32_MAX);
     assert(p_SubInt(0, INT32_MIN) == INT32_MIN);

@@ -15,7 +15,7 @@ links: []
 
 ## Done means
 
-- [ ] Rebuild the parser and emitter with identical source across generations.
+- [x] Rebuild the parser and emitter with identical source across generations.
 - [ ] Verify the full language against the shipping compiler, including diagnostics and generated output.
 - [ ] Compare optimized native and C# compilation on identical workloads with checked outputs and demonstrate at least 5x speedup.
 - [ ] Measure implementation size and document reusable stage boundaries and data structures.

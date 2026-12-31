@@ -159,12 +159,28 @@ library SyntaxGrammar
         if (r == "@arguments") return x == "<" ? ["<", "@types", ">"] : [""];
         if (r == "@types") return ["@type", "@moreTypes"];
         if (r == "@moreTypes") return x == "," ? [",", "@types"] : [""];
-        if (r == "@ranks") return x == "[" ? ["[", "]", "@ranks"] : [""];
+        if (r == "@ranks") return x == "[" ? ["[", "@dimensions", "]", "@ranks"] : [""];
+        if (r == "@dimensions") return x == "," ? [",", "@dimensions"] : [""];
         return ["#unexpected"];
     }
 
-    StatementRules(x: String): Array<String>
+    StartsTypedLocal(ts: Array<SyntaxToken>, pos: Integer): Boolean
     {
+        var t = ts.At(pos);
+        if (t.Kind == "name")
+        {
+            var next = ts.At(pos + 1);
+            if (next.Kind == "name") return ts.At(pos + 2).Text == "=";
+            if (next.Text != "<" && next.Text != "[") return false;
+        }
+        else if (t.Text != "$" && t.Text != "(") return false;
+        var end = ts.TypeEnd(pos);
+        return end > pos && ts.At(end).Kind == "name" && ts.At(end + 1).Text == "=";
+    }
+
+    StatementRules(ts: Array<SyntaxToken>, pos: Integer): Array<String>
+    {
+        var x = ts.At(pos).Text;
         if (x == "{") return ["@block"];
         if (x == "if") return ["if", "(", "@expr", ")", "@stmt", "@else", "If"];
         if (x == "while") return ["while", "(", "@expr", ")", "@stmt", "While"];
@@ -174,6 +190,7 @@ library SyntaxGrammar
         if (x == "return") return ["return", "@optionalExpr", ";", "Return"];
         if (x == "var") return ["var", "#name", "=", "@expr", ";", "Local"];
         if (x == ";") return [";"];
+        if (ts.StartsTypedLocal(pos)) return ["@type", "#name", "=", "@expr", ";", "TypedLocal"];
         return ["@expr", ";", "Statement"];
     }
 
@@ -189,7 +206,7 @@ library SyntaxGrammar
         }
         if (r == "@block") return ["{", "@statements", "}", "Block"];
         if (r == "@statements") return x == "}" ? [""] : ["@stmt", "@statements"];
-        if (r == "@stmt") return x.StatementRules;
+        if (r == "@stmt") return ts.StatementRules(pos);
         if (r == "@init") return x == ";" ? [""] : ["@type", "#name", "=", "@expr", "ForInit"];
         if (r == "@condition") return x == ";" ? [""] : ["@expr", "ForCondition"];
         if (r == "@step") return x == ")" ? [""] : ["@expr", "@moreArgs", "ForStep"];

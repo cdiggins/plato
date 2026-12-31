@@ -1,0 +1,42 @@
+library LoopExamples
+{
+    Snapshot(input: Array<Integer>): Integer
+    {
+        Array<Integer> xs = input;
+        Array<Integer> empty = [];
+        Integer total = 0;
+        foreach (Integer x in xs)
+        {
+            total = total + x;
+            xs = empty;
+        }
+        return total + xs.Count;
+    }
+
+    Counted(n: Integer): Integer
+    {
+        var limit = n;
+        var total = 0;
+        foreach (var i in limit.Range)
+        {
+            total = total + i;
+            limit = 0;
+        }
+        return total;
+    }
+
+    Mixed(n: Integer): Integer
+    {
+        Integer total = 0;
+        for (var i = 0; i < n; i = i + 1)
+            foreach (var x in [i, 1]) total = total + x;
+        do { total = total + 1; } while (total < 2);
+        return total;
+    }
+
+    First(n: Integer): Integer
+    {
+        foreach (var i in n.Range) return i;
+        return -1;
+    }
+}

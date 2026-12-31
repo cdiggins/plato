@@ -1,18 +1,39 @@
 library BootLiterals
 {
+    // Plain ASCII can use a C++ literal. Numeric units preserve all other
+    // spellings, including embedded NUL, surrogate pairs, quotes and slashes.
+    BootString(units: Array<Integer>): String
+    {
+        var chars = new List<Character>();
+        var i = 0;
+        while (i < units.Count)
+        {
+            var c = units.At(i);
+            if (c < 32 || c > 126 || c == 34 || c == 92) return CoreCppJoin(["p_String(", CoreCppText(units), ")"]);
+            chars = chars.Add(c.ToCharacter);
+            i = i + 1;
+        }
+        var quote = FromCharacters([34.ToCharacter]);
+        return CoreCppJoin(["u", quote, FromCharacters(chars.Freeze()), quote, "_plato"]);
+    }
+
     BootLiteral(tree: SyntaxTree, i: Integer): Result<String, SyntaxProblem>
     {
         var token = tree.Tokens.At(tree.Nodes.At(i).Anchor);
         if (token.Text == "true" || token.Text == "false") return Result.Ok(token.Text);
+        var none = SyntaxProblem("", "", 0, 0);
         if (token.Kind == "number")
-            return match (CoreDecimalValue(tree.Source, token, false)) {
-                Err(problem) => Result.Err(problem);
-                Ok(value) => Result.Ok(value.DecimalText);
-            };
-        return match (CoreQuotedUnits(tree.Source, token)) {
-            Err(problem) => Result.Err(problem);
-            Ok(units) => Result.Ok(tree.Source.At(token.Start) == 39
-                ? CoreCppJoin(["char16_t(", units.At(0).DecimalText, ")"]) : CoreCppText(units));
-        };
+        {
+            var number = CoreDecimalValue(tree.Source, token, false);
+            var error = number.ErrorOr(none);
+            if (error.Expected != "") return Result.Err(error);
+            return Result.Ok(number.ValueOr(0).DecimalText);
+        }
+        var quoted = CoreQuotedUnits(tree.Source, token);
+        var problem = quoted.ErrorOr(none);
+        if (problem.Expected != "") return Result.Err(problem);
+        var units = quoted.ValueOr([0]);
+        return Result.Ok(tree.Source.At(token.Start) == 39
+            ? CoreCppJoin(["char16_t(", units.At(0).DecimalText, ")"]) : BootString(units));
     }
 }

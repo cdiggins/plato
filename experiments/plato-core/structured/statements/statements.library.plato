@@ -37,6 +37,48 @@ library BootStatements
         return Result.Ok(CoreCppJoin([head, parts.At(ids.At(0)), ") ", first, rest]));
     }
 
+    BootBinding(tree: SyntaxTree, typeId: Integer, parts: Buffer<String>, borrow: Boolean): String
+    {
+        var typeNode = tree.Nodes.At(typeId);
+        var nameIndex = typeNode.Anchor + 1;
+        while (tree.Tokens.At(nameIndex).Start < typeNode.End) nameIndex = nameIndex + 1;
+        var typeName = tree.Tokens.At(typeNode.Anchor).Text == "var" ? "auto" : parts.At(typeId);
+        return CoreCppJoin([typeName, borrow ? "& " : " ", BootName(tree.Tokens.At(nameIndex).Text)]);
+    }
+
+    // A local introduced by var has only an initializer. A typed declaration
+    // or for initializer also carries its full type, possibly nested.
+    BootLocal(tree: SyntaxTree, node: SyntaxNode, ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        var binding = ids.Count == 2 ? BootBinding(tree, ids.At(0), parts, false)
+            : CoreCppJoin(["auto ", BootName(tree.Tokens.At(node.Anchor + 1).Text)]);
+        var value = ids.At(ids.Count - 1);
+        var expr = tree.Nodes.At(value);
+        var empty = expr.Kind == "Array" && expr.First == value && tree.Tokens.At(node.Anchor).Text == "Array";
+        var init = empty ? "{}" : parts.At(value);
+        var suffix = node.Kind == "ForInit" ? "" : ";";
+        return CoreCppJoin([binding, " = ", init, suffix]);
+    }
+
+    BootFor(tree: SyntaxTree, node: SyntaxNode, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var init = "";
+        var condition = "";
+        var step = "";
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            var kind = tree.Nodes.At(id).Kind;
+            if (kind == "ForInit") init = parts.At(id);
+            else if (kind == "ForCondition") condition = parts.At(id);
+            else if (kind == "ForStep") step = parts.At(id);
+            else return Result.Ok(CoreCppJoin(["for (", init, "; ", condition, "; ", step, ") ", BootScope(tree, id, parts)]));
+            j = j + 1;
+        }
+        return Result.Err(SyntaxProblem("nonempty loop body or block", node.Kind, node.Start, node.End));
+    }
+
     BootStatement(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
     {
         var node = tree.Nodes.At(i);
@@ -47,11 +89,15 @@ library BootStatements
         if (kind == "Method") return BootMethod(tree, i, ids, parts);
         if (kind == "Block") return Result.Ok(BootBlock(ids, parts));
         if (kind == "If" || kind == "While") return BootControl(tree, i, ids, parts);
-        if (kind == "Local")
-        {
-            var name = BootName(tree.Tokens.At(node.Anchor + 1).Text);
-            return Result.Ok(CoreCppJoin(["auto ", name, " = ", parts.At(ids.At(0)), ";"]));
-        }
+        if (kind == "Local" || kind == "TypedLocal" || kind == "ForInit")
+            return Result.Ok(BootLocal(tree, node, ids, parts));
+        if (kind == "DoWhile" && ids.Count == 2)
+            return Result.Ok(CoreCppJoin(["do ", BootScope(tree, ids.At(0), parts), " while (", parts.At(ids.At(1)), ");"]));
+        if (kind == "For") return BootFor(tree, node, ids, parts);
+        if (kind == "ForEach" && ids.Count == 3)
+            return Result.Ok(CoreCppJoin(["for (const ", BootBinding(tree, ids.At(0), parts, true),
+                " : BootIteration(", parts.At(ids.At(1)), ")) ", BootScope(tree, ids.At(2), parts)]));
+        if (kind == "ForCondition" || kind == "ForStep") return Result.Ok(BootArguments(ids, 0, -1, parts));
         if (kind == "Statement") return Result.Ok(CoreCppJoin([parts.At(ids.At(0)), ";"]));
         if (kind == "Return" && ids.Count == 1)
             return Result.Ok(CoreCppJoin(["return ", parts.At(ids.At(0)), ";"]));

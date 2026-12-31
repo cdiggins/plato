@@ -37,13 +37,15 @@ def emit_example(cli):
     return source[1]
 
 
-def compile_cpp(folder, name, sources, defines=()):
+def compile_cpp(folder, name, sources, defines=(), optimize=False):
     exe = folder / (name + ".exe")
     if shutil.which("cl"):
         compiler = ["cl", "/nologo", "/EHsc", "/std:c++17", "/bigobj", "/Gy",
                     "/Fe:" + exe.name, "/I.", *("/D" + d for d in defines), *sources, "/link", "/OPT:REF"]
     else:
         compiler = ["c++", "-std=c++17", "-o", exe, "-I.", *("-D" + d for d in defines), *sources]
+    if optimize:
+        compiler.insert(1, "/O2" if compiler[0] == "cl" else "-O3")
     subprocess.run(compiler, cwd=folder, check=True, timeout=180)
     return exe
 
@@ -108,7 +110,7 @@ def check_files(compiler, folder):
     prefix = "/*😀*/ library F { Run(): Integer => ".encode()
     path = folder / "invalid.plato"
     for expr, token in [(b"Missing()", b"Missing"), (b"1 + false", b"+"),
-                        (b"2147483648", b"2147483648"), (b"1 / 2", b"/"),
+                        (b"2147483648", b"2147483648"), (b"1 / true", b"/"),
                         (b"\xff", b"\xff"), (b"1 + )", b")")]:
         path.write_bytes(prefix + expr + b"; }")
         start = len(prefix) + expr.index(token)
@@ -174,6 +176,15 @@ def parser_sources():
             parser / "grammar.library.plato", parser / "parser.library.plato"]
 
 
+def compiler_sources():
+    return parser_sources() + [
+        ROOT / "stdlib/foundation/decimal-text.library.plato",
+        HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
+        *sorted((HERE / "structured").rglob("*.library.plato")),
+        HERE / "pipeline/structured.library.plato",
+    ]
+
+
 def check_parser_laws(rebuilt, folder):
     laws = HERE.parent / "plato-parser/parser.laws.plato"
     names = re.findall(r"^\s*(Law_Parser\w+)\s*\(", laws.read_text(encoding="utf8"), re.M)
@@ -215,14 +226,42 @@ def check_structured(compiler, folder, objects):
         raise RuntimeError("Generated parser changed its own C++ source")
     print("Generated parser reproduced its C++ source byte for byte")
     bad = folder / "bad-second.plato"
-    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 1 / 2; }".encode())
-    start = bad.read_bytes().index(b"/ 2")
+    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 1.5; }".encode())
+    start = bad.read_bytes().index(b"1.5")
     failure = subprocess.run([rebuilt, "--structured", inputs[0], bad],
                              capture_output=True, timeout=15)
-    location = f"bad-second.plato bytes [{start}, {start + 1})".encode()
+    location = f"bad-second.plato bytes [{start}, {start + 3})".encode()
     if failure.returncode != 1 or failure.stdout or location not in failure.stderr:
         raise RuntimeError(f"Expected file-relative diagnostic, got {failure!r}")
     return rebuilt, parser
+
+
+def check_bootstrap(rebuilt, folder):
+    inputs = compiler_sources()
+    source = subprocess.check_output([rebuilt, "--structured", *inputs], timeout=90)
+    (folder / "compiler.cpp").write_bytes(source)
+    bootstrap = compile_cpp(folder, "bootstrap", [HERE / "pipeline/main.cpp"],
+                            defines=["PLATO_SELF_HOSTED"], optimize=True)
+    for files, expected in [(inputs, source), (parser_sources(), (folder / "parser.cpp").read_bytes())]:
+        actual = subprocess.check_output([bootstrap, "--structured", *files], timeout=90)
+        if not expected or actual != expected:
+            raise RuntimeError(f"Bootstrap output changed for {files[-1]}")
+    bad = [inputs[0], folder / "bad-second.plato"]
+    for host in (rebuilt, bootstrap):
+        result = subprocess.run([host, "--structured", *bad], capture_output=True, timeout=15)
+        if result.returncode != 1 or result.stdout or not result.stderr:
+            raise RuntimeError(f"Expected diagnostic, got {result!r}")
+        if host == rebuilt:
+            expected_error = result.stderr
+        elif result.stderr != expected_error:
+            raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
+    runner = HERE / "structured/runner"
+    loops = subprocess.check_output([bootstrap, "--structured", runner / "loops.plato"], timeout=15)
+    (folder / "loops.cpp").write_bytes(loops)
+    caller = compile_cpp(folder, "loops", [runner / "loops-check.cpp"])
+    subprocess.run([caller], cwd=folder, check=True, timeout=10)
+    print("Bootstrap reproduced compiler, parser and error output byte for byte")
+    return bootstrap
 
 
 def check_native(source, host_cli, save, bundle):
@@ -232,7 +271,8 @@ def check_native(source, host_cli, save, bundle):
         if host_cli:
             compiler, generated = build_hosts(host_cli, folder)
             rebuilt, parser = check_structured(compiler, folder, generated)
-            check_parser_laws(rebuilt, folder)
+            bootstrap = check_bootstrap(rebuilt, folder)
+            check_parser_laws(bootstrap, folder)
             check_files(rebuilt, folder)
             host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
             if subprocess.check_output([host], text=True, timeout=10) != source:
@@ -243,7 +283,7 @@ def check_native(source, host_cli, save, bundle):
             shutil.copy2(rebuilt, save)
         if bundle:
             bundle.mkdir(parents=True, exist_ok=True)
-            for artifact in (rebuilt, parser, folder / "parser.cpp", folder / "boot.hpp"):
+            for artifact in (rebuilt, parser, bootstrap, folder / "compiler.cpp", folder / "parser.cpp", folder / "boot.hpp"):
                 shutil.copy2(artifact, bundle)
 
 

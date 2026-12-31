@@ -56,9 +56,13 @@ library BootExpressionLaws
             && BootFormula("() => true") == "unsupported"
             && BootFormula("x => { return true; }") == "unsupported";
 
+    Law_CoreBootArithmetic(): Boolean
+        => BootFormula("x / y % z * 2") == "p_MulInt(p_RemInt(p_DivInt(p_x, p_y), p_z), 2)"
+            && BootFormula("Result.Ok(x)") == "p_Ok(p_x)"
+            && BootFormula("Result.Err(y)") == "p_Err(p_y)";
+
     Law_CoreBootUnsupported(): Boolean
-        => BootFormula("x / y") == "unsupported"
-            && BootFormula("~x") == "unsupported"
+        => BootFormula("~x") == "unsupported"
             && BootFormula("F()()") == "unsupported"
             && BootFormula("(x, y)") == "unsupported"
             && BootFormula("new List<Item>(n)") == "unsupported";
