@@ -8,5 +8,8 @@ library Names
     Length(p: Position): Integer => p.X;
     Shade(i: Integer): Color => Swatch(Color(i)).Color;
     Measure(i: Integer): Integer => Length(i).Meters + Position(i).Length + Package(i).Length;
+    RedColor(_: Color): Color => Color(255);
+    Shift(_: Position, dx: Integer): Position => Position(dx);
+    Law_RecordStatics(): Boolean => Color.RedColor.Red == 255 && Position.Shift(3).X == 3;
     Law_RecordNames(): Boolean => Shade(7).Red == 7 && Measure(4) == 12;
 }

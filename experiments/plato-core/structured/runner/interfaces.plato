@@ -2,13 +2,23 @@ interface HasValue<T> { Read(a: Self): T; }
 interface Adjustable inherits HasValue<Integer> { Increment(a: Self): Self; }
 type Counter implements Adjustable { X: Integer; }
 type Held<T> where T: Adjustable { Item: T; }
+// A stored value instantiates the generic interface before function bodies.
+// One requirement comes from a field getter, another from a later method.
+interface HasItem<T> { Item(self: Self): T; }
+interface Indexed<T> inherits HasItem<T> { At(self: Self, n: Integer): T; }
+type Row<T> implements Indexed<T> { Item: T; }
+type Sheet { RowValue: Row<Integer>; }
 library UsesInterfaces
 {
+    At(self: Row<$T>, n: Integer): $T => self.Item;
+    CheckIndexed(): Boolean => Sheet(Row(5)).RowValue.At(0) == 5;
     Read(a: Counter): Integer => a.X;
     Increment(a: Counter): Counter => Counter(a.X + 1);
     Bump(a: Adjustable): Adjustable => a.Increment;
     Two(a: $T): $T where $T: Adjustable => a.Increment.Increment;
     Sum(x: Adjustable, y: Adjustable): Integer => x.Read + y.Read;
     UseHeld(x: Held<$T>): Integer => x.Item.Increment.Read;
-    CheckInterfaces(): Boolean => Two(Counter(1)).X == 3 && Sum(Bump(Counter(3)), Counter(2)) == 6 && UseHeld(Held(Counter(8))) == 9;
+    BumpSelf(a: Adjustable): Self => a.Increment;
+    BumpPair(a: Adjustable): Held<Self> => Held(a.Increment);
+    CheckInterfaces(): Boolean => BumpSelf(Counter(2)).X == 3 && BumpPair(Counter(3)).Item.X == 4 && Two(Counter(1)).X == 3 && Sum(Bump(Counter(3)), Counter(2)) == 6 && UseHeld(Held(Counter(8))) == 9;
 }

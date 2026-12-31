@@ -12,6 +12,11 @@ library BootProgram
     BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>, primitives: Array<Integer>, names: Array<Integer>): Result<String, SyntaxProblem>
     {
         var kind = tree.Nodes.At(i).Kind;
+        if (kind == "Name" && tree.Tokens.At(tree.Nodes.At(i).Anchor + 1).Text == ".")
+        {
+            var receiver = BootStaticReceiver(tree, names, BootCaseName(tree, i));
+            if (receiver != "") return Result.Ok(receiver);
+        }
         if (kind == "TypeRef")
             return BootTypeRefAs(tree, i, ids, parts, BootRecordName(tree, names, BootCaseName(tree, i)));
         if (kind == "Type" && tree.Tokens.At(tree.Nodes.At(i).Anchor).Text == "primitive")
@@ -82,6 +87,11 @@ library BootProgram
                 if (kind == "Type" && text != "")
                 {
                     records = records.Add(i);
+                    if (concepts.Count > 0)
+                    {
+                        var prefix = BootTypeParameters(tree, tree.Nodes.At(i).Anchor + 2, true);
+                        declarations = declarations.Add(prefix).Add("struct ").Add(BootRecordName(tree, names, BootSumName(tree, i))).Add(";").Add(nl);
+                    }
                     if (BootHeaderCount(tree, ids) > 0 && tree.Tokens.At(tree.Nodes.At(i).Anchor + 2).Text != "<")
                         assertions = assertions.Add(BootTypeChecks(tree, ids, parts, BootRecordName(tree, names, BootSumName(tree, i)))).Add(nl);
                 }
@@ -104,9 +114,12 @@ library BootProgram
         var ordered = BootRecords(tree, records.Freeze(), parts, nl);
         var error = ordered.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (error.Expected != "") return Result.Err(error);
-        return Result.Ok(CoreCppJoin([CoreCppJoin(declarations.Freeze()), ordered.ValueOr(""),
-            CoreCppJoin(signatures.Freeze()), CoreCppJoin(contracts.Freeze()), CoreCppJoin(assertions.Freeze()),
-            CoreCppJoin(bodies.Freeze())]));
+        // A record can instantiate a bounded generic field. Make its
+        // contract and the prototypes it uses visible before that happens.
+        var types = ordered.ValueOr("");
+        return Result.Ok(CoreCppJoin([CoreCppJoin(declarations.Freeze()), concepts.Count == 0 ? types : "",
+            CoreCppJoin(signatures.Freeze()), CoreCppJoin(contracts.Freeze()), concepts.Count == 0 ? "" : types,
+            CoreCppJoin(assertions.Freeze()), CoreCppJoin(bodies.Freeze())]));
     }
 
     BootCompile(source: Bytes): Result<String, SyntaxProblem> => BootEmit(ParseSource(source));

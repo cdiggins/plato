@@ -21,6 +21,17 @@ library BootBounds
         return true;
     }
 
+    // Self denotes the concrete receiver in every type position, including
+    // a nested result such as Tuple2<Self, Self>. Name that template argument
+    // directly so the normal type renderer also handles those occurrences.
+    BootInterfaceVariable(tree: SyntaxTree, ids: Array<Integer>, typeId: Integer): String
+    {
+        var name = BootCaseName(tree, typeId);
+        if (tree.Nodes.At(ids.At(0)).Kind == "Parameter" && BootCaseName(tree, ids.At(0) - 1) == name)
+            return "p_Self";
+        return CoreCppJoin(["i_", name]);
+    }
+
     BootInterfaceSignature(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>): String
     {
         if (concepts.Count == 0) return BootSignature(tree, i, ids, parts);
@@ -35,19 +46,19 @@ library BootBounds
             if (j > 0) args = args.Add(", ");
             if (BootConceptId(tree, concepts, id) >= 0)
             {
-                var name = BootCaseName(tree, id);
+                var name = BootInterfaceVariable(tree, ids, id);
                 if (BootFirstConstraint(tree, concepts, ids, j))
                 {
                     if (vars.Count > 0) vars = vars.Add(", ");
-                    vars = vars.Add("class i_").Add(name);
+                    vars = vars.Add("class ").Add(name);
                 }
-                args = args.Add("const i_").Add(name).Add("& ").Add(BootName(BootCaseName(tree, field)));
+                args = args.Add("const ").Add(name).Add("& ").Add(BootName(BootCaseName(tree, field)));
             }
             else args = args.Add(parts.At(field));
             j = j + 1;
         }
         var typeId = ids.At(result);
-        var kind = BootConceptId(tree, concepts, typeId) >= 0 ? CoreCppJoin(["i_", BootCaseName(tree, typeId)]) : parts.At(typeId);
+        var kind = BootConceptId(tree, concepts, typeId) >= 0 ? BootInterfaceVariable(tree, ids, typeId) : parts.At(typeId);
         var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(typeId).End, CoreCppJoin(vars.Freeze()));
         return CoreCppJoin([prefix, kind, " ", BootName(BootCaseName(tree, i)), "(", CoreCppJoin(args.Freeze()), ")"]);
     }
@@ -63,7 +74,7 @@ library BootBounds
         {
             var id = ids.At(j) - 1;
             if (BootConceptId(tree, concepts, id) >= 0 && BootFirstConstraint(tree, concepts, ids, j))
-                checks = checks.Add(BootObligation(CoreCppJoin(["i_", BootCaseName(tree, id)]), parts.At(id)));
+                checks = checks.Add(BootObligation(BootInterfaceVariable(tree, ids, id), parts.At(id)));
             j = j + 1;
         }
         j = result + 1;

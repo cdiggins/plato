@@ -56,17 +56,31 @@ library BootRecordNames
         return slots.Freeze();
     }
 
-    BootRecordName(tree: SyntaxTree, names: Array<Integer>, name: String): String
+    BootRecordEntry(tree: SyntaxTree, names: Array<Integer>, name: String): Integer
     {
         var slot = BootNameHash(name, names.Count);
         while (names.At(slot) != 0)
         {
             var entry = names.At(slot);
-            if (BootSumName(tree, entry.Abs - 1) == name)
-                return entry < 0 ? CoreCppJoin(["r_", name]) : BootName(name);
+            if (BootSumName(tree, entry.Abs - 1) == name) return entry;
             slot = (slot + 1) % names.Count;
         }
-        return BootName(name);
+        return 0;
+    }
+
+    BootProductName(entry: Integer, name: String): String
+        => entry < 0 ? CoreCppJoin(["r_", name]) : BootName(name);
+
+    BootRecordName(tree: SyntaxTree, names: Array<Integer>, name: String): String
+        => BootProductName(BootRecordEntry(tree, names, name), name);
+
+    // A static function ignores its receiver. Pass a value-initialized
+    // instance to select the right overload, including for a renamed type.
+    BootStaticReceiver(tree: SyntaxTree, names: Array<Integer>, name: String): String
+    {
+        var entry = BootRecordEntry(tree, names, name);
+        if (entry == 0 && name != "Self") return "";
+        return CoreCppJoin([BootProductName(entry, name), "{}"]);
     }
 
     BootRecordFactory(name: String, constructor: String): String
