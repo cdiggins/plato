@@ -30,9 +30,10 @@ library BootDeclarations
 
     // Free variables in a function signature are C++ template parameters.
     // A repeated $T constrains all its occurrences to the same type.
-    BootTemplate(tree: SyntaxTree, start: Integer, end: Integer): String
+    BootTemplate(tree: SyntaxTree, start: Integer, end: Integer, implicitTypes: String): String
     {
         var text = new List<String>();
+        if (implicitTypes != "") text = text.Add("template<").Add(implicitTypes);
         var i = start;
         while (tree.Tokens.At(i).End <= end)
         {
@@ -54,7 +55,7 @@ library BootDeclarations
     {
         var name = BootName(tree.Tokens.At(tree.Nodes.At(i).Anchor).Text);
         var result = parts.At(ids.At(ids.Count - 2));
-        var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(ids.At(ids.Count - 2)).End);
+        var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(ids.At(ids.Count - 2)).End, "");
         var text = new List<String>().Add(prefix).Add(result).Add(" ").Add(name).Add("(");
         var j = 0;
         while (j < ids.Count - 2)
@@ -81,26 +82,35 @@ library BootDeclarations
         var body = ids.At(ids.Count - 1);
         var kind = tree.Nodes.At(body).Kind;
         if (kind == "TypeRef") return Result.Err(error);
-        var signature = BootSignature(tree, i, ids, parts);
-        if (kind == "Block")
+        return BootDefinition(tree, body, BootSignature(tree, i, ids, parts), "", parts);
+    }
+
+    BootDefinition(tree: SyntaxTree, body: Integer, signature: String, checks: String, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(body);
+        if (node.Kind == "Block")
         {
             if (tree.Nodes.At(body).First == body || tree.Nodes.At(body - 1).Kind != "Return")
-                return Result.Err(SyntaxProblem("final return", kind, node.Start, node.End));
-            return Result.Ok(CoreCppJoin([signature, " ", parts.At(body)]));
+                return Result.Err(SyntaxProblem("final return", node.Kind, node.Start, node.End));
+            if (checks == "") return Result.Ok(CoreCppJoin([signature, " ", parts.At(body)]));
+            return Result.Ok(CoreCppJoin([signature, " { ", checks, parts.At(body), " }"]));
         }
-        return Result.Ok(CoreCppJoin([signature, " { return ", parts.At(body), "; }"]));
+        return Result.Ok(CoreCppJoin([signature, " { ", checks, "return ", parts.At(body), "; }"]));
     }
 
     BootProduct(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+        => BootRecord(tree, i, ids, parts, "", false);
+
+    BootRecord(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, bounds: String, hasHeader: Boolean): Result<String, SyntaxProblem>
     {
         var node = tree.Nodes.At(i);
         var start = node.Anchor;
-        if (tree.Tokens.At(start).Text != "type" || tree.Tokens.At(BootTypeBody(tree, start + 2)).Text != "{" || (start > 0 && tree.Tokens.At(start - 1).Text == "unique"))
+        if (tree.Tokens.At(start).Text != "type" || (!hasHeader && tree.Tokens.At(BootTypeBody(tree, start + 2)).Text != "{") || (start > 0 && tree.Tokens.At(start - 1).Text == "unique"))
             return Result.Err(SyntaxProblem("plain record", node.Kind, node.Start, node.End));
         var name = BootName(tree.Tokens.At(start + 1).Text);
         var prefix = BootTypeParameters(tree, start + 2, true);
         var instance = CoreCppJoin([name, BootTypeParameters(tree, start + 2, false)]);
-        var fields = new List<String>().Add(prefix).Add("struct ").Add(name).Add(" { ");
+        var fields = new List<String>().Add(prefix).Add("struct ").Add(name).Add(" { ").Add(bounds);
         var ctor = new List<String>().Add(name).Add("(");
         var init = new List<String>();
         var getters = new List<String>();
@@ -118,7 +128,8 @@ library BootDeclarations
                 "& value) { return value.", field, "; } "]));
             j = j + 1;
         }
-        return Result.Ok(CoreCppJoin([CoreCppJoin(fields.Freeze()), CoreCppJoin(ctor.Freeze()), ")",
+        return Result.Ok(CoreCppJoin([CoreCppJoin(fields.Freeze()), BootTupleShape(tree, name, ids, parts),
+            CoreCppJoin(ctor.Freeze()), ")",
             CoreCppJoin(init.Freeze()), " {} }; ", CoreCppJoin(getters.Freeze())]));
     }
 }

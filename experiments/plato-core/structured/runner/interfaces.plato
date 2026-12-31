@@ -1,0 +1,14 @@
+interface HasValue<T> { Read(a: Self): T; }
+interface Adjustable inherits HasValue<Integer> { Increment(a: Self): Self; }
+type Counter implements Adjustable { X: Integer; }
+type Held<T> where T: Adjustable { Item: T; }
+library UsesInterfaces
+{
+    Read(a: Counter): Integer => a.X;
+    Increment(a: Counter): Counter => Counter(a.X + 1);
+    Bump(a: Adjustable): Adjustable => a.Increment;
+    Two(a: $T): $T where $T: Adjustable => a.Increment.Increment;
+    Sum(x: Adjustable, y: Adjustable): Integer => x.Read + y.Read;
+    UseHeld(x: Held<$T>): Integer => x.Item.Increment.Read;
+    CheckInterfaces(): Boolean => Two(Counter(1)).X == 3 && Sum(Bump(Counter(3)), Counter(2)) == 6 && UseHeld(Held(Counter(8))) == 9;
+}

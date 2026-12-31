@@ -1,0 +1,110 @@
+library BootTypeOrder
+{
+    // Open addressing. Slots store one-based positions, with zero for empty.
+    // The table has more slots than declarations. Compare names on collision.
+    BootTypeSlot(tree: SyntaxTree, types: Array<Integer>, table: Buffer<Integer>, name: String): Integer
+    {
+        var hash = 0;
+        var i = 0;
+        while (i < name.Count)
+        {
+            hash = hash * 31 + name.At(i).ToInteger;
+            i = i + 1;
+        }
+        var slot = (hash % table.Count).Abs;
+        while (table.At(slot) != 0)
+        {
+            var id = types.At(table.At(slot) - 1);
+            if (BootSumName(tree, id) == name) return slot;
+            slot = (slot + 1) % table.Count;
+        }
+        return slot;
+    }
+
+    BootTypeParameter(tree: SyntaxTree, id: Integer, name: String): Boolean
+    {
+        var first = tree.Nodes.At(id).Anchor + 2;
+        var end = BootTypeBody(tree, first);
+        var i = first + 1;
+        while (i < end)
+        {
+            if (tree.Tokens.At(i).Text == name) return true;
+            i = i + 2;
+        }
+        return false;
+    }
+
+    // Constraints and implemented interfaces describe the header, not
+    // stored values. Only fields and case payloads require complete types.
+    BootStorageStart(tree: SyntaxTree, id: Integer): Integer
+    {
+        var ids = BootChildrenOf(tree, id);
+        var first = BootHeaderCount(tree, ids);
+        if (first == ids.Count) return id;
+        return tree.Nodes.At(ids.At(first)).First;
+    }
+
+    // Depth-first postorder over by-value dependencies. Each declaration
+    // resumes at the next syntax row after its dependency has been emitted.
+    // A negative cursor marks a finished type. Zero means unvisited.
+    BootRecords(tree: SyntaxTree, types: Array<Integer>, parts: Buffer<String>, nl: String): Result<String, SyntaxProblem>
+    {
+        var table = new Buffer<Integer>(types.Count * 2 + 1);
+        var next = new Buffer<Integer>(types.Count);
+        var parent = new Buffer<Integer>(types.Count);
+        var output = new List<String>();
+        var i = 0;
+        while (i < types.Count)
+        {
+            var id = types.At(i);
+            var name = BootSumName(tree, id);
+            var slot = BootTypeSlot(tree, types, table, name);
+            if (table.At(slot) != 0)
+            {
+                var token = tree.Tokens.At(tree.Nodes.At(id).Anchor + 1);
+                return Result.Err(SyntaxProblem("unique type name", name, token.Start, token.End));
+            }
+            table = table.Set(slot, i + 1);
+            i = i + 1;
+        }
+
+        var root = 0;
+        while (root < types.Count)
+        {
+            var current = next.At(root) < 0 ? -1 : root;
+            parent = parent.Set(root, -1);
+            while (current >= 0)
+            {
+                var id = types.At(current);
+                var row = next.At(current) == 0 ? BootStorageStart(tree, id) : next.At(current);
+                if (row == id)
+                {
+                    output = output.Add(parts.At(id)).Add(nl);
+                    next = next.Set(current, -1);
+                    current = parent.At(current);
+                }
+                else
+                {
+                    next = next.Set(current, row + 1);
+                    var field = tree.Nodes.At(row);
+                    if (field.Kind == "TypeRef")
+                    {
+                        var token = tree.Tokens.At(field.Anchor);
+                        var slot = BootTypeSlot(tree, types, table, token.Text);
+                        var dependency = table.At(slot) - 1;
+                        if (dependency >= 0 && next.At(dependency) >= 0
+                            && !BootTypeParameter(tree, id, token.Text))
+                        {
+                            if (next.At(dependency) > 0)
+                                return Result.Err(SyntaxProblem("acyclic value types", token.Text, token.Start, token.End));
+                            parent = parent.Set(dependency, current);
+                            current = dependency;
+                        }
+                    }
+                }
+            }
+            root = root + 1;
+        }
+        return Result.Ok(CoreCppJoin(output.Freeze()));
+    }
+}

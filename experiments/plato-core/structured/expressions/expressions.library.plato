@@ -54,6 +54,7 @@ library BootExpressions
         var token = tree.Tokens.At(node.Anchor);
         if (kind == "Name") return Result.Ok(BootName(token.Text));
         if (kind == "Literal") return BootLiteral(tree, i);
+        if (kind == "Group" && ids.Count > 1) return BootTuple(tree, node, ids, parts);
         if (kind == "Array" && ids.Count == 0) return Result.Ok("p_Array<p_String>{}");
         if (kind == "Array")
             return Result.Ok(CoreCppJoin(["p_ArrayOf(", BootArguments(ids, 0, -1, parts), ")"]));

@@ -1,0 +1,135 @@
+// Interfaces are compile-time requirements. Their generated checks refer to
+// library functions, so declarations precede records and definitions follow
+// all function prototypes. Self is a template argument, never a boxed value.
+library BootInterfaces
+{
+    BootConcepts(tree: SyntaxTree): Array<Integer>
+    {
+        var root = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var result = new List<Integer>();
+        var j = 0;
+        while (j < root.Count)
+        {
+            if (tree.Nodes.At(root.At(j)).Kind == "Concept") result = result.Add(root.At(j));
+            j = j + 1;
+        }
+        return result.Freeze();
+    }
+
+    BootConceptId(tree: SyntaxTree, concepts: Array<Integer>, typeId: Integer): Integer
+    {
+        var name = BootCaseName(tree, typeId);
+        var j = 0;
+        while (j < concepts.Count)
+        {
+            if (BootSumName(tree, concepts.At(j)) == name) return concepts.At(j);
+            j = j + 1;
+        }
+        return -1;
+    }
+
+    BootMembers(tree: SyntaxTree, ids: Array<Integer>): Array<Integer>
+    {
+        var j = BootHeaderCount(tree, ids);
+        if (j == 0) return ids;
+        var fields = new List<Integer>();
+        while (j < ids.Count)
+        {
+            fields = fields.Add(ids.At(j));
+            j = j + 1;
+        }
+        return fields.Freeze();
+    }
+
+    BootContractDeclaration(tree: SyntaxTree, i: Integer): String
+    {
+        var pos = tree.Nodes.At(i).Anchor + 2;
+        return CoreCppJoin([BootTypeParameters(tree, pos, true), "struct ", BootName(BootSumName(tree, i)),
+            " { template<class p_Self> static constexpr bool check(); };"]);
+    }
+
+    BootObligation(target: String, requirement: String): String
+        => CoreCppJoin(["static_assert(", requirement, "::template check<", target, ">()); "]);
+
+    BootTypeChecks(tree: SyntaxTree, ids: Array<Integer>, parts: Buffer<String>, self: String): String
+    {
+        var checks = new List<String>();
+        var j = 0;
+        while (j < ids.Count && tree.Nodes.At(ids.At(j)).Kind == "TypeRef")
+        {
+            var id = ids.At(j);
+            var anchor = tree.Nodes.At(id).Anchor;
+            var target = tree.Tokens.At(anchor - 1).Text == ":" ? BootName(tree.Tokens.At(anchor - 2).Text) : self;
+            checks = checks.Add(BootObligation(target, parts.At(id)));
+            j = j + 1;
+        }
+        return CoreCppJoin(checks.Freeze());
+    }
+
+    BootRequirement(tree: SyntaxTree, methodId: Integer, parts: Buffer<String>): String
+    {
+        var ids = BootChildrenOf(tree, methodId);
+        var args = new List<String>();
+        var j = 0;
+        while (j + 1 < ids.Count)
+        {
+            if (j > 0) args = args.Add(", ");
+            args = args.Add("std::declval<const ").Add(parts.At(ids.At(j) - 1)).Add("&>()");
+            j = j + 1;
+        }
+        return CoreCppJoin(["static_assert(std::is_same_v<decltype(", BootName(BootCaseName(tree, methodId)),
+            "(", CoreCppJoin(args.Freeze()), ")), ", parts.At(ids.At(j)), ">); "]);
+    }
+
+    BootContract(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var pos = tree.Nodes.At(i).Anchor + 2;
+        var checks = new List<String>().Add(BootTypeChecks(tree, ids, parts, "p_Self"));
+        var j = BootHeaderCount(tree, ids);
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            var method = tree.Nodes.At(id);
+            var signature = BootChildrenOf(tree, id);
+            if (tree.Nodes.At(id - 1).Kind != "TypeRef" || (signature.Count > 1 && tree.Nodes.At(signature.At(signature.Count - 2)).Kind != "Parameter"))
+                return Result.Err(SyntaxProblem("interface signature", method.Kind, method.Start, method.End));
+            checks = checks.Add(BootRequirement(tree, id, parts));
+            j = j + 1;
+        }
+        return Result.Ok(CoreCppJoin([BootTypeParameters(tree, pos, true), "template<class p_Self> constexpr bool ",
+            BootName(BootSumName(tree, i)), BootTypeParameters(tree, pos, false), "::check() { ",
+            CoreCppJoin(checks.Freeze()), "return true; }"]));
+    }
+
+    BootDeclaredType(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var header = BootHeaderCount(tree, ids);
+        var j = 0;
+        while (j < header)
+        {
+            var refId = ids.At(j);
+            var token = tree.Tokens.At(tree.Nodes.At(refId).Anchor);
+            if (BootConceptId(tree, concepts, refId) < 0)
+                return Result.Err(SyntaxProblem("declared interface", token.Text, token.Start, token.End));
+            j = j + 1;
+        }
+        if (node.Kind == "Concept") return BootContract(tree, i, ids, parts);
+        var bounds = "";
+        if (header > 0)
+        {
+            var end = tree.Nodes.At(ids.At(header - 1));
+            var t = end.Anchor;
+            while (tree.Tokens.At(t).End < end.End) t = t + 1;
+            var next = tree.Tokens.At(t + 1);
+            if (next.Text != "{" && next.Text != "=")
+                return Result.Err(SyntaxProblem("record or sum body", next.Text, next.Start, next.End));
+            var name = BootName(BootSumName(tree, i));
+            if (tree.Tokens.At(node.Anchor + 2).Text == "<")
+                bounds = BootTypeChecks(tree, ids, parts, name);
+        }
+        var members = BootMembers(tree, ids);
+        if (i > 0 && tree.Nodes.At(i - 1).Kind == "Case") return BootSum(tree, i, members, parts, bounds, header > 0);
+        return BootRecord(tree, i, members, parts, bounds, header > 0);
+    }
+}

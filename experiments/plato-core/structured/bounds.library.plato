@@ -1,0 +1,96 @@
+// Interface parameters introduce one template variable per named capability.
+// Repeated uses and the result refer to the same concrete type.
+library BootBounds
+{
+    BootResultIndex(tree: SyntaxTree, ids: Array<Integer>): Integer
+    {
+        var j = 0;
+        while (j < ids.Count && tree.Nodes.At(ids.At(j)).Kind == "Parameter") j = j + 1;
+        return j;
+    }
+
+    BootFirstConstraint(tree: SyntaxTree, concepts: Array<Integer>, ids: Array<Integer>, j: Integer): Boolean
+    {
+        var name = BootConceptId(tree, concepts, ids.At(j) - 1);
+        var k = 0;
+        while (k < j)
+        {
+            if (BootConceptId(tree, concepts, ids.At(k) - 1) == name) return false;
+            k = k + 1;
+        }
+        return true;
+    }
+
+    BootInterfaceSignature(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>): String
+    {
+        if (concepts.Count == 0) return BootSignature(tree, i, ids, parts);
+        var result = BootResultIndex(tree, ids);
+        var vars = new List<String>();
+        var args = new List<String>();
+        var j = 0;
+        while (j < result)
+        {
+            var field = ids.At(j);
+            var id = field - 1;
+            if (j > 0) args = args.Add(", ");
+            if (BootConceptId(tree, concepts, id) >= 0)
+            {
+                var name = BootCaseName(tree, id);
+                if (BootFirstConstraint(tree, concepts, ids, j))
+                {
+                    if (vars.Count > 0) vars = vars.Add(", ");
+                    vars = vars.Add("class i_").Add(name);
+                }
+                args = args.Add("const i_").Add(name).Add("& ").Add(BootName(BootCaseName(tree, field)));
+            }
+            else args = args.Add(parts.At(field));
+            j = j + 1;
+        }
+        var typeId = ids.At(result);
+        var kind = BootConceptId(tree, concepts, typeId) >= 0 ? CoreCppJoin(["i_", BootCaseName(tree, typeId)]) : parts.At(typeId);
+        var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(typeId).End, CoreCppJoin(vars.Freeze()));
+        return CoreCppJoin([prefix, kind, " ", BootName(BootCaseName(tree, i)), "(", CoreCppJoin(args.Freeze()), ")"]);
+    }
+
+    BootBoundMethod(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var node = tree.Nodes.At(i);
+        var body = ids.At(ids.Count - 1);
+        if (tree.Nodes.At(body).Kind == "TypeRef")
+        {
+            var k = 0;
+            while (k < concepts.Count)
+            {
+                var parent = tree.Nodes.At(concepts.At(k));
+                if (i >= parent.First && i < concepts.At(k)) return Result.Ok("");
+                k = k + 1;
+            }
+            return Result.Err(SyntaxProblem("method body", node.Kind, node.Start, node.End));
+        }
+        var result = BootResultIndex(tree, ids);
+        var checks = new List<String>();
+        var j = 0;
+        while (j < result)
+        {
+            var id = ids.At(j) - 1;
+            if (BootConceptId(tree, concepts, id) >= 0 && BootFirstConstraint(tree, concepts, ids, j))
+                checks = checks.Add(BootObligation(CoreCppJoin(["i_", BootCaseName(tree, id)]), parts.At(id)));
+            j = j + 1;
+        }
+        j = result + 1;
+        while (j + 1 < ids.Count)
+        {
+            var refId = ids.At(j);
+            var name = tree.Nodes.At(refId).Anchor;
+            var token = tree.Tokens.At(name);
+            if (BootConceptId(tree, concepts, refId) < 0)
+                return Result.Err(SyntaxProblem("declared interface", token.Text, token.Start, token.End));
+            if (tree.Tokens.At(name - 3).Text != "$")
+                return Result.Err(SyntaxProblem("function type variable", token.Text, token.Start, token.End));
+            checks = checks.Add(BootObligation(CoreCppJoin(["t_", tree.Tokens.At(name - 2).Text]), parts.At(refId)));
+            j = j + 1;
+        }
+        var signature = BootInterfaceSignature(tree, i, ids, parts, concepts);
+        return BootDefinition(tree, body, signature, CoreCppJoin(checks.Freeze()), parts);
+    }
+}

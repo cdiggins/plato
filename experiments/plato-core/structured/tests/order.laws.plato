@@ -1,0 +1,14 @@
+library BootOrderLaws
+{
+    Law_CoreBootForwardRecord(): Boolean
+    {
+        var forward = "type Holder { Field: Item; } type Item { N: Integer; }";
+        var ordered = "type Item { N: Integer; } type Holder { Field: Item; }";
+        var text = BootCompile(forward.ToBytes).ValueOr("");
+        return text.Count > 0 && text == BootCompile(ordered.ToBytes).ValueOr("");
+    }
+
+    Law_CoreBootInvalidTypes(): Boolean
+        => BootRejectedSum("type A { F: B; } type B { G: A; }") == "acyclic value types"
+            && BootRejectedSum("type A { } type A { }") == "unique type name";
+}

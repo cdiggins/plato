@@ -1,0 +1,14 @@
+type Tuple2<T0, T1> { X0: T0; X1: T1; }
+type Tuple3<T0, T1, T2> { X0: T0; X1: T1; X2: T2; }
+type Point { X: Integer; Y: Integer; }
+type Sample { Code: Integer; Active: Boolean; }
+library TupleExamples
+{
+    Pair(x: Integer): Tuple2<Integer, Boolean> => (x, x > 0);
+    Identity(x: Tuple2<Integer, Boolean>): Tuple2<Integer, Boolean> => x;
+    Coordinates(x: Integer): Point => (x, x + 1);
+    Total(point: Point): Integer => point.X + point.Y;
+    ViaArgument(x: Integer): Integer => Total((x, x + 1));
+    Third(x: Integer): Integer => (true, false, x).X2;
+    Nested(x: Integer): Integer => ((x, x), false).X0.X1;
+}

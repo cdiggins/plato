@@ -9,14 +9,14 @@ library BootProgram
             || kind == "ForInit" || kind == "ForCondition" || kind == "ForStep"
             || kind == "Statement" || kind == "Return";
 
-    BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>): Result<String, SyntaxProblem>
     {
         var kind = tree.Nodes.At(i).Kind;
         if (kind == "Case") return Result.Ok(BootVariant(tree, i, ids, parts));
         if (kind == "Arm") return Result.Ok("");
         if (kind == "Match") return BootMatch(tree, sums, i, ids, parts);
-        if (kind == "Type" && i > 0 && tree.Nodes.At(i - 1).Kind == "Case")
-            return BootSum(tree, i, ids, parts);
+        if (kind == "Type" || kind == "Concept") return BootDeclaredType(tree, i, ids, parts, concepts);
+        if (kind == "Method" && concepts.Count > 0) return BootBoundMethod(tree, i, ids, parts, concepts);
         if (sums.Count > 0 && (kind == "Member" || kind == "Call"))
         {
             var member = kind == "Call" ? ids.At(0) : i;
@@ -35,8 +35,12 @@ library BootProgram
     {
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
         var sums = BootSumIds(tree);
+        var concepts = BootConcepts(tree);
+        var declarations = new List<String>();
+        var contracts = new List<String>();
+        var assertions = new List<String>();
         var parts = new Buffer<String>(tree.Nodes.Count);
-        var records = new List<String>();
+        var records = new List<Integer>();
         var signatures = new List<String>();
         var bodies = new List<String>();
         var nl = FromCharacters([10.ToCharacter]);
@@ -47,21 +51,35 @@ library BootProgram
             if (kind != "Library" && kind != "File")
             {
                 var ids = BootChildrenOf(tree, i);
-                var rendered = BootRender(tree, sums, i, ids, parts);
+                var rendered = BootRender(tree, sums, i, ids, parts, concepts);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");
                 parts = parts.Set(i, text);
-                if (kind == "Type") records = records.Add(text).Add(nl);
-                if (kind == "Method")
+                if (kind == "Type")
                 {
-                    signatures = signatures.Add(BootSignature(tree, i, ids, parts)).Add(";").Add(nl);
+                    records = records.Add(i);
+                    if (BootHeaderCount(tree, ids) > 0 && tree.Tokens.At(tree.Nodes.At(i).Anchor + 2).Text != "<")
+                        assertions = assertions.Add(BootTypeChecks(tree, ids, parts, BootName(BootSumName(tree, i)))).Add(nl);
+                }
+                if (kind == "Concept")
+                {
+                    declarations = declarations.Add(BootContractDeclaration(tree, i)).Add(nl);
+                    contracts = contracts.Add(text).Add(nl);
+                }
+                if (kind == "Method" && text != "")
+                {
+                    signatures = signatures.Add(BootInterfaceSignature(tree, i, ids, parts, concepts)).Add(";").Add(nl);
                     bodies = bodies.Add(text).Add(nl);
                 }
             }
             i = i + 1;
         }
-        return Result.Ok(CoreCppJoin([CoreCppJoin(records.Freeze()), CoreCppJoin(signatures.Freeze()),
+        var ordered = BootRecords(tree, records.Freeze(), parts, nl);
+        var error = ordered.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (error.Expected != "") return Result.Err(error);
+        return Result.Ok(CoreCppJoin([CoreCppJoin(declarations.Freeze()), ordered.ValueOr(""),
+            CoreCppJoin(signatures.Freeze()), CoreCppJoin(contracts.Freeze()), CoreCppJoin(assertions.Freeze()),
             CoreCppJoin(bodies.Freeze())]));
     }
 

@@ -18,7 +18,7 @@ library BootMatches
 
     BootCovers(tree: SyntaxTree, sum: Integer, ids: Array<Integer>): Boolean
     {
-        var cases = BootChildrenOf(tree, sum);
+        var cases = BootMembers(tree, BootChildrenOf(tree, sum));
         if (cases.Count + 1 != ids.Count) return false;
         var j = 1;
         while (j < ids.Count)

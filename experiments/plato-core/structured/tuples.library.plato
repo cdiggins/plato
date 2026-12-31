@@ -1,0 +1,61 @@
+library BootTuples
+{
+    BootTupleName(arity: Integer): String => CoreCppJoin(["Tuple", arity.DecimalText]);
+
+    BootTupleArity(n: Integer): Boolean => n >= 2 && n <= 10;
+
+    // A tuple needs its declaration in the same source program. Skip whole
+    // libraries and product subtrees while checking the top-level names.
+    BootHasTuple(tree: SyntaxTree, name: String): Boolean
+    {
+        var i = tree.Nodes.Count - 2;
+        while (i >= 0)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Type" && tree.Tokens.At(node.Anchor + 1).Text == name) return true;
+            i = node.First - 1;
+        }
+        return false;
+    }
+
+    BootTuple(tree: SyntaxTree, node: SyntaxNode, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var n = ids.Count;
+        if (!BootTupleArity(n))
+            return Result.Err(SyntaxProblem("tuple with 2 to 10 fields", n.DecimalText, node.Start, node.End));
+        var name = BootTupleName(n);
+        if (!BootHasTuple(tree, name))
+            return Result.Err(SyntaxProblem("declared tuple type", name, node.Start, node.End));
+        return Result.Ok(CoreCppJoin([BootName(name), "(",
+            BootArguments(ids, 0, -1, parts), ")"]));
+    }
+
+    // An ordered signature captures field types without storing extra data.
+    // Only TupleN can convert to another record. Even an implicit scalar
+    // conversion would change its shape, so compare signatures exactly.
+    BootTupleShape(tree: SyntaxTree, name: String, ids: Array<Integer>, parts: Buffer<String>): String
+    {
+        if (!BootTupleArity(ids.Count)) return "";
+        var tuple = name == BootName(BootTupleName(ids.Count));
+        var types = new List<String>();
+        var fields = new List<String>();
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            if (j > 0) types = types.Add(", ");
+            types = types.Add(parts.At(id - 1));
+            if (tuple)
+            {
+                if (j > 0) fields = fields.Add(", ");
+                fields = fields.Add(BootName(tree.Tokens.At(tree.Nodes.At(id).Anchor).Text));
+            }
+            j = j + 1;
+        }
+        var shape = CoreCppJoin(["using BootFields = void(", CoreCppJoin(types.Freeze()), "); "]);
+        if (!tuple) return shape;
+        return CoreCppJoin([shape, "template<class R, class = std::enable_if_t<",
+            "std::is_same_v<BootFields, typename R::BootFields>>> operator R() const { return R(",
+            CoreCppJoin(fields.Freeze()), "); } "]);
+    }
+}

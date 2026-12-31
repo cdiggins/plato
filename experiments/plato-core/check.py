@@ -102,6 +102,7 @@ def check_parser(compiler, folder):
 
 def check_files(compiler, folder):
     check_parser(compiler, folder)
+    check_program(compiler, folder, "loops", HERE / "structured/runner/loops.plato")
     for example_path in sorted((HERE / "examples").glob("*.plato")):
         name = "parsed" if example_path.stem == "factorial" else example_path.stem
         check_program(compiler, folder, name, example_path)
@@ -226,8 +227,8 @@ def check_structured(compiler, folder, objects):
         raise RuntimeError("Generated parser changed its own C++ source")
     print("Generated parser reproduced its C++ source byte for byte")
     bad = folder / "bad-second.plato"
-    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 1.5; }".encode())
-    start = bad.read_bytes().index(b"1.5")
+    bad.write_bytes("/*😀*/ library Bad { F(): Integer => 0x1; }".encode())
+    start = bad.read_bytes().index(b"0x1")
     failure = subprocess.run([rebuilt, "--structured", inputs[0], bad],
                              capture_output=True, timeout=15)
     location = f"bad-second.plato bytes [{start}, {start + 3})".encode()
@@ -242,6 +243,8 @@ def check_bootstrap(rebuilt, folder):
     (folder / "compiler.cpp").write_bytes(source)
     bootstrap = compile_cpp(folder, "bootstrap", [HERE / "pipeline/main.cpp"],
                             defines=["PLATO_SELF_HOSTED"], optimize=True)
+    arena = compile_cpp(folder, "arena", [HERE / "integration/arena-check.cpp"], optimize=True)
+    subprocess.run([arena], cwd=folder, check=True, timeout=15)
     for files, expected in [(inputs, source), (parser_sources(), (folder / "parser.cpp").read_bytes())]:
         actual = subprocess.check_output([bootstrap, "--structured", *files], timeout=90)
         if not expected or actual != expected:
@@ -256,7 +259,9 @@ def check_bootstrap(rebuilt, folder):
         elif result.stderr != expected_error:
             raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
     runner = HERE / "structured/runner"
-    for name, dependencies in [("loops", []), ("sums", [HERE / "examples/choices.plato"])]:
+    fixtures = [("loops", []), ("sums", [HERE / "examples/choices.plato"]), ("numbers", []), ("tuples", []),
+                ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"])]
+    for name, dependencies in fixtures:
         output = subprocess.check_output([bootstrap, "--structured", *dependencies, runner / f"{name}.plato"],
                                          timeout=15)
         (folder / f"{name}.cpp").write_bytes(output)

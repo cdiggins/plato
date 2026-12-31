@@ -65,5 +65,13 @@ library BootChildren
         return CoreCppJoin(items.Add(declare ? "> " : ">").Freeze());
     }
 
+    // where, implements and inherits precede fields, cases or methods.
+    BootHeaderCount(tree: SyntaxTree, ids: Array<Integer>): Integer
+    {
+        var count = 0;
+        while (count < ids.Count && tree.Nodes.At(ids.At(count)).Kind == "TypeRef") count = count + 1;
+        return count;
+    }
+
     BootName(name: String): String => CoreCppJoin(["p_", name]);
 }

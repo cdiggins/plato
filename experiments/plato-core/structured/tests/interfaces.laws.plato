@@ -1,0 +1,14 @@
+library BootInterfaceLaws
+{
+    Law_CoreBootInterface(): Boolean
+    {
+        var code = "interface HasValue<T> { Value(a: Self): T; } interface I inherits HasValue<Integer> { Step(a: Self): Self; } type Counter implements I { X: Integer; } type Box<T> where T: I { Item: T; } library L { Step(a: Counter): Counter => Counter(a.X + 1); Value(a: Counter): Integer => a.X; Bump(a: I): I => a.Step; Next(a: $T): $T where $T: I => a.Step; }";
+        return BootCompile(code.ToBytes).ValueOr("").Count > 0;
+    }
+
+    Law_CoreBootUnknownBounds(): Boolean
+        => BootCompile("type Bad implements Missing { X: Integer; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
+            && BootCompile("interface I inherits Missing { }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
+            && BootCompile("type Box<T> where T: Integer { X: T; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
+            && BootCompile("interface I { } library A { F(x: $T): $T where $T: Integer => x; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface";
+}
