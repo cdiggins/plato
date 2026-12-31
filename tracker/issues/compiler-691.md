@@ -58,16 +58,26 @@ backend and the optimizer see it as they see any other function.
 
 ## Prototype
 
-`src/Plato.Compiler/Checking/Lifting/` implements this for functions with no stored function
-values. Nothing in the pipeline calls it. `LiftingTests` runs lifted distance functions in the
-interpreter against `NumericGradientAt`, and its explicit test `Survey_of_the_library` tries the
-whole library and groups what is refused by reason.
+`src/Plato.Compiler/Checking/Lifting/` implements this. Nothing in the pipeline calls it.
+`LiftingTests` runs lifted distance functions and stored distance fields in the
+interpreter against `NumericGradientAt`, compares second derivatives with closed forms, and its
+explicit test `Survey_of_the_library` tries the whole library and groups what is refused by reason.
 
-- **Lifts:** records, generic calls, local variables, loops, recursion, branches, and lambdas
-  passed straight to a call, including ones that capture a varying value.
-- **Refuses, by name:** stored function values, sums that hold a `Number`, lambdas with a statement
-  body, stored arrays of constants used beside varying values, a varying value put in a
-  field, local, parameter or result of an interface type, recursive types, and `==` on values that vary.
+- **Lifts:** records, generic calls, local variables, loops, recursion, branches, lambdas with an
+  expression or a statement body, passed on or stored, and arrays of constants used beside
+  varying values.
+- **Stored functions** are lifted where they are written. A function that applies a stored function
+  to a varying value asks its caller for the lifted form, and the request goes back, through
+  combinators such as `SmoothUnion`, to the lambda. The lifted closure returns the value together
+  with its derivative, so no second closure is stored beside the plain one, and `FunctionSdf3D`
+  keeps its declaration. Lifting a function that makes a field, with no argument varying, gives a
+  function that makes the lifted field, which can be stored and evaluated many times.
+- **Lifts twice:** a lifted function can be lifted again, which over `DualNumber` gives second
+  derivatives, mixed ones included. No new rule is needed.
+- **Refuses, by name:** a stored function whose body is not known (one passed to the function being
+  lifted, or supplied by the host), sums that hold a `Number`, a varying value put in a field,
+  local, parameter, array, branch or result of an interface type, recursive types, and `==` on
+  values that vary.
 - **Code writers are untried.** A lifted record has no library members, so a writer must supply the
   ones the lifter keeps by shape: `At`, `Count` and `FromComponents`.
 
@@ -75,8 +85,13 @@ whole library and groups what is refused by reason.
 
 - **Surface syntax.** How a caller asks for the lifted function: a compiler-recognized operation
   on a function value, or an annotation on a declaration.
-- **Stored function values.** A type such as `FunctionSdf3D` holds an opaque lambda. Lifting it
-  means lifting the closure and the record that stores it.
+- **`GradientAt` on a field already made.** A `FunctionSdf3D` that reaches a caller as a plain value
+  holds a compiled lambda and nothing to lift. Its maker has to be lifted instead, so the compiler must see
+  the expression that made it. If a gradient is wanted from any field at run time, the field has to
+  store its lifted form too, which changes a public type; that is not decided.
+- **`==` on values that vary.** By-value comparison takes the branch the original takes, but a rule
+  that tests its derivative for zero then gets a wrong second derivative wherever that derivative
+  passes through zero. The `Sqrt` rule had this form and was rewritten.
 - **What stays unlifted.** Integers, Booleans and indexes stay as they are. A comparison needs
   the carrier to say what it means: a dual compares by its value. The carrier must declare
   `LessThan` as well as `LessThanOrEquals`, because the generic `<` is `a <= b && a != b` and `!=`

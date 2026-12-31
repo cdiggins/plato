@@ -13,8 +13,19 @@ namespace Ara3D.Geometry.Compiler.Checking.Lifting;
 internal sealed class BodyLifter
 {
     /// <summary>A rewritten expression. <see cref="Type"/> is always the type it had before lifting;
-    /// <see cref="Varies"/> says the node holds the lifted form of that type.</summary>
-    private readonly record struct Value(TirNode Node, TypeExpression Type, bool Varies);
+    /// <see cref="Varies"/> says the node holds the lifted form of that type. <see cref="Relift"/> rewrites the
+    /// source of a value that does not vary once more, to its lifted form. A stored function has no other way
+    /// to that form: its body can be lifted only where it is written.</summary>
+    private readonly record struct Value(TirNode Node, TypeExpression Type, bool Varies, Func<Value> Relift = null);
+
+    /// <summary>What the <c>return</c>s of the enclosing function or lambda give. The type is that of the first
+    /// one when it is not declared.</summary>
+    private sealed class Returns
+    {
+        public TypeExpression Type;
+        public bool Lifted;
+        public bool Varies;
+    }
 
     private readonly FunctionLifter _lifter;
     private readonly TirFunction _source;
@@ -27,6 +38,8 @@ internal sealed class BodyLifter
 
     /// <summary>Locals first set to a value that does not vary and later assigned one that does.</summary>
     private readonly HashSet<DefSymbol> _varyingLocals = new();
+
+    private Returns _returns;
 
     private LiftedTypes Types => _lifter.Types;
 
@@ -47,15 +60,23 @@ internal sealed class BodyLifter
         {
             known = _varyingLocals.Count;
             _env.Clear();
+            _returns = new Returns { Type = _returnType, Lifted = true };
             for (var i = 0; i < _types.Count; i++)
                 _env[_source.Parameters[i]] = _env[_source.Original.Parameters[i]]
-                    = new(new TirParameter(version.Parameters[i], version.Parameters[i].Type, null), _types[i], _varies[i]);
+                    = Parameter(version.Parameters[i], i);
             body = IsStatement(_source.Body)
                 ? Statement(_source.Body)
                 : Returned(_source.Body);
         } while (_varyingLocals.Count > known);
         return new TirFunction(version, version.Parameters, version.ReturnType, body);
     }
+
+    private Value Parameter(ParameterDef p, int i)
+        => new(new TirParameter(p, p.Type, null), _types[i], _varies[i],
+            () => throw new LiftException($"the parameter '{p.Name}', {Stored(_types[i])}, used with values that vary", i));
+
+    private static string Stored(TypeExpression type)
+        => LiftedTypes.IsFunction(type) ? $"a stored function value of type {type} whose body is not known here" : $"a stored {type} that does not vary";
 
     public static TirFunction ConstantRecord(FunctionLifter lifter, FunctionDef version, TypeExpression type)
     {
@@ -86,10 +107,13 @@ internal sealed class BodyLifter
 
     private TirNode Returned(TirNode n)
     {
-        var value = As(Expr(n), _returnType);
+        var value = Expr(n);
+        _returns.Type ??= value.Type;
+        value = As(value, _returns.Type);
         if (value.Varies)
-            Types.RequireLiftable(_returnType, "the result");
-        return Promote(value).Node;
+            Types.RequireLiftable(_returns.Type, "the result");
+        _returns.Varies |= value.Varies;
+        return (_returns.Lifted ? Promote(value) : value).Node;
     }
 
     private TirNode Let(TirLet let)
@@ -99,8 +123,15 @@ internal sealed class BodyLifter
             value = Promote(value);
         var type = NodeType(value);
         var def = value.Varies ? new VariableDef(let.Def.Scope, let.Def.Name, type, null) : let.Def;
-        _env[let.Def] = value with { Node = new TirVariable(def, type, null) };
+        _env[let.Def] = new(new TirVariable(def, type, null), value.Type, value.Varies, () => ReliftLocal(let.Def, value.Type));
         return new TirLet(def, value.Node, type, let.Origin);
+    }
+
+    /// <summary>Has the body lifted again with this local varying; what is returned serves only to finish this pass.</summary>
+    private Value ReliftLocal(VariableDef local, TypeExpression type)
+    {
+        _varyingLocals.Add(local);
+        return new(new TirVariable(local, Types.Lift(type), null), type, true);
     }
 
     private TirNode Assign(TirAssign asg)
@@ -114,7 +145,7 @@ internal sealed class BodyLifter
         if (target.Varies)
             value = Promote(value);
         else if (value.Varies)
-            _varyingLocals.Add(v.Def); // the body is lifted again with this local varying
+            ReliftLocal(v.Def, target.Type);
         return new TirAssign(target.Node, value.Node, NodeType(value), asg.Origin);
     }
 
@@ -152,7 +183,7 @@ internal sealed class BodyLifter
             case TirArray a: return ArrayOf(a);
             case TirInvoke inv: return Invoke(inv);
             case TirCall call: return Call(call);
-            case TirLambda lam: return StoredLambda(lam);
+            case TirLambda lam: return Lambda(lam, Ground(lam.Type, lam).TypeArgs.Take(lam.Parameters.Count).ToList(), false);
             default: throw new LiftException($"'{n}', which the lifter does not know");
         }
     }
@@ -170,8 +201,12 @@ internal sealed class BodyLifter
     private Value ConditionalOf(TirNode condition, Value a, Value b, Symbol origin)
     {
         if (a.Varies || b.Varies)
+        {
+            Types.RequireLiftable(a.Type, "a branch of a conditional");
             (a, b) = (Promote(a), Promote(b));
-        return a with { Node = new TirConditional(condition, a.Node, b.Node, NodeType(a), origin) };
+        }
+        return new(new TirConditional(condition, a.Node, b.Node, NodeType(a), origin), a.Type, a.Varies,
+            () => ConditionalOf(condition, Promote(a), Promote(b), origin));
     }
 
     /// <summary>Two values brought to one type: the declared one, or that of the branch that is not a tuple.</summary>
@@ -189,52 +224,90 @@ internal sealed class BodyLifter
     }
 
     private Value ArrayOf(List<Value> items, TypeExpression type, bool varies, Symbol origin)
-        => new(new TirArray(items.Select(i => (varies ? Promote(i) : i).Node).ToList(), varies ? Types.Lift(type) : type, origin), type, varies);
+    {
+        if (varies)
+        {
+            Types.RequireLiftable(type.TypeArgs[0], "an array");
+            items = items.Select(Promote).ToList();
+        }
+        return new(new TirArray(items.Select(i => i.Node).ToList(), varies ? Types.Lift(type) : type, origin), type, varies,
+            () => ArrayOf(items, type, true, origin));
+    }
 
     private Value Invoke(TirInvoke inv)
     {
         var target = Expr(inv.Target);
-        var args = inv.Args.Select((a, i) => As(Expr(a), target.Type.TypeArgs[i])).ToList();
-        if (target.Varies)
-            args = args.Select(Promote).ToList();
-        else if (args.Any(a => a.Varies))
-            throw new LiftException($"'{inv.Target}', a stored function value, applied to an argument that varies");
-        var type = target.Type.TypeArgs[^1];
-        return Result(type, target.Varies, t => new TirInvoke(target.Node, args.Select(a => a.Node).ToList(), t, inv.Origin));
+        return Invoke(target, inv.Args.Select(Expr).ToList(), inv.Origin);
     }
 
-    private Value StoredLambda(TirLambda lam)
+    private Value Invoke(Value target, List<Value> args, Symbol origin)
     {
-        var type = Ground(lam.Type, lam);
-        var value = Lambda(lam, type.TypeArgs.Take(lam.Parameters.Count).ToList(), false);
-        return value.Varies ? throw new LiftException("a function value that is stored and depends on an argument that varies") : value;
+        args = args.Select((a, i) => As(a, target.Type.TypeArgs[i])).ToList();
+        if (args.Any(a => a.Varies))
+            target = Promote(target);
+        if (target.Varies)
+            args = args.Select(Promote).ToList();
+        return Result(target.Type.TypeArgs[^1], target.Varies,
+            t => new TirInvoke(target.Node, args.Select(a => a.Node).ToList(), t, origin),
+            () => Invoke(Promote(target), args, origin));
     }
 
     /// <summary>A lambda at concrete parameter types. When it varies its parameters and result are lifted;
-    /// asked for one that does not, it answers with one that does when the result depends on what varies.</summary>
+    /// asked for one that does not, it answers with one that does when the result depends on what varies or
+    /// when its body needs a parameter in its lifted form.</summary>
     private Value Lambda(TirLambda lam, IReadOnlyList<TypeExpression> types, bool varies)
     {
-        if (IsStatement(lam.Body))
-            throw new LiftException("a lambda with a statement body");
+        if (varies && types.FirstOrDefault(t => t.Def.IsInterface()) is { } open)
+            throw new LiftException($"a function of {open} that varies, whose argument would not say that it holds a Number");
         var parameters = lam.Parameters
             .Select((p, i) => new ParameterDef(p.Scope, p.Name, varies ? Types.Lift(types[i]) : types[i], i)).ToList();
         for (var i = 0; i < parameters.Count; i++)
-            _env[lam.Parameters[i]] = new(new TirParameter(parameters[i], parameters[i].Type, null), types[i], varies && Types.Changes(types[i]));
-        var body = Expr(lam.Body);
-        if (body.Varies && !varies)
+        {
+            var (name, type) = (lam.Parameters[i].Name, types[i]);
+            _env[lam.Parameters[i]] = new(new TirParameter(parameters[i], parameters[i].Type, null), type, varies && Types.Changes(type),
+                () => throw new LiftException($"the lambda parameter '{name}', {Stored(type)}, used with values that vary", lam));
+        }
+        var declared = lam.Type?.TypeArgs.Count == types.Count + 1 ? _ground.Apply(lam.Type.TypeArgs[^1]) : null;
+        var enclosing = _returns;
+        var returns = _returns = new Returns { Type = IsGroundConcrete(declared) ? declared : null, Lifted = varies };
+        TirNode body;
+        try
+        {
+            body = IsStatement(lam.Body) ? Statement(lam.Body) : Returned(lam.Body);
+        }
+        catch (LiftException e) when (!varies && e.Lambda == lam)
+        {
             return Lambda(lam, types, true);
-        if (varies)
-            body = Promote(body);
-        var type = new TypeExpression(Named($"Function{types.Count}").Def, types.Append(body.Type).ToArray());
-        return Result(type, varies, t => new TirLambda(parameters, body.Node, t, lam.Origin));
+        }
+        finally
+        {
+            _returns = enclosing;
+        }
+        if (returns.Varies && !varies)
+            return Lambda(lam, types, true);
+        var function = new TypeExpression(Named($"Function{types.Count}").Def, types.Append(returns.Type).ToArray());
+        return Result(function, varies, t => new TirLambda(parameters, body, t, lam.Origin), () => Lambda(lam, types, true));
     }
 
     // --- calls ---
 
     private Value Call(TirCall call)
     {
+        // A function this pass made, met when its result is lifted once more, is not in the library to be found by name.
+        if (call.Callee is { } made && _lifter.Bodies.ContainsKey(made))
+            return Call(call.Name, new CallTarget(made, made.Parameters.Select(p => p.Type).ToList(), made.ReturnType),
+                call.Args.Select(Expr).ToList(), call);
+        if (call.Callee?.FunctionType == FunctionType.Field && call.Args.Count == 1)
+            return Field(Expr(call.Args[0]), call.Name);
         var args = call.Args.Select(a => a is TirLambda ? default : Expr(a)).ToList();
         var resolved = _lifter.Calls.Resolve(call.Name, args.Select((a, i) => a.Type ?? HoledFunction((TirLambda)call.Args[i])).ToList());
+        // self.Function(x) reads a field and applies the function it holds.
+        if (resolved == null && args.Count > 0 && args.All(a => a.Node != null))
+        {
+            var held = args[0].Type.Def.Fields.Find(f => f.Name == call.Name);
+            if (LiftedTypes.IsFunction(held?.Type))
+                return Invoke(Field(args[0], call.Name), args.Skip(1).ToList(), call.Origin);
+        }
         if (args.Any(a => a.Node == null))
         {
             if (resolved == null)
@@ -251,7 +324,7 @@ internal sealed class BodyLifter
     private TypeExpression HoledFunction(TirLambda lam)
         => new(Named($"Function{lam.Parameters.Count}").Def, Enumerable.Range(0, lam.Parameters.Count + 1).Select(_ => _holes.Fresh("Hole")).ToArray());
 
-    private Value Call(string name, ResolvedCall resolved, List<Value> args, TirCall site)
+    private Value Call(string name, CallTarget resolved, List<Value> args, TirCall site)
     {
         var callee = resolved?.Callee;
         var type = ResultType(resolved, args, site, name);
@@ -259,16 +332,22 @@ internal sealed class BodyLifter
             args = args.Select((a, i) => As(a, resolved.ParameterTypes[i])).ToList();
         if (callee?.FunctionType == FunctionType.Constructor)
             return Construct(type, args, site?.Origin);
-        if (!args.Any(a => a.Varies))
-            return new(CallNode(callee, name, args, type, site), type, false);
+        return args.Any(a => a.Varies)
+            ? LiftedCall(name, callee, args, type, site)
+            : new(CallNode(callee, name, args, type, site), type, false, () => LiftedCall(name, callee, args, type, site));
+    }
 
+    /// <summary>A call that gives the lifted form of its result, which is wanted because an argument varies or
+    /// because the result is a stored function met by one that does.</summary>
+    private Value LiftedCall(string name, FunctionDef callee, List<Value> args, TypeExpression type, TirCall site)
+    {
         if (callee?.FunctionType == FunctionType.Field)
-            return Field(args[0], name);
+            return Field(Promote(args[0]), name);
         if (CarrierOverload(name, args, type) is { } rule)
             return Result(type, true, t => CallNode(rule, name, args.Select((a, i) => IsCarrier(rule.Parameters[i].Type) ? Promote(a) : a).ToList(), t, site));
         if (callee?.Body != null)
         {
-            var version = _lifter.Version(callee, args.Select(a => a.Type).ToList(), type, args.Select(a => a.Varies).ToList());
+            var version = Version(callee, ref args, type);
             return Result(type, true, t => CallNode(version, name, args, t, site));
         }
         // A function whose signature names no Number treats its elements as opaque, so it holds for a
@@ -279,9 +358,26 @@ internal sealed class BodyLifter
         throw new LiftException($"{name}({string.Join(", ", args.Select(a => a.Type))}) has no overload for {_lifter.Carrier.Type}");
     }
 
-    private bool IsShapeMember(string name, List<Value> args)
-        => name is "At" or "Count" or "FromComponents" && args[0].Type.Def.Fields.Count > 0
-            && args[0].Type.Def.Fields.All(f => f.Type.Name == "Number");
+    /// <summary>The version of a function for these arguments. When its body turns out to need one that does not
+    /// vary in its lifted form, such as a stored function it applies to a value that varies, that argument is promoted.</summary>
+    private FunctionDef Version(FunctionDef callee, ref List<Value> args, TypeExpression type)
+    {
+        while (true)
+        {
+            try
+            {
+                return _lifter.Version(callee, args.Select(a => a.Type).ToList(), type, args.Select(a => a.Varies).ToList());
+            }
+            catch (LiftException e) when (e.Parameter is { } i)
+            {
+                args = args.ToList();
+                args[i] = Promote(args[i]);
+            }
+        }
+    }
+
+    private static bool IsShapeMember(string name, List<Value> args)
+        => name is "At" or "Count" or "FromComponents" && args[0].Type.Def.Fields.Select(f => $"{f.Type}").Distinct().Count() == 1;
 
     private bool IsCarrier(TypeExpression t)
         => t?.Def == _lifter.Carrier.Type.Def;
@@ -301,7 +397,7 @@ internal sealed class BodyLifter
         => new TirCall(callee, site?.EmissionKind ?? EmissionKind.InstanceMethod, callee?.Parameters.Select(p => p.Type).ToList(),
             type, args.Select(a => a.Node).ToList(), type, site?.Origin, name);
 
-    private TypeExpression ResultType(ResolvedCall resolved, List<Value> args, TirCall site, string name)
+    private TypeExpression ResultType(CallTarget resolved, List<Value> args, TirCall site, string name)
         => new[] { resolved?.ReturnType, _ground.Apply(site?.Type), ReturnsItsSelf(resolved?.Callee) ? args[0].Type : null }
             .FirstOrDefault(IsGroundConcrete)
            ?? throw new LiftException($"the call '{name}', whose result type is not known");
@@ -321,7 +417,8 @@ internal sealed class BodyLifter
         i = i < 0 && fields.Count == 1 ? 0 : i;
         var plain = Solver.Instantiate(record.Type.Def.Fields[i].Type, record.Type);
         return Result(plain, record.Varies,
-            t => new TirCall(fields[i].Function, EmissionKind.Property, new[] { NodeType(record) }, t, new[] { record.Node }, t, null));
+            t => new TirCall(fields[i].Function, EmissionKind.Property, new[] { NodeType(record) }, t, new[] { record.Node }, t, null),
+            () => Field(Promote(record), name));
     }
 
     private Value Construct(TypeExpression type, List<Value> args, Symbol origin)
@@ -333,14 +430,18 @@ internal sealed class BodyLifter
             return args.Any(a => a.Varies)
                 ? throw new LiftException($"a construction of {type} from {args.Count} values")
                 : new(new TirNew(type, args.Select(a => a.Node).ToList(), type, origin), type, false);
-        args = args.Select((a, i) => As(a, Solver.Instantiate(fields[i].Type, type))).ToList();
+        return ConstructOf(type, args.Select((a, i) => As(a, Solver.Instantiate(fields[i].Type, type))).ToList(), args.Any(a => a.Varies), origin);
+    }
+
+    private Value ConstructOf(TypeExpression type, List<Value> args, bool varies, Symbol origin)
+    {
+        var fields = type.Def.Fields;
         for (var i = 0; i < args.Count; i++)
             if (args[i].Varies)
                 Types.RequireLiftable(Solver.Instantiate(fields[i].Type, type), $"the field {type}.{fields[i].Name}");
-        var varies = args.Any(a => a.Varies);
         if (varies)
             args = args.Select(Promote).ToList();
-        return Result(type, varies, t => new TirNew(t, args.Select(a => a.Node).ToList(), t, origin));
+        return Result(type, varies, t => new TirNew(t, args.Select(a => a.Node).ToList(), t, origin), () => ConstructOf(type, args, true, origin));
     }
 
     /// <summary>A value converted as Plato converts at an argument, a return or an assignment. An interface or
@@ -350,9 +451,10 @@ internal sealed class BodyLifter
         if (!IsGroundConcrete(to) || $"{v.Type}" == $"{to}")
             return v;
         if (v.Node is TirConditional c)
-            return ConditionalOf(c.Condition, As(v with { Node = c.IfTrue }, to), As(v with { Node = c.IfFalse }, to), c.Origin);
+            return ConditionalOf(c.Condition, As(Part(v, v.Type, n => ((TirConditional)n).IfTrue), to),
+                As(Part(v, v.Type, n => ((TirConditional)n).IfFalse), to), c.Origin);
         if (v.Node is TirNew tuple && IsTuple(v.Type) && to.Def.Fields.Count == tuple.Args.Count)
-            return Construct(to, tuple.Args.Select((a, i) => new Value(a, v.Type.TypeArgs[i], v.Varies && Types.Changes(v.Type.TypeArgs[i]))).ToList(), tuple.Origin);
+            return Construct(to, tuple.Args.Select((_, i) => Part(v, v.Type.TypeArgs[i], n => ((TirNew)n).Args[i])).ToList(), tuple.Origin);
         if (v.Type.Name == "Integer" && to.Name == "Number")
             return new(new TirCoerce(v.Node, v.Type, to, null, null), to, false);
         if (v.Type.Def.Fields.Count == 1 && v.Type.Def.Fields[0].Type.Name == to.Name)
@@ -362,6 +464,10 @@ internal sealed class BodyLifter
             : throw new LiftException($"a conversion from {v.Type} to {to}");
     }
 
+    /// <summary>A piece of a node this lifter built, which its lifted form has in the same place.</summary>
+    private Value Part(Value whole, TypeExpression type, Func<TirNode, TirNode> piece)
+        => new(piece(whole.Node), type, whole.Varies && Types.Changes(type), whole.Relift == null ? null : () => Part(whole.Relift(), type, piece));
+
     /// <summary>The lifted form of a value that does not vary; itself when it varies or holds no Number.</summary>
     private Value Promote(Value v)
     {
@@ -370,20 +476,18 @@ internal sealed class BodyLifter
         var lifted = Types.Lift(v.Type);
         if (v.Node is TirTypeRef t)
             return new(new TirTypeRef(lifted.Def, lifted, t.Origin, t.NamespaceQualified), v.Type, true);
-        if (v.Node is TirArray a)
-            return ArrayOf(a.Elements.Select(e => new Value(e, v.Type.TypeArgs[0], false)).ToList(), v.Type, true, a.Origin);
+        if (!Types.ConvertsAsConstant(v.Type))
+            return v.Relift?.Invoke() ?? throw new LiftException($"'{v.Node}', {Stored(v.Type)}, used with values that vary");
         if (v.Type.Name == "Number")
             return new(CallNode(_lifter.Carrier.Constant, _lifter.Carrier.Constant.Name, new() { v }, lifted, null), v.Type, true);
-        if (v.Type.Def.Fields.Count > 0)
-            return new(CallNode(_lifter.ConstantOf(v.Type), _lifter.Carrier.Constant.Name, new() { v }, lifted, null), v.Type, true);
-        throw new LiftException($"'{v.Node}', a stored {v.Type} that does not vary, used with values that do");
+        return new(CallNode(_lifter.ConstantOf(v.Type), _lifter.Carrier.Constant.Name, new() { v }, lifted, null), v.Type, true);
     }
 
     // --- types ---
 
     /// <summary>A result of a type: it varies when its inputs do and it holds a Number.</summary>
-    private Value Result(TypeExpression type, bool varies, Func<TypeExpression, TirNode> node)
-        => new(node(varies ? Types.Lift(type) : type), type, varies && Types.Changes(type));
+    private Value Result(TypeExpression type, bool varies, Func<TypeExpression, TirNode> node, Func<Value> relift = null)
+        => new(node(varies ? Types.Lift(type) : type), type, varies && Types.Changes(type), relift);
 
     private TypeExpression NodeType(Value v)
         => v.Varies ? Types.Lift(v.Type) : v.Type;

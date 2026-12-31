@@ -1,6 +1,7 @@
 // Synthesizes the record types that hold a carrier wherever the original holds a Number.
 using System.Collections.Generic;
 using System.Linq;
+using Ara3D.Geometry.Compiler.Analysis;
 using Ara3D.Geometry.Compiler.Symbols;
 
 namespace Ara3D.Geometry.Compiler.Checking.Lifting;
@@ -19,6 +20,16 @@ public sealed class LiftedTypes
 
     public bool Changes(TypeExpression t)
         => !ReferenceEquals(Lift(t), t);
+
+    /// <summary>True for the type of a function value: <c>Function0</c>, <c>Function1</c> and so on.</summary>
+    public static bool IsFunction(TypeExpression t)
+        => Linter.IsFunctionTypeName(t?.Name);
+
+    /// <summary>True when the lifted form of a plain value can be made from the value itself: a Number, or a
+    /// record of such. An array or a function cannot, so what makes it has to be lifted.</summary>
+    public bool ConvertsAsConstant(TypeExpression t)
+        => t.Name == "Number" || !Changes(t)
+            || !t.Def.IsPrimitiveDeclaration && t.Def.Fields.Count > 0 && t.Def.Fields.All(f => ConvertsAsConstant(Solver.Instantiate(f.Type, t)));
 
     /// <summary>Refuses to put a varying value where the declared type, such as an interface, does not say it
     /// holds a Number: whatever reads it back would take it for a constant.</summary>

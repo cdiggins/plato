@@ -23,6 +23,18 @@ type LiftingPair
     Second: ILiftingShape;
 }
 
+// A field held as a function, as FunctionSdf3D holds one.
+type LiftingField
+{
+    Function: Function1<Number, Number>;
+}
+
+// A stored function whose argument does not show that it holds a Number.
+type LiftingShapeField
+{
+    Function: Function1<ILiftingShape, Number>;
+}
+
 type LiftingChoice = Fixed(Value: Number) | Free;
 
 // Functions LiftingTests lifts to DualNumber: statements and calls the distance functions do not use.
@@ -116,4 +128,121 @@ library LiftingFixture
 
     Applied(f: Function1<Number, Number>, x: Number): Number
         => f(x);
+
+    //==
+    // # Stored functions
+
+    Read(self: LiftingField, x: Number): Number
+        => self.Function(x);
+
+    Parabola(a: Number): LiftingField
+        => LiftingField(x => a * x * x);
+
+    PlusField(a: LiftingField, b: LiftingField): LiftingField
+        => LiftingField(x => a.Read(x) + b.Read(x));
+
+    // Two parabolas, one of which also captures x: 2 * x^2 + x^3.
+    ThroughFields(x: Number): Number
+        => 2.0.Parabola.PlusField(x.Parabola).Read(x);
+
+    // The fields are locals, met by x only after they are made: 4 * x^2.
+    ThroughLocals(x: Number): Number
+    {
+        var f = 2.0.Parabola;
+        var g = f.PlusField(f);
+        return g.Read(x);
+    }
+
+    ThroughBranch(x: Number, wide: Boolean): Number
+        => (wide ? 1.0.Parabola : 2.0.Parabola).Read(x);
+
+    // A lambda with statements and a branch: x^3 above zero, else 0.
+    ThroughStatements(x: Number): Number
+    {
+        var f = LiftingField(y => {
+            if (y < 0.0)
+                return 0.0;
+            var z = y * y;
+            return z * x;
+        });
+        return f.Read(x);
+    }
+
+    // The field is only read where nothing varies, so it needs no lifted form.
+    ReadsAtOne(f: LiftingField, x: Number): Number
+        => f.Read(1.0) * x;
+
+    ReadsAnother(f: LiftingField, x: Number): Number
+        => f.PlusField(1.0.Parabola).Read(x);
+
+    // The parameter by another name.
+    ReadsRenamed(f: LiftingField, x: Number): Number
+    {
+        var g = f;
+        return g.Read(x);
+    }
+
+    SuppliesRenamed(x: Number): Number
+        => 2.0.Parabola.ReadsRenamed(x);
+
+    // A field reassigned in a loop before x meets it: 3 * x^2.
+    ThroughLoop(x: Number): Number
+    {
+        var f = 1.0.Parabola;
+        var i = 0;
+        while (i < 2)
+        {
+            f = f.PlusField(1.0.Parabola);
+            i = i + 1;
+        }
+        return f.Read(x);
+    }
+
+    // The field is needed only at the end of the recursion.
+    ReadsAfter(f: LiftingField, x: Number, n: Integer): Number
+        => n <= 0 ? f.Read(x) : x + f.ReadsAfter(x, n - 1);
+
+    // 2 * x + 2 * x^2.
+    ThroughRecursion(x: Number): Number
+        => 2.0.Parabola.ReadsAfter(x, 2);
+
+    // Fields in an array, each read by a lambda that has nothing else to do: 3 * x^2.
+    ThroughArray(x: Number): Number
+        => [1.0.Parabola, 2.0.Parabola].Map(f => f.Read(x)).Reduce(0.0, (sum, y) => sum + y);
+
+    HidesInArgument(x: Number): Number
+        => LiftingShapeField(s => s.LiftingArea).Function(LiftingSquare(x));
+
+    HidesInBranch(x: Number, s: ILiftingShape, wide: Boolean): ILiftingShape
+        => wide ? s : LiftingSquare(x);
+
+    HidesInArray(x: Number, s: ILiftingShape): Number
+        => [s, LiftingSquare(x)].Count.ToNumber;
+
+    ThroughCubeRoot(x: Number): Number
+        => LiftingField(y => y.Cbrt).Read(x);
+
+    // An array of constants beside values that vary: 1 + 2 * x + 3 * x^2.
+    ByCoefficients(x: Number): Number
+    {
+        var coefficients = [1.0, 2.0, 3.0];
+        return [1.0, x, x * x].Zip(coefficients, (a, b) => a * b).Reduce(0.0, (sum, y) => sum + y);
+    }
+
+    //==
+    // # Second derivatives
+
+    // sqrt(1 + x^2): its first derivative passes through zero where its second is 1.
+    Hyperbola(x: Number): Number
+        => (1.0 + x * x).Sqrt;
+
+    SineTimesExp(x: Number): Number
+        => x.Sin * x.Exp;
+
+    EllipsePoint(t: Number, a: Number, b: Number): Point2D
+        => Point2D(a * t.Cos, b * t.Sin);
+
+    // Longitude u and latitude v.
+    SpherePoint(u: Number, v: Number, radius: Number): Point3D
+        => Point3D(radius * v.Cos * u.Cos, radius * v.Cos * u.Sin, radius * v.Sin);
 }

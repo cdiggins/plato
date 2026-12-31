@@ -12,8 +12,12 @@ namespace Ara3D.Geometry.Compiler.Checking.Lifting;
 /// lifted; the rest stays Number. One version is made per callee, argument types and set of varying
 /// arguments, so a recursive function ends.
 ///
-/// A prototype (compiler-691): nothing in the pipeline calls it. It covers functions with no stored
-/// function values. Everything it cannot lift is a <see cref="LiftException"/> that names it.</summary>
+/// A stored function value is lifted where it is written: when a function applies one to a value that
+/// varies, its caller is asked for the lifted form, back to the lambda. A version may itself be lifted,
+/// which over <c>DualNumber</c> gives second derivatives.
+///
+/// A prototype (compiler-691): nothing in the pipeline calls it. Everything it cannot lift is a
+/// <see cref="LiftException"/> that names it.</summary>
 public sealed class FunctionLifter
 {
     public Compilation Compilation { get; }
@@ -26,6 +30,9 @@ public sealed class FunctionLifter
 
     private readonly Dictionary<FunctionDef, TirFunction> _bodies = new();
     private readonly Dictionary<string, FunctionDef> _versions = new();
+
+    /// <summary>The keys of <see cref="_versions"/> in the order they were made.</summary>
+    private readonly List<string> _made = new();
     private readonly Dictionary<FunctionDef, TirFunction> _elaborated = new();
     private readonly TypeChecker _checker;
     private readonly Elaborator _elaborator;
@@ -41,7 +48,8 @@ public sealed class FunctionLifter
     }
 
     /// <summary>The lifted version of a function of concrete types, in which the arguments marked in
-    /// <paramref name="varies"/> take the carrier's form and the others keep their own.</summary>
+    /// <paramref name="varies"/> take the carrier's form and the others keep their own. The result always
+    /// takes it, so with no argument marked, a function that makes a distance field makes its lifted form.</summary>
     public FunctionDef Lift(FunctionDef f, params bool[] varies)
     {
         if (varies.Length != f.Parameters.Count)
@@ -49,21 +57,7 @@ public sealed class FunctionLifter
         for (var i = 0; i < varies.Length; i++)
             if (varies[i])
                 Types.RequireLiftable(f.Parameters[i].Type, $"the parameter '{f.Parameters[i].Name}' of {f.Name}");
-        var before = _versions.Keys.ToHashSet();
-        try
-        {
-            return Version(f, f.Parameters.Select(p => p.Type).ToList(), f.ReturnType, varies);
-        }
-        catch
-        {
-            // A version finished on the way may call one that was not.
-            foreach (var key in _versions.Keys.Where(k => !before.Contains(k)).ToList())
-            {
-                _bodies.Remove(_versions[key]);
-                _versions.Remove(key);
-            }
-            throw;
-        }
+        return Version(f, f.Parameters.Select(p => p.Type).ToList(), f.ReturnType, varies);
     }
 
     internal FunctionDef Version(FunctionDef f, IReadOnlyList<TypeExpression> types, TypeExpression returnType, IReadOnlyList<bool> varies)
@@ -73,17 +67,31 @@ public sealed class FunctionLifter
             return known;
         var parameters = f.Parameters
             .Select((p, i) => new ParameterDef(p.Scope, p.Name, varies[i] ? Types.Lift(types[i]) : types[i], i)).ToArray();
-        var version = _versions[key] = Declare(f.Name, f, Types.Lift(returnType), parameters);
+        var before = _made.Count;
+        var version = Keep(key, Declare(f.Name, f, Types.Lift(returnType), parameters));
         try
         {
             _bodies[version] = new BodyLifter(this, Elaborated(f), types, varies, returnType).Lift(version);
         }
-        catch (LiftException e)
+        catch (Exception e)
         {
-            e.Through.Add(f.Name);
+            (e as LiftException)?.Through.Add(f.Name);
+            // A version finished on the way may call this one.
+            foreach (var made in _made.Skip(before))
+            {
+                _bodies.Remove(_versions[made]);
+                _versions.Remove(made);
+            }
+            _made.RemoveRange(before, _made.Count - before);
             throw;
         }
         return version;
+    }
+
+    private FunctionDef Keep(string key, FunctionDef version)
+    {
+        _made.Add(key);
+        return _versions[key] = version;
     }
 
     /// <summary>The function that turns a plain record into its lifted form, every Number in it constant.</summary>
@@ -93,7 +101,7 @@ public sealed class FunctionLifter
         if (_versions.TryGetValue(key, out var known))
             return known;
         var self = new ParameterDef(null, "self", type, 0);
-        var version = _versions[key] = Declare(Carrier.Constant.Name, Carrier.Constant, Types.Lift(type), self);
+        var version = Keep(key, Declare(Carrier.Constant.Name, Carrier.Constant, Types.Lift(type), self));
         _bodies[version] = BodyLifter.ConstantRecord(this, version, type);
         return version;
     }
@@ -104,5 +112,5 @@ public sealed class FunctionLifter
         => new(source.Scope, name, source.OwnerType, returnType, source.Body, parameters);
 
     private TirFunction Elaborated(FunctionDef f)
-        => _elaborated.TryGetValue(f, out var tir) ? tir : _elaborated[f] = _elaborator.Elaborate(_checker.Check(f));
+        => _bodies.TryGetValue(f, out var lifted) ? lifted : _elaborated.TryGetValue(f, out var tir) ? tir : _elaborated[f] = _elaborator.Elaborate(_checker.Check(f));
 }

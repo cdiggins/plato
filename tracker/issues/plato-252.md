@@ -109,10 +109,12 @@ stage.
    by value, `Min`, `Max`, `Floor`, `Round`, `Atan2Radians`. No compiler work. Done:
    `stdlib/tests/dual-numbers.laws.plato`.
 2. The lift for functions with no stored lambdas ([[compiler-691]] stage 1): exact gradients of
-   distance functions that are called directly. `GradientAt` on `FunctionSdf2D` and
-   `FunctionSdf3D` still differences, because they store a lambda.
+   distance functions that are called directly.
    A prototype exists, uncalled; [[compiler-691]] says what it covers.
 3. Closures, so `FunctionSdf2D` and `FunctionSdf3D` differentiate and their base step goes; then
-   curve tangents.
-4. Second derivatives into the jet types.
+   curve tangents. The prototype lifts closures. `GradientAt` still differences: it receives a
+   field already made, and [[compiler-691]] says what that leaves to decide.
+4. Second derivatives into the jet types. The prototype lifts twice. One evaluation of a curve
+   gives every field of `CurveJet2D`, and three of a surface (along uu, uv and vv) give every
+   field of `SurfaceJet3D`; `LiftingTests` checks both against known curvatures.
 5. Reverse mode, only when a many-input use is taken up.
