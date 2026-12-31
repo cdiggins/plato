@@ -16,9 +16,30 @@ public class SumLayoutTests
         type Outcome<V,E> = Found(Item: V) | Failed(Reason: E) | Missing;
         type Cause = Late(Days: Integer) | Lost;
         type Settled<T> = Value(Item: T) | Unsettled(Cause: Cause, Note: String);
+        type Choice<T> = Chosen(Item: T) | Refused(Why: Cause);
+        type Two<T> { First: T; Second: T; }
+        type Named<T> = Both(Pair: Two<T>) | One(T: T, List: Array<T>);
+        type Paired<T> = Couple(Two: Two<T>) | Single(X: T);
+        type Crossed<V, E> = Left(E: V) | Right(X: E) | Fixed(V: Number);
         library SumFixture
         {
             MakeValue(x: Integer): Settled<Integer> => Settled.Value(x);
+            ChooseNumber(x: Number): Choice<Number> => Choice.Chosen(x);
+            ChoosePoint(x: Pt): Choice<Pt> => Choice.Chosen(x);
+            ChooseText(x: String): Choice<String> => Choice.Chosen(x);
+            ChooseShape(x: Shape): Choice<Shape> => Choice.Chosen(x);
+            Refuse(days: Integer): Choice<Number> => Choice.Refused(Cause.Late(days));
+            ChosenOr(s: Choice<$T>, other: $T): $T => match (s) { Chosen(x) => x; Refused(why) => other; };
+            MakeBoth(a: Number, b: Number): Named<Number> => Named.Both(Two(a, b));
+            MakeOne(x: Number, xs: Array<Number>): Named<Number> => Named.One(x, xs);
+            MakeCouple(a: Number, b: Number): Paired<Number> => Paired.Couple(Two(a, b));
+            MakeSingle(x: Number): Paired<Number> => Paired.Single(x);
+            SumPaired(p: Paired<Number>): Number => match (p) { Couple(t) => t.First + t.Second; Single(x) => x; };
+            MakeLeft(x: Number): Crossed<Number, Integer> => Crossed.Left(x);
+            MakeRight(x: Integer): Crossed<Number, Integer> => Crossed.Right(x);
+            MakeFixed(x: Number): Crossed<Number, Integer> => Crossed.Fixed(x);
+            ReadCrossed(c: Crossed<Number, Integer>): Number => match (c) { Left(v) => v; Right(e) => e.ToNumber; Fixed(n) => 0.0 - n; };
+            SumNamed(n: Named<Number>): Number => match (n) { Both(p) => p.First + p.Second; One(x, xs) => x + xs.Count; };
             MakeUnsettled(days: Integer): Settled<Integer> => Settled.Unsettled(Cause.Late(days), "late");
             DaysLate(s: Settled<Integer>): Integer
                 => match (s) { Value(x) => 0; Unsettled(cause, note) => match (cause) { Late(days) => days; Lost => -1; }; };
@@ -50,7 +71,9 @@ public class SumLayoutTests
         """;
 
     private static readonly string[] Roots =
-        { "Measure", "MakeCircle", "MakeRect", "MakeDot", "MakePoly", "MakeLabel", "MakeSeg", "LabelText", "SameShape", "MakeFound", "MakeFailure", "MakeMissing", "IncrementFound", "ItemOr", "MakeValue", "MakeUnsettled", "DaysLate" };
+        { "Measure", "MakeCircle", "MakeRect", "MakeDot", "MakePoly", "MakeLabel", "MakeSeg", "LabelText", "SameShape", "MakeFound", "MakeFailure", "MakeMissing", "IncrementFound", "ItemOr", "MakeValue", "MakeUnsettled", "DaysLate",
+          "ChooseNumber", "ChoosePoint", "ChooseText", "ChooseShape", "Refuse", "ChosenOr", "MakeBoth", "MakeOne", "SumNamed",
+          "MakeCouple", "MakeSingle", "SumPaired", "MakeLeft", "MakeRight", "MakeFixed", "ReadCrossed" };
 
     public static IEnumerable<TestCaseData> Layouts()
     {
@@ -74,6 +97,7 @@ public class SumLayoutTests
         var writer = compilation.ToCpp(new DirectoryPath(output), CppDialect.Cpu, true, options);
         foreach (var file in writer.Files)
             File.WriteAllText(Path.Combine(output, file.Key), file.Value.ToString());
+        Assert.That(writer.Files["plato_types.hpp"].ToString().Contains("std::is_trivially_copyable<Chosen_Members>"), Is.EqualTo(options.CompactSums), "each instance of a generic sum checks its T");
         var units = writer.Files.Keys.Where(f => f.EndsWith(".cpp")).Select(f => $"#include \"{f}\"");
         File.WriteAllText(Path.Combine(output, "main.cpp"), $"#define SUM_COMPACT {(options.CompactSums ? 1 : 0)}\n" + string.Join("\n", units) + """
 
@@ -96,6 +120,26 @@ public class SumLayoutTests
                     if (back != *s) return 17;
                 }
                 Pt p{ 1.0, 2.0 }, q{ 3.0, 4.0 };
+                // A case that holds a T shares the union with the other cases (plato-brep TKT-1661).
+                if (ChosenOr(ChooseNumber(2.5), 0.0) != 2.5 || ChosenOr(Refuse(3), 9.0) != 9.0 || Refuse(3) == Refuse(4) || ChosenOr(ChoosePoint(q), p) != q) return 18;
+                if (ChosenOr(ChooseText(u"text"), String(u"other")) != String(u"text") || ChosenOr(ChooseShape(MakeSeg(p, q)), MakeDot()) != MakeSeg(p, q)) return 19;
+                Choice<Pt> point{}, unread = ChoosePoint(q);
+                from_json(to_json(unread), point);
+                if (point != unread || point == ChoosePoint(p)) return 20;
+                // Reading one case into a value that holds the other.
+                Choice<double> held = ChooseNumber(2.5);
+                from_json(to_json(Refuse(3)), held);
+                if (held != Refuse(3) || held == ChooseNumber(2.5)) return 24;
+                from_json(to_json(ChooseNumber(2.5)), held);
+                if (held != ChooseNumber(2.5) || hash_(held) != hash_(ChooseNumber(2.5)) || hash_(held) == hash_(Refuse(3))) return 25;
+                if (SumPaired(MakeCouple(3.0, 4.0)) != 7.0 || SumPaired(MakeSingle(5.0)) != 5.0 || MakeCouple(0.0, 0.0) == MakeSingle(0.0)) return 26;
+                // A field named like any type parameter of its sum.
+                if (ReadCrossed(MakeLeft(2.5)) != 2.5 || ReadCrossed(MakeRight(4)) != 4.0 || ReadCrossed(MakeFixed(6.0)) != -6.0) return 27;
+                double two[] = { 1.0, 2.0 };
+                if (SumNamed(MakeBoth(3.0, 4.0)) != 7.0 || SumNamed(MakeOne(5.0, Array<double>{ two, 2 })) != 7.0) return 21;
+                // Kind, then the larger of the T and the other case (a Cause, 8 bytes).
+                if (SUM_COMPACT && (sizeof(Choice<int32_t>) != 12 || sizeof(Choice<double>) != 16 || sizeof(Choice<Pt>) != 24 || sizeof(Choice<Shape>) != 48 || sizeof(Paired<double>) != 24)) return 22;
+                if (!std::is_trivially_copyable_v<Choice<Shape>>) return 23;
                 double xs[] = { 1.0, 2.0, 3.0 };
                 Pt pts[] = { p, q };
                 Shape c = MakeCircle(2.0), r = MakeRect(3.0, 4.0), d = MakeDot(), poly = MakePoly(Array<Pt>{ pts, 2 });

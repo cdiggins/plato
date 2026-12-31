@@ -49,7 +49,7 @@ int main(int argc, char** argv)
     const auto result = structured ? plato::BootCompile(source) : plato::CoreCompile(source);
 #endif
     if (result.Kind == result.Kind_Err) {
-        const auto& error = result.Err_Error;
+        const auto& error = result.As_Err.Error;
         auto input = inputs.front();
         for (const auto& item : inputs)
             if (item.start <= static_cast<size_t>(error.Start)) input = item;
@@ -59,6 +59,6 @@ int main(int argc, char** argv)
         return 1;
     }
     if (structured) std::cout << "#include \"boot.hpp\"\n";
-    std::cout << plato::StringToUtf8(result.Ok_Value);
+    std::cout << plato::StringToUtf8(result.As_Ok.Value);
     return std::cout ? 0 : 2;
 }

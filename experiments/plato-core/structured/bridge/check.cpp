@@ -12,7 +12,7 @@ int main()
     const BootTree renamed(parsed);
     parsed = p_ParseSource("");
     const auto result = plato::BootEmit(renamed.tree);
-    if (result.Kind != result.Kind_Ok || plato::StringToUtf8(result.Ok_Value).find("p_New()") == std::string::npos)
+    if (result.Kind != result.Kind_Ok || plato::StringToUtf8(result.As_Ok.Value).find("p_New()") == std::string::npos)
         return 1;
 
     // A temporary parser result can contain inline strings and embedded NULs.
@@ -32,8 +32,8 @@ int main()
     const BootTree invalid(p_ParseSource("x\xff"));
     const auto error = plato::BootEmit(invalid.tree);
     if (error.Kind != error.Kind_Err || invalid.tree.Nodes.count != 0
-        || error.Err_Error.Expected != u"UTF-8" || error.Err_Error.Found != u"invalid byte sequence"
-        || error.Err_Error.Start != 1 || error.Err_Error.End != 2)
+        || error.As_Err.Error.Expected != u"UTF-8" || error.As_Err.Error.Found != u"invalid byte sequence"
+        || error.As_Err.Error.Start != 1 || error.As_Err.Error.End != 2)
         return 5;
     return 0;
 }

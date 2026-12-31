@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Ara3D.Geometry.Compiler.Analysis;
 using Ara3D.Geometry.Compiler.Symbols;
 using Ara3D.Utils;
 
@@ -12,7 +13,8 @@ namespace Ara3D.Geometry.CppWriter.Policies
     /// <c>int32_t Kind</c>, then the fields of every case that may share storage as nested structs
     /// (<c>Circle_Data As_Circle</c>) in one anonymous union, so a value is the size of its largest case instead of the
     /// sum of all. The first member of the union is a zero-filled byte array as large as the biggest case, so a
-    /// value-initialized sum is all zeros, as the flattened one is, and the sum stays trivially copyable. A case that may
+    /// value-initialized sum is all zeros, as the flattened one is, and the sum stays trivially copyable. A case that holds a
+    /// type parameter shares the union too, and asserts for each instance that it may. A case that may
     /// not share storage (it holds a function value, ...) keeps flat <c>Case_Field</c> members next to Kind.
     /// JSON is unchanged: the object lists every field of every case; an inactive union case writes the zero value.
     /// </summary>
@@ -59,6 +61,8 @@ namespace Ara3D.Geometry.CppWriter.Policies
                 foreach (var f in c.Fields)
                     sb.Append($"{cppType(new CppField(f.Name, f.Type))} {CppWriter.EscapeName(f.Name)}; ");
                 sb.Append("};\n");
+                if (c.Fields.Any(f => CppWriter.NamesTypeParameter(TypeInstance.Create(f.Type))))
+                    sb.Append($"    static_assert(std::is_trivially_copyable<{Nested(c)}>::value && std::is_trivially_destructible<{Nested(c)}>::value, \"{typeName}: a case is kept in a union, so its values must be trivially copyable\");\n");
             }
             for (var i = 0; i < shared.Count; i++)
                 sb.Append(i == 0

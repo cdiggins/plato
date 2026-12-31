@@ -1374,11 +1374,21 @@ template <class T, class E> struct Result
 {
     static constexpr int32_t Kind_Ok = 0;
     static constexpr int32_t Kind_Err = 1;
+    struct Ok_Members { T Value; };
+    static_assert(std::is_trivially_copyable<Ok_Members>::value && std::is_trivially_destructible<Ok_Members>::value, "Result: a case is kept in a union, so its values must be trivially copyable");
+    struct Err_Members { E Error; };
+    static_assert(std::is_trivially_copyable<Err_Members>::value && std::is_trivially_destructible<Err_Members>::value, "Result: a case is kept in a union, so its values must be trivially copyable");
+    static constexpr size_t Storage0_ = sizeof(Ok_Members);
+    static constexpr size_t Storage1_ = Storage0_ > sizeof(Err_Members) ? Storage0_ : sizeof(Err_Members);
     int32_t Kind;
-    T Ok_Value;
-    E Err_Error;
-    static Result make_Ok(T p0) { Result r{}; r.Kind = Result::Kind_Ok; r.Ok_Value = p0; return r; }
-    static Result make_Err(E p0) { Result r{}; r.Kind = Result::Kind_Err; r.Err_Error = p0; return r; }
+    union
+    {
+        alignas(Ok_Members) alignas(Err_Members) unsigned char Zero_[Storage1_] = {};
+        Ok_Members As_Ok;
+        Err_Members As_Err;
+    };
+    static Result make_Ok(T p0) { Result r{}; r.Kind = Result::Kind_Ok; r.As_Ok.Value = p0; return r; }
+    static Result make_Err(E p0) { Result r{}; r.Kind = Result::Kind_Err; r.As_Err.Error = p0; return r; }
 };
 template <class T, class E> Result(int32_t, T, E) -> Result<T, E>;
 
@@ -2374,7 +2384,7 @@ inline bool operator==(const PoissonDistribution& a, const PoissonDistribution& 
 inline bool operator!=(const PoissonDistribution& a, const PoissonDistribution& b) { return !(a == b); }
 inline bool operator==(const DiscreteDistribution& a, const DiscreteDistribution& b) { return eq_(a.Weights, b.Weights); }
 inline bool operator!=(const DiscreteDistribution& a, const DiscreteDistribution& b) { return !(a == b); }
-template <class T, class E> inline bool operator==(const Result<T, E>& a, const Result<T, E>& b) { return a.Kind == b.Kind && (a.Kind != Result<T, E>::Kind_Ok || (eq_(a.Ok_Value, b.Ok_Value))) && (a.Kind != Result<T, E>::Kind_Err || (eq_(a.Err_Error, b.Err_Error))); }
+template <class T, class E> inline bool operator==(const Result<T, E>& a, const Result<T, E>& b) { return a.Kind == b.Kind && (a.Kind != Result<T, E>::Kind_Ok || (eq_(a.As_Ok.Value, b.As_Ok.Value))) && (a.Kind != Result<T, E>::Kind_Err || (eq_(a.As_Err.Error, b.As_Err.Error))); }
 template <class T, class E> inline bool operator!=(const Result<T, E>& a, const Result<T, E>& b) { return !(a == b); }
 template <class T, class E> inline int32_t hash_(const Result<T, E>& a) { int32_t h = hash_(a.Kind); return h; }
 inline bool operator==(const Quaternion& a, const Quaternion& b) { return eq_(a.X, b.X) && eq_(a.Y, b.Y) && eq_(a.Z, b.Z) && eq_(a.W, b.W); }
@@ -3267,15 +3277,21 @@ template <class T0, class T1, class T2, class T3, class T4, class T5, class T6, 
 template <class T, class E> inline void from_json(const Json& j, Result<T, E>& v)
 {
     from_json_member(j, "Kind", v.Kind);
-    from_json_member(j, "Ok_Value", v.Ok_Value);
-    from_json_member(j, "Err_Error", v.Err_Error);
+    if (v.Kind == Result<T, E>::Kind_Ok)
+    {
+        from_json_member(j, "Ok_Value", v.As_Ok.Value);
+    }
+    if (v.Kind == Result<T, E>::Kind_Err)
+    {
+        from_json_member(j, "Err_Error", v.As_Err.Error);
+    }
 }
 template <class T, class E> inline Json to_json(const Result<T, E>& v)
 {
     Json j = Json::Object();
     j.set("Kind", to_json(v.Kind));
-    j.set("Ok_Value", to_json(v.Ok_Value));
-    j.set("Err_Error", to_json(v.Err_Error));
+    j.set("Ok_Value", v.Kind == Result<T, E>::Kind_Ok ? to_json(v.As_Ok.Value) : to_json(decltype(v.As_Ok.Value){}));
+    j.set("Err_Error", v.Kind == Result<T, E>::Kind_Err ? to_json(v.As_Err.Error) : to_json(decltype(v.As_Err.Error){}));
     return j;
 }
 template <class T> inline void from_json(const Json& j, SmallSet<T>& v)

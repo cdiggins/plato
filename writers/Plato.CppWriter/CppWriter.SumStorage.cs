@@ -18,11 +18,25 @@ namespace Ara3D.Geometry.CppWriter
             return _concreteByName.TryGetValue(name, out var c) ? c : null;
         }
 
+        /// <summary>The type parameters of the generic sum each case belongs to; a case of any other sum is absent.</summary>
+        private Dictionary<SumCaseDef, HashSet<string>> _sumParametersOf;
+
+        private bool IsNamedLikeSumParameter(SumCaseDef c, SumCaseField f)
+        {
+            _sumParametersOf ??= Compilation.ConcreteTypes.Select(t => t.TypeDef).Distinct()
+                .Where(t => t.IsSum && t.TypeParameters.Count > 0)
+                .SelectMany(t => t.Cases.Select(k => (Case: k, Names: t.TypeParameters.Select(p => p.Name).ToHashSet())))
+                .ToDictionary(x => x.Case, x => x.Names);
+            return _sumParametersOf.TryGetValue(c, out var names) && names.Contains(f.Name);
+        }
+
         /// <summary>
         /// True when every field of <paramref name="c"/> is trivially copyable and trivially destructible (what a union member
-        /// needs) and no field is named like a type the case spells (a nested struct's member may not change the meaning
-        /// of a name it has already used). Arrays and Strings are views and Bytes
-        /// a pointer and a count; a function value or any record holding one is not.
+        /// needs) and no field is named like a type parameter of the sum (a nested struct may not declare one again) or like a
+        /// type the case spells without one (a member may not change the meaning of a name already used; where the type names
+        /// a parameter, the struct qualifies it instead). Arrays and Strings are views and Bytes
+        /// a pointer and a count; a function value or any record holding one is not. A type parameter counts as safe: the
+        /// layout asserts it in the C++ for each instance.
         /// </summary>
         private bool MayShareSumStorage(SumCaseDef c)
         {
@@ -31,42 +45,45 @@ namespace Ara3D.Geometry.CppWriter
             var spelled = new HashSet<string>();
             foreach (var f in c.Fields)
             {
-                if (!IsUnionSafe(TypeInstance.Create(f.Type), new HashSet<string>()))
+                var type = TypeInstance.Create(f.Type);
+                if (IsNamedLikeSumParameter(c, f) || !IsUnionSafe(type, new HashSet<string>()))
                     return false;
-                spelled.Add(CppTypeNameOrNull(f.Type));
+                if (!NamesTypeParameter(type))
+                    spelled.Add(CppTypeNameOrNull(type));
             }
             return c.Fields.All(f => !spelled.Contains(EscapeName(f.Name)));
         }
 
+        /// <summary>True for T, Array&lt;T&gt; and Pair&lt;T, Number&gt;, where T is a type parameter.</summary>
+        internal static bool NamesTypeParameter(TypeInstance ti)
+            => ti.Def.Kind == Ara3D.Geometry.AST.TypeKind.TypeParameter || ti.Args.Any(NamesTypeParameter);
+
         private bool IsUnionSafe(TypeInstance ti, HashSet<string> visiting)
         {
-            // An open payload has no known storage properties. Looking up its C++ spelling
-            // here would also add unrelated template parameters to the function reading it.
             if (ti.Def.Kind == Ara3D.Geometry.AST.TypeKind.TypeParameter)
-                return false;
+                return true; // asserted in the C++
             if (ti.Name == "Array" || ti.Name == "IArray")
                 return true; // a view whatever its element
-            var cpp = CppTypeNameOrNull(ti);
-            if (cpp == null)
-                return false;
-            if (IsScalarCpp(cpp) || cpp == "Angle" || cpp == "Bytes" || cpp == "String" || cpp.StartsWith("Array<"))
-                return true;
+            // A type that names a type parameter is not spelled: that would add the parameter to the function being written.
+            if (!NamesTypeParameter(ti))
+            {
+                var cpp = CppTypeNameOrNull(ti);
+                if (cpp == null)
+                    return false;
+                if (IsScalarCpp(cpp) || cpp == "Angle" || cpp == "Bytes" || cpp == "String" || cpp.StartsWith("Array<"))
+                    return true;
+            }
             var c = StructNames.Contains(ti.Name) ? ConcreteNamed(ti.Name) : null;
             if (c == null)
+                return false;
+            if (!ti.Args.All(a => IsUnionSafe(a, visiting)))
                 return false;
             if (!visiting.Add(ti.Name))
                 return true;
             try
             {
-                if (!ti.Args.All(a => IsUnionSafe(a, visiting)))
-                    return false;
-                var parameters = c.TypeDef.TypeParameters.Select(p => p.Name).ToHashSet();
                 var types = c.TypeDef.IsSum ? c.TypeDef.Cases.SelectMany(k => k.Fields).Select(f => f.Type) : c.TypeDef.Fields.Select(f => f.Type);
-                return types.All(t =>
-                {
-                    var inner = TypeInstance.Create(t);
-                    return parameters.Contains(inner.Name) || IsUnionSafe(inner, visiting);
-                });
+                return types.All(t => IsUnionSafe(TypeInstance.Create(t), visiting));
             }
             finally
             {
