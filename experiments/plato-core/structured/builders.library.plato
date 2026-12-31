@@ -17,6 +17,10 @@ library BootBuilders
             var kind = node.Kind;
             if (kind == "NamedArgument" || (kind == "Group" && node.First == tree.Nodes.At(child).First && child == parent - 1))
                 child = parent;
+            // A selected update is still consumed by the enclosing assignment.
+            // The condition itself never supplies the result.
+            else if (changed && kind == "Conditional" && tree.Nodes.At(child).First > node.First)
+                child = parent;
             else if (kind == "Member" || kind == "Call")
             {
                 var call = kind == "Call" ? parent : links.At(parent - first);

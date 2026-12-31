@@ -41,6 +41,13 @@ library BootBuilderLaws
             && BootBuilderBody("return 2.MapRange(i => xs.At(i)).Count;") == "lambda without captured builder"
             && BootBuilderBody("foreach (var x in xs) return x; return 0;") == "immutable array for foreach";
 
+    Law_CoreBootBuilderConditional(): Boolean
+        => BootBuilderBody("xs = 0 < xs.Count ? xs.Set(0, 3) : xs.Add(3); return xs.Freeze().At(0);") == ""
+            && BootBuilderBody("xs = true ? (false ? xs.Add(1) : xs.Add(2)) : xs.Add(3); return xs.Count;") == ""
+            && BootBuilderBody("var ys = true ? xs.Add(1) : xs.Add(2); return ys.Count;") == "builder rebound to its owner"
+            && BootBuilderBody("var ys = new List<Integer>(); xs = true ? xs.Add(1) : ys.Add(2); return xs.Count;") == "builder rebound to its owner"
+            && BootBuilderBody("xs = xs.Add(1) ? xs.Add(2) : xs.Add(3); return xs.Count;") == "builder rebound to its owner";
+
     Law_CoreBootBuilderBranches(): Boolean
         => BootBuilderBody("xs = xs.Add(1).Add(2); xs = xs.Set(0, xs.Count); return xs.Freeze().Count;") == ""
             && BootBuilderBody("if (xs.Count == 0) return xs.Freeze().Count; return xs.Freeze().Count;") == ""
