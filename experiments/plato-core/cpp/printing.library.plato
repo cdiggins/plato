@@ -2,15 +2,24 @@ library CorePrinting
 {
     CoreCppJoin(parts: Array<String>): String
     {
-        var text = new List<Character>();
+        var count = 0;
         var i = 0;
+        while (i < parts.Count)
+        {
+            count = count + parts.At(i).Count;
+            i = i + 1;
+        }
+        var text = new Buffer<Character>(count);
+        var pos = 0;
+        i = 0;
         while (i < parts.Count)
         {
             var part = parts.At(i);
             var j = 0;
             while (j < part.Count)
             {
-                text = text.Add(part.At(j));
+                text = text.Set(pos, part.At(j));
+                pos = pos + 1;
                 j = j + 1;
             }
             i = i + 1;

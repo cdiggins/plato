@@ -16,7 +16,8 @@ def source_size():
         return sum(len(path.read_bytes().splitlines()) for path in set(files))
 
     plato = count(compiler_sources())
-    native = count([HERE / "pipeline/main.cpp", HERE / "structured/runtime/boot.hpp"])
+    native = count([HERE / "pipeline/main.cpp", *sorted((HERE / "pipeline").glob("*.hpp")),
+                    HERE / "structured/runtime/boot.hpp"])
     roots = ["src/Plato.AST", "src/Plato.Compiler", "writers/Plato.CppWriter"]
     managed = count(path for root in roots for path in (ROOT / root).rglob("*.cs")
                     if "obj" not in path.parts and "bin" not in path.parts)

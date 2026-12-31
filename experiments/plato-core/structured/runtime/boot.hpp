@@ -14,6 +14,12 @@
 using p_Integer = std::int32_t;
 using p_Boolean = bool;
 using p_Character = char16_t;
+// The compiler driver supplies a scoped allocator. Ordinary generated
+// libraries keep independent ownership of all values.
+#ifdef PLATO_BOOT_ARENA
+using p_String = boot::Text;
+template<class T> using p_Array = std::vector<T, boot::Allocator<T>>;
+#else
 // Grammar keys and emitted fragments are immutable. Only literals can
 // borrow static storage. Dynamic text keeps its owner across tree copies.
 class p_String {
@@ -39,12 +45,14 @@ public:
     friend bool operator!=(const p_String& a, const p_String& b) { return !(a == b); }
 };
 
+template<class T> using p_Array = std::vector<T>;
+#endif
+
 inline p_String operator""_plato(const char16_t* text, std::size_t size)
 {
     return p_String(std::u16string_view(text, size));
 }
 using p_Bytes = std::string;
-template<class T> using p_Array = std::vector<T>;
 
 // Compute modulo 2^32 and recover the signed result without signed overflow.
 inline p_Integer p_SignedBits(std::uint32_t bits)
@@ -82,7 +90,7 @@ inline p_Integer p_At(const p_Bytes& bytes, p_Integer i)
 
 inline p_Character p_At(const p_String& text, p_Integer i) { return text.at(i); }
 
-template<class T> T p_At(const p_Array<T>& xs, p_Integer i) { return xs.at(i); }
+template<class T> decltype(auto) p_At(const p_Array<T>& xs, p_Integer i) { return xs.at(i); }
 
 template<class T, class... Rest> p_Array<T> p_ArrayOf(T first, Rest... rest)
 {
@@ -202,7 +210,14 @@ inline p_Integer p_Abs(p_Integer value) { return value < 0 ? p_SubInt(0, value) 
 inline p_Character p_ToCharacter(p_Integer value) { return p_Character(value); }
 inline p_String p_FromCharacters(const p_Array<p_Character>& units)
 {
+#ifdef PLATO_BOOT_ARENA
+    if (units.empty()) return {};
+    auto target = boot::Allocator<char16_t>().allocate(units.size());
+    std::uninitialized_copy(units.begin(), units.end(), target);
+    return p_String(std::u16string_view(target, units.size()));
+#else
     return std::u16string(units.begin(), units.end());
+#endif
 }
 
 // Both builders transfer ownership on update. Only Buffer starts with slots.

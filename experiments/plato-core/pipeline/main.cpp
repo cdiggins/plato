@@ -1,9 +1,9 @@
 #ifdef PLATO_SELF_HOSTED
-#include "compiler.cpp"
+#include "native.hpp"
 // The structured emitter spells non-ASCII literals as numeric code units.
-static std::string narrow(const p_String& text)
+static std::string narrow(const std::u16string& text)
 {
-    return p_ToBytes(text);
+    return p_LowBytes(text);
 }
 #else
 #include "plato_types.hpp"
@@ -57,11 +57,11 @@ int main(int argc, char** argv)
         }
     }
 #ifdef PLATO_SELF_HOSTED
-    const auto result = p_BootCompile(bytes);
+    const auto result = boot::compile(bytes);
     if (result.index() == 1) {
         const auto& error = std::get<1>(result);
-        const auto start = error.p_Start, end = error.p_End;
-        const auto expected = narrow(error.p_Expected), found = narrow(error.p_Found);
+        const auto start = error.start, end = error.end;
+        const auto expected = narrow(error.expected), found = narrow(error.found);
 #else
 #ifdef PLATO_GENERATED_PARSER
     const BootTree view(p_ParseSource(bytes));
