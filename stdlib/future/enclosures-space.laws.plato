@@ -1,0 +1,95 @@
+// Law library for the interval arithmetic of `Vector3DEnclosure`
+// (`enclosures-space.library.plato`).
+//
+// Same conventions as `enclosures.laws.plato`, whose helpers these laws use. Each rule has
+// a containment law, and a check that known operands give a result no wider than rounding
+// explains, so that a rule which always answers "anything" fails.
+//
+// `future` is outside the law suite, so nothing runs these on its own:
+//
+//     plato run stdlib/foundation stdlib/geometry stdlib/graphics stdlib/future stdlib/tests --laws --filter=EnclosuresSpaceLaws
+library EnclosuresSpaceLaws
+{
+    // The enclosure of the box with these two corners, in either order.
+    EnclosureOf(a: Vector3D, b: Vector3D): Vector3DEnclosure
+        => (EnclosureOf(a.X, b.X), EnclosureOf(a.Y, b.Y), EnclosureOf(a.Z, b.Z));
+
+    // A number from a to b, which t picks.
+    NumberWithin(a: Number, b: Number, t: Number): Number
+        => (a + (b - a) * (t - t.Floor)).Clamp(a.Min(b), a.Max(b));
+
+    // A point of the box with corners a and b, which t picks.
+    PointWithin(a: Vector3D, b: Vector3D, t: Number): Vector3D
+        => (NumberWithin(a.X, b.X, t), NumberWithin(a.Y, b.Y, t * 3.0), NumberWithin(a.Z, b.Z, t * 7.0));
+
+    // True when the enclosure holds v and nothing far from it.
+    IsTightAbout(self: Vector3DEnclosure, v: Vector3D): Boolean
+        => self.X.IsTightAbout(v.X) && self.Y.IsTightAbout(v.Y) && self.Z.IsTightAbout(v.Z);
+
+    Law_VectorEnclosureHoldsItsBox(a: Vector3D, b: Vector3D, t: Number): Boolean
+        => EnclosureOf(a, b).Encloses(a) && EnclosureOf(a, b).Encloses(b)
+        && EnclosureOf(a, b).Encloses(PointWithin(a, b, t))
+        && a.EnclosureConstant.Encloses(a)
+        && !a.EnclosureConstant.Encloses(a + Vector3D(1.0, 0.0, 0.0));
+
+    Law_VectorEnclosureAndBoundsAgree(a: Vector3D, b: Vector3D): Boolean
+        => EnclosureOf(a, b).Bounds.Enclosure == EnclosureOf(a, b)
+        && EnclosureOf(a, b).Bounds.Contains(Point3D(a.X, a.Y, a.Z))
+        && Point3D(a.X, a.Y, a.Z).EnclosureConstant == a.EnclosureConstant;
+
+    Law_VectorEnclosureAddAndSubtractHold(a: Vector3D, b: Vector3D, c: Vector3D, d: Vector3D, t: Number): Boolean
+        => (EnclosureOf(a, b) + EnclosureOf(c, d)).Encloses(PointWithin(a, b, t) + PointWithin(c, d, t * 5.0))
+        && (EnclosureOf(a, b) - EnclosureOf(c, d)).Encloses(PointWithin(a, b, t) - PointWithin(c, d, t * 5.0))
+        && (a.EnclosureConstant + c.EnclosureConstant).IsTightAbout(a + c)
+        && (a.EnclosureConstant - c.EnclosureConstant).IsTightAbout(a - c);
+
+    Law_VectorEnclosureNegativeHolds(a: Vector3D, b: Vector3D, t: Number): Boolean
+        => (-EnclosureOf(a, b)).Encloses(-PointWithin(a, b, t))
+        && -a.EnclosureConstant == (-a).EnclosureConstant;
+
+    Law_VectorEnclosureMultiplyHolds(a: Vector3D, b: Vector3D, c: Number, d: Number, t: Number): Boolean
+        => EnclosureOf(c, d).HoldsWithin(t * 5.0, s =>
+            (EnclosureOf(a, b) * EnclosureOf(c, d)).Encloses(PointWithin(a, b, t) * s))
+        && (a.EnclosureConstant * c.EnclosureConstant).IsTightAbout(a * c);
+
+    // The sizes of the coordinates, so that sums of such vectors cannot cancel.
+    Sizes(v: Vector3D): Vector3D
+        => (v.X.Abs, v.Y.Abs, v.Z.Abs);
+
+    Law_VectorEnclosureAbsAndMaxHold(a: Vector3D, b: Vector3D, c: Number, d: Number, t: Number): Boolean
+    {
+        var p = PointWithin(a, b, t);
+        return EnclosureOf(a, b).Abs.Encloses(p.Sizes)
+            && EnclosureOf(c, d).HoldsWithin(t * 5.0, y =>
+                EnclosureOf(a, b).Max(EnclosureOf(c, d)).Encloses(Vector3D(p.X.Max(y), p.Y.Max(y), p.Z.Max(y))))
+            && EnclosureOf(a, b).MaxComponent.Encloses(p.X.Max(p.Y).Max(p.Z))
+            && a.EnclosureConstant.Abs == a.Sizes.EnclosureConstant
+            && a.EnclosureConstant.Max(c.EnclosureConstant) == Vector3D(a.X.Max(c), a.Y.Max(c), a.Z.Max(c)).EnclosureConstant
+            && a.EnclosureConstant.MaxComponent == a.X.Max(a.Y).Max(a.Z).EnclosureConstant;
+    }
+
+    Law_VectorEnclosureLengthHolds(a: Vector3D, b: Vector3D, t: Number): Boolean
+        => EnclosureOf(a, b).LengthSquared.Encloses(PointWithin(a, b, t).LengthSquared)
+        && EnclosureOf(a, b).Length.Encloses(PointWithin(a, b, t).Length)
+        && a.EnclosureConstant.LengthSquared.IsTightAbout(a.LengthSquared);
+
+    // A coordinate that may be zero adds nothing to the least length. A product of two
+    // independent factors would take its square to reach below zero, and so give a least
+    // length of the root of 8 times k where it is 3 times k.
+    Law_VectorEnclosureLengthKnowsASquare(k: Number): Boolean
+        => EnclosureOf(Vector3D(-k, 3.0 * k, 0.0), Vector3D(k, 3.0 * k, 0.0)).Length.Low.IsRoundedFrom(3.0 * k.Abs);
+
+    Law_DirectionsThroughHold(ahead: Vector3D, across: Vector3D, upward: Vector3D, a: Number, b: Number, t: Number): Boolean
+        => EnclosureOf(a, b).HoldsWithin(t, x => EnclosureOf(-b, a).HoldsWithin(t * 7.0, y =>
+            DirectionsThrough(ahead, across, upward, EnclosureOf(a, b), EnclosureOf(-b, a))
+                .Encloses(ahead + across * x + upward * y)))
+        && DirectionsThrough(ahead.Sizes, across.Sizes, upward.Sizes, a.Abs.EnclosureConstant, b.Abs.EnclosureConstant)
+            .IsTightAbout(ahead.Sizes + across.Sizes * a.Abs + upward.Sizes * b.Abs);
+
+    Law_PointsAlongHold(a: Vector3D, b: Vector3D, c: Vector3D, d: Vector3D, near: Number, far: Number, t: Number): Boolean
+        => EnclosureOf(near, far).HoldsWithin(t * 5.0, s =>
+            EnclosureOf(a, b).PointsAlong(EnclosureOf(c, d), EnclosureOf(near, far))
+                .Encloses(PointWithin(a, b, t) + PointWithin(c, d, t * 3.0) * s))
+        && a.Sizes.EnclosureConstant.PointsAlong(c.Sizes.EnclosureConstant, near.Abs.EnclosureConstant)
+            .IsTightAbout(a.Sizes + c.Sizes * near.Abs);
+}

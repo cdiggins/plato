@@ -39,6 +39,10 @@ need care given the collision.
 name keeps it apart from `NumberInterval`. It is an experiment for [[compiler-691]], whose pass
 lifts a function of Numbers to it; no shipping code uses it.
 
+`Vector3DEnclosure` in `stdlib/future/enclosures-space.types.plato` is a point or vector of three such numbers,
+with its arithmetic, its length and the points a bundle of rays can reach. `experiments/interval-culling/` builds on
+both for CUDA, where its test finds no sampled distance outside its bounds.
+
 - **Containment** has a law for each rule, and `EnclosureTests` checks each rounded operation
   against exact whole-number arithmetic.
 - **Rounding.** Each computed bound moves outward by one to three units in the last place, in plain

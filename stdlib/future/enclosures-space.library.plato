@@ -1,0 +1,96 @@
+//==
+// # Enclosures in space
+//
+// Interval arithmetic over `Vector3DEnclosure`, one coordinate at a time, with the rules
+// and the rounding of `enclosures.library.plato`. Every rule keeps the same promise,
+// containment: for any points inside the operands, the ordinary result lies inside the
+// result here. The result is a box, so it may hold more than the exact set of results,
+// which is seldom a box.
+
+library EnclosuresSpace
+{
+    //==
+    // # Making and reading
+
+    // The enclosure of one known vector.
+    EnclosureConstant(self: Vector3D): Vector3DEnclosure
+        => (self.X.EnclosureConstant, self.Y.EnclosureConstant, self.Z.EnclosureConstant);
+
+    // The enclosure of one known point.
+    EnclosureConstant(self: Point3D): Vector3DEnclosure
+        => (self.X.EnclosureConstant, self.Y.EnclosureConstant, self.Z.EnclosureConstant);
+
+    // Every point of the box. `self.IsEmpty` must be false: the empty box has no enclosure,
+    // and the result then breaks the invariant of `NumberEnclosure`, so no rule holds for it.
+    Enclosure(self: Bounds3D): Vector3DEnclosure
+        => (NumberEnclosure(self.Min.X, self.Max.X), NumberEnclosure(self.Min.Y, self.Max.Y),
+            NumberEnclosure(self.Min.Z, self.Max.Z));
+
+    // The box of every point the enclosure allows.
+    Bounds(self: Vector3DEnclosure): Bounds3D
+        => (Point3D(self.X.Low, self.Y.Low, self.Z.Low), Point3D(self.X.High, self.Y.High, self.Z.High));
+
+    // True when v is a vector the enclosure allows.
+    Encloses(self: Vector3DEnclosure, v: Vector3D): Boolean
+        => self.X.Encloses(v.X) && self.Y.Encloses(v.Y) && self.Z.Encloses(v.Z);
+
+    // True when p is a point the enclosure allows.
+    Encloses(self: Vector3DEnclosure, p: Point3D): Boolean
+        => self.X.Encloses(p.X) && self.Y.Encloses(p.Y) && self.Z.Encloses(p.Z);
+
+    //==
+    // # Arithmetic
+
+    Add(a: Vector3DEnclosure, b: Vector3DEnclosure): Vector3DEnclosure
+        => (a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+
+    Subtract(a: Vector3DEnclosure, b: Vector3DEnclosure): Vector3DEnclosure
+        => (a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+
+    // Exact.
+    Negative(v: Vector3DEnclosure): Vector3DEnclosure
+        => (-v.X, -v.Y, -v.Z);
+
+    // Every multiple of a vector of v by a number of s.
+    Multiply(v: Vector3DEnclosure, s: NumberEnclosure): Vector3DEnclosure
+        => (v.X * s, v.Y * s, v.Z * s);
+
+    //==
+    // # Shape of a vector
+
+    // Exact.
+    Abs(v: Vector3DEnclosure): Vector3DEnclosure
+        => (v.X.Abs, v.Y.Abs, v.Z.Abs);
+
+    // Each coordinate raised to at least x. Exact.
+    Max(v: Vector3DEnclosure, x: NumberEnclosure): Vector3DEnclosure
+        => (v.X.Max(x), v.Y.Max(x), v.Z.Max(x));
+
+    // The largest coordinate. Exact.
+    MaxComponent(v: Vector3DEnclosure): NumberEnclosure
+        => v.X.Max(v.Y).Max(v.Z);
+
+    // The exact range up to rounding, because each coordinate occurs once and as a square.
+    LengthSquared(v: Vector3DEnclosure): NumberEnclosure
+        => v.X.Square + v.Y.Square + v.Z.Square;
+
+    Length(v: Vector3DEnclosure): NumberEnclosure
+        => v.LengthSquared.Sqrt;
+
+    //==
+    // # Rays
+    //
+    // What a bundle of rays can reach, for culling: a function of a point, bounded over
+    // the result, is bounded along every ray of the bundle.
+
+    // The directions ahead + across * x + upward * y, for every x and y allowed: the rays
+    // through a rectangle of a picture whose middle is `ahead` from the eye and whose
+    // edges are `across` and `upward` from the middle. The directions are not of length 1.
+    DirectionsThrough(ahead: Vector3D, across: Vector3D, upward: Vector3D, x: NumberEnclosure, y: NumberEnclosure): Vector3DEnclosure
+        => ahead.EnclosureConstant + across.EnclosureConstant * x + upward.EnclosureConstant * y;
+
+    // The points origin + direction * depth, for every direction and depth allowed: a
+    // slice of the pyramid that the bundle sweeps. Depth counts lengths of the direction.
+    PointsAlong(origin: Vector3DEnclosure, direction: Vector3DEnclosure, depth: NumberEnclosure): Vector3DEnclosure
+        => origin + direction * depth;
+}

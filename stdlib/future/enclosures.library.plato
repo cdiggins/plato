@@ -17,9 +17,6 @@
 // COMPARISON is absent on purpose. Whether a < b holds can be undecided for two
 // enclosures, and a Boolean cannot say so. A function that branches on a comparison has no
 // enclosure until its branch is written with `Min`, `Max`, `Abs` or `Clamp`.
-//
-// Not to be shipped before compiler-693 is fixed: the C++ writer took a declared `Multiply` or
-// `Subtract` on a record of Numbers to be field by field, which gives bounds that hold nothing.
 
 library Enclosures
 {

@@ -1,0 +1,19 @@
+//==
+// # Enclosures in space
+//
+// The carrier of interval arithmetic over points and vectors of space.
+// The rules are in `enclosures-space.library.plato`.
+
+// A point or a vector of space that is not known exactly: each coordinate is some value
+// of its `NumberEnclosure`, so the whole is somewhere in a box with its sides along the
+// axes. A function evaluated on it is bounded over every point of the box at once. One
+// type serves positions and displacements, since the bounds follow the same rules for both.
+// This is not `Bounds3D`, which is a region to test, join and grow, has an empty encoding
+// and has no arithmetic.
+type Vector3DEnclosure
+    implements IValue
+{
+    X: NumberEnclosure;
+    Y: NumberEnclosure;
+    Z: NumberEnclosure;
+}
