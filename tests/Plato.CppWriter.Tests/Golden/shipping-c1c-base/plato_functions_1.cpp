@@ -46,11 +46,11 @@ bool HasSameValue(DualNumber a, DualNumber b) { return (a.Value == b.Value); }
 
 bool LessThanOrEquals(DualNumber a, DualNumber b) { return (a.Value <= b.Value); }
 
-bool LessThan(DualNumber a, DualNumber b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+bool LessThan(DualNumber a, DualNumber b) { return (a.Value < b.Value); }
 
-DualNumber Min(DualNumber a, DualNumber b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+DualNumber Min(DualNumber a, DualNumber b) { return ((a.Value < b.Value) ? a : b); }
 
-DualNumber Max(DualNumber a, DualNumber b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+DualNumber Max(DualNumber a, DualNumber b) { return ((b.Value < a.Value) ? a : b); }
 
 DualNumber Floor(DualNumber x) { return DualNumber{ Floor(x.Value), 0.0 }; }
 
@@ -775,9 +775,9 @@ Matrix3x2 Multiply(double scalar, Matrix3x2 value1) { return Matrix3x2{ Number2{
 
 Matrix4x4 Multiply(double f, Matrix4x4 value1) { return Matrix4x4{ Number4{ (value1.Row1.X * f), (value1.Row1.Y * f), (value1.Row1.Z * f), (value1.Row1.W * f) }, Number4{ (value1.Row2.X * f), (value1.Row2.Y * f), (value1.Row2.Z * f), (value1.Row2.W * f) }, Number4{ (value1.Row3.X * f), (value1.Row3.Y * f), (value1.Row3.Z * f), (value1.Row3.W * f) }, Number4{ (value1.Row4.X * f), (value1.Row4.Y * f), (value1.Row4.Z * f), (value1.Row4.W * f) } }; }
 
-int32_t IndexOfLargest(double x, double y, double z) { return (((x <= y) ? (!(x == y)) : false) ? (((y <= z) ? (!(y == z)) : false) ? 2 : 1) : (((x <= z) ? (!(x == z)) : false) ? 2 : 0)); }
+int32_t IndexOfLargest(double x, double y, double z) { return ((x < y) ? ((y < z) ? 2 : 1) : ((x < z) ? 2 : 0)); }
 
-int32_t IndexOfSmallest(double x, double y, double z) { return (((x <= y) ? (!(x == y)) : false) ? (((x <= z) ? (!(x == z)) : false) ? 0 : 2) : (((y <= z) ? (!(y == z)) : false) ? 1 : 2)); }
+int32_t IndexOfSmallest(double x, double y, double z) { return ((x < y) ? ((x < z) ? 0 : 2) : ((y < z) ? 1 : 2)); }
 
 double UnitRoundoff(double _) { return (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5); }
 
@@ -791,21 +791,21 @@ DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
 
-double BesselISeriesSum(double nu, double q, int32_t k, double term) { return ((60 <= k) ? term : (term + BesselISeriesSum(nu, q, (k + 1), ((term * q) / ((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) + nu)))))); }
+double BesselISeriesSum(double nu, double q, int32_t k, double term) { return ((k >= 60) ? term : (term + BesselISeriesSum(nu, q, (k + 1), ((term * q) / ((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) + nu)))))); }
 
-double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((30 <= k) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
+double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((k >= 30) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
 
 double BesselI0(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    return ((ax <= 15.0) ? ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    return ((ax <= 15.0) ? ((0 >= 60) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((0 >= 30) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
 }
 
 double BesselI1(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
-    return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-magnitude) : magnitude);
+    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((0 >= 60) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((0 >= 30) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    return ((x < 0.0) ? (-magnitude) : magnitude);
 }
 
 double LogBeta(double a, double b) { return ((LogGamma(a) + LogGamma(b)) - LogGamma((a + b))); }
@@ -823,12 +823,12 @@ double BetaContinuedFraction(double a, double b, double x, int32_t m) { return L
 double RegularizedBeta(double a, double b, double x)
 {
     double bt = Exp((((a * NaturalLog(x)) + (b * NaturalLog((1.0 - x)))) - ((LogGamma(a) + LogGamma(b)) - LogGamma((a + b)))));
-    return ((x <= 0.0) ? 0.0 : ((1.0 <= x) ? 1.0 : ((x < ((a + 1.0) / ((a + b) + 2.0))) ? (bt / (a * LentzContinuedFraction(1.0, [=](int32_t i) -> double { return BetaFractionNumerator(a, b, x, (i + (2 * 0))); }, [=](int32_t i) -> double { return 1.0; }))) : (1.0 - (bt / (b * BetaContinuedFraction(b, a, (1.0 - x), 0)))))));
+    return ((x <= 0.0) ? 0.0 : ((x >= 1.0) ? 1.0 : ((x < ((a + 1.0) / ((a + b) + 2.0))) ? (bt / (a * LentzContinuedFraction(1.0, [=](int32_t i) -> double { return BetaFractionNumerator(a, b, x, (i + (2 * 0))); }, [=](int32_t i) -> double { return 1.0; }))) : (1.0 - (bt / (b * BetaContinuedFraction(b, a, (1.0 - x), 0)))))));
 }
 
-double Erf(double x) { return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-RegularizedGammaP(0.5, (x * x))) : RegularizedGammaP(0.5, (x * x))); }
+double Erf(double x) { return ((x < 0.0) ? (-RegularizedGammaP(0.5, (x * x))) : RegularizedGammaP(0.5, (x * x))); }
 
-double Erfc(double x) { return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (1.0 + RegularizedGammaP(0.5, (x * x))) : RegularizedGammaQ(0.5, (x * x))); }
+double Erfc(double x) { return ((x < 0.0) ? (1.0 + RegularizedGammaP(0.5, (x * x))) : RegularizedGammaQ(0.5, (x * x))); }
 
 double LanczosSum(double z) { return ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))); }
 
@@ -836,14 +836,14 @@ double Gamma(double x)
 {
     double z = (x - 1.0);
     double t = (z + 7.5);
-    return (((x <= 0.5) ? (!(x == 0.5)) : false) ? (Pi(0.0) / (Sin(Angle{ (Pi(0.0) * x) }.Radians) * Gamma((1.0 - x)))) : ((((Sqrt((2.0 * Pi(0.0))) * Pow(t, (0.5 * (z + 0.5)))) * Exp((-t))) * Pow(t, (0.5 * (z + 0.5)))) * ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0)))));
+    return ((x < 0.5) ? (Pi(0.0) / (Sin(Angle{ (Pi(0.0) * x) }.Radians) * Gamma((1.0 - x)))) : ((((Sqrt((2.0 * Pi(0.0))) * Pow(t, (0.5 * (z + 0.5)))) * Exp((-t))) * Pow(t, (0.5 * (z + 0.5)))) * ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0)))));
 }
 
 double LogGamma(double x)
 {
     double z = (x - 1.0);
     double t = (z + 7.5);
-    return (((x <= 0.5) ? (!(x == 0.5)) : false) ? (NaturalLog((Pi(0.0) / Sin(Angle{ (Pi(0.0) * x) }.Radians))) - LogGamma((1.0 - x))) : (((NaturalLog(Sqrt((2.0 * Pi(0.0)))) + ((z + 0.5) * NaturalLog(t))) - t) + NaturalLog(((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))))));
+    return ((x < 0.5) ? (NaturalLog((Pi(0.0) / Sin(Angle{ (Pi(0.0) * x) }.Radians))) - LogGamma((1.0 - x))) : (((NaturalLog(Sqrt((2.0 * Pi(0.0)))) + ((z + 0.5) * NaturalLog(t))) - t) + NaturalLog(((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))))));
 }
 
 double LowerGammaSeriesSum(double a, double x, int32_t n, double term)
@@ -851,7 +851,7 @@ double LowerGammaSeriesSum(double a, double x, int32_t n, double term)
     double sum = term;
     double t = term;
     int32_t k = n;
-    while ((((k <= 100000) ? (!(k == 100000)) : false) ? ((((0.0 <= sum) ? sum : (-sum)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) < ((0.0 <= t) ? t : (-t))) : false))
+    while (((k < 100000) ? (((0.0 <= t) ? t : (-t)) > (((0.0 <= sum) ? sum : (-sum)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5))) : false))
     {
         k = (k + 1);
         t = ((t * x) / (a + ToNumber(k)));
@@ -865,13 +865,13 @@ double GammaContinuedFraction(double a, double x, int32_t k) { return LentzConti
 double RegularizedGammaP(double a, double x)
 {
     double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-    return ((x <= 0.0) ? 0.0 : (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a))) : (1.0 - (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); })))));
+    return ((x <= 0.0) ? 0.0 : ((x < (a + 1.0)) ? (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a))) : (1.0 - (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); })))));
 }
 
 double RegularizedGammaQ(double a, double x)
 {
     double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-    return ((x <= 0.0) ? 1.0 : (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (1.0 - (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a)))) : (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); }))));
+    return ((x <= 0.0) ? 1.0 : ((x < (a + 1.0)) ? (1.0 - (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a)))) : (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); }))));
 }
 
 double ToNumber(double self) { return self; }
@@ -901,8 +901,8 @@ double Truncate(double self) { return ((0.0 <= self) ? Floor(self) : (-Floor((-s
 double WrapInto(double t, double period)
 {
     double r = (t - (period * Floor((t / period))));
-    double s = (((r <= 0.0) ? (!(r == 0.0)) : false) ? (r + period) : r);
-    return ((period <= s) ? (s - period) : s);
+    double s = ((r < 0.0) ? (r + period) : r);
+    return ((s >= period) ? (s - period) : s);
 }
 
 double Log(double self, double newBase) { return (NaturalLog(self) / NaturalLog(newBase)); }
@@ -934,7 +934,7 @@ double AcoshRadians(double self) { return NaturalLog((self + Sqrt(((self * self)
 double AsinhRadians(double self)
 {
     double a = ((0.0 <= self) ? self : (-self));
-    return CopySign(((1.0 < ((a * a) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5))) ? (NaturalLog(a) + 0.6931471805599453) : NaturalLog((a + Sqrt(((a * a) + 1.0))))), self);
+    return CopySign(((((a * a) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) > 1.0) ? (NaturalLog(a) + 0.6931471805599453) : NaturalLog((a + Sqrt(((a * a) + 1.0))))), self);
 }
 
 double AtanhRadians(double self) { return (NaturalLog(((1.0 + self) / (1.0 - self))) * 0.5); }
@@ -957,7 +957,7 @@ double StandardNormalCdf(double z)
     double t = (1.0 / (1.0 + (0.2316419 * x)));
     double poly = (t * (0.31938153 + (t * ((-0.356563782) + (t * (1.781477937 + (t * ((-1.821255978) + (t * 1.330274429)))))))));
     double upperTail = ((Exp(((-0.5) * (x * x))) / Sqrt((2.0 * Pi(0.0)))) * poly);
-    return (((z <= 0.0) ? (!(z == 0.0)) : false) ? upperTail : (1.0 - upperTail));
+    return ((z < 0.0) ? upperTail : (1.0 - upperTail));
 }
 
 double TukeyFenceMultiplier(double _) { return 1.5; }
@@ -978,9 +978,9 @@ Number8 Multiply(double scalar, Number8 right) { return Number8{ (scalar * right
 
 double OneMinus(double x) { return (1.0 - x); }
 
-bool IsPositive(double x) { return ((0.0 <= x) ? (!(0.0 == x)) : false); }
+bool IsPositive(double x) { return (0.0 < x); }
 
-bool IsNegative(double x) { return ((x <= 0.0) ? (!(x == 0.0)) : false); }
+bool IsNegative(double x) { return (x < 0.0); }
 
 bool AlmostEqual(double x, double y, double tolerance) { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }
 
@@ -999,7 +999,7 @@ double SafeDivide(double x, double divisor, double fallback) { return (IsZero(di
 double FractionalPart(double x)
 {
     double f = (x - Floor(x));
-    return (((f <= 1.0) ? (!(f == 1.0)) : false) ? f : 0.0);
+    return ((f < 1.0) ? f : 0.0);
 }
 
 double RoundedToNearest(double x) { return Floor((x + (1.0 / 2.0))); }
@@ -1120,7 +1120,7 @@ Array<double> LinearSpaceExclusive(double a, double b, int32_t count)
     return _lp1;
 }
 
-bool LessThan(double a, double b) { return ((a <= b) ? (!(a == b)) : false); }
+bool LessThan(double a, double b) { return ((a <= b) ? (a != b) : false); }
 
 bool GreaterThan(double a, double b) { return (b < a); }
 
@@ -1228,20 +1228,20 @@ String DecimalText(int32_t x)
 {
     int32_t digits = 1;
     int32_t quotient = (x / 10);
-    while ((!(quotient == 0)))
+    while ((quotient != 0))
     {
         digits = (digits + 1);
         quotient = (quotient / 10);
     }
-    int32_t start = (((x <= 0) ? (x != 0) : false) ? 1 : 0);
+    int32_t start = ((x < 0) ? 1 : 0);
     int32_t i = (start + digits);
     Buffer<char16_t> chars = make_buffer<char16_t>(i);
-    if (((x <= 0) ? (x != 0) : false))
+    if ((x < 0))
     {
         chars = Set(chars, 0, ToCharacter(45));
     }
     int32_t remaining = x;
-    while ((start < i))
+    while ((i > start))
     {
         i = (i - 1);
         int32_t digit = ((0 <= (remaining % 10)) ? (remaining % 10) : (-(remaining % 10)));
@@ -1273,7 +1273,7 @@ int32_t One(int32_t _) { return 1; }
 
 double Factorial(int32_t n) { return ((n <= 1) ? 1.0 : (ToNumber(n) * Factorial((n - 1)))); }
 
-double BinomialCoefficient(int32_t n, int32_t k) { return (((k <= 0) ? true : (n <= k)) ? 1.0 : ((BinomialCoefficient((n - 1), (k - 1)) * ToNumber(n)) / ToNumber(k))); }
+double BinomialCoefficient(int32_t n, int32_t k) { return (((k <= 0) ? true : (k >= n)) ? 1.0 : ((BinomialCoefficient((n - 1), (k - 1)) * ToNumber(n)) / ToNumber(k))); }
 
 double VonMisesBesselI(int32_t j, double x) { return ((Pow((x / 2.0), ToNumber(j)) / Gamma((ToNumber(j) + 1.0))) * BesselISeriesSum(ToNumber(j), ((x * x) / 4.0), 0, 1.0)); }
 
@@ -1289,13 +1289,13 @@ bool IsEven(int32_t x) { return ((x % (1 + 1)) == 0); }
 
 bool IsOdd(int32_t x) { return (!((x % (1 + 1)) == 0)); }
 
-bool IsPositive(int32_t x) { return ((0 <= x) ? (!(0 == x)) : false); }
+bool IsPositive(int32_t x) { return (0 < x); }
 
-bool IsNegative(int32_t x) { return ((x <= 0) ? (!(x == 0)) : false); }
+bool IsNegative(int32_t x) { return (x < 0); }
 
 bool NotEquals(int32_t a, int32_t b) { return (!(a == b)); }
 
-bool LessThan(int32_t a, int32_t b) { return ((a <= b) ? (!(a == b)) : false); }
+bool LessThan(int32_t a, int32_t b) { return ((a <= b) ? (a != b) : false); }
 
 bool GreaterThan(int32_t a, int32_t b) { return (b < a); }
 
@@ -1451,7 +1451,7 @@ String QuoteJsonString(const String& s)
         }
         else
         {
-            if ((((code <= 32) ? (!(code == 32)) : false) ? true : (126 < code)))
+            if (((code < 32) ? true : (code > 126)))
             {
                 chars = Add(Add(chars, backslash), ToCharacter(117));
                 chars = Add(Add(chars, At(hex, (code / 4096))), At(hex, ((code / 256) % 16)));
@@ -1496,7 +1496,7 @@ int32_t Compare(const String& a, const String& b) { return ((a == b) ? 0 : (Less
 
 bool IsEmpty(const String& self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(const String& self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(const String& self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(const String& self) { return (ToCount(self) == 1); }
 
@@ -1513,7 +1513,7 @@ IntegerParse ParseInteger(Bytes b)
     int32_t n = ToCount(b);
     int32_t i = 0;
     bool negative = false;
-    if ((0 < n))
+    if ((n > 0))
     {
         int32_t first = At(b, 0);
         if ((first == 45))
@@ -1529,21 +1529,21 @@ IntegerParse ParseInteger(Bytes b)
             }
         }
     }
-    bool ok = ((i <= n) ? (!(i == n)) : false);
+    bool ok = (i < n);
     int32_t limit = (MinValue(0) / 10);
     int32_t limitDigit = ((limit * 10) - MinValue(0));
     int32_t acc = 0;
-    while (((i <= n) ? (!(i == n)) : false))
+    while ((i < n))
     {
         int32_t d = (At(b, i) - 48);
-        if ((((d <= 0) ? (!(d == 0)) : false) ? true : (9 < d)))
+        if (((d < 0) ? true : (d > 9)))
         {
             ok = false;
             i = n;
         }
         else
         {
-            if ((((acc <= limit) ? (!(acc == limit)) : false) ? true : ((acc == limit) ? (limitDigit < d) : false)))
+            if (((acc < limit) ? true : ((acc == limit) ? (d > limitDigit) : false)))
             {
                 ok = false;
                 i = n;
@@ -1575,24 +1575,24 @@ int32_t ValidUtf8PrefixLength(Bytes b)
     int32_t n = ToCount(b);
     int32_t i = 0;
     bool valid = true;
-    while ((((i <= n) ? (!(i == n)) : false) ? valid : false))
+    while (((i < n) ? valid : false))
     {
         int32_t lead = At(b, i);
-        if (((lead <= 128) ? (!(lead == 128)) : false))
+        if ((lead < 128))
         {
             i = (i + 1);
         }
         else
         {
-            int32_t width = (((lead <= 224) ? (!(lead == 224)) : false) ? 2 : (((lead <= 240) ? (!(lead == 240)) : false) ? 3 : 4));
-            valid = (((194 <= lead) ? (lead <= 244) : false) ? (width <= (n - i)) : false);
+            int32_t width = ((lead < 224) ? 2 : ((lead < 240) ? 3 : 4));
+            valid = (((lead >= 194) ? (lead <= 244) : false) ? (width <= (n - i)) : false);
             int32_t low = ((lead == 224) ? 160 : ((lead == 240) ? 144 : 128));
             int32_t high = ((lead == 237) ? 159 : ((lead == 244) ? 143 : 191));
             int32_t j = 1;
-            while ((((j <= width) ? (!(j == width)) : false) ? valid : false))
+            while (((j < width) ? valid : false))
             {
                 int32_t next = At(b, (i + j));
-                valid = ((low <= next) ? (next <= high) : false);
+                valid = ((next >= low) ? (next <= high) : false);
                 low = 128;
                 high = 191;
                 j = (j + 1);
@@ -1632,7 +1632,7 @@ int32_t Compare(Bytes a, Bytes b) { return ((a == b) ? 0 : (LessThanOrEquals(a, 
 
 bool IsEmpty(Bytes self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Bytes self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Bytes self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Bytes self) { return (ToCount(self) == 1); }
 
@@ -1658,23 +1658,23 @@ InternedBytes InternBytes(Array<Bytes> inputs)
     List<Bytes> spellings = List<Bytes>{  };
     Buffer<SpellingIndex> indices = make_buffer<SpellingIndex>(n);
     int32_t i = 0;
-    while (((i <= n) ? (!(i == n)) : false))
+    while ((i < n))
     {
         heads = Set(heads, i, (-1));
         i = (i + 1);
     }
     i = 0;
-    while (((i <= n) ? (!(i == n)) : false))
+    while ((i < n))
     {
         Bytes text = At(inputs, i);
         int32_t remainder = (Hash(text) % n);
-        int32_t bucket = (((remainder <= 0) ? (!(remainder == 0)) : false) ? (remainder + n) : remainder);
+        int32_t bucket = ((remainder < 0) ? (remainder + n) : remainder);
         int32_t slot = At(heads, bucket);
-        while (((0 <= slot) ? (!(At(spellings, slot) == text)) : false))
+        while (((slot >= 0) ? (!(At(spellings, slot) == text)) : false))
         {
             slot = At(links, slot);
         }
-        if (((slot <= 0) ? (!(slot == 0)) : false))
+        if ((slot < 0))
         {
             slot = ToCount(spellings);
             spellings = Add(spellings, text);
@@ -1741,7 +1741,7 @@ Array<int32_t> KeepSmall(Array<int32_t> xs, int32_t limit)
         auto _eval1_0s0 = _s0.data[_i0];
         int32_t _e0_0 = (_eval1_0s0 * 3);
         auto _eval0_0 = _e0_0;
-        auto _p0 = (((_eval0_0 <= limit) ? (!(_eval0_0 == limit)) : false) ? ([&]() -> plato::Array<int32_t> { int32_t* _lit0 = plato::arena_alloc<int32_t>(1); _lit0[0] = _eval0_0; return plato::make_array(_lit0, 1); }()) : plato::Array<int32_t>{ nullptr, 0 });
+        auto _p0 = ((_eval0_0 < limit) ? ([&]() -> plato::Array<int32_t> { int32_t* _lit0 = plato::arena_alloc<int32_t>(1); _lit0[0] = _eval0_0; return plato::make_array(_lit0, 1); }()) : plato::Array<int32_t>{ nullptr, 0 });
         _parts0[_i0] = _p0;
         _total0 += _p0.count;
     }
@@ -1764,7 +1764,7 @@ Array<double> Positives(Array<double> xs)
     for (int32_t _i1 = 0; _i1 < _n1; _i1++)
     {
         auto _eval0_1 = _s1.data[_i1];
-        auto _p1 = (((0.0 <= _eval0_1) ? (!(0.0 == _eval0_1)) : false) ? ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(1); _lit0[0] = _eval0_1; return plato::make_array(_lit0, 1); }()) : Take(([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(1); _lit1[0] = _eval0_1; return plato::make_array(_lit1, 1); }()), 0));
+        auto _p1 = ((_eval0_1 > 0.0) ? ([&]() -> plato::Array<double> { double* _lit0 = plato::arena_alloc<double>(1); _lit0[0] = _eval0_1; return plato::make_array(_lit0, 1); }()) : Take(([&]() -> plato::Array<double> { double* _lit1 = plato::arena_alloc<double>(1); _lit1[0] = _eval0_1; return plato::make_array(_lit1, 1); }()), 0));
         _parts1[_i1] = _p1;
         _total1 += _p1.count;
     }
@@ -1786,7 +1786,7 @@ ElectricCurrent FromAmount(ElectricCurrent _, double x) { return ElectricCurrent
 
 bool IsZero(ElectricCurrent self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(ElectricCurrent self) { return (0.0 < Amount(self)); }
+bool IsPositive(ElectricCurrent self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(ElectricCurrent self) { return (Amount(self) < 0.0); }
 
@@ -1794,7 +1794,7 @@ int32_t Sign(ElectricCurrent self) { return Sign(Amount(self)); }
 
 ElectricCurrent Abs(ElectricCurrent self) { return (IsNegative(self) ? Negative(self) : self); }
 
-ElectricCurrent AbsoluteDifference(ElectricCurrent a, ElectricCurrent b) { return (((Subtract(a, b).Amperes <= 0.0) ? (!(Subtract(a, b).Amperes == 0.0)) : false) ? ElectricCurrent{ (-Subtract(a, b).Amperes) } : Subtract(a, b)); }
+ElectricCurrent AbsoluteDifference(ElectricCurrent a, ElectricCurrent b) { return ((Subtract(a, b).Amperes < 0.0) ? ElectricCurrent{ (-Subtract(a, b).Amperes) } : Subtract(a, b)); }
 
 ElectricCurrent Add(ElectricCurrent a, ElectricCurrent b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1904,7 +1904,7 @@ ElectricCharge FromAmount(ElectricCharge _, double x) { return ElectricCharge{ x
 
 bool IsZero(ElectricCharge self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(ElectricCharge self) { return (0.0 < Amount(self)); }
+bool IsPositive(ElectricCharge self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(ElectricCharge self) { return (Amount(self) < 0.0); }
 
@@ -1912,7 +1912,7 @@ int32_t Sign(ElectricCharge self) { return Sign(Amount(self)); }
 
 ElectricCharge Abs(ElectricCharge self) { return (IsNegative(self) ? Negative(self) : self); }
 
-ElectricCharge AbsoluteDifference(ElectricCharge a, ElectricCharge b) { return (((Subtract(a, b).Coulombs <= 0.0) ? (!(Subtract(a, b).Coulombs == 0.0)) : false) ? ElectricCharge{ (-Subtract(a, b).Coulombs) } : Subtract(a, b)); }
+ElectricCharge AbsoluteDifference(ElectricCharge a, ElectricCharge b) { return ((Subtract(a, b).Coulombs < 0.0) ? ElectricCharge{ (-Subtract(a, b).Coulombs) } : Subtract(a, b)); }
 
 ElectricCharge Add(ElectricCharge a, ElectricCharge b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2022,7 +2022,7 @@ Voltage FromAmount(Voltage _, double x) { return Voltage{ x }; }
 
 bool IsZero(Voltage self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Voltage self) { return (0.0 < Amount(self)); }
+bool IsPositive(Voltage self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Voltage self) { return (Amount(self) < 0.0); }
 
@@ -2030,7 +2030,7 @@ int32_t Sign(Voltage self) { return Sign(Amount(self)); }
 
 Voltage Abs(Voltage self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Voltage AbsoluteDifference(Voltage a, Voltage b) { return (((Subtract(a, b).Volts <= 0.0) ? (!(Subtract(a, b).Volts == 0.0)) : false) ? Voltage{ (-Subtract(a, b).Volts) } : Subtract(a, b)); }
+Voltage AbsoluteDifference(Voltage a, Voltage b) { return ((Subtract(a, b).Volts < 0.0) ? Voltage{ (-Subtract(a, b).Volts) } : Subtract(a, b)); }
 
 Voltage Add(Voltage a, Voltage b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2140,7 +2140,7 @@ Resistance FromAmount(Resistance _, double x) { return Resistance{ x }; }
 
 bool IsZero(Resistance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Resistance self) { return (0.0 < Amount(self)); }
+bool IsPositive(Resistance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Resistance self) { return (Amount(self) < 0.0); }
 
@@ -2148,7 +2148,7 @@ int32_t Sign(Resistance self) { return Sign(Amount(self)); }
 
 Resistance Abs(Resistance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Resistance AbsoluteDifference(Resistance a, Resistance b) { return (((Subtract(a, b).Ohms <= 0.0) ? (!(Subtract(a, b).Ohms == 0.0)) : false) ? Resistance{ (-Subtract(a, b).Ohms) } : Subtract(a, b)); }
+Resistance AbsoluteDifference(Resistance a, Resistance b) { return ((Subtract(a, b).Ohms < 0.0) ? Resistance{ (-Subtract(a, b).Ohms) } : Subtract(a, b)); }
 
 Resistance Add(Resistance a, Resistance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2258,7 +2258,7 @@ Capacitance FromAmount(Capacitance _, double x) { return Capacitance{ x }; }
 
 bool IsZero(Capacitance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Capacitance self) { return (0.0 < Amount(self)); }
+bool IsPositive(Capacitance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Capacitance self) { return (Amount(self) < 0.0); }
 
@@ -2266,7 +2266,7 @@ int32_t Sign(Capacitance self) { return Sign(Amount(self)); }
 
 Capacitance Abs(Capacitance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Capacitance AbsoluteDifference(Capacitance a, Capacitance b) { return (((Subtract(a, b).Farads <= 0.0) ? (!(Subtract(a, b).Farads == 0.0)) : false) ? Capacitance{ (-Subtract(a, b).Farads) } : Subtract(a, b)); }
+Capacitance AbsoluteDifference(Capacitance a, Capacitance b) { return ((Subtract(a, b).Farads < 0.0) ? Capacitance{ (-Subtract(a, b).Farads) } : Subtract(a, b)); }
 
 Capacitance Add(Capacitance a, Capacitance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2376,7 +2376,7 @@ Inductance FromAmount(Inductance _, double x) { return Inductance{ x }; }
 
 bool IsZero(Inductance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Inductance self) { return (0.0 < Amount(self)); }
+bool IsPositive(Inductance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Inductance self) { return (Amount(self) < 0.0); }
 
@@ -2384,7 +2384,7 @@ int32_t Sign(Inductance self) { return Sign(Amount(self)); }
 
 Inductance Abs(Inductance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Inductance AbsoluteDifference(Inductance a, Inductance b) { return (((Subtract(a, b).Henries <= 0.0) ? (!(Subtract(a, b).Henries == 0.0)) : false) ? Inductance{ (-Subtract(a, b).Henries) } : Subtract(a, b)); }
+Inductance AbsoluteDifference(Inductance a, Inductance b) { return ((Subtract(a, b).Henries < 0.0) ? Inductance{ (-Subtract(a, b).Henries) } : Subtract(a, b)); }
 
 Inductance Add(Inductance a, Inductance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2508,7 +2508,7 @@ Angle Normalize(Angle self)
 {
     double tau = (2.0 * Pi(0.0));
     double m = WrapInto(self.Radians, tau);
-    return Angle{ ((Pi(0.0) < m) ? (m - tau) : m) };
+    return Angle{ ((m > Pi(0.0)) ? (m - tau) : m) };
 }
 
 Angle Wrap(Angle self, Angle period) { return Angle{ WrapInto(self.Radians, period.Radians) }; }
@@ -2551,7 +2551,7 @@ Angle FromAmount(Angle _, double x) { return Angle{ x }; }
 
 bool IsZero(Angle self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Angle self) { return (0.0 < Amount(self)); }
+bool IsPositive(Angle self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Angle self) { return (Amount(self) < 0.0); }
 
@@ -2559,7 +2559,7 @@ int32_t Sign(Angle self) { return Sign(Amount(self)); }
 
 Angle Abs(Angle self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Angle AbsoluteDifference(Angle a, Angle b) { return (((Subtract(a, b).Radians <= 0.0) ? (!(Subtract(a, b).Radians == 0.0)) : false) ? Angle{ (-Subtract(a, b).Radians) } : Subtract(a, b)); }
+Angle AbsoluteDifference(Angle a, Angle b) { return ((Subtract(a, b).Radians < 0.0) ? Angle{ (-Subtract(a, b).Radians) } : Subtract(a, b)); }
 
 Angle Zero(Angle x) { return FromAmount(x, 0.0); }
 
@@ -2655,7 +2655,7 @@ SolidAngle FromAmount(SolidAngle _, double x) { return SolidAngle{ x }; }
 
 bool IsZero(SolidAngle self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(SolidAngle self) { return (0.0 < Amount(self)); }
+bool IsPositive(SolidAngle self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(SolidAngle self) { return (Amount(self) < 0.0); }
 
@@ -2663,7 +2663,7 @@ int32_t Sign(SolidAngle self) { return Sign(Amount(self)); }
 
 SolidAngle Abs(SolidAngle self) { return (IsNegative(self) ? Negative(self) : self); }
 
-SolidAngle AbsoluteDifference(SolidAngle a, SolidAngle b) { return (((Subtract(a, b).Steradians <= 0.0) ? (!(Subtract(a, b).Steradians == 0.0)) : false) ? SolidAngle{ (-Subtract(a, b).Steradians) } : Subtract(a, b)); }
+SolidAngle AbsoluteDifference(SolidAngle a, SolidAngle b) { return ((Subtract(a, b).Steradians < 0.0) ? SolidAngle{ (-Subtract(a, b).Steradians) } : Subtract(a, b)); }
 
 SolidAngle Add(SolidAngle a, SolidAngle b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2773,7 +2773,7 @@ Length FromAmount(Length _, double x) { return Length{ x }; }
 
 bool IsZero(Length self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Length self) { return (0.0 < Amount(self)); }
+bool IsPositive(Length self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Length self) { return (Amount(self) < 0.0); }
 
@@ -2781,7 +2781,7 @@ int32_t Sign(Length self) { return Sign(Amount(self)); }
 
 Length Abs(Length self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Length AbsoluteDifference(Length a, Length b) { return (((Subtract(a, b).Meters <= 0.0) ? (!(Subtract(a, b).Meters == 0.0)) : false) ? Length{ (-Subtract(a, b).Meters) } : Subtract(a, b)); }
+Length AbsoluteDifference(Length a, Length b) { return ((Subtract(a, b).Meters < 0.0) ? Length{ (-Subtract(a, b).Meters) } : Subtract(a, b)); }
 
 Length Add(Length a, Length b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2891,7 +2891,7 @@ Area FromAmount(Area _, double x) { return Area{ x }; }
 
 bool IsZero(Area self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Area self) { return (0.0 < Amount(self)); }
+bool IsPositive(Area self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Area self) { return (Amount(self) < 0.0); }
 
@@ -2899,7 +2899,7 @@ int32_t Sign(Area self) { return Sign(Amount(self)); }
 
 Area Abs(Area self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Area AbsoluteDifference(Area a, Area b) { return (((Subtract(a, b).SquareMeters <= 0.0) ? (!(Subtract(a, b).SquareMeters == 0.0)) : false) ? Area{ (-Subtract(a, b).SquareMeters) } : Subtract(a, b)); }
+Area AbsoluteDifference(Area a, Area b) { return ((Subtract(a, b).SquareMeters < 0.0) ? Area{ (-Subtract(a, b).SquareMeters) } : Subtract(a, b)); }
 
 Area Add(Area a, Area b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3009,7 +3009,7 @@ Volume FromAmount(Volume _, double x) { return Volume{ x }; }
 
 bool IsZero(Volume self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Volume self) { return (0.0 < Amount(self)); }
+bool IsPositive(Volume self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Volume self) { return (Amount(self) < 0.0); }
 
@@ -3017,7 +3017,7 @@ int32_t Sign(Volume self) { return Sign(Amount(self)); }
 
 Volume Abs(Volume self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Volume AbsoluteDifference(Volume a, Volume b) { return (((Subtract(a, b).CubicMeters <= 0.0) ? (!(Subtract(a, b).CubicMeters == 0.0)) : false) ? Volume{ (-Subtract(a, b).CubicMeters) } : Subtract(a, b)); }
+Volume AbsoluteDifference(Volume a, Volume b) { return ((Subtract(a, b).CubicMeters < 0.0) ? Volume{ (-Subtract(a, b).CubicMeters) } : Subtract(a, b)); }
 
 Volume Add(Volume a, Volume b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3127,7 +3127,7 @@ WaveNumber FromAmount(WaveNumber _, double x) { return WaveNumber{ x }; }
 
 bool IsZero(WaveNumber self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(WaveNumber self) { return (0.0 < Amount(self)); }
+bool IsPositive(WaveNumber self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(WaveNumber self) { return (Amount(self) < 0.0); }
 
@@ -3135,7 +3135,7 @@ int32_t Sign(WaveNumber self) { return Sign(Amount(self)); }
 
 WaveNumber Abs(WaveNumber self) { return (IsNegative(self) ? Negative(self) : self); }
 
-WaveNumber AbsoluteDifference(WaveNumber a, WaveNumber b) { return (((Subtract(a, b).CyclesPerMeter <= 0.0) ? (!(Subtract(a, b).CyclesPerMeter == 0.0)) : false) ? WaveNumber{ (-Subtract(a, b).CyclesPerMeter) } : Subtract(a, b)); }
+WaveNumber AbsoluteDifference(WaveNumber a, WaveNumber b) { return ((Subtract(a, b).CyclesPerMeter < 0.0) ? WaveNumber{ (-Subtract(a, b).CyclesPerMeter) } : Subtract(a, b)); }
 
 WaveNumber Add(WaveNumber a, WaveNumber b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3245,7 +3245,7 @@ Curvature FromAmount(Curvature _, double x) { return Curvature{ x }; }
 
 bool IsZero(Curvature self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Curvature self) { return (0.0 < Amount(self)); }
+bool IsPositive(Curvature self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Curvature self) { return (Amount(self) < 0.0); }
 
@@ -3253,7 +3253,7 @@ int32_t Sign(Curvature self) { return Sign(Amount(self)); }
 
 Curvature Abs(Curvature self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Curvature AbsoluteDifference(Curvature a, Curvature b) { return (((Subtract(a, b).PerMeter <= 0.0) ? (!(Subtract(a, b).PerMeter == 0.0)) : false) ? Curvature{ (-Subtract(a, b).PerMeter) } : Subtract(a, b)); }
+Curvature AbsoluteDifference(Curvature a, Curvature b) { return ((Subtract(a, b).PerMeter < 0.0) ? Curvature{ (-Subtract(a, b).PerMeter) } : Subtract(a, b)); }
 
 Curvature Add(Curvature a, Curvature b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3363,7 +3363,7 @@ Speed FromAmount(Speed _, double x) { return Speed{ x }; }
 
 bool IsZero(Speed self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Speed self) { return (0.0 < Amount(self)); }
+bool IsPositive(Speed self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Speed self) { return (Amount(self) < 0.0); }
 
@@ -3371,7 +3371,7 @@ int32_t Sign(Speed self) { return Sign(Amount(self)); }
 
 Speed Abs(Speed self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Speed AbsoluteDifference(Speed a, Speed b) { return (((Subtract(a, b).MetersPerSecond <= 0.0) ? (!(Subtract(a, b).MetersPerSecond == 0.0)) : false) ? Speed{ (-Subtract(a, b).MetersPerSecond) } : Subtract(a, b)); }
+Speed AbsoluteDifference(Speed a, Speed b) { return ((Subtract(a, b).MetersPerSecond < 0.0) ? Speed{ (-Subtract(a, b).MetersPerSecond) } : Subtract(a, b)); }
 
 Speed Add(Speed a, Speed b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3483,7 +3483,7 @@ Acceleration FromAmount(Acceleration _, double x) { return Acceleration{ x }; }
 
 bool IsZero(Acceleration self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Acceleration self) { return (0.0 < Amount(self)); }
+bool IsPositive(Acceleration self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Acceleration self) { return (Amount(self) < 0.0); }
 
@@ -3491,7 +3491,7 @@ int32_t Sign(Acceleration self) { return Sign(Amount(self)); }
 
 Acceleration Abs(Acceleration self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Acceleration AbsoluteDifference(Acceleration a, Acceleration b) { return (((Subtract(a, b).MetersPerSecondSquared <= 0.0) ? (!(Subtract(a, b).MetersPerSecondSquared == 0.0)) : false) ? Acceleration{ (-Subtract(a, b).MetersPerSecondSquared) } : Subtract(a, b)); }
+Acceleration AbsoluteDifference(Acceleration a, Acceleration b) { return ((Subtract(a, b).MetersPerSecondSquared < 0.0) ? Acceleration{ (-Subtract(a, b).MetersPerSecondSquared) } : Subtract(a, b)); }
 
 Acceleration Add(Acceleration a, Acceleration b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3601,7 +3601,7 @@ Jerk FromAmount(Jerk _, double x) { return Jerk{ x }; }
 
 bool IsZero(Jerk self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Jerk self) { return (0.0 < Amount(self)); }
+bool IsPositive(Jerk self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Jerk self) { return (Amount(self) < 0.0); }
 
@@ -3609,7 +3609,7 @@ int32_t Sign(Jerk self) { return Sign(Amount(self)); }
 
 Jerk Abs(Jerk self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Jerk AbsoluteDifference(Jerk a, Jerk b) { return (((Subtract(a, b).MetersPerSecondCubed <= 0.0) ? (!(Subtract(a, b).MetersPerSecondCubed == 0.0)) : false) ? Jerk{ (-Subtract(a, b).MetersPerSecondCubed) } : Subtract(a, b)); }
+Jerk AbsoluteDifference(Jerk a, Jerk b) { return ((Subtract(a, b).MetersPerSecondCubed < 0.0) ? Jerk{ (-Subtract(a, b).MetersPerSecondCubed) } : Subtract(a, b)); }
 
 Jerk Add(Jerk a, Jerk b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3719,7 +3719,7 @@ AngularVelocity FromAmount(AngularVelocity _, double x) { return AngularVelocity
 
 bool IsZero(AngularVelocity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(AngularVelocity self) { return (0.0 < Amount(self)); }
+bool IsPositive(AngularVelocity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(AngularVelocity self) { return (Amount(self) < 0.0); }
 
@@ -3727,7 +3727,7 @@ int32_t Sign(AngularVelocity self) { return Sign(Amount(self)); }
 
 AngularVelocity Abs(AngularVelocity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-AngularVelocity AbsoluteDifference(AngularVelocity a, AngularVelocity b) { return (((Subtract(a, b).RadiansPerSecond <= 0.0) ? (!(Subtract(a, b).RadiansPerSecond == 0.0)) : false) ? AngularVelocity{ (-Subtract(a, b).RadiansPerSecond) } : Subtract(a, b)); }
+AngularVelocity AbsoluteDifference(AngularVelocity a, AngularVelocity b) { return ((Subtract(a, b).RadiansPerSecond < 0.0) ? AngularVelocity{ (-Subtract(a, b).RadiansPerSecond) } : Subtract(a, b)); }
 
 AngularVelocity Add(AngularVelocity a, AngularVelocity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3837,7 +3837,7 @@ AngularAcceleration FromAmount(AngularAcceleration _, double x) { return Angular
 
 bool IsZero(AngularAcceleration self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(AngularAcceleration self) { return (0.0 < Amount(self)); }
+bool IsPositive(AngularAcceleration self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(AngularAcceleration self) { return (Amount(self) < 0.0); }
 
@@ -3845,7 +3845,7 @@ int32_t Sign(AngularAcceleration self) { return Sign(Amount(self)); }
 
 AngularAcceleration Abs(AngularAcceleration self) { return (IsNegative(self) ? Negative(self) : self); }
 
-AngularAcceleration AbsoluteDifference(AngularAcceleration a, AngularAcceleration b) { return (((Subtract(a, b).RadiansPerSecondSquared <= 0.0) ? (!(Subtract(a, b).RadiansPerSecondSquared == 0.0)) : false) ? AngularAcceleration{ (-Subtract(a, b).RadiansPerSecondSquared) } : Subtract(a, b)); }
+AngularAcceleration AbsoluteDifference(AngularAcceleration a, AngularAcceleration b) { return ((Subtract(a, b).RadiansPerSecondSquared < 0.0) ? AngularAcceleration{ (-Subtract(a, b).RadiansPerSecondSquared) } : Subtract(a, b)); }
 
 AngularAcceleration Add(AngularAcceleration a, AngularAcceleration b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3955,7 +3955,7 @@ Frequency FromAmount(Frequency _, double x) { return Frequency{ x }; }
 
 bool IsZero(Frequency self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Frequency self) { return (0.0 < Amount(self)); }
+bool IsPositive(Frequency self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Frequency self) { return (Amount(self) < 0.0); }
 
@@ -3963,7 +3963,7 @@ int32_t Sign(Frequency self) { return Sign(Amount(self)); }
 
 Frequency Abs(Frequency self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Frequency AbsoluteDifference(Frequency a, Frequency b) { return (((Subtract(a, b).Hertz <= 0.0) ? (!(Subtract(a, b).Hertz == 0.0)) : false) ? Frequency{ (-Subtract(a, b).Hertz) } : Subtract(a, b)); }
+Frequency AbsoluteDifference(Frequency a, Frequency b) { return ((Subtract(a, b).Hertz < 0.0) ? Frequency{ (-Subtract(a, b).Hertz) } : Subtract(a, b)); }
 
 Frequency Add(Frequency a, Frequency b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4073,7 +4073,7 @@ Pressure FromAmount(Pressure _, double x) { return Pressure{ x }; }
 
 bool IsZero(Pressure self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Pressure self) { return (0.0 < Amount(self)); }
+bool IsPositive(Pressure self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Pressure self) { return (Amount(self) < 0.0); }
 
@@ -4081,7 +4081,7 @@ int32_t Sign(Pressure self) { return Sign(Amount(self)); }
 
 Pressure Abs(Pressure self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Pressure AbsoluteDifference(Pressure a, Pressure b) { return (((Subtract(a, b).Pascals <= 0.0) ? (!(Subtract(a, b).Pascals == 0.0)) : false) ? Pressure{ (-Subtract(a, b).Pascals) } : Subtract(a, b)); }
+Pressure AbsoluteDifference(Pressure a, Pressure b) { return ((Subtract(a, b).Pascals < 0.0) ? Pressure{ (-Subtract(a, b).Pascals) } : Subtract(a, b)); }
 
 Pressure Add(Pressure a, Pressure b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4191,7 +4191,7 @@ Stiffness FromAmount(Stiffness _, double x) { return Stiffness{ x }; }
 
 bool IsZero(Stiffness self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Stiffness self) { return (0.0 < Amount(self)); }
+bool IsPositive(Stiffness self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Stiffness self) { return (Amount(self) < 0.0); }
 
@@ -4199,7 +4199,7 @@ int32_t Sign(Stiffness self) { return Sign(Amount(self)); }
 
 Stiffness Abs(Stiffness self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Stiffness AbsoluteDifference(Stiffness a, Stiffness b) { return (((Subtract(a, b).NewtonsPerMeter <= 0.0) ? (!(Subtract(a, b).NewtonsPerMeter == 0.0)) : false) ? Stiffness{ (-Subtract(a, b).NewtonsPerMeter) } : Subtract(a, b)); }
+Stiffness AbsoluteDifference(Stiffness a, Stiffness b) { return ((Subtract(a, b).NewtonsPerMeter < 0.0) ? Stiffness{ (-Subtract(a, b).NewtonsPerMeter) } : Subtract(a, b)); }
 
 Stiffness Add(Stiffness a, Stiffness b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4309,7 +4309,7 @@ DampingCoefficient FromAmount(DampingCoefficient _, double x) { return DampingCo
 
 bool IsZero(DampingCoefficient self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(DampingCoefficient self) { return (0.0 < Amount(self)); }
+bool IsPositive(DampingCoefficient self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(DampingCoefficient self) { return (Amount(self) < 0.0); }
 
@@ -4317,7 +4317,7 @@ int32_t Sign(DampingCoefficient self) { return Sign(Amount(self)); }
 
 DampingCoefficient Abs(DampingCoefficient self) { return (IsNegative(self) ? Negative(self) : self); }
 
-DampingCoefficient AbsoluteDifference(DampingCoefficient a, DampingCoefficient b) { return (((Subtract(a, b).NewtonSecondsPerMeter <= 0.0) ? (!(Subtract(a, b).NewtonSecondsPerMeter == 0.0)) : false) ? DampingCoefficient{ (-Subtract(a, b).NewtonSecondsPerMeter) } : Subtract(a, b)); }
+DampingCoefficient AbsoluteDifference(DampingCoefficient a, DampingCoefficient b) { return ((Subtract(a, b).NewtonSecondsPerMeter < 0.0) ? DampingCoefficient{ (-Subtract(a, b).NewtonSecondsPerMeter) } : Subtract(a, b)); }
 
 DampingCoefficient Add(DampingCoefficient a, DampingCoefficient b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4427,7 +4427,7 @@ DynamicViscosity FromAmount(DynamicViscosity _, double x) { return DynamicViscos
 
 bool IsZero(DynamicViscosity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(DynamicViscosity self) { return (0.0 < Amount(self)); }
+bool IsPositive(DynamicViscosity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(DynamicViscosity self) { return (Amount(self) < 0.0); }
 
@@ -4435,7 +4435,7 @@ int32_t Sign(DynamicViscosity self) { return Sign(Amount(self)); }
 
 DynamicViscosity Abs(DynamicViscosity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-DynamicViscosity AbsoluteDifference(DynamicViscosity a, DynamicViscosity b) { return (((Subtract(a, b).PascalSeconds <= 0.0) ? (!(Subtract(a, b).PascalSeconds == 0.0)) : false) ? DynamicViscosity{ (-Subtract(a, b).PascalSeconds) } : Subtract(a, b)); }
+DynamicViscosity AbsoluteDifference(DynamicViscosity a, DynamicViscosity b) { return ((Subtract(a, b).PascalSeconds < 0.0) ? DynamicViscosity{ (-Subtract(a, b).PascalSeconds) } : Subtract(a, b)); }
 
 DynamicViscosity Add(DynamicViscosity a, DynamicViscosity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4545,7 +4545,7 @@ KinematicViscosity FromAmount(KinematicViscosity _, double x) { return Kinematic
 
 bool IsZero(KinematicViscosity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(KinematicViscosity self) { return (0.0 < Amount(self)); }
+bool IsPositive(KinematicViscosity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(KinematicViscosity self) { return (Amount(self) < 0.0); }
 
@@ -4553,7 +4553,7 @@ int32_t Sign(KinematicViscosity self) { return Sign(Amount(self)); }
 
 KinematicViscosity Abs(KinematicViscosity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-KinematicViscosity AbsoluteDifference(KinematicViscosity a, KinematicViscosity b) { return (((Subtract(a, b).SquareMetersPerSecond <= 0.0) ? (!(Subtract(a, b).SquareMetersPerSecond == 0.0)) : false) ? KinematicViscosity{ (-Subtract(a, b).SquareMetersPerSecond) } : Subtract(a, b)); }
+KinematicViscosity AbsoluteDifference(KinematicViscosity a, KinematicViscosity b) { return ((Subtract(a, b).SquareMetersPerSecond < 0.0) ? KinematicViscosity{ (-Subtract(a, b).SquareMetersPerSecond) } : Subtract(a, b)); }
 
 KinematicViscosity Add(KinematicViscosity a, KinematicViscosity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4663,7 +4663,7 @@ MassFlowRate FromAmount(MassFlowRate _, double x) { return MassFlowRate{ x }; }
 
 bool IsZero(MassFlowRate self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(MassFlowRate self) { return (0.0 < Amount(self)); }
+bool IsPositive(MassFlowRate self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(MassFlowRate self) { return (Amount(self) < 0.0); }
 
@@ -4671,7 +4671,7 @@ int32_t Sign(MassFlowRate self) { return Sign(Amount(self)); }
 
 MassFlowRate Abs(MassFlowRate self) { return (IsNegative(self) ? Negative(self) : self); }
 
-MassFlowRate AbsoluteDifference(MassFlowRate a, MassFlowRate b) { return (((Subtract(a, b).KilogramsPerSecond <= 0.0) ? (!(Subtract(a, b).KilogramsPerSecond == 0.0)) : false) ? MassFlowRate{ (-Subtract(a, b).KilogramsPerSecond) } : Subtract(a, b)); }
+MassFlowRate AbsoluteDifference(MassFlowRate a, MassFlowRate b) { return ((Subtract(a, b).KilogramsPerSecond < 0.0) ? MassFlowRate{ (-Subtract(a, b).KilogramsPerSecond) } : Subtract(a, b)); }
 
 MassFlowRate Add(MassFlowRate a, MassFlowRate b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4781,7 +4781,7 @@ VolumetricFlowRate FromAmount(VolumetricFlowRate _, double x) { return Volumetri
 
 bool IsZero(VolumetricFlowRate self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(VolumetricFlowRate self) { return (0.0 < Amount(self)); }
+bool IsPositive(VolumetricFlowRate self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(VolumetricFlowRate self) { return (Amount(self) < 0.0); }
 
@@ -4789,7 +4789,7 @@ int32_t Sign(VolumetricFlowRate self) { return Sign(Amount(self)); }
 
 VolumetricFlowRate Abs(VolumetricFlowRate self) { return (IsNegative(self) ? Negative(self) : self); }
 
-VolumetricFlowRate AbsoluteDifference(VolumetricFlowRate a, VolumetricFlowRate b) { return (((Subtract(a, b).CubicMetersPerSecond <= 0.0) ? (!(Subtract(a, b).CubicMetersPerSecond == 0.0)) : false) ? VolumetricFlowRate{ (-Subtract(a, b).CubicMetersPerSecond) } : Subtract(a, b)); }
+VolumetricFlowRate AbsoluteDifference(VolumetricFlowRate a, VolumetricFlowRate b) { return ((Subtract(a, b).CubicMetersPerSecond < 0.0) ? VolumetricFlowRate{ (-Subtract(a, b).CubicMetersPerSecond) } : Subtract(a, b)); }
 
 VolumetricFlowRate Add(VolumetricFlowRate a, VolumetricFlowRate b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -4899,7 +4899,7 @@ Strain FromAmount(Strain _, double x) { return Strain{ x }; }
 
 bool IsZero(Strain self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Strain self) { return (0.0 < Amount(self)); }
+bool IsPositive(Strain self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Strain self) { return (Amount(self) < 0.0); }
 
@@ -4907,7 +4907,7 @@ int32_t Sign(Strain self) { return Sign(Amount(self)); }
 
 Strain Abs(Strain self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Strain AbsoluteDifference(Strain a, Strain b) { return (((Subtract(a, b).Ratio <= 0.0) ? (!(Subtract(a, b).Ratio == 0.0)) : false) ? Strain{ (-Subtract(a, b).Ratio) } : Subtract(a, b)); }
+Strain AbsoluteDifference(Strain a, Strain b) { return ((Subtract(a, b).Ratio < 0.0) ? Strain{ (-Subtract(a, b).Ratio) } : Subtract(a, b)); }
 
 Strain Add(Strain a, Strain b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 

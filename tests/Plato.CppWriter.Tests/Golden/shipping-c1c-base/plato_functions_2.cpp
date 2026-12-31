@@ -24,7 +24,7 @@ Mass FromAmount(Mass _, double x) { return Mass{ x }; }
 
 bool IsZero(Mass self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Mass self) { return (0.0 < Amount(self)); }
+bool IsPositive(Mass self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Mass self) { return (Amount(self) < 0.0); }
 
@@ -32,7 +32,7 @@ int32_t Sign(Mass self) { return Sign(Amount(self)); }
 
 Mass Abs(Mass self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Mass AbsoluteDifference(Mass a, Mass b) { return (((Subtract(a, b).Kilograms <= 0.0) ? (!(Subtract(a, b).Kilograms == 0.0)) : false) ? Mass{ (-Subtract(a, b).Kilograms) } : Subtract(a, b)); }
+Mass AbsoluteDifference(Mass a, Mass b) { return ((Subtract(a, b).Kilograms < 0.0) ? Mass{ (-Subtract(a, b).Kilograms) } : Subtract(a, b)); }
 
 Mass Add(Mass a, Mass b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -142,7 +142,7 @@ Density FromAmount(Density _, double x) { return Density{ x }; }
 
 bool IsZero(Density self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Density self) { return (0.0 < Amount(self)); }
+bool IsPositive(Density self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Density self) { return (Amount(self) < 0.0); }
 
@@ -150,7 +150,7 @@ int32_t Sign(Density self) { return Sign(Amount(self)); }
 
 Density Abs(Density self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Density AbsoluteDifference(Density a, Density b) { return (((Subtract(a, b).KilogramsPerCubicMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerCubicMeter == 0.0)) : false) ? Density{ (-Subtract(a, b).KilogramsPerCubicMeter) } : Subtract(a, b)); }
+Density AbsoluteDifference(Density a, Density b) { return ((Subtract(a, b).KilogramsPerCubicMeter < 0.0) ? Density{ (-Subtract(a, b).KilogramsPerCubicMeter) } : Subtract(a, b)); }
 
 Density Add(Density a, Density b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -260,7 +260,7 @@ ArealDensity FromAmount(ArealDensity _, double x) { return ArealDensity{ x }; }
 
 bool IsZero(ArealDensity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(ArealDensity self) { return (0.0 < Amount(self)); }
+bool IsPositive(ArealDensity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(ArealDensity self) { return (Amount(self) < 0.0); }
 
@@ -268,7 +268,7 @@ int32_t Sign(ArealDensity self) { return Sign(Amount(self)); }
 
 ArealDensity Abs(ArealDensity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-ArealDensity AbsoluteDifference(ArealDensity a, ArealDensity b) { return (((Subtract(a, b).KilogramsPerSquareMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerSquareMeter == 0.0)) : false) ? ArealDensity{ (-Subtract(a, b).KilogramsPerSquareMeter) } : Subtract(a, b)); }
+ArealDensity AbsoluteDifference(ArealDensity a, ArealDensity b) { return ((Subtract(a, b).KilogramsPerSquareMeter < 0.0) ? ArealDensity{ (-Subtract(a, b).KilogramsPerSquareMeter) } : Subtract(a, b)); }
 
 ArealDensity Add(ArealDensity a, ArealDensity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -378,7 +378,7 @@ LinearDensity FromAmount(LinearDensity _, double x) { return LinearDensity{ x };
 
 bool IsZero(LinearDensity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(LinearDensity self) { return (0.0 < Amount(self)); }
+bool IsPositive(LinearDensity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(LinearDensity self) { return (Amount(self) < 0.0); }
 
@@ -386,7 +386,7 @@ int32_t Sign(LinearDensity self) { return Sign(Amount(self)); }
 
 LinearDensity Abs(LinearDensity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-LinearDensity AbsoluteDifference(LinearDensity a, LinearDensity b) { return (((Subtract(a, b).KilogramsPerMeter <= 0.0) ? (!(Subtract(a, b).KilogramsPerMeter == 0.0)) : false) ? LinearDensity{ (-Subtract(a, b).KilogramsPerMeter) } : Subtract(a, b)); }
+LinearDensity AbsoluteDifference(LinearDensity a, LinearDensity b) { return ((Subtract(a, b).KilogramsPerMeter < 0.0) ? LinearDensity{ (-Subtract(a, b).KilogramsPerMeter) } : Subtract(a, b)); }
 
 LinearDensity Add(LinearDensity a, LinearDensity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -496,7 +496,7 @@ Force FromAmount(Force _, double x) { return Force{ x }; }
 
 bool IsZero(Force self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Force self) { return (0.0 < Amount(self)); }
+bool IsPositive(Force self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Force self) { return (Amount(self) < 0.0); }
 
@@ -504,7 +504,7 @@ int32_t Sign(Force self) { return Sign(Amount(self)); }
 
 Force Abs(Force self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Force AbsoluteDifference(Force a, Force b) { return (((Subtract(a, b).Newtons <= 0.0) ? (!(Subtract(a, b).Newtons == 0.0)) : false) ? Force{ (-Subtract(a, b).Newtons) } : Subtract(a, b)); }
+Force AbsoluteDifference(Force a, Force b) { return ((Subtract(a, b).Newtons < 0.0) ? Force{ (-Subtract(a, b).Newtons) } : Subtract(a, b)); }
 
 Force Add(Force a, Force b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -614,7 +614,7 @@ Torque FromAmount(Torque _, double x) { return Torque{ x }; }
 
 bool IsZero(Torque self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Torque self) { return (0.0 < Amount(self)); }
+bool IsPositive(Torque self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Torque self) { return (Amount(self) < 0.0); }
 
@@ -622,7 +622,7 @@ int32_t Sign(Torque self) { return Sign(Amount(self)); }
 
 Torque Abs(Torque self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Torque AbsoluteDifference(Torque a, Torque b) { return (((Subtract(a, b).NewtonMeters <= 0.0) ? (!(Subtract(a, b).NewtonMeters == 0.0)) : false) ? Torque{ (-Subtract(a, b).NewtonMeters) } : Subtract(a, b)); }
+Torque AbsoluteDifference(Torque a, Torque b) { return ((Subtract(a, b).NewtonMeters < 0.0) ? Torque{ (-Subtract(a, b).NewtonMeters) } : Subtract(a, b)); }
 
 Torque Add(Torque a, Torque b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -732,7 +732,7 @@ Impulse FromAmount(Impulse _, double x) { return Impulse{ x }; }
 
 bool IsZero(Impulse self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Impulse self) { return (0.0 < Amount(self)); }
+bool IsPositive(Impulse self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Impulse self) { return (Amount(self) < 0.0); }
 
@@ -740,7 +740,7 @@ int32_t Sign(Impulse self) { return Sign(Amount(self)); }
 
 Impulse Abs(Impulse self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Impulse AbsoluteDifference(Impulse a, Impulse b) { return (((Subtract(a, b).NewtonSeconds <= 0.0) ? (!(Subtract(a, b).NewtonSeconds == 0.0)) : false) ? Impulse{ (-Subtract(a, b).NewtonSeconds) } : Subtract(a, b)); }
+Impulse AbsoluteDifference(Impulse a, Impulse b) { return ((Subtract(a, b).NewtonSeconds < 0.0) ? Impulse{ (-Subtract(a, b).NewtonSeconds) } : Subtract(a, b)); }
 
 Impulse Add(Impulse a, Impulse b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -850,7 +850,7 @@ Momentum FromAmount(Momentum _, double x) { return Momentum{ x }; }
 
 bool IsZero(Momentum self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Momentum self) { return (0.0 < Amount(self)); }
+bool IsPositive(Momentum self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Momentum self) { return (Amount(self) < 0.0); }
 
@@ -858,7 +858,7 @@ int32_t Sign(Momentum self) { return Sign(Amount(self)); }
 
 Momentum Abs(Momentum self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Momentum AbsoluteDifference(Momentum a, Momentum b) { return (((Subtract(a, b).KilogramMetersPerSecond <= 0.0) ? (!(Subtract(a, b).KilogramMetersPerSecond == 0.0)) : false) ? Momentum{ (-Subtract(a, b).KilogramMetersPerSecond) } : Subtract(a, b)); }
+Momentum AbsoluteDifference(Momentum a, Momentum b) { return ((Subtract(a, b).KilogramMetersPerSecond < 0.0) ? Momentum{ (-Subtract(a, b).KilogramMetersPerSecond) } : Subtract(a, b)); }
 
 Momentum Add(Momentum a, Momentum b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -968,7 +968,7 @@ AngularMomentum FromAmount(AngularMomentum _, double x) { return AngularMomentum
 
 bool IsZero(AngularMomentum self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(AngularMomentum self) { return (0.0 < Amount(self)); }
+bool IsPositive(AngularMomentum self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(AngularMomentum self) { return (Amount(self) < 0.0); }
 
@@ -976,7 +976,7 @@ int32_t Sign(AngularMomentum self) { return Sign(Amount(self)); }
 
 AngularMomentum Abs(AngularMomentum self) { return (IsNegative(self) ? Negative(self) : self); }
 
-AngularMomentum AbsoluteDifference(AngularMomentum a, AngularMomentum b) { return (((Subtract(a, b).KilogramSquareMetersPerSecond <= 0.0) ? (!(Subtract(a, b).KilogramSquareMetersPerSecond == 0.0)) : false) ? AngularMomentum{ (-Subtract(a, b).KilogramSquareMetersPerSecond) } : Subtract(a, b)); }
+AngularMomentum AbsoluteDifference(AngularMomentum a, AngularMomentum b) { return ((Subtract(a, b).KilogramSquareMetersPerSecond < 0.0) ? AngularMomentum{ (-Subtract(a, b).KilogramSquareMetersPerSecond) } : Subtract(a, b)); }
 
 AngularMomentum Add(AngularMomentum a, AngularMomentum b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1086,7 +1086,7 @@ MomentOfInertia FromAmount(MomentOfInertia _, double x) { return MomentOfInertia
 
 bool IsZero(MomentOfInertia self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(MomentOfInertia self) { return (0.0 < Amount(self)); }
+bool IsPositive(MomentOfInertia self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(MomentOfInertia self) { return (Amount(self) < 0.0); }
 
@@ -1094,7 +1094,7 @@ int32_t Sign(MomentOfInertia self) { return Sign(Amount(self)); }
 
 MomentOfInertia Abs(MomentOfInertia self) { return (IsNegative(self) ? Negative(self) : self); }
 
-MomentOfInertia AbsoluteDifference(MomentOfInertia a, MomentOfInertia b) { return (((Subtract(a, b).KilogramSquareMeters <= 0.0) ? (!(Subtract(a, b).KilogramSquareMeters == 0.0)) : false) ? MomentOfInertia{ (-Subtract(a, b).KilogramSquareMeters) } : Subtract(a, b)); }
+MomentOfInertia AbsoluteDifference(MomentOfInertia a, MomentOfInertia b) { return ((Subtract(a, b).KilogramSquareMeters < 0.0) ? MomentOfInertia{ (-Subtract(a, b).KilogramSquareMeters) } : Subtract(a, b)); }
 
 MomentOfInertia Add(MomentOfInertia a, MomentOfInertia b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1204,7 +1204,7 @@ Energy FromAmount(Energy _, double x) { return Energy{ x }; }
 
 bool IsZero(Energy self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Energy self) { return (0.0 < Amount(self)); }
+bool IsPositive(Energy self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Energy self) { return (Amount(self) < 0.0); }
 
@@ -1212,7 +1212,7 @@ int32_t Sign(Energy self) { return Sign(Amount(self)); }
 
 Energy Abs(Energy self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Energy AbsoluteDifference(Energy a, Energy b) { return (((Subtract(a, b).Joules <= 0.0) ? (!(Subtract(a, b).Joules == 0.0)) : false) ? Energy{ (-Subtract(a, b).Joules) } : Subtract(a, b)); }
+Energy AbsoluteDifference(Energy a, Energy b) { return ((Subtract(a, b).Joules < 0.0) ? Energy{ (-Subtract(a, b).Joules) } : Subtract(a, b)); }
 
 Energy Add(Energy a, Energy b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1322,7 +1322,7 @@ Power FromAmount(Power _, double x) { return Power{ x }; }
 
 bool IsZero(Power self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Power self) { return (0.0 < Amount(self)); }
+bool IsPositive(Power self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Power self) { return (Amount(self) < 0.0); }
 
@@ -1330,7 +1330,7 @@ int32_t Sign(Power self) { return Sign(Amount(self)); }
 
 Power Abs(Power self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Power AbsoluteDifference(Power a, Power b) { return (((Subtract(a, b).Watts <= 0.0) ? (!(Subtract(a, b).Watts == 0.0)) : false) ? Power{ (-Subtract(a, b).Watts) } : Subtract(a, b)); }
+Power AbsoluteDifference(Power a, Power b) { return ((Subtract(a, b).Watts < 0.0) ? Power{ (-Subtract(a, b).Watts) } : Subtract(a, b)); }
 
 Power Add(Power a, Power b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1440,7 +1440,7 @@ LuminousIntensity FromAmount(LuminousIntensity _, double x) { return LuminousInt
 
 bool IsZero(LuminousIntensity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(LuminousIntensity self) { return (0.0 < Amount(self)); }
+bool IsPositive(LuminousIntensity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(LuminousIntensity self) { return (Amount(self) < 0.0); }
 
@@ -1448,7 +1448,7 @@ int32_t Sign(LuminousIntensity self) { return Sign(Amount(self)); }
 
 LuminousIntensity Abs(LuminousIntensity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-LuminousIntensity AbsoluteDifference(LuminousIntensity a, LuminousIntensity b) { return (((Subtract(a, b).Candelas <= 0.0) ? (!(Subtract(a, b).Candelas == 0.0)) : false) ? LuminousIntensity{ (-Subtract(a, b).Candelas) } : Subtract(a, b)); }
+LuminousIntensity AbsoluteDifference(LuminousIntensity a, LuminousIntensity b) { return ((Subtract(a, b).Candelas < 0.0) ? LuminousIntensity{ (-Subtract(a, b).Candelas) } : Subtract(a, b)); }
 
 LuminousIntensity Add(LuminousIntensity a, LuminousIntensity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1558,7 +1558,7 @@ LuminousFlux FromAmount(LuminousFlux _, double x) { return LuminousFlux{ x }; }
 
 bool IsZero(LuminousFlux self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(LuminousFlux self) { return (0.0 < Amount(self)); }
+bool IsPositive(LuminousFlux self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(LuminousFlux self) { return (Amount(self) < 0.0); }
 
@@ -1566,7 +1566,7 @@ int32_t Sign(LuminousFlux self) { return Sign(Amount(self)); }
 
 LuminousFlux Abs(LuminousFlux self) { return (IsNegative(self) ? Negative(self) : self); }
 
-LuminousFlux AbsoluteDifference(LuminousFlux a, LuminousFlux b) { return (((Subtract(a, b).Lumens <= 0.0) ? (!(Subtract(a, b).Lumens == 0.0)) : false) ? LuminousFlux{ (-Subtract(a, b).Lumens) } : Subtract(a, b)); }
+LuminousFlux AbsoluteDifference(LuminousFlux a, LuminousFlux b) { return ((Subtract(a, b).Lumens < 0.0) ? LuminousFlux{ (-Subtract(a, b).Lumens) } : Subtract(a, b)); }
 
 LuminousFlux Add(LuminousFlux a, LuminousFlux b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1676,7 +1676,7 @@ Illuminance FromAmount(Illuminance _, double x) { return Illuminance{ x }; }
 
 bool IsZero(Illuminance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Illuminance self) { return (0.0 < Amount(self)); }
+bool IsPositive(Illuminance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Illuminance self) { return (Amount(self) < 0.0); }
 
@@ -1684,7 +1684,7 @@ int32_t Sign(Illuminance self) { return Sign(Amount(self)); }
 
 Illuminance Abs(Illuminance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Illuminance AbsoluteDifference(Illuminance a, Illuminance b) { return (((Subtract(a, b).Lux <= 0.0) ? (!(Subtract(a, b).Lux == 0.0)) : false) ? Illuminance{ (-Subtract(a, b).Lux) } : Subtract(a, b)); }
+Illuminance AbsoluteDifference(Illuminance a, Illuminance b) { return ((Subtract(a, b).Lux < 0.0) ? Illuminance{ (-Subtract(a, b).Lux) } : Subtract(a, b)); }
 
 Illuminance Add(Illuminance a, Illuminance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1794,7 +1794,7 @@ Luminance FromAmount(Luminance _, double x) { return Luminance{ x }; }
 
 bool IsZero(Luminance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Luminance self) { return (0.0 < Amount(self)); }
+bool IsPositive(Luminance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Luminance self) { return (Amount(self) < 0.0); }
 
@@ -1802,7 +1802,7 @@ int32_t Sign(Luminance self) { return Sign(Amount(self)); }
 
 Luminance Abs(Luminance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Luminance AbsoluteDifference(Luminance a, Luminance b) { return (((Subtract(a, b).CandelasPerSquareMeter <= 0.0) ? (!(Subtract(a, b).CandelasPerSquareMeter == 0.0)) : false) ? Luminance{ (-Subtract(a, b).CandelasPerSquareMeter) } : Subtract(a, b)); }
+Luminance AbsoluteDifference(Luminance a, Luminance b) { return ((Subtract(a, b).CandelasPerSquareMeter < 0.0) ? Luminance{ (-Subtract(a, b).CandelasPerSquareMeter) } : Subtract(a, b)); }
 
 Luminance Add(Luminance a, Luminance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -1912,7 +1912,7 @@ Irradiance FromAmount(Irradiance _, double x) { return Irradiance{ x }; }
 
 bool IsZero(Irradiance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Irradiance self) { return (0.0 < Amount(self)); }
+bool IsPositive(Irradiance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Irradiance self) { return (Amount(self) < 0.0); }
 
@@ -1920,7 +1920,7 @@ int32_t Sign(Irradiance self) { return Sign(Amount(self)); }
 
 Irradiance Abs(Irradiance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Irradiance AbsoluteDifference(Irradiance a, Irradiance b) { return (((Subtract(a, b).WattsPerSquareMeter <= 0.0) ? (!(Subtract(a, b).WattsPerSquareMeter == 0.0)) : false) ? Irradiance{ (-Subtract(a, b).WattsPerSquareMeter) } : Subtract(a, b)); }
+Irradiance AbsoluteDifference(Irradiance a, Irradiance b) { return ((Subtract(a, b).WattsPerSquareMeter < 0.0) ? Irradiance{ (-Subtract(a, b).WattsPerSquareMeter) } : Subtract(a, b)); }
 
 Irradiance Add(Irradiance a, Irradiance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2030,7 +2030,7 @@ Temperature FromAmount(Temperature _, double x) { return Temperature{ x }; }
 
 bool IsZero(Temperature self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Temperature self) { return (0.0 < Amount(self)); }
+bool IsPositive(Temperature self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Temperature self) { return (Amount(self) < 0.0); }
 
@@ -2038,7 +2038,7 @@ int32_t Sign(Temperature self) { return Sign(Amount(self)); }
 
 Temperature Abs(Temperature self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Temperature AbsoluteDifference(Temperature a, Temperature b) { return (((Subtract(a, b).Kelvin <= 0.0) ? (!(Subtract(a, b).Kelvin == 0.0)) : false) ? Temperature{ (-Subtract(a, b).Kelvin) } : Subtract(a, b)); }
+Temperature AbsoluteDifference(Temperature a, Temperature b) { return ((Subtract(a, b).Kelvin < 0.0) ? Temperature{ (-Subtract(a, b).Kelvin) } : Subtract(a, b)); }
 
 Temperature Add(Temperature a, Temperature b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2148,7 +2148,7 @@ TemperatureDelta FromAmount(TemperatureDelta _, double x) { return TemperatureDe
 
 bool IsZero(TemperatureDelta self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(TemperatureDelta self) { return (0.0 < Amount(self)); }
+bool IsPositive(TemperatureDelta self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(TemperatureDelta self) { return (Amount(self) < 0.0); }
 
@@ -2156,7 +2156,7 @@ int32_t Sign(TemperatureDelta self) { return Sign(Amount(self)); }
 
 TemperatureDelta Abs(TemperatureDelta self) { return (IsNegative(self) ? Negative(self) : self); }
 
-TemperatureDelta AbsoluteDifference(TemperatureDelta a, TemperatureDelta b) { return (((Subtract(a, b).Kelvin <= 0.0) ? (!(Subtract(a, b).Kelvin == 0.0)) : false) ? TemperatureDelta{ (-Subtract(a, b).Kelvin) } : Subtract(a, b)); }
+TemperatureDelta AbsoluteDifference(TemperatureDelta a, TemperatureDelta b) { return ((Subtract(a, b).Kelvin < 0.0) ? TemperatureDelta{ (-Subtract(a, b).Kelvin) } : Subtract(a, b)); }
 
 TemperatureDelta Add(TemperatureDelta a, TemperatureDelta b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2266,7 +2266,7 @@ HeatCapacity FromAmount(HeatCapacity _, double x) { return HeatCapacity{ x }; }
 
 bool IsZero(HeatCapacity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(HeatCapacity self) { return (0.0 < Amount(self)); }
+bool IsPositive(HeatCapacity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(HeatCapacity self) { return (Amount(self) < 0.0); }
 
@@ -2274,7 +2274,7 @@ int32_t Sign(HeatCapacity self) { return Sign(Amount(self)); }
 
 HeatCapacity Abs(HeatCapacity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-HeatCapacity AbsoluteDifference(HeatCapacity a, HeatCapacity b) { return (((Subtract(a, b).JoulesPerKelvin <= 0.0) ? (!(Subtract(a, b).JoulesPerKelvin == 0.0)) : false) ? HeatCapacity{ (-Subtract(a, b).JoulesPerKelvin) } : Subtract(a, b)); }
+HeatCapacity AbsoluteDifference(HeatCapacity a, HeatCapacity b) { return ((Subtract(a, b).JoulesPerKelvin < 0.0) ? HeatCapacity{ (-Subtract(a, b).JoulesPerKelvin) } : Subtract(a, b)); }
 
 HeatCapacity Add(HeatCapacity a, HeatCapacity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2384,7 +2384,7 @@ ThermalConductivity FromAmount(ThermalConductivity _, double x) { return Thermal
 
 bool IsZero(ThermalConductivity self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(ThermalConductivity self) { return (0.0 < Amount(self)); }
+bool IsPositive(ThermalConductivity self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(ThermalConductivity self) { return (Amount(self) < 0.0); }
 
@@ -2392,7 +2392,7 @@ int32_t Sign(ThermalConductivity self) { return Sign(Amount(self)); }
 
 ThermalConductivity Abs(ThermalConductivity self) { return (IsNegative(self) ? Negative(self) : self); }
 
-ThermalConductivity AbsoluteDifference(ThermalConductivity a, ThermalConductivity b) { return (((Subtract(a, b).WattsPerMeterKelvin <= 0.0) ? (!(Subtract(a, b).WattsPerMeterKelvin == 0.0)) : false) ? ThermalConductivity{ (-Subtract(a, b).WattsPerMeterKelvin) } : Subtract(a, b)); }
+ThermalConductivity AbsoluteDifference(ThermalConductivity a, ThermalConductivity b) { return ((Subtract(a, b).WattsPerMeterKelvin < 0.0) ? ThermalConductivity{ (-Subtract(a, b).WattsPerMeterKelvin) } : Subtract(a, b)); }
 
 ThermalConductivity Add(ThermalConductivity a, ThermalConductivity b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2502,7 +2502,7 @@ AmountOfSubstance FromAmount(AmountOfSubstance _, double x) { return AmountOfSub
 
 bool IsZero(AmountOfSubstance self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(AmountOfSubstance self) { return (0.0 < Amount(self)); }
+bool IsPositive(AmountOfSubstance self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(AmountOfSubstance self) { return (Amount(self) < 0.0); }
 
@@ -2510,7 +2510,7 @@ int32_t Sign(AmountOfSubstance self) { return Sign(Amount(self)); }
 
 AmountOfSubstance Abs(AmountOfSubstance self) { return (IsNegative(self) ? Negative(self) : self); }
 
-AmountOfSubstance AbsoluteDifference(AmountOfSubstance a, AmountOfSubstance b) { return (((Subtract(a, b).Moles <= 0.0) ? (!(Subtract(a, b).Moles == 0.0)) : false) ? AmountOfSubstance{ (-Subtract(a, b).Moles) } : Subtract(a, b)); }
+AmountOfSubstance AbsoluteDifference(AmountOfSubstance a, AmountOfSubstance b) { return ((Subtract(a, b).Moles < 0.0) ? AmountOfSubstance{ (-Subtract(a, b).Moles) } : Subtract(a, b)); }
 
 AmountOfSubstance Add(AmountOfSubstance a, AmountOfSubstance b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -2620,7 +2620,7 @@ double Mean(UniformDistribution self) { return ((self.Min + self.Max) / 2.0); }
 
 double Variance(UniformDistribution self) { return (((self.Max - self.Min) * (self.Max - self.Min)) / 12.0); }
 
-double Pdf(UniformDistribution self, double value) { return ((((value <= self.Min) ? (!(value == self.Min)) : false) ? true : (self.Max < value)) ? 0.0 : (1.0 / (self.Max - self.Min))); }
+double Pdf(UniformDistribution self, double value) { return (((value < self.Min) ? true : (value > self.Max)) ? 0.0 : (1.0 / (self.Max - self.Min))); }
 
 double Cdf(UniformDistribution self, double value) { return Lesser(Greater(((value - self.Min) / (self.Max - self.Min)), 0.0), 1.0); }
 
@@ -2634,7 +2634,7 @@ double ProbabilityBetween(UniformDistribution self, double low, double high) { r
 
 double Precision(UniformDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(UniformDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(UniformDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Variance(NormalDistribution self) { return (self.StandardDeviation * self.StandardDeviation); }
 
@@ -2650,7 +2650,7 @@ double ProbabilityBetween(NormalDistribution self, double low, double high) { re
 
 double Precision(NormalDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(NormalDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(NormalDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(LogNormalDistribution self) { return Exp((self.LogMean + ((self.LogStandardDeviation * self.LogStandardDeviation) / 2.0))); }
 
@@ -2670,15 +2670,15 @@ double ProbabilityBetween(LogNormalDistribution self, double low, double high) {
 
 double Precision(LogNormalDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(LogNormalDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(LogNormalDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(ExponentialDistribution self) { return (1.0 / self.Rate); }
 
 double Variance(ExponentialDistribution self) { return (1.0 / (self.Rate * self.Rate)); }
 
-double Pdf(ExponentialDistribution self, double value) { return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : (self.Rate * Exp(((-self.Rate) * value)))); }
+double Pdf(ExponentialDistribution self, double value) { return ((value < 0.0) ? 0.0 : (self.Rate * Exp(((-self.Rate) * value)))); }
 
-double Cdf(ExponentialDistribution self, double value) { return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : (1.0 - Exp(((-self.Rate) * value)))); }
+double Cdf(ExponentialDistribution self, double value) { return ((value < 0.0) ? 0.0 : (1.0 - Exp(((-self.Rate) * value)))); }
 
 double StandardDeviation(ExponentialDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2690,7 +2690,7 @@ double ProbabilityBetween(ExponentialDistribution self, double low, double high)
 
 double Precision(ExponentialDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(ExponentialDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(ExponentialDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(CauchyDistribution self) { return self.Location; }
 
@@ -2710,7 +2710,7 @@ double ProbabilityBetween(CauchyDistribution self, double low, double high) { re
 
 double Precision(CauchyDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(CauchyDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(CauchyDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(LaplaceDistribution self) { return self.Location; }
 
@@ -2718,7 +2718,7 @@ double Variance(LaplaceDistribution self) { return (2.0 * (self.Scale * self.Sca
 
 double Pdf(LaplaceDistribution self, double value) { return (Exp(((-((0.0 <= (value - self.Location)) ? (value - self.Location) : (-(value - self.Location)))) / self.Scale)) / (2.0 * self.Scale)); }
 
-double Cdf(LaplaceDistribution self, double value) { return (((value <= self.Location) ? (!(value == self.Location)) : false) ? (0.5 * Exp(((value - self.Location) / self.Scale))) : (1.0 - (0.5 * Exp(((-(value - self.Location)) / self.Scale))))); }
+double Cdf(LaplaceDistribution self, double value) { return ((value < self.Location) ? (0.5 * Exp(((value - self.Location) / self.Scale))) : (1.0 - (0.5 * Exp(((-(value - self.Location)) / self.Scale))))); }
 
 double StandardDeviation(LaplaceDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2730,7 +2730,7 @@ double ProbabilityBetween(LaplaceDistribution self, double low, double high) { r
 
 double Precision(LaplaceDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(LaplaceDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(LaplaceDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(WeibullDistribution self) { return (self.Scale * Gamma((1.0 + (1.0 / self.Shape)))); }
 
@@ -2739,10 +2739,10 @@ double Variance(WeibullDistribution self) { return ((self.Scale * self.Scale) * 
 double Pdf(WeibullDistribution self, double value)
 {
     double z = (value / self.Scale);
-    return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : ((z == 0.0) ? ((self.Shape / self.Scale) * Pow(z, (self.Shape - 1.0))) : ((self.Shape / self.Scale) * Exp((((self.Shape - 1.0) * NaturalLog(z)) - Pow(z, self.Shape))))));
+    return ((value < 0.0) ? 0.0 : ((z == 0.0) ? ((self.Shape / self.Scale) * Pow(z, (self.Shape - 1.0))) : ((self.Shape / self.Scale) * Exp((((self.Shape - 1.0) * NaturalLog(z)) - Pow(z, self.Shape))))));
 }
 
-double Cdf(WeibullDistribution self, double value) { return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : (1.0 - Exp((-Pow((value / self.Scale), self.Shape))))); }
+double Cdf(WeibullDistribution self, double value) { return ((value < 0.0) ? 0.0 : (1.0 - Exp((-Pow((value / self.Scale), self.Shape))))); }
 
 double StandardDeviation(WeibullDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2754,15 +2754,15 @@ double ProbabilityBetween(WeibullDistribution self, double low, double high) { r
 
 double Precision(WeibullDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(WeibullDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(WeibullDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
-double Mean(ParetoDistribution self) { return (((1.0 <= self.Shape) ? (!(1.0 == self.Shape)) : false) ? ((self.Shape * self.MinimumValue) / (self.Shape - 1.0)) : std::numeric_limits<double>::infinity()); }
+double Mean(ParetoDistribution self) { return ((self.Shape > 1.0) ? ((self.Shape * self.MinimumValue) / (self.Shape - 1.0)) : std::numeric_limits<double>::infinity()); }
 
-double Variance(ParetoDistribution self) { return (((2.0 <= self.Shape) ? (!(2.0 == self.Shape)) : false) ? (((self.MinimumValue * self.MinimumValue) * self.Shape) / (((self.Shape - 1.0) * (self.Shape - 1.0)) * (self.Shape - 2.0))) : std::numeric_limits<double>::infinity()); }
+double Variance(ParetoDistribution self) { return ((self.Shape > 2.0) ? (((self.MinimumValue * self.MinimumValue) * self.Shape) / (((self.Shape - 1.0) * (self.Shape - 1.0)) * (self.Shape - 2.0))) : std::numeric_limits<double>::infinity()); }
 
-double Pdf(ParetoDistribution self, double value) { return (((value <= self.MinimumValue) ? (!(value == self.MinimumValue)) : false) ? 0.0 : ((self.Shape / value) * Pow((self.MinimumValue / value), self.Shape))); }
+double Pdf(ParetoDistribution self, double value) { return ((value < self.MinimumValue) ? 0.0 : ((self.Shape / value) * Pow((self.MinimumValue / value), self.Shape))); }
 
-double Cdf(ParetoDistribution self, double value) { return (((value <= self.MinimumValue) ? (!(value == self.MinimumValue)) : false) ? 0.0 : (1.0 - Pow((self.MinimumValue / value), self.Shape))); }
+double Cdf(ParetoDistribution self, double value) { return ((value < self.MinimumValue) ? 0.0 : (1.0 - Pow((self.MinimumValue / value), self.Shape))); }
 
 double StandardDeviation(ParetoDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2774,15 +2774,15 @@ double ProbabilityBetween(ParetoDistribution self, double low, double high) { re
 
 double Precision(ParetoDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(ParetoDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(ParetoDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(TriangularDistribution self) { return (((self.Min + self.Mode) + self.Max) / 3.0); }
 
 double Variance(TriangularDistribution self) { return (((((self.Max - self.Min) * (self.Max - self.Min)) + ((self.Mode - self.Min) * (self.Mode - self.Min))) + ((self.Max - self.Mode) * (self.Max - self.Mode))) / 36.0); }
 
-double Pdf(TriangularDistribution self, double value) { return ((((value <= self.Min) ? (!(value == self.Min)) : false) ? true : (self.Max < value)) ? 0.0 : ((value == self.Mode) ? (2.0 / (self.Max - self.Min)) : (((value <= self.Mode) ? (!(value == self.Mode)) : false) ? ((2.0 * (value - self.Min)) / ((self.Max - self.Min) * (self.Mode - self.Min))) : ((2.0 * (self.Max - value)) / ((self.Max - self.Min) * (self.Max - self.Mode)))))); }
+double Pdf(TriangularDistribution self, double value) { return (((value < self.Min) ? true : (value > self.Max)) ? 0.0 : ((value == self.Mode) ? (2.0 / (self.Max - self.Min)) : ((value < self.Mode) ? ((2.0 * (value - self.Min)) / ((self.Max - self.Min) * (self.Mode - self.Min))) : ((2.0 * (self.Max - value)) / ((self.Max - self.Min) * (self.Max - self.Mode)))))); }
 
-double Cdf(TriangularDistribution self, double value) { return ((value <= self.Min) ? 0.0 : ((self.Max <= value) ? 1.0 : ((value <= self.Mode) ? (((value - self.Min) * (value - self.Min)) / ((self.Max - self.Min) * (self.Mode - self.Min))) : (1.0 - (((self.Max - value) * (self.Max - value)) / ((self.Max - self.Min) * (self.Max - self.Mode))))))); }
+double Cdf(TriangularDistribution self, double value) { return ((value <= self.Min) ? 0.0 : ((value >= self.Max) ? 1.0 : ((value <= self.Mode) ? (((value - self.Min) * (value - self.Min)) / ((self.Max - self.Min) * (self.Mode - self.Min))) : (1.0 - (((self.Max - value) * (self.Max - value)) / ((self.Max - self.Min) * (self.Max - self.Mode))))))); }
 
 double StandardDeviation(TriangularDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2794,7 +2794,7 @@ double ProbabilityBetween(TriangularDistribution self, double low, double high) 
 
 double Precision(TriangularDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(TriangularDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(TriangularDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(VonMisesDistribution self) { return self.MeanDirection.Radians; }
 
@@ -2847,7 +2847,7 @@ double ProbabilityBetween(VonMisesDistribution self, double low, double high) { 
 
 double Precision(VonMisesDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(VonMisesDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(VonMisesDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(GammaDistribution self) { return (self.Shape * self.Scale); }
 
@@ -2867,15 +2867,15 @@ double ProbabilityBetween(GammaDistribution self, double low, double high) { ret
 
 double Precision(GammaDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(GammaDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(GammaDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(BetaDistribution self) { return (self.Alpha / (self.Alpha + self.Beta)); }
 
 double Variance(BetaDistribution self) { return ((self.Alpha * self.Beta) / (((self.Alpha + self.Beta) * (self.Alpha + self.Beta)) * ((self.Alpha + self.Beta) + 1.0))); }
 
-double Pdf(BetaDistribution self, double value) { return (((value <= 0.0) ? true : (1.0 <= value)) ? 0.0 : Exp(((((self.Alpha - 1.0) * NaturalLog(value)) + ((self.Beta - 1.0) * NaturalLog((1.0 - value)))) - ((LogGamma(self.Alpha) + LogGamma(self.Beta)) - LogGamma((self.Alpha + self.Beta)))))); }
+double Pdf(BetaDistribution self, double value) { return (((value <= 0.0) ? true : (value >= 1.0)) ? 0.0 : Exp(((((self.Alpha - 1.0) * NaturalLog(value)) + ((self.Beta - 1.0) * NaturalLog((1.0 - value)))) - ((LogGamma(self.Alpha) + LogGamma(self.Beta)) - LogGamma((self.Alpha + self.Beta)))))); }
 
-double Cdf(BetaDistribution self, double value) { return ((value <= 0.0) ? 0.0 : ((1.0 <= value) ? 1.0 : RegularizedBeta(self.Alpha, self.Beta, value))); }
+double Cdf(BetaDistribution self, double value) { return ((value <= 0.0) ? 0.0 : ((value >= 1.0) ? 1.0 : RegularizedBeta(self.Alpha, self.Beta, value))); }
 
 double StandardDeviation(BetaDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2887,7 +2887,7 @@ double ProbabilityBetween(BetaDistribution self, double low, double high) { retu
 
 double Precision(BetaDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(BetaDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(BetaDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(ChiSquaredDistribution self) { return self.DegreesOfFreedom; }
 
@@ -2907,11 +2907,11 @@ double ProbabilityBetween(ChiSquaredDistribution self, double low, double high) 
 
 double Precision(ChiSquaredDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(ChiSquaredDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(ChiSquaredDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(StudentTDistribution self) { return 0.0; }
 
-double Variance(StudentTDistribution self) { return (((2.0 <= self.DegreesOfFreedom) ? (!(2.0 == self.DegreesOfFreedom)) : false) ? (self.DegreesOfFreedom / (self.DegreesOfFreedom - 2.0)) : std::numeric_limits<double>::infinity()); }
+double Variance(StudentTDistribution self) { return ((self.DegreesOfFreedom > 2.0) ? (self.DegreesOfFreedom / (self.DegreesOfFreedom - 2.0)) : std::numeric_limits<double>::infinity()); }
 
 double Pdf(StudentTDistribution self, double value)
 {
@@ -2923,7 +2923,7 @@ double Cdf(StudentTDistribution self, double value)
 {
     double nu = self.DegreesOfFreedom;
     double tail = (0.5 * RegularizedBeta((0.5 * nu), 0.5, (nu / (nu + (value * value)))));
-    return (((value <= 0.0) ? (!(value == 0.0)) : false) ? tail : (1.0 - tail));
+    return ((value < 0.0) ? tail : (1.0 - tail));
 }
 
 double StandardDeviation(StudentTDistribution self) { return Sqrt(Variance(self)); }
@@ -2936,7 +2936,7 @@ double ProbabilityBetween(StudentTDistribution self, double low, double high) { 
 
 double Precision(StudentTDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(StudentTDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(StudentTDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(BernoulliDistribution self) { return self.SuccessProbability.Value; }
 
@@ -2944,7 +2944,7 @@ double Variance(BernoulliDistribution self) { return (self.SuccessProbability.Va
 
 double Pdf(BernoulliDistribution self, double value) { return ((Floor(value) == 1.0) ? self.SuccessProbability.Value : ((Floor(value) == 0.0) ? (1.0 - self.SuccessProbability.Value) : 0.0)); }
 
-double Cdf(BernoulliDistribution self, double value) { return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : (((value <= 1.0) ? (!(value == 1.0)) : false) ? (1.0 - self.SuccessProbability.Value) : 1.0)); }
+double Cdf(BernoulliDistribution self, double value) { return ((value < 0.0) ? 0.0 : ((value < 1.0) ? (1.0 - self.SuccessProbability.Value) : 1.0)); }
 
 double StandardDeviation(BernoulliDistribution self) { return Sqrt(Variance(self)); }
 
@@ -2956,7 +2956,7 @@ double ProbabilityBetween(BernoulliDistribution self, double low, double high) {
 
 double Precision(BernoulliDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(BernoulliDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(BernoulliDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(BinomialDistribution self) { return (ToNumber(self.TrialCount) * self.SuccessProbability.Value); }
 
@@ -2967,13 +2967,13 @@ double Pdf(BinomialDistribution self, double value)
     int32_t k = ToInteger(Floor(value));
     int32_t n = self.TrialCount;
     double p = self.SuccessProbability.Value;
-    return ((((k <= 0) ? (!(k == 0)) : false) ? true : (n < k)) ? 0.0 : ((p <= 0.0) ? ((k == 0) ? 1.0 : 0.0) : ((1.0 <= p) ? ((k == n) ? 1.0 : 0.0) : Exp(((((LogGamma((ToNumber(n) + 1.0)) - LogGamma((ToNumber(k) + 1.0))) - LogGamma((ToNumber((n - k)) + 1.0))) + (ToNumber(k) * NaturalLog(p))) + (ToNumber((n - k)) * NaturalLog((1.0 - p))))))));
+    return (((k < 0) ? true : (k > n)) ? 0.0 : ((p <= 0.0) ? ((k == 0) ? 1.0 : 0.0) : ((p >= 1.0) ? ((k == n) ? 1.0 : 0.0) : Exp(((((LogGamma((ToNumber(n) + 1.0)) - LogGamma((ToNumber(k) + 1.0))) - LogGamma((ToNumber((n - k)) + 1.0))) + (ToNumber(k) * NaturalLog(p))) + (ToNumber((n - k)) * NaturalLog((1.0 - p))))))));
 }
 
 double Cdf(BinomialDistribution self, double value)
 {
     int32_t k = ToInteger(Floor(value));
-    return (((k <= 0) ? (!(k == 0)) : false) ? 0.0 : ((self.TrialCount <= k) ? 1.0 : RegularizedBeta(ToNumber((self.TrialCount - k)), (ToNumber(k) + 1.0), (1.0 - self.SuccessProbability.Value))));
+    return ((k < 0) ? 0.0 : ((k >= self.TrialCount) ? 1.0 : RegularizedBeta(ToNumber((self.TrialCount - k)), (ToNumber(k) + 1.0), (1.0 - self.SuccessProbability.Value))));
 }
 
 double StandardDeviation(BinomialDistribution self) { return Sqrt(Variance(self)); }
@@ -2986,15 +2986,15 @@ double ProbabilityBetween(BinomialDistribution self, double low, double high) { 
 
 double Precision(BinomialDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(BinomialDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(BinomialDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(GeometricDistribution self) { return ((1.0 - self.SuccessProbability.Value) / self.SuccessProbability.Value); }
 
 double Variance(GeometricDistribution self) { return ((1.0 - self.SuccessProbability.Value) / (self.SuccessProbability.Value * self.SuccessProbability.Value)); }
 
-double Pdf(GeometricDistribution self, double value) { return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : (Pow((1.0 - self.SuccessProbability.Value), Floor(value)) * self.SuccessProbability.Value)); }
+double Pdf(GeometricDistribution self, double value) { return ((value < 0.0) ? 0.0 : (Pow((1.0 - self.SuccessProbability.Value), Floor(value)) * self.SuccessProbability.Value)); }
 
-double Cdf(GeometricDistribution self, double value) { return (((value <= 0.0) ? (!(value == 0.0)) : false) ? 0.0 : (1.0 - Pow((1.0 - self.SuccessProbability.Value), (Floor(value) + 1.0)))); }
+double Cdf(GeometricDistribution self, double value) { return ((value < 0.0) ? 0.0 : (1.0 - Pow((1.0 - self.SuccessProbability.Value), (Floor(value) + 1.0)))); }
 
 double StandardDeviation(GeometricDistribution self) { return Sqrt(Variance(self)); }
 
@@ -3006,7 +3006,7 @@ double ProbabilityBetween(GeometricDistribution self, double low, double high) {
 
 double Precision(GeometricDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(GeometricDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(GeometricDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Mean(PoissonDistribution self) { return self.Rate; }
 
@@ -3015,13 +3015,13 @@ double Variance(PoissonDistribution self) { return self.Rate; }
 double Pdf(PoissonDistribution self, double value)
 {
     int32_t k = ToInteger(Floor(value));
-    return (((k <= 0) ? (!(k == 0)) : false) ? 0.0 : Exp((((ToNumber(k) * NaturalLog(self.Rate)) - self.Rate) - LogGamma((ToNumber(k) + 1.0)))));
+    return ((k < 0) ? 0.0 : Exp((((ToNumber(k) * NaturalLog(self.Rate)) - self.Rate) - LogGamma((ToNumber(k) + 1.0)))));
 }
 
 double Cdf(PoissonDistribution self, double value)
 {
     int32_t k = ToInteger(Floor(value));
-    return (((k <= 0) ? (!(k == 0)) : false) ? 0.0 : RegularizedGammaQ((ToNumber(k) + 1.0), self.Rate));
+    return ((k < 0) ? 0.0 : RegularizedGammaQ((ToNumber(k) + 1.0), self.Rate));
 }
 
 double StandardDeviation(PoissonDistribution self) { return Sqrt(Variance(self)); }
@@ -3034,7 +3034,7 @@ double ProbabilityBetween(PoissonDistribution self, double low, double high) { r
 
 double Precision(PoissonDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(PoissonDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(PoissonDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double TotalWeight(DiscreteDistribution self)
 {
@@ -3123,7 +3123,7 @@ double Pdf(DiscreteDistribution self, double value)
     int32_t k = ToInteger(Floor(value));
     double _eval4{};
     {
-        if ((((k <= 0) ? (!(k == 0)) : false) ? true : (ToCount(self.Weights) <= k)))
+        if (((k < 0) ? true : (k >= ToCount(self.Weights))))
         {
             _eval4 = 0.0; goto _eval4_exit;
         }
@@ -3152,7 +3152,7 @@ double Cdf(DiscreteDistribution self, double value)
     int32_t k = ToInteger(Floor(value));
     double _eval8{};
     {
-        if (((k <= 0) ? (!(k == 0)) : false))
+        if ((k < 0))
         {
             _eval8 = 0.0; goto _eval8_exit;
         }
@@ -3160,7 +3160,7 @@ double Cdf(DiscreteDistribution self, double value)
         {
             double _eval7{};
             {
-                if (((ToCount(self.Weights) - 1) <= k))
+                if ((k >= (ToCount(self.Weights) - 1)))
                 {
                     _eval7 = 1.0; goto _eval7_exit;
                 }
@@ -3209,7 +3209,7 @@ double ProbabilityBetween(DiscreteDistribution self, double low, double high) { 
 
 double Precision(DiscreteDistribution self) { return (1.0 / Variance(self)); }
 
-bool IsAtLeastAsLikelyAs(DiscreteDistribution self, double a, double b) { return (Pdf(self, b) <= Pdf(self, a)); }
+bool IsAtLeastAsLikelyAs(DiscreteDistribution self, double a, double b) { return (Pdf(self, a) >= Pdf(self, b)); }
 
 double Dot(Quaternion self, Quaternion quaternion2) { return ((((self.X * quaternion2.X) + (self.Y * quaternion2.Y)) + (self.Z * quaternion2.Z)) + (self.W * quaternion2.W)); }
 
@@ -3251,18 +3251,18 @@ Quaternion Concatenate(Quaternion self, Quaternion value2) { return Multiply(val
 Quaternion Lerp(Quaternion self, Quaternion quaternion2, double amount)
 {
     double t1 = (1.0 - amount);
-    Quaternion blend = ((0.0 <= ((((self.X * quaternion2.X) + (self.Y * quaternion2.Y)) + (self.Z * quaternion2.Z)) + (self.W * quaternion2.W))) ? Add(Quaternion{ (self.X * t1), (self.Y * t1), (self.Z * t1), (self.W * t1) }, Quaternion{ (quaternion2.X * amount), (quaternion2.Y * amount), (quaternion2.Z * amount), (quaternion2.W * amount) }) : Subtract(Quaternion{ (self.X * t1), (self.Y * t1), (self.Z * t1), (self.W * t1) }, Quaternion{ (quaternion2.X * amount), (quaternion2.Y * amount), (quaternion2.Z * amount), (quaternion2.W * amount) }));
+    Quaternion blend = ((((((self.X * quaternion2.X) + (self.Y * quaternion2.Y)) + (self.Z * quaternion2.Z)) + (self.W * quaternion2.W)) >= 0.0) ? Add(Quaternion{ (self.X * t1), (self.Y * t1), (self.Z * t1), (self.W * t1) }, Quaternion{ (quaternion2.X * amount), (quaternion2.Y * amount), (quaternion2.Z * amount), (quaternion2.W * amount) }) : Subtract(Quaternion{ (self.X * t1), (self.Y * t1), (self.Z * t1), (self.W * t1) }, Quaternion{ (quaternion2.X * amount), (quaternion2.Y * amount), (quaternion2.Z * amount), (quaternion2.W * amount) }));
     return Multiply(blend, (1.0 / Sqrt(Dot(blend, blend))));
 }
 
 Quaternion Slerp(Quaternion self, Quaternion quaternion2, double amount)
 {
     double d = ((((self.X * quaternion2.X) + (self.Y * quaternion2.Y)) + (self.Z * quaternion2.Z)) + (self.W * quaternion2.W));
-    bool flip = ((d <= 0.0) ? (!(d == 0.0)) : false);
+    bool flip = (d < 0.0);
     double cosOmega = ((0.0 <= d) ? d : (-d));
     double omega = Atan2Radians(Sqrt((1.0 - (cosOmega * cosOmega))), cosOmega);
     double invSinOmega = (1.0 / Sin(omega));
-    bool nearlyParallel = (0.999999 < cosOmega);
+    bool nearlyParallel = (cosOmega > 0.999999);
     double s1 = (nearlyParallel ? (1.0 - amount) : (Sin(((1.0 - amount) * omega)) * invSinOmega));
     double s2 = (nearlyParallel ? amount : (Sin((amount * omega)) * invSinOmega));
     return Add(Quaternion{ (self.X * s1), (self.Y * s1), (self.Z * s1), (self.W * s1) }, Multiply(quaternion2, (flip ? (-s2) : s2)));
@@ -3296,7 +3296,7 @@ Quaternion CreateFromRotationMatrix(Quaternion _, Matrix4x4 matrix)
     double m11 = matrix.Row1.X;
     double m22 = matrix.Row2.Y;
     double m33 = matrix.Row3.Z;
-    return (((0.0 <= ((m11 + m22) + m33)) ? (!(0.0 == ((m11 + m22) + m33))) : false) ? QuaternionFromTrace(matrix) : (((m22 <= m11) ? (m33 <= m11) : false) ? QuaternionFromLargestX(matrix) : (((m33 <= m22) ? (!(m33 == m22)) : false) ? QuaternionFromLargestY(matrix) : QuaternionFromLargestZ(matrix))));
+    return ((((m11 + m22) + m33) > 0.0) ? QuaternionFromTrace(matrix) : (((m11 >= m22) ? (m11 >= m33) : false) ? QuaternionFromLargestX(matrix) : ((m22 > m33) ? QuaternionFromLargestY(matrix) : QuaternionFromLargestZ(matrix))));
 }
 
 AffineTransform3D ToAffineTransform3D(Quaternion q) { return ToAffineTransform3D(CreateFromQuaternion(Matrix4x4{}, q)); }
@@ -3585,7 +3585,7 @@ double BinCenter(Histogram self, int32_t bin) { return (self.Range.Start + ((ToN
 
 NumberInterval BinInterval(Histogram self, int32_t bin) { return NumberInterval{ (self.Range.Start + (ToNumber(bin) * ((self.Range.End - self.Range.Start) / ToNumber(ToCount(self.Counts))))), (self.Range.Start + (ToNumber((bin + 1)) * ((self.Range.End - self.Range.Start) / ToNumber(ToCount(self.Counts))))) }; }
 
-int32_t BinIndexOf(Histogram self, double value) { return ((((value <= self.Range.Start) ? (!(value == self.Range.Start)) : false) ? true : (self.Range.End < value)) ? (-1) : Min(ToInteger(Floor(((value - self.Range.Start) / ((self.Range.End - self.Range.Start) / ToNumber(ToCount(self.Counts)))))), (ToCount(self.Counts) - 1))); }
+int32_t BinIndexOf(Histogram self, double value) { return (((value < self.Range.Start) ? true : (value > self.Range.End)) ? (-1) : Min(ToInteger(Floor(((value - self.Range.Start) / ((self.Range.End - self.Range.Start) / ToNumber(ToCount(self.Counts)))))), (ToCount(self.Counts) - 1))); }
 
 double ToFrequency(Histogram self, int32_t bin)
 {
@@ -3651,7 +3651,7 @@ double RSquared(CorrelationCoefficient self) { return (self.Value * self.Value);
 
 double Strength(CorrelationCoefficient self) { return ((0.0 <= self.Value) ? self.Value : (-self.Value)); }
 
-bool IsNegative(CorrelationCoefficient self) { return ((self.Value <= 0.0) ? (!(self.Value == 0.0)) : false); }
+bool IsNegative(CorrelationCoefficient self) { return (self.Value < 0.0); }
 
 double Predict(LinearFit self, double x) { return ((self.Slope * x) + self.Intercept); }
 
@@ -3689,7 +3689,7 @@ double Divide(Duration a, Duration b) { return (a.Seconds / b.Seconds); }
 
 bool IsZero(Duration self) { return (Amount(self) == 0.0); }
 
-bool IsPositive(Duration self) { return (0.0 < Amount(self)); }
+bool IsPositive(Duration self) { return (Amount(self) > 0.0); }
 
 bool IsNegative(Duration self) { return (Amount(self) < 0.0); }
 
@@ -3697,7 +3697,7 @@ int32_t Sign(Duration self) { return Sign(Amount(self)); }
 
 Duration Abs(Duration self) { return (IsNegative(self) ? Negative(self) : self); }
 
-Duration AbsoluteDifference(Duration a, Duration b) { return (((Subtract(a, b).Seconds <= 0.0) ? (!(Subtract(a, b).Seconds == 0.0)) : false) ? Duration{ (-Subtract(a, b).Seconds) } : Subtract(a, b)); }
+Duration AbsoluteDifference(Duration a, Duration b) { return ((Subtract(a, b).Seconds < 0.0) ? Duration{ (-Subtract(a, b).Seconds) } : Subtract(a, b)); }
 
 Duration Add(Duration a, Duration b) { return FromAmount(a, (Amount(a) + Amount(b))); }
 
@@ -3843,7 +3843,7 @@ bool LessThanOrEquals(FrameTime a, FrameTime b)
 {
     double left = (ToNumber(a.Frame) * b.Rate.FramesPerSecond);
     double right = (ToNumber(b.Frame) * a.Rate.FramesPerSecond);
-    return (((left <= right) ? (!(left == right)) : false) ? true : ((left == right) ? (((a.Frame <= b.Frame) ? (!(a.Frame == b.Frame)) : false) ? true : ((a.Frame == b.Frame) ? (a.Rate.FramesPerSecond <= b.Rate.FramesPerSecond) : false)) : false));
+    return ((left < right) ? true : ((left == right) ? ((a.Frame < b.Frame) ? true : ((a.Frame == b.Frame) ? (a.Rate.FramesPerSecond <= b.Rate.FramesPerSecond) : false)) : false));
 }
 
 bool LessThan(FrameTime a, FrameTime b) { return (LessThanOrEquals(a, b) ? (a != b) : false); }
@@ -4300,7 +4300,6 @@ Direction2D FromVector(Vector2D v) { return Direction2D{ Divide(v, Sqrt(((v.X * 
 
 Direction2D TryFromVector(Vector2D v, Direction2D fallback)
 {
-    double _eval4 = 0.0;
     auto _s3 = ToCount(v);
     double _lp3 = 0.0;
     int32_t _n3 = (_s3 > 0 ? _s3 : 0);
@@ -4313,8 +4312,8 @@ Direction2D TryFromVector(Vector2D v, Direction2D fallback)
         _lp3 = (_eval0_3 + (_eval1_3 * _eval1_3));
     }
     double _eval3 = _lp3;
-    double _eval5 = _eval3;
-    return ((_eval4 < _eval5) ? Direction2D{ Divide(v, Sqrt(((v.X * v.X) + (v.Y * v.Y)))) } : fallback);
+    double _eval4 = 0.0;
+    return ((_eval3 > _eval4) ? Direction2D{ Divide(v, Sqrt(((v.X * v.X) + (v.Y * v.Y)))) } : fallback);
 }
 
 Direction2D FromVectorUnchecked(Vector2D v) { return Direction2D{ v }; }
@@ -4617,7 +4616,7 @@ Vector2D Clamp(Vector2D self, Vector2D lo, Vector2D hi)
 
 Vector2D Saturate(Vector2D self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
 
-Vector2D NormalizeOr(Vector2D self, Vector2D fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+Vector2D NormalizeOr(Vector2D self, Vector2D fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(Vector2D x) { return (x == Zero(x)); }
 
@@ -4759,7 +4758,7 @@ Vector2D Pow5(Vector2D x) { return ZipComponents(Square(Square(x)), x, [=](doubl
 
 int32_t LastIndex(Vector2D self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(Vector2D self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(Vector2D self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(Vector2D self) { return At(self, 0); }
 
@@ -4769,7 +4768,7 @@ double Middle(Vector2D self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(Vector2D self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Vector2D self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Vector2D self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Vector2D self) { return (ToCount(self) == 1); }
 
@@ -4829,7 +4828,6 @@ Direction3D FromVector(Vector3D v) { return Direction3D{ Divide(v, Sqrt((((v.X *
 
 Direction3D TryFromVector(Vector3D v, Direction3D fallback)
 {
-    double _eval4 = 0.0;
     auto _s3 = ToCount(v);
     double _lp3 = 0.0;
     int32_t _n3 = (_s3 > 0 ? _s3 : 0);
@@ -4842,8 +4840,8 @@ Direction3D TryFromVector(Vector3D v, Direction3D fallback)
         _lp3 = (_eval0_3 + (_eval1_3 * _eval1_3));
     }
     double _eval3 = _lp3;
-    double _eval5 = _eval3;
-    return ((_eval4 < _eval5) ? Direction3D{ Divide(v, Sqrt((((v.X * v.X) + (v.Y * v.Y)) + (v.Z * v.Z)))) } : fallback);
+    double _eval4 = 0.0;
+    return ((_eval3 > _eval4) ? Direction3D{ Divide(v, Sqrt((((v.X * v.X) + (v.Y * v.Y)) + (v.Z * v.Z)))) } : fallback);
 }
 
 Direction3D FromVectorUnchecked(Vector3D v) { return Direction3D{ v }; }
@@ -4970,7 +4968,7 @@ bool AnyBig(Vector3D v)
         auto _eval1_2s0 = _i2;
         double _e2_0 = At(v, _eval1_2s0);
         auto _eval0_2 = _e2_0;
-        if ((((1.0 <= _eval0_2) ? (!(1.0 == _eval0_2)) : false)))
+        if (((_eval0_2 > 1.0)))
         {
             _lp2 = true;
             break;
@@ -5002,5 +5000,7 @@ Vector3D Divide(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double 
 Vector3D Modulo(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return fmodf(x, y); }); }
 
 Vector3D Modulo(Vector3D self, double scalar) { return MapComponents(self, [=](double x) -> double { return fmodf(x, scalar); }); }
+
+Vector3D Min(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
 
 } // namespace plato

@@ -4,8 +4,6 @@
 
 namespace plato {
 
-Vector3D Min(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
-
 Vector3D Max(Vector3D a, Vector3D b) { return ZipComponents(a, b, [=](double x, double y) -> double { return ((x <= y) ? y : x); }); }
 
 Vector3D Lerp(Vector3D a, Vector3D b, double t) { return ZipComponents(a, b, [=](double x, double y) -> double { return (x + ((y - x) * t)); }); }
@@ -191,7 +189,7 @@ Vector3D Clamp(Vector3D self, Vector3D lo, Vector3D hi)
 
 Vector3D Saturate(Vector3D self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
 
-Vector3D NormalizeOr(Vector3D self, Vector3D fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+Vector3D NormalizeOr(Vector3D self, Vector3D fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(Vector3D x) { return (x == Zero(x)); }
 
@@ -333,7 +331,7 @@ Vector3D Pow5(Vector3D x) { return ZipComponents(Square(Square(x)), x, [=](doubl
 
 int32_t LastIndex(Vector3D self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(Vector3D self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(Vector3D self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(Vector3D self) { return At(self, 0); }
 
@@ -343,7 +341,7 @@ double Middle(Vector3D self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(Vector3D self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Vector3D self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Vector3D self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Vector3D self) { return (ToCount(self) == 1); }
 
@@ -671,7 +669,7 @@ VectorN Clamp(VectorN self, VectorN lo, VectorN hi)
 
 VectorN Saturate(VectorN self) { return ZipComponents(Max(self, Zero(self)), One(self), [=](double x, double y) -> double { return ((x <= y) ? x : y); }); }
 
-VectorN NormalizeOr(VectorN self, VectorN fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+VectorN NormalizeOr(VectorN self, VectorN fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(VectorN x) { return (x == Zero(x)); }
 
@@ -1144,7 +1142,7 @@ VectorN Pow5(VectorN x) { return ZipComponents(Square(Square(x)), x, [=](double 
 
 int32_t LastIndex(VectorN self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(VectorN self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(VectorN self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(VectorN self) { return At(self, 0); }
 
@@ -1154,7 +1152,7 @@ double Middle(VectorN self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(VectorN self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(VectorN self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(VectorN self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(VectorN self) { return (ToCount(self) == 1); }
 
@@ -1395,7 +1393,7 @@ Number2 ScaledToLength(Number2 self, double length) { return Multiply(Normalize(
 
 Number2 Saturate(Number2 self) { return Min(Max(self, Zero(self)), One(self)); }
 
-Number2 NormalizeOr(Number2 self, Number2 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+Number2 NormalizeOr(Number2 self, Number2 fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(Number2 x) { return (x == Zero(x)); }
 
@@ -1521,7 +1519,7 @@ Number2 Pow5(Number2 x) { return Multiply(Square(Square(x)), x); }
 
 int32_t LastIndex(Number2 self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(Number2 self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(Number2 self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(Number2 self) { return At(self, 0); }
 
@@ -1531,7 +1529,7 @@ double Middle(Number2 self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(Number2 self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Number2 self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Number2 self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Number2 self) { return (ToCount(self) == 1); }
 
@@ -1758,7 +1756,7 @@ Number3 ScaledToLength(Number3 self, double length) { return Multiply(Normalize(
 
 Number3 Saturate(Number3 self) { return Min(Max(self, Zero(self)), One(self)); }
 
-Number3 NormalizeOr(Number3 self, Number3 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+Number3 NormalizeOr(Number3 self, Number3 fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(Number3 x) { return (x == Zero(x)); }
 
@@ -1884,7 +1882,7 @@ Number3 Pow5(Number3 x) { return Multiply(Square(Square(x)), x); }
 
 int32_t LastIndex(Number3 self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(Number3 self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(Number3 self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(Number3 self) { return At(self, 0); }
 
@@ -1894,7 +1892,7 @@ double Middle(Number3 self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(Number3 self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Number3 self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Number3 self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Number3 self) { return (ToCount(self) == 1); }
 
@@ -2140,7 +2138,7 @@ Number4 ScaledToLength(Number4 self, double length) { return Multiply(Normalize(
 
 Number4 Saturate(Number4 self) { return Min(Max(self, Zero(self)), One(self)); }
 
-Number4 NormalizeOr(Number4 self, Number4 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+Number4 NormalizeOr(Number4 self, Number4 fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(Number4 x) { return (x == Zero(x)); }
 
@@ -2266,7 +2264,7 @@ Number4 Pow5(Number4 x) { return Multiply(Square(Square(x)), x); }
 
 int32_t LastIndex(Number4 self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(Number4 self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(Number4 self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(Number4 self) { return At(self, 0); }
 
@@ -2276,7 +2274,7 @@ double Middle(Number4 self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(Number4 self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Number4 self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Number4 self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Number4 self) { return (ToCount(self) == 1); }
 
@@ -2499,7 +2497,7 @@ Number8 Clamp(Number8 self, Number8 lo, Number8 hi) { return Number8{ ((Max(self
 
 Number8 Saturate(Number8 self) { return Min(Max(self, Zero(self)), One(self)); }
 
-Number8 NormalizeOr(Number8 self, Number8 fallback) { return ((0.0 < MagnitudeSquared(self)) ? Normalize(self) : fallback); }
+Number8 NormalizeOr(Number8 self, Number8 fallback) { return ((MagnitudeSquared(self) > 0.0) ? Normalize(self) : fallback); }
 
 bool IsZero(Number8 x) { return (x == Zero(x)); }
 
@@ -2625,7 +2623,7 @@ Number8 Pow5(Number8 x) { return Multiply(Square(Square(x)), x); }
 
 int32_t LastIndex(Number8 self) { return (ToCount(self) - 1); }
 
-bool IsValidIndex(Number8 self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+bool IsValidIndex(Number8 self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 double First(Number8 self) { return At(self, 0); }
 
@@ -2635,7 +2633,7 @@ double Middle(Number8 self) { return At(self, (ToCount(self) / 2)); }
 
 bool IsEmpty(Number8 self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Number8 self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Number8 self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Number8 self) { return (ToCount(self) == 1); }
 

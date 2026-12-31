@@ -261,6 +261,7 @@ generation so output is deterministic.
 | `SelfRecursive` | callee resolves to the function being inlined into (would never settle) |
 | `NotScalarBody` | scalar-only mode: a parameter or the return type of the callee is not Number, Integer or Boolean |
 | `OpenOverload` | the types of the arguments do not decide yet which overload the call runs |
+| `KeptByHost` | the backend writes this call in a form of its own (`ITirInlineHost.KeepsCall`); the C++ writer keeps a comparison of two native numbers, which it writes as the C++ operator |
 
 The reasons trace to four rules in the file header, all of which keep substitution from changing meaning or
 duplicating work: expression bodies only; a parameter used more than once accepts only a cheap argument

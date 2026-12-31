@@ -2156,9 +2156,9 @@ GraphVertexIndex Max3(ReadOnlyParameter<GraphVertexIndex> a, ReadOnlyParameter<G
 
 int32_t Compare(ReadOnlyParameter<GraphVertexIndex> a, ReadOnlyParameter<GraphVertexIndex> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-bool IsNone(ReadOnlyParameter<GraphVertexIndex> self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+bool IsNone(ReadOnlyParameter<GraphVertexIndex> self) { return (self.Value < 0); }
 
-bool IsPresent(ReadOnlyParameter<GraphVertexIndex> self) { return (0 <= self.Value); }
+bool IsPresent(ReadOnlyParameter<GraphVertexIndex> self) { return (self.Value >= 0); }
 
 int32_t Hash(ReadOnlyParameter<GraphVertexIndex> self) { return Hash(self.Value); }
 
@@ -2194,9 +2194,9 @@ SpellingIndex Max3(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<Spellin
 
 int32_t Compare(ReadOnlyParameter<SpellingIndex> a, ReadOnlyParameter<SpellingIndex> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-bool IsNone(ReadOnlyParameter<SpellingIndex> self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+bool IsNone(ReadOnlyParameter<SpellingIndex> self) { return (self.Value < 0); }
 
-bool IsPresent(ReadOnlyParameter<SpellingIndex> self) { return (0 <= self.Value); }
+bool IsPresent(ReadOnlyParameter<SpellingIndex> self) { return (self.Value >= 0); }
 
 int32_t Hash(ReadOnlyParameter<SpellingIndex> self) { return Hash(self.Value); }
 
@@ -2641,7 +2641,7 @@ Rational Reduced(ReadOnlyParameter<Rational> r)
     }
     else
     {
-        int32_t d = (((r.Denominator <= 0) ? (!(r.Denominator == 0)) : false) ? (-g) : g);
+        int32_t d = ((r.Denominator < 0) ? (-g) : g);
         return Rational{ (r.Numerator / d), (r.Denominator / d) };
     }
 }
@@ -2660,7 +2660,7 @@ bool LessThanOrEquals(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational>
 {
     int32_t left = (a.Numerator * b.Denominator);
     int32_t right = (b.Numerator * a.Denominator);
-    return ((0 <= (a.Denominator * b.Denominator)) ? (left <= right) : (right <= left));
+    return (((a.Denominator * b.Denominator) >= 0) ? (left <= right) : (left >= right));
 }
 
 bool LessThan(ReadOnlyParameter<Rational> a, ReadOnlyParameter<Rational> b) { return (!LessThanOrEquals(b, a)); }
@@ -3061,9 +3061,9 @@ ItemIndex Max3(ReadOnlyParameter<ItemIndex> a, ReadOnlyParameter<ItemIndex> b, R
 
 int32_t Compare(ReadOnlyParameter<ItemIndex> a, ReadOnlyParameter<ItemIndex> b) { return ((a == b) ? 0 : (LessThanOrEquals(a, b) ? (-1) : 1)); }
 
-bool IsNone(ReadOnlyParameter<ItemIndex> self) { return ((self.Value <= 0) ? (!(self.Value == 0)) : false); }
+bool IsNone(ReadOnlyParameter<ItemIndex> self) { return (self.Value < 0); }
 
-bool IsPresent(ReadOnlyParameter<ItemIndex> self) { return (0 <= self.Value); }
+bool IsPresent(ReadOnlyParameter<ItemIndex> self) { return (self.Value >= 0); }
 
 int32_t Hash(ReadOnlyParameter<ItemIndex> self) { return Hash(self.Value); }
 
@@ -3143,11 +3143,11 @@ bool HasSameValue(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber>
 
 bool LessThanOrEquals(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (a.Value <= b.Value); }
 
-bool LessThan(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return ((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false); }
+bool LessThan(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (a.Value < b.Value); }
 
-DualNumber Min(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (((a.Value <= b.Value) ? (!(a.Value == b.Value)) : false) ? a : b); }
+DualNumber Min(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return ((a.Value < b.Value) ? a : b); }
 
-DualNumber Max(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return (((b.Value <= a.Value) ? (!(b.Value == a.Value)) : false) ? a : b); }
+DualNumber Max(ReadOnlyParameter<DualNumber> a, ReadOnlyParameter<DualNumber> b) { return ((b.Value < a.Value) ? a : b); }
 
 DualNumber Floor(ReadOnlyParameter<DualNumber> x) { return DualNumber{ Floor(x.Value), 0.0 }; }
 
@@ -3633,21 +3633,21 @@ DualNumber DualConstant(double self) { return DualNumber{ self, 0.0 }; }
 
 DualNumber DualVariable(double self) { return DualNumber{ self, 1.0 }; }
 
-double BesselISeriesSum(double nu, double q, int32_t k, double term) { return ((60 <= k) ? term : (term + BesselISeriesSum(nu, q, (k + 1), ((term * q) / ((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) + nu)))))); }
+double BesselISeriesSum(double nu, double q, int32_t k, double term) { return ((k >= 60) ? term : (term + BesselISeriesSum(nu, q, (k + 1), ((term * q) / ((ToNumber(k) + 1.0) * ((ToNumber(k) + 1.0) + nu)))))); }
 
-double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((30 <= k) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
+double BesselIAsymptoticSum(double mu, double x, int32_t k, double term) { return ((k >= 30) ? term : (term + BesselIAsymptoticSum(mu, x, (k + 1), ((term * (Square(((2.0 * ToNumber(k)) + 1.0)) - mu)) / ((8.0 * (ToNumber(k) + 1.0)) * x))))); }
 
 double BesselI0(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    return ((ax <= 15.0) ? ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    return ((ax <= 15.0) ? ((0 >= 60) ? 1.0 : (1.0 + BesselISeriesSum(0.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 0.0)))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((0 >= 30) ? 1.0 : (1.0 + BesselIAsymptoticSum(0.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 0.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
 }
 
 double BesselI1(double x)
 {
     double ax = ((0.0 <= x) ? x : (-x));
-    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((60 <= 0) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((30 <= 0) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
-    return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-magnitude) : magnitude);
+    double magnitude = ((ax <= 15.0) ? ((ax / 2.0) * ((0 >= 60) ? 1.0 : (1.0 + BesselISeriesSum(1.0, ((ax * ax) / 4.0), (0 + 1), ((1.0 * ((ax * ax) / 4.0)) / ((ToNumber(0) + 1.0) * ((ToNumber(0) + 1.0) + 1.0))))))) : ((Exp(ax) / Sqrt(((2.0 * Pi(0.0)) * ax))) * ((0 >= 30) ? 1.0 : (1.0 + BesselIAsymptoticSum(4.0, ax, (0 + 1), ((1.0 * (Square(((2.0 * ToNumber(0)) + 1.0)) - 4.0)) / ((8.0 * (ToNumber(0) + 1.0)) * ax)))))));
+    return ((x < 0.0) ? (-magnitude) : magnitude);
 }
 
 double LogBeta(double a, double b) { return ((LogGamma(a) + LogGamma(b)) - LogGamma((a + b))); }
@@ -3670,7 +3670,7 @@ double RegularizedBeta(double a, double b, double x)
     }
     else
     {
-        if ((1.0 <= x))
+        if ((x >= 1.0))
         {
             return 1.0;
         }
@@ -3682,15 +3682,15 @@ double RegularizedBeta(double a, double b, double x)
     }
 }
 
-double Erf(double x) { return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (-RegularizedGammaP(0.5, (x * x))) : RegularizedGammaP(0.5, (x * x))); }
+double Erf(double x) { return ((x < 0.0) ? (-RegularizedGammaP(0.5, (x * x))) : RegularizedGammaP(0.5, (x * x))); }
 
-double Erfc(double x) { return (((x <= 0.0) ? (!(x == 0.0)) : false) ? (1.0 + RegularizedGammaP(0.5, (x * x))) : RegularizedGammaQ(0.5, (x * x))); }
+double Erfc(double x) { return ((x < 0.0) ? (1.0 + RegularizedGammaP(0.5, (x * x))) : RegularizedGammaQ(0.5, (x * x))); }
 
 double LanczosSum(double z) { return ((((((((0.9999999999998099 + (676.5203681218851 / (z + 1.0))) - (1259.1392167224028 / (z + 2.0))) + (771.3234287776531 / (z + 3.0))) - (176.6150291621406 / (z + 4.0))) + (12.507343278686905 / (z + 5.0))) - (0.13857109526572012 / (z + 6.0))) + (9.984369578019572E-06 / (z + 7.0))) + (1.5056327351493116E-07 / (z + 8.0))); }
 
 double Gamma(double x)
 {
-    if (((x <= 0.5) ? (!(x == 0.5)) : false))
+    if ((x < 0.5))
     {
         return (Pi(0.0) / (Sin(Angle{ (Pi(0.0) * x) }.Radians) * Gamma((1.0 - x))));
     }
@@ -3704,7 +3704,7 @@ double Gamma(double x)
 
 double LogGamma(double x)
 {
-    if (((x <= 0.5) ? (!(x == 0.5)) : false))
+    if ((x < 0.5))
     {
         return (NaturalLog((Pi(0.0) / Sin(Angle{ (Pi(0.0) * x) }.Radians))) - LogGamma((1.0 - x)));
     }
@@ -3721,7 +3721,7 @@ double LowerGammaSeriesSum(double a, double x, int32_t n, double term)
     double sum = term;
     double t = term;
     int32_t k = n;
-    while ((((k <= 100000) ? (!(k == 100000)) : false) ? ((((0.0 <= sum) ? sum : (-sum)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) < ((0.0 <= t) ? t : (-t))) : false))
+    while (((k < 100000) ? (((0.0 <= t) ? t : (-t)) > (((0.0 <= sum) ? sum : (-sum)) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5))) : false))
     {
         k = (k + 1);
         t = ((t * x) / (a + ToNumber(k)));
@@ -3741,7 +3741,7 @@ double RegularizedGammaP(double a, double x)
     else
     {
         double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-        return (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a))) : (1.0 - (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); }))));
+        return ((x < (a + 1.0)) ? (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a))) : (1.0 - (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); }))));
     }
 }
 
@@ -3754,7 +3754,7 @@ double RegularizedGammaQ(double a, double x)
     else
     {
         double prefactor = Exp((((a * NaturalLog(x)) - x) - LogGamma(a)));
-        return (((x <= (a + 1.0)) ? (!(x == (a + 1.0))) : false) ? (1.0 - (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a)))) : (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); })));
+        return ((x < (a + 1.0)) ? (1.0 - (prefactor * LowerGammaSeriesSum(a, x, 0, (1.0 / a)))) : (prefactor / LentzContinuedFraction((((x + (2.0 * ToNumber(0))) + 1.0) - a), [=](int32_t i) -> double { return (-(ToNumber((i + 0)) * (ToNumber((i + 0)) - a))); }, [=](int32_t i) -> double { return (((x + (2.0 * ToNumber((i + 0)))) + 1.0) - a); })));
     }
 }
 
@@ -3785,8 +3785,8 @@ double Truncate(double self) { return ((0.0 <= self) ? Floor(self) : (-Floor((-s
 double WrapInto(double t, double period)
 {
     double r = (t - (period * Floor((t / period))));
-    double s = (((r <= 0.0) ? (!(r == 0.0)) : false) ? (r + period) : r);
-    return ((period <= s) ? (s - period) : s);
+    double s = ((r < 0.0) ? (r + period) : r);
+    return ((s >= period) ? (s - period) : s);
 }
 
 double Log(double self, double newBase) { return (NaturalLog(self) / NaturalLog(newBase)); }
@@ -3825,7 +3825,7 @@ double AcoshRadians(double self) { return NaturalLog((self + Sqrt(((self * self)
 double AsinhRadians(double self)
 {
     double a = ((0.0 <= self) ? self : (-self));
-    return CopySign(((1.0 < ((a * a) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5))) ? (NaturalLog(a) + 0.6931471805599453) : NaturalLog((a + Sqrt(((a * a) + 1.0))))), self);
+    return CopySign(((((a * a) * (((1.0 + ((MaxValue(0.0) * Epsilon(0.0)) * 0.25)) - 1.0) * 0.5)) > 1.0) ? (NaturalLog(a) + 0.6931471805599453) : NaturalLog((a + Sqrt(((a * a) + 1.0))))), self);
 }
 
 double AtanhRadians(double self) { return (NaturalLog(((1.0 + self) / (1.0 - self))) * 0.5); }
@@ -3844,7 +3844,7 @@ double Root(double a)
 {
     double x = a;
     int32_t i = 0;
-    while (((i <= 20) ? (!(i == 20)) : false))
+    while ((i < 20))
     {
         x = (x - (((x * x) - a) / (2.0 * x)));
         i = (i + 1);
@@ -3854,9 +3854,9 @@ double Root(double a)
 
 double OneMinus(double x) { return (1.0 - x); }
 
-bool IsPositive(double x) { return ((0.0 <= x) ? (!(0.0 == x)) : false); }
+bool IsPositive(double x) { return (0.0 < x); }
 
-bool IsNegative(double x) { return ((x <= 0.0) ? (!(x == 0.0)) : false); }
+bool IsNegative(double x) { return (x < 0.0); }
 
 bool AlmostEqual(double x, double y, double tolerance) { return (((0.0 <= (x - y)) ? (x - y) : (-(x - y))) <= tolerance); }
 
@@ -3875,7 +3875,7 @@ double SafeDivide(double x, double divisor, double fallback) { return (IsZero(di
 double FractionalPart(double x)
 {
     double f = (x - Floor(x));
-    return (((f <= 1.0) ? (!(f == 1.0)) : false) ? f : 0.0);
+    return ((f < 1.0) ? f : 0.0);
 }
 
 double RoundedToNearest(double x) { return Floor((x + (1.0 / 2.0))); }
@@ -3958,7 +3958,7 @@ Array<double> LinearSpaceExclusive(double a, double b, int32_t count)
     return _lp1;
 }
 
-bool LessThan(double a, double b) { return ((a <= b) ? (!(a == b)) : false); }
+bool LessThan(double a, double b) { return ((a <= b) ? (a != b) : false); }
 
 bool GreaterThan(double a, double b) { return (b < a); }
 
@@ -4098,13 +4098,13 @@ bool IsEven(int32_t x) { return ((x % (1 + 1)) == 0); }
 
 bool IsOdd(int32_t x) { return (!((x % (1 + 1)) == 0)); }
 
-bool IsPositive(int32_t x) { return ((0 <= x) ? (!(0 == x)) : false); }
+bool IsPositive(int32_t x) { return (0 < x); }
 
-bool IsNegative(int32_t x) { return ((x <= 0) ? (!(x == 0)) : false); }
+bool IsNegative(int32_t x) { return (x < 0); }
 
 bool NotEquals(int32_t a, int32_t b) { return (!(a == b)); }
 
-bool LessThan(int32_t a, int32_t b) { return ((a <= b) ? (!(a == b)) : false); }
+bool LessThan(int32_t a, int32_t b) { return ((a <= b) ? (a != b) : false); }
 
 bool GreaterThan(int32_t a, int32_t b) { return (b < a); }
 
@@ -4279,7 +4279,7 @@ int32_t Compare(const String& a, const String& b) { return ((a == b) ? 0 : (Less
 
 bool IsEmpty(const String& self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(const String& self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(const String& self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(const String& self) { return (ToCount(self) == 1); }
 
@@ -4296,7 +4296,7 @@ IntegerParse ParseInteger(Bytes b)
     int32_t n = ToCount(b);
     int32_t i = 0;
     bool negative = false;
-    if ((0 < n))
+    if ((n > 0))
     {
         int32_t first = At(b, 0);
         if ((first == 45))
@@ -4312,21 +4312,21 @@ IntegerParse ParseInteger(Bytes b)
             }
         }
     }
-    bool ok = ((i <= n) ? (!(i == n)) : false);
+    bool ok = (i < n);
     int32_t limit = (MinValue(0) / 10);
     int32_t limitDigit = ((limit * 10) - MinValue(0));
     int32_t acc = 0;
-    while (((i <= n) ? (!(i == n)) : false))
+    while ((i < n))
     {
         int32_t d = (At(b, i) - 48);
-        if ((((d <= 0) ? (!(d == 0)) : false) ? true : (9 < d)))
+        if (((d < 0) ? true : (d > 9)))
         {
             ok = false;
             i = n;
         }
         else
         {
-            if ((((acc <= limit) ? (!(acc == limit)) : false) ? true : ((acc == limit) ? (limitDigit < d) : false)))
+            if (((acc < limit) ? true : ((acc == limit) ? (d > limitDigit) : false)))
             {
                 ok = false;
                 i = n;
@@ -4377,7 +4377,7 @@ int32_t Compare(Bytes a, Bytes b) { return ((a == b) ? 0 : (LessThanOrEquals(a, 
 
 bool IsEmpty(Bytes self) { return (ToCount(self) == 0); }
 
-bool IsNotEmpty(Bytes self) { return (0 < ToCount(self)); }
+bool IsNotEmpty(Bytes self) { return (ToCount(self) > 0); }
 
 bool IsSingleton(Bytes self) { return (ToCount(self) == 1); }
 

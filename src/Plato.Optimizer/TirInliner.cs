@@ -31,6 +31,7 @@ namespace Ara3D.Geometry.Optimizer;
 ///     arguments (a substituted lambda or compound capture would trip the per-lambda
 ///     capture hoist);
 ///   * nullary calls (Constants.X) inline their static TIR bodies under the same rules;
+///   * a call the backend writes in a form of its own stays a call (<see cref="ITirInlineHost.KeepsCall"/>);
 ///   * a size budget per callee body and iteration to a fixpoint under a pass cap (inlining
 ///     exposes further calls — MULTI-LEVEL; the cap bounds growth and terminates recursion).
 ///
@@ -165,6 +166,8 @@ public static partial class TirInliner
             return Refuse(InlineRefusal.OpenOverload);
         if (call.Callee.Body == null)
             return Refuse(InlineRefusal.NoCalleeBody);
+        if (host.KeepsCall(call))
+            return Refuse(InlineRefusal.KeptByHost);
 
         // The callee's body, specialized for the receiver's solved concrete type. The receiver
         // type comes from TRUSTED sources (the caller's zonked signature for parameters, the

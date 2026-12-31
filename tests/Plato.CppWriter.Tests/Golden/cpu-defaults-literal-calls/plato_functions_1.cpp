@@ -178,7 +178,7 @@ Angle Normalize(ReadOnlyParameter<Angle> self)
 {
     double tau = (2.0 * Pi(0.0));
     double m = WrapInto(self.Radians, tau);
-    return Angle{ ((Pi(0.0) < m) ? (m - tau) : m) };
+    return Angle{ ((m > Pi(0.0)) ? (m - tau) : m) };
 }
 
 Angle Wrap(ReadOnlyParameter<Angle> self, ReadOnlyParameter<Angle> period) { return Angle{ WrapInto(self.Radians, period.Radians) }; }

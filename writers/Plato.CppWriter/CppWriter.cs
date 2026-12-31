@@ -114,6 +114,20 @@ namespace Ara3D.Geometry.CppWriter
         public ISet<string> TryGetKnownMemberNames(string typeName)
             => null;
 
+        /// <summary>A comparison of two native numbers that the library derives for every ordered or equatable type
+        /// (<c>&lt;</c>, <c>&gt;</c>, <c>&gt;=</c> and <c>!=</c>, from <c>&lt;=</c> and <c>==</c>) stays a call, which the body writer
+        /// writes as the C++ operator (<c>TryWriteOperator</c>): the body of <c>a &lt; b</c> put in its place is two
+        /// comparisons (compiler-706). A comparison the program declares for numbers is not kept: its body is its meaning.</summary>
+        public bool KeepsCall(TirCall call)
+            => call.Args.Count == 2
+               && Operators.NameToBinaryOperator(call.Name) is ("<" or ">" or ">=" or "!=")
+               && call.Callee.Parameters.All(p => p.Type?.Def?.IsInterface() ?? false)
+               && IsNativeNumberCpp(CppTypeNameOrNull(call.Args[0].Type))
+               && CppTypeNameOrNull(call.Args[1].Type) == CppTypeNameOrNull(call.Args[0].Type);
+
+        private bool IsNativeNumberCpp(string cpp)
+            => cpp == NumberCpp || cpp == IntegerCpp;
+
         /// <summary>Every declared field name: used to tell field access from calls.</summary>
         public HashSet<string> AllFieldNames { get; } = new HashSet<string>();
 

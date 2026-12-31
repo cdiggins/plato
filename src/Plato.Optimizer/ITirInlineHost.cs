@@ -45,6 +45,14 @@ public interface ITirInlineHost
     /// (treat as trusted — same as a missing C# extension plan).
     /// </summary>
     ISet<string> TryGetKnownMemberNames(string typeName);
+
+    /// <summary>
+    /// True when the backend writes <paramref name="call"/> in a form of its own that costs no more than the callee's
+    /// body would, so the call is left as it is (refusal <see cref="InlineRefusal.KeptByHost"/>). The C++ writer keeps
+    /// <c>LessThan</c> between two native numbers, which it writes as <c>&lt;</c>: the library's body for it is
+    /// two comparisons. Asked of a call with arguments, once the function it runs is chosen and has a body.
+    /// </summary>
+    bool KeepsCall(TirCall call) => false;
 }
 
 /// <summary>

@@ -30,6 +30,7 @@ public enum InlineRefusal
     CallableSignatureMismatch,
     ExpansionBudget,
     OpenOverload,        // the types of the arguments do not decide yet which overload the call runs
+    KeptByHost,          // the backend writes this call in a form of its own (ITirInlineHost.KeepsCall)
 }
 
 /// <summary>Per-generation aggregation of inliner activity: every refusal keyed by

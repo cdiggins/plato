@@ -6725,7 +6725,7 @@ template<class F0, class F1> double LentzContinuedFraction(double first, F0 nume
     double d = 0.0;
     double change = 0.0;
     int32_t i = 1;
-    while (((i <= 100000) ? ((i == 1) ? true : (close < ((0.0 <= (change - 1.0)) ? (change - 1.0) : (-(change - 1.0))))) : false))
+    while (((i <= 100000) ? ((i == 1) ? true : (((0.0 <= (change - 1.0)) ? (change - 1.0) : (-(change - 1.0))) > close)) : false))
     {
         double a = (numerator)(i);
         double b = (denominator)(i);
@@ -6791,33 +6791,33 @@ template<class TV0, class F0> Array<int32_t> SortedIndices(Array<TV0> xs, F0 les
     int32_t n = ToCount(xs);
     Buffer<int32_t> src = make_buffer<int32_t>(n);
     int32_t i = 0;
-    while (((i <= n) ? (!(i == n)) : false))
+    while ((i < n))
     {
         src = Set(src, i, i);
         i = (i + 1);
     }
     Buffer<int32_t> dst = make_buffer<int32_t>(n);
     int32_t width = 1;
-    while (((width <= n) ? (!(width == n)) : false))
+    while ((width < n))
     {
         int32_t lo = 0;
-        while (((lo <= n) ? (!(lo == n)) : false))
+        while ((lo < n))
         {
             int32_t mid = (((lo + width) <= n) ? (lo + width) : n);
             int32_t hi = ((((lo + width) + width) <= n) ? ((lo + width) + width) : n);
             int32_t a = lo;
             int32_t b = mid;
             int32_t k = lo;
-            while (((k <= hi) ? (!(k == hi)) : false))
+            while ((k < hi))
             {
-                if ((mid <= a))
+                if ((a >= mid))
                 {
                     dst = Set(dst, k, At(src, b));
                     b = (b + 1);
                 }
                 else
                 {
-                    if ((hi <= b))
+                    if ((b >= hi))
                     {
                         dst = Set(dst, k, At(src, a));
                         a = (a + 1);
@@ -6866,9 +6866,9 @@ template<class TV0> JaggedArray<TV0> FromRows(Array<Array<TV0>> rows)
 
 template<class T> int32_t LastIndex(Array<T> self) { return (ToCount(self) - 1); }
 
-template<class T> bool IsValidIndex(Array<T> self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+template<class T> bool IsValidIndex(Array<T> self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
-template<class T, class TV2> bool IsValidIndex(Array<T> self, TV2 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class T, class TV2> bool IsValidIndex(Array<T> self, TV2 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class T> T First(Array<T> self) { return At(self, 0); }
 
@@ -6878,7 +6878,7 @@ template<class T> T Middle(Array<T> self) { return At(self, (ToCount(self) / 2))
 
 template<class T> bool IsEmpty(Array<T> self) { return (ToCount(self) == 0); }
 
-template<class T> bool IsNotEmpty(Array<T> self) { return (0 < ToCount(self)); }
+template<class T> bool IsNotEmpty(Array<T> self) { return (ToCount(self) > 0); }
 
 template<class T> bool IsSingleton(Array<T> self) { return (ToCount(self) == 1); }
 
@@ -6898,7 +6898,7 @@ template<class TV0, class TV1, class F0> Array2D<TV1> Map(Array2D<TV0> xs, F0 f)
     return Array2D<TV1>{ elements, xs.ColumnCount, xs.RowCount };
 }
 
-template<class T> bool IsValidCell(Array2D<T> self, int32_t column, int32_t row) { return ((((0 <= column) ? (column < ColumnCount(self)) : false) ? (0 <= row) : false) ? (row < RowCount(self)) : false); }
+template<class T> bool IsValidCell(Array2D<T> self, int32_t column, int32_t row) { return ((((column >= 0) ? (column < ColumnCount(self)) : false) ? (row >= 0) : false) ? (row < RowCount(self)) : false); }
 
 template<class T> int32_t FlattenIndex(Array2D<T> self, int32_t column, int32_t row) { return ((row * ColumnCount(self)) + column); }
 
@@ -6910,11 +6910,11 @@ template<class T> T LastCell(Array2D<T> self) { return At(self, (ColumnCount(sel
 
 template<class T> int32_t LastIndex(Array2D<T> self) { return (ToCount(self) - 1); }
 
-template<class T> bool IsValidIndex(Array2D<T> self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+template<class T> bool IsValidIndex(Array2D<T> self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 template<class T, class TV2> T At(Array2D<T> self, TV2 index) { return At(self, Value(index)); }
 
-template<class T, class TV2> bool IsValidIndex(Array2D<T> self, TV2 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class T, class TV2> bool IsValidIndex(Array2D<T> self, TV2 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class T> T First(Array2D<T> self) { return At(self, 0); }
 
@@ -6974,7 +6974,7 @@ template<class T, class F0> bool Any(Array2D<T> xs, F0 predicate)
 
 template<class T> bool IsEmpty(Array2D<T> self) { return (ToCount(self) == 0); }
 
-template<class T> bool IsNotEmpty(Array2D<T> self) { return (0 < ToCount(self)); }
+template<class T> bool IsNotEmpty(Array2D<T> self) { return (ToCount(self) > 0); }
 
 template<class T> bool IsSingleton(Array2D<T> self) { return (ToCount(self) == 1); }
 
@@ -6984,7 +6984,7 @@ template<class TV0> TV0 At(Array3D<TV0> self, int32_t n) { return At(self.Elemen
 
 template<class TV0> TV0 At(Array3D<TV0> self, int32_t column, int32_t row, int32_t layer) { return At(self.Elements, ((((layer * self.RowCount) + row) * self.ColumnCount) + column)); }
 
-template<class T> bool IsValidCell(Array3D<T> self, int32_t column, int32_t row, int32_t layer) { return ((((((0 <= column) ? (column < ColumnCount(self)) : false) ? (0 <= row) : false) ? (row < RowCount(self)) : false) ? (0 <= layer) : false) ? (layer < LayerCount(self)) : false); }
+template<class T> bool IsValidCell(Array3D<T> self, int32_t column, int32_t row, int32_t layer) { return ((((((column >= 0) ? (column < ColumnCount(self)) : false) ? (row >= 0) : false) ? (row < RowCount(self)) : false) ? (layer >= 0) : false) ? (layer < LayerCount(self)) : false); }
 
 template<class T> int32_t FlattenIndex(Array3D<T> self, int32_t column, int32_t row, int32_t layer) { return ((((layer * RowCount(self)) + row) * ColumnCount(self)) + column); }
 
@@ -6996,11 +6996,11 @@ template<class T> T LastCell(Array3D<T> self) { return At(self, (ColumnCount(sel
 
 template<class T> int32_t LastIndex(Array3D<T> self) { return (ToCount(self) - 1); }
 
-template<class T> bool IsValidIndex(Array3D<T> self, int32_t index) { return ((0 <= index) ? (index < ToCount(self)) : false); }
+template<class T> bool IsValidIndex(Array3D<T> self, int32_t index) { return ((index >= 0) ? (index < ToCount(self)) : false); }
 
 template<class T, class TV2> T At(Array3D<T> self, TV2 index) { return At(self, Value(index)); }
 
-template<class T, class TV2> bool IsValidIndex(Array3D<T> self, TV2 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class T, class TV2> bool IsValidIndex(Array3D<T> self, TV2 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class T> T First(Array3D<T> self) { return At(self, 0); }
 
@@ -7062,7 +7062,7 @@ template<class T, class F0> bool Any(Array3D<T> xs, F0 predicate)
 
 template<class T> bool IsEmpty(Array3D<T> self) { return (ToCount(self) == 0); }
 
-template<class T> bool IsNotEmpty(Array3D<T> self) { return (0 < ToCount(self)); }
+template<class T> bool IsNotEmpty(Array3D<T> self) { return (ToCount(self) > 0); }
 
 template<class T> bool IsSingleton(Array3D<T> self) { return (ToCount(self) == 1); }
 
@@ -7099,14 +7099,14 @@ template<class TV0, class TV1> SmallMap<TV0, TV1> Remove(SmallMap<TV0, TV1> m, T
     {
         return m;
     }
-    return SmallMap<TV0, TV1>{ Remove(m.Keys, key), MapRange((ToCount(m.Values) - 1), [=](int32_t j) -> TV1 { return At(m.Values, (((j <= i) ? (!(j == i)) : false) ? j : (j + 1))); }) };
+    return SmallMap<TV0, TV1>{ Remove(m.Keys, key), MapRange((ToCount(m.Values) - 1), [=](int32_t j) -> TV1 { return At(m.Values, ((j < i) ? j : (j + 1))); }) };
 }
 
 template<class K, class V> bool DoesNotContainKey(SmallMap<K, V> self, K key) { return (!ContainsKey(self, key)); }
 
 template<class K, class V> bool IsEmpty(SmallMap<K, V> self) { return (ToCount(self) == 0); }
 
-template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self) { return (0 < ToCount(self)); }
+template<class K, class V> bool IsNotEmpty(SmallMap<K, V> self) { return (ToCount(self) > 0); }
 
 template<class K, class V> bool IsSingleton(SmallMap<K, V> self) { return (ToCount(self) == 1); }
 
@@ -7139,7 +7139,7 @@ template<class T> bool DoesNotContain(SmallSet<T> self, T item) { return (!Conta
 
 template<class T> bool IsEmpty(SmallSet<T> self) { return (ToCount(self) == 0); }
 
-template<class T> bool IsNotEmpty(SmallSet<T> self) { return (0 < ToCount(self)); }
+template<class T> bool IsNotEmpty(SmallSet<T> self) { return (ToCount(self) > 0); }
 
 template<class T> bool IsSingleton(SmallSet<T> self) { return (ToCount(self) == 1); }
 
@@ -7173,7 +7173,7 @@ template<class F0> double ReduceComponents(Vector2D self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(Vector2D self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(Vector2D self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(Vector2D xs, TV1 acc, F0 f)
 {
@@ -7257,7 +7257,7 @@ template<class F0> double ReduceComponents(Vector3D self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(Vector3D self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(Vector3D self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(Vector3D xs, TV1 acc, F0 f)
 {
@@ -7339,7 +7339,7 @@ template<class F0> double ReduceComponents(VectorN self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(VectorN self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(VectorN self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(VectorN xs, TV1 acc, F0 f)
 {
@@ -7423,7 +7423,7 @@ template<class F0> double ReduceComponents(Number2 self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(Number2 self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(Number2 self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(Number2 xs, TV1 acc, F0 f)
 {
@@ -7507,7 +7507,7 @@ template<class F0> double ReduceComponents(Number3 self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(Number3 self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(Number3 self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(Number3 xs, TV1 acc, F0 f)
 {
@@ -7591,7 +7591,7 @@ template<class F0> double ReduceComponents(Number4 self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(Number4 self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(Number4 self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(Number4 xs, TV1 acc, F0 f)
 {
@@ -7675,7 +7675,7 @@ template<class F0> double ReduceComponents(Number8 self, double initial, F0 f)
     return _lp0;
 }
 
-template<class TV0> bool IsValidIndex(Number8 self, TV0 index) { return ((0 <= Value(index)) ? (Value(index) < ToCount(self)) : false); }
+template<class TV0> bool IsValidIndex(Number8 self, TV0 index) { return ((Value(index) >= 0) ? (Value(index) < ToCount(self)) : false); }
 
 template<class TV1, class F0> TV1 Reduce(Number8 xs, TV1 acc, F0 f)
 {

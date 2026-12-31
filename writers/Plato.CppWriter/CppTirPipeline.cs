@@ -108,6 +108,8 @@ namespace Ara3D.Geometry.CppWriter
             public bool IsScalarPrimitiveName(string name) => name != null && ScalarNames.Contains(name);
 
             public ISet<string> TryGetKnownMemberNames(string typeName) => null;
+
+            public bool KeepsCall(TirCall call) => _writer.KeepsCall(call);
         }
     }
 }
