@@ -1,0 +1,335 @@
+// Writes the values of a core function as LLVM IR. Records and sums are arrays of 32-bit slots, as in the C++ printer.
+// An array is a pointer and a count. Node i becomes the value %n<i>, written where its one parent uses it, so that only
+// the selected branch runs.
+library CoreLlvmValues
+{
+    CoreLlvmLine(parts: Array<String>): String => CoreCppJoin(["  ", CoreCppJoin(parts), FromCharacters([10.ToCharacter])]);
+    CoreLlvmLabel(name: String): String => CoreCppJoin([name, ":", FromCharacters([10.ToCharacter])]);
+    CoreLlvmName(prefix: String, index: Integer): String => CoreCppJoin([prefix, index.DecimalText]);
+    CoreLlvmPart(name: String, part: String, index: Integer): String => CoreCppJoin([name, ".", part, index.DecimalText]);
+    CoreLlvmUse(id: CoreExprId): String => CoreLlvmName("%n", id.Index);
+    CoreLlvmSet(name: String, value: Array<String>): String => CoreLlvmLine([name, " = ", CoreCppJoin(value)]);
+    CoreLlvmJump(target: String): String => CoreLlvmLine(["br label %", target]);
+    CoreLlvmBranch(condition: String, yes: String, no: String): String
+        => CoreLlvmLine(["br i1 ", condition, ", label %", yes, ", label %", no]);
+
+    CoreLlvmSlots(count: Integer): String => CoreCppJoin(["[", count.DecimalText, " x i32]"]);
+
+    // One slot for the tag, and those of the case with the most fields.
+    CoreLlvmSumWidth(sum: CoreSum): Integer
+    {
+        var width = 0;
+        var i = 0;
+        while (i < sum.Cases.Count)
+        {
+            var count = sum.Cases.At(i).Fields.Count;
+            if (count > width) width = count;
+            i = i + 1;
+        }
+        return width + 1;
+    }
+
+    CoreLlvmType(frame: CoreLlvmFrame, kind: CoreType): String
+        => match (kind) {
+            CoreInteger => "i32";
+            CoreBoolean => "i1";
+            CoreCharacter => "i16";
+            CoreRecord(index) => CoreLlvmSlots(frame.Layouts.At(index).Size);
+            CoreSumType(index) => CoreLlvmSlots(CoreLlvmSumWidth(frame.Sums.At(index)));
+            CoreIntegers => "{ ptr, i32 }";
+            CoreRecords(index) => "{ ptr, i32 }";
+            CoreAbsent => "void";
+            CoreCharacters => "void";
+            CoreString => "void";
+            CoreGeneric => "void";
+            CoreGenericArray => "void";
+            CoreListType => "void";
+            CoreBufferType => "void";
+        };
+
+    CoreLlvmTypeAt(frame: CoreLlvmFrame, id: CoreExprId): String => CoreLlvmType(frame, frame.Facts.At(id.Index).Kind);
+
+    // The C ABI widens Booleans and characters at calls.
+    CoreLlvmWidened(kind: CoreType): String
+        => kind == CoreType.CoreBoolean || kind == CoreType.CoreCharacter ? "zeroext " : "";
+
+    CoreLlvmSave(frame: CoreLlvmFrame, id: CoreExprId, slot: String): String
+        => CoreLlvmLine(["store ", CoreLlvmTypeAt(frame, id), " ", id.CoreLlvmUse, ", ptr ", slot]);
+
+    CoreLlvmRead(name: String, kind: String, slot: String): String => CoreLlvmSet(name, ["load ", kind, ", ptr ", slot]);
+
+    // Reads one slot of a record or a sum.
+    CoreLlvmTake(name: String, kind: String, value: String, slot: Integer): String
+        => CoreLlvmSet(name, ["extractvalue ", kind, " ", value, ", ", slot.DecimalText]);
+
+    CoreLlvmPut(name: String, kind: String, value: String, item: String, slot: Integer): String
+        => CoreLlvmSet(name, ["insertvalue ", kind, " ", value, ", i32 ", item, ", ", slot.DecimalText]);
+
+    CoreLlvmBinary(frame: CoreLlvmFrame, i: Integer, op: String, a: CoreExprId, b: CoreExprId): String
+        => CoreCppJoin([CoreLlvmValue(frame, a), CoreLlvmValue(frame, b),
+            CoreLlvmSet(CoreLlvmName("%n", i), [op, " ", CoreLlvmTypeAt(frame, a), " ", a.CoreLlvmUse, ", ", b.CoreLlvmUse])]);
+
+    // Traps where the evaluator reports an error: a zero divisor, and a quotient that does not fit.
+    CoreLlvmDivision(frame: CoreLlvmFrame, i: Integer, a: CoreExprId, b: CoreExprId, remainder: Boolean): String
+    {
+        var n = CoreLlvmName("%n", i);
+        var sound = CoreLlvmName("d", i);
+        return CoreCppJoin([CoreLlvmValue(frame, a), CoreLlvmValue(frame, b),
+            CoreLlvmSet(CoreCppJoin([n, ".zero"]), ["icmp eq i32 ", b.CoreLlvmUse, ", 0"]),
+            CoreLlvmSet(CoreCppJoin([n, ".least"]), ["icmp eq i32 ", a.CoreLlvmUse, ", -2147483648"]),
+            CoreLlvmSet(CoreCppJoin([n, ".minus"]), ["icmp eq i32 ", b.CoreLlvmUse, ", -1"]),
+            CoreLlvmSet(CoreCppJoin([n, ".over"]), ["and i1 ", n, ".least, ", n, ".minus"]),
+            CoreLlvmSet(CoreCppJoin([n, ".bad"]), ["or i1 ", n, ".zero, ", n, ".over"]),
+            CoreLlvmBranch(CoreCppJoin([n, ".bad"]), "trap", sound), CoreLlvmLabel(sound),
+            CoreLlvmSet(n, [remainder ? "srem i32 " : "sdiv i32 ", a.CoreLlvmUse, ", ", b.CoreLlvmUse])]);
+    }
+
+    CoreLlvmTest(frame: CoreLlvmFrame, i: Integer, op: CorePredicate, a: CoreExprId, b: CoreExprId): String
+        => match (op) {
+            CoreEqual => CoreLlvmBinary(frame, i, "icmp eq", a, b);
+            CoreUnequal => CoreLlvmBinary(frame, i, "icmp ne", a, b);
+            CoreBefore => CoreLlvmBinary(frame, i, "icmp slt", a, b);
+            CoreAfter => CoreLlvmBinary(frame, i, "icmp sgt", a, b);
+            CoreAtLeast => CoreLlvmBinary(frame, i, "icmp sge", a, b);
+            CoreAnd => CoreLlvmShortCircuit(frame, i, a, b, true);
+            CoreOr => CoreLlvmShortCircuit(frame, i, a, b, false);
+        };
+
+    // The right side runs only if the left one does not decide.
+    CoreLlvmShortCircuit(frame: CoreLlvmFrame, i: Integer, a: CoreExprId, b: CoreExprId, both: Boolean): String
+    {
+        var slot = CoreLlvmName("%r", i);
+        var more = CoreLlvmName("m", i);
+        var done = CoreLlvmName("e", i);
+        return CoreCppJoin([CoreLlvmValue(frame, a), CoreLlvmSave(frame, a, slot),
+            CoreLlvmBranch(a.CoreLlvmUse, both ? more : done, both ? done : more),
+            CoreLlvmLabel(more), CoreLlvmValue(frame, b), CoreLlvmSave(frame, b, slot), CoreLlvmJump(done),
+            CoreLlvmLabel(done), CoreLlvmRead(CoreLlvmName("%n", i), "i1", slot)]);
+    }
+
+    // One way to a chosen value.
+    CoreLlvmArm(frame: CoreLlvmFrame, i: Integer, label: String, body: CoreExprId): String
+        => CoreCppJoin([CoreLlvmLabel(label), CoreLlvmValue(frame, body), CoreLlvmSave(frame, body, CoreLlvmName("%r", i)),
+            CoreLlvmJump(CoreLlvmName("e", i))]);
+
+    CoreLlvmChosen(frame: CoreLlvmFrame, i: Integer): String
+        => CoreCppJoin([CoreLlvmLabel(CoreLlvmName("e", i)),
+            CoreLlvmRead(CoreLlvmName("%n", i), CoreLlvmTypeAt(frame, CoreExprId(i)), CoreLlvmName("%r", i))]);
+
+    CoreLlvmChoice(frame: CoreLlvmFrame, i: Integer, condition: CoreExprId, yes: CoreExprId, no: CoreExprId): String
+        => CoreCppJoin([CoreLlvmValue(frame, condition),
+            CoreLlvmBranch(condition.CoreLlvmUse, CoreLlvmName("y", i), CoreLlvmName("z", i)),
+            CoreLlvmArm(frame, i, CoreLlvmName("y", i), yes), CoreLlvmArm(frame, i, CoreLlvmName("z", i), no), CoreLlvmChosen(frame, i)]);
+
+    // The subject is evaluated once. The arms read its fields from its slot.
+    CoreLlvmMatch(frame: CoreLlvmFrame, i: Integer, subject: CoreExprId, bodies: Array<CoreExprId>): String
+    {
+        var tag = CoreCppJoin([CoreLlvmName("%n", i), ".tag"]);
+        var cases = new List<String>();
+        var arms = new List<String>();
+        var k = 0;
+        while (k < bodies.Count)
+        {
+            var label = CoreLlvmPart(CoreLlvmName("c", i), "", k);
+            cases = cases.Add(CoreCppJoin(["i32 ", k.DecimalText, ", label %", label, " "]));
+            arms = arms.Add(CoreLlvmArm(frame, i, label, bodies.At(k)));
+            k = k + 1;
+        }
+        return CoreCppJoin([CoreLlvmValue(frame, subject), CoreLlvmSave(frame, subject, CoreLlvmName("%s", subject.Index)),
+            CoreLlvmTake(tag, CoreLlvmTypeAt(frame, subject), subject.CoreLlvmUse, 0),
+            CoreLlvmLine(["switch i32 ", tag, ", label %trap [ ", CoreCppJoin(cases.Freeze()), "]"]),
+            CoreCppJoin(arms.Freeze()), CoreLlvmChosen(frame, i)]);
+    }
+
+    // Slots hold 32 bits. A Boolean or a character is cut to come out, and widened to go in.
+    CoreLlvmFromSlot(frame: CoreLlvmFrame, i: Integer): String
+    {
+        var n = CoreLlvmName("%n", i);
+        var kind = frame.Facts.At(i).Kind;
+        return kind == CoreType.CoreInteger ? CoreLlvmSet(n, ["add i32 0, ", n, ".slot"])
+            : CoreLlvmSet(n, ["trunc i32 ", n, ".slot to ", CoreLlvmType(frame, kind)]);
+    }
+
+    CoreLlvmExtract(frame: CoreLlvmFrame, i: Integer, subject: CoreExprId, position: Integer): String
+    {
+        var n = CoreLlvmName("%n", i);
+        var kind = CoreLlvmTypeAt(frame, subject);
+        return CoreCppJoin([CoreLlvmRead(CoreCppJoin([n, ".sum"]), kind, CoreLlvmName("%s", subject.Index)),
+            CoreLlvmTake(CoreCppJoin([n, ".slot"]), kind, CoreCppJoin([n, ".sum"]), position + 1), CoreLlvmFromSlot(frame, i)]);
+    }
+
+    CoreLlvmField(frame: CoreLlvmFrame, i: Integer, baseId: CoreExprId, slot: Integer): String
+        => CoreCppJoin([CoreLlvmValue(frame, baseId),
+            CoreLlvmTake(CoreCppJoin([CoreLlvmName("%n", i), ".slot"]), CoreLlvmTypeAt(frame, baseId), baseId.CoreLlvmUse, slot),
+            CoreLlvmFromSlot(frame, i)]);
+
+    // Copies slots of one record into the slots of node i, from slot first on. Each step names the aggregate made so far %n<i>.p<slot>.
+    CoreLlvmCopy(frame: CoreLlvmFrame, i: Integer, source: CoreExprId, offset: Integer, width: Integer, first: Integer): String
+    {
+        var n = CoreLlvmName("%n", i);
+        var kind = CoreLlvmTypeAt(frame, CoreExprId(i));
+        var parts = new List<String>();
+        var j = 0;
+        while (j < width)
+        {
+            var slot = first + j;
+            var item = CoreLlvmPart(n, "v", slot);
+            parts = parts.Add(CoreLlvmTake(item, CoreLlvmTypeAt(frame, source), source.CoreLlvmUse, offset + j));
+            parts = parts.Add(CoreLlvmPut(CoreLlvmPart(n, "p", slot), kind, CoreLlvmBefore(n, slot), item, slot));
+            j = j + 1;
+        }
+        return CoreCppJoin(parts.Freeze());
+    }
+
+    CoreLlvmBefore(n: String, slot: Integer): String => slot == 0 ? "zeroinitializer" : CoreLlvmPart(n, "p", slot - 1);
+
+    // An aggregate is complete when all its slots are written. Freeze gives the last one its name.
+    CoreLlvmComplete(frame: CoreLlvmFrame, i: Integer, slots: Integer): String
+    {
+        var n = CoreLlvmName("%n", i);
+        return CoreLlvmSet(n, ["freeze ", CoreLlvmTypeAt(frame, CoreExprId(i)), " ", CoreLlvmBefore(n, slots)]);
+    }
+
+    CoreLlvmSlice(frame: CoreLlvmFrame, i: Integer, baseId: CoreExprId, offset: Integer, width: Integer): String
+        => CoreCppJoin([CoreLlvmValue(frame, baseId), CoreLlvmCopy(frame, i, baseId, offset, width, 0), CoreLlvmComplete(frame, i, width)]);
+
+    CoreLlvmValues(frame: CoreLlvmFrame, inputs: Array<CoreExprId>): String
+    {
+        var parts = new List<String>();
+        var i = 0;
+        while (i < inputs.Count)
+        {
+            parts = parts.Add(CoreLlvmValue(frame, inputs.At(i)));
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Freeze());
+    }
+
+    // Inputs fill the slots in order, after the tag of a sum. A product passes -1 for the tag. A record input fills as many slots as it has.
+    CoreLlvmPack(frame: CoreLlvmFrame, i: Integer, inputs: Array<CoreExprId>, tag: Integer): String
+    {
+        var n = CoreLlvmName("%n", i);
+        var kind = CoreLlvmTypeAt(frame, CoreExprId(i));
+        var parts = new List<String>().Add(CoreLlvmValues(frame, inputs));
+        var slot = 0;
+        if (tag >= 0)
+        {
+            parts = parts.Add(CoreLlvmPut(CoreLlvmPart(n, "p", 0), kind, "zeroinitializer", tag.DecimalText, 0));
+            slot = 1;
+        }
+        var k = 0;
+        while (k < inputs.Count)
+        {
+            var input = inputs.At(k);
+            var fact = frame.Facts.At(input.Index).Kind;
+            var record = CoreLlvmDeclared(fact);
+            if (record >= 0)
+            {
+                var width = frame.Layouts.At(record).Size;
+                parts = parts.Add(CoreLlvmCopy(frame, i, input, 0, width, slot));
+                slot = slot + width;
+            }
+            else
+            {
+                var item = CoreLlvmPart(n, "v", slot);
+                if (fact == CoreType.CoreInteger) item = input.CoreLlvmUse;
+                else parts = parts.Add(CoreLlvmSet(item, ["zext ", CoreLlvmTypeAt(frame, input), " ", input.CoreLlvmUse, " to i32"]));
+                parts = parts.Add(CoreLlvmPut(CoreLlvmPart(n, "p", slot), kind, CoreLlvmBefore(n, slot), item, slot));
+                slot = slot + 1;
+            }
+            k = k + 1;
+        }
+        return CoreCppJoin(parts.Add(CoreLlvmComplete(frame, i, slot)).Freeze());
+    }
+
+    CoreLlvmCount(frame: CoreLlvmFrame, name: String, baseId: CoreExprId): String
+        => CoreCppJoin([CoreLlvmValue(frame, baseId), CoreLlvmTake(name, "{ ptr, i32 }", baseId.CoreLlvmUse, 1)]);
+
+    // The index is compared as an unsigned number, so a negative one is too large. A bad index traps.
+    CoreLlvmElement(frame: CoreLlvmFrame, i: Integer, baseId: CoreExprId, offset: CoreExprId): String
+    {
+        var n = CoreLlvmName("%n", i);
+        var kind = CoreLlvmTypeAt(frame, CoreExprId(i));
+        var sound = CoreLlvmName("d", i);
+        return CoreCppJoin([CoreLlvmCount(frame, CoreCppJoin([n, ".count"]), baseId), CoreLlvmValue(frame, offset),
+            CoreLlvmSet(CoreCppJoin([n, ".in"]), ["icmp ult i32 ", offset.CoreLlvmUse, ", ", n, ".count"]),
+            CoreLlvmBranch(CoreCppJoin([n, ".in"]), sound, "trap"), CoreLlvmLabel(sound),
+            CoreLlvmTake(CoreCppJoin([n, ".items"]), "{ ptr, i32 }", baseId.CoreLlvmUse, 0),
+            CoreLlvmSet(CoreCppJoin([n, ".item"]), ["getelementptr inbounds ", kind, ", ptr ", n, ".items, i32 ", offset.CoreLlvmUse]),
+            CoreLlvmSet(n, ["load ", kind, ", ptr ", n, ".item, align 4"])]);
+    }
+
+    CoreLlvmCall(frame: CoreLlvmFrame, i: Integer, target: Integer, inputs: Array<CoreExprId>): String
+    {
+        var arguments = new List<String>();
+        var k = 0;
+        while (k < inputs.Count)
+        {
+            var input = inputs.At(k);
+            arguments = arguments.Add(k > 0 ? ", " : "").Add(CoreLlvmTypeAt(frame, input)).Add(" ");
+            arguments = arguments.Add(CoreLlvmWidened(frame.Facts.At(input.Index).Kind)).Add(input.CoreLlvmUse);
+            k = k + 1;
+        }
+        var kind = frame.Program.Functions.At(target).ResultType;
+        return CoreCppJoin([CoreLlvmValues(frame, inputs), CoreLlvmSet(CoreLlvmName("%n", i), ["call ", CoreLlvmWidened(kind),
+            CoreLlvmType(frame, kind), " @CoreFn", target.DecimalText, "(", CoreCppJoin(arguments.Freeze()), ")"])]);
+    }
+
+    CoreLlvmUnary(frame: CoreLlvmFrame, i: Integer, before: String, input: CoreExprId, after: String): String
+        => CoreCppJoin([CoreLlvmValue(frame, input), CoreLlvmSet(CoreLlvmName("%n", i), [before, input.CoreLlvmUse, after])]);
+
+    // All that a node needs, and then the node itself. The facts have refused what has no line here.
+    CoreLlvmValue(frame: CoreLlvmFrame, id: CoreExprId): String
+    {
+        var i = id.Index;
+        var n = CoreLlvmName("%n", i);
+        return match (frame.Nodes.At(i)) {
+            CoreInt(value) => CoreLlvmSet(n, ["add i32 0, ", value.DecimalText]);
+            CoreBool(value) => CoreLlvmSet(n, [value ? "add i1 0, 1" : "add i1 0, 0"]);
+            CoreChar(unit) => CoreLlvmSet(n, ["add i16 0, ", unit.DecimalText]);
+            CoreArg(index) => CoreLlvmRead(n, CoreLlvmTypeAt(frame, id), CoreLlvmName("%a", index));
+            CoreLocal(slot) => CoreLlvmRead(n, CoreLlvmTypeAt(frame, id), CoreLlvmName("%v", slot));
+            CoreAdd(a, b) => CoreLlvmBinary(frame, i, "add", a, b);
+            CoreSubtract(a, b) => CoreLlvmBinary(frame, i, "sub", a, b);
+            CoreMultiply(a, b) => CoreLlvmBinary(frame, i, "mul", a, b);
+            CoreDivision(a, b, remainder) => CoreLlvmDivision(frame, i, a, b, remainder);
+            CoreLessEqual(a, b) => CoreLlvmBinary(frame, i, "icmp sle", a, b);
+            CoreTest(op, a, b) => CoreLlvmTest(frame, i, op, a, b);
+            CoreNot(input) => CoreLlvmUnary(frame, i, "xor i1 1, ", input, "");
+            CoreChoose(condition, yes, no) => CoreLlvmChoice(frame, i, condition, yes, no);
+            CoreMatch(subject, bodies) => CoreLlvmMatch(frame, i, subject, bodies);
+            CoreExtract(subject, tag, position) => CoreLlvmExtract(frame, i, subject, position);
+            CoreVariant(sum, tag, inputs) => CoreLlvmPack(frame, i, inputs, tag);
+            CorePack(product, inputs) => CoreLlvmPack(frame, i, inputs, -1);
+            CoreNestedPack(product, inputs, widths) => CoreLlvmPack(frame, i, inputs, -1);
+            CoreSliceField(product, baseId, offset, width) => CoreLlvmSlice(frame, i, baseId, offset, width);
+            CoreField(baseId, slot) => CoreLlvmField(frame, i, baseId, slot);
+            CoreCount(baseId) => CoreLlvmCount(frame, n, baseId);
+            CoreRecordCount(baseId, width) => CoreLlvmCount(frame, n, baseId);
+            CoreAt(baseId, offset) => CoreLlvmElement(frame, i, baseId, offset);
+            CoreRecordAt(baseId, offset, width) => CoreLlvmElement(frame, i, baseId, offset);
+            CoreAsInt(input) => CoreLlvmUnary(frame, i, "zext i16 ", input, " to i32");
+            CoreAsChar(input) => CoreLlvmUnary(frame, i, "trunc i32 ", input, " to i16");
+            CoreCall(target, inputs) => CoreLlvmCall(frame, i, target.Index, inputs);
+            CoreStore(slot, input) => "";
+            CoreNoOp => "";
+            CoreIf(condition, split) => "";
+            CoreElse(end) => "";
+            CoreEndIf => "";
+            CoreWhile(condition, end) => "";
+            CoreEnd(start) => "";
+            CoreReturnIf(condition, value) => "";
+            CoreRecordArray(product, width, inputs) => "";
+            CoreArrayOf(inputs) => "";
+            CoreText(units) => "";
+            CoreCharsToString(input) => "";
+            CoreTextSlice(baseId, start, length) => "";
+            CoreNewList => "";
+            CoreNewBuffer(size) => "";
+            CoreAppendItem(slot, input) => "";
+            CoreSetItem(slot, offset, input) => "";
+            CoreFreeze(slot) => "";
+            CoreGenericCall(target, kind, inputs) => "";
+        };
+    }
+}

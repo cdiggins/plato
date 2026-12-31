@@ -1,0 +1,79 @@
+// The LLVM printer writes a node where its parent uses it, so a node may have one parent only.
+library CoreLlvmSharing
+{
+    // The nodes that a node writes. An extract has none, because it reads its subject from the slot that the match fills.
+    CoreLlvmInputs(node: CoreExpr): Array<CoreExprId>
+    {
+        var none = new List<CoreExprId>().Freeze();
+        return match (node) {
+            CoreStore(slot, input) => [input];
+            CoreIf(condition, split) => [condition];
+            CoreWhile(condition, end) => [condition];
+            CoreReturnIf(condition, value) => [condition, value];
+            CoreAdd(a, b) => [a, b];
+            CoreSubtract(a, b) => [a, b];
+            CoreMultiply(a, b) => [a, b];
+            CoreDivision(a, b, remainder) => [a, b];
+            CoreLessEqual(a, b) => [a, b];
+            CoreTest(op, a, b) => [a, b];
+            CoreNot(input) => [input];
+            CoreChoose(condition, yes, no) => [condition, yes, no];
+            CoreMatch(subject, bodies) => new List<CoreExprId>().Add(subject).AddRange(bodies).Freeze();
+            CoreVariant(sum, tag, inputs) => inputs;
+            CorePack(product, inputs) => inputs;
+            CoreNestedPack(product, inputs, widths) => inputs;
+            CoreSliceField(product, baseId, offset, width) => [baseId];
+            CoreField(baseId, slot) => [baseId];
+            CoreCount(baseId) => [baseId];
+            CoreRecordCount(baseId, width) => [baseId];
+            CoreAt(baseId, offset) => [baseId, offset];
+            CoreRecordAt(baseId, offset, width) => [baseId, offset];
+            CoreAsInt(input) => [input];
+            CoreAsChar(input) => [input];
+            CoreCall(target, inputs) => inputs;
+            CoreExtract(subject, tag, position) => none;
+            CoreInt(value) => none;
+            CoreBool(value) => none;
+            CoreChar(unit) => none;
+            CoreArg(index) => none;
+            CoreLocal(slot) => none;
+            CoreNoOp => none;
+            CoreElse(end) => none;
+            CoreEndIf => none;
+            CoreEnd(start) => none;
+            CoreRecordArray(product, width, inputs) => none;
+            CoreArrayOf(inputs) => none;
+            CoreText(units) => none;
+            CoreCharsToString(input) => none;
+            CoreTextSlice(baseId, start, length) => none;
+            CoreNewList => none;
+            CoreNewBuffer(size) => none;
+            CoreAppendItem(slot, input) => none;
+            CoreSetItem(slot, offset, input) => none;
+            CoreFreeze(slot) => none;
+            CoreGenericCall(target, kind, inputs) => none;
+        };
+    }
+
+    // The first node that a second parent uses, or -1. The root's parent is the return.
+    CoreLlvmShared(fn: CoreFunction): Integer
+    {
+        var used = new Buffer<Boolean>(fn.Nodes.Count);
+        used = used.Set(fn.Root.Index, true);
+        var i = 0;
+        while (i < fn.Nodes.Count)
+        {
+            var inputs = CoreLlvmInputs(fn.Nodes.At(i));
+            var j = 0;
+            while (j < inputs.Count)
+            {
+                var input = inputs.At(j).Index;
+                if (used.At(input)) return input;
+                used = used.Set(input, true);
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return -1;
+    }
+}

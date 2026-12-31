@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-31 — [compiler-718](issues/compiler-718.md) — Print LLVM IR from the bootstrapped compiler's checked core form — done, see docs/reports/bootstrapped-llvm-2026-12-31.md
 - 2026-12-31 — [plato-246](issues/plato-246.md) — BigInt (arbitrary-precision integer) type — done (f8ba1934)
 - 2026-12-31 — [compiler-712](issues/compiler-712.md) — The interpreter takes a function that shares a type's name for a conversion, so == on two records can compare something else — done (59ef2783)
 - 2026-12-31 — [compiler-706](issues/compiler-706.md) — C++: a < b between plain values is written as two comparisons — done (9ba7b246)

@@ -218,6 +218,7 @@ The evaluator and emitter have no dependency on each other.
 | [bind](bind/binding.library.plato) | Named source and validated product definitions to `Result<CoreProgram, CoreDiagnostic>` | Collect signatures before resolving calls. Check references and [infer expression types](bind/typing.library.plato). |
 | [eval](eval/evaluation.library.plato) | Validated program, entry, argument and call depth to an integer or error | Evaluate the selected branch and report missing entries or exhausted depth. |
 | [cpp](cpp/core-cpp.library.plato) | Validated program to C++ source | Emit prototypes and local lambdas. Derive names from numeric IDs. |
+| [llvm](llvm/README.md) | Validated program and its records and sums to LLVM IR | Print the same program for LLVM, without a C++ compiler. Refuse text, builders and generic functions. |
 
 For example, exercise just the binder with this command.
 

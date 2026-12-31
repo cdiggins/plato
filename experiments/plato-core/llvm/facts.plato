@@ -1,0 +1,24 @@
+// What the LLVM printer knows about one node. Statements have the kind CoreAbsent.
+type CoreLlvmFact
+{
+    // The type of a value, or of the local that a store writes.
+    Kind: CoreType;
+    // Control flow chooses the value, so it goes through a stack slot. LLVM turns the slot into a phi.
+    Chosen: Boolean;
+    // The first store of a local, which makes its stack slot.
+    Declares: Boolean;
+    // The node of a match's subject, which the arms read from a stack slot. Otherwise -1.
+    Subject: Integer;
+    Refused: Boolean;
+}
+
+// The declarations are here because the core form does not keep the widths and field types of records and sums.
+type CoreLlvmFrame
+{
+    Program: CoreProgram;
+    Products: Array<CoreProduct>;
+    Layouts: Array<CoreLayout>;
+    Sums: Array<CoreSum>;
+    Nodes: Array<CoreExpr>;
+    Facts: Array<CoreLlvmFact>;
+}

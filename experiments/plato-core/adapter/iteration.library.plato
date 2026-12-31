@@ -21,8 +21,8 @@ library CoreIterations
     CoreHidden(i: Integer, role: Integer): String
         => FromCharacters([35.ToCharacter, role.ToCharacter, (i / 65536).ToCharacter, (i % 65536).ToCharacter]);
 
-    // Capture the sequence once before the loop. Its count and index are
-    // referenced through expression nodes, so the test reads the current index.
+    // Capture the sequence once before the loop. The test and the body each
+    // read the hidden locals through nodes of their own, so no node is shared.
     CoreIterationStart(i: Integer, input: Integer, index: Integer, item: CoreParameter, range: Boolean): CoreLoopStart
     {
         var values = CoreHidden(i, 65);
@@ -40,8 +40,10 @@ library CoreIterations
         terms = terms.Add(CoreTerm.TermName(counter));
         terms = terms.Add(CoreTerm.TermTest(CorePredicate.CoreBefore, offset, limit));
         terms = terms.Add(CoreTerm.TermWhile(test, -1));
-        if (!range) terms = terms.Add(CoreTerm.TermIndex(read, offset));
-        terms = terms.Add(CoreTerm.TermDeclare(item.Name, range ? offset : test + 2, item.Kind, true));
+        if (!range) terms = terms.Add(CoreTerm.TermName(values));
+        terms = terms.Add(CoreTerm.TermName(counter));
+        if (!range) terms = terms.Add(CoreTerm.TermIndex(test + 2, test + 3));
+        terms = terms.Add(CoreTerm.TermDeclare(item.Name, range ? test + 2 : test + 4, item.Kind, true));
         return CoreLoopStart(terms.Freeze(), test + 1);
     }
 

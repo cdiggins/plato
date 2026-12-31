@@ -1,0 +1,126 @@
+// Every construct that the LLVM printer supports. check.cpp names the functions by their order here.
+type Spot { X: Integer; Y: Integer; }
+type Road { Open: Boolean; Start: Spot; End: Spot; Toll: Integer; }
+type Lookup = Found(Value: Integer, Active: Boolean) | Named(Letter: Character) | Missing;
+
+library Coverage
+{
+    Arithmetic(a: Integer, b: Integer): Integer => (a + b) * (a - b) - -b;
+    Quotient(a: Integer, b: Integer): Integer => b == 0 || (a <= -2147483647 && b == -1) ? 7 : a / b;
+    Rest(a: Integer, b: Integer): Integer => b != 0 && !(a <= -2147483647 && b == -1) ? a % b : 9;
+    Compared(a: Integer, b: Integer): Integer
+        => (a < b ? 1 : 0) + (a <= b ? 2 : 0) + (a > b ? 4 : 0) + (a >= b ? 8 : 0) + (a == b ? 16 : 0) + (a != b ? 32 : 0);
+    Agree(a: Boolean, b: Boolean): Boolean => a == b;
+    Letter(n: Integer): Character => n.ToCharacter;
+    Unit(c: Character): Integer => c.ToInteger;
+
+    Steps(n: Integer, limit: Integer): Integer
+    {
+        var count = 0;
+        var x = n;
+        while (x > 1)
+        {
+            if (count >= limit) return -1;
+            if (x % 2 == 0) { x = x / 2; }
+            else if (x > 100000000) { x = 1; }
+            else { x = 3 * x + 1; }
+            count = count + 1;
+        }
+        return count;
+    }
+
+    Grid(rows: Integer, columns: Integer): Integer
+    {
+        var total = 0;
+        var r = 1;
+        var c = 0;
+        while (r <= rows)
+        {
+            c = 1;
+            while (c <= columns)
+            {
+                total = total * 31 + r * c;
+                c = c + 1;
+            }
+            r = r + 1;
+        }
+        return total;
+    }
+
+    Fibonacci(n: Integer): Integer => n <= 1 ? n : Fibonacci(n - 1) + Fibonacci(n - 2);
+
+    Look(n: Integer): Lookup
+        => n <= 0 ? Lookup.Missing : n % 3 == 0 ? Lookup.Named(n.ToCharacter) : Lookup.Found(n * 2, n % 2 == 0);
+
+    // The inner match has a subject of its own, and reads a field of the outer one.
+    Resolve(x: Lookup, fallback: Integer): Integer
+        => match (x) {
+            Missing => fallback;
+            Found(value, active) => active ? value : match (Look(value)) {
+                Found(inner, again) => inner - value;
+                Named(c) => c.ToInteger;
+                Missing => 0;
+            };
+            Named(letter) => letter.ToInteger + 1000;
+        };
+
+    Resolved(n: Integer, fallback: Integer): Integer => Resolve(Look(n), fallback);
+
+    Between(a: Integer, b: Integer): Road => Road(a <= b, Spot(a, b), Spot(b * 2, a - 5), 3);
+    Length(r: Road): Integer => r.Open ? r.End.X - r.Start.X + r.Toll : r.End.Y;
+    Turned(r: Road): Road => Road(!r.Open, r.End, r.Start, r.Toll + 1);
+    Journey(a: Integer, b: Integer): Integer => Length(Turned(Between(a, b))) * 10 + Length(Between(a, b));
+
+    Sum(xs: Array<Integer>): Integer
+    {
+        var total = 0;
+        var i = 0;
+        while (i < xs.Count)
+        {
+            total = total + xs[i];
+            i = i + 1;
+        }
+        return total;
+    }
+
+    Tolls(roads: Array<Road>, first: Integer): Integer
+    {
+        var total = 0;
+        var i = first;
+        while (i < roads.Count)
+        {
+            total = total * 3 + Length(roads[i]) + roads[i].Start.Y;
+            i = i + 1;
+        }
+        return total;
+    }
+
+    // Only the first test may run on an empty array.
+    Leads(xs: Array<Integer>): Boolean => xs.Count > 0 && xs[0] > 0;
+
+    // These two stop the program when they are given a bad index or divisor.
+    Element(xs: Array<Integer>, i: Integer): Integer => xs[i];
+    Divided(a: Integer, b: Integer): Integer => a / b;
+
+    Each(xs: Array<Integer>): Integer
+    {
+        var total = 0;
+        foreach (var x in xs)
+            if (x > 0) total = total + x;
+        return total;
+    }
+
+    Ranges(n: Integer): Integer
+    {
+        var total = 0;
+        foreach (var i in n.Range)
+            for (var j = i; j < n; j = j + 2) total = total * 3 + j;
+        do { total = total + 1; } while (total % 5 != 0);
+        return total;
+    }
+
+    Differ(a: Boolean, b: Boolean): Boolean => a != b || false;
+    Nearer(a: Integer, b: Integer): Integer => Length(a < b ? Between(a, b) : Turned(Between(b, a)));
+    Both(xs: Array<Integer>): Integer => Sum(xs) * 2 + Each(xs);
+    Marked(c: Character): Boolean => c == 'a' || c != 'b' && c == 'z' || c == '0';
+}

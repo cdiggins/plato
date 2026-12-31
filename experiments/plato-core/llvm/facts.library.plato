@@ -1,0 +1,159 @@
+// Finds the type of each node, and refuses what the LLVM printer cannot write: text, builders, generic functions and new arrays.
+library CoreLlvmFacts
+{
+    CoreLlvmValueFact(kind: CoreType, chosen: Boolean, subject: Integer): CoreLlvmFact
+        => CoreLlvmFact(kind, chosen, false, subject, !CoreLlvmSupports(kind));
+
+    CoreLlvmPlain(kind: CoreType): CoreLlvmFact => CoreLlvmValueFact(kind, false, -1);
+    CoreLlvmStatement(): CoreLlvmFact => CoreLlvmFact(CoreType.CoreAbsent, false, false, -1, false);
+    CoreLlvmRefusal(): CoreLlvmFact => CoreLlvmFact(CoreType.CoreAbsent, false, false, -1, true);
+
+    CoreLlvmSupports(kind: CoreType): Boolean
+        => match (kind) {
+            CoreInteger => true;
+            CoreBoolean => true;
+            CoreCharacter => true;
+            CoreRecord(index) => true;
+            CoreSumType(index) => true;
+            CoreIntegers => true;
+            CoreRecords(index) => true;
+            CoreAbsent => false;
+            CoreCharacters => false;
+            CoreString => false;
+            CoreGeneric => false;
+            CoreGenericArray => false;
+            CoreListType => false;
+            CoreBufferType => false;
+        };
+
+    // The declaration that a record, a sum or an array of records names. Otherwise -1.
+    CoreLlvmDeclared(kind: CoreType): Integer
+        => match (kind) {
+            CoreRecord(index) => index;
+            CoreSumType(index) => index;
+            CoreRecords(index) => index;
+            CoreInteger => -1;
+            CoreBoolean => -1;
+            CoreCharacter => -1;
+            CoreIntegers => -1;
+            CoreAbsent => -1;
+            CoreCharacters => -1;
+            CoreString => -1;
+            CoreGeneric => -1;
+            CoreGenericArray => -1;
+            CoreListType => -1;
+            CoreBufferType => -1;
+        };
+
+    CoreLlvmKind(facts: Buffer<CoreLlvmFact>, id: CoreExprId): CoreType => facts.At(id.Index).Kind;
+
+    // The core form names a field by its first slot.
+    CoreLlvmFieldKind(frame: CoreLlvmFrame, record: CoreType, slot: Integer): CoreType
+    {
+        var product = CoreLlvmDeclared(record);
+        if (product < 0) return CoreType.CoreAbsent;
+        var offsets = frame.Layouts.At(product).Offsets;
+        var i = 0;
+        while (i < offsets.Count)
+        {
+            if (offsets.At(i) == slot) return frame.Products.At(product).Fields.At(i).Kind;
+            i = i + 1;
+        }
+        return CoreType.CoreAbsent;
+    }
+
+    CoreLlvmCaseKind(frame: CoreLlvmFrame, subject: CoreType, tag: Integer, position: Integer): CoreType
+    {
+        var sum = CoreLlvmDeclared(subject);
+        if (sum < 0) return CoreType.CoreAbsent;
+        // Each field of a case has one slot, so a record would not fit.
+        var kind = frame.Sums.At(sum).Cases.At(tag).Fields.At(position).Kind;
+        return CoreLlvmDeclared(kind) < 0 ? kind : CoreType.CoreAbsent;
+    }
+
+    // Children precede their parents, and a store precedes the reads of its local, so one pass finds all types.
+    CoreLlvmFactAt(frame: CoreLlvmFrame, fn: CoreFunction, i: Integer, facts: Buffer<CoreLlvmFact>): CoreLlvmFact
+        => match (fn.Nodes.At(i)) {
+            CoreInt(value) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreBool(value) => CoreLlvmPlain(CoreType.CoreBoolean);
+            CoreChar(unit) => CoreLlvmPlain(CoreType.CoreCharacter);
+            CoreArg(index) => CoreLlvmPlain(fn.ParameterTypes.At(index));
+            CoreLocal(slot) => CoreLlvmPlain(CoreLlvmKind(facts, CoreExprId(slot)));
+            CoreStore(slot, input) => CoreLlvmFact(CoreLlvmKind(facts, input), false, slot == i, -1, false);
+            CoreNoOp => CoreLlvmStatement();
+            CoreIf(condition, split) => CoreLlvmStatement();
+            CoreElse(end) => CoreLlvmStatement();
+            CoreEndIf => CoreLlvmStatement();
+            CoreWhile(condition, end) => CoreLlvmStatement();
+            CoreEnd(start) => CoreLlvmStatement();
+            CoreReturnIf(condition, value) => CoreLlvmStatement();
+            CoreAdd(a, b) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreSubtract(a, b) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreMultiply(a, b) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreDivision(a, b, remainder) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreLessEqual(a, b) => CoreLlvmPlain(CoreType.CoreBoolean);
+            CoreTest(op, a, b) => CoreLlvmValueFact(CoreType.CoreBoolean, op == CorePredicate.CoreAnd || op == CorePredicate.CoreOr, -1);
+            CoreNot(input) => CoreLlvmPlain(CoreType.CoreBoolean);
+            CoreChoose(condition, yes, no) => CoreLlvmValueFact(CoreLlvmKind(facts, yes), true, -1);
+            CoreCall(target, inputs) => CoreLlvmPlain(frame.Program.Functions.At(target.Index).ResultType);
+            CoreVariant(sum, tag, inputs) => CoreLlvmPlain(CoreType.CoreSumType(sum));
+            CoreExtract(subject, tag, position) => CoreLlvmPlain(CoreLlvmCaseKind(frame, CoreLlvmKind(facts, subject), tag, position));
+            CoreMatch(subject, bodies) => CoreLlvmValueFact(CoreLlvmKind(facts, bodies.At(0)), true, subject.Index);
+            CorePack(product, inputs) => CoreLlvmPlain(CoreType.CoreRecord(product));
+            CoreNestedPack(product, inputs, widths) => CoreLlvmPlain(CoreType.CoreRecord(product));
+            CoreSliceField(product, baseId, offset, width) => CoreLlvmPlain(CoreType.CoreRecord(product));
+            CoreField(baseId, index) => CoreLlvmPlain(CoreLlvmFieldKind(frame, CoreLlvmKind(facts, baseId), index));
+            CoreRecordAt(baseId, offset, width) => CoreLlvmPlain(CoreType.CoreRecord(CoreLlvmDeclared(CoreLlvmKind(facts, baseId))));
+            CoreAt(baseId, offset) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreRecordCount(baseId, width) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreCount(baseId) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreAsChar(input) => CoreLlvmPlain(CoreType.CoreCharacter);
+            CoreAsInt(input) => CoreLlvmPlain(CoreType.CoreInteger);
+            CoreRecordArray(product, width, inputs) => CoreLlvmRefusal();
+            CoreArrayOf(inputs) => CoreLlvmRefusal();
+            CoreText(units) => CoreLlvmRefusal();
+            CoreCharsToString(input) => CoreLlvmRefusal();
+            CoreTextSlice(baseId, start, length) => CoreLlvmRefusal();
+            CoreNewList => CoreLlvmRefusal();
+            CoreNewBuffer(size) => CoreLlvmRefusal();
+            CoreAppendItem(slot, input) => CoreLlvmRefusal();
+            CoreSetItem(slot, offset, input) => CoreLlvmRefusal();
+            CoreFreeze(slot) => CoreLlvmRefusal();
+            CoreGenericCall(target, kind, inputs) => CoreLlvmRefusal();
+        };
+
+    CoreLlvmFactsOf(frame: CoreLlvmFrame, fn: CoreFunction): Array<CoreLlvmFact>
+    {
+        var facts = new Buffer<CoreLlvmFact>(fn.Nodes.Count);
+        var i = 0;
+        while (i < fn.Nodes.Count)
+        {
+            facts = facts.Set(i, CoreLlvmFactAt(frame, fn, i, facts));
+            i = i + 1;
+        }
+        return facts.Freeze();
+    }
+
+    CoreLlvmTakes(fn: CoreFunction): Boolean
+    {
+        var i = 0;
+        while (i < fn.ParameterTypes.Count)
+        {
+            if (!CoreLlvmSupports(fn.ParameterTypes.At(i))) return false;
+            i = i + 1;
+        }
+        return CoreLlvmSupports(fn.ResultType);
+    }
+
+    // The first node that cannot be written, or -1.
+    CoreLlvmRefused(facts: Array<CoreLlvmFact>): Integer
+    {
+        var i = 0;
+        while (i < facts.Count)
+        {
+            if (facts.At(i).Refused) return i;
+            i = i + 1;
+        }
+        return -1;
+    }
+}

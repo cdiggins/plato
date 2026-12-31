@@ -1,0 +1,157 @@
+// Writes the statements and functions of a checked core program as LLVM IR.
+library CoreLlvmFunctions
+{
+    CoreLlvmReturn(frame: CoreLlvmFrame, value: CoreExprId): String
+        => CoreCppJoin([CoreLlvmValue(frame, value), CoreLlvmLine(["ret ", CoreLlvmTypeAt(frame, value), " ", value.CoreLlvmUse])]);
+
+    // Goes to the label b<i>, which stands after statement i, or else to another one.
+    CoreLlvmEnter(frame: CoreLlvmFrame, i: Integer, condition: CoreExprId, otherwise: Integer): String
+        => CoreCppJoin([CoreLlvmValue(frame, condition),
+            CoreLlvmBranch(condition.CoreLlvmUse, CoreLlvmName("b", i), CoreLlvmName("b", otherwise)), CoreLlvmLabel(CoreLlvmName("b", i))]);
+
+    CoreLlvmLeave(i: Integer, target: String): String => CoreCppJoin([CoreLlvmJump(target), CoreLlvmLabel(CoreLlvmName("b", i))]);
+
+    // The label w<i> stands before the condition of a loop, or before an early return. Values are written where they are used.
+    CoreLlvmStep(frame: CoreLlvmFrame, i: Integer): String
+        => match (frame.Nodes.At(i)) {
+            CoreStore(slot, input) => CoreCppJoin([CoreLlvmValue(frame, input), CoreLlvmSave(frame, input, CoreLlvmName("%v", slot))]);
+            CoreIf(condition, split) => CoreLlvmEnter(frame, i, condition, split);
+            CoreElse(end) => CoreLlvmLeave(i, CoreLlvmName("b", end));
+            CoreEndIf => CoreLlvmLeave(i, CoreLlvmName("b", i));
+            CoreWhile(condition, end) => CoreCppJoin([CoreLlvmJump(CoreLlvmName("w", i)), CoreLlvmLabel(CoreLlvmName("w", i)),
+                CoreLlvmEnter(frame, i, condition, end)]);
+            CoreEnd(start) => CoreLlvmLeave(i, CoreLlvmName("w", start));
+            CoreReturnIf(condition, value) => CoreCppJoin([CoreLlvmValue(frame, condition),
+                CoreLlvmBranch(condition.CoreLlvmUse, CoreLlvmName("w", i), CoreLlvmName("b", i)),
+                CoreLlvmLabel(CoreLlvmName("w", i)), CoreLlvmReturn(frame, value), CoreLlvmLabel(CoreLlvmName("b", i))]);
+            CoreNoOp => "";
+            CoreInt(value) => "";
+            CoreBool(value) => "";
+            CoreChar(unit) => "";
+            CoreArg(index) => "";
+            CoreLocal(slot) => "";
+            CoreAdd(a, b) => "";
+            CoreSubtract(a, b) => "";
+            CoreMultiply(a, b) => "";
+            CoreDivision(a, b, remainder) => "";
+            CoreLessEqual(a, b) => "";
+            CoreTest(op, a, b) => "";
+            CoreNot(input) => "";
+            CoreChoose(condition, yes, no) => "";
+            CoreMatch(subject, bodies) => "";
+            CoreExtract(subject, tag, position) => "";
+            CoreVariant(sum, tag, inputs) => "";
+            CorePack(product, inputs) => "";
+            CoreNestedPack(product, inputs, widths) => "";
+            CoreSliceField(product, baseId, offset, width) => "";
+            CoreField(baseId, slot) => "";
+            CoreCount(baseId) => "";
+            CoreRecordCount(baseId, width) => "";
+            CoreAt(baseId, offset) => "";
+            CoreRecordAt(baseId, offset, width) => "";
+            CoreAsInt(input) => "";
+            CoreAsChar(input) => "";
+            CoreCall(target, inputs) => "";
+            CoreRecordArray(product, width, inputs) => "";
+            CoreArrayOf(inputs) => "";
+            CoreText(units) => "";
+            CoreCharsToString(input) => "";
+            CoreTextSlice(baseId, start, length) => "";
+            CoreNewList => "";
+            CoreNewBuffer(size) => "";
+            CoreAppendItem(slot, input) => "";
+            CoreSetItem(slot, offset, input) => "";
+            CoreFreeze(slot) => "";
+            CoreGenericCall(target, kind, inputs) => "";
+        };
+
+    CoreLlvmSlot(name: String, kind: String): String => CoreLlvmSet(name, ["alloca ", kind]);
+
+    // Stack slots are made on entry, so that a loop does not make more of them.
+    CoreLlvmEntry(frame: CoreLlvmFrame, fn: CoreFunction): String
+    {
+        var parts = new List<String>();
+        var i = 0;
+        while (i < fn.ParameterTypes.Count)
+        {
+            var kind = CoreLlvmType(frame, fn.ParameterTypes.At(i));
+            var slot = CoreLlvmName("%a", i);
+            parts = parts.Add(CoreLlvmSlot(slot, kind));
+            parts = parts.Add(CoreLlvmLine(["store ", kind, " ", CoreLlvmName("%x", i), ", ptr ", slot]));
+            i = i + 1;
+        }
+        i = 0;
+        while (i < fn.Nodes.Count)
+        {
+            var fact = frame.Facts.At(i);
+            if (fact.Chosen) parts = parts.Add(CoreLlvmSlot(CoreLlvmName("%r", i), CoreLlvmType(frame, fact.Kind)));
+            if (fact.Declares) parts = parts.Add(CoreLlvmSlot(CoreLlvmName("%v", i), CoreLlvmType(frame, fact.Kind)));
+            if (fact.Subject >= 0)
+                parts = parts.Add(CoreLlvmSlot(CoreLlvmName("%s", fact.Subject), CoreLlvmTypeAt(frame, CoreExprId(fact.Subject))));
+            i = i + 1;
+        }
+        return CoreCppJoin(parts.Freeze());
+    }
+
+    CoreLlvmFunction(frame: CoreLlvmFrame, index: Integer, fn: CoreFunction): String
+    {
+        var parts = new List<String>().Add("define ").Add(CoreLlvmWidened(fn.ResultType)).Add(CoreLlvmType(frame, fn.ResultType));
+        parts = parts.Add(" @CoreFn").Add(index.DecimalText).Add("(");
+        var i = 0;
+        while (i < fn.ParameterTypes.Count)
+        {
+            var kind = fn.ParameterTypes.At(i);
+            parts = parts.Add(i > 0 ? ", " : "").Add(CoreLlvmType(frame, kind)).Add(" ").Add(CoreLlvmWidened(kind)).Add(CoreLlvmName("%x", i));
+            i = i + 1;
+        }
+        parts = parts.Add(") {").Add(FromCharacters([10.ToCharacter])).Add(CoreLlvmEntry(frame, fn));
+        i = 0;
+        while (i < fn.Nodes.Count)
+        {
+            parts = parts.Add(CoreLlvmStep(frame, i));
+            i = i + 1;
+        }
+        parts = parts.Add(CoreLlvmReturn(frame, fn.Root)).Add(CoreLlvmLabel("trap"));
+        parts = parts.Add(CoreLlvmLine(["call void @llvm.trap()"])).Add(CoreLlvmLine(["unreachable"]));
+        return CoreCppJoin(parts.Add("}").Add(FromCharacters([10.ToCharacter])).Freeze());
+    }
+
+    CoreLlvmProblem(tree: SyntaxTree, input: CoreInput, declaration: Integer, node: Integer): SyntaxProblem
+    {
+        var span = CoreLocate(input, CoreDiagnostic(declaration, node, CoreProblem.NoProblem));
+        return SyntaxProblem("construct that the LLVM printer supports", tree.Source.Slice(span.Start, span.End).ToText, span.Start, span.End);
+    }
+
+    CoreEmitLlvm(tree: SyntaxTree, input: CoreInput, program: CoreProgram): Result<String, SyntaxProblem>
+    {
+        // The binder has already accepted the layouts.
+        var layouts = CoreLayouts(input.Products).ValueOr(new List<CoreLayout>().Freeze());
+        var none = new List<CoreLlvmFact>().Freeze();
+        var nl = FromCharacters([10.ToCharacter]);
+        var parts = new List<String>().Add("declare void @llvm.trap()").Add(nl);
+        var i = 0;
+        while (i < program.Functions.Count)
+        {
+            var fn = program.Functions.At(i);
+            if (!CoreLlvmTakes(fn)) return Result.Err(CoreLlvmProblem(tree, input, i, -1));
+            var facts = CoreLlvmFactsOf(CoreLlvmFrame(program, input.Products, layouts, input.Sums, fn.Nodes, none), fn);
+            var refused = CoreLlvmRefused(facts);
+            if (refused < 0) refused = CoreLlvmShared(fn);
+            if (refused >= 0) return Result.Err(CoreLlvmProblem(tree, input, i, refused));
+            parts = parts.Add(CoreLlvmFunction(CoreLlvmFrame(program, input.Products, layouts, input.Sums, fn.Nodes, facts), i, fn));
+            i = i + 1;
+        }
+        return Result.Ok(CoreCppJoin(parts.Freeze()));
+    }
+
+    CoreCompileLlvm(tree: SyntaxTree): Result<String, SyntaxProblem>
+        => match (CoreAdapt(tree)) {
+            Err(problem) => Result.Err(problem);
+            Ok(input) => match (CoreCheckInput(tree.Source, input)) {
+                Err(problem) => Result.Err(problem);
+                Ok(program) => CoreEmitLlvm(tree, input, program);
+            };
+        };
+
+    CoreCompileLlvmSource(source: Bytes): Result<String, SyntaxProblem> => CoreCompileLlvm(ParseSource(source));
+}
