@@ -17,7 +17,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
 | [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
 | [compiler-709](issues/compiler-709.md) | Bootstrap the Plato compiler with native parity, full language coverage and fivefold speedup | feature | p1 | L | ? | compiler | in-progress |  |
-| [compiler-712](issues/compiler-712.md) | The interpreter takes a function that shares a type's name for a conversion, so == on two records can compare something else | bug | p1 | S | low | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |

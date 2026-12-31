@@ -2,14 +2,14 @@
 id: compiler-712
 title: The interpreter takes a function that shares a type's name for a conversion, so == on two records can compare something else
 type: bug
-status: in-progress
+status: done
 priority: p1
 effort: S
 risk: low
 area: compiler
 sprint: 
 created: 2026-12-31
-closed:
+closed: 2026-12-31
 links: []
 ---
 Overload choice at run time (`OverloadChoice.HasConversion`, `Interpreter.TryCoerce`, `BodyLifter.As`) took any function with one parameter and the target type's name for a conversion, whatever it returned. The checker requires the return type as well (`Solver.FindConversion`).

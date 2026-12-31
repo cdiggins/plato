@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-31 — [compiler-712](issues/compiler-712.md) — The interpreter takes a function that shares a type's name for a conversion, so == on two records can compare something else — done (59ef2783)
 - 2026-12-31 — [compiler-706](issues/compiler-706.md) — C++: a < b between plain values is written as two comparisons — done (9ba7b246)
 - 2026-12-31 — [plato-696](issues/plato-696.md) — plato-core's native host check fails: the experimental parser disagrees with the C# parser on two stdlib files — done (3993c326), support List<T>() without new and verify all three native parser corpora
 - 2026-12-31 — [compiler-690](issues/compiler-690.md) — The inliner replaces a call by the body of an overload that the interpreter would not run — done: interpreter, monomorphizer, inliner and flat lowering choose overloads by one rule (OverloadChoice); what cannot follow it is refused with a reason
