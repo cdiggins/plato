@@ -2,14 +2,14 @@
 id: plato-246
 title: BigInt (arbitrary-precision integer) type
 type: idea
-status: in-progress
+status: done
 priority: "?"
 effort: "?"
 risk: "?"
 area: plato
 sprint: 
 created: 2026-07-27
-closed:
+closed: 2026-12-31
 links: []
 ---
 

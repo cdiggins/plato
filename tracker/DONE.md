@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2026-12-31 — [plato-246](issues/plato-246.md) — BigInt (arbitrary-precision integer) type — done (f8ba1934)
 - 2026-12-31 — [compiler-712](issues/compiler-712.md) — The interpreter takes a function that shares a type's name for a conversion, so == on two records can compare something else — done (59ef2783)
 - 2026-12-31 — [compiler-706](issues/compiler-706.md) — C++: a < b between plain values is written as two comparisons — done (9ba7b246)
 - 2026-12-31 — [plato-696](issues/plato-696.md) — plato-core's native host check fails: the experimental parser disagrees with the C# parser on two stdlib files — done (3993c326), support List<T>() without new and verify all three native parser corpora
