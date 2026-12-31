@@ -13,7 +13,7 @@ namespace PlatoCppWriterTests;
 [TestFixture]
 public class CompileTests
 {
-    public enum Library { Demo, StandardLibrary }
+    public enum Library { Demo, StandardLibrary, ForwardLibrary }
 
     private static readonly Dictionary<Library, Compilation> Compilations = new();
 
@@ -23,9 +23,12 @@ public class CompileTests
         {
             if (!Compilations.TryGetValue(library, out var c))
             {
-                c = library == Library.Demo
-                    ? PlatoSource.CompileDemoLibrary()
-                    : PlatoSource.CompileStandardLibrary();
+                c = library switch
+                {
+                    Library.Demo => PlatoSource.CompileDemoLibrary(),
+                    Library.ForwardLibrary => PlatoSource.CompileForwardLibrary(),
+                    _ => PlatoSource.CompileStandardLibrary(),
+                };
                 Compilations[library] = c;
             }
             return c;
@@ -84,6 +87,7 @@ public class CompileTests
 
     [TestCase(Library.Demo)]
     [TestCase(Library.StandardLibrary)]
+    [TestCase(Library.ForwardLibrary)]
     public void Generated_Cuda_Compiles(Library library)
     {
         var nvcc = Toolchain.FindNvcc();

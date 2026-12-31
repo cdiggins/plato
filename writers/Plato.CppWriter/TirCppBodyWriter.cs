@@ -35,7 +35,9 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
 
     private void RecordCall(string name, IEnumerable<TirNode> args)
     {
-        if (CppWriter.UntrackedHofNames.Contains(name))
+        // A componentwise helper is a template that exists only for some receivers, so the default dialects
+        // check its receiver; the others take a function value, which has no C++ type to check.
+        if (CppWriter.UntrackedHofNames.Contains(name) && (_w.IsCpu || !CppWriter.ComponentwiseHofNames.Contains(name)))
             return;
         Callees.Add(_w.CallTo(name, args.ToList()));
     }
@@ -168,9 +170,29 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         return info;
     }
 
+    /// <summary>Each lambda after the lambdas inside it, whose structs its body makes: C++ needs those declared first.
+    /// Lambdas that are not nested keep the order they were found in.</summary>
+    private List<KeyValuePair<TirLambda, FunctorInfo>> FunctorsInnermostFirst()
+    {
+        var ordered = new List<KeyValuePair<TirLambda, FunctorInfo>>();
+        var seen = new HashSet<TirLambda>();
+        void Visit(TirLambda lam)
+        {
+            if (!seen.Add(lam))
+                return;
+            foreach (var inner in lam.Body?.Descendants().OfType<TirLambda>() ?? Enumerable.Empty<TirLambda>())
+                if (_functors.ContainsKey(inner))
+                    Visit(inner);
+            ordered.Add(new KeyValuePair<TirLambda, FunctorInfo>(lam, _functors[lam]));
+        }
+        foreach (var lam in _functors.Keys)
+            Visit(lam);
+        return ordered;
+    }
+
     private void WriteFunctorStructs()
     {
-        foreach (var kv in _functors)
+        foreach (var kv in FunctorsInnermostFirst())
         {
             var lam = kv.Key;
             var info = kv.Value;
@@ -1198,12 +1220,16 @@ public partial class TirCppBodyWriter : CodeBuilder<TirCppBodyWriter>
         }
 
         // 0.0 / 0.0 is how the library spells NaN; C++ rejects a constant division by zero (C2124).
-        if (UsesCpuLambdas && op == "/" && TryNumberLiteral(args[1], out var divisor) && divisor == 0.0
+        // The Cpu dialect names the limits of its number type; the others use the float constants of <cmath>,
+        // which device code accepts.
+        if (op == "/" && TryNumberLiteral(args[1], out var divisor) && divisor == 0.0
             && TryNumberLiteral(args[0], out var dividend))
         {
-            Write(dividend == 0.0 ? $"std::numeric_limits<{_w.NumberCpp}>::quiet_NaN()"
-                : dividend > 0 ? $"std::numeric_limits<{_w.NumberCpp}>::infinity()"
-                : $"(-std::numeric_limits<{_w.NumberCpp}>::infinity())");
+            var (nan, infinity) = UsesCpuLambdas
+                ? ($"std::numeric_limits<{_w.NumberCpp}>::quiet_NaN()", $"std::numeric_limits<{_w.NumberCpp}>::infinity()")
+                : ("NAN", "INFINITY");
+            // A divisor of -0.0 turns the sign of the quotient.
+            Write(dividend == 0.0 ? nan : dividend > 0 != double.IsNegative(divisor) ? infinity : $"(-{infinity})");
             return true;
         }
 

@@ -42,6 +42,11 @@ public static class PlatoSource
     public static Compilation CompileDemoLibrary()
         => CompileFolder(FindRepoFolder("demos/plato-src"));
 
+    /// <summary>The foundation and geometry tiers of the forward standard library in <c>stdlib/</c>.</summary>
+    public static Compilation CompileForwardLibrary()
+        => new(Ara3D.Logging.Logger.Null, new[] { "stdlib/foundation", "stdlib/geometry" }
+            .SelectMany(folder => Directory.GetFiles(FindRepoFolder(folder), "*.plato")).Select(ParseFile).ToList());
+
     /// <summary>The production standard library: the stress case.</summary>
     public static Compilation CompileStandardLibrary()
         => CompileFolder(FindRepoFolder("legacy/stdlib-legacy"));

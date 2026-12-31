@@ -502,11 +502,19 @@ namespace Ara3D.Geometry.CppWriter
         /// failing that, the int-to-float promotion C++ would apply on its own is tried, so a
         /// Lerp(int, int, float) call still resolves to Lerp(float, float, float).
         /// </summary>
-        private static bool Resolves(CallSite c, HashSet<string> known)
+        private bool Resolves(CallSite c, HashSet<string> known)
         {
+            // A componentwise helper is written for float2 to float4 and for structs of like fields, and for no
+            // other receiver: a call on one such as PointN, which holds an array, has nothing to call, unless a
+            // function of that name and those types is written, which the checks below find.
+            if (ComponentwiseHofNames.Contains(c.Name))
+            {
+                if (c.Types.Count > 0 && c.Types[0] != null && _componentwiseReceivers.Contains(c.Types[0]))
+                    return true;
+            }
             // Map/Zip/Reduce/All/Any and CreateFrom* are emitted as templates / structural
             // helpers; functor args have no C++ type, so they are not prune-tracked.
-            if (UntrackedHofNames.Contains(c.Name))
+            else if (UntrackedHofNames.Contains(c.Name))
                 return true;
             // Preamble Array<T> templates for the receiver (first arg).
             if (IsPreambleArrayMethod(c))
@@ -550,6 +558,17 @@ namespace Ara3D.Geometry.CppWriter
             "AllZipComponents", "AnyZipComponents",
             "AllComponents", "AnyComponent",
         };
+
+        /// <summary>The helpers of <see cref="UntrackedHofNames"/> that apply a function to each field of their receiver.</summary>
+        public static readonly HashSet<string> ComponentwiseHofNames = new HashSet<string>
+        {
+            "MapComponents", "ZipComponents",
+            "AllZipComponents", "AnyZipComponents",
+            "AllComponents", "AnyComponent",
+        };
+
+        /// <summary>The C++ types that the componentwise helpers are written for.</summary>
+        private readonly HashSet<string> _componentwiseReceivers = new HashSet<string>();
 
         // ---- Top level ----------------------------------------------------------
 
@@ -963,6 +982,7 @@ namespace Ara3D.Geometry.CppWriter
 
             // Componentwise HOFs used by IVectorLike (Abs, Lerp, AlmostEqual, …).
             // Expanded over fields so bodies do not depend on later prototypes.
+            _componentwiseReceivers.Add(type);
             var mapCompArgs = fields.Select(f => $"f(x.{f})").JoinStringsWithComma();
             AddTemplate(
                 $"template <typename F> PLATO_FN {type} MapComponents({type} x, F f)",
@@ -1529,6 +1549,7 @@ namespace Ara3D.Geometry.CppWriter
             handled.Add("CreateFromComponent");
 
             // Componentwise HOFs — field-expanded templates (no Function1 in signatures).
+            _componentwiseReceivers.Add(name);
             var mapCompArgs = fields.Select(f => $"f(x.{f})").JoinStringsWithComma();
             AddTemplate(
                 $"template <typename F> PLATO_FN {name} MapComponents({name} x, F f)",
