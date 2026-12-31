@@ -1,0 +1,11 @@
+// Concrete source definitions must win over the standalone runtime helpers.
+library Overrides
+{
+    Abs(n: Integer): Integer => 11;
+    Abs(n: Number): Number => 12.0;
+    ToBytes(s: String): Bytes => FromIntegers([13]);
+    Slice(b: Bytes, start: Integer, end: Integer): Bytes => FromIntegers([14]);
+    Range(n: Integer): Array<Integer> => [15];
+    ValueOr(r: Result<$T, $E>, fallback: $T): $T => fallback;
+    ErrorOr(r: Result<$T, $E>, fallback: $E): $E => fallback;
+}

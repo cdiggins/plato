@@ -76,6 +76,9 @@ inline p_Integer p_SubInt(p_Integer a, p_Integer b)
     return p_SignedBits(std::uint32_t(a) - std::uint32_t(b));
 }
 
+// Portable foundation bodies take precedence over the fallback templates
+// when the input supplies the corresponding concrete overload.
+template<class = void>
 inline p_Boolean p_Between(p_Integer x, p_Integer lower, p_Integer upper)
 {
     return lower <= x && x <= upper;
@@ -150,6 +153,7 @@ template<class Sequence> p_Bytes p_LowBytes(const Sequence& values)
 }
 
 inline p_Bytes p_FromIntegers(const p_Array<p_Integer>& xs) { return p_LowBytes(xs); }
+template<class = void>
 inline p_Bytes p_ToBytes(const p_String& text) { return p_LowBytes(text); }
 
 // Builder updates consume the old owner. Returning an rvalue reference lets
@@ -218,6 +222,7 @@ inline p_Integer p_RemInt(p_Integer a, p_Integer b)
     return a % b;
 }
 
+template<class = void>
 inline p_Integer p_Abs(p_Integer value) { return value < 0 ? p_SubInt(0, value) : value; }
 inline p_Character p_ToCharacter(p_Integer value) { return p_Character(value); }
 inline p_String p_FromCharacters(const p_Array<p_Character>& units)
@@ -256,14 +261,14 @@ template<std::size_t Tag, class V> struct p_Case {
 template<class T> p_Case<0,T> p_Ok(T value) { return {std::move(value)}; }
 template<class E> p_Case<1,E> p_Err(E error) { return {std::move(error)}; }
 
-template<class T, class E> T p_ValueOr(const p_Result<T,E>& r, T fallback)
+template<class T, class E, class U> T p_ValueOr(const p_Result<T,E>& r, const U& fallback)
 {
-    return r.index() == 0 ? std::get<0>(r) : std::move(fallback);
+    return r.index() == 0 ? std::get<0>(r) : fallback;
 }
 
-template<class T, class E> E p_ErrorOr(const p_Result<T,E>& r, E fallback)
+template<class T, class E, class U> E p_ErrorOr(const p_Result<T,E>& r, const U& fallback)
 {
-    return r.index() == 1 ? std::get<1>(r) : std::move(fallback);
+    return r.index() == 1 ? std::get<1>(r) : fallback;
 }
 
 // A range owns only its upper bound. The last increment reaches at most
@@ -280,6 +285,7 @@ struct BootRange {
     Cursor end() const { return {count > 0 ? count : 0}; }
 };
 
+template<class = void>
 inline BootRange p_Range(p_Integer n) { return {n}; }
 
 // Restrict foreach to arrays and counted ranges. Taking an array by value
@@ -292,6 +298,7 @@ inline BootRange BootIteration(BootRange range) { return range; }
 #include <cmath>
 using p_Number = double;
 inline p_Number p_ToNumber(p_Integer value) { return value; }
+template<class = void>
 inline p_Number p_Abs(p_Number value) { return std::abs(value); }
 inline p_Integer BootNegate(p_Integer value) { return p_SubInt(0, value); }
 inline p_Number BootNegate(p_Number value) { return -value; }
@@ -407,6 +414,7 @@ template<class Target, class Source> struct BootConversion {};
 #include "text.hpp"
 #include "bytes.hpp"
 
+template<class = void>
 inline p_Bytes p_Slice(const p_Bytes& bytes, p_Integer from, p_Integer exclusiveTo)
 {
     return p_SubBytes(bytes, from, p_SubInt(exclusiveTo, from));
