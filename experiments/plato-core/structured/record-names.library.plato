@@ -36,7 +36,7 @@ library BootRecordNames
         {
             var id = root.At(i);
             var node = tree.Nodes.At(id);
-            if (node.Kind == "Library" || node.Kind == "Type")
+            if (node.Kind == "Library" || node.Kind == "Type" || node.Kind == "Concept")
             {
                 var child = id - 1;
                 while (child >= node.First)

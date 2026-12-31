@@ -40,9 +40,11 @@ library BootDeclarations
     // Free variables in a function signature are C++ template parameters.
     // A repeated $T constrains all its occurrences to the same type.
     BootTemplate(tree: SyntaxTree, start: Integer, end: Integer, implicitTypes: String): String
+        => BootTemplatePrefix(BootTypeVariables(tree, start, end), implicitTypes);
+
+    BootTypeVariables(tree: SyntaxTree, start: Integer, end: Integer): Array<String>
     {
-        var text = new List<String>();
-        if (implicitTypes != "") text = text.Add("template<").Add(implicitTypes);
+        var types = new List<String>();
         var i = start;
         while (tree.Tokens.At(i).End <= end)
         {
@@ -52,8 +54,21 @@ library BootDeclarations
                 var j = start;
                 while (j < i && (tree.Tokens.At(j).Text != "$" || tree.Tokens.At(j + 1).Text != name)) j = j + 1;
                 if (j == i)
-                    text = text.Add(text.Count == 0 ? "template<class t_" : ", class t_").Add(name);
+                    types = types.Add(name);
             }
+            i = i + 1;
+        }
+        return types.Freeze();
+    }
+
+    BootTemplatePrefix(types: Array<String>, implicitTypes: String): String
+    {
+        var text = new List<String>();
+        if (implicitTypes != "") text = text.Add("template<").Add(implicitTypes);
+        var i = 0;
+        while (i < types.Count)
+        {
+            text = text.Add(text.Count == 0 ? "template<class t_" : ", class t_").Add(types.At(i));
             i = i + 1;
         }
         if (text.Count == 0) return "";

@@ -302,7 +302,7 @@ def check_bootstrap(rebuilt, folder):
     print("Emitted foundation source, without compiling it")
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
                                         "functions", "conversions", "named", "moves", "record-names",
-                                        "fallbacks", "records")]
+                                        "fallbacks", "records", "obligations")]
     fixtures += [("sums", [HERE / "examples/choices.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",

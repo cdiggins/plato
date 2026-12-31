@@ -87,6 +87,7 @@ library BootInterfaces
     {
         var pos = tree.Nodes.At(i).Anchor + 2;
         var checks = new List<String>().Add(BootTypeChecks(tree, ids, parts, "p_Self"));
+        var stubs = new List<String>();
         var j = BootHeaderCount(tree, ids);
         while (j < ids.Count)
         {
@@ -95,10 +96,11 @@ library BootInterfaces
             var signature = BootChildrenOf(tree, id);
             if (tree.Nodes.At(id - 1).Kind != "TypeRef" || (signature.Count > 1 && tree.Nodes.At(signature.At(signature.Count - 2)).Kind != "Parameter"))
                 return Result.Err(SyntaxProblem("interface signature", method.Kind, method.Start, method.End));
+            stubs = stubs.Add(BootMissingMember(tree, i, id, signature, parts));
             checks = checks.Add(BootRequirement(tree, id, parts));
             j = j + 1;
         }
-        return Result.Ok(CoreCppJoin([BootTypeParameters(tree, pos, true), "template<class p_Self> constexpr bool ",
+        return Result.Ok(CoreCppJoin([CoreCppJoin(stubs.Freeze()), BootTypeParameters(tree, pos, true), "template<class p_Self> constexpr bool ",
             BootName(BootSumName(tree, i)), BootTypeParameters(tree, pos, false), "::check() { ",
             CoreCppJoin(checks.Freeze()), "return true; }"]));
     }

@@ -1,0 +1,14 @@
+interface Readable { Read(self: Self): Integer; }
+interface Output<T> { Write(self: Self, item: T): Self; }
+interface AsBox { Box(self: Self): Box; }
+type Box { N: Integer; }
+type Pending implements AsBox { N: Integer; }
+type Missing implements Readable { X: Integer; }
+type Present implements Readable { Read: Integer; }
+type Sink implements Output<Integer> { X: Integer; }
+library Obligations
+{
+    ReadOne(x: Readable): Integer => x.Read;
+    WriteOne(x: Sink): Sink => x.Write(1);
+    MakeBox(x: Pending): Box => x.Box;
+}

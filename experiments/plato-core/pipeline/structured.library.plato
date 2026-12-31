@@ -111,7 +111,7 @@ library BootProgram
                 {
                     var signature = BootIsConversion(tree, i, ids)
                         ? BootConversionSignature(tree, i, ids, parts, true)
-                        : BootInterfaceSignature(tree, i, ids, parts, concepts);
+                        : BootInterfaceSignature(tree, i, ids, parts, concepts, true);
                     signatures = signatures.Add(signature).Add(";").Add(nl);
                     bodies = bodies.Add(text).Add(nl);
                 }

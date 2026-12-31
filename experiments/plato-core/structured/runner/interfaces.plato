@@ -14,8 +14,14 @@ interface Second { Code(self: Self): Integer; }
 type Left implements Child { Code: Integer; }
 type Right implements Second { Code: Integer; }
 type Neither { Code: Integer; }
+interface Other<T> { Element(a: Self): T; }
+type Extra implements Other<Boolean> { Element: Boolean; }
 library UsesInterfaces
 {
+    Pick(a: HasItem<$T>): $T => a.Item;
+    Pick(a: Other<$T>): $T => a.Element;
+    SecondOf(a: Indexed<$T>): $T => a.At(1);
+    CheckDeduction(): Boolean => Pick(Row(5)) == 5 && Pick(Extra(true)) && SecondOf(Row(17)) == 17;
     Selected(x: First): Integer => x.Code + 1;
     Selected(x: Second): Integer => x.Code + 2;
     Selected(x: Neither): Integer => x.Code;
