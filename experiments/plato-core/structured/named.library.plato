@@ -1,0 +1,182 @@
+library BootNamedArguments
+{
+    BootHasLabels(tree: SyntaxTree, ids: Array<Integer>): Boolean
+    {
+        var i = 1;
+        while (i < ids.Count)
+        {
+            if (tree.Nodes.At(ids.At(i)).Kind == "NamedArgument") return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
+    // Keep the target in slot zero, and insert an implicit receiver before
+    // positional arguments. An empty array means the signature did not fit.
+    BootNamedOrder(tree: SyntaxTree, ids: Array<Integer>, receiver: Integer, names: Array<String>): Array<Integer>
+    {
+        var empty = new List<Integer>();
+        if (names.Count != ids.Count - 1 + (receiver >= 0 ? 1 : 0)) return empty.Freeze();
+        var result = new List<Integer>().Add(ids.At(0));
+        if (receiver >= 0) result = result.Add(receiver);
+        var start = 1;
+        while (start < ids.Count && tree.Nodes.At(ids.At(start)).Kind != "NamedArgument")
+        {
+            result = result.Add(ids.At(start));
+            start = start + 1;
+        }
+        while (result.Count <= names.Count)
+        {
+            var label = names.At(result.Count - 1);
+            if (label == "_") return empty.Freeze();
+            var j = start;
+            while (j < ids.Count && BootCaseName(tree, ids.At(j)) != label) j = j + 1;
+            if (j == ids.Count || tree.Nodes.At(ids.At(j)).Kind != "NamedArgument") return empty.Freeze();
+            result = result.Add(ids.At(j));
+        }
+        return result.Freeze();
+    }
+
+    BootNamedCandidate(tree: SyntaxTree, id: Integer, ids: Array<Integer>, receiver: Integer): Array<Integer>
+    {
+        var fields = BootMembers(tree, BootChildrenOf(tree, id));
+        var n = BootResultIndex(tree, fields);
+        var names = new List<String>();
+        var j = 0;
+        while (j < n)
+        {
+            names = names.Add(BootCaseName(tree, fields.At(j)));
+            j = j + 1;
+        }
+        return BootNamedOrder(tree, ids, receiver, names.Freeze());
+    }
+
+    // Host runtime functions have no syntax declarations in bootstrap inputs.
+    BootRuntimeLabels(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer): Array<Integer>
+    {
+        if (name == "MapRange" || name == "ParallelMapRange") return BootNamedOrder(tree, ids, receiver, ["n", "f"]);
+        if (name == "Reduce") return BootNamedOrder(tree, ids, receiver, ["xs", "acc", "f"]);
+        if (name == "FlatMap") return BootNamedOrder(tree, ids, receiver, ["xs", "f"]);
+        if (name == "Add") return BootNamedOrder(tree, ids, receiver, ["xs", "x"]);
+        if (name == "Set") return BootNamedOrder(tree, ids, receiver, ["xs", "i", "x"]);
+        if (name == "Freeze") return BootNamedOrder(tree, ids, receiver, ["xs"]);
+        if (name == "Count" || name == "At")
+        {
+            var first = "xs";
+            var j = 1;
+            while (j < ids.Count)
+            {
+                if (tree.Nodes.At(ids.At(j)).Kind == "NamedArgument")
+                {
+                    var label = BootCaseName(tree, ids.At(j));
+                    if (label == "b" || (label == "s" && name == "At")) first = label;
+                }
+                j = j + 1;
+            }
+            if (name == "Count") return BootNamedOrder(tree, ids, receiver, [first]);
+            return BootNamedOrder(tree, ids, receiver, [first, "n"]);
+        }
+        return new List<Integer>().Freeze();
+    }
+
+    // The native overload resolver only sees positional arguments. It can
+    // choose among matching declarations if their permutations agree.
+    BootNamedResolve(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer, construct: Boolean): Array<Integer>
+    {
+        var empty = new List<Integer>().Freeze();
+        var selected = empty;
+        var declared = false;
+        var root = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var i = 0;
+        while (i < root.Count)
+        {
+            var id = root.At(i);
+            var kind = tree.Nodes.At(id).Kind;
+            if (kind == "Type" && receiver < 0 && BootSumName(tree, id) == name)
+                return BootNamedCandidate(tree, id, ids, -1);
+            if (!construct && (kind == "Library" || kind == "Concept"))
+            {
+                var methods = BootChildrenOf(tree, id);
+                var j = 0;
+                while (j < methods.Count)
+                {
+                    var fn = methods.At(j);
+                    if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == name)
+                    {
+                        declared = true;
+                        var candidate = BootNamedCandidate(tree, fn, ids, receiver);
+                        if (candidate.Count > 0)
+                        {
+                            var k = 1;
+                            while (k < selected.Count)
+                            {
+                                if (selected.At(k) != candidate.At(k)) return empty;
+                                k = k + 1;
+                            }
+                            selected = candidate;
+                        }
+                    }
+                    j = j + 1;
+                }
+            }
+            i = i + 1;
+        }
+        if (declared || construct) return selected;
+        return BootRuntimeLabels(tree, name, ids, receiver);
+    }
+
+    // C++17 does not specify which function argument runs first. Nested calls
+    // sequence them while keeping temporary receivers of borrowed fields alive.
+    BootNamedApply(target: String, args: Array<Integer>, parts: Buffer<String>): String
+    {
+        var text = new List<String>();
+        var inputs = new List<String>();
+        var j = 1;
+        while (j < args.Count)
+        {
+            var temp = CoreCppJoin(["arg_", j.DecimalText]);
+            text = text.Add("([&](auto&& ").Add(temp).Add(") { return ");
+            if (j > 1) inputs = inputs.Add(", ");
+            inputs = inputs.Add(temp);
+            j = j + 1;
+        }
+        text = text.Add(target).Add("(").Add(CoreCppJoin(inputs.Freeze())).Add(")");
+        while (j > 1)
+        {
+            j = j - 1;
+            text = text.Add("; })(").Add(parts.At(args.At(j))).Add(")");
+        }
+        return CoreCppJoin(text.Freeze());
+    }
+
+    BootNamedCall(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    {
+        var target = ids.At(0);
+        var node = tree.Nodes.At(target);
+        var member = node.Kind == "Member";
+        var construct = tree.Nodes.At(i).Kind == "New";
+        var name = tree.Tokens.At(node.Anchor + (member ? 1 : 0)).Text;
+        var issue = SyntaxProblem("unique named argument order", name, node.Start, tree.Nodes.At(i).End);
+        if (!member && !construct && node.Kind != "Name") return Result.Err(issue);
+        var sum = BootQualifier(tree, sums, target);
+        if (sum >= 0)
+        {
+            var cases = BootMembers(tree, BootChildrenOf(tree, sum));
+            var id = BootFindCase(tree, cases, 0, cases.Count, name);
+            if (id < 0) return Result.Err(issue);
+            var fields = BootNamedCandidate(tree, id, ids, -1);
+            if (fields.Count == 0) return Result.Err(issue);
+            return BootConstruct(tree, sum, target, fields, parts);
+        }
+        var receiver = member ? target - 1 : -1;
+        if (!construct && (name == "And" || name == "Or"))
+        {
+            var operands = BootNamedOrder(tree, ids, receiver, ["a", "b"]);
+            if (operands.Count == 0) return Result.Err(issue);
+            return Result.Ok(CoreCppJoin(["(", parts.At(operands.At(1)), name == "And" ? " && " : " || ", parts.At(operands.At(2)), ")"]));
+        }
+        var args = BootNamedResolve(tree, name, ids, receiver, construct);
+        if (args.Count == 0) return Result.Err(issue);
+        return Result.Ok(BootNamedApply(construct ? parts.At(target) : BootName(name), args, parts));
+    }
+}

@@ -1,0 +1,21 @@
+type Pair { X: Integer; Y: Integer; }
+type Answer = Both(X: Integer, Y: Integer) | Neither;
+library NamedExamples
+{
+    Join(a: Integer, b: Integer, c: Integer): Integer => a * 100 + b * 10 + c;
+    Direct(): Integer => Join(c: 4, a: 2, b: 3);
+    Receiver(n: Integer): Integer => n.Join(c: 4, b: 3);
+    Record(): Pair => new Pair(Y: 4, X: 2);
+    Variant(): Answer => Answer.Both(Y: 4, X: 2);
+    Read(a: Answer): Integer => match (a) { Both(x, y) => x - y; Neither => 0; };
+    FirstFault(n: Integer): Integer => Join(c: [1][4], b: 2, a: 1 / n);
+    Lazy(n: Integer): Boolean => And(b: 1 / n == 1, a: false);
+    Intrinsic(): Integer => [2, 3].Reduce(f: (a, b) => a * 10 + b, acc: 1);
+    Build(): Integer
+    {
+        var xs = new List<Integer>();
+        xs = xs.Add(x: 3);
+        xs = xs.Set(x: 5, i: 0);
+        return xs.At(n: 0);
+    }
+}

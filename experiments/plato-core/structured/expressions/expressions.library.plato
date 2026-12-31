@@ -74,6 +74,7 @@ library BootExpressions
         if (ids.Count == 1)
         {
             var item = parts.At(ids.At(0));
+            if (kind == "NamedArgument") return Result.Ok(item);
             if (kind == "Group") return Result.Ok(CoreCppJoin(["(", item, ")"]));
             if (kind == "Member")
                 return Result.Ok(CoreCppJoin([BootName(tree.Tokens.At(node.Anchor + 1).Text), "(", item, ")"]));

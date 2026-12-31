@@ -182,10 +182,10 @@ library BootSums
             if (kind == "") return Result.Ok(CoreCppJoin([BootName(token.Text), "(", item, ")"]));
             return Result.Ok(CoreCppJoin([kind, "(std::in_place_index<", token.Text == "Ok" ? "0" : "1", ">, ", item, ")"]));
         }
-        if (kind == "" && count > 0)
-            return Result.Ok(CoreCppJoin([BootFactory(id), "(", BootArguments(args, 1, -1, parts), ")"]));
-        if (kind == "")
+        if (kind == "" && count == 0)
             return Result.Err(SyntaxProblem("generic sum result type", token.Text, token.Start, token.End));
-        return Result.Ok(CoreCppJoin([kind, "::", BootName(token.Text), "(", BootArguments(args, 1, -1, parts), ")"]));
+        var target = kind == "" ? BootFactory(id) : CoreCppJoin([kind, "::", BootName(token.Text)]);
+        if (BootHasLabels(tree, args)) return Result.Ok(BootNamedApply(target, args, parts));
+        return Result.Ok(CoreCppJoin([target, "(", BootArguments(args, 1, -1, parts), ")"]));
     }
 }

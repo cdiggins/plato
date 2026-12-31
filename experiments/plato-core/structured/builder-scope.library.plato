@@ -1,0 +1,97 @@
+// Each row's parent is the first later subtree containing the row. Walking
+// the already-built right spine visits each edge at most twice.
+library BootBuilderScope
+{
+    BootParentIds(tree: SyntaxTree, first: Integer, end: Integer): Array<Integer>
+    {
+        var links = new Buffer<Integer>(end - first);
+        var i = end;
+        while (i > first)
+        {
+            i = i - 1;
+            var parent = i + 1;
+            while (parent < end && tree.Nodes.At(parent).First > i)
+                parent = links.At(parent - first);
+            links = links.Set(i - first, parent);
+        }
+        return links.Freeze();
+    }
+
+    BootBuilderKind(tree: SyntaxTree, id: Integer): Boolean
+    {
+        if (tree.Nodes.At(id).Kind != "TypeRef") return false;
+        var name = BootCaseName(tree, id);
+        return name == "List" || name == "Buffer";
+    }
+
+    BootMutation(op: String): Boolean => op == "Add" || op == "Set" || op == "AddRange";
+
+    // Follow chains that preserve ownership. A trailing Freeze turns the
+    // expression into an immutable array instead of a builder declaration.
+    BootBuilderLocal(tree: SyntaxTree, first: Integer, links: Array<Integer>, id: Integer): Integer
+    {
+        var parent = links.At(id - first);
+        while (tree.Nodes.At(parent).Kind == "Member" && BootMutation(BootSumName(tree, parent)))
+        {
+            var call = links.At(parent - first);
+            if (tree.Nodes.At(call).Kind != "Call") return -1;
+            parent = links.At(call - first);
+        }
+        var kind = tree.Nodes.At(parent).Kind;
+        if (kind == "Local" || kind == "TypedLocal" || kind == "ForInit") return parent;
+        return -1;
+    }
+
+    BootBuilderName(tree: SyntaxTree, id: Integer): String
+    {
+        var node = tree.Nodes.At(id);
+        if (node.Kind == "Parameter") return BootCaseName(tree, id);
+        if (node.Kind == "Local") return BootSumName(tree, id);
+        var pos = node.Anchor;
+        while (tree.Tokens.At(pos).Text != "=") pos = pos + 1;
+        return tree.Tokens.At(pos - 1).Text;
+    }
+
+    BootBuilderCapture(tree: SyntaxTree, first: Integer, links: Array<Integer>, owner: Integer, use: Integer): Boolean
+    {
+        var j = links.At(use - first);
+        while (tree.Nodes.At(j).First > owner)
+        {
+            if (tree.Nodes.At(j).Kind == "Lambda") return true;
+            j = links.At(j - first);
+        }
+        return false;
+    }
+
+    BootRepeatsFreeze(tree: SyntaxTree, first: Integer, links: Array<Integer>, owner: Integer, use: Integer): Boolean
+    {
+        var j = links.At(use - first);
+        while (tree.Nodes.At(j).First > owner)
+        {
+            var kind = tree.Nodes.At(j).Kind;
+            if (kind == "Return") return false;
+            if (kind == "While" || kind == "For" || kind == "DoWhile" || kind == "ForEach") return true;
+            j = links.At(j - first);
+        }
+        return false;
+    }
+
+    // Two arms cannot both execute. A return also cuts off later uses
+    // along its path, but reads in that same return expression still count.
+    BootAfterFreeze(tree: SyntaxTree, first: Integer, links: Array<Integer>, frozen: Integer, use: Integer): Boolean
+    {
+        var child = frozen;
+        var parent = links.At(child - first);
+        while (parent < use)
+        {
+            var kind = tree.Nodes.At(parent).Kind;
+            if (kind == "Return") return false;
+            child = parent;
+            parent = links.At(child - first);
+        }
+        var branch = tree.Nodes.At(parent);
+        if ((branch.Kind == "If" || branch.Kind == "Conditional" || branch.Kind == "Match")
+            && tree.Nodes.At(child).First > branch.First) return false;
+        return true;
+    }
+}

@@ -1,0 +1,110 @@
+// Builder effects follow the contracts in foundation/primitives.plato.
+// Only constructors and parameters introduce owners. Other calls may
+// borrow an owner, as the compiler's own formatting helpers do.
+library BootBuilders
+{
+    // Empty means observe or rebind. Freeze consumes the owner. Any other
+    // string describes the missing obligation at the use.
+    BootBuilderUse(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer, fixedSize: Boolean): String
+    {
+        var name = BootCaseName(tree, use);
+        var child = use;
+        var parent = links.At(use - first);
+        var changed = false;
+        while (parent < first + links.Count)
+        {
+            var node = tree.Nodes.At(parent);
+            var kind = node.Kind;
+            if (kind == "NamedArgument" || (kind == "Group" && node.First == tree.Nodes.At(child).First && child == parent - 1))
+                child = parent;
+            else if (kind == "Member" || kind == "Call")
+            {
+                var call = kind == "Call" ? parent : links.At(parent - first);
+                var op = kind == "Member" ? BootSumName(tree, parent) : tree.Tokens.At(node.Anchor - 1).Text;
+                if (kind == "Call")
+                {
+                    var arg = tree.Nodes.At(child);
+                    var label = arg.Kind == "NamedArgument" ? BootCaseName(tree, child) : "";
+                    var receiver = label == "" ? arg.First == node.First + 1 : label == "xs";
+                    if (!receiver) return changed ? "builder rebound to its owner" : "";
+                }
+                if (op == "Freeze") return tree.Nodes.At(call).Kind == "Call" ? "Freeze" : "Freeze() with parentheses";
+                if (!BootMutation(op)) return changed ? "builder rebound to its owner" : "";
+                if (fixedSize && op != "Set") return "fixed-size buffer update";
+                if (tree.Nodes.At(call).Kind != "Call") return "builder update call";
+                changed = true;
+                child = call;
+            }
+            else
+            {
+                if (kind == "Assign" && node.First == use) return "";
+                if (changed && kind == "Assign" && BootCaseName(tree, node.First) == name) return "";
+                if (changed) return "builder rebound to its owner";
+                if (kind == "ForEach") return "immutable array for foreach";
+                if (kind == "Index" || kind == "Return" || kind == "Method") return "";
+                return "unique builder owner";
+            }
+            parent = links.At(child - first);
+        }
+        return changed ? "builder rebound to its owner" : "";
+    }
+
+    BootOwnerUses(tree: SyntaxTree, first: Integer, links: Array<Integer>, owner: Integer, fixedSize: Boolean): SyntaxProblem
+    {
+        var name = BootBuilderName(tree, owner);
+        var end = links.At(owner - first);
+        var frozen = -1;
+        var i = owner + 1;
+        while (i < end)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Name" && BootCaseName(tree, i) == name)
+            {
+                if (frozen >= 0 && BootAfterFreeze(tree, first, links, frozen, i))
+                    return SyntaxProblem("live builder before Freeze", name, node.Start, node.End);
+                if (BootBuilderCapture(tree, first, links, owner, i))
+                    return SyntaxProblem("lambda without captured builder", name, node.Start, node.End);
+                var effect = BootBuilderUse(tree, first, links, i, fixedSize);
+                if (effect == "Freeze")
+                {
+                    if (BootRepeatsFreeze(tree, first, links, owner, i))
+                        return SyntaxProblem("single consumption outside a repeating loop", name, node.Start, node.End);
+                    frozen = i;
+                }
+                else if (effect != "") return SyntaxProblem(effect, name, node.Start, node.End);
+            }
+            i = i + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+
+    BootCheckBuilders(tree: SyntaxTree, end: Integer): SyntaxProblem
+    {
+        var first = tree.Nodes.At(end).First;
+        var i = first;
+        while (i < end && !BootBuilderKind(tree, i)) i = i + 1;
+        if (i == end) return SyntaxProblem("", "", 0, 0);
+        var links = BootParentIds(tree, first, end);
+        while (i < end)
+        {
+            if (BootBuilderKind(tree, i))
+            {
+                var parent = links.At(i - first);
+                var kind = tree.Nodes.At(parent).Kind;
+                var node = tree.Nodes.At(i);
+                var name = BootCaseName(tree, i);
+                if (kind == "TypeRef") return SyntaxProblem("LINT007: generic argument without a builder", name, node.Start, node.End);
+                if (tree.Nodes.At(end).Kind == "Type") return SyntaxProblem("LINT006: field without a builder", name, node.Start, node.End);
+                var owner = kind == "New" ? BootBuilderLocal(tree, first, links, parent) : -1;
+                if (kind == "Parameter") owner = parent;
+                if (owner >= 0)
+                {
+                    var issue = BootOwnerUses(tree, first, links, owner, name == "Buffer");
+                    if (issue.Expected != "") return issue;
+                }
+            }
+            i = i + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+}

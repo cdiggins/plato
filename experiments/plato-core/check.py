@@ -10,6 +10,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CLI = ROOT / "src/Plato.CLI/bin/Release/net8.0/Plato.CLI.dll"
+RUNTIME = HERE / "structured/runtime"
+
+
+def runtime_header():
+    """Package the runtime's local implementation headers for standalone use."""
+    return re.sub(rb'^#include "([\w.-]+\.hpp)"\r?$',
+                  lambda match: (RUNTIME / match[1].decode("ascii")).read_bytes(),
+                  (RUNTIME / "boot.hpp").read_bytes(), flags=re.M)
 
 
 MODULES = [HERE.parent / "plato-parser"] + [
@@ -17,13 +25,13 @@ MODULES = [HERE.parent / "plato-parser"] + [
 ] + [HERE / "structured", HERE / "structured/expressions", HERE / "structured/statements"]
 
 
-def emit_example(cli):
+def emit_example(cli, law_budget=2):
     folders = MODULES + [module / "tests" for module in MODULES if (module / "tests").is_dir()]
     run = subprocess.run([
         "dotnet", cli, "run", ROOT / "stdlib/foundation", *folders,
-        "--profile=cpu64i32", "--laws", "--filter=Law_Core", "--differential",
+        "--profile=cpu64i32", "--laws", "--filter=Law_Core", "--differential", f"--budget={law_budget}",
         "--call=CoreFactorialCpp"
-    ], stdout=subprocess.PIPE, text=True, timeout=180)
+    ], stdout=subprocess.PIPE, text=True, timeout=max(180, 40 * law_budget))
     print(run.stdout, flush=True)
     run.check_returncode()
     expected = {name for folder in folders for path in folder.glob("*.plato")
@@ -220,9 +228,8 @@ def check_reference_tour(rebuilt, folder):
 
 def check_structured(compiler, folder, objects):
     inputs = parser_sources()
-    runtime = HERE / "structured/runtime"
-    shutil.copy2(runtime / "boot.hpp", folder)
-    runtime_test = compile_cpp(folder, "runtime", [runtime / "check.cpp"])
+    (folder / "boot.hpp").write_bytes(runtime_header())
+    runtime_test = compile_cpp(folder, "runtime", [RUNTIME / "check.cpp"])
     subprocess.run([runtime_test], cwd=folder, check=True, timeout=10)
     output = subprocess.check_output([compiler, "--structured", *inputs], timeout=60)
     (folder / "parser.cpp").write_bytes(output)
@@ -275,13 +282,16 @@ def check_bootstrap(rebuilt, folder):
         elif result.stderr != expected_error:
             raise RuntimeError(f"Bootstrap diagnostic changed: {result.stderr!r}")
     runner = HERE / "structured/runner"
-    fixtures = [("loops", []), ("sums", [HERE / "examples/choices.plato"]), ("numbers", []), ("tuples", []), ("operators", []), ("functions", []),
-                ("conversions", []),
+    fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
+                                        "functions", "conversions", "named")]
+    fixtures += [("sums", [HERE / "examples/choices.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",
                             runner / "tuples.plato"])]
-    for name, dependencies in fixtures:
-        output = subprocess.check_output([bootstrap, "--structured", *dependencies, runner / f"{name}.plato"],
+    cases = [(name, [*dependencies, runner / f"{name}.plato"]) for name, dependencies in fixtures]
+    cases.append(("builders", [HERE / "examples/builders.plato"]))
+    for name, inputs in cases:
+        output = subprocess.check_output([bootstrap, "--structured", *inputs],
                                          timeout=15)
         (folder / f"{name}.cpp").write_bytes(output)
         caller = compile_cpp(folder, name, [runner / f"{name}-check.cpp"])
@@ -317,10 +327,13 @@ def check_native(source, host_cli, save, bundle):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, default=CLI)
+    parser.add_argument("--law-budget", type=int, default=2,
+                        help="Wall-clock seconds per differential law on this machine")
     parser.add_argument("--native-host", action="store_true",
                         help="Also compile the Plato stages with the existing CPU writer")
     parser.add_argument("--save-compiler", type=Path, help="Keep the native file compiler at this path")
     parser.add_argument("--bundle", type=Path, help="Keep the rebuilt compiler, standalone parser and generated C++")
     args = parser.parse_args()
     native = args.native_host or args.save_compiler or args.bundle
-    check_native(emit_example(args.cli), args.cli if native else None, args.save_compiler, args.bundle)
+    check_native(emit_example(args.cli, args.law_budget), args.cli if native else None,
+                 args.save_compiler, args.bundle)

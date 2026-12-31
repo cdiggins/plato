@@ -1,0 +1,29 @@
+library BootNamedLaws
+{
+    BootLabelsRejected(source: String): Boolean
+        => BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "unique named argument order";
+
+    Law_CoreBootNamedOrder(): Boolean
+    {
+        var tree = "x.F(1, c: 3, b: 2)".ToBytes.ParseFormula;
+        var ids = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var args = BootNamedOrder(tree, ids, ids.At(0) - 1, ["x", "a", "b", "c"]);
+        return args.Count == 5 && args.At(0) == ids.At(0) && args.At(1) == ids.At(0) - 1
+            && args.At(2) == ids.At(1) && args.At(3) == ids.At(3) && args.At(4) == ids.At(2);
+    }
+
+    Law_CoreBootNamedInvalid(): Boolean
+        => BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a: a, b); }")
+            && BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a: a, a: b); }")
+            && BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a, a: b); }")
+            && BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a: a); }");
+
+    Law_CoreBootNamedTargets(): Boolean
+        => BootLabelsRejected("library L { F(_: Integer): Integer => F(_: 1); }")
+            && BootLabelsRejected("library L { F(a: Integer): Integer => new F(a: a); }")
+            && BootLabelsRejected("type T { X: Integer; } library L { F(): T => new T(x: 1); }")
+            && BootLabelsRejected("type S = A(X: Integer) | B; library L { F(): S => S.A(x: 1); }");
+
+    Law_CoreBootNamedAmbiguous(): Boolean
+        => BootLabelsRejected("library L { F(a: Integer, b: Boolean): Integer => a; F(b: Boolean, a: Integer): Integer => a; G(): Integer => F(a: 2, b: true); }");
+}
