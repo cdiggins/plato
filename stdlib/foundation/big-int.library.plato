@@ -56,7 +56,7 @@ library BigIntegers
         {
             var other = i < y.Limbs.Count ? y.Limbs.At(i) : 0;
             var v = x.Limbs.At(i) + direction * other + carry;
-            carry = v < 0 ? -1 : (v >= BigInt.LimbBase ? 1 : 0);
+            carry = v < 0 ? -1 : v >= BigInt.LimbBase ? 1 : 0;
             digits = digits.Add(v - carry * BigInt.LimbBase);
             i = i + 1;
         }

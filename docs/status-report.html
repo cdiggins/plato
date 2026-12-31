@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Plato Status Report — 2026-12-31 02:18 Eastern Standard Time</title>
+<title>Plato Status Report — 2026-12-31 10:54 Eastern Standard Time</title>
 <style>
 :root {
   --bg: #0f1419; --panel: #1a222c; --panel2: #232d3a; --text: #e7ecf2;
@@ -82,10 +82,10 @@ tr.muted-row { opacity: .55; }
 <body>
 <header>
   <h1>Plato status report</h1>
-  <div class="meta">Generated 2026-12-31 02:18:22 Eastern Standard Time · <code>docs/status-report.html</code> · HEAD <code>23e81c0</code></div>
+  <div class="meta">Generated 2026-12-31 10:54:22 Eastern Standard Time · <code>docs/status-report.html</code> · HEAD <code>99f5127</code></div>
   <div class="overall">
     <span><span class="badge attention">ATTENTION</span></span>
-    <span>40 dirty Plato paths; studio submodule pointer drifts from HEAD; gate snapshot from 2026-12-31T02:18:18-05:00; live git/tracker refreshed this generation.</span>
+    <span>16 dirty Plato paths; studio submodule pointer drifts from HEAD; gate snapshot from 2026-12-31T10:54:21-05:00; live git/tracker refreshed this generation.</span>
   </div>
 </header>
 <main>
@@ -94,12 +94,12 @@ tr.muted-row { opacity: .55; }
   <h2>Snapshot</h2>
   <div class="grid">
     <div class="card"><div class="n">main</div><div class="l">Branch · <span class="badge warn">ahead 1</span></div></div>
-    <div class="card"><div class="n">23e81c0</div><div class="l">HEAD</div></div>
-    <div class="card"><div class="n">40</div><div class="l">Dirty paths</div></div>
-    <div class="card"><div class="n">2</div><div class="l">Commits today</div></div>
-    <div class="card"><div class="n">242</div><div class="l">Commits last 7 days</div></div>
+    <div class="card"><div class="n">99f5127</div><div class="l">HEAD</div></div>
+    <div class="card"><div class="n">16</div><div class="l">Dirty paths</div></div>
+    <div class="card"><div class="n">15</div><div class="l">Commits today</div></div>
+    <div class="card"><div class="n">255</div><div class="l">Commits last 7 days</div></div>
     <div class="card"><div class="n">0</div><div class="l">Issues in progress</div></div>
-    <div class="card"><div class="n">0</div><div class="l">Latest C# errors (bootstrap-benchmark)</div></div>
+    <div class="card"><div class="n">0</div><div class="l">Latest C# errors (ExactArithmetic)</div></div>
   </div>
 </section>
 
@@ -108,82 +108,34 @@ tr.muted-row { opacity: .55; }
   <div class="kv">
     <div class="k">Status</div><div><code>## main...origin/main [ahead 1]
  M docs/status-report-snapshot.json
- M docs/status-report.html
- M experiments/plato-core/adapter/body.library.plato
- M experiments/plato-core/adapter/literals.library.plato
- M experiments/plato-core/adapter/terms.library.plato
- M experiments/plato-core/adapter/tests/adapter.laws.plato
- M experiments/plato-core/adapter/tests/builders.laws.plato
- M experiments/plato-core/adapter/text.library.plato
- M experiments/plato-core/bind/binding.library.plato
- M experiments/plato-core/bind/products.library.plato
- M experiments/plato-core/bind/source.plato
- M experiments/plato-core/bind/tests/overloads.laws.plato
- M experiments/plato-core/bind/tests/types.laws.plato
- M experiments/plato-core/bind/typing.library.plato
- M experiments/plato-core/check.py
- M experiments/plato-core/cpp/aggregates.library.plato
- M experiments/plato-core/cpp/core-cpp.library.plato
- M experiments/plato-core/eval/evaluation.library.plato
- M experiments/plato-core/eval/evaluation.plato
- M experiments/plato-core/eval/tests/evaluation.laws.plato
- M experiments/plato-core/ir/core.plato
- M experiments/plato-core/pipeline/main.cpp
- M experiments/plato-core/structured/expressions/expressions.library.plato
- M experiments/plato-core/structured/expressions/tests/expressions.laws.plato
- M experiments/plato-core/structured/literals.library.plato
- M experiments/plato-core/structured/runtime/boot.hpp
- M experiments/plato-core/structured/runtime/check.cpp
- M experiments/plato-core/structured/statements/declarations.library.plato
- M experiments/plato-parser/README.md
- M experiments/plato-parser/grammar.library.plato
- M experiments/plato-parser/parser.laws.plato
+ M stdlib/README.md
+ M stdlib/types-and-concepts.txt
+ M tests/Plato.CppWriter.Tests/ScalarIntrinsicTests.cs
+ M writers/Plato.CppWriter/CppWriter.cs
 ?? docs/papers/
-?? experiments/plato-core/__pycache__/
-?? experiments/plato-core/adapter/decoding.library.plato
-?? experiments/plato-core/benchmark/
-?? experiments/plato-core/cpp/printing.library.plato
-?? experiments/plato-core/examples/division.plato
-?? experiments/plato-core/integration/division-check.cpp
-?? tests/Plato.CppWriter.Tests/NativeComparisonTests.cs</code></div>
-    <div class="k">HEAD</div><div><code>23e81c0dd1deb21e3afcc0e0a06bc6b54ebd9d53</code></div>
-    <div class="k">origin/main</div><div><code>dc2d0cc20caeb6b0fccae4c51f4f8b26ae46ef33</code></div>
-    <div class="k">Unpushed</div><div>23e81c0d chore(tracker): track native bootstrap acceptance criteria</div>
-    <div class="k">Dirty (excl. .claude/)</div><div><code>M docs/status-report-snapshot.json<br> M docs/status-report.html<br> M experiments/plato-core/adapter/body.library.plato<br> M experiments/plato-core/adapter/literals.library.plato<br> M experiments/plato-core/adapter/terms.library.plato<br> M experiments/plato-core/adapter/tests/adapter.laws.plato<br> M experiments/plato-core/adapter/tests/builders.laws.plato<br> M experiments/plato-core/adapter/text.library.plato<br> M experiments/plato-core/bind/binding.library.plato<br> M experiments/plato-core/bind/products.library.plato<br> M experiments/plato-core/bind/source.plato<br> M experiments/plato-core/bind/tests/overloads.laws.plato<br> M experiments/plato-core/bind/tests/types.laws.plato<br> M experiments/plato-core/bind/typing.library.plato<br> M experiments/plato-core/check.py<br> M experiments/plato-core/cpp/aggregates.library.plato<br> M experiments/plato-core/cpp/core-cpp.library.plato<br> M experiments/plato-core/eval/evaluation.library.plato<br> M experiments/plato-core/eval/evaluation.plato<br> M experiments/plato-core/eval/tests/evaluation.laws.plato<br> M experiments/plato-core/ir/core.plato<br> M experiments/plato-core/pipeline/main.cpp<br> M experiments/plato-core/structured/expressions/expressions.library.plato<br> M experiments/plato-core/structured/expressions/tests/expressions.laws.plato<br> M experiments/plato-core/structured/literals.library.plato<br> M experiments/plato-core/structured/runtime/boot.hpp<br> M experiments/plato-core/structured/runtime/check.cpp<br> M experiments/plato-core/structured/statements/declarations.library.plato<br> M experiments/plato-parser/README.md<br> M experiments/plato-parser/grammar.library.plato<br> M experiments/plato-parser/parser.laws.plato<br>?? docs/papers/<br>?? experiments/plato-core/__pycache__/<br>?? experiments/plato-core/adapter/decoding.library.plato<br>?? experiments/plato-core/benchmark.py<br>?? experiments/plato-core/benchmark/<br>?? experiments/plato-core/cpp/printing.library.plato<br>?? experiments/plato-core/examples/division.plato<br>?? experiments/plato-core/integration/division-check.cpp<br>?? tests/Plato.CppWriter.Tests/NativeComparisonTests.cs</code></div>
+?? stdlib/EXACT.md
+?? stdlib/foundation/big-int.library.plato
+?? stdlib/foundation/dyadic.library.plato
+?? stdlib/foundation/exact.types.plato
+?? stdlib/foundation/robust-signs.library.plato
+?? stdlib/future/enclosures-space.laws.plato
+?? stdlib/future/enclosures-space.library.plato
+?? stdlib/future/enclosures-space.types.plato
+?? stdlib/tests/exact.laws.plato
+?? tests/exact-arithmetic/</code></div>
+    <div class="k">HEAD</div><div><code>99f512793d1708e19e07a6c3f20c2685a5f1d8c2</code></div>
+    <div class="k">origin/main</div><div><code>c65eb545f4e1890503ef8f27298f87f9e7e29c35</code></div>
+    <div class="k">Unpushed</div><div>99f51279 docs(tracker): scope plato-246 for adaptive exact arithmetic</div>
+    <div class="k">Dirty (excl. .claude/)</div><div><code>M docs/status-report-snapshot.json<br> M stdlib/README.md<br> M stdlib/types-and-concepts.txt<br> M tests/Plato.CppWriter.Tests/ScalarIntrinsicTests.cs<br> M writers/Plato.CppWriter/CppWriter.cs<br>?? docs/papers/<br>?? stdlib/EXACT.md<br>?? stdlib/foundation/big-int.library.plato<br>?? stdlib/foundation/dyadic.library.plato<br>?? stdlib/foundation/exact.types.plato<br>?? stdlib/foundation/robust-signs.library.plato<br>?? stdlib/future/enclosures-space.laws.plato<br>?? stdlib/future/enclosures-space.library.plato<br>?? stdlib/future/enclosures-space.types.plato<br>?? stdlib/tests/exact.laws.plato<br>?? tests/exact-arithmetic/</code></div>
   </div>
   <h3>Diffstat (unstaged, excl. this report)</h3>
-  <pre>docs/status-report-snapshot.json                   | 33 +++++++++---
- experiments/plato-core/adapter/body.library.plato  | 11 ++++
- .../plato-core/adapter/literals.library.plato      | 19 -------
- experiments/plato-core/adapter/terms.library.plato |  5 +-
- .../plato-core/adapter/tests/adapter.laws.plato    | 14 ++++-
- .../plato-core/adapter/tests/builders.laws.plato   | 10 ++++
- experiments/plato-core/adapter/text.library.plato  | 56 --------------------
- experiments/plato-core/bind/binding.library.plato  | 24 +++++++--
- experiments/plato-core/bind/products.library.plato |  2 +-
- experiments/plato-core/bind/source.plato           | 10 ++++
- .../plato-core/bind/tests/overloads.laws.plato     | 15 ++++++
- experiments/plato-core/bind/tests/types.laws.plato |  2 +
- experiments/plato-core/bind/typing.library.plato   | 22 ++++++--
- experiments/plato-core/check.py                    | 49 ++++++++++++++---
- .../plato-core/cpp/aggregates.library.plato        | 14 -----
- experiments/plato-core/cpp/core-cpp.library.plato  | 24 +++------
- .../plato-core/eval/evaluation.library.plato       | 14 +++++
- experiments/plato-core/eval/evaluation.plato       |  2 +
- .../plato-core/eval/tests/evaluation.laws.plato    | 19 +++++++
- experiments/plato-core/ir/core.plato               |  1 +
- experiments/plato-core/pipeline/main.cpp           | 36 +++++++++++--
- .../expressions/expressions.library.plato          | 19 +++++--
- .../expressions/tests/expressions.laws.plato       |  8 ++-
- .../plato-core/structured/literals.library.plato   | 22 ++++----
- experiments/plato-core/structured/runtime/boot.hpp | 61 ++++++++++++++++++++++
- .../plato-core/structured/runtime/check.cpp        | 11 ++++
- .../statements/declarations.library.plato          |  5 +-
- experiments/plato-parser/README.md                 |  5 +-
- experiments/plato-parser/grammar.library.plato     | 61 +++++++++++++++++++++-
- experiments/plato-parser/parser.laws.plato         | 36 +++++++++++++
- 30 files changed, 453 insertions(+), 157 deletions(-)</pre>
-  <div class="note">40 dirty path(s) at generation time (see list). Untracked <code>.claude/</code> under Plato is ignored in agent hygiene rules — do not stage it. Report regenerated at commit time via <code>tools/githooks/pre-commit</code>.</div>
+  <pre>docs/status-report-snapshot.json                   | 26 +++++++++++++++++-----
+ stdlib/README.md                                   |  3 +++
+ stdlib/types-and-concepts.txt                      |  4 ++++
+ .../Plato.CppWriter.Tests/ScalarIntrinsicTests.cs  |  6 ++++-
+ writers/Plato.CppWriter/CppWriter.cs               |  5 +++++
+ 5 files changed, 37 insertions(+), 7 deletions(-)</pre>
+  <div class="note">16 dirty path(s) at generation time (see list). Untracked <code>.claude/</code> under Plato is ignored in agent hygiene rules — do not stage it. Report regenerated at commit time via <code>tools/githooks/pre-commit</code>.</div>
 </section>
 
 <section>
@@ -191,7 +143,7 @@ tr.muted-row { opacity: .55; }
   <div class="kv">
     <div class="k">Status</div><div><code>(studio not found)</code></div>
     <div class="k">Committed Plato pointer</div><div><code>?</code> <span class="badge blocked">DRIFT</span></div>
-    <div class="k">Plato HEAD</div><div><code>23e81c0dd1deb21e3afcc0e0a06bc6b54ebd9d53</code></div>
+    <div class="k">Plato HEAD</div><div><code>99f512793d1708e19e07a6c3f20c2685a5f1d8c2</code></div>
     <div class="k">Plato-related dirty</div><div><code><span class="muted">none</span></code></div>
   </div>
   <div class="note">If drifted, bump with an explicit <code>git commit -- submodules/Plato</code> in studio after Plato pushes.</div>
@@ -203,7 +155,7 @@ tr.muted-row { opacity: .55; }
   <div><code>cec3baf641d5f52953c95889f81d0aeed3d265e9 parakeet (v1.4.3-87-gcec3baf)<br> afb989aeca1fa9e280967b3e47eeab4b3d15f811 submodules/workquarry (heads/main)</code></div>
   <p class="muted">parakeet: do not stage casually (known pre-existing dirty grammar submodule).</p>
   <h3>Worktrees</h3>
-  <div><code>C:/Users/cdigg/git/plato                                             23e81c0d [main]<br>C:/Users/cdigg/.codex/worktrees/harmonic-universe/plato              c5ec1226 (detached HEAD)<br>C:/Users/cdigg/.plato-cli/plato-55cec152                             55cec152 (detached HEAD)<br>C:/Users/cdigg/git/plato/.claude/worktrees/jovial-kowalevski-4a6837  c3f4ef16 (detached HEAD)<br>C:/Users/cdigg/git/plato-1302-base                                   8bbf27ca [tkt-1302-native-pin]<br>C:/Users/cdigg/git/plato-analysis                                    be419f8d [analysis-tools]<br>C:/Users/cdigg/git/plato-bs-emit                                     295e1fb7 [build-speed]<br>C:/Users/cdigg/git/plato-bs-gen                                      2dc83810 [build-speed-gen]<br>C:/Users/cdigg/git/plato-checker-eq                                  74b61587 [checker-eq-1168]<br>C:/Users/cdigg/git/plato-compiler-wave                               7e227b8b [compiler-wave]<br>C:/Users/cdigg/git/plato-cpp-opt                                     51f07c98 [cpp-opt]<br>C:/Users/cdigg/git/plato-cpp-opt-1188                                366671b1 [cpp-opt-1188]<br>C:/Users/cdigg/git/plato-cpp-opt-c1a                                 22118dbe [cpp-opt-c1a]<br>C:/Users/cdigg/git/plato-cpp-opt-c1b                                 c2ef7c62 [cpp-opt-c1b]<br>C:/Users/cdigg/git/plato-cpp-opt-c1c                                 10d29744 [cpp-opt-c1c]<br>C:/Users/cdigg/git/plato-csharp-prune-spike                          9316b3a7 [csharp-prune-spike]<br>C:/Users/cdigg/git/plato-decoder-wave                                f4df5312 [decoder-wave]<br>C:/Users/cdigg/git/plato-dw-1                                        cdf81000 [decoder-wave-p1]<br>C:/Users/cdigg/git/plato-dw-5                                        86289c8e [decoder-wave-p5]<br>C:/Users/cdigg/git/plato-dw-7                                        9428f728 [decoder-wave-p7]<br>C:/Users/cdigg/git/plato-front-end-s1                                b7f569af [front-end-intrinsics]<br>C:/Users/cdigg/git/plato-frontend-profile                            3f69a740 [frontend-profile-spike]<br>C:/Users/cdigg/git/plato-il-spike                                    2095650c [il-engine-spike]<br>C:/Users/cdigg/git/plato-incremental-check                           e32b7fdb [incremental-check]<br>C:/Users/cdigg/git/plato-incremental-frontend                        c6947c57 [incremental-frontend]<br>C:/Users/cdigg/git/plato-lawserver                                   d4a698e6 (detached HEAD)<br>C:/Users/cdigg/git/plato-oa-c0                                       2cd60463 [owned-arrays-c0]<br>C:/Users/cdigg/git/plato-oa-c4                                       e221b2ed [owned-arrays-c4]<br>C:/Users/cdigg/git/plato-opt-compact-unions                          2d3faa9b [opt/compact-unions]<br>C:/Users/cdigg/git/plato-opt-concrete-arrays                         d49973a4 [opt/concrete-arrays]<br>C:/Users/cdigg/git/plato-opt-hoist-invariants                        a0b6d78e [opt/hoist-invariants]<br>C:/Users/cdigg/git/plato-opt-in-params                               801d4bd6 [opt/in-params]<br>C:/Users/cdigg/git/plato-opt-integration                             f6f86a3e [opt/integration]<br>C:/Users/cdigg/git/plato-opt-lean-inlining                           04379bb1 [opt/lean-inlining]<br>C:/Users/cdigg/git/plato-opt-scalar-lowering                         4121df5d [opt/scalar-lowering]<br>C:/Users/cdigg/git/plato-opt-small-items                             08cac656 [opt/small-items]<br>C:/Users/cdigg/git/plato-optarrays                                   7e227b8b (detached HEAD)<br>C:/Users/cdigg/git/plato-parallel-map                                5bff43bc [parallel-map-intrinsic]<br>C:/Users/cdigg/git/plato-slice-1301                                  1ebdf48a [plato-brep-native-pin]<br>C:/Users/cdigg/git/plato-verdict-cache-spike                         ca8039bd [verdict-cache-spike]<br>C:/Users/cdigg/git/plato-ww-2                                        bd9c21db [writer-wave-w4]</code></div>
+  <div><code>C:/Users/cdigg/git/plato                                             99f51279 [main]<br>C:/Users/cdigg/.codex/worktrees/harmonic-universe/plato              c5ec1226 (detached HEAD)<br>C:/Users/cdigg/.plato-cli/plato-55cec152                             55cec152 (detached HEAD)<br>C:/Users/cdigg/git/plato/.claude/worktrees/jovial-kowalevski-4a6837  c3f4ef16 (detached HEAD)<br>C:/Users/cdigg/git/plato-1302-base                                   8bbf27ca [tkt-1302-native-pin]<br>C:/Users/cdigg/git/plato-analysis                                    be419f8d [analysis-tools]<br>C:/Users/cdigg/git/plato-bs-emit                                     295e1fb7 [build-speed]<br>C:/Users/cdigg/git/plato-bs-gen                                      2dc83810 [build-speed-gen]<br>C:/Users/cdigg/git/plato-checker-eq                                  74b61587 [checker-eq-1168]<br>C:/Users/cdigg/git/plato-compiler-wave                               7e227b8b [compiler-wave]<br>C:/Users/cdigg/git/plato-cpp-opt                                     51f07c98 [cpp-opt]<br>C:/Users/cdigg/git/plato-cpp-opt-1188                                366671b1 [cpp-opt-1188]<br>C:/Users/cdigg/git/plato-cpp-opt-c1a                                 22118dbe [cpp-opt-c1a]<br>C:/Users/cdigg/git/plato-cpp-opt-c1b                                 c2ef7c62 [cpp-opt-c1b]<br>C:/Users/cdigg/git/plato-cpp-opt-c1c                                 10d29744 [cpp-opt-c1c]<br>C:/Users/cdigg/git/plato-csharp-prune-spike                          9316b3a7 [csharp-prune-spike]<br>C:/Users/cdigg/git/plato-decoder-wave                                f4df5312 [decoder-wave]<br>C:/Users/cdigg/git/plato-dw-1                                        cdf81000 [decoder-wave-p1]<br>C:/Users/cdigg/git/plato-dw-5                                        86289c8e [decoder-wave-p5]<br>C:/Users/cdigg/git/plato-dw-7                                        9428f728 [decoder-wave-p7]<br>C:/Users/cdigg/git/plato-front-end-s1                                b7f569af [front-end-intrinsics]<br>C:/Users/cdigg/git/plato-frontend-profile                            3f69a740 [frontend-profile-spike]<br>C:/Users/cdigg/git/plato-il-spike                                    2095650c [il-engine-spike]<br>C:/Users/cdigg/git/plato-incremental-check                           e32b7fdb [incremental-check]<br>C:/Users/cdigg/git/plato-incremental-frontend                        c6947c57 [incremental-frontend]<br>C:/Users/cdigg/git/plato-lawserver                                   d4a698e6 (detached HEAD)<br>C:/Users/cdigg/git/plato-oa-c0                                       2cd60463 [owned-arrays-c0]<br>C:/Users/cdigg/git/plato-oa-c4                                       e221b2ed [owned-arrays-c4]<br>C:/Users/cdigg/git/plato-opt-compact-unions                          2d3faa9b [opt/compact-unions]<br>C:/Users/cdigg/git/plato-opt-concrete-arrays                         d49973a4 [opt/concrete-arrays]<br>C:/Users/cdigg/git/plato-opt-hoist-invariants                        a0b6d78e [opt/hoist-invariants]<br>C:/Users/cdigg/git/plato-opt-in-params                               801d4bd6 [opt/in-params]<br>C:/Users/cdigg/git/plato-opt-integration                             f6f86a3e [opt/integration]<br>C:/Users/cdigg/git/plato-opt-lean-inlining                           04379bb1 [opt/lean-inlining]<br>C:/Users/cdigg/git/plato-opt-scalar-lowering                         4121df5d [opt/scalar-lowering]<br>C:/Users/cdigg/git/plato-opt-small-items                             08cac656 [opt/small-items]<br>C:/Users/cdigg/git/plato-optarrays                                   7e227b8b (detached HEAD)<br>C:/Users/cdigg/git/plato-parallel-map                                5bff43bc [parallel-map-intrinsic]<br>C:/Users/cdigg/git/plato-slice-1301                                  1ebdf48a [plato-brep-native-pin]<br>C:/Users/cdigg/git/plato-verdict-cache-spike                         ca8039bd [verdict-cache-spike]<br>C:/Users/cdigg/git/plato-ww-2                                        bd9c21db [writer-wave-w4]</code></div>
   <h3>Studio-level submodules</h3>
   <pre>(studio not found)</pre>
 </section>
@@ -216,7 +168,7 @@ tr.muted-row { opacity: .55; }
     <div class="card"><div class="n">33,693</div><div class="l">References</div></div>
     <div class="card"><div class="n">0</div><div class="l">Diagnostics</div></div>
   </div>
-  <p class="muted" style="margin:.75rem 0 0">Roots: stdlib + stdlib-tests · built 2026-07-29T21:46:46Z · snapshot 2026-12-31T02:18:18-05:00</p>
+  <p class="muted" style="margin:.75rem 0 0">Roots: stdlib + stdlib-tests · built 2026-07-29T21:46:46Z · snapshot 2026-12-31T10:54:21-05:00</p>
 </section>
 
 <section>
@@ -229,15 +181,15 @@ tr.muted-row { opacity: .55; }
 
   <h3>C# build errors (latest recorded)</h3>
   <div class="kv" style="margin-bottom:.85rem">
-    <div class="k">Latest target</div><div><code>bootstrap-benchmark</code> · <span class="badge pass">0 errors</span></div>
-    <div class="k">Errors / warnings</div><div>0 / 16</div>
-    <div class="k">Recorded at</div><div>2026-12-31T02:18:18-05:00</div>
+    <div class="k">Latest target</div><div><code>ExactArithmetic</code> · <span class="badge pass">0 errors</span></div>
+    <div class="k">Errors / warnings</div><div>0 / 0</div>
+    <div class="k">Recorded at</div><div>2026-12-31T10:54:21-05:00</div>
     <div class="k">How updated</div><div>Every Plato C# build via <code>tools/dotnet-build-record.ps1</code> (wired into <code>regen-forward-conformance.ps1</code>, <code>regen-generated.ps1</code>). Writes <code>docs/status-report-snapshot.json</code> → this page.</div>
   </div>
   <h3>Recorded build targets</h3>
   <table>
     <thead><tr><th>Target</th><th>Errors</th><th>Warnings</th><th>Result</th><th>When</th></tr></thead>
-    <tbody><tr><td><code>bootstrap-benchmark</code></td><td class="num">0</td><td class="num">16</td><td><span class="badge pass">OK</span></td><td>2026-12-31T02:18:18-05:00</td></tr><tr><td><code>cpp-borrowing-options</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T22:52:07-05:00</td></tr><tr><td><code>cpp-array-borrow</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T22:22:31-05:00</td></tr><tr><td><code>cpp-large-parameters</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:39:51-05:00</td></tr><tr><td><code>cpp-json-units</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:35:38-05:00</td></tr><tr><td><code>brep-json-defaults</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:20:58-05:00</td></tr><tr><td><code>brep-utf16</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:03:12-05:00</td></tr><tr><td><code>brep-array-defaults</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T15:58:16-05:00</td></tr><tr><td><code>cpp-shared-calls</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:30:02-05:00</td></tr><tr><td><code>bytes-json-parity</code></td><td class="num">0</td><td class="num">17</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:23:32-05:00</td></tr><tr><td><code>cpp-scratch-lifetime</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:18:27-05:00</td></tr><tr><td><code>cpp-pipeline-isolation</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:15:43-05:00</td></tr><tr><td><code>cpp-string-borrowing</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T10:25:18-05:00</td></tr><tr><td><code>cpp-primitive-signatures</code></td><td class="num">0</td><td class="num">10</td><td><span class="badge pass">OK</span></td><td>2026-11-01T10:18:28-05:00</td></tr><tr><td><code>generated-foundation-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T19:34:09-04:00</td></tr><tr><td><code>generated-full-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T19:33:44-04:00</td></tr><tr><td><code>gen-foundation</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T15:28:48-04:00</td></tr><tr><td><code>gen-foundation-baseline</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T15:28:23-04:00</td></tr><tr><td><code>forward-conformance</code></td><td class="num">4</td><td class="num">0</td><td><span class="badge fail">ERRORS</span></td><td>2026-08-02T15:27:35-04:00</td></tr><tr><td><code>foundation-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T16:54:25-04:00</td></tr><tr><td><code>foundation-plato393</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T16:24:43-04:00</td></tr><tr><td><code>foundation-unopt</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T15:47:21-04:00</td></tr><tr><td><code>plato382c-foundation</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T15:11:20-04:00</td></tr><tr><td><code>generated-optimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T12:44:48-04:00</td></tr><tr><td><code>generated-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T12:44:36-04:00</td></tr><tr><td><code>plato-cli</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-07-30T15:03:19-04:00</td></tr><tr><td><code>plato-generated-optimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-07-30T12:20:31-04:00</td></tr><tr><td><code>plato-generated-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-07-30T12:20:17-04:00</td></tr></tbody>
+    <tbody><tr><td><code>ExactArithmetic</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-12-31T10:54:21-05:00</td></tr><tr><td><code>bootstrap-benchmark</code></td><td class="num">0</td><td class="num">16</td><td><span class="badge pass">OK</span></td><td>2026-12-31T02:18:18-05:00</td></tr><tr><td><code>cpp-borrowing-options</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T22:52:07-05:00</td></tr><tr><td><code>cpp-array-borrow</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T22:22:31-05:00</td></tr><tr><td><code>cpp-large-parameters</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:39:51-05:00</td></tr><tr><td><code>cpp-json-units</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:35:38-05:00</td></tr><tr><td><code>brep-json-defaults</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:20:58-05:00</td></tr><tr><td><code>brep-utf16</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T16:03:12-05:00</td></tr><tr><td><code>brep-array-defaults</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T15:58:16-05:00</td></tr><tr><td><code>cpp-shared-calls</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:30:02-05:00</td></tr><tr><td><code>bytes-json-parity</code></td><td class="num">0</td><td class="num">17</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:23:32-05:00</td></tr><tr><td><code>cpp-scratch-lifetime</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:18:27-05:00</td></tr><tr><td><code>cpp-pipeline-isolation</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-11-01T11:15:43-05:00</td></tr><tr><td><code>cpp-string-borrowing</code></td><td class="num">0</td><td class="num">11</td><td><span class="badge pass">OK</span></td><td>2026-11-01T10:25:18-05:00</td></tr><tr><td><code>cpp-primitive-signatures</code></td><td class="num">0</td><td class="num">10</td><td><span class="badge pass">OK</span></td><td>2026-11-01T10:18:28-05:00</td></tr><tr><td><code>generated-foundation-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T19:34:09-04:00</td></tr><tr><td><code>generated-full-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T19:33:44-04:00</td></tr><tr><td><code>gen-foundation</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T15:28:48-04:00</td></tr><tr><td><code>gen-foundation-baseline</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-02T15:28:23-04:00</td></tr><tr><td><code>forward-conformance</code></td><td class="num">4</td><td class="num">0</td><td><span class="badge fail">ERRORS</span></td><td>2026-08-02T15:27:35-04:00</td></tr><tr><td><code>foundation-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T16:54:25-04:00</td></tr><tr><td><code>foundation-plato393</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T16:24:43-04:00</td></tr><tr><td><code>foundation-unopt</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T15:47:21-04:00</td></tr><tr><td><code>plato382c-foundation</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T15:11:20-04:00</td></tr><tr><td><code>generated-optimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T12:44:48-04:00</td></tr><tr><td><code>generated-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-08-01T12:44:36-04:00</td></tr><tr><td><code>plato-cli</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-07-30T15:03:19-04:00</td></tr><tr><td><code>plato-generated-optimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-07-30T12:20:31-04:00</td></tr><tr><td><code>plato-generated-unoptimized</code></td><td class="num">0</td><td class="num">0</td><td><span class="badge pass">OK</span></td><td>2026-07-30T12:20:17-04:00</td></tr></tbody>
   </table>
   <h3>Latest errors by category</h3>
   <table>
@@ -303,10 +255,10 @@ tr.muted-row { opacity: .55; }
 </section>
 
 <section>
-  <h2>Committed work today (2 commits)</h2>
+  <h2>Committed work today (15 commits)</h2>
   <table>
     <thead><tr><th>Hash</th><th>When</th><th>Subject</th></tr></thead>
-    <tbody><tr><td><code>23e81c0d</code></td><td>2026-12-31 02:13:31 -0500</td><td>chore(tracker): track native bootstrap acceptance criteria</td></tr><tr><td><code>dc2d0cc2</code></td><td>2026-12-31 00:31:22 -0500</td><td>fix(compiler-690): generated code runs the overload that the interpreter runs</td></tr></tbody>
+    <tbody><tr><td><code>99f51279</code></td><td>2026-12-31 10:41:38 -0500</td><td>docs(tracker): scope <a href="#plato-246"><code>plato-246</code></a> for adaptive exact arithmetic</td></tr><tr><td><code>c65eb545</code></td><td>2026-12-31 09:48:26 -0500</td><td>docs(tracker): file compiler-714, != between two Booleans is spelled out in C++</td></tr><tr><td><code>fa4b9a22</code></td><td>2026-12-31 05:04:11 -0500</td><td>docs(tracker): close compiler-712</td></tr><tr><td><code>59ef2783</code></td><td>2026-12-31 05:02:24 -0500</td><td>fix(compiler-712): a function converts to a type only if it returns that type</td></tr><tr><td><code>098d755e</code></td><td>2026-12-31 03:38:17 -0500</td><td>docs(tracker): close compiler-706</td></tr><tr><td><code>9ba7b246</code></td><td>2026-12-31 03:37:42 -0500</td><td>fix(compiler-706): the C++ writer compares two native numbers with one operator</td></tr><tr><td><code>2255d125</code></td><td>2026-12-31 03:37:12 -0500</td><td>docs(tracker): file compiler-710 and compiler-711, found while fixing compiler-706</td></tr><tr><td><code>b400e34e</code></td><td>2026-12-31 02:33:46 -0500</td><td>test(compiler-709): compare shipping and native bootstrap products and warm emission</td></tr><tr><td><code>4c5af95a</code></td><td>2026-12-31 02:30:50 -0500</td><td>feat(compiler-709): rebuild structured compiler without the CLI and verify identical output</td></tr><tr><td><code>ba6e34ce</code></td><td>2026-12-31 02:29:40 -0500</td><td>feat(compiler-709): validate, interpret and emit nested conditional statements</td></tr><tr><td><code>9a4cb610</code></td><td>2026-12-31 02:24:49 -0500</td><td>docs(tracker): close <a href="#plato-696"><code>plato-696</code></a> after native corpus verification</td></tr><tr><td><code>1f4d0020</code></td><td>2026-12-31 02:24:41 -0500</td><td>test(<a href="#plato-696"><code>plato-696</code></a>): verify native parser across all shipping tiers after 3993c326</td></tr><tr><td><code>3993c326</code></td><td>2026-12-31 02:24:06 -0500</td><td>feat(compiler-709): index overloads, parse generic constructors and check signed division</td></tr><tr><td><code>23e81c0d</code></td><td>2026-12-31 02:13:31 -0500</td><td>chore(tracker): track native bootstrap acceptance criteria</td></tr><tr><td><code>dc2d0cc2</code></td><td>2026-12-31 00:31:22 -0500</td><td>fix(compiler-690): generated code runs the overload that the interpreter runs</td></tr></tbody>
   </table>
 </section>
 
@@ -314,7 +266,7 @@ tr.muted-row { opacity: .55; }
   <h2>Recent history (20)</h2>
   <table>
     <thead><tr><th>Hash</th><th>When</th><th>Subject</th></tr></thead>
-    <tbody><tr class="today"><td><code>23e81c0d</code></td><td>2026-12-31 02:13:31 -0500</td><td>chore(tracker): track native bootstrap acceptance criteria</td></tr><tr class="today"><td><code>dc2d0cc2</code></td><td>2026-12-31 00:31:22 -0500</td><td>fix(compiler-690): generated code runs the overload that the interpreter runs</td></tr><tr class=""><td><code>d4a698e6</code></td><td>2026-12-30 23:17:35 -0500</td><td>feat(cli): a C++ switch that takes names reads them from a file, --cpp-prune-to-roots=@FILE</td></tr><tr class=""><td><code>0bc2daa6</code></td><td>2026-12-30 22:46:06 -0500</td><td>docs(tracker): file the two comparisons written for a &lt; b</td></tr><tr class=""><td><code>ff32f5ec</code></td><td>2026-12-30 22:41:00 -0500</td><td>docs(tracker): close compiler-693 and compiler-694, file compiler-704 and compiler-705</td></tr><tr class=""><td><code>ecf3a0a9</code></td><td>2026-12-30 22:40:02 -0500</td><td>fix(compiler-694): the C++ and CUDA targets map Sin, Cos, ToInteger and the bit operations</td></tr><tr class=""><td><code>d39c203f</code></td><td>2026-12-30 22:39:38 -0500</td><td>fix(compiler-693): the C++ and CUDA writer calls an operator the program declares</td></tr><tr class=""><td><code>40d430f2</code></td><td>2026-12-30 22:29:38 -0500</td><td>docs(tracker): file two names that break generated C++ and Rust</td></tr><tr class=""><td><code>aad55627</code></td><td>2026-12-30 22:29:36 -0500</td><td>feat(compiler): foreach over arrays, and over n.Range without making the array</td></tr><tr class=""><td><code>31eb41cd</code></td><td>2026-12-30 22:05:42 -0500</td><td>feat(<a href="#plato-254"><code>plato-254</code></a>): interval arithmetic as a second carrier, an experiment</td></tr><tr class=""><td><code>d4622ddc</code></td><td>2026-12-30 22:05:36 -0500</td><td>feat(compiler-691): == on lifted numbers compares by value</td></tr><tr class=""><td><code>62c39639</code></td><td>2026-12-30 21:26:20 -0500</td><td>docs(compiler-689): report on Plato&#x27;s own time, close the ticket and file what is left</td></tr><tr class=""><td><code>4fc1e425</code></td><td>2026-12-30 21:24:41 -0500</td><td>feat(compiler-689): a native build reuses unchanged work, and can watch a folder</td></tr><tr class=""><td><code>ac66b53d</code></td><td>2026-12-30 21:24:35 -0500</td><td>perf(compiler-689): make the grammar&#x27;s rules once in a process</td></tr><tr class=""><td><code>c64a0a07</code></td><td>2026-12-30 20:44:40 -0500</td><td>docs(tracker): file stdlib-700 and compiler-701 from the differentiation comparison</td></tr><tr class=""><td><code>fefb4f46</code></td><td>2026-12-30 20:29:55 -0500</td><td>fix(stdlib-644): name law premises so the runner pairs them</td></tr><tr class=""><td><code>534a84c9</code></td><td>2026-12-30 19:50:18 -0500</td><td>Move the file-format experiments to their own repository; test batches with a neutral sample</td></tr><tr class=""><td><code>cc8962ca</code></td><td>2026-12-30 19:47:05 -0500</td><td>feat(compiler-691): lift stored functions where they are written, and lift twice</td></tr><tr class=""><td><code>59d9bc17</code></td><td>2026-12-30 19:45:48 -0500</td><td>fix(<a href="#plato-252"><code>plato-252</code></a>): the square root of a dual keeps its second derivative</td></tr><tr class=""><td><code>f7766070</code></td><td>2026-12-30 19:32:26 -0500</td><td>docs(tracker): file <a href="#plato-696"><code>plato-696</code></a>, plato-core&#x27;s native host check fails</td></tr></tbody>
+    <tbody><tr class="today"><td><code>99f51279</code></td><td>2026-12-31 10:41:38 -0500</td><td>docs(tracker): scope <a href="#plato-246"><code>plato-246</code></a> for adaptive exact arithmetic</td></tr><tr class="today"><td><code>c65eb545</code></td><td>2026-12-31 09:48:26 -0500</td><td>docs(tracker): file compiler-714, != between two Booleans is spelled out in C++</td></tr><tr class="today"><td><code>fa4b9a22</code></td><td>2026-12-31 05:04:11 -0500</td><td>docs(tracker): close compiler-712</td></tr><tr class="today"><td><code>59ef2783</code></td><td>2026-12-31 05:02:24 -0500</td><td>fix(compiler-712): a function converts to a type only if it returns that type</td></tr><tr class="today"><td><code>098d755e</code></td><td>2026-12-31 03:38:17 -0500</td><td>docs(tracker): close compiler-706</td></tr><tr class="today"><td><code>9ba7b246</code></td><td>2026-12-31 03:37:42 -0500</td><td>fix(compiler-706): the C++ writer compares two native numbers with one operator</td></tr><tr class="today"><td><code>2255d125</code></td><td>2026-12-31 03:37:12 -0500</td><td>docs(tracker): file compiler-710 and compiler-711, found while fixing compiler-706</td></tr><tr class="today"><td><code>b400e34e</code></td><td>2026-12-31 02:33:46 -0500</td><td>test(compiler-709): compare shipping and native bootstrap products and warm emission</td></tr><tr class="today"><td><code>4c5af95a</code></td><td>2026-12-31 02:30:50 -0500</td><td>feat(compiler-709): rebuild structured compiler without the CLI and verify identical output</td></tr><tr class="today"><td><code>ba6e34ce</code></td><td>2026-12-31 02:29:40 -0500</td><td>feat(compiler-709): validate, interpret and emit nested conditional statements</td></tr><tr class="today"><td><code>9a4cb610</code></td><td>2026-12-31 02:24:49 -0500</td><td>docs(tracker): close <a href="#plato-696"><code>plato-696</code></a> after native corpus verification</td></tr><tr class="today"><td><code>1f4d0020</code></td><td>2026-12-31 02:24:41 -0500</td><td>test(<a href="#plato-696"><code>plato-696</code></a>): verify native parser across all shipping tiers after 3993c326</td></tr><tr class="today"><td><code>3993c326</code></td><td>2026-12-31 02:24:06 -0500</td><td>feat(compiler-709): index overloads, parse generic constructors and check signed division</td></tr><tr class="today"><td><code>23e81c0d</code></td><td>2026-12-31 02:13:31 -0500</td><td>chore(tracker): track native bootstrap acceptance criteria</td></tr><tr class="today"><td><code>dc2d0cc2</code></td><td>2026-12-31 00:31:22 -0500</td><td>fix(compiler-690): generated code runs the overload that the interpreter runs</td></tr><tr class=""><td><code>d4a698e6</code></td><td>2026-12-30 23:17:35 -0500</td><td>feat(cli): a C++ switch that takes names reads them from a file, --cpp-prune-to-roots=@FILE</td></tr><tr class=""><td><code>0bc2daa6</code></td><td>2026-12-30 22:46:06 -0500</td><td>docs(tracker): file the two comparisons written for a &lt; b</td></tr><tr class=""><td><code>ff32f5ec</code></td><td>2026-12-30 22:41:00 -0500</td><td>docs(tracker): close compiler-693 and compiler-694, file compiler-704 and compiler-705</td></tr><tr class=""><td><code>ecf3a0a9</code></td><td>2026-12-30 22:40:02 -0500</td><td>fix(compiler-694): the C++ and CUDA targets map Sin, Cos, ToInteger and the bit operations</td></tr><tr class=""><td><code>d39c203f</code></td><td>2026-12-30 22:39:38 -0500</td><td>fix(compiler-693): the C++ and CUDA writer calls an operator the program declares</td></tr></tbody>
   </table>
 </section>
 

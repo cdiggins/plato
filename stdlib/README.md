@@ -2,6 +2,9 @@
 
 This is the standard library shipped with the Plato programming language. 
 
+See [Exact arithmetic and adaptive signs](EXACT.md) for arbitrary-size integers,
+binary precision, and robust planar orientation.
+
 ## Applications
 
 Primary applications:

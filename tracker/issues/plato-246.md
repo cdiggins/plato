@@ -23,4 +23,4 @@ in C#; consider whether Plato's value-type/no-allocation posture permits it.
 
 - [x] Portable signed limb arithmetic and exact binary values preserve finite inputs across profiles.
 - [x] User-controlled precision division has an explicit error bound and zero-divisor contract.
-- [ ] Adaptive determinant and orientation signs agree with independent reference cases. Benchmark both paths.
+- [x] Adaptive determinant and orientation signs agree with independent reference cases. Benchmark both paths.
