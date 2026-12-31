@@ -100,6 +100,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-703](issues/compiler-703.md) | Rust writer: a local named _ does not compile | bug | p3 | S | low | compiler | ready |  |
 | [compiler-710](issues/compiler-710.md) | A comparison a program declares for Number: the interpreter runs the built-in one, the C++ writer sometimes the declared one | bug | p3 | S | low | compiler | ready |  |
 | [compiler-711](issues/compiler-711.md) | The optimizer documentation check fails on main: evidence and prose review are stale for about twenty files | debt | p3 | S | low | compiler | ready |  |
+| [compiler-714](issues/compiler-714.md) | The C++ writer spells out != between two Booleans instead of writing the operator | bug | p3 | S | low | compiler | ready |  |
 | [plato-328](issues/plato-328.md) | Inferred interface constraints are lost on generic library-function type variables | bug | p3 | S | low | plato | ready |  |
 | [plato-329](issues/plato-329.md) | Writer emission-completeness assertion: every reachable library function must be emitted somewhere | debt | p3 | M | low | plato | ready |  |
 | [plato-427](issues/plato-427.md) | Finite elements: nodal stress smoothing, hexahedral and higher-order elements | feature | p3 | M | low | plato | ready |  |
