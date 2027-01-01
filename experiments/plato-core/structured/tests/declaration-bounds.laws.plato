@@ -1,0 +1,44 @@
+library BootDeclarationBoundLaws
+{
+    BootDeclarationExample(code: String): String
+    {
+        var input = CoreCppJoin(["interface HasSize { Size(x: Self): Integer; } interface HasValue<T> { Value(x: Self): T; } ",
+            "type Foo { X: Integer; } type Box<T> where T: HasSize { Field: T; } ",
+            "type Good implements HasValue<Integer> { Value: Integer; } ", code]);
+        var tree = ParseSource(input.ToBytes);
+        if (tree.Problems.Count > 0) return "parse failed";
+        return BootCheckDeclaredBounds(tree, BootConcepts(tree)).Expected;
+    }
+
+    BootBadBox(owner: String): String
+        => CoreCppJoin(["CHK309: 'Foo' does not satisfy the bound 'HasSize' declared on parameter 'T' of 'Box' (in '",
+            owner, "'): 'Foo' does not implement 'HasSize'"]);
+
+    Law_CoreDeclarationBoundWrong(): Boolean
+        => BootDeclarationExample("type Wrong<T> where T: Foo { Thing: T; }")
+            == CoreCppJoin(["CHK310: the bound 'Foo' declared on parameter 'T' of 'Wrong' is not an interface ",
+                FromCharacters([8212.ToCharacter]), " a `where` bound must name an interface"]);
+
+    Law_CoreDeclarationBoundFunction(): Boolean
+        => BootDeclarationExample("library Check { Nope(x: Array<$T>): Array<$T> where $T: Foo => x; }")
+            == CoreCppJoin(["CHK310: the bound 'Foo' declared on '$T' of function 'Nope' (in 'Check') is not an interface ",
+                FromCharacters([8212.ToCharacter]), " a `where` bound must name an interface"]);
+
+    Law_CoreDeclarationBoundMissing(): Boolean
+        => BootDeclarationExample("type Bad { Item: Box<Foo>; }") == BootBadBox("Bad")
+            && BootDeclarationExample("type Nested { Things: Array<Box<Foo>>; }") == BootBadBox("Nested")
+            && BootDeclarationExample("type Choice = Full(Thing: Box<Foo>) | Empty;") == BootBadBox("Choice");
+
+    Law_CoreDeclarationBoundMismatch(): Boolean
+        => BootDeclarationExample("type Crate<T> where T: HasValue<String> { Item: T; } type Bad { Other: Crate<Good>; }")
+            == "CHK309: 'Good' does not satisfy the bound 'HasValue<String>' declared on parameter 'T' of 'Crate' (in 'Bad'): 'Good' implements 'HasValue' at different type arguments";
+
+    Law_CoreDeclarationBoundSignature(): Boolean
+        => BootDeclarationExample("library Check { Take(x: Box<Foo>): Integer => 1; }") == BootBadBox("Check")
+            && BootDeclarationExample("library Check { Build(x: Foo): Box<Foo> => Box(x); }") == BootBadBox("Check");
+
+    Law_CoreDeclarationBoundInherited(): Boolean
+        => BootDeclarationExample("interface Child inherits HasSize { } type Fits implements Child { X: Integer; } type Pack { Item: Box<Fits>; }") == ""
+            && BootDeclarationExample("type Wrapped<U> { Item: Box<U>; }") == ""
+            && BootDeclarationExample("type Pair<T,U> where T: HasValue<U> { Item: T; } type Pack { Item: Pair<Good,Integer>; }") == "";
+}

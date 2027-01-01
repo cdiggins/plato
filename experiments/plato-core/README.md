@@ -191,6 +191,15 @@ reuses these checks across the file. It reports local and guard failures
 before overload failures, then checks return conversions. It suppresses
 duplicate messages at the same reported location within a method.
 Unresolved constraints can still reach the C++ compiler.
+The CLI also checks [sealed construction](structured/sealed.library.plato)
+and [sum case qualification](structured/case-construction.library.plato).
+Two checks mirror separate C# compiler APIs. Call
+`BootCheckDeclaredBounds(tree, concepts)` for [declaration bounds](structured/declaration-bounds.library.plato)
+or `BootCheckExistentialFields(tree, owner, fields, concepts)` for a
+[record's use of interfaces](structured/existential.library.plato).
+Pass the direct children of the record and the program's `BootConcepts` index.
+Each returns the first supported violation. The default path follows
+the shipping CLI, which omits both checks.
 The diagnostic comparison omits the CLI's elapsed time summary.
 Other failures retain the byte range and expected token.
 The [record ordering pass](structured/order.library.plato) places by-value

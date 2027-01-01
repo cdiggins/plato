@@ -1,0 +1,122 @@
+// Optional contract check. The shipping CLI does not run this checker.
+// Use only for concrete records with concepts.Count > 0. The field is
+// the diagnostic site even when the interface is nested under a generic.
+library BootExistentialChecks
+{
+    // The closure includes its root. Ignore where-constraints, which do
+    // not imply that the containing type implements their interfaces.
+    BootViewAncestors(tree: SyntaxTree, concepts: Array<Integer>, root: Integer): Array<Integer>
+    {
+        var pending = new List<Integer>().Add(root);
+        var i = 0;
+        while (i < pending.Count)
+        {
+            var ids = BootChildrenOf(tree, pending.At(i));
+            var header = BootHeaderCount(tree, ids);
+            var j = 0;
+            while (j < header)
+            {
+                var id = ids.At(j);
+                var parent = BootConceptId(tree, concepts, id);
+                if (parent >= 0 && tree.Tokens.At(tree.Nodes.At(id).Anchor - 1).Text != ":")
+                {
+                    var k = 0;
+                    while (k < pending.Count && pending.At(k) != parent) k = k + 1;
+                    if (k == pending.Count) pending = pending.Add(parent);
+                }
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return pending.Freeze();
+    }
+
+    BootUsesSelf(tree: SyntaxTree, first: Integer, end: Integer): Boolean
+    {
+        var i = first;
+        while (i < end)
+        {
+            if (tree.Nodes.At(i).Kind == "TypeRef" && BootCaseName(tree, i) == "Self") return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
+    // A marker with no Self constraint needs no separate view. A static
+    // member can constrain Self, but cannot supply an instance operation.
+    BootMissingView(tree: SyntaxTree, concepts: Array<Integer>, target: Integer): Boolean
+    {
+        var ancestors = BootViewAncestors(tree, concepts, target);
+        var constrained = false;
+        var i = 0;
+        while (i < ancestors.Count)
+        {
+            var ids = BootChildrenOf(tree, ancestors.At(i));
+            var j = 0;
+            while (j < ids.Count)
+            {
+                var id = ids.At(j);
+                var node = tree.Nodes.At(id);
+                if (node.Kind == "TypeRef" && tree.Tokens.At(node.Anchor - 1).Text != ":")
+                {
+                    if (BootUsesSelf(tree, node.First, id + 1)) constrained = true;
+                }
+                if (node.Kind == "Method")
+                {
+                    var signature = BootChildrenOf(tree, id);
+                    var n = BootResultIndex(tree, signature);
+                    if (n > 0 && n < signature.Count)
+                    {
+                        var receiver = signature.At(0);
+                        if (BootUsesSelf(tree, receiver + 1, signature.At(n) + 1)) constrained = true;
+                        else if (BootCaseName(tree, receiver) != "_") return false;
+                    }
+                }
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return constrained;
+    }
+
+    BootViewProblem(tree: SyntaxTree, owner: Integer, field: Integer, name: String): SyntaxProblem
+    {
+        var message = CoreCppJoin(["CHK308: '", name, "' is used in type position (an existential 'any ", name,
+            "') but has no object-safe member (every member of '", name,
+            "' uses Self somewhere other than the receiver), so it has no non-generic view ", FromCharacters([8212.ToCharacter]),
+            " declare at least one object-safe member on the interface, or avoid using it in type position"]);
+        var scope = CoreCppJoin([BootSumName(tree, owner), ".", BootCaseName(tree, field)]);
+        var whereAt = tree.Nodes.At(field);
+        return SyntaxProblem(message, scope, whereAt.Start, whereAt.End);
+    }
+
+    BootCheckExistentialFields(tree: SyntaxTree, owner: Integer, ids: Array<Integer>, concepts: Array<Integer>): SyntaxProblem
+    {
+        var j = BootHeaderCount(tree, ids);
+        while (j < ids.Count)
+        {
+            var field = ids.At(j);
+            if (tree.Nodes.At(field).Kind == "Parameter")
+            {
+                var k = tree.Nodes.At(field).First;
+                while (k < field)
+                {
+                    if (tree.Nodes.At(k).Kind == "TypeRef" && !BootOwnerScalar(BootCaseName(tree, k)))
+                    {
+                        var target = BootConceptId(tree, concepts, k);
+                        if (target >= 0 && BootMissingView(tree, concepts, target))
+                        {
+                            var grounded = BootViewAncestors(tree, concepts, owner);
+                            var i = 0;
+                            while (i < grounded.Count && grounded.At(i) != target) i = i + 1;
+                            if (i == grounded.Count) return BootViewProblem(tree, owner, field, BootSumName(tree, target));
+                        }
+                    }
+                    k = k + 1;
+                }
+            }
+            j = j + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+}

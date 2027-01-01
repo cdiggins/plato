@@ -1,0 +1,20 @@
+library BootExistentialLaws
+{
+    BootViewExample(value: String): SyntaxProblem
+    {
+        var source = CoreCppJoin(["interface Bad { Other(x: Self): Self; } ",
+            "interface Child inherits Bad { } interface Good inherits Bad { Value(x: Self): Integer; } ",
+            "interface Marker { } type Holder { Item: ", value, "; }"]);
+        var tree = ParseSource(source.ToBytes);
+        var owner = tree.Nodes.Count - 2;
+        return BootCheckExistentialFields(tree, owner, BootChildrenOf(tree, owner), BootConcepts(tree));
+    }
+
+    Law_CoreBootExistentialField(): Boolean
+        => BootViewExample("Bad").Found == "Holder.Item"
+            && BootViewExample("Array<Bad>").Expected == BootViewExample("Bad").Expected
+            && BootViewExample("Child").Found == "Holder.Item";
+
+    Law_CoreBootObjectSafe(): Boolean
+        => BootViewExample("Good").Expected == "" && BootViewExample("Marker").Expected == "";
+}

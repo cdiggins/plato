@@ -1,0 +1,161 @@
+// Mirrors TypeConstraintChecker.Check separately from the CLI type gate.
+// The latter does not include declaration-bound diagnostics.
+library BootDeclarationBounds
+{
+    // Use the record lookup format for named types, primitives and concepts.
+    // A negative entry is a declaration that carries a where clause.
+    BootBoundDefinitions(tree: SyntaxTree, roots: Array<Integer>): Array<Integer>
+    {
+        var slots = new Buffer<Integer>(2 * roots.Count + 1);
+        var i = 0;
+        while (i < roots.Count)
+        {
+            var id = roots.At(i);
+            var node = tree.Nodes.At(id);
+            if (node.Kind == "Type" || node.Kind == "Concept")
+            {
+                var slot = BootNameSlot(tree, slots, BootSumName(tree, id));
+                var pos = BootTypeBody(tree, node.Anchor + 2);
+                slots = slots.Set(slot, tree.Tokens.At(pos).Text == "where" ? -1 - id : 1 + id);
+            }
+            i = i + 1;
+        }
+        return slots.Freeze();
+    }
+
+    BootBoundDeclaration(tree: SyntaxTree, id: Integer, owner: Integer, method: Integer,
+        names: Array<Integer>): String
+    {
+        var entry = BootRecordEntry(tree, names, BootCaseName(tree, id));
+        if (entry == 0 || tree.Nodes.At(entry.Abs - 1).Kind == "Concept") return "";
+        var bound = BootGroundName(tree, id);
+        if (bound == "") return "";
+        var name = tree.Tokens.At(tree.Nodes.At(id).Anchor - 2).Text;
+        var decl = BootSumName(tree, owner);
+        var target = method < 0 ? CoreCppJoin(["parameter '", name, "' of '", decl, "'"])
+            : CoreCppJoin(["'$", name, "' of function '", BootCaseName(tree, method), "' (in '", decl, "')"]);
+        return CoreCppJoin(["CHK310: the bound '", bound, "' declared on ", target,
+            " is not an interface ", FromCharacters([8212.ToCharacter]), " a `where` bound must name an interface"]);
+    }
+
+    BootDeclaredArgument(tree: SyntaxTree, owner: Integer, def: Integer, bound: Integer,
+        arg: Integer, values: Array<String>, concepts: Array<Integer>, names: Array<Integer>): String
+    {
+        var concept = BootCaseName(tree, bound);
+        if (BootConceptId(tree, concepts, bound) < 0) return "";
+        var required = BootBoundType(tree, bound, def, values);
+        var actual = BootGroundName(tree, arg);
+        if (required == "" || actual == "") return "";
+        var entry = BootRecordEntry(tree, names, BootCaseName(tree, arg));
+        if (entry == 0) return "";
+        var instance = actual;
+        if (BootCaseName(tree, arg) != concept)
+        {
+            var args = BootBoundValues(tree, arg, -1, new List<String>().Freeze());
+            instance = BootBoundInstance(tree, concepts, entry.Abs - 1, args, concept, 0);
+        }
+        if (instance == "?" || instance == required) return "";
+        var parameter = tree.Tokens.At(tree.Nodes.At(bound).Anchor - 2).Text;
+        var reason = instance == "" ? CoreCppJoin(["does not implement '", concept, "'"])
+            : CoreCppJoin(["implements '", concept, "' at different type arguments"]);
+        return CoreCppJoin(["CHK309: '", actual, "' does not satisfy the bound '", required,
+            "' declared on parameter '", parameter, "' of '", BootSumName(tree, def),
+            "' (in '", BootSumName(tree, owner), "'): '", actual, "' ", reason]);
+    }
+
+    // Inspect arguments from the outside in, including an inner bounded
+    // construction nested inside an otherwise unbounded array or product.
+    BootDeclaredTypeUse(tree: SyntaxTree, id: Integer, owner: Integer,
+        concepts: Array<Integer>, names: Array<Integer>, depth: Integer): String
+    {
+        if (depth > 8 || tree.Nodes.At(id).First == id) return "";
+        var args = BootChildrenOf(tree, id);
+        var entry = BootRecordEntry(tree, names, BootCaseName(tree, id));
+        var def = -1 - entry;
+        var bounds = new List<Integer>().Freeze();
+        var values = new List<String>().Freeze();
+        var count = 0;
+        if (entry < 0)
+        {
+            var pos = tree.Nodes.At(def).Anchor + 2;
+            if ((BootTypeBody(tree, pos) - pos) / 2 != args.Count) return "";
+            bounds = BootChildrenOf(tree, def);
+            count = BootHeaderCount(tree, bounds);
+            values = BootBoundValues(tree, id, -1, values);
+        }
+        var i = 0;
+        while (i < args.Count)
+        {
+            var arg = args.At(i);
+            var j = 0;
+            while (j < count)
+            {
+                var bound = bounds.At(j);
+                var anchor = tree.Nodes.At(bound).Anchor;
+                if (tree.Tokens.At(anchor - 1).Text == ":"
+                    && tree.Tokens.At(anchor - 2).Text == tree.Tokens.At(tree.Nodes.At(def).Anchor + 3 + i * 2).Text)
+                {
+                    var error = BootDeclaredArgument(tree, owner, def, bound, arg, values, concepts, names);
+                    if (error != "") return error;
+                }
+                j = j + 1;
+            }
+            var nested = BootDeclaredTypeUse(tree, arg, owner, concepts, names, depth + 1);
+            if (nested != "") return nested;
+            i = i + 1;
+        }
+        return "";
+    }
+
+    BootBoundMembers(tree: SyntaxTree, owner: Integer, container: Integer,
+        concepts: Array<Integer>, names: Array<Integer>): SyntaxProblem
+    {
+        var kind = tree.Nodes.At(container).Kind;
+        var method = kind == "Method" ? container : -1;
+        var ids = BootChildrenOf(tree, container);
+        var j = 0;
+        while (j < ids.Count)
+        {
+            var id = ids.At(j);
+            var child = tree.Nodes.At(id).Kind;
+            if (child == "Method" || child == "Case")
+            {
+                var problem = BootBoundMembers(tree, owner, id, concepts, names);
+                if (problem.Expected != "") return problem;
+            }
+            else if (child == "Parameter" || child == "TypeRef")
+            {
+                var refId = child == "Parameter" ? id - 1 : id;
+                var pos = tree.Nodes.At(refId).Anchor;
+                var isBound = child == "TypeRef" && tree.Tokens.At(pos - 1).Text == ":"
+                    && (method < 0 || j > BootResultIndex(tree, ids));
+                var message = isBound ? BootBoundDeclaration(tree, refId, owner, method, names)
+                    : BootDeclaredTypeUse(tree, refId, owner, concepts, names, 0);
+                if (message != "")
+                {
+                    var scope = BootSumName(tree, owner);
+                    if (method >= 0) scope = CoreCppJoin([scope, ".", BootCaseName(tree, method)]);
+                    var site = tree.Nodes.At(refId);
+                    return SyntaxProblem(message, scope, site.Start, site.End);
+                }
+            }
+            j = j + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+
+    BootCheckDeclaredBounds(tree: SyntaxTree, concepts: Array<Integer>): SyntaxProblem
+    {
+        var roots = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var names = BootBoundDefinitions(tree, roots);
+        var i = 0;
+        while (i < roots.Count)
+        {
+            var owner = roots.At(i);
+            var problem = BootBoundMembers(tree, owner, owner, concepts, names);
+            if (problem.Expected != "") return problem;
+            i = i + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+}
