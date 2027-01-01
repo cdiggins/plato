@@ -18,6 +18,14 @@ int main()
     auto other = std::async(std::launch::async, repeated);
     repeated();
     other.get();
+    // Force an upstream allocation and reuse the grown block twice.
+    for (int i = 0; i < 3; ++i) {
+        boot::Arena large;
+        auto* bytes = static_cast<char*>(boot::Arena::allocate(10 * 1024 * 1024, 1));
+        bytes[0] = 'a';
+        repeated();
+        assert(bytes[0] == 'a');
+    }
     boot::Arena outer;
     p_List<p_Integer> numbers;
     for (int i = 0; i < 1024; ++i) numbers = p_Add(numbers, i);

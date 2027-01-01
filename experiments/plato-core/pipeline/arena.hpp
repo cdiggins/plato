@@ -17,22 +17,37 @@ class Arena {
     inline static thread_local Arena* current = nullptr;
     Arena* previous = current;
 
-    // Reuse a bounded first block across files. Larger compilations spill to
-    // the upstream resource and release those extra blocks on return.
+    // Grow only between outer calls. A nested compilation must never
+    // invalidate slices still borrowed by its caller.
+    static constexpr std::size_t initial = 8 * 1024 * 1024;
+    static constexpr std::size_t limit = 4 * initial;
+    inline static thread_local std::size_t capacity = initial;
+    std::size_t requested = 0;
     static void* storage()
     {
-        static thread_local std::unique_ptr<std::byte[]> bytes(new std::byte[capacity]);
+        static thread_local std::unique_ptr<std::byte[]> bytes;
+        static thread_local std::size_t reserved = 0;
+        if (reserved < capacity) {
+            bytes.reset(new std::byte[capacity]);
+            reserved = capacity;
+        }
         return bytes.get();
     }
-    static constexpr std::size_t capacity = 8 * 1024 * 1024;
     std::pmr::monotonic_buffer_resource pool;
 public:
     Arena() : pool(previous ? nullptr : storage(), previous ? 0 : capacity) { current = this; }
-    ~Arena() { current = previous; }
+    ~Arena()
+    {
+        current = previous;
+        if (!previous)
+            while (requested > capacity && capacity < limit) capacity *= 2;
+    }
     static void* allocate(std::size_t count, std::size_t alignment)
     {
         if (!current) throw std::logic_error("missing compilation arena");
-        return current->pool.allocate(count, alignment);
+        auto* result = current->pool.allocate(count, alignment);
+        current->requested += count;
+        return result;
     }
 };
 

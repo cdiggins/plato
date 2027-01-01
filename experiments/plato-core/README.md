@@ -217,7 +217,9 @@ conversions, contextual defaults and higher-order functions. The integration
 check also compiles and executes the [language tour](../../docs/reference/implementation/examples/tour).
 
 Inside [the native compiler](pipeline/native.hpp), each call owns an
-[arena](pipeline/arena.hpp). Freezing a builder transfers its storage to an
+[arena](pipeline/arena.hpp). The outermost call records allocation demand
+and grows the next call's reusable block up to the per-thread limit.
+Nested calls use independent storage. Freezing a builder transfers its storage to an
 immutable [array](pipeline/array.hpp) whose copies share the same slice.
 Only trivially copyable elements can use this path. Text may borrow a frozen
 character slice until the call returns. The driver copies the result or
