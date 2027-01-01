@@ -4,30 +4,26 @@ type BootValueIssue { Problem: SyntaxProblem; IsReturn: Boolean; }
 // annotated locals. A return additionally permits declared conversions.
 library BootValueChecks
 {
-    BootValueConversion(tree: SyntaxTree, source: String, target: String): Boolean
+    BootValueConversion(tree: SyntaxTree, source: String, target: String, calls: Array<Integer>): Boolean
     {
         // Tuple-to-product conversion and interface obligations are checked
         // separately. A nominal name alone cannot decide either of them.
         if (source.Count >= 6 && source.Substring(0, 5) == "Tuple") return true;
-        var root = tree.Nodes.Count - 2;
-        while (root >= 0)
+        // A conversion is named after its target. Probe the same declarations
+        // used for ordinary calls and verify the owning library on a hit.
+        var pos = target.BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
         {
-            var kind = tree.Nodes.At(root).Kind;
-            if (kind == "Concept" && BootSumName(tree, root) == target) return true;
-            if (kind == "Library")
+            var fn = NodeIndex(calls.At(pos) - 1);
+            var kind = fn.NodeIn(tree).Kind;
+            if (kind == "Concept" && tree.BootSumName(fn.Value) == target) return true;
+            if (kind == "Method" && tree.BootCaseName(fn.Value) == target)
             {
-                var fn = root - 1;
-                while (fn >= tree.Nodes.At(root).First)
-                {
-                    if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == target)
-                    {
-                        var ids = BootChildrenOf(tree, fn);
-                        if (BootIsConversion(tree, fn, ids) && BootCaseName(tree, ids.At(0) - 1) == source) return true;
-                    }
-                    fn = tree.Nodes.At(fn).First - 1;
-                }
+                var ids = tree.BootChildrenOf(fn.Value);
+                if (tree.BootIsConversion(fn.Value, ids) && tree.BootCaseName(ids.At(0) - 1) == source
+                    && tree.Nodes.At(tree.BootObligationOwner(fn.Value)).Kind == "Library") return true;
             }
-            root = tree.Nodes.At(root).First - 1;
+            pos = (pos + 1) % calls.Count;
         }
         return false;
     }
@@ -122,7 +118,7 @@ library BootValueChecks
         {
             var a = BootValueReference(tree, expr);
             var value = BootValueType(tree, a, calls);
-            if (value != "" && value != target && convert && BootValueConversion(tree, value, target))
+            if (value != "" && value != target && convert && tree.BootValueConversion(value, target, calls))
                 return SyntaxProblem("", "", 0, 0);
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).First < a || tree.Nodes.At(b).First < b))

@@ -23,7 +23,7 @@ library BootCallChecks
             if (BootClosedArgument(tree, names, formal))
             {
                 var actual = BootValueType(tree, BootArgumentAt(args, receiver, j), calls);
-                if (actual != formal && BootClosedArgument(tree, names, actual) && !BootValueConversion(tree, actual, formal))
+                if (actual != formal && BootClosedArgument(tree, names, actual) && !tree.BootValueConversion(actual, formal, calls))
                     return false;
             }
             j = j + 1;
