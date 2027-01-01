@@ -166,5 +166,5 @@ library BootProgram
             CoreCppJoin(assertions.Freeze()), CoreCppJoin(bodies.Freeze())]));
     }
 
-    BootCompile(source: Bytes): Result<String, SyntaxProblem> => BootEmit(ParseSource(source));
+    BootCompile(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootEmit;
 }

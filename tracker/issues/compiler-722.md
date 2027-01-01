@@ -15,7 +15,13 @@ links: [compiler-709]
 
 ## Done means
 
-- [ ] Start with BootCompile and checked pipeline entry points. Prefer source.Parse.Emit where resolution permits. Distinguish source from generated text and preserve failure propagation.
-- [ ] Preserve native entry names through adapters where required. Check receiver resolution, evaluation order, negative diagnostics, parser output and fixed-point rebuild. File unsupported language cases.
+- [x] Start with BootCompile and checked pipeline entry points. Prefer source.Parse.Emit where resolution permits. Distinguish source from generated text and preserve failure propagation.
+- [x] Preserve native entry names through adapters where required. Check receiver resolution, evaluation order, negative diagnostics, parser output and fixed-point rebuild. File unsupported language cases.
 
 Coordinate with compiler-709 before editing shared files. Follow stdlib/STYLE_GUIDE.md.
+
+Both paths keep source as Bytes, generated text as String and failure as
+SyntaxProblem. The stage methods consume the result of the preceding
+stage once. Native entry names are unchanged. The pre- and post-refactor
+compiler.cpp files were identical. The full bootstrap suite and the
+negative diagnostic comparisons passed.

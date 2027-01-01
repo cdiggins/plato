@@ -47,18 +47,18 @@ library CoreCompiler
         };
 
     CoreCheckTree(tree: SyntaxTree): Result<CoreProgram, SyntaxProblem>
-        => match (CoreAdapt(tree)) {
+        => match (tree.CoreAdapt) {
             Err(problem) => Result.Err(problem);
-            Ok(input) => CoreCheckInput(tree.Source, input);
+            Ok(input) => tree.Source.CoreCheckInput(input);
         };
 
-    CoreCheckSource(source: Bytes): Result<CoreProgram, SyntaxProblem> => CoreCheckTree(ParseSource(source));
+    CoreCheckSource(source: Bytes): Result<CoreProgram, SyntaxProblem> => source.ParseSource.CoreCheckTree;
 
     CoreCompileTree(tree: SyntaxTree): Result<String, SyntaxProblem>
-        => match (CoreCheckTree(tree)) {
+        => match (tree.CoreCheckTree) {
             Err(problem) => Result.Err(problem);
-            Ok(program) => Result.Ok(CoreEmitCpp(program));
+            Ok(program) => Result.Ok(program.CoreEmitCpp);
         };
 
-    CoreCompile(source: Bytes): Result<String, SyntaxProblem> => CoreCompileTree(ParseSource(source));
+    CoreCompile(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.CoreCompileTree;
 }
