@@ -1,0 +1,66 @@
+// Expected strings are the Release CLI's "run" stderr with line endings
+// normalized to LF. The file path is supplied by the caller.
+library BootParseErrorLaws
+{
+    BootParseExample(source: Bytes, detail: String, position: String): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseDiagnostics(source.ParseSource, "bad.plato")
+            == CoreCppJoin(["Parsing failed: bad.plato", nl, "bad.plato: ", detail, nl,
+                "bad.plato: Parse error at line ", position, " (furthest grammar failure)", nl]);
+    }
+
+    Law_CoreBootParseExpression(): Boolean
+        => BootParseExample("library L { F(): Integer => ; }".ToBytes,
+            "Error at (0,25,0,28) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)",
+            "1, column 32");
+
+    Law_CoreBootParseMissingOperand(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("library L { F(): Integer => 1 + ; }".ToBytes,
+            CoreCppJoin(["Parsing failed to reach end of input, stopped at: Ln:0 Ch:34 Pos:34/35 Node:(File:0-34:library L { F(): In... end:True)",
+                nl, "bad.plato: Error at (0,0,0,0) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+            "1, column 36");
+    }
+
+    Law_CoreBootParseFieldRecovery(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("type Bad { X: ; }".ToBytes,
+            CoreCppJoin(["Error at (0,9,0,11) while parsing SealedList, expected Rule failed __ ::= '}'",
+                nl, "bad.plato: Error at (0,0,0,16) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+            "1, column 18");
+    }
+
+    Law_CoreBootParseDeclaration(): Boolean
+        => BootParseExample("type X = A | ;".ToBytes,
+            "Error at (0,7,0,11) while parsing SumTypeBody, expected Rule failed EOS ::= (';'+WS)", "1, column 15")
+            && BootParseExample("interface { }".ToBytes,
+                "Error at (0,0,0,10) while parsing Concept, expected Rule failed Identifier ::= (IdentifierFirstChar+(IdentifierChar)*)",
+                "1, column 14")
+            && BootParseExample("typex".ToBytes, "Parsing failed with no info", "1, column 5");
+
+    Law_CoreBootParseFileBoundary(): Boolean
+    {
+        var lines = CoreCppJoin(["type A { }", FromCharacters([13.ToCharacter, 10.ToCharacter]),
+            "library L { F(): Integer => 1 }", FromCharacters([13.ToCharacter, 10.ToCharacter])]);
+        return BootParseExample(lines.ToBytes,
+            "Error at (0,0,1,0) while parsing File, expected Rule failed EndOfInput ::= _END_", "2, column 34");
+    }
+
+    Law_CoreBootParseUnicode(): Boolean
+    {
+        // UTF-8 BOM, a non-BMP scalar in a comment, then " type { }".
+        var input = FromIntegers([239, 187, 191, 47, 42, 240, 159, 152, 128, 42, 47, 32, 116, 121, 112, 101, 32, 123, 32, 125]);
+        return BootParseExample(input,
+            "Error at (0,7,0,12) while parsing Type, expected Rule failed Identifier ::= (IdentifierFirstChar+(IdentifierChar)*)",
+            "1, column 16");
+    }
+
+    Law_CoreBootParseFallback(): Boolean
+        => BootParseDiagnostics("type Good { }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics("library L { F(): Integer => ; G(): Integer => ; }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics("library L { F(): Integer => 1e-; }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics(FromIntegers([255]).ParseSource, "f") == "";
+}

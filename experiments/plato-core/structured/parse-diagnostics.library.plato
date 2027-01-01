@@ -1,0 +1,214 @@
+// Match the Release CLI's parser messages only when the failed grammar
+// sequence and its recovery boundary are known. An empty result means
+// the caller must retain the original byte diagnostic.
+library BootParseErrors
+{
+    // ParserInput indexes UTF-16 units after decoding the BOM. A terminal
+    // LF stays on the last line, because no following character starts one.
+    BootParsePoint(source: Bytes, offset: Integer, baseIndex: Integer, separator: String): String
+    {
+        var line = 0;
+        var column = 0;
+        var i = 0;
+        if (source.Count >= 3 && source.At(0) == 239 && source.At(1) == 187 && source.At(2) == 191) i = 3;
+        while (i < offset)
+        {
+            var b = source.At(i);
+            if (b == 10 && i + 1 < source.Count)
+            {
+                line = line + 1;
+                column = 0;
+            }
+            else if (b < 128 || b >= 192) column = column + (b >= 240 ? 2 : 1);
+            i = i + 1;
+        }
+        return CoreCppJoin([(line + baseIndex).DecimalText, separator, (column + baseIndex).DecimalText]);
+    }
+
+    BootParseRule(source: Bytes, start: Integer, end: Integer, node: String, rule: String): String
+        => CoreCppJoin(["Error at (", BootParsePoint(source, start, 0, ","), ",", BootParsePoint(source, end, 0, ","),
+            ") while parsing ", node, ", expected Rule failed ", rule]);
+
+    BootFileRecovery(source: Bytes, start: Integer): String
+        => BootParseRule(source, 0, start, "File", "EndOfInput ::= _END_");
+
+    // Parakeet retries a failed field as the closing brace of the type.
+    // Its range starts at the braced sequence and ends before that field.
+    BootFieldFailure(tree: SyntaxTree, open: Integer, pos: Integer, nextLine: String): String
+    {
+        var first = pos;
+        while (first > open + 1 && tree.Tokens.At(first - 1).Text != ";") first = first - 1;
+        // Identifier, colon, type and semicolon each have a distinct
+        // failure position. Reject unsupported type syntax inside the field.
+        var expected = tree.Problems.At(0).Expected;
+        var missingName = first == pos && expected == "#name";
+        var missingColon = first + 1 == pos && expected == ":";
+        var missingType = first + 2 == pos && expected == "#name";
+        var missingEnd = first + 2 < pos && expected == ";" && tree.Tokens.TypeEnd(first + 2) == pos;
+        if (!missingName && !missingColon && !missingType && !missingEnd) return "";
+        var message = BootParseRule(tree.Source, tree.Tokens.At(open).Start, tree.Tokens.At(first).Start,
+            "SealedList", "__ ::= '}'");
+        var stop = BootRecoveryToken(tree, pos);
+        if (tree.Tokens.At(stop).Text == "}") return message;
+        if (stop + 3 == tree.Tokens.Count && tree.Tokens.At(stop + 1).Text == "}")
+            return CoreCppJoin([message, nextLine, BootFileRecovery(tree.Source, tree.Tokens.At(stop + 1).Start)]);
+        return "";
+    }
+
+    BootProductFailure(tree: SyntaxTree, start: Integer, pos: Integer, nextLine: String): String
+    {
+        var open = start + 2;
+        if (open >= pos) return "";
+        var body = tree.Tokens.At(open);
+        var token = tree.Tokens.At(pos);
+        if (body.Text == "{") return BootFieldFailure(tree, open, pos, nextLine);
+        if (body.Text != "=" || token.Text != ";") return "";
+        if (pos == open + 1)
+            return BootParseRule(tree.Source, body.Start, token.Start, "SumTypeBody",
+                "CaseDeclaration ::= (Identifier+WS+((FunctionParameterList+WS))?)");
+        if (tree.Tokens.At(pos - 1).Text == "|")
+            return BootParseRule(tree.Source, body.Start, tree.Tokens.At(pos - 1).Start, "SumTypeBody", "EOS ::= (';'+WS)");
+        return "";
+    }
+
+    BootRecoveryToken(tree: SyntaxTree, start: Integer): Integer
+    {
+        var i = start;
+        while (tree.Tokens.At(i).Kind != "end" && tree.Tokens.At(i).Text != ";" && tree.Tokens.At(i).Text != "}")
+            i = i + 1;
+        return i;
+    }
+
+    // When a binary operation recovers at the last semicolon, the body
+    // consumes the closing brace and the library fails. File recovery then
+    // stops at the semicolon. ParserNode displays at most 19 units before ...
+    BootStoppedFile(tree: SyntaxTree, start: Integer, stop: Integer, nextLine: String): String
+    {
+        var source = tree.Source;
+        // The preview and absolute positions are in host UTF-16 units.
+        // Do not slice a UTF-8 sequence or guess a non-ASCII preview.
+        var i = 0;
+        while (i < source.Count)
+        {
+            if (source.At(i) >= 128) return "";
+            i = i + 1;
+        }
+        var preview = stop < 20 ? source.Slice(0, stop).ToText : CoreCppJoin([source.Slice(0, 19).ToText, "..."]);
+        return CoreCppJoin(["Parsing failed to reach end of input, stopped at: Ln:",
+            BootParsePoint(source, stop, 0, " Ch:"), " Pos:", stop.DecimalText, "/", source.Count.DecimalText,
+            " Node:(File:0-", stop.DecimalText, ":", preview, " end:True)", nextLine, BootFileRecovery(source, start)]);
+    }
+
+    BootMethodFailure(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): String
+    {
+        var arrow = member;
+        while (arrow < pos && tree.Tokens.At(arrow).Text != "=>" && tree.Tokens.At(arrow).Text != "{")
+            arrow = arrow + 1;
+        var token = tree.Tokens.At(pos);
+        if (token.Text == "=>" && arrow == pos && tree.Problems.At(0).Expected == ":"
+            && tree.Tokens.At(pos - 1).Text == ")" && tree.Tokens.At(BootRecoveryToken(tree, pos)).Text == ";")
+            return BootParseRule(tree.Source, tree.Tokens.At(member).Start, token.Start, "MethodDeclaration",
+                "TypeAnnotation ::= (Symbol(':')+_RECOVER_+TypeExpr+WS)");
+        if (arrow >= pos || tree.Tokens.At(arrow).Text != "=>" || token.Text != ";") return "";
+        var first = tree.Tokens.At(arrow + 1);
+        if (arrow + 1 == pos || (first.Text == "(" && tree.Problems.At(0).Expected == ")"))
+            return BootParseRule(tree.Source, tree.Tokens.At(arrow).Start, first.Start, "ExpressionBody",
+                "Expression ::= (InnerExpression+WS)");
+        var previous = tree.Tokens.At(pos - 1);
+        if (previous.Text == "." && arrow + 3 == pos)
+            return BootParseRule(tree.Source, tree.Tokens.At(arrow).Start, previous.Start, "ExpressionBody", "EOS ::= (';'+WS)");
+        if (previous.Text.BindingPower >= 3 && previous.Text.BindingPower <= 11
+            && arrow + 3 == pos && (first.Kind == "name" || first.Kind == "number")
+            && member == start + 3 && pos + 3 == tree.Tokens.Count && tree.Tokens.At(pos + 1).Text == "}")
+            return BootStoppedFile(tree, tree.Tokens.At(start).Start, tree.Tokens.At(pos + 1).Start, nextLine);
+        return "";
+    }
+
+    // Recovery consumes through a semicolon or a closing brace. With no
+    // delimiter the declaration fails entirely. With exactly one at EOF
+    // the outer file can recover even if the declaration cannot.
+    BootDeclarationFailure(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): String
+    {
+        var decl = tree.Tokens.At(start);
+        var token = tree.Tokens.At(pos);
+        var product = decl.Text == "type" || decl.Text == "primitive";
+        var libraryBlock = decl.Text == "library" || decl.Text == "interface" || decl.Text == "concept";
+        if (product || libraryBlock)
+        {
+            if (pos == start + 1 && token.Text == "{" && tree.Tokens.At(pos + 1).Text == "}")
+            {
+                var kind = product ? "Type" : (decl.Text == "library" ? "Library" : "Concept");
+                return BootParseRule(tree.Source, decl.Start, token.Start, kind,
+                    "Identifier ::= (IdentifierFirstChar+(IdentifierChar)*)");
+            }
+            if (token.Kind != "end")
+            {
+                if (product) return BootProductFailure(tree, start, pos, nextLine);
+                if (member > start && token.Text != "}" && tree.Nodes.At(tree.Nodes.Count - 1).Kind != "Error")
+                    return BootMethodFailure(tree, start, member, pos, nextLine);
+            }
+        }
+        var end = BootRecoveryToken(tree, start);
+        if (token.Kind == "end" && end == pos && (product || libraryBlock)) return "Parsing failed with no info";
+        if (end + 2 != tree.Tokens.Count) return "";
+        if (tree.Problems.At(0).Expected == "#unexpected") return BootFileRecovery(tree.Source, decl.Start);
+        if (libraryBlock && member > start && token.Text == "}" && tree.Problems.At(0).Expected == "(")
+        {
+            if (decl.Text != "library") return "";
+            return BootParseRule(tree.Source, decl.Start, tree.Tokens.At(member).Start, "Library", "__ ::= '}'");
+        }
+        if (libraryBlock && member >= start + 3 && (token.Kind == "end" || token.Text == "}" || token.Text == ";"))
+            return BootFileRecovery(tree.Source, decl.Start);
+        if (product && token.Kind == "end" && tree.Tokens.At(start + 2).Text == "{" && tree.Tokens.At(end).Text == ";")
+            return BootParseRule(tree.Source, decl.Start, tree.Tokens.At(start + 2).Start, "Type",
+                "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))");
+        return "";
+    }
+
+    // A keyword that matches only the start of an identifier fails at
+    // the word boundary. Otherwise no top-level rule passed its first token.
+    BootUnknownPosition(tree: SyntaxTree, start: Integer): Integer
+    {
+        var token = tree.Tokens.At(start);
+        var i = 4;
+        while (i <= 9 && token.Start + i < token.End)
+        {
+            if (tree.Source.Slice(token.Start, token.Start + i).ToText.IsDeclarationStart) return token.Start + i;
+            i = i + 1;
+        }
+        return token.Start;
+    }
+
+    // Input must be a single file. Return complete run-command stderr,
+    // including its final line break, with LF as the portable separator.
+    BootParseDiagnostics(tree: SyntaxTree, file: String): String
+    {
+        if (tree.Problems.Count != 1) return "";
+        var problem = tree.Problems.At(0);
+        var nl = FromCharacters([10.ToCharacter]);
+        var nextLine = CoreCppJoin([nl, file, ": "]);
+        var pos = 0;
+        while (tree.Tokens.At(pos).Start < problem.Start) pos = pos + 1;
+        var index = 0;
+        var boundary = 0;
+        while (index < tree.Nodes.Count && tree.Nodes.At(index).Kind != "Error")
+        {
+            var node = tree.Nodes.At(index);
+            if (node.Kind == "Type" || node.Kind == "Library" || node.Kind == "Concept") boundary = node.End;
+            index = index + 1;
+        }
+        if (index == tree.Nodes.Count) return "";
+        var start = 0;
+        while (tree.Tokens.At(start).Start < boundary) start = start + 1;
+        var message = BootDeclarationFailure(tree, start, tree.Nodes.At(index).Anchor, pos, nextLine);
+        var furthest = tree.Source.Count;
+        if (problem.Expected == "#unexpected" && tree.Tokens.At(BootRecoveryToken(tree, pos)).Kind == "end")
+        {
+            message = "Parsing failed with no info";
+            furthest = BootUnknownPosition(tree, pos);
+        }
+        if (message == "") return "";
+        return CoreCppJoin(["Parsing failed: ", file, nextLine, message, nextLine, "Parse error at line ",
+            BootParsePoint(tree.Source, furthest, 1, ", column "), " (furthest grammar failure)", nl]);
+    }
+}
