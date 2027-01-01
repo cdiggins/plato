@@ -65,7 +65,6 @@ int main(int argc, char** argv)
     if (result.index() == 1) {
         const auto& error = std::get<1>(result);
         const auto start = error.start, end = error.end;
-        const auto expected = narrow(error.expected), found = narrow(error.found);
 #else
 #ifdef PLATO_GENERATED_PARSER
     const BootTree view(p_ParseSource(bytes));
@@ -87,15 +86,14 @@ int main(int argc, char** argv)
         // are relative to the original document, including its final newline.
         boot::Arena scope;
         const auto limit = index + 1 == inputs.size() ? bytes.size() : inputs[index + 1].start - 1;
-        const auto source = bytes.substr(input.start, limit - input.start);
-        const auto message = p_BootParseDiagnostics(p_ParseSource(source), p_ToText(std::string(input.name)));
-        if (!message.empty()) {
-            std::cerr << p_ToBytes(message);
-            return 1;
-        }
-#endif
+        const auto source = std::string_view(bytes).substr(input.start, limit - input.start);
+        const auto offset = static_cast<p_Integer>(input.start);
+        std::cerr << p_BootFileDiagnostic(source, input.name,
+            p_SyntaxProblem(error.expected, error.found, start - offset, end - offset));
+#else
         std::cerr << input.name << " bytes [" << start - input.start << ", " << end - input.start
                   << "): expected " << expected << ", found " << found << '\n';
+#endif
         return 1;
     }
     if (structured) std::cout << "#include \"boot.hpp\"\n";

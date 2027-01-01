@@ -290,6 +290,40 @@ def check_parse_diagnostics(cli, bootstrap, folder):
     print("Native parser diagnostics matched the shipping CLI")
 
 
+def check_match_diagnostics(cli, bootstrap, folder):
+    """The native host returns the first diagnostic. Ignore the CLI timing summary."""
+    root = folder / "match-errors"
+    root.mkdir()
+    files = {}
+    for i, arms in enumerate(("One(x) => x;", "Bad => 0; Two => 1;",
+                              "One(x) => x; Two => 0; Two => 1;", "One => 1; Two => 0;",
+                              "One => 0;", None)):
+        name = f"Choice{i}"
+        text = f"type {name} = One(X: Integer) | Two"
+        if arms is None:
+            text += " | One;"
+        else:
+            subject = "Integer" if i == 4 else name
+            text += (f";\nlibrary Checks{i} {{\n  Check{i}(x: {subject}): Integer =>\n"
+                     f"    match (x) {{ {arms} }};\n}}")
+        path = root / f"case{i}.plato"
+        path.write_text(text, encoding="utf8")
+        files[path] = f"CHK30{i}".encode()
+    reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
+                                "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
+    if reference.returncode != 1:
+        raise RuntimeError(f"Expected shipping type errors: {reference.stderr!r}")
+    for path, code in files.items():
+        expected = next((line for line in reference.stderr.splitlines()
+                         if line.startswith(str(path).encode() + b":")), b"")
+        result = subprocess.run([bootstrap, "--structured", parser_sources()[0], path],
+                                capture_output=True, timeout=60)
+        if (code not in expected or result.returncode != 1 or result.stdout
+                or result.stderr.splitlines() != [expected]):
+            raise RuntimeError(f"Expected {expected!r}, got {result.stderr!r}")
+    print("Native first diagnostics for CHK300 through CHK305 matched the shipping CLI")
+
+
 def check_bootstrap(rebuilt, folder):
     inputs = compiler_sources()
     source = subprocess.check_output([rebuilt, "--structured", *inputs], timeout=90)
@@ -349,6 +383,7 @@ def check_native(source, host_cli, save, bundle):
             rebuilt, parser = check_structured(compiler, folder, generated)
             bootstrap = check_bootstrap(rebuilt, folder)
             check_parse_diagnostics(host_cli, bootstrap, folder)
+            check_match_diagnostics(host_cli, bootstrap, folder)
             check_parser_laws(bootstrap, folder)
             check_reference_tour(bootstrap, folder)
             check_files(rebuilt, folder)

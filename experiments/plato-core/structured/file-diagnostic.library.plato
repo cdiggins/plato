@@ -1,0 +1,17 @@
+// The host supplies the original path bytes and offsets relative to this file.
+// Only formatted semantic text needs UTF-8 encoding. Syntax token text and
+// file names have already been widened byte for byte.
+library BootFileErrors
+{
+    BootFileDiagnostic(source: Bytes, file: Bytes, problem: SyntaxProblem): Bytes
+    {
+        var tree = ParseSource(source);
+        var path = file.ToText;
+        var syntax = BootParseDiagnostics(tree, path);
+        if (syntax != "") return syntax.ToBytes;
+        var detail = BootMatchDiagnostics(tree, "", problem);
+        if (detail != "") return CoreCppJoin([path, BootDiagnosticUtf8(detail).ToText]).ToBytes;
+        return CoreCppJoin([path, " bytes [", problem.Start.DecimalText, ", ", problem.End.DecimalText,
+            "): expected ", problem.Expected, ", found ", problem.Found, FromCharacters([10.ToCharacter])]).ToBytes;
+    }
+}
