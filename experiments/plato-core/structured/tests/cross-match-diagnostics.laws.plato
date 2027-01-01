@@ -1,0 +1,51 @@
+library BootCrossMatchLaws
+{
+    Law_CoreBootMatchOutputRange(): Boolean
+    {
+        var crlf = FromCharacters([13.ToCharacter, 10.ToCharacter]);
+        var nl = FromCharacters([10.ToCharacter]);
+        var first = CoreCppJoin([
+            "// separate declaration", crlf,
+            "type Filter = Read(Value: Integer, Flags: Integer) | Skip | Stop;", crlf,
+            "type Other = A | A;", crlf]);
+        var middle = CoreCppJoin([
+            "// target", crlf,
+            "library CheckFilter {", crlf,
+            "  First(f: Filter): Integer =>", crlf,
+            "    match (f) { Read(x) => 1; Extra => 2; };", crlf,
+            "  Second(f: Filter): Integer => match (f) { Skip => 0; Skip => 1; };", crlf,
+            "}", crlf]);
+        var last = CoreCppJoin([
+            "library Unrelated { Check(f: Filter): Integer => match (f) { Stop => 3; }; }", crlf]);
+        var tree = CoreCppJoin([first, nl, middle, nl, last]).ToBytes.ParseSource;
+        var offset = first.Count + 1;
+        var after = offset + middle.Count + 1;
+        var initial = SyntaxProblem("CHK305: local", "A", 109, 110);
+        var issue = SyntaxProblem("CHK303: local", "Read", 82, 86);
+        var missing = SyntaxProblem("CHK300: missing", "Filter", 56, 57);
+        var expected = CoreCppJoin([
+            "middle.plato:4: CHK303 in CheckFilter.First: case 'Read' of sum type 'Filter' binds 2 field(s) (Value, Flags) but the pattern supplies 1", nl,
+            "middle.plato:4: CHK301 in CheckFilter.First: unknown case 'Extra' in match on sum type 'Filter' (cases: Read, Skip, Stop)", nl,
+            "middle.plato:4: CHK300 in CheckFilter.First: non-exhaustive match on sum type 'Filter': missing case(s) 'Skip', 'Stop' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl,
+            "middle.plato:5: CHK302 in CheckFilter.Second: duplicate match arm for case 'Skip' of sum type 'Filter'", nl,
+            "middle.plato:5: CHK300 in CheckFilter.Second: non-exhaustive match on sum type 'Filter': missing case(s) 'Read', 'Stop' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl]);
+        return BootRangeMatchDiagnostics(tree, "middle.plato", offset, middle.Count, issue) == expected
+            && BootRangeMatchDiagnostics(tree, "first.plato", 0, first.Count, initial) == CoreCppJoin([
+            "first.plato:3: CHK305 in Other: sum type 'Other' declares case 'A' more than once", nl])
+            && BootRangeMatchDiagnostics(tree, "last.plato", after, last.Count, missing) == CoreCppJoin([
+            "last.plato:1: CHK300 in Unrelated.Check: non-exhaustive match on sum type 'Filter': missing case(s) 'Read', 'Skip' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl])
+            && BootRangeMatchDiagnostics(tree, "middle.plato", offset, issue.Start, issue) == ""
+            && BootRangeMatchDiagnostics(tree, "middle.plato", offset, middle.Count + last.Count + 2, issue) == "";
+    }
+
+    Law_CoreBootMatchOutputLaterDeclaration(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var target = "library Unrelated { Check(f: Filter): Integer => match (f) { Stop => 3; }; }";
+        var later = "type Filter = Read(Value: Integer, Flags: Integer) | Skip | Stop;";
+        var tree = CoreCppJoin([target, nl, later]).ToBytes.ParseSource;
+        var issue = BootEmit(tree).ErrorOr(SyntaxProblem("", "", 0, 0));
+        return BootRangeMatchDiagnostics(tree, "last.plato", 0, target.Count, issue) == CoreCppJoin([
+            "last.plato:1: CHK300 in Unrelated.Check: non-exhaustive match on sum type 'Filter': missing case(s) 'Read', 'Skip' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl]);
+    }
+}

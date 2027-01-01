@@ -23,25 +23,24 @@ library BootFileErrors
         return CoreCppJoin(lines.Freeze()).ToBytes;
     }
 
-    BootFileDiagnostic(source: Bytes, file: Bytes, problem: SyntaxProblem): Bytes
+    BootFileDiagnostic(source: Bytes, file: Bytes, offset: Integer, limit: Integer, problem: SyntaxProblem): Bytes
     {
-        var tree = ParseSource(source);
         var path = file.ToText;
-        var syntax = BootParseDiagnostics(tree, path);
-        if (syntax != "") return syntax.ToBytes;
-        var detail = BootMatchDiagnostics(tree, "", problem);
-        if (detail != "") return BootLocatedErrors(path, detail);
         var message = problem.Expected;
+        if (BootMatchCode(message) != "")
+        {
+            var detail = BootRangeMatchDiagnostics(ParseSource(source), "", offset, limit - offset, problem);
+            if (detail != "") return BootLocatedErrors(path, detail);
+        }
+        else
+        {
+            var syntax = BootParseDiagnostics(ParseSource(source.Slice(offset, limit)), path);
+            if (syntax != "") return syntax.ToBytes;
+        }
         if (message.Count > 8 && (message.Substring(0, 4) == "CHK1" || message.Substring(0, 4) == "CHK2"))
         {
             var scope = problem.Found;
-            var line = 1;
-            var i = 0;
-            while (i < problem.Start)
-            {
-                if (source.At(i) == 10) line = line + 1;
-                i = i + 1;
-            }
+            var line = 1 + BootLineBreaks(source, offset, offset + problem.Start);
             if (scope.Count >= 4 && scope.Substring(0, 4) == ":0: ")
             {
                 path = "";

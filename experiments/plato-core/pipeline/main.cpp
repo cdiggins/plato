@@ -82,13 +82,11 @@ int main(int argc, char** argv)
         while (index + 1 < inputs.size() && inputs[index + 1].start <= static_cast<size_t>(start)) ++index;
         const auto& input = inputs[index];
 #ifdef PLATO_SELF_HOSTED
-        // Reparse only the failed file so EOF recovery and UTF-16 positions
-        // are relative to the original document, including its final newline.
+        // The Plato checker retains access to declarations in sibling files.
         boot::Arena scope;
         const auto limit = index + 1 == inputs.size() ? bytes.size() : inputs[index + 1].start - 1;
-        const auto source = std::string_view(bytes).substr(input.start, limit - input.start);
         const auto offset = static_cast<p_Integer>(input.start);
-        std::cerr << p_BootFileDiagnostic(source, input.name,
+        std::cerr << p_BootFileDiagnostic(bytes, input.name, offset, static_cast<p_Integer>(limit),
             p_SyntaxProblem(error.expected, error.found, start - offset, end - offset));
 #else
         std::cerr << input.name << " bytes [" << start - input.start << ", " << end - input.start

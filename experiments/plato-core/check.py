@@ -309,7 +309,13 @@ def check_match_diagnostics(cli, bootstrap, folder):
         path = root / f"case{i}.plato"
         path.write_text(text, encoding="utf8")
         files[path] = f"CHK30{i}".encode()
-    compare_type_errors(cli, bootstrap, root, files)
+    remote = root / "external.plato"
+    remote.write_text("type ExternalChoice = Go | Stay;", encoding="utf8")
+    consumer = root / "consumer.plato"
+    consumer.write_bytes(b"// consumer\r\nlibrary CrossFile {\r\n"
+                         b"  ReadChoice(c: ExternalChoice): Integer => match (c) { Go => 1; };\r\n}")
+    files[consumer] = b"CHK300"
+    compare_type_errors(cli, bootstrap, root, files, [remote])
     print("Native diagnostics for CHK300 through CHK305 matched the shipping CLI")
 
 
@@ -350,7 +356,7 @@ library CallBound {
     print("Native type, overload and bound diagnostics matched the shipping CLI")
 
 
-def compare_type_errors(cli, bootstrap, root, files):
+def compare_type_errors(cli, bootstrap, root, files, dependencies=()):
     reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
                                 "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
     if reference.returncode != 1:
@@ -359,7 +365,7 @@ def compare_type_errors(cli, bootstrap, root, files):
         expected = [line for line in reference.stderr.splitlines()
                     if line.startswith(str(path).encode() + b":") or
                     (line.startswith(b":0: ") and f" in CallCheck{path.stem[4:]}.".encode() in line)]
-        result = subprocess.run([bootstrap, "--structured", parser_sources()[0], path],
+        result = subprocess.run([bootstrap, "--structured", parser_sources()[0], path, *dependencies],
                                 capture_output=True, timeout=60)
         if (not expected or code not in expected[0] or result.returncode != 1 or result.stdout
                 or result.stderr.splitlines() != expected):
