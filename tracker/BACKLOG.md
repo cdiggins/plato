@@ -17,7 +17,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
 | [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
 | [compiler-709](issues/compiler-709.md) | Bootstrap the Plato compiler with native parity, full language coverage and fivefold speedup | feature | p1 | L | ? | compiler | in-progress |  |
-| [compiler-721](issues/compiler-721.md) | Replace interchangeable bootstrap indices and offsets with domain types | debt | p1 | M | high | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
@@ -37,7 +36,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-636](issues/plato-636.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
-| [compiler-723](issues/compiler-723.md) | Replace bootstrap string discriminators and missing reference sentinels | debt | p1 | M | med | compiler | ready |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
 | [plato-368](issues/plato-368.md) | Backend intrinsic override + repr table for the migrated reference bodies | feature | p1 | L | medium | plato | ready |  |
 | [plato-369](issues/plato-369.md) | Burn down stdlib type-checker diagnostics to zero | debt | p1 | M | med | plato | ready |  |
@@ -65,7 +63,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-708](issues/compiler-708.md) | C#, Rust and TypeScript write a call whose overload the open argument types do not decide | bug | p2 | M | med | compiler | ready |  |
 | [compiler-713](issues/compiler-713.md) | == on two records that a real conversion maps to one value calls them equal, though their fields differ | bug | p2 | M | med | compiler | ready |  |
 | [compiler-717](issues/compiler-717.md) | Preserve Function0 field reads before nested invocation in the C# writer | bug | p2 | S | ? | compiler | ready |  |
-| [compiler-724](issues/compiler-724.md) | Suggest safe fluent rewrites and flag mixed domain indices in Plato lint | feature | p2 | M | med | compiler | ready |  |
 | [plato-277](issues/plato-277.md) | stdlib interface-gap burn-down: the 17 markers that need a language or interface decision | debt | p2 | M | low | plato | ready |  |
 | [plato-323](issues/plato-323.md) | Forward stdlib body-level C# errors (~7.5k) unmasked once declarations compile | bug | p2 | L | med | plato | ready |  |
 | [plato-326](issues/plato-326.md) | Forward stdlib Grid2D/3D declares RowCount/ColumnCount; runtime provides NumRows/NumColumns | bug | p2 | S | low | plato | ready |  |

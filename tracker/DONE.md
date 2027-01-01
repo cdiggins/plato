@@ -3,6 +3,9 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2027-01-01 — [compiler-724](issues/compiler-724.md) — Suggest safe fluent rewrites and flag mixed domain indices in Plato lint — Opt-in resolved call and cross-table lint checks
+- 2027-01-01 — [compiler-723](issues/compiler-723.md) — Replace bootstrap string discriminators and missing reference sentinels — Typed recovery boundaries and removed missing frame links
+- 2027-01-01 — [compiler-721](issues/compiler-721.md) — Replace interchangeable bootstrap indices and offsets with domain types — Typed parser continuations and checked diagnostic spans
 - 2027-01-01 — [compiler-722](issues/compiler-722.md) — Compose the bootstrap compiler through fluent typed stage interfaces — done (f84578e9)
 - 2026-12-31 — [compiler-715](issues/compiler-715.md) — nvcc rejects the default CUDA output of the standard library's foundation and geometry tiers — done (1860b77f)
 - 2026-12-31 — [compiler-718](issues/compiler-718.md) — Print LLVM IR from the bootstrapped compiler's checked core form — done, see docs/reports/bootstrapped-llvm-2026-12-31.md
