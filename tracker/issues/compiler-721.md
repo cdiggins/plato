@@ -2,7 +2,7 @@
 id: compiler-721
 title: Replace interchangeable bootstrap indices and offsets with domain types
 type: debt
-status: ready
+status: in-progress
 priority: p1
 effort: M
 risk: high

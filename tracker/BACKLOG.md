@@ -17,6 +17,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-541](issues/compiler-541.md) | Reuse conservative call sharing in native TIR pipeline | feature | p1 | S | med | compiler | in-progress |  |
 | [compiler-546](issues/compiler-546.md) | Carry subtree facts in a per-body TirFacts table instead of recounting per pass | debt | p1 | M | low | compiler | in-progress |  |
 | [compiler-709](issues/compiler-709.md) | Bootstrap the Plato compiler with native parity, full language coverage and fivefold speedup | feature | p1 | L | ? | compiler | in-progress |  |
+| [compiler-721](issues/compiler-721.md) | Replace interchangeable bootstrap indices and offsets with domain types | debt | p1 | M | high | compiler | in-progress |  |
 | [plato-229](issues/plato-229.md) | Complete the Plato v2 interface lattice | feature | p1 | L | high | plato | in-progress |  |
 | [plato-308](issues/plato-308.md) | Generated forward-stdlib C# does not compile (85 errors as of 2026-07-30) | bug | p1 | L | med | plato | in-progress |  |
 | [plato-378](issues/plato-378.md) | Shrink the host intrinsic contract to an irreducible kernel | debt | p1 | L | med | plato | in-progress |  |
@@ -36,7 +37,6 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [plato-451](issues/plato-451.md) | Add a WGSL writer | feature | ? | ? | ? | plato | in-progress |  |
 | [plato-636](issues/plato-636.md) | Improve generated STEP pipeline throughput and recover closed-shell and trim coverage | problem | ? | ? | ? | plato | in-progress |  |
 | [stdlib-464](issues/stdlib-464.md) | Stdlib conformance failures: establish domains and repair contracts | bug | ? | ? | ? | stdlib | in-progress |  |
-| [compiler-721](issues/compiler-721.md) | Replace interchangeable bootstrap indices and offsets with domain types | debt | p1 | M | high | compiler | ready |  |
 | [compiler-722](issues/compiler-722.md) | Compose the bootstrap compiler through fluent typed stage interfaces | debt | p1 | M | med | compiler | ready |  |
 | [compiler-723](issues/compiler-723.md) | Replace bootstrap string discriminators and missing reference sentinels | debt | p1 | M | med | compiler | ready |  |
 | [docs-525](issues/docs-525.md) | Reconcile language reference contradictions with compiler evidence | debt | p1 | M | low | docs | ready |  |
