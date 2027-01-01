@@ -29,6 +29,15 @@ Use expression bodies for single transformations. Keep operators for formulas, o
 
 During review, try swapping two indices and trace the main path aloud. If the swap type-checks or the path reads backwards, improve the interface. Test the actual compiler profiles before adopting a rewrite. Record a minimal failing example when a language limitation prevents it.
 
+### Check a change
+
+Run `dotnet run --project src/Plato.CLI -c Release -- lint stdlib/foundation --style` from the repository root. Add all input folders required to resolve the program. The optional checks leave normal lint behavior unchanged.
+
+- `STYLE001` suggests receiver syntax for an exact unary call on a parameter. It skips overloaded names, field collisions, named arguments and builders.
+- `STYLE002` asks whether one integer parameter indexes unrelated tables. Parallel arrays can share a single domain index. Check the invariant before introducing types.
+
+Neither rule rewrites source. Run `python tests/style-lint/check.py` against a Release build to exercise both rules.
+
 ## Standard library scope
 
 How to **write** forward-stdlib Plato: structure, idioms, comments, and links.

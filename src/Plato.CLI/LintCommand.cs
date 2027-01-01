@@ -13,7 +13,7 @@ internal static class LintCommand
         var folders = args.Where(a => !a.StartsWith("--")).ToList();
         if (folders.Count < 1)
         {
-            Console.Error.WriteLine("Usage: Plato.CLI lint <inputFolder>... [--strict] [--check-modules]");
+            Console.Error.WriteLine("Usage: Plato.CLI lint <inputFolder>... [--strict] [--style] [--check-modules]");
             return 1;
         }
 
@@ -39,6 +39,7 @@ internal static class LintCommand
         }
 
         var linter = new Linter(compilation);
+        if (args.Contains("--style")) CallStyle.Check(linter);
         foreach (var finding in linter.SortedFindings)
             Console.WriteLine(finding);
 
