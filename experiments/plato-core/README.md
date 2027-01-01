@@ -181,10 +181,14 @@ The driver reports [sum and match errors](structured/match-diagnostics.library.p
 in checker order and resolves declarations across input files.
 The [call checker](structured/call-checks.library.plato) shares a declaration
 index with the [operator checker](structured/operators.library.plato).
-It checks argument labels, known scalar types, repeated generic variables
-and nominal bounds. The [value checker](structured/value-checks.library.plato)
-checks conditions, locals, assignments and returns when their types are known.
-Unresolved constraints can still reach the C++ compiler.
+It checks argument labels on methods and constructors, repeated generic
+variables and nominal bounds. It ranks [concrete positional overloads](structured/ambiguity.library.plato)
+by conversion count and checks [unary calls on bounded variables](structured/license.library.plato).
+The [value checker](structured/value-checks.library.plato) checks conditions,
+locals, assignments and returns, including nested concrete type arguments.
+When a method fails, the [diagnostic pass](structured/method-diagnostics.library.plato)
+reuses these checks to report the first supported error in each method of
+that file. Unresolved constraints can still reach the C++ compiler.
 The diagnostic comparison omits the CLI's elapsed time summary.
 Other failures retain the byte range and expected token.
 The [record ordering pass](structured/order.library.plato) places by-value
