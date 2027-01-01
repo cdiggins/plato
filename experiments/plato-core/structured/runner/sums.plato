@@ -10,6 +10,13 @@ library SumTests
         if (x > 0) return Result.Ok(x);
         return Result.Err(-x);
     }
+    // The conditional is Result<Integer, Integer>. Its enclosing method
+    // returns a different Result and cannot supply the local's arguments.
+    IsPositive(x: Integer): Result<Boolean, Integer>
+    {
+        var local = x > 0 ? Result.Ok(x) : Outcome(x);
+        return Result.Ok(ReadOutcome(local) > 0);
+    }
     ReadOutcome(x: Result<Integer, Integer>): Integer
         => match (x) { Err(e) => e + 1; Ok(v) => v; };
     FirstOf(p: Pair<$T, $U>): $T => p.First;

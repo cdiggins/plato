@@ -149,10 +149,13 @@ library BootSums
         while (tree.Nodes.At(i).Kind != "Method" && tree.Nodes.At(i).Kind != "File")
         {
             var node = tree.Nodes.At(i);
+            // An inferred local gets its type from its initializer. In a
+            // conditional the other branch can supply the missing arguments.
+            if (node.First <= member && node.Kind == "Local") return "";
             if (node.First <= member && (node.Kind == "TypedLocal" || node.Kind == "ForInit"))
             {
                 var declared = tree.Nodes.At(i - 1).First - 1;
-                if (declared >= 0 && BootCaseName(tree, declared) == name) return parts.At(declared);
+                return declared >= 0 && BootCaseName(tree, declared) == name ? parts.At(declared) : "";
             }
             i = i + 1;
         }

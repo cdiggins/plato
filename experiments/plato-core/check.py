@@ -434,7 +434,7 @@ def check_bootstrap(rebuilt, folder):
     fixtures = [(name, []) for name in ("loops", "numbers", "tuples", "operators",
                                         "functions", "conversions", "named", "moves", "record-names", "function-fields",
                                         "fallbacks", "records", "obligations", "callbacks")]
-    fixtures += [("sums", [HERE / "examples/choices.plato"]),
+    fixtures += [("sums", [HERE / "examples/choices.plato", ROOT / "stdlib/foundation/result.types.plato"]),
                 ("interfaces", [ROOT / "docs/reference/implementation/examples/tour/interfaces.plato"]),
                 ("sealed", [ROOT / "docs/reference/implementation/examples/products/products.plato",
                             runner / "tuples.plato"])]
