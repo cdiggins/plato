@@ -1,3 +1,12 @@
+// The parser and its hosts share packed integer rows. Decode references
+// at the table boundary so a token cannot be looked up as a syntax node.
+type NodeIndex { Value: Integer; }
+type TokenIndex { Value: Integer; }
+type ByteOffset { Value: Integer; }
+
+// Half-open range [Start, End) in the original source bytes. EOF is empty.
+type SourceSpan { Start: ByteOffset; End: ByteOffset; }
+
 // Half-open byte spans in the original file. Text is an ASCII grammar key.
 type SyntaxToken
 {
@@ -40,13 +49,15 @@ type SyntaxTree
     Problems: Array<SyntaxProblem>;
 }
 
-// Link points to the next pending action, or -1.
+// Recovery stops at the nearest enclosing member list or file.
+type SyntaxBoundary = FileBoundary | MemberBoundary | NoBoundary;
+
+// Pending frames occupy a contiguous prefix. Its length is zero at exhaustion.
 type SyntaxFrame
 {
     Rule: String;
-    Link: Integer;
-    Begin: Integer;
-    First: Integer;
-    Anchor: Integer;
+    Begin: TokenIndex;
+    First: NodeIndex;
+    Anchor: TokenIndex;
     Minimum: Integer;
 }

@@ -1,12 +1,4 @@
-// The parser and its hosts share packed integer rows. Decode references
-// at the table boundary so a token cannot be looked up as a syntax node.
-type NodeIndex { Value: Integer; }
-type TokenIndex { Value: Integer; }
-type ByteOffset { Value: Integer; }
-
-// Half-open range [Start, End) in the original source bytes. EOF is empty.
-type SourceSpan { Start: ByteOffset; End: ByteOffset; }
-
+// Decode packed host rows at the table boundary.
 library SyntaxReferences
 {
     NodeIn(index: NodeIndex, tree: SyntaxTree): SyntaxNode => tree.Nodes.At(index.Value);

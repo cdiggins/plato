@@ -1,5 +1,19 @@
 library SourceParser
 {
+    RecoveryBoundary(rule: String): SyntaxBoundary
+    {
+        if (rule == "@file") return SyntaxBoundary.FileBoundary;
+        if (rule == "@members") return SyntaxBoundary.MemberBoundary;
+        return SyntaxBoundary.NoBoundary;
+    }
+
+    CanResume(boundary: SyntaxBoundary, allowMember: Boolean): Boolean
+        => match (boundary) {
+            FileBoundary => true;
+            MemberBoundary => allowMember;
+            NoBoundary => false;
+        };
+
     AcceptSyntax(t: SyntaxToken, rule: String): Boolean
     {
         if (rule == "#name") return t.Kind == "name";
@@ -39,11 +53,11 @@ library SourceParser
         var errors = new List<SyntaxProblem>();
         var stack = new List<SyntaxFrame>();
         var pos = 0;
-        var top = -1;
+        var depth = 0;
         if (problems.Count == 0)
         {
-            stack = stack.Add(SyntaxFrame(expression ? "@expr" : "@file", -1, 0, 0, 0, 1));
-            top = 0;
+            stack = stack.Add(SyntaxFrame(expression ? "@expr" : "@file", TokenIndex(0), NodeIndex(0), TokenIndex(0), 1));
+            depth = 1;
         }
         else
             errors = errors.AddRange(problems);
@@ -52,15 +66,15 @@ library SourceParser
         // times. Snapshot a token only when the cursor advances.
         var t = ts.At(0);
         var lookahead = 0;
-        while (top >= 0)
+        while (depth > 0)
         {
             if (lookahead != pos)
             {
                 t = ts.At(pos);
                 lookahead = pos;
             }
-            var f = stack.At(top);
-            top = f.Link;
+            var f = stack.At(depth - 1);
+            depth = depth - 1;
             var r = f.Rule;
             var firstChar = r.At(0).ToInteger;
             var failed = false;
@@ -74,8 +88,8 @@ library SourceParser
                 {
                     // Reuse the popped slot for the continuation. The operand
                     // starts now and must complete before the tail executes.
-                    top = top + 1;
-                    stack = stack.Set(top, SyntaxFrame("@tail", f.Link, pos, first, pos, f.Minimum));
+                    depth = depth + 1;
+                    stack = stack.Set(depth - 1, SyntaxFrame("@tail", TokenIndex(pos), NodeIndex(first), TokenIndex(pos), f.Minimum));
                     var leaf = t.OperandLeaf(ts, pos);
                     if (leaf == "")
                         actions = ts.OperandRules(pos);
@@ -95,8 +109,8 @@ library SourceParser
                 }
                 else if (r == "@tail")
                 {
-                    begin = f.Begin;
-                    first = f.First;
+                    begin = f.Begin.Value;
+                    first = f.First.Value;
                     power = t.Text.BindingPower;
                     if (power >= f.Minimum)
                     {
@@ -108,7 +122,7 @@ library SourceParser
                             t = ts.At(pos);
                             if (t.Kind == "name")
                             {
-                                top = top + 1;
+                                depth = depth + 1;
                                 nodes = nodes.Add(SyntaxNode("Member", first, pos - 1, ts.At(begin).Start, t.End));
                                 pos = pos + 1;
                             }
@@ -137,18 +151,18 @@ library SourceParser
                         if (action == "@expr") minPower = 1;
                         if (action == "@unary") minPower = 12;
                         if (action == "@right") minPower = power + 1;
-                        var next = SyntaxFrame(action, top, begin, first, pos, minPower);
-                        top = top + 1;
-                        if (top == stack.Count)
+                        var next = SyntaxFrame(action, TokenIndex(begin), NodeIndex(first), TokenIndex(pos), minPower);
+                        depth = depth + 1;
+                        if (depth > stack.Count)
                             stack = stack.Add(next);
                         else
-                            stack = stack.Set(top, next);
+                            stack = stack.Set(depth - 1, next);
                     }
                 }
             }
             else if (firstChar >= 65 && firstChar <= 90)
             {
-                nodes = nodes.Add(SyntaxNode(r, f.First, f.Anchor, ts.At(f.Begin).Start, ts.At(pos - 1).End));
+                nodes = nodes.Add(SyntaxNode(r, f.First.Value, f.Anchor.Value, ts.At(f.Begin.Value).Start, ts.At(pos - 1).End));
             }
             else if (t.AcceptSyntax(r))
                 pos = pos + 1;
@@ -160,22 +174,22 @@ library SourceParser
                 var found = t.Text == "" ? t.Kind : t.Text;
                 var expected = r == "@tail" ? "assignment target" : r;
                 errors = errors.Add(SyntaxProblem(expected, found, t.Start, t.End));
-                while (top >= 0 && stack.At(top).Rule != "@members" && stack.At(top).Rule != "@file")
-                    top = stack.At(top).Link;
-                if (top >= 0)
+                while (depth > 0 && !stack.At(depth - 1).Rule.RecoveryBoundary.CanResume(true))
+                    depth = depth - 1;
+                if (depth > 0)
                 {
-                    var sync = stack.At(top);
-                    var member = sync.Rule == "@members";
-                    pos = ts.ResumeSyntax(sync.Begin, pos, member);
+                    var sync = stack.At(depth - 1);
+                    var member = !sync.Rule.RecoveryBoundary.CanResume(false);
+                    pos = ts.ResumeSyntax(sync.Begin.Value, pos, member);
                     if (member && ts.At(pos).Text.IsDeclarationStart)
                     {
-                        while (top >= 0 && stack.At(top).Rule != "@file")
-                            top = stack.At(top).Link;
+                        while (depth > 0 && !stack.At(depth - 1).Rule.RecoveryBoundary.CanResume(false))
+                            depth = depth - 1;
                     }
-                    nodes = nodes.Add(SyntaxNode("Error", sync.First, sync.Begin, ts.At(sync.Begin).Start, ts.At(pos).Start));
+                    nodes = nodes.Add(SyntaxNode("Error", sync.First.Value, sync.Begin.Value, ts.At(sync.Begin.Value).Start, ts.At(pos).Start));
                 }
                 if (ts.At(pos).Kind == "end" || errors.Count >= 32)
-                    top = -1;
+                    depth = 0;
             }
         }
         if (errors.Count == 0 && ts.At(pos).Kind != "end")

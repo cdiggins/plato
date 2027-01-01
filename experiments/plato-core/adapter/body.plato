@@ -9,7 +9,7 @@ type CoreControl
 type CoreBody
 {
     Terms: Array<CoreTerm>;
-    Spans: Array<CoreSpan>;
+    Spans: Array<SourceSpan>;
     Root: Integer;
 }
 

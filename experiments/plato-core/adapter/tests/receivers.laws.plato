@@ -19,7 +19,7 @@ library CoreAdapterReceivers
         var accent = FromIntegers([39, 195, 169, 39]).ParseFormula;
         var quote = FromIntegers([39, 92, 39, 39]).ParseFormula;
         var emoji = FromIntegers([39, 240, 159, 152, 128, 39]).ParseFormula;
-        var fallback = CoreBody(new List<CoreTerm>().Freeze(), new List<CoreSpan>().Freeze(), -1);
+        var fallback = CoreBody(new List<CoreTerm>().Freeze(), new List<SourceSpan>().Freeze(), -1);
         var a = CoreAdaptBody(accent, 0).ValueOr(fallback);
         var q = CoreAdaptBody(quote, 0).ValueOr(fallback);
         var error = CoreAdaptBody(emoji, 0).ErrorOr(SyntaxProblem("", "", 0, 0));
@@ -39,8 +39,8 @@ library CoreAdapterReceivers
                 && input.Source.Functions.At(0).Nodes.At(3) == CoreTerm.TermCall("Substring", [0, 1, 2])
                 && input.Source.Functions.At(0).Nodes.At(5) == CoreTerm.TermCall("At", [3, 4])
                 && input.Source.Functions.At(0).Nodes.At(6) == CoreTerm.TermMember(5, "ToInteger")
-                && input.Locations.At(0).Terms.At(3).Start == 39
-                && input.Locations.At(0).Terms.At(5).Start == 55;
+                && input.Locations.At(0).Terms.At(3).Start.Value == 39
+                && input.Locations.At(0).Terms.At(5).Start.Value == 55;
         };
     }
 

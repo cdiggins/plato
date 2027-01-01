@@ -111,7 +111,7 @@ library CoreBodies
         var visible = qualifiers;
         var ids = new Buffer<Integer>(end - begin);
         var terms = new List<CoreTerm>();
-        var spans = new List<CoreSpan>();
+        var spans = new List<SourceSpan>();
         var schedule = CoreVisits(tree, begin, end, sites.LoopCount);
         problem = schedule.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (problem.Expected != "") return Result.Err(problem);
@@ -143,14 +143,14 @@ library CoreBodies
                 scopes = scopes.Set(loopDepth, terms.Count);
                 loopDepth = loopDepth + 1;
                 terms = terms.Add(CoreTerm.TermBeginScope(-1));
-                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan);
             }
             else if (action == "AfterBody")
             {
                 var start = bodies.At(loopDepth - 1);
                 terms = terms.Set(start, CoreTerm.TermBeginScope(terms.Count));
                 terms = terms.Add(CoreTerm.TermLeaveScope(start));
-                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan);
                 depth = depth - 1;
                 visible = outer.At(depth);
             }
@@ -162,18 +162,18 @@ library CoreBodies
                 if (node.Kind == "ForEach")
                 {
                     terms = terms.AddRange(CoreIterationStep(i, terms.Count));
-                    while (spans.Count < terms.Count) spans = spans.Add(token.CoreTokenSpan);
+                    while (spans.Count < terms.Count) spans = spans.Add(token.ByteSpan);
                 }
                 if (node.Kind == "DoWhile")
                 {
                     terms = terms.Add(CoreTerm.TermSet(CoreHidden(i, 68), last));
-                    spans = spans.Add(token.CoreTokenSpan);
+                    spans = spans.Add(token.ByteSpan);
                 }
                 terms = terms.Set(open, CoreTerm.TermWhile(open - 1, terms.Count));
                 terms = terms.Add(CoreTerm.TermEnd(open));
                 terms = terms.Set(start, CoreTerm.TermBeginScope(terms.Count));
                 terms = terms.Add(CoreTerm.TermLeaveScope(start));
-                spans = spans.Add(token.CoreTokenSpan).Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan).Add(token.ByteSpan);
                 depth = depth - 1;
                 visible = outer.At(depth);
             }
@@ -183,7 +183,7 @@ library CoreBodies
                     return Result.Err(CoreLoopError(node));
                 var name = ts.At(ns.At(b).Anchor);
                 terms = terms.Add(CoreTerm.TermSet(name.Text, last));
-                spans = spans.Add(name.CoreTokenSpan);
+                spans = spans.Add(name.ByteSpan);
             }
             else if (action != "Emit")
             {
@@ -202,7 +202,7 @@ library CoreBodies
                 ids = ids.Set(i - begin, prelude.Opener);
                 bodies = bodies.Set(loopDepth - 1, terms.Count);
                 terms = terms.Add(CoreTerm.TermBeginScope(-1));
-                while (spans.Count < terms.Count) spans = spans.Add(token.CoreTokenSpan);
+                while (spans.Count < terms.Count) spans = spans.Add(token.ByteSpan);
                 outer = outer.Set(depth, visible);
                 depth = depth + 1;
             }
@@ -227,7 +227,7 @@ library CoreBodies
                 terms = terms.Set(open, CoreTerm.TermIf(test, split, terms.Count));
                 if (hasElse) terms = terms.Set(split, CoreTerm.TermElse(open, terms.Count));
                 terms = terms.Add(CoreTerm.TermEndIf(open));
-                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan);
             }
             else if (node.Kind == "While")
             {
@@ -237,13 +237,13 @@ library CoreBodies
                 var condition = ids.At(b - begin);
                 terms = terms.Set(start, CoreTerm.TermWhile(condition, terms.Count));
                 terms = terms.Add(CoreTerm.TermEnd(start));
-                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan);
             }
             else if (node.Kind == "Return" && loopDepth > 0 && last >= 0)
             {
                 terms = terms.Add(CoreTerm.TermBoolean(true));
                 terms = terms.Add(CoreTerm.TermReturnIf(terms.Count - 1, last));
-                spans = spans.Add(token.CoreTokenSpan).Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan).Add(token.ByteSpan);
             }
             else if (node.Kind == "TypedLocal" || node.Kind == "ForInit")
             {
@@ -252,7 +252,7 @@ library CoreBodies
                 if (problem.Expected != "") return Result.Err(problem);
                 var binding = local.ValueOr(CoreParameter("", CoreType.CoreAbsent));
                 terms = terms.Add(CoreTerm.TermDeclare(binding.Name, last, binding.Kind, false));
-                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan);
                 visible = visible.Remove(binding.Name);
             }
             else if (node.Kind == "Local" || node.Kind == "Statement")
@@ -261,7 +261,7 @@ library CoreBodies
                 if (node.Kind == "Statement" && ns.At(a).Kind != "Assign")
                     return Result.Err(SyntaxProblem("assignment", ns.At(a).Kind, node.Start, node.End));
                 terms = terms.Add(node.Kind == "Local" ? CoreTerm.TermLet(name.Text, last) : CoreTerm.TermSet(name.Text, last));
-                spans = spans.Add(name.CoreTokenSpan);
+                spans = spans.Add(name.ByteSpan);
                 if (node.Kind == "Local") visible = visible.Remove(name.Text);
             }
             else if (node.Kind == "Assign")
@@ -281,8 +281,8 @@ library CoreBodies
                 terms = terms.Add(CoreTerm.TermLiteral(0));
                 terms = terms.Add(CoreTerm.TermSubtract(zero, last));
                 ids = ids.Set(i - begin, zero + 1);
-                spans = spans.Add(token.CoreTokenSpan);
-                spans = spans.Add(token.CoreTokenSpan);
+                spans = spans.Add(token.ByteSpan);
+                spans = spans.Add(token.ByteSpan);
             }
             else if (node.Kind == "Name")
             {
@@ -296,7 +296,7 @@ library CoreBodies
                 {
                     ids = ids.Set(i - begin, terms.Count);
                     terms = terms.Add(reference);
-                    spans = spans.Add(token.CoreTokenSpan);
+                    spans = spans.Add(token.ByteSpan);
                 }
             }
             else
@@ -312,7 +312,7 @@ library CoreBodies
                 terms = terms.Add(term.ValueOr(CoreTerm.TermLiteral(0)));
                 var anchor = node.Kind == "Call" ? node.Anchor - 1
                     : (node.Kind == "Member" ? node.Anchor + 1 : node.Anchor);
-                spans = spans.Add(ts.At(anchor).CoreTokenSpan);
+                spans = spans.Add(ts.At(anchor).ByteSpan);
             }
             var branch = sites.Splits.At(i - begin);
             if (branch > 0 && (action == "Emit" || action == "Close"))
@@ -320,7 +320,7 @@ library CoreBodies
                 visible = outer.At(depth - 1);
                 ids = ids.Set(i - begin, terms.Count);
                 terms = terms.Add(CoreTerm.TermElse(ids.At(branch - begin), -1));
-                spans = spans.Add(ts.At(ns.At(branch).Anchor).CoreTokenSpan);
+                spans = spans.Add(ts.At(ns.At(branch).Anchor).ByteSpan);
             }
             if (owner > 0 && action == "Emit")
             {
@@ -329,7 +329,7 @@ library CoreBodies
                 ids = ids.Set(owner - begin, terms.Count);
                 // The owner patches this placeholder once its children are complete.
                 terms = terms.Add(CoreTerm.TermWhile(ids.At(i - begin), -1));
-                spans = spans.Add(ts.At(ns.At(owner).Anchor).CoreTokenSpan);
+                spans = spans.Add(ts.At(ns.At(owner).Anchor).ByteSpan);
             }
             cursor = cursor + 1;
         }

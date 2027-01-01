@@ -1,6 +1,5 @@
 library CoreSyntaxTerms
 {
-    CoreTokenSpan(token: SyntaxToken): CoreSpan => CoreSpan(token.Start, token.End);
 
     // In a body, type references belong to a constructor. Its New node
     // validates the whole type and the exact number of argument subtrees.

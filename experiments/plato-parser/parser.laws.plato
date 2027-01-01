@@ -1,5 +1,12 @@
 library SyntaxLaws
 {
+    Law_ParserRecoveryBoundary(): Boolean
+        => "@file".RecoveryBoundary.CanResume(false)
+            && "@members".RecoveryBoundary.CanResume(true)
+            && !"@members".RecoveryBoundary.CanResume(false)
+            && !"@unknown".RecoveryBoundary.CanResume(true)
+            && ")".ToBytes.ParseFormula.Problems.Count > 0;
+
     Law_ParserScan(): Boolean
     {
         var s = "x - 2 * 3 - 4".ToBytes.ScanSource;

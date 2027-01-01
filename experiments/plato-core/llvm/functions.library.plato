@@ -119,7 +119,7 @@ library CoreLlvmFunctions
     CoreLlvmProblem(tree: SyntaxTree, input: CoreInput, declaration: Integer, node: Integer): SyntaxProblem
     {
         var span = CoreLocate(input, CoreDiagnostic(declaration, node, CoreProblem.NoProblem));
-        return SyntaxProblem("construct that the LLVM printer supports", tree.Source.Slice(span.Start, span.End).ToText, span.Start, span.End);
+        return span.ProblemAt("construct that the LLVM printer supports", tree.Source.Slice(span.Start.Value, span.End.Value).ToText);
     }
 
     CoreEmitLlvm(tree: SyntaxTree, input: CoreInput, program: CoreProgram): Result<String, SyntaxProblem>

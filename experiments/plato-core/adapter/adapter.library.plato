@@ -1,7 +1,7 @@
 library CoreSyntaxAdapter
 {
     // Only use diagnostics from binding this same input.
-    CoreLocate(input: CoreInput, diagnostic: CoreDiagnostic): CoreSpan
+    CoreLocate(input: CoreInput, diagnostic: CoreDiagnostic): SourceSpan
     {
         var locations = input.Locations.At(diagnostic.Declaration);
         return diagnostic.Node < 0 ? locations.Name : locations.Terms.At(diagnostic.Node);
@@ -71,9 +71,9 @@ library CoreSyntaxAdapter
             var body = CoreScopedBody(tree, i - 1, CoreQualifiers(sumNames, h.Parameters), products, sums);
             error = body.ErrorOr(SyntaxProblem("", "", 0, 0));
             if (error.Expected != "") return Result.Err(error);
-            var b = body.ValueOr(CoreBody(new List<CoreTerm>().Freeze(), new List<CoreSpan>().Freeze(), -1));
+            var b = body.ValueOr(CoreBody(new List<CoreTerm>().Freeze(), new List<SourceSpan>().Freeze(), -1));
             declarations = declarations.Add(CoreDeclaration(name.Text, h.Parameters, h.ResultType, b.Terms, b.Root));
-            locations = locations.Add(CoreLocations(name.CoreTokenSpan, b.Spans));
+            locations = locations.Add(CoreLocations(name.ByteSpan, b.Spans));
             i = CoreNextMethod(ns, i + 1, end);
         }
         return Result.Ok(CoreInput(CoreSource(declarations.Freeze()), locations.Freeze(), products, sums));

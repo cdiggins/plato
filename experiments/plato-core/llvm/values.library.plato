@@ -1,7 +1,7 @@
 // Writes the values of a core function as LLVM IR. Records and sums are arrays of 32-bit slots, as in the C++ printer.
 // An array is a pointer and a count. Node i becomes the value %n<i>, written where its one parent uses it, so that only
 // the selected branch runs.
-library CoreLlvmValues
+library CoreLlvmValuePrinter
 {
     CoreLlvmLine(parts: Array<String>): String => CoreCppJoin(["  ", CoreCppJoin(parts), FromCharacters([10.ToCharacter])]);
     CoreLlvmLabel(name: String): String => CoreCppJoin([name, ":", FromCharacters([10.ToCharacter])]);
