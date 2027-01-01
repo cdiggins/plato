@@ -1,0 +1,7 @@
+type BareData<T> = TaggedCase(Item: T) | ClearCase;
+library GenericFactory {
+    Make(x: Integer): BareData<Integer> => TaggedCase(x);
+    Clear(): BareData<Integer> => ClearCase();
+    Extract(x: BareData<Integer>): Integer => match (x) { TaggedCase(ClearCase) => ClearCase; ClearCase => 0; };
+    MapInts(xs: Array<Integer>): Array<BareData<Integer>> => xs.Map(i => TaggedCase(i));
+}

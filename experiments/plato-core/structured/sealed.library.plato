@@ -57,6 +57,13 @@ library BootSealed
         return true;
     }
 
+    BootSealedUse(tree: SyntaxTree, decls: Array<Integer>, id: Integer, name: String, first: Integer): Integer
+    {
+        var returnsType = BootReturns(tree, id, name);
+        if (returnsType && BootAllows(tree, first, BootCaseName(tree, id))) return -1;
+        return BootForbidden(tree, decls, id, name, returnsType);
+    }
+
     BootCheckSeal(tree: SyntaxTree, typeId: Integer, first: Integer, decls: Array<Integer>): SyntaxProblem
     {
         var name = BootSumName(tree, typeId);
@@ -76,15 +83,11 @@ library BootSealed
             var id = decls.At(i);
             if (tree.Nodes.At(id).Kind == "Method")
             {
-                var returnsType = BootReturns(tree, id, name);
-                if (!returnsType || !BootAllows(tree, first, BootCaseName(tree, id)))
+                var invalid = BootSealedUse(tree, decls, id, name, first);
+                if (invalid >= 0)
                 {
-                    var invalid = BootForbidden(tree, decls, id, name, returnsType);
-                    if (invalid >= 0)
-                    {
-                        var node = tree.Nodes.At(invalid);
-                        return SyntaxProblem("CHK311: authorized construction of sealed type", name, node.Start, node.End);
-                    }
+                    var node = tree.Nodes.At(invalid);
+                    return SyntaxProblem("CHK311: authorized construction of sealed type", name, node.Start, node.End);
                 }
             }
             i = i + 1;
@@ -92,7 +95,7 @@ library BootSealed
         return SyntaxProblem("", "", 0, 0);
     }
 
-    BootCheckSeals(tree: SyntaxTree): SyntaxProblem
+    BootSealedTypes(tree: SyntaxTree): Array<Integer>
     {
         var i = tree.Nodes.Count - 2;
 
@@ -103,9 +106,15 @@ library BootSealed
                 types = types.Add(i);
             i = tree.Nodes.At(i).First - 1;
         }
+        return types.Freeze();
+    }
+
+    BootCheckSeals(tree: SyntaxTree): SyntaxProblem
+    {
+        var types = tree.BootSealedTypes;
         if (types.Count == 0) return SyntaxProblem("", "", 0, 0);
         var signatures = BootSealDeclarations(tree);
-        i = types.Count;
+        var i = types.Count;
         while (i > 0)
         {
             i = i - 1;

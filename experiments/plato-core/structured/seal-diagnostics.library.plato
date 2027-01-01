@@ -1,0 +1,67 @@
+// Construction errors belong to the method, even for multiline expressions.
+library BootSealErrors
+{
+    BootSealReason(tree: SyntaxTree, invalid: Integer, name: String): String
+    {
+        var i = invalid;
+        while (tree.Nodes.At(i).Kind == "Return" || tree.Nodes.At(i).Kind == "TypedLocal"
+            || tree.Nodes.At(i).Kind == "NamedArgument") i = i - 1;
+        var kind = tree.Nodes.At(i).Kind;
+        if (kind == "New") return "new";
+        if (kind == "Member") return CoreCppJoin(["case ", BootSumName(tree, i)]);
+        if (kind == "Name" && BootCaseName(tree, i) == "default") return "default";
+        if (kind == "Call" && BootCaseName(tree, BootChildrenOf(tree, i).At(0)) == name)
+            return "constructor call";
+        return "tuple conversion";
+    }
+
+    BootSealMessage(tree: SyntaxTree, name: String, first: Integer, method: Integer, invalid: Integer): String
+    {
+        var text = new List<String>().Add("CHK311: '").Add(name).Add("' is sealed by ").Add(tree.Tokens.At(first).Text);
+        var t = first;
+        while (tree.Tokens.At(t + 1).Text == ",")
+        {
+            t = t + 2;
+            text = text.Add(", ").Add(tree.Tokens.At(t).Text);
+        }
+        return CoreCppJoin(text.Add("; '").Add(BootCaseName(tree, method)).Add("' may not construct it (")
+            .Add(BootSealReason(tree, invalid, name)).Add(")").Freeze());
+    }
+
+    BootSealDiagnostics(tree: SyntaxTree, path: String, offset: Integer, limit: Integer): String
+    {
+        var decls = tree.BootSealDeclarations;
+        var types = BootSealedTypes(tree);
+        var errors = new List<String>();
+        var cursor = offset;
+        var line = 1;
+        var i = 0;
+        while (i < decls.Count)
+        {
+            var method = decls.At(i);
+            var node = tree.Nodes.At(method);
+            if (node.Kind == "Method" && node.Start >= offset && node.End <= limit)
+            {
+                var j = types.Count;
+                while (j > 0)
+                {
+                    j = j - 1;
+                    var id = types.At(j);
+                    var first = BootSealStart(tree, id);
+                    var name = BootSumName(tree, id);
+                    var invalid = BootSealedUse(tree, decls, method, name, first);
+                    if (invalid >= 0)
+                    {
+                        line = line + BootLineBreaks(tree.Source, cursor, node.Start);
+                        cursor = node.Start;
+                        var scope = CoreCppJoin([BootSumName(tree, BootObligationOwner(tree, method)), ".", BootCaseName(tree, method)]);
+                        var message = BootSealMessage(tree, name, first, method, invalid);
+                        errors = errors.Add(BootMethodLine(path, line, SyntaxProblem(message, scope, node.Start, node.End)));
+                    }
+                }
+            }
+            i = i + 1;
+        }
+        return CoreCppJoin(errors.Freeze());
+    }
+}

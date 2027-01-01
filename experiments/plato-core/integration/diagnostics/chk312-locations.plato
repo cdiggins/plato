@@ -1,0 +1,20 @@
+type PointShape = SphereCase(Radius: Integer) | DotCase;
+library Demo {
+  Direct(r: Integer): PointShape =>
+    SphereCase(r);
+  Block(r: Integer): PointShape {
+    return
+      SphereCase(r);
+  }
+  Standalone(r: Integer): PointShape =>
+      r.SphereCase;
+  Constant(): PointShape =>
+      DotCase();
+  Named(r: Integer): PointShape =>
+      SphereCase(Radius: r);
+  Local(r: Integer): PointShape {
+    var tmp =
+      SphereCase(r);
+    return tmp;
+  }
+}

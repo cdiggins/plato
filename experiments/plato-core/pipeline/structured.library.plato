@@ -94,6 +94,7 @@ library BootProgram
         var names = BootRecordNamesOf(tree);
         var owners = BootOwnership(tree);
         var calls = BootCallIndex(tree);
+        var factories = BootCaseIndex(tree, sums);
         var declarations = new List<String>();
         var memberships = new List<String>();
         var contracts = new List<String>();
@@ -110,6 +111,11 @@ library BootProgram
             if (kind != "Library" && kind != "File")
             {
                 var ids = BootChildrenOf(tree, i);
+                if (sums.Count > 0 && (kind == "Name" || kind == "Member" || kind == "Call"))
+                {
+                    var factory = BootCaseUse(tree, i, ids, sums, names, calls, factories);
+                    if (factory.Expected != "") return Result.Err(factory);
+                }
                 var rendered = BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);

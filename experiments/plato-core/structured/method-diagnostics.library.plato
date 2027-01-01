@@ -3,7 +3,7 @@
 library BootMethodErrors
 {
     BootIsMethodError(message: String): Boolean
-        => message.Count > 8 && (message.Substring(0, 4) == "CHK1" || message.Substring(0, 4) == "CHK2");
+        => message.Count > 8 && (message.Substring(0, 4) == "CHK1" || message.Substring(0, 4) == "CHK2" || message.Substring(0, 6) == "CHK312");
 
     BootMethodLine(path: String, number: Integer, issue: SyntaxProblem): String
     {
@@ -23,6 +23,7 @@ library BootMethodErrors
         if (tree.Problems.Count > 0) return "";
         var calls = BootCallIndex(tree);
         var sums = BootSumIds(tree);
+        var factories = BootCaseIndex(tree, sums);
         var concepts = BootConcepts(tree);
         var names = BootRecordNamesOf(tree);
         var empty = new List<Integer>().Freeze();
@@ -42,6 +43,8 @@ library BootMethodErrors
                 // overloads. Return conversions are checked last.
                 var first = errors.Count;
                 var failures = new List<SyntaxProblem>();
+                var constructed = new List<SyntaxProblem>();
+                var constants = new List<SyntaxProblem>();
                 var values = BootValueIssues(tree, method, calls);
                 var j = values.Count;
                 while (j > 0)
@@ -53,7 +56,15 @@ library BootMethodErrors
                 while (id < method)
                 {
                     var kind = tree.Nodes.At(id).Kind;
-                    if (kind == "Call" || kind == "New" || kind == "Binary" || kind == "Prefix")
+                    var factory = none;
+                    if (sums.Count > 0 && (kind == "Name" || kind == "Member" || kind == "Call"))
+                        factory = BootCaseUse(tree, id, BootChildrenOf(tree, id), sums, names, calls, factories);
+                    if (factory.Expected != "")
+                    {
+                        if (kind == "Name") constants = constants.Add(factory);
+                        else constructed = constructed.Add(factory);
+                    }
+                    else if (kind == "Call" || kind == "New" || kind == "Binary" || kind == "Prefix")
                     {
                         // These checks inspect the syntax and declarations. Empty child
                         // fragments are sufficient because we discard all C++.
@@ -69,6 +80,18 @@ library BootMethodErrors
                 {
                     j = j - 1;
                     if (values.At(j).IsReturn) failures = failures.Add(values.At(j).Problem);
+                }
+                j = 0;
+                while (j < constructed.Count)
+                {
+                    failures = failures.Add(constructed.At(j));
+                    j = j + 1;
+                }
+                j = 0;
+                while (j < constants.Count)
+                {
+                    failures = failures.Add(constants.At(j));
+                    j = j + 1;
                 }
                 var all = failures.Freeze();
                 j = 0;

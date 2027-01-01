@@ -1,0 +1,112 @@
+library BootCaseConstructionLaws
+{
+    BootCaseOutput(text: String, path: String): String
+    {
+        var bytes = text.ToBytes;
+        var problem = BootCompile(bytes).ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected == "") return "";
+        return BootFileDiagnostic(bytes, path.ToBytes, 0, bytes.Count, problem).ToText;
+    }
+
+    Law_CoreBootCaseUseCases(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var text = CoreCppJoin([
+            "type TokenKind = TagIt(Key: Integer, Value: Integer) | EndIt;", nl,
+            "library Factory {", nl,
+            "    Miss(x: Integer): TokenKind =>", nl,
+            "        TagIt(x, 0);", nl,
+            "    Empty(): TokenKind =>", nl,
+            "        EndIt;", nl,
+            "    Also(): TokenKind => EndIt();", nl,
+            "    Block(x: Integer): TokenKind {", nl,
+            "        var result = TagIt(x, 1);", nl,
+            "        return result;", nl,
+            "    }", nl,
+            "    Receiver(x: Integer): TokenKind => x.TagIt(2);", nl,
+            "    Named(x: Integer): TokenKind => TagIt(Value: x, Key: x);", nl,
+            "    Both(x: Boolean): TokenKind => x ? EndIt : TagIt(3, 4);", nl,
+            "    Good(): TokenKind => TokenKind.EndIt;", nl,
+            "    GoodArgs(): TokenKind => TokenKind.TagIt(1, 2);", nl,
+            "    Old(EndIt: Integer): Integer => EndIt;", nl,
+            "}"]);
+        var expected = CoreCppJoin([
+            "cases.plato:3: CHK312 in Factory.Miss: 'TagIt' is a case of 'TokenKind' and is constructed as TokenKind.TagIt(Key, Value)", nl,
+            "cases.plato:6: CHK312 in Factory.Empty: 'EndIt' is a case of 'TokenKind' and is constructed as TokenKind.EndIt", nl,
+            "cases.plato:7: CHK312 in Factory.Also: 'EndIt' is a case of 'TokenKind' and is constructed as TokenKind.EndIt", nl,
+            "cases.plato:9: CHK312 in Factory.Block: 'TagIt' is a case of 'TokenKind' and is constructed as TokenKind.TagIt(Key, Value)", nl,
+            "cases.plato:12: CHK312 in Factory.Receiver: 'TagIt' is a case of 'TokenKind' and is constructed as TokenKind.TagIt(Key, Value)", nl,
+            "cases.plato:13: CHK312 in Factory.Named: 'TagIt' is a case of 'TokenKind' and is constructed as TokenKind.TagIt(Key, Value)", nl,
+            "cases.plato:14: CHK312 in Factory.Both: 'TagIt' is a case of 'TokenKind' and is constructed as TokenKind.TagIt(Key, Value)", nl,
+            "cases.plato:14: CHK312 in Factory.Both: 'EndIt' is a case of 'TokenKind' and is constructed as TokenKind.EndIt", nl]);
+        return BootCaseOutput(text, "cases.plato") == expected;
+    }
+
+    Law_CoreBootCaseUseGeneric(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var text = CoreCppJoin([
+            "type BareData<T> = TaggedCase(Item: T) | ClearCase;", nl,
+            "library GenericFactory {", nl,
+            "    Make(x: Integer): BareData<Integer> => TaggedCase(x);", nl,
+            "    Clear(): BareData<Integer> => ClearCase();", nl,
+            "    Extract(x: BareData<Integer>): Integer => match (x) { TaggedCase(ClearCase) => ClearCase; ClearCase => 0; };", nl,
+            "    MapInts(xs: Array<Integer>): Array<BareData<Integer>> => xs.Map(i => TaggedCase(i));", nl,
+            "}"]);
+        var expected = CoreCppJoin([
+            "generic.plato:3: CHK312 in GenericFactory.Make: 'TaggedCase' is a case of 'BareData' and is constructed as BareData.TaggedCase(Item)", nl,
+            "generic.plato:4: CHK312 in GenericFactory.Clear: 'ClearCase' is a case of 'BareData' and is constructed as BareData.ClearCase", nl,
+            "generic.plato:6: CHK312 in GenericFactory.MapInts: 'TaggedCase' is a case of 'BareData' and is constructed as BareData.TaggedCase(Item)", nl]);
+        return BootCaseOutput(text, "generic.plato") == expected;
+    }
+
+    Law_CoreBootCaseUseLocations(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var text = CoreCppJoin([
+            "type PointShape = SphereCase(Radius: Integer) | DotCase;", nl,
+            "library Demo {", nl,
+            "  Direct(r: Integer): PointShape =>", nl,
+            "    SphereCase(r);", nl,
+            "  Block(r: Integer): PointShape {", nl,
+            "    return", nl,
+            "      SphereCase(r);", nl,
+            "  }", nl,
+            "  Standalone(r: Integer): PointShape =>", nl,
+            "      r.SphereCase;", nl,
+            "  Constant(): PointShape =>", nl,
+            "      DotCase();", nl,
+            "  Named(r: Integer): PointShape =>", nl,
+            "      SphereCase(Radius: r);", nl,
+            "  Local(r: Integer): PointShape {", nl,
+            "    var tmp =", nl,
+            "      SphereCase(r);", nl,
+            "    return tmp;", nl,
+            "  }", nl,
+            "}"]);
+        var expected = CoreCppJoin([
+            "locations.plato:3: CHK312 in Demo.Direct: 'SphereCase' is a case of 'PointShape' and is constructed as PointShape.SphereCase(Radius)", nl,
+            "locations.plato:5: CHK312 in Demo.Block: 'SphereCase' is a case of 'PointShape' and is constructed as PointShape.SphereCase(Radius)", nl,
+            "locations.plato:9: CHK312 in Demo.Standalone: 'SphereCase' is a case of 'PointShape' and is constructed as PointShape.SphereCase(Radius)", nl,
+            "locations.plato:11: CHK312 in Demo.Constant: 'DotCase' is a case of 'PointShape' and is constructed as PointShape.DotCase", nl,
+            "locations.plato:13: CHK312 in Demo.Named: 'SphereCase' is a case of 'PointShape' and is constructed as PointShape.SphereCase(Radius)", nl,
+            "locations.plato:17: CHK312 in Demo.Local: 'SphereCase' is a case of 'PointShape' and is constructed as PointShape.SphereCase(Radius)", nl]);
+        return BootCaseOutput(text, "locations.plato") == expected;
+    }
+
+    Law_CoreBootCaseUseAllowed(): Boolean
+    {
+        var source = CoreCppJoin(["type Shape = Ball(Radius: Integer) | Dot; library Shapes { ",
+            "Ball(n: Integer): Shape => Shape.Ball(n); Dot(): Shape => Shape.Dot; ",
+            "Invoke(x: Integer): Shape => Ball(x); Bare(): Shape => Dot; ",
+            "Shadow(Dot: Integer): Integer => Dot; Bound(): Boolean { var Dot = true; return Dot; } }"]);
+        return BootCaseOutput(source, "a.plato") == "";
+    }
+
+    Law_CoreBootCaseUseExpected(): Boolean
+    {
+        var source = "type Axis = X | Y; type Corner = X | Z; library L { A(): Corner => X; }";
+        var issue = BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0));
+        return issue.Expected == "CHK312: 'X' is a case of 'Corner' and is constructed as Corner.X";
+    }
+}

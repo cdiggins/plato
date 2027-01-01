@@ -1,0 +1,119 @@
+// Sum factories are available for checking, but only the qualified form
+// is callable. Keep them separate from actual functions and getters.
+library BootCaseConstruction
+{
+    BootCaseIndex(tree: SyntaxTree, sums: Array<Integer>): Array<Integer>
+    {
+        var cases = new List<Integer>();
+        var i = 0;
+        while (i < sums.Count)
+        {
+            var fields = BootMembers(tree, BootChildrenOf(tree, sums.At(i)));
+            var j = 0;
+            while (j < fields.Count)
+            {
+                cases = cases.Add(fields.At(j));
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        var ids = cases.Freeze();
+        var slots = new Buffer<Integer>(ids.Count * 2 + 1);
+        i = 0;
+        while (i < ids.Count)
+        {
+            var pos = BootNameHash(BootCaseName(tree, ids.At(i)), slots.Count);
+            while (slots.At(pos) != 0) pos = (pos + 1) % slots.Count;
+            slots = slots.Set(pos, ids.At(i) + 1);
+            i = i + 1;
+        }
+        return slots.Freeze();
+    }
+
+    BootFactoryFits(tree: SyntaxTree, fn: Integer, ids: Array<Integer>, receiver: Integer, calls: Array<Integer>, names: Array<Integer>): Boolean
+    {
+        var fields = BootChildrenOf(tree, fn);
+        if (!BootHasLabels(tree, ids)) return BootArgumentsFit(tree, fields, ids, receiver, calls, names);
+        var args = BootNamedCandidate(tree, fn, ids, receiver);
+        return args.Count > 0 && BootArgumentsFit(tree, fields, args, -1, calls, names);
+    }
+
+    BootCaseUse(tree: SyntaxTree, id: Integer, children: Array<Integer>, sums: Array<Integer>, names: Array<Integer>,
+        calls: Array<Integer>, slots: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var kind = tree.Nodes.At(id).Kind;
+        if (slots.Count == 1 || (kind != "Call" && kind != "Member" && kind != "Name")) return none;
+        var call = kind == "Call";
+        var target = call ? children.At(0) : id;
+        var node = tree.Nodes.At(target);
+        var member = node.Kind == "Member";
+        if (!member && node.Kind != "Name") return none;
+        var token = node.Anchor + (member ? 1 : 0);
+        if (!call && tree.Tokens.At(token + 1).Text == "(") return none;
+        var name = tree.Tokens.At(token).Text;
+        var pos = BootNameHash(name, slots.Count);
+        while (slots.At(pos) != 0 && BootCaseName(tree, slots.At(pos) - 1) != name) pos = (pos + 1) % slots.Count;
+        if (slots.At(pos) == 0) return none;
+        var ids = call ? children : [id];
+        var receiver = member ? target - 1 : -1;
+        if (member && BootQualifier(tree, sums, target) >= 0) return none;
+        if (!member && (BootRecordEntry(tree, names, name) != 0 || BootValueBinding(tree, target) >= 0)) return none;
+
+        // A viable ordinary overload wins. For a name written alone its
+        // expected result can select a case over a different constant.
+        var bare = !member && !call;
+        var method = id + 1;
+        while (method < tree.Nodes.Count && tree.Nodes.At(method).Kind != "Method") method = method + 1;
+        if (method == tree.Nodes.Count) return none;
+        if (!member)
+        {
+            var first = tree.Nodes.At(method).First;
+            if (BootSubjectLocal(tree, sums, first, BootParentIds(tree, first, method), target) != "") return none;
+        }
+        var signature = BootChildrenOf(tree, method);
+        var expected = id == method - 1 ? BootCaseName(tree, signature.At(BootResultIndex(tree, signature))) : "";
+        var j = BootNameHash(name, calls.Count);
+        while (calls.At(j) != 0)
+        {
+            var fn = calls.At(j) - 1;
+            if (BootCaseName(tree, fn) == name)
+            {
+                if (tree.Nodes.At(fn).Kind == "Parameter")
+                {
+                    if (member || ids.Count == 2) return none;
+                }
+                else if (BootFactoryFits(tree, fn, ids, receiver, calls, names))
+                {
+                    if (!bare || expected == "" || BootCaseName(tree, BootChildrenOf(tree, fn).At(0)) == expected) return none;
+                }
+            }
+            j = (j + 1) % calls.Count;
+        }
+        var chosen = -1;
+        var owner = "";
+        while (slots.At(pos) != 0)
+        {
+            var entry = slots.At(pos) - 1;
+            if (BootCaseName(tree, entry) == name && BootFactoryFits(tree, entry, ids, receiver, calls, names))
+            {
+                var sum = BootSumName(tree, BootObligationOwner(tree, entry));
+                if (chosen >= 0 && !bare) return none;
+                if (chosen < 0 || sum == expected)
+                {
+                    chosen = entry;
+                    owner = sum;
+                }
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        if (chosen < 0) return none;
+        var fields = BootChildrenOf(tree, chosen);
+        var suffix = fields.Count == 0 ? "" : CoreCppJoin(["(", BootParameterNames(tree, fields, fields.Count), ")"]);
+        var message = CoreCppJoin(["CHK312: '", name, "' is a case of '", owner, "' and is constructed as ", owner, ".", name, suffix]);
+        var issue = BootCallProblem(tree, id, message);
+        if (bare || (id != method - 1 && tree.Nodes.At(id + 1).Kind != "Return")) return issue;
+        var location = tree.Nodes.At(method);
+        return SyntaxProblem(message, issue.Found, location.Start, location.End);
+    }
+}

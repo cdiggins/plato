@@ -1,0 +1,18 @@
+type TokenKind = TagIt(Key: Integer, Value: Integer) | EndIt;
+library Factory {
+    Miss(x: Integer): TokenKind =>
+        TagIt(x, 0);
+    Empty(): TokenKind =>
+        EndIt;
+    Also(): TokenKind => EndIt();
+    Block(x: Integer): TokenKind {
+        var result = TagIt(x, 1);
+        return result;
+    }
+    Receiver(x: Integer): TokenKind => x.TagIt(2);
+    Named(x: Integer): TokenKind => TagIt(Value: x, Key: x);
+    Both(x: Boolean): TokenKind => x ? EndIt : TagIt(3, 4);
+    Good(): TokenKind => TokenKind.EndIt;
+    GoodArgs(): TokenKind => TokenKind.TagIt(1, 2);
+    Old(EndIt: Integer): Integer => EndIt;
+}

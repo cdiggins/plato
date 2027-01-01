@@ -444,6 +444,10 @@ library OverloadProbe {
 }""", encoding="utf8")
     files[body] = b"CHK101"
     scopes[body] = b" in MultiBodyProbe."
+    for fixture in sorted((HERE / "integration/diagnostics").glob("chk???-*.plato")):
+        path = root / fixture.name
+        path.write_bytes(fixture.read_bytes())
+        files[path] = fixture.stem[:6].upper().encode()
     compare_type_errors(cli, bootstrap, root, files, scopes=scopes)
     print("Native type, overload and bound diagnostics matched the shipping CLI")
 

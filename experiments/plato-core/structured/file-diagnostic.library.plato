@@ -27,7 +27,12 @@ library BootFileErrors
     {
         var path = file.ToText;
         var message = problem.Expected;
-        if (BootMatchCode(message) != "")
+        if (message == "CHK311: authorized construction of sealed type")
+        {
+            var sealedErrors = source.ParseSource.BootSealDiagnostics(path, offset, limit);
+            if (sealedErrors != "") return sealedErrors.ToBytes;
+        }
+        else if (BootMatchCode(message) != "")
         {
             var detail = BootRangeMatchDiagnostics(ParseSource(source), "", offset, limit - offset, problem);
             if (detail != "") return BootLocatedErrors(path, detail);

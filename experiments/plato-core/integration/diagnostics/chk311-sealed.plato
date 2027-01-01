@@ -1,0 +1,19 @@
+type AcceptedProbe sealed by MakeAccepted, AlsoMake { X: Integer; Y: Integer; }
+type DecisionProbe sealed by MakeDecision = WinProbe | LoseProbe(Reason: Integer);
+library SealProbe {
+    MakeAccepted(n: Integer): AcceptedProbe => AcceptedProbe(n, 1);
+    AlsoMake(n: Integer): AcceptedProbe => new AcceptedProbe(n, 2);
+    MakeDecision(): DecisionProbe => DecisionProbe.WinProbe;
+    Forge(): AcceptedProbe =>
+        AcceptedProbe(1, 2);
+    ForgeNew(): AcceptedProbe =>
+        new AcceptedProbe(1, 2);
+    ForgeDefault(): AcceptedProbe =>
+        default;
+    ForgeTuple(): AcceptedProbe =>
+        (1, 2);
+    ForgeCase(): DecisionProbe =>
+        DecisionProbe.LoseProbe(1);
+    ForgeBare(): DecisionProbe =>
+        DecisionProbe.WinProbe;
+}
