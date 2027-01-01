@@ -3,6 +3,7 @@
 Append-only, newest first. Format: `date — id — title — outcome (commit/PR/plan link)`.
 Migrated from studio tracker 2026-07-31.
 
+- 2027-01-01 — [compiler-722](issues/compiler-722.md) — Compose the bootstrap compiler through fluent typed stage interfaces — done (f84578e9)
 - 2026-12-31 — [compiler-715](issues/compiler-715.md) — nvcc rejects the default CUDA output of the standard library's foundation and geometry tiers — done (1860b77f)
 - 2026-12-31 — [compiler-718](issues/compiler-718.md) — Print LLVM IR from the bootstrapped compiler's checked core form — done, see docs/reports/bootstrapped-llvm-2026-12-31.md
 - 2026-12-31 — [plato-246](issues/plato-246.md) — BigInt (arbitrary-precision integer) type — done (f8ba1934)

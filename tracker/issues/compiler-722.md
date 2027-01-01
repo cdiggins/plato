@@ -2,14 +2,14 @@
 id: compiler-722
 title: Compose the bootstrap compiler through fluent typed stage interfaces
 type: debt
-status: ready
+status: done
 priority: p1
 effort: M
 risk: med
 area: compiler
 sprint: 
 created: 2027-01-01
-closed:
+closed: 2027-01-01
 links: [compiler-709]
 ---
 
