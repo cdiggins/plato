@@ -187,8 +187,10 @@ by conversion count and checks [unary calls on bounded variables](structured/lic
 The [value checker](structured/value-checks.library.plato) checks conditions,
 locals, assignments and returns, including nested concrete type arguments.
 When a method fails, the [diagnostic pass](structured/method-diagnostics.library.plato)
-reuses these checks to report the first supported error in each method of
-that file. Unresolved constraints can still reach the C++ compiler.
+reuses these checks across the file. It reports local and guard failures
+before overload failures, then checks return conversions. It suppresses
+duplicate messages at the same reported location within a method.
+Unresolved constraints can still reach the C++ compiler.
 The diagnostic comparison omits the CLI's elapsed time summary.
 Other failures retain the byte range and expected token.
 The [record ordering pass](structured/order.library.plato) places by-value

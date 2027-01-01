@@ -38,9 +38,19 @@ library BootMethodErrors
             var node = tree.Nodes.At(method);
             if (node.Kind == "Method" && node.Start >= offset && node.End <= limit && tree.Nodes.At(method - 1).Kind != "TypeRef")
             {
-                var issue = none;
+                // The solver checks local equalities and guards before
+                // overloads. Return conversions are checked last.
+                var first = errors.Count;
+                var failures = new List<SyntaxProblem>();
+                var values = BootValueIssues(tree, method, calls);
+                var j = values.Count;
+                while (j > 0)
+                {
+                    j = j - 1;
+                    if (!values.At(j).IsReturn) failures = failures.Add(values.At(j).Problem);
+                }
                 var id = tree.Nodes.At(method - 1).First;
-                while (id < method && issue.Expected == "")
+                while (id < method)
                 {
                     var kind = tree.Nodes.At(id).Kind;
                     if (kind == "Call" || kind == "New" || kind == "Binary" || kind == "Prefix")
@@ -48,19 +58,34 @@ library BootMethodErrors
                         // These checks inspect the syntax and declarations. Empty child
                         // fragments are sufficient because we discard all C++.
                         var ids = BootChildrenOf(tree, id);
-                        issue = BootRender(tree, sums, id, ids, parts, concepts, empty, names, empty, calls).ErrorOr(none);
+                        var call = BootRender(tree, sums, id, ids, parts, concepts, empty, names, empty, calls).ErrorOr(none);
+                        if (BootIsMethodError(call.Expected)) failures = failures.Add(call);
                     }
                     parts = parts.Set(id, "");
                     id = id + 1;
                 }
-                if (issue.Expected == "") issue = BootCheckValues(tree, method, calls);
-                if (BootIsMethodError(issue.Expected))
+                j = values.Count;
+                while (j > 0)
                 {
+                    j = j - 1;
+                    if (values.At(j).IsReturn) failures = failures.Add(values.At(j).Problem);
+                }
+                var all = failures.Freeze();
+                j = 0;
+                while (j < all.Count)
+                {
+                    var issue = all.At(j);
                     if (issue.Start == offset + problem.Start && issue.End == offset + problem.End
                         && issue.Expected == problem.Expected && issue.Found == problem.Found) reproduced = true;
-                    line = line + BootLineBreaks(tree.Source, cursor, issue.Start);
+                    if (issue.Start < cursor) line = line - BootLineBreaks(tree.Source, issue.Start, cursor);
+                    else line = line + BootLineBreaks(tree.Source, cursor, issue.Start);
                     cursor = issue.Start;
-                    errors = errors.Add(BootMethodLine(path, line, issue));
+                    var text = BootMethodLine(path, line, issue);
+                    // Equal literal failures share the CLI's :0: location.
+                    var k = errors.Count;
+                    while (k > first && errors.At(k - 1) != text) k = k - 1;
+                    if (k == first) errors = errors.Add(text);
+                    j = j + 1;
                 }
             }
             method = method + 1;

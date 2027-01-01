@@ -412,6 +412,38 @@ library OverloadProbe {
     Unlicensed(n: Integer, x: $T): Integer where $T: MeasuredProbe => HueProbe(x);
 }""", encoding="utf8")
     files[overloads] = b"CHK203"
+    body = root / "multiple.plato"
+    body.write_text("""library MultiBodyProbe {
+    BadLocal(i: Integer): Integer {
+        Boolean a = i;
+        Integer b = true;
+        if (i) return false;
+        return true;
+    }
+    Need(a: Integer): Integer => a;
+    BadCalls(b: Boolean): Integer {
+        var x = Need(b);
+        var y = Need(true);
+        return true;
+    }
+    BadBoth(i: Integer): Integer {
+        Boolean a = i;
+        var y = Need(true);
+        return false;
+    }
+    BadGuard(i: Integer): Boolean {
+        if (i) return 1;
+        if (i) return 2;
+        return 3;
+    }
+    BadOperator(i: Integer): Boolean {
+        var x = true + i;
+        Boolean y = 2;
+        return i;
+    }
+}""", encoding="utf8")
+    files[body] = b"CHK101"
+    scopes[body] = b" in MultiBodyProbe."
     compare_type_errors(cli, bootstrap, root, files, scopes=scopes)
     print("Native type, overload and bound diagnostics matched the shipping CLI")
 

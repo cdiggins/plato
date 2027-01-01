@@ -1,3 +1,5 @@
+type BootValueIssue { Problem: SyntaxProblem; IsReturn: Boolean; }
+
 // Shipping type constraints are equalities in conditions, assignments and
 // annotated locals. A return additionally permits declared conversions.
 library BootValueChecks
@@ -147,47 +149,58 @@ library BootValueChecks
         return BootValueConstraint(tree, method, no, yes, no, false, calls);
     }
 
-    BootCheckValues(tree: SyntaxTree, method: Integer, calls: Array<Integer>): SyntaxProblem
+    // Walking backwards lets us skip nested bodies in one step. The
+    // diagnostic pass reads the constraints back in source order.
+    BootValueIssues(tree: SyntaxTree, method: Integer, calls: Array<Integer>): Array<BootValueIssue>
     {
         var body = method - 1;
         var first = tree.Nodes.At(body).First;
         var ids = BootChildrenOf(tree, method);
         var result = BootResultIndex(tree, ids);
-        var error = SyntaxProblem("", "", 0, 0);
-        if (result >= ids.Count || tree.Nodes.At(body).Kind == "TypeRef") return error;
+        var issues = new List<BootValueIssue>();
+        if (result >= ids.Count || tree.Nodes.At(body).Kind == "TypeRef") return issues.Freeze();
         var target = ids.At(result);
+        if (tree.Nodes.At(body).Kind != "Block")
+        {
+            var expression = BootValueConstraint(tree, method, body, target, body, true, calls);
+            if (expression.Expected != "") issues = issues.Add(BootValueIssue(expression, true));
+        }
         var i = body;
         while (i >= first)
         {
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
-            // Nested returns and binders have their own type context.
             if (kind == "Lambda" || kind == "Arm") i = node.First;
             else if (kind == "Return" && node.First < i)
             {
                 var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true, calls);
-                if (returned.Expected != "") error = returned;
+                if (returned.Expected != "") issues = issues.Add(BootValueIssue(returned, true));
             }
             else if (kind == "If" || kind == "While" || kind == "DoWhile" || kind == "ForCondition" || kind == "Conditional")
             {
                 var guard = BootValueGuard(tree, method, i, calls);
-                if (guard.Expected != "") error = guard;
+                if (guard.Expected != "") issues = issues.Add(BootValueIssue(guard, false));
             }
             else if (kind == "TypedLocal" || kind == "ForInit")
             {
                 var typeId = tree.Nodes.At(i - 1).First - 1;
                 var local = BootValueConstraint(tree, method, i - 1, typeId, i, false, calls);
-                if (local.Expected != "") error = local;
+                if (local.Expected != "") issues = issues.Add(BootValueIssue(local, false));
             }
             else if (kind == "Assign")
             {
                 var left = tree.Nodes.At(i - 1).First - 1;
                 var assignment = BootValueConstraint(tree, method, left, i - 1, i, false, calls);
-                if (assignment.Expected != "") error = assignment;
+                if (assignment.Expected != "") issues = issues.Add(BootValueIssue(assignment, false));
             }
             i = i - 1;
         }
-        if (error.Expected != "" || tree.Nodes.At(body).Kind == "Block") return error;
-        return BootValueConstraint(tree, method, body, target, body, true, calls);
+        return issues.Freeze();
+    }
+
+    BootCheckValues(tree: SyntaxTree, method: Integer, calls: Array<Integer>): SyntaxProblem
+    {
+        var issues = BootValueIssues(tree, method, calls);
+        return issues.Count == 0 ? SyntaxProblem("", "", 0, 0) : issues.At(issues.Count - 1).Problem;
     }
 }

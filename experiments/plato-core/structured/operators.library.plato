@@ -103,12 +103,7 @@ library BootOperators
         if (selected == -2) return BootExpression(tree, id, ids, parts);
         if (selected >= 0)
             return Result.Ok(CoreCppJoin([BootName(name), "(", BootArguments(ids, 0, -1, parts), ")"]));
-        var method = id;
-        while (method < tree.Nodes.Count - 1 && tree.Nodes.At(method).Kind != "Method") method = method + 1;
-        if (tree.Nodes.At(method).Kind != "Method") return BootExpression(tree, id, ids, parts);
         var message = BootCallMismatch(tree, name, ids, ids.At(0), calls);
-        var scope = CoreCppJoin([BootSumName(tree, BootObligationOwner(tree, method)), ".", BootCaseName(tree, method)]);
-        var node = tree.Nodes.At(method);
-        return Result.Err(SyntaxProblem(message, scope, node.Start, node.End));
+        return Result.Err(BootConstraintProblem(tree, id, message));
     }
 }
