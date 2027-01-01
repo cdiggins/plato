@@ -9,7 +9,7 @@ library BootProgram
             || kind == "ForInit" || kind == "ForCondition" || kind == "ForStep"
             || kind == "Statement" || kind == "Return";
 
-    BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>, primitives: Array<Integer>, names: Array<Integer>, owners: Array<Integer>): Result<String, SyntaxProblem>
+    BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>, primitives: Array<Integer>, names: Array<Integer>, owners: Array<Integer>, calls: Array<Integer>): Result<String, SyntaxProblem>
     {
         var kind = tree.Nodes.At(i).Kind;
         if (owners.Count > 0 && owners.At(i) > 0)
@@ -31,9 +31,14 @@ library BootProgram
         {
             var issue = BootCheckBuilders(tree, i, owners);
             if (issue.Expected != "") return Result.Err(issue);
+            if (kind == "Method")
+            {
+                var valueIssue = BootCheckValues(tree, i);
+                if (valueIssue.Expected != "") return Result.Err(valueIssue);
+            }
         }
         if ((kind == "Call" || kind == "New") && BootHasLabels(tree, ids))
-            return BootNamedCall(tree, sums, i, ids, parts, names);
+            return BootNamedCall(tree, sums, i, ids, parts, names, calls, concepts);
         if (kind == "New" && ids.Count > 0)
         {
             var record = BootNewRecord(tree, ids, parts);
@@ -57,6 +62,22 @@ library BootProgram
                 return BootConstruct(tree, sum, member, ids, parts, names);
             }
         }
+        if (kind == "Call")
+        {
+            var target = ids.At(0);
+            var tag = tree.Nodes.At(target).Kind;
+            if (tag == "Member" || tag == "Name")
+            {
+                var receiver = tag == "Member" ? target - 1 : -1;
+                var name = tag == "Member" ? BootSumName(tree, target) : BootCaseName(tree, target);
+                if (receiver >= 0 || BootRecordEntry(tree, names, name) == 0)
+                {
+                    var resolution = BootResolveCall(tree, i, ids, receiver, name, false, calls, concepts, names);
+                    var failure = resolution.ErrorOr(SyntaxProblem("", "", 0, 0));
+                    if (failure.Expected != "") return Result.Err(failure);
+                }
+            }
+        }
         return BootIsStatement(kind) ? BootStatement(tree, i, ids, parts) : BootExpression(tree, i, ids, parts);
     }
 
@@ -70,6 +91,7 @@ library BootProgram
         var primitives = BootPrimitiveIds(tree);
         var names = BootRecordNamesOf(tree);
         var owners = BootOwnership(tree);
+        var calls = BootCallIndex(tree);
         var declarations = new List<String>();
         var memberships = new List<String>();
         var contracts = new List<String>();
@@ -86,7 +108,7 @@ library BootProgram
             if (kind != "Library" && kind != "File")
             {
                 var ids = BootChildrenOf(tree, i);
-                var rendered = BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners);
+                var rendered = BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");

@@ -1,0 +1,115 @@
+library BootCallDiagnostics
+{
+    BootDiagnosticSignature(tree: SyntaxTree, fn: Integer): String
+    {
+        var fields = BootChildrenOf(tree, fn);
+        var n = BootResultIndex(tree, fields);
+        var text = new List<String>().Add(BootCaseName(tree, fn)).Add("(");
+        var i = 0;
+        while (i < n)
+        {
+            var param = fields.At(i);
+            var kind = BootGroundName(tree, param - 1);
+            if (kind == "") return "";
+            if (i > 0) text = text.Add(", ");
+            text = text.Add(BootCaseName(tree, param)).Add(": ").Add(kind);
+            i = i + 1;
+        }
+        return CoreCppJoin(text.Add(")").Freeze());
+    }
+
+    BootAmbiguousLabels(tree: SyntaxTree, name: String, n: Integer, first: Integer, second: Integer): String
+    {
+        var a = BootDiagnosticSignature(tree, first);
+        var b = BootDiagnosticSignature(tree, second);
+        if (a == "" || b == "") return "";
+        return CoreCppJoin(["CHK211: The named arguments of '", name, "' fit ", n.DecimalText,
+            " functions equally well, such as ", a, " and ", b, "; give the arguments by position"]);
+    }
+
+    BootCallMismatch(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer): String
+    {
+        var text = new List<String>();
+        var i = receiver < 0 ? 1 : 0;
+        while (i < ids.Count)
+        {
+            var arg = i == 0 ? receiver : ids.At(i);
+            var label = BootCallLabel(tree, arg);
+            var kind = BootValueType(tree, arg);
+            if (kind == "") return "";
+            if (text.Count > 0) text = text.Add(", ");
+            if (label != "") text = text.Add(label).Add(": ");
+            text = text.Add(kind);
+            i = i + 1;
+        }
+        return CoreCppJoin(["CHK201: No overload of '", name, "' matches argument types (",
+            CoreCppJoin(text.Freeze()), ")"]);
+    }
+
+    BootMisplacedArgument(tree: SyntaxTree, ids: Array<Integer>): String
+    {
+        var first = "";
+        var i = 1;
+        while (i < ids.Count)
+        {
+            var label = BootCallLabel(tree, ids.At(i));
+            if (first == "") first = label;
+            else if (label == "")
+                return CoreCppJoin(["CHK209: An argument by position follows the named argument '", first,
+                    "'; name it too, or move it first"]);
+            i = i + 1;
+        }
+        return "";
+    }
+
+    BootParameterNames(tree: SyntaxTree, fields: Array<Integer>, n: Integer): String
+    {
+        var text = new List<String>();
+        var i = 0;
+        while (i < n)
+        {
+            var label = BootCaseName(tree, fields.At(i));
+            if (label != "_")
+            {
+                if (text.Count > 0) text = text.Add(", ");
+                text = text.Add(label);
+            }
+            i = i + 1;
+        }
+        return CoreCppJoin(text.Freeze());
+    }
+
+    BootLabelFailure(tree: SyntaxTree, name: String, fields: Array<Integer>, ids: Array<Integer>, receiver: Integer): String
+    {
+        var n = BootResultIndex(tree, fields);
+        var used = new Buffer<Integer>(n);
+        var i = 0;
+        var count = ids.Count - (receiver < 0 ? 1 : 0);
+        while (i < count)
+        {
+            var label = BootCallLabel(tree, BootArgumentAt(ids, receiver, i));
+            var pos = i;
+            if (label != "")
+            {
+                pos = 0;
+                while (pos < n && (label == "_" || BootCaseName(tree, fields.At(pos)) != label)) pos = pos + 1;
+                if (pos == n)
+                {
+                    var labels = BootParameterNames(tree, fields, n);
+                    return CoreCppJoin(["CHK207: '", name, "' has no parameter '", label, "' to name; ",
+                        labels == "" ? "its parameters have no names" : "it has ", labels]);
+                }
+            }
+            if (pos >= n) return CoreCppJoin(["CHK201: '", name, "' takes ", n.DecimalText, " arguments"]);
+            if (used.At(pos) != 0) return CoreCppJoin(["CHK208: '", name, "' is given '", label, "' twice"]);
+            used = used.Set(pos, 1);
+            i = i + 1;
+        }
+        i = 0;
+        while (i < n && used.At(i) > 0) i = i + 1;
+        if (i == n) return "";
+        var missing = BootCaseName(tree, fields.At(i));
+        if (missing == "_") missing = CoreCppJoin(["argument ", (i + 1).DecimalText]);
+        return CoreCppJoin(["CHK210: '", name, "' needs '", missing, "'"]);
+    }
+}

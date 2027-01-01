@@ -79,52 +79,6 @@ library BootNamedArguments
         return new List<Integer>().Freeze();
     }
 
-    // The native overload resolver only sees positional arguments. It can
-    // choose among matching declarations if their permutations agree.
-    BootNamedResolve(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer, construct: Boolean): Array<Integer>
-    {
-        var empty = new List<Integer>().Freeze();
-        var selected = empty;
-        var declared = false;
-        var root = BootChildrenOf(tree, tree.Nodes.Count - 1);
-        var i = 0;
-        while (i < root.Count)
-        {
-            var id = root.At(i);
-            var kind = tree.Nodes.At(id).Kind;
-            if (kind == "Type" && receiver < 0 && BootSumName(tree, id) == name)
-                return BootNamedCandidate(tree, id, ids, -1);
-            if (!construct && (kind == "Library" || kind == "Concept"))
-            {
-                var methods = BootChildrenOf(tree, id);
-                var j = 0;
-                while (j < methods.Count)
-                {
-                    var fn = methods.At(j);
-                    if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == name)
-                    {
-                        declared = true;
-                        var candidate = BootNamedCandidate(tree, fn, ids, receiver);
-                        if (candidate.Count > 0)
-                        {
-                            var k = 1;
-                            while (k < selected.Count)
-                            {
-                                if (selected.At(k) != candidate.At(k)) return empty;
-                                k = k + 1;
-                            }
-                            selected = candidate;
-                        }
-                    }
-                    j = j + 1;
-                }
-            }
-            i = i + 1;
-        }
-        if (declared || construct) return selected;
-        return BootRuntimeLabels(tree, name, ids, receiver);
-    }
-
     // C++17 does not specify which function argument runs first. Nested calls
     // sequence them while keeping temporary receivers of borrowed fields alive.
     BootNamedApply(target: String, args: Array<Integer>, parts: Buffer<String>): String
@@ -152,7 +106,7 @@ library BootNamedArguments
         return CoreCppJoin(text.Freeze());
     }
 
-    BootNamedCall(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, typeNames: Array<Integer>): Result<String, SyntaxProblem>
+    BootNamedCall(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, typeNames: Array<Integer>, calls: Array<Integer>, concepts: Array<Integer>): Result<String, SyntaxProblem>
     {
         var target = ids.At(0);
         var node = tree.Nodes.At(target);
@@ -178,7 +132,15 @@ library BootNamedArguments
             if (operands.Count == 0) return Result.Err(issue);
             return Result.Ok(CoreCppJoin(["(", parts.At(operands.At(1)), name == "And" ? " && " : " || ", parts.At(operands.At(2)), ")"]));
         }
-        var args = BootNamedResolve(tree, name, ids, receiver, construct);
+        var misplaced = BootMisplacedArgument(tree, ids);
+        if (misplaced != "") return Result.Err(BootCallProblem(tree, i, misplaced));
+        var entry = receiver < 0 ? BootRecordEntry(tree, typeNames, name) : 0;
+        if (construct && entry == 0) return Result.Err(issue);
+        var resolved = entry != 0 ? Result.Ok(BootNamedCandidate(tree, entry.Abs - 1, ids, -1))
+            : BootResolveCall(tree, i, ids, receiver, name, true, calls, concepts, typeNames);
+        var failure = resolved.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (failure.Expected != "") return Result.Err(failure);
+        var args = resolved.ValueOr(new List<Integer>().Freeze());
         if (args.Count == 0) return Result.Err(issue);
         return Result.Ok(BootNamedApply(construct ? parts.At(target) : BootName(name), args, parts));
     }

@@ -1,7 +1,9 @@
 library BootNamedLaws
 {
-    BootLabelsRejected(source: String): Boolean
-        => BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "unique named argument order";
+    BootCallError(source: String): String
+        => BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+
+    BootLabelsRejected(source: String): Boolean => BootCallError(source) == "unique named argument order";
 
     Law_CoreBootNamedOrder(): Boolean
     {
@@ -13,17 +15,33 @@ library BootNamedLaws
     }
 
     Law_CoreBootNamedInvalid(): Boolean
-        => BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a: a, b); }")
-            && BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a: a, a: b); }")
-            && BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a, a: b); }")
-            && BootLabelsRejected("library L { F(a: Integer, b: Integer): Integer => F(a: a); }");
+        => BootCallError("library L { F(a: Integer, b: Integer): Integer => F(a: a, b); }")
+                == "CHK209: An argument by position follows the named argument 'a'; name it too, or move it first"
+            && BootCallError("library L { F(a: Integer, b: Integer): Integer => F(a: a, a: b); }")
+                == "CHK208: 'F' is given 'a' twice"
+            && BootCallError("library L { F(a: Integer, b: Integer): Integer => F(a, a: b); }")
+                == "CHK208: 'F' is given 'a' twice"
+            && BootCallError("library L { F(a: Integer, b: Integer): Integer => F(a: a); }")
+                == "CHK210: 'F' needs 'b'";
 
     Law_CoreBootNamedTargets(): Boolean
-        => BootLabelsRejected("library L { F(_: Integer): Integer => F(_: 1); }")
+        => BootCallError("library L { F(_: Integer): Integer => F(_: 1); }")
+                == "CHK207: 'F' has no parameter '_' to name; its parameters have no names"
             && BootLabelsRejected("library L { F(a: Integer): Integer => new F(a: a); }")
             && BootLabelsRejected("type T { X: Integer; } library L { F(): T => new T(x: 1); }")
             && BootLabelsRejected("type S = A(X: Integer) | B; library L { F(): S => S.A(x: 1); }");
 
     Law_CoreBootNamedAmbiguous(): Boolean
-        => BootLabelsRejected("library L { F(a: Integer, b: Boolean): Integer => a; F(b: Boolean, a: Integer): Integer => a; G(): Integer => F(a: 2, b: true); }");
+        => BootCallError("library L { F(a: Integer, b: Boolean): Integer => a; F(b: Boolean, a: Integer): Integer => a; G(): Integer => F(a: 2, b: true); }")
+            == "CHK211: The named arguments of 'F' fit 2 functions equally well, such as F(a: Integer, b: Boolean) and F(b: Boolean, a: Integer); give the arguments by position";
+
+    Law_CoreBootTypedOverloads(): Boolean
+    {
+        var prefix = "library L { Pick(x: Integer, y: Boolean): Integer => x; Pick(y: Integer, x: Boolean): Integer => y; Run(): Integer => ";
+        return BootCallError(CoreCppJoin([prefix, "Pick(y: true, x: 3); }"])) == ""
+            && BootCallError(CoreCppJoin([prefix, "Pick(true, false); }"]))
+                == "CHK201: No overload of 'Pick' matches argument types (Boolean, Boolean)"
+            && BootCallError(CoreCppJoin([prefix, "Pick(1); }"]))
+                == "CHK201: No overload of 'Pick' matches argument types (Integer)";
+    }
 }

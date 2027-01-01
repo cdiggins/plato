@@ -309,19 +309,61 @@ def check_match_diagnostics(cli, bootstrap, folder):
         path = root / f"case{i}.plato"
         path.write_text(text, encoding="utf8")
         files[path] = f"CHK30{i}".encode()
+    compare_type_errors(cli, bootstrap, root, files)
+    print("Native diagnostics for CHK300 through CHK305 matched the shipping CLI")
+
+
+def check_call_diagnostics(cli, bootstrap, folder):
+    root = folder / "call-errors"
+    root.mkdir()
+    files = {}
+    cases = [
+        (101, "Bad(): Integer => true;"),
+        (101, "Bad(n: Integer): Integer { if (n) return 1; return 0; }"),
+        (101, "Bad(): Integer { var n = 1; n = false; return n; }"),
+        (101, "Bad(): Integer { Integer n = true; return n; }"),
+        (201, "Bad(): Integer => SelectN(1);"),
+        (201, "Bad(): Integer => true.SelectN(false);"),
+        (201, "Bad(): Integer => SelectN(y: 1, x: false);"),
+        (207, "Bad(): Integer => SelectN(x: 1, other: true);"),
+        (208, "Bad(): Integer => SelectN(1, x: 2);"),
+        (209, "Bad(): Integer => SelectN(x: 1, true);"),
+        (210, "Bad(): Integer => SelectN(y: false);"),
+        (211, "SelectN(y: Boolean, x: Integer): Integer => x; Bad(): Integer => SelectN(y: false, x: 1);"),
+    ]
+    for i, (code, body) in enumerate(cases):
+        path = root / f"call{i}.plato"
+        # Unique names let the CLI check every fixture in one invocation.
+        text = (f"library CallCheck{i} {{\n  SelectN(x: Integer, y: Boolean): Integer => x;\n"
+                f"  {body}\n}}").replace("SelectN", f"SelectN{i}").replace("Bad", f"Bad{i}")
+        path.write_text(text, encoding="utf8")
+        files[path] = f"CHK{code}".encode()
+    bounds = root / "bound.plato"
+    bounds.write_text("""interface SizedProbe { Size(x: Self): Integer; }
+type PlainProbe { X: Integer; }
+library CallBound {
+    SizeOfFirst(xs: Array<$T>): Integer where $T: SizedProbe => xs[0].Size;
+    TestBound(xs: Array<PlainProbe>): Integer => SizeOfFirst(xs);
+}""", encoding="utf8")
+    files[bounds] = b"CHK206"
+    compare_type_errors(cli, bootstrap, root, files)
+    print("Native type, overload and bound diagnostics matched the shipping CLI")
+
+
+def compare_type_errors(cli, bootstrap, root, files):
     reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
                                 "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
     if reference.returncode != 1:
         raise RuntimeError(f"Expected shipping type errors: {reference.stderr!r}")
     for path, code in files.items():
         expected = [line for line in reference.stderr.splitlines()
-                    if line.startswith(str(path).encode() + b":")]
+                    if line.startswith(str(path).encode() + b":") or
+                    (line.startswith(b":0: ") and f" in CallCheck{path.stem[4:]}.".encode() in line)]
         result = subprocess.run([bootstrap, "--structured", parser_sources()[0], path],
                                 capture_output=True, timeout=60)
         if (not expected or code not in expected[0] or result.returncode != 1 or result.stdout
                 or result.stderr.splitlines() != expected):
             raise RuntimeError(f"Expected {expected!r}, got {result.stderr!r}")
-    print("Native diagnostics for CHK300 through CHK305 matched the shipping CLI")
 
 
 def check_bootstrap(rebuilt, folder):
@@ -384,6 +426,7 @@ def check_native(source, host_cli, save, bundle):
             bootstrap = check_bootstrap(rebuilt, folder)
             check_parse_diagnostics(host_cli, bootstrap, folder)
             check_match_diagnostics(host_cli, bootstrap, folder)
+            check_call_diagnostics(host_cli, bootstrap, folder)
             check_parser_laws(bootstrap, folder)
             check_reference_tour(bootstrap, folder)
             check_files(rebuilt, folder)
