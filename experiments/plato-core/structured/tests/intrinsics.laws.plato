@@ -19,6 +19,27 @@ library BootIntrinsicLaws
             && BootHostProblem(CoreCppJoin([head, "F(x: Integer<Integer>): Integer; }"])) == expected;
     }
 
+    Law_CoreBootScalarIntrinsics(): Boolean
+    {
+        var source = CoreCppJoin(["primitive Integer { } primitive Boolean { } library ScalarOps { ",
+            "Add(a: Integer, b: Integer): Integer; Multiply(a: Integer, b: Integer): Integer; ",
+            "LessThanOrEquals(a: Integer, b: Integer): Boolean; Not(x: Boolean): Boolean; ",
+            "Equals(a: Integer, b: Integer): Boolean; }"]);
+        return source.ToBytes.BootCompile.ValueOr("failed") == "";
+    }
+
+    Law_CoreBootScalarIntrinsicLimits(): Boolean
+    {
+        var head = "primitive Integer { } primitive Boolean { } library ScalarOps { ";
+        return CoreCppJoin([head, "Missing(a: Integer): Integer; }"]).BootHostProblem == "method body"
+            && CoreCppJoin([head, "LessThan(a: Integer, b: Integer): Boolean; }"]).BootHostProblem == "method body"
+            && CoreCppJoin([head, "Not(x: Integer): Boolean; }"]).BootHostProblem == "method body"
+            && CoreCppJoin([head, "Multiply(a: Integer): Integer; }"]).BootHostProblem == "method body"
+            && CoreCppJoin([head, "Equals(a: Integer, b: Integer): Integer; }"]).BootHostProblem == "method body"
+            && "library ScalarOps { Not(x: Boolean): Boolean; }".BootHostProblem == "declared primitive with matching arity"
+            && "primitive Boolean { } library Other { Not(x: Boolean): Boolean; }".ToBytes.BootCompile.ValueOr("failed") == "";
+    }
+
     Law_CoreBootPrimitive(): Boolean
     {
         var expected = "primitive without fields, cases or seals";

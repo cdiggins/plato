@@ -48,12 +48,37 @@ library BootIntrinsics
         return j;
     }
 
+    // A standalone program can declare host scalar operations in its own
+    // library. Check the exact overload supplied by runtime/scalars.hpp.
+    BootScalarIntrinsic(tree: SyntaxTree, method: Integer): Boolean
+    {
+        var name = tree.BootCaseName(method);
+        var ids = tree.BootChildrenOf(method);
+        if (ids.Count < 2 || ids.Count > 3) return false;
+        var first = tree.BootDeclaredSimpleType(ids.At(0) - 1);
+        var result = tree.BootDeclaredSimpleType(ids.At(ids.Count - 1));
+        if (ids.Count == 2)
+        {
+            if (name == "Not") return first == "Boolean" && result == first;
+            return first == "Integer" && result == first && (name == "Negative" || name == "Hash"
+                || name == "BitwiseNot" || name == "MinValue" || name == "MaxValue");
+        }
+        if (tree.BootDeclaredSimpleType(ids.At(1) - 1) != first) return false;
+        if (first == "Boolean") return result == first && (name == "And" || name == "Or");
+        if (first != "Integer") return false;
+        if (result == "Boolean") return name == "LessThanOrEquals" || name == "Equals";
+        return result == first && (name == "Add" || name == "Subtract" || name == "Multiply"
+            || name == "Divide" || name == "Modulo" || name == "BitwiseAnd" || name == "BitwiseOr"
+            || name == "BitwiseXor" || name == "ShiftLeft" || name == "ShiftRight");
+    }
+
     BootIntrinsic(tree: SyntaxTree, i: Integer, primitives: Array<Integer>): Result<String, SyntaxProblem>
     {
         var owner = BootObligationOwner(tree, i);
         if (tree.Nodes.At(owner).Kind == "Concept") return Result.Ok("");
         var node = tree.Nodes.At(i);
-        if (BootSumName(tree, owner) != "Intrinsics")
+        var libraryName = tree.BootSumName(owner);
+        if (libraryName != "Intrinsics" && !tree.BootScalarIntrinsic(i))
             return Result.Err(SyntaxProblem("method body", BootCaseName(tree, i), node.Start, node.End));
         // Walk every reference in the signature, including nested types.
         var j = node.First;

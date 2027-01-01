@@ -214,6 +214,17 @@ def check_parser_laws(rebuilt, folder):
     check_source_laws(rebuilt, folder, [*parser_sources(), laws], names, "parser")
 
 
+def check_reference_prelude(rebuilt, folder):
+    examples = ROOT / "docs/reference/implementation/examples"
+    prelude = sorted((examples / "prelude").glob("*.plato"))
+    for group in ("functions", "laws", "loops", "products", "sums"):
+        sources = sorted((examples / group).glob("*.plato"))
+        # Compile the entire group, invoking only laws without parameters.
+        names = [name for path in sources for name in
+                 re.findall(r"^\s*(Law_Reference\w+)\s*\(\s*\)", path.read_text(encoding="utf8"), re.M)]
+        check_source_laws(rebuilt, folder, [*prelude, *sources], names, group)
+
+
 def check_reference_tour(rebuilt, folder):
     tour = ROOT / "docs/reference/implementation/examples/tour"
     inputs = sorted(tour.glob("*.plato"))
@@ -543,6 +554,7 @@ def check_native(source, host_cli, save, bundle):
             check_call_diagnostics(host_cli, bootstrap, folder)
             check_parser_laws(bootstrap, folder)
             check_reference_tour(bootstrap, folder)
+            check_reference_prelude(bootstrap, folder)
             check_files(rebuilt, folder)
             host = compile_cpp(folder, "host", [HERE / "integration/host.cpp", *generated])
             if subprocess.check_output([host], text=True, timeout=10) != source:
