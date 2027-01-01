@@ -1,0 +1,53 @@
+library BootTypeArgumentLaws
+{
+    BootArgumentError(method: String): String
+    {
+        var source = CoreCppJoin(["type WrapValue<T> { Value: T; } type OtherWrap<T> { Value: T; } library Wrapping { ", method, " }"]);
+        return BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    Law_CoreBootTypeArgumentWrong(): Boolean
+        => BootArgumentError("Wrong(x: WrapValue<Integer>): WrapValue<Boolean> => x;")
+            == "CHK101: Cannot unify 'Integer' with 'Boolean'";
+
+    Law_CoreBootTypeArgumentInner(): Boolean
+        => BootArgumentError("Inner(x: WrapValue<Array<Integer>>): WrapValue<Array<Boolean>> => x;")
+            == "CHK101: Cannot unify 'Integer' with 'Boolean'";
+
+    Law_CoreBootTypeArgumentNewBox(): Boolean
+        => BootArgumentError("NewBox(): WrapValue<Integer> => new WrapValue<Boolean>(true);")
+            == "CHK101: Cannot unify 'Boolean' with 'Integer'";
+
+    Law_CoreBootTypeArgumentWrongName(): Boolean
+        => BootArgumentError("WrongName(x: OtherWrap<Integer>): WrapValue<Boolean> => x;")
+            == "CHK101: Cannot unify 'OtherWrap<Integer>' with 'WrapValue<Boolean>'";
+
+    Law_CoreBootTypeArgumentLocal(): Boolean
+        => BootArgumentError("Local(x: WrapValue<Integer>): WrapValue<Boolean> { var y = x; return y; }")
+            == "CHK101: Cannot unify 'Integer' with 'Boolean'";
+
+    Law_CoreBootTypeArgumentTyped(): Boolean
+        => BootArgumentError("Typed(x: WrapValue<Integer>): Integer { WrapValue<Boolean> y = x; return 0; }")
+            == "CHK101: Cannot unify 'Integer' with 'Boolean'";
+
+    Law_CoreBootTypeArgumentSeveral(): Boolean
+        => BootArgumentError("Several(x: WrapValue<Integer, Boolean>): WrapValue<Integer> => x;")
+            == "CHK102: Type argument count mismatch between 'WrapValue<Integer,Boolean>' and 'WrapValue<Integer>'";
+
+    Law_CoreBootTypeArgumentEmpty(): Boolean
+        => BootArgumentError("Empty(x: WrapValue): WrapValue<Integer> => x;")
+            == "CHK102: Type argument count mismatch between 'WrapValue' and 'WrapValue<Integer>'";
+
+    Law_CoreBootTypeArgumentConflict(): Boolean
+        => BootArgumentError("Conflict(x: WrapValue<Integer>): WrapValue<Boolean, Integer> => x;")
+            == "CHK102: Type argument count mismatch between 'WrapValue<Integer>' and 'WrapValue<Boolean,Integer>'";
+
+    Law_CoreBootTypeArgumentNewInferred(): Boolean
+        => BootArgumentError("NewInferred(): WrapValue<Integer> => new WrapValue(true);")
+            == "CHK102: Type argument count mismatch between 'WrapValue' and 'WrapValue<Integer>'";
+
+    Law_CoreBootTypeArgumentValid(): Boolean
+        => BootArgumentError("Same(x: WrapValue<Array<Integer>>): WrapValue<Array<Integer>> => x;") == ""
+            && BootArgumentError("Open(x: WrapValue<$T>): WrapValue<$T> => x;") == ""
+            && BootArgumentError("Make(): WrapValue<Boolean> => new WrapValue<Boolean>(true);") == "";
+}
