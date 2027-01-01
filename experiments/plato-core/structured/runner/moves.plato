@@ -15,5 +15,12 @@ library Owner
         }
         return src.Freeze().At(0) * 10 + dst.Freeze().At(0);
     }
-    Law_AffineMove(): Boolean => Move() == 17 && Rotate() == 65;
+    ChainedUpdates(): Boolean {
+        var xs = new List<Integer>();
+        xs = xs.Add(1).AddRange([2, 3]).Set(0, 4);
+        var ys = new Buffer<Integer>(2);
+        ys = ys.Set(0, 5).Set(1, 6);
+        return xs.At(0) + xs.At(2) + ys.At(0) + ys.At(1) == 18;
+    }
+    Law_AffineMove(): Boolean => Move() == 17 && Rotate() == 65 && ChainedUpdates();
 }

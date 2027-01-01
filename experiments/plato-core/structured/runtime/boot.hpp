@@ -248,6 +248,12 @@ template<class T> p_List<T>&& p_Add(p_List<T>&& xs, T item)
     return p_Add(xs, std::move(item));
 }
 
+template<class T> p_List<T>&& p_Set(p_List<T>&& xs, p_Integer i, T item)
+{ return p_Set(xs, i, std::move(item)); }
+
+template<class T> p_List<T> p_AddRange(p_List<T>&& xs, const p_Array<T>& items)
+{ return p_AddRange(xs, items); }
+
 template<class T> p_Array<T> p_Freeze(p_List<T>&& xs) { return p_Freeze(xs); }
 
 // The enclosing return type supplies the other alternative of Ok and Err.
