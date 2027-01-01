@@ -8,10 +8,10 @@ library BootMoves
 
     // A move leaves a hole until a direct assignment in the same block.
     // Nested control flow cannot witness restoration on every path.
-    BootBuilderRestore(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer): Integer
+    BootBuilderRestore(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer, binding: Integer): Integer
     {
         var name = BootCaseName(tree, use);
-        var stmt = links.At(use - first);
+        var stmt = binding;
         if (tree.Nodes.At(stmt).Kind == "Assign") stmt = links.At(stmt - first);
         var block = links.At(stmt - first);
         if (tree.Nodes.At(block).Kind != "Block") return -1;

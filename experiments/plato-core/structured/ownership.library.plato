@@ -1,0 +1,192 @@
+// Ownership belongs to a parameter, not to a function name. Track each
+// forwarding use separately so observers stay const even in a call chain.
+library BootOwnershipAnalysis
+{
+    BootOwnerName(tree: SyntaxTree, id: Integer): Integer
+    {
+        var i = id;
+        if (tree.Nodes.At(i).Kind == "NamedArgument") i = i - 1;
+        while (tree.Nodes.At(i).Kind == "Group" && tree.Nodes.At(i - 1).First == tree.Nodes.At(i).First)
+            i = i - 1;
+        return tree.Nodes.At(i).Kind == "Name" ? i : -1;
+    }
+
+    BootOwningUse(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer): Boolean
+    {
+        var parent = links.At(use - first);
+        while (tree.Nodes.At(parent).Kind == "Group" || tree.Nodes.At(parent).Kind == "NamedArgument")
+            parent = links.At(parent - first);
+        var kind = tree.Nodes.At(parent).Kind;
+        if (kind == "Index") return false;
+        if (kind != "Member" && kind != "Call") return true;
+        var op = kind == "Member" ? BootSumName(tree, parent) : tree.Tokens.At(tree.Nodes.At(parent).Anchor - 1).Text;
+        return BootMutation(op) || op == "Freeze";
+    }
+
+    // Only functions with a builder in the signature participate. Intrinsics
+    // have no body and their receiver effects are already known.
+    BootOwnerMethods(tree: SyntaxTree): Array<Integer>
+    {
+        var methods = new List<Integer>();
+        var root = tree.Nodes.Count - 2;
+        while (root >= 0)
+        {
+            if (tree.Nodes.At(root).Kind == "Library")
+            {
+                var fn = root - 1;
+                while (fn >= tree.Nodes.At(root).First)
+                {
+                    // Skip the body in one jump, including all local builders.
+                    if (tree.Nodes.At(fn).Kind == "Method" && tree.Nodes.At(fn - 1).Kind != "TypeRef")
+                    {
+                        var i = tree.Nodes.At(fn - 1).First - 1;
+                        while (i >= tree.Nodes.At(fn).First)
+                        {
+                            var id = tree.Nodes.At(i).Kind == "Parameter" ? i - 1 : i;
+                            if (BootBuilderKind(tree, id))
+                            {
+                                methods = methods.Add(fn);
+                                i = -1;
+                            }
+                            else i = tree.Nodes.At(i).First - 1;
+                        }
+                    }
+                    fn = tree.Nodes.At(fn).First - 1;
+                }
+            }
+            root = tree.Nodes.At(root).First - 1;
+        }
+        return methods.Freeze();
+    }
+
+    BootOwnerArguments(tree: SyntaxTree, target: Integer, index: Integer, bare: Boolean): Array<Integer>
+    {
+        var args = bare ? [index] : BootChildrenOf(tree, index);
+        var receiver = tree.Nodes.At(args.At(0)).Kind == "Member" ? args.At(0) - 1 : -1;
+        var ordered = BootNamedCandidate(tree, target, args, receiver);
+        if (ordered.Count <= 1) return ordered;
+        var fields = BootChildrenOf(tree, target);
+        var i = 1;
+        while (i < ordered.Count)
+        {
+            var expected = fields.At(i - 1) - 1;
+            var actual = BootOwnerArgumentType(tree, ordered.At(i));
+            if (!BootOwnerCompatible(tree, expected, actual)) return new List<Integer>().Freeze();
+            i = i + 1;
+        }
+        return ordered;
+    }
+
+    // Parameter slots hold the inferred effect. Name slots initially point
+    // back to their parameter (negative) and become positive at a move.
+    // A call slot records a builder result, including a factory with no inputs.
+    BootOwnership(tree: SyntaxTree): Array<Integer>
+    {
+        var methods = BootOwnerMethods(tree);
+        if (methods.Count == 0) return methods;
+        var slots = new Buffer<Integer>(methods.Count * 2 + 1);
+        var effects = new Buffer<Integer>(tree.Nodes.Count);
+        var active = false;
+        var j = 0;
+        while (j < methods.Count)
+        {
+            var fn = methods.At(j);
+            var slot = BootNameHash(BootCaseName(tree, fn), slots.Count);
+            while (slots.At(slot) != 0) slot = (slot + 1) % slots.Count;
+            slots = slots.Set(slot, fn + 1);
+            var ids = BootChildrenOf(tree, fn);
+            var n = BootResultIndex(tree, ids);
+            if (BootBuilderKind(tree, ids.At(n))) active = true;
+            var first = tree.Nodes.At(fn).First;
+            var links = BootParentIds(tree, first, fn);
+            var k = 0;
+            while (k < n)
+            {
+                var param = ids.At(k);
+                if (BootBuilderKind(tree, param - 1))
+                {
+                    var name = BootCaseName(tree, param);
+                    var i = tree.Nodes.At(fn - 1).First;
+                    while (i < fn)
+                    {
+                        if (tree.Nodes.At(i).Kind == "Name" && BootCaseName(tree, i) == name)
+                        {
+                            effects = effects.Set(i, -1 - param);
+                            if (BootOwningUse(tree, first, links, i))
+                            {
+                                effects = effects.Set(param, 1);
+                                active = true;
+                            }
+                        }
+                        i = i + 1;
+                    }
+                }
+                k = k + 1;
+            }
+            j = j + 1;
+        }
+        if (!active) return new List<Integer>().Freeze();
+        var edges = new List<Integer>();
+        var index = 0;
+        while (index < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(index);
+            var bare = node.Kind == "Member" && tree.Tokens.At(node.Anchor + 2).Text != "(";
+            if (node.Kind == "Call" || bare)
+            {
+                var op = bare ? BootSumName(tree, index) : tree.Tokens.At(node.Anchor - 1).Text;
+                var pos = BootNameHash(op, slots.Count);
+                while (slots.At(pos) != 0)
+                {
+                    var target = slots.At(pos) - 1;
+                    if (BootCaseName(tree, target) == op)
+                    {
+                        var order = BootOwnerArguments(tree, target, index, bare);
+                        if (order.Count > 0)
+                        {
+                            var fields = BootChildrenOf(tree, target);
+                            var result = fields.At(order.Count - 1);
+                            if (BootBuilderKind(tree, result))
+                                effects = effects.Set(index, BootCaseName(tree, result) == "Buffer" ? 1 : 2);
+                            var a = 0;
+                            while (a < order.Count - 1)
+                            {
+                                var id = BootOwnerName(tree, order.At(a + 1));
+                                if (id >= 0 && BootBuilderKind(tree, fields.At(a) - 1))
+                                    edges = edges.Add(fields.At(a)).Add(id);
+                                a = a + 1;
+                            }
+                        }
+                    }
+                    pos = (pos + 1) % slots.Count;
+                }
+            }
+            index = index + 1;
+        }
+        // Each parameter becomes consuming at most once. Recursion without
+        // a mutator remains a borrow, including mutually recursive observers.
+        var pairs = edges.Freeze();
+        var changed = true;
+        while (changed)
+        {
+            changed = false;
+            var e = 0;
+            while (e < pairs.Count)
+            {
+                var use = pairs.At(e + 1);
+                if (effects.At(pairs.At(e)) > 0 && effects.At(use) <= 0)
+                {
+                    var source = -1 - effects.At(use);
+                    effects = effects.Set(use, 1);
+                    if (source >= 0 && effects.At(source) == 0)
+                    {
+                        effects = effects.Set(source, 1);
+                        changed = true;
+                    }
+                }
+                e = e + 2;
+            }
+        }
+        return effects.Freeze();
+    }
+}

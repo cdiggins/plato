@@ -137,7 +137,7 @@ library BootNamedArguments
             var temp = CoreCppJoin(["arg_", j.DecimalText]);
             text = text.Add("([&](auto&& ").Add(temp).Add(") { return ");
             if (j > 1) inputs = inputs.Add(", ");
-            inputs = inputs.Add(temp);
+            inputs = inputs.Add("std::forward<decltype(").Add(temp).Add(")>(").Add(temp).Add(")");
             j = j + 1;
         }
         text = text.Add(target).Add("(").Add(CoreCppJoin(inputs.Freeze())).Add(")");

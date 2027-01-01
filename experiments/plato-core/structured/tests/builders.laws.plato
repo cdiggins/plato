@@ -14,7 +14,7 @@ library BootBuilderLaws
 
     Law_CoreBootBuilderUpdate(): Boolean
         => BootBuilderBody("xs.Add(1); return xs.Count;") == "builder rebound to its owner"
-            && BootBuilderBody("var ys = xs.Add(1); return ys.Count;") == "builder rebound to its owner"
+            && BootBuilderBody("var ys = xs.Add(1); return xs.Count;") == "builder reassigned after move"
             && BootBuilderBody("var ys = xs; return xs.Count;") == "builder reassigned after move"
             && BootBuilderBody("var ys = new List<Integer>(); ys = xs.Add(1); return ys.Count;") == "builder rebound to its owner"
             && BootBuilderBody("var ys = new Buffer<Integer>(2); ys = ys.Add(3); return ys.Count;") == "fixed-size buffer update";
@@ -28,7 +28,7 @@ library BootBuilderLaws
             && BootBuilderBody("var ys = new List<Integer>(); while (false) { var tmp = xs; xs = ys; ys = tmp; } return xs.Count;") == "";
 
     Law_CoreBootBuilderLabels(): Boolean
-        => BootBuilderBody("var ys = Add(x: 2, xs: xs); return ys.Count;") == "builder rebound to its owner"
+        => BootBuilderBody("var ys = Add(x: 2, xs: xs); return xs.Count;") == "builder reassigned after move"
             && BootBuilderBody("var ys = Freeze(xs: xs); return xs.Count;") == "live builder before Freeze";
 
     Law_CoreBootBuilderConsume(): Boolean
@@ -54,4 +54,71 @@ library BootBuilderLaws
             && BootBuilderBody("return xs.Count == 0 ? xs.Freeze().Count : xs.Freeze().At(0);") == ""
             && BootBuilderBody("if (true) { var ys = xs.Freeze(); } return xs.Count;") == "live builder before Freeze"
             && BootBuilderBody("var ys = new List<Integer>().Add(1).Freeze(); return ys.Count;") == "";
+
+    Law_CoreBootBuilderHandoff(): Boolean
+        => BootBuilderBody("var ys = xs.Add(1); return ys.Freeze().At(0);") == ""
+            && BootBuilderBody("var ys = xs.Add(xs.Count); return ys.Count;") == ""
+            && BootBuilderBody("var ys = xs.Add(1); var zs = ys.Freeze(); return ys.Count;") == "live builder before Freeze"
+            && BootBuilderBody("return xs.Add(1);") == "builder rebound to its owner"
+            && BootBuilderDiagnostic("library L { F(xs: Buffer<Integer>): Buffer<Integer> => xs.Set(0, 1).Set(1, 2); }") == "";
+
+    Law_CoreBootBuilderCalls(): Boolean
+    {
+        var start = "library L { Take(xs: Buffer<Integer>): Buffer<Integer> => xs.Set(0, 1); Pair(xs: Buffer<Integer>, ys: Buffer<Integer>): Buffer<Integer> => xs.Set(0, ys.At(0)); F(): Integer { var xs = Buffer<Integer>(2); ";
+        return BootBuilderDiagnostic(CoreCppJoin([start, "xs = Take(xs); return xs.Count; } }"])) == ""
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var next = Take(xs); return xs.Count; } }"])) == "builder reassigned after move"
+            && BootBuilderDiagnostic(CoreCppJoin([start, "xs = Pair(xs, xs); return xs.Count; } }"])) == "single owner per consuming call"
+            && BootBuilderDiagnostic(CoreCppJoin([start, "xs = xs.Pair((xs)); return xs.Count; } }"])) == "single owner per consuming call"
+            && BootBuilderDiagnostic(CoreCppJoin([start, "xs = Pair(ys: xs, xs: xs); return xs.Count; } }"])) == "single owner per consuming call"
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var next = Take(xs); var a = next.Freeze(); return next.Count; } }"])) == "live builder before Freeze";
+    }
+
+    Law_CoreBootBuilderWrappers(): Boolean
+    {
+        var start = "library L { Forward(b: Buffer<Integer>): Buffer<Integer> => b.Wrap; Wrap(b: Buffer<Integer>): Buffer<Integer> => SetFirst(b: b); SetFirst(b: Buffer<Integer>): Buffer<Integer> => b.Set(0, 1); F(): Integer { var xs = Buffer<Integer>(2); ";
+        return BootBuilderDiagnostic(CoreCppJoin([start, "xs = Forward(xs); return xs.Count; } }"])) == ""
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var next = Forward(xs); return xs.Count; } }"])) == "builder reassigned after move"
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var next = Forward(Buffer<Integer>(2)); var arr = next.Freeze(); return next.Count; } }"])) == "live builder before Freeze";
+    }
+
+    Law_CoreBootBuilderBorrow(): Boolean
+    {
+        var start = "library L { Read(xs: List<Integer>): Integer => Size(xs); Size(xs: List<Integer>): Integer => xs.Count; Finish(xs: List<Integer>): Integer => xs.Freeze().Count; F(): Integer { var a = List<Integer>(); ";
+        return BootBuilderDiagnostic(CoreCppJoin([start, "return Read(a) + Read(a); } }"])) == ""
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var n = Finish(a); return Read(a); } }"])) == "live builder before Freeze";
+    }
+
+    Law_CoreBootBuilderReturn(): Boolean
+    {
+        var start = "library L { Make(): List<Integer> => List<Integer>(); Pass(a: List<Integer>): List<Integer> => a; F(): Integer { var a = Make(); ";
+        return BootBuilderDiagnostic(CoreCppJoin([start, "var n = a.Freeze(); return a.Count; } }"])) == "live builder before Freeze"
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var next = Pass(a); return a.Count; } }"])) == "builder reassigned after move";
+    }
+
+    Law_CoreBootBuilderSignature(): Boolean
+    {
+        var source = "library L { Forward(b: Buffer<Integer>): Buffer<Integer> => Pass(b); Pass(b: Buffer<Integer>): Buffer<Integer> => b; Read(b: Buffer<Integer>): Integer => b.Count; }";
+        var prefix = "p_Buffer<p_Integer> p_Forward(p_Buffer<p_Integer> p_b);";
+        var nl = FromCharacters([10.ToCharacter]);
+        var suffix = CoreCppJoin(["p_Buffer<p_Integer> p_Forward(p_Buffer<p_Integer> p_b) { return p_Pass(BootTransfer(p_b)); }", nl,
+            "p_Buffer<p_Integer> p_Pass(p_Buffer<p_Integer> p_b) { return p_b; }", nl,
+            "p_Integer p_Read(const p_Buffer<p_Integer>& p_b) { return p_Count(p_b); }", nl]);
+        var text = BootCompile(source.ToBytes).ValueOr("");
+        return text.Substring(0, prefix.Count) == prefix && text.Substring(text.Count - suffix.Count, suffix.Count) == suffix;
+    }
+
+    Law_CoreBootBuilderOverloads(): Boolean
+    {
+        var start = "library L { Inspect(xs: List<Integer>): Integer => xs.Count; Inspect(xs: List<Boolean>): Integer => xs.Freeze().Count; ";
+        return BootBuilderDiagnostic(CoreCppJoin([start, "F(xs: List<Integer>): Integer => Inspect(xs) + Inspect(xs); }"])) == ""
+            && BootBuilderDiagnostic(CoreCppJoin([start, "F(): Integer { var xs = List<Integer>(); var n = Inspect(xs); return xs.Count; } }"])) == ""
+            && BootBuilderDiagnostic(CoreCppJoin([start, "F(xs: List<Boolean>): Integer => Inspect(xs) + Inspect(xs); }"])) == "live builder before Freeze";
+    }
+
+    Law_CoreBootBuilderOverloadArgument(): Boolean
+    {
+        var start = "library L { Pick(xs: List<Integer>, key: Integer): Integer => xs.Count; Pick(xs: List<Integer>, key: Boolean): Integer => xs.Freeze().Count; F(xs: List<Integer>): Integer { ";
+        return BootBuilderDiagnostic(CoreCppJoin([start, "var n = Pick(xs, 1); return xs.Count; } }"])) == ""
+            && BootBuilderDiagnostic(CoreCppJoin([start, "var n = Pick(key: true, xs: xs); return xs.Count; } }"])) == "live builder before Freeze";
+    }
 }

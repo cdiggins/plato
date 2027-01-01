@@ -31,6 +31,11 @@ library BootDeclarations
     }
 
     // Parameter nodes serve both fields and method parameters. Only parameters borrow.
+    // Move-only parameters take ownership by value. Read-only helpers keep
+    // the ordinary const reference, and temporaries bind without a copy.
+    BootOwnedParameter(tree: SyntaxTree, i: Integer, parts: Buffer<String>): String
+        => CoreCppJoin([parts.At(i - 1), " ", BootName(BootCaseName(tree, i))]);
+
     BootParameter(tree: SyntaxTree, i: Integer, parts: Buffer<String>): String
     {
         var name = BootName(tree.Tokens.At(tree.Nodes.At(i).Anchor).Text);

@@ -1,0 +1,72 @@
+// Exclude incompatible overloads before joining effects. Unknown argument
+// types keep all candidates, so a possible transfer is never treated as a read.
+library BootOwnershipTypes
+{
+    BootOwnerArgumentType(tree: SyntaxTree, id: Integer): Integer
+    {
+        var arg = id;
+        if (tree.Nodes.At(arg).Kind == "NamedArgument") arg = arg - 1;
+        while (tree.Nodes.At(arg).Kind == "Group" && tree.Nodes.At(arg - 1).First == tree.Nodes.At(arg).First)
+            arg = arg - 1;
+        if (tree.Nodes.At(arg).Kind == "Literal") return arg;
+        if (tree.Nodes.At(arg).Kind == "New") return BootChildrenOf(tree, arg).At(0);
+        if (tree.Nodes.At(arg).Kind != "Name") return -1;
+        var name = BootCaseName(tree, arg);
+        // Completed sibling subtrees are skipped, including nested blocks
+        // whose locals are no longer visible at the use.
+        var i = arg - 1;
+        while (i >= 0)
+        {
+            var node = tree.Nodes.At(i);
+            var kind = node.Kind;
+            if (kind == "Method" || kind == "Library" || kind == "Type") return -1;
+            if (kind == "Parameter" && BootCaseName(tree, i) == name) return i - 1;
+            if ((kind == "TypedLocal" || kind == "ForInit") && BootBuilderName(tree, i) == name)
+                return tree.Nodes.At(i - 1).First - 1;
+            if (kind == "Local" && BootSumName(tree, i) == name)
+                return BootOwnerArgumentType(tree, i - 1);
+            i = node.First - 1;
+        }
+        return -1;
+    }
+
+    BootOwnerTypeName(tree: SyntaxTree, id: Integer): String
+    {
+        var node = tree.Nodes.At(id);
+        if (node.Kind != "Literal") return BootCaseName(tree, id);
+        var token = tree.Tokens.At(node.Anchor);
+        if (token.Text == "true" || token.Text == "false") return "Boolean";
+        if (token.Kind == "number") return BootIsNumber(tree.Source, token) ? "Number" : "Integer";
+        return tree.Source.At(token.Start) == 39 ? "Character" : "String";
+    }
+
+    BootOwnerScalar(name: String): Boolean
+        => name == "Integer" || name == "Boolean" || name == "Number"
+            || name == "String" || name == "Character" || name == "Bytes";
+
+    BootOwnerCompatible(tree: SyntaxTree, expected: Integer, actual: Integer): Boolean
+    {
+        if (actual < 0) return true;
+        var formal = BootCaseName(tree, expected);
+        var argument = BootOwnerTypeName(tree, actual);
+        if (formal == "$" || argument == "$") return true;
+        if (formal != argument && BootOwnerScalar(formal) && BootOwnerScalar(argument))
+            return (formal == "Number" && argument == "Integer") || (formal == "Integer" && argument == "Number");
+        if (formal != argument)
+            return !BootBuilderKind(tree, expected) && !BootBuilderKind(tree, actual);
+        if (!BootBuilderKind(tree, expected)) return true;
+        // Builder types are invariant, including nested element arguments.
+        var i = expected - 1;
+        var j = actual - 1;
+        while (i >= tree.Nodes.At(expected).First && j >= tree.Nodes.At(actual).First)
+        {
+            var a = BootCaseName(tree, i);
+            var b = BootCaseName(tree, j);
+            if (a == "$" || b == "$") return true;
+            if (a != b) return false;
+            i = i - 1;
+            j = j - 1;
+        }
+        return true;
+    }
+}

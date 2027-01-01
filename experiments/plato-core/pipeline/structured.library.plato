@@ -9,9 +9,14 @@ library BootProgram
             || kind == "ForInit" || kind == "ForCondition" || kind == "ForStep"
             || kind == "Statement" || kind == "Return";
 
-    BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>, primitives: Array<Integer>, names: Array<Integer>): Result<String, SyntaxProblem>
+    BootRender(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>, primitives: Array<Integer>, names: Array<Integer>, owners: Array<Integer>): Result<String, SyntaxProblem>
     {
         var kind = tree.Nodes.At(i).Kind;
+        if (owners.Count > 0 && owners.At(i) > 0)
+        {
+            if (kind == "Parameter") return Result.Ok(BootOwnedParameter(tree, i, parts));
+            if (kind == "Name") return Result.Ok(BootTransfer(tree, i, BootName(BootCaseName(tree, i))));
+        }
         if (kind == "Name" && tree.Tokens.At(tree.Nodes.At(i).Anchor + 1).Text == ".")
         {
             var receiver = BootStaticReceiver(tree, names, BootCaseName(tree, i));
@@ -24,7 +29,7 @@ library BootProgram
         if (kind == "Method" && tree.Nodes.At(i - 1).Kind == "TypeRef") return BootIntrinsic(tree, i, primitives);
         if (kind == "Method" || kind == "Type")
         {
-            var issue = BootCheckBuilders(tree, i);
+            var issue = BootCheckBuilders(tree, i, owners);
             if (issue.Expected != "") return Result.Err(issue);
         }
         if ((kind == "Call" || kind == "New") && BootHasLabels(tree, ids))
@@ -64,6 +69,7 @@ library BootProgram
         var concepts = BootConcepts(tree);
         var primitives = BootPrimitiveIds(tree);
         var names = BootRecordNamesOf(tree);
+        var owners = BootOwnership(tree);
         var declarations = new List<String>();
         var memberships = new List<String>();
         var contracts = new List<String>();
@@ -80,7 +86,7 @@ library BootProgram
             if (kind != "Library" && kind != "File")
             {
                 var ids = BootChildrenOf(tree, i);
-                var rendered = BootRender(tree, sums, i, ids, parts, concepts, primitives, names);
+                var rendered = BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");

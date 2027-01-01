@@ -5,13 +5,14 @@ library BootBuilders
 {
     // Empty means observe or rebind. Freeze consumes the owner. Any other
     // string describes the missing obligation at the use.
-    BootBuilderUse(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer, fixedSize: Boolean): String
+    BootBuilderUse(tree: SyntaxTree, first: Integer, links: Array<Integer>, use: Integer, fixedSize: Boolean, owners: Array<Integer>): String
     {
         var name = BootCaseName(tree, use);
         var child = use;
         var parent = links.At(use - first);
         var changed = false;
-        while (parent < first + links.Count)
+        var branch = false;
+        while (parent <= first + links.Count)
         {
             var node = tree.Nodes.At(parent);
             var kind = node.Kind;
@@ -20,22 +21,43 @@ library BootBuilders
             // A selected update is still consumed by the enclosing assignment.
             // The condition itself never supplies the result.
             else if (changed && kind == "Conditional" && tree.Nodes.At(child).First > node.First)
+            {
+                branch = true;
                 child = parent;
+            }
             else if (kind == "Member" || kind == "Call")
             {
                 var call = kind == "Call" ? parent : links.At(parent - first);
                 var op = kind == "Member" ? BootSumName(tree, parent) : tree.Tokens.At(node.Anchor - 1).Text;
-                if (kind == "Call")
+                if (BootMutation(op) || op == "Freeze")
                 {
-                    var arg = tree.Nodes.At(child);
-                    var label = arg.Kind == "NamedArgument" ? BootCaseName(tree, child) : "";
-                    var receiver = label == "" ? arg.First == node.First + 1 : label == "xs";
-                    if (!receiver) return changed ? "builder rebound to its owner" : "";
+                    if (kind == "Call")
+                    {
+                        var arg = tree.Nodes.At(child);
+                        var label = arg.Kind == "NamedArgument" ? BootCaseName(tree, child) : "";
+                        var receiver = label == "" ? arg.First == node.First + 1 : label == "xs";
+                        if (!receiver) return changed ? "builder rebound to its owner" : "";
+                    }
+                    if (op == "Freeze") return tree.Nodes.At(call).Kind == "Call" ? "Freeze" : "Freeze() with parentheses";
+                    if (fixedSize && op != "Set") return "fixed-size buffer update";
+                    if (tree.Nodes.At(call).Kind != "Call") return "builder update call";
                 }
-                if (op == "Freeze") return tree.Nodes.At(call).Kind == "Call" ? "Freeze" : "Freeze() with parentheses";
-                if (!BootMutation(op)) return changed ? "builder rebound to its owner" : "";
-                if (fixedSize && op != "Set") return "fixed-size buffer update";
-                if (tree.Nodes.At(call).Kind != "Call") return "builder update call";
+                else
+                {
+                    if (changed) return "builder rebound to its owner";
+                    if (owners.Count == 0 || owners.At(use) <= 0) return "";
+                    if (kind == "Member" && tree.Tokens.At(node.Anchor + 2).Text != "(") call = parent;
+                    // Moving one argument in C++ can invalidate an observation
+                    // in another argument, even when it appears earlier.
+                    var arg = tree.Nodes.At(call).First;
+                    while (arg < call)
+                    {
+                        if (arg != use && tree.Nodes.At(arg).Kind == "Name" && BootCaseName(tree, arg) == name)
+                            return "single owner per consuming call";
+                        arg = arg + 1;
+                    }
+                    if (owners.At(call) == 0) return "Freeze";
+                }
                 changed = true;
                 child = call;
             }
@@ -43,6 +65,14 @@ library BootBuilders
             {
                 if (kind == "Assign" && node.First == use) return "";
                 if (changed && kind == "Assign" && BootCaseName(tree, node.First) == name) return "";
+                if (changed && (kind == "Return" || kind == "Method"))
+                {
+                    var method = first + links.Count;
+                    var ids = BootChildrenOf(tree, method);
+                    var result = ids.At(BootResultIndex(tree, ids));
+                    if (BootBuilderKind(tree, result) && BootCaseName(tree, result) == (fixedSize ? "Buffer" : "List")) return "";
+                }
+                if (changed && !branch && (kind == "Local" || kind == "TypedLocal")) return "Move";
                 if (changed) return "builder rebound to its owner";
                 if (child == use && (kind == "Local" || kind == "TypedLocal" || kind == "Assign")) return "Move";
                 if (kind == "ForEach") return "immutable array for foreach";
@@ -54,7 +84,7 @@ library BootBuilders
         return changed ? "builder rebound to its owner" : "";
     }
 
-    BootOwnerUses(tree: SyntaxTree, first: Integer, links: Array<Integer>, owner: Integer, fixedSize: Boolean): SyntaxProblem
+    BootOwnerUses(tree: SyntaxTree, first: Integer, links: Array<Integer>, owner: Integer, fixedSize: Boolean, owners: Array<Integer>): SyntaxProblem
     {
         var name = BootBuilderName(tree, owner);
         var end = links.At(owner - first);
@@ -68,23 +98,26 @@ library BootBuilders
             if (node.Kind == "Name" && BootCaseName(tree, i) == name)
             {
                 if (i == restore) moved = -1;
-                if (moved >= 0 && BootAfterFreeze(tree, first, links, moved, i))
+                if (moved >= 0 && i > moved && BootAfterFreeze(tree, first, links, moved, i))
                     return SyntaxProblem("builder reassigned after move", name, node.Start, node.End);
                 if (frozen >= 0 && BootAfterFreeze(tree, first, links, frozen, i))
                     return SyntaxProblem("live builder before Freeze", name, node.Start, node.End);
                 if (BootBuilderCapture(tree, first, links, owner, i))
                     return SyntaxProblem("lambda without captured builder", name, node.Start, node.End);
-                var effect = BootBuilderUse(tree, first, links, i, fixedSize);
+                var effect = BootBuilderUse(tree, first, links, i, fixedSize, owners);
                 if (effect == "Move")
                 {
                     var binding = links.At(i - first);
-                    if (tree.Nodes.At(binding).Kind != "Assign")
+                    while (tree.Nodes.At(binding).Kind != "Local" && tree.Nodes.At(binding).Kind != "TypedLocal" && tree.Nodes.At(binding).Kind != "Assign")
+                        binding = links.At(binding - first);
+                    if (tree.Nodes.At(binding).Kind != "Assign" && !BootOwnerCall(tree, owners, binding - 1))
                     {
-                        var error = BootOwnerUses(tree, first, links, binding, fixedSize);
+                        var error = BootOwnerUses(tree, first, links, binding, fixedSize, owners);
                         if (error.Expected != "") return error;
                     }
-                    moved = i;
-                    restore = BootBuilderRestore(tree, first, links, i);
+                    // The update may still read its owner in an argument.
+                    moved = binding - 1;
+                    restore = BootBuilderRestore(tree, first, links, i, binding);
                     if (restore < 0 && BootRepeatsFreeze(tree, first, links, owner, i))
                         return SyntaxProblem("builder reassigned before repeating loop", name, node.Start, node.End);
                 }
@@ -101,16 +134,28 @@ library BootBuilders
         return SyntaxProblem("", "", 0, 0);
     }
 
-    BootCheckBuilders(tree: SyntaxTree, end: Integer): SyntaxProblem
+    BootOwnerCall(tree: SyntaxTree, owners: Array<Integer>, i: Integer): Boolean
+        => owners.Count > 0 && owners.At(i) > 0 && (tree.Nodes.At(i).Kind == "Call" || tree.Nodes.At(i).Kind == "Member");
+
+    BootCheckBuilders(tree: SyntaxTree, end: Integer, owners: Array<Integer>): SyntaxProblem
     {
         var first = tree.Nodes.At(end).First;
         var i = first;
-        while (i < end && !BootBuilderKind(tree, i)) i = i + 1;
+        while (i < end && !BootBuilderKind(tree, i) && !BootOwnerCall(tree, owners, i)) i = i + 1;
         if (i == end) return SyntaxProblem("", "", 0, 0);
         var links = BootParentIds(tree, first, end);
         while (i < end)
         {
-            if (BootBuilderKind(tree, i))
+            if (BootOwnerCall(tree, owners, i))
+            {
+                var local = BootBuilderLocal(tree, first, links, i);
+                if (local >= 0)
+                {
+                    var problem = BootOwnerUses(tree, first, links, local, owners.At(i) == 1, owners);
+                    if (problem.Expected != "") return problem;
+                }
+            }
+            else if (BootBuilderKind(tree, i))
             {
                 var parent = links.At(i - first);
                 var kind = tree.Nodes.At(parent).Kind;
@@ -122,7 +167,7 @@ library BootBuilders
                 if (kind == "Parameter") owner = parent;
                 if (owner >= 0)
                 {
-                    var issue = BootOwnerUses(tree, first, links, owner, name == "Buffer");
+                    var issue = BootOwnerUses(tree, first, links, owner, name == "Buffer", owners);
                     if (issue.Expected != "") return issue;
                 }
             }
