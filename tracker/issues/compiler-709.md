@@ -17,7 +17,8 @@ links: []
 
 - [x] Rebuild the parser and emitter with identical source across generations.
 - [ ] Verify the full language against the shipping compiler, including diagnostics and generated output.
-- [x] Compare optimized native and C# compilation on identical workloads with checked outputs and demonstrate at least 5x speedup.
+- [x] Demonstrate at least 5x speedup on identical warm workloads for the same bootstrap compiled to C# and C++, with checked outputs.
+- [ ] Demonstrate at least 5x speedup against the shipping C# compiler with equivalent checking and emission work.
 - [x] Measure implementation size and document reusable stage boundaries and data structures.
 
 ## Verification boundary
@@ -25,10 +26,15 @@ links: []
 The structured compiler rebuilds itself. Its generated C++ is different from
 the shipping CPU writer's output. The two products agree byte for byte when
 compiling the parser and the compiler. See the [reproduction commands](../../experiments/plato-core/README.md#compare-the-native-and-managed-bootstrap).
-The fresh process comparison includes different amounts of checking. The warm
-comparison alternates the same Plato implementation compiled to C# and C++.
-At c1c3bafb, medians over 61 paired trials met the threshold for the compiler
-(39.322 ms managed, 6.698 ms native) and parser (7.200 ms managed, 1.331 ms
-native). Both outputs matched byte for byte. This measures the bootstrap only.
-Full binding, checking and diagnostic parity with the shipping compiler remain
-open, including interfaces, generic constraints and general sums.
+The paired benchmark at bb2d1ecf returned identical bytes for compiler,
+parser and foundation. Native medians over 61 trials were 11.602, 1.350 and
+20.361 ms against 80.977, 13.768 and 142.558 ms for generated C#.
+
+The separate `--shipping` benchmark includes the same foundation and bootstrap
+source bytes in both processes. It checks the two generated compilers on
+valid and invalid programs. The shipping path performs additional semantic
+checks. The bootstrap still delegates overload resolution and some type
+checks to C++. Its first diagnostic matches the tested parser and CHK300
+through CHK305 cases, but recovery, additional errors and cross-file cases
+need more coverage. Keep the shipping speed criterion open until both
+compilers perform equivalent work.
