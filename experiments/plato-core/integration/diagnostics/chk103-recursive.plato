@@ -1,0 +1,19 @@
+library RecursiveTypes {
+    ReturnDirect(unused: Integer, x: $T): Array<$T> => x;
+    ReturnReverse(xs: Array<$T>): $T => xs;
+    Assign(unused: Integer, x: $T, xs: Array<$T>): Integer {
+        var value = x;
+        value = xs;
+        return 0;
+    }
+    Annotation(unused: Integer, x: $T): Integer {
+        Array<$T> values = x;
+        return 0;
+    }
+    Nested(unused: Integer, x: $T): Integer {
+        Array<Array<$T>> values = x;
+        return 0;
+    }
+    Same(unused: Integer, x: $T): $T => x;
+}
+

@@ -56,13 +56,20 @@ library BootValueChecks
 
     BootUnification(tree: SyntaxTree, method: Integer, origin: Integer, a: String, b: String, arity: Boolean): SyntaxProblem
     {
+        var message = arity
+            ? CoreCppJoin(["CHK102: Type argument count mismatch between '", a, "' and '", b, "'"])
+            : CoreCppJoin(["CHK101: Cannot unify '", a, "' with '", b, "'"]);
+        return tree.BootTypeIssue(NodeIndex(method), NodeIndex(origin), message);
+    }
+
+    BootTypeIssue(tree: SyntaxTree, functionId: NodeIndex, location: NodeIndex, message: String): SyntaxProblem
+    {
+        var method = functionId.Value;
+        var origin = location.Value;
         var libraryName = BootSumName(tree, BootObligationOwner(tree, method));
         var site = BootValueOrigin(tree, origin);
         var kind = tree.Nodes.At(site).Kind;
         var scope = CoreCppJoin([kind == "Literal" ? ":0: " : "", libraryName, ".", BootCaseName(tree, method)]);
-        var message = arity
-            ? CoreCppJoin(["CHK102: Type argument count mismatch between '", a, "' and '", b, "'"])
-            : CoreCppJoin(["CHK101: Cannot unify '", a, "' with '", b, "'"]);
         var node = tree.Nodes.At(kind == "Name" || kind == "Literal" || kind == "Local" || kind == "TypedLocal" || kind == "ForInit" ? site : method);
         return node.ByteSpan.ProblemAt(message, scope);
     }
@@ -83,6 +90,26 @@ library BootValueChecks
         return -1;
     }
 
+    // Binding a variable to itself is legal. Binding it to a type with
+    // that variable below the root would require an infinite expansion.
+    BootOccursCheck(tree: SyntaxTree, method: NodeIndex, origin: NodeIndex, variable: NodeIndex, term: NodeIndex): SyntaxProblem
+    {
+        var name = variable.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text;
+        var i = term.NodeIn(tree).First;
+        while (i < term.Value)
+        {
+            var child = NodeIndex(i).NodeIn(tree);
+            if (child.Kind == "TypeRef" && tree.BootCaseName(i) == "$" && child.AnchorToken.FollowingToken.TokenIn(tree).Text == name)
+            {
+                var text = tree.BootTypeText(term, -1, new List<String>().Freeze(), true);
+                if (text != "") return tree.BootTypeIssue(method, origin,
+                    CoreCppJoin(["CHK103: Recursive type: '$", name, "' occurs in '", text, "'"]));
+            }
+            i = i + 1;
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+
     // Compare concrete arguments in declaration order. Equal nominal heads
     // with different arity report both applications, not just their names.
     BootUnifyTypes(tree: SyntaxTree, method: Integer, origin: Integer, a: Integer, b: Integer): SyntaxProblem
@@ -90,6 +117,10 @@ library BootValueChecks
         var empty = SyntaxProblem("", "", 0, 0);
         var same = BootCaseName(tree, a) == BootCaseName(tree, b);
         if (same && tree.Nodes.At(a).First == a && tree.Nodes.At(b).First == b) return empty;
+        if (!same && tree.BootCaseName(a) == "$")
+            return tree.BootOccursCheck(NodeIndex(method), NodeIndex(origin), NodeIndex(a), NodeIndex(b));
+        if (!same && tree.BootCaseName(b) == "$")
+            return tree.BootOccursCheck(NodeIndex(method), NodeIndex(origin), NodeIndex(b), NodeIndex(a));
         var left = BootChildrenOf(tree, a);
         var right = BootChildrenOf(tree, b);
         if (!same || left.Count != right.Count)
@@ -114,6 +145,12 @@ library BootValueChecks
     {
         var b = BootValueReference(tree, expected);
         var target = expected < 0 ? "Boolean" : BootValueType(tree, b, calls);
+        if (target == "" && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef" && tree.BootCaseName(b) == "$")
+        {
+            var term = tree.BootValueReference(expr);
+            if (term >= 0 && tree.Nodes.At(term).Kind == "TypeRef" && tree.Nodes.At(term).First < term)
+                return tree.BootUnifyTypes(method, origin, term, b);
+        }
         if (target != "")
         {
             var a = BootValueReference(tree, expr);

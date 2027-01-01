@@ -5,8 +5,14 @@ library BootConformance
     // Render a type in the current declaration's substitution. An empty
     // spelling leaves unresolved variables and Self to the caller's solver.
     BootBoundType(tree: SyntaxTree, id: Integer, owner: Integer, values: Array<String>): String
+        => tree.BootTypeText(NodeIndex(id), owner, values, false);
+
+    BootTypeText(tree: SyntaxTree, reference: NodeIndex, owner: Integer, values: Array<String>, displayVariables: Boolean): String
     {
+        var id = reference.Value;
         var name = BootCaseName(tree, id);
+        if (displayVariables && name == "$")
+            return CoreCppJoin(["$", reference.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text]);
         if (name == "$" || name == "Self" || name == "(" || name == "var") return "";
         var k = 0;
         while (k < values.Count)
@@ -20,7 +26,7 @@ library BootConformance
         var i = 0;
         while (i < args.Count)
         {
-            var arg = BootBoundType(tree, args.At(i), owner, values);
+            var arg = tree.BootTypeText(NodeIndex(args.At(i)), owner, values, displayVariables);
             if (arg == "") return "";
             if (i > 0) text = text.Add(",");
             text = text.Add(arg);
