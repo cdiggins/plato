@@ -35,8 +35,11 @@ library BootMatchOutputLaws
 
     Law_CoreBootMatchOutputUnknown(): Boolean
     {
+        var nl = FromCharacters([10.ToCharacter]);
         return BootCheckMatchArms("1", "One(x, y) => 1; Bad => 0;",
-            "case.plato:4: CHK301 in DiagL1.Check1: unknown case 'Bad' in match on sum type 'DiagA1' (cases: One, Two)");
+            CoreCppJoin([
+                "case.plato:4: CHK301 in DiagL1.Check1: unknown case 'Bad' in match on sum type 'DiagA1' (cases: One, Two)", nl,
+                "case.plato:4: CHK300 in DiagL1.Check1: non-exhaustive match on sum type 'DiagA1': missing case(s) 'Two' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)"]));
     }
 
     Law_CoreBootMatchOutputDuplicate(): Boolean
@@ -94,7 +97,10 @@ library BootMatchOutputLaws
         return BootCheckMatchOutput(CoreCppJoin(["type DiagA9 = Left9 | Right9;", nl,
             "library DiagL9 {", nl, "    Check9(x: DiagA9): Integer =>", nl,
             "        match (x) { Left9 => 1; Left9 => 2; Other9 => 3; };", nl, "}"]),
-            "case.plato:4: CHK301 in DiagL9.Check9: unknown case 'Other9' in match on sum type 'DiagA9' (cases: Left9, Right9)");
+            CoreCppJoin([
+                "case.plato:4: CHK301 in DiagL9.Check9: unknown case 'Other9' in match on sum type 'DiagA9' (cases: Left9, Right9)", nl,
+                "case.plato:4: CHK302 in DiagL9.Check9: duplicate match arm for case 'Left9' of sum type 'DiagA9'", nl,
+                "case.plato:4: CHK300 in DiagL9.Check9: non-exhaustive match on sum type 'DiagA9': missing case(s) 'Right9' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)"]));
     }
 
     Law_CoreBootMatchOutputFirstRepeated(): Boolean
@@ -103,7 +109,9 @@ library BootMatchOutputLaws
         return BootCheckMatchOutput(CoreCppJoin(["type DiagAA = LeftA | RightA;", nl,
             "library DiagLA {", nl, "    CheckA(x: DiagAA): Integer =>", nl,
             "        match (x) { LeftA => 1; RightA => 2; RightA => 3; LeftA => 4; };", nl, "}"]),
-            "case.plato:4: CHK302 in DiagLA.CheckA: duplicate match arm for case 'LeftA' of sum type 'DiagAA'");
+            CoreCppJoin([
+                "case.plato:4: CHK302 in DiagLA.CheckA: duplicate match arm for case 'LeftA' of sum type 'DiagAA'", nl,
+                "case.plato:4: CHK302 in DiagLA.CheckA: duplicate match arm for case 'RightA' of sum type 'DiagAA'"]));
     }
 
     Law_CoreBootMatchOutputArityFirst(): Boolean
@@ -112,7 +120,44 @@ library BootMatchOutputLaws
         return BootCheckMatchOutput(CoreCppJoin(["type DiagAB = LeftB | RightB;", nl,
             "library DiagLB {", nl, "    CheckB(x: DiagAB): Integer =>", nl,
             "        match (x) { LeftB => 1; LeftB(y) => 2; RightB => 3; };", nl, "}"]),
-            "case.plato:4: CHK303 in DiagLB.CheckB: case 'LeftB' of sum type 'DiagAB' binds 0 field(s) () but the pattern supplies 1");
+            CoreCppJoin([
+                "case.plato:4: CHK303 in DiagLB.CheckB: case 'LeftB' of sum type 'DiagAB' binds 0 field(s) () but the pattern supplies 1", nl,
+                "case.plato:4: CHK302 in DiagLB.CheckB: duplicate match arm for case 'LeftB' of sum type 'DiagAB'"]));
+    }
+
+    Law_CoreBootMatchOutputSeveral(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type Mark = Solid | Dashed | Solid | Dashed;", nl,
+            "library Samples {", nl,
+            "    First(x: Mark): Integer => match (x) { Unknown => 2; Solid => 1; };", nl,
+            "    Next(y: Mark): Integer => match (y) { Dashed => 0; Dashed => 1; };", nl,
+            "    Last(z: Integer): Integer => match (z) { Solid => 2; };", nl,
+            "}"]);
+        return BootCheckMatchOutput(source, CoreCppJoin([
+            "case.plato:1: CHK305 in Mark: sum type 'Mark' declares case 'Solid' more than once", nl,
+            "case.plato:1: CHK305 in Mark: sum type 'Mark' declares case 'Dashed' more than once", nl,
+            "case.plato:3: CHK301 in Samples.First: unknown case 'Unknown' in match on sum type 'Mark' (cases: Solid, Dashed)", nl,
+            "case.plato:3: CHK300 in Samples.First: non-exhaustive match on sum type 'Mark': missing case(s) 'Dashed' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl,
+            "case.plato:4: CHK302 in Samples.Next: duplicate match arm for case 'Dashed' of sum type 'Mark'", nl,
+            "case.plato:4: CHK300 in Samples.Next: non-exhaustive match on sum type 'Mark': missing case(s) 'Solid' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl,
+            "case.plato:5: CHK304 in Samples.Last: cannot match on value of type 'Integer': match requires a sum type"]));
+    }
+
+    Law_CoreBootMatchOutputNested(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type Badge = LeftMark | RightMark;", nl,
+            "library Nested {", nl,
+            "    Inspect(x: Badge): Integer => match (x) {", nl,
+            "        LeftMark => match (x) { RightMark => 1; };", nl,
+            "    };", nl,
+            "}"]);
+        return BootCheckMatchOutput(source, CoreCppJoin([
+            "case.plato:3: CHK300 in Nested.Inspect: non-exhaustive match on sum type 'Badge': missing case(s) 'RightMark' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl,
+            "case.plato:4: CHK300 in Nested.Inspect: non-exhaustive match on sum type 'Badge': missing case(s) 'LeftMark' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)"]));
     }
 
     Law_CoreBootMatchOutputExternal(): Boolean

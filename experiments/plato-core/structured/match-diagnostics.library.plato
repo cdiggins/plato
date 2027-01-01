@@ -1,5 +1,5 @@
-// Recover source names and locations only for the exact span rejected by
-// the checker. The caller keeps the original diagnostic on an empty result.
+// After locating the exact error span, report supported sum and match errors
+// across this file. An empty result preserves the original diagnostic.
 library BootMatchErrors
 {
     BootMatchCode(expected: String): String
@@ -29,7 +29,7 @@ library BootMatchErrors
         while (i < names.Count)
         {
             var name = BootCaseName(tree, names.At(i));
-            if (arms.Count == 0 || BootFindCase(tree, arms, 1, arms.Count, name) < 0)
+            if (BootFindCase(tree, names, 0, i, name) < 0 && BootFindCase(tree, arms, 1, arms.Count, name) < 0)
             {
                 if (text.Count > 0) text = text.Add(", ");
                 if (arms.Count == 0) text = text.Add(name);
@@ -40,100 +40,170 @@ library BootMatchErrors
         return CoreCppJoin(text.Freeze());
     }
 
-    // The CLI checks every arm's name and arity before reporting repeats.
-    // For several repeats, the earliest first occurrence wins.
-    BootMatchErrorLine(tree: SyntaxTree, file: String, id: Integer, ids: Array<Integer>, code: String, scope: String): String
+    // Names and arity errors follow arm order. Duplicates follow the
+    // first occurrence of each known case, then missing cases come last.
+    BootArmErrors(tree: SyntaxTree, file: String, id: Integer, scope: String, subject: String,
+        ids: Array<Integer>, cases: Array<Integer>): String
     {
-        var sums = BootSumIds(tree);
-        var subject = BootSubject(tree, sums, id, ids.At(0));
-        if (code == "CHK304")
-        {
-            if (subject == "" && tree.Nodes.At(ids.At(0)).Kind != "Literal") return "";
-            return BootMatchLine(tree, file, id, code, scope, CoreCppJoin(["cannot match on value of type '",
-                subject == "" ? "?" : subject, "': match requires a sum type"]));
-        }
-        if (subject == "") return "";
-        var sum = BootSumId(tree, sums, subject);
-        if (sum < 0 && code != "CHK302") return "";
         var none = new List<Integer>().Freeze();
-        var cases = sum < 0 ? none : BootMembers(tree, BootChildrenOf(tree, sum));
-        var repeated = "";
+        var errors = new List<String>();
+        var repeats = new List<String>();
         var j = 1;
         while (j < ids.Count)
         {
             var arm = ids.At(j);
             var tag = BootCaseName(tree, arm);
             if (tag == "_" || tag == "default") return "";
-            if (sum >= 0)
+            var index = BootFindCase(tree, cases, 0, cases.Count, tag);
+            if (index < 0)
+                errors = errors.Add(BootMatchLine(tree, file, id, "CHK301", scope, CoreCppJoin(["unknown case '", tag,
+                    "' in match on sum type '", subject, "' (cases: ", BootDiagnosticNames(tree, cases, none), ")"])));
+            else
             {
-                var index = BootFindCase(tree, cases, 0, cases.Count, tag);
-                if (index < 0)
-                    return BootMatchLine(tree, file, id, "CHK301", scope, CoreCppJoin(["unknown case '", tag,
-                        "' in match on sum type '", subject, "' (cases: ", BootDiagnosticNames(tree, cases, none), ")"]));
                 var fields = BootChildrenOf(tree, index);
                 var count = BootBinderCount(tree, arm);
                 if (count != fields.Count)
-                    return BootMatchLine(tree, file, id, "CHK303", scope, CoreCppJoin(["case '", tag,
+                    errors = errors.Add(BootMatchLine(tree, file, id, "CHK303", scope, CoreCppJoin(["case '", tag,
                         "' of sum type '", subject, "' binds ", fields.Count.DecimalText, " field(s) (",
-                        BootDiagnosticNames(tree, fields, none), ") but the pattern supplies ", count.DecimalText]));
+                        BootDiagnosticNames(tree, fields, none), ") but the pattern supplies ", count.DecimalText])));
+                if (BootFindCase(tree, ids, 1, j, tag) < 0 && BootFindCase(tree, ids, j + 1, ids.Count, tag) >= 0)
+                    repeats = repeats.Add(BootDuplicateArm(tree, file, id, scope, tag, subject));
             }
-            if (repeated == "" && BootFindCase(tree, ids, j + 1, ids.Count, tag) >= 0) repeated = tag;
             j = j + 1;
         }
-        if (repeated != "")
-            return BootMatchLine(tree, file, id, "CHK302", scope, CoreCppJoin(["duplicate match arm for case '",
-                repeated, "' of sum type '", subject, "'"]));
+        errors = errors.Add(CoreCppJoin(repeats.Freeze()));
         var names = BootDiagnosticNames(tree, cases, ids);
-        if (names == "") return "";
-        return BootMatchLine(tree, file, id, "CHK300", scope, CoreCppJoin(["non-exhaustive match on sum type '",
-            subject, "': missing case(s) ", names, " ", FromCharacters([8212.ToCharacter]),
-            " add an arm for each (v1 has no default arm)"]));
+        if (names != "")
+            errors = errors.Add(BootMatchLine(tree, file, id, "CHK300", scope, CoreCppJoin(["non-exhaustive match on sum type '",
+                subject, "': missing case(s) ", names, " ", FromCharacters([8212.ToCharacter]),
+                " add an arm for each (v1 has no default arm)"])));
+        return CoreCppJoin(errors.Freeze());
+    }
+
+    BootDuplicateArm(tree: SyntaxTree, file: String, id: Integer, scope: String, tag: String, subject: String): String
+        => BootMatchLine(tree, file, id, "CHK302", scope, CoreCppJoin(["duplicate match arm for case '",
+            tag, "' of sum type '", subject, "'"]));
+
+    BootMatchErrorsFor(tree: SyntaxTree, file: String, id: Integer, sums: Array<Integer>, code: String, tag: String): String
+    {
+        var owner = BootObligationOwner(tree, id);
+        var method = id + 1;
+        while (method < owner && tree.Nodes.At(method).Kind != "Method") method = method + 1;
+        if (method == owner || tree.Nodes.At(owner).Kind != "Library") return "";
+        var scope = CoreCppJoin([BootSumName(tree, owner), ".", BootCaseName(tree, method)]);
+        var ids = BootChildrenOf(tree, id);
+        var subject = BootSubject(tree, sums, id, ids.At(0));
+        var sum = BootSumId(tree, sums, subject);
+        if (sum >= 0)
+            return BootArmErrors(tree, file, id, scope, subject, ids, BootMembers(tree, BootChildrenOf(tree, sum)));
+
+        // Without a declaration only the original span proves the error,
+        // unless a literal or a known non-sum type makes it unambiguous.
+        if (subject == "")
+        {
+            if (tree.Nodes.At(ids.At(0)).Kind != "Literal") return "";
+            subject = "?";
+        }
+        else if (code == "CHK302")
+            return BootDuplicateArm(tree, file, id, scope, tag, subject);
+        else if (code != "CHK304" && !BootOwnerScalar(subject) && subject != "Array")
+        {
+            var roots = BootChildrenOf(tree, tree.Nodes.Count - 1);
+            var j = 0;
+            while (j < roots.Count && BootSumName(tree, roots.At(j)) != subject) j = j + 1;
+            if (j == roots.Count || tree.Nodes.At(roots.At(j)).Kind == "Library") return "";
+        }
+        return BootMatchLine(tree, file, id, "CHK304", scope, CoreCppJoin(["cannot match on value of type '",
+            subject, "': match requires a sum type"]));
+    }
+
+    BootSumErrors(tree: SyntaxTree, file: String, sum: Integer): String
+    {
+        var errors = new List<String>();
+        var name = BootSumName(tree, sum);
+        var cases = BootMembers(tree, BootChildrenOf(tree, sum));
+        var j = 1;
+        while (j < cases.Count)
+        {
+            var tag = BootCaseName(tree, cases.At(j));
+            if (BootFindCase(tree, cases, 0, j, tag) >= 0)
+                errors = errors.Add(BootMatchLine(tree, file, sum, "CHK305", name, CoreCppJoin(["sum type '", name,
+                    "' declares case '", tag, "' more than once"])));
+            j = j + 1;
+        }
+        return CoreCppJoin(errors.Freeze());
     }
 
     // CHK300/304 point at the subject, CHK301..303 at a tag, and CHK305
-    // at a whole case. The CLI reports the enclosing match or declaration.
-    BootMatchDiagnostics(tree: SyntaxTree, file: String, problem: SyntaxProblem): String
+    // at a whole case. Never replace an unrelated or unsupported error.
+    BootMatchOrigin(tree: SyntaxTree, code: String, problem: SyntaxProblem): Integer
     {
-        var code = BootMatchCode(problem.Expected);
-        if (code == "" || tree.Problems.Count > 0) return "";
         var i = 0;
         while (i < tree.Nodes.Count)
         {
             var node = tree.Nodes.At(i);
             if (code == "CHK305" && node.Kind == "Case" && node.Start == problem.Start && node.End == problem.End)
-            {
-                var sum = BootObligationOwner(tree, i);
-                var name = BootSumName(tree, sum);
-                return BootMatchLine(tree, file, sum, code, name, CoreCppJoin(["sum type '", name,
-                    "' declares case '", BootCaseName(tree, i), "' more than once"]));
-            }
-            if (node.Kind == "Match" && node.Start <= problem.Start && problem.End <= node.End)
+                return BootObligationOwner(tree, i);
+            if (code != "CHK305" && node.Kind == "Match" && node.Start <= problem.Start && problem.End <= node.End)
             {
                 var ids = BootChildrenOf(tree, i);
-                var value = tree.Nodes.At(ids.At(0));
-                var arm = -1;
-                var j = 1;
-                while (j < ids.Count)
+                if (code == "CHK300" || code == "CHK304")
                 {
-                    var token = tree.Tokens.At(tree.Nodes.At(ids.At(j)).Anchor);
-                    if (token.Start == problem.Start && token.End == problem.End) arm = ids.At(j);
-                    j = j + 1;
+                    var value = tree.Nodes.At(ids.At(0));
+                    if (value.Start == problem.Start && value.End == problem.End) return i;
                 }
-                var found = code == "CHK300" || code == "CHK304"
-                    ? value.Start == problem.Start && value.End == problem.End
-                    : arm >= 0;
-                if (found)
+                else
                 {
-                    var owner = BootObligationOwner(tree, i);
-                    var method = i + 1;
-                    while (method < owner && tree.Nodes.At(method).Kind != "Method") method = method + 1;
-                    if (method == owner || tree.Nodes.At(owner).Kind != "Library") return "";
-                    var scope = CoreCppJoin([BootSumName(tree, owner), ".", BootCaseName(tree, method)]);
-                    return BootMatchErrorLine(tree, file, i, ids, code, scope);
+                    var j = 1;
+                    while (j < ids.Count)
+                    {
+                        var token = tree.Tokens.At(tree.Nodes.At(ids.At(j)).Anchor);
+                        if (token.Start == problem.Start && token.End == problem.End) return i;
+                        j = j + 1;
+                    }
                 }
             }
             i = i + 1;
         }
-        return "";
+        return -1;
+    }
+
+    // The parser stores nodes in postorder. Indexing by the match keyword
+    // visits the outer expression before its nested matches, as the CLI does.
+    BootMatchDiagnostics(tree: SyntaxTree, file: String, problem: SyntaxProblem): String
+    {
+        var code = BootMatchCode(problem.Expected);
+        if (code == "" || tree.Problems.Count > 0) return "";
+        var origin = BootMatchOrigin(tree, code, problem);
+        if (origin < 0) return "";
+        var sums = BootSumIds(tree);
+        var errors = new List<String>();
+        var i = 0;
+        while (i < sums.Count)
+        {
+            errors = errors.Add(BootSumErrors(tree, file, sums.At(i)));
+            i = i + 1;
+        }
+        var matches = new Buffer<Integer>(tree.Tokens.Count);
+        i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Match") matches = matches.Set(node.Anchor, i + 1);
+            i = i + 1;
+        }
+        i = 0;
+        while (i < matches.Count)
+        {
+            var id = matches.At(i) - 1;
+            if (id >= 0)
+            {
+                var detail = BootMatchErrorsFor(tree, file, id, sums, id == origin ? code : "", problem.Found);
+                if (detail == "" && id == origin) return "";
+                errors = errors.Add(detail);
+            }
+            i = i + 1;
+        }
+        return CoreCppJoin(errors.Freeze());
     }
 }
