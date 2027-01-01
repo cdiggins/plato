@@ -32,23 +32,16 @@ library BootFileErrors
             var detail = BootRangeMatchDiagnostics(ParseSource(source), "", offset, limit - offset, problem);
             if (detail != "") return BootLocatedErrors(path, detail);
         }
+        else if (BootIsMethodError(message))
+        {
+            var details = BootMethodDiagnostics(ParseSource(source), path, offset, limit, problem);
+            if (details != "") return details.ToBytes;
+            return BootMethodLine(path, 1 + BootLineBreaks(source, offset, offset + problem.Start), problem).ToBytes;
+        }
         else
         {
             var syntax = BootParseDiagnostics(ParseSource(source.Slice(offset, limit)), path);
             if (syntax != "") return syntax.ToBytes;
-        }
-        if (message.Count > 8 && (message.Substring(0, 4) == "CHK1" || message.Substring(0, 4) == "CHK2"))
-        {
-            var scope = problem.Found;
-            var line = 1 + BootLineBreaks(source, offset, offset + problem.Start);
-            if (scope.Count >= 4 && scope.Substring(0, 4) == ":0: ")
-            {
-                path = "";
-                line = 0;
-                scope = scope.Substring(4, scope.Count - 4);
-            }
-            return BootLocatedErrors(path, CoreCppJoin([":", line.DecimalText, ": ", message.Substring(0, 6),
-                " in ", scope, ": ", message.Substring(8, message.Count - 8), FromCharacters([10.ToCharacter])]));
         }
         return CoreCppJoin([path, " bytes [", problem.Start.DecimalText, ", ", problem.End.DecimalText,
             "): expected ", problem.Expected, ", found ", problem.Found, FromCharacters([10.ToCharacter])]).ToBytes;

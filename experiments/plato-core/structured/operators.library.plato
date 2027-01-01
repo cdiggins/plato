@@ -27,6 +27,25 @@ library BootOperators
         return "";
     }
 
+    // Unlike an open value constraint, an operator on known primitives
+    // can rule out unrelated interface candidates by nominal membership.
+    BootOperatorConversion(tree: SyntaxTree, actual: String, formal: String, id: Integer): Boolean
+    {
+        if (!BootValueConversion(tree, actual, formal)) return false;
+        var concepts = BootConcepts(tree);
+        if (BootConceptId(tree, concepts, id) < 0) return true;
+        var primitives = BootPrimitiveIds(tree);
+        var i = 0;
+        while (i < primitives.Count)
+        {
+            var item = primitives.At(i);
+            if (BootSumName(tree, item) == actual)
+                return BootBoundInstance(tree, concepts, item, new List<String>().Freeze(), formal, 0) != "";
+            i = i + 1;
+        }
+        return false;
+    }
+
     // Return the declared result node. -1 excludes every candidate,
     // -2 defers inference when a choice depends on contextual constraints.
     BootOperatorOverload(tree: SyntaxTree, name: String, left: String, right: String, calls: Array<Integer>): Integer
@@ -42,7 +61,7 @@ library BootOperators
             if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == name)
             {
                 var fields = BootChildrenOf(tree, fn);
-                if (BootResultIndex(tree, fields) == n)
+                if (BootResultIndex(tree, fields) == n && tree.Nodes.At(BootObligationOwner(tree, fn)).Kind == "Library")
                 {
                     var cost = 0;
                     var i = 0;
@@ -52,7 +71,7 @@ library BootOperators
                         var formal = BootValueType(tree, fields.At(i) - 1, calls);
                         if (actual != formal)
                         {
-                            if (formal == "" || BootValueConversion(tree, actual, formal)) cost = cost + 1;
+                            if (formal == "" || BootOperatorConversion(tree, actual, formal, fields.At(i) - 1)) cost = cost + 1;
                             else cost = 4;
                         }
                         i = i + 1;
@@ -69,24 +88,27 @@ library BootOperators
         return result;
     }
 
-    BootCheckOperator(tree: SyntaxTree, id: Integer, ids: Array<Integer>, calls: Array<Integer>): SyntaxProblem
+    BootRenderOperator(tree: SyntaxTree, id: Integer, ids: Array<Integer>, calls: Array<Integer>,
+        parts: Buffer<String>): Result<String, SyntaxProblem>
     {
-        var none = SyntaxProblem("", "", 0, 0);
         var left = BootValueType(tree, ids.At(0), calls);
-        if (!BootOwnerScalar(left)) return none;
+        if (!BootOwnerScalar(left)) return BootExpression(tree, id, ids, parts);
         var unary = ids.Count == 1;
         var right = unary ? "" : BootValueType(tree, ids.At(1), calls);
-        if (!unary && !BootOwnerScalar(right)) return none;
+        if (!unary && !BootOwnerScalar(right)) return BootExpression(tree, id, ids, parts);
         var op = BootCaseName(tree, id);
-        if (BootScalarResult(op, left, right) != "") return none;
+        if (BootScalarResult(op, left, right) != "") return BootExpression(tree, id, ids, parts);
         var name = BootOperatorName(op, unary);
-        if (BootOperatorOverload(tree, name, left, right, calls) != -1) return none;
+        var selected = BootOperatorOverload(tree, name, left, right, calls);
+        if (selected == -2) return BootExpression(tree, id, ids, parts);
+        if (selected >= 0)
+            return Result.Ok(CoreCppJoin([BootName(name), "(", BootArguments(ids, 0, -1, parts), ")"]));
         var method = id;
         while (method < tree.Nodes.Count - 1 && tree.Nodes.At(method).Kind != "Method") method = method + 1;
-        if (tree.Nodes.At(method).Kind != "Method") return none;
+        if (tree.Nodes.At(method).Kind != "Method") return BootExpression(tree, id, ids, parts);
         var message = BootCallMismatch(tree, name, ids, ids.At(0), calls);
         var scope = CoreCppJoin([BootSumName(tree, BootObligationOwner(tree, method)), ".", BootCaseName(tree, method)]);
         var node = tree.Nodes.At(method);
-        return SyntaxProblem(message, scope, node.Start, node.End);
+        return Result.Err(SyntaxProblem(message, scope, node.Start, node.End));
     }
 }

@@ -53,4 +53,13 @@ library BootOperatorLaws
             && BootCompile(bad.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected
                 == "CHK101: Cannot unify 'Integer' with 'Boolean'";
     }
+
+    Law_CoreBootOperatorInterface(): Boolean
+    {
+        var decl = "interface IUnrelated { Add(a: Self, b: Self): Self; } library CustomOp { Add(a: IUnrelated, b: IUnrelated): IUnrelated => a; ";
+        var test = "Bad(x: Integer, y: Boolean): Integer => x + y; }";
+        var source = CoreCppJoin([decl, test]);
+        return BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected
+            == "CHK201: No overload of 'Add' matches argument types (Integer, Boolean)";
+    }
 }

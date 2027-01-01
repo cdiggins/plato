@@ -13,10 +13,7 @@ library BootProgram
     {
         var kind = tree.Nodes.At(i).Kind;
         if (kind == "Binary" || kind == "Prefix")
-        {
-            var opIssue = BootCheckOperator(tree, i, ids, calls);
-            if (opIssue.Expected != "") return Result.Err(opIssue);
-        }
+            return BootRenderOperator(tree, i, ids, calls, parts);
         if (owners.Count > 0 && owners.At(i) > 0)
         {
             if (kind == "Parameter") return Result.Ok(BootOwnedParameter(tree, i, parts));

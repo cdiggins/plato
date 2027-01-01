@@ -1,0 +1,58 @@
+library BootMethodErrorLaws
+{
+    Law_CoreBootMethodErrors(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var text = CoreCppJoin([
+            "library Journal {", nl,
+            "  SumPair(a: Integer, b: Integer): Integer => a + b;", nl,
+            "  Zed(x: Boolean): Integer => x;", nl,
+            "  Alpha(x: Boolean): Integer => SumPair(x, 2);", nl,
+            "  Literal(): Integer => true;", nl,
+            "  Repeated(x: Integer): Integer => SumPair(a: x, a: x);", nl,
+            "  Missing(x: Integer): Integer => SumPair(a: x);", nl,
+            "  Guard(x: Integer): Integer { if (x) return 1; return 0; }", nl,
+            "  WrongLabel(x: Integer): Integer => SumPair(a: x, y: 3);", nl,
+            "  Misplaced(x: Integer): Integer => SumPair(a: x, 3);", nl,
+            "  Final(x: Integer): Boolean => x;", nl,
+            "}", nl,
+            "library Archive {", nl,
+            "  Row(x: Boolean): Integer => x;", nl,
+            "  BadPrefix(x: Boolean): Boolean => -x;", nl,
+            "  GoodCall(x: Integer): Integer => SumPair(b: x, a: x);", nl,
+            "  BadBinary(x: Integer): Integer => x + false;", nl,
+            "  Lost(): Integer => SumPair(1);", nl,
+            "}"]);
+        var expected = CoreCppJoin([
+            "multi.plato:3: CHK101 in Journal.Zed: Cannot unify 'Boolean' with 'Integer'", nl,
+            "multi.plato:4: CHK201 in Journal.Alpha: No overload of 'SumPair' matches argument types (Boolean, Integer)", nl,
+            ":0: CHK101 in Journal.Literal: Cannot unify 'Boolean' with 'Integer'", nl,
+            "multi.plato:6: CHK208 in Journal.Repeated: 'SumPair' is given 'a' twice", nl,
+            "multi.plato:7: CHK210 in Journal.Missing: 'SumPair' needs 'b'", nl,
+            "multi.plato:8: CHK101 in Journal.Guard: Cannot unify 'Integer' with 'Boolean'", nl,
+            "multi.plato:9: CHK207 in Journal.WrongLabel: 'SumPair' has no parameter 'y' to name; it has a, b", nl,
+            "multi.plato:10: CHK209 in Journal.Misplaced: An argument by position follows the named argument 'a'; name it too, or move it first", nl,
+            "multi.plato:11: CHK101 in Journal.Final: Cannot unify 'Integer' with 'Boolean'", nl,
+            "multi.plato:14: CHK101 in Archive.Row: Cannot unify 'Boolean' with 'Integer'", nl,
+            "multi.plato:15: CHK201 in Archive.BadPrefix: No overload of 'Negative' matches argument types (Boolean)", nl,
+            "multi.plato:17: CHK201 in Archive.BadBinary: No overload of 'Add' matches argument types (Integer, Boolean)", nl,
+            "multi.plato:18: CHK201 in Archive.Lost: No overload of 'SumPair' matches argument types (Integer)", nl]);
+        var source = text.ToBytes;
+        var problem = BootCompile(source).ErrorOr(SyntaxProblem("", "", 0, 0));
+        return BootFileDiagnostic(source, "multi.plato".ToBytes, 0, source.Count, problem) == expected.ToBytes;
+    }
+
+    Law_CoreBootMethodErrorsRange(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var before = CoreCppJoin(["library Other { SumPair(a: Integer, b: Integer): Integer => a + b; }", nl]);
+        var target = CoreCppJoin(["library More { F(): Integer => true;", nl, "G(): Integer => SumPair(2); }"]);
+        var after = CoreCppJoin([nl, "library Skip { H(): Integer => false; }"]);
+        var source = CoreCppJoin([before, target, after]).ToBytes;
+        var issue = BootCompile(source).ErrorOr(SyntaxProblem("", "", 0, 0));
+        var local = SyntaxProblem(issue.Expected, issue.Found, issue.Start - before.Count, issue.End - before.Count);
+        var expected = CoreCppJoin([":0: CHK101 in More.F: Cannot unify 'Boolean' with 'Integer'", nl,
+            "b.plato:2: CHK201 in More.G: No overload of 'SumPair' matches argument types (Integer)", nl]);
+        return BootFileDiagnostic(source, "b.plato".ToBytes, before.Count, before.Count + target.Count, local) == expected.ToBytes;
+    }
+}

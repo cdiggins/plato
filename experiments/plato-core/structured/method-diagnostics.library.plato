@@ -1,0 +1,71 @@
+// Replay only after a value or call failure. The emitter checks calls and
+// operators in postorder, then checks the method's own value constraints.
+library BootMethodErrors
+{
+    BootIsMethodError(message: String): Boolean
+        => message.Count > 8 && (message.Substring(0, 4) == "CHK1" || message.Substring(0, 4) == "CHK2");
+
+    BootMethodLine(path: String, number: Integer, issue: SyntaxProblem): String
+    {
+        var message = issue.Expected;
+        var scope = issue.Found;
+        var anonymous = scope.Count >= 4 && scope.Substring(0, 4) == ":0: ";
+        if (anonymous) scope = scope.Substring(4, scope.Count - 4);
+        var detail = CoreCppJoin([":", anonymous ? "0" : number.DecimalText, ": ", message.Substring(0, 6),
+            " in ", scope, ": ", message.Substring(8, message.Count - 8), FromCharacters([10.ToCharacter])]);
+        return BootLocatedErrors(anonymous ? "" : path, detail).ToText;
+    }
+
+    // Share the joined program's indexes, but emit only this file's methods.
+    // Retain the original failure if the checker cannot reproduce its span.
+    BootMethodDiagnostics(tree: SyntaxTree, path: String, offset: Integer, limit: Integer, problem: SyntaxProblem): String
+    {
+        if (tree.Problems.Count > 0) return "";
+        var calls = BootCallIndex(tree);
+        var sums = BootSumIds(tree);
+        var concepts = BootConcepts(tree);
+        var names = BootRecordNamesOf(tree);
+        var empty = new List<Integer>().Freeze();
+        var none = SyntaxProblem("", "", 0, 0);
+        var parts = new Buffer<String>(tree.Nodes.Count);
+        var errors = new List<String>();
+        var reproduced = false;
+        var cursor = offset;
+        var line = 1;
+        var method = 0;
+        while (method < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(method);
+            if (node.Kind == "Method" && node.Start >= offset && node.End <= limit && tree.Nodes.At(method - 1).Kind != "TypeRef")
+            {
+                var issue = none;
+                var id = tree.Nodes.At(method - 1).First;
+                while (id < method && issue.Expected == "")
+                {
+                    var kind = tree.Nodes.At(id).Kind;
+                    if (kind == "Call" || kind == "New" || kind == "Binary" || kind == "Prefix")
+                    {
+                        // These checks inspect the syntax and declarations. Empty child
+                        // fragments are sufficient because we discard all C++.
+                        var ids = BootChildrenOf(tree, id);
+                        issue = BootRender(tree, sums, id, ids, parts, concepts, empty, names, empty, calls).ErrorOr(none);
+                    }
+                    parts = parts.Set(id, "");
+                    id = id + 1;
+                }
+                if (issue.Expected == "") issue = BootCheckValues(tree, method, calls);
+                if (BootIsMethodError(issue.Expected))
+                {
+                    if (issue.Start == offset + problem.Start && issue.End == offset + problem.End
+                        && issue.Expected == problem.Expected && issue.Found == problem.Found) reproduced = true;
+                    line = line + BootLineBreaks(tree.Source, cursor, issue.Start);
+                    cursor = issue.Start;
+                    errors = errors.Add(BootMethodLine(path, line, issue));
+                }
+            }
+            method = method + 1;
+        }
+        return reproduced ? CoreCppJoin(errors.Freeze()) : "";
+    }
+}
+
