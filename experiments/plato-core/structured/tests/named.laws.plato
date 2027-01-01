@@ -28,8 +28,10 @@ library BootNamedLaws
         => BootCallError("library L { F(_: Integer): Integer => F(_: 1); }")
                 == "CHK207: 'F' has no parameter '_' to name; its parameters have no names"
             && BootLabelsRejected("library L { F(a: Integer): Integer => new F(a: a); }")
-            && BootLabelsRejected("type T { X: Integer; } library L { F(): T => new T(x: 1); }")
-            && BootLabelsRejected("type S = A(X: Integer) | B; library L { F(): S => S.A(x: 1); }");
+            && BootCallError("type T { X: Integer; } library L { F(): T => new T(x: 1); }")
+                == "CHK207: 'T' has no parameter 'x' to name; it has X"
+            && BootCallError("type S = A(X: Integer) | B; library L { F(): S => S.A(x: 1); }")
+                == "CHK207: 'A' has no parameter 'x' to name; it has X";
 
     Law_CoreBootNamedAmbiguous(): Boolean
         => BootCallError("library L { F(a: Integer, b: Boolean): Integer => a; F(b: Boolean, a: Integer): Integer => a; G(): Integer => F(a: 2, b: true); }")

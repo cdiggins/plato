@@ -106,6 +106,21 @@ library BootNamedArguments
         return CoreCppJoin(text.Freeze());
     }
 
+    BootNamedConstruction(tree: SyntaxTree, call: Integer, id: Integer, name: String,
+        ids: Array<Integer>, calls: Array<Integer>, names: Array<Integer>): Result<Array<Integer>, SyntaxProblem>
+    {
+        var fields = BootMembers(tree, BootChildrenOf(tree, id));
+        var args = BootNamedCandidate(tree, id, ids, -1);
+        if (args.Count == 0)
+            return Result.Err(BootCallProblem(tree, call, BootLabelFailure(tree, name, fields, ids, -1)));
+        if (!BootArgumentsFit(tree, fields, args, -1, calls, names))
+        {
+            var mismatch = BootCallMismatch(tree, name, ids, -1, calls);
+            if (mismatch != "") return Result.Err(BootCallProblem(tree, call, mismatch));
+        }
+        return Result.Ok(args);
+    }
+
     BootNamedCall(tree: SyntaxTree, sums: Array<Integer>, i: Integer, ids: Array<Integer>, parts: Buffer<String>, typeNames: Array<Integer>, calls: Array<Integer>, concepts: Array<Integer>): Result<String, SyntaxProblem>
     {
         var target = ids.At(0);
@@ -115,37 +130,41 @@ library BootNamedArguments
         var name = tree.Tokens.At(node.Anchor + (member ? 1 : 0)).Text;
         var issue = SyntaxProblem("unique named argument order", name, node.Start, tree.Nodes.At(i).End);
         if (!member && !construct && node.Kind != "Name") return Result.Err(issue);
+        var misplaced = BootMisplacedArgument(tree, ids);
+        if (misplaced != "") return Result.Err(BootCallProblem(tree, i, misplaced));
+        if (!member && !construct && BootValueBinding(tree, target) >= 0)
+        {
+            var j = 1;
+            while (j < ids.Count && BootCallLabel(tree, ids.At(j)) == "") j = j + 1;
+            if (j < ids.Count)
+                return Result.Err(BootCallProblem(tree, i, CoreCppJoin(["CHK207: '", BootCallLabel(tree, ids.At(j)),
+                    "' cannot be named: a function held in a value has no parameter names"])));
+        }
         var sum = BootQualifier(tree, sums, target);
+        var receiver = member ? target - 1 : -1;
+        var entry = receiver < 0 ? BootRecordEntry(tree, typeNames, name) : 0;
+        if (construct && entry == 0) return Result.Err(issue);
+        var declaration = entry.Abs - 1;
         if (sum >= 0)
         {
             var cases = BootMembers(tree, BootChildrenOf(tree, sum));
-            var id = BootFindCase(tree, cases, 0, cases.Count, name);
-            if (id < 0) return Result.Err(issue);
-            var fields = BootNamedCandidate(tree, id, ids, -1);
-            if (fields.Count == 0) return Result.Err(issue);
-            return BootConstruct(tree, sum, target, fields, parts, typeNames);
+            declaration = BootFindCase(tree, cases, 0, cases.Count, name);
+            if (declaration < 0) return Result.Err(issue);
         }
-        var receiver = member ? target - 1 : -1;
-        if (!construct && (name == "And" || name == "Or"))
+        if (declaration < 0 && (name == "And" || name == "Or"))
         {
             var operands = BootNamedOrder(tree, ids, receiver, ["a", "b"]);
             if (operands.Count == 0) return Result.Err(issue);
             return Result.Ok(CoreCppJoin(["(", parts.At(operands.At(1)), name == "And" ? " && " : " || ", parts.At(operands.At(2)), ")"]));
         }
-        var misplaced = BootMisplacedArgument(tree, ids);
-        if (misplaced != "") return Result.Err(BootCallProblem(tree, i, misplaced));
-        var entry = receiver < 0 ? BootRecordEntry(tree, typeNames, name) : 0;
-        if (construct && entry == 0) return Result.Err(issue);
-        var args = new List<Integer>().Freeze();
-        if (entry != 0) args = BootNamedCandidate(tree, entry.Abs - 1, ids, -1);
-        else
-        {
-            var resolved = BootResolveCall(tree, i, ids, receiver, name, true, calls, concepts, typeNames);
-            var failure = resolved.ErrorOr(SyntaxProblem("", "", 0, 0));
-            if (failure.Expected != "") return Result.Err(failure);
-            args = resolved.ValueOr(args);
-        }
+        var resolved = declaration >= 0
+            ? BootNamedConstruction(tree, i, declaration, name, ids, calls, typeNames)
+            : BootResolveCall(tree, i, ids, receiver, name, true, calls, concepts, typeNames);
+        var failure = resolved.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (failure.Expected != "") return Result.Err(failure);
+        var args = resolved.ValueOr(new List<Integer>().Freeze());
         if (args.Count == 0) return Result.Err(issue);
+        if (sum >= 0) return BootConstruct(tree, sum, target, args, parts, typeNames);
         return Result.Ok(BootNamedApply(construct ? parts.At(target) : BootName(name), args, parts));
     }
 }

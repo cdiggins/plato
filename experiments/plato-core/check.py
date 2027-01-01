@@ -380,6 +380,38 @@ library RecordProbe {
     WrongLocal(x: RedProbe): Boolean { RedProbe y = x; return y.Item; }
 }""", encoding="utf8")
     files[records] = b"CHK101"
+    labels = root / "labels.plato"
+    labels.write_text("""type DiskProbe { Center: Integer; Radius: Number; }
+type PlaneProbe = BoxProbe(Width: Number, Depth: Number) | BlankProbe;
+library FieldLabelProbe {
+    CenterCase(): DiskProbe => DiskProbe(center: 1, Radius: 2.0);
+    Missing(): DiskProbe => new DiskProbe(Center: 1);
+    Repeated(): DiskProbe => DiskProbe(1, Center: 1);
+    SumCase(): PlaneProbe => PlaneProbe.BoxProbe(Width: 1.0);
+    ValueCase(f: Function1<Number, Number>): Number => f(x: 1.0);
+    WrongType(): DiskProbe => DiskProbe(Center: false, Radius: 2.0);
+}""", encoding="utf8")
+    files[labels] = b"CHK207"
+    applications = root / "applications.plato"
+    applications.write_text("""type WrapProbe<T> { Value: T; }
+library ApplicationsProbe {
+    Several(x: WrapProbe<Integer, Boolean>): WrapProbe<Integer> => x;
+    Inner(x: WrapProbe<Array<Integer>>): WrapProbe<Array<Boolean>> => x;
+    Typed(x: WrapProbe<Integer>): Integer { WrapProbe<Boolean> y = x; return 0; }
+    NewBox(): WrapProbe<Integer> => new WrapProbe<Boolean>(true);
+}""", encoding="utf8")
+    files[applications] = b"CHK102"
+    overloads = root / "overloads.plato"
+    overloads.write_text("""interface ColoredProbe { HueProbe(x: Self): Integer; }
+interface MeasuredProbe { ExtentProbe(x: Self): Integer; }
+library OverloadProbe {
+    PickProbe(a: Integer): Integer => a;
+    PickProbe(b: Integer): Boolean => true;
+    Tied(): Integer =>
+        PickProbe(1);
+    Unlicensed(n: Integer, x: $T): Integer where $T: MeasuredProbe => HueProbe(x);
+}""", encoding="utf8")
+    files[overloads] = b"CHK203"
     compare_type_errors(cli, bootstrap, root, files, scopes=scopes)
     print("Native type, overload and bound diagnostics matched the shipping CLI")
 
@@ -387,7 +419,7 @@ library RecordProbe {
 def compare_type_errors(cli, bootstrap, root, files, dependencies=(), scopes=None):
     reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
                                 "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
-    if reference.returncode != 1:
+    if reference.returncode != 1 or b"Exception caught:" in reference.stderr:
         raise RuntimeError(f"Expected shipping type errors: {reference.stderr!r}")
     for path, code in files.items():
         expected = [line for line in reference.stderr.splitlines()
