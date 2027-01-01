@@ -1,6 +1,7 @@
-"""Compare warm parse-through-emission on the same Plato implementation."""
+"""Compare warm compiler runs on identical sources and verify their products."""
 import argparse
 import math
+import shutil
 import statistics
 import subprocess
 import tempfile
@@ -50,8 +51,9 @@ def paired_times(managed, native, trials):
         return [statistics.median(times[p]) / 1e6 for p in (cs, cpp)]
 
 
-def compare(bundle, files, trials, managed):
-    if not managed.exists() or managed.stat().st_mtime_ns < (BENCH / "Program.cs").stat().st_mtime_ns:
+def compare(bundle, files, trials, managed, shipping=False):
+    if not managed.exists() or any(managed.stat().st_mtime_ns < p.stat().st_mtime_ns
+                                   for p in BENCH.glob("*.cs")):
         raise RuntimeError("Build the Release benchmark project before measuring.")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
@@ -73,6 +75,19 @@ def compare(bundle, files, trials, managed):
         source = folder / "source.plato"
         source.write_bytes(b"\n".join(path.read_bytes() for path in files))
         reference, actual = folder / "managed.cpp", folder / "native.cpp"
+        if shipping:
+            from compare_cli import check_products
+            build = folder / "shipping"
+            build.mkdir()
+            cs, cpp = paired_times(
+                ["dotnet", managed, "--shipping", source, build, str(trials)],
+                [exe, source, actual, str(trials), "--paired"], trials)
+            shutil.copy2(folder / "boot.hpp", build)
+            (build / "compiler.cpp").write_bytes(b'#include "boot.hpp"\n' + actual.read_bytes())
+            check_products(build)
+            print(f"{source.stat().st_size} identical input bytes, different C++ layouts and checking coverage")
+            print(f"Median of {trials} runs, shipping C# {cs:.3f} ms, C++ {cpp:.3f} ms, {cs/cpp:.2f}x")
+            return cs / cpp
         # Only load the self-hosted source set. The foundation already
         # includes the ASCII, UTF-8 and decimal libraries.
         compiler = folder / "plato"
@@ -98,6 +113,8 @@ if __name__ == "__main__":
                         help="Release build of the managed benchmark driver")
     parser.add_argument("--trials", type=int, default=11)
     workload = parser.add_mutually_exclusive_group()
+    workload.add_argument("--shipping", action="store_true",
+                          help="Both hosts compile foundation and the bootstrap. Check both products.")
     workload.add_argument("--parser", action="store_true", help="Compile just the parser")
     workload.add_argument("--foundation", action="store_true",
                           help="Compile the complete forward foundation library")
@@ -112,6 +129,8 @@ if __name__ == "__main__":
     files = parser_sources() if args.parser else compiler_sources()
     if args.foundation:
         files = sorted((ROOT / "stdlib/foundation").glob("*.plato"))
-    ratio = compare(args.bundle, files, args.trials, args.managed.resolve())
+    if args.shipping:
+        files = list(dict.fromkeys([*sorted((ROOT / "stdlib/foundation").glob("*.plato")), *files]))
+    ratio = compare(args.bundle, files, args.trials, args.managed.resolve(), args.shipping)
     if ratio < args.minimum_speedup:
         raise SystemExit(f"Below the requested {args.minimum_speedup:g}x speedup")

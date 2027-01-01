@@ -40,22 +40,27 @@ def compare(bundle, trials):
             if (build / "compiler.cpp").read_bytes() != (bundle / "compiler.cpp").read_bytes():
                 raise RuntimeError("Native compiler differs from the supplied bundle")
         shutil.copy2(bundle / "boot.hpp", build)
-        exe = compile_cpp(build, "products", [HERE / "benchmark/products.cpp",
-                                             *sorted(build.glob("plato_*.cpp"))])
-        test = build / "input.plato"
-        for files in (compiler_sources(), parser_sources(), sorted(foundation.glob("*.plato"))):
-            test.write_bytes(b"\n".join(path.read_bytes() for path in files))
-            subprocess.run([exe, test], check=True, timeout=120)
-        for invalid in (
-            "// π\nlibrary L { Broken(): Integer => ; }",
-            "type Flag = On | Off; library L { F(v: Flag): Integer => match (v) { On => 1; }; }",
-            "library L { F(): Integer { var xs = new List<Integer>(); var a = xs.Freeze(); return xs.Count; } }",
-        ):
-            test.write_bytes(invalid.encode("utf8"))
-            subprocess.run([exe, test, "--error"], check=True, timeout=30)
+        check_products(build)
         cs, cpp = [statistics.median(times[key]) for key in ("CLI", "native")]
         print(f"Median of {trials} fresh processes: shipping CLI {cs:.2f} ms, native {cpp:.2f} ms")
         print("Different workloads: CLI includes foundation and type checking. Generated layouts differ.")
+
+
+def check_products(build):
+    exe = compile_cpp(build, "products", [HERE / "benchmark/products.cpp",
+                                         *sorted(build.glob("plato_*.cpp"))])
+    test = build / "input.plato"
+    foundation = sorted((ROOT / "stdlib/foundation").glob("*.plato"))
+    for files in (compiler_sources(), parser_sources(), foundation):
+        test.write_bytes(b"\n".join(path.read_bytes() for path in files))
+        subprocess.run([exe, test], check=True, timeout=120)
+    for invalid in (
+        "// π\nlibrary L { Broken(): Integer => ; }",
+        "type Flag = On | Off; library L { F(v: Flag): Integer => match (v) { On => 1; }; }",
+        "library L { F(): Integer { var xs = new List<Integer>(); var a = xs.Freeze(); return xs.Count; } }",
+    ):
+        test.write_bytes(invalid.encode("utf8"))
+        subprocess.run([exe, test, "--error"], check=True, timeout=30)
 
 
 if __name__ == "__main__":

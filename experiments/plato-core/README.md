@@ -116,6 +116,7 @@ powershell -File tools/dotnet-build-record.ps1 -Project experiments/plato-core/b
 python experiments/plato-core/benchmark.py .temp/parser --trials 61 --minimum-speedup 5
 python experiments/plato-core/benchmark.py .temp/parser --parser --trials 61 --minimum-speedup 5
 python experiments/plato-core/benchmark.py .temp/parser --foundation --trials 61 --minimum-speedup 5
+python experiments/plato-core/benchmark.py .temp/parser --shipping --trials 11 --minimum-speedup 5
 python experiments/plato-core/compare_cli.py .temp/parser
 ```
 
@@ -133,6 +134,17 @@ compiling their output. The C# host invokes the generated method via
 reflection. The shipping C# compiler performs additional binding and
 checking and emits a different C++ representation. These measurements
 do not establish performance or output parity with that compiler.
+
+The `--shipping` workload uses [the shipping compiler](benchmark/Shipping.cs)
+directly. Both warm processes receive one UTF-8 program containing foundation
+and the bootstrap, with shared sources included once. The managed process
+rebuilds the AST, binds and checks the program, then runs the CPU writer with
+`BootCompile` as a required root. The native process still delegates some
+checks to the downstream C++ compiler. Timers include materializing the output
+in memory. File I/O, C++ compilation and the [product checks](benchmark/products.cpp)
+are outside the timers. A speedup on these inputs is meaningful for generating
+the tested compilers, but the native path does less checking. Compare the
+resulting compilers' behavior separately from their generated C++ layout.
 
 [The fresh-process comparison](compare_cli.py) times the shipping CLI
 and bootstrap building the structured compiler. It alternates the run
@@ -162,6 +174,10 @@ requires no array. Literal text borrows static UTF-16 storage. Dynamic
 strings share immutable storage across token, node and fragment copies.
 
 Input files are joined in argument order with one newline between files.
+On a failure the native driver reparses the affected file separately.
+The [diagnostic formatter](structured/parse-diagnostics.library.plato) uses
+the shipping parser's UTF-16 coordinates for recognized recovery cases.
+Other failures retain the byte range and expected token.
 The [record ordering pass](structured/order.library.plato) places by-value
 dependencies first and rejects cycles. Method prototypes precede all bodies.
 Receiver calls and field reads use free functions. String literals are

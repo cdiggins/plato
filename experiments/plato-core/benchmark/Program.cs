@@ -8,6 +8,12 @@ using Ara3D.Geometry.Laws;
 using Ara3D.Utils;
 using Logger = Ara3D.Logging.Logger;
 
+if (args.FirstOrDefault() == "--shipping")
+{
+    Shipping.Run(args[1], args[2], int.Parse(args[3]));
+    return;
+}
+
 // Build once, outside the measurement. The generated wrapper unwraps Result in Plato.
 var paired = args.ElementAtOrDefault(3) == "--paired";
 var inputs = args.Skip(paired ? 4 : 3).SelectMany(dir => Directory.GetFiles(dir, "*.plato").Order());
