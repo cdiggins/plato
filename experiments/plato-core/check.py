@@ -272,6 +272,24 @@ def check_intrinsics(bootstrap, folder):
             subprocess.run([exe], cwd=folder, check=True, timeout=30)
 
 
+def check_parse_diagnostics(cli, bootstrap, folder):
+    """Compare native recovery against the shipping parser on the same file."""
+    root = folder / "diagnostics"
+    root.mkdir()
+    source = root / "bad.plato"
+    for text in ("library L { F(): Integer => ; }", "type Bad { X: ; }",
+                 "library L { F(): Integer => 1 + ; }"):
+        source.write_bytes(text.encode("utf8"))
+        reference = subprocess.run(["dotnet", cli, "run", root, "--laws"],
+                                   capture_output=True, timeout=60)
+        native = subprocess.run([bootstrap, "--structured", parser_sources()[0], source],
+                                capture_output=True, timeout=60)
+        if (reference.returncode != 1 or not reference.stderr or native.returncode != 1
+                or native.stdout or reference.stderr != native.stderr):
+            raise RuntimeError(f"Shipping stderr {reference.stderr!r}, native {native.stderr!r}")
+    print("Native parser diagnostics matched the shipping CLI")
+
+
 def check_bootstrap(rebuilt, folder):
     inputs = compiler_sources()
     source = subprocess.check_output([rebuilt, "--structured", *inputs], timeout=90)
@@ -330,6 +348,7 @@ def check_native(source, host_cli, save, bundle):
             compiler, generated = build_hosts(host_cli, folder)
             rebuilt, parser = check_structured(compiler, folder, generated)
             bootstrap = check_bootstrap(rebuilt, folder)
+            check_parse_diagnostics(host_cli, bootstrap, folder)
             check_parser_laws(bootstrap, folder)
             check_reference_tour(bootstrap, folder)
             check_files(rebuilt, folder)

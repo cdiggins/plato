@@ -79,9 +79,21 @@ int main(int argc, char** argv)
         const auto start = error.Start, end = error.End;
         const auto expected = plato::StringToUtf8(error.Expected), found = plato::StringToUtf8(error.Found);
 #endif
-        auto input = inputs.front();
-        for (const auto& item : inputs)
-            if (item.start <= static_cast<size_t>(start)) input = item;
+        size_t index = 0;
+        while (index + 1 < inputs.size() && inputs[index + 1].start <= static_cast<size_t>(start)) ++index;
+        const auto& input = inputs[index];
+#ifdef PLATO_SELF_HOSTED
+        // Reparse only the failed file so EOF recovery and UTF-16 positions
+        // are relative to the original document, including its final newline.
+        boot::Arena scope;
+        const auto limit = index + 1 == inputs.size() ? bytes.size() : inputs[index + 1].start - 1;
+        const auto source = bytes.substr(input.start, limit - input.start);
+        const auto message = p_BootParseDiagnostics(p_ParseSource(source), p_ToText(std::string(input.name)));
+        if (!message.empty()) {
+            std::cerr << p_ToBytes(message);
+            return 1;
+        }
+#endif
         std::cerr << input.name << " bytes [" << start - input.start << ", " << end - input.start
                   << "): expected " << expected << ", found " << found << '\n';
         return 1;
