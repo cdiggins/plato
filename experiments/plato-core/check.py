@@ -323,6 +323,7 @@ def check_call_diagnostics(cli, bootstrap, folder):
     root = folder / "call-errors"
     root.mkdir()
     files = {}
+    scopes = {}
     cases = [
         (101, "Bad(): Integer => true;"),
         (101, "Bad(n: Integer): Integer { if (n) return 1; return 0; }"),
@@ -344,6 +345,11 @@ def check_call_diagnostics(cli, bootstrap, folder):
         (101, "Bad(): Boolean { var x = SelectN(1, true); return x; }"),
         (101, "Bad(): Boolean { if (SelectN(1, true)) return true; return false; }"),
         (201, "Bad(): Integer => SelectN(1, SelectN(2, true));"),
+        (101, """Bad(x: Boolean): Integer => x;
+  BadCall(): Integer => SelectN(1);
+  BadLiteral(): Integer => true;
+  BadOp(x: Boolean): Integer => 1 + x;
+  BadLabel(): Integer => SelectN(x: 1, x: 2);"""),
         (201, "SelectNPair(xs: Array<$T>, y: $T): Boolean => true; "
               "Bad(xs: Array<Integer>, b: Boolean): Boolean => SelectNPair(xs, b);"),
     ]
@@ -354,6 +360,7 @@ def check_call_diagnostics(cli, bootstrap, folder):
                 f"  {body}\n}}").replace("SelectN", f"SelectN{i}").replace("Bad", f"Bad{i}")
         path.write_text(text, encoding="utf8")
         files[path] = f"CHK{code}".encode()
+        scopes[path] = f" in CallCheck{i}.".encode()
     bounds = root / "bound.plato"
     bounds.write_text("""interface SizedProbe { Size(x: Self): Integer; }
 type PlainProbe { X: Integer; }
@@ -362,11 +369,22 @@ library CallBound {
     TestBound(xs: Array<PlainProbe>): Integer => SizeOfFirst(xs);
 }""", encoding="utf8")
     files[bounds] = b"CHK206"
-    compare_type_errors(cli, bootstrap, root, files)
+    records = root / "records.plato"
+    records.write_text("""type RedProbe { Item: Integer; }
+type GreenProbe { Item: Boolean; }
+library RecordProbe {
+    ReadRed(x: RedProbe): Integer => x.Item;
+    WrongField(x: GreenProbe): Integer => x.Item;
+    WrongParameter(x: GreenProbe): Integer => ReadRed(x);
+    WrongConstructor(): Integer => ReadRed(GreenProbe(true));
+    WrongLocal(x: RedProbe): Boolean { RedProbe y = x; return y.Item; }
+}""", encoding="utf8")
+    files[records] = b"CHK101"
+    compare_type_errors(cli, bootstrap, root, files, scopes=scopes)
     print("Native type, overload and bound diagnostics matched the shipping CLI")
 
 
-def compare_type_errors(cli, bootstrap, root, files, dependencies=()):
+def compare_type_errors(cli, bootstrap, root, files, dependencies=(), scopes=None):
     reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
                                 "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
     if reference.returncode != 1:
@@ -374,7 +392,7 @@ def compare_type_errors(cli, bootstrap, root, files, dependencies=()):
     for path, code in files.items():
         expected = [line for line in reference.stderr.splitlines()
                     if line.startswith(str(path).encode() + b":") or
-                    (line.startswith(b":0: ") and f" in CallCheck{path.stem[4:]}.".encode() in line)]
+                    (line.startswith(b":0: ") and scopes and path in scopes and scopes[path] in line)]
         result = subprocess.run([bootstrap, "--structured", parser_sources()[0], path, *dependencies],
                                 capture_output=True, timeout=60)
         if (not expected or code not in expected[0] or result.returncode != 1 or result.stdout

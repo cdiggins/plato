@@ -2,6 +2,45 @@
 // A missing answer defers to overload resolution or generic substitution.
 library BootDeclaredResults
 {
+    BootDeclaredSimpleType(tree: SyntaxTree, id: Integer): String
+    {
+        var node = tree.Nodes.At(id);
+        if (node.Kind != "TypeRef" || node.First != id) return "";
+        var value = BootCaseName(tree, id);
+        return value == "$" || value == "Self" || value == "var" || value == "(" ? "" : value;
+    }
+
+    // A field name can occur on unrelated products with different types.
+    // Probe the receiver's declaration and examine only its own members.
+    BootDeclaredField(tree: SyntaxTree, receiver: Integer, name: String, calls: Array<Integer>): String
+    {
+        if (tree.Nodes.At(receiver).Kind != "Name") return "";
+        var binding = BootValueBinding(tree, receiver);
+        if (binding < 0) return "";
+        var owner = BootDeclaredSimpleType(tree, binding);
+        if (owner == "") return "";
+        var pos = BootNameHash(owner, calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var id = calls.At(pos) - 1;
+            var node = tree.Nodes.At(id);
+            if (node.Kind == "Type" && BootSumName(tree, id) == owner)
+            {
+                if (tree.Tokens.At(node.Anchor + 2).Text == "<") return "";
+                var field = id - 1;
+                while (field >= node.First)
+                {
+                    if (tree.Nodes.At(field).Kind == "Parameter" && BootCaseName(tree, field) == name)
+                        return BootDeclaredSimpleType(tree, field - 1);
+                    field = tree.Nodes.At(field).First - 1;
+                }
+                return "";
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return "";
+    }
+
     BootDeclaredResult(tree: SyntaxTree, id: Integer, calls: Array<Integer>): String
     {
         if (id < 0 || calls.Count == 0) return "";
@@ -29,17 +68,13 @@ library BootDeclaredResults
             }
             else if (BootCaseName(tree, fn) == name)
             {
-                // A field can be a stored callback or use an owner's type
-                // parameters. Neither is a free method declaration.
-                if (tree.Nodes.At(fn).Kind != "Method") return "";
+                if (tree.Nodes.At(fn).Kind != "Method")
+                    return kind == "Member" ? BootDeclaredField(tree, id - 1, name, calls) : "";
                 var fields = BootChildrenOf(tree, fn);
                 if (BootResultIndex(tree, fields) == arity && arity < fields.Count)
                 {
-                    var typeId = fields.At(arity);
-                    var node = tree.Nodes.At(typeId);
-                    if (node.Kind != "TypeRef" || node.First != typeId) return "";
-                    var value = BootCaseName(tree, typeId);
-                    if (value == "$" || value == "Self" || value == "var" || value == "(") return "";
+                    var value = BootDeclaredSimpleType(tree, fields.At(arity));
+                    if (value == "") return "";
                     if (tree.Nodes.At(fn - 1).Kind == "TypeRef" && !BootOwnerScalar(value)) return "";
                     if (result != "" && result != value) return "";
                     result = value;

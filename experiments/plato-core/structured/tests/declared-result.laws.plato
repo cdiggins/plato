@@ -23,7 +23,7 @@ library BootDeclaredResultLaws
 
     Law_CoreBootDeclaredNominal(): Boolean
         => BootResultExample("MakeA(): A => A(1); Wrong(): Boolean => MakeA();") == "A"
-            && BootResultExample("Test(a: A): Integer => a.X;") == ""
+            && BootResultExample("Test(a: A): Integer => a.X;") == "Integer"
             && BootResultExample("Test(): Integer => A(1);") == "A"
             && BootResultExample("A(x: Boolean): Integer => 1; Test(): A => A(1);") == "";
 
@@ -33,4 +33,21 @@ library BootDeclaredResultLaws
 
     Law_CoreBootDeclaredShadow(): Boolean
         => BootResultExample("Flag(): Boolean => true; Test(Flag: Function0<Integer>): Integer => Flag();") == "";
+
+    BootFieldExample(body: String): String
+    {
+        var text = CoreCppJoin(["type Red { Item: Integer; } type Green { Item: Boolean; } type Rich { Head: Red; } ",
+            "type Wrap<T> { Item: T; } library FieldProbe { Item(v: String): String => v; ", body, " }"]);
+        return BootCompile(text.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    Law_CoreBootDeclaredFields(): Boolean
+        => BootFieldExample("ReadRed(r: Red): Boolean => r.Item;") == "CHK101: Cannot unify 'Integer' with 'Boolean'"
+            && BootFieldExample("ReadGreen(g: Green): Integer => g.Item;") == "CHK101: Cannot unify 'Boolean' with 'Integer'"
+            && BootFieldExample("ReadRich(r: Rich): Boolean => r.Head;") == "CHK101: Cannot unify 'Red' with 'Boolean'";
+
+    Law_CoreBootDeclaredLocalField(): Boolean
+        => BootFieldExample("Typed(r: Red): Boolean { Red x = r; return x.Item; }") == "CHK101: Cannot unify 'Integer' with 'Boolean'"
+            && BootFieldExample("Valid(r: Red): Integer => r.Item;") == ""
+            && BootFieldExample("Open(w: Wrap<Integer>): Integer => w.Item;") == "";
 }
