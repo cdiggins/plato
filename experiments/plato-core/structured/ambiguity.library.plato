@@ -1,0 +1,84 @@
+// Only concrete, positional overloads can be ranked by conversion count
+// alone. For an open signature or a contextual argument defer the choice.
+library BootAmbiguity
+{
+    // The shipping solver attributes body constraints to the method.
+    // An inferred local initializer instead retains its call site.
+    BootConstraintProblem(tree: SyntaxTree, call: Integer, message: String): SyntaxProblem
+    {
+        var i = call + 1;
+        while (i < tree.Nodes.Count && tree.Nodes.At(i).Kind != "Method")
+        {
+            var node = tree.Nodes.At(i);
+            if (node.First <= call && (node.Kind == "Local" || node.Kind == "TypedLocal"))
+                return BootCallProblem(tree, call, message);
+            i = i + 1;
+        }
+        if (i >= tree.Nodes.Count) return BootCallProblem(tree, call, message);
+        var scope = CoreCppJoin([BootSumName(tree, BootObligationOwner(tree, i)), ".", BootCaseName(tree, i)]);
+        return SyntaxProblem(message, scope, tree.Nodes.At(i).Start, tree.Nodes.At(i).End);
+    }
+
+    BootCallTie(tree: SyntaxTree, name: String, args: Array<Integer>, receiver: Integer,
+        calls: Array<Integer>, names: Array<Integer>, matches: Integer): String
+    {
+        var n = args.Count - (receiver < 0 ? 1 : 0);
+        var best = n + 1;
+        var count = 0;
+        var distinct = 0;
+        var results = new Buffer<String>(matches);
+        var pos = BootNameHash(name, calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var fn = calls.At(pos) - 1;
+            if (tree.Nodes.At(fn).Kind == "Type" && BootSumName(tree, fn) == name) return "";
+            if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == name)
+            {
+                var fields = BootChildrenOf(tree, fn);
+                if (BootArgumentsFit(tree, fields, args, receiver, calls, names))
+                {
+                    var cost = 0;
+                    var i = 0;
+                    while (i < n)
+                    {
+                        var formal = BootDeclaredSimpleType(tree, fields.At(i) - 1);
+                        var actual = BootValueType(tree, BootArgumentAt(args, receiver, i), calls);
+                        if (!BootClosedArgument(tree, names, formal) || !BootClosedArgument(tree, names, actual)) return "";
+                        if (actual != formal) cost = cost + 1;
+                        i = i + 1;
+                    }
+                    if (cost <= best)
+                    {
+                        var result = BootGroundName(tree, fields.At(n));
+                        if (result == "" || fields.Count > n + 2) return "";
+                        if (cost < best)
+                        {
+                            count = 0;
+                            distinct = 0;
+                            best = cost;
+                        }
+                        count = count + 1;
+                        var j = 0;
+                        while (j < distinct && results.At(j) != result) j = j + 1;
+                        if (j == distinct)
+                        {
+                            results = results.Set(j, result);
+                            distinct = distinct + 1;
+                        }
+                    }
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        if (distinct < 2) return "";
+        var text = new List<String>().Add("CHK203: Ambiguous call to '").Add(name).Add("': ").Add(count.DecimalText)
+            .Add(" equally-specific overloads with return types ").Add(results.At(0));
+        var k = 1;
+        while (k < distinct)
+        {
+            text = text.Add(" | ").Add(results.At(k));
+            k = k + 1;
+        }
+        return CoreCppJoin(text.Freeze());
+    }
+}

@@ -1,0 +1,33 @@
+// A single unary candidate on a bare type variable can resolve after
+// relaxing its bound only if the formal is an interface or its Self.
+library BootBoundLicense
+{
+    BootUnaryLicense(tree: SyntaxTree, call: Integer, fn: Integer, arg: Integer, concepts: Array<Integer>): String
+    {
+        var actual = BootOwnerArgumentType(tree, arg);
+        if (actual < 0 || BootCaseName(tree, actual) != "$") return "";
+        var variable = tree.Tokens.At(tree.Nodes.At(actual).Anchor + 1).Text;
+        var target = BootChildrenOf(tree, fn);
+        if (BootResultIndex(tree, target) != 1 || target.Count > 3) return "";
+        var formal = target.At(0) - 1;
+        var wanted = BootCaseName(tree, formal) == "Self" ? BootObligationOwner(tree, fn) : BootConceptId(tree, concepts, formal);
+        if (wanted < 0 || tree.Nodes.At(wanted).Kind != "Concept") return "";
+        var required = BootSumName(tree, wanted);
+        var method = call + 1;
+        while (method < tree.Nodes.Count && tree.Nodes.At(method).Kind != "Method") method = method + 1;
+        if (method == tree.Nodes.Count) return "";
+        var fields = BootChildrenOf(tree, method);
+        var k = BootResultIndex(tree, fields) + 1;
+        if (k + 2 != fields.Count) return "";
+        var bound = fields.At(k);
+        var pos = tree.Nodes.At(bound).Anchor;
+        if (pos < 3 || tree.Tokens.At(pos - 3).Text != "$" || tree.Tokens.At(pos - 2).Text != variable) return "";
+        var supplied = BootConceptId(tree, concepts, bound);
+        if (supplied < 0 || supplied == wanted || BootDeclaredSimpleType(tree, bound) == "") return "";
+        if (BootBoundInstance(tree, concepts, supplied, new List<String>().Freeze(), required, 0) != "") return "";
+        var name = BootCaseName(tree, fn);
+        return CoreCppJoin(["CHK205: Call to '", name, "' on '$", variable, "' is not licensed by its declared bounds (",
+            BootSumName(tree, supplied), "): the call resolves, but no bound promises '", name, "' ", FromCharacters([8212.ToCharacter]),
+            " add the interface that supplies it to the `where` clause"]);
+    }
+}

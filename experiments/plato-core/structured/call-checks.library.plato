@@ -132,6 +132,16 @@ library BootCallChecks
             if (message != "") return Result.Err(BootCallProblem(tree, call, message));
             if (named) return Result.Ok(empty);
         }
+        if (!named && matches > 1)
+        {
+            var tie = BootCallTie(tree, name, ids, receiver, slots, names, matches);
+            if (tie != "") return Result.Err(BootConstraintProblem(tree, call, tie));
+        }
+        if (!named && matches == 1 && concepts.Count > 0 && ids.Count == (receiver < 0 ? 2 : 1))
+        {
+            var license = BootUnaryLicense(tree, call, selected, BootArgumentAt(ids, receiver, 0), concepts);
+            if (license != "") return Result.Err(BootConstraintProblem(tree, call, license));
+        }
         if (matches == 1 && bounded && concepts.Count > 0)
         {
             var problem = BootCallBounds(tree, selected, order, named ? -1 : receiver, call, concepts, names);

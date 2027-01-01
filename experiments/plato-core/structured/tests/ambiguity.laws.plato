@@ -1,0 +1,60 @@
+library BootAmbiguityLaws
+{
+    BootAmbProblem(text: String): String
+        => BootCompile(text.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+
+    Law_CoreBootAmbConcrete(): Boolean
+    {
+        var decl = "library Probe { Pick(a: Integer): Integer => a; Pick(b: Integer): Boolean => true; ";
+        var message = "CHK203: Ambiguous call to 'Pick': 2 equally-specific overloads with return types Integer | Boolean";
+        return BootAmbProblem(CoreCppJoin([decl, "Run(): Integer => Pick(1); }"])) == message
+            && BootAmbProblem(CoreCppJoin([decl, "Run(n: Integer): Boolean => n.Pick(); }"])) == message
+            && BootAmbProblem(CoreCppJoin([decl, "Run(): Integer { var z = Pick(1); return 0; } }"])) == message;
+    }
+
+    Law_CoreBootAmbSharedResult(): Boolean
+    {
+        var decl = "library Probe { Pick(a: Integer): Integer => a; Pick(b: Integer): Integer => 0; ";
+        var third = "Pick(c: Integer): Boolean => true; ";
+        var run = "Run(): Integer => Pick(1); }";
+        return BootAmbProblem(CoreCppJoin([decl, run])) == ""
+            && BootAmbProblem(CoreCppJoin([decl, third, run])) == "CHK203: Ambiguous call to 'Pick': 3 equally-specific overloads with return types Integer | Boolean";
+    }
+
+    Law_CoreBootAmbConversion(): Boolean
+    {
+        var decl = "type A { N: Integer; } type B { N: Integer; } library Probe { A(x: Boolean): A => A(1); B(x: Boolean): B => B(2); ";
+        var choices = "Pick(a: A): Integer => 0; Pick(b: B): Boolean => true; ";
+        var exact = "Pick(x: Boolean): Integer => 1; ";
+        var run = "Run(): Integer => Pick(true); }";
+        return BootAmbProblem(CoreCppJoin([decl, choices, run])) == "CHK203: Ambiguous call to 'Pick': 2 equally-specific overloads with return types Integer | Boolean"
+            && BootAmbProblem(CoreCppJoin([decl, choices, exact, run])) == "";
+    }
+
+    Law_CoreBootAmbLicense(): Boolean
+    {
+        var decl = "interface Measured { } interface Colored { } interface Derived inherits Colored { } library Probe { Size(x: Colored): Integer => 0; ";
+        var run = "Run(token: Integer, x: $T): Integer ";
+        var before = CoreCppJoin([decl, run]);
+        var message = CoreCppJoin(["CHK205: Call to 'Size' on '$T' is not licensed by its declared bounds (Measured): the call resolves, but no bound promises 'Size' ",
+            FromCharacters([8212.ToCharacter]), " add the interface that supplies it to the `where` clause"]);
+        return BootAmbProblem(CoreCppJoin([before, "where $T: Measured => Size(x); }"])) == message
+            && BootAmbProblem(CoreCppJoin([before, "where $T: Measured => x.Size(); }"])) == message
+            && BootAmbProblem(CoreCppJoin([before, "where $T: Colored => Size(x); }"])) == ""
+            && BootAmbProblem(CoreCppJoin([before, "where $T: Derived => Size(x); }"])) == ""
+            && BootAmbProblem(CoreCppJoin([before, "=> Size(x); }"])) == "";
+    }
+
+    Law_CoreBootAmbLocation(): Boolean
+    {
+        var decl = "library Probe { Pick(a: Integer): Integer => a; Pick(b: Integer): Boolean => true; ";
+        var nl = FromCharacters([10.ToCharacter]);
+        var direct = CoreCppJoin([decl, "Run(): Integer =>", nl, "Pick(1); }"]);
+        var local = CoreCppJoin([decl, "Run(): Integer { var n =", nl, "Pick(1); return 0; } }"]);
+        var empty = SyntaxProblem("", "", 0, 0);
+        var a = BootCompile(direct.ToBytes).ErrorOr(empty);
+        var b = BootCompile(local.ToBytes).ErrorOr(empty);
+        return a.Found == "Probe.Run" && b.Found == a.Found && a.Start == decl.Count
+            && b.Start == decl.Count + "Run(): Integer { var n =".Count + 1;
+    }
+}
