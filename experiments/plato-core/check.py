@@ -291,7 +291,7 @@ def check_parse_diagnostics(cli, bootstrap, folder):
 
 
 def check_match_diagnostics(cli, bootstrap, folder):
-    """The native host returns the first diagnostic. Ignore the CLI timing summary."""
+    """Compare all diagnostics for each file, excluding the CLI timing summary."""
     root = folder / "match-errors"
     root.mkdir()
     files = {}
@@ -314,14 +314,14 @@ def check_match_diagnostics(cli, bootstrap, folder):
     if reference.returncode != 1:
         raise RuntimeError(f"Expected shipping type errors: {reference.stderr!r}")
     for path, code in files.items():
-        expected = next((line for line in reference.stderr.splitlines()
-                         if line.startswith(str(path).encode() + b":")), b"")
+        expected = [line for line in reference.stderr.splitlines()
+                    if line.startswith(str(path).encode() + b":")]
         result = subprocess.run([bootstrap, "--structured", parser_sources()[0], path],
                                 capture_output=True, timeout=60)
-        if (code not in expected or result.returncode != 1 or result.stdout
-                or result.stderr.splitlines() != [expected]):
+        if (not expected or code not in expected[0] or result.returncode != 1 or result.stdout
+                or result.stderr.splitlines() != expected):
             raise RuntimeError(f"Expected {expected!r}, got {result.stderr!r}")
-    print("Native first diagnostics for CHK300 through CHK305 matched the shipping CLI")
+    print("Native diagnostics for CHK300 through CHK305 matched the shipping CLI")
 
 
 def check_bootstrap(rebuilt, folder):

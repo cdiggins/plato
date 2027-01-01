@@ -3,6 +3,26 @@
 // file names have already been widened byte for byte.
 library BootFileErrors
 {
+    // Path bytes are already in the host encoding. Encode only the diagnostic
+    // text and prepend the original path to every location, including repeats.
+    BootLocatedErrors(path: String, detail: String): Bytes
+    {
+        var text = BootDiagnosticUtf8(detail).ToText;
+        var lines = new List<String>();
+        var start = 0;
+        var i = 0;
+        while (i < text.Count)
+        {
+            i = i + 1;
+            if (text.At(i - 1).ToInteger == 10)
+            {
+                lines = lines.Add(path).Add(text.Substring(start, i - start));
+                start = i;
+            }
+        }
+        return CoreCppJoin(lines.Freeze()).ToBytes;
+    }
+
     BootFileDiagnostic(source: Bytes, file: Bytes, problem: SyntaxProblem): Bytes
     {
         var tree = ParseSource(source);
@@ -10,7 +30,7 @@ library BootFileErrors
         var syntax = BootParseDiagnostics(tree, path);
         if (syntax != "") return syntax.ToBytes;
         var detail = BootMatchDiagnostics(tree, "", problem);
-        if (detail != "") return CoreCppJoin([path, BootDiagnosticUtf8(detail).ToText]).ToBytes;
+        if (detail != "") return BootLocatedErrors(path, detail);
         return CoreCppJoin([path, " bytes [", problem.Start.DecimalText, ", ", problem.End.DecimalText,
             "): expected ", problem.Expected, ", found ", problem.Found, FromCharacters([10.ToCharacter])]).ToBytes;
     }
