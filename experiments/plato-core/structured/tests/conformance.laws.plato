@@ -1,0 +1,57 @@
+library BootConformanceLaws
+{
+    // The second signature supplies ground arguments for the first.
+    BootBoundExample(declarations: String, methods: String): String
+    {
+        var text = CoreCppJoin([declarations, " library Checks { ", methods, " }"]);
+        var tree = ParseSource(text.ToBytes);
+        if (tree.Problems.Count > 0) return "parse failed";
+        var functions = BootChildrenOf(tree, tree.Nodes.Count - 2);
+        var ids = BootChildrenOf(tree, functions.At(1));
+        var actual = new List<Integer>();
+        var i = 0;
+        while (i < BootResultIndex(tree, ids))
+        {
+            actual = actual.Add(ids.At(i) - 1);
+            i = i + 1;
+        }
+        return BootCallBoundMessage(tree, functions.At(0), actual.Freeze(), ids.At(ids.Count - 1), BootConcepts(tree), BootRecordNamesOf(tree));
+    }
+
+    Law_CoreBootBoundMissing(): Boolean
+        => BootBoundExample("interface HasSize { Size(x: Self): Integer; } type Foo { X: Integer; }",
+            "FirstOf(x: Array<$T>): Integer where $T: HasSize => x[0].Size; Bad(x: Array<Foo>): Integer => FirstOf(x);")
+            == "CHK206: Call to 'FirstOf' with argument types (Array<Foo>) does not satisfy the bound declared on it: 'Foo' does not implement 'HasSize'";
+
+    Law_CoreBootBoundObligation(): Boolean
+        => BootBoundExample("interface HasSize { Size(x: Self): Integer; } type Missing implements HasSize { X: Integer; }",
+            "FirstOf(x: Array<$T>): Integer where $T: HasSize => x[0].Size; Good(x: Array<Missing>): Integer => FirstOf(x);") == "";
+
+    Law_CoreBootBoundInherited(): Boolean
+        => BootBoundExample("interface Read<T> { } interface Row<X> inherits Read<Array<X>> { } type Cell<U> implements Row<U> { Value: U; }",
+            "Get(xs: Array<$T>): Integer where $T: Read<Array<String>> => 1; Good(xs: Array<Cell<String>>): Integer => Get(xs);") == "";
+
+    Law_CoreBootBoundMismatch(): Boolean
+        => BootBoundExample("interface HasValue<T> { Value(x: Self): T; } type Good implements HasValue<Integer> { Value: Integer; }",
+            "Reads(xs: Array<$T>, n: Integer): Integer where $T: HasValue<String> => 1; A(xs: Array<Good>, n: Integer): Integer => Reads(xs,n);")
+            == "CHK206: Call to 'Reads' with argument types (Array<Good>, Integer) does not satisfy the bound declared on it: 'Good' does not implement 'HasValue<String>'";
+
+    Law_CoreBootBoundNested(): Boolean
+        => BootBoundExample("interface HasSize { } type Foo { X: Integer; } type Container<X,Y> { First: X; Second: Y; }",
+            "Deep(xs: Container<$A, Array<$T>>): Integer where $T: HasSize => 1; C(xs: Container<Integer,Array<Foo>>): Integer => Deep(xs);")
+            == "CHK206: Call to 'Deep' with argument types (Container<Integer,Array<Foo>>) does not satisfy the bound declared on it: 'Foo' does not implement 'HasSize'";
+
+    Law_CoreBootBoundUnknown(): Boolean
+        => BootBoundExample("interface HasSize { } type Foo { X: Integer; }",
+            "FirstOf(x: Array<$T>): Integer where $T: HasSize => x[0].Size; Good(x: Array<$U>): Integer => FirstOf(x);") == "";
+
+    Law_CoreBootBoundNamed(): Boolean
+        => BootBoundExample("interface HasValue<T> { Value(x: Self): T; } type Good implements HasValue<Integer> { Value: Integer; }",
+            "Reads(xs: Array<$T>, n: Integer): Integer where $T: HasValue<String> => 1; A(xs: Array<Good>, n: Integer): Integer => Reads(n: n, xs: xs);")
+            == "CHK206: Call to 'Reads' with argument types (Integer, Array<Good>) does not satisfy the bound declared on it: 'Good' does not implement 'HasValue<String>'";
+
+    Law_CoreBootBoundPrimitive(): Boolean
+        => BootBoundExample("interface HasValue<T> { } primitive String { }",
+            "Ask(xs: Array<$T>): Integer where $T: HasValue<Boolean> => 1; D(xs: Array<String>): Integer => xs.Ask();")
+            == "CHK206: Call to 'Ask' with argument types (Array<String>) does not satisfy the bound declared on it: 'String' does not implement 'HasValue<Boolean>'";
+}

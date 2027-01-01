@@ -1,0 +1,89 @@
+// Nominal membership follows implements/inherits, never the shape of a
+// record. Missing implementations remain LINT001, not a call-site error.
+library BootConformance
+{
+    // Render a type in the current declaration's substitution. An empty
+    // spelling leaves unresolved variables and Self to the caller's solver.
+    BootBoundType(tree: SyntaxTree, id: Integer, owner: Integer, values: Array<String>): String
+    {
+        var name = BootCaseName(tree, id);
+        if (name == "$" || name == "Self" || name == "(" || name == "var") return "";
+        var k = 0;
+        while (k < values.Count)
+        {
+            if (tree.Tokens.At(tree.Nodes.At(owner).Anchor + 3 + k * 2).Text == name) return values.At(k);
+            k = k + 1;
+        }
+        var args = BootChildrenOf(tree, id);
+        if (args.Count == 0) return name;
+        var text = new List<String>().Add(name).Add("<");
+        var i = 0;
+        while (i < args.Count)
+        {
+            var arg = BootBoundType(tree, args.At(i), owner, values);
+            if (arg == "") return "";
+            if (i > 0) text = text.Add(",");
+            text = text.Add(arg);
+            i = i + 1;
+        }
+        return CoreCppJoin(text.Add(">").Freeze());
+    }
+
+    BootGroundName(tree: SyntaxTree, id: Integer): String
+        => BootBoundType(tree, id, -1, new List<String>().Freeze());
+
+    // Find the first instance in declaration order, with the same depth
+    // limit as ConceptClosure.InstancesOf. A missing edge is inconclusive.
+    BootBoundInstance(tree: SyntaxTree, concepts: Array<Integer>, owner: Integer,
+        values: Array<String>, required: String, depth: Integer): String
+    {
+        if (depth > 8) return "";
+        var pos = tree.Nodes.At(owner).Anchor + 2;
+        if ((BootTypeBody(tree, pos) - pos) / 2 != values.Count) return "?";
+        var header = BootChildrenOf(tree, owner);
+        var n = BootHeaderCount(tree, header);
+        var j = 0;
+        while (j < n)
+        {
+            var id = header.At(j);
+            if (tree.Tokens.At(tree.Nodes.At(id).Anchor - 1).Text != ":")
+            {
+                var parent = BootConceptId(tree, concepts, id);
+                if (parent < 0) return "?";
+                if (BootCaseName(tree, id) == required)
+                {
+                    var instance = BootBoundType(tree, id, owner, values);
+                    return instance == "" ? "?" : instance;
+                }
+                var args = BootBoundValues(tree, id, owner, values);
+                var inherited = BootBoundInstance(tree, concepts, parent, args, required, depth + 1);
+                if (inherited != "") return inherited;
+            }
+            j = j + 1;
+        }
+        return "";
+    }
+
+    BootBoundValues(tree: SyntaxTree, id: Integer, owner: Integer, values: Array<String>): Array<String>
+    {
+        var args = BootChildrenOf(tree, id);
+        var result = new List<String>();
+        var j = 0;
+        while (j < args.Count)
+        {
+            result = result.Add(BootBoundType(tree, args.At(j), owner, values));
+            j = j + 1;
+        }
+        return result.Freeze();
+    }
+
+    BootBoundOwner(tree: SyntaxTree, names: Array<Integer>, id: Integer): Integer
+    {
+        var name = BootCaseName(tree, id);
+        var entry = BootRecordEntry(tree, names, name);
+        if (entry != 0) return entry.Abs - 1;
+        // Primitives have no constructor in the record index.
+        var primitives = BootPrimitiveIds(tree);
+        return BootSumId(tree, primitives, name);
+    }
+}

@@ -1,0 +1,119 @@
+// Only report CHK206 after the argument shapes match. A conversion, a
+// conflicting inference or an unresolved overload can change that answer.
+library BootCallConformance
+{
+    // Nonnegative results are TypeRef ids. -1 means no occurrence of the
+    // requested variable and -2 means inference needs the full solver.
+    BootInferBound(tree: SyntaxTree, formal: Integer, actual: Integer, variable: String): Integer
+    {
+        if (BootCaseName(tree, formal) == "$")
+            return tree.Tokens.At(tree.Nodes.At(formal).Anchor + 1).Text == variable ? actual : -1;
+        if (BootCaseName(tree, formal) != BootCaseName(tree, actual)) return -2;
+        var left = BootChildrenOf(tree, formal);
+        var right = BootChildrenOf(tree, actual);
+        if (left.Count != right.Count) return -2;
+        var inferred = -1;
+        var i = 0;
+        while (i < left.Count)
+        {
+            var item = BootInferBound(tree, left.At(i), right.At(i), variable);
+            if (item == -2) return -2;
+            if (item >= 0)
+            {
+                if (inferred >= 0 && BootGroundName(tree, inferred) != BootGroundName(tree, item)) return -2;
+                inferred = item;
+            }
+            i = i + 1;
+        }
+        return inferred;
+    }
+
+    BootBoundArgument(tree: SyntaxTree, ids: Array<Integer>, actual: Array<Integer>, variable: String): Integer
+    {
+        var inferred = -1;
+        var j = 0;
+        while (j < actual.Count)
+        {
+            var id = actual.At(j);
+            if (id < 0 || tree.Nodes.At(id).Kind != "TypeRef" || BootGroundName(tree, id) == "") return -1;
+            var item = BootInferBound(tree, ids.At(j) - 1, id, variable);
+            if (item == -2) return -1;
+            if (item >= 0)
+            {
+                if (inferred >= 0 && BootGroundName(tree, inferred) != BootGroundName(tree, item)) return -1;
+                inferred = item;
+            }
+            j = j + 1;
+        }
+        return inferred;
+    }
+
+    // Inference uses parameter order, the diagnostic uses source order
+    // without labels. Only recover that order after a failed bound.
+    BootBoundDisplayOrder(tree: SyntaxTree, call: Integer, actual: Array<Integer>): Array<Integer>
+    {
+        if (tree.Nodes.At(call).Kind != "Call") return actual;
+        var ids = BootChildrenOf(tree, call);
+        if (!BootHasLabels(tree, ids)) return actual;
+        var result = new List<Integer>();
+        if (tree.Nodes.At(ids.At(0)).Kind == "Member") result = result.Add(actual.At(0));
+        var j = 1;
+        while (j < ids.Count)
+        {
+            var arg = BootOwnerArgumentType(tree, ids.At(j));
+            if (arg < 0) return actual;
+            result = result.Add(arg);
+            j = j + 1;
+        }
+        return result.Freeze();
+    }
+
+    BootBoundFailure(tree: SyntaxTree, target: Integer, actual: Array<Integer>, argument: Integer, bound: String): String
+    {
+        var text = new List<String>().Add("CHK206: Call to '").Add(BootCaseName(tree, target)).Add("' with argument types (");
+        var j = 0;
+        while (j < actual.Count)
+        {
+            if (j > 0) text = text.Add(", ");
+            text = text.Add(BootGroundName(tree, actual.At(j)));
+            j = j + 1;
+        }
+        return CoreCppJoin(text.Add(") does not satisfy the bound declared on it: '").Add(BootGroundName(tree, argument))
+            .Add("' does not implement '").Add(bound).Add("'").Freeze());
+    }
+
+    BootCallBoundMessage(tree: SyntaxTree, target: Integer, actual: Array<Integer>, call: Integer, concepts: Array<Integer>, names: Array<Integer>): String
+    {
+        var ids = BootChildrenOf(tree, target);
+        if (BootResultIndex(tree, ids) != actual.Count) return "";
+        var j = actual.Count + 1;
+        while (j + 1 < ids.Count)
+        {
+            var id = ids.At(j);
+            var pos = tree.Nodes.At(id).Anchor;
+            if (pos < 3 || tree.Tokens.At(pos - 3).Text != "$" || BootConceptId(tree, concepts, id) < 0) return "";
+            var required = BootGroundName(tree, id);
+            var arg = BootBoundArgument(tree, ids, actual, tree.Tokens.At(pos - 2).Text);
+            if (arg >= 0 && required != "")
+            {
+                var owner = BootBoundOwner(tree, names, arg);
+                if (owner >= 0)
+                {
+                    var values = BootBoundValues(tree, arg, -1, new List<String>().Freeze());
+                    var found = BootBoundInstance(tree, concepts, owner, values, BootCaseName(tree, id), 0);
+                    if (found != "?" && found != required)
+                        return BootBoundFailure(tree, target, BootBoundDisplayOrder(tree, call, actual), arg, required);
+                }
+            }
+            j = j + 1;
+        }
+        return "";
+    }
+
+    BootCallBoundProblem(tree: SyntaxTree, target: Integer, actual: Array<Integer>, call: Integer,
+        concepts: Array<Integer>, names: Array<Integer>): SyntaxProblem
+    {
+        var expected = BootCallBoundMessage(tree, target, actual, call, concepts, names);
+        return expected == "" ? SyntaxProblem("", "", 0, 0) : BootCallProblem(tree, call, expected);
+    }
+}
