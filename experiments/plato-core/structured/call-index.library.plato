@@ -1,0 +1,56 @@
+// One open-addressed index per program. Declarations with the same spelling
+// occur in source order along the probe chain. Zero terminates a lookup.
+library BootCallLookup
+{
+    BootCallIndex(tree: SyntaxTree): Array<Integer>
+    {
+        var roots = BootChildrenOf(tree, tree.Nodes.Count - 1);
+        var declarations = new List<Integer>();
+        var i = 0;
+        while (i < roots.Count)
+        {
+            var owner = roots.At(i);
+            var members = BootChildrenOf(tree, owner);
+            var j = 0;
+            while (j < members.Count)
+            {
+                var id = members.At(j);
+                var kind = tree.Nodes.At(id).Kind;
+                if (kind == "Method" || kind == "Parameter") declarations = declarations.Add(id);
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        var ids = declarations.Freeze();
+        var slots = new Buffer<Integer>(2 * ids.Count + 1);
+        i = 0;
+        while (i < ids.Count)
+        {
+            var id = ids.At(i);
+            var pos = BootNameHash(BootCaseName(tree, id), slots.Count);
+            while (slots.At(pos) != 0) pos = (pos + 1) % slots.Count;
+            slots = slots.Set(pos, id + 1);
+            i = i + 1;
+        }
+        return slots.Freeze();
+    }
+
+    BootCallProblem(tree: SyntaxTree, call: Integer, expected: String): SyntaxProblem
+    {
+        var owner = BootObligationOwner(tree, call);
+        var method = call + 1;
+        while (method < owner && tree.Nodes.At(method).Kind != "Method") method = method + 1;
+        var scope = BootSumName(tree, owner);
+        if (method < owner) scope = CoreCppJoin([scope, ".", BootCaseName(tree, method)]);
+        var node = tree.Nodes.At(call);
+        return SyntaxProblem(expected, scope, node.Start, node.End);
+    }
+
+    BootCallLabel(tree: SyntaxTree, arg: Integer): String
+        => tree.Nodes.At(arg).Kind == "NamedArgument" ? BootCaseName(tree, arg) : "";
+
+    // Align source arguments to parameters without allocating an argument
+    // array for ordinary positional calls.
+    BootArgumentAt(ids: Array<Integer>, receiver: Integer, n: Integer): Integer
+        => receiver < 0 ? ids.At(n + 1) : n == 0 ? receiver : ids.At(n);
+}
