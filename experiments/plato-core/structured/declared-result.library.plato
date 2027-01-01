@@ -41,6 +41,40 @@ library BootDeclaredResults
         return "";
     }
 
+    BootInterfaceResult(tree: SyntaxTree, name: String, calls: Array<Integer>): Boolean
+    {
+        var pos = name.BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var decl = NodeIndex(calls.At(pos) - 1);
+            if (decl.NodeIn(tree).Kind == "Concept" && tree.BootSumName(decl.Value) == name) return true;
+            pos = (pos + 1) % calls.Count;
+        }
+        return false;
+    }
+
+    // The same interface may occur at several parameter positions.
+    // Only infer a concrete result when all those arguments agree.
+    BootSpecializeResult(tree: SyntaxTree, name: String, fields: Array<Integer>, ids: Array<Integer>, member: Boolean, target: NodeIndex, calls: Array<Integer>): String
+    {
+        var concrete = "";
+        var i = 0;
+        var arity = member ? ids.Count : ids.Count - 1;
+        while (i < arity)
+        {
+            if (tree.BootDeclaredSimpleType(fields.At(i) - 1) == name)
+            {
+                var arg = member && i == 0 ? target.Value - 1 : ids.At(member ? i : i + 1);
+                if (tree.Nodes.At(arg).Kind == "NamedArgument") return "";
+                var actual = tree.BootValueType(arg, calls);
+                if (actual == "" || (concrete != "" && concrete != actual)) return "";
+                concrete = actual;
+            }
+            i = i + 1;
+        }
+        return concrete;
+    }
+
     BootDeclaredResult(tree: SyntaxTree, id: Integer, calls: Array<Integer>): String
     {
         if (id < 0 || calls.Count == 0) return "";
@@ -76,6 +110,13 @@ library BootDeclaredResults
                     var value = BootDeclaredSimpleType(tree, fields.At(arity));
                     if (value == "") return "";
                     if (tree.Nodes.At(fn - 1).Kind == "TypeRef" && !BootOwnerScalar(value)) return "";
+                    // A library function returning a parameter interface
+                    // specializes the result to the argument at the call site.
+                    if (!value.BootOwnerScalar && tree.BootInterfaceResult(value, calls))
+                    {
+                        value = tree.BootSpecializeResult(value, fields, ids, member, NodeIndex(target), calls);
+                        if (value == "" || tree.BootInterfaceResult(value, calls)) return "";
+                    }
                     if (result != "" && result != value) return "";
                     result = value;
                 }

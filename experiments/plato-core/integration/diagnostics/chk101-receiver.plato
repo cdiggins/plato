@@ -1,0 +1,8 @@
+interface ReceiverProbe { }
+type SampleProbe implements ReceiverProbe { N: Integer; }
+library ReceiverProbeOps {
+    KeepProbe(x: ReceiverProbe): ReceiverProbe => x;
+    ValidProbe(x: SampleProbe): SampleProbe => x.KeepProbe;
+    ValidCall(x: SampleProbe): SampleProbe => KeepProbe(x);
+    InvalidProbe(x: SampleProbe): Integer => x.KeepProbe;
+}
