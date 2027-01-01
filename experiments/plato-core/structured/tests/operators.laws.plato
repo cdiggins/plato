@@ -1,0 +1,56 @@
+library BootOperatorLaws
+{
+    BootOperatorProblem(body: String): SyntaxProblem
+    {
+        var source = CoreCppJoin(["library Ops { ", body, " }"]);
+        return BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0));
+    }
+
+    Law_CoreBootOperatorMismatch(): Boolean
+    {
+        var issue = BootOperatorProblem("Bad(): Integer => 1 + true;");
+        return issue.Expected == "CHK201: No overload of 'Add' matches argument types (Integer, Boolean)"
+            && issue.Found == "Ops.Bad" && issue.Start == 14
+            && BootOperatorProblem("Bad(x: String): Integer => -x;").Expected
+                == "CHK201: No overload of 'Negative' matches argument types (String)"
+            && BootOperatorProblem("Bad(): Boolean => !1;").Expected
+                == "CHK201: No overload of 'Not' matches argument types (Integer)"
+            && BootOperatorProblem("Bad(): Integer { if (1 && 2) return 0; return 1; }").Expected
+                == "CHK201: No overload of 'And' matches argument types (Integer, Integer)";
+    }
+
+    Law_CoreBootComparisonResult(): Boolean
+    {
+        var error = "CHK101: Cannot unify 'Boolean' with 'Integer'";
+        return BootOperatorProblem("Test(x: Integer, y: Number): Integer => x < y;").Expected == error
+            && BootOperatorProblem("Test(): Integer => 1 != false;").Expected == error
+            && BootOperatorProblem("Test(): Boolean => 1 >= false;").Expected == ""
+            && BootOperatorProblem("Test(): Boolean => 1 == false;").Expected
+                == "CHK201: No overload of 'Equals' matches argument types (Integer, Boolean)"
+            && BootOperatorProblem("Test(): Boolean => 1 <= false;").Expected
+                == "CHK201: No overload of 'LessThanOrEquals' matches argument types (Integer, Boolean)";
+    }
+
+    Law_CoreBootOperatorDeclaration(): Boolean
+    {
+        var decl = "Add(a: Boolean, b: Number): Boolean => a; Negative(a: Boolean): Integer => 0; ";
+        var good = "Test(): Integer => -(true + 1.0);";
+        var bad = "Test(): Boolean => -false;";
+        var reversed = "Test(): Boolean => 1.0 + false;";
+        return BootOperatorProblem(CoreCppJoin([decl, good])).Expected == ""
+            && BootOperatorProblem(CoreCppJoin([decl, bad])).Expected == "CHK101: Cannot unify 'Integer' with 'Boolean'"
+            && BootOperatorProblem(CoreCppJoin([decl, reversed])).Expected
+                == "CHK201: No overload of 'Add' matches argument types (Number, Boolean)";
+    }
+
+    Law_CoreBootOperatorConversion(): Boolean
+    {
+        var unit = "type Unit { Amount: Integer; } library Ops { Unit(value: String): Unit => Unit(value.Count); ";
+        var decl = "Subtract(a: Unit, b: Number): Integer => 1; ";
+        var good = CoreCppJoin([unit, decl, "Test(x: String): Integer => x - 2.0; }"]);
+        var bad = CoreCppJoin([unit, decl, "Test(x: String): Boolean => x - 2.0; }"]);
+        return BootCompile(good.ToBytes).ValueOr("").Count > 0
+            && BootCompile(bad.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected
+                == "CHK101: Cannot unify 'Integer' with 'Boolean'";
+    }
+}

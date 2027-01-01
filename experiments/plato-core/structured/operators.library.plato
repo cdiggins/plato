@@ -1,0 +1,92 @@
+// Operator syntax denotes a call. Resolve the closed scalar cases directly,
+// consulting declarations only when an extra overload might apply.
+library BootOperators
+{
+    BootScalarResult(op: String, left: String, right: String): String
+    {
+        if (right != "") return BootValueBinary(op, left, right);
+        if (op == "!" && left == "Boolean") return left;
+        if (op == "~" && left == "Integer") return left;
+        return op == "-" && BootNumericValue(left) ? left : "";
+    }
+
+    BootOperatorName(op: String, unary: Boolean): String
+    {
+        if (op == "-") return unary ? "Negative" : "Subtract";
+        if (op == "!") return "Not";
+        if (op == "+") return "Add";
+        if (op == "*") return "Multiply";
+        if (op == "/") return "Divide";
+        if (op == "%") return "Modulo";
+        if (op == "==") return "Equals";
+        if (op == "<=") return "LessThanOrEquals";
+        if (op == "&&") return "And";
+        if (op == "||") return "Or";
+        if (op == "&") return "BitwiseAnd";
+        if (op == "|") return "BitwiseOr";
+        return "";
+    }
+
+    // Return the declared result node. -1 excludes every candidate,
+    // -2 defers inference when a choice depends on contextual constraints.
+    BootOperatorOverload(tree: SyntaxTree, name: String, left: String, right: String, calls: Array<Integer>): Integer
+    {
+        if (name == "") return -2;
+        var n = right == "" ? 1 : 2;
+        var result = -1;
+        var best = 3;
+        var pos = BootNameHash(name, calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var fn = calls.At(pos) - 1;
+            if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == name)
+            {
+                var fields = BootChildrenOf(tree, fn);
+                if (BootResultIndex(tree, fields) == n)
+                {
+                    var cost = 0;
+                    var i = 0;
+                    while (i < n && cost <= best)
+                    {
+                        var actual = i == 0 ? left : right;
+                        var formal = BootValueType(tree, fields.At(i) - 1, calls);
+                        if (actual != formal)
+                        {
+                            if (formal == "" || BootValueConversion(tree, actual, formal)) cost = cost + 1;
+                            else cost = 4;
+                        }
+                        i = i + 1;
+                    }
+                    if (cost <= best)
+                    {
+                        result = cost == best ? -2 : fields.At(n);
+                        best = cost;
+                    }
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return result;
+    }
+
+    BootCheckOperator(tree: SyntaxTree, id: Integer, ids: Array<Integer>, calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var left = BootValueType(tree, ids.At(0), calls);
+        if (!BootOwnerScalar(left)) return none;
+        var unary = ids.Count == 1;
+        var right = unary ? "" : BootValueType(tree, ids.At(1), calls);
+        if (!unary && !BootOwnerScalar(right)) return none;
+        var op = BootCaseName(tree, id);
+        if (BootScalarResult(op, left, right) != "") return none;
+        var name = BootOperatorName(op, unary);
+        if (BootOperatorOverload(tree, name, left, right, calls) != -1) return none;
+        var method = id;
+        while (method < tree.Nodes.Count - 1 && tree.Nodes.At(method).Kind != "Method") method = method + 1;
+        if (tree.Nodes.At(method).Kind != "Method") return none;
+        var message = BootCallMismatch(tree, name, ids, ids.At(0), calls);
+        var scope = CoreCppJoin([BootSumName(tree, BootObligationOwner(tree, method)), ".", BootCaseName(tree, method)]);
+        var node = tree.Nodes.At(method);
+        return SyntaxProblem(message, scope, node.Start, node.End);
+    }
+}

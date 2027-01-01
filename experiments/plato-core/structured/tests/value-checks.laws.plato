@@ -5,7 +5,7 @@ library BootValueLaws
         var program = CoreCppJoin(["library Types { ", body, " }"]);
         var tree = ParseSource(program.ToBytes);
         if (tree.Problems.Count > 0) return tree.Problems.At(0);
-        return BootCheckValues(tree, tree.Nodes.Count - 3);
+        return BootCheckValues(tree, tree.Nodes.Count - 3, BootCallIndex(tree));
     }
 
     Law_CoreBootValueResult(): Boolean

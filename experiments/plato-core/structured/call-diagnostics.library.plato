@@ -27,7 +27,7 @@ library BootCallDiagnostics
             " functions equally well, such as ", a, " and ", b, "; give the arguments by position"]);
     }
 
-    BootCallMismatch(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer): String
+    BootCallMismatch(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer, calls: Array<Integer>): String
     {
         var text = new List<String>();
         var i = receiver < 0 ? 1 : 0;
@@ -35,7 +35,7 @@ library BootCallDiagnostics
         {
             var arg = i == 0 ? receiver : ids.At(i);
             var label = BootCallLabel(tree, arg);
-            var kind = BootShapeArgumentName(tree, arg);
+            var kind = BootShapeArgumentName(tree, arg, calls);
             if (kind == "") return "";
             if (text.Count > 0) text = text.Add(", ");
             if (label != "") text = text.Add(label).Add(": ");

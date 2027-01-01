@@ -67,11 +67,11 @@ library BootValueChecks
         return SyntaxProblem(message, scope, node.Start, node.End);
     }
 
-    BootValueConstraint(tree: SyntaxTree, method: Integer, expr: Integer, target: String, origin: Integer, convert: Boolean): SyntaxProblem
+    BootValueConstraint(tree: SyntaxTree, method: Integer, expr: Integer, target: String, origin: Integer, convert: Boolean, calls: Array<Integer>): SyntaxProblem
     {
         if (target != "")
         {
-            var value = BootValueType(tree, expr);
+            var value = BootValueType(tree, expr, calls);
             if (value != "" && value != target)
             {
                 if (convert && BootValueConversion(tree, value, target)) return SyntaxProblem("", "", 0, 0);
@@ -83,19 +83,19 @@ library BootValueChecks
         return SyntaxProblem("", "", 0, 0);
     }
 
-    BootValueGuard(tree: SyntaxTree, method: Integer, id: Integer): SyntaxProblem
+    BootValueGuard(tree: SyntaxTree, method: Integer, id: Integer, calls: Array<Integer>): SyntaxProblem
     {
         var kind = tree.Nodes.At(id).Kind;
         var condition = kind == "DoWhile" || kind == "ForCondition" ? id - 1 : BootChildrenOf(tree, id).At(0);
-        var issue = BootValueConstraint(tree, method, condition, "Boolean", condition, false);
+        var issue = BootValueConstraint(tree, method, condition, "Boolean", condition, false, calls);
         if (issue.Expected != "" || kind != "Conditional") return issue;
         var yes = tree.Nodes.At(id - 1).First - 1;
         var no = id - 1;
-        if (BootValueDeferred(tree, yes, yes) >= 0) return BootValueConstraint(tree, method, yes, BootValueType(tree, no), yes, false);
-        return BootValueConstraint(tree, method, no, BootValueType(tree, yes), no, false);
+        if (BootValueDeferred(tree, yes, yes) >= 0) return BootValueConstraint(tree, method, yes, BootValueType(tree, no, calls), yes, false, calls);
+        return BootValueConstraint(tree, method, no, BootValueType(tree, yes, calls), no, false, calls);
     }
 
-    BootCheckValues(tree: SyntaxTree, method: Integer): SyntaxProblem
+    BootCheckValues(tree: SyntaxTree, method: Integer, calls: Array<Integer>): SyntaxProblem
     {
         var body = method - 1;
         var first = tree.Nodes.At(body).First;
@@ -103,7 +103,7 @@ library BootValueChecks
         var result = BootResultIndex(tree, ids);
         var error = SyntaxProblem("", "", 0, 0);
         if (result >= ids.Count || tree.Nodes.At(body).Kind == "TypeRef") return error;
-        var target = BootValueType(tree, ids.At(result));
+        var target = BootValueType(tree, ids.At(result), calls);
         var i = body;
         while (i >= first)
         {
@@ -113,29 +113,29 @@ library BootValueChecks
             if (kind == "Lambda" || kind == "Arm") i = node.First;
             else if (kind == "Return" && node.First < i)
             {
-                var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true);
+                var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true, calls);
                 if (returned.Expected != "") error = returned;
             }
             else if (kind == "If" || kind == "While" || kind == "DoWhile" || kind == "ForCondition" || kind == "Conditional")
             {
-                var guard = BootValueGuard(tree, method, i);
+                var guard = BootValueGuard(tree, method, i, calls);
                 if (guard.Expected != "") error = guard;
             }
             else if (kind == "TypedLocal" || kind == "ForInit")
             {
                 var typeId = tree.Nodes.At(i - 1).First - 1;
-                var local = BootValueConstraint(tree, method, i - 1, BootValueType(tree, typeId), i, false);
+                var local = BootValueConstraint(tree, method, i - 1, BootValueType(tree, typeId, calls), i, false, calls);
                 if (local.Expected != "") error = local;
             }
             else if (kind == "Assign")
             {
                 var left = tree.Nodes.At(i - 1).First - 1;
-                var assignment = BootValueConstraint(tree, method, left, BootValueType(tree, i - 1), i, false);
+                var assignment = BootValueConstraint(tree, method, left, BootValueType(tree, i - 1, calls), i, false, calls);
                 if (assignment.Expected != "") error = assignment;
             }
             i = i - 1;
         }
         if (error.Expected != "" || tree.Nodes.At(body).Kind == "Block") return error;
-        return BootValueConstraint(tree, method, body, target, body, true);
+        return BootValueConstraint(tree, method, body, target, body, true, calls);
     }
 }

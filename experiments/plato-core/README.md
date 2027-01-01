@@ -177,9 +177,15 @@ Input files are joined in argument order with one newline between files.
 On a failure the native driver reparses the affected file separately.
 The [diagnostic formatter](structured/parse-diagnostics.library.plato) uses
 the shipping parser's UTF-16 coordinates for recognized recovery cases.
-For a [sum or match error](structured/match-diagnostics.library.plato)
-the driver reports the first shipping diagnostic when this file contains
-enough information to recover it. It omits the CLI's elapsed time summary.
+The driver reports [sum and match errors](structured/match-diagnostics.library.plato)
+in checker order and resolves declarations across input files.
+The [call checker](structured/call-checks.library.plato) shares a declaration
+index with the [operator checker](structured/operators.library.plato).
+It checks argument labels, known scalar types, repeated generic variables
+and nominal bounds. The [value checker](structured/value-checks.library.plato)
+checks conditions, locals, assignments and returns when their types are known.
+Unresolved constraints can still reach the C++ compiler.
+The diagnostic comparison omits the CLI's elapsed time summary.
 Other failures retain the byte range and expected token.
 The [record ordering pass](structured/order.library.plato) places by-value
 dependencies first and rejects cycles. Method prototypes precede all bodies.

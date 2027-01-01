@@ -2,7 +2,7 @@ library BootCallChecks
 {
     // A known incompatible scalar rules out a candidate. Contextual literals,
     // callable values and open type variables need later constraints.
-    BootArgumentsFit(tree: SyntaxTree, fields: Array<Integer>, args: Array<Integer>, receiver: Integer): Boolean
+    BootArgumentsFit(tree: SyntaxTree, fields: Array<Integer>, args: Array<Integer>, receiver: Integer, calls: Array<Integer>): Boolean
     {
         var n = BootResultIndex(tree, fields);
         if (n != args.Count - (receiver < 0 ? 1 : 0)) return false;
@@ -12,7 +12,7 @@ library BootCallChecks
             var formal = BootCaseName(tree, fields.At(j) - 1);
             if (BootOwnerScalar(formal))
             {
-                var actual = BootValueType(tree, BootArgumentAt(args, receiver, j));
+                var actual = BootValueType(tree, BootArgumentAt(args, receiver, j), calls);
                 if (actual != formal && BootOwnerScalar(actual) && !BootValueConversion(tree, actual, formal))
                     return false;
             }
@@ -73,7 +73,7 @@ library BootCallChecks
                     if (candidate.Count > 0)
                     {
                         shape = true;
-                        if (BootArgumentsFit(tree, fields, candidate, named ? -1 : receiver))
+                        if (BootArgumentsFit(tree, fields, candidate, named ? -1 : receiver, slots))
                         {
                             if (matches == 0)
                             {
@@ -118,7 +118,7 @@ library BootCallChecks
         }
         if (matches == 0)
         {
-            var message = shape ? BootCallMismatch(tree, name, ids, receiver) : closest;
+            var message = shape ? BootCallMismatch(tree, name, ids, receiver, slots) : closest;
             if (message != "") return Result.Err(BootCallProblem(tree, call, message));
             if (named) return Result.Ok(empty);
         }

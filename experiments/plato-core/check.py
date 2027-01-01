@@ -336,6 +336,12 @@ def check_call_diagnostics(cli, bootstrap, folder):
         (209, "Bad(): Integer => SelectN(x: 1, true);"),
         (210, "Bad(): Integer => SelectN(y: false);"),
         (211, "SelectN(y: Boolean, x: Integer): Integer => x; Bad(): Integer => SelectN(y: false, x: 1);"),
+        (201, "Bad(): Integer => 1 + true;"),
+        (201, "Bad(x: String): Integer => -x;"),
+        (201, "Bad(): Boolean => !1;"),
+        (101, "Bad(): Integer => 1 < 2;"),
+        (201, "SelectNPair(xs: Array<$T>, y: $T): Boolean => true; "
+              "Bad(xs: Array<Integer>, b: Boolean): Boolean => SelectNPair(xs, b);"),
     ]
     for i, (code, body) in enumerate(cases):
         path = root / f"call{i}.plato"

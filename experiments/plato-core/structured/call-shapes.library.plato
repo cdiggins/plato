@@ -5,10 +5,10 @@ library BootCallShapes
     BootShapeTypeName(tree: SyntaxTree, id: Integer): String
         => tree.Nodes.At(id).Kind == "Literal" ? BootOwnerTypeName(tree, id) : BootGroundName(tree, id);
 
-    BootShapeArgumentName(tree: SyntaxTree, arg: Integer): String
+    BootShapeArgumentName(tree: SyntaxTree, arg: Integer, calls: Array<Integer>): String
     {
         var id = BootOwnerArgumentType(tree, arg);
-        return id < 0 ? BootValueType(tree, arg) : BootShapeTypeName(tree, id);
+        return id < 0 ? BootValueType(tree, arg, calls) : BootShapeTypeName(tree, id);
     }
 
     // Skip signatures with fewer than two variable occurrences before

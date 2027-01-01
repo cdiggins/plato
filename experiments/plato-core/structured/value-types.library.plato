@@ -28,44 +28,46 @@ library BootValueFacts
 
     BootValueBinary(op: String, left: String, right: String): String
     {
-        if (left == "" || left != right || !BootOwnerScalar(left)) return "";
-        if (op == "==" || op == "!=" || op == "<" || op == ">" || op == "<=" || op == ">=")
-            return "Boolean";
+        if (!BootOwnerScalar(left) || !BootOwnerScalar(right)) return "";
+        if (op == "!=" || op == "<" || op == ">" || op == ">=") return "Boolean";
+        if (left != right) return "";
+        if (op == "==" || op == "<=") return "Boolean";
         if (op == "&&" || op == "||") return left == "Boolean" ? left : "";
         if (op == "^" || op == "&" || op == "|") return left == "Integer" ? left : "";
         return BootNumericValue(left) ? left : "";
     }
 
-    BootValueType(tree: SyntaxTree, id: Integer): String
+    BootValueType(tree: SyntaxTree, id: Integer, calls: Array<Integer>): String
     {
         if (id < 0) return "";
         var node = tree.Nodes.At(id);
         var kind = node.Kind;
         if (kind == "Literal") return BootOwnerTypeName(tree, id);
-        if (kind == "Name") return BootValueType(tree, BootValueBinding(tree, id));
+        if (kind == "Name") return BootValueType(tree, BootValueBinding(tree, id), calls);
         if (kind == "TypeRef")
         {
             var typeName = BootCaseName(tree, id);
             return typeName == "$" || typeName == "(" || typeName == "Self" || typeName == "var" ? "" : typeName;
         }
-        if (kind == "New") return BootValueType(tree, BootChildrenOf(tree, id).At(0));
+        if (kind == "New") return BootValueType(tree, BootChildrenOf(tree, id).At(0), calls);
         if (kind == "NamedArgument" || kind == "Assign" || (kind == "Group" && tree.Nodes.At(id - 1).First == node.First))
-            return BootValueType(tree, id - 1);
-        if (kind == "Prefix")
+            return BootValueType(tree, id - 1, calls);
+        if (kind == "Prefix" || kind == "Binary")
         {
+            var left = BootValueType(tree, kind == "Prefix" ? id - 1 : tree.Nodes.At(id - 1).First - 1, calls);
+            if (!BootOwnerScalar(left)) return "";
+            var right = kind == "Prefix" ? "" : BootValueType(tree, id - 1, calls);
+            if (kind == "Binary" && !BootOwnerScalar(right)) return "";
             var op = BootCaseName(tree, id);
-            var value = BootValueType(tree, id - 1);
-            if (op == "!" && value == "Boolean") return value;
-            if (op == "~" && value == "Integer") return value;
-            return op == "-" && BootNumericValue(value) ? value : "";
+            var result = BootScalarResult(op, left, right);
+            if (result != "") return result;
+            var selected = BootOperatorOverload(tree, BootOperatorName(op, right == ""), left, right, calls);
+            return selected < 0 ? "" : BootValueType(tree, selected, calls);
         }
-        if (kind == "Binary" || kind == "Conditional")
+        if (kind == "Conditional")
         {
-            var left = BootValueType(tree, tree.Nodes.At(id - 1).First - 1);
-            if (left == "") return "";
-            var right = BootValueType(tree, id - 1);
-            if (kind == "Conditional") return left == right ? left : "";
-            return BootValueBinary(BootCaseName(tree, id), left, right);
+            var yes = BootValueType(tree, tree.Nodes.At(id - 1).First - 1, calls);
+            return yes != "" && yes == BootValueType(tree, id - 1, calls) ? yes : "";
         }
         return "";
     }
