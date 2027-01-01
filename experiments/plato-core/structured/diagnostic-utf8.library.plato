@@ -1,0 +1,38 @@
+// Encode UTF-16 diagnostic text. Paths already passed through Bytes.ToText
+// must be kept outside this conversion. Replace lone surrogates by U+FFFD.
+library BootDiagnosticEncoding
+{
+    BootDiagnosticUtf8(text: String): Bytes
+    {
+        var output = new List<Integer>();
+        var i = 0;
+        while (i < text.Count)
+        {
+            var c = text.At(i).ToInteger;
+            i = i + 1;
+            if (c >= 55296 && c < 57344)
+            {
+                var low = i < text.Count ? text.At(i).ToInteger : 0;
+                if (c < 56320 && low >= 56320 && low < 57344)
+                {
+                    c = 65536 + (c - 55296) * 1024 + low - 56320;
+                    i = i + 1;
+                }
+                else c = 65533;
+            }
+            if (c < 128) output = output.Add(c);
+            else
+            {
+                if (c < 2048) output = output.Add(192 + c / 64);
+                else
+                {
+                    if (c < 65536) output = output.Add(224 + c / 4096);
+                    else output = output.Add(240 + c / 262144).Add(128 + (c / 4096) % 64);
+                    output = output.Add(128 + (c / 64) % 64);
+                }
+                output = output.Add(128 + c % 64);
+            }
+        }
+        return FromIntegers(output.Freeze());
+    }
+}
