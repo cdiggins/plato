@@ -1,0 +1,28 @@
+library ProbeReturn {
+    PickProbe(u: Integer, x: $T): $T => x;
+    WantBoolProbe(x: Boolean): Boolean => x;
+    IdentityProbe(x: Integer): Integer => x;
+    SelectTwiceProbe(u: Integer, x: $T, other: $T): $T => x;
+    Bad(): Boolean => PickProbe(1, 2);
+    Good(): Integer => PickProbe(1, 2);
+    BadNested(): Boolean => PickProbe(1, PickProbe(1, 2));
+    BadParam(n: Integer): Boolean => PickProbe(1, n);
+    BadReversed(): Integer => PickProbe(1, true);
+    BadBoolReceiver(): Boolean => 1.PickProbe(2);
+    BadLabel(): Boolean => PickProbe(x: 2, u: 1);
+    BadArgument(): Boolean => WantBoolProbe(PickProbe(1, 2));
+    NestedArgument(): Boolean => WantBoolProbe(PickProbe(1, PickProbe(1, 2)));
+    NestedReturn(): Boolean => PickProbe(1, IdentityProbe(2));
+    BadLocal(): Boolean { var n = PickProbe(1, 2); return n; }
+    BadTyped(): Integer { Boolean n = PickProbe(1, 2); return 0; }
+    BadGuard(): Integer { if (PickProbe(1, 2)) return 1; return 2; }
+    BadTwo(): Boolean => SelectTwiceProbe(1, 2, 3);
+    BadTwoMismatch(): Boolean => SelectTwiceProbe(1, 2, true);
+    WrongFirst(): Boolean => PickProbe(true, 2);
+    Order(): Boolean =>
+        PickProbe(1, 2);
+    BadBody(): Boolean { return
+        PickProbe(1, 2); }
+    GoodNested(): Boolean => PickProbe(1, PickProbe(1, true));
+    GoodArg(): Boolean => WantBoolProbe(PickProbe(1, true));
+}

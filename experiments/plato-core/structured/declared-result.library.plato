@@ -53,19 +53,33 @@ library BootDeclaredResults
         return false;
     }
 
-    // The same interface may occur at several parameter positions.
-    // Only infer a concrete result when all those arguments agree.
-    BootSpecializeResult(tree: SyntaxTree, name: String, fields: Array<Integer>, ids: Array<Integer>, member: Boolean, target: NodeIndex, calls: Array<Integer>): String
+    BootResultParameter(tree: SyntaxTree, reference: NodeIndex): String
     {
+        if (tree.BootCaseName(reference.Value) != "$") return tree.BootDeclaredSimpleType(reference.Value);
+        return CoreCppJoin(["$", reference.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text]);
+    }
+
+    // The same variable or interface may occur at several parameter positions.
+    // Only infer a concrete result when all those arguments agree.
+    BootSpecializeResult(tree: SyntaxTree, name: String, method: NodeIndex, fields: Array<Integer>, ids: Array<Integer>, receiver: Integer, calls: Array<Integer>): String
+    {
+        var args = ids;
+        var selfId = receiver;
+        if (tree.BootHasLabels(ids))
+        {
+            args = tree.BootNamedCandidate(method.Value, ids, receiver);
+            if (args.Count == 0) return "";
+            selfId = -1;
+        }
+        if (!tree.BootArgumentsFit(fields, args, selfId, calls, new List<Integer>().Freeze())) return "";
         var concrete = "";
         var i = 0;
-        var arity = member ? ids.Count : ids.Count - 1;
+        var arity = selfId >= 0 ? args.Count : args.Count - 1;
         while (i < arity)
         {
-            if (tree.BootDeclaredSimpleType(fields.At(i) - 1) == name)
+            if (tree.BootResultParameter(NodeIndex(fields.At(i) - 1)) == name)
             {
-                var arg = member && i == 0 ? target.Value - 1 : ids.At(member ? i : i + 1);
-                if (tree.Nodes.At(arg).Kind == "NamedArgument") return "";
+                var arg = args.BootArgumentAt(selfId, i);
                 var actual = tree.BootValueType(arg, calls);
                 if (actual == "" || (concrete != "" && concrete != actual)) return "";
                 concrete = actual;
@@ -107,14 +121,12 @@ library BootDeclaredResults
                 var fields = BootChildrenOf(tree, fn);
                 if (BootResultIndex(tree, fields) == arity && arity < fields.Count)
                 {
-                    var value = BootDeclaredSimpleType(tree, fields.At(arity));
+                    var value = tree.BootResultParameter(NodeIndex(fields.At(arity)));
                     if (value == "") return "";
                     if (tree.Nodes.At(fn - 1).Kind == "TypeRef" && !BootOwnerScalar(value)) return "";
-                    // A library function returning a parameter interface
-                    // specializes the result to the argument at the call site.
-                    if (!value.BootOwnerScalar && tree.BootInterfaceResult(value, calls))
+                    if (!value.BootOwnerScalar && (tree.BootCaseName(fields.At(arity)) == "$" || tree.BootInterfaceResult(value, calls)))
                     {
-                        value = tree.BootSpecializeResult(value, fields, ids, member, NodeIndex(target), calls);
+                        value = tree.BootSpecializeResult(value, NodeIndex(fn), fields, ids, member ? target - 1 : -1, calls);
                         if (value == "" || tree.BootInterfaceResult(value, calls)) return "";
                     }
                     if (result != "" && result != value) return "";
