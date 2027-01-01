@@ -35,7 +35,7 @@ library BootCallDiagnostics
         {
             var arg = i == 0 ? receiver : ids.At(i);
             var label = BootCallLabel(tree, arg);
-            var kind = BootValueType(tree, arg);
+            var kind = BootShapeArgumentName(tree, arg);
             if (kind == "") return "";
             if (text.Count > 0) text = text.Add(", ");
             if (label != "") text = text.Add(label).Add(": ");

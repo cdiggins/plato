@@ -18,7 +18,7 @@ library BootCallChecks
             }
             j = j + 1;
         }
-        return true;
+        return BootShapeFits(tree, fields, args, receiver);
     }
 
     BootCallBounds(tree: SyntaxTree, target: Integer, args: Array<Integer>, receiver: Integer,

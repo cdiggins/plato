@@ -1,0 +1,75 @@
+// A repeated signature variable must bind to the same type at every
+// occurrence. Only eliminate an overload when all arguments are known.
+library BootCallShapes
+{
+    BootShapeTypeName(tree: SyntaxTree, id: Integer): String
+        => tree.Nodes.At(id).Kind == "Literal" ? BootOwnerTypeName(tree, id) : BootGroundName(tree, id);
+
+    BootShapeArgumentName(tree: SyntaxTree, arg: Integer): String
+    {
+        var id = BootOwnerArgumentType(tree, arg);
+        return id < 0 ? BootValueType(tree, arg) : BootShapeTypeName(tree, id);
+    }
+
+    // Skip signatures with fewer than two variable occurrences before
+    // looking up any argument bindings. The result type does not count.
+    BootShapeVariables(tree: SyntaxTree, fields: Array<Integer>, n: Integer): Boolean
+    {
+        if (n == 0) return false;
+        var found = false;
+        var i = tree.Nodes.At(fields.At(0)).First;
+        while (i < fields.At(n - 1))
+        {
+            if (BootCaseName(tree, i) == "$")
+            {
+                if (found) return true;
+                found = true;
+            }
+            i = i + 1;
+        }
+        return false;
+    }
+
+    BootShapeFits(tree: SyntaxTree, fields: Array<Integer>, args: Array<Integer>, receiver: Integer): Boolean
+    {
+        var n = BootResultIndex(tree, fields);
+        if (!BootShapeVariables(tree, fields, n)) return true;
+        var bindings = new List<String>();
+        var fits = true;
+        var i = 0;
+        while (i < n)
+        {
+            var actual = BootOwnerArgumentType(tree, BootArgumentAt(args, receiver, i));
+            if (actual < 0 || BootShapeTypeName(tree, actual) == "") return true;
+            var formal = fields.At(i) - 1;
+            var first = tree.Nodes.At(formal).First;
+            var start = tree.Nodes.At(actual).First;
+            // Walk both postorder type trees backwards. A variable consumes
+            // a whole argument subtree, including any nested type arguments.
+            while (formal >= first && actual >= start)
+            {
+                var name = BootCaseName(tree, formal);
+                if (name == "$")
+                {
+                    var variable = tree.Tokens.At(tree.Nodes.At(formal).Anchor + 1).Text;
+                    var value = BootShapeTypeName(tree, actual);
+                    var j = 0;
+                    while (j < bindings.Count && bindings.At(j) != variable) j = j + 2;
+                    if (j == bindings.Count) bindings = bindings.Add(variable).Add(value);
+                    else if (bindings.At(j + 1) != value) fits = false;
+                    actual = tree.Nodes.At(actual).First - 1;
+                }
+                else
+                {
+                    // A conversion or an interface can change this shape.
+                    if (name != BootOwnerTypeName(tree, actual)) return true;
+                    actual = actual - 1;
+                }
+                formal = formal - 1;
+            }
+            if (formal >= first || actual >= start) return true;
+            i = i + 1;
+        }
+        return fits;
+    }
+}

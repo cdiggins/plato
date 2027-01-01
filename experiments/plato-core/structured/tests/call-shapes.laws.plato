@@ -1,0 +1,49 @@
+library BootCallShapeLaws
+{
+    BootShapeProblem(methods: String): String
+    {
+        var text = CoreCppJoin(["type A { X: Integer; } type B { X: Integer; } type Duo<U,V> { First: U; Second: V; } library CheckShapes { ",
+            "Same(xs: Array<$T>, x: $T): Boolean => true; ", methods, " }"]);
+        return BootCompile(text.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    Law_CoreBootShapeDifferent(): Boolean
+        => BootShapeProblem("Scalar(xs: Array<Integer>, y: String): Boolean => Same(xs, y);")
+            == "CHK201: No overload of 'Same' matches argument types (Array<Integer>, String)";
+
+    Law_CoreBootShapeNested(): Boolean
+        => BootShapeProblem("Nested(xs: Array<Array<$T>>, y: $T): Boolean => true; Bad(xs: Array<Array<Boolean>>, y: Integer): Boolean => Nested(xs, y);")
+            == "CHK201: No overload of 'Nested' matches argument types (Array<Array<Boolean>>, Integer)";
+
+    Law_CoreBootShapeProduct(): Boolean
+        => BootShapeProblem("Dups(xs: Duo<$T,$T>): Boolean => true; Bad(xs: Duo<A,B>): Boolean => Dups(xs);")
+            == "CHK201: No overload of 'Dups' matches argument types (Duo<A,B>)";
+
+    Law_CoreBootShapeReceiver(): Boolean
+        => BootShapeProblem("Diff(xs: Array<A>, y: B): Boolean => xs.Same(y);")
+            == "CHK201: No overload of 'Same' matches argument types (Array<A>, B)";
+
+    Law_CoreBootShapeNamed(): Boolean
+        => BootShapeProblem("Named(xs: Array<A>, y: B): Boolean => Same(x: y, xs: xs);")
+            == "CHK201: No overload of 'Same' matches argument types (x: B, xs: Array<A>)";
+
+    Law_CoreBootShapeLiteral(): Boolean
+        => BootShapeProblem("Implicit(xs: Array<Number>): Boolean => Same(xs, 1);")
+            == "CHK201: No overload of 'Same' matches argument types (Array<Number>, Integer)";
+
+    Law_CoreBootShapeContainer(): Boolean
+        => BootShapeProblem("Different(xs: Array<Array<Number>>, y: Array<Integer>): Boolean => Same(xs,y);")
+            == "CHK201: No overload of 'Same' matches argument types (Array<Array<Number>>, Array<Integer>)";
+
+    Law_CoreBootShapeAgreement(): Boolean
+        => BootShapeProblem("Use(xs: Array<Array<Number>>, y: Array<Number>): Boolean => Same(xs,y);") == ""
+            && BootShapeProblem("Dups(xs: Duo<$T,$T>): Boolean => true; Good(xs: Duo<A,A>): Boolean => Dups(xs);") == "";
+
+    Law_CoreBootShapeAlternatives(): Boolean
+        => BootShapeProblem("Same(xs: Array<A>, x: B): Boolean => true; Good(xs: Array<A>, y: B): Boolean => Same(xs, y);") == ""
+            && BootShapeProblem("Pair(xs: Array<$T>, y: $U): Boolean => true; Good(xs: Array<A>, y: B): Boolean => Pair(xs, y);") == "";
+
+    Law_CoreBootShapeDeferred(): Boolean
+        => BootShapeProblem("Open(xs: Array<$T>, y: $T): Boolean => Same(xs,y);") == ""
+            && BootShapeProblem("Good(xs: Array<A>): Boolean => Same(xs, A(1));") == "";
+}
