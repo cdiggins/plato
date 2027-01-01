@@ -1,0 +1,26 @@
+interface ProbeShape { }
+type ProbeRing implements ProbeShape { Side: Number; }
+type ProbeSquare implements ProbeShape { Side: Number; }
+library LabelProbes {
+    ProbeMix(s: ProbeShape, near: Number, far: Number): Number => near;
+    ProbeMix(s: ProbeRing, far: Number, near: Number): Number => near;
+    ProbeSpan(s: ProbeShape, low: Number, high: Number): Number => low;
+    ProbeSpan(c: ProbeRing, centre: Number, width: Number): Number => width;
+    ProbePick(xs: Array<$T>, low: Number, high: Number): Number => low;
+    ProbePick(xs: Array<ProbeRing>, high: Number, low: Number): Number => low;
+    ProbeTurn(s: ProbeShape, near: Number, far: Number): Number => near;
+    ProbeTurn(n: Number, far: Number, near: Number): Number => near;
+    Mixed(s: ProbeShape): Number => s.ProbeMix(near: 1.0, far: 2.0);
+    MixedPlain(s: ProbeShape): Number => ProbeMix(s, far: 2.0, near: 1.0);
+    MixedPartial(s: ProbeShape): Number => s.ProbeMix(1.0, far: 2.0);
+    MixedSquare(s: ProbeSquare): Number => s.ProbeMix(near: 1.0, far: 2.0);
+    MixedRing(s: ProbeRing): Number => s.ProbeMix(near: 1.0, far: 2.0);
+    MixedRingPartial(s: ProbeRing): Number => s.ProbeMix(1.0, far: 2.0);
+    Spanned(s: ProbeShape): Number => s.ProbeSpan(low: 1.0, high: 2.0);
+    SpannedRing(s: ProbeRing): Number => s.ProbeSpan(low: 1.0, high: 2.0);
+    SpannedSquare(s: ProbeSquare): Number => s.ProbeSpan(low: 1.0, high: 2.0);
+    Picked(xs: Array<$T>): Number => xs.ProbePick(low: 1.0, high: 2.0);
+    PickedInt(xs: Array<Integer>): Number => xs.ProbePick(low: 1.0, high: 2.0);
+    PickedRing(xs: Array<ProbeRing>): Number => xs.ProbePick(low: 1.0, high: 2.0);
+    Turned(s: ProbeShape): Number => s.ProbeTurn(near: 1.0, far: 2.0);
+}

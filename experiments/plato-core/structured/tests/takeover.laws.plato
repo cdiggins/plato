@@ -1,0 +1,64 @@
+// For the two overloads, the receiver alone decides specificity.
+library BootTakeoverLaws
+{
+    // Use a real interface and two distinct implementations.
+    TakeoverMessage(body: String): String
+    {
+        var declarations = "interface Shape { } type Ring implements Shape { X: Number; } type Box implements Shape { Y: Number; } ";
+        var methods = "library Demo { Mix(s: Shape, near: Number, far: Number): Number => near; Mix(r: Ring, far: Number, near: Number): Number => near; ";
+        var source = CoreCppJoin([declarations, methods, body, " }"]);
+        return source.ToBytes.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    // Dispatch must preserve explicitly supplied labels, including a
+    // single label after a positional argument.
+    Law_CoreBootTakeoverMoved(): Boolean
+    {
+        var whole = "Run(s: Shape): Number => s.Mix(far: 2.0, near: 1.0);";
+        var partial = "Run(s: Shape): Number => Mix(s, 1.0, far: 2.0);";
+        return whole.TakeoverMessage == "CHK214: 'near' is parameter 2 of Mix(s: Shape, near: Number, far: Number) but parameter 3 of Mix(r: Ring, far: Number, near: Number), which can take over this call; give the arguments by position"
+            && partial.TakeoverMessage == "CHK214: 'far' is parameter 3 of Mix(s: Shape, near: Number, far: Number) but parameter 2 of Mix(r: Ring, far: Number, near: Number), which can take over this call; give the arguments by position";
+    }
+
+    // Distinct labels on two library functions are not interchangeable.
+    Law_CoreBootTakeoverRenamed(): Boolean
+    {
+        var other = "Span(s: Shape, low: Number, high: Number): Number => low; Span(r: Ring, mid: Number, width: Number): Number => width; ";
+        var call = "Run(s: Ring): Number => s.Span(low: 1.0, high: 2.0);";
+        return CoreCppJoin([other, call]).TakeoverMessage == "CHK214: 'low' is parameter 2 of Span(s: Shape, low: Number, high: Number) but no parameter of Span(r: Ring, mid: Number, width: Number), which can take over this call; give the arguments by position";
+    }
+
+    // Known receiver types determine the order at the call site.
+    Law_CoreBootTakeoverKnown(): Boolean
+        => "Run(s: Box): Number => s.Mix(far: 2.0, near: 1.0);".TakeoverMessage == ""
+            && "Run(s: Ring): Number => s.Mix(near: 1.0, far: 2.0);".TakeoverMessage == ""
+            && "Run(s: Shape): Number => s.Mix(1.0, 2.0);".TakeoverMessage == "";
+
+    // A free array element type may later become Ring. Integer cannot.
+    Law_CoreBootTakeoverArray(): Boolean
+    {
+        var methods = "Pick(xs: Array<$T>, low: Number, high: Number): Number => low; Pick(xs: Array<Ring>, high: Number, low: Number): Number => low; ";
+        var free = "Run(xs: Array<$T>): Number => xs.Pick(low: 1.0, high: 2.0);";
+        var known = "Run(xs: Array<Integer>): Number => xs.Pick(low: 1.0, high: 2.0);";
+        return CoreCppJoin([methods, free]).TakeoverMessage == "CHK214: 'low' is parameter 2 of Pick(xs: Array<$T>, low: Number, high: Number) but parameter 3 of Pick(xs: Array<Ring>, high: Number, low: Number), which can take over this call; give the arguments by position"
+            && CoreCppJoin([methods, known]).TakeoverMessage == "";
+    }
+
+    // The concrete overload wins even if it appears before its interface
+    // overload. Verify the exact argument order passed to the emitter.
+    Law_CoreBootTakeoverOrder(): Boolean
+    {
+        var types = "interface Shape { } type Ring implements Shape { Side: Number; } ";
+        var methods = "library Demo { Mix(r: Ring, far: Number, near: Number): Number => far; Mix(s: Shape, near: Number, far: Number): Number => near; ";
+        var body = "Run(r: Ring): Number => r.Mix(near: 1.0, far: 2.0); }";
+        var tree = CoreCppJoin([types, methods, body]).ToBytes.ParseSource;
+        if (tree.Problems.Count > 0) return false;
+        var call = NodeIndex(tree.Nodes.Count - 4);
+        var ids = tree.BootChildrenOf(call.Value);
+        var receiver = NodeIndex(ids.At(0) - 1);
+        var order = tree.BootResolveCall(call.Value, ids, receiver.Value, "Mix", true,
+            tree.BootCallIndex, tree.BootConcepts, tree.BootRecordNamesOf).ValueOr(new List<Integer>().Freeze());
+        return order.Count == 4 && order.At(1) == receiver.Value
+            && tree.BootCallLabel(order.At(2)) == "far" && tree.BootCallLabel(order.At(3)) == "near";
+    }
+}

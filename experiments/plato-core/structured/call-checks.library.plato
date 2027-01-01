@@ -120,6 +120,12 @@ library BootCallChecks
             pos = (pos + 1) % slots.Count;
         }
         if (!declared) return Result.Ok(named ? BootRuntimeLabels(tree, name, ids, receiver) : ids);
+        if (named && matches > 0 && matches <= 2)
+        {
+            var preferred = tree.BootNamedTakeover(NodeIndex(call), ids, NodeIndex(receiver), name, slots, concepts, names);
+            if (preferred.ValueOr(empty).Count > 0 || preferred.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected != "")
+                return preferred;
+        }
         if (ambiguous)
         {
             var ambiguity = BootAmbiguousLabels(tree, name, matches, selected, second);

@@ -1,0 +1,152 @@
+// A named call can change meaning when later dispatch sees only the
+// concrete types and positional arguments. Defer open overload sets.
+library BootTakeovers
+{
+    // Only a directly nested, unadorned type variable is handled here.
+    BootArrayVariable(tree: SyntaxTree, reference: NodeIndex): String
+    {
+        if (tree.BootCaseName(reference.Value) != "Array" || reference.NodeIn(tree).First != reference.Value - 1) return "";
+        var element = NodeIndex(reference.Value - 1);
+        if (tree.BootCaseName(element.Value) != "$") return "";
+        var marker = element.NodeIn(tree).AnchorToken;
+        return marker.FollowingToken.TokenIn(tree).Text;
+    }
+
+    // Preserve the spelling of an open array in CHK211 and CHK214.
+    BootParameterDisplay(tree: SyntaxTree, reference: NodeIndex): String
+    {
+        var variable = tree.BootArrayVariable(reference);
+        return variable == "" ? tree.BootGroundName(reference.Value) : CoreCppJoin(["Array<$", variable, ">"]);
+    }
+
+    // Return library methods in declaration order. An interface requirement
+    // has different renaming rules and is excluded from this check.
+    BootTakeoverPair(tree: SyntaxTree, name: String, arity: Integer, slots: Array<Integer>): Array<NodeIndex>
+    {
+        var pair = new List<NodeIndex>();
+        var pos = name.BootNameHash(slots.Count);
+        while (slots.At(pos) != 0 && pair.Count < 3)
+        {
+            var fn = NodeIndex(slots.At(pos) - 1);
+            if (fn.NodeIn(tree).Kind == "Method" && tree.BootCaseName(fn.Value) == name
+                && tree.BootResultIndex(tree.BootChildrenOf(fn.Value)) == arity)
+            {
+                var owner = NodeIndex(tree.BootObligationOwner(fn.Value));
+                if (owner.NodeIn(tree).Kind != "Library") return new List<NodeIndex>().Freeze();
+                pair = pair.Add(fn);
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        return pair.Freeze();
+    }
+
+    // Only an explicitly supplied label can move. Compare in the order
+    // established by the broader signature, including the receiver.
+    BootMovedLabel(tree: SyntaxTree, broad: NodeIndex, narrow: NodeIndex, order: Array<Integer>): String
+    {
+        var fields = tree.BootChildrenOf(narrow.Value);
+        var n = order.Count - 1;
+        var i = 0;
+        while (i < n)
+        {
+            var label = tree.BootCallLabel(order.At(i + 1));
+            if (label != "" && tree.BootCaseName(fields.At(i)) != label)
+            {
+                var j = 0;
+                while (j < n && tree.BootCaseName(fields.At(j)) != label) j = j + 1;
+                var place = j == n ? "no parameter" : CoreCppJoin(["parameter ", (j + 1).DecimalText]);
+                return CoreCppJoin(["CHK214: '", label, "' is parameter ", (i + 1).DecimalText, " of ",
+                    tree.BootDiagnosticSignature(broad.Value), " but ", place, " of ", tree.BootDiagnosticSignature(narrow.Value),
+                    ", which can take over this call; give the arguments by position"]);
+            }
+            i = i + 1;
+        }
+        return "";
+    }
+
+    // A known interface instance is required for nominal narrowing.
+    BootTakeoverMember(tree: SyntaxTree, reference: NodeIndex, required: String,
+        concepts: Array<Integer>, names: Array<Integer>): Boolean
+    {
+        var owner = tree.BootBoundOwner(names, reference.Value);
+        return owner >= 0 && tree.BootBoundInstance(concepts, owner, new List<String>().Freeze(), required, 0) == required;
+    }
+
+    // An open element parameter with declared bounds need not admit
+    // the proposed specialization. Leave those calls to bound inference.
+    BootUnboundedArray(tree: SyntaxTree, call: NodeIndex, actual: NodeIndex): Boolean
+    {
+        if (tree.BootArrayVariable(actual) == "") return false;
+        var i = call.Value + 1;
+        while (i < tree.Nodes.Count && NodeIndex(i).NodeIn(tree).Kind != "Method") i = i + 1;
+        if (i == tree.Nodes.Count) return false;
+        var fields = tree.BootChildrenOf(i);
+        return fields.Count == tree.BootResultIndex(fields) + 2;
+    }
+
+    // A negative receiver index preserves the positional call convention.
+    // Empty success leaves the general resolver in charge. Only the first
+    // parameter may vary in type. The scalar tail therefore costs the same
+    // after any conversions on the chosen signature.
+    BootNamedTakeover(tree: SyntaxTree, call: NodeIndex, ids: Array<Integer>, receiver: NodeIndex,
+        name: String, calls: Array<Integer>, concepts: Array<Integer>, names: Array<Integer>): Result<Array<Integer>, SyntaxProblem>
+    {
+        var empty = new List<Integer>().Freeze();
+        var n = ids.Count - (receiver.Value < 0 ? 1 : 0);
+        if (n < 2) return Result.Ok(empty);
+        var pair = tree.BootTakeoverPair(name, n, calls);
+        if (pair.Count != 2) return Result.Ok(empty);
+        var a = tree.BootChildrenOf(pair.At(0).Value);
+        var b = tree.BootChildrenOf(pair.At(1).Value);
+        if (a.Count > n + 2 || b.Count > n + 2) return Result.Ok(empty);
+        var first = NodeIndex(a.At(0) - 1);
+        var second = NodeIndex(b.At(0) - 1);
+        var swap = tree.BootConceptId(concepts, second.Value) >= 0 || tree.BootArrayVariable(second) != "";
+        var broad = pair.At(swap ? 1 : 0);
+        var narrow = pair.At(swap ? 0 : 1);
+        var general = swap ? second : first;
+        var specific = swap ? first : second;
+        var array = tree.BootArrayVariable(general) != "";
+        if (!array && tree.BootConceptId(concepts, general.Value) < 0) return Result.Ok(empty);
+        if (tree.BootConceptId(concepts, specific.Value) >= 0 || tree.BootGroundName(specific.Value) == "") return Result.Ok(empty);
+        var order = tree.BootNamedCandidate(broad.Value, ids, receiver.Value);
+        if (order.Count == 0) return Result.Ok(empty);
+        var j = 1;
+        while (j < n)
+        {
+            var formal = tree.BootDeclaredSimpleType(a.At(j) - 1);
+            if (!formal.BootOwnerScalar || formal != tree.BootDeclaredSimpleType(b.At(j) - 1)) return Result.Ok(empty);
+            var given = tree.BootValueType(order.At(j + 1), calls);
+            if (!given.BootOwnerScalar || (given != formal && !tree.BootValueConversion(given, formal, calls))) return Result.Ok(empty);
+            j = j + 1;
+        }
+        var arg = tree.BootOwnerArgumentType(order.At(1));
+        if (arg < 0) return Result.Ok(empty);
+        var actual = NodeIndex(arg);
+        if (actual.NodeIn(tree).Kind != "TypeRef") return Result.Ok(empty);
+        var known = tree.BootGroundName(arg);
+        var target = tree.BootGroundName(specific.Value);
+        if (array)
+        {
+            if (tree.BootCaseName(arg) != "Array" || tree.BootCaseName(specific.Value) != "Array") return Result.Ok(empty);
+            if (known != "") return Result.Ok(known == target ? empty : order);
+            if (!tree.BootUnboundedArray(call, actual)) return Result.Ok(empty);
+        }
+        else
+        {
+            var required = tree.BootDeclaredSimpleType(general.Value);
+            if (required == "" || tree.BootDeclaredSimpleType(specific.Value) == "") return Result.Ok(empty);
+            if (known != required && !tree.BootTakeoverMember(actual, required, concepts, names)) return Result.Ok(empty);
+            if (!tree.BootTakeoverMember(specific, required, concepts, names)) return Result.Ok(order);
+            if (known != required && known != target) return Result.Ok(order);
+            if (known == target)
+            {
+                var exact = tree.BootNamedCandidate(narrow.Value, ids, receiver.Value);
+                if (exact.Count > 0 && tree.BootArgumentsFit(tree.BootChildrenOf(narrow.Value), exact, -1, calls, names)) return Result.Ok(exact);
+            }
+        }
+        var message = tree.BootMovedLabel(broad, narrow, order);
+        if (message != "") return Result.Err(tree.BootConstraintProblem(call.Value, message));
+        return Result.Ok(order);
+    }
+}

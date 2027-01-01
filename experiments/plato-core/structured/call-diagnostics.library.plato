@@ -9,7 +9,7 @@ library BootCallDiagnostics
         while (i < n)
         {
             var param = fields.At(i);
-            var kind = BootGroundName(tree, param - 1);
+            var kind = tree.BootParameterDisplay(NodeIndex(param - 1));
             if (kind == "") return "";
             if (i > 0) text = text.Add(", ");
             text = text.Add(BootCaseName(tree, param)).Add(": ").Add(kind);
