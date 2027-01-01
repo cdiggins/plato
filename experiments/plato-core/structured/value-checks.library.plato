@@ -53,7 +53,7 @@ library BootValueChecks
             i = BootValueOrigin(tree, binding);
         }
         var kind = tree.Nodes.At(i).Kind;
-        return kind == "Prefix" || kind == "Binary" ? site : -1;
+        return kind == "Prefix" || kind == "Binary" || kind == "Call" || kind == "Member" ? site : -1;
     }
 
     BootUnification(tree: SyntaxTree, method: Integer, origin: Integer, a: String, b: String): SyntaxProblem

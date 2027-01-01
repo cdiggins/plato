@@ -1,0 +1,36 @@
+library BootDeclaredResultLaws
+{
+    BootResultExample(body: String): String
+    {
+        var text = CoreCppJoin(["type A { X: Integer; } library ResultProbe { ", body, " }"]);
+        var tree = ParseSource(text.ToBytes);
+        if (tree.Problems.Count > 0) return "parse failed";
+        return BootDeclaredResult(tree, tree.Nodes.Count - 4, BootCallIndex(tree));
+    }
+
+    Law_CoreBootDeclaredDirect(): Boolean
+        => BootResultExample("Flag(x: Integer): Boolean => true; Direct(i: Integer): Integer => Flag(i);") == "Boolean"
+            && BootResultExample("Num(): Integer => 1; Simple(): Boolean => Num();") == "Integer";
+
+    Law_CoreBootDeclaredReceiver(): Boolean
+        => BootResultExample("Flag(x: Integer): Boolean => true; Receiver(i: Integer): Integer => i.Flag();") == "Boolean"
+            && BootResultExample("Flag(x: Integer): Boolean => true; Bare(i: Integer): Integer => i.Flag;") == "Boolean";
+
+    Law_CoreBootDeclaredOverload(): Boolean
+        => BootResultExample("Flag(x: Integer): Boolean => true; Flag(): Integer => 1; Test(): Boolean => Flag();") == "Integer"
+            && BootResultExample("F(x: Integer): Boolean => true; F(x: Number): Integer => 1; Test(i: Integer): Boolean => F(i);") == ""
+            && BootResultExample("F(x: Integer): Boolean => true; F(x: Number): Boolean => true; Test(i: Integer): Boolean => F(i);") == "Boolean";
+
+    Law_CoreBootDeclaredNominal(): Boolean
+        => BootResultExample("MakeA(): A => A(1); Wrong(): Boolean => MakeA();") == "A"
+            && BootResultExample("Test(a: A): Integer => a.X;") == ""
+            && BootResultExample("Test(): Integer => A(1);") == "A"
+            && BootResultExample("A(x: Boolean): Integer => 1; Test(): A => A(1);") == "";
+
+    Law_CoreBootDeclaredOpen(): Boolean
+        => BootResultExample("First(x: Array<$T>): $T => x[0]; Test(a: Array<Integer>): Integer => First(a);") == ""
+            && BootResultExample("Make(): Array<Integer> => [1]; Test(): Integer => Make();") == "";
+
+    Law_CoreBootDeclaredShadow(): Boolean
+        => BootResultExample("Flag(): Boolean => true; Test(Flag: Function0<Integer>): Integer => Flag();") == "";
+}

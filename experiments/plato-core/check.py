@@ -340,6 +340,10 @@ def check_call_diagnostics(cli, bootstrap, folder):
         (201, "Bad(x: String): Integer => -x;"),
         (201, "Bad(): Boolean => !1;"),
         (101, "Bad(): Integer => 1 < 2;"),
+        (101, "Bad(): Boolean => SelectN(1, true);"),
+        (101, "Bad(): Boolean { var x = SelectN(1, true); return x; }"),
+        (101, "Bad(): Boolean { if (SelectN(1, true)) return true; return false; }"),
+        (201, "Bad(): Integer => SelectN(1, SelectN(2, true));"),
         (201, "SelectNPair(xs: Array<$T>, y: $T): Boolean => true; "
               "Bad(xs: Array<Integer>, b: Boolean): Boolean => SelectNPair(xs, b);"),
     ]

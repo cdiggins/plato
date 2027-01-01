@@ -10,6 +10,9 @@ library BootCallLookup
         while (i < roots.Count)
         {
             var owner = roots.At(i);
+            // Constructors can share a name with an ordinary method.
+            if (tree.Nodes.At(owner).Kind == "Type" && BootCaseName(tree, owner) == "type")
+                declarations = declarations.Add(owner);
             var members = BootChildrenOf(tree, owner);
             var j = 0;
             while (j < members.Count)
@@ -27,7 +30,8 @@ library BootCallLookup
         while (i < ids.Count)
         {
             var id = ids.At(i);
-            var pos = BootNameHash(BootCaseName(tree, id), slots.Count);
+            var key = tree.Nodes.At(id).Kind == "Type" ? BootSumName(tree, id) : BootCaseName(tree, id);
+            var pos = BootNameHash(key, slots.Count);
             while (slots.At(pos) != 0) pos = (pos + 1) % slots.Count;
             slots = slots.Set(pos, id + 1);
             i = i + 1;
