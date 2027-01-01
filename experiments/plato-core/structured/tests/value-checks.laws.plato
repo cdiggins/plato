@@ -1,0 +1,70 @@
+library BootValueLaws
+{
+    BootValueProblem(body: String): SyntaxProblem
+    {
+        var program = CoreCppJoin(["library Types { ", body, " }"]);
+        var tree = ParseSource(program.ToBytes);
+        if (tree.Problems.Count > 0) return tree.Problems.At(0);
+        return BootCheckValues(tree, tree.Nodes.Count - 3);
+    }
+
+    Law_CoreBootValueResult(): Boolean
+    {
+        var text = "CHK101: Cannot unify 'Boolean' with 'Integer'";
+        var problem = BootValueProblem("Run(): Integer => true;");
+        return problem.Expected == text && problem.Found == ":0: Types.Run"
+            && BootValueProblem("Run(x: Boolean): Integer { return x; }").Expected == text
+            && BootValueProblem("Run(x: Integer): Integer => x > 0;").Expected == text
+            && BootValueProblem("Run(x: Boolean): Integer { if (x) return false; return 0; }").Expected == text;
+    }
+
+    Law_CoreBootValueGuard(): Boolean
+    {
+        var expected = "CHK101: Cannot unify 'Integer' with 'Boolean'";
+        var source = "Run(x: Integer): Integer { if (x) return 1; return 0; }";
+        var problem = BootValueProblem(source);
+        return problem.Expected == expected && problem.Found == "Types.Run" && problem.Start == 47
+            && BootValueProblem("Run(x: Integer): Integer { while (x) return 1; return 0; }").Expected == expected
+            && BootValueProblem("Run(x: Integer): Integer { do { return 1; } while (x); return 0; }").Expected == expected
+            && BootValueProblem("Run(): Integer { for (var i = 0; i; i = i + 1) return i; return 0; }").Expected == expected
+            && BootValueProblem("Run(): Integer => 1 ? 2 : 3;").Expected == expected;
+    }
+
+    Law_CoreBootValueLocals(): Boolean
+    {
+        var expected = "CHK101: Cannot unify 'Boolean' with 'Integer'";
+        return BootValueProblem("Run(): Integer { Integer n = false; return n; }").Expected == expected
+            && BootValueProblem("Run(): Integer { var n = true; n = 1; return 0; }").Expected == expected
+            && BootValueProblem("Run(x: Boolean): Integer { var n = x; return n; }").Expected == expected
+            && BootValueProblem("Run(x: Boolean): Integer => x ? 1 : false;").Expected == expected;
+    }
+
+    Law_CoreBootValueArithmetic(): Boolean
+    {
+        var expected = "CHK101: Cannot unify 'Integer' with 'Boolean'";
+        return BootValueProblem("Run(x: Integer): Boolean => x + 1;").Expected == expected
+            && BootValueProblem("Run(x: Integer): Boolean { var n = x * 2; return -n; }").Expected == expected
+            && BootValueProblem("Run(x: Boolean): Boolean => x ? 1 : 2;").Expected == expected
+            && BootValueProblem("Run(): Number => 1;").Expected == "CHK101: Cannot unify 'Integer' with 'Number'";
+    }
+
+    Law_CoreBootValueConversions(): Boolean
+    {
+        var conversion = "type A { X: Integer; } library L { A(x: Boolean): A => A(x ? 1 : 0); Convert(x: Boolean): A => x; }";
+        return BootCompile(conversion.ToBytes).ValueOr("").Count > 0
+            && BootValueProblem("Run(x: Integer): Integer { var n = x + 1; if (n > 0) return n; return default; }").Expected == ""
+            && BootValueProblem("Run(x: $T): $T => x;").Expected == ""
+            && BootValueProblem("Run(x: Integer): Integer { if (true) { var y = false; } var y = x; return y; }").Expected == "";
+    }
+
+    Law_CoreBootValueLocation(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin(["library L {", nl, "Run(n: Integer): Boolean {", nl, "return n + 1;", nl, "} }"]);
+        var issue = BootCompile(source.ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0));
+        var local = BootValueProblem("Run(): Integer { var x = 1 + 2; if (x) return 1; return 0; }");
+        return issue.Expected == "CHK101: Cannot unify 'Integer' with 'Boolean'"
+            && issue.Start == 12 && issue.Found == "L.Run"
+            && local.Start == 33 && local.Expected == "CHK101: Cannot unify 'Boolean' with 'Integer'";
+    }
+}

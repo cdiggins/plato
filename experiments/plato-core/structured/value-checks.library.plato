@@ -1,0 +1,141 @@
+// Shipping type constraints are equalities in conditions, assignments and
+// annotated locals. A return additionally permits declared conversions.
+library BootValueChecks
+{
+    BootValueConversion(tree: SyntaxTree, source: String, target: String): Boolean
+    {
+        // Tuple-to-product conversion and interface obligations are checked
+        // separately. A nominal name alone cannot decide either of them.
+        if (source.Count >= 6 && source.Substring(0, 5) == "Tuple") return true;
+        var root = tree.Nodes.Count - 2;
+        while (root >= 0)
+        {
+            var kind = tree.Nodes.At(root).Kind;
+            if (kind == "Concept" && BootSumName(tree, root) == target) return true;
+            if (kind == "Library")
+            {
+                var fn = root - 1;
+                while (fn >= tree.Nodes.At(root).First)
+                {
+                    if (tree.Nodes.At(fn).Kind == "Method" && BootCaseName(tree, fn) == target)
+                    {
+                        var ids = BootChildrenOf(tree, fn);
+                        if (BootIsConversion(tree, fn, ids) && BootCaseName(tree, ids.At(0) - 1) == source) return true;
+                    }
+                    fn = tree.Nodes.At(fn).First - 1;
+                }
+            }
+            root = tree.Nodes.At(root).First - 1;
+        }
+        return false;
+    }
+
+    BootValueOrigin(tree: SyntaxTree, id: Integer): Integer
+    {
+        var i = id;
+        while (tree.Nodes.At(i).Kind == "Group" && tree.Nodes.At(i - 1).First == tree.Nodes.At(i).First) i = i - 1;
+        return i;
+    }
+
+    // A prefix or binary operator is a call. The shipping solver first
+    // binds its result to the expected type, then resolves the overload.
+    BootValueDeferred(tree: SyntaxTree, id: Integer, origin: Integer): Integer
+    {
+        var i = BootValueOrigin(tree, id);
+        var site = origin;
+        // Inferred locals share the type variable of their initializer.
+        // When resolving that call fails, the local is the diagnostic site.
+        while (tree.Nodes.At(i).Kind == "Name")
+        {
+            var binding = BootValueBinding(tree, i);
+            if (binding < 0) return -1;
+            site = binding + 1;
+            i = BootValueOrigin(tree, binding);
+        }
+        var kind = tree.Nodes.At(i).Kind;
+        return kind == "Prefix" || kind == "Binary" ? site : -1;
+    }
+
+    BootUnification(tree: SyntaxTree, method: Integer, origin: Integer, a: String, b: String): SyntaxProblem
+    {
+        var libraryName = BootSumName(tree, BootObligationOwner(tree, method));
+        var site = BootValueOrigin(tree, origin);
+        var kind = tree.Nodes.At(site).Kind;
+        var scope = CoreCppJoin([kind == "Literal" ? ":0: " : "", libraryName, ".", BootCaseName(tree, method)]);
+        var message = CoreCppJoin(["CHK101: Cannot unify '", a, "' with '", b, "'"]);
+        var node = tree.Nodes.At(kind == "Name" || kind == "Literal" || kind == "Local" || kind == "TypedLocal" || kind == "ForInit" ? site : method);
+        return SyntaxProblem(message, scope, node.Start, node.End);
+    }
+
+    BootValueConstraint(tree: SyntaxTree, method: Integer, expr: Integer, target: String, origin: Integer, convert: Boolean): SyntaxProblem
+    {
+        if (target != "")
+        {
+            var value = BootValueType(tree, expr);
+            if (value != "" && value != target)
+            {
+                if (convert && BootValueConversion(tree, value, target)) return SyntaxProblem("", "", 0, 0);
+                var deferred = convert ? -1 : BootValueDeferred(tree, expr, origin);
+                if (deferred >= 0) return BootUnification(tree, method, deferred, target, value);
+                return BootUnification(tree, method, origin, value, target);
+            }
+        }
+        return SyntaxProblem("", "", 0, 0);
+    }
+
+    BootValueGuard(tree: SyntaxTree, method: Integer, id: Integer): SyntaxProblem
+    {
+        var kind = tree.Nodes.At(id).Kind;
+        var condition = kind == "DoWhile" || kind == "ForCondition" ? id - 1 : BootChildrenOf(tree, id).At(0);
+        var issue = BootValueConstraint(tree, method, condition, "Boolean", condition, false);
+        if (issue.Expected != "" || kind != "Conditional") return issue;
+        var yes = tree.Nodes.At(id - 1).First - 1;
+        var no = id - 1;
+        if (BootValueDeferred(tree, yes, yes) >= 0) return BootValueConstraint(tree, method, yes, BootValueType(tree, no), yes, false);
+        return BootValueConstraint(tree, method, no, BootValueType(tree, yes), no, false);
+    }
+
+    BootCheckValues(tree: SyntaxTree, method: Integer): SyntaxProblem
+    {
+        var body = method - 1;
+        var first = tree.Nodes.At(body).First;
+        var ids = BootChildrenOf(tree, method);
+        var result = BootResultIndex(tree, ids);
+        var error = SyntaxProblem("", "", 0, 0);
+        if (result >= ids.Count || tree.Nodes.At(body).Kind == "TypeRef") return error;
+        var target = BootValueType(tree, ids.At(result));
+        var i = body;
+        while (i >= first)
+        {
+            var node = tree.Nodes.At(i);
+            var kind = node.Kind;
+            // Nested returns and binders have their own type context.
+            if (kind == "Lambda" || kind == "Arm") i = node.First;
+            else if (kind == "Return" && node.First < i)
+            {
+                var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true);
+                if (returned.Expected != "") error = returned;
+            }
+            else if (kind == "If" || kind == "While" || kind == "DoWhile" || kind == "ForCondition" || kind == "Conditional")
+            {
+                var guard = BootValueGuard(tree, method, i);
+                if (guard.Expected != "") error = guard;
+            }
+            else if (kind == "TypedLocal" || kind == "ForInit")
+            {
+                var typeId = tree.Nodes.At(i - 1).First - 1;
+                var local = BootValueConstraint(tree, method, i - 1, BootValueType(tree, typeId), i, false);
+                if (local.Expected != "") error = local;
+            }
+            else if (kind == "Assign")
+            {
+                var left = tree.Nodes.At(i - 1).First - 1;
+                var assignment = BootValueConstraint(tree, method, left, BootValueType(tree, i - 1), i, false);
+                if (assignment.Expected != "") error = assignment;
+            }
+            i = i - 1;
+        }
+        if (error.Expected != "" || tree.Nodes.At(body).Kind == "Block") return error;
+        return BootValueConstraint(tree, method, body, target, body, true);
+    }
+}
