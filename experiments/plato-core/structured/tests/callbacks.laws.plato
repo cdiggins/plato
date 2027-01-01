@@ -1,0 +1,17 @@
+library BootCallbackLaws
+{
+    BootCallbackPrefix(source: String, prefix: String): Boolean
+        => BootCompile(source.ToBytes).ValueOr("").Substring(0, prefix.Count) == prefix;
+
+    Law_CoreBootCallbackDirect(): Boolean
+        => BootCallbackPrefix("library L { F(f: Function0<$T>): $T => f(); }",
+            "template<class f_f, class t_T = std::decay_t<std::invoke_result_t<const f_f&>>>");
+
+    Law_CoreBootCallbackNested(): Boolean
+        => BootCallbackPrefix("library L { F(f: Function0<Array<$T>>): $T => f()[0]; }",
+            "template<class f_f, class t_T = std::decay_t<decltype(p_At(std::declval<const std::decay_t<std::invoke_result_t<const f_f&>>&>(), 0))>>");
+
+    Law_CoreBootCallbackRepeated(): Boolean
+        => BootCallbackPrefix("library L { F(x: Array<$T>, f: Function1<Array<$T>, Array<$T>>): Array<$T> => f(x); }",
+            "template<class f_f, class t_T>");
+}

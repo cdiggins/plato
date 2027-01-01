@@ -40,8 +40,11 @@ library BootBounds
         while (j < ids.Count && tree.Nodes.At(ids.At(j)).Kind == "Parameter")
         {
             var id = ids.At(j) - 1;
-            if (BootGenericCallback(tree, id) && BootCallbackResult(tree, id, name))
-                return CoreCppJoin([name, " = std::decay_t<std::invoke_result_t<", BootInvocation(tree, id, parts), ">>"]);
+            if (BootGenericCallback(tree, id))
+            {
+                var inferred = BootCallbackDefault(tree, id, name, parts);
+                if (inferred != "") return inferred;
+            }
             if (BootConceptId(tree, concepts, id) >= 0)
             {
                 var args = BootChildrenOf(tree, id);

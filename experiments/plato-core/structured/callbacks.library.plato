@@ -11,10 +11,7 @@ library BootCallbacks
         while (j < id)
         {
             if (BootCaseName(tree, j) == "$")
-            {
-                var arity = BootChildrenOf(tree, id).Count - 1;
-                return arity <= 9 && BootCaseName(tree, id) == CoreCppJoin(["Function", arity.DecimalText]);
-            }
+                return BootFunctionShape(BootCaseName(tree, id), BootChildrenOf(tree, id).Count);
             j = j + 1;
         }
         return false;
@@ -36,19 +33,57 @@ library BootCallbacks
         return CoreCppJoin(text.Freeze());
     }
 
-    // A direct result variable can be absent from every ordinary parameter.
-    // Its default must never reference itself, as in Function1<$T, $T>.
-    BootCallbackResult(tree: SyntaxTree, id: Integer, name: String): Boolean
+    // In postorder every input precedes the entire result subtree. The first
+    // occurrence must be in the result or the default would depend on itself.
+    BootCallbackDefault(tree: SyntaxTree, id: Integer, name: String, parts: Buffer<String>): String
     {
-        var result = tree.Nodes.At(id - 1).Anchor;
-        if (tree.Tokens.At(result).Text != "$" || tree.Tokens.At(result + 1).Text != name) return false;
+        var result = id - 1;
         var j = tree.Nodes.At(id).First;
-        while (j < id - 1)
+        while (j <= result)
         {
             var pos = tree.Nodes.At(j).Anchor;
-            if (tree.Tokens.At(pos).Text == "$" && tree.Tokens.At(pos + 1).Text == name) return false;
+            if (tree.Tokens.At(pos).Text == "$" && tree.Tokens.At(pos + 1).Text == name)
+            {
+                if (j < tree.Nodes.At(result).First) return "";
+                var kind = CoreCppJoin(["std::decay_t<std::invoke_result_t<", BootInvocation(tree, id, parts), ">>"]);
+                while (result > j)
+                {
+                    var args = BootChildrenOf(tree, result);
+                    var k = 0;
+                    while (k < args.Count && args.At(k) < j) k = k + 1;
+                    if (k == args.Count || tree.Nodes.At(args.At(k)).First > j) return "";
+                    kind = BootCallbackArgument(tree, result, args, k, kind, parts);
+                    if (kind == "") return "";
+                    result = args.At(k);
+                }
+                return CoreCppJoin([name, " = ", kind]);
+            }
             j = j + 1;
         }
-        return true;
+        return "";
+    }
+
+    // Array has different host representations in standalone and arena
+    // builds. Read its element type through the shared At operation.
+    BootCallbackArgument(tree: SyntaxTree, id: Integer, args: Array<Integer>, k: Integer,
+        kind: String, parts: Buffer<String>): String
+    {
+        var name = BootCaseName(tree, id);
+        if (name == "Array")
+            return CoreCppJoin(["std::decay_t<decltype(p_At(std::declval<const ", kind, "&>(), 0))>"]);
+        if (name == "Result")
+            return CoreCppJoin(["std::variant_alternative_t<", k.DecimalText, ", ", kind, ">"]);
+        if (BootFunctionShape(name, args.Count))
+        {
+            // A returned std::function exposes result_type. Its input types
+            // must already be known from other arguments to the outer call.
+            if (k + 1 != args.Count) return "";
+            return CoreCppJoin(["std::decay_t<typename ", kind, "::result_type>"]);
+        }
+        // A product may have been renamed to avoid hiding a method.
+        var rendered = parts.At(id);
+        var end = 0;
+        while (end < rendered.Count && rendered.At(end) != "<".At(0)) end = end + 1;
+        return CoreCppJoin(["BootArgument<", kind, ", ", rendered.Substring(0, end), ", ", k.DecimalText, ">"]);
     }
 }

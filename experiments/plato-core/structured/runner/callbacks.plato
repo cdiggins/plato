@@ -1,3 +1,4 @@
+type CallbackPair<A, B> { Key: A; Values: B; }
 library CallbackExamples
 {
     Project(xs: Array<$T>, f: Function1<$T, $U>): Array<$U> => xs.Count.MapRange(i => f(xs[i]));
@@ -6,9 +7,18 @@ library CallbackExamples
     Same(x: $T, f: Function1<$T, $T>): $T => f(x);
     Test(x: $T, f: Function1<$T, Boolean>): Boolean => f(x);
     Evaluate(f: Function0<$U>): $U => f();
+    HeadOf(xs: Array<$T>, f: Function1<$T, Array<$U>>): $U => f(xs[0])[0];
+    Keep(xs: Array<$T>, f: Function1<Array<$T>, Array<$T>>): Array<$T> => f(xs);
+    Unpack(f: Function0<CallbackPair<$A, Array<$B>>>): $B => f().Values[0];
+    AsResult(f: Function0<Result<$T, Boolean>>): Result<$T, Boolean> => f();
+    Answer(): Result<Integer, Boolean> => Result.Ok(42);
     PlusOne(x: Integer): Integer => x + 1;
+    Law_CallbackNested(): Boolean
+        => HeadOf([3], x => [x > 2]) && Keep([7], xs => xs)[0] == 7
+            && Unpack(() => CallbackPair(true, [11])) == 11 && AsResult(() => Answer()).ValueOr(0) == 42;
     Law_Callbacks(): Boolean
         => Project([1, 2], x => x > 1)[1] && Project([1, 2], PlusOne)[0] == 2
             && Pairwise([2], [3.0], (x, y) => x.ToNumber + y)[0] == 5.0
-            && Same(1, x => x + 1) == 2 && Test(3, x => x > 1) && Evaluate(() => 4) == 4;
+            && Same(1, x => x + 1) == 2 && Test(3, x => x > 1) && Evaluate(() => 4) == 4
+            && Law_CallbackNested();
 }
