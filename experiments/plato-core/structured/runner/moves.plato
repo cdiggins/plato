@@ -22,5 +22,15 @@ library Owner
         ys = ys.Set(0, 5).Set(1, 6);
         return xs.At(0) + xs.At(2) + ys.At(0) + ys.At(1) == 18;
     }
-    Law_AffineMove(): Boolean => Move() == 17 && Rotate() == 65 && ChainedUpdates();
+    Put(xs: Buffer<Integer>, value: Integer): Buffer<Integer> => xs.Set(0, value);
+    Relay(xs: Buffer<Integer>, value: Integer): Buffer<Integer> => Put(xs, value);
+    Borrow(xs: Buffer<Integer>): Integer => xs.At(0);
+    Handoff(): Boolean {
+        var xs = Relay(Buffer<Integer>(1), 2);
+        var first = Borrow(xs);
+        xs = Relay(value: 8, xs: xs);
+        var ys = xs.Put(11);
+        return first == 2 && ys.Freeze().At(0) == 11;
+    }
+    Law_AffineMove(): Boolean => Move() == 17 && Rotate() == 65 && ChainedUpdates() && Handoff();
 }

@@ -135,9 +135,12 @@ library BootNamedArguments
         while (j < args.Count)
         {
             var temp = CoreCppJoin(["arg_", j.DecimalText]);
-            text = text.Add("([&](auto&& ").Add(temp).Add(") { return ");
+            // Preserve the declared reference before an inner lambda captures
+            // the parameter. MSVC gives the capture an lvalue reference type.
+            text = text.Add("([&](auto&& ").Add(temp).Add(") { using T_").Add(temp)
+                .Add(" = decltype(").Add(temp).Add("); return ");
             if (j > 1) inputs = inputs.Add(", ");
-            inputs = inputs.Add("std::forward<decltype(").Add(temp).Add(")>(").Add(temp).Add(")");
+            inputs = inputs.Add("std::forward<T_").Add(temp).Add(">(").Add(temp).Add(")");
             j = j + 1;
         }
         text = text.Add(target).Add("(").Add(CoreCppJoin(inputs.Freeze())).Add(")");
