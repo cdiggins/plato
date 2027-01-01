@@ -68,7 +68,7 @@ library BootValueChecks
             ? CoreCppJoin(["CHK102: Type argument count mismatch between '", a, "' and '", b, "'"])
             : CoreCppJoin(["CHK101: Cannot unify '", a, "' with '", b, "'"]);
         var node = tree.Nodes.At(kind == "Name" || kind == "Literal" || kind == "Local" || kind == "TypedLocal" || kind == "ForInit" ? site : method);
-        return SyntaxProblem(message, scope, node.Start, node.End);
+        return node.ByteSpan.ProblemAt(message, scope);
     }
 
     // Keep a type reference intact through local aliases and new expressions.

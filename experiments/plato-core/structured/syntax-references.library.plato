@@ -1,0 +1,20 @@
+// The parser and its hosts share packed integer rows. Decode references
+// at the table boundary so a token cannot be looked up as a syntax node.
+type NodeIndex { Value: Integer; }
+type TokenIndex { Value: Integer; }
+type ByteOffset { Value: Integer; }
+
+// Half-open range [Start, End) in the original source bytes. EOF is empty.
+type SourceSpan { Start: ByteOffset; End: ByteOffset; }
+
+library SyntaxReferences
+{
+    NodeIn(index: NodeIndex, tree: SyntaxTree): SyntaxNode => tree.Nodes.At(index.Value);
+    TokenIn(index: TokenIndex, tree: SyntaxTree): SyntaxToken => tree.Tokens.At(index.Value);
+    AnchorToken(node: SyntaxNode): TokenIndex => TokenIndex(node.Anchor);
+    FollowingToken(index: TokenIndex): TokenIndex => TokenIndex(index.Value + 1);
+    ByteSpan(node: SyntaxNode): SourceSpan => SourceSpan(ByteOffset(node.Start), ByteOffset(node.End));
+    ByteSpan(token: SyntaxToken): SourceSpan => SourceSpan(ByteOffset(token.Start), ByteOffset(token.End));
+    ProblemAt(span: SourceSpan, expected: String, found: String): SyntaxProblem
+        => SyntaxProblem(expected, found, span.Start.Value, span.End.Value);
+}

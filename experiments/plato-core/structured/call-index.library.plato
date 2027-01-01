@@ -46,8 +46,7 @@ library BootCallLookup
         while (method < owner && tree.Nodes.At(method).Kind != "Method") method = method + 1;
         var scope = BootSumName(tree, owner);
         if (method < owner) scope = CoreCppJoin([scope, ".", BootCaseName(tree, method)]);
-        var node = tree.Nodes.At(call);
-        return SyntaxProblem(expected, scope, node.Start, node.End);
+        return NodeIndex(call).NodeIn(tree).ByteSpan.ProblemAt(expected, scope);
     }
 
     BootCallLabel(tree: SyntaxTree, arg: Integer): String

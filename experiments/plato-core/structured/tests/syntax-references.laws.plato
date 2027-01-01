@@ -1,0 +1,26 @@
+library SyntaxReferenceLaws
+{
+    Law_CoreSyntaxReferenceAnchor(): Boolean
+    {
+        var tree = "a + b".ToBytes.ParseFormula;
+        var node = NodeIndex(tree.Nodes.Count - 1).NodeIn(tree);
+        var anchor = node.AnchorToken;
+        return anchor.TokenIn(tree).Text == "+" && anchor.FollowingToken.TokenIn(tree).Text == "b"
+            && node.ByteSpan.Start.Value == 0 && node.ByteSpan.End.Value == 5;
+    }
+
+    Law_CoreSyntaxSourceBytes(): Boolean
+    {
+        var span = SyntaxToken("literal", "", 1, 3).ByteSpan;
+        var source = FromIntegers([65, 207, 128, 66]);
+        var bytes = source.Slice(span.Start.Value, span.End.Value);
+        return bytes.Count == 2 && bytes.At(0) == 207 && bytes.At(1) == 128;
+    }
+
+    Law_CoreSyntaxEndSpan(): Boolean
+    {
+        var end = ByteOffset(5);
+        var issue = SourceSpan(end, end).ProblemAt("expression", "EOF");
+        return issue.Start == 5 && issue.End == 5;
+    }
+}

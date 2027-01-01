@@ -18,10 +18,10 @@ library BootSums
     }
 
     BootSumName(tree: SyntaxTree, i: Integer): String
-        => tree.Tokens.At(tree.Nodes.At(i).Anchor + 1).Text;
+        => NodeIndex(i).NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text;
 
     BootCaseName(tree: SyntaxTree, i: Integer): String
-        => tree.Tokens.At(tree.Nodes.At(i).Anchor).Text;
+        => NodeIndex(i).NodeIn(tree).AnchorToken.TokenIn(tree).Text;
 
     BootFindCase(tree: SyntaxTree, ids: Array<Integer>, start: Integer, end: Integer, name: String): Integer
     {

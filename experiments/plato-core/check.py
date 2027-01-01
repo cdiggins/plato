@@ -449,6 +449,18 @@ library OverloadProbe {
         path.write_bytes(fixture.read_bytes())
         files[path] = fixture.stem[:6].upper().encode()
     compare_type_errors(cli, bootstrap, root, files, scopes=scopes)
+    references = folder / "reference-errors"
+    references.mkdir()
+    syntax = HERE / "structured/syntax-references.library.plato"
+    shutil.copy2(parser_sources()[0], references)
+    shutil.copy2(syntax, references)
+    swapped = references / "swapped.plato"
+    swapped.write_text("""library SwappedReferences {
+    BadNode(t: TokenIndex, tree: SyntaxTree): SyntaxNode => t.NodeIn(tree);
+    BadToken(n: NodeIndex, tree: SyntaxTree): SyntaxToken => n.TokenIn(tree);
+    BadOffset(b: ByteOffset, tree: SyntaxTree): SyntaxToken => b.TokenIn(tree);
+}""", encoding="utf8")
+    compare_type_errors(cli, bootstrap, references, {swapped: b"CHK201"}, [syntax])
     print("Native type, overload and bound diagnostics matched the shipping CLI")
 
 
