@@ -1,4 +1,35 @@
-# stdlib style guide
+# Plato style guide
+
+## All handwritten Plato
+
+Apply these rules to libraries, compilers, experiments, tests and examples. Preserve intentionally invalid fixtures and generated output. The remaining sections cover standard library conventions.
+
+### Give domain values distinct types
+
+Use existing domain types first. Distinguish references that can be accidentally exchanged. Keep arithmetic counts and local loop counters simple. Convert at table access, decoding and host boundaries. A wrapper prevents substitution, but still needs bounds checks.
+
+```plato
+type NodeIndex { Value: Integer; }
+type TokenIndex { Value: Integer; }
+type ByteOffset { Value: Integer; }
+type SourceSpan { Start: ByteOffset; End: ByteOffset; }
+```
+
+Document spans as half-open byte ranges. Test multibyte input and swapped references. Prefer closed alternatives for syntax kinds and explicit absence for missing links. Keep wire spellings stable.
+
+### Write transformations in execution order
+
+Prefer a natural receiver and fluent calls. For example, prefer `source.ParseSource.BootEmit` over `BootEmit(ParseSource(source))` when both bind identically. Design names around the receiver. Here is a target interface for a pipeline with these domain types and operations in scope.
+
+```plato
+Compile(source: SourceCode): CompilationResult => source.Parse.Emit;
+```
+
+Use expression bodies for single transformations. Keep operators for formulas, ordinary calls for symmetric operations or constructors, and named intermediate results where they clarify branching or failure. Preserve overload selection, ownership, evaluation order and diagnostics. Keep native entry points stable through thin adapters when needed.
+
+During review, try swapping two indices and trace the main path aloud. If the swap type-checks or the path reads backwards, improve the interface. Test the actual compiler profiles before adopting a rewrite. Record a minimal failing example when a language limitation prevents it.
+
+## Standard library scope
 
 How to **write** forward-stdlib Plato: structure, idioms, comments, and links.
 Semantic / world / API rules (Z-up, CCW, matrices, units, …) live in

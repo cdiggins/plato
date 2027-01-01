@@ -2,6 +2,8 @@
 
 @PROJECT.md
 
+**All handwritten Plato** — Before writing or reviewing any `.plato` code, including compiler experiments, tests and examples, read [Plato authoring rules](stdlib/STYLE_GUIDE.md#all-handwritten-plato). Check domain types and receiver composition in the diff. Record compiler limitations with a minimal example in WorkQuarry.
+
 This is the canonical guide for agents and developers working in `submodules/Plato`.
 `CLAUDE.md` points here; there is one copy of these rules.
 
