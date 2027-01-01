@@ -136,11 +136,15 @@ library BootNamedArguments
         if (misplaced != "") return Result.Err(BootCallProblem(tree, i, misplaced));
         var entry = receiver < 0 ? BootRecordEntry(tree, typeNames, name) : 0;
         if (construct && entry == 0) return Result.Err(issue);
-        var resolved = entry != 0 ? Result.Ok(BootNamedCandidate(tree, entry.Abs - 1, ids, -1))
-            : BootResolveCall(tree, i, ids, receiver, name, true, calls, concepts, typeNames);
-        var failure = resolved.ErrorOr(SyntaxProblem("", "", 0, 0));
-        if (failure.Expected != "") return Result.Err(failure);
-        var args = resolved.ValueOr(new List<Integer>().Freeze());
+        var args = new List<Integer>().Freeze();
+        if (entry != 0) args = BootNamedCandidate(tree, entry.Abs - 1, ids, -1);
+        else
+        {
+            var resolved = BootResolveCall(tree, i, ids, receiver, name, true, calls, concepts, typeNames);
+            var failure = resolved.ErrorOr(SyntaxProblem("", "", 0, 0));
+            if (failure.Expected != "") return Result.Err(failure);
+            args = resolved.ValueOr(args);
+        }
         if (args.Count == 0) return Result.Err(issue);
         return Result.Ok(BootNamedApply(construct ? parts.At(target) : BootName(name), args, parts));
     }
