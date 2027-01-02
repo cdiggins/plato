@@ -5,7 +5,7 @@ library BootReturnResolutionLaws
         var tree = source.ToBytes.ParseSource;
         if (tree.Problems.Count != 0) return "parse";
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
-        var missing = tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds));
+        var missing = tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds), false);
         var names = new List<String>();
         foreach (var id in missing) names = names.Add(tree.BootCaseName(id.Value)).Add(" ");
         return names.Freeze().CoreCppJoin;
@@ -25,5 +25,20 @@ library BootReturnResolutionLaws
 
     Law_CoreBootUnboundNestedReturns(): Boolean
         => "library A { F(x: Integer): Integer => Mystery(x); G(): Integer { var a = 1; return a; } }".BootMissingReturns == "";
+
+    Law_CoreBootClosedCalls(): Boolean
+    {
+        var text = "library Demo { F(x: Integer): Integer => Mystery(x); }".ToBytes;
+        var issue = text.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return issue.Expected == "declared symbol" && issue.Found == "Mystery"
+            && text.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "";
+    }
+
+    Law_CoreBootClosedForwardNames(): Boolean
+    {
+        var text = CoreCppJoin(["library Demo { F(x: Integer): Pair => Pair(x); G(p: Pair): Integer => p.X; ",
+            "H(f: Function1<Integer, Integer>, x: Integer): Integer => f(x); } type Pair { X: Integer; }"]);
+        return text.ToBytes.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "";
+    }
 }
 

@@ -56,9 +56,9 @@ library BootFileErrors
         var input = files.At(owner);
         var path = input.Path.ToText;
         if (message == "unique type name" || message == "unique library name"
-            || message == "declared type" || message == "declared value")
+            || message == "declared type" || message == "declared value" || message == "declared symbol")
         {
-            var resolution = source.ParseSource.BootResolutionDiagnostics(files);
+            var resolution = source.ParseSource.BootResolutionDiagnostics(files, message == "declared symbol");
             if (resolution != "") return resolution.ToBytes;
         }
         else if (message.BootIsMethodError || message.BootMatchCode != "" || message == "CHK311: authorized construction of sealed type")

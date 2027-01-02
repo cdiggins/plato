@@ -38,16 +38,16 @@ library BootResolution
 
     // Diagnostic text and byte positions are independent of file names.
     // A resolution pass may append further findings before formatting.
-    BootResolutionProblems(tree: SyntaxTree, roots: Array<Integer>): Array<SyntaxProblem>
+    BootResolutionProblems(tree: SyntaxTree, roots: Array<Integer>, closed: Boolean): Array<SyntaxProblem>
     {
         var index = tree.BootDeclarationIndex(roots);
         var problems = new List<SyntaxProblem>();
         // SymbolFactory binds libraries before types in both passes. Results,
         // fields and payloads precede method inputs, bodies and ancestry.
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, true));
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, true));
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, false));
-        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, false));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, true, closed));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, true, closed));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, true, false, closed));
+        problems = problems.AddRange(tree.BootTypeProblems(roots, index.Slots, false, false, closed));
         var pass = 0;
         while (pass < 2)
         {
@@ -108,10 +108,10 @@ library BootResolution
             CoreCppJoin(rendered), "Compilation was not completed", nl]);
     }
 
-    BootResolutionDiagnostics(tree: SyntaxTree, files: Array<BootDiagnosticFile>): String
+    BootResolutionDiagnostics(tree: SyntaxTree, files: Array<BootDiagnosticFile>, closed: Boolean): String
     {
         if (tree.Problems.Count > 0) return "";
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
-        return tree.Source.BootFormatResolution(files, tree.BootResolutionProblems(roots));
+        return tree.Source.BootFormatResolution(files, tree.BootResolutionProblems(roots, closed));
     }
 }

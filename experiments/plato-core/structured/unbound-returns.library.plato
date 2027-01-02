@@ -29,9 +29,9 @@ library BootReturnResolution
         return false;
     }
 
-    // Only inspect a complete expression body consisting of one identifier.
+    // Open fragments may call external functions. A closed program supplies all declarations.
     // Block returns and nested expressions have different scopes and errors.
-    BootUnboundReturns(tree: SyntaxTree, roots: Array<Integer>, calls: Array<Integer>, factories: Array<Integer>): Array<NodeIndex>
+    BootUnboundReturns(tree: SyntaxTree, roots: Array<Integer>, calls: Array<Integer>, factories: Array<Integer>, closed: Boolean): Array<NodeIndex>
     {
         var missing = new List<NodeIndex>();
         foreach (Integer root in roots)
@@ -46,7 +46,8 @@ library BootReturnResolution
                         while (id.NodeIn(tree).Kind == "Group" && id.NodeIn(tree).First < id.Value
                             && NodeIndex(id.Value - 1).NodeIn(tree).First == id.NodeIn(tree).First)
                             id = NodeIndex(id.Value - 1);
-                        if (id.NodeIn(tree).Kind == "Name" && !tree.BootBoundReturn(id, roots, calls, factories))
+                        if ((id.NodeIn(tree).Kind == "Name" && !tree.BootBoundReturn(id, roots, calls, factories))
+                            || (closed && tree.BootUnboundCall(id, roots, calls, factories)))
                             missing = missing.Add(id);
                     }
                 }

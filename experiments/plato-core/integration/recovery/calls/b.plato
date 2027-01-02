@@ -1,0 +1,3 @@
+library MemberErrors {
+    Invoke(x: Integer): Integer => x.UnknownMethod(1);
+}

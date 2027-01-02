@@ -1,0 +1,5 @@
+library CallErrors {
+    Read(x: Integer): Integer => UnknownFunction(x);
+    Missing(x: Integer): Integer => x
+        .UnknownField;
+}

@@ -116,7 +116,7 @@ def check_files(compiler, folder):
         check_program(compiler, folder, name, example_path)
 
     # An astral character distinguishes UTF-8 offsets from UTF-16 and scalar offsets.
-    prefix = "/*ðŸ˜€*/ library F { Run(): Integer => ".encode()
+    prefix = "/*Ã°Å¸Ëœâ‚¬*/ library F { Run(): Integer => ".encode()
     path = folder / "invalid.plato"
     for expr, token in [(b"Missing()", b"Missing"), (b"1 + false", b"+"),
                         (b"2147483648", b"2147483648"), (b"1 / true", b"/"),
@@ -261,7 +261,7 @@ def check_structured(compiler, folder, objects):
         raise RuntimeError("Generated parser changed its own C++ source")
     print("Generated parser reproduced its C++ source byte for byte")
     bad = folder / "bad-second.plato"
-    bad.write_bytes("/*ðŸ˜€*/ library Bad { F(): Integer => 0x1; }".encode())
+    bad.write_bytes("/*Ã°Å¸Ëœâ‚¬*/ library Bad { F(): Integer => 0x1; }".encode())
     start = bad.read_bytes().index(b"0x1")
     failure = subprocess.run([rebuilt, "--structured", inputs[0], bad],
                              capture_output=True, timeout=15)
@@ -317,6 +317,23 @@ def check_program_diagnostics(cli, bootstrap):
                 or native.stderr.splitlines() != expected):
             raise RuntimeError(f"Recovery {group}: expected {expected!r}, got {native.stderr!r}")
     print("Cross-file parser and checker diagnostics matched the shipping CLI")
+    check_closed_calls(cli, bootstrap)
+
+
+def check_closed_calls(cli, bootstrap):
+    """Compare resolution messages separately from build-specific CLR stack frames."""
+    root = HERE / "integration/recovery/calls"
+    files = sorted(root.glob("*.plato"))
+    reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
+                                "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
+    native = subprocess.run([bootstrap, "--closed", *files], capture_output=True, timeout=60)
+    expected = [line for line in reference.stderr.splitlines()
+                if not line.startswith(b"   at Ara3D.Geometry.Compiler.Symbols.SymbolFactory.")]
+    if (reference.returncode != 1 or native.returncode != 1 or native.stdout
+            or sum(b"Could not find symbol" in line for line in expected) != 3
+            or native.stderr.splitlines() != expected):
+        raise RuntimeError(f"Closed calls: expected {expected!r}, got {native.stderr!r}")
+    print("Unknown call messages matched the shipping CLI excluding CLR stack frames")
 
 
 def check_match_diagnostics(cli, bootstrap, folder):

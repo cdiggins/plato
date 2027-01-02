@@ -102,6 +102,12 @@ and the file driver. The check requires this executable to reproduce its
 own source, the parser and a diagnostic in a second input file byte for
 byte. The checked compiler and the initial seed still require the CLI.
 
+Use `bootstrap.exe --closed file.plato [more.plato ...]` when the inputs
+include all callable declarations. This also checks direct calls and
+member reads in expression bodies for unknown targets. The native
+diagnostics omit build-specific CLR stack frames. Use `--structured` for
+fragments that depend on external functions.
+
 The [integration check](check.py) compares diagnostics from the rebuilt
 compiler with the shipping CLI on [invalid programs](integration/diagnostics).
 Each fixture starts with the expected diagnostic code in its filename.

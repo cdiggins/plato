@@ -14,10 +14,10 @@ struct Problem {
 using Result = std::variant<std::u16string, Problem>;
 
 // Copy only the public result across the lifetime boundary.
-inline Result compile(const std::string& bytes)
+inline Result compile(const std::string& bytes, bool closed = false)
 {
     Arena scope;
-    const auto result = p_BootCompile(bytes);
+    const auto result = closed ? p_BootCompileClosed(bytes) : p_BootCompile(bytes);
     if (result.index() == 0) {
         const auto& text = std::get<0>(result);
         return std::u16string(text.begin(), text.end());

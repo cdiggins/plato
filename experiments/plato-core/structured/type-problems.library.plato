@@ -66,11 +66,11 @@ library BootTypeResolution
     }
 
     BootTypeProblems(tree: SyntaxTree, roots: Array<Integer>, slots: Array<Integer>,
-        libraries: Boolean, signatures: Boolean): Array<SyntaxProblem>
+        libraries: Boolean, signatures: Boolean, closed: Boolean): Array<SyntaxProblem>
     {
         var issues = new List<SyntaxProblem>();
         var missing = libraries && !signatures
-            ? tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds))
+            ? tree.BootUnboundReturns(roots, tree.BootCallIndex, tree.BootCaseIndex(tree.BootSumIds), closed)
             : new List<NodeIndex>().Freeze();
         var next = 0;
         var i = 0;
@@ -109,11 +109,7 @@ library BootTypeResolution
                                     issues = issues.AddRange(tree.BootBodyTypeProblems(roots, slots, id - 1));
                                     if (next < missing.Count && missing.At(next).Value < id)
                                     {
-                                        var reference = missing.At(next);
-                                        var name = tree.BootCaseName(reference.Value);
-                                        var span = reference.NodeIn(tree).ByteSpan;
-                                        issues = issues.Add(span.ProblemAt(CoreCppJoin(["Could not find symbol ", name]), name));
-                                        issues = issues.Add(span.ProblemAt("Unexpected missing body", name));
+                                        issues = issues.AddRange(tree.BootUnboundProblems(missing.At(next)));
                                         next = next + 1;
                                     }
                                     end = end - 1;

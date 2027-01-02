@@ -83,7 +83,9 @@ library BootProgram
         return BootIsStatement(kind) ? BootStatement(tree, i, ids, parts) : BootExpression(tree, i, ids, parts);
     }
 
-    BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem>
+    BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem> => tree.BootEmitProgram(false);
+
+    BootEmitProgram(tree: SyntaxTree, closed: Boolean): Result<String, SyntaxProblem>
     {
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
@@ -98,9 +100,13 @@ library BootProgram
         var owners = BootOwnership(tree);
         var calls = BootCallIndex(tree);
         var factories = BootCaseIndex(tree, sums);
-        var missing = tree.BootUnboundReturns(roots, calls, factories);
+        var missing = tree.BootUnboundReturns(roots, calls, factories, closed);
         if (missing.Count > 0)
-            return Result.Err(missing.At(0).NodeIn(tree).ByteSpan.ProblemAt("declared value", tree.BootCaseName(missing.At(0).Value)));
+            {
+            var body = missing.At(0);
+            var token = tree.BootCallToken(tree.BootCallTarget(body)).TokenIn(tree);
+            return Result.Err(token.ByteSpan.ProblemAt(closed ? "declared symbol" : "declared value", token.Text));
+        }
         var declarations = new List<String>();
         var memberships = new List<String>();
         var contracts = new List<String>();
@@ -173,6 +179,8 @@ library BootProgram
             concepts.Count == 0 ? "" : types,
             CoreCppJoin(assertions.Freeze()), CoreCppJoin(bodies.Freeze())]));
     }
+
+    BootCompileClosed(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootEmitProgram(true);
 
     BootCompile(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootEmit;
 }

@@ -40,12 +40,15 @@ int main(int argc, char** argv)
 {
     const bool structured = argc > 1 && std::string(argv[1]) == "--structured";
 #ifdef PLATO_SELF_HOSTED
-    if (!structured) {
-        std::cerr << "usage: bootstrap --structured file.plato [more.plato ...]\n";
+    const bool closed = argc > 1 && std::string(argv[1]) == "--closed";
+    if (!structured && !closed) {
+        std::cerr << "usage: bootstrap (--structured|--closed) file.plato [more.plato ...]\n";
         return 2;
     }
-#endif
+    const int first = 2;
+#else
     const int first = structured ? 2 : 1;
+#endif
     if (argc <= first) {
         std::cerr << "usage: corec [--structured] file.plato [more.plato ...]\n";
         return 2;
@@ -61,7 +64,7 @@ int main(int argc, char** argv)
         }
     }
 #ifdef PLATO_SELF_HOSTED
-    const auto result = boot::compile(bytes);
+    const auto result = boot::compile(bytes, closed);
     if (result.index() == 1) {
         const auto& error = std::get<1>(result);
         const auto start = error.start, end = error.end;
@@ -99,7 +102,7 @@ int main(int argc, char** argv)
 #endif
         return 1;
     }
-    if (structured) std::cout << "#include \"boot.hpp\"\n";
+    if (first == 2) std::cout << "#include \"boot.hpp\"\n";
 #ifdef PLATO_SELF_HOSTED
     std::cout << narrow(std::get<0>(result));
 #else
