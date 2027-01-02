@@ -1,0 +1,45 @@
+library BootArrayConstraintLaws
+{
+    BootArrayDiagnostic(body: String): String
+    {
+        var source = ["library Example { ", body, " }"].CoreCppJoin.ToBytes;
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, problem).ToText;
+    }
+
+    Law_CoreBootValueArrayMixed(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var input = "F(): Array<Integer> => [true, 1, 2];";
+        return input.BootArrayDiagnostic == [":0: CHK101 in Example.F: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:1: CHK101 in Example.F: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootValueArrayArgument(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var input = "Take(xs: Array<Integer>): Integer => 1; F(): Integer => Take(xs: [true]); G(): Integer => [true].Take;";
+        return input.BootArrayDiagnostic ==
+            ["case.plato:1: CHK201 in Example.F: No overload of 'Take' matches argument types (xs: Array<Boolean>)", nl,
+            "case.plato:1: CHK201 in Example.G: No overload of 'Take' matches argument types (Array<Boolean>)", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootValueArrayReturn(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var input = "F(x: Boolean): Array<Array<Integer>> { var a = [[x]]; return a; }";
+        return input.BootArrayDiagnostic == ["case.plato:1: CHK101 in Example.F: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootValueArrayShadow(): Boolean
+        => "Use(xs: Array<Integer>): Integer => 1; F(x: Boolean): Array<Integer> => MapRange(3, x => Use([x]));".BootArrayDiagnostic == "";
+
+    Law_CoreBootValueArrayAccepted(): Boolean
+    {
+        var overloads = "Use(xs: Array<Boolean>): Integer => 1; Use(xs: Array<Integer>): Integer => 2; F(): Integer => Use([true]);";
+        var conversion = "Integer(xs: Array<Boolean>): Integer => 0; F(): Integer => [false];";
+        var generic = "Use(xs: Array<$T>): Integer => 1; F(): Integer => Use([false]); G(): Array<Integer> => [];";
+        return overloads.BootArrayDiagnostic == "" && conversion.BootArrayDiagnostic == "" && generic.BootArrayDiagnostic == "";
+    }
+}

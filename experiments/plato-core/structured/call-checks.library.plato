@@ -20,9 +20,12 @@ library BootCallChecks
         while (j < n)
         {
             var formal = BootCaseName(tree, fields.At(j) - 1);
+            var argument = args.BootArgumentAt(receiver, j);
+            if ((formal == "Array" || (formal.BootOwnerScalar && tree.Nodes.At(argument).Kind == "Array"))
+                && !tree.BootArrayFits(NodeIndex(fields.At(j) - 1), argument, calls)) return false;
             if (BootClosedArgument(tree, names, formal))
             {
-                var actual = BootValueType(tree, BootArgumentAt(args, receiver, j), calls);
+                var actual = BootValueType(tree, argument, calls);
                 if (actual != formal && BootClosedArgument(tree, names, actual) && !tree.BootValueConversion(actual, formal, calls))
                     return false;
             }

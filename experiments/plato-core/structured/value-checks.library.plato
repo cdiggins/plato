@@ -145,6 +145,16 @@ library BootValueChecks
     {
         var b = BootValueReference(tree, expected);
         var target = expected < 0 ? "Boolean" : BootValueType(tree, b, calls);
+        if (b >= 0 && tree.Nodes.At(b).Kind == "Array")
+        {
+            var left = tree.BootValueReference(expr);
+            if (left >= 0 && (tree.Nodes.At(left).Kind == "TypeRef" || tree.Nodes.At(left).Kind == "Array"))
+            {
+                var actual = tree.Nodes.At(left).Kind == "TypeRef" ? tree.BootArrayFormal(NodeIndex(left))
+                    : tree.BootScalarItem(NodeIndex(left), calls);
+                return tree.BootScalarArrayProblem(method, origin, actual, tree.BootScalarItem(NodeIndex(b), calls));
+            }
+        }
         if (target == "" && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef" && tree.BootCaseName(b) == "$")
         {
             var term = tree.BootValueReference(expr);
@@ -154,6 +164,10 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
+            if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Array" && tree.Nodes.At(b).Kind == "TypeRef"
+                && !(convert && target != "Array" && tree.BootValueConversion("Array", target, calls)))
+                return tree.BootScalarArrayProblem(method, origin, tree.BootScalarItem(NodeIndex(a), calls),
+                    tree.BootArrayFormal(NodeIndex(b)));
             if (target == "Array" && a >= 0 && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).Kind == "Call" || tree.Nodes.At(a).Kind == "Member"))
             {
@@ -215,6 +229,13 @@ library BootValueChecks
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             if (kind == "Lambda" || kind == "Arm") i = node.First;
+            else if (kind == "Member" && (tree.Nodes.At(i - 1).Kind == "Array" || tree.Nodes.At(i - 1).Kind == "Group"))
+            {
+                var member = tree.BootArrayMember(NodeIndex(i), calls);
+                if (member.Expected != "") issues = issues.Add(BootValueIssue(member, false));
+            }
+            else if (kind == "Array" && node.First < i - 1)
+                issues = issues.AddRange(tree.BootLiteralItems(method, NodeIndex(i), calls));
             else if (kind == "Match")
             {
                 var facts = tree.BootMatchFacts(NodeIndex(i), calls);
