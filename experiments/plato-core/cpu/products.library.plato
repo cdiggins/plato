@@ -105,7 +105,7 @@ library CpuProducts
                         var specializations = program.Contracts.Count == 0 ? none : tree.CpuMethodReceivers(method, program.Contracts);
                         if (specializations.Count == 0)
                         {
-                            var projection = tree.CpuReadMethod(method, program, "");
+                            var projection = tree.CpuReadMethod(method, program, "", "");
                             if (projection.Receiver == "") return empty;
                             if (!tree.CpuAlreadyEmitted(method, program)) projections = projections.Add(projection);
                         }

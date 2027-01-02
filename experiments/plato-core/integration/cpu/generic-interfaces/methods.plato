@@ -1,0 +1,14 @@
+primitive Integer {}
+primitive Boolean {}
+interface IView<K, V> { Item(x: Self): V; Key(x: Self): K; }
+interface IIntFlag inherits IView<Integer, Boolean> { }
+type Sample implements IIntFlag { Key: Integer; Item: Boolean; }
+type Check implements IView<Boolean, Integer> { Item: Integer; Flag: Boolean; }
+library Measures {
+    Key(x: Check): Boolean => x.Flag;
+    Read(x: IView<$K, $V>): $V => x.Item;
+    Pick(x: IView<$K, $V>): $K => x.Key;
+    Via(x: Sample): Boolean => x.Read;
+    Test(x: Check): Integer => x.Read;
+    Other(x: Check): Boolean => x.Pick;
+}

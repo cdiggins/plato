@@ -37,7 +37,7 @@ library CpuMethods
 
     // A zero-argument function has no receiver type. Reserve "()" for
     // this group since it cannot be spelled as a Plato type name.
-    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope, concrete: String): CpuProjection
+    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope, concrete: String, specialized: String): CpuProjection
     {
         var receivers = program.Receivers;
         var invalid = CpuProjection("", false, CpuGetter("", "", false, false));
@@ -45,7 +45,7 @@ library CpuMethods
         var ids = tree.BootChildrenOf(method.Value);
         var n = ids.Count - 2;
         if (n < 0) return invalid;
-        var result = tree.CpuFormalKind(NodeIndex(ids.At(n)), receivers);
+        var result = concrete == "" ? tree.CpuFormalKind(NodeIndex(ids.At(n)), receivers) : specialized;
         if (result == "" || result.CpuIsCallback) return invalid;
         var receiver = "()";
         var name = tree.CpuWord(method).CpuFunctionName(receivers);
@@ -69,7 +69,8 @@ library CpuMethods
                     return invalid;
             }
             else signature = signature.Add(", ");
-            var parameter = typeId.NodeIn(tree).First == typeId.Value ? kind.CpuParameterType : kind;
+            var applied = typeId.NodeIn(tree).First != typeId.Value && concrete == "";
+            var parameter = applied ? kind : kind.CpuParameterType;
             if (tree.BootRebound(arg, NodeIndex(method.Value - 1))) parameter = kind.CpuStorageType;
             if (kind.CpuIsCallback)
             {
@@ -77,7 +78,7 @@ library CpuMethods
                 parameter = callbacks.CpuCallbackName;
                 callbacks = callbacks + 1;
             }
-            else if (kind.CpuVariableKind || typeId.NodeIn(tree).First != typeId.Value)
+            else if (kind.CpuVariableKind || applied)
             {
                 if (i == 0 && kind.CpuVariableKind) return invalid;
                 bindings = receivers.CpuBindPattern(kind, "", bindings);

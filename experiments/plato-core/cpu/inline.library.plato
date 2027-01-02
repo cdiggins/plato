@@ -34,10 +34,9 @@ library CpuInlining
         return CpuOperand(result, parts.Add(")").Freeze().CoreCppJoin, CpuExpensive(), args.CpuExpansions);
     }
 
-    CpuExpand(tree: SyntaxTree, method: NodeIndex, args: Array<CpuOperand>, scope: CpuScope): CpuOperand
+    CpuExpand(tree: SyntaxTree, method: NodeIndex, args: Array<CpuOperand>, result: String, scope: CpuScope): CpuOperand
     {
         var fields = tree.BootChildrenOf(method.Value);
-        var result = tree.CpuValueType(NodeIndex(fields.At(args.Count)), scope.Methods.Receivers);
         var body = NodeIndex(method.Value - 1);
         var pass = scope.Inlining;
         if (body.NodeIn(tree).Kind == "Block" || pass.Depth > pass.Round)

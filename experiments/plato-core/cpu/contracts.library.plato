@@ -1,16 +1,26 @@
 // A nominal implementation produces one specialization of each interface
 // receiver method. A stored member also supplies a free getter for callers
 // whose receiver type is not yet known when the C++ template is written.
-type CpuImplementation { Contract: String; Receiver: String; Members: Array<String>; }
+type CpuImplementation { Contract: String; Receiver: String; Arguments: Array<String>; Members: Array<String>; }
 type CpuContracts { Bindings: Array<CpuImplementation>; Getters: Array<CpuGetter>; Valid: Boolean; }
 
 library CpuInterfaces
 {
-    CpuImplements(items: Array<CpuImplementation>, contract: String, receiver: String): Boolean
+    // The receiver fixes each interface variable before specialization.
+    // Unlike a generic function, the emitted overload has no C++ template.
+    CpuContractResult(tree: SyntaxTree, ids: Array<Integer>, item: CpuImplementation, receivers: CpuReceivers): String
     {
-        foreach (var item in items)
-            if (item.Contract == contract && item.Receiver == receiver) return true;
-        return false;
+        var variables = tree.BootChildrenOf(ids.At(0) - 1);
+        if (variables.Count != item.Arguments.Count) return "";
+        var bindings = CpuInitialBindings();
+        foreach (var i in variables.Count.Range)
+        {
+            var formal = tree.CpuFormalKind(NodeIndex(variables.At(i)), receivers);
+            if (!formal.CpuVariableKind) return "";
+            bindings = bindings.CpuBindVariable(formal, item.Arguments.At(i));
+            if (!bindings.Valid) return "";
+        }
+        return receivers.CpuBoundKind(tree.CpuFormalKind(NodeIndex(ids.At(1)), receivers), bindings);
     }
 
     // Explicit implementations remain calls inside a specialized body.
@@ -31,7 +41,6 @@ library CpuInterfaces
         if (items.Count == 0) return types.Freeze();
         var ids = tree.BootChildrenOf(method.Value);
         if (ids.Count < 3) return types.Freeze();
-        if (tree.Nodes.At(ids.At(0) - 1).First != ids.At(0) - 1) return types.Freeze();
         var name = tree.CpuWord(NodeIndex(ids.At(0) - 1));
         foreach (var i in items.Count.Range)
             if (items.At(i).Contract == name) types = types.Add(i);
@@ -110,7 +119,7 @@ library CpuInterfaces
         values: Array<String>, record: CpuRecord,
         receivers: CpuReceivers, slots: Array<Integer>): CpuImplementation
     {
-        var invalid = CpuImplementation("", "", new List<String>().Freeze());
+        var invalid = CpuImplementation("", "", values, new List<String>().Freeze());
         if (record.Parameters.Count > 0 || record.Cases.Count > 0) return invalid;
         var members = new List<String>();
         foreach (var member in tree.BootMembers(ids))
@@ -129,7 +138,7 @@ library CpuInterfaces
             else if (stored != result) return invalid;
             members = members.Add(name);
         }
-        return CpuImplementation(tree.BootSumName(contract.Value), record.Name, members.Freeze());
+        return CpuImplementation(tree.BootSumName(contract.Value), record.Name, values, members.Freeze());
     }
 
     // The shipping writer visits the derived contract first. Each
@@ -171,7 +180,7 @@ library CpuInterfaces
             i = i - 1;
             var item = chain.At(i);
             names = new List<String>().AddRange(item.Members).AddRange(names).Freeze();
-            result = result.Set(i, CpuImplementation(item.Contract, item.Receiver, names));
+            result = result.Set(i, CpuImplementation(item.Contract, item.Receiver, item.Arguments, names));
         }
         return result.Freeze();
     }

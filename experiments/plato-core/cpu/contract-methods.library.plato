@@ -38,7 +38,8 @@ library CpuInterfaceMethods
                 var method = pending.At(cursor - 1).Method;
                 var signature = tree.BootChildrenOf(method.Value);
                 if (signature.Count != 3 || !tree.CpuLicensedBody(method, instance)) return invalid;
-                var result = tree.BootDeclaredSimpleType(signature.At(1));
+                var result = tree.CpuContractResult(signature, instance, program.Receivers);
+                if (result == "") return invalid;
                 var name = tree.CpuWord(method);
                 if (!tree.CpuHasImplementation(name, owner, result, program.Slots))
                 {
@@ -47,7 +48,7 @@ library CpuInterfaceMethods
                     foreach (var k in names.Count.Range)
                         if (names.At(k) == name) return invalid;
                     names = names.Add(name);
-                    var specialized = tree.CpuReadMethod(method, program, owner);
+                    var specialized = tree.CpuReadMethod(method, program, owner, result);
                     if (specialized.Receiver == "") return invalid;
                     methods = methods.Add(specialized);
                 }

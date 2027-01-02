@@ -245,6 +245,9 @@ def check_writer(writer, build, cli, fixtures=()):
                       " && Twice(5, inc) == 7 && Start(inc, 9) == 10"
                       " && With(4, inc, true) == 5 && Choose(6, inc) == 7"
                       " && Test(7, [](int n) { return n == 7; }); }()"),
+        "generic-interfaces": ("Via(Sample{7, true}) && Pick(Sample{9, false}) == 9"
+                               " && Test(Check{4, true}) == 4 && Other(Check{4, true})"
+                               " && Read(Check{8, false}) == 8 && !Pick(Check{3, false})"),
         "inherited-interfaces": ("Via(Sample{3, 4, true}) == 7 && Good(Sample{3, 4, true})"
                                  " && Sum(Stored{1, 2}) == 3 && Test(Stored{2, 4}) == 6"
                                  " && Item(Sample{3, 4, false}) == 4"),
@@ -520,6 +523,12 @@ def check_rejections(writer, build):
     examples.extend(iteration + "return xs[0]; } " + overload + " }" for overload in (
         "At(xs: Array<Integer>, i: Integer): Integer => 42;",
         "Count(xs: Array<Integer>): Integer => 42;"))
+    examples.extend("interface IView<K, V> { Item(x: Self): V; } "
+                    "type Sample implements IView<Integer, Boolean> { Item: Boolean; Secret: Integer; } "
+                    "library Ops { " + body + " }" for body in (
+        "Read(x: IView<$A, $B>): $A => x.Item;",
+        "Read(x: IView<$A, $B>): $A => x.Secret;",
+        "Read(x: IView<$T, $T>): $T => x.Item;"))
     examples.extend("interface IView<T> { Item(x: Self): T; } interface ISize inherits IView<Integer> { } "
                     "type Sample implements ISize { " + body for body in (
         "Other: Integer; }",

@@ -150,6 +150,6 @@ library CpuUserCalls
         if (matchResult.DependentResult || last.NodeIn(tree).Kind == "TypeRef"
             || (scope.Methods.Contracts.Count > 0 && tree.CpuContractCall(name, args, scope)))
             return tree.CpuKeepCall(selected, args, matchResult.Result, scope.Methods.Receivers);
-        return tree.CpuExpand(selected, args, scope);
+        return tree.CpuExpand(selected, args, matchResult.Result, scope);
     }
 }

@@ -47,11 +47,13 @@ library CpuFunctionTemplates
         {
             var id = NodeIndex(fields.At(i) - 1);
             var formal = tree.CpuFormalKind(id, receivers);
-            if (i == 0 && formal == "" && program.Contracts.Count > 0
-                && program.Contracts.CpuImplements(tree.CpuWord(id), args.At(i).Kind))
+            if (i == 0 && formal == "" && args.Count == 1 && program.Contracts.Count > 0)
             {
-                formal = args.At(i).Kind;
-                cost = cost + 1;
+                var contract = tree.CpuWord(id);
+                foreach (var item in program.Contracts)
+                    if (item.Contract == contract && item.Receiver == args.At(i).Kind)
+                        return CpuMethodMatch(tree.CpuContractResult(fields, item, receivers), 1, false);
+                return invalid;
             }
             if (id.NodeIn(tree).First == id.Value && !formal.CpuVariableKind)
             {
