@@ -71,7 +71,7 @@ library BootRecordNames
     }
 
     BootProductName(entry: Integer, name: String): String
-        => entry < 0 ? CoreCppJoin(["r_", name]) : BootName(name);
+        => entry < 0 ? CoreCppJoin(["r_", name]) : name.BootTypeName;
 
     BootRecordName(tree: SyntaxTree, names: Array<Integer>, name: String): String
         => BootProductName(BootRecordEntry(tree, names, name), name);

@@ -81,5 +81,9 @@ library BootChildren
         return count;
     }
 
-    BootName(name: String): String => CoreCppJoin(["p_", name]);
+    // The runtime's Result alias cannot share a C++ identifier with
+    // a free getter. Preserve the alias for types and distinguish values.
+    BootName(name: String): String => name == "Result" ? "v_Result" : CoreCppJoin(["p_", name]);
+
+    BootTypeName(name: String): String => name == "Result" ? "p_Result" : name.BootName;
 }
