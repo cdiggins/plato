@@ -45,8 +45,9 @@ int main(int argc, char** argv)
     const bool structured = argc > 1 && std::string(argv[1]) == "--structured";
 #ifdef PLATO_SELF_HOSTED
     const bool closed = argc > 1 && std::string(argv[1]) == "--closed";
-    if (!structured && !closed) {
-        std::cerr << "usage: bootstrap (--structured|--closed) file.plato [more.plato ...]\n";
+    const bool check = argc > 1 && std::string(argv[1]) == "--check";
+    if (!structured && !closed && !check) {
+        std::cerr << "usage: bootstrap (--structured|--closed|--check) file.plato [more.plato ...]\n";
         return 2;
     }
     const int first = 2;
@@ -68,7 +69,8 @@ int main(int argc, char** argv)
         }
     }
 #ifdef PLATO_SELF_HOSTED
-    const auto result = boot::compile(bytes, closed);
+    const auto result = boot::compile(bytes, check ? boot::Purpose::Check
+        : closed ? boot::Purpose::Closed : boot::Purpose::Structured);
     if (result.index() == 1) {
         const auto& error = std::get<1>(result);
         const auto start = error.start, end = error.end;
@@ -112,10 +114,12 @@ int main(int argc, char** argv)
 #endif
         return 1;
     }
-    if (first == 2) std::cout << "#include \"boot.hpp\"\n";
 #ifdef PLATO_SELF_HOSTED
+    if (check) return 0;
+    std::cout << "#include \"boot.hpp\"\n";
     std::cout << narrow(std::get<0>(result));
 #else
+    if (structured) std::cout << "#include \"boot.hpp\"\n";
     std::cout << plato::StringToUtf8(result.As_Ok.Value);
 #endif
     return std::cout ? 0 : 2;

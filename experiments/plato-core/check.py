@@ -345,6 +345,29 @@ def compare_resolution(cli, bootstrap, folders, missing):
     print(f"{folders[-1].name} resolution messages matched the shipping CLI excluding CLR stack frames")
 
 
+def check_external_signatures(bootstrap, folder):
+    """Checking may use declarations supplied by a host. Emission needs bodies."""
+    path = folder / "external.plato"
+    def check(mode, error=None):
+        result = subprocess.run([bootstrap, mode, path], capture_output=True, timeout=60)
+        if result.stdout or result.returncode != int(error is not None) or (
+                error not in result.stderr if error else result.stderr):
+            raise RuntimeError(f"{mode} on {path.read_text()}: {result.stderr!r}")
+
+    prefix = "type Integer {} type Boolean {} library L { Read(x: Integer): Integer; "
+    path.write_text(prefix + "Use(x: Integer): Integer => Read(x); }", encoding="utf8")
+    check("--check")
+    check("--closed", b"method body")
+    check("--structured", b"method body")
+    path.write_text(prefix + "Use(x: Boolean): Integer => Read(x); }", encoding="utf8")
+    check("--check", b"CHK201")
+    path.write_text("primitive Integer {} primitive List<T> {} library L { "
+                    "Add(xs: List<Integer>, n: Integer): List<Integer>; Count(xs: List<Integer>): Integer; Use(): Integer { "
+                    "var xs = new List<Integer>(); var ys = xs.Add(1); return xs.Count; } }", encoding="utf8")
+    check("--check", b"builder reassigned after move")
+    print("External signatures checked without emission, ownership and emission restrictions preserved")
+
+
 def check_sum_programs(cli, bootstrap, folder):
     """Run each original sum fixture alone. Several reuse the same type names."""
     source = ROOT / "tests/plato-test-sum"
@@ -658,6 +681,7 @@ def check_native(source, host_cli, save, bundle):
             check_parse_diagnostics(host_cli, bootstrap, folder)
             check_match_diagnostics(host_cli, bootstrap, folder)
             check_sum_programs(host_cli, bootstrap, folder)
+            check_external_signatures(bootstrap, folder)
             check_call_diagnostics(host_cli, bootstrap, folder)
             check_program_diagnostics(host_cli, bootstrap)
             check_parser_laws(bootstrap, folder)

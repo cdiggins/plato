@@ -1,5 +1,7 @@
 // For trusted source libraries. C++ resolves the generated overloads and
 // checks native record fields. This path does not use the scalar evaluator.
+type BootPurpose = OpenEmission | ClosedEmission | CheckDeclarations;
+
 library BootProgram
 {
     BootIsStatement(kind: String): Boolean
@@ -88,10 +90,12 @@ library BootProgram
         return BootIsStatement(kind) ? BootStatement(tree, i, ids, parts) : BootExpression(tree, i, ids, parts);
     }
 
-    BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem> => tree.BootEmitProgram(false);
+    BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem> => tree.BootProcess(BootPurpose.OpenEmission);
 
-    BootEmitProgram(tree: SyntaxTree, closed: Boolean): Result<String, SyntaxProblem>
+    BootProcess(tree: SyntaxTree, purpose: BootPurpose): Result<String, SyntaxProblem>
     {
+        var closed = match (purpose) { OpenEmission => false; ClosedEmission => true; CheckDeclarations => true; };
+        var checking = match (purpose) { OpenEmission => false; ClosedEmission => false; CheckDeclarations => true; };
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var index = tree.BootDeclarationIndex(roots);
@@ -136,7 +140,11 @@ library BootProgram
                     var factory = BootCaseUse(tree, i, ids, sums, names, calls, factories);
                     if (factory.Expected != "") return Result.Err(factory);
                 }
-                var rendered = BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
+                // A checker client can supply external signatures. The
+                // emitter must still validate every runtime obligation.
+                var signatureOnly = checking && kind == "Method" && tree.Nodes.At(i - 1).Kind == "TypeRef"
+                    && tree.BootSumName(tree.BootObligationOwner(i)) != "Intrinsics";
+                var rendered = signatureOnly ? Result.Ok("") : BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");
@@ -177,6 +185,7 @@ library BootProgram
         var ordered = BootRecords(tree, records.Freeze(), parts, nl);
         var error = ordered.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (error.Expected != "") return Result.Err(error);
+        if (checking) return Result.Ok("");
         // A record can instantiate a bounded generic field. Make its
         // contract and the prototypes it uses visible before that happens.
         var types = ordered.ValueOr("");
@@ -186,7 +195,9 @@ library BootProgram
             CoreCppJoin(assertions.Freeze()), CoreCppJoin(bodies.Freeze())]));
     }
 
-    BootCompileClosed(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootEmitProgram(true);
+    BootCompileClosed(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootProcess(BootPurpose.ClosedEmission);
+
+    BootCheckSource(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootProcess(BootPurpose.CheckDeclarations);
 
     BootCompile(source: Bytes): Result<String, SyntaxProblem> => source.ParseSource.BootEmit;
 }

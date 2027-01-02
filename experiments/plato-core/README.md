@@ -110,6 +110,12 @@ loop variables, lambda parameters and match bindings. The native
 diagnostics omit build-specific CLR stack frames. Use `--structured` for
 fragments that depend on external functions.
 
+Use `bootstrap.exe --check file.plato [more.plato ...]` for a closed
+program that supplies external method signatures without bodies. The
+checker resolves calls against those signatures and enforces builder
+ownership. Success prints nothing. Both emission modes still require
+bodies or recognized runtime operations.
+
 The [integration check](check.py) compares diagnostics from the rebuilt
 compiler with the shipping CLI on [invalid programs](integration/diagnostics).
 Each fixture starts with the expected diagnostic code in its filename.
