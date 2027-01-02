@@ -2,8 +2,13 @@ type CountProbe { Data: Integer; }
 type FlagProbe { Data: Boolean; }
 type PairProbe { First: CountProbe; Second: FlagProbe; }
 type OuterProbe { Pair: PairProbe; }
+type EntryProbe<K, V> { Key: K; Payload: V; }
 library ChainProbeOps {
     ReadCount(x: OuterProbe): Integer => x.Pair.First.Data;
     ReadFlag(x: OuterProbe): Boolean => x.Pair.Second.Data;
     WrongFlag(x: OuterProbe): Integer => x.Pair.Second.Data;
+    KeyProbe(x: EntryProbe<Integer, Boolean>): Integer => x.Key;
+    BadPayload(x: EntryProbe<Integer, Boolean>): Integer => x.Payload;
+    BadNestedKey(x: EntryProbe<Integer, EntryProbe<Boolean, Integer>>): Integer => x.Payload.Key;
+    BadAlias(x: EntryProbe<Integer, FlagProbe>): Integer { var y = x; return y.Payload.Data; }
 }

@@ -10,6 +10,11 @@ library BootTypeArgumentLaws
         => BootArgumentError("Wrong(x: WrapValue<Integer>): WrapValue<Boolean> => x;")
             == "CHK101: Cannot unify 'Integer' with 'Boolean'";
 
+    Law_CoreBootFieldSubstitution(): Boolean
+        => BootArgumentError("Read(x: WrapValue<OtherWrap<Boolean>>): Integer => x.Value.Value;")
+            == "CHK101: Cannot unify 'Boolean' with 'Integer'"
+            && BootArgumentError("Read(x: WrapValue<OtherWrap<Integer>>): Integer => x.Value.Value;") == "";
+
     Law_CoreBootTypeArgumentInner(): Boolean
         => BootArgumentError("Inner(x: WrapValue<Array<Integer>>): WrapValue<Array<Boolean>> => x;")
             == "CHK101: Cannot unify 'Integer' with 'Boolean'";

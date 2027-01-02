@@ -15,16 +15,21 @@ library BootTypeOrder
     }
 
     BootTypeParameter(tree: SyntaxTree, id: Integer, name: String): Boolean
+        => tree.BootParameterOrdinal(NodeIndex(id), name) >= 0;
+
+    // Zero-based position in the declaration's type parameter list.
+    // A concrete type name has no corresponding argument.
+    BootParameterOrdinal(tree: SyntaxTree, declaration: NodeIndex, name: String): Integer
     {
-        var first = tree.Nodes.At(id).Anchor + 2;
+        var first = declaration.NodeIn(tree).Anchor + 2;
         var end = BootTypeBody(tree, first);
         var i = first + 1;
         while (i < end)
         {
-            if (tree.Tokens.At(i).Text == name) return true;
+            if (tree.Tokens.At(i).Text == name) return (i - first - 1) / 2;
             i = i + 2;
         }
-        return false;
+        return -1;
     }
 
     // Constraints and implemented interfaces describe the header, not

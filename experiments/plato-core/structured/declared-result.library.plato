@@ -19,20 +19,35 @@ library BootDeclaredResults
         var root = receiver;
         while (root.NodeIn(tree).Kind == "Member") root = NodeIndex(root.Value - 1);
         if (root.NodeIn(tree).Kind != "Name") return "";
-        var binding = BootValueBinding(tree, root.Value);
-        if (binding < 0) return "";
-        var owner = BootDeclaredSimpleType(tree, binding);
-        while (root.Value < receiver.Value && owner != "")
+        var binding = tree.BootValueReference(root.Value);
+        if (binding < 0 || tree.Nodes.At(binding).Kind != "TypeRef") return "";
+        while (root.Value < receiver.Value)
         {
             root = NodeIndex(root.Value + 1);
-            owner = tree.BootProductFieldType(owner, tree.BootSumName(root.Value), calls);
+            binding = tree.BootProductFieldReference(NodeIndex(binding), tree.BootSumName(root.Value), calls);
+            if (binding < 0) return "";
         }
-        return tree.BootProductFieldType(owner, name, calls);
+        var field = tree.BootProductFieldReference(NodeIndex(binding), name, calls);
+        return field < 0 ? "" : tree.BootDeclaredSimpleType(field);
     }
 
-    BootProductFieldType(tree: SyntaxTree, owner: String, name: String, calls: Array<Integer>): String
+    // Keep the actual argument node for T, including its own children.
+    // A compound field such as Array<T> needs a fresh substituted type.
+    BootFieldArgument(tree: SyntaxTree, declaration: NodeIndex, reference: NodeIndex, field: NodeIndex): Integer
     {
-        if (owner == "") return "";
+        var start = declaration.NodeIn(tree).Anchor + 2;
+        if (tree.Tokens.At(start).Text != "<") return field.Value;
+        var simple = tree.BootDeclaredSimpleType(field.Value);
+        if (simple == "") return -1;
+        var args = tree.BootChildrenOf(reference.Value);
+        if (args.Count != (tree.BootTypeBody(start) - start) / 2) return -1;
+        var ordinal = tree.BootParameterOrdinal(declaration, simple);
+        return ordinal < 0 ? field.Value : args.At(ordinal);
+    }
+
+    BootProductFieldReference(tree: SyntaxTree, reference: NodeIndex, name: String, calls: Array<Integer>): Integer
+    {
+        var owner = tree.BootCaseName(reference.Value);
         var pos = BootNameHash(owner, calls.Count);
         while (calls.At(pos) != 0)
         {
@@ -40,19 +55,18 @@ library BootDeclaredResults
             var node = tree.Nodes.At(id);
             if (node.Kind == "Type" && BootSumName(tree, id) == owner)
             {
-                if (tree.Tokens.At(node.Anchor + 2).Text == "<") return "";
                 var field = id - 1;
                 while (field >= node.First)
                 {
                     if (tree.Nodes.At(field).Kind == "Parameter" && BootCaseName(tree, field) == name)
-                        return BootDeclaredSimpleType(tree, field - 1);
+                        return tree.BootFieldArgument(NodeIndex(id), reference, NodeIndex(field - 1));
                     field = tree.Nodes.At(field).First - 1;
                 }
-                return "";
+                return -1;
             }
             pos = (pos + 1) % calls.Count;
         }
-        return "";
+        return -1;
     }
 
     BootInterfaceResult(tree: SyntaxTree, name: String, calls: Array<Integer>): Boolean
