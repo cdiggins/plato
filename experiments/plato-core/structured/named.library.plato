@@ -104,6 +104,7 @@ library BootNamedArguments
                     "' cannot be named: a function held in a value has no parameter names"])));
         }
         var sum = BootQualifier(tree, sums, target);
+        if (sum >= 0 && tree.BootCaseMethod(NodeIndex(sum), NodeIndex(target), ids, calls)) sum = -1;
         var receiver = member ? target - 1 : -1;
         var entry = receiver < 0 ? BootRecordEntry(tree, typeNames, name) : 0;
         if (construct && entry == 0) return Result.Err(issue);

@@ -60,6 +60,13 @@ library BootProgram
         if (kind == "Method" && BootIsConversion(tree, i, ids))
             return BootDefinition(tree, ids.At(2), BootConversionSignature(tree, i, ids, parts, false), "", parts);
         if (kind == "Method" && concepts.Count > 0) return BootBoundMethod(tree, i, ids, parts, concepts);
+        if (sums.Count > 0 && kind == "Name" && tree.Tokens.At(tree.Nodes.At(i).Anchor + 1).Text == ".")
+        {
+            var typeName = tree.BootCaseName(i);
+            var owner = tree.BootProductDeclaration(typeName, calls);
+            if (owner > 0 && tree.Nodes.At(owner - 1).Kind == "Case" && tree.BootValueBinding(i) < 0)
+                return Result.Ok([tree.BootRecordName(names, typeName), "{}"].CoreCppJoin);
+        }
         if (sums.Count > 0 && (kind == "Member" || kind == "Call"))
         {
             var member = kind == "Call" ? ids.At(0) : i;
@@ -68,7 +75,8 @@ library BootProgram
             {
                 if (kind == "Member" && tree.Tokens.At(tree.Nodes.At(i).Anchor + 2).Text == "(")
                     return Result.Ok("");
-                return BootConstruct(tree, sum, member, ids, parts, names);
+                if (!tree.BootCaseMethod(NodeIndex(sum), NodeIndex(member), ids, calls))
+                    return BootConstruct(tree, sum, member, ids, parts, names);
             }
         }
         if (kind == "Call")

@@ -173,7 +173,8 @@ library BootDeclaredResults
             if (sum > 0 && tree.Nodes.At(sum - 1).Kind == "Case" && tree.BootValueBinding(target - 1) < 0)
             {
                 var cases = tree.BootMembers(tree.BootChildrenOf(sum));
-                if (tree.BootFindCase(cases, 0, cases.Count, name) >= 0) return element ? "" : owner;
+                if (tree.BootFindCase(cases, 0, cases.Count, name) >= 0
+                    && !tree.BootCaseMethod(NodeIndex(sum), NodeIndex(target), ids, calls)) return element ? "" : owner;
             }
         }
         var arity = member ? ids.Count : ids.Count - 1;

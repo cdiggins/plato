@@ -90,15 +90,21 @@ library BootCaseConstruction
             }
             j = (j + 1) % calls.Count;
         }
+        var reference = bare && !tree.BootBindsName(calls, name);
         var chosen = -1;
+        var other = -1;
         var owner = "";
         while (slots.At(pos) != 0)
         {
             var entry = slots.At(pos) - 1;
-            if (BootCaseName(tree, entry) == name && BootFactoryFits(tree, entry, ids, receiver, calls, names))
+            if (BootCaseName(tree, entry) == name && (reference || BootFactoryFits(tree, entry, ids, receiver, calls, names)))
             {
                 var sum = BootSumName(tree, BootObligationOwner(tree, entry));
-                if (chosen >= 0 && !bare) return none;
+                if (chosen >= 0 && !bare)
+                {
+                    if (other >= 0) return none;
+                    other = entry;
+                }
                 if (chosen < 0 || sum == expected)
                 {
                     chosen = entry;
@@ -108,6 +114,11 @@ library BootCaseConstruction
             pos = (pos + 1) % slots.Count;
         }
         if (chosen < 0) return none;
+        if (other >= 0)
+        {
+            var tie = tree.BootCaseTie(NodeIndex(method), NodeIndex(chosen), NodeIndex(other));
+            return tie == "" ? none : tree.BootConstraintProblem(id, tie);
+        }
         var fields = BootChildrenOf(tree, chosen);
         var suffix = fields.Count == 0 ? "" : CoreCppJoin(["(", BootParameterNames(tree, fields, fields.Count), ")"]);
         var message = CoreCppJoin(["CHK312: '", name, "' is a case of '", owner, "' and is constructed as ", owner, ".", name, suffix]);

@@ -1,0 +1,67 @@
+library BootCaseNames
+{
+    // A qualified case with the right payload count wins before ordinary
+    // overload resolution. Otherwise the receiver counts as argument zero.
+    BootCaseMethod(tree: SyntaxTree, sum: NodeIndex, member: NodeIndex, ids: Array<Integer>, calls: Array<Integer>): Boolean
+    {
+        var name = tree.BootSumName(member.Value);
+        var cases = tree.BootMembers(tree.BootChildrenOf(sum.Value));
+        var tag = tree.BootFindCase(cases, 0, cases.Count, name);
+        var call = ids.At(0) == member.Value;
+        if (tag >= 0)
+        {
+            var arity = tree.BootChildrenOf(tag).Count;
+            if (call ? arity > 0 && arity == ids.Count - 1 : arity == 0) return false;
+        }
+        var pos = name.BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var fn = calls.At(pos) - 1;
+            if (tree.Nodes.At(fn).Kind == "Method" && tree.BootCaseName(fn) == name
+                && tree.BootResultIndex(tree.BootChildrenOf(fn)) == ids.Count)
+            {
+                if (!call || !tree.BootHasLabels(ids) || tree.BootNamedCandidate(fn, ids, member.Value - 1).Count > 0)
+                    return true;
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return false;
+    }
+
+    // Compare two factories with identical parameter patterns. A generic
+    // parameter must occupy the same slot in both declarations.
+    BootCaseTie(tree: SyntaxTree, method: NodeIndex, first: NodeIndex, second: NodeIndex): String
+    {
+        var left = NodeIndex(tree.BootObligationOwner(first.Value));
+        var right = NodeIndex(tree.BootObligationOwner(second.Value));
+        var arity = tree.BootTypeArity(left.NodeIn(tree).Anchor + 2);
+        if (arity != tree.BootTypeArity(right.NodeIn(tree).Anchor + 2)) return "";
+        var a = tree.BootChildrenOf(first.Value);
+        var b = tree.BootChildrenOf(second.Value);
+        if (a.Count != b.Count) return "";
+        foreach (var i in a.Count.Range)
+        {
+            var x = tree.BootDeclaredSimpleType(a.At(i) - 1);
+            var y = tree.BootDeclaredSimpleType(b.At(i) - 1);
+            if (x == "" || y == "") return "";
+            var index = tree.BootParameterOrdinal(left, x);
+            if (index != tree.BootParameterOrdinal(right, y) || (index < 0 && x != y)) return "";
+        }
+        var rank = tree.BootVariableRank(method, method);
+        if (rank < 0) return "";
+        var results = new List<String>();
+        foreach (Integer owner in [left.Value, right.Value])
+        {
+            results = results.Add(tree.BootSumName(owner));
+            foreach (var i in arity.Range)
+            {
+                results = results.Add(i == 0 ? "<$G" : ",$G").Add(rank.DecimalText);
+                rank = rank + 1;
+            }
+            if (arity > 0) results = results.Add(">");
+            if (owner == left.Value) results = results.Add(" | ");
+        }
+        return ["CHK203: Ambiguous call to '", tree.BootCaseName(first.Value),
+            "': 2 equally-specific overloads with return types ", results.Freeze().CoreCppJoin].CoreCppJoin;
+    }
+}

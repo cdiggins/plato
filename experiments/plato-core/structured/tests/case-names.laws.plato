@@ -1,0 +1,38 @@
+library BootCaseNameLaws
+{
+    BootCaseNameDiagnostic(program: String): String
+    {
+        var source = program.ToBytes;
+        var issue = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (issue.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue).ToText;
+    }
+
+    Law_CoreBootCaseQualifiedCall(): Boolean
+    {
+        var code = ["type Shape = Box(Width:Integer, Depth:Integer) | Dot; library L { ",
+            "Box(_:Shape, size:Integer): Integer => size; ",
+            "Box(_:Shape, w:Integer, d:Integer): Integer => w; ",
+            "First(): Integer => Shape.Box(2); Second(): Integer => Shape.Box(size:2); ",
+            "Third(): Shape => Shape.Box(1,2); Fourth(): Shape => Shape.Box(Depth:2,Width:1); }"].CoreCppJoin;
+        return code.BootCaseNameDiagnostic == "";
+    }
+
+    Law_CoreBootCaseReference(): Boolean
+    {
+        var code = ["type Shape = Ball(Radius:Integer) | Dot; library L { ",
+            "Apply(f: Function1<Integer,Shape>): Shape => f(1); One(): Shape => Apply(Ball); }"].CoreCppJoin;
+        return code.BootCaseNameDiagnostic == [
+            "case.plato:1: CHK312 in L.One: 'Ball' is a case of 'Shape' and is constructed as Shape.Ball(Radius)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootCaseTie(): Boolean
+    {
+        var code = ["type A<T> = Put(Item:T) | Omit; type B<U> = Put(Item:U) | Skip; ",
+            "library L { One(x:Integer): A<Integer> => Put(x); }"].CoreCppJoin;
+        return code.BootCaseNameDiagnostic == [
+            "case.plato:1: CHK203 in L.One: Ambiguous call to 'Put': 2 equally-specific overloads with return types A<$G1> | B<$G2>",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+}
