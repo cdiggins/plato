@@ -18,9 +18,21 @@ library BootDeclaredResults
         // Replay the chain from the declared root without recursive inference.
         var root = receiver;
         while (root.NodeIn(tree).Kind == "Member") root = NodeIndex(root.Value - 1);
-        if (root.NodeIn(tree).Kind != "Name") return "";
+        if (root.NodeIn(tree).Kind != "Name" && !tree.BootTupleSyntax(root)) return "";
         var binding = tree.BootValueReference(root.Value);
-        if (binding < 0 || tree.Nodes.At(binding).Kind != "TypeRef") return "";
+        if (binding < 0) return "";
+        if (tree.Nodes.At(binding).Kind != "TypeRef")
+        {
+            if (root.Value != receiver.Value || !tree.BootTupleSyntax(NodeIndex(binding)) || tree.BootNestedArrayScope(root.Value)) return "";
+            var types = tree.BootTupleElements(NodeIndex(binding), calls);
+            if (types.Count == 0) return "";
+            var owner = tree.BootProductDeclaration(types.Count.BootTupleName, calls);
+            var fields = tree.BootMembers(tree.BootChildrenOf(owner));
+            if (fields.Count != types.Count) return "";
+            foreach (var i in fields.Count.Range)
+                if (tree.BootCaseName(fields.At(i)) == name) return types.At(i);
+            return "";
+        }
         while (root.Value < receiver.Value)
         {
             root = NodeIndex(root.Value + 1);

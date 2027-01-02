@@ -171,9 +171,15 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
-            if (convert && a >= 0 && b >= 0 && tree.BootTupleSyntax(NodeIndex(a)) && tree.Nodes.At(b).Kind == "TypeRef"
-                && !tree.BootTupleTarget(b))
+            if (convert && a >= 0 && b >= 0 && tree.BootTupleSource(NodeIndex(a)) && tree.Nodes.At(b).Kind == "TypeRef")
             {
+                if (tree.BootTupleTarget(b))
+                {
+                    // Compare all known components in BootTupleComponents.
+                    if (tree.Nodes.At(a).Kind != "TypeRef" || (tree.BootTupleElements(NodeIndex(a), calls).Count > 0
+                        && tree.BootTupleElements(NodeIndex(b), calls).Count > 0))
+                        return SyntaxProblem("", "", 0, 0);
+                }
                 var tuple = tree.BootTupleMismatch(NodeIndex(a), NodeIndex(b), calls);
                 var required = tree.BootGroundName(b);
                 if (tuple != "" && required != "")
@@ -285,6 +291,7 @@ library BootValueChecks
             {
                 var guard = BootValueGuard(tree, method, i, calls);
                 if (guard.Expected != "") issues = issues.Add(BootValueIssue(guard, false));
+                if (kind == "Conditional") issues = issues.AddRange(tree.BootTuplePair(method, tree.Nodes.At(i - 1).First - 1, i - 1, calls));
             }
             else if (kind == "TypedLocal" || kind == "ForInit")
             {
@@ -303,6 +310,7 @@ library BootValueChecks
                 var left = tree.Nodes.At(i - 1).First - 1;
                 var assignment = BootValueConstraint(tree, method, left, i - 1, i, false, calls);
                 if (assignment.Expected != "") issues = issues.Add(BootValueIssue(assignment, false));
+                else issues = issues.AddRange(tree.BootTuplePair(method, left, i - 1, calls));
             }
             i = i - 1;
         }

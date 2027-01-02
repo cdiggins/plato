@@ -16,6 +16,20 @@ library BootTupleConstraints
         return name.Count >= 6 && name.Substring(0, 5) == "Tuple";
     }
 
+    // Contextual binders can hide a local. Resolve only ordinary aliases
+    // and declared tuple references outside those scopes.
+    BootTupleArgument(tree: SyntaxTree, argument: Integer): NodeIndex
+    {
+        var value = tree.BootUngroup(NodeIndex(tree.Nodes.At(argument).Kind == "NamedArgument" ? argument - 1 : argument));
+        if (value.NodeIn(tree).Kind != "Name") return value;
+        var binding = tree.BootValueReference(value.Value);
+        if (binding < 0 || !tree.BootTupleSource(NodeIndex(binding)) || tree.BootNestedArrayScope(argument)) return value;
+        return NodeIndex(binding);
+    }
+
+    BootTupleSource(tree: SyntaxTree, value: NodeIndex): Boolean
+        => value.NodeIn(tree).Kind == "TypeRef" ? tree.BootTupleTarget(value.Value) : tree.BootTupleSyntax(value);
+
     // A parenthesized expression has one child. Only a declared TupleN
     // with known components can disqualify a structural conversion.
     BootTupleElements(tree: SyntaxTree, value: NodeIndex, calls: Array<Integer>): Array<String>
@@ -24,8 +38,18 @@ library BootTupleConstraints
         var ids = tree.BootChildrenOf(value.Value);
         var start = value.NodeIn(tree).Kind == "Call" ? 1 : 0;
         var count = ids.Count - start;
-        if (!count.BootTupleArity || tree.BootProductDeclaration(count.BootTupleName, calls) < 0) return empty;
-        if (start == 1 && (tree.BootCaseName(ids.At(0)) != count.BootTupleName || tree.BootHasLabels(ids))) return empty;
+        if (!count.BootTupleArity) return empty;
+        var declaration = tree.BootProductDeclaration(count.BootTupleName, calls);
+        if (declaration < 0) return empty;
+        if (start == 1)
+        {
+            if (tree.BootCaseName(ids.At(0)) != count.BootTupleName) return empty;
+            if (tree.BootHasLabels(ids))
+            {
+                ids = tree.BootNamedCandidate(declaration, ids, -1);
+                if (ids.Count == 0) return empty;
+            }
+        }
         var types = new List<String>();
         foreach (var i in count.Range)
         {
@@ -77,6 +101,44 @@ library BootTupleConstraints
         return "";
     }
 
+    // Assignment and conditional branches constrain both tuple values
+    // before a surrounding return constrains their common shape.
+    BootTuplePair(tree: SyntaxTree, method: Integer, left: Integer, right: Integer, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var empty = new List<BootValueIssue>().Freeze();
+        if (!tree.BootTupleSyntax(NodeIndex(right)) && tree.Nodes.At(right).Kind != "Name") return empty;
+        var target = tree.BootValueReference(left);
+        if (target < 0 || !tree.BootTupleSource(NodeIndex(target))) return empty;
+        return tree.BootTupleComponents(method, right, target, false, calls);
+    }
+
+    // A nested component may have no scalar name. Compare each literal
+    // with its own formal instead of dropping the whole return constraint.
+    BootTupleChildren(tree: SyntaxTree, method: Integer, value: Integer, target: Integer, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var issues = new List<BootValueIssue>();
+        var fields = tree.BootChildrenOf(value);
+        var args = tree.BootChildrenOf(target);
+        if (fields.Count != args.Count || tree.BootProductDeclaration(fields.Count.BootTupleName, calls) < 0)
+            return issues.Freeze();
+        var i = args.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            var child = fields.At(i);
+            var expected = args.At(i);
+            if (tree.BootTupleTarget(expected))
+                issues = issues.AddRange(tree.BootTupleComponents(method, child, expected, true, calls));
+            else
+            {
+                var issue = tree.BootScalarArrayProblem(method, value, tree.BootScalarItem(NodeIndex(child), calls),
+                    tree.BootArrayFormal(NodeIndex(expected)));
+                if (issue.Expected != "") issues = issues.Add(BootValueIssue(issue, true));
+            }
+        }
+        return issues.Freeze();
+    }
+
     // Two instances of the same TupleN unify component by component.
     // Store issues in reverse order to match the surrounding body walk.
     BootTupleComponents(tree: SyntaxTree, method: Integer, expression: Integer, target: Integer,
@@ -84,28 +146,43 @@ library BootTupleConstraints
     {
         var issues = new List<BootValueIssue>();
         var value = tree.BootValueReference(expression);
-        if (value < 0 || !tree.BootTupleSyntax(NodeIndex(value))) return issues.Freeze();
+        if (value >= 0 && returning && tree.Nodes.At(value).Kind == "Conditional")
+            value = tree.BootValueReference(tree.Nodes.At(value - 1).First - 1);
+        if (value < 0 || !tree.BootTupleSource(NodeIndex(value))) return issues.Freeze();
+        if (tree.Nodes.At(value).Kind == "TypeRef" && (!returning || tree.BootTupleElements(NodeIndex(target), calls).Count == 0))
+            return issues.Freeze();
         var types = tree.BootTupleElements(NodeIndex(value), calls);
+        if (types.Count == 0 && returning && tree.Nodes.At(value).Kind == "Group")
+            return tree.BootTupleChildren(method, value, target, calls);
         if (types.Count == 0) return issues.Freeze();
+        var inferred = tree.Nodes.At(target).Kind != "TypeRef";
+        var other = inferred ? tree.BootTupleElements(NodeIndex(target), calls) : new List<String>().Freeze();
+        if (inferred && other.Count != types.Count) return issues.Freeze();
         var args = tree.BootChildrenOf(target);
-        if (args.Count != types.Count)
+        if (!inferred && args.Count != types.Count)
         {
             var required = tree.BootGroundName(target);
             if (required != "" && returning)
                 issues = issues.Add(BootValueIssue(tree.BootUnification(method, expression, types.BootTupleDisplay, required, false), true));
+            else if (!returning && tree.Nodes.At(expression + 1).Kind == "TypedLocal")
+            {
+                var problem = tree.BootTypedTupleLocal(NodeIndex(method), NodeIndex(expression + 1), target, calls);
+                if (problem.Expected != "") issues = issues.Add(BootValueIssue(problem, false));
+            }
             return issues.Freeze();
         }
-        var i = args.Count;
+        var i = types.Count;
         while (i > 0)
         {
             i = i - 1;
-            var expected = tree.BootDeclaredSimpleType(args.At(i));
+            var expected = inferred ? other.At(i) : tree.BootDeclaredSimpleType(args.At(i));
             var actual = types.At(i);
             if (expected.BootOwnerScalar && expected != actual)
             {
                 var left = returning ? actual : expected;
                 var right = returning ? expected : actual;
-                var problem = tree.BootUnification(method, expression, left, right, false);
+                var site = !returning && value != expression ? value + 1 : expression;
+                var problem = tree.BootUnification(method, site, left, right, false);
                 issues = issues.Add(BootValueIssue(problem, returning));
             }
         }

@@ -1,0 +1,44 @@
+library BootTupleValueLaws
+{
+    BootTupleDiagnostic(body: String): String
+    {
+        var source = ["type Tuple2<T0,T1> { X0:T0; X1:T1; } type Item { N:Integer; Done:Boolean; } ",
+            "library F { Use(t:Item):Integer => t.N; ", body, " }"].CoreCppJoin.ToBytes;
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected == "") return "";
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, problem).ToText;
+    }
+
+    Law_CoreBootTupleAliasArgument(): Boolean
+    {
+        var code = "G(): Integer { var a = (true, 1); return Use(t: a); }";
+        return code.BootTupleDiagnostic == ["case.plato:1: CHK201 in F.G: No overload of 'Use' matches argument types (t: Tuple2<Boolean,Integer>)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootTupleOrdering(): Boolean
+    {
+        var code = "G(): Tuple2<Integer, Boolean> => Tuple2(X1: 1, X0: true);";
+        var nl = FromCharacters([10.ToCharacter]);
+        return code.BootTupleDiagnostic == ["case.plato:1: CHK101 in F.G: Cannot unify 'Boolean' with 'Integer'", nl,
+            "case.plato:1: CHK101 in F.G: Cannot unify 'Integer' with 'Boolean'", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootTupleNested(): Boolean
+    {
+        var code = "G(): Tuple2<Tuple2<Array<Integer>, Boolean>, Boolean> => (([true], true), false);";
+        return code.BootTupleDiagnostic == ["case.plato:1: CHK101 in F.G: Cannot unify 'Boolean' with 'Integer'",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootTupleAssignment(): Boolean
+    {
+        var code = "G(): Integer { var t = (1, true); t = (2, 1); return 1; }";
+        return code.BootTupleDiagnostic == ["case.plato:1: CHK101 in F.G: Cannot unify 'Boolean' with 'Integer'",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootTupleAccepted(): Boolean
+        => "G(): Item => Tuple2(X1: true, X0: 1); H(x:Tuple2<Integer,Boolean>): Integer => Use(x);".BootTupleDiagnostic == ""
+            && "G(b:Boolean): Integer { var t = b ? (1,true) : (2,false); return (1, true).X0; }".BootTupleDiagnostic == "";
+}

@@ -21,10 +21,11 @@ library BootCallChecks
         {
             var formal = BootCaseName(tree, fields.At(j) - 1);
             var argument = args.BootArgumentAt(receiver, j);
-            if (tree.BootTupleSyntax(NodeIndex(argument)) || tree.Nodes.At(argument).Kind == "NamedArgument")
+            var kind = tree.Nodes.At(argument).Kind;
+            if (formal != "$" && (kind == "Name" || kind == "NamedArgument" || kind == "Group" || tree.BootTupleSyntax(NodeIndex(argument))))
             {
-                var value = tree.BootLiteralArgument(argument);
-                if (tree.BootTupleSyntax(value) && tree.BootTupleMismatch(value, NodeIndex(fields.At(j) - 1), calls) != "")
+                var value = tree.BootTupleArgument(argument);
+                if (tree.BootTupleSource(value) && tree.BootTupleMismatch(value, NodeIndex(fields.At(j) - 1), calls) != "")
                     return false;
             }
             if ((formal == "Array" || (formal.BootOwnerScalar && tree.Nodes.At(argument).Kind == "Array"))
