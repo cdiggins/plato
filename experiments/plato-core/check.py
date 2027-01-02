@@ -194,10 +194,10 @@ def compiler_sources():
     ]
 
 
-def check_source_laws(rebuilt, folder, inputs, names, label):
+def check_source_laws(rebuilt, folder, inputs, names, label, *, closed=False):
     if not names or len(names) != len(set(names)):
         raise RuntimeError(f"Expected distinct {label} laws, found {names}")
-    output = subprocess.check_output([rebuilt, "--structured", *inputs], timeout=60)
+    output = subprocess.check_output([rebuilt, "--closed" if closed else "--structured", *inputs], timeout=60)
     (folder / "laws.cpp").write_bytes(output)
     main = folder / "test-laws.cpp"
     calls = [f'    if (!p_{name}()) {{ std::cerr << "{name} failed\\n"; return 1; }}' for name in names]

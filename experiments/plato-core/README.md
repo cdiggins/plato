@@ -117,6 +117,16 @@ The check compares every diagnostic line in order, including source locations,
 and rejects output on failure. It also compiles the [reference examples](../../docs/reference/implementation/examples)
 that use the standalone prelude and runs their parameterless laws natively.
 
+To check every reference group against its declared inputs, run
+`python experiments/plato-core/reference.py .temp/parser` in the developer
+shell. Add `--group tour` to select a group. The [runner](reference.py)
+uses the reference suite's input resolver, checks each group as a closed
+program, compiles the generated C++ and executes its parameterless
+`Law_Reference` functions. A failure in any group fails the command.
+The geometry inputs currently capture mutable buffers in callbacks
+([stdlib-716](../../tracker/issues/stdlib-716.md)). The closed compiler
+rejects those captures before it can run the ray–triangle laws.
+
 ## Rebuild without the seed
 
 Use a bundle made by the commands above. Run this from the repository root
@@ -269,6 +279,11 @@ variables and nominal bounds. It ranks [concrete positional overloads](structure
 by conversion count and checks [unary calls on bounded variables](structured/license.library.plato).
 The [value checker](structured/value-checks.library.plato) checks conditions,
 locals, assignments and returns, including nested concrete type arguments.
+[Empty arrays](structured/empty-array.library.plato) inherit their type
+from a declared result, a typed local or matching parameter and result
+variables along a call chain. For an untyped reduction seed, the
+[callback analysis](structured/accumulator.library.plato) can infer the
+element from positional appends and concatenations in expression lambdas.
 When a method fails, the [diagnostic pass](structured/method-diagnostics.library.plato)
 reuses these checks across the file. It reports local and guard failures
 before overload failures, then checks return conversions. It suppresses

@@ -43,4 +43,3 @@ library BootAccumulatorLaws
     Law_CoreBootAccumulatorRenamed(): Boolean
         => "type A { N: Integer; } type Holder { A: Integer; } library L { F(xs: Array<Integer>, item: A): Array<A> => xs.Reduce([], (acc, i) => acc.Append(item)); }".BootProbeAccumulator == "r_A";
 }
-
