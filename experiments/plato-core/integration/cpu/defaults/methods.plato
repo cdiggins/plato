@@ -1,0 +1,22 @@
+primitive Boolean {}
+primitive Integer {}
+primitive String {}
+primitive Number {}
+primitive Character {}
+type Point { X: Integer; Y: Integer; }
+type Choice = Missing | Full(S: String);
+library Defaults
+{
+    Zero(): Integer => default;
+    Empty(): String => default;
+    Falsehood(): Boolean => default;
+    Initial(): Number => default;
+    First(): Character => default;
+    Origin(): Point => default;
+    None(): Choice => default;
+    F(b: Boolean, p: Point): Point => b ? p : default;
+    G(b: Boolean, p: Integer): Integer => b ? default : p;
+    H(b: Boolean): Boolean => b ? default : default;
+    Nested(b: Boolean, c: Boolean): Integer => b ? (c ? 3 : default) : default;
+    Block(n: Integer): Integer { return default; }
+}

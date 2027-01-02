@@ -1,9 +1,12 @@
 library CpuScalarExpressions
 {
     CpuChoice(guard: String, yes: String, no: String): String
+        => guard.CpuChoice(yes, no, true);
+
+    CpuChoice(guard: String, yes: String, no: String, fold: Boolean): String
     {
-        if (guard == "true") return yes;
-        if (guard == "false") return no;
+        if (fold && guard == "true") return yes;
+        if (fold && guard == "false") return no;
         return CoreCppJoin(["(", guard, " ? ", yes, " : ", no, ")"]);
     }
 
@@ -75,13 +78,19 @@ library CpuScalarExpressions
     }
 
     CpuExpression(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+        => tree.CpuExpression(id, scope, id);
+
+    // Only grouping and the value arms of a conditional preserve the
+    // outer expression's target. Calls, guards and operators start afresh.
+    CpuExpression(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, root: NodeIndex): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var node = id.NodeIn(tree);
         var token = node.AnchorToken.TokenIn(tree);
         var kind = node.Kind;
-        if (kind == "Array") return tree.CpuArrayLiteral(id, scope);
+        if (kind == "Array") return tree.CpuArrayLiteral(id, scope, root);
         if (kind == "Literal") return tree.Source.CpuLiteral(token);
+        if (kind == "Name" && token.Text == "default") return tree.CpuDefault(root, scope);
         if (kind == "Name") return tree.CpuParameter(scope, token.Text);
         if (kind == "Match") return tree.CpuMatchBody(id, scope);
         if (kind == "Member")
@@ -96,23 +105,27 @@ library CpuScalarExpressions
             return tree.CpuReadFields(id, scope);
         }
         var ids = tree.BootChildrenOf(id.Value);
-        if (kind == "Group" && ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), scope);
+        if (kind == "Group" && ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), scope, root);
         if (kind == "Conditional" && ids.Count == 3)
         {
-            var guard = tree.CpuExpression(NodeIndex(ids.At(0)), scope);
-            var yes = tree.CpuExpression(NodeIndex(ids.At(1)), scope);
-            var no = tree.CpuExpression(NodeIndex(ids.At(2)), scope);
+            // A default Boolean renders as false, but unlike a Boolean
+            // literal it survives the shipping conditional simplifier.
+            var test = tree.BootUngroup(NodeIndex(ids.At(0)));
+            var implicit = test.NodeIn(tree).Kind == "Name" && tree.CpuWord(test) == "default";
+            var guard = implicit ? CpuLeaf("Boolean", "false") : tree.CpuExpression(test, scope);
+            var yes = tree.CpuExpression(NodeIndex(ids.At(1)), scope, root);
+            var no = tree.CpuExpression(NodeIndex(ids.At(2)), scope, root);
             if (guard.Kind != "Boolean" || yes.Kind == "" || yes.Kind != no.Kind) return invalid;
             var left = yes.Text;
             var right = no.Text;
-            if (yes.Kind == "String" && guard.Text != "true" && guard.Text != "false")
+            if (yes.Kind == "String" && (implicit || (guard.Text != "true" && guard.Text != "false")))
             {
                 var a = tree.CpuReadOrigin(NodeIndex(ids.At(1)), scope);
                 var b = tree.CpuReadOrigin(NodeIndex(ids.At(2)), scope);
                 if (a == "At" && b == "") left = ["String(", left, ")"].CoreCppJoin;
                 if (b == "At" && a == "") right = ["String(", right, ")"].CoreCppJoin;
             }
-            return CpuOperand(yes.Kind, guard.Text.CpuChoice(left, right), CpuExpensive(), [guard, yes, no].CpuExpansions);
+            return CpuOperand(yes.Kind, guard.Text.CpuChoice(left, right, !implicit), CpuExpensive(), [guard, yes, no].CpuExpansions);
         }
         if (ids.Count == 0) return invalid;
         var first = NodeIndex(ids.At(0));

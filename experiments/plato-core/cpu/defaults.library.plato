@@ -1,0 +1,25 @@
+library CpuDefaults
+{
+    // The requested type comes from a result or an explicit local.
+    // An empty kind leaves untyped expressions to the caller.
+    CpuTargetKind(tree: SyntaxTree, root: NodeIndex, scope: CpuScope): String
+    {
+        var body = scope.Children.At(scope.Children.Count - 1);
+        var parent = tree.Nodes.At(root.Value + 1);
+        var target = scope.Children.At(scope.Children.Count - 2);
+        if (parent.Kind == "TypedLocal") target = root.NodeIn(tree).First - 1;
+        else if (root.Value != body && parent.Kind != "Return") return "";
+        return tree.CpuFormalKind(NodeIndex(target), scope.Methods.Receivers);
+    }
+
+    CpuDefault(tree: SyntaxTree, root: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var kind = tree.CpuTargetKind(root, scope);
+        if (kind == "Integer" || kind == "Character") return CpuLeaf(kind, "0");
+        if (kind == "Boolean") return CpuLeaf(kind, "false");
+        if (kind == "Number") return CpuLeaf(kind, "0.0");
+        var spelling = scope.Methods.Receivers.CpuBoundKind(kind, scope.Bindings);
+        if (spelling == "") return CpuLeaf("", "");
+        return CpuLeaf(kind, [spelling, "{}"].CoreCppJoin);
+    }
+}

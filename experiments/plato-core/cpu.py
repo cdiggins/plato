@@ -293,6 +293,9 @@ def check_writer(writer, build, cli):
         "applied-sums": ("Read(Single(Box<int32_t>{7})) == 7 && Read(Missing(Item{})) == 0"
                          " && Start(Shape<int32_t>::make_Dot(Box<Box<int32_t>>{Box<int32_t>{5}})) == 5"
                          " && Start(Shape<int32_t>::make_Empty()) == 0"),
+        "defaults": ("Zero() == 0 && Empty().empty() && !Falsehood() && Initial() == 0.0 && First() == 0"
+                     " && F(false, Point{4, 5}) == Origin() && F(true, Point{4, 5}).X == 4 && IsMissing(None())"
+                     " && G(true, 8) == 0 && !H(true) && Nested(true, true) == 3 && Block(1) == 0"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"

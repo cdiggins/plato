@@ -1,0 +1,10 @@
+library CpuDefaultLaws
+{
+    Law_CpuDefaultContext(): Boolean
+    {
+        var valid = "primitive Boolean {} primitive Integer {} library L { F(b: Boolean): Integer => b ? (default) : default; }";
+        var guard = "primitive Boolean {} primitive Integer {} library L { F(): Integer => default ? 1 : 2; }";
+        return valid.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0
+            && guard.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+}

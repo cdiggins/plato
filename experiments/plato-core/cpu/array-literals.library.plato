@@ -52,19 +52,15 @@ library CpuArrayLiterals
         return "";
     }
 
-    CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+    CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope, root: NodeIndex): CpuOperand
     {
         var invalid = CpuLeaf("", "");
         var ids = tree.BootChildrenOf(id.Value);
         if (ids.Count == 0)
         {
-            var body = scope.Children.At(scope.Children.Count - 1);
-            var parent = tree.Nodes.At(id.Value + 1);
-            if (id.Value != body && parent.Kind != "Return" && parent.Kind != "TypedLocal") return invalid;
-            var target = parent.Kind == "TypedLocal" ? id.Value - 1 : scope.Children.At(scope.Children.Count - 2);
-            var element = tree.CpuArrayElement(NodeIndex(target));
-            if (element == "") return invalid;
-            return CpuLeaf(element.CpuArrayType, ["plato::", element.CpuArrayType, "{ nullptr, 0 }"].CoreCppJoin);
+            var kind = tree.CpuTargetKind(root, scope);
+            if (!kind.CpuArrayKind) return invalid;
+            return CpuLeaf(kind, ["plato::", kind, "{ nullptr, 0 }"].CoreCppJoin);
         }
         if (scope.Inlining.Depth > 1) return invalid;
         var order = scope.Inlining.Literals;
