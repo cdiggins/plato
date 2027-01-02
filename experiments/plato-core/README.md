@@ -110,6 +110,13 @@ loop variables, lambda parameters and match bindings. The native
 diagnostics omit build-specific CLR stack frames. Use `--structured` for
 fragments that depend on external functions.
 
+The native file drivers ask the [Plato module reader](structured/module.library.plato)
+to identify a header at the start of each document. They replace the header
+with spaces, preserving line breaks and byte offsets before parsing the
+merged program. Malformed headers remain in the input for diagnostic
+recovery. This matches ordinary compilation. Optional checks on module
+visibility and dependencies are separate.
+
 Use `bootstrap.exe --check file.plato [more.plato ...]` for a closed
 program that supplies external method signatures without bodies. The
 checker resolves calls against those signatures and enforces builder
@@ -123,6 +130,9 @@ and lambda parameter NUnit suites using Roslyn. Add `--all` for the wider
 comparison, including the bare receiver that throws in the shipping CLI
 ([compiler-530](../../tracker/issues/compiler-530.md)). A reference exception
 fails the comparison. Use `--suite` to select a fixture class.
+The stored-interface tests also include an expectation from a checker
+that the shipping CLI does not invoke. The matrix reports this as a
+reference disagreement even when the two commands agree.
 The runner checks each program with both compilers, compares diagnostic lines
 in order except the CLI summary and CLR symbol resolution stack frames,
 and saves the source and both output streams per case. This checks acceptance
@@ -191,6 +201,15 @@ Repeated occurrences must agree. Closed sums support qualified construction,
 [string payloads](integration/cpu/tagged-strings/methods.plato) and
 [arithmetic in match arms](integration/cpu/tagged-math/methods.plato).
 Each arm has its own scope for names bound to payload fields.
+[Computed subjects](cpu/match-subjects.library.plato) are evaluated once.
+The [return writer](cpu/lazy-match.library.plato) keeps conditional
+evaluation inside the selected branch. The writer can also pass
+[callbacks](integration/cpu/callbacks/methods.plato) and capture outer
+values in [expression lambdas](integration/cpu/closures/methods.plato).
+If a callback result type cannot be deduced by C++, the writer supplies
+[explicit template arguments](integration/cpu/explicit-callbacks/methods.plato).
+The shipping backend omits them for a generic record receiver, producing
+invalid C++ in [compiler-731](../../tracker/issues/compiler-731.md).
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls, including conversions between numeric and character
@@ -198,16 +217,22 @@ values. Blocks accept locals with inferred or explicit types,
 early returns and nested conditionals that return on every path. The
 writer can move a computed local into the only branch that reads it.
 This analysis uses syntax, so optimization can differ after inlining.
-Assignments to scalar and record locals preserve the original type. A method with
+Assignments to scalar and record locals preserve the original type.
+Both native backends use the same binding lookup to distinguish a
+[reassigned parameter](integration/cpu/rebinding/methods.plato) from
+a local of the same name. Only the callee's copy changes. A method with
 assignments keeps the original binding order. A copy retains its value
 when the original local is reassigned. Nested `while` and `do/while` loops support
-scalar updates and branch-local declarations. Return after the loop.
+scalar updates, branch-local declarations and
+[early returns](integration/cpu/early-return/methods.plato).
 Scoped `for` loops take a scalar initializer, a Boolean guard and an
 optional assignment step. A `foreach` loop can iterate a scalar array
-parameter or an integer range. The writer checks that `Range` uses the
-identity mapping before replacing it with a counter. Field updates and
-returns inside loops remain unsupported. Block formatting targets Windows.
-Scalar array parameters support subscripts, `At` and `Count`. Local string
+expression or an integer range. The writer checks that `Range` uses the
+identity mapping before replacing it with a counter. Field updates
+remain unsupported. Block formatting targets Windows.
+Array literals and computed match subjects receive temporary names in
+emission order, after inlining and branch selection. Scalar array
+parameters support subscripts, `At` and `Count`. Local string
 bindings can borrow an element directly. A function returning that element
 produces a value, even when the writer later inlines the function.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
