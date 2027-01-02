@@ -77,8 +77,7 @@ library BootSums
     // helpers. Accept the same payload layout, never an unrelated namesake.
     BootResultLayout(tree: SyntaxTree, start: Integer, ids: Array<Integer>): Boolean
     {
-        if (ids.Count != 2 || tree.Tokens.At(start).Text != "<" || tree.Tokens.At(start + 2).Text != ","
-            || tree.Tokens.At(start + 4).Text != ">") return false;
+        if (ids.Count != 2 || tree.BootTypeArity(start) != 2) return false;
         var j = 0;
         while (j < 2)
         {

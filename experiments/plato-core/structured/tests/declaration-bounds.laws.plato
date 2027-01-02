@@ -41,4 +41,12 @@ library BootDeclarationBoundLaws
         => BootDeclarationExample("interface Child inherits HasSize { } type Fits implements Child { X: Integer; } type Pack { Item: Box<Fits>; }") == ""
             && BootDeclarationExample("type Wrapped<U> { Item: Box<U>; }") == ""
             && BootDeclarationExample("type Pair<T,U> where T: HasValue<U> { Item: T; } type Pack { Item: Pair<Good,Integer>; }") == "";
+
+    Law_CoreDeclarationTrailingSeparators(): Boolean
+    {
+        var normal = "interface I {} type Box<T> where T: I implements I { Value: T; }";
+        var trailing = "interface I {} type Box<T,> where T: I, implements I, { Value: T; }";
+        var expected = normal.ToBytes.BootCompileClosed.ValueOr("");
+        return expected != "" && trailing.ToBytes.BootCompileClosed.ValueOr("") == expected;
+    }
 }

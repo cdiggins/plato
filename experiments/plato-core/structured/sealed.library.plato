@@ -46,12 +46,15 @@ library BootSealed
         return false;
     }
 
+    BootMoreFactories(tree: SyntaxTree, current: Integer): Boolean
+        => tree.Tokens.At(current + 1).Text == "," && tree.Tokens.At(current + 2).Kind == "name";
+
     BootAllows(tree: SyntaxTree, first: Integer, name: String): Boolean
     {
         var j = first;
         while (tree.Tokens.At(j).Text != name)
         {
-            if (tree.Tokens.At(j + 1).Text != ",") return false;
+            if (!tree.BootMoreFactories(j)) return false;
             j = j + 2;
         }
         return true;
@@ -74,7 +77,7 @@ library BootSealed
             var candidate = tree.Tokens.At(t);
             if (!BootHasFactory(tree, decls, candidate.Text, name))
                 return SyntaxProblem("named factory returning the sealed type", candidate.Text, candidate.Start, candidate.End);
-            more = tree.Tokens.At(t + 1).Text == ",";
+            more = tree.BootMoreFactories(t);
             t = t + 2;
         }
         var i = 0;

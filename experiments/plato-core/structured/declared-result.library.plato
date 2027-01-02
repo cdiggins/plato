@@ -40,7 +40,7 @@ library BootDeclaredResults
         var simple = tree.BootDeclaredSimpleType(field.Value);
         if (simple == "") return -1;
         var args = tree.BootChildrenOf(reference.Value);
-        if (args.Count != (tree.BootTypeBody(start) - start) / 2) return -1;
+        if (args.Count != tree.BootTypeArity(start)) return -1;
         var ordinal = tree.BootParameterOrdinal(declaration, simple);
         return ordinal < 0 ? field.Value : args.At(ordinal);
     }

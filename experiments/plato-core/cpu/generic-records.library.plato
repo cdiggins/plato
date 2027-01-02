@@ -7,7 +7,7 @@ library CpuGenericRecords
     {
         var names = new List<String>();
         var pos = start + 1;
-        while (pos < end)
+        while (pos + 1 < end)
         {
             names = names.Add(tree.Tokens.At(pos).Text);
             pos = pos + 2;

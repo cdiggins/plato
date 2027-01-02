@@ -24,7 +24,7 @@ library BootTypeOrder
         var first = declaration.NodeIn(tree).Anchor + 2;
         var end = BootTypeBody(tree, first);
         var i = first + 1;
-        while (i < end)
+        while (i + 1 < end)
         {
             if (tree.Tokens.At(i).Text == name) return (i - first - 1) / 2;
             i = i + 2;

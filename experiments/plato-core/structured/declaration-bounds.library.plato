@@ -78,7 +78,7 @@ library BootDeclarationBounds
         if (entry < 0)
         {
             var pos = tree.Nodes.At(def).Anchor + 2;
-            if ((BootTypeBody(tree, pos) - pos) / 2 != args.Count) return "";
+            if (tree.BootTypeArity(pos) != args.Count) return "";
             bounds = BootChildrenOf(tree, def);
             count = BootHeaderCount(tree, bounds);
             values = BootBoundValues(tree, id, -1, values);

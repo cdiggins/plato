@@ -34,7 +34,7 @@ library BootIntrinsics
             if (BootSumName(tree, id) == name)
             {
                 var start = tree.Nodes.At(id).Anchor + 2;
-                return (BootTypeBody(tree, start) - start) / 2;
+                return tree.BootTypeArity(start);
             }
             j = j + 1;
         }

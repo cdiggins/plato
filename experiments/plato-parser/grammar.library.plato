@@ -56,7 +56,7 @@ library SyntaxGrammar
             top = top - 1;
             if (rule.At(0).ToInteger == 64)
             {
-                var actions = DeclarationRules(rule, ts.At(i).Text);
+                var actions = DeclarationRules(rule, ts, i);
                 var j = actions.Count;
                 while (j > 0)
                 {
@@ -130,8 +130,19 @@ library SyntaxGrammar
         => x == "library" || x == "type" || x == "primitive" || x == "unique"
             || x == "interface" || x == "concept";
 
-    DeclarationRules(r: String, x: String): Array<String>
+    DeclarationRules(r: String, ts: Array<SyntaxToken>, pos: Integer): Array<String>
     {
+        var x = ts.At(pos).Text;
+        // TypeEnd probes the same list endings as the full parser. A clause
+        // keyword can also be a bound variable when followed by a colon.
+        if (x == "," && (r == "@moreTypes" || r == "@moreNames" || r == "@moreBounds"))
+        {
+            var next = ts.At(pos + 1).Text;
+            if (next == ">" || next == "{" || next == "=") return [","];
+            if (r == "@moreBounds" && (next == ";" || next == "=>"
+                || ((next == "implements" || next == "inherits" || next == "sealed")
+                    && ts.At(pos + 2).Text != ":"))) return [","];
+        }
         if (r == "@file") return ["@decl", "@file"];
         if (r == "@decl")
         {
@@ -239,6 +250,6 @@ library SyntaxGrammar
         if (r == "@arm") return ["#name", "@pattern", "=>", "@expr", ";", "Arm"];
         if (r == "@pattern") return x == "(" ? ["(", "@bindings", ")"] : [""];
         if (r == "@arms") return x == "}" ? [""] : ["@arm", "@arms"];
-        return DeclarationRules(r, x);
+        return DeclarationRules(r, ts, pos);
     }
 }

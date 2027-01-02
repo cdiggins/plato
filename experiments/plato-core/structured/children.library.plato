@@ -46,6 +46,14 @@ library BootChildren
         return i + 1;
     }
 
+    // Exclude the closing angle bracket. Each name and its preceding
+    // delimiter form a pair, and a final comma does not add a parameter.
+    BootTypeArity(tree: SyntaxTree, pos: Integer): Integer
+    {
+        var end = tree.BootTypeBody(pos);
+        return end == pos ? 0 : (end - pos - 1) / 2;
+    }
+
     BootTypeParameters(tree: SyntaxTree, pos: Integer, declare: Boolean): String
     {
         if (tree.Tokens.At(pos).Text != "<") return "";
@@ -54,9 +62,9 @@ library BootChildren
         while (tree.Tokens.At(i).Text != ">")
         {
             var token = tree.Tokens.At(i).Text;
-            if (token == ",") items = items.Add(", ");
-            else
+            if (token != ",")
             {
+                if (i > pos + 1) items = items.Add(", ");
                 if (declare) items = items.Add("class ");
                 items = items.Add(BootName(token));
             }

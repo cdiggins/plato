@@ -133,6 +133,19 @@ library SyntaxLaws
             && "library A { F(,): Integer => 1; }".ToBytes.ParseSource.Problems.Count > 0
             && "library A { F(x: Integer,,): Integer => x; }".ToBytes.ParseSource.Problems.Count > 0;
 
+    Law_ParserTrailingTypeLists(): Boolean
+    {
+        var decl = "interface I<T,> {} interface J<T,> where T: I<T,>, inherits I<T,>, {}";
+        var local = "library L { F(x: Boolean): Boolean { Box<Boolean,> y = Box<Boolean,>(x); return y.Value; } }";
+        return decl.ToBytes.ParseSource.Problems.Count == 0 && local.ToBytes.ParseSource.Problems.Count == 0
+            && "type Foo<T> where T: I, implements I, { X: T; }".ToBytes.ParseSource.Problems.Count == 0
+            && "type A<,> {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A<T,,> {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A { X: Box<T,,>; }".ToBytes.ParseSource.Problems.Count > 0
+            && "type A<T> where T: I,, {}".ToBytes.ParseSource.Problems.Count > 0
+            && "type A implements I, sealed by Build {}".ToBytes.ParseSource.Problems.Count > 0;
+    }
+
     Law_ParserBoundaries(): Boolean
     {
         return "[1,2,]".ToBytes.ParseFormula.Problems.Count == 0

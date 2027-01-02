@@ -19,7 +19,7 @@ library BootSealErrors
     {
         var text = new List<String>().Add("CHK311: '").Add(name).Add("' is sealed by ").Add(tree.Tokens.At(first).Text);
         var t = first;
-        while (tree.Tokens.At(t + 1).Text == ",")
+        while (tree.BootMoreFactories(t))
         {
             t = t + 2;
             text = text.Add(", ").Add(tree.Tokens.At(t).Text);

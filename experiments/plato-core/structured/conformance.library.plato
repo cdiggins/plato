@@ -45,7 +45,7 @@ library BootConformance
     {
         if (depth > 8) return "";
         var pos = tree.Nodes.At(owner).Anchor + 2;
-        if ((BootTypeBody(tree, pos) - pos) / 2 != values.Count) return "?";
+        if (tree.BootTypeArity(pos) != values.Count) return "?";
         var header = BootChildrenOf(tree, owner);
         var n = BootHeaderCount(tree, header);
         var j = 0;

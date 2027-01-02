@@ -25,7 +25,7 @@ library CpuProducts
                     var arity = name == "Array" ? 1 : (name == "Function1" ? 2 : 0);
                     var pos = node.Anchor + 2;
                     if ((arity == 0 && name.CpuScalarType == "") || children.Count != 0
-                        || (tree.BootTypeBody(pos) - pos) / 2 != arity) return new List<CpuRecord>().Freeze();
+                        || tree.BootTypeArity(pos) != arity) return new List<CpuRecord>().Freeze();
                     groups = groups.Add(CpuPlainRecord(name, empty));
                 }
                 else
