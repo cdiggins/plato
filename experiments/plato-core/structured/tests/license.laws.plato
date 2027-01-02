@@ -1,0 +1,37 @@
+library BootLicenseLaws
+{
+    BootLicenseProgram(method: String): String
+        => ["type Number { } interface Measurable { Magnitude(x: Self): Number; } ",
+            "interface Interpolatable { Lerp(a: Self, b: Self, t: Number): Self; } ",
+            "interface Coordinate inherits Interpolatable { Origin(x: Self): Self; } ",
+            "type Bag<T> { Item: T; } type Gauge<T> where T: Measurable { Item: T; } ",
+            "library Ops { ", method, " }"].CoreCppJoin;
+
+    BootLerpLicense(): String
+        => ["CHK205: Call to 'Lerp' on '$T' is not licensed by its declared bounds (Measurable): ",
+            "the call resolves, but no bound promises 'Lerp' ", FromCharacters([8212.ToCharacter]),
+            " add the interface that supplies it to the `where` clause"].CoreCppJoin;
+
+    Law_CoreBootLicenseDeclared(): Boolean
+    {
+        var method = "Mix(xs: Bag<$T>, t: Number): $T where $T: Measurable => xs.Item.Lerp(xs.Item, t);";
+        var bad = method.BootLicenseProgram.ToBytes.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return bad.Expected == BootLerpLicense() && bad.Found == "Ops.Mix" && bad.Start == "".BootLicenseProgram.Count - 2;
+    }
+
+    Law_CoreBootLicenseInherited(): Boolean
+    {
+        var method = "Sample(x: Gauge<$T>, y: Gauge<$T>, t: Number): $T => x.Item.Lerp(y.Item, t);";
+        var bad = method.BootLicenseProgram.ToBytes.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return bad.Expected == BootLerpLicense() && bad.Found == "Ops.Sample";
+    }
+
+    Law_CoreBootLicenseClosure(): Boolean
+    {
+        var head = "Sample(x: Gauge<$T>, t: Number): $T where $T: ";
+        var tail = " => Lerp(x.Item, x.Item, t);";
+        return [head, "Measurable", tail].CoreCppJoin.BootLicenseProgram.BootAmbProblem == BootLerpLicense()
+            && [head, "Interpolatable", tail].CoreCppJoin.BootLicenseProgram.BootAmbProblem == ""
+            && [head, "Coordinate", tail].CoreCppJoin.BootLicenseProgram.BootAmbProblem == "";
+    }
+}
