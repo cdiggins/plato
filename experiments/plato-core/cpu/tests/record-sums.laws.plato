@@ -1,0 +1,20 @@
+library CpuRecordSumLaws
+{
+    Law_CpuRecordSumOrder(): Boolean
+    {
+        var tree = "primitive Integer {} type Box { Data: Value; } type Value = Empty | Item(At: Point); type Point { X: Integer; }".ToBytes.ParseSource;
+        var groups = tree.CpuReceiverGroups(tree.BootChildrenOf(tree.Nodes.Count - 1));
+        var records = groups.CpuIndex.CpuRecords;
+        return records.Count == 4 && records.At(1).Name == "Point" && records.At(2).Name == "Value" && records.At(3).Name == "Box";
+    }
+
+    Law_CpuRecordSumCycles(): Boolean
+    {
+        var mixed = "type Box { Data: Value; } type Value = Empty | Item(Box: Box);";
+        var sums = "type One = A(Next: Two) | B; type Two = C(Next: One) | D;";
+        var self = "type Loop = Empty | More(Next: Loop);";
+        return mixed.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && sums.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && self.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

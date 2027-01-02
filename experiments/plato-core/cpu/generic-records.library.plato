@@ -15,7 +15,7 @@ library CpuGenericRecords
             var fields = new List<CpuField>();
             foreach (var field in tag.Fields)
                 fields = fields.Add(field.CpuSubstitute(record.Parameters, args));
-            cases = cases.Add(CpuCase(tag.Name, fields.Freeze()));
+            cases = cases.Add(CpuCase(tag.Name, fields.Freeze(), tag.Shared));
         }
         return cases.Freeze();
     }

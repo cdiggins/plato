@@ -30,15 +30,22 @@ library CpuFunctions
     }
 
     // Only concrete scalar fields are guaranteed hashable in a template.
+    CpuFieldHash(record: CpuRecord, field: CpuField): String
+    {
+        var scalar = field.TypeName.CpuScalarType != "";
+        if (record.Parameters.Count > 0 && (!scalar || record.Parameters.CpuVariableIndex(field.TypeName) >= 0))
+            return "";
+        return scalar || field.Arguments.Count > 0 ? "hash_" : "GetHashCode";
+    }
+
     CpuHashBody(record: CpuRecord): String
     {
         if (record.Cases.Count > 0) return record.CpuSumHash;
         var parts = new List<String>().Add(" { int32_t h = 17;");
         foreach (var field in record.Fields)
         {
-            var scalar = field.TypeName.CpuScalarType != "";
-            var hash = scalar || field.Arguments.Count > 0 ? "hash_" : "GetHashCode";
-            if (record.Parameters.Count == 0 || (scalar && record.Parameters.CpuVariableIndex(field.TypeName) < 0))
+            var hash = record.CpuFieldHash(field);
+            if (hash != "")
                 parts = parts.Add(" h = mix_(h, ").Add(hash).Add("(a.").Add(field.Name.CpuIdentifier).Add("));");
         }
         return parts.Add(" return h; }").Freeze().CoreCppJoin;

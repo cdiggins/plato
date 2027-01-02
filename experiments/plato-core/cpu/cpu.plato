@@ -4,7 +4,8 @@
 type CpuTypeTerm { Name: String; Arity: Integer; }
 type CpuField { Name: String; TypeName: String; Arguments: Array<CpuTypeTerm>; }
 type CpuFieldApplication { TypeName: String; Arguments: Array<String>; Kind: String; }
-type CpuCase { Name: String; Fields: Array<CpuField>; }
+// Shared cases occupy the union. Other payloads live beside the tag.
+type CpuCase { Name: String; Fields: Array<CpuField>; Shared: Boolean; }
 // Instances retain their nominal constructor and source argument kinds.
 // Declaration parameters and applied arguments are mutually exclusive.
 type CpuRecord {

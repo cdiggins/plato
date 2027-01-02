@@ -284,6 +284,8 @@ def check_writer(writer, build, cli):
                         " && Size(Limits(Span{}, 2, 5)) == 6"),
         "generic-sums": ("Read(Wrap(8)) == 8 && Read(Absent()) == 0 && Probe(Maybe<bool>::make_Some(true))"
                          " && Flag(Left(2)) && !Flag(Either<int32_t, bool>::make_Code(1))"),
+        "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
+                        " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
                         " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),

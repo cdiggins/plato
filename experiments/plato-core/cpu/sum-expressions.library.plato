@@ -68,10 +68,11 @@ library CpuSumExpressions
         while (k <= value.Value)
         {
             var kind = tree.Nodes.At(k).Kind;
-            if (kind != "Literal" && kind != "Name" && kind != "Group" && kind != "Binary" && kind != "Prefix") return invalid;
+            if (kind != "Literal" && kind != "Name" && kind != "Group" && kind != "Member" && kind != "Binary" && kind != "Prefix") return invalid;
             k = k + 1;
         }
-        return tree.CpuExpression(value, frame);
+        var read = tree.CpuExpression(value, frame);
+        return read.Expanded.Count == 0 ? read : invalid;
     }
 
     // Match lowering follows declaration order, including its final
@@ -95,7 +96,7 @@ library CpuSumExpressions
             var arm = tree.BootFindCase(ids, 1, ids.Count, tag.Name);
             if (arm < 0) return invalid;
             var value = tree.CpuArmRead(NodeIndex(arm), tag, input.Text, scope);
-            if (value.Kind.CpuScalarType == "" || (result != "" && value.Kind != result)) return invalid;
+            if (value.Kind == "" || (result != "" && value.Kind != result)) return invalid;
             result = value.Kind;
             values = values.Add(value.Text);
         }

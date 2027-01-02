@@ -23,6 +23,9 @@ library CpuStorage
         if (spelling != name) return spelling;
         foreach (var field in record.Fields)
             if (field.Name.CpuIdentifier == name) return name.CpuQualifiedType;
+        foreach (var tag in record.Cases)
+            foreach (var field in tag.Fields)
+                if (field.Name == name) return name.CpuQualifiedType;
         return spelling;
     }
 
@@ -63,6 +66,9 @@ library CpuStorage
                     }
                     if (!receivers.CpuDependencyReady(item, field.TypeName, arity, emitted)) ready = false;
                 }
+                foreach (var tag in item.Cases)
+                    foreach (var field in tag.Fields)
+                        if (!receivers.CpuDependencyReady(item, field.TypeName, 0, emitted)) ready = false;
                 if (ready)
                 {
                     records = records.Add(item);

@@ -12,16 +12,17 @@ library CpuSumJson
             if (tag.Fields.Count > 0)
             {
                 var active = ["v.Kind == ", record.CpuTag(tag)].CoreCppJoin;
-                if (reading) parts = parts.Add("    if (").Add(active).Add(")").Add(nl).Add("    {").Add(nl);
+                if (reading && tag.Shared) parts = parts.Add("    if (").Add(active).Add(")").Add(nl).Add("    {").Add(nl);
                 foreach (var field in tag.Fields)
                 {
                     var key = [q, tag.Name, "_", field.Name, q, ", "].CoreCppJoin;
                     var value = ["v.", tag.CpuPayload(field)].CoreCppJoin;
-                    if (reading) parts = parts.Add("        from_json_member(j, ").Add(key).Add(value).Add(");").Add(nl);
+                    if (reading) parts = parts.Add(tag.Shared ? "        " : "    ").Add("from_json_member(j, ").Add(key).Add(value).Add(");").Add(nl);
+                    else if (!tag.Shared) parts = parts.Add("    j.set(").Add(key).Add("to_json(").Add(value).Add("));").Add(nl);
                     else parts = parts.Add("    j.set(").Add(key).Add(active).Add(" ? to_json(").Add(value)
                         .Add(") : to_json(decltype(").Add(value).Add("){}));").Add(nl);
                 }
-                if (reading) parts = parts.Add("    }").Add(nl);
+                if (reading && tag.Shared) parts = parts.Add("    }").Add(nl);
             }
         }
         return parts.Freeze().CoreCppJoin;

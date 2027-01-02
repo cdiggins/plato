@@ -1,7 +1,21 @@
-// Scalar and type parameter payloads share a union. The CPU prelude guarantees that
-// String is a trivially copyable and destructible UTF-16 view.
+// All supported storage types are trivially copyable and destructible.
+// Case fields may name a concrete layout declared later. CpuRecords
+// verifies the dependencies before emitting any storage.
 library CpuSumLayout
 {
+    // A nested member cannot hide a template parameter or a type
+    // spelled inside that nested struct. Keep such cases flat.
+    CpuSharedCase(fields: Array<CpuField>, parameters: Array<String>): Boolean
+    {
+        foreach (var field in fields)
+        {
+            if (parameters.CpuVariableIndex(field.Name) >= 0) return false;
+            foreach (var member in fields)
+                if (field.Name == member.TypeName.CpuStorageType) return false;
+        }
+        return fields.Count > 0;
+    }
+
     CpuCases(tree: SyntaxTree, tags: Array<Integer>, parameters: Array<String>): Array<CpuCase>
     {
         var items = new List<CpuCase>();
@@ -19,11 +33,12 @@ library CpuSumLayout
                 var field = NodeIndex(ids.At(j));
                 var label = tree.CpuWord(field);
                 var kind = tree.BootDeclaredSimpleType(field.Value - 1);
-                if ((kind.CpuScalarType == "" && parameters.CpuVariableIndex(kind) < 0) || label.CpuIdentifier != label
+                if (kind == "" || label.CpuIdentifier != label
                     || tree.BootFindCase(ids, 0, j, label) >= 0) return invalid;
                 fields = fields.Add(CpuField(label, kind, new List<CpuTypeTerm>().Freeze()));
             }
-            items = items.Add(CpuCase(name, fields.Freeze()));
+            var payload = fields.Freeze();
+            items = items.Add(CpuCase(name, payload, payload.CpuSharedCase(parameters)));
         }
         return items.Freeze();
     }
@@ -31,9 +46,9 @@ library CpuSumLayout
     CpuTag(record: CpuRecord, tag: CpuCase): String
         => [record.CpuAppliedName, "::Kind_", tag.Name].CoreCppJoin;
 
-    CpuSumStorage(tags: Array<CpuCase>, nl: String): String
+    CpuSumStorage(tags: Array<CpuCase>, flat: String, nl: String): String
     {
-        if (tags.Count == 0) return ["    int32_t Kind;", nl].CoreCppJoin;
+        if (tags.Count == 0) return ["    int32_t Kind;", nl, flat].CoreCppJoin;
         var parts = new List<String>();
         var alignments = new List<String>();
         var members = new List<String>();
@@ -50,7 +65,7 @@ library CpuSumLayout
             members = members.Add("        ").Add(name).Add("_Members As_").Add(name).Add(";").Add(nl);
             previous = storage;
         }
-        return [parts.Freeze().CoreCppJoin, "    int32_t Kind;", nl, "    union", nl, "    {", nl,
+        return [parts.Freeze().CoreCppJoin, "    int32_t Kind;", nl, flat, "    union", nl, "    {", nl,
             "        ", alignments.Freeze().CoreCppJoin, "unsigned char Zero_[", previous, "] = {};", nl,
             members.Freeze().CoreCppJoin, "    };", nl].CoreCppJoin;
     }
@@ -59,11 +74,17 @@ library CpuSumLayout
     {
         var parts = new List<String>().Add(record.CpuTemplatePrefix).Add("struct ").Add(record.Name).Add(nl).Add("{").Add(nl);
         var payloads = new List<CpuCase>();
+        var flat = new List<String>();
         foreach (var i in record.Cases.Count.Range)
         {
             var tag = record.Cases.At(i);
             parts = parts.Add("    static constexpr int32_t Kind_").Add(tag.Name).Add(" = ").Add(i.DecimalText).Add(";").Add(nl);
-            if (tag.Fields.Count > 0) payloads = payloads.Add(tag);
+            if (tag.Shared) payloads = payloads.Add(tag);
+            else
+            {
+                foreach (var field in tag.Fields)
+                    flat = flat.Add("    ").Add(record.CpuFieldSpelling(field.TypeName)).Add(" ").Add(tag.CpuPayload(field)).Add(";").Add(nl);
+            }
         }
         var tags = payloads.Freeze();
         foreach (var tag in tags)
@@ -85,7 +106,7 @@ library CpuSumLayout
                     .Add(": a case is kept in a union, so its values must be trivially copyable").Add(quote).Add(");").Add(nl);
             }
         }
-        parts = parts.Add(tags.CpuSumStorage(nl));
+        parts = parts.Add(tags.CpuSumStorage(flat.Freeze().CoreCppJoin, nl));
         if (record.Parameters.Count > 0) parts = parts.Add(record.CpuFactories(true, nl));
         parts = parts.Add("};").Add(nl);
         if (record.Parameters.Count > 0)

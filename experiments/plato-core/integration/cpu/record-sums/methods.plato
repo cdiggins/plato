@@ -1,0 +1,10 @@
+primitive Boolean {}
+primitive Integer {}
+type Container { Item: Shape; }
+type Shape = Empty | Dot(Point: Point) | Edge(A: Point, B: Point, Code: Integer);
+type Point { X: Integer; Y: Integer; }
+library Figures
+{
+    Single(p: Point): Shape => Shape.Dot(p);
+    Start(s: Shape): Integer => match (s) { Empty => 0; Dot(p) => p.X; Edge(a,b,c) => a.Y; };
+}
