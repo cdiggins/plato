@@ -107,9 +107,10 @@ library BootValueChecks
             var left = tree.BootValueReference(expr);
             if (left >= 0 && (tree.Nodes.At(left).Kind == "TypeRef" || tree.Nodes.At(left).Kind == "Array"))
             {
-                var actual = tree.Nodes.At(left).Kind == "TypeRef" ? tree.BootArrayFormal(NodeIndex(left))
+                var actual = tree.Nodes.At(left).Kind == "TypeRef" ? tree.BootArrayTerm(NodeIndex(left), calls)
                     : tree.BootScalarItem(NodeIndex(left), calls);
-                return tree.BootScalarArrayProblem(method, origin, actual, tree.BootScalarItem(NodeIndex(b), calls)).BootIssues(convert);
+                return tree.BootArrayIssues(BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert),
+                    actual, tree.BootScalarItem(NodeIndex(b), calls));
             }
         }
         if (target == "" && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef" && tree.BootCaseName(b) == "$")
@@ -151,8 +152,8 @@ library BootValueChecks
             }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Array" && tree.Nodes.At(b).Kind == "TypeRef"
                 && !(convert && target != "Array" && tree.BootValueConversion("Array", target, calls)))
-                return tree.BootScalarArrayProblem(method, origin, tree.BootScalarItem(NodeIndex(a), calls),
-                    tree.BootArrayFormal(NodeIndex(b))).BootIssues(convert);
+                return tree.BootArrayIssues(BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert),
+                    tree.BootScalarItem(NodeIndex(a), calls), tree.BootArrayTerm(NodeIndex(b), calls));
             if (target == "Array" && a >= 0 && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).Kind == "Call" || tree.Nodes.At(a).Kind == "Member"))
             {
@@ -171,6 +172,13 @@ library BootValueChecks
                     return tree.BootScalarArrayProblem(method, origin, item, tree.BootArrayFormal(NodeIndex(b))).BootIssues(convert);
             }
             var value = BootValueType(tree, a, calls);
+            if (value == "" && a >= 0 && tree.Nodes.At(a).Kind == "Call")
+            {
+                var result = tree.BootInvocationResult(NodeIndex(a), calls);
+                if (result != "" && result != target && target.BootOwnerScalar
+                    && !(convert && tree.BootValueConversion(result, target, calls)))
+                    return tree.BootUnification(method, origin, result, target, false).BootIssues(convert);
+            }
             if (value == "Integer" && target == "Number" && tree.Nodes.At(a).Kind == "Literal"
                 && tree.BootNumberLiteralContext(calls)) return new List<BootValueIssue>().Freeze();
             if (value != "" && value != target && convert && tree.BootValueConversion(value, target, calls))
@@ -248,6 +256,8 @@ library BootValueChecks
                 var problem = tree.BootIterationProblem(NodeIndex(method), NodeIndex(i));
                 if (problem.Expected != "") issues = issues.Add(BootValueIssue(problem, false));
             }
+            else if (kind == "Call" && tree.Nodes.At(node.First).Kind == "Name")
+                issues = issues.AddRange(tree.BootInvocationErrors(NodeIndex(method), NodeIndex(i), calls));
             else if (kind == "Member")
             {
                 var member = tree.BootImplicitMember(NodeIndex(i), calls);

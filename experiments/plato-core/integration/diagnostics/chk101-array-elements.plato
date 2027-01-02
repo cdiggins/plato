@@ -1,0 +1,25 @@
+type ArrayPoint { X: Integer; Y: Integer; }
+type ArraySwitch { Value: Boolean; }
+type ArrayCell<T> { Value: T; }
+
+library ArrayElementProbe
+{
+    Wrong(p: ArrayPoint): Array<ArraySwitch> => [p];
+    Mixed(p: ArrayPoint, f: ArraySwitch): Array<ArrayPoint> => [p, f, p];
+    NumberResult(p: ArrayPoint): Array<Integer> => [p];
+    Flip(p: ArrayPoint): Array<ArrayPoint> => [true, p];
+    Nest(p: ArrayPoint): Array<Array<ArraySwitch>> => [[p]];
+    Typed(p: ArrayPoint): Integer { Array<ArraySwitch> a = [p]; return 0; }
+    Alias(p: ArrayPoint, f: ArraySwitch): Integer { var a = [p]; a = [f]; return 0; }
+    Good(p: ArrayPoint): Array<ArrayPoint> => [p, p];
+    Literal(): Array<ArrayPoint> => [new ArraySwitch(true)];
+    Generic(x: ArrayCell<Integer>): Array<ArrayCell<Boolean>> => [x];
+    Param(xs: Array<Integer>): Array<Array<Boolean>> => [xs];
+    FromLocal(): Array<Boolean> { var a = [1]; return a; }
+    ReadPoints(xs: Array<ArrayPoint>): Integer => 1;
+    Call(p: ArraySwitch): Integer => ReadPoints([p]);
+    Ok(p: ArrayPoint): Integer => ReadPoints([p]);
+    Same(x: ArrayCell<Integer>, y: ArrayCell<Boolean>): Array<ArrayCell<Integer>> => [x, y];
+    Local(p: ArrayPoint): Array<Boolean> { var a = p; return [a]; }
+    Bad(p: ArrayPoint): Array<ArrayPoint> => [p, 1];
+}

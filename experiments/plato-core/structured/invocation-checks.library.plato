@@ -1,0 +1,92 @@
+library BootInvocationChecks
+{
+    // A bound parameter or typed local is invoked directly. A library
+    // call, constructor or member still needs normal overload selection.
+    BootInvocationReference(tree: SyntaxTree, call: NodeIndex, calls: Array<Integer>): Integer
+    {
+        var head = NodeIndex(call.NodeIn(tree).First);
+        if (head.NodeIn(tree).Kind != "Name" || tree.Tokens.At(head.NodeIn(tree).Anchor + 1).Text != "(") return -1;
+        if (tree.BootBindsName(calls, tree.BootCaseName(head.Value))) return -1;
+        if (tree.BootChildrenOf(call.Value).At(0) != head.Value) return -1;
+        var binding = tree.BootValueReference(head.Value);
+        if (binding < 0 || tree.Nodes.At(binding).Kind != "TypeRef") return -1;
+        var name = tree.BootCaseName(binding);
+        return name.BootOwnerScalar || name.BootFunctionShape(tree.BootChildrenOf(binding).Count) ? binding : -1;
+    }
+
+    // The solver allocates an application variable per invocation in
+    // postorder. Compute the ordinal only when reporting a bad arity.
+    BootApplicationType(tree: SyntaxTree, method: NodeIndex, call: NodeIndex, ids: Array<Integer>, calls: Array<Integer>): String
+    {
+        var ordinal = 0;
+        var i = tree.Nodes.At(method.Value - 1).First;
+        while (i < call.Value)
+        {
+            if (tree.Nodes.At(i).Kind == "Call" && tree.BootInvocationReference(NodeIndex(i), calls) >= 0)
+                ordinal = ordinal + 1;
+            i = i + 1;
+        }
+        var text = new List<String>().Add("Function").Add((ids.Count - 1).DecimalText).Add("<");
+        i = 1;
+        while (i < ids.Count)
+        {
+            var value = tree.BootShapeArgumentName(ids.At(i), calls);
+            if (value == "") return "";
+            text = text.Add(value).Add(",");
+            i = i + 1;
+        }
+        return text.Add("$Apply").Add(ordinal.DecimalText).Add(">").Freeze().CoreCppJoin;
+    }
+
+    BootInvocationErrors(tree: SyntaxTree, method: NodeIndex, call: NodeIndex, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var issues = new List<BootValueIssue>();
+        var binding = tree.BootInvocationReference(call, calls);
+        if (binding < 0) return issues.Freeze();
+        var types = tree.BootChildrenOf(binding);
+        var ids = tree.BootChildrenOf(call.Value);
+        var parent = tree.Nodes.At(call.Value + 1).Kind;
+        var origin = parent == "TypedLocal" || parent == "Local" ? call.Value + 1 : call.Value;
+        if (types.Count != ids.Count)
+        {
+            var actual = tree.BootGroundName(binding);
+            var expected = tree.BootApplicationType(method, call, ids, calls);
+            if (actual == "" || expected == "") return issues.Freeze();
+            return tree.BootUnification(method.Value, origin, actual, expected, false).BootIssues(false);
+        }
+        var i = ids.Count - 1;
+        while (i > 0)
+        {
+            var expected = tree.BootGroundName(types.At(i - 1));
+            var actual = tree.BootShapeArgumentName(ids.At(i), calls);
+            if (expected != "" && actual != "" && expected != actual)
+            {
+                var mismatch = tree.BootUnification(method.Value, origin, expected, actual, false);
+                issues = issues.Add(BootValueIssue(mismatch, false));
+            }
+            i = i - 1;
+        }
+        return issues.Freeze();
+    }
+
+    BootInvocationResult(tree: SyntaxTree, call: NodeIndex, calls: Array<Integer>): String
+    {
+        var binding = tree.BootInvocationReference(call, calls);
+        if (binding < 0) return "";
+        var types = tree.BootChildrenOf(binding);
+        var ids = tree.BootChildrenOf(call.Value);
+        if (types.Count != ids.Count) return "";
+        var result = tree.BootGroundName(binding - 1);
+        var variable = tree.BootVariable(NodeIndex(binding - 1));
+        var i = 1;
+        while (i < ids.Count)
+        {
+            var expected = tree.BootGroundName(types.At(i - 1));
+            var actual = tree.BootShapeArgumentName(ids.At(i), calls);
+            if (expected != "" && actual != "" && expected != actual) return "";
+            if (variable != "" && variable == tree.BootVariable(NodeIndex(types.At(i - 1)))) result = actual;
+            i = i + 1;
+        }
+        return result;
+    }
+}

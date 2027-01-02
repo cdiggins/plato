@@ -1,9 +1,15 @@
 // A blank scalar leaves the literal open for contextual typing. Keep
 // nesting structural so mismatch messages omit matching array layers.
-type BootScalarShape { Scalar: String; Depth: Integer; }
+type BootScalarShape { Scalar: String; Depth: Integer; Leaf: NodeIndex; }
 
 library BootScalarArrays
 {
+    BootScalarShape(scalar: String, depth: Integer): BootScalarShape
+        => new BootScalarShape(scalar, depth, NodeIndex(-1));
+
+    BootArrayDepth(shape: BootScalarShape, depth: Integer): BootScalarShape
+        => new BootScalarShape(shape.Scalar, depth, shape.Leaf);
+
     BootArrayText(shape: BootScalarShape, skip: Integer): String
     {
         var text = shape.Scalar;
@@ -31,6 +37,18 @@ library BootScalarArrays
         return BootScalarShape(name.BootOwnerScalar ? name : "", id.Value - leaf);
     }
 
+    // Retain the syntax of closed element types so matching constructors
+    // can be stripped before comparing the arguments of two applications.
+    // Interfaces and open variables still need the enclosing solver.
+    BootArrayTerm(tree: SyntaxTree, id: NodeIndex, calls: Array<Integer>): BootScalarShape
+    {
+        var leaf = tree.BootArrayLeaf(id);
+        var name = tree.BootCaseName(leaf.Value);
+        if (!name.BootOwnerScalar && (calls.Count == 0 || tree.BootProductDeclaration(name, calls) < 0))
+            return BootScalarShape("", id.Value - leaf.Value);
+        return new BootScalarShape(tree.BootGroundName(leaf.Value), id.Value - leaf.Value, leaf);
+    }
+
     // Direct constraints bind the fresh element variable before calls.
     // Calls supply the first known shape only in the absence of a direct one.
     BootScalarItem(tree: SyntaxTree, expr: NodeIndex, calls: Array<Integer>): BootScalarShape
@@ -39,6 +57,11 @@ library BootScalarArrays
         if (item.NodeIn(tree).Kind == "Index") return tree.BootIndexShape(item, tree.BootIndexReceiver(item), calls);
         if (item.NodeIn(tree).Kind != "Array")
         {
+            var source = tree.BootValueReference(item.Value);
+            if (source >= 0 && tree.Nodes.At(source).Kind == "TypeRef")
+                return tree.BootArrayTerm(NodeIndex(source), calls);
+            if (source >= 0 && tree.Nodes.At(source).Kind == "Array")
+                return tree.BootScalarItem(NodeIndex(source), calls);
             var name = tree.BootValueType(item.Value, calls);
             return BootScalarShape(name.BootOwnerScalar ? name : "", 0);
         }
@@ -48,12 +71,20 @@ library BootScalarArrays
             var fact = tree.BootScalarItem(NodeIndex(child), calls);
             if (fact.Scalar != "")
             {
-                var array = BootScalarShape(fact.Scalar, fact.Depth + 1);
+                var array = fact.BootArrayDepth(fact.Depth + 1);
                 if (tree.BootValueDeferred(child, child) < 0) return array;
                 if (deferred.Scalar == "") deferred = array;
             }
         }
         return deferred;
+    }
+
+    BootArrayIssues(tree: SyntaxTree, site: BootConstraintSite, actual: BootScalarShape, required: BootScalarShape): Array<BootValueIssue>
+    {
+        if (actual.Depth == required.Depth && actual.Leaf.Value >= 0 && required.Leaf.Value >= 0
+            && actual.Scalar != "" && required.Scalar != "" && actual.Scalar != required.Scalar)
+            return tree.BootUnifyTypes(site.Method, site.Origin, actual.Leaf, required.Leaf, site.AfterCalls);
+        return tree.BootScalarArrayProblem(site.Method.Value, site.Origin.Value, actual, required).BootIssues(site.AfterCalls);
     }
 
     BootScalarArrayProblem(tree: SyntaxTree, method: Integer, origin: Integer,
@@ -73,17 +104,18 @@ library BootScalarArrays
         if (ids.Count < 2) return issues.Freeze();
         var value = tree.BootScalarItem(array, calls);
         if (value.Scalar == "") return issues.Freeze();
-        var expected = BootScalarShape(value.Scalar, value.Depth - 1);
+        var expected = value.BootArrayDepth(value.Depth - 1);
         var i = ids.Count;
         while (i > 0)
         {
             i = i - 1;
             var child = ids.At(i);
             var actual = tree.BootScalarItem(NodeIndex(child), calls);
-            var problem = tree.BootValueDeferred(child, child) >= 0
-                ? tree.BootScalarArrayProblem(method, child, expected, actual)
-                : tree.BootScalarArrayProblem(method, child, actual, expected);
-            if (problem.Expected != "") issues = issues.Add(BootValueIssue(problem, false));
+            var site = BootConstraintSite(NodeIndex(method), NodeIndex(child), false);
+            var problems = tree.BootValueDeferred(child, child) >= 0
+                ? tree.BootArrayIssues(site, expected, actual)
+                : tree.BootArrayIssues(site, actual, expected);
+            issues = issues.AddRange(problems);
         }
         return issues.Freeze();
     }
@@ -106,10 +138,10 @@ library BootScalarArrays
 
     BootArrayFits(tree: SyntaxTree, formal: NodeIndex, argument: Integer, calls: Array<Integer>): Boolean
     {
-        var param = tree.BootArrayFormal(formal);
-        if (param.Scalar == "") return true;
         var value = tree.BootLiteralArgument(argument);
         if (value.NodeIn(tree).Kind != "Array" || tree.BootNestedArrayScope(argument)) return true;
+        var param = tree.BootArrayTerm(formal, calls);
+        if (param.Scalar == "") return true;
         if (param.Depth == 0 && tree.BootValueConversion("Array", param.Scalar, calls)) return true;
         var fact = tree.BootScalarItem(value, calls);
         return fact.Scalar == "" || (param.Depth == fact.Depth && param.Scalar == fact.Scalar);

@@ -1,0 +1,27 @@
+library CheckInvoke
+{
+    Convert(x: Integer, f: Function1<Number,Number>): Number => f(x);
+    ConvertReturn(x: Integer, f: Function1<Integer,Integer>): Number => f(x);
+    Extra(x: Integer, f: Function1<Integer,Integer>): Boolean => f(x,x);
+    Two(x: Integer, f: Function2<Boolean,Integer,Integer>): Boolean => f(x,true);
+    Both(x: Integer, f: Function1<Integer,Integer>): Boolean => f(true);
+    Nested(x: Integer, f: Function1<Integer,Integer>): Integer => f(f(true));
+    Double(x: Integer, f: Function1<Integer,Integer>): Integer => f(f());
+    BadCall(x: Integer, f: Function1<Boolean,Boolean>): Integer
+    {
+        var a = f(x);
+        return f();
+    }
+    Typed(x: Integer, f: Function1<Integer,Integer>): Integer
+    {
+        Boolean a = f(x);
+        return x;
+    }
+    Guard(x: Integer, f: Function1<Integer,Integer>): Integer
+    {
+        if (f(x)) return x;
+        return 1;
+    }
+    Generic(x: Integer, f: Function1<$T,$T>): Boolean => f(x);
+    Same(x: Integer, f: Function1<Integer,Integer>): Integer => f(x);
+}
