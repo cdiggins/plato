@@ -142,3 +142,20 @@ times. Rerun on a quiet host before using the ratios for capacity planning.
 These programs exercise both checkers and writers on a subset. Neither
 full output coverage nor equivalent work across the full language has
 been established.
+
+## Recovery and ownership through 6010df381
+
+The self-hosted compiler reproduced 677379 bytes at generation two.
+`malformed-matrix.py` compared status and complete diagnostic bytes
+for 242 invalid inputs against the shipping CLI. All matched. The
+interpreter and compiled C# agreed on all 529 core laws, including the
+builder loop that must report an ownership violation before type errors.
+The preceding return-path build accepted all 89 CPU fixture programs
+in check mode. The shipping writer still emits methods with a reachable
+fallthrough ([compiler-732](compiler-732.md)). The bootstrap rejects them.
+
+Native execution at bcad65bbf covered seven focused programs including
+interface specialization, generic matches and nested bindings. All 168
+files matched. Generic record receivers with callback-only type arguments
+remain a shipping output discrepancy ([compiler-731](compiler-731.md)).
+These comparisons do not establish complete language coverage.
