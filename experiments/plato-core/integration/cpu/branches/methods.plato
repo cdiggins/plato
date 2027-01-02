@@ -1,0 +1,14 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+}
+library Branches {
+    Direct(flag: Boolean, x: Integer, y: Integer): Integer { if (flag) return x; else return y; }
+    Early(flag: Boolean): Integer { if (flag) return 1; return 2; }
+    Block(flag: Boolean, x: Integer): Integer { if (flag) { var a = x + 2; return a; } else { var a = x + 1; return a; } }
+    Nested(x: Integer): Integer { if (x <= 1) return 0; else if (x <= 2) return 1; else return 2; }
+    Literal(x: Integer): Integer { if (true) return x; else return 0; }
+    Use(flag: Boolean): Integer { var x = Early(flag); if (flag) { return x; } return 3; }
+}

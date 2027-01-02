@@ -1,0 +1,13 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics { Add(a: Integer, b: Integer): Integer; }
+library Locals {
+    Shared(x: Integer, test: Boolean): Integer { var n = x + 2; if (test) return n; else return n + 2; }
+    Moved(x: Integer, test: Boolean): Integer { var n = x + 2; if (test) return 0; else return n + 2; }
+    Keep(x: Integer, test: Boolean): Integer { var n = x; if (test) return n; return 0; }
+    ConstYes(x: Integer): Integer { if (true) return 2; return 1; }
+    ConstNo(x: Integer): Integer { if (false) return 2; return 1; }
+    FalseElse(x: Integer): Integer { if (false) { return 2; } else { var y = x + 4; return y; } }
+    Early(x: Integer, test: Boolean): Integer { if (test) return 0; var y = x + 1; return y; }
+    Steps(x: Integer, a: Boolean, b: Boolean): Integer { if (a) return x; if (b) return 3; return 5; }
+}

@@ -127,6 +127,12 @@ def check_writer(writer, build, cli):
         raise RuntimeError(f"Missing CPU writer differential results: {laws}")
     print(laws, flush=True)
     tests = {
+        "branches": ("Direct(true, 2, 3) == 2 && Direct(false, 2, 3) == 3 && Early(false) == 2"
+                     " && Block(true, 4) == 6 && Block(false, 4) == 5 && Nested(1) == 0 && Nested(2) == 1"
+                     " && Nested(3) == 2 && Literal(4) == 4 && Use(true) == 1 && Use(false) == 3"),
+        "conditional-locals": ("Shared(2, false) == 6 && Moved(2, false) == 6 && Moved(2, true) == 0"
+                               " && Keep(3, true) == 3 && ConstYes(2) == 2 && ConstNo(3) == 1"
+                               " && FalseElse(2) == 6 && Early(2, false) == 3 && Steps(7, false, true) == 3"),
         "blocks": ("Empty(9) == 9 && Twice(6) == 12 && Shift(5) == 6 && More(2) == 9 && Unused(8) == 8"
                    " && Call(3) == 7 && Using(3) == 12 && Record(Pair{2, 3}) == 5 && Chain(Pair{2, 3}) == 10"),
         "block-values": ('Build(4).X == 4 && Value(5) == 5 && Combine(Point{3, 5}) == 6 && Flag()'
@@ -221,6 +227,12 @@ def check_rejections(writer, build):
                                  "return;", "return absent;", "var a = b; var b = x; return a;",
                                  "var a = x; var a = 1; return a;", "Boolean a = x; return x;",
                                  "var b = true; return b;"))
+    examples.extend("library Test { Run(x: Integer, a: Boolean): Integer { " + body + " } }"
+                    for body in ("if (a) return 1;", "if (x) return 1; else return 2;",
+                                 "if (a) return true; else return 2;", "if (a) return 2; else return true;",
+                                 "if (a) { var t = x; return t; } return t;",
+                                 "if (a) { x = 1; return x; } else return 3;",
+                                 "if (a) { var t = x; } else return 3;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

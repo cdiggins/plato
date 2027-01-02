@@ -1,0 +1,66 @@
+// Match the statement case of TirSinkBindings. Only move a computed
+// local when all its uses are confined to one arm of a single if.
+library CpuBranchBindings
+{
+    CpuMentions(tree: SyntaxTree, id: NodeIndex, name: String): Boolean
+    {
+        var i = id.NodeIn(tree).First;
+        while (i <= id.Value)
+        {
+            var node = NodeIndex(i);
+            if (node.NodeIn(tree).Kind == "Name" && tree.CpuWord(node) == name) return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
+    CpuOnlyArm(tree: SyntaxTree, statement: NodeIndex, name: String): Integer
+    {
+        var ids = tree.BootChildrenOf(statement.Value);
+        if (tree.CpuMentions(NodeIndex(ids.At(0)), name)) return 0;
+        var yes = tree.CpuMentions(NodeIndex(ids.At(1)), name);
+        var no = ids.Count == 3 && tree.CpuMentions(NodeIndex(ids.At(2)), name);
+        if (yes == no) return 0;
+        return ids.At(yes ? 1 : 2);
+    }
+
+    // An arm root always follows its guard, so zero denotes no move.
+    // Visiting readers first lets a moved initializer carry its inputs.
+    CpuBranchMoves(tree: SyntaxTree, statements: Array<Integer>): Array<Integer>
+    {
+        var hasBranch = false;
+        foreach (var id in statements)
+            if (NodeIndex(id).NodeIn(tree).Kind == "If") hasBranch = true;
+        if (!hasBranch) return new List<Integer>().Freeze();
+        var moves = new Buffer<Integer>(statements.Count);
+        var i = statements.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            var id = NodeIndex(statements.At(i));
+            var kind = id.NodeIn(tree).Kind;
+            if (kind == "Local" || kind == "TypedLocal")
+            {
+                var value = NodeIndex(id.Value - 1).NodeIn(tree).Kind;
+                if (value != "Name" && value != "Literal")
+                {
+                    var name = tree.CpuLabel(id);
+                    var dest = -1;
+                    var j = i + 1;
+                    while (j < statements.Count && dest != 0)
+                    {
+                        var reader = NodeIndex(statements.At(j));
+                        if (tree.CpuMentions(reader, name))
+                        {
+                            var arm = reader.NodeIn(tree).Kind == "If" ? tree.CpuOnlyArm(reader, name) : moves.At(j);
+                            dest = dest < 0 || dest == arm ? arm : 0;
+                        }
+                        j = j + 1;
+                    }
+                    if (dest > 0) moves = moves.Set(i, dest);
+                }
+            }
+        }
+        return moves.Freeze();
+    }
+}
