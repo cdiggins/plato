@@ -38,7 +38,7 @@ library CpuSumExpressions
                 foreach (var i in tag.Fields.Count.Range)
                 {
                     var value = tree.CpuExpression(NodeIndex(ids.At(i + 1)), scope);
-                    if (value.Kind != tag.Fields.At(i).TypeName) return invalid;
+                    if (value.Kind != tag.Fields.At(i).CpuStoredKind) return invalid;
                     if (!generic || i > 0) parts = parts.Add(", ");
                     parts = parts.Add(value.Text);
                     expanded = expanded.AddRange(value.Expanded);
@@ -60,7 +60,7 @@ library CpuSumExpressions
         {
             var name = TokenIndex(first.Value + i * 2).TokenIn(tree).Text;
             var field = tag.Fields.At(i);
-            frame = frame.CpuBind(new CpuLocal(name, field.TypeName, [owner, ".", tag.CpuPayload(field)].CoreCppJoin));
+            frame = frame.CpuBind(new CpuLocal(name, field.CpuStoredKind, [owner, ".", tag.CpuPayload(field)].CoreCppJoin));
         }
         // Calls have their own expansion history. Keep this arm limited
         // to scalar operators, constants and reads from the current scope.

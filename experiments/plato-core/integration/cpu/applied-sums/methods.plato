@@ -1,0 +1,11 @@
+primitive Boolean {}
+primitive Integer {}
+type Item = Missing | Value(Payload: Box<Integer>);
+type Shape<T> = Empty | Dot(Pos: Box<Box<T>>) | Edge(A: Box<Integer>, B: Box<Boolean>, Code: Integer);
+type Box<T> { Value: T; }
+library Figures
+{
+    Single(p: Box<Integer>): Item => Item.Value(p);
+    Read(s: Item): Integer => match (s) { Missing => 0; Value(p) => p.Value; };
+    Start(s: Shape<Integer>): Integer => match (s) { Empty => 0; Dot(p) => p.Value.Value; Edge(a,b,c) => a.Value; };
+}

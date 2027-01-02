@@ -1,5 +1,27 @@
 library CpuFieldTypes
 {
+    // Product and case fields share a type representation. An empty
+    // type name marks a malformed field.
+    CpuReadField(tree: SyntaxTree, id: NodeIndex): CpuField
+    {
+        var invalid = CpuField("", "", new List<CpuTypeTerm>().Freeze());
+        var typeId = NodeIndex(id.Value - 1);
+        if (id.NodeIn(tree).Kind != "Parameter" || typeId.NodeIn(tree).Kind != "TypeRef") return invalid;
+        var arguments = tree.CpuFieldArguments(typeId);
+        if (typeId.NodeIn(tree).First != typeId.Value && arguments.Count == 0) return invalid;
+        return CpuField(tree.CpuWord(id), tree.CpuWord(typeId), arguments);
+    }
+
+    // A sum depends on all payload types even though a value holds
+    // just one case. Preserve declaration order for deduction guides.
+    CpuStoredFields(record: CpuRecord): Array<CpuField>
+    {
+        if (record.Cases.Count == 0) return record.Fields;
+        var fields = new List<CpuField>();
+        foreach (var tag in record.Cases) fields = fields.AddRange(tag.Fields);
+        return fields.Freeze();
+    }
+
     // The contiguous subtree excludes the root and requires no recursion.
     CpuFieldArguments(tree: SyntaxTree, id: NodeIndex): Array<CpuTypeTerm>
     {
@@ -105,7 +127,7 @@ library CpuFieldTypes
             var pending = new List<CpuFieldApplication>();
             while (first < current.Groups.Count)
             {
-                foreach (var field in current.Groups.At(first).Fields)
+                foreach (var field in current.Groups.At(first).CpuStoredFields)
                     if (field.Arguments.Count > 0)
                         foreach (var use in field.CpuFieldApplications)
                             if (current.CpuGroup(use.Kind) < 0) pending = pending.Add(use);

@@ -49,14 +49,9 @@ library CpuProducts
                         var fields = new List<CpuField>();
                         foreach (Integer child in children)
                         {
-                            var field = NodeIndex(child);
-                            var typeId = NodeIndex(child - 1);
-                            if (field.NodeIn(tree).Kind != "Parameter" || typeId.NodeIn(tree).Kind != "TypeRef")
-                                return new List<CpuRecord>().Freeze();
-                            var arguments = tree.CpuFieldArguments(typeId);
-                            if (typeId.NodeIn(tree).First != typeId.Value && arguments.Count == 0)
-                                return new List<CpuRecord>().Freeze();
-                            fields = fields.Add(CpuField(tree.CpuWord(field), tree.CpuWord(typeId), arguments));
+                            var field = tree.CpuReadField(NodeIndex(child));
+                            if (field.TypeName == "") return new List<CpuRecord>().Freeze();
+                            fields = fields.Add(field);
                         }
                         groups = groups.Add(CpuRecord(name, fields.Freeze(), parameters, name, new List<String>().Freeze(), new List<CpuCase>().Freeze()));
                     }

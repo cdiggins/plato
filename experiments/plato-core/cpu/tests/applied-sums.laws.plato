@@ -1,0 +1,22 @@
+library CpuAppliedSumLaws
+{
+    Law_CpuNestedSumLayout(): Boolean
+    {
+        var source = "primitive Integer {} type Item<T> = None | Some(Payload: Box<Box<T>>); type Box<T> { Value: T; } library L { Get(s: Item<Integer>): Integer => match (s) { None => 0; Some(x) => x.Value.Value; }; }";
+        var tree = source.ToBytes.ParseSource;
+        var groups = tree.CpuReceiverGroups(tree.BootChildrenOf(tree.Nodes.Count - 1));
+        var receivers = tree.CpuWithInstances(groups.CpuIndex);
+        return receivers.CpuFieldType("Box<Box<int32_t>>", "Value") == "Box<int32_t>"
+            && receivers.CpuFieldType("Box<int32_t>", "Value") == "Integer";
+    }
+
+    Law_CpuAppliedSumDependencies(): Boolean
+    {
+        var cycle = "type Box<T> { Value: T; } type Loop = End | More(Next: Box<Loop>);";
+        var mixed = "type Link<T> { More: Chain<T>; } type Chain<T> = End | Next(Item: Link<T>);";
+        var wrong = "primitive Integer {} type Pair<A,B> { X: A; Y: B; } type Bad = End | Next(Item: Pair<Integer>);";
+        return cycle.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && mixed.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && wrong.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

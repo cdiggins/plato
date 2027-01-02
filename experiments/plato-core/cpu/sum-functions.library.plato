@@ -54,7 +54,7 @@ library CpuSumFunctions
             else parts = parts.Add(record.Name).Add(" ").Add(tag.Name).Add("(").Add(record.Name).Add(" _");
             foreach (var i in tag.Fields.Count.Range)
             {
-                var kind = tag.Fields.At(i).TypeName;
+                var kind = tag.Fields.At(i).CpuStoredKind;
                 if (!generic || i > 0) parts = parts.Add(", ");
                 var spelling = record.Parameters.CpuVariableIndex(kind) >= 0 ? kind : kind.CpuStorageType;
                 parts = parts.Add(!generic && kind == "String" ? kind.CpuParameterType : spelling).Add(" p").Add(i.DecimalText);

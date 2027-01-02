@@ -11,7 +11,7 @@ library CpuSumLayout
         {
             if (parameters.CpuVariableIndex(field.Name) >= 0) return false;
             foreach (var member in fields)
-                if (field.Name == member.TypeName.CpuStorageType) return false;
+                if (member.Arguments.Count == 0 && field.Name == member.TypeName.CpuStorageType) return false;
         }
         return fields.Count > 0;
     }
@@ -30,12 +30,10 @@ library CpuSumLayout
             var ids = tree.BootChildrenOf(id.Value);
             foreach (var j in ids.Count.Range)
             {
-                var field = NodeIndex(ids.At(j));
-                var label = tree.CpuWord(field);
-                var kind = tree.BootDeclaredSimpleType(field.Value - 1);
-                if (kind == "" || label.CpuIdentifier != label
-                    || tree.BootFindCase(ids, 0, j, label) >= 0) return invalid;
-                fields = fields.Add(CpuField(label, kind, new List<CpuTypeTerm>().Freeze()));
+                var field = tree.CpuReadField(NodeIndex(ids.At(j)));
+                if (field.TypeName == "" || field.Name.CpuIdentifier != field.Name
+                    || tree.BootFindCase(ids, 0, j, field.Name) >= 0) return invalid;
+                fields = fields.Add(field);
             }
             var payload = fields.Freeze();
             items = items.Add(CpuCase(name, payload, payload.CpuSharedCase(parameters)));
@@ -83,7 +81,7 @@ library CpuSumLayout
             else
             {
                 foreach (var field in tag.Fields)
-                    flat = flat.Add("    ").Add(record.CpuFieldSpelling(field.TypeName)).Add(" ").Add(tag.CpuPayload(field)).Add(";").Add(nl);
+                    flat = flat.Add("    ").Add(field.CpuDeclarationType(record, false)).Add(" ").Add(tag.CpuPayload(field)).Add(";").Add(nl);
             }
         }
         var tags = payloads.Freeze();
@@ -93,8 +91,9 @@ library CpuSumLayout
             var dependent = false;
             foreach (var field in tag.Fields)
             {
-                if (record.Parameters.CpuVariableIndex(field.TypeName) >= 0) dependent = true;
-                parts = parts.Add(record.CpuFieldSpelling(field.TypeName)).Add(" ").Add(field.Name).Add("; ");
+                foreach (var parameter in record.Parameters)
+                    if (field.CpuUsesParameter(parameter)) dependent = true;
+                parts = parts.Add(field.CpuDeclarationType(record, false)).Add(" ").Add(field.Name).Add("; ");
             }
             parts = parts.Add("};").Add(nl);
             if (dependent)
@@ -112,7 +111,7 @@ library CpuSumLayout
         if (record.Parameters.Count > 0)
         {
             var fields = new List<CpuField>().Add(CpuField("Kind", "Integer", new List<CpuTypeTerm>().Freeze()));
-            foreach (var tag in record.Cases) fields = fields.AddRange(tag.Fields);
+            fields = fields.AddRange(record.CpuStoredFields);
             parts = parts.Add(record.CpuDeductionGuide(fields.Freeze(), record.CpuTemplatePrefix, record.CpuAppliedName, nl));
         }
         return parts.Add(nl).Freeze().CoreCppJoin;
