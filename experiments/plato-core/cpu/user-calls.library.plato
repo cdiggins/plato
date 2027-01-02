@@ -77,11 +77,11 @@ library CpuUserCalls
         return tree.CpuApplyMethod(name, args.Freeze(), scope);
     }
 
-    CpuMatches(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>): Boolean
+    CpuMatches(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>, receivers: CpuReceivers): Boolean
     {
         if (tree.CpuMethodArity(fields) != args.Count) return false;
         foreach (Integer i in args.Count.Range)
-            if (args.At(i).Kind != tree.CpuWord(NodeIndex(fields.At(i) - 1))) return false;
+            if (args.At(i).Kind != tree.CpuValueType(NodeIndex(fields.At(i) - 1), receivers)) return false;
         return true;
     }
 
@@ -96,7 +96,7 @@ library CpuUserCalls
         while (slots.At(pos) != 0)
         {
             var method = NodeIndex(slots.At(pos) - 1);
-            if (tree.CpuWord(method) == name && tree.CpuMatches(tree.BootChildrenOf(method.Value), args))
+            if (tree.CpuWord(method) == name && tree.CpuMatches(tree.BootChildrenOf(method.Value), args, scope.Methods.Receivers))
             {
                 if (found != 0) return invalid;
                 found = slots.At(pos);
@@ -107,7 +107,7 @@ library CpuUserCalls
         var selected = NodeIndex(found - 1);
         var last = NodeIndex(selected.Value - 1);
         if (last.NodeIn(tree).Kind == "TypeRef")
-            return tree.CpuKeepCall(selected, args, tree.CpuWord(last), scope.Methods.Receivers);
+            return tree.CpuKeepCall(selected, args, tree.CpuValueType(last, scope.Methods.Receivers), scope.Methods.Receivers);
         return tree.CpuExpand(selected, args, scope);
     }
 }

@@ -1,5 +1,5 @@
 // The profile synthesizes Angle ahead of the source records. All other
-// records here have one or more scalar or stored product fields.
+// records have stored scalar, product or template parameter fields.
 library CpuTypeFiles
 {
     CpuTypePreamble(nl: String): String
@@ -35,25 +35,28 @@ library CpuTypeFiles
             "inline int32_t hash_(const String& s) { int32_t h = 17; for (char16_t c : s) h = mix_(h, (int32_t)c); return h; }", nl,
             "template <class T> inline int32_t hash_(const Array<T>& a) { return a.count; }", nl, nl]);
 
-    CpuStruct(item: CpuRecord, nl: String): String
+    CpuStruct(item: CpuRecord, prefix: String, applied: String, nl: String): String
     {
-        var parts = new List<String>().Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
+        var parts = new List<String>().Add(prefix).Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
         foreach (var field in item.Fields)
         {
-            var spelling = item.CpuFieldSpelling(field.TypeName);
+            var spelling = prefix == "" ? item.CpuFieldSpelling(field.TypeName) : field.TypeName;
             parts = parts.Add("    ").Add(spelling).Add(" ").Add(field.Name.CpuIdentifier).Add(";").Add(nl);
         }
-        if (item.Name != "Angle" && item.Fields.Count == 1)
+        if (prefix != "") parts = parts.Add(item.CpuTupleConversion(nl));
+        if (prefix == "" && item.Name != "Angle" && item.Fields.Count == 1)
         {
             parts = parts.Add("    operator ").Add(item.Fields.At(0).TypeName.CpuQualifiedType).Add("() const { return ").Add(item.Fields.At(0).Name.CpuIdentifier).Add("; }").Add(nl);
         }
-        return CoreCppJoin(parts.Add("};").Add(nl).Add(nl).Freeze());
+        parts = parts.Add("};").Add(nl);
+        if (prefix != "") parts = parts.Add(item.CpuDeductionGuide(prefix, applied, nl));
+        return parts.Add(nl).Freeze().CoreCppJoin;
     }
 
-    CpuEquality(item: CpuRecord, nl: String): String
+    CpuEquality(item: CpuRecord, prefix: String, applied: String, nl: String): String
     {
-        var args = CoreCppJoin(["(const ", item.Name, "& a, const ", item.Name, "& b) { return "]);
-        var parts = new List<String>().Add("inline bool operator==").Add(args);
+        var args = CoreCppJoin(["(const ", applied, "& a, const ", applied, "& b) { return "]);
+        var parts = new List<String>().Add(prefix).Add("inline bool operator==").Add(args);
         var i = 0;
         while (i < item.Fields.Count)
         {
@@ -62,7 +65,11 @@ library CpuTypeFiles
             parts = parts.Add("eq_(a.").Add(name).Add(", b.").Add(name).Add(")");
             i = i + 1;
         }
-        parts = parts.Add("; }").Add(nl).Add("inline bool operator!=").Add(args).Add("!(a == b); }").Add(nl);
+        parts = parts.Add("; }").Add(nl).Add(prefix).Add("inline bool operator!=").Add(args).Add("!(a == b); }").Add(nl);
+        // Parameter fields may have no hash function. The reference writer
+        // omits all of them from the hash, leaving just the seed.
+        if (prefix != "")
+            parts = parts.Add(prefix).Add("inline int32_t hash_(const ").Add(applied).Add("& a) { int32_t h = 17; return h; }").Add(nl);
         return CoreCppJoin(parts.Freeze());
     }
 
@@ -73,15 +80,20 @@ library CpuTypeFiles
         var definitions = new List<String>().Add(nl);
         var equality = new List<String>().Add(nl.CpuStructuralHelpers);
         var json = new List<String>().Add(nl).Add("// JSON (definitions in plato_json.cpp)").Add(nl);
+        var templates = new List<String>();
         foreach (CpuRecord item in records)
         {
-            declarations = declarations.Add("struct ").Add(item.Name).Add(";").Add(nl);
-            definitions = definitions.Add(item.CpuStruct(nl));
-            equality = equality.Add(item.CpuEquality(nl));
-            json = json.Add(item.CpuFromJson).Add(";").Add(nl).Add(item.CpuToJson).Add(";").Add(nl);
+            var prefix = item.CpuTemplatePrefix;
+            var applied = item.CpuAppliedName;
+            declarations = declarations.Add(prefix).Add("struct ").Add(item.Name).Add(";").Add(nl);
+            definitions = definitions.Add(item.CpuStruct(prefix, applied, nl));
+            equality = equality.Add(item.CpuEquality(prefix, applied, nl));
+            if (prefix == "")
+                json = json.Add(applied.CpuFromJson).Add(";").Add(nl).Add(applied.CpuToJson).Add(";").Add(nl);
+            else templates = templates.Add(item.CpuJsonBody(applied, [prefix, "inline "].CoreCppJoin, nl));
         }
         var content = CoreCppJoin([CoreCppJoin(declarations.Freeze()), CoreCppJoin(definitions.Freeze()),
-            CoreCppJoin(equality.Freeze()), CoreCppJoin(json.Freeze())]);
+            CoreCppJoin(equality.Freeze()), CoreCppJoin(json.Freeze()), CoreCppJoin(templates.Freeze())]);
         return CpuUnit(nl.CpuTypePreamble, content);
     }
 }

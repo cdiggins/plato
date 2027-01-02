@@ -3,11 +3,15 @@ library CpuMethods
     CpuValueType(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
     {
         var node = id.NodeIn(tree);
-        if (node.Kind != "TypeRef" || node.First != id.Value) return "";
+        if (node.Kind != "TypeRef") return "";
         var name = tree.CpuWord(id);
-        if (name.CpuScalarType != "") return name;
+        if (name.CpuScalarType != "") return node.First == id.Value ? name : "";
         var index = receivers.CpuGroup(name);
-        return index >= 0 && receivers.Groups.At(index).Fields.Count > 0 ? name : "";
+        if (index < 0) return "";
+        var item = receivers.Groups.At(index);
+        if (item.Fields.Count == 0) return "";
+        if (node.First != id.Value) return tree.CpuInstance(id, item).Name;
+        return item.Parameters.Count == 0 ? name : "";
     }
 
     CpuParameterType(name: String): String
@@ -35,11 +39,12 @@ library CpuMethods
         foreach (Integer i in n.Range)
         {
             var arg = NodeIndex(ids.At(i));
-            var kind = tree.CpuValueType(NodeIndex(arg.Value - 1), receivers);
+            var typeId = NodeIndex(arg.Value - 1);
+            var kind = tree.CpuValueType(typeId, receivers);
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
-            if (i == 0) receiver = kind;
+            if (i == 0) receiver = tree.CpuWord(typeId);
             else signature = signature.Add(", ");
-            var parameter = kind.CpuParameterType;
+            var parameter = typeId.NodeIn(tree).First == typeId.Value ? kind.CpuParameterType : kind;
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
         }
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;

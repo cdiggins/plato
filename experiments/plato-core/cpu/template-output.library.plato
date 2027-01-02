@@ -1,0 +1,51 @@
+// The declaration lists parameters in source order. A deduction guide
+// takes field types in storage order, including repeated parameters.
+library CpuTemplateOutput
+{
+    CpuTypeList(types: Array<String>, prefix: String): String
+    {
+        var parts = new List<String>();
+        foreach (var name in types)
+        {
+            if (parts.Count > 0) parts = parts.Add(", ");
+            parts = parts.Add(prefix).Add(name);
+        }
+        return parts.Freeze().CoreCppJoin;
+    }
+
+    CpuTemplatePrefix(item: CpuRecord): String
+        => item.Parameters.Count == 0 ? "" : ["template <", item.Parameters.CpuTypeList("class "), "> "].CoreCppJoin;
+
+    CpuAppliedName(item: CpuRecord): String
+        => item.Parameters.Count == 0 ? item.Name : [item.Name, "<", item.Parameters.CpuTypeList(""), ">"].CoreCppJoin;
+
+    // A tuple can initialize any product with the same component types.
+    CpuTupleConversion(item: CpuRecord, nl: String): String
+    {
+        var n = item.Fields.Count;
+        if (n < 2 || item.Parameters.Count != n || item.Name != BootTupleName(n)) return "";
+        var types = new List<String>();
+        var values = new List<String>();
+        foreach (var name in item.Parameters)
+            types = types.Add(["std::declval<", name, ">()"].CoreCppJoin);
+        foreach (var field in item.Fields)
+            values = values.Add(field.Name.CpuIdentifier);
+        return ["    template <class R, class = decltype(R{ ", types.Freeze().CpuTypeList(""),
+            " })> operator R() const { return R{ ", values.Freeze().CpuTypeList(""), " }; }", nl].CoreCppJoin;
+    }
+
+    CpuDeductionGuide(item: CpuRecord, prefix: String, applied: String, nl: String): String
+    {
+        // C++17 cannot deduce a template parameter absent from every field.
+        foreach (var parameter in item.Parameters)
+        {
+            var used = false;
+            foreach (var field in item.Fields)
+                if (field.TypeName == parameter) used = true;
+            if (!used) return "";
+        }
+        var types = new List<String>();
+        foreach (var field in item.Fields) types = types.Add(field.TypeName);
+        return [prefix, item.Name, "(", types.Freeze().CpuTypeList(""), ") -> ", applied, ";", nl].CoreCppJoin;
+    }
+}

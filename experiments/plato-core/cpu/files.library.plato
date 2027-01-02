@@ -15,31 +15,40 @@ library CpuFiles
         return CpuUnit(preamble, content);
     }
 
-    CpuFromJson(item: CpuRecord): String => CoreCppJoin(["void from_json(const Json& j, ", item.Name, "& v)"]);
-    CpuToJson(item: CpuRecord): String => CoreCppJoin(["Json to_json(const ", item.Name, "& v)"]);
+    CpuFromJson(name: String): String => CoreCppJoin(["void from_json(const Json& j, ", name, "& v)"]);
+    CpuToJson(name: String): String => CoreCppJoin(["Json to_json(const ", name, "& v)"]);
+
+    CpuJsonBody(item: CpuRecord, name: String, prefix: String, nl: String): String
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        var parts = new List<String>();
+        parts = parts.Add(prefix).Add(name.CpuFromJson).Add(nl).Add("{").Add(nl);
+        foreach (var field in item.Fields)
+        {
+            parts = parts.Add("    from_json_member(j, ").Add(q).Add(field.Name).Add(q).Add(", v.").Add(field.Name.CpuIdentifier).Add(");").Add(nl);
+        }
+        parts = parts.Add("}").Add(nl);
+        if (prefix == "") parts = parts.Add(nl);
+        parts = parts.Add(prefix).Add(name.CpuToJson).Add(nl);
+        parts = parts.Add("{").Add(nl).Add("    Json j = Json::Object();").Add(nl);
+        foreach (var key in item.Fields)
+        {
+            parts = parts.Add("    j.set(").Add(q).Add(key.Name).Add(q).Add(", to_json(v.").Add(key.Name.CpuIdentifier).Add("));").Add(nl);
+        }
+        parts = parts.Add("    return j;").Add(nl).Add("}").Add(nl);
+        return parts.Freeze().CoreCppJoin;
+    }
 
     CpuJson(records: Array<CpuRecord>): String
     {
         var nl = FromCharacters([10.ToCharacter]);
-        var q = FromCharacters([34.ToCharacter]);
         var parts = new List<String>();
         var i = 0;
         while (i < records.Count)
         {
             var item = records.At(i);
             if (i > 0) parts = parts.Add(nl);
-            parts = parts.Add(item.CpuFromJson).Add(nl).Add("{").Add(nl);
-            foreach (var field in item.Fields)
-            {
-                parts = parts.Add("    from_json_member(j, ").Add(q).Add(field.Name).Add(q).Add(", v.").Add(field.Name.CpuIdentifier).Add(");").Add(nl);
-            }
-            parts = parts.Add("}").Add(nl).Add(nl).Add(item.CpuToJson).Add(nl);
-            parts = parts.Add("{").Add(nl).Add("    Json j = Json::Object();").Add(nl);
-            foreach (var key in item.Fields)
-            {
-                parts = parts.Add("    j.set(").Add(q).Add(key.Name).Add(q).Add(", to_json(v.").Add(key.Name.CpuIdentifier).Add("));").Add(nl);
-            }
-            parts = parts.Add("    return j;").Add(nl).Add("}").Add(nl);
+            parts = parts.Add(item.CpuJsonBody(item.Name, "", nl));
             i = i + 1;
         }
         return CpuFile("// Each object writes every field, including inactive closed-sum fields.", CoreCppJoin(parts.Freeze()));

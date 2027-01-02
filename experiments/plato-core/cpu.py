@@ -223,6 +223,7 @@ def check_writer(writer, build, cli):
         "calls": "Constant() == 7 && Tiny(4) == 5 && Form(2) == 4 && Chained(2) && Lower(true, true)",
         "ordered": "PickMark(Mark{3}) == 3 && Again(1.0) == 1.5 && Choice(true, 2.0, 3.0) == 2.0",
         "escape": "main_(Surface{11}) == 11",
+        "generic-records": "Read(Pack(7)) == 7 && Get(Box<bool>{true}) && First(Pair<int32_t, bool>{5, false}) == 5",
         "pair": "First(Pair{7, 3}) == 7",
         "triple": "Last(Triple{2, 4, 6}) == 6",
         "records": ("Zulu(Alpha{2, 4, 6}) == 2 && Apple(Alpha{2, 4, 6}) == 4"
@@ -305,6 +306,12 @@ def check_rejections(writer, build):
                                  "var i = 0; for (; a; i = 1) { } return i;",
                                  "for (var i = 0;; i = 1) { } return x;",
                                  "for (var i = 0; a; i = 1, i = 2) { } return x;"))
+    examples.extend("type Box<T> { Item: T; } library Test { " + method + " }"
+                    for method in ("F(x: Box<Integer>): Boolean => x.Item;",
+                                   "F(x: Box<Integer, Boolean>): Integer => x.Item;",
+                                   "F(x: Box): Integer => x.Item;",
+                                   "F(): Box<Integer> => new Box<Integer>(false);",
+                                   "F(x: Box<Boolean>): Box<Integer> => x;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

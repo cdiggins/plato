@@ -33,7 +33,7 @@ library CpuScalarExpressions
                     var arg = scope.Values.At(i);
                     return CpuOperand(arg.Kind, arg.Text, arg.Cost, new List<NodeIndex>().Freeze());
                 }
-                return CpuLeaf(tree.CpuWord(NodeIndex(arg.Value - 1)), name.CpuIdentifier);
+                return CpuLeaf(tree.CpuValueType(NodeIndex(arg.Value - 1), scope.Methods.Receivers), name.CpuIdentifier);
             }
         }
         return CpuLeaf("", "");
@@ -97,7 +97,8 @@ library CpuScalarExpressions
         var first = NodeIndex(ids.At(0));
         if (kind == "New" || (kind == "Call" && first.NodeIn(tree).Kind == "Name"))
         {
-            var index = scope.Methods.Receivers.CpuGroup(tree.CpuWord(first));
+            var constructor = kind == "New" ? tree.CpuValueType(first, scope.Methods.Receivers) : tree.CpuWord(first);
+            var index = scope.Methods.Receivers.CpuGroup(constructor);
             if (index >= 0 && scope.Methods.Receivers.Groups.At(index).Fields.Count > 0)
                 return tree.CpuConstruct(scope.Methods.Receivers.Groups.At(index), ids, scope);
         }

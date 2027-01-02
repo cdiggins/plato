@@ -5,7 +5,7 @@ library CpuStringLaws
         var q = FromCharacters([34.ToCharacter]);
         var quoted = [q, "two", q].CoreCppJoin;
         var tree = ["[", quoted, ", ", q, "One", q, "]"].CoreCppJoin.ToBytes.ParseFormula;
-        var record = CpuRecord("One", new List<CpuField>().Freeze());
+        var record = CpuPlainRecord("One", new List<CpuField>().Freeze());
         var pool = tree.CpuPool([record], [CpuGetter("A", quoted, false),
             CpuGetter("B", [q, "One", q].CoreCppJoin, false), CpuGetter("C", quoted, false)]);
         return tree.Problems.Count == 0 && pool.Texts.Count == 2 && pool.Texts.At(0) == "One" && pool.Texts.At(1) == "two"

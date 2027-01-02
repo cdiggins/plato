@@ -1,0 +1,83 @@
+library CpuGenericRecords
+{
+    CpuPlainRecord(name: String, fields: Array<CpuField>): CpuRecord
+        => CpuRecord(name, fields, new List<String>().Freeze());
+
+    CpuTypeVariables(tree: SyntaxTree, start: Integer, end: Integer): Array<String>
+    {
+        var names = new List<String>();
+        var pos = start + 1;
+        while (pos < end)
+        {
+            names = names.Add(tree.Tokens.At(pos).Text);
+            pos = pos + 2;
+        }
+        return names.Freeze();
+    }
+
+    CpuVariableIndex(names: Array<String>, name: String): Integer
+    {
+        foreach (var i in names.Count.Range)
+            if (names.At(i) == name) return i;
+        return -1;
+    }
+
+    // Resolve a closed use from its type nodes. Only the spelling of the
+    // resulting specialization is shared with the output file.
+    CpuInstance(tree: SyntaxTree, id: NodeIndex, record: CpuRecord): CpuRecord
+    {
+        var invalid = CpuPlainRecord("", new List<CpuField>().Freeze());
+        var args = tree.BootChildrenOf(id.Value);
+        if (args.Count != record.Parameters.Count || args.Count == 0) return invalid;
+        var parts = new List<String>().Add(record.Name).Add("<");
+        foreach (var i in args.Count.Range)
+        {
+            var arg = NodeIndex(args.At(i));
+            var scalar = tree.CpuWord(arg).CpuScalarType;
+            if (scalar == "" || arg.NodeIn(tree).First != arg.Value) return invalid;
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add(scalar);
+        }
+        var fields = new List<CpuField>();
+        foreach (var field in record.Fields)
+        {
+            var slot = record.Parameters.CpuVariableIndex(field.TypeName);
+            if (slot < 0) return invalid;
+            fields = fields.Add(CpuField(field.Name, tree.CpuWord(NodeIndex(args.At(slot)))));
+        }
+        return CpuPlainRecord(parts.Add(">").Freeze().CoreCppJoin, fields.Freeze());
+    }
+
+    // Only index instantiated layouts for checking. Their definitions
+    // come from the template, and their methods retain declaration order.
+    CpuWithInstances(tree: SyntaxTree, declarations: CpuReceivers): CpuReceivers
+    {
+        var groups = new List<CpuRecord>().AddRange(declarations.Groups);
+        var slots = new Buffer<String>(2 * tree.Nodes.Count + 1);
+        foreach (var i in tree.Nodes.Count.Range)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "TypeRef" && node.First < i)
+            {
+                var id = NodeIndex(i);
+                var group = declarations.CpuGroup(tree.CpuWord(id));
+                if (group >= 0)
+                {
+                    var item = tree.CpuInstance(id, declarations.Groups.At(group));
+                    if (item.Name != "")
+                    {
+                        var pos = item.Name.BootNameHash(slots.Count);
+                        while (slots.At(pos) != "" && slots.At(pos) != item.Name)
+                            pos = (pos + 1) % slots.Count;
+                        if (slots.At(pos) == "")
+                        {
+                            slots = slots.Set(pos, item.Name);
+                            groups = groups.Add(item);
+                        }
+                    }
+                }
+            }
+        }
+        return groups.Freeze().CpuIndex;
+    }
+}

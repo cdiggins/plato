@@ -25,7 +25,7 @@ library CpuConstruction
     CpuConstruct(tree: SyntaxTree, item: CpuRecord, ids: Array<Integer>, scope: CpuScope): CpuOperand
     {
         var invalid = CpuLeaf("", "");
-        if (ids.Count != item.Fields.Count + 1 || tree.Nodes.At(ids.At(0)).First != ids.At(0)) return invalid;
+        if (ids.Count != item.Fields.Count + 1 || item.Parameters.Count != 0) return invalid;
         var ordered = tree.CpuConstructionOrder(item, ids);
         if (ordered.Count == 0) return invalid;
         var expanded = new List<NodeIndex>();

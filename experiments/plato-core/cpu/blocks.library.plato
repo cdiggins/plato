@@ -35,7 +35,7 @@ library CpuBlocks
     {
         var invalid = CpuLeaf("", "");
         if (returning && statements.Count == 0) return invalid;
-        var result = tree.CpuWord(NodeIndex(initial.Children.At(initial.Children.Count - 2)));
+        var result = tree.CpuValueType(NodeIndex(initial.Children.At(initial.Children.Count - 2)), initial.Methods.Receivers);
         var nl = CpuBlockNewline();
         var parts = new List<String>();
         var marks = new List<NodeIndex>();

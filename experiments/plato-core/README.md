@@ -161,6 +161,10 @@ CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
+Generic records can store fields typed by their parameters. Closed uses
+with scalar arguments share one template definition. The checker keeps
+each distinct field layout in the receiver index so a projection or
+constructor uses the type arguments of that particular instance.
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls, including conversions between numeric and character
@@ -172,7 +176,8 @@ Assignments to scalar locals preserve the original type. A method with
 assignments keeps the original binding order, and copying a mutable string
 preserves its value across later writes. Nested `while` and `do/while` loops support
 scalar updates and branch-local declarations. Return after the loop.
-Field updates, returns inside loops and other loop forms remain
+Scoped `for` loops take a scalar initializer, a Boolean guard and an
+optional assignment step. Field updates, returns inside loops and other loop forms remain
 unsupported. Block formatting targets Windows.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
 of first use after expansion. It preserves the spelling of backslash

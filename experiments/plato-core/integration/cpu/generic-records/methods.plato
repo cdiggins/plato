@@ -1,0 +1,11 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item: T; }
+type Pair<A,B> { X: A; Y: B; }
+type Tuple2<A,B> { First: A; Second: B; }
+library Ops {
+  Read(x: Box<Integer>): Integer => x.Item;
+  Get(x: Box<Boolean>): Boolean => x.Item;
+  First(x: Pair<Integer,Boolean>): Integer => x.X;
+  Pack(n: Integer): Box<Integer> => new Box<Integer>(n);
+}

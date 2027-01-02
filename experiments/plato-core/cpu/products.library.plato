@@ -11,7 +11,7 @@ library CpuProducts
     CpuReceiverGroups(tree: SyntaxTree, roots: Array<Integer>): Array<CpuRecord>
     {
         var empty = new List<CpuField>().Freeze();
-        var groups = new List<CpuRecord>().Add(CpuRecord("()", empty));
+        var groups = new List<CpuRecord>().Add(CpuPlainRecord("()", empty));
         foreach (Integer index in roots)
         {
             var id = NodeIndex(index);
@@ -23,24 +23,30 @@ library CpuProducts
                 if (tree.CpuWord(id) == "primitive")
                 {
                     if (name.CpuScalarType == "" || children.Count != 0) return new List<CpuRecord>().Freeze();
-                    groups = groups.Add(CpuRecord(name, empty));
+                    groups = groups.Add(CpuPlainRecord(name, empty));
                 }
                 else
                 {
+                    var start = node.Anchor + 2;
+                    var end = tree.BootTypeBody(start);
+                    var parameters = tree.CpuTypeVariables(start, end);
                     if (name == "Angle" || tree.CpuWord(id) != "type"
-                        || node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "{")
+                        || tree.Tokens.At(end).Text != "{")
                         return new List<CpuRecord>().Freeze();
+                    foreach (var i in parameters.Count.Range)
+                        if (parameters.CpuVariableIndex(parameters.At(i)) != i) return new List<CpuRecord>().Freeze();
                     var fields = new List<CpuField>();
                     foreach (Integer child in children)
                     {
                         var field = NodeIndex(child);
                         var typeId = NodeIndex(child - 1);
                         if (field.NodeIn(tree).Kind != "Parameter" || typeId.NodeIn(tree).Kind != "TypeRef"
-                            || typeId.NodeIn(tree).First != typeId.Value)
+                            || typeId.NodeIn(tree).First != typeId.Value
+                            || (parameters.Count > 0 && parameters.CpuVariableIndex(tree.CpuWord(typeId)) < 0))
                             return new List<CpuRecord>().Freeze();
                         fields = fields.Add(CpuField(tree.CpuWord(field), tree.CpuWord(typeId)));
                     }
-                    groups = groups.Add(CpuRecord(name, fields.Freeze()));
+                    groups = groups.Add(CpuRecord(name, fields.Freeze(), parameters));
                 }
             }
             else if (node.Kind != "Library") return new List<CpuRecord>().Freeze();
@@ -59,8 +65,13 @@ library CpuProducts
         if (groups.Count == 0) return empty;
         var receivers = groups.CpuIndex;
         if (receivers.Slots.Count == 0) return empty;
-        var records = receivers.CpuRecords;
-        if (records.Count == 0) return empty;
+        var layouts = receivers.CpuRecords;
+        if (layouts.Count == 0) return empty;
+        var plain = new List<CpuRecord>();
+        foreach (var item in layouts)
+            if (item.Parameters.Count == 0) plain = plain.Add(item);
+        var records = plain.Freeze();
+        if (records.Count != layouts.Count) receivers = tree.CpuWithInstances(receivers);
         var program = CpuMethodsInScope(receivers, tree.CpuHostMethods(roots), tree.CpuMethodIndex(roots));
         var projections = new List<CpuProjection>();
         foreach (Integer index in roots)
@@ -85,7 +96,7 @@ library CpuProducts
         if (getters.Count != methods.Count) return empty;
         var pool = tree.CpuPool(records, getters);
         return [CpuArtifact("plato_config.hpp".ToBytes, defaults.ToText.CpuConfig.ToBytes),
-            CpuArtifact("plato_types.hpp".ToBytes, records.CpuTypes.ToBytes),
+            CpuArtifact("plato_types.hpp".ToBytes, layouts.CpuTypes.ToBytes),
             CpuArtifact("plato_strings.cpp".ToBytes, pool.Texts.CpuStrings.ToBytes),
             CpuArtifact("plato_json.cpp".ToBytes, records.CpuJson.ToBytes),
             CpuArtifact("plato_functions.hpp".ToBytes, records.CpuPrototypes(getters).ToBytes),
