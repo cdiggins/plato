@@ -51,7 +51,8 @@ library CpuForLoops
         if (step.Kind == "") return invalid;
         var nl = CpuBlockNewline();
         var emitted = name.CpuIdentifier;
-        var text = [indent, "{", nl, inner, start.CpuLocalType(emitted, scope.Writes), " ", emitted, " = ", start.Text, ";", nl,
+        var local = tree.CpuLocalType(NodeIndex(fields.At(1)), start, emitted, outer);
+        var text = [indent, "{", nl, inner, local, " ", emitted, " = ", start.Text, ";", nl,
             inner, "while (", guard.Text, ")", nl, inner, "{", nl,
             body.Text, step.Text, inner, "}", nl, indent, "}", nl].CoreCppJoin;
         return CpuOperand(body.Kind, text, 0, [start, guard, body, step].CpuExpansions);

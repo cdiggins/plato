@@ -99,7 +99,16 @@ library CpuScalarExpressions
             var yes = tree.CpuExpression(NodeIndex(ids.At(1)), scope);
             var no = tree.CpuExpression(NodeIndex(ids.At(2)), scope);
             if (guard.Kind != "Boolean" || yes.Kind == "" || yes.Kind != no.Kind) return invalid;
-            return CpuOperand(yes.Kind, guard.Text.CpuChoice(yes.Text, no.Text), CpuExpensive(), [guard, yes, no].CpuExpansions);
+            var left = yes.Text;
+            var right = no.Text;
+            if (yes.Kind == "String" && guard.Text != "true" && guard.Text != "false")
+            {
+                var a = tree.CpuReadOrigin(NodeIndex(ids.At(1)), scope);
+                var b = tree.CpuReadOrigin(NodeIndex(ids.At(2)), scope);
+                if (a == "At" && b == "") left = ["String(", left, ")"].CoreCppJoin;
+                if (b == "At" && a == "") right = ["String(", right, ")"].CoreCppJoin;
+            }
+            return CpuOperand(yes.Kind, guard.Text.CpuChoice(left, right), CpuExpensive(), [guard, yes, no].CpuExpansions);
         }
         if (ids.Count == 0) return invalid;
         var first = NodeIndex(ids.At(0));

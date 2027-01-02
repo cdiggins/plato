@@ -51,7 +51,7 @@ library CpuArrays
             if (tree.CpuWord(host) == name)
             {
                 var array = source.CpuIdentifier;
-                if (name == "Count") return CpuLeaf("Integer", array.CpuArrayCount);
+                if (name == "Count") return CpuOperand("Integer", array.CpuArrayCount, CpuExpensive(), new List<NodeIndex>().Freeze());
                 var index = tree.CpuExpression(NodeIndex(args.At(args.Count - 1)), scope);
                 if (index.Kind != "Integer") return invalid;
                 return CpuOperand(element, array.CpuArrayAt(index.Text), CpuExpensive(), index.Expanded);

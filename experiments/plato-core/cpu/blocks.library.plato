@@ -7,11 +7,11 @@ library CpuBlocks
 
     // A reference must remain stable for the entire method. In particular,
     // copying a mutable string must preserve its value across later writes.
-    CpuLocalType(value: CpuOperand, name: String, writes: Array<String>): String
+    CpuLocalType(tree: SyntaxTree, id: NodeIndex, value: CpuOperand, name: String, scope: CpuScope): String
     {
         var typeName = value.Kind.CpuStorageType;
-        if (value.Cost != 0 || typeName != value.Kind) return typeName;
-        foreach (var target in writes)
+        if (typeName != value.Kind || tree.CpuReadOrigin(id, scope) == "") return typeName;
+        foreach (var target in scope.Writes)
             if (target == name || target == value.Text) return typeName;
         return ["const ", typeName, "&"].CoreCppJoin;
     }
@@ -87,7 +87,8 @@ library CpuBlocks
                     var name = tree.CpuLabel(statement);
                     if (tree.CpuParameter(scope, name).Kind != "") return invalid;
                     var emitted = name.CpuIdentifier;
-                    parts = parts.Add(indent).Add(value.CpuLocalType(emitted, scope.Writes)).Add(" ").Add(emitted);
+                    var local = tree.CpuLocalType(NodeIndex(index - 1), value, emitted, scope);
+                    parts = parts.Add(indent).Add(local).Add(" ").Add(emitted);
                     parts = parts.Add(" = ").Add(value.Text).Add(";").Add(nl);
                     scope = scope.CpuBind(name, value.Kind);
                 }

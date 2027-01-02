@@ -232,7 +232,11 @@ def check_writer(writer, build, cli):
         "escape": "main_(Surface{11}) == 11",
         "array-reads": ("Size(make_array(1, 3)) == 2 && Direct(make_array_empty<int32_t>()) == 0"
                         " && Read(make_array(1, 3), 1) == 3 && Pick(make_array(String()), 0).empty()"
-                        " && Last(make_array(String(u\"ok\", 2)), 0).size() == 2"),
+                        " && Last(make_array(String(u\"ok\", 2)), 0).size() == 2"
+                        " && DoubleSize(make_array(2, 4)) == 4 && Head(make_array(String())).empty()"
+                        " && Copied(make_array(String())).empty() && MaybeHead(make_array_empty<String>(), false).empty()"
+                        " && Changed(make_array(String(), String(u\"b\", 1))).size() == 1"
+                        " && Default(make_array_empty<String>(), true, String()).empty()"),
         "generic-records": "Read(Pack(7)) == 7 && Get(Box<bool>{true}) && First(Pair<int32_t, bool>{5, false}) == 5",
         "pair": "First(Pair{7, 3}) == 7",
         "triple": "Last(Triple{2, 4, 6}) == 6",
@@ -346,6 +350,9 @@ def check_rejections(writer, build):
     examples.extend(iteration + body + " } }" for body in (
         "return xs[false];", "return xs.At(true);", "return At(xs, false);",
         "return xs[0, 1];", "return xs.Count(0);"))
+    examples.extend(iteration + "return xs[0]; } " + overload + " }" for overload in (
+        "At(xs: Array<Integer>, i: Integer): Integer => 42;",
+        "Count(xs: Array<Integer>): Integer => 42;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

@@ -1,0 +1,21 @@
+library CpuBorrowing
+{
+    // After validation, identify stable reads before inlining. An ordinary
+    // function that expands to an array read still returns a value.
+    CpuReadOrigin(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): String
+    {
+        var kind = id.NodeIn(tree).Kind;
+        if (kind == "Group") return tree.CpuReadOrigin(NodeIndex(id.Value - 1), scope);
+        if (kind == "Name") return "Name";
+        if (kind == "Index") return "At";
+        if (kind != "Call") return "";
+        var ids = tree.BootChildrenOf(id.Value);
+        var first = NodeIndex(ids.At(0));
+        var member = first.NodeIn(tree).Kind == "Member";
+        var name = member ? tree.CpuLabel(first) : tree.CpuWord(first);
+        if (name != "At" || ids.Count != (member ? 2 : 3)) return "";
+        var source = NodeIndex(member ? first.Value - 1 : ids.At(1));
+        if (source.NodeIn(tree).Kind != "Name") return "";
+        return tree.CpuArrayParameter(scope, tree.CpuWord(source)) == "" ? "" : "At";
+    }
+}

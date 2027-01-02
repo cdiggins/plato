@@ -1,7 +1,9 @@
 primitive Integer { }
+primitive Boolean { }
 primitive String { }
 primitive Array<T> { }
 library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
     Count(xs: Array<$T>): Integer;
     At(xs: Array<$T>, n: Integer): $T;
 }
@@ -11,4 +13,12 @@ library Readings {
     Pick(xs: Array<String>, n: Integer): String => xs.At(n);
     Last(xs: Array<String>, i: Integer): String => At(xs, i);
     Direct(xs: Array<Integer>): Integer => Count(xs);
+    Twice(n: Integer): Integer => n + n;
+    DoubleSize(xs: Array<Integer>): Integer => Twice(xs.Count);
+    Identity(s: String): String => s;
+    Head(xs: Array<String>): String { var s = xs[0]; return s; }
+    Copied(xs: Array<String>): String { var s = Identity(xs[0]); return s; }
+    Changed(xs: Array<String>): String { var s = At(xs, 0); s = xs[1]; return s; }
+    MaybeHead(xs: Array<String>, b: Boolean): String => b ? xs.At(0) : "";
+    Default(xs: Array<String>, b: Boolean, s: String): String => b ? s : xs[0];
 }

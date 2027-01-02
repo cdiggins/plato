@@ -43,7 +43,14 @@ library CpuMethods
             var element = tree.CpuArrayElement(typeId);
             var kind = element == "" ? tree.CpuValueType(typeId, receivers) : element.CpuArrayType;
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
-            if (i == 0) receiver = tree.CpuWord(typeId);
+            if (i == 0)
+            {
+                receiver = tree.CpuWord(typeId);
+                // The runtime owns these names. A concrete overload can
+                // conflict with the generic intrinsic during resolution.
+                if (element != "" && (tree.CpuWord(method) == "At" || tree.CpuWord(method) == "Count"))
+                    return invalid;
+            }
             else signature = signature.Add(", ");
             var parameter = typeId.NodeIn(tree).First == typeId.Value ? kind.CpuParameterType : kind;
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
