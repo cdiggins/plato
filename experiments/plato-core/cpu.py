@@ -161,6 +161,9 @@ def check_writer(writer, build, cli):
                   " && Skip(5) == 5 && Step(3) == 4"),
         "while-nested": ("Through(4) == 5 && Area(3, 4) == 12 && Area(0, 2) == 0 && Branch(3) == 4"
                          " && Stay(7, true) == 9 && Stay(7, false) == 1"),
+        "do-while": ("Sum(3) == 10 && Sum(0) == 1 && Next(4) == 5 && Next(-1) == 1 && Once(8) == 9"),
+        "do-updates": ("AdvanceUntil(3) == 4 && AdvanceUntil(-1) == 1 && !Active(true) && !Active(false)"
+                       " && Skip(4, true) == 5 && Skip(4, false) == 0"),
         "assign": ("Advance(2) == 3 && Reuse(5) == 6 && Iterate(4) == 18 && Flip(false)"
                    " && Double(3.0) == 6.0 && Together(5) == 8 && Keyword(6) == 5"),
         "assign-alias": ('[] { String a(u"a", 1), b(u"bb", 2); return Replace(a, b).size() == 2'
@@ -284,7 +287,11 @@ def check_rejections(writer, build):
                                  "var i = x; while (a) i = true; return i;",
                                  "while (a) x = 0; return x;",
                                  "while (a) { var t = x; } return t;",
-                                 "var i = x; while (a) i = 1;"))
+                                 "var i = x; while (a) i = 1;",
+                                 "var i = x; do i = 0; while (i); return i;",
+                                 "var i = x; do i = true; while (a); return i;",
+                                 "do { var t = a; } while (t); return x;",
+                                 "var i = x; do i = 1; while (a);"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

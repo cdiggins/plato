@@ -39,7 +39,7 @@ library CpuBranchBindings
         var cursor = body.NodeIn(tree).First;
         while (cursor < body.Value)
         {
-            if (NodeIndex(cursor).NodeIn(tree).Kind == "While") return new List<Integer>().Freeze();
+            if (NodeIndex(cursor).NodeIn(tree).Kind.CpuLoopKind) return new List<Integer>().Freeze();
             cursor = cursor + 1;
         }
         var moves = new Buffer<Integer>(statements.Count);

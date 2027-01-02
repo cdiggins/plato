@@ -49,11 +49,11 @@ library CpuBlocks
             var node = statement.NodeIn(tree);
             var last = returning && i + 1 == statements.Count;
             if (node.First == index) return invalid;
-            if (node.Kind == "If" || node.Kind == "While")
+            if (node.Kind == "If" || node.Kind.CpuLoopKind)
             {
                 var control = node.Kind == "If"
                     ? tree.CpuBranch(statement, scope, indent, last, sequence)
-                    : tree.CpuWhile(statement, scope, indent, last);
+                    : tree.CpuLoop(statement, scope, indent, last);
                 if (control.Kind != result) return invalid;
                 parts = parts.Add(control.Text);
                 marks = marks.AddRange(control.Expanded);

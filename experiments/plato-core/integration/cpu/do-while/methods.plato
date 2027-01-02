@@ -1,0 +1,11 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+}
+library Turns {
+    Sum(n: Integer): Integer { var i = 0; var total = 0; do { i = i + 1; total = total + i; } while (i <= n); return total; }
+    Next(n: Integer): Integer { var i = 0; do i = i + 1; while (i <= n); return i; }
+    Once(n: Integer): Integer { var i = n; do { i = i + 1; } while (false); return i; }
+}

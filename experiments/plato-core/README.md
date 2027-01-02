@@ -160,7 +160,7 @@ writer can move a computed local into the only branch that reads it.
 This analysis uses syntax, so optimization can differ after inlining.
 Assignments to scalar locals preserve the original type. A method with
 assignments keeps the original binding order, and copying a mutable string
-preserves its value across later writes. Nested `while` loops support
+preserves its value across later writes. Nested `while` and `do/while` loops support
 scalar updates and branch-local declarations. Return after the loop.
 Field updates, returns inside loops and other loop forms remain
 unsupported. Block formatting targets Windows.

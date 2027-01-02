@@ -1,0 +1,29 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+}
+library Checks {
+    Bump(x: Integer): Integer => x + 1;
+    Ready(i: Integer, n: Integer): Boolean => i <= n;
+    AdvanceUntil(n: Integer): Integer {
+        var i = 0;
+        do {
+            var t = Bump(i);
+            i = t;
+        } while (Ready(i, n));
+        return i;
+    }
+    Skip(x: Integer, guard: Boolean): Integer {
+        var y = x + 1;
+        do { var z = 0; } while (false);
+        if (guard) return y;
+        return 0;
+    }
+    Active(flag: Boolean): Boolean {
+        var run = flag;
+        do run = false; while (run);
+        return run;
+    }
+}
