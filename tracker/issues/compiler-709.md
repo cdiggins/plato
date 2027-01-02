@@ -115,3 +115,30 @@ distinct from the runtime Result alias (ea9c1ded1).
 These examples cover a subset of shipping code generation. Generic
 function bodies, general inference and arbitrary sum layouts still need
 coverage before either remaining criterion can be checked.
+
+## Module and generic checking at e274f5290
+
+The native compiler reproduces its source over two generations. The
+interpreter and compiled C# agreed on 495 core laws. Replaying the
+212 unmodified checker programs against saved Release CLI results gave
+143 matching successes and 67 matching rejections, including all 29
+multi-file module programs. The two remaining cases are reference
+disagreements. The constructor program hits [compiler-530](compiler-530.md).
+Both CLIs accept the viewless stored interface. The NUnit test calls a
+separate checker for CHK308, as noted in [compiler-651](compiler-651.md).
+The matrix keeps both discrepancies visible. Optional module visibility
+warnings are outside this comparison.
+
+The structured backend used to emit a read-only C++ reference for
+`Set(x: Sample, y: Sample): Sample { x = y; return x; }`. The CLI accepts
+this assignment. At 3c4b9c9c8 the generated code copies x, borrows y
+and leaves the caller's value unchanged. At 2242ba394 the solver retains
+open types and reports indirect cycles such as A = Box<B>, B = Box<A>.
+
+At cd80eb727 all 30 supported CPU workloads matched all 24 files each
+and exceeded the fivefold threshold over 61 paired warm trials with
+DOTNET_PROCESSOR_COUNT=4. Heavy variable host load inflated some managed
+times. Rerun on a quiet host before using the ratios for capacity planning.
+These programs exercise both checkers and writers on a subset. Neither
+full output coverage nor equivalent work across the full language has
+been established.
