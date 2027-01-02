@@ -289,7 +289,10 @@ def check_parse_diagnostics(cli, bootstrap, folder):
     root.mkdir()
     source = root / "bad.plato"
     for text in ("library L { F(): Integer => ; }", "type Bad { X: ; }",
-                 "library L { F(): Integer => 1 + ; }"):
+                 "library L { F(): Integer => 1 + ; }",
+                 "type T{\n a:T;\n b:T;\n c:T;\n", "type T{\r\n a:T;\r\n b:T;\r\n c:T;\r\n",
+                 "/*1234567890123456\U0001f600*/type T{a:T;b:T;c:T;",
+                 "unique type T<U> { First: U; Second: U; Third: U;"):
         source.write_bytes(text.encode("utf8"))
         reference = subprocess.run(["dotnet", cli, "run", root, "--laws"],
                                    capture_output=True, timeout=60)

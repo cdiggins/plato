@@ -1,5 +1,9 @@
 #ifdef PLATO_SELF_HOSTED
 #include "native.hpp"
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 // The structured emitter spells non-ASCII literals as numeric code units.
 static std::string narrow(const std::u16string& text)
 {
@@ -91,8 +95,14 @@ int main(int argc, char** argv)
             files.items.push_back(p_BootDiagnosticInput(inputs[i].name,
                 static_cast<p_Integer>(inputs[i].start), static_cast<p_Integer>(limit)));
         }
-        std::cerr << p_BootProgramDiagnostics(bytes, p_Freeze(files),
-            p_SyntaxProblem(error.expected, error.found, start, end));
+        // Text mode would also rewrite newlines inside quoted source.
+#ifdef _WIN32
+        const bool crlf = _setmode(_fileno(stderr), _O_BINARY) != -1;
+#else
+        const bool crlf = false;
+#endif
+        std::cerr << p_BootDiagnosticOutput(bytes, p_Freeze(files),
+            p_SyntaxProblem(error.expected, error.found, start, end), crlf);
 #else
         size_t index = 0;
         while (index + 1 < inputs.size() && inputs[index + 1].start <= static_cast<size_t>(start)) ++index;

@@ -38,8 +38,30 @@ library BootFileErrors
     // Only invoked after failure. Type checking needs all declarations,
     // while syntax recovery must respect each document's own end of input.
     BootProgramDiagnostics(source: Bytes, files: Array<BootDiagnosticFile>, problem: SyntaxProblem): Bytes
+        => source.BootDiagnosticOutput(files, problem, false);
+
+    // Semantic reports contain logical LF separators. Syntax reports also
+    // quote source bytes, so their formatter supplies each separator itself.
+    BootDiagnosticLines(text: String, nl: String): Bytes
+    {
+        if (nl.Count == 1) return text.ToBytes;
+        var parts = new List<String>();
+        var start = 0;
+        foreach (var i in text.Count.Range)
+        {
+            if (text.At(i).ToInteger == 10)
+            {
+                parts = parts.Add(text.Substring(start, i - start)).Add(nl);
+                start = i + 1;
+            }
+        }
+        return parts.Add(text.Substring(start, text.Count - start)).Freeze().CoreCppJoin.ToBytes;
+    }
+
+    BootDiagnosticOutput(source: Bytes, files: Array<BootDiagnosticFile>, problem: SyntaxProblem, crlf: Boolean): Bytes
     {
         if (files.Count == 0) return "".ToBytes;
+        var nl = crlf ? FromCharacters([13.ToCharacter, 10.ToCharacter]) : FromCharacters([10.ToCharacter]);
         var previous = -1;
         var index = 0;
         while (index < files.Count)
@@ -59,14 +81,14 @@ library BootFileErrors
             || message == "declared type" || message == "declared value" || message == "declared symbol")
         {
             var resolution = source.ParseSource.BootResolutionDiagnostics(files, message == "declared symbol");
-            if (resolution != "") return resolution.ToBytes;
+            if (resolution != "") return resolution.BootDiagnosticLines(nl);
         }
         else if (message.BootIsMethodError || message.BootMatchCode != "" || message == "CHK311: authorized construction of sealed type")
         {
             var detail = source.ParseSource.BootSemanticDiagnostics(files, problem);
-            if (detail != "") return detail.ToBytes;
+            if (detail != "") return detail.BootDiagnosticLines(nl);
             if (message.BootIsMethodError)
-                return BootMethodLine(path, 1 + source.BootLineBreaks(input.BootFileStart, problem.Start), problem).ToBytes;
+                return BootMethodLine(path, 1 + source.BootLineBreaks(input.BootFileStart, problem.Start), problem).BootDiagnosticLines(nl);
         }
         else
         {
@@ -76,13 +98,13 @@ library BootFileErrors
             {
                 var file = files.At(i);
                 var tree = source.Slice(file.BootFileStart, file.BootFileLimit).ParseSource;
-                var syntax = tree.BootParseDiagnostics(file.Path.ToText);
+                var syntax = tree.BootParseReport(file.Path.ToText, nl);
                 if (syntax != "") errors = errors.Add(syntax);
                 i = i + 1;
             }
             if (errors.Count > 0) return CoreCppJoin(errors.Freeze()).ToBytes;
         }
         return CoreCppJoin([path, " bytes [", (problem.Start - input.BootFileStart).DecimalText, ", ", (problem.End - input.BootFileStart).DecimalText,
-            "): expected ", problem.Expected, ", found ", problem.Found, FromCharacters([10.ToCharacter])]).ToBytes;
+            "): expected ", problem.Expected, ", found ", problem.Found, nl]).ToBytes;
     }
 }

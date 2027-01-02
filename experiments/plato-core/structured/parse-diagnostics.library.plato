@@ -3,14 +3,18 @@
 // the caller must retain the original byte diagnostic.
 library BootParseErrors
 {
+    BootParseStart(source: Bytes): Integer
+        => source.Count >= 3 && source.At(0) == 239 && source.At(1) == 187 && source.At(2) == 191 ? 3 : 0;
+
+    BootParseUnits(b: Integer): Integer => b >= 240 ? 2 : (b < 128 || b >= 192 ? 1 : 0);
+
     // ParserInput indexes UTF-16 units after decoding the BOM. A terminal
     // LF stays on the last line, because no following character starts one.
     BootParsePoint(source: Bytes, offset: Integer, baseIndex: Integer, separator: String): String
     {
         var line = 0;
         var column = 0;
-        var i = 0;
-        if (source.Count >= 3 && source.At(0) == 239 && source.At(1) == 187 && source.At(2) == 191) i = 3;
+        var i = source.BootParseStart;
         while (i < offset)
         {
             var b = source.At(i);
@@ -19,7 +23,7 @@ library BootParseErrors
                 line = line + 1;
                 column = 0;
             }
-            else if (b < 128 || b >= 192) column = column + (b >= 240 ? 2 : 1);
+            else column = column + b.BootParseUnits;
             i = i + 1;
         }
         return CoreCppJoin([(line + baseIndex).DecimalText, separator, (column + baseIndex).DecimalText]);
@@ -88,24 +92,32 @@ library BootParseErrors
         return i;
     }
 
-    // When a binary operation recovers at the last semicolon, the body
-    // consumes the closing brace and the library fails. File recovery then
-    // stops at the semicolon. ParserNode displays at most 19 units before ...
-    BootStoppedFile(tree: SyntaxTree, start: Integer, stop: Integer, nextLine: String): String
+    // ParserNode shows at most 19 UTF-16 units before the ellipsis. Keep
+    // preview bytes in UTF-8, replacing a split surrogate as the CLI does.
+    BootStoppedFile(source: Bytes, stop: Integer): String
     {
-        var source = tree.Source;
-        // The preview and absolute positions are in host UTF-16 units.
-        // Do not slice a UTF-8 sequence or guess a non-ASCII preview.
-        var i = 0;
+        var first = source.BootParseStart;
+        var i = first;
+        var length = 0;
+        var position = 0;
+        var width = 19;
+        var limit = stop;
+        var suffix = "";
         while (i < source.Count)
         {
-            if (source.At(i) >= 128) return "";
+            var units = source.At(i).BootParseUnits;
+            if (i < stop && limit == stop && length + units > width)
+            {
+                limit = i;
+                suffix = length == width ? "..." : [FromIntegers([239, 191, 189]).ToText, "..."].CoreCppJoin;
+            }
+            length = length + units;
+            if (i < stop) position = length;
             i = i + 1;
         }
-        var preview = stop < 20 ? source.Slice(0, stop).ToText : CoreCppJoin([source.Slice(0, 19).ToText, "..."]);
         return CoreCppJoin(["Parsing failed to reach end of input, stopped at: Ln:",
-            BootParsePoint(source, stop, 0, " Ch:"), " Pos:", stop.DecimalText, "/", source.Count.DecimalText,
-            " Node:(File:0-", stop.DecimalText, ":", preview, " end:True)", nextLine, BootFileRecovery(source, start)]);
+            source.BootParsePoint(stop, 0, " Ch:"), " Pos:", position.DecimalText, "/", length.DecimalText,
+            " Node:(File:0-", position.DecimalText, ":", source.Slice(first, limit).ToText, suffix, " end:True)"]);
     }
 
     BootMethodFailure(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): String
@@ -129,7 +141,8 @@ library BootParseErrors
         if (previous.Text.BindingPower >= 3 && previous.Text.BindingPower <= 11
             && arrow + 3 == pos && (first.Kind == "name" || first.Kind == "number")
             && member == start + 3 && pos + 3 == tree.Tokens.Count && tree.Tokens.At(pos + 1).Text == "}")
-            return BootStoppedFile(tree, tree.Tokens.At(start).Start, tree.Tokens.At(pos + 1).Start, nextLine);
+            return CoreCppJoin([tree.Source.BootStoppedFile(tree.Tokens.At(pos + 1).Start), nextLine,
+                tree.Source.BootFileRecovery(tree.Tokens.At(start).Start)]);
         return "";
     }
 
@@ -169,9 +182,12 @@ library BootParseErrors
                 "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))");
             if (end + 1 == pos) return detail;
             // The first field terminator recovers the type, the second the file.
-            if (tree.BootRecoveryToken(end + 1) + 1 == pos)
-                return CoreCppJoin([detail, nextLine, BootFileRecovery(tree.Source, tree.Tokens.At(end + 1).Start)]);
-            return "";
+            var second = tree.BootRecoveryToken(end + 1);
+            if (second == pos) return "";
+            var recovery = CoreCppJoin([detail, nextLine, tree.Source.BootFileRecovery(tree.Tokens.At(end + 1).Start)]);
+            if (second + 1 == pos) return recovery;
+            // Whitespace after the second semicolon belongs to the recovered file.
+            return CoreCppJoin([tree.Source.BootStoppedFile(tree.Tokens.At(second + 1).Start), nextLine, recovery]);
         }
         if (end + 2 != tree.Tokens.Count) return "";
         if (tree.Problems.At(0).Expected == "#unexpected") return BootFileRecovery(tree.Source, decl.Start);
@@ -202,10 +218,12 @@ library BootParseErrors
     // Input must be a single file. Return complete run-command stderr,
     // including its final line break, with LF as the portable separator.
     BootParseDiagnostics(tree: SyntaxTree, file: String): String
+        => tree.BootParseReport(file, FromCharacters([10.ToCharacter]));
+
+    BootParseReport(tree: SyntaxTree, file: String, nl: String): String
     {
         if (tree.Problems.Count != 1) return "";
         var problem = tree.Problems.At(0);
-        var nl = FromCharacters([10.ToCharacter]);
         var nextLine = CoreCppJoin([nl, file, ": "]);
         var pos = 0;
         while (tree.Tokens.At(pos).Start < problem.Start) pos = pos + 1;

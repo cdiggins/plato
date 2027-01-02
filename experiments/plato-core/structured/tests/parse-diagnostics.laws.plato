@@ -80,6 +80,39 @@ library BootParseErrorLaws
             "1, column 30");
     }
 
+    Law_CoreBootParseUnclosedFields(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var text = ["type Box<T> {", nl, " First: T;", nl, nl, " Second: T;", nl, nl, " Third: T;", nl].CoreCppJoin;
+        return BootParseExample(text.ToBytes,
+            ["Parsing failed to reach end of input, stopped at: Ln:5 Ch:1 Pos:40/50 Node:(File:0-40:type Box<T> {", nl,
+                " Firs... end:True)", nl, "bad.plato: Error at (0,0,0,12) while parsing Type, expected Rule failed ",
+                "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))",
+                nl, "bad.plato: Error at (0,0,3,1) while parsing File, expected Rule failed EndOfInput ::= _END_"].CoreCppJoin,
+            "6, column 12");
+    }
+
+    Law_CoreBootParseUniqueFields(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("unique type T<U> { First: U; Second: U; Third: U; Fourth: U;".ToBytes,
+            ["Parsing failed to reach end of input, stopped at: Ln:0 Ch:40 Pos:40/60 Node:(File:0-40:unique type T<U> { ... end:True)",
+                nl, "bad.plato: Error at (0,0,0,17) while parsing Type, expected Rule failed ",
+                "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))",
+                nl, "bad.plato: Error at (0,0,0,29) while parsing File, expected Rule failed EndOfInput ::= _END_"].CoreCppJoin,
+            "1, column 61");
+    }
+
+    Law_CoreBootParseSplitSurrogate(): Boolean
+    {
+        var scalar = FromIntegers([240, 159, 152, 128]).ToText;
+        var source = ["/*1234567890123456", scalar, "*/type T{a:T;b:T;c:T;"].CoreCppJoin.ToBytes;
+        var replacement = FromIntegers([239, 191, 189]).ToText;
+        return source.BootStoppedFile(source.Count - 4) ==
+            ["Parsing failed to reach end of input, stopped at: Ln:0 Ch:37 Pos:37/41 Node:(File:0-37:/*1234567890123456",
+                replacement, "... end:True)"].CoreCppJoin;
+    }
+
     Law_CoreBootParseFallback(): Boolean
         => BootParseDiagnostics("type Good { }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics("library L { F(): Integer => ; G(): Integer => ; }".ToBytes.ParseSource, "f") == ""
