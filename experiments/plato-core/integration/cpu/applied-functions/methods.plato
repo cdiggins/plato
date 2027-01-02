@@ -1,0 +1,22 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item: T; }
+type Pair<A, B> { First: A; Second: B; }
+type Point { X: Integer; }
+library General
+{
+    Unbox(v: Box<$T>): $T => v.Item;
+    TakeSecond(v: Pair<$A, $B>): $B => v.Second;
+    Tagged(tag: Integer, v: Box<$V>): $V => v.Item;
+    Choose(test: Boolean, v: Box<$T>, fallback: $T): $T => test ? v.Item : fallback;
+    Echo(v: Box<$T>): Box<$T> => v;
+    Nested(tag: Integer, v: Box<Box<$T>>): $T => v.Item.Item;
+    Left(tag: Integer, v: Pair<$T, $T>): $T => v.First;
+    Read(x: Box<Integer>): Integer => Unbox(x);
+    Pick(v: Pair<Integer, Boolean>): Boolean => TakeSecond(v);
+    Project(v: Box<Point>): Integer => Tagged(0, v).X;
+    Copy(p: Box<Point>): Integer => Echo(p).Item.X;
+    Deep(v: Box<Box<Integer>>): Integer => Nested(1, v);
+    Both(v: Pair<Boolean, Boolean>): Boolean => Left(1, v);
+    Use(b: Boolean, v: Box<Integer>): Integer => Choose(b, v, 4);
+}

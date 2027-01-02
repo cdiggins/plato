@@ -1,0 +1,70 @@
+library CpuBindingPatterns
+{
+    CpuInitialBindings(): CpuBindings
+    {
+        var empty = new List<String>().Freeze();
+        return CpuBindings(empty, empty, true);
+    }
+
+    CpuFailedBinding(bindings: CpuBindings): CpuBindings
+        => CpuBindings(bindings.Variables, bindings.Values, false);
+
+    // An empty actual denotes signature emission, where each variable is
+    // assigned a fresh C++ name. At calls repeated variables must agree.
+    CpuBindVariable(bindings: CpuBindings, variable: String, actual: String): CpuBindings
+    {
+        var slot = bindings.Variables.CpuVariableIndex(variable);
+        if (slot >= 0)
+            return actual == "" || bindings.Values.At(slot) == actual ? bindings : bindings.CpuFailedBinding;
+        var value = actual == "" ? bindings.Variables.Count.CpuTemplateName : actual;
+        var names = new List<String>().AddRange(bindings.Variables).Add(variable);
+        var values = new List<String>().AddRange(bindings.Values).Add(value);
+        return CpuBindings(names.Freeze(), values.Freeze(), true);
+    }
+
+    // Match by declaration and argument position, never by parsing a
+    // rendered template name or guessing arguments from stored fields.
+    CpuBindPattern(receivers: CpuReceivers, formal: String, actual: String, initial: CpuBindings): CpuBindings
+    {
+        if (formal.CpuVariableKind) return initial.CpuBindVariable(formal, actual);
+        if (formal == "") return initial.CpuFailedBinding;
+        var group = receivers.CpuGroup(formal);
+        if (group < 0 || receivers.Groups.At(group).Arguments.Count == 0)
+            return actual == "" || formal == actual ? initial : initial.CpuFailedBinding;
+        var pattern = receivers.Groups.At(group);
+        var supplied = pattern;
+        if (actual != "")
+        {
+            var other = receivers.CpuGroup(actual);
+            if (other < 0) return initial.CpuFailedBinding;
+            supplied = receivers.Groups.At(other);
+            if (pattern.Constructor != supplied.Constructor || pattern.Arguments.Count != supplied.Arguments.Count)
+                return initial.CpuFailedBinding;
+        }
+        var bindings = initial;
+        foreach (var i in pattern.Arguments.Count.Range)
+        {
+            var value = actual == "" ? "" : supplied.Arguments.At(i);
+            bindings = receivers.CpuBindPattern(pattern.Arguments.At(i), value, bindings);
+            if (!bindings.Valid) return bindings;
+        }
+        return bindings;
+    }
+
+    // Preserve source kinds until the signature or layout key is spelled.
+    CpuBoundKind(receivers: CpuReceivers, kind: String, bindings: CpuBindings): String
+    {
+        if (kind.CpuVariableKind)
+        {
+            var slot = bindings.Variables.CpuVariableIndex(kind);
+            return slot < 0 ? "" : bindings.Values.At(slot);
+        }
+        var group = receivers.CpuGroup(kind);
+        if (group < 0) return kind;
+        var record = receivers.Groups.At(group);
+        if (record.Arguments.Count == 0) return kind;
+        var args = new List<String>();
+        foreach (var arg in record.Arguments) args = args.Add(receivers.CpuBoundKind(arg, bindings));
+        return record.Constructor.CpuAppliedType(args.Freeze());
+    }
+}

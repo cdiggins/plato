@@ -23,11 +23,12 @@ library CpuFunctionTemplates
     }
 
     // Generic functions are defined in the header. Its literal pool is
-    // visited before TypeName, so leave quoted strings to the full writer.
+    // visited before TypeName, so leave quoted strings and any unresolved
+    // constructor spellings to the full writer.
     CpuTemplateBody(body: CpuOperand): Boolean
     {
         foreach (var i in body.Text.Count.Range)
-            if (body.Text.At(i).ToInteger == 34) return false;
+            if (body.Text.At(i).ToInteger == 34 || body.Text.At(i) == "$".At(0)) return false;
         return true;
     }
 
@@ -37,24 +38,24 @@ library CpuFunctionTemplates
     {
         var invalid = CpuMethodMatch("", false);
         if (tree.CpuMethodArity(fields) != args.Count) return invalid;
-        var result = tree.CpuFormalKind(NodeIndex(fields.At(args.Count)), receivers);
-        var bound = result.CpuVariableKind ? "" : result;
-        var generic = false;
+        var bindings = CpuInitialBindings();
         foreach (var i in args.Count.Range)
         {
-            var formal = tree.CpuFormalKind(NodeIndex(fields.At(i) - 1), receivers);
-            var kind = args.At(i).Kind;
-            if (formal.CpuVariableKind)
+            var id = NodeIndex(fields.At(i) - 1);
+            var formal = tree.CpuFormalKind(id, receivers);
+            if (id.NodeIn(tree).First == id.Value && !formal.CpuVariableKind)
             {
-                if (i == 0) return invalid;
-                generic = true;
-                if (formal == result) bound = kind;
-                foreach (var j in i.Range)
-                    if (kind != args.At(j).Kind && formal == tree.CpuFormalKind(NodeIndex(fields.At(j) - 1), receivers))
-                        return invalid;
+                if (formal != args.At(i).Kind) return invalid;
             }
-            else if (formal != kind) return invalid;
+            else
+            {
+                if (i == 0 && formal.CpuVariableKind) return invalid;
+                bindings = receivers.CpuBindPattern(formal, args.At(i).Kind, bindings);
+                if (!bindings.Valid) return invalid;
+            }
         }
-        return CpuMethodMatch(bound, generic);
+        var result = tree.CpuFormalKind(NodeIndex(fields.At(args.Count)), receivers);
+        if (bindings.Variables.Count == 0) return CpuMethodMatch(result, false);
+        return CpuMethodMatch(receivers.CpuBoundKind(result, bindings), true);
     }
 }

@@ -123,7 +123,7 @@ library CpuFieldTypes
                 if (slots.At(pos) == 0)
                 {
                     var record = current.Groups.At(current.CpuGroup(use.TypeName));
-                    groups = groups.Add(CpuPlainRecord(name, record.CpuInstanceFields(use.Arguments)));
+                    groups = groups.Add(record.CpuSpecialize(name, use.Arguments));
                     slots = slots.Set(pos, groups.Count);
                 }
             }

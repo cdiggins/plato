@@ -117,7 +117,8 @@ def workloads():
     for fixture, entry in (("while-nested", "Area"), ("assign-alias", "ReadOld"),
                            ("assign-record", "Before"), ("generic-nested", "Deep"),
                            ("generic-field-values", "Pick"), ("generic-field-parameters", "OnRight"),
-                           ("generic-deep-fields", "Read"),
+                           ("generic-deep-fields", "Read"), ("generic-functions", "KeepNumber"),
+                           ("applied-functions", "Deep"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
@@ -255,6 +256,10 @@ def check_writer(writer, build, cli):
         "generic-deep-fields": ("Get(Wrap(9)) == 9 && Value(Holder{{{{8}}, {true}}}) == 8"
                                 " && Read(Packet<Point>{{{{{5}}, false}}}) == 5"
                                 " && Flag(Packet<int32_t>{{{{7}, true}}})"),
+        "applied-functions": ("Read(Box<int32_t>{9}) == 9 && Pick(Pair<int32_t, bool>{1, true})"
+                              " && Project(Box<Point>{Point{3}}) == 3 && Copy(Box<Point>{Point{4}}) == 4"
+                              " && Use(true, Box<int32_t>{8}) == 8 && Use(false, Box<int32_t>{8}) == 4"
+                              " && Deep(Box<Box<int32_t>>{{6}}) == 6 && Both(Pair<bool, bool>{true, false})"),
         "generic-functions": ("KeepNumber(9) == 9 && Right(4) && Pick(true) == 3 && Pick(false) == 5"
                               " && GetPoint(Point{7}).X == 7 && Choose(true, Point{1}, Point{2}).X == 1"
                               " && Tag(6, false) == 6 && Last(0, false, 8) == 8"),
@@ -410,6 +415,18 @@ def check_rejections(writer, build):
                                    "Bad(b: Boolean, x: $T): $T => b;",
                                    "Open(x: $T): $T => x;",
                                    "Block(b: Boolean, x: $T): $T { return x; }"))
+    patterns = ("type Box<T> { Item: T; } type Other<T> { Item: T; } type Pair<A, B> { X: A; Y: B; } "
+                "library Test { Unbox(v: Box<$T>): $T => v.Item; "
+                "Pick(tag: Integer, v: Pair<$T, $T>): $T => v.X; "
+                "Choose(b: Boolean, v: Box<$T>, other: $T): $T => b ? v.Item : other; ")
+    examples.extend(patterns + method + " }" for method in (
+        "F(x: Other<Integer>): Integer => Unbox(x);",
+        "F(x: Box<Integer>): Boolean => Unbox(x);",
+        "F(x: Pair<Integer, Boolean>): Integer => Pick(1, x);",
+        "F(x: Box<Integer>): Integer => Choose(true, x, false);",
+        "F(x: Box<$T>): $U => x.Item;",
+        "F(x: Box<$T>): $T => x.Missing;",
+        "F(x: Box<$T>): Integer => x.Item;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

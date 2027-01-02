@@ -42,7 +42,7 @@ library CpuMethods
         var receiver = "()";
         var name = tree.CpuWord(method).CpuFunctionName(receivers);
         var signature = new List<String>();
-        var variables = new List<String>().Freeze();
+        var bindings = CpuInitialBindings();
         foreach (Integer i in n.Range)
         {
             var arg = NodeIndex(ids.At(i));
@@ -60,16 +60,12 @@ library CpuMethods
             }
             else signature = signature.Add(", ");
             var parameter = typeId.NodeIn(tree).First == typeId.Value ? kind.CpuParameterType : kind;
-            if (kind.CpuVariableKind)
+            if (kind.CpuVariableKind || typeId.NodeIn(tree).First != typeId.Value)
             {
-                if (i == 0) return invalid;
-                var slot = variables.CpuVariableIndex(kind);
-                if (slot < 0)
-                {
-                    slot = variables.Count;
-                    variables = new List<String>().AddRange(variables).Add(kind).Freeze();
-                }
-                parameter = slot.CpuTemplateName;
+                if (i == 0 && kind.CpuVariableKind) return invalid;
+                bindings = receivers.CpuBindPattern(kind, "", bindings);
+                if (!bindings.Valid) return invalid;
+                parameter = receivers.CpuBoundKind(kind, bindings);
             }
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
         }
@@ -77,16 +73,13 @@ library CpuMethods
         var body = tree.CpuMethodBody(method, ids, program);
         if (body.Kind != result) return invalid;
         var block = NodeIndex(method.Value - 1).NodeIn(tree).Kind == "Block";
-        var generic = variables.Count > 0;
+        var generic = bindings.Variables.Count > 0;
         if (generic && (block || !body.CpuTemplateBody)) return invalid;
-        var output = result.CpuStorageType;
-        if (result.CpuVariableKind)
-        {
-            var slot = variables.CpuVariableIndex(result);
-            if (slot < 0) return invalid;
-            output = slot.CpuTemplateName;
-        }
-        var text = [variables.CpuFunctionPrefix, output, " ", name, "(", signature.Freeze().CoreCppJoin, ")"].CoreCppJoin;
+        var resultId = NodeIndex(ids.At(n));
+        var plain = resultId.NodeIn(tree).First == resultId.Value && !result.CpuVariableKind;
+        var output = plain ? result.CpuStorageType : receivers.CpuBoundKind(result, bindings).CpuStorageType;
+        if (output == "") return invalid;
+        var text = [bindings.Variables.CpuFunctionPrefix, output, " ", name, "(", signature.Freeze().CoreCppJoin, ")"].CoreCppJoin;
         return CpuProjection(receiver, CpuGetter(text, body.Text, block, generic));
     }
 }

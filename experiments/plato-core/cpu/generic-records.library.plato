@@ -1,7 +1,10 @@
 library CpuGenericRecords
 {
     CpuPlainRecord(name: String, fields: Array<CpuField>): CpuRecord
-        => CpuRecord(name, fields, new List<String>().Freeze());
+        => CpuRecord(name, fields, new List<String>().Freeze(), name, new List<String>().Freeze());
+
+    CpuSpecialize(record: CpuRecord, name: String, args: Array<String>): CpuRecord
+        => CpuRecord(name, record.CpuInstanceFields(args), new List<String>().Freeze(), record.Name, args);
 
     CpuTypeVariables(tree: SyntaxTree, start: Integer, end: Integer): Array<String>
     {
@@ -100,7 +103,7 @@ library CpuGenericRecords
                     var arg = NodeIndex(child);
                     var use = arg.NodeIn(tree).First == child ? -1 : uses.CpuApplicationIndex(arg);
                     var layout = use < 0 ? 0 : layouts.At(use);
-                    var kind = layout == 0 ? tree.CpuValueType(arg, declarations) : groups.At(layout - 1).Name;
+                    var kind = layout == 0 ? tree.CpuFormalKind(arg, declarations) : groups.At(layout - 1).Name;
                     kinds = kinds.Add(kind);
                 }
                 var args = kinds.Freeze();
@@ -112,7 +115,7 @@ library CpuGenericRecords
                         pos = (pos + 1) % slots.Count;
                     if (slots.At(pos) == 0)
                     {
-                        groups = groups.Add(CpuPlainRecord(name, record.CpuInstanceFields(args)));
+                        groups = groups.Add(record.CpuSpecialize(name, args));
                         slots = slots.Set(pos, groups.Count);
                     }
                     layouts = layouts.Set(i, slots.At(pos));

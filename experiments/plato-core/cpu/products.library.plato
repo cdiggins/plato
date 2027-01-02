@@ -50,7 +50,7 @@ library CpuProducts
                             return new List<CpuRecord>().Freeze();
                         fields = fields.Add(CpuField(tree.CpuWord(field), tree.CpuWord(typeId), arguments));
                     }
-                    groups = groups.Add(CpuRecord(name, fields.Freeze(), parameters));
+                    groups = groups.Add(CpuRecord(name, fields.Freeze(), parameters, name, new List<String>().Freeze()));
                 }
             }
             else if (node.Kind != "Library") return new List<CpuRecord>().Freeze();
