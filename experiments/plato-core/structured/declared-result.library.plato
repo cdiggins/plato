@@ -59,6 +59,20 @@ library BootDeclaredResults
         return CoreCppJoin(["$", reference.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text]);
     }
 
+    // A value may come from a declared array, a local alias, or a call.
+    // A missing element type defers to contextual inference.
+    BootArrayElement(tree: SyntaxTree, argument: NodeIndex, calls: Array<Integer>): String
+    {
+        var arg = argument.NodeIn(tree).Kind == "NamedArgument" ? argument.Value - 1 : argument.Value;
+        var id = tree.BootValueReference(arg);
+        if (id < 0) return "";
+        var node = tree.Nodes.At(id);
+        if (node.Kind == "Call" || node.Kind == "Member")
+            return tree.BootCallResult(NodeIndex(id), calls, true);
+        if (node.Kind != "TypeRef" || node.First != id - 1 || tree.BootCaseName(id) != "Array") return "";
+        return tree.BootDeclaredSimpleType(id - 1);
+    }
+
     // The same variable or interface may occur at several parameter positions.
     // Only infer a concrete result when all those arguments agree.
     BootSpecializeResult(tree: SyntaxTree, name: String, method: NodeIndex, fields: Array<Integer>, ids: Array<Integer>, receiver: Integer, calls: Array<Integer>): String
@@ -77,10 +91,13 @@ library BootDeclaredResults
         var arity = selfId >= 0 ? args.Count : args.Count - 1;
         while (i < arity)
         {
-            if (tree.BootResultParameter(NodeIndex(fields.At(i) - 1)) == name)
+            var formal = NodeIndex(fields.At(i) - 1);
+            var variable = tree.BootArrayVariable(formal);
+            var element = variable != "" && CoreCppJoin(["$", variable]) == name;
+            if (element || tree.BootResultParameter(formal) == name)
             {
                 var arg = args.BootArgumentAt(selfId, i);
-                var actual = tree.BootValueType(arg, calls);
+                var actual = element ? tree.BootArrayElement(NodeIndex(arg), calls) : tree.BootValueType(arg, calls);
                 if (actual == "" || (concrete != "" && concrete != actual)) return "";
                 concrete = actual;
             }
@@ -90,7 +107,11 @@ library BootDeclaredResults
     }
 
     BootDeclaredResult(tree: SyntaxTree, id: Integer, calls: Array<Integer>): String
+        => tree.BootCallResult(NodeIndex(id), calls, false);
+
+    BootCallResult(tree: SyntaxTree, expression: NodeIndex, calls: Array<Integer>, element: Boolean): String
     {
+        var id = expression.Value;
         if (id < 0 || calls.Count == 0) return "";
         var kind = tree.Nodes.At(id).Kind;
         if (kind != "Call" && kind != "Member") return "";
@@ -110,21 +131,27 @@ library BootDeclaredResults
             {
                 if (!member && BootSumName(tree, fn) == name)
                 {
-                    if (result != "" && result != name) return "";
+                    if (element || (result != "" && result != name)) return "";
                     result = name;
                 }
             }
             else if (BootCaseName(tree, fn) == name)
             {
                 if (tree.Nodes.At(fn).Kind != "Method")
-                    return kind == "Member" ? BootDeclaredField(tree, id - 1, name, calls) : "";
+                    return !element && kind == "Member" ? BootDeclaredField(tree, id - 1, name, calls) : "";
                 var fields = BootChildrenOf(tree, fn);
                 if (BootResultIndex(tree, fields) == arity && arity < fields.Count)
                 {
-                    var value = tree.BootResultParameter(NodeIndex(fields.At(arity)));
+                    var reference = fields.At(arity);
+                    if (element)
+                    {
+                        if (tree.BootCaseName(reference) != "Array" || tree.Nodes.At(reference).First != reference - 1) return "";
+                        reference = reference - 1;
+                    }
+                    var value = tree.BootResultParameter(NodeIndex(reference));
                     if (value == "") return "";
                     if (tree.Nodes.At(fn - 1).Kind == "TypeRef" && !BootOwnerScalar(value)) return "";
-                    if (!value.BootOwnerScalar && (tree.BootCaseName(fields.At(arity)) == "$" || tree.BootInterfaceResult(value, calls)))
+                    if (!value.BootOwnerScalar && (tree.BootCaseName(reference) == "$" || tree.BootInterfaceResult(value, calls)))
                     {
                         value = tree.BootSpecializeResult(value, NodeIndex(fn), fields, ids, member ? target - 1 : -1, calls);
                         if (value == "" || tree.BootInterfaceResult(value, calls)) return "";

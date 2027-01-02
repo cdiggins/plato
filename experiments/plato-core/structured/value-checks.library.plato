@@ -154,6 +154,17 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
+            if (target == "Array" && a >= 0 && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef"
+                && (tree.Nodes.At(a).Kind == "Call" || tree.Nodes.At(a).Kind == "Member"))
+            {
+                var required = tree.BootArrayElement(NodeIndex(b), calls);
+                if (required.BootOwnerScalar)
+                {
+                    var element = tree.BootArrayElement(NodeIndex(a), calls);
+                    if (element.BootOwnerScalar && element != required)
+                        return tree.BootUnification(method, origin, element, required, false);
+                }
+            }
             var value = BootValueType(tree, a, calls);
             if (value != "" && value != target && convert && tree.BootValueConversion(value, target, calls))
                 return SyntaxProblem("", "", 0, 0);

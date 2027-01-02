@@ -56,8 +56,14 @@ retain the executable. Pass `--cli PATH` to use a separate matching CLI build.
 
 The opt-in structured emitter uses the postorder syntax tree to generate
 native C++ records, overloads and scoped statements. It targets trusted
-source libraries. It relies on C++ for type checking and does not run the
-core binder or evaluator. Use the default mode for checked core programs.
+source libraries. Its Plato checks cover [value constraints](structured/value-checks.library.plato),
+[call arguments and bounds](structured/call-checks.library.plato), and
+[simple call results](structured/declared-result.library.plato). The result
+checker follows argument bindings through named calls and array elements.
+It defers a result when the arguments do not determine a concrete type or
+when candidate results disagree. C++ still checks the emitted program.
+The structured path does not run the core binder or evaluator.
+Use the default mode for checked core programs.
 
 Run from the repo root in a C++17 developer shell. The bundle contains
 the rebuilt compiler, the independent parser, its generated source and
@@ -95,6 +101,13 @@ source produces `bootstrap.exe`, which links only the structured runtime
 and the file driver. The check requires this executable to reproduce its
 own source, the parser and a diagnostic in a second input file byte for
 byte. The checked compiler and the initial seed still require the CLI.
+
+The [integration check](check.py) compares diagnostics from the rebuilt
+compiler with the shipping CLI on [invalid programs](integration/diagnostics).
+Each fixture starts with the expected diagnostic code in its filename.
+The check compares every diagnostic line in order, including source locations,
+and rejects output on failure. It also compiles the [reference examples](../../docs/reference/implementation/examples)
+that use the standalone prelude and runs their parameterless laws natively.
 
 ## Rebuild without the seed
 

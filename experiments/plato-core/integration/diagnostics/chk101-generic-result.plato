@@ -3,6 +3,8 @@ library ProbeReturn {
     WantBoolProbe(x: Boolean): Boolean => x;
     IdentityProbe(x: Integer): Integer => x;
     SelectTwiceProbe(u: Integer, x: $T, other: $T): $T => x;
+    HeadProbe(u: Integer, xs: Array<$T>): $T => xs[0];
+    BoxedProbe(u: Integer, x: $T): Array<$T> => [x];
     Bad(): Boolean => PickProbe(1, 2);
     Good(): Integer => PickProbe(1, 2);
     BadNested(): Boolean => PickProbe(1, PickProbe(1, 2));
@@ -18,6 +20,12 @@ library ProbeReturn {
     BadGuard(): Integer { if (PickProbe(1, 2)) return 1; return 2; }
     BadTwo(): Boolean => SelectTwiceProbe(1, 2, 3);
     BadTwoMismatch(): Boolean => SelectTwiceProbe(1, 2, true);
+    HeadResult(xs: Array<Integer>): Boolean => HeadProbe(1, xs);
+    HeadNested(xs: Array<Integer>): Boolean => PickProbe(1, HeadProbe(1, xs));
+    ArrayResult(): Array<Boolean> => BoxedProbe(1, 2);
+    ArrayCall(): Boolean => HeadProbe(1, BoxedProbe(1, 2));
+    ValidArray(): Array<Integer> => BoxedProbe(1, 2);
+    ValidHead(): Boolean => HeadProbe(1, BoxedProbe(1, true));
     WrongFirst(): Boolean => PickProbe(true, 2);
     Order(): Boolean =>
         PickProbe(1, 2);

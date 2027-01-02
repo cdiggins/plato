@@ -27,8 +27,11 @@ library BootDeclaredResultLaws
             && BootResultExample("Test(): Integer => A(1);") == "A"
             && BootResultExample("A(x: Boolean): Integer => 1; Test(): A => A(1);") == "";
 
+    Law_CoreBootDeclaredElement(): Boolean
+        => BootResultExample("First(x: Array<$T>): $T => x[0]; Test(a: Array<Integer>): Integer => First(a);") == "Integer";
+
     Law_CoreBootDeclaredOpen(): Boolean
-        => BootResultExample("First(x: Array<$T>): $T => x[0]; Test(a: Array<Integer>): Integer => First(a);") == ""
+        => BootResultExample("First(x: Array<$T>): $T => x[0]; Test(a: Array<$U>): $U => First(a);") == ""
             && BootResultExample("Make(): Array<Integer> => [1]; Test(): Integer => Make();") == "";
 
     Law_CoreBootDeclaredShadow(): Boolean
