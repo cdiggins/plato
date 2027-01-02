@@ -1,0 +1,9 @@
+primitive Integer { }
+primitive Boolean { }
+type Item { Count: Integer; }
+library Methods {
+    Count(x: Integer): Integer { return x; }
+    Round(x: Integer): Integer { return x; }
+    Item(b: Boolean): Integer => b ? 1 : 0;
+    Read(it: Item): Integer => Round(Count(it.Count));
+}

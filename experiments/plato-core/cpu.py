@@ -156,6 +156,7 @@ def check_writer(writer, build, cli):
         raise RuntimeError(f"Missing CPU writer differential results: {laws}")
     print(laws, flush=True)
     tests = {
+        "method-names": "Read(Item{5}) == 5 && ToItem(true) == 1 && ToItem(false) == 0",
         "while": ("Sum(4) == 10 && Sum(0) == 0 && Next(3) == 4 && !Clear(true) && !Clear(false)"
                   " && Skip(5) == 5 && Step(3) == 4"),
         "while-nested": ("Through(4) == 5 && Area(3, 4) == 12 && Area(0, 2) == 0 && Branch(3) == 4"

@@ -30,7 +30,8 @@ library CpuMethods
         var result = tree.CpuValueType(NodeIndex(ids.At(n)), receivers);
         if (result == "") return invalid;
         var receiver = "()";
-        var signature = new List<String>().Add(result.CpuStorageType).Add(" ").Add(tree.CpuWord(method).CpuIdentifier).Add("(");
+        var name = tree.CpuWord(method).CpuFunctionName(receivers);
+        var signature = new List<String>().Add(result.CpuStorageType).Add(" ").Add(name).Add("(");
         foreach (Integer i in n.Range)
         {
             var arg = NodeIndex(ids.At(i));

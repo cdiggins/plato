@@ -1,6 +1,17 @@
 // Keep reserved spellings aligned with CppWriter.CppKeywords, including prelude names.
 library CpuIdentifiers
 {
+    // CppWriter.FunctionName reserves the prelude functions and struct
+    // names for types. Parameters and fields still use ordinary escaping.
+    CpuFunctionName(name: String, receivers: CpuReceivers): String
+    {
+        var index = receivers.CpuGroup(name);
+        var product = index >= 0 && receivers.Groups.At(index).Fields.Count > 0;
+        if (product || name == "Count" || name == "Round")
+            return ["To", name.CpuIdentifier].CoreCppJoin;
+        return name.CpuIdentifier;
+    }
+
     CpuIdentifier(name: String): String
     {
         if (name.Count == 2 && (name == "do" || name == "if" || name == "or"))
