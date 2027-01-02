@@ -30,6 +30,23 @@ library BootDeclarations
         return Result.Err(SyntaxProblem("named type or collection", token.Text, node.Start, node.End));
     }
 
+    // An assignment to a parameter changes the callee's copy. A write to a
+    // shadowing local must not turn a borrowed argument into a copy.
+    BootRebound(tree: SyntaxTree, parameter: NodeIndex, body: NodeIndex): Boolean
+    {
+        if (body.NodeIn(tree).Kind != "Block") return false;
+        var name = tree.BootCaseName(parameter.Value);
+        var cursor = body.NodeIn(tree).First;
+        while (cursor < body.Value)
+        {
+            var node = tree.Nodes.At(cursor);
+            if (node.Kind == "Assign" && tree.BootCaseName(node.First) == name
+                && tree.BootValueBinding(node.First) == parameter.Value - 1) return true;
+            cursor = cursor + 1;
+        }
+        return false;
+    }
+
     // Parameter nodes serve both fields and method parameters. Only parameters borrow.
     // Move-only parameters take ownership by value. Read-only helpers keep
     // the ordinary const reference, and temporaries bind without a copy.

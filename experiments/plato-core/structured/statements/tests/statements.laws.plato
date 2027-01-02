@@ -33,6 +33,24 @@ library BootStatementLaws
         => BootFirstDeclaration("library A { Same(xs: List<Item>): List<Item> => xs; }")
             == "p_List<p_Item> p_Same(const p_List<p_Item>& p_xs) { return p_xs; }";
 
+    Law_CoreBootParameterWrites(): Boolean
+    {
+        var tree = "library A { F(x: Item, y: Item): Item { if (true) { var y = x; y = x; } x = y; return x; } }".ToBytes.ParseSource;
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            if (tree.Nodes.At(i).Kind == "Method")
+            {
+                var args = tree.BootChildrenOf(i);
+                var body = NodeIndex(i - 1);
+                return tree.BootRebound(NodeIndex(args.At(0)), body)
+                    && !tree.BootRebound(NodeIndex(args.At(1)), body);
+            }
+            i = i + 1;
+        }
+        return false;
+    }
+
     Law_CoreBootNestedScopes(): Boolean
         => BootFirstDeclaration("library A { F(x: Boolean): Boolean { var y = x; while (x) if (y) return x; else { return y; } return y; } }")
             == "p_Boolean p_F(const p_Boolean& p_x) { auto p_y = BootTransfer(p_x); while (p_x) { if (p_y) { return p_x; } else { return p_y; } } return p_y; }";

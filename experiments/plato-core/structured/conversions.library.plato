@@ -22,7 +22,8 @@ library BootConversions
     {
         var target = parts.At(ids.At(1));
         var source = parts.At(ids.At(0) - 1);
-        var args = parts.At(ids.At(0));
+        var args = tree.BootRebound(NodeIndex(ids.At(0)), NodeIndex(i - 1))
+            ? tree.BootOwnedParameter(ids.At(0), parts) : parts.At(ids.At(0));
         var prefix = BootTemplate(tree, tree.Nodes.At(i).Anchor, tree.Nodes.At(ids.At(1)).End, "");
         var key = CoreCppJoin(["BootConversion<", target, ", ", source, ">"]);
         // A type sharing its name with an interface operation has a
