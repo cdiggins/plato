@@ -133,6 +133,7 @@ def workloads():
                            ("ranking", "GoodKeep"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum"),
+                           ("reduce", "Difference"),
                            ("map-range", "Offsets"), ("applied-arrays", "Sum"),
                            ("quoted-strings", "Doubled"), ("closed-interfaces", "Use"),
                            ("interfaces", "Position"), ("multiple-interfaces", "TestB"),
@@ -189,6 +190,12 @@ def check_writer(writer, build, cli, fixtures=()):
         "do-while": ("Sum(3) == 10 && Sum(0) == 1 && Next(4) == 5 && Next(-1) == 1 && Once(8) == 9"),
         "do-updates": ("AdvanceUntil(3) == 4 && AdvanceUntil(-1) == 1 && !Active(true) && !Active(false)"
                        " && Skip(4, true) == 5 && Skip(4, false) == 0"),
+        "reduce": ("Sum(make_array(2, 3)) == 5 && Difference(make_array(2, 3), 8) == 3"
+                   " && Shift(make_array(2, 3), 4) == 14 && Below(make_array(2, 3), 3)"
+                   " && !Below(make_array(3, 2), 2) && Last(make_array(5, 8), 1) == 8"
+                   " && Ignore(make_array(3, 2), 7) == 7 && SumOffset(make_array_empty<int32_t>(), 2) == 4"
+                   " && CountTrue(make_array(true, false, true)) == 2"
+                   " && Apply(make_array(2, 3), 1, [](int a, int b) { return 10 * a + b; }) == 123"),
         "map-range": ("ToCount(Offsets(-4, 3)) == 0 && ToCount(Flags(0)) == 0"
                       " && array_at_readonly(Offsets(3, 4), 2) == 6"
                       " && array_at_readonly(Flags(3), 1) && !array_at_readonly(Flags(3), 2)"

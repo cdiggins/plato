@@ -1,0 +1,24 @@
+primitive Integer {}
+primitive Boolean {}
+primitive Array<T> {}
+primitive Function2<A, B, C> {}
+library Intrinsics
+{
+    Add(a: Integer, b: Integer): Integer;
+    Subtract(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+    And(a: Boolean, b: Boolean): Boolean;
+    Reduce(xs: Array<$T>, acc: $U, f: Function2<$U, $T, $U>): $U;
+}
+library Folds
+{
+    Sum(xs: Array<Integer>): Integer => xs.Reduce(0, (sum, x) => sum + x);
+    Difference(xs: Array<Integer>, seed: Integer): Integer => Reduce(xs, seed, (acc, n) => acc - n);
+    Shift(xs: Array<Integer>, offset: Integer): Integer => xs.Reduce(1, (s, x) => s + x + offset);
+    Below(xs: Array<Integer>, limit: Integer): Boolean => Reduce(xs, true, (ok, n) => ok && n <= limit);
+    Last(xs: Array<Integer>, fallback: Integer): Integer => xs.Reduce(fallback, (s, x) => x);
+    Ignore(xs: Array<Integer>, seed: Integer): Integer => xs.Reduce(seed, (s, x) => s);
+    SumOffset(xs: Array<Integer>, seed: Integer): Integer => xs.Reduce(seed + 2, (s, x) => x + s);
+    CountTrue(xs: Array<Boolean>): Integer => xs.Reduce(0, (s, b) => b ? s + 1 : s);
+    Apply(xs: Array<Integer>, seed: Integer, f: Function2<Integer, Integer, Integer>): Integer => Reduce(xs, seed, f);
+}

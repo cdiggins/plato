@@ -1,0 +1,65 @@
+library CpuReductions
+{
+    // Reduce(Array<$T>, $U, Function2<$U, $T, $U>): $U.
+    // Match the variable relationships rather than their spelling.
+    CpuReduceHost(tree: SyntaxTree, ids: Array<Integer>): Boolean
+    {
+        if (ids.Count != 4) return false;
+        var result = NodeIndex(ids.At(3));
+        if (result.NodeIn(tree).Kind != "TypeRef") return false;
+        var array = NodeIndex(ids.At(0) - 1);
+        var step = NodeIndex(ids.At(2) - 1);
+        if (tree.CpuWord(array) != "Array" || array.NodeIn(tree).First != array.Value - 1
+            || tree.CpuWord(step) != "Function2" || step.NodeIn(tree).First != step.Value - 3) return false;
+        var item = tree.BootVariable(NodeIndex(array.Value - 1));
+        var acc = tree.BootVariable(NodeIndex(ids.At(1) - 1));
+        return item != "" && acc != "" && item != acc && tree.BootVariable(result) == acc
+            && tree.BootVariable(NodeIndex(step.Value - 3)) == acc
+            && tree.BootVariable(NodeIndex(step.Value - 2)) == item
+            && tree.BootVariable(NodeIndex(step.Value - 1)) == acc;
+    }
+
+    // The source and seed are evaluated once in order. Each invocation
+    // consumes the previous accumulator, including after a captured read.
+    CpuReduceLoop(source: CpuOperand, seed: CpuOperand, step: CpuOperand, lambda: Boolean): CpuOperand
+    {
+        if (step.Kind != seed.Kind || seed.Kind.CpuScalarType == "") return CpuLeaf("", "");
+        var nl = CpuBlockNewline();
+        var bind = lambda ? ["        auto _eval0_0 = _lp0;", nl,
+            "        const auto& _eval1_0 = _s0.data[_i0];", nl].CoreCppJoin : "";
+        var body = [nl, "{", nl, "    auto _s0 = ", source.Text, ";", nl,
+            "    ", seed.Kind.CpuStorageType, " _lp0 = ", seed.Text, ";", nl,
+            "    int32_t _n0 = _s0.count;", nl, CpuArrayLoopHeader(nl), bind,
+            "        _lp0 = ", step.Text, ";", nl, "    }", nl, "    return _lp0;", nl, "}"].CoreCppJoin;
+        return CpuOperand(seed.Kind, body, CpuExpensive(), [source, seed, step].CpuExpansions);
+    }
+
+    CpuReduceBody(tree: SyntaxTree, ids: Array<Integer>, member: Boolean, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (ids.Count != (member ? 3 : 4)) return invalid;
+        var method = tree.CpuLambdaTarget("Reduce", 3, scope.Methods.Slots);
+        if (method.Value < 0) return invalid;
+        var fields = tree.BootChildrenOf(method.Value);
+        if (!tree.CpuReduceHost(fields)) return invalid;
+        var array = NodeIndex(member ? ids.At(0) - 1 : ids.At(1));
+        var source = tree.CpuExpression(array, scope);
+        var item = source.Kind.CpuArrayItem;
+        if (item.CpuScalarType == "") return invalid;
+        var seed = tree.CpuExpression(NodeIndex(ids.At(ids.Count - 2)), scope);
+        if (seed.Kind.CpuScalarType == "") return invalid;
+        var reducer = NodeIndex(ids.At(ids.Count - 1));
+        if (reducer.NodeIn(tree).Kind == "Name")
+        {
+            var args = [CpuLeaf(seed.Kind, "_lp0"), CpuLeaf(item, "_s0.data[_i0]")];
+            return source.CpuReduceLoop(seed, tree.CpuInvoke(tree.CpuWord(reducer), args, scope), false);
+        }
+        if (reducer.NodeIn(tree).Kind != "Lambda") return invalid;
+        var formal = NodeIndex(fields.At(2) - 1);
+        var vars = tree.CpuCallbackVariables(formal);
+        var bindings = CpuInitialBindings().CpuBindVariable(vars.At(0), seed.Kind).CpuBindVariable(vars.At(1), item);
+        var inputs = [CpuLeaf(seed.Kind, "_eval0_0"), CpuLeaf(item, "_eval1_0")];
+        var step = tree.CpuLambdaValue(reducer, formal, scope, inputs, false, bindings);
+        return source.CpuReduceLoop(seed, step, true);
+    }
+}

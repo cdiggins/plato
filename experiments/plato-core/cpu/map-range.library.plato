@@ -1,5 +1,8 @@
 library CpuMapLoops
 {
+    CpuArrayLoopHeader(nl: String): String
+        => ["    for (int32_t _i0 = 0; _i0 < _n0; _i0++)", nl, "    {", nl].CoreCppJoin;
+
     // A direct return has its own temporary scope. Capture the bound
     // once, even when a negative count produces an empty array.
     CpuMapLoop(count: CpuOperand, item: CpuOperand, lambda: Boolean): CpuOperand
@@ -11,7 +14,7 @@ library CpuMapLoops
         var body = [nl, "{", nl, "    auto _s0 = ", count.Text, ";", nl,
             "    int32_t _n0 = (_s0 > 0 ? _s0 : 0);", nl,
             "    ", element, "* _a0 = plato::arena_alloc<", element, ">(_n0);", nl,
-            "    for (int32_t _i0 = 0; _i0 < _n0; _i0++)", nl, "    {", nl,
+            CpuArrayLoopHeader(nl),
             bind, "        _a0[_i0] = ", item.Text, ";", nl, "    }", nl,
             "    auto _lp0 = plato::make_array(_a0, _n0);", nl, "    return _lp0;", nl, "}"].CoreCppJoin;
         return CpuOperand(item.Kind.CpuArrayType, body, CpuExpensive(), [count, item].CpuExpansions);
@@ -24,8 +27,9 @@ library CpuMapLoops
         var target = NodeIndex(ids.At(0));
         var member = target.NodeIn(tree).Kind == "Member";
         if (!member && target.NodeIn(tree).Kind != "Name") return invalid;
-        if (ids.Count != (member ? 2 : 3)) return invalid;
-        if ((member ? tree.CpuLabel(target) : tree.CpuWord(target)) != "MapRange") return invalid;
+        var name = member ? tree.CpuLabel(target) : tree.CpuWord(target);
+        if (name == "Reduce") return tree.CpuReduceBody(ids, member, scope);
+        if (name != "MapRange" || ids.Count != (member ? 2 : 3)) return invalid;
         var declared = false;
         foreach (var host in scope.Methods.Hosts)
             if (tree.CpuWord(host) == "MapRange") declared = true;

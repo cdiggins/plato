@@ -1,0 +1,22 @@
+library CpuReduceLaws
+{
+    Law_CpuReduceShape(): Boolean
+    {
+        var source = ["primitive Integer {} primitive Array<T> {} primitive Function2<A, B, C> {} ",
+            "library Intrinsics { Reduce(xs: Array<$A>, init: $B, combine: Function2<$B, $A, $B>): $B; } ",
+            "library Folds { Last(xs: Array<Integer>): Integer => xs.Reduce(0, (prev, x) => x); }"].CoreCppJoin;
+        return source.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+
+    Law_CpuReduceRejection(): Boolean
+    {
+        var types = "primitive Integer {} primitive Boolean {} primitive Array<T> {} primitive Function2<A,B,C> {} ";
+        var signature = "library Intrinsics { Reduce(xs: Array<$T>, init: $U, f: Function2<$U, $T, $U>): $U; } ";
+        var result = "library Ops { F(xs: Array<Integer>): Integer => Reduce(xs, 0, (a, b) => true); }";
+        var callback = "library Ops { F(xs: Array<Integer>, f: Function2<Integer, Boolean, Integer>): Integer => xs.Reduce(0, f); }";
+        var missing = "library Ops { F(xs: Array<Integer>): Integer => xs.Reduce(0, (a, b) => b); }";
+        return [types, signature, result].CoreCppJoin.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && [types, signature, callback].CoreCppJoin.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && [types, missing].CoreCppJoin.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

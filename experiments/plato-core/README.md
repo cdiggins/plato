@@ -203,9 +203,18 @@ CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
+[Tuple expressions](integration/cpu/tuples/methods.plato) can initialize
+records at return and argument sites when the compilation declares the
+corresponding `TupleN`. A conditional that needs a generated conversion
+function still falls outside this path.
 An ordinary record can implement [multiple interfaces](integration/cpu/multiple-interfaces/methods.plato)
 with unary scalar requirements. The writer specializes calls per concrete
 receiver and emits one getter for a field shared by several interfaces.
+For [generic interfaces](integration/cpu/closed-interfaces/methods.plato),
+the concrete receiver supplies type arguments, including nested records.
+If implementations differ only in an inner argument and the shipping
+writer emits an invalid specialization, the bootstrap refuses the program
+([compiler-734](../../tracker/issues/compiler-734.md)).
 Generic records can store scalar values, ordinary products and
 [nested generic products](integration/cpu/generic-deep-fields/methods.plato).
 Closed uses share one template definition. The checker substitutes the
@@ -243,10 +252,15 @@ when the original local is reassigned. Nested `while` and `do/while` loops suppo
 scalar updates, branch-local declarations and
 [early returns](integration/cpu/early-return/methods.plato).
 Scoped `for` loops take a scalar initializer, a Boolean guard and an
-optional assignment step. A `foreach` loop can iterate an array of scalars or records
-expression or an integer range. The writer checks that `Range` uses the
+optional assignment step. A `foreach` loop can iterate an integer range or
+an array of scalars, records or [closed generic records](integration/cpu/applied-arrays/methods.plato).
+The writer checks that `Range` uses the
 identity mapping before replacing it with a counter. Field updates
 remain unsupported. Block formatting targets Windows.
+Direct returns of [MapRange](integration/cpu/map-range/methods.plato) and
+[Reduce](integration/cpu/reduce/methods.plato) can use a scalar lambda
+or callback parameter. The generated loop evaluates the input once.
+An empty range produces an empty array and an empty reduction returns its seed.
 Array literals and computed match subjects receive temporary names in
 emission order, after inlining and branch selection. Parameters holding
 arrays of [records](integration/cpu/array-records/methods.plato) or scalars
@@ -255,7 +269,10 @@ bindings can borrow an element directly. A function returning that element
 produces a value, even when the writer later inlines the function.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
 of first use after expansion. It preserves the spelling of backslash
-escapes and emits UTF-16 units for Unicode text. Quoted character
+escapes and emits UTF-16 units for Unicode text. As in the shipping writer,
+[doubled quotes](integration/cpu/quoted-strings/methods.plato) contribute
+two characters and the opening quote of an `@` string remains in its value.
+Quoted character
 literals remain unsupported. Calls to user methods support exact parameter
 types, named arguments and receiver syntax. Expansion follows the
 shipping inliner's pass limit and keeps recursive calls. The syntax
