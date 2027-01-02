@@ -197,7 +197,7 @@ The CPU writer runs closed-program name resolution and the standalone
 declaration checker before specialization. These include builder ownership,
 call selection, match and method body checks. It refuses to publish files when these checks
 fail or when it cannot lower a body. On rejection the command reruns
-the closed compiler with the original input paths for file-relative
+the declaration checker with the original input paths for file-relative
 diagnostics. Programs accepted by that compiler can still use unsupported
 CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,

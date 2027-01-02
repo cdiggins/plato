@@ -56,7 +56,9 @@ def compile_files(bootstrap, writer, sources, output):
     try:
         emit(writer, sources, output)
     except RejectedProgram as error:
-        result = subprocess.run([bootstrap, "--closed", *sources], stdout=subprocess.DEVNULL,
+        # Use the same declaration checker as CpuWrite. A structured emission
+        # failure can otherwise mask the source error with a C++ layout error.
+        result = subprocess.run([bootstrap, "--check", *sources], stdout=subprocess.DEVNULL,
                                 stderr=subprocess.PIPE, timeout=90)
         if result.returncode == 1 and result.stderr:
             return result.stderr
@@ -68,8 +70,12 @@ def compile_files(bootstrap, writer, sources, output):
 def check_diagnostics(bootstrap, writer, build):
     calls = sorted((HERE / "integration/recovery/calls").glob("*.plato"))
     fields = [HERE / "integration/diagnostics/chk101-field-chain.plato"]
-    for sources, marker in ((fields, b"CHK101"), (calls, b"UnknownFunction")):
-        expected = subprocess.run([bootstrap, "--closed", *sources], capture_output=True, timeout=90)
+    nullary = build / "bad-case.plato"
+    nullary.write_text("primitive Integer {} type Maybe<T> = Some(Value: T) | None;\n"
+                       "library L { Bad(n: Integer): Integer => Maybe.None; }\n", encoding="utf8")
+    for sources, marker in ((fields, b"CHK101"), (calls, b"UnknownFunction"),
+                            ([nullary], b"CHK101 in L.Bad: Cannot unify 'Maybe<$G0>' with 'Integer'")):
+        expected = subprocess.run([bootstrap, "--check", *sources], capture_output=True, timeout=90)
         output = build / "invalid-program"
         actual = compile_files(bootstrap, writer, sources, output)
         if expected.returncode != 1 or marker not in actual or expected.stderr != actual or output.exists():
