@@ -127,6 +127,13 @@ def check_writer(writer, build, cli):
         raise RuntimeError(f"Missing CPU writer differential results: {laws}")
     print(laws, flush=True)
     tests = {
+        "assign": ("Advance(2) == 3 && Reuse(5) == 6 && Iterate(4) == 18 && Flip(false)"
+                   " && Double(3.0) == 6.0 && Together(5) == 8 && Keyword(6) == 5"),
+        "assign-alias": ('[] { String a(u"a", 1), b(u"bb", 2); return Replace(a, b).size() == 2'
+                         ' && ReadOld(a, b).size() == 1 && ReadNew(a, b).size() == 2; }()'
+                         " && Letter(u'A', u'B') == u'B' && Reset(7) == 3"),
+        "assign-branches": ("Stored(7, true) == 3 && Stored(7, false) == 7 && Dependency(7, true) == 8"
+                            " && Local(2, true) == 3 && Through(6, true) == 3 && Through(6, false) == 6"),
         "branches": ("Direct(true, 2, 3) == 2 && Direct(false, 2, 3) == 3 && Early(false) == 2"
                      " && Block(true, 4) == 6 && Block(false, 4) == 5 && Nested(1) == 0 && Nested(2) == 1"
                      " && Nested(3) == 2 && Literal(4) == 4 && Use(true) == 1 && Use(false) == 3"),
@@ -216,14 +223,18 @@ def check_rejections(writer, build):
                                    "F(): Pair => Pair(X: 1, X: 2);", "F(): Pair => Pair(Y: 1, Z: 2);",
                                    "F(): Pair => Pair(1);", "F(): Pair => new Pair(1, 2, 3);",
                                    "F(): Pair => Pair(false, 2);", "F(): Pair => Pair(missing, 2);",
-                                   "F(): Boolean => Pair(1, 2);", "F(): Pair => Unknown(1, 2);"))
+                                   "F(): Boolean => Pair(1, 2);", "F(): Pair => Unknown(1, 2);",
+                                   "F(p: Pair): Pair { var q = p; q = p; return q; }",
+                                   "F(p: Pair): Pair { var q = p; q.X = 1; return q; }"))
     examples.extend("library Test { F(x: Integer): Integer => x; " + method + " }"
                     for method in ("G(x: Integer): Integer => x.NotHere;", "G(x: Integer): Integer => F(x, x);",
                                    "G(x: Integer): Integer => F(y: x);", "G(x: Boolean): Integer => F(x);",
                                    "G(x: Integer): Boolean => F(x);",
                                    "F(y: Integer): Integer => y; G(x: Integer): Integer => F(x);"))
     examples.extend("library Test { Run(x: Integer): Integer { " + body + " } }"
-                    for body in ("var a = x; a = 3; return a;", "var a = x;", "return x; return x;",
+                    for body in ("var a = x; a = true; return a;", "z = x; return x;", "x = 1; return x;",
+                                 "var a = x; a = missing; return a;", "var a = x; a = 2;",
+                                 "var a = x;", "return x; return x;",
                                  "return;", "return absent;", "var a = b; var b = x; return a;",
                                  "var a = x; var a = 1; return a;", "Boolean a = x; return x;",
                                  "var b = true; return b;"))

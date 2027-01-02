@@ -149,11 +149,14 @@ named arguments and nested values with or without `new`.
 Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls, including conversions between numeric and character
-values. Blocks accept immutable locals with inferred or explicit types,
+values. Blocks accept locals with inferred or explicit types,
 early returns and nested conditionals that return on every path. The
 writer can move a computed local into the only branch that reads it.
 This analysis uses syntax, so optimization can differ after inlining.
-Assignments, loops and branches that fall through to a shared computation
+Assignments to scalar locals preserve the original type. A method with
+assignments keeps the original binding order, and copying a mutable string
+preserves its value across later writes. Field updates, loops and branches
+that fall through to a shared computation
 remain unsupported. Block formatting targets Windows.
 The [string pool](cpu/string-pool.library.plato) assigns constants in order
 of first use after expansion. It preserves the spelling of backslash

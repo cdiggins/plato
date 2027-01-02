@@ -1,0 +1,10 @@
+primitive String { }
+primitive Character { }
+primitive Integer { }
+library Changed {
+    Replace(s: String, t: String): String { var name = s; name = t; return name; }
+    ReadOld(s: String, t: String): String { var name = s; var old = name; name = t; return old; }
+    ReadNew(s: String, t: String): String { var name = s; name = t; var copy = name; return copy; }
+    Letter(s: Character, t: Character): Character { var value = s; value = t; return value; }
+    Reset(x: Integer): Integer { var a = x; a = 3; return a; }
+}

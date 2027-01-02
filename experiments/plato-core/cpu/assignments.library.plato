@@ -1,0 +1,47 @@
+library CpuAssignments
+{
+    // These are emitted identifiers so an inlined name can be compared
+    // directly with its source local. Inspect all branches before rendering.
+    CpuWrittenNames(tree: SyntaxTree, body: NodeIndex): Array<String>
+    {
+        var targets = new List<String>();
+        var node = body.NodeIn(tree);
+        if (node.Kind == "Block")
+        {
+            var i = node.First;
+            while (i < body.Value)
+            {
+                var step = NodeIndex(i).NodeIn(tree);
+                if (step.Kind == "Assign")
+                    targets = targets.Add(tree.CpuWord(NodeIndex(step.First)).CpuIdentifier);
+                i = i + 1;
+            }
+        }
+        return targets.Freeze();
+    }
+
+    // Preserve the existing binding. Parameters, field updates and type
+    // changes do not belong to the scalar local assignment subset.
+    CpuAssignment(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (id.NodeIn(tree).Kind != "Assign") return invalid;
+        var ids = tree.BootChildrenOf(id.Value);
+        if (ids.Count != 2) return invalid;
+        var target = NodeIndex(ids.At(0));
+        if (target.NodeIn(tree).Kind != "Name") return invalid;
+        var name = tree.CpuWord(target);
+        foreach (var local in scope.Locals)
+        {
+            if (local.Name == name)
+            {
+                if (local.Kind.CpuScalarType == "") return invalid;
+                var value = tree.CpuExpression(NodeIndex(ids.At(1)), scope);
+                if (value.Kind != local.Kind) return invalid;
+                var text = [name.CpuIdentifier, " = ", value.Text].CoreCppJoin;
+                return CpuOperand(local.Kind, text, 0, value.Expanded);
+            }
+        }
+        return invalid;
+    }
+}

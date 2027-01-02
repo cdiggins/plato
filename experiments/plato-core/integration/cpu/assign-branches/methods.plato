@@ -1,0 +1,9 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics { Add(a: Integer,b: Integer): Integer; }
+library Branches {
+    Stored(x: Integer, a: Boolean): Integer { var n = x + 2; n = 3; if (a) return n; return x; }
+    Dependency(x: Integer, a: Boolean): Integer { var n = x; var k = n + 1; n = 3; if (a) return k; return 5; }
+    Local(x: Integer, a: Boolean): Integer { if (a) { var y = x; y = 3; return y; } return x; }
+    Through(x: Integer, a: Boolean): Integer { var n = x + 2; if (a) { n = 3; return n; } return x; }
+}

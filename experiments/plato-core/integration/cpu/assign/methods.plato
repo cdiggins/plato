@@ -1,0 +1,19 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    Multiply(a: Integer, b: Integer): Integer;
+    Multiply(a: Number, b: Number): Number;
+    Not(a: Boolean): Boolean;
+}
+library Variables {
+    Step(x: Integer): Integer => x + 1;
+    Reuse(x: Integer): Integer { var n = x; n = Step(n); return n; }
+    Advance(x: Integer): Integer { var y = x; y = y + 1; return y; }
+    Iterate(x: Integer): Integer { Integer value = x; value = value + 2; value = value * 3; return value; }
+    Flip(flag: Boolean): Boolean { var fresh = flag; fresh = !fresh; return fresh; }
+    Double(x: Number): Number { var a = x; a = a * 2.0; return a; }
+    Together(x: Integer): Integer { var a = 2; var y = x; y = Advance(y); a = y + a; return a; }
+    Keyword(x: Integer): Integer { var class = x; class = 5; return class; }
+}

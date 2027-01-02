@@ -1,24 +1,25 @@
-// Every path must return. Locals are immutable and scoped to their block.
+// Every path must return. Locals keep their declared or inferred type.
 library CpuBlocks
 {
     // The Windows shipping writer uses host newlines inside statement
     // bodies. File separators still use LF.
     CpuBlockNewline(): String => FromCharacters([13.ToCharacter, 10.ToCharacter]);
 
-    // String and product names are stable lvalues in this subset.
-    // Constructors, calls and field reads are emitted by value.
-    CpuLocalType(value: CpuOperand): String
+    // A reference must remain stable for the entire method. In particular,
+    // copying a mutable string must preserve its value across later writes.
+    CpuLocalType(value: CpuOperand, name: String, writes: Array<String>): String
     {
         var typeName = value.Kind.CpuStorageType;
-        if (value.Cost == 0 && typeName == value.Kind)
-            return ["const ", typeName, "&"].CoreCppJoin;
-        return typeName;
+        if (value.Cost != 0 || typeName != value.Kind) return typeName;
+        foreach (var target in writes)
+            if (target == name || target == value.Text) return typeName;
+        return ["const ", typeName, "&"].CoreCppJoin;
     }
 
     CpuBind(scope: CpuScope, name: String, kind: String): CpuScope
     {
         var locals = new List<CpuLocal>().AddRange(scope.Locals).Add(CpuLocal(name, kind));
-        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals.Freeze());
+        return CpuScope(scope.Children, scope.Methods, scope.Values, scope.Inlining, locals.Freeze(), scope.Writes);
     }
 
     CpuBlock(tree: SyntaxTree, block: NodeIndex, initial: CpuScope): CpuOperand
@@ -37,7 +38,8 @@ library CpuBlocks
         var parts = new List<String>();
         var marks = new List<NodeIndex>();
         var scope = initial;
-        var moves = tree.CpuBranchMoves(statements);
+        // TirSinkBindings leaves a whole method alone if any path assigns.
+        var moves = initial.Writes.Count == 0 ? tree.CpuBranchMoves(statements) : new List<Integer>().Freeze();
         foreach (var i in statements.Count.Range)
         {
             var index = statements.At(i);
@@ -51,6 +53,13 @@ library CpuBlocks
                 if (branch.Kind != result) return invalid;
                 parts = parts.Add(branch.Text);
                 marks = marks.AddRange(branch.Expanded);
+            }
+            else if (node.Kind == "Statement" && !last)
+            {
+                var assignment = tree.CpuAssignment(NodeIndex(index - 1), scope);
+                if (assignment.Kind == "") return invalid;
+                marks = marks.AddRange(assignment.Expanded);
+                parts = parts.Add(indent).Add(assignment.Text).Add(";").Add(nl);
             }
             else if (moves.Count == 0 || moves.At(i) == 0)
             {
@@ -73,7 +82,8 @@ library CpuBlocks
                     }
                     var name = tree.CpuLabel(statement);
                     if (tree.CpuParameter(scope, name).Kind != "") return invalid;
-                    parts = parts.Add(indent).Add(value.CpuLocalType).Add(" ").Add(name.CpuIdentifier);
+                    var emitted = name.CpuIdentifier;
+                    parts = parts.Add(indent).Add(value.CpuLocalType(emitted, scope.Writes)).Add(" ").Add(emitted);
                     parts = parts.Add(" = ").Add(value.Text).Add(";").Add(nl);
                     scope = scope.CpuBind(name, value.Kind);
                 }
