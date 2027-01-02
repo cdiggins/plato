@@ -1,0 +1,72 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+primitive Character { }
+primitive String { }
+primitive Array<T> { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+    Not(a: Boolean): Boolean;
+    LessThan(a: Integer, b: Integer): Boolean => !(b <= a);
+    Count(xs: Array<$T>): Integer;
+    At(xs: Array<$T>, n: Integer): $T;
+}
+library LiteralLoops
+{
+    Sum(i: Integer): Integer
+    {
+        var total = 0;
+        foreach (var x in [1, i, 3]) total = total + x;
+        return total;
+    }
+
+    Local(i: Integer): Integer
+    {
+        var xs = [i, 1, 2];
+        var total = 0;
+        foreach (Integer x in xs) total = total + x;
+        return total;
+    }
+
+    Values(i: Integer): Array<Integer> => [i, 5];
+
+    ViaCall(i: Integer): Integer
+    {
+        var total = 0;
+        foreach (var x in Values(i)) total = total + x;
+        return total;
+    }
+
+    Last(i: Integer): String
+    {
+        var value = "";
+        foreach (String s in ["abc", "z"]) value = s;
+        return value;
+    }
+
+    Choose(b: Boolean): Integer
+    {
+        var total = 0;
+        foreach (var x in b ? [1, 3] : [7, 2]) total = total + x;
+        return total;
+    }
+
+    SumGrid(i: Integer): Integer
+    {
+        var total = 0;
+        foreach (var row in [[1, 2], [i, 3]])
+        {
+            foreach (var n in row) total = total + n;
+        }
+        return total;
+    }
+
+    Empty(i: Integer): Integer
+    {
+        var total = i;
+        foreach (Integer n in []) total = total + n;
+        foreach (Integer n in default) total = total + n;
+        return total;
+    }
+}

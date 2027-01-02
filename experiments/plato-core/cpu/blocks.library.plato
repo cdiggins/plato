@@ -82,7 +82,10 @@ library CpuBlocks
                 if (last && node.Kind != "Return") return invalid;
                 if (!last && node.Kind != "Local" && node.Kind != "TypedLocal") return invalid;
                 var expression = NodeIndex(index - 1);
-                var value = last ? tree.CpuReturnStatement(expression, scope, indent) : tree.CpuExpression(expression, scope);
+                var plan = tree.CpuPrepareSubjects(expression, scope, indent);
+                parts = parts.Add(plan.Prefix);
+                marks = marks.AddRange(plan.Expanded);
+                var value = last ? tree.CpuReturnStatement(expression, plan.Frame, indent) : tree.CpuExpression(expression, plan.Frame);
                 if (value.Kind == "") return invalid;
                 marks = marks.AddRange(value.Expanded);
                 if (last)

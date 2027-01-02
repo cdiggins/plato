@@ -1,0 +1,19 @@
+library CpuIterationLaws
+{
+    CpuLoopAccepted(body: String): Boolean
+    {
+        var program = ["primitive Integer {} primitive Boolean {} primitive Array<T> {} ",
+            "library Intrinsics { Add(a: Integer,b: Integer):Integer; Not(b:Boolean):Boolean; ",
+            "LessThanOrEquals(a:Integer,b:Integer):Boolean; LessThan(a:Integer,b:Integer):Boolean => !(b <= a); ",
+            "Count(xs:Array<$T>):Integer; At(xs:Array<$T>,i:Integer):$T; } ",
+            "library Ops { Read(i:Integer):Integer { var total=0; ", body, " return total; } }"].CoreCppJoin;
+        return program.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+
+    Law_CpuLoopCollection(): Boolean
+        => CpuLoopAccepted("foreach (Array<Integer> row in [[1, i], [2]]) foreach (var x in row) total = total + x;")
+            && CpuLoopAccepted("foreach (Integer x in []) total = total + x;")
+            && !CpuLoopAccepted("foreach (Boolean x in [1, i]) total = 0;")
+            && !CpuLoopAccepted("foreach (var x in [1, i]) x = 2;")
+            && !CpuLoopAccepted("foreach (var x in [1, false]) total = 0;");
+}

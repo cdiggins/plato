@@ -108,9 +108,10 @@ library CpuSumExpressions
         var invalid = CpuMatchRendering(CpuLeaf("", ""), false);
         if (scope.Values.Count > 0) return invalid;
         var ids = tree.BootChildrenOf(id.Value);
-        var subject = NodeIndex(ids.At(0));
-        if (subject.NodeIn(tree).Kind != "Name") return invalid;
-        var input = tree.CpuParameter(scope, tree.CpuWord(subject));
+        var subject = tree.BootUngroup(NodeIndex(ids.At(0)));
+        var computed = tree.CpuComputedSubject(subject, scope.Methods.Receivers);
+        var input = computed ? tree.CpuParameter(scope, subject.CpuSubjectName) : tree.CpuStableSubject(subject, scope);
+        var known = computed ? tree.CpuKnownCase(subject, scope.Methods.Receivers) : "";
         var group = scope.Methods.Receivers.CpuGroup(input.Kind);
         if (group < 0) return invalid;
         var record = scope.Methods.Receivers.Groups.At(group);
@@ -127,7 +128,13 @@ library CpuSumExpressions
             values = values.Add(value.Text);
         }
         var items = values.Freeze();
-        if (indent == "" || items.Count == 2 || record.Arguments.Count > 0)
+        if (known != "")
+        {
+            foreach (var i in record.Cases.Count.Range)
+                if (record.Cases.At(i).Name == known) return CpuMatchRendering(CpuLeaf(result, items.At(i)), false);
+            return invalid;
+        }
+        if (indent == "" || items.Count == 2 || record.Arguments.Count > 0 || (!computed && subject.NodeIn(tree).Kind == "Member"))
         {
             var choice = new List<String>();
             foreach (var i in (items.Count - 1).Range)

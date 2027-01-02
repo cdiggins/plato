@@ -1,0 +1,12 @@
+primitive Boolean {}
+primitive Integer {}
+type Size = Empty | Width(W: Integer) | Limits(A: Integer, B: Integer);
+type Box { Size: Size; }
+library Intrinsics { Add(x: Integer, y: Integer): Integer; }
+library Measures
+{
+    Make(x: Integer): Size { return Size.Width(x); }
+    Read(n: Integer): Integer => match (Make(n)) { Empty => 0; Width(w) => w; Limits(x,y) => y; };
+    Both(n: Integer): Integer => (match (Make(n)) { Empty => 0; Width(w) => w; Limits(x,y) => y; }) + n;
+    Blocks(n: Integer): Integer { var a = match (Make(n)) { Empty => 0; Width(w) => w; Limits(x,y) => y; }; return match (Make(a)) { Empty => 0; Width(w) => w; Limits(x,y) => y; }; }
+}

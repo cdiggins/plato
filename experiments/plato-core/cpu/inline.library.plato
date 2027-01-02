@@ -50,7 +50,9 @@ library CpuInlining
         // Syntax node count bounds the size of an expression-only body.
         // Decline cases that need an exact typed-IR node count.
         if (body.Value - body.NodeIn(tree).First >= 120) return CpuLeaf("", "");
-        // The shipping inliner leaves methods containing matches intact.
+        // Match decisions and case factories stay in the defining method.
+        if (tree.CpuKnownCase(tree.BootUngroup(body), scope.Methods.Receivers) != "")
+            return tree.CpuKeepCall(method, args, result, scope.Methods.Receivers);
         var cursor = body.NodeIn(tree).First;
         while (cursor <= body.Value)
         {

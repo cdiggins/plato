@@ -1,0 +1,134 @@
+// Each strict match with a computed subject binds that value before
+// the statement. The temporary belongs only to this evaluation frame.
+type CpuSubjects { Frame: CpuScope; Prefix: String; Expanded: Array<NodeIndex>; }
+
+library CpuMatchSubjects
+{
+    // A node's decimal index cannot be spelled as a source identifier.
+    CpuSubjectName(id: NodeIndex): String => id.Value.DecimalText;
+
+    CpuKnownCase(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
+    {
+        var target = id;
+        if (id.NodeIn(tree).Kind == "Call") target = NodeIndex(tree.BootChildrenOf(id.Value).At(0));
+        if (target.NodeIn(tree).Kind != "Member") return "";
+        var owner = NodeIndex(target.Value - 1);
+        if (owner.NodeIn(tree).Kind != "Name") return "";
+        var group = receivers.CpuGroup(tree.CpuWord(owner));
+        if (group < 0 || receivers.Groups.At(group).Cases.Count == 0) return "";
+        return tree.CpuLabel(target);
+    }
+
+    // A stored projection of a local or parameter can be read repeatedly.
+    // Reject computed properties here rather than duplicating a call.
+    CpuStableSubject(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var first = id.Value;
+        while (tree.Nodes.At(first).Kind == "Member") first = first - 1;
+        if (tree.Nodes.At(first).Kind != "Name") return CpuLeaf("", "");
+        var start = NodeIndex(first);
+        var item = tree.CpuParameter(scope, tree.CpuWord(start));
+        var kind = item.Kind;
+        while (first < id.Value && kind != "")
+        {
+            first = first + 1;
+            kind = scope.Methods.Receivers.CpuFieldType(kind, tree.CpuLabel(NodeIndex(first)));
+        }
+        if (kind == "") return CpuLeaf("", "");
+        if (first == start.Value) return item;
+        return tree.CpuExpression(id, scope);
+    }
+
+    // Only operands evaluated on every path may move before a statement.
+    CpuStrictMatch(tree: SyntaxTree, id: NodeIndex, root: NodeIndex): Boolean
+    {
+        var i = id.Value + 1;
+        while (i <= root.Value)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.First <= id.Value)
+            {
+                if (node.Kind == "Conditional")
+                {
+                    if (tree.BootChildrenOf(i).At(0) < id.Value) return false;
+                }
+                else if (node.Kind == "Binary")
+                {
+                    var op = node.AnchorToken.TokenIn(tree).Text;
+                    if (op == "&&" || op == "||") return false;
+                }
+                else if (node.Kind != "Group" && node.Kind != "Prefix") return false;
+            }
+            i = i + 1;
+        }
+        return true;
+    }
+
+    CpuComputedSubject(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): Boolean
+    {
+        var kind = id.NodeIn(tree).Kind;
+        return kind != "Name" && (kind != "Member" || tree.CpuKnownCase(id, receivers) != "");
+    }
+
+    CpuMatchSubject(tree: SyntaxTree, id: NodeIndex): NodeIndex
+        => tree.BootUngroup(NodeIndex(tree.BootChildrenOf(id.Value).At(0)));
+
+    CpuSubjectNumber(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): Integer
+    {
+        var body = scope.Children.At(scope.Children.Count - 1);
+        var n = 0;
+        var i = tree.Nodes.At(body).First;
+        while (i < id.Value)
+        {
+            if (tree.Nodes.At(i).Kind == "Match" && tree.CpuComputedSubject(tree.CpuMatchSubject(NodeIndex(i)), scope.Methods.Receivers))
+                n = n + 1;
+            i = i + 1;
+        }
+        return n;
+    }
+
+    CpuPrepareSubjects(tree: SyntaxTree, root: NodeIndex, scope: CpuScope, indent: String): CpuSubjects
+    {
+        var i = root.NodeIn(tree).First;
+        while (i <= root.Value && tree.Nodes.At(i).Kind != "Match") i = i + 1;
+        if (i > root.Value) return CpuSubjects(scope, "", new List<NodeIndex>().Freeze());
+        var frame = scope;
+        var parts = new List<String>();
+        var expanded = new List<NodeIndex>();
+        while (i <= root.Value)
+        {
+            if (tree.Nodes.At(i).Kind == "Match")
+            {
+                var id = NodeIndex(i);
+                var subject = tree.CpuMatchSubject(id);
+                if (tree.CpuComputedSubject(subject, scope.Methods.Receivers) && tree.CpuStrictMatch(id, root))
+                {
+                    var value = tree.CpuExpression(subject, frame);
+                    if (value.Kind != "")
+                    {
+                        var name = ["_scrut", tree.CpuSubjectNumber(id, scope).DecimalText].CoreCppJoin;
+                        var storage = value.Kind;
+                        if (value.Cost == 0 && tree.CpuParameter(scope, value.Text).Kind == value.Kind)
+                            storage = ["const ", value.Kind, "&"].CoreCppJoin;
+                        parts = parts.Add(indent).Add(storage).Add(" ").Add(name).Add(" = ").Add(value.Text).Add(";").Add(CpuBlockNewline());
+                        expanded = expanded.AddRange(value.Expanded);
+                        frame = frame.CpuBind(new CpuLocal(subject.CpuSubjectName, value.Kind, name));
+                    }
+                }
+            }
+            i = i + 1;
+        }
+        return CpuSubjects(frame, parts.Freeze().CoreCppJoin, expanded.Freeze());
+    }
+
+    CpuExpressionBody(tree: SyntaxTree, body: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var plan = tree.CpuPrepareSubjects(body, scope, "    ");
+        if (plan.Prefix == "") return tree.CpuExpression(body, scope);
+        var value = tree.CpuReturnStatement(body, plan.Frame, "    ");
+        var nl = CpuBlockNewline();
+        var text = [nl, "{", nl, plan.Prefix, value.Text, "}"].CoreCppJoin;
+        var marks = new List<NodeIndex>().AddRange(plan.Expanded).AddRange(value.Expanded);
+        return CpuOperand(value.Kind, text, value.Cost, marks.Freeze());
+    }
+}

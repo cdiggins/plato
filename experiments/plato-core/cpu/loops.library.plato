@@ -16,8 +16,8 @@ library CpuLoopBodies
     {
         var invalid = CpuLeaf("", "");
         if (last) return invalid;
+        if (statement.NodeIn(tree).Kind == "ForEach") return tree.CpuForEach(statement, scope, indent);
         var ids = tree.BootChildrenOf(statement.Value);
-        if (statement.NodeIn(tree).Kind == "ForEach") return tree.CpuForEach(ids, scope, indent);
         if (statement.NodeIn(tree).Kind == "For") return tree.CpuFor(ids, scope, indent);
         if (ids.Count != 2) return invalid;
         var postTest = statement.NodeIn(tree).Kind == "DoWhile";

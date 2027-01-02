@@ -20,7 +20,7 @@ library CpuAssignments
         return targets.Freeze();
     }
 
-    // Only whole locals can be replaced. Preserve the exact binding type,
+    // Only whole bindings can be replaced. Preserve the exact binding type,
     // including every argument of a closed record.
     CpuAssignment(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
     {
@@ -31,7 +31,7 @@ library CpuAssignments
         var target = NodeIndex(ids.At(0));
         if (target.NodeIn(tree).Kind != "Name") return invalid;
         var name = tree.CpuWord(target);
-        var kind = scope.Locals.CpuLocalKind(name);
+        var kind = tree.CpuParameter(scope, name).Kind;
         if (kind == "") return invalid;
         var value = tree.CpuExpression(NodeIndex(ids.At(1)), scope);
         if (value.Kind != kind) return invalid;

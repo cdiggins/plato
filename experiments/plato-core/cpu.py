@@ -123,6 +123,9 @@ def workloads():
                            ("record-sums", "Start"), ("applied-sums", "Start"),
                            ("generic-sums", "Read"), ("generic-blocks", "Concrete"),
                            ("array-literals", "Table"),
+                           ("rebinding", "Replace"), ("computed-match", "Both"),
+                           ("foreach-literals", "Sum"), ("local-match", "Choose"),
+                           ("ranking", "GoodKeep"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
@@ -175,6 +178,8 @@ def check_writer(writer, build, cli):
         "do-updates": ("AdvanceUntil(3) == 4 && AdvanceUntil(-1) == 1 && !Active(true) && !Active(false)"
                        " && Skip(4, true) == 5 && Skip(4, false) == 0"),
         "foreach-range": "Sum(4) == 6 && Sum(-1) == 0 && Inclusive(4) == 10 && Triangles(4) == 6",
+        "foreach-literals": ("Sum(2) == 6 && Local(3) == 6 && ViaCall(4) == 9 && Last(0).size() == 1"
+                             " && Choose(true) == 4 && Choose(false) == 9 && SumGrid(4) == 10 && Empty(8) == 8"),
         "foreach-array": ("Sum(make_array(2, 3, 5)) == 10 && Sum(make_array_empty<int32_t>()) == 0"
                           " && Last(make_array(1.5, 2.5), 0.0) == 2.5 && LastFlag(make_array(false, true))"
                           " && LastLabel(make_array(String(), String(u\"ab\", 2)), String()).size() == 2"
@@ -307,12 +312,17 @@ def check_writer(writer, build, cli):
         "local-match": ("Read(Single(Value{}, 4)) == 5 && Read(Missing(Value{})) == 1"
                         " && Evaluate(Width(Size{}, 8)) == 9 && AddOne(Limits(Size{}, 1, 5)) == 6"
                         " && Choose(Width(Size{}, 3), true) == 3 && Block(Limits(Size{}, 2, 5)) == 2"),
+        "computed-match": ("Read(4) == 4 && Both(6) == 12 && Blocks(5) == 5"),
         "record-sums": ("Start(Single(Point{3, 4})) == 3 && Start(Empty(Shape{})) == 0"
                         " && Start(Edge(Shape{}, Point{1, 2}, Point{5, 6}, 9)) == 2"),
         "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
                         " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
                         " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),
         "pair": "First(Pair{7, 3}) == 7",
+        "rebinding": ("[] { Sample x{4}; return Replace(x, Sample{7}).X == 7 && x.X == 4"
+                      " && Rename(String(), String(u\"ok\", 2)).size() == 2 && Reset(9) == 1"
+                      " && Choose(4, true) == 1 && Choose(4, false) == 3"
+                      " && Clear(8, true) == 0 && Clear(8, false) == 8; }()"),
         "triple": "Last(Triple{2, 4, 6}) == 6",
         "records": ("Zulu(Alpha{2, 4, 6}) == 2 && Apple(Alpha{2, 4, 6}) == 4"
                     " && West(Zebra{5, 3}) == 5 && Only(Solo{9}) == 9"),
@@ -364,7 +374,7 @@ def check_rejections(writer, build):
                                    "G(x: Integer): Boolean => F(x);",
                                    "F(y: Integer): Integer => y; G(x: Integer): Integer => F(x);"))
     examples.extend("library Test { Run(x: Integer): Integer { " + body + " } }"
-                    for body in ("var a = x; a = true; return a;", "z = x; return x;", "x = 1; return x;",
+                    for body in ("var a = x; a = true; return a;", "z = x; return x;", "x = true; return x;",
                                  "var a = x; a = missing; return a;", "var a = x; a = 2;",
                                  "var a = x;", "return x; return x;",
                                  "return;", "return absent;", "var a = b; var b = x; return a;",
@@ -374,12 +384,12 @@ def check_rejections(writer, build):
                     for body in ("if (a) return 1;", "if (x) return 1; else return 2;",
                                  "if (a) return true; else return 2;", "if (a) return 2; else return true;",
                                  "if (a) { var t = x; return t; } return t;",
-                                 "if (a) { x = 1; return x; } else return 3;",
+                                 "if (a) { x = a; return x; } else return 3;",
                                  "if (a) { var t = x; } else return 3;"))
     examples.extend("library Test { Run(x: Integer, a: Boolean): Integer { " + body + " } }"
                     for body in ("var i = x; while (i) i = 0; return i;",
                                  "var i = x; while (a) i = true; return i;",
-                                 "while (a) x = 0; return x;",
+                                 "while (a) x = a; return x;",
                                  "while (a) { var t = x; } return t;",
                                  "var i = x; while (a) i = 1;",
                                  "var i = x; do i = 0; while (i); return i;",
@@ -416,6 +426,9 @@ def check_rejections(writer, build):
                  "Count(xs: Array<$T>): Integer; At(xs: Array<$T>, n: Integer): $T; } "
                  "library Test { Run(xs: Array<Integer>): Integer { ")
     examples.extend(iteration + body + " } }" for body in (
+        "foreach (Boolean x in [1, 2]) { } return 0;",
+        "foreach (var x in [1, 2]) x = 0; return 0;",
+        "foreach (var x in [1, false]) { } return 0;",
         "foreach (Boolean x in xs) { } return 0;",
         "foreach (var x in xs) x = 1; return 0;",
         "foreach (var x in xs) { } return x;",

@@ -1,0 +1,8 @@
+library CpuComputedMatchLaws
+{
+    Law_CpuMatchSubject(): Boolean
+    {
+        var code = "primitive Integer {} type Size = Empty | Width(W: Integer); library L { F(n: Integer): Integer => match (Size.Width(n)) { Empty => 0; Width(w) => w; }; }";
+        return code.ToBytes.ParseSource.CpuWrite("".ToBytes).Count > 0;
+    }
+}

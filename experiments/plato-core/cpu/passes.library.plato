@@ -23,7 +23,7 @@ library CpuInlinePasses
         while (true)
         {
             var scope = CpuScope(ids, program, values, CpuPass(earlier, round, 1), new List<CpuLocalRun>().Freeze(), writes, bindings);
-            var value = body.NodeIn(tree).Kind == "Block" ? tree.CpuBlock(body, scope) : tree.CpuExpression(body, scope);
+            var value = body.NodeIn(tree).Kind == "Block" ? tree.CpuBlock(body, scope) : tree.CpuExpressionBody(body, scope);
             if (value.Expanded.Count == 0 || round == 8) return value.CpuNumberArrays;
             var next = new List<CpuExpansion>().AddRange(earlier);
             foreach (var id in value.Expanded) next = next.Add(CpuExpansion(id, round));

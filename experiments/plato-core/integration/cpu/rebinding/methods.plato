@@ -1,0 +1,12 @@
+primitive Integer {}
+primitive Boolean {}
+primitive String {}
+type Sample { X: Integer; }
+library Rebinding
+{
+    Replace(x: Sample, y: Sample): Sample { x = y; return x; }
+    Rename(x: String, y: String): String { x = y; return x; }
+    Reset(x: Integer): Integer { x = 1; return x; }
+    Choose(x: Integer, a: Boolean): Integer { if (a) { x = 1; return x; } else return 3; }
+    Clear(x: Integer, a: Boolean): Integer { while (a) { x = 0; a = false; } return x; }
+}

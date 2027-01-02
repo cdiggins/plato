@@ -62,6 +62,7 @@ library CpuMethods
             }
             else signature = signature.Add(", ");
             var parameter = typeId.NodeIn(tree).First == typeId.Value ? kind.CpuParameterType : kind;
+            if (tree.BootRebound(arg, NodeIndex(method.Value - 1))) parameter = kind.CpuStorageType;
             if (kind.CpuVariableKind || typeId.NodeIn(tree).First != typeId.Value)
             {
                 if (i == 0 && kind.CpuVariableKind) return invalid;
@@ -76,7 +77,7 @@ library CpuMethods
         if (body.Kind != result) return invalid;
         var root = NodeIndex(method.Value - 1);
         var block = root.NodeIn(tree).Kind == "Block"
-            || (body.Text.At(0) == CpuBlockNewline().At(0) && tree.BootUngroup(root).NodeIn(tree).Kind == "Match");
+            || body.Text.At(0) == CpuBlockNewline().At(0);
         var generic = bindings.Variables.Count > 0;
         if (generic && ((block && root.NodeIn(tree).Kind != "Block") || !body.CpuTemplateBody)) return invalid;
         var resultId = NodeIndex(ids.At(n));
