@@ -77,7 +77,8 @@ library BootCallChecks
                 // A value declared as an interface cannot select an overload
                 // requiring one particular implementation of that interface.
                 if (actual != formal && actual != ""
-                    && (BootClosedArgument(tree, names, actual) || tree.BootInterfaceResult(actual, calls))
+                    && (BootClosedArgument(tree, names, actual) || tree.BootInterfaceResult(actual, calls)
+                        || (formal.BootOwnerScalar && tree.BootNullaryOwner(source, calls) >= 0))
                     && !tree.BootValueConversion(actual, formal, calls))
                     return false;
             }

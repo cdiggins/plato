@@ -434,21 +434,23 @@ def check_match_diagnostics(cli, bootstrap, folder):
     print("Native diagnostics for CHK300 through CHK305 matched the shipping CLI")
 
 
-def check_foundation_diagnostics(cli, bootstrap, fixture):
+def check_foundation_diagnostics(cli, bootstrap, fixture, mode="--closed"):
     """Compare the same overload set, tuple types and implicit conversions."""
     source = HERE / "integration" / (fixture + "-diagnostics") / (fixture + ".plato")
     foundation = ROOT / "stdlib/foundation"
     reference = subprocess.run(["dotnet", cli, "run", foundation, source.parent, "--laws", "--profile=cpu64i32"],
                                capture_output=True, timeout=120)
-    result = subprocess.run([bootstrap, "--closed", *sorted(foundation.glob("*.plato")), source],
+    result = subprocess.run([bootstrap, mode, *sorted(foundation.glob("*.plato")), source],
                             capture_output=True, timeout=60)
-    expected = [line for line in reference.stderr.splitlines() if line.startswith(str(source).encode() + b":")]
+    expected = [line for line in reference.stderr.splitlines()
+                if line.startswith(str(source).encode() + b":") or (mode == "--check" and line.startswith(b":0: CHK"))]
     if (reference.returncode != 1 or not expected or result.returncode != 1 or result.stdout
             or result.stderr.splitlines() != expected):
         raise RuntimeError(f"{fixture} diagnostics expected {expected!r}, got {result.stderr!r}")
 
 
 def check_call_diagnostics(cli, bootstrap, folder):
+    check_foundation_diagnostics(cli, bootstrap, "nullary", "--check")
     for fixture in ("index", "tuple", "interface", "equality"):
         check_foundation_diagnostics(cli, bootstrap, fixture)
     root = folder / "call-errors"

@@ -44,6 +44,16 @@ library BootCallDiagnostics
                 if (owner.Value < 0) return "";
                 kind = tree.BootLambdaSpelling(owner, value, calls);
             }
+            if (value.NodeIn(tree).Kind == "Member" || value.NodeIn(tree).Kind == "Name")
+            {
+                var source = tree.BootIndexedReference(value.Value, calls);
+                var sum = tree.BootNullaryOwner(source, calls);
+                if (sum >= 0)
+                {
+                    var method = tree.BootLambdaMethod(value);
+                    if (method.Value >= 0) kind = tree.BootNullaryText(method, source, sum, calls);
+                }
+            }
             var tuple = tree.BootTupleArgument(arg);
             if (tree.BootTupleSource(tuple)) kind = tree.BootTupleElements(tuple, calls).BootTupleDisplay;
             if (kind == "" && name == "At" && value.NodeIn(tree).Kind == "Array" && label != "")

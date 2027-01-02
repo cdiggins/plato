@@ -49,19 +49,19 @@ library BootCaseNames
         }
         var rank = tree.BootVariableRank(method, method);
         if (rank < 0) return "";
-        var results = new List<String>();
-        foreach (Integer owner in [left.Value, right.Value])
-        {
-            results = results.Add(tree.BootSumName(owner));
-            foreach (var i in arity.Range)
-            {
-                results = results.Add(i == 0 ? "<$G" : ",$G").Add(rank.DecimalText);
-                rank = rank + 1;
-            }
-            if (arity > 0) results = results.Add(">");
-            if (owner == left.Value) results = results.Add(" | ");
-        }
+        var firstType = tree.BootFreshCaseType(left.Value, arity, rank);
+        var secondType = tree.BootFreshCaseType(right.Value, arity, rank + arity);
         return ["CHK203: Ambiguous call to '", tree.BootCaseName(first.Value),
-            "': 2 equally-specific overloads with return types ", results.Freeze().CoreCppJoin].CoreCppJoin;
+            "': 2 equally-specific overloads with return types ", firstType, " | ", secondType].CoreCppJoin;
+    }
+
+    BootFreshCaseType(tree: SyntaxTree, owner: Integer, arity: Integer, rank: Integer): String
+    {
+        var name = tree.BootSumName(owner);
+        if (arity == 0) return name;
+        var parts = new List<String>().Add(name);
+        foreach (var i in arity.Range)
+            parts = parts.Add(i == 0 ? "<$G" : ",$G").Add((rank + i).DecimalText);
+        return parts.Add(">").Freeze().CoreCppJoin;
     }
 }

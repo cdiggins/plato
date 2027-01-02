@@ -6,6 +6,11 @@ library BootIndexVariables
     // its guard. Reconstruct the rank only on the diagnostic path.
     BootVariableRank(tree: SyntaxTree, method: NodeIndex, target: NodeIndex): Integer
     {
+        return tree.BootIndexedRank(method, target, new List<Integer>().Freeze());
+    }
+
+    BootIndexedRank(tree: SyntaxTree, method: NodeIndex, target: NodeIndex, calls: Array<Integer>): Integer
+    {
         var i = tree.Nodes.At(method.Value - 1).First;
         var rank = 0;
         while (i < method.Value)
@@ -34,7 +39,12 @@ library BootIndexVariables
                     if (kind == "Call" || kind == "Index" || kind == "Binary" || kind == "Prefix") rank = rank + 1;
                     if (kind == "Group" && tree.BootTupleSyntax(NodeIndex(i))) rank = rank + 1;
                     if (kind == "Member" && node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "(")
-                        rank = rank + 1;
+                    {
+                        // Nullary cases reserve one variable per sum parameter.
+                        // Ordinary calls reserve one result, including case calls.
+                        var owner = calls.Count == 0 ? -1 : tree.BootNullaryOwner(i, calls);
+                        rank = rank + (owner < 0 ? 1 : tree.BootTypeArity(tree.Nodes.At(owner).Anchor + 2));
+                    }
                 }
             }
             i = i + 1;

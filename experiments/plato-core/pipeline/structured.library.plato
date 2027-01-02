@@ -134,6 +134,7 @@ library BootProgram
         var contracts = new List<String>();
         var assertions = new List<String>();
         var parts = new Buffer<String>(tree.Nodes.Count);
+        var pending = SyntaxProblem("", "", 0, 0);
         var records = new List<Integer>();
         var signatures = new List<String>();
         var bodies = new List<String>();
@@ -165,8 +166,13 @@ library BootProgram
                     && tree.Tokens.At(anchor - 1).Text == "unique";
                 var rendered = signatureOnly || opaque ? Result.Ok("") : BootRender(tree, sums, i, ids, parts, concepts, primitives, names, owners, calls);
                 var issue = rendered.ErrorOr(SyntaxProblem("", "", 0, 0));
-                if (issue.Expected != "" && !(checking && issue.Expected == "generic sum result type"
-                    && tree.BootMatchOnlyCase(NodeIndex(i), sums))) return Result.Err(issue);
+                // Let type constraints diagnose a mismatched case before
+                // falling back to a missing native layout. Emission is strict.
+                if (checking && issue.Expected == "generic sum result type")
+                {
+                    if (pending.Expected == "" && !tree.BootMatchOnlyCase(NodeIndex(i), sums)) pending = issue;
+                }
+                else if (issue.Expected != "") return Result.Err(issue);
                 var text = rendered.ValueOr("");
                 parts = parts.Set(i, text);
                 if (concepts.Count > 0 && (kind == "Type" || kind == "Concept"))
@@ -205,6 +211,7 @@ library BootProgram
         var ordered = BootRecords(tree, records.Freeze(), parts, nl);
         var error = ordered.ErrorOr(SyntaxProblem("", "", 0, 0));
         if (error.Expected != "") return Result.Err(error);
+        if (pending.Expected != "") return Result.Err(pending);
         if (checking) return Result.Ok("");
         // A record can instantiate a bounded generic field. Make its
         // contract and the prototypes it uses visible before that happens.

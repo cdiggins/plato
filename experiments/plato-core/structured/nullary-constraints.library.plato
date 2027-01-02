@@ -1,0 +1,46 @@
+// A generic case without fields has no arguments from which to infer
+// its type. Display the solver variables only on a failed constraint.
+library BootNullaryConstraints
+{
+    BootNullaryOwner(tree: SyntaxTree, id: Integer, calls: Array<Integer>): Integer
+    {
+        if (id < 1 || tree.Nodes.At(id).Kind != "Member" || tree.Nodes.At(id - 1).Kind != "Name") return -1;
+        var owner = tree.BootProductDeclaration(tree.BootCaseName(id - 1), calls);
+        if (owner < 1 || tree.Nodes.At(owner - 1).Kind != "Case" || tree.BootValueBinding(id - 1) >= 0) return -1;
+        var cases = tree.BootMembers(tree.BootChildrenOf(owner));
+        var tag = tree.BootFindCase(cases, 0, cases.Count, tree.BootSumName(id));
+        return tag >= 0 && tree.Nodes.At(tag).First == tag ? owner : -1;
+    }
+
+    BootNullaryText(tree: SyntaxTree, method: NodeIndex, id: Integer, owner: Integer, calls: Array<Integer>): String
+    {
+        var name = tree.BootSumName(owner);
+        var arity = tree.BootTypeArity(tree.Nodes.At(owner).Anchor + 2);
+        if (arity == 0) return name;
+        var rank = tree.BootIndexedRank(method, NodeIndex(id), calls);
+        if (rank < 0) return name;
+        return tree.BootFreshCaseType(owner, arity, rank);
+    }
+
+    BootNullaryIssue(tree: SyntaxTree, method: Integer, a: Integer, b: Integer, origin: Integer,
+        value: String, target: String, calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var actual = a;
+        // The first arm constrains the conditional result before its
+        // second arm and the enclosing return are compared against it.
+        if (a >= 0 && tree.Nodes.At(a).Kind == "Conditional")
+            actual = tree.BootValueReference(tree.Nodes.At(a - 1).First - 1);
+        var left = tree.BootNullaryOwner(actual, calls);
+        if (left >= 0)
+        {
+            if (tree.BootSumName(left) == target) return none;
+            var required = b >= 0 && tree.Nodes.At(b).Kind == "TypeRef" ? tree.BootParameterDisplay(NodeIndex(b)) : target;
+            return tree.BootUnification(method, origin, tree.BootNullaryText(NodeIndex(method), actual, left, calls), required, false);
+        }
+        if (value == "") return none;
+        var right = tree.BootNullaryOwner(b, calls);
+        if (right < 0) return none;
+        return tree.BootUnification(method, origin, value, tree.BootNullaryText(NodeIndex(method), b, right, calls), false);
+    }
+}

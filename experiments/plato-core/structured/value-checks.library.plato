@@ -211,6 +211,12 @@ library BootValueChecks
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).First < a || tree.Nodes.At(b).First < b))
                 return tree.BootUnifyTypes(NodeIndex(method), NodeIndex(origin), NodeIndex(a), NodeIndex(b), convert);
+            if (value != target && ((a >= 0 && (tree.Nodes.At(a).Kind == "Member" || tree.Nodes.At(a).Kind == "Conditional"))
+                || (b >= 0 && tree.Nodes.At(b).Kind == "Member")))
+            {
+                var issue = tree.BootNullaryIssue(method, a, b, origin, value, target, calls);
+                if (issue.Expected != "") return issue.BootIssues(convert);
+            }
             if (value != "" && value != target)
             {
                 var deferred = convert ? -1 : BootValueDeferred(tree, expr, origin);
@@ -235,7 +241,8 @@ library BootValueChecks
         if (issue.Count > 0 || kind != "Conditional") return issue;
         var yes = tree.Nodes.At(id - 1).First - 1;
         var no = id - 1;
-        if (BootValueDeferred(tree, yes, yes) >= 0) return tree.BootBoundConstraint(method, yes, no, yes, false, calls, bindings);
+        if (BootValueDeferred(tree, yes, yes) >= 0 && tree.BootNullaryOwner(tree.BootValueReference(yes), calls) < 0)
+            return tree.BootBoundConstraint(method, yes, no, yes, false, calls, bindings);
         return tree.BootBoundConstraint(method, no, yes, no, false, calls, bindings);
     }
 
