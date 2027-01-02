@@ -27,24 +27,4 @@ library CpuScalarMethods
         if (body.Kind != result) return invalid;
         return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text));
     }
-
-    // Group stably by first parameter type in source declaration order,
-    // with functions that take no parameters preceding every type group.
-    CpuOrderedFunctions(tree: SyntaxTree, roots: Array<Integer>, projections: Array<CpuProjection>): Array<CpuGetter>
-    {
-        var getters = new List<CpuGetter>();
-        foreach (var projection in projections)
-            if (projection.Receiver == "()") getters = getters.Add(projection.Getter);
-        foreach (Integer index in roots)
-        {
-            var id = NodeIndex(index);
-            if (id.NodeIn(tree).Kind == "Type")
-            {
-                var name = tree.CpuLabel(id);
-                foreach (var projection in projections)
-                    if (projection.Receiver == name) getters = getters.Add(projection.Getter);
-            }
-        }
-        return getters.Freeze();
-    }
 }

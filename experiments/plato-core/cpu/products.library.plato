@@ -8,9 +8,10 @@ library CpuProducts
     CpuLabel(tree: SyntaxTree, id: NodeIndex): String
         => id.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text;
 
-    CpuRecords(tree: SyntaxTree, roots: Array<Integer>): Array<CpuRecord>
+    CpuReceiverGroups(tree: SyntaxTree, roots: Array<Integer>): Array<CpuRecord>
     {
-        var records = new List<CpuRecord>().Add(CpuRecord("Angle", [CpuField("Radians", "double")]));
+        var empty = new List<CpuField>().Freeze();
+        var groups = new List<CpuRecord>().Add(CpuRecord("()", empty));
         foreach (Integer index in roots)
         {
             var id = NodeIndex(index);
@@ -22,6 +23,7 @@ library CpuProducts
                 if (tree.CpuWord(id) == "primitive")
                 {
                     if (name.CpuScalarType == "" || children.Count != 0) return new List<CpuRecord>().Freeze();
+                    groups = groups.Add(CpuRecord(name, empty));
                 }
                 else
                 {
@@ -38,15 +40,15 @@ library CpuProducts
                             return new List<CpuRecord>().Freeze();
                         fields = fields.Add(CpuField(tree.CpuWord(field), scalar));
                     }
-                    if (fields.Count > 0) records = records.Add(CpuRecord(name, fields.Freeze()));
+                    groups = groups.Add(CpuRecord(name, fields.Freeze()));
                 }
             }
             else if (node.Kind != "Library") return new List<CpuRecord>().Freeze();
         }
-        return records.Freeze();
+        return groups.Freeze();
     }
 
-    CpuReadProjection(tree: SyntaxTree, method: NodeIndex, records: Array<CpuRecord>): CpuProjection
+    CpuReadProjection(tree: SyntaxTree, method: NodeIndex, receivers: CpuReceivers): CpuProjection
     {
         var invalid = CpuProjection("", CpuGetter("", ""));
         if (method.NodeIn(tree).Kind != "Method") return invalid;
@@ -62,18 +64,14 @@ library CpuProducts
         var receiver = NodeIndex(body.Value - 1);
         if (receiver.NodeIn(tree).Kind != "Name" || tree.CpuWord(receiver) != name) return invalid;
         var member = tree.CpuLabel(body);
-        foreach (var record in records)
+        var group = receivers.CpuGroup(product);
+        if (group < 0) return invalid;
+        foreach (var field in receivers.Groups.At(group).Fields)
         {
-            if (record.Name == product && product != "Angle")
+            if (field.Name == member && field.TypeName == result)
             {
-                foreach (var field in record.Fields)
-                {
-                    if (field.Name == member && field.TypeName == result)
-                    {
-                        var signature = CoreCppJoin([result, " ", tree.CpuWord(method).CpuIdentifier, "(ReadOnlyParameter<", product, "> ", name.CpuIdentifier, ")"]);
-                        return CpuProjection(product, CpuGetter(signature, CoreCppJoin([name.CpuIdentifier, ".", member.CpuIdentifier])));
-                    }
-                }
+                var signature = CoreCppJoin([result, " ", tree.CpuWord(method).CpuIdentifier, "(ReadOnlyParameter<", product, "> ", name.CpuIdentifier, ")"]);
+                return CpuProjection(product, CpuGetter(signature, CoreCppJoin([name.CpuIdentifier, ".", member.CpuIdentifier])));
             }
         }
         return invalid;
@@ -84,8 +82,11 @@ library CpuProducts
         var empty = new List<CpuArtifact>().Freeze();
         if (tree.Problems.Count != 0 || tree.Nodes.Count == 0) return empty;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
-        var records = tree.CpuRecords(roots);
-        if (records.Count == 0) return empty;
+        var groups = tree.CpuReceiverGroups(roots);
+        if (groups.Count == 0) return empty;
+        var receivers = groups.CpuIndex;
+        if (receivers.Slots.Count == 0) return empty;
+        var records = groups.CpuRecords;
         var hosts = tree.CpuHostMethods(roots);
         var projections = new List<CpuProjection>();
         foreach (Integer index in roots)
@@ -97,7 +98,7 @@ library CpuProducts
                     var method = NodeIndex(child);
                     if (!tree.CpuHostMethod(method))
                     {
-                        var projection = tree.CpuReadProjection(method, records);
+                        var projection = tree.CpuReadProjection(method, receivers);
                         if (projection.Receiver == "") projection = tree.CpuReadScalar(method, hosts);
                         if (projection.Receiver == "") return empty;
                         projections = projections.Add(projection);
@@ -106,7 +107,7 @@ library CpuProducts
             }
         }
         var methods = projections.Freeze();
-        var getters = tree.CpuOrderedFunctions(roots, methods);
+        var getters = receivers.CpuOrderedFunctions(methods);
         if (getters.Count != methods.Count) return empty;
         return [CpuArtifact("plato_config.hpp".ToBytes, defaults.ToText.CpuConfig.ToBytes),
             CpuArtifact("plato_types.hpp".ToBytes, records.CpuTypes.ToBytes),

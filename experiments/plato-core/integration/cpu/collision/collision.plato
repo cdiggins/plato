@@ -1,0 +1,15 @@
+primitive Integer { }
+type Empty { }
+type Aa { Value: Integer; }
+primitive Boolean { }
+type BB { Count: Integer; }
+library Ops {
+    Across(b: BB): Integer => b.Count;
+    Twice(v: Aa): Integer => v.Value;
+    Flag(b: Boolean): Boolean => b;
+    None(): Integer => 7;
+    Other(a: Aa): Integer => a.Value;
+    Echo(x: Integer): Integer => x;
+    Last(b: BB): Integer => b.Count;
+    Zero(): Integer => 0;
+}

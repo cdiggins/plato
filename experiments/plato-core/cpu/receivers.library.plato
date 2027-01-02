@@ -1,0 +1,73 @@
+// Group zero holds functions without parameters. Primitive declarations
+// and empty products participate in ordering but emit no stored record.
+library CpuReceiverIndex
+{
+    CpuRecords(groups: Array<CpuRecord>): Array<CpuRecord>
+    {
+        var records = new List<CpuRecord>().Add(CpuRecord("Angle", [CpuField("Radians", "double")]));
+        foreach (var group in groups)
+            if (group.Fields.Count > 0) records = records.Add(group);
+        return records.Freeze();
+    }
+
+    // Store one-based positions with zero for a vacant slot. Reject
+    // duplicate declarations instead of assigning methods ambiguously.
+    CpuIndex(groups: Array<CpuRecord>): CpuReceivers
+    {
+        var slots = new Buffer<Integer>(groups.Count * 2 + 1);
+        foreach (var i in groups.Count.Range)
+        {
+            var name = groups.At(i).Name;
+            var pos = name.BootNameHash(slots.Count);
+            while (slots.At(pos) != 0)
+            {
+                if (groups.At(slots.At(pos) - 1).Name == name)
+                    return CpuReceivers(groups, new List<Integer>().Freeze());
+                pos = (pos + 1) % slots.Count;
+            }
+            slots = slots.Set(pos, i + 1);
+        }
+        return CpuReceivers(groups, slots.Freeze());
+    }
+
+    CpuGroup(receivers: CpuReceivers, name: String): Integer
+    {
+        var slots = receivers.Slots;
+        var pos = name.BootNameHash(slots.Count);
+        while (slots.At(pos) != 0)
+        {
+            var i = slots.At(pos) - 1;
+            if (receivers.Groups.At(i).Name == name) return i;
+            pos = (pos + 1) % slots.Count;
+        }
+        return -1;
+    }
+
+    // Prepend methods in reverse order. Each one-based chain then
+    // enumerates one group in source order, ending at zero.
+    CpuOrderedFunctions(receivers: CpuReceivers, projections: Array<CpuProjection>): Array<CpuGetter>
+    {
+        var heads = new Buffer<Integer>(receivers.Groups.Count);
+        var next = new Buffer<Integer>(projections.Count);
+        var n = projections.Count;
+        while (n > 0)
+        {
+            var group = receivers.CpuGroup(projections.At(n - 1).Receiver);
+            if (group < 0) return new List<CpuGetter>().Freeze();
+            next = next.Set(n - 1, heads.At(group));
+            heads = heads.Set(group, n);
+            n = n - 1;
+        }
+        var getters = new List<CpuGetter>();
+        foreach (var i in receivers.Groups.Count.Range)
+        {
+            var cursor = heads.At(i);
+            while (cursor != 0)
+            {
+                getters = getters.Add(projections.At(cursor - 1).Getter);
+                cursor = next.At(cursor - 1);
+            }
+        }
+        return getters.Freeze();
+    }
+}

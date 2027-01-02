@@ -15,6 +15,7 @@ def build_writer(bootstrap, build):
     sources = [*parser_sources(), ROOT / "stdlib/foundation/decimal-text.library.plato",
                HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
                HERE / "structured/syntax-references.library.plato",
+               HERE / "structured/name-hash.library.plato",
                HERE / "structured/children.library.plato", *sorted((HERE / "cpu").glob("*.plato"))]
     result = subprocess.check_output([bootstrap, "--structured", *sources], timeout=90)
     (build / "cpu.cpp").write_bytes(result)
@@ -80,6 +81,8 @@ def time_writer(writer, folder, trials):
 
 def check_writer(writer, build, cli):
     tests = {
+        "collision": ("Across(BB{4}) == 4 && Twice(Aa{2}) == 2 && Flag(true) && None() == 7"
+                      " && Other(Aa{8}) == 8 && Echo(9) == 9 && Last(BB{5}) == 5 && Zero() == 0"),
         "safe": ("Twice(3) == 6 && Rest(7, 3) == 1 && Quot(7, 2) == 3 && Unary(3) == -3"
                  " && Nested(3) == -4 && Decimal(2.0) == 7.25 && Logic(false, true)"
                  " && Conditional(false, 5) == 0 && MaxInt() == 2147483647"),

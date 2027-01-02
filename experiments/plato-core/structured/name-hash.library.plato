@@ -1,0 +1,15 @@
+// The caller provides a positive slot count and resolves collisions by name.
+library BootNameHashing
+{
+    BootNameHash(name: String, count: Integer): Integer
+    {
+        var hash = 0;
+        var i = 0;
+        while (i < name.Count)
+        {
+            hash = hash * 31 + name.At(i).ToInteger;
+            i = i + 1;
+        }
+        return (hash % count).Abs;
+    }
+}
