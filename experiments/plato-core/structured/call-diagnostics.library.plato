@@ -38,6 +38,7 @@ library BootCallDiagnostics
             var value = tree.BootLiteralArgument(arg);
             var kind = value.NodeIn(tree).Kind == "Array" ? tree.BootScalarItem(value, calls).BootArrayText(0)
                 : BootShapeArgumentName(tree, arg, calls);
+            if (tree.BootTupleSyntax(value)) kind = tree.BootTupleElements(value, calls).BootTupleDisplay;
             if (kind == "" && name == "At" && value.NodeIn(tree).Kind == "Array" && label != "")
             {
                 var method = arg + 1;

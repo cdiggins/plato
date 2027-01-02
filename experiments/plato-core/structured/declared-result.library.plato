@@ -45,26 +45,29 @@ library BootDeclaredResults
         return ordinal < 0 ? field.Value : args.At(ordinal);
     }
 
-    BootProductFieldReference(tree: SyntaxTree, reference: NodeIndex, name: String, calls: Array<Integer>): Integer
+    BootProductDeclaration(tree: SyntaxTree, owner: String, calls: Array<Integer>): Integer
     {
-        var owner = tree.BootCaseName(reference.Value);
         var pos = BootNameHash(owner, calls.Count);
         while (calls.At(pos) != 0)
         {
             var id = calls.At(pos) - 1;
             var node = tree.Nodes.At(id);
-            if (node.Kind == "Type" && BootSumName(tree, id) == owner)
-            {
-                var field = id - 1;
-                while (field >= node.First)
-                {
-                    if (tree.Nodes.At(field).Kind == "Parameter" && BootCaseName(tree, field) == name)
-                        return tree.BootFieldArgument(NodeIndex(id), reference, NodeIndex(field - 1));
-                    field = tree.Nodes.At(field).First - 1;
-                }
-                return -1;
-            }
+            if (node.Kind == "Type" && BootSumName(tree, id) == owner) return id;
             pos = (pos + 1) % calls.Count;
+        }
+        return -1;
+    }
+
+    BootProductFieldReference(tree: SyntaxTree, reference: NodeIndex, name: String, calls: Array<Integer>): Integer
+    {
+        var id = tree.BootProductDeclaration(tree.BootCaseName(reference.Value), calls);
+        if (id < 0) return -1;
+        var field = id - 1;
+        while (field >= tree.Nodes.At(id).First)
+        {
+            if (tree.Nodes.At(field).Kind == "Parameter" && BootCaseName(tree, field) == name)
+                return tree.BootFieldArgument(NodeIndex(id), reference, NodeIndex(field - 1));
+            field = tree.Nodes.At(field).First - 1;
         }
         return -1;
     }

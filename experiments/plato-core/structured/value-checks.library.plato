@@ -11,6 +11,11 @@ library BootValueChecks
         // Tuple-to-product conversion and interface obligations are checked
         // separately. A nominal name alone cannot decide either of them.
         if (source.Count >= 6 && source.Substring(0, 5) == "Tuple") return true;
+        return tree.BootDeclaredConversion(source, target, calls);
+    }
+
+    BootDeclaredConversion(tree: SyntaxTree, source: String, target: String, calls: Array<Integer>): Boolean
+    {
         // A conversion is named after its target. Probe the same declarations
         // used for ordinary calls and verify the owning library on a hit.
         var pos = target.BootNameHash(calls.Count);
@@ -166,6 +171,14 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
+            if (convert && a >= 0 && b >= 0 && tree.BootTupleSyntax(NodeIndex(a)) && tree.Nodes.At(b).Kind == "TypeRef"
+                && !tree.BootTupleTarget(b))
+            {
+                var tuple = tree.BootTupleMismatch(NodeIndex(a), NodeIndex(b), calls);
+                var required = tree.BootGroundName(b);
+                if (tuple != "" && required != "")
+                    return tree.BootUnification(method, origin, tuple, required, false);
+            }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Array" && tree.Nodes.At(b).Kind == "TypeRef"
                 && !(convert && target != "Array" && tree.BootValueConversion("Array", target, calls)))
                 return tree.BootScalarArrayProblem(method, origin, tree.BootScalarItem(NodeIndex(a), calls),
@@ -230,6 +243,7 @@ library BootValueChecks
         {
             var expression = BootValueConstraint(tree, method, body, target, body, true, calls);
             if (expression.Expected != "") issues = issues.Add(BootValueIssue(expression, true));
+            if (tree.BootTupleTarget(target)) issues = issues.AddRange(tree.BootTupleComponents(method, body, target, true, calls));
         }
         var i = body;
         while (i >= first)
@@ -265,6 +279,7 @@ library BootValueChecks
             {
                 var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true, calls);
                 if (returned.Expected != "") issues = issues.Add(BootValueIssue(returned, true));
+                if (tree.BootTupleTarget(target)) issues = issues.AddRange(tree.BootTupleComponents(method, i - 1, target, true, calls));
             }
             else if (kind == "If" || kind == "While" || kind == "DoWhile" || kind == "ForCondition" || kind == "Conditional")
             {
@@ -276,6 +291,12 @@ library BootValueChecks
                 var typeId = tree.Nodes.At(i - 1).First - 1;
                 var local = BootValueConstraint(tree, method, i - 1, typeId, i, false, calls);
                 if (local.Expected != "") issues = issues.Add(BootValueIssue(local, false));
+                if (tree.BootTupleTarget(typeId)) issues = issues.AddRange(tree.BootTupleComponents(method, i - 1, typeId, false, calls));
+                else if (kind == "TypedLocal" && tree.BootCaseName(typeId) != "var")
+                {
+                    var mismatch = tree.BootTypedTupleLocal(NodeIndex(method), NodeIndex(i), typeId, calls);
+                    if (mismatch.Expected != "") issues = issues.Add(BootValueIssue(mismatch, false));
+                }
             }
             else if (kind == "Assign")
             {

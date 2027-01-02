@@ -1,0 +1,60 @@
+library BootTupleLocals
+{
+    // Instantiating a candidate reserves a hole per signature variable,
+    // an interface variable for each interface parameter and a Self
+    // variable for a method declared by an interface.
+    BootCandidateVariables(tree: SyntaxTree, name: String, arity: Integer, calls: Array<Integer>): Integer
+    {
+        var total = 0;
+        var pos = name.BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var id = calls.At(pos) - 1;
+            var node = tree.Nodes.At(id);
+            if (node.Kind == "Method" && tree.BootCaseName(id) == name)
+            {
+                var ids = tree.BootChildrenOf(id);
+                if (tree.BootResultIndex(ids) == arity)
+                {
+                    var owner = tree.Nodes.At(tree.BootObligationOwner(id));
+                    if (owner.Kind == "Concept") total = total + 1 + tree.BootTypeArity(owner.Anchor + 2);
+                    total = total + tree.BootTypeVariables(node.Anchor, tree.Nodes.At(ids.At(arity)).End).Count;
+                    foreach (var j in arity.Range)
+                        if (tree.BootInterfaceResult(tree.BootCaseName(ids.At(j) - 1), calls)) total = total + 1;
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return total;
+    }
+
+    // An annotated local imposes equality before the constructor's
+    // generic arguments are solved. Structural conversion applies at
+    // returns and call boundaries, not to this equality.
+    BootTypedTupleLocal(tree: SyntaxTree, method: NodeIndex, local: NodeIndex, target: Integer,
+        calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var value = tree.BootValueReference(local.Value - 1);
+        if (value < 0 || !tree.BootTupleSyntax(NodeIndex(value))) return none;
+        var types = tree.BootTupleElements(NodeIndex(value), calls);
+        var required = tree.BootGroundName(target);
+        if (types.Count == 0 || required == "") return none;
+        var rank = tree.BootVariableRank(method, method);
+        if (rank < 0) return none;
+        var i = tree.Nodes.At(method.Value - 1).First;
+        while (i < value)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Group" && tree.BootTupleSyntax(NodeIndex(i)))
+                rank = rank + tree.BootChildrenOf(i).Count;
+            else if (node.Kind == "Binary" || node.Kind == "Prefix")
+                rank = rank + tree.BootCandidateVariables(tree.BootCaseName(i).BootOperatorName(node.Kind == "Prefix"),
+                    node.Kind == "Prefix" ? 1 : 2, calls);
+            i = i + 1;
+        }
+        var variables = new List<String>();
+        foreach (var j in types.Count.Range) variables = variables.Add(["$G", (rank + j).DecimalText].CoreCppJoin);
+        return tree.BootUnification(method.Value, local.Value, required, variables.Freeze().BootTupleDisplay, false);
+    }
+}

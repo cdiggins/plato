@@ -1,0 +1,114 @@
+library BootTupleConstraints
+{
+    BootTupleTarget(tree: SyntaxTree, id: Integer): Boolean
+    {
+        if (tree.Nodes.At(id).First == id) return false;
+        var name = tree.BootCaseName(id);
+        return name.Count >= 6 && name.Substring(0, 5) == "Tuple" && name == tree.BootChildrenOf(id).Count.BootTupleName;
+    }
+
+    BootTupleSyntax(tree: SyntaxTree, value: NodeIndex): Boolean
+    {
+        var node = value.NodeIn(tree);
+        if (node.Kind == "Group") return tree.Nodes.At(value.Value - 1).First != node.First;
+        if (node.Kind != "Call" || node.Anchor == 0) return false;
+        var name = tree.Tokens.At(node.Anchor - 1).Text;
+        return name.Count >= 6 && name.Substring(0, 5) == "Tuple";
+    }
+
+    // A parenthesized expression has one child. Only a declared TupleN
+    // with known components can disqualify a structural conversion.
+    BootTupleElements(tree: SyntaxTree, value: NodeIndex, calls: Array<Integer>): Array<String>
+    {
+        var empty = new List<String>().Freeze();
+        var ids = tree.BootChildrenOf(value.Value);
+        var start = value.NodeIn(tree).Kind == "Call" ? 1 : 0;
+        var count = ids.Count - start;
+        if (!count.BootTupleArity || tree.BootProductDeclaration(count.BootTupleName, calls) < 0) return empty;
+        if (start == 1 && (tree.BootCaseName(ids.At(0)) != count.BootTupleName || tree.BootHasLabels(ids))) return empty;
+        var types = new List<String>();
+        foreach (var i in count.Range)
+        {
+            var kind = tree.BootValueType(ids.At(start + i), calls);
+            if (!kind.BootOwnerScalar) return empty;
+            types = types.Add(kind);
+        }
+        return types.Freeze();
+    }
+
+    BootTupleDisplay(types: Array<String>): String
+    {
+        if (types.Count == 0) return "";
+        var parts = new List<String>().Add(types.Count.BootTupleName).Add("<");
+        foreach (var i in types.Count.Range)
+        {
+            if (i > 0) parts = parts.Add(",");
+            parts = parts.Add(types.At(i));
+        }
+        return parts.Add(">").Freeze().CoreCppJoin;
+    }
+
+    // Return the actual type only when the target shape is known to
+    // disagree. Leave open interfaces and type variables to inference.
+    BootTupleMismatch(tree: SyntaxTree, value: NodeIndex, formal: NodeIndex, calls: Array<Integer>): String
+    {
+        var name = tree.BootCaseName(formal.Value);
+        if (name == "$" || name == "Self" || name == "var" || name == "(") return "";
+        var types = tree.BootTupleElements(value, calls);
+        if (types.Count == 0) return "";
+        if (tree.BootDeclaredConversion(types.Count.BootTupleName, name, calls)) return "";
+        if (name.BootOwnerScalar || name == "Array") return types.BootTupleDisplay;
+        var owner = tree.BootProductDeclaration(name, calls);
+        if (owner < 0) return "";
+        var fields = tree.BootChildrenOf(owner);
+        var start = tree.BootHeaderCount(fields);
+        if (fields.Count - start != types.Count) return types.BootTupleDisplay;
+        foreach (var i in types.Count.Range)
+        {
+            var field = fields.At(start + i);
+            if (tree.Nodes.At(field).Kind != "Parameter") return "";
+            var typeId = tree.BootFieldArgument(NodeIndex(owner), formal, NodeIndex(field - 1));
+            if (typeId >= 0)
+            {
+                var required = tree.BootDeclaredSimpleType(typeId);
+                if (required.BootOwnerScalar && required != types.At(i)) return types.BootTupleDisplay;
+            }
+        }
+        return "";
+    }
+
+    // Two instances of the same TupleN unify component by component.
+    // Store issues in reverse order to match the surrounding body walk.
+    BootTupleComponents(tree: SyntaxTree, method: Integer, expression: Integer, target: Integer,
+        returning: Boolean, calls: Array<Integer>): Array<BootValueIssue>
+    {
+        var issues = new List<BootValueIssue>();
+        var value = tree.BootValueReference(expression);
+        if (value < 0 || !tree.BootTupleSyntax(NodeIndex(value))) return issues.Freeze();
+        var types = tree.BootTupleElements(NodeIndex(value), calls);
+        if (types.Count == 0) return issues.Freeze();
+        var args = tree.BootChildrenOf(target);
+        if (args.Count != types.Count)
+        {
+            var required = tree.BootGroundName(target);
+            if (required != "" && returning)
+                issues = issues.Add(BootValueIssue(tree.BootUnification(method, expression, types.BootTupleDisplay, required, false), true));
+            return issues.Freeze();
+        }
+        var i = args.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            var expected = tree.BootDeclaredSimpleType(args.At(i));
+            var actual = types.At(i);
+            if (expected.BootOwnerScalar && expected != actual)
+            {
+                var left = returning ? actual : expected;
+                var right = returning ? expected : actual;
+                var problem = tree.BootUnification(method, expression, left, right, false);
+                issues = issues.Add(BootValueIssue(problem, returning));
+            }
+        }
+        return issues.Freeze();
+    }
+}

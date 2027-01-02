@@ -380,20 +380,23 @@ def check_match_diagnostics(cli, bootstrap, folder):
     print("Native diagnostics for CHK300 through CHK305 matched the shipping CLI")
 
 
-def check_call_diagnostics(cli, bootstrap, folder):
-    # Include the overloads of At from foundation on both sides. A lone
-    # declaration cannot expose accidental matches against IIndex.
-    index_root = HERE / "integration/index-diagnostics"
+def check_foundation_diagnostics(cli, bootstrap, fixture):
+    """Compare the same overload set, tuple types and implicit conversions."""
+    source = HERE / "integration" / (fixture + "-diagnostics") / (fixture + ".plato")
     foundation = ROOT / "stdlib/foundation"
-    reference = subprocess.run(["dotnet", cli, "run", foundation, index_root, "--laws", "--profile=cpu64i32"],
+    reference = subprocess.run(["dotnet", cli, "run", foundation, source.parent, "--laws", "--profile=cpu64i32"],
                                capture_output=True, timeout=120)
-    source = index_root / "index.plato"
     result = subprocess.run([bootstrap, "--closed", *sorted(foundation.glob("*.plato")), source],
                             capture_output=True, timeout=60)
     expected = [line for line in reference.stderr.splitlines() if line.startswith(str(source).encode() + b":")]
     if (reference.returncode != 1 or not expected or result.returncode != 1 or result.stdout
             or result.stderr.splitlines() != expected):
-        raise RuntimeError(f"Index diagnostics expected {expected!r}, got {result.stderr!r}")
+        raise RuntimeError(f"{fixture} diagnostics expected {expected!r}, got {result.stderr!r}")
+
+
+def check_call_diagnostics(cli, bootstrap, folder):
+    for fixture in ("index", "tuple"):
+        check_foundation_diagnostics(cli, bootstrap, fixture)
     root = folder / "call-errors"
     root.mkdir()
     files = {}

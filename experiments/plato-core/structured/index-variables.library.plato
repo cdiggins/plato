@@ -24,6 +24,7 @@ library BootIndexVariables
                 else if (i < target.Value)
                 {
                     if (kind == "Call" || kind == "Index" || kind == "Binary" || kind == "Prefix") rank = rank + 1;
+                    if (kind == "Group" && tree.BootTupleSyntax(NodeIndex(i))) rank = rank + 1;
                     if (kind == "Member" && node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "(")
                         rank = rank + 1;
                 }

@@ -1,0 +1,18 @@
+type TupleEntry { Code: Integer; Active: Boolean; }
+type TuplePairProbe<T> { A: T; B: T; }
+library TupleDiagnosticExamples
+{
+    ValidReturn(): TupleEntry => (1, true);
+    Reversed(): TupleEntry => (true, 1);
+    TooMany(): TupleEntry => (1, true, 1);
+    WrongScalar(): Integer => (1, true);
+    GenericMismatch(): TuplePairProbe<Integer> => (true, 1);
+    TupleMismatch(): Tuple2<Integer, Boolean> => (true, 1);
+    ReadEntry(x: TupleEntry): Integer => x.Code;
+    ValidCall(): Integer => ReadEntry((1, true));
+    InvalidCall(): Integer => ReadEntry((false, 1));
+    ExplicitConstructor(): TupleEntry => Tuple2(true, 1);
+    Alias(): TupleEntry { var x = (true, true); return x; }
+    TypedLocal(): Integer { TupleEntry a = (1, true); return a.Code; }
+    AfterOperator(): Integer { var x = 1 + 2; TupleEntry a = (x, true); return 0; }
+}
