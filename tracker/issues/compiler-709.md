@@ -80,3 +80,18 @@ generic layouts and recovery from independent errors remain incomplete.
 Previously untested programs can still fail in native compilation or receive
 a generic rejection. Timings on the supported subset cannot certify the
 full-language speed target.
+
+## Record and tuple verification
+
+At 46b4a6d8a the CPU writer matched all 1,200 files in 50 shipping
+examples. Reassignment preserves earlier record copies. Nested closed
+generic arguments resolve from earlier entries in the layout index.
+Both new examples compiled and ran. The 12 supported warm workloads
+matched output over 61 paired trials, with speedups from 20.99x to 48.74x.
+Generic applications within record field declarations remain unsupported.
+
+At 37244f0fd the bootstrap reproduced its source, matched the interface
+and tuple diagnostic fixtures, and passed 447 differential laws. Reusing
+argument bindings yielded a 5.46x parser run against generated C# after
+an earlier 4.87x run. These timings vary with host load. The general
+shipping comparison still needs equivalent constraint solving and emission.
