@@ -18,6 +18,9 @@ library BootTypeEquality
     BootTermText(tree: SyntaxTree, term: NodeIndex): String
         => term.Value < 0 || term.NodeIn(tree).Kind == "Literal" ? tree.BootTermName(term) : tree.BootGroundName(term.Value);
 
+    BootDiagnosticTerm(tree: SyntaxTree, term: NodeIndex, bindings: Array<BootTypeBinding>): String
+        => tree.BootTypeText(term, -1, new List<String>().Freeze(), true, bindings);
+
     BootSubstitute(tree: SyntaxTree, term: NodeIndex, bindings: Array<BootTypeBinding>): NodeIndex
     {
         var current = term;
@@ -26,13 +29,53 @@ library BootTypeEquality
         return current;
     }
 
+    // Visit each binding once even if a type such as Pair<$A,$A> shares
+    // both branches. Expanding the type first can take exponential space.
+    BootOccurs(tree: SyntaxTree, name: String, term: NodeIndex, bindings: Array<BootTypeBinding>): Boolean
+    {
+        var pending = new List<NodeIndex>().Add(term);
+        var seen = new Buffer<Boolean>(bindings.Count);
+        var next = 0;
+        while (next < pending.Count)
+        {
+            var current = pending.At(next);
+            next = next + 1;
+            if (current.Value >= 0)
+            {
+                var i = current.NodeIn(tree).First;
+                while (i <= current.Value)
+                {
+                    var variable = tree.BootVariable(NodeIndex(i));
+                    if (variable == name) return true;
+                    if (variable != "")
+                    {
+                        foreach (var j in bindings.Count.Range)
+                        {
+                            if (!seen.At(j) && bindings.At(j).Variable == variable)
+                            {
+                                seen = seen.Set(j, true);
+                                pending = pending.Add(bindings.At(j).Term);
+                            }
+                        }
+                    }
+                    i = i + 1;
+                }
+            }
+        }
+        return false;
+    }
+
     // Alias variables only after substitution, so chains always point
     // forward in the binding list. Open applications need an occurs check.
     BootBindTerm(tree: SyntaxTree, site: BootConstraintSite, state: BootEquality, variable: NodeIndex, term: NodeIndex): BootEquality
     {
-        if (tree.BootVariable(term) == "" && tree.BootTermText(term) == "")
+        if (term.Value >= 0 && term.NodeIn(tree).First < term.Value
+            && tree.BootOccurs(tree.BootVariable(variable), term, state.Bindings))
         {
-            var error = tree.BootOccursCheck(site.Method, site.Origin, variable, term);
+            var text = tree.BootDiagnosticTerm(term, state.Bindings);
+            if (text == "") return state;
+            var error = tree.BootTypeIssue(site.Method, site.Origin,
+                ["CHK103: Recursive type: '$", tree.BootVariable(variable), "' occurs in '", text, "'"].CoreCppJoin);
             return state.BootWithIssue(error, site.AfterCalls);
         }
         var binding = BootTypeBinding(tree.BootVariable(variable), term);
@@ -62,8 +105,8 @@ library BootTypeEquality
         var right = b.Value < 0 ? new List<Integer>().Freeze() : tree.BootChildrenOf(b.Value);
         if (!same || left.Count != right.Count)
         {
-            var x = tree.BootTermText(a);
-            var y = tree.BootTermText(b);
+            var x = tree.BootDiagnosticTerm(a, state.Bindings);
+            var y = tree.BootDiagnosticTerm(b, state.Bindings);
             if (x == "" || y == "") return state;
             var error = tree.BootUnification(site.Method.Value, site.Origin.Value, x, y, same);
             return state.BootWithIssue(error, site.AfterCalls);

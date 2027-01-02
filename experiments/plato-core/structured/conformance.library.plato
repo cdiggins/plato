@@ -10,11 +10,16 @@ library BootConformance
         => tree.BootTypeText(NodeIndex(id), owner, values, false);
 
     BootTypeText(tree: SyntaxTree, reference: NodeIndex, owner: Integer, values: Array<String>, displayVariables: Boolean): String
+        => tree.BootTypeText(reference, owner, values, displayVariables, new List<BootTypeBinding>().Freeze());
+
+    BootTypeText(tree: SyntaxTree, reference: NodeIndex, owner: Integer, values: Array<String>, displayVariables: Boolean, bindings: Array<BootTypeBinding>): String
     {
-        var id = reference.Value;
+        var term = tree.BootSubstitute(reference, bindings);
+        var id = term.Value;
+        if (id < 0 || term.NodeIn(tree).Kind == "Literal") return tree.BootTermName(term);
         var name = BootCaseName(tree, id);
         if (displayVariables && name == "$")
-            return CoreCppJoin(["$", reference.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text]);
+            return CoreCppJoin(["$", tree.BootVariable(term)]);
         if (name == "$" || name == "Self" || name == "(" || name == "var") return "";
         var k = 0;
         while (k < values.Count)
@@ -28,7 +33,7 @@ library BootConformance
         var i = 0;
         while (i < args.Count)
         {
-            var arg = tree.BootTypeText(NodeIndex(args.At(i)), owner, values, displayVariables);
+            var arg = tree.BootTypeText(NodeIndex(args.At(i)), owner, values, displayVariables, bindings);
             if (arg == "") return "";
             if (i > 0) text = text.Add(",");
             text = text.Add(arg);

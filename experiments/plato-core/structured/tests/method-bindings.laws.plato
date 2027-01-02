@@ -1,5 +1,31 @@
 library BootMethodBindingLaws
 {
+    Law_CoreBootOpenApplications(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = ["primitive Integer {} primitive Boolean {} type Box<T> { X:T; } type Pair<A,B> { X:A; Y:B; } library Checks {", nl,
+            "Nested(n:Integer, a:$A, b:Box<$B>):Integer { var x=a; x=b; return x; }", nl,
+            "Cycle(n:Integer, a:$A, b:Box<$B>, c:$B, d:Box<$A>):Integer { var x=a; x=b; var y=c; y=d; return n; }", nl,
+            "Good(n:Integer, a:$A, b:Box<$B>, c:$B):Box<Integer> { var x=a; x=b; Integer y=c; return x; }", nl,
+            "Inner(n:Integer, a:$A, b:Box<$B>, c:$B):Box<Boolean> { var x=a; x=b; Integer y=c; return x; }", nl,
+            "Both(n:Integer, a:$A, b:Box<$B>, c:$B):Boolean { var x=a; x=b; Integer y=c; return x; }", nl,
+            "Reverse(n:Integer, a:$A, b:Box<$B>, c:$B):Integer { var x=b; x=a; Boolean y=c; return a; }", nl,
+            "WithAlias(n:Integer, a:$A, b:Box<$B>, c:$B):Integer { var x=a; x=b; var y=c; y=a; return n; }", nl,
+            "Distinct(n:Integer, a:$A, b:Pair<$B,$B>, c:$B):Pair<Integer,Boolean> { var x=a; x=b; return x; }", nl,
+            "Recursive(n:Integer, a:$A, b:Pair<$B,$B>, c:$B):Integer { var x=a; x=b; var y=c; y=a; return n; }", nl,
+            "}"].CoreCppJoin.ToBytes;
+        var issue = source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var expected = ["case.plato:2: CHK101 in Checks.Nested: Cannot unify 'Box<$B>' with 'Integer'", nl,
+            "case.plato:3: CHK103 in Checks.Cycle: Recursive type: '$B' occurs in 'Box<Box<$B>>'", nl,
+            "case.plato:5: CHK101 in Checks.Inner: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:6: CHK101 in Checks.Both: Cannot unify 'Box<Integer>' with 'Boolean'", nl,
+            "case.plato:7: CHK101 in Checks.Reverse: Cannot unify 'Box<Boolean>' with 'Integer'", nl,
+            "case.plato:8: CHK103 in Checks.WithAlias: Recursive type: '$B' occurs in 'Box<$B>'", nl,
+            "case.plato:9: CHK101 in Checks.Distinct: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:10: CHK103 in Checks.Recursive: Recursive type: '$B' occurs in 'Pair<$B,$B>'", nl].CoreCppJoin;
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue) == expected.ToBytes;
+    }
+
     Law_CoreBootValueSharedBindings(): Boolean
     {
         var nl = FromCharacters([10.ToCharacter]);

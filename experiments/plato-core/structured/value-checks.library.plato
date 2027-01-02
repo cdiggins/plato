@@ -97,26 +97,6 @@ library BootValueChecks
         return -1;
     }
 
-    // Binding a variable to itself is legal. Binding it to a type with
-    // that variable below the root would require an infinite expansion.
-    BootOccursCheck(tree: SyntaxTree, method: NodeIndex, origin: NodeIndex, variable: NodeIndex, term: NodeIndex): SyntaxProblem
-    {
-        var name = variable.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text;
-        var i = term.NodeIn(tree).First;
-        while (i < term.Value)
-        {
-            var child = NodeIndex(i).NodeIn(tree);
-            if (child.Kind == "TypeRef" && tree.BootCaseName(i) == "$" && child.AnchorToken.FollowingToken.TokenIn(tree).Text == name)
-            {
-                var text = tree.BootTypeText(term, -1, new List<String>().Freeze(), true);
-                if (text != "") return tree.BootTypeIssue(method, origin,
-                    CoreCppJoin(["CHK103: Recursive type: '$", name, "' occurs in '", text, "'"]));
-            }
-            i = i + 1;
-        }
-        return SyntaxProblem("", "", 0, 0);
-    }
-
     // A negative target denotes the implicit Boolean constraint of a guard.
     BootValueConstraint(tree: SyntaxTree, method: Integer, expr: Integer, expected: Integer, origin: Integer, convert: Boolean, calls: Array<Integer>): Array<BootValueIssue>
     {
