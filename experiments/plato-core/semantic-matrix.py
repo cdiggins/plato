@@ -15,6 +15,7 @@ SUITES = ONE_FUNCTION + (
     "ConstructionCheckerTests", "ForEachResolutionTests", "FunctionConstraintTests",
     "GenericSignatureVariableTests", "OverloadChoiceTests", "SealedConstructionTests",
     "StructuralEqualityTests", "TypeConstraintCheckingTests",
+    "SingleFieldWrapCheckerTests", "NestedInterfaceReturnTests", "FunctionSelectionTests",
 )
 
 

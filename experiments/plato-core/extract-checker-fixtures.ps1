@@ -155,6 +155,9 @@ $checks = @{
         A_conversion_counts_while_another_argument_is_open='accept'
     }
     StructuralEqualityTests = @{}
+    SingleFieldWrapCheckerTests = @{}
+    NestedInterfaceReturnTests = @{}
+    FunctionSelectionTests = @{}
     ForEachResolutionTests = @{}
 }
 
@@ -162,6 +165,15 @@ function Get-SuitePrograms([string] $Suite) {
     $syntax = Read-SuiteSyntax $Suite
     $methods = $syntax.Methods
     $constants = $syntax.Constants
+    if ($Suite -cin 'SingleFieldWrapCheckerTests','NestedInterfaceReturnTests','FunctionSelectionTests') {
+        $source = @($syntax.Root.DescendantNodes() | Where-Object {
+            $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax] -and $_.Identifier.Text -ceq 'Source'
+        })
+        if ($source.Count -ne 1) { throw "Missing Source program in $Suite" }
+        $expected = if ($Suite -ceq 'FunctionSelectionTests') { 'accept' } else { 'CHK101' }
+        New-Record $Suite $source[0] 'Source' $expected $constants.Source
+        return
+    }
     if ($Suite -cin 'ConstructionCheckerTests','SealedConstructionTests') {
         $init = @($syntax.Root.DescendantNodes() | Where-Object {
             $_ -is [Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax] -and $_.Identifier.Text -ceq 'Results'
