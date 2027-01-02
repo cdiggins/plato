@@ -17,3 +17,21 @@ library ReaderTests
     ConcreteFree(a: ConcreteReader, b: InvalidItem): InvalidItem => ReadFree(a, b);
     Allowed(a: ReaderContract, b: ValidItem): ValidItem => ReadItem(a, b);
 }
+
+interface Carries<A> {}
+interface OwnerReader<A>
+{
+    FromOwner(x: Self, y: $T, z: $U): $T where $T: Carries<A>;
+    FromParameter(x: Self, y: $T, z: A): $T where $T: Carries<A>;
+    FromBound(x: Self, y: $T, z: $U): $T where $T: Carries<$W>;
+}
+type BooleanReader implements OwnerReader<Boolean> { Flag: Boolean; }
+type IntegerItem implements Carries<Integer> { Value: Integer; }
+type BooleanItem implements Carries<Boolean> { Value: Boolean; }
+library OwnerTests
+{
+    Missing(a: BooleanReader, b: IntegerItem, c: Boolean): IntegerItem => FromOwner(a, b, c);
+    Explicit(a: BooleanReader, b: IntegerItem, c: Boolean): IntegerItem => FromParameter(a, b, c);
+    Accepted(a: BooleanReader, b: BooleanItem, c: Boolean): BooleanItem => FromParameter(a, b, c);
+    BoundOnly(a: BooleanReader, b: BooleanItem, c: Boolean): BooleanItem => FromBound(a, b, c);
+}

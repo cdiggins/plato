@@ -100,22 +100,18 @@ library BootInterfaces
             while (j < names.Count && names.At(j) != name) j = j + 1;
             if (j == names.Count || tree.Tokens.At(node.Anchor - 3).Text != "$")
                 return Result.Err(SyntaxProblem("interface method bound", name, node.Start, node.End));
-            foreach (var dependency in tree.BootTypeVariables(node.Anchor, node.End))
-                {
-                    var found = false;
-                    foreach (var parameter in names)
-                        if (parameter == dependency) found = true;
-                    if (!found) return Result.Err(SyntaxProblem("interface method bound", dependency, node.Start, node.End));
-                }
             k = k + 1;
         }
+        // A variable used only inside a bound needs a witness, but must
+        // not become a deduced argument of the method's fallback overload.
+        var witnesses = tree.BootTypeVariables(tree.Nodes.At(method).Anchor, tree.Nodes.At(method - 1).End);
         var text = new List<String>();
         // Introduce all witnesses before their parent lists. A bound
         // can mention a later variable or even the witness itself.
-        foreach (var i in names.Count.Range)
-            text = text.Add("using t_").Add(names.At(i)).Add(" = Witness_").Add(method.DecimalText)
+        foreach (var i in witnesses.Count.Range)
+            text = text.Add("using t_").Add(witnesses.At(i)).Add(" = Witness_").Add(method.DecimalText)
                 .Add("<struct Tag_").Add(i.DecimalText).Add(">; ");
-        foreach (var i in names.Count.Range)
+        foreach (var i in witnesses.Count.Range)
         {
             text = text.Add("struct Tag_").Add(i.DecimalText).Add(" : BootParents<");
             var separator = "";
@@ -123,7 +119,7 @@ library BootInterfaces
             while (k < ids.Count)
             {
                 var bound = ids.At(k);
-                if (tree.Tokens.At(tree.Nodes.At(bound).Anchor - 2).Text == names.At(i))
+                if (tree.Tokens.At(tree.Nodes.At(bound).Anchor - 2).Text == witnesses.At(i))
                 {
                     text = text.Add(separator).Add(parts.At(bound));
                     separator = ", ";

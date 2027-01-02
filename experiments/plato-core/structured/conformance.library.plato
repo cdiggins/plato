@@ -1,5 +1,7 @@
 // Nominal membership follows implements/inherits, never the shape of a
 // record. Missing implementations remain LINT001, not a call-site error.
+type BootInterfaceInstance { Spelling: String; Arguments: Array<String>; }
+
 library BootConformance
 {
     // Render a type in the current declaration's substitution. An empty
@@ -42,10 +44,19 @@ library BootConformance
     // limit as ConceptClosure.InstancesOf. A missing edge is inconclusive.
     BootBoundInstance(tree: SyntaxTree, concepts: Array<Integer>, owner: Integer,
         values: Array<String>, required: String, depth: Integer): String
+        => tree.BootFindInterface(concepts, NodeIndex(owner), values, required, depth).Spelling;
+
+    // Preserve the actual arguments at the edge that introduced the
+    // interface. An inherited method can refer to any of these arguments.
+    BootFindInterface(tree: SyntaxTree, concepts: Array<Integer>, declaration: NodeIndex,
+        values: Array<String>, required: String, depth: Integer): BootInterfaceInstance
     {
-        if (depth > 8) return "";
+        var owner = declaration.Value;
+        var absent = BootInterfaceInstance("", new List<String>().Freeze());
+        var unresolved = BootInterfaceInstance("?", absent.Arguments);
+        if (depth > 8) return absent;
         var pos = tree.Nodes.At(owner).Anchor + 2;
-        if (tree.BootTypeArity(pos) != values.Count) return "?";
+        if (tree.BootTypeArity(pos) != values.Count) return unresolved;
         var header = BootChildrenOf(tree, owner);
         var n = BootHeaderCount(tree, header);
         var j = 0;
@@ -55,19 +66,19 @@ library BootConformance
             if (tree.Tokens.At(tree.Nodes.At(id).Anchor - 1).Text != ":")
             {
                 var parent = BootConceptId(tree, concepts, id);
-                if (parent < 0) return "?";
+                if (parent < 0) return unresolved;
+                var args = BootBoundValues(tree, id, owner, values);
                 if (BootCaseName(tree, id) == required)
                 {
                     var instance = BootBoundType(tree, id, owner, values);
-                    return instance == "" ? "?" : instance;
+                    return instance == "" ? unresolved : BootInterfaceInstance(instance, args);
                 }
-                var args = BootBoundValues(tree, id, owner, values);
-                var inherited = BootBoundInstance(tree, concepts, parent, args, required, depth + 1);
-                if (inherited != "") return inherited;
+                var inherited = tree.BootFindInterface(concepts, NodeIndex(parent), args, required, depth + 1);
+                if (inherited.Spelling != "") return inherited;
             }
             j = j + 1;
         }
-        return "";
+        return absent;
     }
 
     BootBoundValues(tree: SyntaxTree, id: Integer, owner: Integer, values: Array<String>): Array<String>

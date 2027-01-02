@@ -1,13 +1,47 @@
 // Only report CHK206 after the argument shapes match. A conversion, a
 // conflicting inference or an unresolved overload can change that answer.
+type BootOwnerBindings { Parameters: Array<String>; Values: Array<String>; }
+
 library BootCallConformance
 {
+    BootOwnerSlot(owner: BootOwnerBindings, name: String): Integer
+    {
+        foreach (var i in owner.Parameters.Count.Range)
+            if (owner.Parameters.At(i) == name) return i;
+        return -1;
+    }
+
+    BootReceiverBindings(tree: SyntaxTree, declaration: NodeIndex, receiver: NodeIndex,
+        concepts: Array<Integer>, names: Array<Integer>): BootOwnerBindings
+    {
+        var empty = new List<String>().Freeze();
+        var missing = BootOwnerBindings(empty, empty);
+        var concept = tree.BootSumName(declaration.Value);
+        var args = tree.BootBoundValues(receiver.Value, -1, empty);
+        if (tree.BootCaseName(receiver.Value) != concept)
+        {
+            var owner = tree.BootBoundOwner(names, receiver.Value);
+            if (owner < 0) return missing;
+            var instance = tree.BootFindInterface(concepts, NodeIndex(owner), args, concept, 0);
+            if (instance.Spelling == "" || instance.Spelling == "?") return missing;
+            args = instance.Arguments;
+        }
+        var pos = declaration.NodeIn(tree).Anchor + 2;
+        if (tree.BootTypeArity(pos) != args.Count) return missing;
+        var parameters = new List<String>();
+        foreach (var i in args.Count.Range)
+            parameters = parameters.Add(tree.Tokens.At(pos + 1 + i * 2).Text);
+        return BootOwnerBindings(parameters.Freeze(), args);
+    }
+
     // Nonnegative results are TypeRef ids. -1 means no occurrence of the
     // requested variable and -2 means inference needs the full solver.
-    BootInferBound(tree: SyntaxTree, formal: Integer, actual: Integer, variable: String): Integer
+    BootInferBound(tree: SyntaxTree, formal: Integer, actual: Integer, variable: String, owner: BootOwnerBindings): Integer
     {
         if (BootCaseName(tree, formal) == "$")
             return tree.Tokens.At(tree.Nodes.At(formal).Anchor + 1).Text == variable ? actual : -1;
+        var slot = owner.BootOwnerSlot(tree.BootCaseName(formal));
+        if (slot >= 0) return owner.Values.At(slot) == tree.BootShapeTypeName(actual) ? -1 : -2;
         if (BootCaseName(tree, formal) != tree.BootOwnerTypeName(actual)) return -2;
         var left = BootChildrenOf(tree, formal);
         var right = BootChildrenOf(tree, actual);
@@ -16,7 +50,7 @@ library BootCallConformance
         var i = 0;
         while (i < left.Count)
         {
-            var item = BootInferBound(tree, left.At(i), right.At(i), variable);
+            var item = tree.BootInferBound(left.At(i), right.At(i), variable, owner);
             if (item == -2) return -2;
             if (item >= 0)
             {
@@ -28,7 +62,7 @@ library BootCallConformance
         return inferred;
     }
 
-    BootBoundArgument(tree: SyntaxTree, ids: Array<Integer>, actual: Array<Integer>, variable: String): Integer
+    BootBoundArgument(tree: SyntaxTree, ids: Array<Integer>, actual: Array<Integer>, variable: String, owner: BootOwnerBindings): Integer
     {
         var inferred = -1;
         var j = 0;
@@ -37,7 +71,7 @@ library BootCallConformance
             var id = actual.At(j);
             if (id < 0 || (tree.Nodes.At(id).Kind != "TypeRef" && tree.Nodes.At(id).Kind != "Name" && tree.Nodes.At(id).Kind != "Literal") || tree.BootShapeTypeName(id) == "") return -1;
             var formal = ids.At(j) - 1;
-            var item = j == 0 && tree.BootCaseName(formal) == "Self" ? -1 : BootInferBound(tree, formal, id, variable);
+            var item = j == 0 && tree.BootCaseName(formal) == "Self" ? -1 : tree.BootInferBound(formal, id, variable, owner);
             if (item == -2) return -1;
             if (item >= 0)
             {
@@ -86,17 +120,20 @@ library BootCallConformance
     // A negative rank requests the solved bound. CHK206 instead displays
     // the candidate's original holes, including those under a nested type.
     BootRequiredType(tree: SyntaxTree, bound: NodeIndex, fields: Array<Integer>, actual: Array<Integer>,
-        variables: Array<String>, rank: Integer): String
+        variables: Array<String>, rank: Integer, owner: BootOwnerBindings): String
     {
         var name = tree.BootCaseName(bound.Value);
         if (name == "Self")
-            return rank < 0 ? tree.BootGroundName(actual.At(0)) : ["$C", (rank + variables.Count).DecimalText].CoreCppJoin;
+            return rank < 0 ? tree.BootGroundName(actual.At(0)) : ["$C", (rank + variables.Count + owner.Values.Count).DecimalText].CoreCppJoin;
+        var slot = owner.BootOwnerSlot(name);
+        if (slot >= 0)
+            return rank < 0 ? owner.Values.At(slot) : ["$G", (rank + variables.Count + slot).DecimalText].CoreCppJoin;
         if (name == "$")
         {
             var variable = bound.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text;
             if (rank < 0)
             {
-                var arg = tree.BootBoundArgument(fields, actual, variable);
+                var arg = tree.BootBoundArgument(fields, actual, variable, owner);
                 return arg < 0 ? "" : tree.BootShapeTypeName(arg);
             }
             foreach (var i in variables.Count.Range)
@@ -108,7 +145,7 @@ library BootCallConformance
         var separator = "";
         foreach (var arg in tree.BootChildrenOf(bound.Value))
         {
-            var value = tree.BootRequiredType(NodeIndex(arg), fields, actual, variables, rank);
+            var value = tree.BootRequiredType(NodeIndex(arg), fields, actual, variables, rank, owner);
             if (value == "") return "";
             text = text.Add(separator).Add(value);
             separator = ",";
@@ -139,14 +176,22 @@ library BootCallConformance
         var ids = BootChildrenOf(tree, target);
         if (BootResultIndex(tree, ids) != actual.Count) return "";
         var limit = ids.Count - 1;
+        var empty = new List<String>().Freeze();
+        var bindings = BootOwnerBindings(empty, empty);
         if (tree.Nodes.At(target - 1).Kind == "TypeRef")
         {
             // An interface has no body after the bounds. Its receiver
             // supplies Self only if it implements the declaring interface.
             if (actual.Count == 0 || tree.BootCaseName(ids.At(0) - 1) != "Self") return "";
-            var concept = tree.BootSumName(tree.BootObligationOwner(target));
+            var declaration = NodeIndex(tree.BootObligationOwner(target));
+            var concept = tree.BootSumName(declaration.Value);
             var receiver = NodeIndex(actual.At(0));
-            if (tree.BootCaseName(receiver.Value) != concept && !tree.BootTakeoverMember(receiver, concept, concepts, names)) return "";
+            if (tree.BootTypeArity(declaration.NodeIn(tree).Anchor + 2) > 0)
+            {
+                bindings = tree.BootReceiverBindings(declaration, receiver, concepts, names);
+                if (bindings.Values.Count == 0) return "";
+            }
+            else if (tree.BootCaseName(receiver.Value) != concept && !tree.BootTakeoverMember(receiver, concept, concepts, names)) return "";
             limit = ids.Count;
         }
         var j = actual.Count + 1;
@@ -155,9 +200,9 @@ library BootCallConformance
             var id = ids.At(j);
             var pos = tree.Nodes.At(id).Anchor;
             if (pos < 3 || tree.Tokens.At(pos - 3).Text != "$" || BootConceptId(tree, concepts, id) < 0) return "";
-            var arg = tree.BootBoundArgument(ids, actual, tree.Tokens.At(pos - 2).Text);
-            var ground = tree.BootGroundName(id);
-            var required = ground == "" ? tree.BootRequiredType(NodeIndex(id), ids, actual, new List<String>().Freeze(), -1) : ground;
+            var arg = tree.BootBoundArgument(ids, actual, tree.Tokens.At(pos - 2).Text, bindings);
+            var ground = bindings.Values.Count == 0 ? tree.BootGroundName(id) : "";
+            var required = ground == "" ? tree.BootRequiredType(NodeIndex(id), ids, actual, empty, -1, bindings) : ground;
             if (arg >= 0 && required != "")
             {
                 var owner = tree.Nodes.At(arg).Kind == "Literal"
@@ -174,7 +219,7 @@ library BootCallConformance
                             var variables = tree.BootTypeVariables(tree.Nodes.At(target).Anchor, tree.Nodes.At(ids.At(actual.Count)).End);
                             var rank = tree.BootBoundRank(NodeIndex(target), NodeIndex(call), actual, variables, calls);
                             if (rank < 0) return "";
-                            label = tree.BootRequiredType(NodeIndex(id), ids, actual, variables, rank);
+                            label = tree.BootRequiredType(NodeIndex(id), ids, actual, variables, rank, bindings);
                         }
                         return tree.BootBoundFailure(target, tree.BootBoundDisplayOrder(call, actual), arg, label);
                     }

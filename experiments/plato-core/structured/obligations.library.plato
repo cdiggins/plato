@@ -4,6 +4,50 @@
 // can participate, so unrelated calls cannot select the throwing body.
 library BootObligations
 {
+    // Read the associated argument from the nominal instance, including
+    // nested applications such as Contains<Box<$W>>.
+    BootBoundPath(tree: SyntaxTree, term: NodeIndex, variable: String, source: String): String
+    {
+        if (tree.BootVariable(term) == variable) return source;
+        var args = tree.BootChildrenOf(term.Value);
+        foreach (var i in args.Count.Range)
+        {
+            var next = ["BootArgument<", source, ", ", tree.BootCaseName(term.Value).BootName, ", ", i.DecimalText, ">"].CoreCppJoin;
+            var path = tree.BootBoundPath(NodeIndex(args.At(i)), variable, next);
+            if (path != "") return path;
+        }
+        return "";
+    }
+
+    BootMatcherTemplate(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, result: Integer,
+        variables: Array<String>, implicitTypes: String): String
+    {
+        var all = tree.BootTypeVariables(method.NodeIn(tree).Anchor, tree.Nodes.At(method.Value - 1).End);
+        if (all.Count == variables.Count) return variables.BootTemplatePrefix(implicitTypes);
+        var parameters = new List<String>().Add(implicitTypes);
+        foreach (var parameter in variables) parameters = parameters.Add(", class t_").Add(parameter);
+        foreach (var variable in all)
+        {
+            var declared = false;
+            foreach (var parameter in variables)
+                if (parameter == variable) declared = true;
+            var i = result + 1;
+            while (!declared && i < ids.Count)
+            {
+                var term = NodeIndex(ids.At(i));
+                var source = ["t_", tree.Tokens.At(term.NodeIn(tree).Anchor - 2).Text].CoreCppJoin;
+                var path = tree.BootBoundPath(term, variable, source);
+                if (path != "")
+                {
+                    parameters = parameters.Add(", class t_").Add(variable).Add(" = ").Add(path);
+                    declared = true;
+                }
+                i = i + 1;
+            }
+        }
+        return new List<String>().Freeze().BootTemplatePrefix(parameters.Freeze().CoreCppJoin);
+    }
+
     BootMissingMember(tree: SyntaxTree, owner: Integer, method: Integer, ids: Array<Integer>, result: Integer, variables: Array<String>, parts: Buffer<String>): String
     {
         if (result < 1 || BootCaseName(tree, ids.At(0) - 1) != "Self") return "";
@@ -32,7 +76,7 @@ library BootObligations
         if (variables.Count > 0)
         {
             var matcher = CoreCppJoin(["Match_", method.DecimalText]);
-            var decl = new List<String>().Add(BootTemplatePrefix(variables, implicitTypes))
+            var decl = new List<String>().Add(tree.BootMatcherTemplate(NodeIndex(method), ids, result, variables, implicitTypes))
                 .Add("std::enable_if_t<BootImplements<p_Self, ").Add(concept)
                 .Add(BootTypeParameters(tree, pos, false)).Add(">");
             var k = result + 1;
