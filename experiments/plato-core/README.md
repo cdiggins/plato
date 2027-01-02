@@ -142,7 +142,9 @@ python experiments/plato-core/cpu.py .temp/parser
 python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integration/cpu/pair/pair.plato --out .temp/pair
 ```
 
-This experimental backend accepts trusted, validated programs with nested
+The CPU writer shares the bootstrap's closed-program name resolution
+and method value checks. It refuses to publish files when these checks
+fail or when it cannot lower a body. It supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
@@ -184,6 +186,7 @@ compares filenames and raw bytes between workers before printing medians.
 File I/O and process startup are excluded. Each workload must clear the
 requested threshold. The inputs include projections at several sizes and
 a mix of nested products, named construction, conditionals and arithmetic.
+The loop and assignment examples also exercise branch scopes and string copies.
 The measurements do not establish general checker parity.
 
 ## Compare the native and managed bootstrap

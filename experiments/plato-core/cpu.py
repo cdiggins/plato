@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from check import CLI, HERE, ROOT, compile_cpp, parser_sources, runtime_header
+from check import CLI, HERE, ROOT, compile_cpp, compiler_sources, runtime_header
 from benchmark import BENCH, paired_times
 
 PRELUDE = ROOT / "writers/Plato.CppWriter/prelude"
@@ -13,12 +13,7 @@ CONFIG = PRELUDE / "plato_config.hpp"
 
 
 def writer_sources():
-    return [*parser_sources(), ROOT / "stdlib/foundation/decimal-text.library.plato",
-            HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
-            HERE / "structured/syntax-references.library.plato",
-            HERE / "structured/name-hash.library.plato",
-            HERE / "structured/argument-order.library.plato",
-            HERE / "structured/children.library.plato", *sorted((HERE / "cpu").glob("*.plato"))]
+    return [*compiler_sources(), *sorted((HERE / "cpu").glob("*.plato"))]
 
 
 def build_writer(bootstrap, build):
@@ -89,6 +84,10 @@ def workloads():
         ])
     yield "mixed32", "\n".join([*lines, "library Frames {", *methods, "}"])
 
+    for fixture, entry in (("while-nested", "Area"), ("assign-alias", "ReadOld")):
+        source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
+        yield fixture, source.replace(entry + "(", "BootCompile(", 1)
+
 
 def time_writer(writer, folder, trials):
     """Same source bytes, in-memory file generation, no disk I/O inside either timer."""
@@ -117,9 +116,9 @@ def check_writer(writer, build, cli):
     modules = build / "modules"
     modules.mkdir()
     foundation = ROOT / "stdlib/foundation"
-    for path in writer_sources():
+    for index, path in enumerate(writer_sources()):
         if path.parent != foundation:
-            (modules / path.name).write_bytes(path.read_bytes())
+            (modules / f"{index:04}-{path.name}").write_bytes(path.read_bytes())
     laws = subprocess.check_output(["dotnet", cli, "run", foundation, modules, HERE / "cpu/tests",
                                     "--profile=cpu64i32", "--laws", "--filter=Law_Cpu", "--differential",
                                     "--budget=60"], timeout=600, text=True)
@@ -222,6 +221,7 @@ def check_rejections(writer, build):
     examples = [f"type Item {{ X: {field}; }} library Test {{ Get(p: Item): Integer => {body}; }}"
                 for field, body in (("Integer", "p.Missing"), ("Integer", "other.X"), ("Integer", "p.X + 1"),
                                     ("Item", "p.X.X"), ("Unknown", "p.X"), ("Integer", "p.X.Y"))]
+    examples.append("library Test { One(): Integer => 1; } library Test { Two(): Integer => 2; }")
     examples.extend("type Pair { X: Integer; Y: Integer; } library Test { " + method + " }"
                     for method in ("Pair(x: Integer, y: Integer): Pair => new Pair(x, y);",
                                    "F(): Pair => Pair(X: 1, X: 2);", "F(): Pair => Pair(Y: 1, Z: 2);",
