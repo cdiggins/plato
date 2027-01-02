@@ -144,7 +144,10 @@ python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integra
 
 The CPU writer shares the bootstrap's closed-program name resolution
 and method value checks. It refuses to publish files when these checks
-fail or when it cannot lower a body. It supports nested
+fail or when it cannot lower a body. On rejection the command reruns
+the closed compiler with the original input paths for file-relative
+diagnostics. Programs accepted by that compiler can still use unsupported
+CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.

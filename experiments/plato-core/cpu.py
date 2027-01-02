@@ -2,6 +2,7 @@
 import argparse
 import math
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -29,6 +30,10 @@ def command(writer, source, folder, trials=0):
     return [writer, source, folder, CONFIG, str(trials), *headers]
 
 
+class RejectedProgram(ValueError):
+    """The native writer refused the program before publishing any files."""
+
+
 def emit(writer, sources, output):
     """Publish only a successful compilation into a new or empty directory."""
     if output.exists() and any(output.iterdir()):
@@ -41,11 +46,36 @@ def emit(writer, sources, output):
         generated.mkdir()
         run = subprocess.run(command(writer, source, generated), timeout=90)
         if run.returncode == 1:
-            raise ValueError("Invalid source or unsupported expression or layout in the cpu64i32 writer")
+            raise RejectedProgram("Unsupported program in the cpu64i32 writer")
         run.check_returncode()
         output.mkdir(parents=True, exist_ok=True)
         for path in generated.iterdir():
             (output / path.name).write_bytes(path.read_bytes())
+
+
+def compile_files(bootstrap, writer, sources, output):
+    """Replay only failures with the source boundaries needed by the Plato formatter."""
+    try:
+        emit(writer, sources, output)
+    except RejectedProgram as error:
+        result = subprocess.run([bootstrap, "--closed", *sources], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, timeout=90)
+        if result.returncode == 1 and result.stderr:
+            return result.stderr
+        result.check_returncode()
+        return f"{error}\n".encode()
+    return b""
+
+
+def check_diagnostics(bootstrap, writer, build):
+    calls = sorted((HERE / "integration/recovery/calls").glob("*.plato"))
+    fields = [HERE / "integration/diagnostics/chk101-field-chain.plato"]
+    for sources, marker in ((fields, b"CHK101"), (calls, b"UnknownFunction")):
+        expected = subprocess.run([bootstrap, "--closed", *sources], capture_output=True, timeout=90)
+        output = build / "invalid-program"
+        actual = compile_files(bootstrap, writer, sources, output)
+        if expected.returncode != 1 or marker not in actual or expected.stderr != actual or output.exists():
+            raise RuntimeError(f"CPU rejection lost the source diagnostics: {actual!r}")
 
 
 def compare_files(expected, actual):
@@ -258,7 +288,7 @@ def check_rejections(writer, build):
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:
             emit(writer, [invalid], rejected)
-        except ValueError:
+        except RejectedProgram:
             if not rejected.exists():
                 continue
         raise RuntimeError(f"Unsupported program accepted or published: {example}")
@@ -282,7 +312,8 @@ if __name__ == "__main__":
         parser.error("Supply both input files and --out, or neither to run the comparison suite")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
-        writer = build_writer(args.bundle.resolve() / "bootstrap.exe", folder)
+        bootstrap = args.bundle.resolve() / "bootstrap.exe"
+        writer = build_writer(bootstrap, folder)
         if args.trials:
             ratios = time_writer(writer, folder, args.trials)
             if args.minimum_speedup:
@@ -290,6 +321,10 @@ if __name__ == "__main__":
                 if slow:
                     raise SystemExit(f"Below {args.minimum_speedup:g}x on {', '.join(slow)}")
         elif args.inputs:
-            emit(writer, args.inputs, args.out)
+            errors = compile_files(bootstrap, writer, args.inputs, args.out)
+            if errors:
+                sys.stderr.buffer.write(errors)
+                raise SystemExit(1)
         else:
             check_writer(writer, folder, args.cli)
+            check_diagnostics(bootstrap, writer, folder)
