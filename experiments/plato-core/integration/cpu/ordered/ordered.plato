@@ -1,0 +1,23 @@
+primitive Boolean { }
+type Mark { X: Integer; }
+primitive Number { }
+primitive String { }
+primitive Character { }
+primitive Integer { }
+library More {
+    NumberBefore(v: Number): Number => v;
+    IntegerBefore(n: Integer): Integer => n;
+    PickMark(v: Mark): Integer => v.X;
+    Yes(): Boolean => true;
+    ValueOfString(x: String): String => x;
+    ValueOfChar(x: Character): Character => x;
+    Static(_: Number): Integer => 42;
+    Flip(a: Boolean, b: Boolean): Boolean => a ? b : false;
+    Third(x: Integer, second: String, third: Character): Character => third;
+}
+library Extra {
+    Zero(): Integer => 0;
+    Again(x: Number): Number => 1.500;
+    Decimal(v: Integer): Number => 1000.00;
+    Choice(a: Boolean, b: Number,c: Number): Number => a ? b : c;
+}

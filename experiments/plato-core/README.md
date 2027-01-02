@@ -136,8 +136,10 @@ python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integra
 
 This experimental backend accepts trusted, validated programs with flat
 products and direct field projections over Integer, Number, Boolean,
-Character and String. Use ASCII type names that need no C++ escaping.
-The writer groups projections by receiver
+Character and String. Scalar bodies support parameters, simple numeric and
+Boolean literals, conditionals and selected declared arithmetic operators
+and intrinsic calls. See [the executable examples](integration/cpu/) for
+the supported forms. The writer groups methods by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
 It does not yet implement general method bodies or generic layouts.
 The single translation unit produced by `--structured` remains the

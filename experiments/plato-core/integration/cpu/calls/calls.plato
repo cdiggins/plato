@@ -1,0 +1,26 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+library Intrinsics {
+    Add(x: Integer, y: Integer): Integer;
+    Subtract(x: Integer, y: Integer): Integer;
+    Multiply(x: Integer, y: Integer): Integer;
+    Divide(x: Integer, y: Integer): Integer;
+    Modulo(x: Integer, y: Integer): Integer;
+    Equals(x: Integer, y: Integer): Boolean;
+    LessThanOrEquals(x: Integer, y: Integer): Boolean;
+    Negative(x: Integer): Integer;
+    Add(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Not(x: Boolean): Boolean;
+    And(x: Boolean, y: Boolean): Boolean;
+    Or(x: Boolean, y: Boolean): Boolean;
+}
+library Basic {
+    Constant(): Integer => 1 + 2 * 3;
+    Tiny(x: Integer): Integer => Add(x, 1);
+    Form(x: Integer): Integer => x.Add(2);
+    Chained(x: Integer): Boolean => x.Add(1) == 3;
+    Lower(a: Boolean, b: Boolean): Boolean => a.And(b);
+    Generic(x: Integer, y: Integer): Integer => (x + y) + 1;
+}

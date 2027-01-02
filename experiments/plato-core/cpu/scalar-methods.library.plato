@@ -1,0 +1,50 @@
+library CpuScalarMethods
+{
+    // A zero-argument function has no receiver type. Reserve "()" for
+    // this group since it cannot be spelled as a Plato type name.
+    CpuReadScalar(tree: SyntaxTree, method: NodeIndex, hosts: Array<NodeIndex>): CpuProjection
+    {
+        var invalid = CpuProjection("", CpuGetter("", ""));
+        if (method.NodeIn(tree).Kind != "Method") return invalid;
+        var ids = tree.BootChildrenOf(method.Value);
+        var n = ids.Count - 2;
+        if (n < 0) return invalid;
+        var result = tree.CpuSimpleScalar(NodeIndex(ids.At(n)));
+        if (result == "") return invalid;
+        var receiver = "()";
+        var signature = new List<String>().Add(result.CpuScalarType).Add(" ").Add(tree.CpuWord(method).CpuIdentifier).Add("(");
+        foreach (Integer i in n.Range)
+        {
+            var arg = NodeIndex(ids.At(i));
+            var kind = tree.CpuSimpleScalar(NodeIndex(arg.Value - 1));
+            if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
+            if (i == 0) receiver = kind;
+            else signature = signature.Add(", ");
+            var parameter = kind == "String" ? "const String&" : kind.CpuScalarType;
+            signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
+        }
+        var body = tree.CpuExpression(NodeIndex(ids.At(n + 1)), ids, hosts);
+        if (body.Kind != result) return invalid;
+        return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text));
+    }
+
+    // Group stably by first parameter type in source declaration order,
+    // with functions that take no parameters preceding every type group.
+    CpuOrderedFunctions(tree: SyntaxTree, roots: Array<Integer>, projections: Array<CpuProjection>): Array<CpuGetter>
+    {
+        var getters = new List<CpuGetter>();
+        foreach (var projection in projections)
+            if (projection.Receiver == "()") getters = getters.Add(projection.Getter);
+        foreach (Integer index in roots)
+        {
+            var id = NodeIndex(index);
+            if (id.NodeIn(tree).Kind == "Type")
+            {
+                var name = tree.CpuLabel(id);
+                foreach (var projection in projections)
+                    if (projection.Receiver == name) getters = getters.Add(projection.Getter);
+            }
+        }
+        return getters.Freeze();
+    }
+}

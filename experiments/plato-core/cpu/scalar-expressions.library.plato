@@ -1,0 +1,79 @@
+library CpuScalarExpressions
+{
+    CpuChoice(guard: String, yes: String, no: String): String
+    {
+        if (guard == "true") return yes;
+        if (guard == "false") return no;
+        return CoreCppJoin(["(", guard, " ? ", yes, " : ", no, ")"]);
+    }
+
+    CpuInfix(left: CpuOperand, op: String, right: String): String
+    {
+        var x = left.Text;
+        if (op == "&&") return x.CpuChoice(right, "false");
+        if (op == "||") return x.CpuChoice("true", right);
+        if (op == "&" || op == "|")
+            return CoreCppJoin([op == "&" ? "BitwiseAnd(" : "BitwiseOr(", x, ", ", right, ")"]);
+        if (op == "%" && left.Kind == "Number") return CoreCppJoin(["fmodf(", x, ", ", right, ")"]);
+        if (op == "/" && right == "0.0") return "";
+        return CoreCppJoin(["(", x, " ", op, " ", right, ")"]);
+    }
+
+    // Parameters precede the result type and body in a method's child list.
+    CpuParameter(tree: SyntaxTree, fields: Array<Integer>, name: String): CpuOperand
+    {
+        foreach (Integer i in (fields.Count - 2).Range)
+        {
+            var arg = NodeIndex(fields.At(i));
+            if (tree.CpuWord(arg) == name)
+                return CpuOperand(tree.CpuSimpleScalar(NodeIndex(arg.Value - 1)), name.CpuIdentifier);
+        }
+        return CpuOperand("", "");
+    }
+
+    // Accept only scalar intrinsics with a matching declaration and no
+    // conversions. Operators and direct or receiver calls share one check.
+    CpuExpression(tree: SyntaxTree, id: NodeIndex, fields: Array<Integer>, hosts: Array<NodeIndex>): CpuOperand
+    {
+        var invalid = CpuOperand("", "");
+        var node = id.NodeIn(tree);
+        var token = node.AnchorToken.TokenIn(tree);
+        var kind = node.Kind;
+        if (kind == "Literal") return tree.Source.CpuLiteral(token);
+        if (kind == "Name") return tree.CpuParameter(fields, token.Text);
+        var ids = tree.BootChildrenOf(id.Value);
+        if (kind == "Group" && ids.Count == 1) return tree.CpuExpression(NodeIndex(ids.At(0)), fields, hosts);
+        if (kind == "Conditional" && ids.Count == 3)
+        {
+            var guard = tree.CpuExpression(NodeIndex(ids.At(0)), fields, hosts);
+            var yes = tree.CpuExpression(NodeIndex(ids.At(1)), fields, hosts);
+            var no = tree.CpuExpression(NodeIndex(ids.At(2)), fields, hosts);
+            if (guard.Kind != "Boolean" || yes.Kind == "" || yes.Kind != no.Kind) return invalid;
+            return CpuOperand(yes.Kind, guard.Text.CpuChoice(yes.Text, no.Text));
+        }
+        if (ids.Count == 0) return invalid;
+        var first = NodeIndex(ids.At(0));
+        var op = token.Text;
+        var unary = kind == "Prefix";
+        if (kind == "Call")
+        {
+            var member = first.NodeIn(tree).Kind == "Member";
+            if (!member && first.NodeIn(tree).Kind != "Name") return invalid;
+            var name = member ? tree.CpuLabel(first) : tree.CpuWord(first);
+            op = name.CpuSymbol;
+            unary = name == "Negative" || name == "Not";
+            if (op == "" || ids.Count != (member ? 0 : 1) + (unary ? 1 : 2)) return invalid;
+            first = NodeIndex(member ? first.Value - 1 : ids.At(1));
+        }
+        else if (!unary && kind != "Binary") return invalid;
+        var left = tree.CpuExpression(first, fields, hosts);
+        if (left.Kind == "") return invalid;
+        var result = tree.CpuHostResult(hosts, op, left.Kind, unary);
+        if (result == "") return invalid;
+        if (unary) return CpuOperand(result, CoreCppJoin(["(", op, left.Text, ")"]));
+        var right = tree.CpuExpression(NodeIndex(ids.At(ids.Count - 1)), fields, hosts);
+        if (left.Kind != right.Kind) return invalid;
+        var text = left.CpuInfix(op, right.Text);
+        return text == "" ? invalid : CpuOperand(result, text);
+    }
+}

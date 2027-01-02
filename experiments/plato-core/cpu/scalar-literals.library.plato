@@ -1,0 +1,43 @@
+library CpuScalarLiterals
+{
+    // Preserve decimal spelling only in the fixed-point range with
+    // enough precision for a round trip. Exponents require a formatter.
+    CpuDecimal(source: Bytes, token: SyntaxToken): String
+    {
+        var first = token.Start;
+        var end = token.End;
+        while (first + 1 < end && source.At(first) == 48 && source.At(first + 1) != 46)
+            first = first + 1;
+        var point = first;
+        while (point < end && source.At(point) >= 48 && source.At(point) <= 57) point = point + 1;
+        if (point == first || point + 1 >= end || source.At(point) != 46) return "";
+        var i = point + 1;
+        while (i < end)
+        {
+            if (source.At(i) < 48 || source.At(i) > 57) return "";
+            i = i + 1;
+        }
+        while (end > point + 2 && source.At(end - 1) == 48) end = end - 1;
+        if (end - first > 16) return "";
+        if (source.At(first) == 48 && end > point + 5)
+        {
+            i = point + 1;
+            while (i < end && source.At(i) == 48) i = i + 1;
+            if (i > point + 4) return "";
+        }
+        return source.Slice(first, end).ToText;
+    }
+
+    CpuLiteral(source: Bytes, token: SyntaxToken): CpuOperand
+    {
+        if (token.Text == "true" || token.Text == "false") return CpuOperand("Boolean", token.Text);
+        if (token.Kind == "number")
+        {
+            var n = source.CoreDecimalValue(token, false).ValueOr(-1);
+            if (n >= 0) return CpuOperand("Integer", n.DecimalText);
+            var decimal = source.CpuDecimal(token);
+            if (decimal != "") return CpuOperand("Number", decimal);
+        }
+        return CpuOperand("", "");
+    }
+}

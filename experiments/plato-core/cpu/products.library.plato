@@ -79,23 +79,14 @@ library CpuProducts
         return invalid;
     }
 
-    // Stable grouping follows the declaration order of the receiver types.
-    CpuOrdered(records: Array<CpuRecord>, projections: Array<CpuProjection>): Array<CpuGetter>
-    {
-        var getters = new List<CpuGetter>();
-        foreach (var record in records)
-            foreach (var projection in projections)
-                if (projection.Receiver == record.Name) getters = getters.Add(projection.Getter);
-        return getters.Freeze();
-    }
-
     CpuWrite(tree: SyntaxTree, defaults: Bytes): Array<CpuArtifact>
     {
         var empty = new List<CpuArtifact>().Freeze();
         if (tree.Problems.Count != 0 || tree.Nodes.Count == 0) return empty;
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var records = tree.CpuRecords(roots);
-        if (records.Count < 2) return empty;
+        if (records.Count == 0) return empty;
+        var hosts = tree.CpuHostMethods(roots);
         var projections = new List<CpuProjection>();
         foreach (Integer index in roots)
         {
@@ -103,13 +94,20 @@ library CpuProducts
             {
                 foreach (Integer child in tree.BootChildrenOf(index))
                 {
-                    var projection = tree.CpuReadProjection(NodeIndex(child), records);
-                    if (projection.Receiver == "") return empty;
-                    projections = projections.Add(projection);
+                    var method = NodeIndex(child);
+                    if (!tree.CpuHostMethod(method))
+                    {
+                        var projection = tree.CpuReadProjection(method, records);
+                        if (projection.Receiver == "") projection = tree.CpuReadScalar(method, hosts);
+                        if (projection.Receiver == "") return empty;
+                        projections = projections.Add(projection);
+                    }
                 }
             }
         }
-        var getters = records.CpuOrdered(projections.Freeze());
+        var methods = projections.Freeze();
+        var getters = tree.CpuOrderedFunctions(roots, methods);
+        if (getters.Count != methods.Count) return empty;
         return [CpuArtifact("plato_config.hpp".ToBytes, defaults.ToText.CpuConfig.ToBytes),
             CpuArtifact("plato_types.hpp".ToBytes, records.CpuTypes.ToBytes),
             CpuArtifact("plato_strings.cpp".ToBytes, records.CpuStrings.ToBytes),

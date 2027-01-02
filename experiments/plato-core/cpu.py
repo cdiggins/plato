@@ -13,7 +13,8 @@ CONFIG = PRELUDE / "plato_config.hpp"
 
 def build_writer(bootstrap, build):
     sources = [*parser_sources(), ROOT / "stdlib/foundation/decimal-text.library.plato",
-               HERE / "cpp/printing.library.plato", HERE / "structured/syntax-references.library.plato",
+               HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
+               HERE / "structured/syntax-references.library.plato",
                HERE / "structured/children.library.plato", *sorted((HERE / "cpu").glob("*.plato"))]
     result = subprocess.check_output([bootstrap, "--structured", *sources], timeout=90)
     (build / "cpu.cpp").write_bytes(result)
@@ -79,6 +80,12 @@ def time_writer(writer, folder, trials):
 
 def check_writer(writer, build, cli):
     tests = {
+        "safe": ("Twice(3) == 6 && Rest(7, 3) == 1 && Quot(7, 2) == 3 && Unary(3) == -3"
+                 " && Nested(3) == -4 && Decimal(2.0) == 7.25 && Logic(false, true)"
+                 " && Conditional(false, 5) == 0 && MaxInt() == 2147483647"),
+        "calls": "Constant() == 7 && Tiny(4) == 5 && Form(2) == 4 && Chained(2) && Lower(true, true)",
+        "ordered": "PickMark(Mark{3}) == 3 && Again(1.0) == 1.5 && Choice(true, 2.0, 3.0) == 2.0",
+        "escape": "main_(Surface{11}) == 11",
         "pair": "First(Pair{7, 3}) == 7",
         "triple": "Last(Triple{2, 4, 6}) == 6",
         "records": ("Zulu(Alpha{2, 4, 6}) == 2 && Apple(Alpha{2, 4, 6}) == 4"

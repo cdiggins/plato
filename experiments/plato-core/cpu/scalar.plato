@@ -1,0 +1,2 @@
+// Empty text means this expression cannot be emitted by the scalar subset.
+type CpuOperand { Kind: String; Text: String; }

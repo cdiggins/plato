@@ -1,0 +1,83 @@
+// Only operators supported without entries in plato_skipped.txt are eligible.
+library CpuScalarHosts
+{
+    // Read only an unparameterized type in the supported CPU vocabulary.
+    CpuSimpleScalar(tree: SyntaxTree, id: NodeIndex): String
+    {
+        var node = id.NodeIn(tree);
+        if (node.Kind != "TypeRef" || node.First != id.Value) return "";
+        var name = tree.CpuWord(id);
+        return name.CpuScalarType == "" ? "" : name;
+    }
+
+    // Use the same operator spelling for direct calls and syntax operators.
+    CpuSymbol(name: String): String
+    {
+        if (name == "Add") return "+";
+        if (name == "Subtract" || name == "Negative") return "-";
+        if (name == "Multiply") return "*";
+        if (name == "Divide") return "/";
+        if (name == "Modulo") return "%";
+        if (name == "LessThanOrEquals") return "<=";
+        if (name == "Equals") return "==";
+        if (name == "Not") return "!";
+        if (name == "And") return "&&";
+        if (name == "Or") return "||";
+        if (name == "BitwiseAnd") return "&";
+        if (name == "BitwiseOr") return "|";
+        return "";
+    }
+
+    // An intrinsic declaration is supplied by the CPU runtime. Require
+    // its exact primitive signature before omitting the body from output.
+    CpuHostMethod(tree: SyntaxTree, method: NodeIndex): Boolean
+    {
+        if (method.NodeIn(tree).Kind != "Method") return false;
+        var ids = tree.BootChildrenOf(method.Value);
+        if (ids.Count != 2 && ids.Count != 3) return false;
+        var result = tree.CpuSimpleScalar(NodeIndex(method.Value - 1));
+        if (result == "") return false;
+        var name = tree.CpuWord(method);
+        var op = name.CpuSymbol;
+        if (op == "") return false;
+        var first = tree.CpuSimpleScalar(NodeIndex(ids.At(0) - 1));
+        var numeric = first == "Integer" || first == "Number";
+        if (ids.Count == 2)
+            return first == result && ((name == "Negative" && numeric) || (name == "Not" && first == "Boolean"));
+        if (first == "" || first != tree.CpuSimpleScalar(NodeIndex(ids.At(1) - 1))) return false;
+        if (op == "==") return result == "Boolean";
+        if (op == "<=") return numeric && result == "Boolean";
+        if (result != first) return false;
+        if (op == "&&" || op == "||") return first == "Boolean";
+        if (op == "&" || op == "|") return first == "Integer";
+        return numeric && name != "Negative" && name != "Not";
+    }
+
+    // Resolve even forward declarations without consulting the full compiler.
+    CpuHostMethods(tree: SyntaxTree, roots: Array<Integer>): Array<NodeIndex>
+    {
+        var hosts = new List<NodeIndex>();
+        foreach (var index in roots)
+        {
+            if (NodeIndex(index).NodeIn(tree).Kind == "Library")
+                foreach (var child in tree.BootChildrenOf(index))
+                    if (tree.CpuHostMethod(NodeIndex(child))) hosts = hosts.Add(NodeIndex(child));
+        }
+        return hosts.Freeze();
+    }
+
+    // Both operands must have the same type for a binary intrinsic.
+    CpuHostResult(tree: SyntaxTree, hosts: Array<NodeIndex>, op: String, kind: String, unary: Boolean): String
+    {
+        foreach (var method in hosts)
+        {
+            if (tree.CpuWord(method).CpuSymbol == op)
+            {
+                var fields = tree.BootChildrenOf(method.Value);
+                if (fields.Count == (unary ? 2 : 3) && tree.CpuWord(NodeIndex(fields.At(0) - 1)) == kind)
+                    return tree.CpuWord(NodeIndex(method.Value - 1));
+            }
+        }
+        return "";
+    }
+}

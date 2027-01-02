@@ -1,0 +1,1 @@
+primitive Integer { } type Surface { class: Integer; } library Query { main(int: Surface): Integer => int.class; }

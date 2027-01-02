@@ -1,0 +1,35 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+library Intrinsics {
+    Add(x: Integer, y: Integer): Integer;
+    Subtract(x: Integer, y: Integer): Integer;
+    Multiply(x: Integer, y: Integer): Integer;
+    Divide(x: Integer, y: Integer): Integer;
+    Modulo(x: Integer, y: Integer): Integer;
+    Equals(x: Integer, y: Integer): Boolean;
+    LessThanOrEquals(x: Integer, y: Integer): Boolean;
+    Negative(x: Integer): Integer;
+    Add(x: Number, y: Number): Number;
+    Multiply(x: Number, y: Number): Number;
+    Not(x: Boolean): Boolean;
+    And(x: Boolean, y: Boolean): Boolean;
+    Or(x: Boolean, y: Boolean): Boolean;
+}
+library More {
+    MaxInt(): Integer => 2147483647;
+    Twice(x: Integer): Integer => x * 2;
+    AddOne(x: Integer): Integer => x + 1;
+    Diff(x: Integer, y: Integer): Integer => x - y;
+    Quot(x: Integer, y: Integer): Integer => x / y;
+    Rest(x: Integer, y: Integer): Integer => x % y;
+    Same(x: Integer, y: Integer): Boolean => x == y;
+    Compare(x: Integer, y: Integer): Boolean => x <= y;
+    Unary(x: Integer): Integer => -x;
+    Literal(): Integer => -12;
+    Nested(x: Integer): Integer => (x + 1) * (2 - x);
+    Formula(x: Integer): Integer => x + x * 3;
+    Decimal(x: Number): Number => x * 2.0 + 3.25;
+    Logic(a: Boolean, b: Boolean): Boolean => !a && b || a;
+    Conditional(a: Boolean, b: Integer): Integer => a ? b : 0;
+}
