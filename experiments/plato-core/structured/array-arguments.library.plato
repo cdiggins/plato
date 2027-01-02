@@ -1,0 +1,89 @@
+// For a formal argument containing [], either the parameter supplies
+// a concrete array type or the same type variable occurs in the result.
+// Depth counts array layers to remove from the surrounding result.
+type BootArrayContextStep { Depth: Integer; Literal: String; }
+
+library BootArrayArguments
+{
+    BootArrayStep(tree: SyntaxTree, formal: NodeIndex, result: NodeIndex,
+        depth: Integer, calls: Array<Integer>, names: Array<Integer>): BootArrayContextStep
+    {
+        var missing = BootArrayContextStep(-1, "");
+        var param = tree.BootResultParameter(formal);
+        var output = tree.BootResultParameter(result);
+        if (param != "" && tree.BootCaseName(formal.Value) == "$")
+        {
+            if (param == output) return BootArrayContextStep(depth, "");
+            var element = tree.BootArrayVariable(result);
+            if (element != "" && param == ["$", element].CoreCppJoin)
+                return BootArrayContextStep(depth + 1, "");
+        }
+        var variable = tree.BootArrayVariable(formal);
+        if (variable != "" && variable == tree.BootArrayVariable(result))
+            return BootArrayContextStep(depth, "");
+        var current = formal;
+        foreach (var i in depth.Range)
+        {
+            if (tree.BootCaseName(current.Value) != "Array" || current.NodeIn(tree).First == current.Value) return missing;
+            current = NodeIndex(current.Value - 1);
+        }
+        if (tree.BootCaseName(current.Value) != "Array") return missing;
+        var text = tree.BootConcreteCppType(current, calls, names);
+        return text == "" ? missing : BootArrayContextStep(depth, [text, "{}"].CoreCppJoin);
+    }
+
+    // Ignore signatures whose scalar parameter cannot receive an array.
+    // Competing array signatures must agree before supplying a context.
+    BootArrayArgument(tree: SyntaxTree, call: NodeIndex, child: NodeIndex,
+        calls: Array<Integer>, depth: Integer, names: Array<Integer>): BootArrayContextStep
+    {
+        var missing = BootArrayContextStep(-1, "");
+        var ids = tree.BootChildrenOf(call.Value);
+        var target = NodeIndex(ids.At(0));
+        var member = target.NodeIn(tree).Kind == "Member";
+        if (!member && target.NodeIn(tree).Kind != "Name") return missing;
+        var name = tree.BootCallName(target);
+        var arity = member ? ids.Count : ids.Count - 1;
+        var pos = name.BootNameHash(calls.Count);
+        var selected = missing;
+        while (calls.At(pos) != 0)
+        {
+            var method = NodeIndex(calls.At(pos) - 1);
+            if (method.NodeIn(tree).Kind == "Method" && tree.BootCaseName(method.Value) == name)
+            {
+                var fields = tree.BootChildrenOf(method.Value);
+                if (tree.BootResultIndex(fields) == arity && arity < fields.Count)
+                {
+                    var args = ids;
+                    var receiver = member ? target.Value - 1 : -1;
+                    if (tree.BootHasLabels(ids))
+                    {
+                        args = tree.BootNamedCandidate(method.Value, ids, receiver);
+                        receiver = -1;
+                    }
+                    var i = 0;
+                    while (args.Count > 0 && i < arity)
+                    {
+                        var arg = args.BootArgumentAt(receiver, i);
+                        if (arg == child.Value || (member && i == 0 && child.Value == target.Value))
+                        {
+                            var formal = NodeIndex(fields.At(i) - 1);
+                            var kind = tree.BootCaseName(formal.Value);
+                            if (kind == "Array" || kind == "$")
+                            {
+                                var step = tree.BootArrayStep(formal, NodeIndex(fields.At(arity)), depth, calls, names);
+                                if (step.Depth < 0) return missing;
+                                if (selected.Depth >= 0 && (step.Depth != selected.Depth || step.Literal != selected.Literal))
+                                    return missing;
+                                selected = step;
+                            }
+                        }
+                        i = i + 1;
+                    }
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return selected;
+    }
+}

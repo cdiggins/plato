@@ -1,0 +1,88 @@
+library BootAccumulatorInference
+{
+    // Append adds one value. Concatenate contributes the elements of
+    // its second argument. Require all literal elements to agree.
+    BootAccumulatedValue(tree: SyntaxTree, value: NodeIndex, concatenate: Boolean,
+        callback: NodeIndex, calls: Array<Integer>, names: Array<Integer>): String
+    {
+        var input = tree.BootUngroup(value);
+        var node = input.NodeIn(tree);
+        if (node.Kind == "Name" && tree.BootLambdaBinds(callback, tree.BootCaseName(input.Value))) return "";
+        var element = "";
+        if (node.Kind == "Array")
+        {
+            foreach (Integer child in tree.BootChildrenOf(input.Value))
+            {
+                var actual = tree.BootAccumulatedValue(NodeIndex(child), false, callback, calls, names);
+                if (actual == "" || (element != "" && element != actual)) return "";
+                element = actual;
+            }
+        }
+        else
+        {
+            var refId = tree.BootValueReference(input.Value);
+            if (refId >= 0 && tree.Nodes.At(refId).Kind == "TypeRef")
+            {
+                if (!concatenate) return tree.BootConcreteCppType(NodeIndex(refId), calls, names);
+                if (tree.BootCaseName(refId) != "Array" || tree.Nodes.At(refId).First == refId) return "";
+                return tree.BootConcreteCppType(NodeIndex(refId - 1), calls, names);
+            }
+            element = tree.BootConcreteCppName(tree.BootArrayElement(input, calls), calls, names);
+            if (element == "" && !concatenate)
+                return tree.BootConcreteCppName(tree.BootValueType(input.Value, calls), calls, names);
+        }
+        return concatenate ? element : element.BootCppArrayOf;
+    }
+
+    BootIsAccumulator(tree: SyntaxTree, id: NodeIndex, name: String): Boolean
+        => id.NodeIn(tree).Kind == "Name" && tree.BootCaseName(id.Value) == name;
+
+    // A branch returning the original accumulator adds no constraint.
+    // An unknown branch, or two incompatible updates, cannot fix a type.
+    BootAccumulatorStep(tree: SyntaxTree, step: NodeIndex, name: String, callback: NodeIndex,
+        calls: Array<Integer>, names: Array<Integer>): String
+    {
+        var body = tree.BootUngroup(step);
+        var node = body.NodeIn(tree);
+        if (node.Kind == "Conditional")
+        {
+            var yes = tree.BootUngroup(NodeIndex(tree.Nodes.At(body.Value - 1).First - 1));
+            var no = tree.BootUngroup(NodeIndex(body.Value - 1));
+            if (tree.BootIsAccumulator(yes, name)) return tree.BootAccumulatorStep(no, name, callback, calls, names);
+            var left = tree.BootAccumulatorStep(yes, name, callback, calls, names);
+            if (left == "" || tree.BootIsAccumulator(no, name)) return left;
+            return left == tree.BootAccumulatorStep(no, name, callback, calls, names) ? left : "";
+        }
+        if (node.Kind != "Call") return "";
+        var ids = tree.BootChildrenOf(body.Value);
+        var target = NodeIndex(ids.At(0));
+        var kind = target.NodeIn(tree).Kind;
+        if (kind != "Member" && kind != "Name") return "";
+        var op = tree.BootCallName(target);
+        if (op != "Append" && op != "Concatenate") return "";
+        if (ids.Count != (kind == "Member" ? 2 : 3) || tree.BootHasLabels(ids)) return "";
+        var receiver = NodeIndex(kind == "Member" ? target.Value - 1 : ids.At(1));
+        if (!tree.BootIsAccumulator(tree.BootUngroup(receiver), name)) return "";
+        return tree.BootAccumulatedValue(NodeIndex(body.Value - 1), op == "Concatenate", callback, calls, names);
+    }
+
+    // The caller has an untyped seed. Return the C++ element spelling
+    // for the accumulator array, without a value initializer.
+    BootAccumulatorElement(tree: SyntaxTree, call: NodeIndex, calls: Array<Integer>, names: Array<Integer>): String
+    {
+        if (call.NodeIn(tree).Kind != "Call") return "";
+        var ids = tree.BootChildrenOf(call.Value);
+        var target = NodeIndex(ids.At(0));
+        var kind = target.NodeIn(tree).Kind;
+        if (kind != "Member" && kind != "Name") return "";
+        if (ids.Count != (kind == "Member" ? 3 : 4) || tree.BootCallName(target) != "Reduce") return "";
+        var callback = NodeIndex(call.Value - 1);
+        var lambda = callback.NodeIn(tree);
+        if (lambda.Kind != "Lambda" || tree.BootHasLabels(ids)) return "";
+        var start = lambda.AnchorToken;
+        if (start.TokenIn(tree).Text != "(" || TokenIndex(start.Value + 2).TokenIn(tree).Text != ","
+            || TokenIndex(start.Value + 4).TokenIn(tree).Text != ")") return "";
+        var name = start.FollowingToken.TokenIn(tree).Text;
+        return tree.BootAccumulatorStep(NodeIndex(callback.Value - 1), name, callback, calls, names);
+    }
+}

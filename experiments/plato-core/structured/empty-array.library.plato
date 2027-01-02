@@ -16,9 +16,9 @@ library BootArrayContext
         return "";
     }
 
-    // Follow the path from [] to a declared context. Only array nesting
-    // changes the expected type. A lambda starts its own return scope.
-    BootEmptyArray(tree: SyntaxTree, literal: NodeIndex, parts: Buffer<String>): String
+    // Follow the path from [] to a declared context through nested arrays
+    // and generic applications. A lambda starts its own return scope.
+    BootEmptyArray(tree: SyntaxTree, literal: NodeIndex, parts: Buffer<String>, calls: Array<Integer>, names: Array<Integer>): String
     {
         var child = literal;
         var depth = 0;
@@ -40,10 +40,26 @@ library BootArrayContext
                 {
                     if (kind == "Return") returning = true;
                     else if (kind == "Array") depth = depth + 1;
+                    else if (kind == "Local" && depth <= 1)
+                    {
+                        var element = tree.BootAccumulatorElement(child, calls, names);
+                        if (element == "") return "";
+                        if (depth == 0) return [element.BootCppArrayOf, "{}"].CoreCppJoin;
+                        return element.Count > 8 && element.Substring(0, 8) == "p_Array<"
+                            ? [element, "{}"].CoreCppJoin : "";
+                    }
+                    else if (kind == "Call")
+                    {
+                        var step = tree.BootArrayArgument(NodeIndex(i), child, calls, depth, names);
+                        if (step.Depth < 0 || step.Literal != "") return step.Literal;
+                        depth = step.Depth;
+                    }
+                    else if (kind == "Member" && parent.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "(")
+                        return "";
                     else if (kind == "TypedLocal" || kind == "ForInit")
                         return tree.BootEmptyValue(NodeIndex(tree.BootChildrenOf(i).At(0)), depth, parts);
                     else if (kind == "Group" && tree.BootChildrenOf(i).Count != 1) return "";
-                    else if (kind != "Group" && kind != "Conditional") return "";
+                    else if (kind != "Group" && kind != "Conditional" && kind != "Member" && kind != "NamedArgument") return "";
                 }
                 child = NodeIndex(i);
             }

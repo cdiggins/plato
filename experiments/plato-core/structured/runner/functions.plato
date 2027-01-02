@@ -2,8 +2,12 @@ library FunctionExamples
 {
     EmptyInts(): Array<Integer> => [];
     EmptyFlags(): Array<Boolean> { return []; }
+    KeepValues(xs: Array<$T>): Array<$T> => xs;
+    WrapPair(x: $T, y: $T): Array<$T> => [x, y];
     EmptyRows(): Array<Array<Integer>> => [[], [1, 2]];
-    EmptyBranch(b: Boolean): Array<Integer> => b ? [] : [1];
+    NestedCallRows(): Array<Array<Integer>> => KeepRows(WrapPair(y: [1, 2], x: []));
+    KeepRows(xs: Array<Array<Integer>>): Array<Array<Integer>> => xs;
+    EmptyBranch(b: Boolean): Array<Integer> => KeepValues(b ? [] : [1]);
     EmptyOf(x: $T): Array<$T> => [];
     Zero(f: Function0<Integer>): Integer => f();
     Apply(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);

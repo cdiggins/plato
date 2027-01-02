@@ -14,7 +14,7 @@ library BootProgram
         var kind = tree.Nodes.At(i).Kind;
         if (kind == "Array" && ids.Count == 0)
         {
-            var empty = tree.BootEmptyArray(NodeIndex(i), parts);
+            var empty = tree.BootEmptyArray(NodeIndex(i), parts, calls, names);
             if (empty != "") return Result.Ok(empty);
         }
         if (kind == "Binary" || kind == "Prefix")

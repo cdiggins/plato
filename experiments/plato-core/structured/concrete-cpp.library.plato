@@ -1,0 +1,20 @@
+library BootConcreteTypes
+{
+    // Rendering may precede the declaration. Use the program indexes
+    // instead of looking into the partially filled fragment buffer.
+    BootConcreteCppName(tree: SyntaxTree, name: String, calls: Array<Integer>, names: Array<Integer>): String
+        => tree.BootConcreteValue(name, calls) ? tree.BootRecordName(names, name) : "";
+
+    BootCppArrayOf(element: String): String
+        => element == "" ? "" : CoreCppJoin(["p_Array<", element, ">"]);
+
+    BootConcreteCppType(tree: SyntaxTree, reference: NodeIndex, calls: Array<Integer>, names: Array<Integer>): String
+    {
+        var node = reference.NodeIn(tree);
+        if (node.Kind != "TypeRef") return "";
+        if (node.First == reference.Value)
+            return tree.BootConcreteCppName(tree.BootDeclaredSimpleType(reference.Value), calls, names);
+        if (tree.BootCaseName(reference.Value) != "Array" || tree.Nodes.At(reference.Value - 1).First != node.First) return "";
+        return tree.BootConcreteCppType(NodeIndex(reference.Value - 1), calls, names).BootCppArrayOf;
+    }
+}

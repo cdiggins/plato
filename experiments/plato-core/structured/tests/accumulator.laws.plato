@@ -1,0 +1,46 @@
+library BootAccumulatorLaws
+{
+    BootProbeAccumulator(source: String): String
+    {
+        var tree = source.ToBytes.ParseSource;
+        if (tree.Problems.Count != 0) return "parse";
+        var i = tree.Nodes.Count - 1;
+        while (i >= 0)
+        {
+            if (tree.Nodes.At(i).Kind == "Call")
+            {
+                var call = NodeIndex(i);
+                if (tree.BootCallToken(tree.BootCallTarget(call)).TokenIn(tree).Text == "Reduce")
+                    return tree.BootAccumulatorElement(call, tree.BootCallIndex, tree.BootRecordNamesOf);
+            }
+            i = i - 1;
+        }
+        return "missing";
+    }
+
+    BootFoldProbe(body: String): String
+        => ["type Mark { Id: Integer; } library L { F(xs: Array<Integer>): Array<Array<Mark>> => ",
+            "xs.Reduce(Repeat(0, []), (acc, x) => ", body, "); ",
+            "Face(i: Integer): Array<Mark> => [Mark(i), Mark(1)]; }"].CoreCppJoin.BootProbeAccumulator;
+
+    Law_CoreBootAccumulatorForward(): Boolean
+        => "x > 0 ? acc.Append(Face(x)) : acc".BootFoldProbe == "p_Array<p_Mark>";
+
+    Law_CoreBootAccumulatorArray(): Boolean
+        => "x > 0 ? acc : Append(acc, [Mark(2), Mark(x)])".BootFoldProbe == "p_Array<p_Mark>"
+            && "Concatenate(acc, [[Mark(x)]])".BootFoldProbe == "p_Array<p_Mark>";
+
+    Law_CoreBootAccumulatorAmbiguity(): Boolean
+        => "acc.Append([Mark(x), 0])".BootFoldProbe == ""
+            && "x > 0 ? acc.Append([Mark(1)]) : acc.Append([0])".BootFoldProbe == ""
+            && "x > 0 ? acc.Append(Face(x)) : Unknown()".BootFoldProbe == ""
+            && "x.Append(Face(x))".BootFoldProbe == ""
+            && "acc.Append([])".BootFoldProbe == "";
+
+    Law_CoreBootAccumulatorDirect(): Boolean
+        => "library L { F(xs: Array<Integer>, data: Array<Array<Integer>>): Array<Array<Integer>> => Reduce(xs, Repeat(0, []), (all, i) => all.Concatenate(data)); }".BootProbeAccumulator == "p_Array<p_Integer>";
+
+    Law_CoreBootAccumulatorRenamed(): Boolean
+        => "type A { N: Integer; } type Holder { A: Integer; } library L { F(xs: Array<Integer>, item: A): Array<A> => xs.Reduce([], (acc, i) => acc.Append(item)); }".BootProbeAccumulator == "r_A";
+}
+
