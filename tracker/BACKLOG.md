@@ -150,6 +150,7 @@ Issue frontmatter is the source of truth; this file is a generated view
 | [compiler-725](issues/compiler-725.md) | Report a located diagnostic when a library is used as a receiver type | bug | p2 | S | ? | compiler | idea |  |
 | [compiler-727](issues/compiler-727.md) | Prevent CPU method declarations from conflicting with runtime prelude signatures | bug | p2 | M | ? | compiler | idea |  |
 | [compiler-733](issues/compiler-733.md) | Resolve case-dependent binary literal tokenization in the pinned grammar | bug | p2 | S | ? | compiler | idea |  |
+| [compiler-734](issues/compiler-734.md) | Match nested interface arguments before emitting CPU receiver specializations | bug | p2 | M | ? | compiler | idea |  |
 | [docs-529](issues/docs-529.md) | Interactive reference sandboxes and 2D/3D views | idea | p2 | L | med | docs | idea |  |
 | [plato-015](issues/plato-015.md) | Better-performing geometry algorithms from Plato | feature | p2 | L | med | plato | idea |  |
 | [plato-028](issues/plato-028.md) | Consumer-driven refactoring direction (Earcut gaps, query vocabulary, topology) | feature | p2 | L | med | plato | idea |  |
