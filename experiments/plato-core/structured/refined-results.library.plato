@@ -69,52 +69,88 @@ library BootRefinedResults
         return tree.BootConcreteValue(result, calls) ? result : "";
     }
 
-    BootRefinedField(tree: SyntaxTree, call: NodeIndex, name: String, calls: Array<Integer>): String
+    // A field or result parameter may stand for a complete application.
+    // Resolve the caller's node before comparing terms, so identically
+    // named variables in different signatures never share a binding.
+    BootRefinedTerm(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, term: NodeIndex): NodeIndex
+    {
+        var variable = tree.BootVariable(term);
+        if (variable == "") return term;
+        var fields = tree.BootChildrenOf(method.Value);
+        var receiver = tree.Nodes.At(ids.At(0)).Kind == "Member" ? ids.At(0) - 1 : -1;
+        if (!tree.BootHasLabels(ids)) return tree.BootResultTerm(variable, fields, ids, receiver);
+        var ordered = tree.BootNamedCandidate(method.Value, ids, receiver);
+        return ordered.Count == 0 ? NodeIndex(-1) : tree.BootResultTerm(variable, fields, ordered, -1);
+    }
+
+    BootRefinedField(tree: SyntaxTree, call: NodeIndex, root: NodeIndex, receiver: NodeIndex, name: String,
+        calls: Array<Integer>): String
     {
         var ids = tree.BootChildrenOf(call.Value);
         var fn = tree.BootRefinedMethod(ids, calls);
         if (fn < 0) return "";
         var fields = tree.BootChildrenOf(fn);
         var result = NodeIndex(fields.At(tree.BootResultIndex(fields)));
-        var field = tree.BootProductFieldReference(result, name, calls);
-        return field < 0 ? "" : tree.BootRefinedLeaf(NodeIndex(fn), ids, NodeIndex(field), calls);
+        var current = root;
+        while (current.Value <= receiver.Value)
+        {
+            if (tree.BootVariable(result) != "")
+            {
+                var actual = tree.BootRefinedTerm(NodeIndex(fn), ids, result);
+                return actual.Value < 0 ? "" : tree.BootFieldPath(actual, current, receiver, name, calls);
+            }
+            var key = current.Value == receiver.Value ? name : tree.BootSumName(current.Value + 1);
+            var field = tree.BootProductFieldReference(result, key, calls);
+            if (field < 0) return "";
+            result = NodeIndex(field);
+            current = NodeIndex(current.Value + 1);
+        }
+        if (tree.BootVariable(result) == "") return tree.BootRefinedLeaf(NodeIndex(fn), ids, result, calls);
+        var value = tree.BootRefinedTerm(NodeIndex(fn), ids, result);
+        return value.Value < 0 || tree.BootShapeTypeName(value.Value) == "" ? "" : tree.BootTermName(value);
     }
 
-    // Equal postorder spans and matching constructors align the leaves
-    // without materializing a new type tree. Defer any other shape.
     BootRefinedIssues(tree: SyntaxTree, site: BootConstraintSite, call: NodeIndex, target: NodeIndex,
         calls: Array<Integer>): Array<BootValueIssue>
     {
-        var empty = new List<BootValueIssue>().Freeze();
         var ids = tree.BootChildrenOf(call.Value);
         var fn = tree.BootRefinedMethod(ids, calls);
-        if (fn < 0) return empty;
+        if (fn < 0) return new List<BootValueIssue>().Freeze();
         var fields = tree.BootChildrenOf(fn);
         var result = NodeIndex(fields.At(tree.BootResultIndex(fields)));
-        var count = result.Value - result.NodeIn(tree).First;
-        if (count != target.Value - target.NodeIn(tree).First) return empty;
+        return tree.BootCompareResult(site, NodeIndex(fn), ids, result, target, calls);
+    }
+
+    BootCompareResult(tree: SyntaxTree, site: BootConstraintSite, method: NodeIndex, ids: Array<Integer>,
+        result: NodeIndex, target: NodeIndex, calls: Array<Integer>): Array<BootValueIssue>
+    {
         var issues = new List<BootValueIssue>();
-        foreach (var i in (count + 1).Range)
+        if (tree.BootVariable(result) != "")
         {
-            var a = NodeIndex(result.Value - i);
-            var b = NodeIndex(target.Value - i);
-            if (a.Value - a.NodeIn(tree).First != b.Value - b.NodeIn(tree).First) return empty;
-            if (a.NodeIn(tree).First != a.Value)
-            {
-                if (tree.BootCaseName(a.Value) != tree.BootCaseName(b.Value)) return empty;
-            }
-            else
-            {
-                var actual = tree.BootRefinedLeaf(NodeIndex(fn), ids, a, calls);
-                var required = tree.BootDeclaredSimpleType(b.Value);
-                if (actual != "" && required != "" && actual != required)
-                {
-                    var x = site.AfterCalls ? actual : required;
-                    var y = site.AfterCalls ? required : actual;
-                    var error = tree.BootUnification(site.Method.Value, site.Origin.Value, x, y, false);
-                    issues = issues.Add(BootValueIssue(error, site.AfterCalls));
-                }
-            }
+            var inferred = tree.BootRefinedTerm(method, ids, result);
+            if (inferred.Value < 0) return issues.Freeze();
+            var a = site.AfterCalls ? inferred : target;
+            var b = site.AfterCalls ? target : inferred;
+            return tree.BootUnifyTypes(site.Method, site.Origin, a, b, site.AfterCalls);
+        }
+        if (result.NodeIn(tree).First == result.Value)
+        {
+            var actual = tree.BootRefinedLeaf(method, ids, result, calls);
+            var required = tree.BootDeclaredSimpleType(target.Value);
+            if (actual == "" || required == "" || actual == required) return issues.Freeze();
+            var x = site.AfterCalls ? actual : required;
+            var y = site.AfterCalls ? required : actual;
+            return tree.BootUnification(site.Method.Value, site.Origin.Value, x, y, false).BootIssues(site.AfterCalls);
+        }
+        if (tree.BootCaseName(result.Value) != tree.BootCaseName(target.Value)) return issues.Freeze();
+        var left = tree.BootChildrenOf(result.Value);
+        var right = tree.BootChildrenOf(target.Value);
+        if (left.Count != right.Count) return issues.Freeze();
+        var i = left.Count;
+        while (i > 0)
+        {
+            i = i - 1;
+            issues = issues.AddRange(tree.BootCompareResult(site, method, ids, NodeIndex(left.At(i)), NodeIndex(right.At(i)), calls));
         }
         return issues.Freeze();
     }

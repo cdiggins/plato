@@ -21,8 +21,8 @@ library BootDeclaredResults
         if (root.NodeIn(tree).Kind != "Name" && root.NodeIn(tree).Kind != "Call" && !tree.BootTupleSyntax(root)) return "";
         var binding = tree.BootValueReference(root.Value);
         if (binding < 0) return "";
-        if (root.Value == receiver.Value && tree.Nodes.At(binding).Kind == "Call" && !tree.BootTupleSyntax(NodeIndex(binding)))
-            return tree.BootRefinedField(NodeIndex(binding), name, calls);
+        if (tree.Nodes.At(binding).Kind == "Call" && !tree.BootTupleSyntax(NodeIndex(binding)))
+            return tree.BootRefinedField(NodeIndex(binding), root, receiver, name, calls);
         if (tree.Nodes.At(binding).Kind != "TypeRef")
         {
             if (root.Value != receiver.Value || !tree.BootTupleSyntax(NodeIndex(binding)) || tree.BootNestedArrayScope(root.Value)) return "";
@@ -35,10 +35,18 @@ library BootDeclaredResults
                 if (tree.BootCaseName(fields.At(i)) == name) return types.At(i);
             return "";
         }
-        while (root.Value < receiver.Value)
+        return tree.BootFieldPath(NodeIndex(binding), root, receiver, name, calls);
+    }
+
+    BootFieldPath(tree: SyntaxTree, reference: NodeIndex, root: NodeIndex, receiver: NodeIndex,
+        name: String, calls: Array<Integer>): String
+    {
+        var binding = reference.Value;
+        var current = root;
+        while (current.Value < receiver.Value)
         {
-            root = NodeIndex(root.Value + 1);
-            binding = tree.BootProductFieldReference(NodeIndex(binding), tree.BootSumName(root.Value), calls);
+            current = NodeIndex(current.Value + 1);
+            binding = tree.BootProductFieldReference(NodeIndex(binding), tree.BootSumName(current.Value), calls);
             if (binding < 0) return "";
         }
         var field = tree.BootProductFieldReference(NodeIndex(binding), name, calls);
@@ -149,6 +157,11 @@ library BootDeclaredResults
                 concrete = actual;
             }
             i = i + 1;
+        }
+        if (concrete == "" && variableResult)
+        {
+            var term = tree.BootResultTerm(name.Substring(1, name.Count - 1), fields, args, selfId);
+            if (term.Value >= 0) return tree.BootDeclaredSimpleType(term.Value);
         }
         return concrete;
     }

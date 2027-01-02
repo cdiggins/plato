@@ -1,0 +1,24 @@
+library BootResultTerms
+{
+    // Only typed arguments and literals provide complete syntax terms.
+    // Defer conversions, unresolved arguments and conflicting deductions.
+    BootResultTerm(tree: SyntaxTree, variable: String, fields: Array<Integer>, args: Array<Integer>, receiver: Integer): NodeIndex
+    {
+        var empty = new List<String>().Freeze();
+        var owner = BootOwnerBindings(empty, empty);
+        var missing = NodeIndex(-1);
+        var types = new List<Integer>();
+        var count = tree.BootResultIndex(fields);
+        foreach (var i in count.Range)
+        {
+            var actual = tree.BootOwnerArgumentType(args.BootArgumentAt(receiver, i));
+            if (actual < 0) return missing;
+            // A single open argument still preserves the variable identity
+            // needed to diagnose recursive types in the enclosing method.
+            if (count == 1 && tree.BootShapeTypeName(actual) == "")
+                return NodeIndex(tree.BootInferBound(fields.At(0) - 1, actual, variable, owner));
+            types = types.Add(actual);
+        }
+        return NodeIndex(tree.BootBoundArgument(fields, types.Freeze(), variable, owner));
+    }
+}

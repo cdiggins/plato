@@ -1,0 +1,41 @@
+library BootResultTermLaws
+{
+    BootResultTermsExample(methods: String): String
+    {
+        var source = ["type Integer {} type Boolean {} type Box<T> { Item: T; } type Pair<A,B> { Left:A; Right:B; } ",
+            "library L { Copy(v: Box<$T>): Box<$T> => v; Read(v: Box<$Q>): $Q => v.Item; ",
+            "Flip(p: Pair<$A,$B>): Pair<$B,$A> => new Pair<$B,$A>(p.Right,p.Left); ",
+            methods, " }"].CoreCppJoin.ToBytes;
+        var issue = source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return issue.Expected == "" ? "" : source.BootFileDiagnostic("box.plato".ToBytes, 0, source.Count, issue).ToText;
+    }
+
+    Law_CoreBootDeclaredResultTerms(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var examples = ["Good(v: Box<Integer>): Box<Integer> => Copy(v);", nl,
+            "Bad(v: Box<Integer>): Box<Boolean> => Copy(v: v);", nl,
+            "Nested(v: Box<Box<Integer>>): Box<Box<Boolean>> => Copy(v);", nl,
+            "Field(v: Box<Box<Integer>>): Boolean => v.Copy().Item.Item;", nl,
+            "ReadField(v: Box<Box<Boolean>>): Integer => Read(v).Item;", nl,
+            "Local(v: Box<Integer>): Integer { Box<Boolean> x = Copy(v); return 0; }"].CoreCppJoin;
+        return examples.BootResultTermsExample == ["box.plato:2: CHK101 in L.Bad: Cannot unify 'Integer' with 'Boolean'", nl,
+            "box.plato:3: CHK101 in L.Nested: Cannot unify 'Integer' with 'Boolean'", nl,
+            "box.plato:4: CHK101 in L.Field: Cannot unify 'Integer' with 'Boolean'", nl,
+            "box.plato:5: CHK101 in L.ReadField: Cannot unify 'Boolean' with 'Integer'", nl,
+            "box.plato:6: CHK101 in L.Local: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootDeclaredResultOrder(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var examples = ["Ok(v: Box<$Q>): Box<$Q> => Copy(v);", nl,
+            "Wrong(p: Pair<Integer,Boolean>): Pair<Integer,Boolean> => Flip(p);", nl,
+            "Infinite(v: Box<$T>): Box<Box<$T>> => Copy(v);", nl,
+            "Arity(v: Box<Boolean>): Box<Integer> => Copy(v,v);"].CoreCppJoin;
+        return examples.BootResultTermsExample == ["box.plato:2: CHK101 in L.Wrong: Cannot unify 'Boolean' with 'Integer'", nl,
+            "box.plato:2: CHK101 in L.Wrong: Cannot unify 'Integer' with 'Boolean'", nl,
+            "box.plato:3: CHK103 in L.Infinite: Recursive type: '$T' occurs in 'Box<$T>'", nl,
+            "box.plato:4: CHK201 in L.Arity: No overload of 'Copy' matches argument types (Box<Boolean>, Box<Boolean>)", nl].CoreCppJoin;
+    }
+}
