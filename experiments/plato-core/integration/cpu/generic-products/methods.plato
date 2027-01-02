@@ -1,0 +1,18 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item: T; }
+type Span { Start: Point; End: Point; }
+type Point { X: Integer; Y: Integer; }
+type Pair<A,B> { First: A; Second: B; }
+type Flagged<T> { Value: T; Valid: Boolean; }
+library Wrapped
+{
+    Extract(b: Box<Point>): Point => b.Item;
+    Coordinate(b: Box<Point>): Integer => b.Item.X;
+    Pack(p: Point): Box<Point> => new Box<Point>(p);
+    Build(n: Integer): Box<Point> => new Box<Point>(Point(n, 7));
+    Paired(a: Pair<Boolean, Point>): Integer => a.Second.Y;
+    LastX(v: Box<Span>): Integer => v.Item.End.X;
+    Wrap(p: Point, ok: Boolean): Pair<Boolean, Point> => new Pair<Boolean, Point>(Second: p, First: ok);
+    Keep(v: Flagged<Point>): Point => v.Value;
+}

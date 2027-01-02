@@ -24,17 +24,19 @@ library CpuGenericRecords
 
     // Resolve a closed use from its type nodes. Only the spelling of the
     // resulting specialization is shared with the output file.
-    CpuInstanceName(tree: SyntaxTree, args: Array<Integer>, record: CpuRecord): String
+    CpuInstanceName(tree: SyntaxTree, args: Array<Integer>, record: CpuRecord, receivers: CpuReceivers): String
     {
         if (args.Count != record.Parameters.Count || args.Count == 0) return "";
         var parts = new List<String>().Add(record.Name).Add("<");
         foreach (var i in args.Count.Range)
         {
             var arg = NodeIndex(args.At(i));
-            var scalar = tree.CpuWord(arg).CpuScalarType;
-            if (scalar == "" || arg.NodeIn(tree).First != arg.Value) return "";
+            // Only simple closed arguments have a directly stored field type.
+            if (arg.NodeIn(tree).First != arg.Value) return "";
+            var kind = tree.CpuValueType(arg, receivers);
+            if (kind == "") return "";
             if (i > 0) parts = parts.Add(", ");
-            parts = parts.Add(scalar);
+            parts = parts.Add(kind.CpuStorageType);
         }
         return parts.Add(">").Freeze().CoreCppJoin;
     }
@@ -79,7 +81,7 @@ library CpuGenericRecords
             {
                 var record = declarations.Groups.At(group);
                 var args = tree.BootChildrenOf(id.Value);
-                var name = tree.CpuInstanceName(args, record);
+                var name = tree.CpuInstanceName(args, record, declarations);
                 if (name != "")
                 {
                     var pos = name.BootNameHash(slots.Count);

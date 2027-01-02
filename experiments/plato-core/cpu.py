@@ -238,6 +238,9 @@ def check_writer(writer, build, cli):
                         " && Changed(make_array(String(), String(u\"b\", 1))).size() == 1"
                         " && Default(make_array_empty<String>(), true, String()).empty()"),
         "generic-records": "Read(Pack(7)) == 7 && Get(Box<bool>{true}) && First(Pair<int32_t, bool>{5, false}) == 5",
+        "generic-products": ("Extract(Build(3)).Y == 7 && Coordinate(Pack(Point{4, 2})) == 4"
+                             " && Paired(Wrap(Point{3, 5}, true)) == 5 && Keep(Flagged<Point>{Point{7, 8}, false}).Y == 8"
+                             " && LastX(Box<Span>{Span{Point{0, 1}, Point{9, 4}}}) == 9"),
         "generic-mixed": ("Read(Pack(7, true)) == 7 && Pack(3, false).Info.Code == 3"
                           " && Flagged(Tag<bool>{true, 4, false, Extra{3}})"
                           " && hash_(Pack(3, false)) == mix_(mix_(17, 3), 0)"),
@@ -356,6 +359,12 @@ def check_rejections(writer, build):
     examples.extend(iteration + "return xs[0]; } " + overload + " }" for overload in (
         "At(xs: Array<Integer>, i: Integer): Integer => 42;",
         "Count(xs: Array<Integer>): Integer => 42;"))
+    examples.extend("type Box<T> { Item: T; } type Point { X: Integer; } library Test { " + method + " }"
+                    for method in ("F(p: Box<Point>): Integer => p.Item.Y;",
+                                   "F(p: Box<Point>): Box<Integer> => p;",
+                                   "F(): Box<Point> => new Box<Point>(1);",
+                                   "F(p: Box<Box>): Integer => 1;",
+                                   "F(p: Box<Box<Point>>): Integer => p.Item.Item.X;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

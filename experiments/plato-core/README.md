@@ -162,7 +162,7 @@ products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
 Generic records can combine parameter fields with concrete scalars and
-stored products. Closed uses with scalar arguments share one template
+stored products. Closed uses with scalar or ordinary record arguments share one template
 definition. The checker keeps
 each distinct field layout in the receiver index so a projection or
 constructor uses the type arguments of that particular instance.
