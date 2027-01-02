@@ -1,12 +1,16 @@
 library CpuArrays
 {
-    CpuArrayType(element: String): String => ["Array<", element.CpuScalarType, ">"].CoreCppJoin;
+    CpuArrayType(element: String): String => ["Array<", element.CpuStorageType, ">"].CoreCppJoin;
 
     CpuArrayElement(tree: SyntaxTree, id: NodeIndex): String
     {
         var node = id.NodeIn(tree);
-        if (node.Kind != "TypeRef" || node.First != id.Value - 1 || tree.CpuWord(id) != "Array") return "";
-        return tree.CpuSimpleScalar(NodeIndex(node.First));
+        if (node.Kind != "TypeRef" || node.First == id.Value || tree.CpuWord(id) != "Array") return "";
+        var child = NodeIndex(id.Value - 1);
+        if (child.NodeIn(tree).First != node.First) return "";
+        if (child.Value == node.First) return tree.CpuSimpleScalar(child);
+        var nested = tree.CpuArrayElement(child);
+        return nested == "" ? "" : nested.CpuArrayType;
     }
 
     // Only Count(Array<$T>) and At(Array<$T>, Integer) are supplied here.
@@ -42,19 +46,17 @@ library CpuArrays
     CpuArrayRead(tree: SyntaxTree, receiver: NodeIndex, name: String, args: Array<Integer>, scope: CpuScope): CpuOperand
     {
         var invalid = CpuLeaf("", "");
-        if (receiver.NodeIn(tree).Kind != "Name") return invalid;
-        var source = tree.CpuWord(receiver);
-        var element = tree.CpuArrayParameter(scope, source);
-        if (element == "" || scope.Locals.CpuLocalKind(source) != "") return invalid;
+        var value = tree.CpuExpression(receiver, scope);
+        var element = value.Kind.CpuArrayItem;
+        if (element == "") return invalid;
         foreach (var host in scope.Methods.Hosts)
         {
             if (tree.CpuWord(host) == name)
             {
-                var array = source.CpuIdentifier;
-                if (name == "Count") return CpuOperand("Integer", array.CpuArrayCount, CpuExpensive(), new List<NodeIndex>().Freeze());
+                if (name == "Count") return CpuOperand("Integer", value.Text.CpuArrayCount, CpuExpensive(), value.Expanded);
                 var index = tree.CpuExpression(NodeIndex(args.At(args.Count - 1)), scope);
                 if (index.Kind != "Integer") return invalid;
-                return CpuOperand(element, array.CpuArrayAt(index.Text), CpuExpensive(), index.Expanded);
+                return CpuOperand(element, value.Text.CpuArrayAt(index.Text), CpuExpensive(), [value, index].CpuExpansions);
             }
         }
         return invalid;

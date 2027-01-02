@@ -80,6 +80,7 @@ library CpuScalarExpressions
         var node = id.NodeIn(tree);
         var token = node.AnchorToken.TokenIn(tree);
         var kind = node.Kind;
+        if (kind == "Array") return tree.CpuArrayLiteral(id, scope);
         if (kind == "Literal") return tree.Source.CpuLiteral(token);
         if (kind == "Name") return tree.CpuParameter(scope, token.Text);
         if (kind == "Match") return tree.CpuMatchBody(id, scope);

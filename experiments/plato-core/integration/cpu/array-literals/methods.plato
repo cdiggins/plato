@@ -1,0 +1,32 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+primitive String { }
+primitive Array<T> { }
+
+library Intrinsics {
+    Count(xs: Array<$T>): Integer;
+    At(xs: Array<$T>, index: Integer): $T;
+}
+
+library LiteralExamples {
+    Items(x: Integer): Array<Integer> => [1, x, 3];
+    None(): Array<Boolean> => [];
+    Pair(x: Number): Array<Number> => [x, 2.5];
+    Table(x: Integer): Array<Array<Integer>> => [[1, x], [x, 2]];
+    Select(flag: Boolean): Array<Integer> => flag ? [1] : [2];
+    Direct(i: Integer): Integer => [3, 5, 7][i];
+    Read(i: Integer): Integer {
+        var xs = [1, 2, 3];
+        var ys = [xs[i], 9];
+        return ys.At(0);
+    }
+    Choose(i: Integer): String {
+        var xs = ["A", "BC"];
+        return xs[i];
+    }
+    Size(x: Integer): Integer {
+        Array<Integer> xs = [x, 2];
+        return xs.Count;
+    }
+}

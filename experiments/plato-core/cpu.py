@@ -120,6 +120,9 @@ def workloads():
                            ("generic-deep-fields", "Read"), ("generic-functions", "KeepNumber"),
                            ("applied-functions", "Deep"), ("tagged-sums", "Area"),
                            ("tagged-strings", "Read"), ("tagged-math", "Size"),
+                           ("record-sums", "Start"), ("applied-sums", "Start"),
+                           ("generic-sums", "Read"), ("generic-blocks", "Concrete"),
+                           ("array-literals", "Table"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
@@ -237,6 +240,9 @@ def check_writer(writer, build, cli):
         "calls": "Constant() == 7 && Tiny(4) == 5 && Form(2) == 4 && Chained(2) && Lower(true, true)",
         "ordered": "PickMark(Mark{3}) == 3 && Again(1.0) == 1.5 && Choice(true, 2.0, 3.0) == 2.0",
         "escape": "main_(Surface{11}) == 11",
+        "array-literals": ("At(Items(8), 1) == 8 && ToCount(None()) == 0 && At(Pair(3.5), 1) == 2.5"
+                           " && At(At(Table(4), 1), 0) == 4 && At(Select(false), 0) == 2"
+                           " && Direct(2) == 7 && Read(1) == 2 && Choose(1).size() == 2 && Size(5) == 2"),
         "array-reads": ("Size(make_array(1, 3)) == 2 && Direct(make_array_empty<int32_t>()) == 0"
                         " && Read(make_array(1, 3), 1) == 3 && Pick(make_array(String()), 0).empty()"
                         " && Last(make_array(String(u\"ok\", 2)), 0).size() == 2"
@@ -382,6 +388,12 @@ def check_rejections(writer, build):
                                    "F(x: Box): Integer => x.Item;",
                                    "F(): Box<Integer> => new Box<Integer>(false);",
                                    "F(x: Box<Boolean>): Box<Integer> => x;"))
+    arrays = ("primitive Array<T> { } library Intrinsics { At(xs: Array<$T>, n: Integer): $T; } "
+              "library Test { ")
+    examples.extend(arrays + method + " }" for method in (
+        "F(i: Integer): Array<Integer> => [i, true];",
+        "F(i: Integer): Array<Boolean> => [i];",
+        "F(i: Integer): Integer { var xs = [i, 2]; return xs[false]; }"))
     iteration = ("primitive Array<T> { } library Intrinsics { Add(a: Integer, b: Integer): Integer; "
                  "LessThanOrEquals(a: Integer, b: Integer): Boolean; Not(a: Boolean): Boolean; "
                  "LessThan(a: Integer, b: Integer): Boolean => !(b <= a); "

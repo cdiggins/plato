@@ -1,0 +1,91 @@
+type CpuArrayOrder { First: TokenIndex; Ranks: Array<Integer>; }
+
+library CpuArrayLiterals
+{
+    // The writer numbers nonempty allocations in source order, including
+    // the outer array before its children. Syntax nodes are in postorder.
+    CpuArrayOrderOf(tree: SyntaxTree, body: NodeIndex): CpuArrayOrder
+    {
+        var first = tree.Tokens.Count;
+        var last = -1;
+        var i = body.NodeIn(tree).First;
+        while (i <= body.Value)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Array" && node.First < i)
+            {
+                if (node.Anchor < first) first = node.Anchor;
+                if (node.Anchor > last) last = node.Anchor;
+            }
+            i = i + 1;
+        }
+        if (last <= first) return CpuArrayOrder(TokenIndex(first), new List<Integer>().Freeze());
+        var ranks = new Buffer<Integer>(last - first + 1);
+        i = body.NodeIn(tree).First;
+        while (i <= body.Value)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Array" && node.First < i) ranks = ranks.Set(node.Anchor - first, 1);
+            i = i + 1;
+        }
+        var rank = 0;
+        foreach (var j in ranks.Count.Range)
+        {
+            if (ranks.At(j) != 0)
+            {
+                ranks = ranks.Set(j, rank);
+                rank = rank + 1;
+            }
+        }
+        return CpuArrayOrder(TokenIndex(first), ranks.Freeze());
+    }
+
+    CpuArrayKind(kind: String): Boolean => kind.Count > 7 && kind.Substring(0, 6) == "Array<";
+
+    CpuArrayItem(kind: String): String
+    {
+        if (!kind.CpuArrayKind) return "";
+        var cpp = kind.Substring(6, kind.Count - 7);
+        if (cpp.CpuArrayKind) return cpp;
+        foreach (var item in ["Integer", "Number", "Boolean", "Character", "String"])
+            if (item.CpuScalarType == cpp) return item;
+        return "";
+    }
+
+    CpuArrayLiteral(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var ids = tree.BootChildrenOf(id.Value);
+        if (ids.Count == 0)
+        {
+            var body = scope.Children.At(scope.Children.Count - 1);
+            var parent = tree.Nodes.At(id.Value + 1);
+            if (id.Value != body && parent.Kind != "Return" && parent.Kind != "TypedLocal") return invalid;
+            var target = parent.Kind == "TypedLocal" ? id.Value - 1 : scope.Children.At(scope.Children.Count - 2);
+            var element = tree.CpuArrayElement(NodeIndex(target));
+            if (element == "") return invalid;
+            return CpuLeaf(element.CpuArrayType, ["plato::", element.CpuArrayType, "{ nullptr, 0 }"].CoreCppJoin);
+        }
+        if (scope.Inlining.Depth > 1) return invalid;
+        var order = scope.Inlining.Literals;
+        var rank = order.Ranks.Count == 0 ? 0 : order.Ranks.At(id.NodeIn(tree).Anchor - order.First.Value);
+        var pointer = ["_lit", rank.DecimalText].CoreCppJoin;
+        var size = ids.Count.DecimalText;
+        var first = tree.CpuExpression(NodeIndex(ids.At(0)), scope);
+        if (first.Kind.CpuScalarType == "" && !first.Kind.CpuArrayKind) return invalid;
+        var element = first.Kind.CpuStorageType;
+        var kind = first.Kind.CpuArrayType;
+        var text = new List<String>().AddRange(["([&]() -> plato::", kind, " { ", element, "* ", pointer,
+            " = plato::arena_alloc<", element, ">(", size, "); "]);
+        var marks = new List<NodeIndex>();
+        foreach (var i in ids.Count.Range)
+        {
+            var item = i == 0 ? first : tree.CpuExpression(NodeIndex(ids.At(i)), scope);
+            if (item.Kind != first.Kind) return invalid;
+            marks = marks.AddRange(item.Expanded);
+            text = text.Add(pointer).Add("[").Add(i.DecimalText).Add("] = ").Add(item.Text).Add("; ");
+        }
+        var result = text.AddRange(["return plato::make_array(", pointer, ", ", size, "); }())"]).Freeze().CoreCppJoin;
+        return CpuOperand(kind, result, CpuExpensive(), marks.Freeze());
+    }
+}

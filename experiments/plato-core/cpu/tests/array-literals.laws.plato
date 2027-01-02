@@ -1,0 +1,29 @@
+library CpuArrayLiteralLaws
+{
+    Law_CpuArrayOrder(): Boolean
+    {
+        var tree = "[[1,2], [3]]".ToBytes.ParseFormula;
+        var root = NodeIndex(tree.Nodes.Count - 1);
+        var order = tree.CpuArrayOrderOf(root);
+        var ids = tree.BootChildrenOf(root.Value);
+        if (ids.Count != 2 || order.Ranks.Count < 3) return false;
+        return order.Ranks.At(root.NodeIn(tree).Anchor - order.First.Value) == 0
+            && order.Ranks.At(tree.Nodes.At(ids.At(0)).Anchor - order.First.Value) == 1
+            && order.Ranks.At(tree.Nodes.At(ids.At(1)).Anchor - order.First.Value) == 2;
+    }
+
+    Law_CpuArrayTypes(): Boolean
+        => "Integer".CpuArrayType.CpuArrayItem == "Integer"
+            && "String".CpuArrayType.CpuArrayType.CpuArrayItem == "Array<String>"
+            && "String".CpuArrayItem == "";
+
+    Law_CpuArrayFailures(): Boolean
+    {
+        var header = ["primitive Array<T> {} primitive Integer {} primitive Boolean {} ",
+            "library Intrinsics { At(xs: Array<$T>, i: Integer): $T; } library T { "].CoreCppJoin;
+        var mixed = [header, "Read(i: Integer): Array<Integer> => [i, false]; }"].CoreCppJoin;
+        var index = [header, "Read(i: Integer): Integer { var xs = [1, i]; return xs[true]; } }"].CoreCppJoin;
+        return mixed.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && index.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

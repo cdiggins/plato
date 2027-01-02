@@ -6,6 +6,8 @@ library CpuMethods
         if (node.Kind != "TypeRef") return "";
         if (node.First != id.Value)
         {
+            var element = tree.CpuArrayElement(id);
+            if (element != "") return element.CpuArrayType;
             var use = receivers.Applications.CpuApplicationIndex(id);
             if (use < 0) return "";
             var layout = receivers.Layouts.At(use);
