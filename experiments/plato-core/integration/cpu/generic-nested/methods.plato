@@ -1,0 +1,15 @@
+primitive Integer {}
+primitive Boolean {}
+type Box<T> { Item: T; }
+type Pair<A,B> { First: A; Second: B; }
+type Point { X: Integer; Y: Integer; }
+library Wrapped
+{
+    Read(v: Box<Box<Point>>): Integer => v.Item.Item.X;
+    Build(p: Point): Box<Box<Point>> => new Box<Box<Point>>(new Box<Point>(p));
+    Open(v: Box<Box<Integer>>): Box<Integer> => v.Item;
+    Deep(v: Box<Box<Box<Point>>>): Integer => v.Item.Item.Item.Y;
+    Right(v: Pair<Box<Integer>, Box<Boolean>>): Boolean => v.Second.Item;
+    Wrap(n: Integer, flag: Boolean): Pair<Box<Integer>, Box<Boolean>>
+        => new Pair<Box<Integer>, Box<Boolean>>(Second: new Box<Boolean>(flag), First: new Box<Integer>(n));
+}

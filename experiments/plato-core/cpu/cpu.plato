@@ -4,4 +4,11 @@ type CpuRecord { Name: String; Fields: Array<CpuField>; Parameters: Array<String
 type CpuGetter { Signature: String; Body: String; IsBlock: Boolean; }
 type CpuProjection { Receiver: String; Getter: CpuGetter; }
 type CpuArtifact { Name: Bytes; Content: Bytes; }
-type CpuReceivers { Groups: Array<CpuRecord>; Slots: Array<Integer>; }
+// The sorted application nodes and their one-based layout positions are
+// parallel. A zero entry denotes a type that is not a closed product.
+type CpuReceivers {
+    Groups: Array<CpuRecord>;
+    Slots: Array<Integer>;
+    Applications: Array<NodeIndex>;
+    Layouts: Array<Integer>;
+}

@@ -115,6 +115,7 @@ def workloads():
     yield "mixed32", "\n".join([*lines, "library Frames {", *methods, "}"])
 
     for fixture, entry in (("while-nested", "Area"), ("assign-alias", "ReadOld"),
+                           ("assign-record", "Before"), ("generic-nested", "Deep"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
@@ -176,6 +177,8 @@ def check_writer(writer, build, cli):
                       " && Calls(4) == 10 && Empty(3) == 3"),
         "assign": ("Advance(2) == 3 && Reuse(5) == 6 && Iterate(4) == 18 && Flip(false)"
                    " && Double(3.0) == 6.0 && Together(5) == 8 && Keyword(6) == 5"),
+        "assign-record": ("Replace(Pair{1, 2}, Pair{3, 4}).X == 3 && Before(Pair{1, 2}, Pair{3, 4}).Y == 2"
+                          " && ToNew(Pair{0, 0}).Y == 3"),
         "assign-alias": ('[] { String a(u"a", 1), b(u"bb", 2); return Replace(a, b).size() == 2'
                          ' && ReadOld(a, b).size() == 1 && ReadNew(a, b).size() == 2; }()'
                          " && Letter(u'A', u'B') == u'B' && Reset(7) == 3"),
@@ -238,6 +241,9 @@ def check_writer(writer, build, cli):
                         " && Changed(make_array(String(), String(u\"b\", 1))).size() == 1"
                         " && Default(make_array_empty<String>(), true, String()).empty()"),
         "generic-records": "Read(Pack(7)) == 7 && Get(Box<bool>{true}) && First(Pair<int32_t, bool>{5, false}) == 5",
+        "generic-nested": ("Read(Build(Point{5, 6})) == 5 && Open(Box<Box<int32_t>>{Box<int32_t>{4}}).Item == 4"
+                           " && Deep(Box<Box<Box<Point>>>{Build(Point{1, 8})}) == 8"
+                           " && Right(Wrap(7, true)) && Wrap(7, false).First.Item == 7"),
         "generic-products": ("Extract(Build(3)).Y == 7 && Coordinate(Pack(Point{4, 2})) == 4"
                              " && Paired(Wrap(Point{3, 5}, true)) == 5 && Keep(Flagged<Point>{Point{7, 8}, false}).Y == 8"
                              " && LastX(Box<Span>{Span{Point{0, 1}, Point{9, 4}}}) == 9"),
@@ -286,7 +292,7 @@ def check_rejections(writer, build):
                                    "F(): Pair => Pair(1);", "F(): Pair => new Pair(1, 2, 3);",
                                    "F(): Pair => Pair(false, 2);", "F(): Pair => Pair(missing, 2);",
                                    "F(): Boolean => Pair(1, 2);", "F(): Pair => Unknown(1, 2);",
-                                   "F(p: Pair): Pair { var q = p; q = p; return q; }",
+                                   "F(p: Pair): Pair { var q = p; q = 1; return q; }",
                                    "F(p: Pair): Pair { var q = p; q.X = 1; return q; }"))
     examples.extend("library Test { F(x: Integer): Integer => x; " + method + " }"
                     for method in ("G(x: Integer): Integer => x.NotHere;", "G(x: Integer): Integer => F(x, x);",
@@ -364,7 +370,11 @@ def check_rejections(writer, build):
                                    "F(p: Box<Point>): Box<Integer> => p;",
                                    "F(): Box<Point> => new Box<Point>(1);",
                                    "F(p: Box<Box>): Integer => 1;",
-                                   "F(p: Box<Box<Point>>): Integer => p.Item.Item.X;"))
+                                   "F(p: Box<Box<Point>>): Integer => p.Item.Item.Missing;",
+                                   "F(p: Box<Box<Point>>): Box<Integer> => p.Item;",
+                                   "F(p: Box<Point>): Box<Box<Boolean>> => new Box<Box<Boolean>>(p);",
+                                   "F(p: Box<Box<Integer, Boolean>>): Integer => 1;",
+                                   "F(p: Box<Box<Box>>): Integer => 1;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

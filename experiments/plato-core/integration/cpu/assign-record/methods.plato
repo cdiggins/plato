@@ -1,0 +1,7 @@
+primitive Integer { }
+type Pair { X: Integer; Y: Integer; }
+library Change {
+    Replace(p: Pair, v: Pair): Pair { var q = p; q = v; return q; }
+    Before(p: Pair, v: Pair): Pair { var q = p; var t = q; q = v; return t; }
+    ToNew(p: Pair): Pair { var q = p; q = new Pair(2, 3); return q; }
+}

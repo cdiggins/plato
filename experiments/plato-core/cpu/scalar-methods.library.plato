@@ -4,13 +4,19 @@ library CpuMethods
     {
         var node = id.NodeIn(tree);
         if (node.Kind != "TypeRef") return "";
+        if (node.First != id.Value)
+        {
+            var use = receivers.Applications.CpuApplicationIndex(id);
+            if (use < 0) return "";
+            var layout = receivers.Layouts.At(use);
+            return layout == 0 ? "" : receivers.Groups.At(layout - 1).Name;
+        }
         var name = tree.CpuWord(id);
-        if (name.CpuScalarType != "") return node.First == id.Value ? name : "";
+        if (name.CpuScalarType != "") return name;
         var index = receivers.CpuGroup(name);
         if (index < 0) return "";
         var item = receivers.Groups.At(index);
         if (item.Fields.Count == 0) return "";
-        if (node.First != id.Value) return tree.CpuInstanceName(tree.BootChildrenOf(id.Value), item, receivers);
         return item.Parameters.Count == 0 ? name : "";
     }
 

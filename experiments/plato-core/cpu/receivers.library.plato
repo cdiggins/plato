@@ -11,9 +11,12 @@ library CpuReceiverIndex
         return "";
     }
 
+    CpuIndex(groups: Array<CpuRecord>): CpuReceivers
+        => groups.CpuLayoutIndex(new List<NodeIndex>().Freeze(), new List<Integer>().Freeze());
+
     // Store one-based positions with zero for a vacant slot. Reject
     // duplicate declarations instead of assigning methods ambiguously.
-    CpuIndex(groups: Array<CpuRecord>): CpuReceivers
+    CpuLayoutIndex(groups: Array<CpuRecord>, uses: Array<NodeIndex>, layouts: Array<Integer>): CpuReceivers
     {
         var slots = new Buffer<Integer>(groups.Count * 2 + 1);
         foreach (var i in groups.Count.Range)
@@ -23,12 +26,12 @@ library CpuReceiverIndex
             while (slots.At(pos) != 0)
             {
                 if (groups.At(slots.At(pos) - 1).Name == name)
-                    return CpuReceivers(groups, new List<Integer>().Freeze());
+                    return CpuReceivers(groups, new List<Integer>().Freeze(), uses, layouts);
                 pos = (pos + 1) % slots.Count;
             }
             slots = slots.Set(pos, i + 1);
         }
-        return CpuReceivers(groups, slots.Freeze());
+        return CpuReceivers(groups, slots.Freeze(), uses, layouts);
     }
 
     CpuGroup(receivers: CpuReceivers, name: String): Integer
