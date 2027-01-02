@@ -413,6 +413,10 @@ def check_call_diagnostics(cli, bootstrap, folder):
   BadLabel(): Integer => SelectN(x: 1, x: 2);"""),
         (201, "SelectNPair(xs: Array<$T>, y: $T): Boolean => true; "
               "Bad(xs: Array<Integer>, b: Boolean): Boolean => SelectNPair(xs, b);"),
+        (201, "Bad(xs: Array<Integer>): Integer => xs[false];"),
+        (101, "Bad(xs: Array<Array<Boolean>>): Integer => xs[0][0];"),
+        (201, "Bad(): Integer => [][false];"),
+        (201, "Bad(xs: Array<Array<Integer>>): Integer => xs[false][true];"),
     ]
     for i, (code, body) in enumerate(cases):
         path = root / f"call{i}.plato"

@@ -1,0 +1,111 @@
+// A subscript is the two-argument At call. Keep array depth until the
+// last subscript so nested accesses share scalar literal constraints.
+library BootIndexConstraints
+{
+    BootIndexSyntax(tree: SyntaxTree, node: SyntaxNode): Boolean
+        => node.Kind == "Index" || (node.Kind == "Call" && node.Anchor > 0 && tree.Tokens.At(node.Anchor - 1).Text == "At");
+
+    BootIndexReceiver(tree: SyntaxTree, expr: NodeIndex): Integer
+    {
+        var node = expr.NodeIn(tree);
+        if (node.Kind == "Index") return tree.Nodes.At(expr.Value - 1).First - 1;
+        var ids = tree.BootChildrenOf(expr.Value);
+        var target = tree.Nodes.At(ids.At(0));
+        if (target.Kind == "Member" && ids.Count == 2) return ids.At(0) - 1;
+        if (target.Kind != "Name" || ids.Count != 3 || tree.BootCallLabel(ids.At(1)) == "n") return -1;
+        return tree.BootValueBinding(ids.At(0)) >= 0 ? -1 : ids.At(1);
+    }
+
+    BootIndexSource(tree: SyntaxTree, receiver: Integer, calls: Array<Integer>): BootScalarShape
+    {
+        var sourceId = tree.BootValueReference(tree.Nodes.At(receiver).Kind == "NamedArgument" ? receiver - 1 : receiver);
+        if (sourceId < 0) return BootScalarShape("", 0);
+        var kind = tree.Nodes.At(sourceId).Kind;
+        if (kind == "TypeRef") return tree.BootArrayFormal(NodeIndex(sourceId));
+        if (kind == "Call" || kind == "Member")
+        {
+            var item = tree.BootArrayElement(NodeIndex(sourceId), calls);
+            if (item.BootOwnerScalar) return BootScalarShape(item, 1);
+        }
+        return tree.BootScalarItem(NodeIndex(sourceId), calls);
+    }
+
+    BootIndexShape(tree: SyntaxTree, expr: NodeIndex, receiver: Integer, calls: Array<Integer>): BootScalarShape
+    {
+        var unknown = BootScalarShape("", 0);
+        if (receiver < 0 || tree.BootValueType(expr.Value - 1, calls) != "Integer"
+            || tree.BootNestedArrayScope(expr.Value)) return unknown;
+        var source = tree.BootIndexSource(receiver, calls);
+        if (source.Depth > 0) return BootScalarShape(source.Scalar, source.Depth - 1);
+        if (source.Scalar == "String") return BootScalarShape("Character", 0);
+        if (source.Scalar == "Bytes") return BootScalarShape("Integer", 0);
+        return unknown;
+    }
+
+    // A concept parameter accepts only declared implementations. For
+    // instance, IIndex does not admit every scalar as an array index.
+    BootIndexAccepts(tree: SyntaxTree, calls: Array<Integer>, actual: String, formal: String): Boolean
+    {
+        if (formal == actual || formal == "$") return true;
+        if (!tree.BootValueConversion(actual, formal, calls)) return false;
+        if (formal.BootOwnerScalar) return true;
+        var concepts = tree.BootConcepts;
+        if (tree.BootSumId(concepts, formal) < 0) return true;
+        var owner = tree.BootSumId(tree.BootPrimitiveIds, actual);
+        if (owner < 0) return true;
+        return tree.BootBoundInstance(concepts, owner, new List<String>().Freeze(), formal, 0) != "";
+    }
+
+    // Unrelated At overloads in foundation must not disable array checks.
+    // Defer when an extension can accept this receiver and index.
+    BootIndexExtension(tree: SyntaxTree, calls: Array<Integer>, source: BootScalarShape, index: String): Boolean
+    {
+        var owner = source.Depth > 0 ? "Array" : source.Scalar;
+        var pos = "At".BootNameHash(calls.Count);
+        while (calls.At(pos) != 0)
+        {
+            var id = calls.At(pos) - 1;
+            if (tree.Nodes.At(id).Kind == "Method" && tree.BootCaseName(id) == "At")
+            {
+                var fields = tree.BootChildrenOf(id);
+                if (tree.BootResultIndex(fields) == 2)
+                {
+                    var target = tree.BootCaseName(fields.At(0) - 1);
+                    var key = tree.BootCaseName(fields.At(1) - 1);
+                    if (tree.BootIndexAccepts(calls, index, key) && tree.BootIndexAccepts(calls, owner, target)) return true;
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        return false;
+    }
+
+    BootIndexIssue(tree: SyntaxTree, method: NodeIndex, expr: NodeIndex, calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var index = tree.BootValueType(expr.Value - 1, calls);
+        if (!index.BootOwnerScalar) return none;
+        if (index == "Integer" && expr.NodeIn(tree).Kind == "Call" && tree.BootBindsName(calls, "At")) return none;
+        var receiver = tree.BootIndexReceiver(expr);
+        if (receiver < 0 || tree.BootNestedArrayScope(expr.Value)) return none;
+        if (tree.Nodes.At(receiver).Kind == "NamedArgument" && tree.BootBindsName(calls, "At")) return none;
+        var source = tree.BootIndexSource(receiver, calls);
+        if (source.Depth == 0 && source.Scalar == "")
+        {
+            if (index == "Integer" || tree.BootValueConversion(index, "Integer", calls)) return none;
+            var inferred = tree.BootOpenIndexReceiver(method, NodeIndex(receiver), calls);
+            if (inferred == "") return none;
+            return tree.BootConstraintProblem(expr.Value, BootOverloadMismatch("At", [inferred, ", ", index].CoreCppJoin));
+        }
+        if (source.Depth > 0 || source.Scalar == "String" || source.Scalar == "Bytes")
+        {
+            if (index == "Integer" || tree.BootValueConversion(index, "Integer", calls)) return none;
+        }
+        else if (tree.BootValueConversion(source.Scalar, "String", calls)
+            || tree.BootValueConversion(source.Scalar, "Bytes", calls)) return none;
+        if (tree.BootIndexExtension(calls, source, index)) return none;
+        var message = tree.BootCallMismatch("At", [receiver, expr.Value - 1], receiver, calls);
+        if (message == "") return none;
+        return tree.BootConstraintProblem(expr.Value, message);
+    }
+}

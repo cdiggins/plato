@@ -38,15 +38,24 @@ library BootCallDiagnostics
             var value = tree.BootLiteralArgument(arg);
             var kind = value.NodeIn(tree).Kind == "Array" ? tree.BootScalarItem(value, calls).BootArrayText(0)
                 : BootShapeArgumentName(tree, arg, calls);
+            if (kind == "" && name == "At" && i == 0)
+            {
+                var source = tree.BootValueReference(value.Value);
+                if (source >= 0 && tree.Nodes.At(source).Kind == "TypeRef")
+                    kind = tree.BootParameterDisplay(NodeIndex(source));
+                else kind = tree.BootIndexSource(value.Value, calls).BootArrayText(0);
+            }
             if (kind == "") return "";
             if (text.Count > 0) text = text.Add(", ");
             if (label != "") text = text.Add(label).Add(": ");
             text = text.Add(kind);
             i = i + 1;
         }
-        return CoreCppJoin(["CHK201: No overload of '", name, "' matches argument types (",
-            CoreCppJoin(text.Freeze()), ")"]);
+        return BootOverloadMismatch(name, text.Freeze().CoreCppJoin);
     }
+
+    BootOverloadMismatch(name: String, types: String): String
+        => ["CHK201: No overload of '", name, "' matches argument types (", types, ")"].CoreCppJoin;
 
     BootMisplacedArgument(tree: SyntaxTree, ids: Array<Integer>): String
     {

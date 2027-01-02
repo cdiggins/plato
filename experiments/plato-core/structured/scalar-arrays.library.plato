@@ -30,6 +30,7 @@ library BootScalarArrays
     BootScalarItem(tree: SyntaxTree, expr: NodeIndex, calls: Array<Integer>): BootScalarShape
     {
         var item = tree.BootUngroup(expr);
+        if (item.NodeIn(tree).Kind == "Index") return tree.BootIndexShape(item, tree.BootIndexReceiver(item), calls);
         if (item.NodeIn(tree).Kind != "Array")
         {
             var name = tree.BootValueType(item.Value, calls);
@@ -86,7 +87,8 @@ library BootScalarArrays
         var none = SyntaxProblem("", "", 0, 0);
         if (id.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text == "(") return none;
         var receiver = id.Value - 1;
-        if (tree.BootUngroup(NodeIndex(receiver)).NodeIn(tree).Kind != "Array") return none;
+        var kind = tree.BootUngroup(NodeIndex(receiver)).NodeIn(tree).Kind;
+        if (kind != "Array" && kind != "Index") return none;
         var empty = new List<Integer>().Freeze();
         return tree.BootResolveCall(id.Value, [id.Value], receiver, tree.BootSumName(id.Value), false, calls, empty, empty).ErrorOr(none);
     }

@@ -1,0 +1,41 @@
+library BootIndexConstraintLaws
+{
+    Law_CoreBootIndexOperand(): Boolean
+    {
+        var input = "F(xs: Array<Integer>, flag: Boolean): Boolean => xs[flag];";
+        return input.BootArrayDiagnostic == [
+            "case.plato:1: CHK201 in Example.F: No overload of 'At' matches argument types (Array<Integer>, Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootIndexElement(): Boolean
+    {
+        var input = "F(xs: Array<Array<Integer>>): Boolean => xs[0][1];";
+        return input.BootArrayDiagnostic == ["case.plato:1: CHK101 in Example.F: Cannot unify 'Integer' with 'Boolean'",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootIndexMember(): Boolean
+    {
+        var input = "Use(v: Integer): Integer => v; F(): Integer => [false][0].Use;";
+        return input.BootArrayDiagnostic == [
+            "case.plato:1: CHK201 in Example.F: No overload of 'Use' matches argument types (Boolean)",
+            FromCharacters([10.ToCharacter])].CoreCppJoin;
+    }
+
+    Law_CoreBootIndexNumbering(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var message = "case.plato:1: CHK201 in Example.F: No overload of 'At' matches argument types (";
+        var literal = "F(): Integer => [[1]][false][false];";
+        var empty = "F(): Integer { var a = [0]; return [][false]; }";
+        return literal.BootArrayDiagnostic == [message, "Array<Array<Integer>>, Boolean)", nl,
+                message, "$Ret2, Boolean)", nl].CoreCppJoin
+            && empty.BootArrayDiagnostic == [message, "Array<$Elem1>, Boolean)", nl].CoreCppJoin;
+    }
+
+    Law_CoreBootIndexAccepted(): Boolean
+        => "F(xs: Array<Array<Integer>>): Integer { var ys = xs[0]; return ys[0]; }".BootArrayDiagnostic == ""
+            && "At(xs: Array<Integer>, b: Boolean): Boolean => b; F(xs: Array<Integer>): Boolean => xs[false];".BootArrayDiagnostic == ""
+            && "Integer(b: Boolean): Integer => 1; F(xs: Array<Integer>): Integer => xs[true];".BootArrayDiagnostic == "";
+}

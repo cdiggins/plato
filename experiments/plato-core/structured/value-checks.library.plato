@@ -51,7 +51,7 @@ library BootValueChecks
             i = BootValueOrigin(tree, binding);
         }
         var kind = tree.Nodes.At(i).Kind;
-        return kind == "Prefix" || kind == "Binary" || kind == "Call" || kind == "Member" ? site : -1;
+        return kind == "Prefix" || kind == "Binary" || kind == "Call" || kind == "Member" || kind == "Index" ? site : -1;
     }
 
     BootUnification(tree: SyntaxTree, method: Integer, origin: Integer, a: String, b: String, arity: Boolean): SyntaxProblem
@@ -179,6 +179,12 @@ library BootValueChecks
                         return tree.BootUnification(method, origin, element, required, false);
                 }
             }
+            if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Index" && tree.Nodes.At(b).Kind == "TypeRef")
+            {
+                var item = tree.BootScalarItem(NodeIndex(a), calls);
+                if (item.Depth > 0 && !(convert && target != "Array" && tree.BootValueConversion("Array", target, calls)))
+                    return tree.BootScalarArrayProblem(method, origin, item, tree.BootArrayFormal(NodeIndex(b)));
+            }
             var value = BootValueType(tree, a, calls);
             if (value != "" && value != target && convert && tree.BootValueConversion(value, target, calls))
                 return SyntaxProblem("", "", 0, 0);
@@ -229,7 +235,12 @@ library BootValueChecks
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
             if (kind == "Lambda" || kind == "Arm") i = node.First;
-            else if (kind == "Member" && (tree.Nodes.At(i - 1).Kind == "Array" || tree.Nodes.At(i - 1).Kind == "Group"))
+            else if (tree.BootIndexSyntax(node))
+            {
+                var index = tree.BootIndexIssue(NodeIndex(method), NodeIndex(i), calls);
+                if (index.Expected != "") issues = issues.Add(BootValueIssue(index, false));
+            }
+            else if (kind == "Member" && (tree.Nodes.At(i - 1).Kind == "Index" || tree.Nodes.At(i - 1).Kind == "Array" || tree.Nodes.At(i - 1).Kind == "Group"))
             {
                 var member = tree.BootArrayMember(NodeIndex(i), calls);
                 if (member.Expected != "") issues = issues.Add(BootValueIssue(member, false));
