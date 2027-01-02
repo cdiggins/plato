@@ -34,6 +34,7 @@ library SyntaxGrammar
             i = i + 1;
             while (ts.At(i).Text == ",")
             {
+                if (ts.At(i + 1).Text == ")") return ts.At(i + 2).Text == "=>";
                 if (ts.At(i + 1).Kind != "name") return false;
                 i = i + 2;
             }
@@ -196,15 +197,19 @@ library SyntaxGrammar
         if (x == "do") return ["do", "@stmt", "while", "(", "@expr", ")", ";", "DoWhile"];
         if (x == "for") return ["for", "(", "@init", ";", "@condition", ";", "@step", ")", "@stmt", "For"];
         if (x == "return") return ["return", "@optionalExpr", ";", "Return"];
-        if (x == "var") return ["var", "#name", "=", "@expr", ";", "Local"];
+        if (x == "var") return ["var", "#name", "=", "@expr", "@localComma", ";", "Local"];
         if (x == ";") return [";"];
-        if (ts.StartsTypedLocal(pos)) return ["@type", "#name", "=", "@expr", ";", "TypedLocal"];
+        if (ts.StartsTypedLocal(pos)) return ["@type", "#name", "=", "@expr", "@localComma", ";", "TypedLocal"];
         return ["@expr", ";", "Statement"];
     }
 
     ExpandSyntax(r: String, ts: Array<SyntaxToken>, pos: Integer): Array<String>
     {
         var x = ts.At(pos).Text;
+        // A final comma can follow an element, never an empty list.
+        if (x == "," && ts.At(pos + 1).Text == ")"
+            && (r == "@nextArgument" || r == "@moreParams" || r == "@moreArgs" || r == "@moreNames"))
+            return [","];
         if (r == "@file" && ts.At(pos).Kind == "end") return [""];
         if (r == "@body")
         {
@@ -214,7 +219,8 @@ library SyntaxGrammar
         if (r == "@block") return ["{", "@statements", "}", "Block"];
         if (r == "@statements") return x == "}" ? [""] : ["@stmt", "@statements"];
         if (r == "@stmt") return ts.StatementRules(pos);
-        if (r == "@init") return x == ";" ? [""] : ["@type", "#name", "=", "@expr", "ForInit"];
+        if (r == "@init") return x == ";" ? [""] : ["@type", "#name", "=", "@expr", "@localComma", "ForInit"];
+        if (r == "@localComma") return x == "," && ts.At(pos + 1).Text == ";" ? [","] : [""];
         if (r == "@condition") return x == ";" ? [""] : ["@expr", "ForCondition"];
         if (r == "@step") return x == ")" ? [""] : ["@expr", "@moreArgs", "ForStep"];
         if (r == "@else") return x == "else" ? ["else", "@stmt"] : [""];
