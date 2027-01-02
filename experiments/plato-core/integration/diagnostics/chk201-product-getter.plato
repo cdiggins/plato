@@ -1,0 +1,8 @@
+type ReadSize { Value: Integer; }
+type Measurement { ReadSize: Number; }
+library ProductGetterProbe
+{
+    Build(n: Integer): ReadSize => ReadSize(n);
+    Project(m: Measurement): Number => ReadSize(m);
+    Wrong(flag: Boolean): ReadSize => ReadSize(flag);
+}

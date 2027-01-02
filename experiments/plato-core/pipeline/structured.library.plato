@@ -91,10 +91,11 @@ library BootProgram
                     var failure = resolution.ErrorOr(SyntaxProblem("", "", 0, 0));
                     if (failure.Expected != "") return Result.Err(failure);
                 }
-                else if (entry > 0)
+                else
                 {
-                    var mismatch = tree.BootProductMismatch(NodeIndex(entry - 1), ids, name, calls, names);
-                    if (mismatch != "") return Result.Err(tree.BootCallProblem(i, mismatch));
+                    var mismatch = tree.BootProductMismatch(NodeIndex(entry.Abs - 1), ids, name, calls, names);
+                    if (mismatch != "" && (entry > 0 || !tree.BootProductAlternative(ids, name, calls, names)))
+                        return Result.Err(tree.BootCallProblem(i, mismatch));
                 }
             }
         }

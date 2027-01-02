@@ -12,6 +12,32 @@ library BootConstructorChecks
         return text.Add(">").Freeze().CoreCppJoin;
     }
 
+    // A field getter takes the owning product as its receiver. Sharing
+    // the constructor's name alone cannot make an unrelated call valid.
+    BootProductAlternative(tree: SyntaxTree, ids: Array<Integer>, name: String, calls: Array<Integer>, names: Array<Integer>): Boolean
+    {
+        var slot = name.BootNameHash(calls.Count);
+        while (calls.At(slot) != 0)
+        {
+            var id = calls.At(slot) - 1;
+            if (tree.BootCaseName(id) == name)
+            {
+                var kind = tree.Nodes.At(id).Kind;
+                if (kind == "Method" && tree.BootArgumentsFit(tree.BootChildrenOf(id), ids, -1, calls, names))
+                    return true;
+                if (kind == "Parameter")
+                {
+                    var actual = tree.BootValueType(ids.At(1), calls);
+                    var owner = tree.BootSumName(tree.BootObligationOwner(id));
+                    if (!tree.BootClosedArgument(names, actual) || actual == owner
+                        || tree.BootValueConversion(actual, owner, calls)) return true;
+                }
+            }
+            slot = (slot + 1) % calls.Count;
+        }
+        return false;
+    }
+
     // An unqualified product call is an overload, unlike explicit new.
     // A same-named conversion may also accept one argument.
     BootProductMismatch(tree: SyntaxTree, owner: NodeIndex, ids: Array<Integer>, name: String,
