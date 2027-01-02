@@ -1,0 +1,13 @@
+interface IProbeView<T> { ProbeItem(x: Self): T; }
+interface IProbeIntegerView inherits IProbeView<Integer> {}
+type ProbeBox<T> implements IProbeView<T> { ProbeItem: T; }
+type ProbePlain { ProbeItem: Integer; }
+
+library ProbeInterfaceReturns
+{
+    ItemValue(x: IProbeIntegerView): Integer => x.ProbeItem;
+    AsView(x: ProbeBox<Boolean>): IProbeView<Boolean> => x;
+    WrongResult(x: IProbeIntegerView): Boolean => x.ProbeItem;
+    WrongArgument(x: ProbeBox<Boolean>): IProbeView<Integer> => x;
+    Unrelated(x: ProbePlain): IProbeView<Integer> => x;
+}

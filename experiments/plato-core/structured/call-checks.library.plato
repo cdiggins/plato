@@ -14,6 +14,8 @@ library BootCallChecks
             if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef") return none;
             var tie = tree.BootGetterConflict(NodeIndex(source), tree.BootSumName(id.Value), calls);
             if (tie != "") return tree.BootConstraintProblem(id.Value, tie);
+            var lookup = tree.BootInterfaceMember(NodeIndex(source), tree.BootSumName(id.Value), calls);
+            if (lookup.Error != "") return tree.BootConstraintProblem(id.Value, lookup.Error);
             if (tree.Nodes.At(source).First == source) return none;
             if (tree.BootProductDeclaration(tree.BootCaseName(source), calls) < 0) return none;
         }
@@ -125,6 +127,12 @@ library BootCallChecks
         names: Array<Integer>): Result<Array<Integer>, SyntaxProblem>
     {
         var empty = new List<Integer>().Freeze();
+        if (!named && ids.Count == (receiver < 0 ? 2 : 1) && tree.Nodes.At(call).Kind == "Call")
+        {
+            var source = NodeIndex(ids.BootArgumentAt(receiver, 0));
+            var lookup = tree.BootInterfaceLookup(source, name, slots);
+            if (lookup.Error != "") return Result.Err(tree.BootConstraintProblem(call, lookup.Error));
+        }
         var order = ids;
         var selected = -1;
         var second = -1;

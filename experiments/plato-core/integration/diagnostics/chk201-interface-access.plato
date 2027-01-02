@@ -1,0 +1,10 @@
+interface IProbeMeasure { ProbeSize(x: Self): Integer; }
+type ProbeMeasure implements IProbeMeasure { ProbeSize: Integer; ProbeSecret: Boolean; }
+
+library ProbeInterfaceAccess
+{
+    Read(x: IProbeMeasure): Integer => x.ProbeSize;
+    Reveal(x: IProbeMeasure): Boolean => x.ProbeSecret;
+    RevealCall(x: IProbeMeasure): Boolean => x.ProbeSecret();
+    RevealFree(x: IProbeMeasure): Boolean => ProbeSecret(x);
+}

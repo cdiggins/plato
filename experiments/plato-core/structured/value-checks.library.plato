@@ -15,6 +15,9 @@ library BootValueChecks
     }
 
     BootDeclaredConversion(tree: SyntaxTree, source: String, target: String, calls: Array<Integer>): Boolean
+        => tree.BootConversionAllowed(source, target, calls, true);
+
+    BootConversionAllowed(tree: SyntaxTree, source: String, target: String, calls: Array<Integer>, interfaces: Boolean): Boolean
     {
         // A conversion is named after its target. Probe the same declarations
         // used for ordinary calls and verify the owning library on a hit.
@@ -23,7 +26,7 @@ library BootValueChecks
         {
             var fn = NodeIndex(calls.At(pos) - 1);
             var kind = fn.NodeIn(tree).Kind;
-            if (kind == "Concept" && tree.BootSumName(fn.Value) == target) return true;
+            if (interfaces && kind == "Concept" && tree.BootSumName(fn.Value) == target) return true;
             if (kind == "Method" && tree.BootCaseName(fn.Value) == target)
             {
                 var ids = tree.BootChildrenOf(fn.Value);
@@ -129,7 +132,7 @@ library BootValueChecks
         }
         if (target != "")
         {
-            var a = BootValueReference(tree, expr);
+            var a = tree.BootIndexedReference(expr, calls);
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Lambda" && tree.Nodes.At(b).Kind == "TypeRef")
             {
                 var site = BootConstraintSite(NodeIndex(method), NodeIndex(origin), convert);
@@ -198,6 +201,11 @@ library BootValueChecks
             }
             if (value == "Integer" && target == "Number" && tree.Nodes.At(a).Kind == "Literal"
                 && tree.BootNumberLiteralContext(calls)) return new List<BootValueIssue>().Freeze();
+            if (convert && value != "" && value != target && !target.BootOwnerScalar
+                && a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
+                && tree.BootInterfaceResult(target, calls)
+                && !tree.BootInterfaceReturn(NodeIndex(a), NodeIndex(b), calls))
+                return tree.BootUnification(method, origin, tree.BootGroundName(a), tree.BootGroundName(b), false).BootIssues(true);
             if (value != "" && value != target && convert && tree.BootValueConversion(value, target, calls))
                 return new List<BootValueIssue>().Freeze();
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"

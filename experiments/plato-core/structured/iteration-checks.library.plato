@@ -88,26 +88,30 @@ library BootIterationChecks
     }
 
     // Emit synthetic call failures in reverse order for the method's postorder walk.
-    BootCollectionIssues(tree: SyntaxTree, method: NodeIndex, source: NodeIndex, shape: BootScalarShape, calls: Array<Integer>): Array<BootValueIssue>
+    BootCollectionIssues(tree: SyntaxTree, method: NodeIndex, loop: NodeIndex, source: NodeIndex,
+        shape: BootScalarShape, calls: Array<Integer>): Array<BootValueIssue>
     {
         var issues = new List<BootValueIssue>();
         // A builder initializer is an ownership violation. Only an explicit
         // type annotation supplies the declared collection constraint here.
         var binding = source.NodeIn(tree).Kind == "Name" ? tree.BootValueBinding(source.Value) : -1;
         var builder = binding >= 0 && tree.Nodes.At(binding).Kind == "TypeRef" && tree.BootBuilderKind(binding);
-        var actual = builder ? tree.BootGroundName(binding) : shape.Scalar;
+        var sourceType = shape;
+        if (!builder && shape.Scalar == "" && binding >= 0 && tree.Nodes.At(binding).Kind == "TypeRef")
+            sourceType = tree.BootArrayTerm(NodeIndex(binding), calls);
+        var actual = builder ? tree.BootGroundName(binding) : sourceType.Scalar;
         if (actual == "") return issues.Freeze();
         if (!builder && calls.Count > 0)
         {
-            if (!tree.BootIndexExtension(calls, shape, "Integer"))
+            if (!tree.BootIndexExtension(calls, sourceType, "Integer"))
             {
                 var at = BootOverloadMismatch("At", [actual, ", Integer"].CoreCppJoin);
-                issues = issues.Add(BootValueIssue(tree.BootConstraintProblem(source.Value, at), false));
+                issues = issues.Add(BootValueIssue(tree.BootCallProblem(loop.Value, at), true));
             }
             if (!tree.BootCountAccepts(calls, actual))
             {
                 var count = BootOverloadMismatch("Count", actual);
-                issues = issues.Add(BootValueIssue(tree.BootConstraintProblem(source.Value, count), false));
+                issues = issues.Add(BootValueIssue(tree.BootCallProblem(loop.Value, count), true));
             }
         }
         var item = tree.BootFreshIndexType(method, source, "$Element");
@@ -123,7 +127,7 @@ library BootIterationChecks
         if (fields.Count != 3) return issues.Freeze();
         var source = tree.BootUngroup(NodeIndex(fields.At(1)));
         var shape = tree.BootIndexSource(source.Value, calls);
-        if (shape.Depth == 0) return tree.BootCollectionIssues(method, source, shape, calls);
+        if (shape.Depth == 0) return tree.BootCollectionIssues(method, loop, source, shape, calls);
         if (tree.BootCaseName(fields.At(0)) == "var") return issues.Freeze();
         var expected = tree.BootArrayTerm(NodeIndex(fields.At(0)), calls);
         var site = BootConstraintSite(method, loop, false);

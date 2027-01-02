@@ -1,0 +1,91 @@
+// A concrete implementation may have fields the interface never
+// promised. Resolve unary calls against the statically visible contract.
+type BootMemberAccess { Known: Boolean; Result: String; Error: String; }
+
+library BootInterfaceMembers
+{
+    BootInterfaceLookup(tree: SyntaxTree, receiver: NodeIndex, name: String, calls: Array<Integer>): BootMemberAccess
+    {
+        var unknown = BootMemberAccess(false, "", "");
+        if (receiver.NodeIn(tree).Kind != "Name") return unknown;
+        var reference = tree.BootValueReference(receiver.Value);
+        if (reference < 0 || tree.Nodes.At(reference).Kind != "TypeRef") return unknown;
+        return tree.BootInterfaceMember(NodeIndex(reference), name, calls);
+    }
+
+    BootInterfaceEdge(tree: SyntaxTree, owner: NodeIndex, reference: NodeIndex, required: String): BootInterfaceInstance
+    {
+        var empty = new List<String>().Freeze();
+        var values = tree.BootBoundValues(reference.Value, -1, empty);
+        if (tree.BootCaseName(reference.Value) == required)
+            return BootInterfaceInstance(tree.BootGroundName(reference.Value), values);
+        if (tree.BootHeaderCount(tree.BootChildrenOf(owner.Value)) == 0) return BootInterfaceInstance("", empty);
+        return tree.BootFindInterface(tree.BootConcepts, owner, values, required, 0);
+    }
+
+    BootInterfaceMember(tree: SyntaxTree, reference: NodeIndex, name: String, calls: Array<Integer>): BootMemberAccess
+    {
+        var unknown = BootMemberAccess(false, "", "");
+        var kind = tree.BootCaseName(reference.Value);
+        if (kind.BootOwnerScalar) return unknown;
+        var owner = NodeIndex(tree.BootInterfaceDeclaration(kind, calls));
+        if (owner.Value < 0) return unknown;
+        var actual = tree.BootGroundName(reference.Value);
+        if (actual == "") return unknown;
+        var pos = name.BootNameHash(calls.Count);
+        var candidate = false;
+        var result = "";
+        while (calls.At(pos) != 0)
+        {
+            var id = calls.At(pos) - 1;
+            if (tree.BootCaseName(id) == name)
+            {
+                var node = tree.Nodes.At(id);
+                if (node.Kind == "Parameter") candidate = true;
+                if (node.Kind == "Method")
+                {
+                    var signature = tree.BootChildrenOf(id);
+                    if (tree.BootResultIndex(signature) == 1)
+                    {
+                        var receiver = tree.BootCaseName(signature.At(0) - 1);
+                        if (receiver == "Self")
+                        {
+                            candidate = true;
+                            var contract = tree.BootObligationOwner(id);
+                            if (tree.Nodes.At(contract).Kind != "Concept") return unknown;
+                            var instance = tree.BootInterfaceEdge(owner, reference, tree.BootSumName(contract));
+                            if (instance.Spelling == "?") return unknown;
+                            if (instance.Spelling != "")
+                            {
+                                var value = tree.BootBoundType(signature.At(1), contract, instance.Arguments);
+                                if (!value.BootOwnerScalar || (result != "" && result != value)) return unknown;
+                                result = value;
+                            }
+                        }
+                        else if (receiver == "$" || tree.BootInterfaceResult(receiver, calls)) return unknown;
+                    }
+                }
+            }
+            pos = (pos + 1) % calls.Count;
+        }
+        if (!candidate) return unknown;
+        return BootMemberAccess(true, result, result == "" ? name.BootOverloadMismatch(actual) : "");
+    }
+
+    // Closed return types must have a nominal path to the requested
+    // interface. Leave unresolved substitutions to the constraint solver.
+    BootInterfaceReturn(tree: SyntaxTree, source: NodeIndex, target: NodeIndex, calls: Array<Integer>): Boolean
+    {
+        var name = tree.BootCaseName(source.Value);
+        var owner = tree.BootProductDeclaration(name, calls);
+        if (owner < 0) owner = tree.BootInterfaceDeclaration(name, calls);
+        if (owner < 0 || tree.BootGroundName(source.Value) == "") return true;
+        var expected = tree.BootGroundName(target.Value);
+        if (expected == "") return true;
+        var required = tree.BootCaseName(target.Value);
+        var edge = tree.BootInterfaceEdge(NodeIndex(owner), source, required);
+        if (edge.Spelling == "?" || edge.Spelling == expected) return true;
+        if (edge.Spelling != "" && tree.BootHeaderCount(tree.BootChildrenOf(owner)) > 1) return true;
+        return tree.BootConversionAllowed(name, required, calls, false);
+    }
+}

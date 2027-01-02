@@ -12,6 +12,16 @@ library IterationProbe
     Nested(xs: Array<Array<Integer>>): Integer { foreach (Array<Boolean> x in xs) { } return 0; }
     Empty(): Integer { foreach (Boolean x in []) { } return 0; }
     Plain(n: Integer): Integer { foreach (var x in n) { } return 0; }
+    RecordValue(item: IterationItem): Integer { foreach (var x in item) { } return 0; }
+    Consecutive(n: Integer, b: Boolean): Integer
+    {
+        foreach (var x in
+            n) { }
+        foreach (var y in b) { }
+        return 0;
+    }
+    CallUse(n: Integer): Boolean { foreach (var x in SampleItems(n)) return x; return false; }
+    Shadow(xs: Array<Integer>): Boolean { foreach (var xs in xs) return xs; return false; }
     Use(xs: Array<Integer>): Integer { foreach (var x in xs) { Boolean y = x; } return 0; }
     Access(xs: Array<Integer>): Boolean { foreach (var x in xs) return x; return true; }
     Valid(xs: Array<Integer>): Integer { foreach (var x in xs) return x; return 0; }
