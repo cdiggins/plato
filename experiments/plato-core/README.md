@@ -134,12 +134,13 @@ python experiments/plato-core/cpu.py .temp/parser
 python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integration/cpu/pair/pair.plato --out .temp/pair
 ```
 
-This experimental backend accepts trusted, validated programs with flat
-products and direct field projections over Integer, Number, Boolean,
+This experimental backend accepts trusted, validated programs with nested
+products and field projection chains over Integer, Number, Boolean,
 Character and String. Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls. See [the executable examples](integration/cpu/) for
-the supported forms. The writer groups methods by receiver
+the supported forms. The writer orders records by field dependencies,
+rejects circular layouts, groups methods by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
 It does not yet implement general method bodies or generic layouts.
 The single translation unit produced by `--structured` remains the

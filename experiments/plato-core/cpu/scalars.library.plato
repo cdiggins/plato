@@ -10,14 +10,4 @@ library CpuScalars
         if (name == "String") return "String";
         return "";
     }
-
-    // The conversion operator always names runtime types explicitly.
-    CpuQualifiedScalar(name: String): String => name == "String" ? "plato::String" : name;
-
-    CpuShadowsString(record: CpuRecord): Boolean
-    {
-        foreach (var field in record.Fields)
-            if (field.Name == "String") return true;
-        return false;
-    }
 }

@@ -1,4 +1,4 @@
-// First cpu64i32 surface: flat scalar products and read-only field
+// First cpu64i32 surface: nested products and read-only field
 // projections. An empty result leaves unsupported programs to the caller.
 library CpuProducts
 {
@@ -35,10 +35,10 @@ library CpuProducts
                     {
                         var field = NodeIndex(child);
                         var typeId = NodeIndex(child - 1);
-                        var scalar = tree.CpuWord(typeId).CpuScalarType;
-                        if (field.NodeIn(tree).Kind != "Parameter" || scalar == "" || typeId.NodeIn(tree).First != typeId.Value)
+                        if (field.NodeIn(tree).Kind != "Parameter" || typeId.NodeIn(tree).Kind != "TypeRef"
+                            || typeId.NodeIn(tree).First != typeId.Value)
                             return new List<CpuRecord>().Freeze();
-                        fields = fields.Add(CpuField(tree.CpuWord(field), scalar));
+                        fields = fields.Add(CpuField(tree.CpuWord(field), tree.CpuWord(typeId)));
                     }
                     groups = groups.Add(CpuRecord(name, fields.Freeze()));
                 }
@@ -54,27 +54,36 @@ library CpuProducts
         if (method.NodeIn(tree).Kind != "Method") return invalid;
         var ids = tree.BootChildrenOf(method.Value);
         if (ids.Count != 3) return invalid;
-        var result = tree.CpuWord(NodeIndex(ids.At(1))).CpuScalarType;
-        if (result == "" || tree.Nodes.At(ids.At(1)).First != ids.At(1)) return invalid;
+        var result = NodeIndex(ids.At(1));
+        if (result.NodeIn(tree).Kind != "TypeRef" || result.NodeIn(tree).First != result.Value) return invalid;
         var arg = NodeIndex(ids.At(0));
         var body = NodeIndex(ids.At(2));
         if (arg.NodeIn(tree).Kind != "Parameter" || body.NodeIn(tree).Kind != "Member") return invalid;
-        var product = tree.CpuWord(NodeIndex(arg.Value - 1));
+        var target = NodeIndex(arg.Value - 1);
+        if (target.NodeIn(tree).First != target.Value) return invalid;
+        var product = tree.CpuWord(target);
         var name = tree.CpuWord(arg);
-        var receiver = NodeIndex(body.Value - 1);
+        var receiver = NodeIndex(body.NodeIn(tree).First);
         if (receiver.NodeIn(tree).Kind != "Name" || tree.CpuWord(receiver) != name) return invalid;
-        var member = tree.CpuLabel(body);
-        var group = receivers.CpuGroup(product);
-        if (group < 0) return invalid;
-        foreach (var field in receivers.Groups.At(group).Fields)
+
+        // A chain occupies consecutive postorder rows after the parameter.
+        var current = product;
+        var parts = new List<String>().Add(name.CpuIdentifier);
+        var i = receiver.Value + 1;
+        while (i <= body.Value)
         {
-            if (field.Name == member && field.TypeName == result)
-            {
-                var signature = CoreCppJoin([result, " ", tree.CpuWord(method).CpuIdentifier, "(ReadOnlyParameter<", product, "> ", name.CpuIdentifier, ")"]);
-                return CpuProjection(product, CpuGetter(signature, CoreCppJoin([name.CpuIdentifier, ".", member.CpuIdentifier])));
-            }
+            var step = NodeIndex(i);
+            if (step.NodeIn(tree).Kind != "Member") return invalid;
+            var member = tree.CpuLabel(step);
+            current = receivers.CpuFieldType(current, member);
+            if (current == "") return invalid;
+            parts = parts.Add(".").Add(member.CpuIdentifier);
+            i = i + 1;
         }
-        return invalid;
+        if (current != tree.CpuWord(result)) return invalid;
+        var signature = [current.CpuStorageType, " ", tree.CpuWord(method).CpuIdentifier,
+            "(ReadOnlyParameter<", product, "> ", name.CpuIdentifier, ")"].CoreCppJoin;
+        return CpuProjection(product, CpuGetter(signature, parts.Freeze().CoreCppJoin));
     }
 
     CpuWrite(tree: SyntaxTree, defaults: Bytes): Array<CpuArtifact>
@@ -86,7 +95,8 @@ library CpuProducts
         if (groups.Count == 0) return empty;
         var receivers = groups.CpuIndex;
         if (receivers.Slots.Count == 0) return empty;
-        var records = groups.CpuRecords;
+        var records = receivers.CpuRecords;
+        if (records.Count == 0) return empty;
         var hosts = tree.CpuHostMethods(roots);
         var projections = new List<CpuProjection>();
         foreach (Integer index in roots)

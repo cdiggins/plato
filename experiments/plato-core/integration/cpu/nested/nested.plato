@@ -1,0 +1,10 @@
+primitive Integer { }
+type Outer { Point: Point; Flag: Integer; }
+type Extra { Count: Integer; }
+type Point { X: Integer; Y: Integer; }
+library Ops {
+    First(p: Outer): Integer => p.Point.X;
+    Inner(p: Outer): Point => p.Point;
+    Other(e: Extra): Integer => e.Count;
+    Direct(p: Point): Integer => p.X;
+}

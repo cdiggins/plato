@@ -1,5 +1,5 @@
 // The profile synthesizes Angle ahead of the source records. All other
-// records here have nonempty scalar fields with unescaped ASCII names.
+// records here have one or more scalar or stored product fields.
 library CpuTypeFiles
 {
     CpuTypePreamble(nl: String): String
@@ -37,17 +37,15 @@ library CpuTypeFiles
 
     CpuStruct(item: CpuRecord, nl: String): String
     {
-        var qualify = item.CpuShadowsString;
         var parts = new List<String>().Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
-        foreach (var i in item.Fields.Count.Range)
+        foreach (var field in item.Fields)
         {
-            var scalar = item.Fields.At(i).TypeName;
-            var spelling = qualify ? scalar.CpuQualifiedScalar : scalar;
-            parts = parts.Add("    ").Add(spelling).Add(" ").Add(item.Fields.At(i).Name.CpuIdentifier).Add(";").Add(nl);
+            var spelling = item.CpuFieldSpelling(field.TypeName);
+            parts = parts.Add("    ").Add(spelling).Add(" ").Add(field.Name.CpuIdentifier).Add(";").Add(nl);
         }
         if (item.Name != "Angle" && item.Fields.Count == 1)
         {
-            parts = parts.Add("    operator ").Add(item.Fields.At(0).TypeName.CpuQualifiedScalar).Add("() const { return ").Add(item.Fields.At(0).Name.CpuIdentifier).Add("; }").Add(nl);
+            parts = parts.Add("    operator ").Add(item.Fields.At(0).TypeName.CpuQualifiedType).Add("() const { return ").Add(item.Fields.At(0).Name.CpuIdentifier).Add("; }").Add(nl);
         }
         return CoreCppJoin(parts.Add("};").Add(nl).Add(nl).Freeze());
     }

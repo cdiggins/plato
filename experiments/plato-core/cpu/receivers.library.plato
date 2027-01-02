@@ -2,12 +2,13 @@
 // and empty products participate in ordering but emit no stored record.
 library CpuReceiverIndex
 {
-    CpuRecords(groups: Array<CpuRecord>): Array<CpuRecord>
+    CpuFieldType(receivers: CpuReceivers, name: String, member: String): String
     {
-        var records = new List<CpuRecord>().Add(CpuRecord("Angle", [CpuField("Radians", "double")]));
-        foreach (var group in groups)
-            if (group.Fields.Count > 0) records = records.Add(group);
-        return records.Freeze();
+        var index = receivers.CpuGroup(name);
+        if (index < 0) return "";
+        foreach (var field in receivers.Groups.At(index).Fields)
+            if (field.Name == member) return field.TypeName;
+        return "";
     }
 
     // Store one-based positions with zero for a vacant slot. Reject

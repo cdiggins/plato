@@ -1,0 +1,4 @@
+primitive Boolean { }
+type Flag { Enabled: Boolean; }
+type Store { Item: Flag; }
+library Ops { Active(s: Store): Boolean => s.Item.Enabled; }

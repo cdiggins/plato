@@ -1,0 +1,13 @@
+primitive Integer { }
+primitive String { }
+type Root { Mid: Mid; Backup: Mid; }
+type Mid { Nested: Leaf; }
+type Leaf { Name: String; Total: Integer; }
+type Side { Embedded: Leaf; }
+type Tail { Final: Root; }
+library Ops {
+    Pick(r: Root): String => r.Backup.Nested.Name;
+    Get(t: Tail): Integer => t.Final.Mid.Nested.Total;
+    Read(s: Side): Leaf => s.Embedded;
+    Move(m: Mid): Leaf => m.Nested;
+}

@@ -81,6 +81,12 @@ def time_writer(writer, folder, trials):
 
 def check_writer(writer, build, cli):
     tests = {
+        "declared": "Active(Store{Flag{true}})",
+        "nested": ("First(Outer{Point{3, 4}, 7}) == 3 && Inner(Outer{Point{3, 4}, 7}).Y == 4"
+                   " && Other(Extra{2}) == 2 && Direct(Point{9, 1}) == 9"),
+        "deep": ('[] { Mid m{Leaf{String(u"ok", 2), 6}}; Root r{m, m};'
+                 ' return Get(Tail{r}) == 6 && Pick(r).size() == 2'
+                 ' && Read(Side{m.Nested}).Total == 6 && Move(m).Total == 6; }()'),
         "collision": ("Across(BB{4}) == 4 && Twice(Aa{2}) == 2 && Flag(true) && None() == 7"
                       " && Other(Aa{8}) == 8 && Echo(9) == 9 && Last(BB{5}) == 5 && Zero() == 0"),
         "safe": ("Twice(3) == 6 && Rest(7, 3) == 1 && Quot(7, 2) == 3 && Unary(3) == -3"
@@ -117,8 +123,9 @@ def check_writer(writer, build, cli):
         print(f"{label}: {files} byte-identical files, native projections passed", flush=True)
     invalid = build / "unsupported.plato"
     rejected = build / "rejected"
-    for body in ("p.Missing", "other.X", "p.X + 1"):
-        invalid.write_text("primitive Integer { } type Item { X: Integer; } "
+    for field, body in (("Integer", "p.Missing"), ("Integer", "other.X"), ("Integer", "p.X + 1"),
+                        ("Item", "p.X.X"), ("Unknown", "p.X"), ("Integer", "p.X.Y")):
+        invalid.write_text(f"primitive Integer {{ }} type Item {{ X: {field}; }} "
                            f"library Test {{ Get(p: Item): Integer => {body}; }}", encoding="utf8")
         try:
             emit(writer, [invalid], rejected)
