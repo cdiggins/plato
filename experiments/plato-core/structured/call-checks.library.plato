@@ -1,5 +1,24 @@
 library BootCallChecks
 {
+    // An implicit unary call has no Call node. Its sole argument is
+    // the receiver, and an explicit argument list is checked separately.
+    BootImplicitMember(tree: SyntaxTree, id: NodeIndex, calls: Array<Integer>): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        if (id.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text == "(") return none;
+        var receiver = NodeIndex(id.Value - 1);
+        var kind = tree.BootUngroup(receiver).NodeIn(tree).Kind;
+        if (kind == "Name")
+        {
+            var source = tree.BootValueReference(receiver.Value);
+            if (source < 0 || tree.Nodes.At(source).Kind != "TypeRef" || tree.Nodes.At(source).First == source) return none;
+            if (tree.BootProductDeclaration(tree.BootCaseName(source), calls) < 0) return none;
+        }
+        else if (kind != "Array" && kind != "Index") return none;
+        var empty = new List<Integer>().Freeze();
+        return tree.BootResolveCall(id.Value, [id.Value], receiver.Value, tree.BootSumName(id.Value), false, calls, empty, empty).ErrorOr(none);
+    }
+
     BootClosedArgument(tree: SyntaxTree, names: Array<Integer>, name: String): Boolean
     {
         if (BootOwnerScalar(name)) return true;
@@ -27,6 +46,7 @@ library BootCallChecks
             if (kind == "Name" && formal != "$" && formal != "Self")
             {
                 source = tree.BootValueReference(argument);
+                if (tree.BootArgumentConflict(NodeIndex(fields.At(j) - 1), NodeIndex(source), calls)) return false;
                 if (source >= 0 && tree.BootTupleSource(NodeIndex(source)) && !tree.BootNestedArrayScope(argument)
                     && tree.BootTupleMismatch(NodeIndex(source), NodeIndex(fields.At(j) - 1), calls) != "")
                     return false;
@@ -34,6 +54,9 @@ library BootCallChecks
             else if (formal != "$" && (kind == "NamedArgument" || kind == "Group" || tree.BootTupleSyntax(NodeIndex(argument))))
             {
                 var value = tree.BootTupleArgument(argument);
+                if (kind == "NamedArgument" && tree.Nodes.At(fields.At(j) - 1).First < fields.At(j) - 1
+                    && tree.BootArgumentConflict(NodeIndex(fields.At(j) - 1), NodeIndex(tree.BootValueReference(argument - 1)), calls))
+                    return false;
                 if (tree.BootTupleSource(value) && tree.BootTupleMismatch(value, NodeIndex(fields.At(j) - 1), calls) != "")
                     return false;
             }

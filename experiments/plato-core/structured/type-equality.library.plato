@@ -1,0 +1,73 @@
+type BootTypeBinding { Variable: String; Term: NodeIndex; }
+type BootEquality { Bindings: Array<BootTypeBinding>; Issues: Array<BootValueIssue>; }
+type BootConstraintSite { Method: NodeIndex; Origin: NodeIndex; AfterCalls: Boolean; }
+
+library BootTypeEquality
+{
+    BootIssues(problem: SyntaxProblem, afterCalls: Boolean): Array<BootValueIssue>
+        => problem.Expected == "" ? new List<BootValueIssue>().Freeze() : [BootValueIssue(problem, afterCalls)];
+
+    BootVariable(tree: SyntaxTree, term: NodeIndex): String
+        => tree.BootCaseName(term.Value) == "$" ? term.NodeIn(tree).AnchorToken.FollowingToken.TokenIn(tree).Text : "";
+
+    BootSubstitute(tree: SyntaxTree, term: NodeIndex, bindings: Array<BootTypeBinding>): NodeIndex
+    {
+        var current = term;
+        foreach (var binding in bindings)
+            if (tree.BootVariable(current) == binding.Variable) current = binding.Term;
+        return current;
+    }
+
+    // A binding is shared by all arguments of this equality. Only bind
+    // closed terms here. Open applications still need an occurs check.
+    BootBindTerm(tree: SyntaxTree, site: BootConstraintSite, state: BootEquality, variable: NodeIndex, term: NodeIndex): BootEquality
+    {
+        if (tree.BootGroundName(term.Value) == "")
+        {
+            var error = tree.BootOccursCheck(site.Method, site.Origin, variable, term);
+            return state.BootWithIssue(error, site.AfterCalls);
+        }
+        var binding = BootTypeBinding(tree.BootVariable(variable), term);
+        var bindings = new List<BootTypeBinding>().AddRange(state.Bindings).Add(binding);
+        return BootEquality(bindings.Freeze(), state.Issues);
+    }
+
+    // The enclosing method walk consumes diagnostics in reverse order.
+    BootWithIssue(state: BootEquality, problem: SyntaxProblem, afterCalls: Boolean): BootEquality
+    {
+        if (problem.Expected == "") return state;
+        var issues = new List<BootValueIssue>().Add(BootValueIssue(problem, afterCalls)).AddRange(state.Issues);
+        return BootEquality(state.Bindings, issues.Freeze());
+    }
+
+    BootCompareTerms(tree: SyntaxTree, site: BootConstraintSite, state: BootEquality, first: NodeIndex, second: NodeIndex): BootEquality
+    {
+        var a = tree.BootSubstitute(first, state.Bindings);
+        var b = tree.BootSubstitute(second, state.Bindings);
+        var same = tree.BootCaseName(a.Value) == tree.BootCaseName(b.Value);
+        if (same && a.NodeIn(tree).First == a.Value && b.NodeIn(tree).First == b.Value) return state;
+        if (tree.BootVariable(a) != "") return tree.BootBindTerm(site, state, a, b);
+        if (tree.BootVariable(b) != "") return tree.BootBindTerm(site, state, b, a);
+        var left = tree.BootChildrenOf(a.Value);
+        var right = tree.BootChildrenOf(b.Value);
+        if (!same || left.Count != right.Count)
+        {
+            var x = tree.BootGroundName(a.Value);
+            var y = tree.BootGroundName(b.Value);
+            if (x == "" || y == "") return state;
+            var error = tree.BootUnification(site.Method.Value, site.Origin.Value, x, y, same);
+            return state.BootWithIssue(error, site.AfterCalls);
+        }
+        var result = state;
+        foreach (var i in left.Count.Range)
+            result = tree.BootCompareTerms(site, result, NodeIndex(left.At(i)), NodeIndex(right.At(i)));
+        return result;
+    }
+
+    BootUnifyTypes(tree: SyntaxTree, method: NodeIndex, origin: NodeIndex, a: NodeIndex, b: NodeIndex, afterCalls: Boolean): Array<BootValueIssue>
+    {
+        var site = BootConstraintSite(method, origin, afterCalls);
+        var empty = BootEquality(new List<BootTypeBinding>().Freeze(), new List<BootValueIssue>().Freeze());
+        return tree.BootCompareTerms(site, empty, a, b).Issues;
+    }
+}

@@ -1,0 +1,19 @@
+type ProductProbe<A,B> { Left: A; Right: B; }
+
+library EqualityChecks
+{
+    Return(x: ProductProbe<Integer,Boolean>): ProductProbe<Boolean,Integer> => x;
+    Block(x: ProductProbe<Integer,Boolean>): ProductProbe<Boolean,Integer> { return x; }
+    Nested(x: ProductProbe<ProductProbe<Integer,Boolean>,Integer>): ProductProbe<ProductProbe<Boolean,Integer>,Boolean> => x;
+    Local(x: ProductProbe<Integer,Boolean>): Integer { ProductProbe<Boolean,Integer> a = x; return 1; }
+    Assign(x: ProductProbe<Integer,Boolean>, y: ProductProbe<Boolean,Integer>): Integer { var t = x; t = y; return 1; }
+    Choice(x: ProductProbe<Integer,Boolean>, y: ProductProbe<Boolean,Integer>, b: Boolean): ProductProbe<Integer,Boolean> => b ? x : y;
+    Same(x: ProductProbe<Integer,Integer>): ProductProbe<Boolean,Boolean> => x;
+    Repeat(x: ProductProbe<$T,$T>): ProductProbe<Boolean,Integer> => x;
+    Infer(x: ProductProbe<Boolean,Integer>): ProductProbe<$T,$T> => x;
+    Accept(x: ProductProbe<Boolean,Integer>): Boolean => x.Left;
+    Call(x: ProductProbe<Integer,Boolean>): Boolean => x.Accept;
+    Named(x: ProductProbe<Integer,Boolean>): Boolean => Accept(x: x);
+    Valid(x: ProductProbe<Boolean,Integer>): Boolean => x.Accept;
+    Consistent(x: ProductProbe<$T,$T>): ProductProbe<Integer,Integer> => x;
+}

@@ -395,7 +395,7 @@ def check_foundation_diagnostics(cli, bootstrap, fixture):
 
 
 def check_call_diagnostics(cli, bootstrap, folder):
-    for fixture in ("index", "tuple", "interface"):
+    for fixture in ("index", "tuple", "interface", "equality"):
         check_foundation_diagnostics(cli, bootstrap, fixture)
     root = folder / "call-errors"
     root.mkdir()

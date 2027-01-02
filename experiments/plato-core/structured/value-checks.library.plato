@@ -117,38 +117,8 @@ library BootValueChecks
         return SyntaxProblem("", "", 0, 0);
     }
 
-    // Compare concrete arguments in declaration order. Equal nominal heads
-    // with different arity report both applications, not just their names.
-    BootUnifyTypes(tree: SyntaxTree, method: Integer, origin: Integer, a: Integer, b: Integer): SyntaxProblem
-    {
-        var empty = SyntaxProblem("", "", 0, 0);
-        var same = BootCaseName(tree, a) == BootCaseName(tree, b);
-        if (same && tree.Nodes.At(a).First == a && tree.Nodes.At(b).First == b) return empty;
-        if (!same && tree.BootCaseName(a) == "$")
-            return tree.BootOccursCheck(NodeIndex(method), NodeIndex(origin), NodeIndex(a), NodeIndex(b));
-        if (!same && tree.BootCaseName(b) == "$")
-            return tree.BootOccursCheck(NodeIndex(method), NodeIndex(origin), NodeIndex(b), NodeIndex(a));
-        var left = BootChildrenOf(tree, a);
-        var right = BootChildrenOf(tree, b);
-        if (!same || left.Count != right.Count)
-        {
-            var x = BootGroundName(tree, a);
-            var y = BootGroundName(tree, b);
-            if (x == "" || y == "") return empty;
-            return BootUnification(tree, method, origin, x, y, same);
-        }
-        var i = 0;
-        while (i < left.Count)
-        {
-            var issue = BootUnifyTypes(tree, method, origin, left.At(i), right.At(i));
-            if (issue.Expected != "") return issue;
-            i = i + 1;
-        }
-        return empty;
-    }
-
     // A negative target denotes the implicit Boolean constraint of a guard.
-    BootValueConstraint(tree: SyntaxTree, method: Integer, expr: Integer, expected: Integer, origin: Integer, convert: Boolean, calls: Array<Integer>): SyntaxProblem
+    BootValueConstraint(tree: SyntaxTree, method: Integer, expr: Integer, expected: Integer, origin: Integer, convert: Boolean, calls: Array<Integer>): Array<BootValueIssue>
     {
         var b = BootValueReference(tree, expected);
         var target = expected < 0 ? "Boolean" : BootValueType(tree, b, calls);
@@ -159,14 +129,14 @@ library BootValueChecks
             {
                 var actual = tree.Nodes.At(left).Kind == "TypeRef" ? tree.BootArrayFormal(NodeIndex(left))
                     : tree.BootScalarItem(NodeIndex(left), calls);
-                return tree.BootScalarArrayProblem(method, origin, actual, tree.BootScalarItem(NodeIndex(b), calls));
+                return tree.BootScalarArrayProblem(method, origin, actual, tree.BootScalarItem(NodeIndex(b), calls)).BootIssues(convert);
             }
         }
         if (target == "" && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef" && tree.BootCaseName(b) == "$")
         {
             var term = tree.BootValueReference(expr);
             if (term >= 0 && tree.Nodes.At(term).Kind == "TypeRef" && tree.Nodes.At(term).First < term)
-                return tree.BootUnifyTypes(method, origin, term, b);
+                return tree.BootUnifyTypes(NodeIndex(method), NodeIndex(origin), NodeIndex(term), NodeIndex(b), convert);
         }
         if (target != "")
         {
@@ -175,7 +145,7 @@ library BootValueChecks
             if (!convert && a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
                 && tree.BootTupleTarget(a) && tree.BootTupleTarget(b)
                 && tree.BootTupleElements(NodeIndex(a), calls).Count > 0 && tree.BootTupleElements(NodeIndex(b), calls).Count > 0)
-                return SyntaxProblem("", "", 0, 0);
+                return new List<BootValueIssue>().Freeze();
             if (convert && a >= 0 && b >= 0 && tree.BootTupleSource(NodeIndex(a)) && tree.Nodes.At(b).Kind == "TypeRef")
             {
                 if (tree.BootTupleTarget(b))
@@ -183,17 +153,17 @@ library BootValueChecks
                     // Compare all known components in BootTupleComponents.
                     if (tree.Nodes.At(a).Kind != "TypeRef" || (tree.BootTupleElements(NodeIndex(a), calls).Count > 0
                         && tree.BootTupleElements(NodeIndex(b), calls).Count > 0))
-                        return SyntaxProblem("", "", 0, 0);
+                        return new List<BootValueIssue>().Freeze();
                 }
                 var tuple = tree.BootTupleMismatch(NodeIndex(a), NodeIndex(b), calls);
                 var required = tree.BootGroundName(b);
                 if (tuple != "" && required != "")
-                    return tree.BootUnification(method, origin, tuple, required, false);
+                    return tree.BootUnification(method, origin, tuple, required, false).BootIssues(convert);
             }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Array" && tree.Nodes.At(b).Kind == "TypeRef"
                 && !(convert && target != "Array" && tree.BootValueConversion("Array", target, calls)))
                 return tree.BootScalarArrayProblem(method, origin, tree.BootScalarItem(NodeIndex(a), calls),
-                    tree.BootArrayFormal(NodeIndex(b)));
+                    tree.BootArrayFormal(NodeIndex(b))).BootIssues(convert);
             if (target == "Array" && a >= 0 && b >= 0 && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).Kind == "Call" || tree.Nodes.At(a).Kind == "Member"))
             {
@@ -202,37 +172,37 @@ library BootValueChecks
                 {
                     var element = tree.BootArrayElement(NodeIndex(a), calls);
                     if (element.BootOwnerScalar && element != required)
-                        return tree.BootUnification(method, origin, element, required, false);
+                        return tree.BootUnification(method, origin, element, required, false).BootIssues(convert);
                 }
             }
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "Index" && tree.Nodes.At(b).Kind == "TypeRef")
             {
                 var item = tree.BootScalarItem(NodeIndex(a), calls);
                 if (item.Depth > 0 && !(convert && target != "Array" && tree.BootValueConversion("Array", target, calls)))
-                    return tree.BootScalarArrayProblem(method, origin, item, tree.BootArrayFormal(NodeIndex(b)));
+                    return tree.BootScalarArrayProblem(method, origin, item, tree.BootArrayFormal(NodeIndex(b))).BootIssues(convert);
             }
             var value = BootValueType(tree, a, calls);
             if (value != "" && value != target && convert && tree.BootValueConversion(value, target, calls))
-                return SyntaxProblem("", "", 0, 0);
+                return new List<BootValueIssue>().Freeze();
             if (a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
                 && (tree.Nodes.At(a).First < a || tree.Nodes.At(b).First < b))
-                return BootUnifyTypes(tree, method, origin, a, b);
+                return tree.BootUnifyTypes(NodeIndex(method), NodeIndex(origin), NodeIndex(a), NodeIndex(b), convert);
             if (value != "" && value != target)
             {
                 var deferred = convert ? -1 : BootValueDeferred(tree, expr, origin);
-                if (deferred >= 0) return BootUnification(tree, method, deferred, target, value, false);
-                return BootUnification(tree, method, origin, value, target, false);
+                if (deferred >= 0) return BootUnification(tree, method, deferred, target, value, false).BootIssues(convert);
+                return BootUnification(tree, method, origin, value, target, false).BootIssues(convert);
             }
         }
-        return SyntaxProblem("", "", 0, 0);
+        return new List<BootValueIssue>().Freeze();
     }
 
-    BootValueGuard(tree: SyntaxTree, method: Integer, id: Integer, calls: Array<Integer>): SyntaxProblem
+    BootValueGuard(tree: SyntaxTree, method: Integer, id: Integer, calls: Array<Integer>): Array<BootValueIssue>
     {
         var kind = tree.Nodes.At(id).Kind;
         var condition = kind == "DoWhile" || kind == "ForCondition" ? id - 1 : BootChildrenOf(tree, id).At(0);
         var issue = BootValueConstraint(tree, method, condition, -1, condition, false, calls);
-        if (issue.Expected != "" || kind != "Conditional") return issue;
+        if (issue.Count > 0 || kind != "Conditional") return issue;
         var yes = tree.Nodes.At(id - 1).First - 1;
         var no = id - 1;
         if (BootValueDeferred(tree, yes, yes) >= 0) return BootValueConstraint(tree, method, yes, no, yes, false, calls);
@@ -253,7 +223,7 @@ library BootValueChecks
         if (tree.Nodes.At(body).Kind != "Block")
         {
             var expression = BootValueConstraint(tree, method, body, target, body, true, calls);
-            if (expression.Expected != "") issues = issues.Add(BootValueIssue(expression, true));
+            issues = issues.AddRange(expression);
             if (tree.BootTupleTarget(target)) issues = issues.AddRange(tree.BootTupleComponents(method, body, target, true, calls));
         }
         var i = body;
@@ -267,9 +237,9 @@ library BootValueChecks
                 var index = tree.BootIndexIssue(NodeIndex(method), NodeIndex(i), calls);
                 if (index.Problem.Expected != "") issues = issues.Add(index);
             }
-            else if (kind == "Member" && (tree.Nodes.At(i - 1).Kind == "Index" || tree.Nodes.At(i - 1).Kind == "Array" || tree.Nodes.At(i - 1).Kind == "Group"))
+            else if (kind == "Member")
             {
-                var member = tree.BootArrayMember(NodeIndex(i), calls);
+                var member = tree.BootImplicitMember(NodeIndex(i), calls);
                 if (member.Expected != "") issues = issues.Add(BootValueIssue(member, false));
             }
             else if (kind == "Array" && node.First < i - 1)
@@ -289,20 +259,20 @@ library BootValueChecks
             else if (kind == "Return" && node.First < i)
             {
                 var returned = BootValueConstraint(tree, method, i - 1, target, i - 1, true, calls);
-                if (returned.Expected != "") issues = issues.Add(BootValueIssue(returned, true));
+                issues = issues.AddRange(returned);
                 if (tree.BootTupleTarget(target)) issues = issues.AddRange(tree.BootTupleComponents(method, i - 1, target, true, calls));
             }
             else if (kind == "If" || kind == "While" || kind == "DoWhile" || kind == "ForCondition" || kind == "Conditional")
             {
                 var guard = BootValueGuard(tree, method, i, calls);
-                if (guard.Expected != "") issues = issues.Add(BootValueIssue(guard, false));
+                issues = issues.AddRange(guard);
                 if (kind == "Conditional") issues = issues.AddRange(tree.BootTuplePair(method, tree.Nodes.At(i - 1).First - 1, i - 1, calls));
             }
             else if (kind == "TypedLocal" || kind == "ForInit")
             {
                 var typeId = tree.Nodes.At(i - 1).First - 1;
                 var local = BootValueConstraint(tree, method, i - 1, typeId, i, false, calls);
-                if (local.Expected != "") issues = issues.Add(BootValueIssue(local, false));
+                issues = issues.AddRange(local);
                 if (tree.BootTupleTarget(typeId)) issues = issues.AddRange(tree.BootTupleComponents(method, i - 1, typeId, false, calls));
                 else if (kind == "TypedLocal" && tree.BootCaseName(typeId) != "var")
                 {
@@ -314,8 +284,8 @@ library BootValueChecks
             {
                 var left = tree.Nodes.At(i - 1).First - 1;
                 var assignment = BootValueConstraint(tree, method, left, i - 1, i, false, calls);
-                if (assignment.Expected != "") issues = issues.Add(BootValueIssue(assignment, false));
-                else issues = issues.AddRange(tree.BootTuplePair(method, left, i - 1, calls));
+                issues = issues.AddRange(assignment);
+                if (assignment.Count == 0) issues = issues.AddRange(tree.BootTuplePair(method, left, i - 1, calls));
             }
             i = i - 1;
         }

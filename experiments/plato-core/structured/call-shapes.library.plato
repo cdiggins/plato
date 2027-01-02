@@ -2,6 +2,21 @@
 // occurrence. Only eliminate an overload when all arguments are known.
 library BootCallShapes
 {
+    // A conversion can replace the entire receiver. Once two applications
+    // share a product constructor, their concrete arguments are invariant.
+    BootArgumentConflict(tree: SyntaxTree, parameter: NodeIndex, source: NodeIndex, calls: Array<Integer>): Boolean
+    {
+        if (source.Value < 0 || parameter.NodeIn(tree).First == parameter.Value) return false;
+        var actual = source.NodeIn(tree);
+        if (actual.Kind != "TypeRef" || actual.First == source.Value) return false;
+        var name = tree.BootCaseName(parameter.Value);
+        if (name != tree.BootCaseName(source.Value) || tree.BootProductDeclaration(name, calls) < 0) return false;
+        var required = tree.BootGroundName(parameter.Value);
+        if (required == "") return false;
+        var supplied = tree.BootGroundName(source.Value);
+        return supplied != "" && supplied != required;
+    }
+
     BootShapeTypeName(tree: SyntaxTree, id: Integer): String
         => tree.Nodes.At(id).Kind == "Literal" ? BootOwnerTypeName(tree, id) : BootGroundName(tree, id);
 

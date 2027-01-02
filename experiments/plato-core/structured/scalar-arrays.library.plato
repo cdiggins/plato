@@ -82,17 +82,6 @@ library BootScalarArrays
         return issues.Freeze();
     }
 
-    BootArrayMember(tree: SyntaxTree, id: NodeIndex, calls: Array<Integer>): SyntaxProblem
-    {
-        var none = SyntaxProblem("", "", 0, 0);
-        if (id.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text == "(") return none;
-        var receiver = id.Value - 1;
-        var kind = tree.BootUngroup(NodeIndex(receiver)).NodeIn(tree).Kind;
-        if (kind != "Array" && kind != "Index") return none;
-        var empty = new List<Integer>().Freeze();
-        return tree.BootResolveCall(id.Value, [id.Value], receiver, tree.BootSumName(id.Value), false, calls, empty, empty).ErrorOr(none);
-    }
-
     // An enclosing binder may shadow a parameter with a different
     // type. Leave nested constraints to contextual inference.
     BootNestedArrayScope(tree: SyntaxTree, argument: Integer): Boolean
