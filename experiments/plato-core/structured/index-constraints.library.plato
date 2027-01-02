@@ -95,6 +95,9 @@ library BootIndexConstraints
             if (index == "Integer" || tree.BootValueConversion(index, "Integer", calls)) return none;
             var inferred = tree.BootOpenIndexReceiver(method, NodeIndex(receiver), calls);
             if (inferred == "") return none;
+            // An empty literal still admits a user-defined array index.
+            // Leave the element variable open for the selected overload.
+            if (tree.BootIndexExtension(calls, BootScalarShape("", 1), index)) return none;
             var text = BootOverloadMismatch("At", [inferred, ", ", index].CoreCppJoin);
             return BootValueIssue(tree.BootConstraintProblem(expr.Value, text), true);
         }

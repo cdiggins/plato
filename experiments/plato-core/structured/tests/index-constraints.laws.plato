@@ -34,6 +34,15 @@ library BootIndexConstraintLaws
             && empty.BootArrayDiagnostic == [message, "Array<$Elem1>, Boolean)", nl].CoreCppJoin;
     }
 
+    Law_CoreBootIndexExtensions(): Boolean
+    {
+        var array = "At(xs: Array<Integer>, b: Boolean): Integer => 2; ";
+        var scalar = "At(s: String, b: Boolean): String => s; ";
+        return [array, "F(): Integer => [][false];"].CoreCppJoin.BootArrayDiagnostic == ""
+            && [array, "F(): Integer { var xs = []; return xs[true]; }"].CoreCppJoin.BootArrayDiagnostic == ""
+            && [scalar, "F(s: String): String => s[false][true];"].CoreCppJoin.BootArrayDiagnostic == "";
+    }
+
     Law_CoreBootIndexAccepted(): Boolean
         => "F(xs: Array<Array<Integer>>): Integer { var ys = xs[0]; return ys[0]; }".BootArrayDiagnostic == ""
             && "At(xs: Array<Integer>, b: Boolean): Boolean => b; F(xs: Array<Integer>): Boolean => xs[false];".BootArrayDiagnostic == ""

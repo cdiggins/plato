@@ -85,7 +85,7 @@ library BootIndexVariables
         else
         {
             var owner = tree.BootIndexSource(origin, calls);
-            if (owner.Depth > 0 && tree.BootIndexExtension(calls, owner, key)) return "";
+            if (tree.BootIndexExtension(calls, owner, key)) return "";
         }
         return tree.BootFreshIndexType(method, target, "$Ret");
     }
