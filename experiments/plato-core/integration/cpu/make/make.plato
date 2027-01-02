@@ -1,0 +1,14 @@
+primitive Integer { }
+type Pair { X: Integer; Y: Integer; }
+type Box { Inside: Pair; }
+library Construction {
+    Make(x: Integer, y: Integer): Pair => Pair(x, y);
+    Explicit(x: Integer, y: Integer): Pair => new Pair(x, y);
+    Named(x: Integer, y: Integer): Pair => Pair(Y: y, X: x);
+    ExpNamed(x: Integer, y: Integer): Pair => new Pair(Y: y, X: x);
+    Initial(): Pair => Pair(1, 2);
+    Nest(x: Integer, y: Integer): Box => Box(Pair(x, y));
+    Wrap(p: Pair): Box => Box(p);
+    Replace(p: Pair, y: Integer): Pair => Pair(p.X, y);
+    Swap(p: Pair): Pair => Pair(p.Y, p.X);
+}

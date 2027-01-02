@@ -1,2 +1,5 @@
-// Empty text means this expression cannot be emitted by the scalar subset.
+// Empty text means this expression cannot be emitted by this writer.
 type CpuOperand { Kind: String; Text: String; }
+
+// Method children end in the declared result type and the body.
+type CpuScope { Children: Array<Integer>; Receivers: CpuReceivers; Hosts: Array<NodeIndex>; }

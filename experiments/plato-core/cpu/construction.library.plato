@@ -1,0 +1,43 @@
+library CpuConstruction
+{
+    // An ordinary method cannot reuse a product constructor's signature.
+    CpuDuplicatesConstructor(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, receivers: CpuReceivers): Boolean
+    {
+        var group = receivers.CpuGroup(tree.CpuWord(method));
+        if (group < 0) return false;
+        var fields = receivers.Groups.At(group).Fields;
+        if (fields.Count == 0 || fields.Count != ids.Count - 2) return false;
+        foreach (var i in fields.Count.Range)
+            if (tree.CpuWord(NodeIndex(ids.At(i) - 1)) != fields.At(i).TypeName) return false;
+        return true;
+    }
+
+    // Slot zero holds the callee or explicit type. Preserve positional
+    // arguments and reorder a labeled suffix by the stored field names.
+    CpuConstructionOrder(tree: SyntaxTree, item: CpuRecord, ids: Array<Integer>): Array<Integer>
+    {
+        if (!tree.BootHasLabels(ids)) return ids;
+        var names = new List<String>();
+        foreach (var field in item.Fields) names = names.Add(field.Name);
+        return tree.BootNamedOrder(ids, -1, names.Freeze());
+    }
+
+    CpuConstruct(tree: SyntaxTree, item: CpuRecord, ids: Array<Integer>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuOperand("", "");
+        if (ids.Count != item.Fields.Count + 1 || tree.Nodes.At(ids.At(0)).First != ids.At(0)) return invalid;
+        var ordered = tree.CpuConstructionOrder(item, ids);
+        if (ordered.Count == 0) return invalid;
+        var parts = new List<String>().Add(item.Name).Add("{ ");
+        foreach (var i in item.Fields.Count.Range)
+        {
+            var arg = NodeIndex(ordered.At(i + 1));
+            var value = arg.NodeIn(tree).Kind == "NamedArgument" ? NodeIndex(arg.Value - 1) : arg;
+            var operand = tree.CpuExpression(value, scope);
+            if (operand.Kind != item.Fields.At(i).TypeName) return invalid;
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add(operand.Text);
+        }
+        return CpuOperand(item.Name, parts.Add(" }").Freeze().CoreCppJoin);
+    }
+}

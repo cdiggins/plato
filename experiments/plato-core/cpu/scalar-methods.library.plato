@@ -1,29 +1,47 @@
-library CpuScalarMethods
+library CpuMethods
 {
+    CpuValueType(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
+    {
+        var node = id.NodeIn(tree);
+        if (node.Kind != "TypeRef" || node.First != id.Value) return "";
+        var name = tree.CpuWord(id);
+        if (name.CpuScalarType != "") return name;
+        var index = receivers.CpuGroup(name);
+        return index >= 0 && receivers.Groups.At(index).Fields.Count > 0 ? name : "";
+    }
+
+    CpuParameterType(name: String): String
+    {
+        if (name == "String") return "const String&";
+        var scalar = name.CpuScalarType;
+        return scalar == "" ? ["ReadOnlyParameter<", name, ">"].CoreCppJoin : scalar;
+    }
+
     // A zero-argument function has no receiver type. Reserve "()" for
     // this group since it cannot be spelled as a Plato type name.
-    CpuReadScalar(tree: SyntaxTree, method: NodeIndex, hosts: Array<NodeIndex>): CpuProjection
+    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, receivers: CpuReceivers, hosts: Array<NodeIndex>): CpuProjection
     {
         var invalid = CpuProjection("", CpuGetter("", ""));
         if (method.NodeIn(tree).Kind != "Method") return invalid;
         var ids = tree.BootChildrenOf(method.Value);
         var n = ids.Count - 2;
         if (n < 0) return invalid;
-        var result = tree.CpuSimpleScalar(NodeIndex(ids.At(n)));
+        var result = tree.CpuValueType(NodeIndex(ids.At(n)), receivers);
         if (result == "") return invalid;
         var receiver = "()";
-        var signature = new List<String>().Add(result.CpuScalarType).Add(" ").Add(tree.CpuWord(method).CpuIdentifier).Add("(");
+        var signature = new List<String>().Add(result.CpuStorageType).Add(" ").Add(tree.CpuWord(method).CpuIdentifier).Add("(");
         foreach (Integer i in n.Range)
         {
             var arg = NodeIndex(ids.At(i));
-            var kind = tree.CpuSimpleScalar(NodeIndex(arg.Value - 1));
+            var kind = tree.CpuValueType(NodeIndex(arg.Value - 1), receivers);
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
             if (i == 0) receiver = kind;
             else signature = signature.Add(", ");
-            var parameter = kind == "String" ? "const String&" : kind.CpuScalarType;
+            var parameter = kind.CpuParameterType;
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
         }
-        var body = tree.CpuExpression(NodeIndex(ids.At(n + 1)), ids, hosts);
+        if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
+        var body = tree.CpuExpression(NodeIndex(ids.At(n + 1)), CpuScope(ids, receivers, hosts));
         if (body.Kind != result) return invalid;
         return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text));
     }

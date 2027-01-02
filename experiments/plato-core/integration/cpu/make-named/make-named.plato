@@ -1,0 +1,8 @@
+primitive Integer { }
+primitive Boolean { }
+type Options { X: Integer; Y: Integer; Flag: Boolean; }
+library Ops {
+    Both(a: Integer, b: Integer, yes: Boolean): Options => Options(a, Flag: yes, Y: b);
+    NewBoth(a: Integer, yes: Boolean): Options => new Options(a, Y: 2, Flag: yes);
+    Reverse(s: Options): Options => Options(Flag: s.Flag, X: s.Y, Y: s.X);
+}

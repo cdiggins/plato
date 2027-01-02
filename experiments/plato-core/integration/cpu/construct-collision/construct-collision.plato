@@ -1,0 +1,9 @@
+primitive Integer { }
+type Aa { Left: Integer; }
+type BB { Right: Integer; }
+type Doublet { Aa: Aa; BB: BB; }
+library Ops {
+    Pack(a: Integer, b: Integer): Doublet => Doublet(BB: new BB(Right: b), Aa: Aa(a));
+    Both(first: Aa, second: BB): Doublet => new Doublet(first, second);
+    Repack(x: Doublet): Doublet => Doublet(Aa(x.BB.Right), BB(x.Aa.Left));
+}

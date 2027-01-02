@@ -1,5 +1,5 @@
-// First cpu64i32 surface: nested products and read-only field
-// projections. An empty result leaves unsupported programs to the caller.
+// First cpu64i32 surface: product values and scalar operations.
+// An empty result leaves unsupported programs to the caller.
 library CpuProducts
 {
     CpuWord(tree: SyntaxTree, id: NodeIndex): String
@@ -48,44 +48,6 @@ library CpuProducts
         return groups.Freeze();
     }
 
-    CpuReadProjection(tree: SyntaxTree, method: NodeIndex, receivers: CpuReceivers): CpuProjection
-    {
-        var invalid = CpuProjection("", CpuGetter("", ""));
-        if (method.NodeIn(tree).Kind != "Method") return invalid;
-        var ids = tree.BootChildrenOf(method.Value);
-        if (ids.Count != 3) return invalid;
-        var result = NodeIndex(ids.At(1));
-        if (result.NodeIn(tree).Kind != "TypeRef" || result.NodeIn(tree).First != result.Value) return invalid;
-        var arg = NodeIndex(ids.At(0));
-        var body = NodeIndex(ids.At(2));
-        if (arg.NodeIn(tree).Kind != "Parameter" || body.NodeIn(tree).Kind != "Member") return invalid;
-        var target = NodeIndex(arg.Value - 1);
-        if (target.NodeIn(tree).First != target.Value) return invalid;
-        var product = tree.CpuWord(target);
-        var name = tree.CpuWord(arg);
-        var receiver = NodeIndex(body.NodeIn(tree).First);
-        if (receiver.NodeIn(tree).Kind != "Name" || tree.CpuWord(receiver) != name) return invalid;
-
-        // A chain occupies consecutive postorder rows after the parameter.
-        var current = product;
-        var parts = new List<String>().Add(name.CpuIdentifier);
-        var i = receiver.Value + 1;
-        while (i <= body.Value)
-        {
-            var step = NodeIndex(i);
-            if (step.NodeIn(tree).Kind != "Member") return invalid;
-            var member = tree.CpuLabel(step);
-            current = receivers.CpuFieldType(current, member);
-            if (current == "") return invalid;
-            parts = parts.Add(".").Add(member.CpuIdentifier);
-            i = i + 1;
-        }
-        if (current != tree.CpuWord(result)) return invalid;
-        var signature = [current.CpuStorageType, " ", tree.CpuWord(method).CpuIdentifier,
-            "(ReadOnlyParameter<", product, "> ", name.CpuIdentifier, ")"].CoreCppJoin;
-        return CpuProjection(product, CpuGetter(signature, parts.Freeze().CoreCppJoin));
-    }
-
     CpuWrite(tree: SyntaxTree, defaults: Bytes): Array<CpuArtifact>
     {
         var empty = new List<CpuArtifact>().Freeze();
@@ -108,8 +70,7 @@ library CpuProducts
                     var method = NodeIndex(child);
                     if (!tree.CpuHostMethod(method))
                     {
-                        var projection = tree.CpuReadProjection(method, receivers);
-                        if (projection.Receiver == "") projection = tree.CpuReadScalar(method, hosts);
+                        var projection = tree.CpuReadMethod(method, receivers, hosts);
                         if (projection.Receiver == "") return empty;
                         projections = projections.Add(projection);
                     }

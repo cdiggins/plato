@@ -142,7 +142,9 @@ python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integra
 
 This experimental backend accepts trusted, validated programs with nested
 products and field projection chains over Integer, Number, Boolean,
-Character and String. Scalar bodies support parameters, simple numeric and
+Character and String. Product constructors accept positional arguments,
+named arguments and nested values with or without `new`.
+Scalar bodies support parameters, simple numeric and
 Boolean literals, conditionals and selected declared arithmetic operators
 and intrinsic calls. See [the executable examples](integration/cpu/) for
 the supported forms. The writer orders records by field dependencies,

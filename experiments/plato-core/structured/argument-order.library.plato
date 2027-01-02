@@ -1,0 +1,39 @@
+library BootArgumentOrder
+{
+    BootHasLabels(tree: SyntaxTree, ids: Array<Integer>): Boolean
+    {
+        var i = 1;
+        while (i < ids.Count)
+        {
+            if (tree.Nodes.At(ids.At(i)).Kind == "NamedArgument") return true;
+            i = i + 1;
+        }
+        return false;
+    }
+
+    // Keep the target in slot zero, and insert an implicit receiver before
+    // positional arguments. An empty array means the signature did not fit.
+    BootNamedOrder(tree: SyntaxTree, ids: Array<Integer>, receiver: Integer, names: Array<String>): Array<Integer>
+    {
+        var empty = new List<Integer>();
+        if (names.Count != ids.Count - 1 + (receiver >= 0 ? 1 : 0)) return empty.Freeze();
+        var result = new List<Integer>().Add(ids.At(0));
+        if (receiver >= 0) result = result.Add(receiver);
+        var start = 1;
+        while (start < ids.Count && tree.Nodes.At(ids.At(start)).Kind != "NamedArgument")
+        {
+            result = result.Add(ids.At(start));
+            start = start + 1;
+        }
+        while (result.Count <= names.Count)
+        {
+            var label = names.At(result.Count - 1);
+            if (label == "_") return empty.Freeze();
+            var j = start;
+            while (j < ids.Count && NodeIndex(ids.At(j)).NodeIn(tree).AnchorToken.TokenIn(tree).Text != label) j = j + 1;
+            if (j == ids.Count || tree.Nodes.At(ids.At(j)).Kind != "NamedArgument") return empty.Freeze();
+            result = result.Add(ids.At(j));
+        }
+        return result.Freeze();
+    }
+}

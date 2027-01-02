@@ -1,4 +1,4 @@
-"""Build and exercise the Plato cpu64i32 writer for scalar projections."""
+"""Build and exercise the Plato cpu64i32 writer for scalar expressions and records."""
 import argparse
 import subprocess
 import tempfile
@@ -16,6 +16,7 @@ def build_writer(bootstrap, build):
                HERE / "adapter/decoding.library.plato", HERE / "cpp/printing.library.plato",
                HERE / "structured/syntax-references.library.plato",
                HERE / "structured/name-hash.library.plato",
+               HERE / "structured/argument-order.library.plato",
                HERE / "structured/children.library.plato", *sorted((HERE / "cpu").glob("*.plato"))]
     result = subprocess.check_output([bootstrap, "--structured", *sources], timeout=90)
     (build / "cpu.cpp").write_bytes(result)
@@ -40,7 +41,7 @@ def emit(writer, sources, output):
         generated.mkdir()
         run = subprocess.run(command(writer, source, generated), timeout=90)
         if run.returncode == 1:
-            raise ValueError("Expected flat scalar records and direct field projections")
+            raise ValueError("Invalid source or unsupported expression or layout in the cpu64i32 writer")
         run.check_returncode()
         output.mkdir(parents=True, exist_ok=True)
         for path in generated.iterdir():
@@ -81,6 +82,14 @@ def time_writer(writer, folder, trials):
 
 def check_writer(writer, build, cli):
     tests = {
+        "make": ("Make(2, 3).X == 2 && Explicit(2, 3).Y == 3 && Named(2, 3).X == 2"
+                 " && ExpNamed(2, 3).Y == 3 && Initial().Y == 2 && Nest(2, 3).Inside.Y == 3"
+                 " && Wrap(Pair{2, 3}).Inside.X == 2 && Replace(Pair{2, 3}, 4).Y == 4"
+                 " && Swap(Pair{2, 3}).X == 3"),
+        "make-named": ("Both(2, 3, true).Y == 3 && NewBoth(3, true).Flag"
+                       " && Reverse(Options{2, 3, false}).X == 3"),
+        "construct-collision": ("Pack(2, 3).BB.Right == 3 && Both(Aa{2}, BB{3}).Aa.Left == 2"
+                                " && Repack(Pack(2, 3)).Aa.Left == 3"),
         "declared": "Active(Store{Flag{true}})",
         "nested": ("First(Outer{Point{3, 4}, 7}) == 3 && Inner(Outer{Point{3, 4}, 7}).Y == 4"
                    " && Other(Extra{2}) == 2 && Direct(Point{9, 1}) == 9"),
@@ -120,19 +129,30 @@ def check_writer(writer, build, cli):
                         'int main() { return (' + expression + ') ? 0 : 1; }\n', encoding="utf8")
         exe = compile_cpp(actual, "check", [*sorted(actual.glob("*.cpp")), main])
         subprocess.run([exe], check=True, timeout=60)
-        print(f"{label}: {files} byte-identical files, native projections passed", flush=True)
+        print(f"{label}: {files} byte-identical files, native execution passed", flush=True)
+    check_rejections(writer, build)
+
+
+def check_rejections(writer, build):
     invalid = build / "unsupported.plato"
     rejected = build / "rejected"
-    for field, body in (("Integer", "p.Missing"), ("Integer", "other.X"), ("Integer", "p.X + 1"),
-                        ("Item", "p.X.X"), ("Unknown", "p.X"), ("Integer", "p.X.Y")):
-        invalid.write_text(f"primitive Integer {{ }} type Item {{ X: {field}; }} "
-                           f"library Test {{ Get(p: Item): Integer => {body}; }}", encoding="utf8")
+    examples = [f"type Item {{ X: {field}; }} library Test {{ Get(p: Item): Integer => {body}; }}"
+                for field, body in (("Integer", "p.Missing"), ("Integer", "other.X"), ("Integer", "p.X + 1"),
+                                    ("Item", "p.X.X"), ("Unknown", "p.X"), ("Integer", "p.X.Y"))]
+    examples.extend("type Pair { X: Integer; Y: Integer; } library Test { " + method + " }"
+                    for method in ("Pair(x: Integer, y: Integer): Pair => new Pair(x, y);",
+                                   "F(): Pair => Pair(X: 1, X: 2);", "F(): Pair => Pair(Y: 1, Z: 2);",
+                                   "F(): Pair => Pair(1);", "F(): Pair => new Pair(1, 2, 3);",
+                                   "F(): Pair => Pair(false, 2);", "F(): Pair => Pair(missing, 2);",
+                                   "F(): Boolean => Pair(1, 2);", "F(): Pair => Unknown(1, 2);"))
+    for example in examples:
+        invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:
             emit(writer, [invalid], rejected)
         except ValueError:
             if not rejected.exists():
                 continue
-        raise RuntimeError(f"Unsupported projection accepted or published: {body}")
+        raise RuntimeError(f"Unsupported program accepted or published: {example}")
 
 
 if __name__ == "__main__":
