@@ -20,10 +20,13 @@ def source_size():
     plato = count(compiler_sources())
     native = count([HERE / "pipeline/main.cpp", *sorted((HERE / "pipeline").glob("*.hpp")),
                     *RUNTIME.glob("*.hpp")])
+    writer = count((HERE / "cpu").glob("*.plato"))
+    driver = count([HERE / "cpu/main.cpp"])
     roots = ["src/Plato.AST", "src/Plato.Compiler", "writers/Plato.CppWriter"]
     managed = count(path for root in roots for path in (ROOT / root).rglob("*.cs")
                     if "obj" not in path.parts and "bin" not in path.parts)
     print(f"Physical lines: structured bootstrap {plato} Plato + {native} C++, "
+          f"additional cpu64i32 writer {writer} Plato + {driver} C++, "
           f"shipping AST, compiler and C++ writer {managed} C# (different scope)")
 
 

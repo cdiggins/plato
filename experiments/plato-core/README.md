@@ -156,13 +156,15 @@ self-hosting representation.
 
 After building the [managed benchmark](benchmark/Benchmark.csproj) as
 described below, run the paired shipping comparison with
-`python experiments/plato-core/cpu.py .temp/parser --trials 61`.
+`python experiments/plato-core/cpu.py .temp/parser --trials 61 --minimum-speedup 5`.
 Both workers parse the same in-memory source and generate the entire
 cpu64i32 file set. The benchmark alternates which worker goes first,
 checks every repetition against that worker's initial product, and
 compares filenames and raw bytes between workers before printing medians.
-File I/O and process startup are excluded. This measures valid projection
-programs at several sizes. It does not establish general checker parity.
+File I/O and process startup are excluded. Each workload must clear the
+requested threshold. The inputs include projections at several sizes and
+a mix of nested products, named construction, conditionals and arithmetic.
+The measurements do not establish general checker parity.
 
 ## Compare the native and managed bootstrap
 

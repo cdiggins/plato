@@ -1,5 +1,6 @@
 """Build and exercise the Plato cpu64i32 writer for scalar expressions and records."""
 import argparse
+import math
 import subprocess
 import tempfile
 from pathlib import Path
@@ -59,25 +60,51 @@ def compare_files(expected, actual):
     return len(files)
 
 
+def workloads():
+    """Keep the projection baseline and exercise nested products in the same harness."""
+    for count in (1, 16, 64):
+        # The existing shipping benchmark requires BootCompile as its root.
+        types = [f"type Item{i} {{ X: Integer; Y: Integer; }}" for i in range(count)]
+        methods = [f"{'Read' + str(i) if i else 'BootCompile'}(v: Item{i}): Integer => v.X;" for i in range(count)]
+        yield f"records{count}", "\n".join(["primitive Integer { }", *types, "library Readings {", *methods, "}"])
+
+    # Declare frames before the records they store to exercise dependency ordering.
+    lines = ["primitive Integer { }", "primitive Boolean { }", "primitive Number { }",
+             "library Intrinsics { Add(x: Integer, y: Integer): Integer;",
+             "Multiply(x: Integer, y: Integer): Integer; Multiply(x: Number, y: Number): Number; }"]
+    methods = []
+    for i in range(16):
+        lines.extend([f"type Frame{i} {{ Point: Point{i}; Active: Boolean; }}",
+                      f"type Point{i} {{ X: Integer; Y: Integer; Weight: Number; }}"])
+        read = f"Read{i}" if i else "BootCompile"
+        methods.extend([
+            f"{read}(v: Frame{i}): Integer => v.Active ? v.Point.X + v.Point.Y * 2 : 0;",
+            f"Scale{i}(p: Point{i}, scale: Number): Number => p.Weight * scale;",
+            f"Make{i}(x: Integer, y: Integer, w: Number): Frame{i} => "
+            f"Frame{i}(Active: true, Point: new Point{i}(x, Weight: w, Y: y));",
+        ])
+    yield "mixed32", "\n".join([*lines, "library Frames {", *methods, "}"])
+
+
 def time_writer(writer, folder, trials):
     """Same source bytes, in-memory file generation, no disk I/O inside either timer."""
     managed = BENCH / "bin/Release/net8.0/Benchmark.dll"
     if not managed.exists() or any(p.stat().st_mtime_ns > managed.stat().st_mtime_ns for p in BENCH.glob("*.cs")):
         raise RuntimeError("Build the Release benchmark project before measuring")
-    for count in (1, 16, 64):
-        source = folder / f"records{count}.plato"
-        # The existing shipping benchmark requires BootCompile as its root.
-        types = [f"type Item{i} {{ X: Integer; Y: Integer; }}" for i in range(count)]
-        methods = [f"{'Read' + str(i) if i else 'BootCompile'}(v: Item{i}): Integer => v.X;" for i in range(count)]
-        source.write_bytes("\n".join(["primitive Integer { }", *types, "library Readings {", *methods, "}"]).encode())
-        actual, expected = folder / f"native{count}", folder / f"shipping{count}"
+    ratios = {}
+    for label, text in workloads():
+        source = folder / f"{label}.plato"
+        source.write_bytes(text.encode("utf8"))
+        actual, expected = folder / f"native-{label}", folder / f"shipping-{label}"
         actual.mkdir()
         expected.mkdir()
         cs, cpp = paired_times(["dotnet", managed, "--shipping", source, expected, str(trials)],
                                command(writer, source, actual, trials), trials)
         files = compare_files(expected, actual)
-        print(f"{count} record{'s' if count != 1 else ''}, {files} identical files, {trials} trials, median shipping C# {cs:.4f} ms, "
+        ratios[label] = cs / cpp
+        print(f"{label}, {files} identical files, {trials} trials, median shipping C# {cs:.4f} ms, "
               f"native {cpp:.4f} ms, {cs/cpp:.2f}x", flush=True)
+    return ratios
 
 
 def check_writer(writer, build, cli):
@@ -161,17 +188,25 @@ if __name__ == "__main__":
     parser.add_argument("inputs", nargs="*", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--cli", type=Path, default=CLI)
-    parser.add_argument("--trials", type=int, help="Compare paired warm projection workloads with shipping C#")
+    parser.add_argument("--trials", type=int, help="Compare paired warm CPU workloads with shipping C#")
+    parser.add_argument("--minimum-speedup", type=float, help="Require this speedup on each timed workload")
     args = parser.parse_args()
+    if args.minimum_speedup is not None and (
+            not args.trials or not math.isfinite(args.minimum_speedup) or args.minimum_speedup <= 0):
+        parser.error("--minimum-speedup needs a positive finite value and --trials")
     if args.trials is not None and (args.trials < 1 or args.inputs):
-        parser.error("--trials needs a positive count and uses generated projection inputs")
+        parser.error("--trials needs a positive count and uses generated CPU inputs")
     if bool(args.inputs) != bool(args.out):
         parser.error("Supply both input files and --out, or neither to run the comparison suite")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         writer = build_writer(args.bundle.resolve() / "bootstrap.exe", folder)
         if args.trials:
-            time_writer(writer, folder, args.trials)
+            ratios = time_writer(writer, folder, args.trials)
+            if args.minimum_speedup:
+                slow = [name for name, ratio in ratios.items() if ratio < args.minimum_speedup]
+                if slow:
+                    raise SystemExit(f"Below {args.minimum_speedup:g}x on {', '.join(slow)}")
         elif args.inputs:
             emit(writer, args.inputs, args.out)
         else:
