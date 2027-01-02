@@ -303,7 +303,7 @@ def check_parse_diagnostics(cli, bootstrap, folder):
 
 def check_program_diagnostics(cli, bootstrap):
     """Compare the ordered diagnostic stream across file boundaries."""
-    for group in ("inputs", "mixed", "parse"):
+    for group in ("inputs", "mixed", "parse", "declarations"):
         root = HERE / "integration/recovery" / group
         files = sorted(root.glob("*.plato"))
         reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,

@@ -1,0 +1,79 @@
+// Libraries and types occupy separate namespaces. Interfaces, primitives,
+// products and sums share the type namespace regardless of generic arity.
+library BootResolution
+{
+    BootDuplicateDeclarations(tree: SyntaxTree, roots: Array<Integer>): Array<NodeIndex>
+    {
+        var slots = new Buffer<Integer>(2 * roots.Count + 1);
+        var duplicates = new List<NodeIndex>();
+        var i = 0;
+        while (i < roots.Count)
+        {
+            var id = NodeIndex(roots.At(i));
+            var kind = id.NodeIn(tree).Kind;
+            if (kind == "Library" || kind == "Type" || kind == "Concept")
+            {
+                var name = tree.BootSumName(id.Value);
+                var slot = name.BootNameHash(slots.Count);
+                while (slots.At(slot) != 0
+                    && ((tree.Nodes.At(slots.At(slot) - 1).Kind == "Library") != (kind == "Library")
+                        || tree.BootSumName(slots.At(slot) - 1) != name))
+                    slot = (slot + 1) % slots.Count;
+                if (slots.At(slot) == 0) slots = slots.Set(slot, id.Value + 1);
+                else duplicates = duplicates.Add(id);
+            }
+            i = i + 1;
+        }
+        return duplicates.Freeze();
+    }
+
+    BootDuplicateProblem(id: NodeIndex, tree: SyntaxTree): SyntaxProblem
+    {
+        var node = id.NodeIn(tree);
+        var name = node.AnchorToken.FollowingToken.TokenIn(tree);
+        return name.ByteSpan.ProblemAt(node.Kind == "Library" ? "unique library name" : "unique type name", name.Text);
+    }
+
+    // SymbolFactory binds libraries first. Keep source order within each
+    // namespace, and locate the declaration keyword in its original file.
+    BootResolutionDiagnostics(tree: SyntaxTree, files: Array<BootDiagnosticFile>): String
+    {
+        if (tree.Problems.Count > 0) return "";
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var duplicates = tree.BootDuplicateDeclarations(roots);
+        if (duplicates.Count == 0) return "";
+        var nl = FromCharacters([10.ToCharacter]);
+        var libraries = new List<String>();
+        var types = new List<String>();
+        var file = 0;
+        var cursor = files.At(0).BootFileStart;
+        var line = 1;
+        var i = 0;
+        while (i < duplicates.Count)
+        {
+            var id = duplicates.At(i);
+            var node = id.NodeIn(tree);
+            while (file + 1 < files.Count && files.At(file + 1).BootFileStart <= node.Start)
+            {
+                file = file + 1;
+                cursor = files.At(file).BootFileStart;
+                line = 1;
+            }
+            if (node.Start >= files.At(file).BootFileStart && node.End <= files.At(file).BootFileLimit)
+            {
+                line = line + tree.Source.BootLineBreaks(cursor, node.Start);
+                cursor = node.Start;
+                var text = CoreCppJoin(["RESOLVE ", files.At(file).Path.ToText, ":", line.DecimalText,
+                    ": Duplicate type or library definition: ", tree.BootSumName(id.Value), ".", nl]);
+                if (node.Kind == "Library") libraries = libraries.Add(text);
+                else types = types.Add(text);
+            }
+            i = i + 1;
+        }
+        var count = libraries.Count + types.Count;
+        if (count == 0) return "";
+        return CoreCppJoin(["Halted after ", count.DecimalText,
+            " symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            CoreCppJoin(libraries.Freeze()), CoreCppJoin(types.Freeze()), "Compilation was not completed", nl]);
+    }
+}

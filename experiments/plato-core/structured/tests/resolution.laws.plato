@@ -1,0 +1,123 @@
+library BootResolutionLaws
+{
+    BootResolveOutput(text: String): String
+    {
+        var source = text.ToBytes;
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (problem.Expected == "") return "";
+        return source.BootFileDiagnostic("test.plato".ToBytes, 0, source.Count, problem).ToText;
+    }
+
+    Law_CoreBootResolutionNamespaces(): Boolean
+        => "type Token { } library Token { Read(): Integer => 1; }".BootResolveOutput == "";
+
+    // A reference binds to the last matching parameter. The shipping CLI
+    // does not reject unused duplicates or unnamed parameters.
+    Law_CoreBootResolutionParameters(): Boolean
+    {
+        var accepted = "library Params { First(x: Integer, x: Boolean): Boolean => x; Other(_: Integer, _: Boolean): Integer => 0; }";
+        var wrong = "library Ambig { Other(x: Integer, x: Boolean): Integer => x; }";
+        return accepted.BootResolveOutput == ""
+            && wrong.BootResolveOutput == CoreCppJoin(["test.plato:1: CHK101 in Ambig.Other: Cannot unify 'Boolean' with 'Integer'",
+                FromCharacters([10.ToCharacter])]);
+    }
+
+    Law_CoreBootResolutionProduct(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type Clash { A: Integer; }", nl,
+            "type Clash { B: Boolean; }", nl]);
+        var actual = source.BootResolveOutput;
+        return actual == CoreCppJoin([
+            "Halted after 1 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE test.plato:2: Duplicate type or library definition: Clash.", nl,
+            "Compilation was not completed", nl]);
+    }
+
+    Law_CoreBootResolutionLibrary(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "library Twice { One(): Integer => 1; }", nl,
+            "library Twice { Two(): Integer => 2; }", nl]);
+        var actual = source.BootResolveOutput;
+        return actual == CoreCppJoin([
+            "Halted after 1 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE test.plato:2: Duplicate type or library definition: Twice.", nl,
+            "Compilation was not completed", nl]);
+    }
+
+    Law_CoreBootResolutionOrder(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type RedData { }", nl,
+            "library RedData { }", nl,
+            "type RedData { }", nl,
+            "library RedData { }", nl,
+            "type RedData { }", nl]);
+        var actual = source.BootResolveOutput;
+        return actual == CoreCppJoin([
+            "Halted after 3 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE test.plato:4: Duplicate type or library definition: RedData.", nl,
+            "RESOLVE test.plato:3: Duplicate type or library definition: RedData.", nl,
+            "RESOLVE test.plato:5: Duplicate type or library definition: RedData.", nl,
+            "Compilation was not completed", nl]);
+    }
+
+    Law_CoreBootResolutionKinds(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "interface Standard { }", nl,
+            "type Standard { }", nl,
+            "primitive Prime { }", nl,
+            "type Prime { }", nl]);
+        var actual = source.BootResolveOutput;
+        return actual == CoreCppJoin([
+            "Halted after 2 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE test.plato:2: Duplicate type or library definition: Standard.", nl,
+            "RESOLVE test.plato:4: Duplicate type or library definition: Prime.", nl,
+            "Compilation was not completed", nl]);
+    }
+
+    Law_CoreBootResolutionArity(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin([
+            "type Same<T> { }", nl,
+            "type Same<T,V> { }", nl]);
+        var actual = source.BootResolveOutput;
+        return actual == CoreCppJoin([
+            "Halted after 1 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE test.plato:2: Duplicate type or library definition: Same.", nl,
+            "Compilation was not completed", nl]);
+    }
+
+    Law_CoreBootResolutionFiles(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var a = CoreCppJoin([
+            "type SharedValue { }", nl,
+            "library Utils { }", nl,
+            "primitive LocalPrime { }", nl]);
+        var b = CoreCppJoin([
+            "interface SharedValue { }", nl,
+            "type LocalPrime { }", nl,
+            "library Utils { }", nl,
+            "type SharedValue<T> { }", nl]);
+        var source = CoreCppJoin([a, nl, b]).ToBytes;
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var files = ["a.plato".ToBytes.BootDiagnosticInput(0, a.Count),
+            "b.plato".ToBytes.BootDiagnosticInput(a.Count + 1, source.Count)];
+        var actual = source.BootProgramDiagnostics(files, problem).ToText;
+        return actual == CoreCppJoin([
+            "Halted after 4 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE b.plato:3: Duplicate type or library definition: Utils.", nl,
+            "RESOLVE b.plato:1: Duplicate type or library definition: SharedValue.", nl,
+            "RESOLVE b.plato:2: Duplicate type or library definition: LocalPrime.", nl,
+            "RESOLVE b.plato:4: Duplicate type or library definition: SharedValue.", nl,
+            "Compilation was not completed", nl]);
+    }
+}

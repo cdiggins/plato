@@ -1,0 +1,3 @@
+type RedData { }
+library RedData { }
+type GreenData<T> { Item: T; }

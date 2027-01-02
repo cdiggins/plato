@@ -86,12 +86,15 @@ library BootProgram
     BootEmit(tree: SyntaxTree): Result<String, SyntaxProblem>
     {
         if (tree.Problems.Count > 0) return Result.Err(tree.Problems.At(0));
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var duplicates = tree.BootDuplicateDeclarations(roots);
+        if (duplicates.Count > 0) return Result.Err(duplicates.At(0).BootDuplicateProblem(tree));
         var sealError = BootCheckSeals(tree);
         if (sealError.Expected != "") return Result.Err(sealError);
         var sums = BootSumIds(tree);
         var concepts = BootConcepts(tree);
         var primitives = BootPrimitiveIds(tree);
-        var names = BootRecordNamesOf(tree);
+        var names = tree.BootRecordNamesIn(roots);
         var owners = BootOwnership(tree);
         var calls = BootCallIndex(tree);
         var factories = BootCaseIndex(tree, sums);

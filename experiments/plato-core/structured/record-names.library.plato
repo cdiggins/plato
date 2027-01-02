@@ -15,8 +15,10 @@ library BootRecordNames
     }
 
     BootRecordNamesOf(tree: SyntaxTree): Array<Integer>
+        => tree.BootRecordNamesIn(tree.BootChildrenOf(tree.Nodes.Count - 1));
+
+    BootRecordNamesIn(tree: SyntaxTree, root: Array<Integer>): Array<Integer>
     {
-        var root = BootChildrenOf(tree, tree.Nodes.Count - 1);
         var slots = new Buffer<Integer>(root.Count * 2 + 1);
         var i = 0;
         while (i < root.Count)
