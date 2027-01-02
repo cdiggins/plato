@@ -81,7 +81,7 @@ library BootCallChecks
         => tree.Nodes.At(method).Kind == "Method" && fields.Count > tree.BootResultIndex(fields) + (tree.Nodes.At(method - 1).Kind == "TypeRef" ? 1 : 2);
 
     BootCallBounds(tree: SyntaxTree, target: Integer, args: Array<Integer>, receiver: Integer,
-        call: Integer, concepts: Array<Integer>, names: Array<Integer>): SyntaxProblem
+        call: Integer, concepts: Array<Integer>, names: Array<Integer>, slots: Array<Integer>): SyntaxProblem
     {
         var actual = new List<Integer>();
         var i = receiver < 0 ? 1 : 0;
@@ -100,12 +100,12 @@ library BootCallChecks
                     if (entry > 0 && tree.BootTypeArity(tree.Nodes.At(entry - 1).Anchor + 2) == 0) arg = fn;
                 }
             }
-            if (arg < 0 || (tree.Nodes.At(arg).Kind != "TypeRef" && tree.Nodes.At(arg).Kind != "Name"))
+            if (arg < 0 || (tree.Nodes.At(arg).Kind != "TypeRef" && tree.Nodes.At(arg).Kind != "Name" && tree.Nodes.At(arg).Kind != "Literal"))
                 return SyntaxProblem("", "", 0, 0);
             actual = actual.Add(arg);
             i = i + 1;
         }
-        return BootCallBoundProblem(tree, target, actual.Freeze(), call, concepts, names);
+        return BootCallBoundProblem(tree, target, actual.Freeze(), call, concepts, names, slots);
     }
 
     // Resolve named and positional calls against the same declaration set.
@@ -217,9 +217,9 @@ library BootCallChecks
         // Report only the same failed bound from both positional candidates.
         if (bounded && concepts.Count > 0 && (matches == 1 || (matches == 2 && second >= 0 && !named)))
         {
-            var problem = BootCallBounds(tree, selected, order, named ? -1 : receiver, call, concepts, names);
+            var problem = BootCallBounds(tree, selected, order, named ? -1 : receiver, call, concepts, names, slots);
             if (problem.Expected != "" && (matches == 1
-                || tree.BootCallBounds(second, order, receiver, call, concepts, names).Expected == problem.Expected))
+                || tree.BootCallBounds(second, order, receiver, call, concepts, names, slots).Expected == problem.Expected))
                 return Result.Err(problem);
         }
         return Result.Ok(order);

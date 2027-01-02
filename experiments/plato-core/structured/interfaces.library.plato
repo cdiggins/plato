@@ -98,27 +98,39 @@ library BootInterfaces
             var name = tree.Tokens.At(node.Anchor - 2).Text;
             var j = 0;
             while (j < names.Count && names.At(j) != name) j = j + 1;
-            if (j == names.Count || tree.Tokens.At(node.Anchor - 3).Text != "$"
-                || tree.BootTypeVariables(node.Anchor, node.End).Count > 0)
+            if (j == names.Count || tree.Tokens.At(node.Anchor - 3).Text != "$")
                 return Result.Err(SyntaxProblem("interface method bound", name, node.Start, node.End));
+            foreach (var dependency in tree.BootTypeVariables(node.Anchor, node.End))
+                {
+                    var found = false;
+                    foreach (var parameter in names)
+                        if (parameter == dependency) found = true;
+                    if (!found) return Result.Err(SyntaxProblem("interface method bound", dependency, node.Start, node.End));
+                }
             k = k + 1;
         }
         var text = new List<String>();
-        var i = 0;
-        while (i < names.Count)
-        {
+        // Introduce all witnesses before their parent lists. A bound
+        // can mention a later variable or even the witness itself.
+        foreach (var i in names.Count.Range)
             text = text.Add("using t_").Add(names.At(i)).Add(" = Witness_").Add(method.DecimalText)
-                .Add("<struct Tag_").Add(i.DecimalText);
+                .Add("<struct Tag_").Add(i.DecimalText).Add(">; ");
+        foreach (var i in names.Count.Range)
+        {
+            text = text.Add("struct Tag_").Add(i.DecimalText).Add(" : BootParents<");
+            var separator = "";
             k = result + 1;
             while (k < ids.Count)
             {
                 var bound = ids.At(k);
                 if (tree.Tokens.At(tree.Nodes.At(bound).Anchor - 2).Text == names.At(i))
-                    text = text.Add(", ").Add(parts.At(bound));
+                {
+                    text = text.Add(separator).Add(parts.At(bound));
+                    separator = ", ";
+                }
                 k = k + 1;
             }
-            text = text.Add(">; ");
-            i = i + 1;
+            text = text.Add("> {}; ");
         }
         return Result.Ok(CoreCppJoin(text.Freeze()));
     }
@@ -144,9 +156,9 @@ library BootInterfaces
                 var witness = tree.BootWitnesses(id, signature, result, names, parts, concepts);
                 var issue = witness.ErrorOr(SyntaxProblem("", "", 0, 0));
                 if (issue.Expected != "") return Result.Err(issue);
-                stubs = stubs.Add("template<class...> struct Witness_").Add(id.DecimalText)
-                    .Add(" {}; template<class Tag, class... I> struct BootInterfaces<Witness_").Add(id.DecimalText)
-                    .Add("<Tag, I...>> : BootParents<I...> {}; ");
+                stubs = stubs.Add("template<class> struct Witness_").Add(id.DecimalText)
+                    .Add(" {}; template<class Tag> struct BootInterfaces<Witness_").Add(id.DecimalText)
+                    .Add("<Tag>> : Tag {}; ");
                 requirement = CoreCppJoin(["{ ", witness.ValueOr(""), requirement, "} "]);
             }
             stubs = stubs.Add(tree.BootMissingMember(i, id, signature, result, names, parts));

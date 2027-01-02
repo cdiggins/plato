@@ -45,13 +45,14 @@ library BootTupleLocals
         return tree.BootUnification(method.Value, local.Value, required, actual, false);
     }
 
-    BootTupleVariables(tree: SyntaxTree, method: NodeIndex, value: Integer, count: Integer,
-        calls: Array<Integer>): String
+    // Trial candidates reserve their holes after the body has collected
+    // its constraints. Replay preceding calls only on a failed constraint.
+    BootTrialRank(tree: SyntaxTree, method: NodeIndex, target: NodeIndex, calls: Array<Integer>): Integer
     {
         var rank = tree.BootVariableRank(method, method);
-        if (rank < 0) return "";
+        if (rank < 0) return rank;
         var i = tree.Nodes.At(method.Value - 1).First;
-        while (i < value)
+        while (i < target.Value)
         {
             var node = tree.Nodes.At(i);
             if (node.Kind == "Group" && tree.BootTupleSyntax(NodeIndex(i)))
@@ -59,8 +60,24 @@ library BootTupleLocals
             else if (node.Kind == "Binary" || node.Kind == "Prefix")
                 rank = rank + tree.BootCandidateVariables(tree.BootCaseName(i).BootOperatorName(node.Kind == "Prefix"),
                     node.Kind == "Prefix" ? 1 : 2, calls);
+            else if (node.Kind == "Call")
+            {
+                var args = tree.BootChildrenOf(i);
+                var fn = NodeIndex(args.At(0)).NodeIn(tree);
+                var member = fn.Kind == "Member";
+                var name = member ? fn.AnchorToken.FollowingToken.TokenIn(tree).Text : fn.AnchorToken.TokenIn(tree).Text;
+                rank = rank + tree.BootCandidateVariables(name, member ? args.Count : args.Count - 1, calls);
+            }
             i = i + 1;
         }
+        return rank;
+    }
+
+    BootTupleVariables(tree: SyntaxTree, method: NodeIndex, value: Integer, count: Integer,
+        calls: Array<Integer>): String
+    {
+        var rank = tree.BootTrialRank(method, NodeIndex(value), calls);
+        if (rank < 0) return "";
         var variables = new List<String>();
         foreach (var j in count.Range) variables = variables.Add(["$G", (rank + j).DecimalText].CoreCppJoin);
         return variables.Freeze().BootTupleDisplay;

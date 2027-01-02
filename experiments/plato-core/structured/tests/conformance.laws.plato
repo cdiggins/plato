@@ -15,7 +15,7 @@ library BootConformanceLaws
             actual = actual.Add(ids.At(i) - 1);
             i = i + 1;
         }
-        return BootCallBoundMessage(tree, functions.At(0), actual.Freeze(), ids.At(ids.Count - 1), BootConcepts(tree), BootRecordNamesOf(tree));
+        return BootCallBoundMessage(tree, functions.At(0), actual.Freeze(), ids.At(ids.Count - 1), BootConcepts(tree), BootRecordNamesOf(tree), tree.BootCallIndex);
     }
 
     Law_CoreBootBoundMissing(): Boolean

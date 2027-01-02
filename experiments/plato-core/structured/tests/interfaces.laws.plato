@@ -39,4 +39,32 @@ library BootInterfaceLaws
         return "interface J { F(x: Self, y: $T): $T where $T: Missing; }".ToBytes.BootCompileClosed.ErrorOr(none).Expected == "declared type"
             && "primitive Boolean {} interface J { F(x: Self, y: $T): $T where $T: Boolean; }".ToBytes.BootCompileClosed.ErrorOr(none).Expected == "declared interface";
     }
+
+    BootDependentCheck(formals: String, bounds: String, body: String): String
+    {
+        var code = ["primitive Boolean {} primitive Integer {} interface I<A> {} interface J { Read(x: Self, ",
+            formals, "): $T where ", bounds, "; } type Receiver implements J { Flag: Boolean; } ",
+            "type Item implements I<Boolean> { Value: Boolean; } library Trial { ", body, " }"].CoreCppJoin;
+        return code.ToBytes.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected;
+    }
+
+    Law_CoreDependentInterface(): Boolean
+        => BootDependentCheck("y: $T, z: $U", "$T: I<$U>", "Use(a: Receiver,b: Item,c: Boolean): Item => Read(a,b,c);") == ""
+            && BootDependentCheck("z: $U, y: $T", "$T: I<$U>", "Use(a: Receiver,b: Item,c: Boolean): Item => Read(a,c,b);") == "";
+
+    Law_CoreDependentInterfaceFailure(): Boolean
+    {
+        var code = "Use(a: Receiver,b: Item,c: Integer): Item => Read(a,b,c);";
+        var failure = "CHK206: Call to 'Read' with argument types (Receiver, Item, Integer) does not satisfy the bound declared on it: 'Item' does not implement 'I<$G2>'";
+        return BootDependentCheck("y: $T, z: $U", "$T: I<$U>", code) == failure
+            && BootDependentCheck("y: $T, z: $U", "$T: I<$T>", code) ==
+                "CHK206: Call to 'Read' with argument types (Receiver, Item, Integer) does not satisfy the bound declared on it: 'Item' does not implement 'I<$G1>'";
+    }
+
+    Law_CoreDependentAbstractReceiver(): Boolean
+    {
+        var code = "Read(x: Receiver, y: $T, z: $U): $T where $T: I<$U> => y; Use(a: J,b: Item,c: Integer): Item => Read(a,b,c);";
+        return BootDependentCheck("y: $T, z: $U", "$T: I<$U>", code) ==
+            "CHK206: Call to 'Read' with argument types (J, Item, Integer) does not satisfy the bound declared on it: 'Item' does not implement 'I<$G4>'";
+    }
 }
