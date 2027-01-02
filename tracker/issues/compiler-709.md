@@ -159,3 +159,22 @@ interface specialization, generic matches and nested bindings. All 168
 files matched. Generic record receivers with callback-only type arguments
 remain a shipping output discrepancy ([compiler-731](compiler-731.md)).
 These comparisons do not establish complete language coverage.
+
+## CPU comparisons through df46dc649
+
+The CPU writer now uses the standalone declaration checker before emitting
+specialized methods. The full run with the d6d57774d writer matched 89
+programs and 2136 files, then ran the generated binaries and rejection
+controls. A separate run at 2450940e3 exercised the record-array program
+and three existing array and range programs. All 96 files matched.
+
+Using the abbf3f8bf sources with the df46dc649 benchmark, the minimum
+median speedup across 36 paired workloads was 13.53x (records1, 2.2540 ms
+managed and 0.1666 ms native). Both workers parsed, checked and emitted
+the same source for 61 warm trials with DOTNET_PROCESSOR_COUNT=4. All
+864 files matched. Managed timings varied widely under load. The test
+does not include the complete compiler or standard library as CPU inputs.
+
+The 212-program replay at 57e9750f6 compared against saved shipping
+diagnostics for identical input bytes. The 143 positive and 67 negative
+matches and two reference disagreements were unchanged.
