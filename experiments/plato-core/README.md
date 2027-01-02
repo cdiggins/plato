@@ -161,8 +161,9 @@ CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
-Generic records can store fields typed by their parameters. Closed uses
-with scalar arguments share one template definition. The checker keeps
+Generic records can combine parameter fields with concrete scalars and
+stored products. Closed uses with scalar arguments share one template
+definition. The checker keeps
 each distinct field layout in the receiver index so a projection or
 constructor uses the type arguments of that particular instance.
 Scalar bodies support parameters, simple numeric and
@@ -195,7 +196,7 @@ See [the executable examples](integration/cpu/) for
 the supported forms. The writer orders records by field dependencies,
 rejects circular layouts, groups methods by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
-General method bodies, nested generic fields and generic type inference
+General method bodies, fields with applied generic types and generic type inference
 remain incomplete.
 The single translation unit produced by `--structured` remains the
 self-hosting representation.

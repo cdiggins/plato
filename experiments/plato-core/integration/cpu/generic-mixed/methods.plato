@@ -1,0 +1,10 @@
+primitive Integer {}
+primitive Boolean {}
+type Tag<T> { Item: T; NumberValue: Integer; Flag: Boolean; Info: Extra; }
+type Repeated<A, B> { X:A; Y:A; Z:B; }
+type Extra { Code: Integer; }
+library Ops {
+    Read(x: Tag<Integer>): Integer => x.NumberValue;
+    Flagged(x: Tag<Boolean>): Boolean => x.Item;
+    Pack(n: Integer, a: Boolean): Tag<Integer> => new Tag<Integer>(n,n,a, new Extra(n));
+}

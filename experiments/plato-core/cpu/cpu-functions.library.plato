@@ -17,18 +17,24 @@ library CpuFunctions
             "int32_t NumComponents(Angle self)".CpuFunctionLine("1", definitions, lf),
             "double Components(Angle self)".CpuFunctionLine("self.Radians", definitions, lf)].CoreCppJoin;
 
-    // Hash every stored field exactly once, in declaration order.
     CpuHashFunction(record: CpuRecord, definitions: Boolean, lf: String): String
     {
         var signature = ["int32_t GetHashCode(const ", record.Name, "& a)"].CoreCppJoin;
         if (!definitions) return [signature, ";", lf].CoreCppJoin;
-        var parts = new List<String>().Add(signature).Add(" { int32_t h = 17;");
+        return [signature, record.CpuHashBody, lf, lf].CoreCppJoin;
+    }
+
+    // Only concrete scalar fields are guaranteed hashable in a template.
+    CpuHashBody(record: CpuRecord): String
+    {
+        var parts = new List<String>().Add(" { int32_t h = 17;");
         foreach (var field in record.Fields)
         {
             var hash = field.TypeName.CpuScalarType == "" ? "GetHashCode" : "hash_";
-            parts = parts.Add(" h = mix_(h, ").Add(hash).Add("(a.").Add(field.Name.CpuIdentifier).Add("));");
+            if (record.Parameters.Count == 0 || (hash == "hash_" && record.Parameters.CpuVariableIndex(field.TypeName) < 0))
+                parts = parts.Add(" h = mix_(h, ").Add(hash).Add("(a.").Add(field.Name.CpuIdentifier).Add("));");
         }
-        return parts.Add(" return h; }").Add(lf).Add(lf).Freeze().CoreCppJoin;
+        return parts.Add(" return h; }").Freeze().CoreCppJoin;
     }
 
     // The pool slot for a type name is also the record's array position.

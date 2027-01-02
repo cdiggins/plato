@@ -44,8 +44,7 @@ library CpuProducts
                         var field = NodeIndex(child);
                         var typeId = NodeIndex(child - 1);
                         if (field.NodeIn(tree).Kind != "Parameter" || typeId.NodeIn(tree).Kind != "TypeRef"
-                            || typeId.NodeIn(tree).First != typeId.Value
-                            || (parameters.Count > 0 && parameters.CpuVariableIndex(tree.CpuWord(typeId)) < 0))
+                            || typeId.NodeIn(tree).First != typeId.Value)
                             return new List<CpuRecord>().Freeze();
                         fields = fields.Add(CpuField(tree.CpuWord(field), tree.CpuWord(typeId)));
                     }

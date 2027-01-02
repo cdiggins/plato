@@ -18,6 +18,7 @@ library CpuStorage
     // A field hides a matching type name throughout the whole struct.
     CpuFieldSpelling(record: CpuRecord, name: String): String
     {
+        if (record.Parameters.CpuVariableIndex(name) >= 0) return name;
         var spelling = name.CpuStorageType;
         if (spelling != name) return spelling;
         foreach (var field in record.Fields)
@@ -46,10 +47,11 @@ library CpuStorage
                 var ready = true;
                 foreach (var field in item.Fields)
                 {
-                    if (item.Parameters.Count == 0 && field.TypeName.CpuScalarType == "")
+                    if (field.TypeName.CpuScalarType == "" && item.Parameters.CpuVariableIndex(field.TypeName) < 0)
                     {
                         var dependency = receivers.CpuGroup(field.TypeName);
-                        if (dependency < 0) return new List<CpuRecord>().Freeze();
+                        if (dependency < 0 || receivers.Groups.At(dependency).Parameters.Count > 0)
+                            return new List<CpuRecord>().Freeze();
                         if (!emitted.At(dependency)) ready = false;
                     }
                 }

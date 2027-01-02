@@ -238,6 +238,9 @@ def check_writer(writer, build, cli):
                         " && Changed(make_array(String(), String(u\"b\", 1))).size() == 1"
                         " && Default(make_array_empty<String>(), true, String()).empty()"),
         "generic-records": "Read(Pack(7)) == 7 && Get(Box<bool>{true}) && First(Pair<int32_t, bool>{5, false}) == 5",
+        "generic-mixed": ("Read(Pack(7, true)) == 7 && Pack(3, false).Info.Code == 3"
+                          " && Flagged(Tag<bool>{true, 4, false, Extra{3}})"
+                          " && hash_(Pack(3, false)) == mix_(mix_(17, 3), 0)"),
         "pair": "First(Pair{7, 3}) == 7",
         "triple": "Last(Triple{2, 4, 6}) == 6",
         "records": ("Zulu(Alpha{2, 4, 6}) == 2 && Apple(Alpha{2, 4, 6}) == 4"

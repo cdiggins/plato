@@ -42,8 +42,8 @@ library CpuGenericRecords
         foreach (var field in record.Fields)
         {
             var slot = record.Parameters.CpuVariableIndex(field.TypeName);
-            if (slot < 0) return invalid;
-            fields = fields.Add(CpuField(field.Name, tree.CpuWord(NodeIndex(args.At(slot)))));
+            var kind = slot < 0 ? field.TypeName : tree.CpuWord(NodeIndex(args.At(slot)));
+            fields = fields.Add(CpuField(field.Name, kind));
         }
         return CpuPlainRecord(parts.Add(">").Freeze().CoreCppJoin, fields.Freeze());
     }

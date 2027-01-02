@@ -45,7 +45,8 @@ library CpuTemplateOutput
             if (!used) return "";
         }
         var types = new List<String>();
-        foreach (var field in item.Fields) types = types.Add(field.TypeName);
+        foreach (var field in item.Fields)
+            types = types.Add(item.Parameters.CpuVariableIndex(field.TypeName) >= 0 ? field.TypeName : field.TypeName.CpuStorageType);
         return [prefix, item.Name, "(", types.Freeze().CpuTypeList(""), ") -> ", applied, ";", nl].CoreCppJoin;
     }
 }

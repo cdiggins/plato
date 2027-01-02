@@ -40,7 +40,7 @@ library CpuTypeFiles
         var parts = new List<String>().Add(prefix).Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
         foreach (var field in item.Fields)
         {
-            var spelling = prefix == "" ? item.CpuFieldSpelling(field.TypeName) : field.TypeName;
+            var spelling = item.CpuFieldSpelling(field.TypeName);
             parts = parts.Add("    ").Add(spelling).Add(" ").Add(field.Name.CpuIdentifier).Add(";").Add(nl);
         }
         if (prefix != "") parts = parts.Add(item.CpuTupleConversion(nl));
@@ -66,10 +66,8 @@ library CpuTypeFiles
             i = i + 1;
         }
         parts = parts.Add("; }").Add(nl).Add(prefix).Add("inline bool operator!=").Add(args).Add("!(a == b); }").Add(nl);
-        // Parameter fields may have no hash function. The reference writer
-        // omits all of them from the hash, leaving just the seed.
         if (prefix != "")
-            parts = parts.Add(prefix).Add("inline int32_t hash_(const ").Add(applied).Add("& a) { int32_t h = 17; return h; }").Add(nl);
+            parts = parts.Add(prefix).Add("inline int32_t hash_(const ").Add(applied).Add("& a)").Add(item.CpuHashBody).Add(nl);
         return CoreCppJoin(parts.Freeze());
     }
 
