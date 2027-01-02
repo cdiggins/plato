@@ -1,0 +1,13 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+primitive Character { }
+primitive String { }
+type Sample { Count: Integer; Flag: Boolean; Value: Number; Letter: Character; Text: String; }
+library Getters {
+    ReadCount(s: Sample): Integer => s.Count;
+    IsReady(s: Sample): Boolean => s.Flag;
+    ReadValue(s: Sample): Number => s.Value;
+    ReadLetter(s: Sample): Character => s.Letter;
+    ReadText(s: Sample): String => s.Text;
+}

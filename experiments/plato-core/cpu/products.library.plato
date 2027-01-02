@@ -1,4 +1,4 @@
-// First cpu64i32 surface: flat integer products and read-only field
+// First cpu64i32 surface: flat scalar products and read-only field
 // projections. An empty result leaves unsupported programs to the caller.
 library CpuProducts
 {
@@ -10,7 +10,7 @@ library CpuProducts
 
     CpuRecords(tree: SyntaxTree, roots: Array<Integer>): Array<CpuRecord>
     {
-        var records = new List<CpuRecord>().Add(CpuRecord("Angle", ["Radians"]));
+        var records = new List<CpuRecord>().Add(CpuRecord("Angle", [CpuField("Radians", "double")]));
         foreach (Integer index in roots)
         {
             var id = NodeIndex(index);
@@ -21,20 +21,22 @@ library CpuProducts
                 var children = tree.BootChildrenOf(index);
                 if (tree.CpuWord(id) == "primitive")
                 {
-                    if (name != "Integer" || children.Count != 0) return new List<CpuRecord>().Freeze();
+                    if (name.CpuScalarType == "" || children.Count != 0) return new List<CpuRecord>().Freeze();
                 }
                 else
                 {
                     if (name == "Angle" || tree.CpuWord(id) != "type"
                         || node.AnchorToken.FollowingToken.FollowingToken.TokenIn(tree).Text != "{")
                         return new List<CpuRecord>().Freeze();
-                    var fields = new List<String>();
+                    var fields = new List<CpuField>();
                     foreach (Integer child in children)
                     {
                         var field = NodeIndex(child);
-                        if (field.NodeIn(tree).Kind != "Parameter" || tree.CpuWord(NodeIndex(child - 1)) != "Integer")
+                        var typeId = NodeIndex(child - 1);
+                        var scalar = tree.CpuWord(typeId).CpuScalarType;
+                        if (field.NodeIn(tree).Kind != "Parameter" || scalar == "" || typeId.NodeIn(tree).First != typeId.Value)
                             return new List<CpuRecord>().Freeze();
-                        fields = fields.Add(tree.CpuWord(field));
+                        fields = fields.Add(CpuField(tree.CpuWord(field), scalar));
                     }
                     if (fields.Count > 0) records = records.Add(CpuRecord(name, fields.Freeze()));
                 }
@@ -49,7 +51,9 @@ library CpuProducts
         var invalid = CpuProjection("", CpuGetter("", ""));
         if (method.NodeIn(tree).Kind != "Method") return invalid;
         var ids = tree.BootChildrenOf(method.Value);
-        if (ids.Count != 3 || tree.CpuWord(NodeIndex(ids.At(1))) != "Integer") return invalid;
+        if (ids.Count != 3) return invalid;
+        var result = tree.CpuWord(NodeIndex(ids.At(1))).CpuScalarType;
+        if (result == "" || tree.Nodes.At(ids.At(1)).First != ids.At(1)) return invalid;
         var arg = NodeIndex(ids.At(0));
         var body = NodeIndex(ids.At(2));
         if (arg.NodeIn(tree).Kind != "Parameter" || body.NodeIn(tree).Kind != "Member") return invalid;
@@ -64,10 +68,10 @@ library CpuProducts
             {
                 foreach (var field in record.Fields)
                 {
-                    if (field == member)
+                    if (field.Name == member && field.TypeName == result)
                     {
-                        var signature = CoreCppJoin(["int32_t ", tree.CpuWord(method), "(ReadOnlyParameter<", product, "> ", name, ")"]);
-                        return CpuProjection(product, CpuGetter(signature, CoreCppJoin([name, ".", member])));
+                        var signature = CoreCppJoin([result, " ", tree.CpuWord(method).CpuIdentifier, "(ReadOnlyParameter<", product, "> ", name.CpuIdentifier, ")"]);
+                        return CpuProjection(product, CpuGetter(signature, CoreCppJoin([name.CpuIdentifier, ".", member.CpuIdentifier])));
                     }
                 }
             }

@@ -1,0 +1,51 @@
+// Keep reserved spellings aligned with CppWriter.CppKeywords, including prelude names.
+library CpuIdentifiers
+{
+    CpuIdentifier(name: String): String
+    {
+        if (name.Count == 2 && (name == "do" || name == "if" || name == "or"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 3 && (name == "and" || name == "asm" || name == "for" || name == "int"
+            || name == "new" || name == "not" || name == "try" || name == "xor"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 4 && (name == "auto" || name == "bool" || name == "case" || name == "char"
+            || name == "else" || name == "enum" || name == "goto" || name == "long"
+            || name == "this" || name == "true" || name == "void" || name == "main"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 5 && (name == "bitor" || name == "break" || name == "catch" || name == "class"
+            || name == "compl" || name == "const" || name == "false" || name == "float"
+            || name == "or_eq" || name == "short" || name == "throw" || name == "union"
+            || name == "using" || name == "while" || name == "plato"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 6 && (name == "and_eq" || name == "bitand" || name == "delete" || name == "double"
+            || name == "export" || name == "extern" || name == "friend" || name == "inline"
+            || name == "not_eq" || name == "public" || name == "return" || name == "signed"
+            || name == "sizeof" || name == "static" || name == "struct" || name == "switch"
+            || name == "typeid" || name == "xor_eq" || name == "float2" || name == "float3"
+            || name == "float4"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 7 && (name == "alignas" || name == "alignof" || name == "char8_t" || name == "default"
+            || name == "mutable" || name == "nullptr" || name == "private" || name == "typedef"
+            || name == "virtual" || name == "wchar_t"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 8 && (name == "char16_t" || name == "char32_t" || name == "continue" || name == "co_await"
+            || name == "co_yield" || name == "decltype" || name == "explicit" || name == "noexcept"
+            || name == "operator" || name == "register" || name == "requires" || name == "template"
+            || name == "typename" || name == "unsigned" || name == "volatile" || name == "PLATO_FN"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 9 && (name == "interface" || name == "consteval" || name == "constexpr" || name == "constinit"
+            || name == "co_return" || name == "namespace" || name == "protected"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 10 && (name == "const_cast"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 11 && (name == "static_cast" || name == "make_float2" || name == "make_float3" || name == "make_float4"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 12 && (name == "dynamic_cast" || name == "thread_local"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 13 && (name == "static_assert"))
+            return CoreCppJoin([name, "_"]);
+        if (name.Count == 16 && (name == "reinterpret_cast"))
+            return CoreCppJoin([name, "_"]);
+        return name;
+    }
+}

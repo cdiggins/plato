@@ -1,4 +1,4 @@
-"""Build and exercise the Plato cpu64i32 writer for integer projections."""
+"""Build and exercise the Plato cpu64i32 writer for scalar projections."""
 import argparse
 import subprocess
 import tempfile
@@ -38,7 +38,7 @@ def emit(writer, sources, output):
         generated.mkdir()
         run = subprocess.run(command(writer, source, generated), timeout=90)
         if run.returncode == 1:
-            raise ValueError("Expected flat Integer records and direct Integer field projections")
+            raise ValueError("Expected flat scalar records and direct field projections")
         run.check_returncode()
         output.mkdir(parents=True, exist_ok=True)
         for path in generated.iterdir():
@@ -83,6 +83,13 @@ def check_writer(writer, build, cli):
         "triple": "Last(Triple{2, 4, 6}) == 6",
         "records": ("Zulu(Alpha{2, 4, 6}) == 2 && Apple(Alpha{2, 4, 6}) == 4"
                     " && West(Zebra{5, 3}) == 5 && Only(Solo{9}) == 9"),
+        "numbers": "Initial(Plane{1.5, -2.0}) == 1.5",
+        "mixed": ("[] { Sample s{7, true, -1.25, u'Q', String(u\"hi\", 2)};"
+                  " return ReadCount(s) == 7 && IsReady(s) && ReadValue(s) == -1.25"
+                  " && ReadLetter(s) == u'Q' && ReadText(s).size() == 2; }()"),
+        "single": ("IsReady(Toggle{true}) && ReadValue(Magnitude{2.5}) == 2.5"
+                   " && ReadLetter(Letter{u'A'}) == u'A' && ReadText(Label{}).size() == 0"),
+        "shadow": 'Read(Data{String(u"hi", 2), String()}).size() == 2',
     }
     for label, expression in tests.items():
         inputs = HERE / "integration/cpu" / label

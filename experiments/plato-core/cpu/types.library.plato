@@ -1,5 +1,5 @@
 // The profile synthesizes Angle ahead of the source records. All other
-// records here have nonempty Integer fields with unescaped ASCII names.
+// records here have nonempty scalar fields with unescaped ASCII names.
 library CpuTypeFiles
 {
     CpuTypePreamble(nl: String): String
@@ -37,15 +37,17 @@ library CpuTypeFiles
 
     CpuStruct(item: CpuRecord, nl: String): String
     {
-        var scalar = item.Name == "Angle" ? "double" : "int32_t";
+        var qualify = item.CpuShadowsString;
         var parts = new List<String>().Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
-        foreach (String field in item.Fields)
+        foreach (var i in item.Fields.Count.Range)
         {
-            parts = parts.Add("    ").Add(scalar).Add(" ").Add(field).Add(";").Add(nl);
+            var scalar = item.Fields.At(i).TypeName;
+            var spelling = qualify ? scalar.CpuQualifiedScalar : scalar;
+            parts = parts.Add("    ").Add(spelling).Add(" ").Add(item.Fields.At(i).Name.CpuIdentifier).Add(";").Add(nl);
         }
         if (item.Name != "Angle" && item.Fields.Count == 1)
         {
-            parts = parts.Add("    operator ").Add(scalar).Add("() const { return ").Add(item.Fields.At(0)).Add("; }").Add(nl);
+            parts = parts.Add("    operator ").Add(item.Fields.At(0).TypeName.CpuQualifiedScalar).Add("() const { return ").Add(item.Fields.At(0).Name.CpuIdentifier).Add("; }").Add(nl);
         }
         return CoreCppJoin(parts.Add("};").Add(nl).Add(nl).Freeze());
     }
@@ -58,7 +60,7 @@ library CpuTypeFiles
         while (i < item.Fields.Count)
         {
             if (i > 0) parts = parts.Add(" && ");
-            var name = item.Fields.At(i);
+            var name = item.Fields.At(i).Name.CpuIdentifier;
             parts = parts.Add("eq_(a.").Add(name).Add(", b.").Add(name).Add(")");
             i = i + 1;
         }

@@ -29,15 +29,15 @@ library CpuFiles
             var item = records.At(i);
             if (i > 0) parts = parts.Add(nl);
             parts = parts.Add(item.CpuFromJson).Add(nl).Add("{").Add(nl);
-            foreach (String field in item.Fields)
+            foreach (var field in item.Fields)
             {
-                parts = parts.Add("    from_json_member(j, ").Add(q).Add(field).Add(q).Add(", v.").Add(field).Add(");").Add(nl);
+                parts = parts.Add("    from_json_member(j, ").Add(q).Add(field.Name).Add(q).Add(", v.").Add(field.Name.CpuIdentifier).Add(");").Add(nl);
             }
             parts = parts.Add("}").Add(nl).Add(nl).Add(item.CpuToJson).Add(nl);
             parts = parts.Add("{").Add(nl).Add("    Json j = Json::Object();").Add(nl);
-            foreach (String key in item.Fields)
+            foreach (var key in item.Fields)
             {
-                parts = parts.Add("    j.set(").Add(q).Add(key).Add(q).Add(", to_json(v.").Add(key).Add("));").Add(nl);
+                parts = parts.Add("    j.set(").Add(q).Add(key.Name).Add(q).Add(", to_json(v.").Add(key.Name.CpuIdentifier).Add("));").Add(nl);
             }
             parts = parts.Add("    return j;").Add(nl).Add("}").Add(nl);
             i = i + 1;

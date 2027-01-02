@@ -24,7 +24,7 @@ library CpuFunctions
         if (!definitions) return [signature, ";", lf].CoreCppJoin;
         var parts = new List<String>().Add(signature).Add(" { int32_t h = 17;");
         foreach (var field in record.Fields)
-            parts = parts.Add(" h = mix_(h, hash_(a.").Add(field).Add("));");
+            parts = parts.Add(" h = mix_(h, hash_(a.").Add(field.Name.CpuIdentifier).Add("));");
         return parts.Add(" return h; }").Add(lf).Add(lf).Freeze().CoreCppJoin;
     }
 

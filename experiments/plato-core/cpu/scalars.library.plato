@@ -1,0 +1,23 @@
+library CpuScalars
+{
+    // Empty means the source type is outside the cpu64i32 product subset.
+    CpuScalarType(name: String): String
+    {
+        if (name == "Integer") return "int32_t";
+        if (name == "Number") return "double";
+        if (name == "Boolean") return "bool";
+        if (name == "Character") return "char16_t";
+        if (name == "String") return "String";
+        return "";
+    }
+
+    // The conversion operator always names runtime types explicitly.
+    CpuQualifiedScalar(name: String): String => name == "String" ? "plato::String" : name;
+
+    CpuShadowsString(record: CpuRecord): Boolean
+    {
+        foreach (var field in record.Fields)
+            if (field.Name == "String") return true;
+        return false;
+    }
+}

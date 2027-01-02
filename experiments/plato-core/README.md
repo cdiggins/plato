@@ -135,8 +135,9 @@ python experiments/plato-core/cpu.py .temp/parser experiments/plato-core/integra
 ```
 
 This experimental backend accepts trusted, validated programs with flat
-Integer products and direct Integer field projections. Use ASCII names
-that need no C++ escaping. The writer groups projections by receiver
+products and direct field projections over Integer, Number, Boolean,
+Character and String. Use ASCII type names that need no C++ escaping.
+The writer groups projections by receiver
 declaration order and reuses the [shipping runtime](../../writers/Plato.CppWriter/prelude/).
 It does not yet implement general method bodies or generic layouts.
 The single translation unit produced by `--structured` remains the

@@ -1,0 +1,15 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+primitive Character { }
+primitive String { }
+type Toggle { Flag: Boolean; }
+type Magnitude { Value: Number; }
+type Letter { Value: Character; }
+type Label { Text: String; }
+library Getters {
+    ReadText(s: Label): String => s.Text;
+    ReadLetter(s: Letter): Character => s.Value;
+    ReadValue(s: Magnitude): Number => s.Value;
+    IsReady(s: Toggle): Boolean => s.Flag;
+}

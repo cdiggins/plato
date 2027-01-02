@@ -1,0 +1,3 @@
+primitive Number { }
+type Plane { X: Number; Y: Number; }
+library Getters { Initial(s: Plane): Number => s.X; }

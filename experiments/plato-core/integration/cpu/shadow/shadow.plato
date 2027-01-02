@@ -1,0 +1,1 @@
+primitive String { } type Data { String: String; Other: String; } library Ops { Read(s: Data): String => s.String; }
