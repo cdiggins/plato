@@ -178,3 +178,23 @@ does not include the complete compiler or standard library as CPU inputs.
 The 212-program replay at 57e9750f6 compared against saved shipping
 diagnostics for identical input bytes. The 143 positive and 67 negative
 matches and two reference disagreements were unchanged.
+
+At 6b130cca8 the same replay still matches 143 positive and 67 negative
+programs. One reference crashes on a bare generic argument (compiler-530).
+The other tests CHK308 outside the shipping CLI. The bootstrap and CLI
+both accept that input. The differential core run passed 539 laws.
+The checker now follows generic types through indexed values, match
+payloads and method bounds, and locates failed overloads at the enclosing
+method except for local initializers. Ownership checking remains enabled.
+
+Through 6d8904353 the CPU comparisons also cover generic interface
+receivers, arrays of applied records, quoted strings, direct tuple
+construction, MapRange and Reduce. Tests compare each output file with
+shipping and execute the compiled result. The nested specialization
+collision in compiler-734 is explicitly rejected. The additional warm
+comparison at 2c68f2daf included the first four new workload entries
+(MapRange, applied arrays, quoted strings and closed interfaces). All
+files matched over 61 trials. The lowest speedup of those four was
+12.08x for quoted strings. Host contention makes larger ratios unreliable.
+The CPU writer still cannot replace the shipping compiler for the full
+standard library. Both full-language acceptance criteria remain open.
