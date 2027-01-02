@@ -12,12 +12,26 @@ library BootDeclaredResults
 
     // A field name can occur on unrelated products with different types.
     // Probe the receiver's declaration and examine only its own members.
-    BootDeclaredField(tree: SyntaxTree, receiver: Integer, name: String, calls: Array<Integer>): String
+    BootDeclaredField(tree: SyntaxTree, receiver: NodeIndex, name: String, calls: Array<Integer>): String
     {
-        if (tree.Nodes.At(receiver).Kind != "Name") return "";
-        var binding = BootValueBinding(tree, receiver);
+        // A projection is a unary node immediately after its receiver.
+        // Replay the chain from the declared root without recursive inference.
+        var root = receiver;
+        while (root.NodeIn(tree).Kind == "Member") root = NodeIndex(root.Value - 1);
+        if (root.NodeIn(tree).Kind != "Name") return "";
+        var binding = BootValueBinding(tree, root.Value);
         if (binding < 0) return "";
         var owner = BootDeclaredSimpleType(tree, binding);
+        while (root.Value < receiver.Value && owner != "")
+        {
+            root = NodeIndex(root.Value + 1);
+            owner = tree.BootProductFieldType(owner, tree.BootSumName(root.Value), calls);
+        }
+        return tree.BootProductFieldType(owner, name, calls);
+    }
+
+    BootProductFieldType(tree: SyntaxTree, owner: String, name: String, calls: Array<Integer>): String
+    {
         if (owner == "") return "";
         var pos = BootNameHash(owner, calls.Count);
         while (calls.At(pos) != 0)
@@ -139,7 +153,7 @@ library BootDeclaredResults
             else if (BootCaseName(tree, fn) == name)
             {
                 if (tree.Nodes.At(fn).Kind != "Method")
-                    return !element && kind == "Member" ? BootDeclaredField(tree, id - 1, name, calls) : "";
+                    return !element && kind == "Member" ? tree.BootDeclaredField(NodeIndex(id - 1), name, calls) : "";
                 var fields = BootChildrenOf(tree, fn);
                 if (BootResultIndex(tree, fields) == arity && arity < fields.Count)
                 {

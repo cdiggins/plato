@@ -1,0 +1,9 @@
+type CountProbe { Data: Integer; }
+type FlagProbe { Data: Boolean; }
+type PairProbe { First: CountProbe; Second: FlagProbe; }
+type OuterProbe { Pair: PairProbe; }
+library ChainProbeOps {
+    ReadCount(x: OuterProbe): Integer => x.Pair.First.Data;
+    ReadFlag(x: OuterProbe): Boolean => x.Pair.Second.Data;
+    WrongFlag(x: OuterProbe): Integer => x.Pair.Second.Data;
+}
