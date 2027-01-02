@@ -93,17 +93,20 @@ library BootFileErrors
         }
         else
         {
+            var headers = new List<String>();
             var errors = new List<String>();
             var i = 0;
             while (i < files.Count)
             {
                 var file = files.At(i);
                 var tree = source.Slice(file.BootFileStart, file.BootFileLimit).ParseSource;
+                var header = tree.Source.BootModuleDiagnostic(file.Path.ToText, nl);
+                if (header != "") headers = headers.Add(header);
                 var syntax = tree.BootParseReport(file.Path.ToText, nl);
                 if (syntax != "") errors = errors.Add(syntax);
                 i = i + 1;
             }
-            if (errors.Count > 0) return CoreCppJoin(errors.Freeze()).ToBytes;
+            if (errors.Count > 0) return CoreCppJoin([headers.Freeze().CoreCppJoin, errors.Freeze().CoreCppJoin]).ToBytes;
         }
         return CoreCppJoin([path, " bytes [", (problem.Start - input.BootFileStart).DecimalText, ", ", (problem.End - input.BootFileStart).DecimalText,
             "): expected ", problem.Expected, ", found ", problem.Found, nl]).ToBytes;

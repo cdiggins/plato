@@ -1,0 +1,63 @@
+library BootModuleLaws
+{
+    BootHeaderExample(header: String): Boolean
+    {
+        var prefix = "type T {} /* one */ ";
+        var source = CoreCppJoin([prefix, header, " type U {}"]).ToBytes;
+        var span = source.BootModuleHeader(ByteOffset("type T {}".Count));
+        return span.Start.Value == prefix.Count && span.End.Value == prefix.Count + header.Count;
+    }
+
+    Law_CoreBootModuleHeader(): Boolean
+        => "module A;".BootHeaderExample
+            && "module A.B uses C, D.E;".BootHeaderExample
+            && "module A laws use D, E.F;".BootHeaderExample
+            && "module uses uses laws, module laws use use;".BootHeaderExample;
+
+    Law_CoreBootModuleLines(): Boolean
+    {
+        var nl = FromCharacters([13.ToCharacter, 10.ToCharacter]);
+        var prefix = CoreCppJoin(["// Why.", nl, "/* more */ "]);
+        var head = CoreCppJoin(["module A", nl, " uses B, // one", nl, " C.D laws use E; // note"]);
+        var source = CoreCppJoin([prefix, head, nl, "type U {}"]).ToBytes;
+        var span = source.BootModuleHeader(ByteOffset(0));
+        return span.Start.Value == prefix.Count && span.End.Value == prefix.Count + head.Count + 1;
+    }
+
+    Law_CoreBootModuleAbsent(): Boolean
+        => "library L { module(uses: T, laws: T): T => uses; }".ToBytes.BootModuleHeader(ByteOffset(0)).End.Value == 0
+            && "modules A;".ToBytes.BootModuleHeader(ByteOffset(0)).End.Value == 0
+            && "type T {} module B;".ToBytes.BootModuleHeader(ByteOffset(0)).End.Value == 0;
+
+    Law_CoreBootModuleInvalid(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = CoreCppJoin(["module A", nl, "uses ;"]).ToBytes;
+        return source.BootModuleHeader(ByteOffset(0)).End.Value == 0
+            && source.BootModuleDiagnostic("f", nl) == CoreCppJoin(["f:2: module declaration: expected a module name", nl])
+            && "module A.;".ToBytes.BootModuleDiagnostic("f", "") == "f:1: module declaration: expected a module name"
+            && "module A uses B C;".ToBytes.BootModuleDiagnostic("f", "") == "f:1: module declaration: expected ',', 'laws use' or ';'"
+            && "module A laws uses B;".ToBytes.BootModuleDiagnostic("f", "") == "f:1: module declaration: expected 'use' after 'laws'"
+            && "module A laws use B".ToBytes.BootModuleDiagnostic("f", "") == "f:1: module declaration: expected ',' or ';'";
+    }
+
+    Law_CoreBootModuleDiagnostics(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var body = "module A laws uses B; type Integer { }";
+        var header = "module A uses B C;";
+        var source = CoreCppJoin([body, nl, header]).ToBytes;
+        var files = ["b".ToBytes.BootDiagnosticInput(0, body.Count),
+            "h".ToBytes.BootDiagnosticInput(body.Count + 1, source.Count)];
+        var issue = source.ParseSource.Problems.At(0);
+        var failure = ": Error at (0,0,0,0) while parsing File, expected Rule failed EndOfInput ::= _END_";
+        return source.BootProgramDiagnostics(files, issue).ToText == CoreCppJoin([
+            "b:1: module declaration: expected 'use' after 'laws'", nl,
+            "h:1: module declaration: expected ',', 'laws use' or ';'", nl,
+            "Parsing failed: b", nl,
+            "b: Parsing failed to reach end of input, stopped at: Ln:0 Ch:22 Pos:22/38 Node:(File:0-22:module A laws uses ... end:True)", nl,
+            "b", failure, nl, "b: Parse error at line 1, column 23 (furthest grammar failure)", nl,
+            "Parsing failed: h", nl,
+            "h", failure, nl, "h: Parse error at line 1, column 19 (furthest grammar failure)", nl]);
+    }
+}

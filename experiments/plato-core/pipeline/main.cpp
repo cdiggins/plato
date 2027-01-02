@@ -20,7 +20,7 @@ static std::string narrow(const std::u16string& text)
 #include "../structured/bridge/tree.hpp"
 #endif
 #endif
-#include <fstream>
+#include "source.hpp"
 #include <iostream>
 #include <vector>
 
@@ -28,17 +28,6 @@ struct Input {
     const char* name;
     size_t start;
 };
-
-static bool append(std::string& bytes, const char* name)
-{
-    std::ifstream file(name, std::ios::binary | std::ios::ate);
-    const auto length = file.tellg();
-    if (length < 0 || length > INT32_MAX - static_cast<int64_t>(bytes.size()))
-        return false;
-    const auto start = bytes.size();
-    bytes.resize(start + static_cast<size_t>(length));
-    return bool(file.seekg(0).read(bytes.data() + start, length));
-}
 
 int main(int argc, char** argv)
 {
@@ -63,7 +52,7 @@ int main(int argc, char** argv)
     for (int i = first; i < argc; ++i) {
         if (i > first) bytes += '\n';
         inputs.push_back({argv[i], bytes.size()});
-        if (!append(bytes, argv[i])) {
+        if (!append_source(bytes, argv[i])) {
             std::cerr << "Cannot read file or input too large: " << argv[i] << '\n';
             return 2;
         }

@@ -1,0 +1,109 @@
+// Module headers are contextual at the head of a single document.
+// Read only the prefix. The full scanner still validates the program.
+library BootModules
+{
+    // Additional UTF-8 whitespace accepted by ModuleSyntax.Read, including
+    // the byte order mark in trivia. Consume only complete sequences.
+    BootModuleSpace(source: Bytes, i: Integer): Integer
+    {
+        var a = source.At(i);
+        if (a < 128) return a.IsAsciiWhitespace ? 1 : 0;
+        var b = source.PeekByte(i + 1);
+        if (a == 194 && (b == 133 || b == 160)) return 2;
+        if (i + 1 >= source.Count) return 0;
+        var c = source.PeekByte(i + 2);
+        if (a == 239 && b == 187 && c == 191) return 3;
+        if (a == 225 && b == 154 && c == 128) return 3;
+        if (a == 226 && b == 128 && ((c >= 128 && c <= 138) || c == 168 || c == 169 || c == 175)) return 3;
+        if (a == 226 && b == 129 && c == 159) return 3;
+        if (a == 227 && b == 128 && c == 128) return 3;
+        return 0;
+    }
+
+    BootModuleToken(source: Bytes, offset: ByteOffset): SyntaxToken
+    {
+        var i = offset.Value;
+        while (i < source.Count)
+        {
+            var space = source.BootModuleSpace(i);
+            if (space > 0) i = i + space;
+            else if (source.At(i) == 47 && source.PeekByte(i + 1) == 47)
+            {
+                i = i + 2;
+                while (i < source.Count && source.At(i) != 10) i = i + 1;
+            }
+            else if (source.At(i) == 47 && source.PeekByte(i + 1) == 42)
+                i = source.ReadSyntaxToken(i).End;
+            else return source.ReadSyntaxToken(i);
+        }
+        return SyntaxToken("end", "", i, i);
+    }
+
+    // Leave a trailing same-line comment out of the next declaration's docs.
+    BootModuleEnd(source: Bytes, after: ByteOffset): ByteOffset
+    {
+        var i = after.Value;
+        while (i < source.Count && source.At(i) != 10)
+        {
+            if (source.At(i) == 47 && source.PeekByte(i + 1) == 47)
+            {
+                while (i < source.Count && source.At(i) != 10) i = i + 1;
+                return ByteOffset(i);
+            }
+            var space = source.BootModuleSpace(i);
+            if (space == 0) return after;
+            i = i + space;
+        }
+        return after;
+    }
+
+    // Read a dotted name or a comma-separated list, returning the first
+    // token outside it. Contextual keywords are legal name components.
+    BootModuleNames(source: Bytes, after: SyntaxToken, many: Boolean): SyntaxToken
+    {
+        var name = source.BootModuleToken(ByteOffset(after.End));
+        while (name.Kind == "name")
+        {
+            var next = source.BootModuleToken(ByteOffset(name.End));
+            if (next.Text != "." && (!many || next.Text != ",")) return next;
+            name = source.BootModuleToken(ByteOffset(next.End));
+        }
+        return SyntaxToken("missing", name.Text, name.Start, name.End);
+    }
+
+    BootReadModule(source: Bytes, start: ByteOffset): Result<SourceSpan, SyntaxProblem>
+    {
+        var first = source.BootModuleToken(start);
+        if (first.Text != "module") return Result.Ok(SourceSpan(start, start));
+        var next = source.BootModuleNames(first, false);
+        var expected = "'uses', 'laws use' or ';'";
+        if (next.Text == "uses")
+        {
+            next = source.BootModuleNames(next, true);
+            expected = "',', 'laws use' or ';'";
+        }
+        if (next.Text == "laws")
+        {
+            var use = source.BootModuleToken(ByteOffset(next.End));
+            if (use.Text != "use") return Result.Err(SyntaxProblem("'use' after 'laws'", use.Text, use.Start, use.End));
+            next = source.BootModuleNames(use, true);
+            expected = "',' or ';'";
+        }
+        if (next.Kind == "missing") return Result.Err(SyntaxProblem("a module name", next.Text, next.Start, next.End));
+        if (next.Text != ";") return Result.Err(SyntaxProblem(expected, next.Text, next.Start, next.End));
+        return Result.Ok(SourceSpan(ByteOffset(first.Start), source.BootModuleEnd(ByteOffset(next.End))));
+    }
+
+    // Called at append time, before the next document enters the buffer.
+    // Invalid headers stay intact for ordinary parser recovery.
+    BootModuleHeader(source: Bytes, start: ByteOffset): SourceSpan
+        => source.BootReadModule(start).ValueOr(SourceSpan(start, start));
+
+    BootModuleDiagnostic(source: Bytes, path: String, nl: String): String
+    {
+        var issue = source.BootReadModule(ByteOffset(0)).ErrorOr(SyntaxProblem("", "", 0, 0));
+        if (issue.Expected == "") return "";
+        var line = 1 + source.BootLineBreaks(0, issue.Start);
+        return CoreCppJoin([path, ":", line.DecimalText, ": module declaration: expected ", issue.Expected, nl]);
+    }
+}

@@ -245,6 +245,16 @@ library BootParseErrors
             message = "Parsing failed with no info";
             furthest = BootUnknownPosition(tree, pos);
         }
+        if (problem.Expected == "#unexpected" && pos == 0 && tree.Tokens.At(0).Text == "module")
+        {
+            var stop = tree.BootRecoveryToken(pos);
+            if (tree.Tokens.At(stop).Text == ";" && tree.Tokens.At(stop + 1).Kind != "end")
+            {
+                furthest = tree.Tokens.At(stop + 1).Start;
+                message = CoreCppJoin([tree.Source.BootStoppedFile(furthest), nextLine,
+                    tree.Source.BootFileRecovery(tree.Tokens.At(0).Start)]);
+            }
+        }
         if (message == "") return "";
         return CoreCppJoin(["Parsing failed: ", file, nextLine, message, nextLine, "Parse error at line ",
             BootParsePoint(tree.Source, furthest, 1, ", column "), " (furthest grammar failure)", nl]);
