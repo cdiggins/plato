@@ -53,13 +53,19 @@ library BootLiterals
             // C++ decimal floating literals are binary64. Preserve every
             // source digit instead of rounding via a shorter representation.
             if (BootIsNumber(tree.Source, token))
+            {
+                // A suffix is grammatical but unsupported by the AST converter.
+                // Copying it to C++ could select a lower precision or invalid literal.
+                if (tree.Source.At(token.End - 1).FloatSuffix)
+                    return Result.Err(SyntaxProblem("unsuffixed Number", "number", token.Start, token.End));
                 return Result.Ok(tree.Source.Slice(token.Start, token.End).ToText);
+            }
             var number = CoreDecimalValue(tree.Source, token, false);
             var error = number.ErrorOr(none);
             if (error.Expected != "") return Result.Err(error);
             return Result.Ok(number.ValueOr(0).DecimalText);
         }
-        var quoted = CoreQuotedUnits(tree.Source, token);
+        var quoted = tree.Source.CoreLiteralUnits(token, tree.Source.At(token.Start) != 64);
         var problem = quoted.ErrorOr(none);
         if (problem.Expected != "") return Result.Err(problem);
         var units = quoted.ValueOr([0]);

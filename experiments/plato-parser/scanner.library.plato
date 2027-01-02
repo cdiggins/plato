@@ -49,6 +49,20 @@ library SourceScanner
         return lead < 240 && pos + width == close;
     }
 
+    FloatSuffix(c: Integer): Boolean
+        => c == 102 || c == 70 || c == 100 || c == 68 || c == 109 || c == 77;
+
+    // PlatoTokenGrammar permits ul and UL, and all four cases of lu.
+    IntegerSuffixEnd(b: Bytes, i: Integer): Integer
+    {
+        var suffix = b.PeekByte(i);
+        if (suffix == 117) return b.PeekByte(i + 1) == 108 ? i + 2 : i + 1;
+        if (suffix == 85) return b.PeekByte(i + 1) == 76 ? i + 2 : i + 1;
+        if (suffix != 108 && suffix != 76) return i;
+        var next = b.PeekByte(i + 1);
+        return next == 85 || next == 117 ? i + 2 : i + 1;
+    }
+
     ReadSyntaxToken(b: Bytes, start: Integer): SyntaxToken
     {
         var c = b.At(start);
@@ -102,8 +116,8 @@ library SourceScanner
             {
                 i = b.DecimalEnd(i);
                 // IntegerLiteral excludes an immediately following float suffix.
-                var suffix = b.PeekByte(i);
-                if (suffix == 102 || suffix == 70 || suffix == 100 || suffix == 68 || suffix == 109 || suffix == 77)
+                var whole = i;
+                if (b.PeekByte(i).FloatSuffix)
                     return SyntaxToken("error", "floating literal", start, i);
                 if (b.PeekByte(i) == 46 && b.PeekByte(i + 1).IsAsciiDigit)
                     i = b.DecimalEnd(i + 1);
@@ -116,14 +130,17 @@ library SourceScanner
                         return SyntaxToken("error", "exponent digit", start, i);
                     i = b.DecimalEnd(i);
                 }
+                if (i != whole) return SyntaxToken("number", "", start, b.PeekByte(i).FloatSuffix ? i + 1 : i);
             }
-            return SyntaxToken("number", "", start, i);
+            return SyntaxToken("number", "", start, b.IntegerSuffixEnd(i));
         }
-        if (c == 34 || c == 39)
+        if (c == 34 || c == 39 || (c == 64 && d == 34))
         {
-            while (i < b.Count && b.At(i) != c)
+            var quote = c == 39 ? 39 : 34;
+            if (c == 64) i = i + 1;
+            while (i < b.Count && (b.At(i) != quote || (quote == 34 && b.PeekByte(i + 1) == 34)))
             {
-                if (b.At(i) == 92 && i + 1 < b.Count)
+                if ((b.At(i) == 92 || b.At(i) == quote) && i + 1 < b.Count)
                     i = i + 1;
                 i = i + 1;
             }

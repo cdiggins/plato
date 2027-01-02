@@ -28,6 +28,30 @@ library SyntaxLaws
             && "0b10".ToBytes.ParseFormula.Problems.Count == 1
             && "1f".ToBytes.ParseFormula.Problems.Count == 1;
 
+    Law_ParserSuffixes(): Boolean
+        => "12u".ToBytes.ParseFormula.Problems.Count == 0
+            && "12UL".ToBytes.ParseFormula.Problems.Count == 0
+            && "12lU".ToBytes.ParseFormula.Problems.Count == 0
+            && "0xFFul".ToBytes.ParseFormula.Problems.Count == 0
+            && "0B10U".ToBytes.ParseFormula.Problems.Count == 0
+            && "1.0m".ToBytes.ParseFormula.Problems.Count == 0
+            && "1E+2f".ToBytes.ParseFormula.Problems.Count == 0
+            && "12uL".ToBytes.ParseFormula.Problems.Count > 0
+            && "1.0L".ToBytes.ParseFormula.Problems.Count > 0
+            && "1E3ff".ToBytes.ParseFormula.Problems.Count > 0;
+
+    Law_ParserStringQuotes(): Boolean
+    {
+        var source = FromIntegers([64, 34, 97, 34, 34, 98, 34]);
+        var scan = source.ScanSource;
+        return scan.Problems.Count == 0 && scan.Tokens.Count == 2
+            && scan.Tokens.At(0).Start == 0 && scan.Tokens.At(0).End == 7
+            && FromIntegers([34, 34, 34, 34]).ParseFormula.Problems.Count == 0
+            && FromIntegers([34, 34, 32, 34, 34]).ParseFormula.Problems.Count > 0
+            && FromIntegers([64, 32, 34, 34]).ParseFormula.Problems.Count > 0
+            && FromIntegers([34, 97, 34, 34]).ParseFormula.Problems.Count > 0;
+    }
+
     Law_ParserBytes(): Boolean
     {
         var s = FromIntegers([239,187,191,47,42,240,159,152,128,42,47,120]).ScanSource;
