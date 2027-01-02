@@ -22,7 +22,7 @@ library CoreAdapterReceivers
         var fallback = CoreBody(new List<CoreTerm>().Freeze(), new List<SourceSpan>().Freeze(), -1);
         var a = CoreAdaptBody(accent, 0).ValueOr(fallback);
         var q = CoreAdaptBody(quote, 0).ValueOr(fallback);
-        var error = CoreAdaptBody(emoji, 0).ErrorOr(SyntaxProblem("", "", 0, 0));
+        var error = emoji.Problems.At(0);
         return a.Root == 0 && a.Terms.At(0) == CoreTerm.TermCharacter(233)
             && q.Root == 0 && q.Terms.At(0) == CoreTerm.TermCharacter(39)
             && error.Start == 0 && error.End == 6 && error.Expected == "one UTF-16 code unit"

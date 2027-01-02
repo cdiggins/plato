@@ -37,6 +37,18 @@ library SourceScanner
         return i;
     }
 
+    // UTF-8 was validated before scanning. CharLiteral consumes one
+    // UTF-16 unit, optionally preceded by an escape marker. A supplementary
+    // code point always needs a pair of units.
+    SingleCharacter(b: Bytes, first: Integer, close: Integer): Boolean
+    {
+        var pos = b.At(first) == 92 ? first + 1 : first;
+        if (pos >= close) return false;
+        var lead = b.At(pos);
+        var width = lead < 128 ? 1 : (lead < 224 ? 2 : 3);
+        return lead < 240 && pos + width == close;
+    }
+
     ReadSyntaxToken(b: Bytes, start: Integer): SyntaxToken
     {
         var c = b.At(start);
@@ -82,10 +94,17 @@ library SourceScanner
                     i = i + 1;
                 if (digits == i)
                     return SyntaxToken("error", "base digit", start, i);
+                // The pinned BinaryLiteral rule matches the lowercase
+                // prefix alone. Its digits start the following token.
+                if (d == 98) return SyntaxToken("number", "", start, digits);
             }
             else
             {
                 i = b.DecimalEnd(i);
+                // IntegerLiteral excludes an immediately following float suffix.
+                var suffix = b.PeekByte(i);
+                if (suffix == 102 || suffix == 70 || suffix == 100 || suffix == 68 || suffix == 109 || suffix == 77)
+                    return SyntaxToken("error", "floating literal", start, i);
                 if (b.PeekByte(i) == 46 && b.PeekByte(i + 1).IsAsciiDigit)
                     i = b.DecimalEnd(i + 1);
                 if (b.PeekByte(i) == 69 || b.PeekByte(i) == 101)
@@ -110,6 +129,8 @@ library SourceScanner
             }
             if (i == b.Count)
                 return SyntaxToken("error", "closing quote", start, i);
+            if (c == 39 && !b.SingleCharacter(start + 1, i))
+                return SyntaxToken("error", "one UTF-16 code unit", start, i + 1);
             return SyntaxToken("quoted", "", start, i + 1);
         }
         if (PairedMark(c, d))

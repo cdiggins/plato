@@ -14,6 +14,20 @@ library SyntaxLaws
             && s.Tokens.At(3).Text == "*" && s.Tokens.At(7).Start == 13;
     }
 
+    Law_ParserCharacterWidth(): Boolean
+        => FromIntegers([39, 195, 169, 39]).ParseFormula.Problems.Count == 0
+            && FromIntegers([39, 92, 39, 39]).ParseFormula.Problems.Count == 0
+            && FromIntegers([39, 240, 159, 152, 128, 39]).ParseFormula.Problems.Count == 1
+            && "''".ToBytes.ParseFormula.Problems.Count == 1
+            && "'ab'".ToBytes.ParseFormula.Problems.Count == 1;
+
+    Law_ParserNumberBoundary(): Boolean
+        => "0B10".ToBytes.ParseFormula.Problems.Count == 0
+            && "0x1f".ToBytes.ParseFormula.Problems.Count == 0
+            && "1.0e-2".ToBytes.ParseFormula.Problems.Count == 0
+            && "0b10".ToBytes.ParseFormula.Problems.Count == 1
+            && "1f".ToBytes.ParseFormula.Problems.Count == 1;
+
     Law_ParserBytes(): Boolean
     {
         var s = FromIntegers([239,187,191,47,42,240,159,152,128,42,47,120]).ScanSource;

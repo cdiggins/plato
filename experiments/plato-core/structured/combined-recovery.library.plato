@@ -2,23 +2,6 @@
 // report separate failures when every expression body is accounted for.
 library BootCombinedRecovery
 {
-    // The scanner omits an invalid mark. Its original byte offset is
-    // still the grammar's failure point in an expression body.
-    BootLexicalBody(tree: SyntaxTree, pos: Integer, nextLine: String): String
-    {
-        if (tree.Problems.Count != 1 || tree.Problems.At(0).Expected != "token" || pos < 2) return "";
-        var arrow = tree.Tokens.At(pos - 1);
-        var token = tree.Tokens.At(pos);
-        if (arrow.Text.BindingPower.Between(3, 11) && token.Text == ";" && tree.Tokens.At(0).Text == "library"
-            && pos + 3 == tree.Tokens.Count && tree.Tokens.At(pos + 1).Text == "}")
-            return tree.BootStoppedRecovery(0, nextLine);
-        if (arrow.Text != "=>") return "";
-        if (token.Text != ";" && !((token.Kind == "name" || token.Kind == "number")
-            && tree.Tokens.At(pos + 1).Text == ";")) return "";
-        return tree.Source.BootParseRule(arrow.Start, tree.Problems.At(0).Start,
-            "ExpressionBody", "Expression ::= (InnerExpression+WS)");
-    }
-
     // The statement synchronizer stops at the closing match brace. A
     // second error on its terminator belongs to the same expression.
     BootArmFailures(tree: SyntaxTree, start: Integer, member: Integer, pos: Integer, nextLine: String): String
@@ -93,14 +76,15 @@ library BootCombinedRecovery
                 return BootRecoveryReport(tree.BootMethodFailure(start, member, pos, nextLine), eof);
             return tree.BootMemberBoundary(start, member, pos, nextLine);
         }
-        if (tree.Tokens.At(pos).Text != ";" || second.Found != ";") return none;
-        if (tree.Tokens.At(pos + 1).Start == second.Start && tree.Tokens.At(pos - 1).Text == "=>")
+        var stop = tree.Tokens.At(pos).Kind == "invalid" ? pos + 1 : pos;
+        if (tree.Tokens.At(stop).Text != ";" || second.Found != ";") return none;
+        if (tree.Tokens.At(stop + 1).Start == second.Start && tree.Tokens.At(pos - 1).Text == "=>")
         {
             var body = tree.BootMethodFailure(start, member, pos, nextLine);
             if (body == "" || tree.Tokens.At(start).Text != "library") return none;
             var close = tree.Source.BootParseRule(tree.Tokens.At(start).Start,
                 second.Start, "Library", "__ ::= '}'");
-            return tree.BootRecoverAfter(pos + 1, CoreCppJoin([body, nextLine, close]), nextLine);
+            return tree.BootRecoverAfter(stop + 1, CoreCppJoin([body, nextLine, close]), nextLine);
         }
         return BootRecoveryReport(tree.BootArmFailures(start, member, pos, nextLine), eof);
     }

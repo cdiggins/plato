@@ -1,0 +1,86 @@
+// The scanner omits invalid tokens and suppresses grammar parsing. Restore
+// their spans only for diagnostics, keeping the rejected tree unchanged.
+library BootLexicalRecovery
+{
+    // Failed optional exponent or radix prefix leaves the decimal
+    // prefix intact. The suffix then fails the statement terminator.
+    BootLiteralPrefix(source: Bytes, error: SyntaxProblem): ByteOffset
+    {
+        if (error.Expected == "base digit") return ByteOffset(error.Start + 1);
+        if (error.Expected != "exponent digit") return ByteOffset(error.Start);
+        var end = error.Start + 1;
+        while (end < error.End && source.At(end) != 69 && source.At(end) != 101) end = end + 1;
+        return ByteOffset(end);
+    }
+
+    // An unclosed token consumes the rest of the file in ScanSource.
+    // Grammar recovery instead synchronizes at the next raw delimiter.
+    BootRawStop(source: Bytes, error: SyntaxProblem): ByteOffset
+    {
+        var stop = error.Start + 1;
+        while (stop < error.End && source.At(stop) != 59 && source.At(stop) != 125) stop = stop + 1;
+        return ByteOffset(stop);
+    }
+
+    BootUnclosedEnd(tree: SyntaxTree, error: SyntaxProblem, count: Integer, file: String, nl: String): String
+    {
+        var furthest = error.End;
+        var text = "Parsing failed with no info";
+        if (error.Expected == "closing quote" && (count == 0 || tree.Tokens.At(count - 1).Text == "}"))
+            furthest = error.Start;
+        if (count > 0 && tree.Tokens.At(count - 1).Text == ";" && tree.Tokens.At(0).Text == "library")
+            text = CoreCppJoin([tree.Source.BootStoppedFile(error.Start), nl, file, ": ",
+                tree.Source.BootFileRecovery(tree.Tokens.At(0).Start)]);
+        return tree.BootParseLines(file, nl, text, furthest);
+    }
+
+    BootLexicalReport(tree: SyntaxTree, file: String, nl: String): String
+    {
+        var tokens = new List<SyntaxToken>();
+        var i = 0;
+        foreach (var error in tree.Problems)
+        {
+            if (error.Found != "invalid token") return "";
+            while (tree.Tokens.At(i).Start < error.Start)
+            {
+                tokens = tokens.Add(tree.Tokens.At(i));
+                i = i + 1;
+            }
+            var start = tree.Source.BootLiteralPrefix(error).Value;
+            if (start > error.Start) tokens = tokens.Add(SyntaxToken("number", "", error.Start, start));
+            var stop = error.End;
+            if (error.Expected == "closing quote" || error.Expected == "*/")
+            {
+                stop = tree.Source.BootRawStop(error).Value;
+                if (stop == error.End) return tree.BootUnclosedEnd(error, i, file, nl);
+                // An unmatched slash after an operand begins division.
+                if (error.Expected == "*/" && i > 0)
+                {
+                    var prior = tree.Tokens.At(i - 1);
+                    if (prior.Kind == "number" || prior.Kind == "name" || prior.Kind == "quoted"
+                        || prior.Text == ")" || prior.Text == "]")
+                    {
+                        tokens = tokens.Add(SyntaxToken("mark", "/", start, start + 1));
+                        start = start + 1;
+                    }
+                }
+            }
+            tokens = tokens.Add(SyntaxToken("invalid", "", start, stop));
+            while (stop < error.End)
+            {
+                var tail = tree.Source.ReadSyntaxToken(stop);
+                if (tail.Kind == "error") return "";
+                if (tail.Kind != "skip") tokens = tokens.Add(tail);
+                stop = tail.End;
+            }
+        }
+        while (i < tree.Tokens.Count)
+        {
+            tokens = tokens.Add(tree.Tokens.At(i));
+            i = i + 1;
+        }
+        var empty = new List<SyntaxProblem>();
+        var recovered = tree.Source.ParseTokens(false, tokens.Freeze(), empty.Freeze());
+        return recovered.BootGrammarReport(file, nl);
+    }
+}

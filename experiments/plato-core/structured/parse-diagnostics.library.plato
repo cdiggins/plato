@@ -139,11 +139,15 @@ library BootParseErrors
         var libraryBlock = decl.Text == "library" || decl.Text == "interface" || decl.Text == "concept";
         if (product || libraryBlock)
         {
-            if (pos == keyword + 1 && token.Text == "{" && tree.Tokens.At(pos + 1).Text == "}")
+            if (pos == keyword + 1 && ((token.Text == "{" && tree.Tokens.At(pos + 1).Text == "}")
+                || (token.Kind == "invalid" && tree.Tokens.At(pos + 1).Text == "{")))
             {
                 var kind = product ? "Type" : (decl.Text == "library" ? "Library" : "Concept");
-                return BootParseRule(tree.Source, decl.Start, token.Start, kind,
+                var nameError = BootParseRule(tree.Source, decl.Start, token.Start, kind,
                     "Identifier ::= (IdentifierFirstChar+(IdentifierChar)*)");
+                var stop = tree.BootRecoveryToken(pos);
+                if (tree.Tokens.At(stop).Kind == "end") return "";
+                return tree.BootRecoverAfter(stop, nameError, nextLine).Message;
             }
             if (token.Kind != "end")
             {
@@ -203,6 +207,10 @@ library BootParseErrors
         => tree.BootParseReport(file, FromCharacters([10.ToCharacter]));
 
     BootParseReport(tree: SyntaxTree, file: String, nl: String): String
+        => tree.Problems.Count > 0 && tree.Problems.At(0).Found == "invalid token"
+            ? tree.BootLexicalReport(file, nl) : tree.BootGrammarReport(file, nl);
+
+    BootGrammarReport(tree: SyntaxTree, file: String, nl: String): String
     {
         if (tree.Problems.Count == 0) return "";
         var problem = tree.Problems.At(0);
@@ -222,14 +230,17 @@ library BootParseErrors
             if (node.Kind == "Type" || node.Kind == "Library" || node.Kind == "Concept") boundary = node.End;
             index = index + 1;
         }
-        if (index == tree.Nodes.Count)
-        {
-            var lexical = tree.BootLexicalBody(pos, nextLine);
-            return tree.BootParseLines(file, nl, lexical, tree.Source.Count);
-        }
+        if (index == tree.Nodes.Count) return "";
         var start = 0;
         while (tree.Tokens.At(start).Start < boundary) start = start + 1;
         var member = tree.Nodes.At(index).Anchor;
+        if (tree.Tokens.At(pos).Kind == "invalid")
+        {
+            var stop = tree.BootRecoveryToken(pos);
+            if (tree.Tokens.At(stop).Kind != "end" && (start == pos || (stop + 2 == tree.Tokens.Count
+                && tree.Tokens.At(start).Text == "library")))
+                return tree.BootParseLines(file, nl, tree.BootStoppedRecovery(start, nextLine), tree.Source.Count);
+        }
         if (tree.Problems.Count == 2)
         {
             var pair = tree.BootCombinedFailure(start, member, pos, nextLine);

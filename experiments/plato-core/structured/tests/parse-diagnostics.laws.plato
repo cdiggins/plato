@@ -127,7 +127,7 @@ library BootParseErrorLaws
     Law_CoreBootParseFallback(): Boolean
         => BootParseDiagnostics("type Good { }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics("library L { F(): Integer => ; G(): Integer => 1 + ; }".ToBytes.ParseSource, "f") == ""
-            && BootParseDiagnostics("library L { F(): Integer => 1e-; }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics("library L { F(): Integer => (; G(): Integer => @; }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics("type Box<,> { Value: ; }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics(FromIntegers([255]).ParseSource, "f") == "";
 }

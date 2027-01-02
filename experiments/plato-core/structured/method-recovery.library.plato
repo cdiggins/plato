@@ -77,6 +77,8 @@ library BootMethodRecovery
             detail = tree.BootFieldFailure(open, pos);
             if (tree.Tokens.At(stop).Text == "}") return BootRecoveryReport(detail, eof);
         }
+        else if (decl.Text == "library" && token.Kind == "invalid" && member == pos)
+            detail = tree.Source.BootParseRule(decl.Start, token.Start, "Library", "__ ::= '}'");
         else if ((decl.Text == "library" || decl.Text == "interface" || decl.Text == "concept")
             && member > start && tree.Tokens.At(member).Kind == "name" && tree.Tokens.At(member + 1).Text == "(")
         {

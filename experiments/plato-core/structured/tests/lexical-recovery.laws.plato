@@ -1,0 +1,20 @@
+library BootLexicalRecoveryLaws
+{
+    Law_CoreBootParseNumberPrefix(): Boolean
+        => BootParseExample("library L { F(x: Integer): Integer => 1e+; }".ToBytes,
+            "Error at (0,35,0,39) while parsing ExpressionBody, expected Rule failed EOS ::= (';'+WS)",
+            "1, column 45");
+
+    Law_CoreBootParseUnclosedToken(): Boolean
+    {
+        var quote = 34.ToCharacter;
+        return BootParseExample("type A {} /*".ToBytes, "Parsing failed with no info", "1, column 13")
+            && BootParseExample(CoreCppJoin(["library L { F(x: Integer): Integer => ", FromCharacters([quote]), "; }"]).ToBytes,
+                "Error at (0,35,0,38) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)",
+                "1, column 43");
+    }
+
+    Law_CoreBootParseSupplementary(): Boolean
+        => BootParseExample(FromIntegers([47, 47, 13, 10, 240, 159, 152, 128, 59]),
+            "Error at (0,0,1,0) while parsing File, expected Rule failed EndOfInput ::= _END_", "2, column 4");
+}

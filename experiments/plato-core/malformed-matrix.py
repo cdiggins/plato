@@ -30,6 +30,12 @@ EXPRESSIONS = (
     'match (x) { A => ; B => ; C => ; }', 'match (x) { A => ; B => x+; }',
     'match (x) { A => x+; B => ; }', 'match (x) { A => foo(; }',
     'match (x) { A => ; B => 2; }',
+    # Lexical boundaries and UTF-16 positions after UTF-8 decoding.
+    '\u2603', '\U0001f600', 'a\U0001f600', '\U0001f600x', 'a + \U0001f600', 'a \xd7 1', '\xa0',
+    '0x', '1e', '1e+', '1E-', '1f', '0b10', '1.0E+', '/*', '1 /*', '/*hello', '//', '"', '"hello',
+    '"hello\\', "'", "'ab'", "'\U0001f600'", "''", '"\U0001f600', '"abc"; /*', '1d', '1foo',
+    '1eabc', '\u03c0 \u2205', '"x" /*', '(1) /*', '/* \u03b1 */ \U0001f633',
+    '// hello\r\n  \U0001f4a5', '"\xe9" \U0001f634', '"x;\r\n', '0x\u03c0', '1e-\U0001f600',
 )
 
 MEMBERS = (
@@ -102,6 +108,18 @@ DOCUMENTS = (
     'type Box<T where T: Foo { Value: T; }', 'interface I { F(x Integer) } }',
     'library L { F(x:): Integer => 1; } }', 'library L { F(x: Integer) } }',
     'library L { F(x Integer) } type X {}',
+    # Lexical boundaries and UTF-16 positions after UTF-8 decoding.
+    '/*', '//ok\n/*', 'type A {} //x\n/*', 'library L { /*', '//ok\n\u2603', '\u2603;', '"hello',
+    'type \u2603 {}', 'type A { \u2603: Integer; }', 'type A { A: \u2603; }',
+    '// \U0001f600\r\ntype A { V: ; }\r\n', '// \U0001f600\r\ntype A { V: ; }\r\n\r\n',
+    '\ufeff//\xe9\r\nlibrary L { F(): Integer => ; }\r\n', 'type A {} \u2603',
+    'library L { F(): String => 1; /*',
+    '/*abc\U0001f600abcdefghijklmnop*/type X { V : Integer; Y : Integer; Z : Integer;',
+    '//1234567890123456\U0001f600\r\ntype X { V : Integer; Y : Integer; Z : Integer;',
+    'type \u2603 { A: Integer; }', 'library L { /* x; }', 'library L { F(): String => "hello }',
+    '\ufeff// \U0001f600\r\nlibrary L { F(): String => "\U0001f600; }\r\n', '/* this ; }',
+    'type A {} /* x; }', 'type A { \r\n\t\u03a9: T; }\r\n',
+    '//\U0001f633\r\n\r\nlibrary L { F(): String => "\U0001f633;\r\n }\r\n',
 )
 
 
@@ -168,7 +186,7 @@ def main():
             if not mismatches:
                 raise RuntimeError(f"Unexpected extra or reordered errors in batch at {start}")
             for path in mismatches:
-                print(path.name, repr(path.read_text(encoding="utf8")))
+                print(path.name, ascii(path.read_bytes().decode("utf8")))
             failures += len(mismatches)
     print(f"{len(files) - failures}/{len(files)} diagnostics match")
     return int(failures != 0)
