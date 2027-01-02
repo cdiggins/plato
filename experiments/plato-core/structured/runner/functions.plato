@@ -15,4 +15,12 @@ library FunctionExamples
     }
     Pairs(n: Integer): Array<Integer> => n.ParallelMapRange(i => i).FlatMap(x => [x, -x]);
     Nested(n: Integer): Integer => Apply(n, x => Apply(2, y => n + x + y));
+
+    ObserveArrayOrder(): Array<Integer>
+    {
+        var values = new List<Integer>();
+        values = values.Add(1);
+        values = values.Add(2);
+        return [values.Count, values.Freeze().Count];
+    }
 }

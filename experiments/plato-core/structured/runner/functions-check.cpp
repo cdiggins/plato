@@ -7,6 +7,7 @@ int main()
     if (p_Prefix(4) != 1234 || p_Prefix(0) != 0 || p_Prefix(-1) != 0) return 2;
     if (p_Pairs(3) != p_ArrayOf(0, 0, 1, -1, 2, -2)) return 3;
     if (p_Nested(9) != 20) return 4;
+    if (p_ObserveArrayOrder() != p_ArrayOf(2, 2)) return 7;
 
     // MapRange must materialize every element once, in ascending order.
     int visits = 0;

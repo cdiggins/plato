@@ -41,6 +41,12 @@ static void check_bytes()
 
 static void check_arrays()
 {
+    // Keep the preceding compiler generation's variadic calls usable.
+    assert(p_ArrayOf({1}) == p_ArrayOf(1));
+    assert(p_ArrayOf({1, 2}) == p_ArrayOf(1, 2));
+    assert(p_ArrayOf({u"a"_plato, u"b"_plato}) == p_ArrayOf(u"a"_plato, u"b"_plato));
+    assert(p_ArrayOf({p_ArrayOf({1, 2}), p_ArrayOf({3})}) == p_ArrayOf(p_ArrayOf(1, 2), p_ArrayOf(3)));
+
     struct Node { p_String kind; };
     auto nodes = p_ArrayOf(Node{u"Name"}, Node{u"Method"}, Node{u"File"});
     int visits = 0;

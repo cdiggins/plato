@@ -64,8 +64,9 @@ library BootExpressions
         if (kind == "Literal") return BootLiteral(tree, i);
         if (kind == "Group" && ids.Count > 1) return BootTuple(tree, node, ids, parts);
         if (kind == "Array" && ids.Count == 0) return Result.Ok("p_Array<p_String>{}");
+        // Braces sequence reads before a later element can consume a builder.
         if (kind == "Array")
-            return Result.Ok(CoreCppJoin(["p_ArrayOf(", BootArguments(ids, 0, -1, parts), ")"]));
+            return Result.Ok(CoreCppJoin(["p_ArrayOf({", ids.BootArguments(0, -1, parts), "})"]));
         if (kind == "Lambda" && ids.Count == 1)
             return BootLambda(tree, node, ids.At(0), parts);
         if (kind == "Call") return BootCall(tree, ids, parts);

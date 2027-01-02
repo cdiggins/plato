@@ -45,9 +45,11 @@ library BootExpressionLaws
             && BootFormula("a && (b != false)") == "(p_a && ((p_b != false)))";
 
     Law_CoreBootCollections(): Boolean
-        => BootFormula("[x, y]") == "p_ArrayOf(p_x, p_y)"
-            && BootFormula("[239, 187, 191]") == "p_ArrayOf(239, 187, 191)"
-            && BootFormula("[1]") == "p_ArrayOf(1)"
+        => BootFormula("[x, y]") == "p_ArrayOf({p_x, p_y})"
+            && BootFormula("[239, 187, 191]") == "p_ArrayOf({239, 187, 191})"
+            && BootFormula("[1]") == "p_ArrayOf({1})"
+            && BootFormula("[[1], [2]]") == "p_ArrayOf({p_ArrayOf({1}), p_ArrayOf({2})})"
+            && BootFormula("[xs.Count, xs.Freeze().Count]") == "p_ArrayOf({p_Count(p_xs), p_Count(p_Freeze(p_xs))})"
             && BootFormula("[]") == "p_Array<p_String>{}"
             && BootFormula("new List<Item>()") == "p_List<p_Item>()"
             && BootFormula("xs = xs.Add(x)") == "(p_xs = p_Add(p_xs, p_x))";

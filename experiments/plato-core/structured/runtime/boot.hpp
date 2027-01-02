@@ -101,6 +101,16 @@ inline p_Character p_At(const p_String& text, p_Integer i) { return text.at(i); 
 
 template<class T> decltype(auto) p_At(const p_Array<T>& xs, p_Integer i) { return xs.at(i); }
 
+// Braced array initialization sequences expressions left to right. A
+// homogeneous rvalue array deduces one T and lets us move nested arrays.
+template<class T, std::size_t N> p_Array<T> p_ArrayOf(T (&&items)[N])
+{
+    p_Array<T> result;
+    result.reserve(N);
+    for (auto& item : items) result.push_back(std::move(item));
+    return result;
+}
+
 template<class T, class... Rest> p_Array<T> p_ArrayOf(T first, Rest... rest)
 {
     static_assert((std::is_same_v<T, Rest> && ...), "Plato array elements must have one type");
