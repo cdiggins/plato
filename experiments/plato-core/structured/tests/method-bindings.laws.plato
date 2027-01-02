@@ -24,4 +24,32 @@ library BootMethodBindingLaws
         => BootValueProblem("F(n: Integer, x: $T): Integer { var a = x; a = 1; a = false; return 0; }").Expected
             == "CHK101: Cannot unify 'Integer' with 'Boolean'"
             && BootValueProblem("F(n: Integer, x: $T): Integer { Integer a = x; Integer b = x; return x; }").Expected == "";
+
+    Law_CoreBootConditionalBindings(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var source = ["primitive Integer {} primitive Boolean {} library Ops {", nl,
+            "Pick(b:Boolean,x:$T):Boolean => b ? x : 1;", nl,
+            "Right(b:Boolean,x:$T):Boolean => b ? 1 : x;", nl,
+            "Guard(b:Boolean,x:$T):Integer => x ? x : 1;", nl,
+            "Result(b:Boolean,x:$T):$T => x ? 1 : 2;", nl,
+            "Nested(b:Boolean,x:$T,y:$T):Boolean => b ? x : (b ? y : 1);", nl,
+            "BadGuard(b:Boolean,x:$T):Integer => 1 ? true : 1;", nl,
+            "}"].CoreCppJoin.ToBytes;
+        var issue = source.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var expected = ["case.plato:2: CHK101 in Ops.Pick: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:3: CHK101 in Ops.Right: Cannot unify 'Integer' with 'Boolean'", nl,
+            ":0: CHK101 in Ops.Guard: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:4: CHK101 in Ops.Guard: Cannot unify 'Boolean' with 'Integer'", nl,
+            "case.plato:5: CHK101 in Ops.Result: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:6: CHK101 in Ops.Nested: Cannot unify 'Integer' with 'Boolean'", nl,
+            ":0: CHK101 in Ops.BadGuard: Cannot unify 'Integer' with 'Boolean'", nl,
+            "case.plato:7: CHK101 in Ops.BadGuard: Cannot unify 'Boolean' with 'Integer'", nl].CoreCppJoin;
+        return source.BootFileDiagnostic("case.plato".ToBytes, 0, source.Count, issue) == expected.ToBytes;
+    }
+
+    Law_CoreBootCompatibleConditional(): Boolean
+        => BootValueProblem("F(b:Boolean,x:$T):Integer => b ? x : 1;").Expected == ""
+            && BootValueProblem("F(b:Boolean,x:$T):Boolean => x ? b : x;").Expected == ""
+            && BootValueProblem("F(b:Boolean,x:$T):$T => (b ? 1 : x);").Expected == "";
 }
