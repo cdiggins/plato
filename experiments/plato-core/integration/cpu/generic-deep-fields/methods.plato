@@ -1,0 +1,16 @@
+primitive Integer {}
+primitive Boolean {}
+type Packet<T> { Data: Box<Pair<Box<T>, Boolean>>; }
+type Nested { Boxes: Box<Box<Integer>>; }
+type Holder { Point: Pair<Box<Point>, Box<Boolean>>; }
+type Box<T> { Item: T; }
+type Pair<A, B> { First: A; Second: B; }
+type Point { X: Integer; }
+library Values
+{
+    Read(p: Packet<Point>): Integer => p.Data.Item.First.Item.X;
+    Flag(p: Packet<Integer>): Boolean => p.Data.Item.Second;
+    Get(n: Nested): Integer => n.Boxes.Item.Item;
+    Wrap(n: Integer): Nested => Nested(new Box<Box<Integer>>(new Box<Integer>(n)));
+    Value(h: Holder): Integer => h.Point.First.Item.X;
+}

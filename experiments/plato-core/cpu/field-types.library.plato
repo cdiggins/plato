@@ -1,25 +1,64 @@
 library CpuFieldTypes
 {
-    // Field applications accept simple type arguments, including an
-    // enclosing template parameter. A nested type here is unsupported.
-    CpuFieldArguments(tree: SyntaxTree, id: NodeIndex): Array<String>
+    // The contiguous subtree excludes the root and requires no recursion.
+    CpuFieldArguments(tree: SyntaxTree, id: NodeIndex): Array<CpuTypeTerm>
     {
-        var args = new List<String>();
-        if (id.NodeIn(tree).First == id.Value) return args.Freeze();
-        foreach (var child in tree.BootChildrenOf(id.Value))
+        var terms = new List<CpuTypeTerm>();
+        var cursor = id.NodeIn(tree).First;
+        while (cursor < id.Value)
         {
-            var arg = NodeIndex(child);
-            if (arg.NodeIn(tree).Kind != "TypeRef" || arg.NodeIn(tree).First != child)
-                return new List<String>().Freeze();
-            args = args.Add(tree.CpuWord(arg));
+            var child = NodeIndex(cursor);
+            var node = child.NodeIn(tree);
+            if (node.Kind != "TypeRef") return new List<CpuTypeTerm>().Freeze();
+            var arity = node.First == cursor ? 0 : tree.BootChildrenOf(cursor).Count;
+            terms = terms.Add(CpuTypeTerm(tree.CpuWord(child), arity));
+            cursor = cursor + 1;
         }
-        return args.Freeze();
+        return terms.Freeze();
     }
 
-    // Source scalar names remain available for checking. A specialization
-    // uses the same layout key as a type in a function signature.
+    // Resolve children before their enclosing layout. Preserve source
+    // scalar names for substitution, using C++ spellings only in keys.
+    CpuFieldApplications(field: CpuField): Array<CpuFieldApplication>
+    {
+        var uses = new List<CpuFieldApplication>();
+        var terms = field.Arguments;
+        if (terms.Count == 0) return uses.Freeze();
+        var stack = new Buffer<String>(terms.Count);
+        var depth = 0;
+        foreach (var i in (terms.Count + 1).Range)
+        {
+            var term = i == terms.Count ? CpuTypeTerm(field.TypeName, depth) : terms.At(i);
+            var kind = term.Name;
+            if (term.Arity > 0)
+            {
+                depth = depth - term.Arity;
+                var args = new List<String>();
+                foreach (var j in term.Arity.Range) args = args.Add(stack.At(depth + j));
+                var types = args.Freeze();
+                kind = term.Name.CpuAppliedType(types);
+                uses = uses.Add(CpuFieldApplication(term.Name, types, kind));
+            }
+            stack = stack.Set(depth, kind);
+            depth = depth + 1;
+        }
+        return uses.Freeze();
+    }
+
     CpuStoredKind(field: CpuField): String
-        => field.Arguments.Count == 0 ? field.TypeName : field.TypeName.CpuAppliedType(field.Arguments);
+    {
+        if (field.Arguments.Count == 0) return field.TypeName;
+        var uses = field.CpuFieldApplications;
+        return uses.At(uses.Count - 1).Kind;
+    }
+
+    CpuUsesParameter(field: CpuField, name: String): Boolean
+    {
+        if (field.Arguments.Count == 0) return field.TypeName == name;
+        foreach (var term in field.Arguments)
+            if (term.Arity == 0 && term.Name == name) return true;
+        return false;
+    }
 
     CpuSubstitution(name: String, parameters: Array<String>, args: Array<String>): String
     {
@@ -31,9 +70,12 @@ library CpuFieldTypes
     {
         if (field.Arguments.Count == 0)
             return CpuField(field.Name, field.TypeName.CpuSubstitution(parameters, args), field.Arguments);
-        var resolved = new List<String>();
-        foreach (var arg in field.Arguments)
-            resolved = resolved.Add(arg.CpuSubstitution(parameters, args));
+        var resolved = new List<CpuTypeTerm>();
+        foreach (var term in field.Arguments)
+        {
+            var name = term.Arity == 0 ? term.Name.CpuSubstitution(parameters, args) : term.Name;
+            resolved = resolved.Add(CpuTypeTerm(name, term.Arity));
+        }
         return CpuField(field.Name, field.TypeName, resolved.Freeze());
     }
 
@@ -43,10 +85,13 @@ library CpuFieldTypes
     {
         var name = conversion ? field.TypeName.CpuQualifiedType : owner.CpuFieldSpelling(field.TypeName);
         if (field.Arguments.Count == 0) return name;
-        var args = new List<String>();
-        foreach (var arg in field.Arguments)
-            args = args.Add(conversion ? arg.CpuQualifiedType : owner.CpuFieldSpelling(arg));
-        return [name, "<", args.Freeze().CpuTypeList(""), ">"].CoreCppJoin;
+        var terms = new List<CpuTypeTerm>();
+        foreach (var term in field.Arguments)
+        {
+            var spelling = conversion ? term.Name.CpuQualifiedType : owner.CpuFieldSpelling(term.Name);
+            terms = terms.Add(CpuTypeTerm(spelling, term.Arity));
+        }
+        return CpuField(field.Name, name, terms.Freeze()).CpuStoredKind;
     }
 
     // A field Box<T> can require Box<Point> without a corresponding
@@ -57,27 +102,28 @@ library CpuFieldTypes
         var first = start;
         while (first < current.Groups.Count)
         {
-            var pending = new List<CpuField>();
+            var pending = new List<CpuFieldApplication>();
             while (first < current.Groups.Count)
             {
                 foreach (var field in current.Groups.At(first).Fields)
-                    if (field.Arguments.Count > 0 && current.CpuGroup(field.CpuStoredKind) < 0)
-                        pending = pending.Add(field);
+                    if (field.Arguments.Count > 0)
+                        foreach (var use in field.CpuFieldApplications)
+                            if (current.CpuGroup(use.Kind) < 0) pending = pending.Add(use);
                 first = first + 1;
             }
             if (pending.Count == 0) return current;
             var groups = new List<CpuRecord>().AddRange(current.Groups);
             var slots = new Buffer<Integer>(2 * pending.Count + 1);
-            foreach (var field in pending.Freeze())
+            foreach (var use in pending.Freeze())
             {
-                var name = field.CpuStoredKind;
+                var name = use.Kind;
                 var pos = name.BootNameHash(slots.Count);
                 while (slots.At(pos) != 0 && groups.At(slots.At(pos) - 1).Name != name)
                     pos = (pos + 1) % slots.Count;
                 if (slots.At(pos) == 0)
                 {
-                    var record = current.Groups.At(current.CpuGroup(field.TypeName));
-                    groups = groups.Add(CpuPlainRecord(name, record.CpuInstanceFields(field.Arguments)));
+                    var record = current.Groups.At(current.CpuGroup(use.TypeName));
+                    groups = groups.Add(CpuPlainRecord(name, record.CpuInstanceFields(use.Arguments)));
                     slots = slots.Set(pos, groups.Count);
                 }
             }

@@ -40,7 +40,7 @@ library CpuStorage
     // prevents progress and leaves the program to the caller.
     CpuRecords(receivers: CpuReceivers): Array<CpuRecord>
     {
-        var records = new List<CpuRecord>().Add(CpuPlainRecord("Angle", [CpuField("Radians", "Number", new List<String>().Freeze())]));
+        var records = new List<CpuRecord>().Add(CpuPlainRecord("Angle", [CpuField("Radians", "Number", new List<CpuTypeTerm>().Freeze())]));
         var emitted = new Buffer<Boolean>(receivers.Groups.Count);
         var products = new List<Integer>();
         foreach (var i in receivers.Groups.Count.Range)
@@ -55,9 +55,13 @@ library CpuStorage
                 var ready = true;
                 foreach (var field in item.Fields)
                 {
-                    if (!receivers.CpuDependencyReady(item, field.TypeName, field.Arguments.Count, emitted)) ready = false;
-                    foreach (var arg in field.Arguments)
-                        if (!receivers.CpuDependencyReady(item, arg, 0, emitted)) ready = false;
+                    var arity = 0;
+                    foreach (var term in field.Arguments)
+                    {
+                        if (!receivers.CpuDependencyReady(item, term.Name, term.Arity, emitted)) ready = false;
+                        arity = arity + 1 - term.Arity;
+                    }
+                    if (!receivers.CpuDependencyReady(item, field.TypeName, arity, emitted)) ready = false;
                 }
                 if (ready)
                 {

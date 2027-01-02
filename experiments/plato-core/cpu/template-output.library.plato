@@ -41,7 +41,7 @@ library CpuTemplateOutput
         {
             var used = false;
             foreach (var field in item.Fields)
-                if (field.TypeName == parameter || field.Arguments.CpuVariableIndex(parameter) >= 0) used = true;
+                if (field.CpuUsesParameter(parameter)) used = true;
             if (!used) return "";
         }
         var types = new List<String>();
