@@ -1,0 +1,29 @@
+library CpuSumJson
+{
+    // The wire format includes inactive payloads with default values.
+    CpuPayloadJson(record: CpuRecord, reading: Boolean, nl: String): String
+    {
+        var q = FromCharacters([34.ToCharacter]);
+        var parts = new List<String>();
+        if (reading) parts = parts.Add("    from_json_member(j, ").Add(q).Add("Kind").Add(q).Add(", v.Kind);").Add(nl);
+        else parts = parts.Add("    j.set(").Add(q).Add("Kind").Add(q).Add(", to_json(v.Kind));").Add(nl);
+        foreach (var tag in record.Cases)
+        {
+            if (tag.Fields.Count > 0)
+            {
+                var active = ["v.Kind == ", record.CpuTag(tag)].CoreCppJoin;
+                if (reading) parts = parts.Add("    if (").Add(active).Add(")").Add(nl).Add("    {").Add(nl);
+                foreach (var field in tag.Fields)
+                {
+                    var key = [q, tag.Name, "_", field.Name, q, ", "].CoreCppJoin;
+                    var value = ["v.", tag.CpuPayload(field)].CoreCppJoin;
+                    if (reading) parts = parts.Add("        from_json_member(j, ").Add(key).Add(value).Add(");").Add(nl);
+                    else parts = parts.Add("    j.set(").Add(key).Add(active).Add(" ? to_json(").Add(value)
+                        .Add(") : to_json(decltype(").Add(value).Add("){}));").Add(nl);
+                }
+                if (reading) parts = parts.Add("    }").Add(nl);
+            }
+        }
+        return parts.Freeze().CoreCppJoin;
+    }
+}

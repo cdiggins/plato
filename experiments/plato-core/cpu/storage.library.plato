@@ -44,7 +44,7 @@ library CpuStorage
         var emitted = new Buffer<Boolean>(receivers.Groups.Count);
         var products = new List<Integer>();
         foreach (var i in receivers.Groups.Count.Range)
-            if (receivers.Groups.At(i).Fields.Count > 0) products = products.Add(i);
+            if (receivers.Groups.At(i).Fields.Count > 0 || receivers.Groups.At(i).Cases.Count > 0) products = products.Add(i);
         var pending = products.Freeze();
         while (pending.Count > 0)
         {

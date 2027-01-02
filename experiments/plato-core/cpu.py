@@ -118,7 +118,7 @@ def workloads():
                            ("assign-record", "Before"), ("generic-nested", "Deep"),
                            ("generic-field-values", "Pick"), ("generic-field-parameters", "OnRight"),
                            ("generic-deep-fields", "Read"), ("generic-functions", "KeepNumber"),
-                           ("applied-functions", "Deep"),
+                           ("applied-functions", "Deep"), ("tagged-sums", "Area"),
                            ("generic-records", "Read"), ("for-steps", "NoStep"),
                            ("foreach-array", "Sum"), ("foreach-range", "Sum")):
         source = (HERE / "integration/cpu" / fixture / "methods.plato").read_text(encoding="utf8")
@@ -269,6 +269,9 @@ def check_writer(writer, build, cli):
         "generic-mixed": ("Read(Pack(7, true)) == 7 && Pack(3, false).Info.Code == 3"
                           " && Flagged(Tag<bool>{true, 4, false, Extra{3}})"
                           " && hash_(Pack(3, false)) == mix_(mix_(17, 3), 0)"),
+        "tagged-sums": ("IsNorth(Up()) && !Eastward(Up()) && Eastward(East(Axis{}))"
+                        " && IsBall(Circle(2.5)) && Area(Circle(2.5)) == 2.5"
+                        " && Area(Box(Shape{}, 3.0, 4.0)) == 3.0 && Area(Unit()) == 0.0"),
         "pair": "First(Pair{7, 3}) == 7",
         "triple": "Last(Triple{2, 4, 6}) == 6",
         "records": ("Zulu(Alpha{2, 4, 6}) == 2 && Apple(Alpha{2, 4, 6}) == 4"

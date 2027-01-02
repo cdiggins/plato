@@ -16,7 +16,7 @@ library CpuMethods
         var index = receivers.CpuGroup(name);
         if (index < 0) return "";
         var item = receivers.Groups.At(index);
-        if (item.Fields.Count == 0) return "";
+        if (item.Fields.Count == 0 && item.Cases.Count == 0) return "";
         return item.Parameters.Count == 0 ? name : "";
     }
 
@@ -72,7 +72,9 @@ library CpuMethods
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
         var body = tree.CpuMethodBody(method, ids, program);
         if (body.Kind != result) return invalid;
-        var block = NodeIndex(method.Value - 1).NodeIn(tree).Kind == "Block";
+        var root = NodeIndex(method.Value - 1);
+        var block = root.NodeIn(tree).Kind == "Block"
+            || (root.NodeIn(tree).Kind == "Match" && tree.BootChildrenOf(root.Value).Count > 3);
         var generic = bindings.Variables.Count > 0;
         if (generic && (block || !body.CpuTemplateBody)) return invalid;
         var resultId = NodeIndex(ids.At(n));

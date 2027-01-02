@@ -28,6 +28,12 @@ library CpuProducts
                         || tree.BootTypeArity(pos) != arity) return new List<CpuRecord>().Freeze();
                     groups = groups.Add(CpuPlainRecord(name, empty));
                 }
+                else if (tree.Tokens.At(node.Anchor + 2).Text == "=")
+                {
+                    var cases = tree.CpuCases(children);
+                    if (name == "Angle" || cases.Count == 0 || tree.CpuWord(id) != "type") return new List<CpuRecord>().Freeze();
+                    groups = groups.Add(CpuRecord(name, empty, new List<String>().Freeze(), name, new List<String>().Freeze(), cases));
+                }
                 else
                 {
                     var start = node.Anchor + 2;
@@ -50,7 +56,7 @@ library CpuProducts
                             return new List<CpuRecord>().Freeze();
                         fields = fields.Add(CpuField(tree.CpuWord(field), tree.CpuWord(typeId), arguments));
                     }
-                    groups = groups.Add(CpuRecord(name, fields.Freeze(), parameters, name, new List<String>().Freeze()));
+                    groups = groups.Add(CpuRecord(name, fields.Freeze(), parameters, name, new List<String>().Freeze(), new List<CpuCase>().Freeze()));
                 }
             }
             else if (node.Kind != "Library") return new List<CpuRecord>().Freeze();

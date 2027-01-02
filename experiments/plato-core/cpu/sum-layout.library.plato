@@ -1,0 +1,78 @@
+// Closed scalar cases can share a union. A payload must be safe for
+// trivial construction, copying and destruction in C++.
+library CpuSumLayout
+{
+    CpuCases(tree: SyntaxTree, tags: Array<Integer>): Array<CpuCase>
+    {
+        var items = new List<CpuCase>();
+        var invalid = new List<CpuCase>().Freeze();
+        foreach (var i in tags.Count.Range)
+        {
+            var id = NodeIndex(tags.At(i));
+            var name = tree.CpuWord(id);
+            if (id.NodeIn(tree).Kind != "Case" || name.CpuIdentifier != name
+                || tree.BootFindCase(tags, 0, i, name) >= 0) return invalid;
+            var fields = new List<CpuField>();
+            var ids = tree.BootChildrenOf(id.Value);
+            foreach (var j in ids.Count.Range)
+            {
+                var field = NodeIndex(ids.At(j));
+                var label = tree.CpuWord(field);
+                var kind = tree.BootDeclaredSimpleType(field.Value - 1);
+                if (kind.CpuScalarType == "" || kind == "String" || label.CpuIdentifier != label
+                    || tree.BootFindCase(ids, 0, j, label) >= 0) return invalid;
+                fields = fields.Add(CpuField(label, kind, new List<CpuTypeTerm>().Freeze()));
+            }
+            items = items.Add(CpuCase(name, fields.Freeze()));
+        }
+        return items.Freeze();
+    }
+
+    CpuTag(record: CpuRecord, tag: CpuCase): String
+        => [record.Name, "::Kind_", tag.Name].CoreCppJoin;
+
+    CpuSumStorage(tags: Array<CpuCase>, nl: String): String
+    {
+        if (tags.Count == 0) return ["    int32_t Kind;", nl].CoreCppJoin;
+        var parts = new List<String>();
+        var alignments = new List<String>();
+        var members = new List<String>();
+        var previous = "";
+        foreach (var i in tags.Count.Range)
+        {
+            var name = tags.At(i).Name;
+            var storage = ["Storage", i.DecimalText, "_"].CoreCppJoin;
+            var size = ["sizeof(", name, "_Members)"].CoreCppJoin;
+            parts = parts.Add("    static constexpr size_t ").Add(storage).Add(" = ");
+            if (i > 0) parts = parts.Add(previous).Add(" > ").Add(size).Add(" ? ").Add(previous).Add(" : ");
+            parts = parts.Add(size).Add(";").Add(nl);
+            alignments = alignments.Add("alignas(").Add(name).Add("_Members) ");
+            members = members.Add("        ").Add(name).Add("_Members As_").Add(name).Add(";").Add(nl);
+            previous = storage;
+        }
+        return [parts.Freeze().CoreCppJoin, "    int32_t Kind;", nl, "    union", nl, "    {", nl,
+            "        ", alignments.Freeze().CoreCppJoin, "unsigned char Zero_[", previous, "] = {};", nl,
+            members.Freeze().CoreCppJoin, "    };", nl].CoreCppJoin;
+    }
+
+    CpuSumStruct(record: CpuRecord, nl: String): String
+    {
+        var parts = new List<String>().Add("struct ").Add(record.Name).Add(nl).Add("{").Add(nl);
+        var payloads = new List<CpuCase>();
+        foreach (var i in record.Cases.Count.Range)
+        {
+            var tag = record.Cases.At(i);
+            parts = parts.Add("    static constexpr int32_t Kind_").Add(tag.Name).Add(" = ").Add(i.DecimalText).Add(";").Add(nl);
+            if (tag.Fields.Count > 0) payloads = payloads.Add(tag);
+        }
+        var tags = payloads.Freeze();
+        foreach (var tag in tags)
+        {
+            parts = parts.Add("    struct ").Add(tag.Name).Add("_Members { ");
+            foreach (var field in tag.Fields)
+                parts = parts.Add(field.TypeName.CpuScalarType).Add(" ").Add(field.Name).Add("; ");
+            parts = parts.Add("};").Add(nl);
+        }
+        return [parts.Freeze().CoreCppJoin, tags.CpuSumStorage(nl), "};", nl, nl].CoreCppJoin;
+    }
+}

@@ -82,8 +82,11 @@ library CpuScalarExpressions
         var kind = node.Kind;
         if (kind == "Literal") return tree.Source.CpuLiteral(token);
         if (kind == "Name") return tree.CpuParameter(scope, token.Text);
+        if (kind == "Match") return tree.CpuMatchBody(id, scope);
         if (kind == "Member")
         {
+            var factory = tree.CpuFactoryCall(id, [id.Value - 1], scope);
+            if (factory.Kind != "") return factory;
             if (tree.CpuLabel(id) == "Count")
             {
                 var count = tree.CpuArrayRead(NodeIndex(id.Value - 1), "Count", new List<Integer>().Freeze(), scope);
@@ -125,6 +128,11 @@ library CpuScalarExpressions
         if (kind == "Call")
         {
             var member = first.NodeIn(tree).Kind == "Member";
+            if (member)
+            {
+                var factory = tree.CpuFactoryCall(first, ids, scope);
+                if (factory.Kind != "") return factory;
+            }
             if (!member && first.NodeIn(tree).Kind != "Name") return invalid;
             var name = member ? tree.CpuLabel(first) : tree.CpuWord(first);
             if ((name == "Count" || name == "At") && ids.Count == (member ? 1 : 2) + (name == "At" ? 1 : 0))

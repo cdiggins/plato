@@ -27,6 +27,7 @@ library CpuFunctions
     // Only concrete scalar fields are guaranteed hashable in a template.
     CpuHashBody(record: CpuRecord): String
     {
+        if (record.Cases.Count > 0) return record.CpuSumHash;
         var parts = new List<String>().Add(" { int32_t h = 17;");
         foreach (var field in record.Fields)
         {
@@ -62,7 +63,11 @@ library CpuFunctions
         if (!definitions) parts = parts.Add("// ---- Prototypes ----").Add(lf);
         parts = parts.Add(definitions.CpuAngleComponents(lf));
         foreach (var i in records.Count.Range)
-            parts = parts.Add(records.At(i).CpuValueFunctions(i, definitions, lf));
+        {
+            var record = records.At(i);
+            parts = parts.Add(record.CpuValueFunctions(i, definitions, lf));
+            if (record.Cases.Count > 0) parts = parts.Add(record.CpuFactories(definitions, lf));
+        }
         foreach (var getter in getters)
         {
             if (!definitions || !getter.IsTemplate)
@@ -72,6 +77,8 @@ library CpuFunctions
                 else parts = parts.Add(getter.Signature.CpuFunctionLine(getter.Body, definitions, lf));
             }
         }
+        foreach (var item in records)
+            if (item.Cases.Count > 0) parts = parts.Add(item.CpuPredicates(definitions, lf));
         if (!definitions)
         {
             parts = parts.Add(lf).Add("// ---- Template definitions (a template must be defined where it is instantiated) ----").Add(lf);

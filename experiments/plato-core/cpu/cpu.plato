@@ -4,6 +4,7 @@
 type CpuTypeTerm { Name: String; Arity: Integer; }
 type CpuField { Name: String; TypeName: String; Arguments: Array<CpuTypeTerm>; }
 type CpuFieldApplication { TypeName: String; Arguments: Array<String>; Kind: String; }
+type CpuCase { Name: String; Fields: Array<CpuField>; }
 // Instances retain their nominal constructor and source argument kinds.
 // Declaration parameters and applied arguments are mutually exclusive.
 type CpuRecord {
@@ -12,6 +13,7 @@ type CpuRecord {
     Parameters: Array<String>;
     Constructor: String;
     Arguments: Array<String>;
+    Cases: Array<CpuCase>;
 }
 // Each variable has one binding, in order of first appearance.
 type CpuBindings { Variables: Array<String>; Values: Array<String>; Valid: Boolean; }

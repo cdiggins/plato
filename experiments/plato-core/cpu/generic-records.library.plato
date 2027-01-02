@@ -1,10 +1,10 @@
 library CpuGenericRecords
 {
     CpuPlainRecord(name: String, fields: Array<CpuField>): CpuRecord
-        => CpuRecord(name, fields, new List<String>().Freeze(), name, new List<String>().Freeze());
+        => CpuRecord(name, fields, new List<String>().Freeze(), name, new List<String>().Freeze(), new List<CpuCase>().Freeze());
 
     CpuSpecialize(record: CpuRecord, name: String, args: Array<String>): CpuRecord
-        => CpuRecord(name, record.CpuInstanceFields(args), new List<String>().Freeze(), record.Name, args);
+        => CpuRecord(name, record.CpuInstanceFields(args), new List<String>().Freeze(), record.Name, args, new List<CpuCase>().Freeze());
 
     CpuTypeVariables(tree: SyntaxTree, start: Integer, end: Integer): Array<String>
     {

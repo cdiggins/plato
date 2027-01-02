@@ -23,6 +23,7 @@ library CpuFiles
         var q = FromCharacters([34.ToCharacter]);
         var parts = new List<String>();
         parts = parts.Add(prefix).Add(name.CpuFromJson).Add(nl).Add("{").Add(nl);
+        if (item.Cases.Count > 0) parts = parts.Add(item.CpuPayloadJson(true, nl));
         foreach (var field in item.Fields)
         {
             parts = parts.Add("    from_json_member(j, ").Add(q).Add(field.Name).Add(q).Add(", v.").Add(field.Name.CpuIdentifier).Add(");").Add(nl);
@@ -31,6 +32,7 @@ library CpuFiles
         if (prefix == "") parts = parts.Add(nl);
         parts = parts.Add(prefix).Add(name.CpuToJson).Add(nl);
         parts = parts.Add("{").Add(nl).Add("    Json j = Json::Object();").Add(nl);
+        if (item.Cases.Count > 0) parts = parts.Add(item.CpuPayloadJson(false, nl));
         foreach (var key in item.Fields)
         {
             parts = parts.Add("    j.set(").Add(q).Add(key.Name).Add(q).Add(", to_json(v.").Add(key.Name.CpuIdentifier).Add("));").Add(nl);

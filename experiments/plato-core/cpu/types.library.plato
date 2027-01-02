@@ -37,6 +37,7 @@ library CpuTypeFiles
 
     CpuStruct(item: CpuRecord, prefix: String, applied: String, nl: String): String
     {
+        if (item.Cases.Count > 0) return item.CpuSumStruct(nl);
         var parts = new List<String>().Add(prefix).Add("struct ").Add(item.Name).Add(nl).Add("{").Add(nl);
         foreach (var field in item.Fields)
         {
@@ -57,6 +58,7 @@ library CpuTypeFiles
     {
         var args = CoreCppJoin(["(const ", applied, "& a, const ", applied, "& b) { return "]);
         var parts = new List<String>().Add(prefix).Add("inline bool operator==").Add(args);
+        if (item.Cases.Count > 0) parts = parts.Add(item.CpuSumEquality);
         var i = 0;
         while (i < item.Fields.Count)
         {

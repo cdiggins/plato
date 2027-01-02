@@ -1,0 +1,12 @@
+primitive Boolean {}
+primitive Integer {}
+primitive Number {}
+type Axis = North | East | West;
+type Shape = Ball(Radius: Number) | Box(Width: Number, Height: Number) | Dot;
+library Shapes {
+    Up(): Axis => Axis.North;
+    Circle(r:Number): Shape => Shape.Ball(r);
+    Unit(): Shape => Shape.Dot;
+    Eastward(a:Axis): Boolean => match (a) { North => false; East => true; West => false; };
+    Area(s:Shape): Number => match (s) { Dot => 0.0; Ball(r) => r; Box(w,h) => w; };
+}

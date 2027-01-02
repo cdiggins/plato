@@ -1,0 +1,21 @@
+library CpuSumLaws
+{
+    Law_CpuSumStorage(): Boolean
+    {
+        var tree = "primitive Integer {} type Choice = None | Some(Value: Integer);".ToBytes.ParseSource;
+        var groups = tree.CpuReceiverGroups(tree.BootChildrenOf(tree.Nodes.Count - 1));
+        if (groups.Count != 3) return false;
+        var item = groups.At(2);
+        return item.Cases.Count == 2 && item.Cases.At(0).Fields.Count == 0
+            && item.Cases.At(1).Fields.At(0).TypeName == "Integer"
+            && item.CpuSumHash == " { int32_t h = hash_(a.Kind); if (a.Kind == Choice::Kind_Some) { h = mix_(h, hash_(a.As_Some.Value)); } return h; }";
+    }
+
+    Law_CpuSumRejectsUnsupported(): Boolean
+    {
+        var open = "type Choice<T> = None | Some(Value: T);";
+        var mismatch = "primitive Integer {} type Side = Left | Right; library L { F(s: Side): Integer => match (s) { Left => 0; }; }";
+        return open.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0
+            && mismatch.ToBytes.ParseSource.CpuWrite("".ToBytes).Count == 0;
+    }
+}

@@ -1,0 +1,94 @@
+library CpuSumExpressions
+{
+    // The case belongs to a named sum, never to a value with that type.
+    CpuFactoryCall(tree: SyntaxTree, member: NodeIndex, ids: Array<Integer>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        var receiver = NodeIndex(member.Value - 1);
+        if (receiver.NodeIn(tree).Kind != "Name") return invalid;
+        var name = tree.CpuWord(receiver);
+        var group = scope.Methods.Receivers.CpuGroup(name);
+        if (group < 0) return invalid;
+        var record = scope.Methods.Receivers.Groups.At(group);
+        if (record.Cases.Count == 0 || tree.CpuParameter(scope, name).Kind != "") return invalid;
+        var label = tree.CpuLabel(member);
+        foreach (var tag in record.Cases)
+        {
+            if (tag.Name == label)
+            {
+                if (ids.Count != tag.Fields.Count + 1 || (ids.At(0) == member.Value) != (tag.Fields.Count > 0))
+                    return invalid;
+                var parts = new List<String>().Add(tag.Name).Add("(").Add(name).Add("{}");
+                var expanded = new List<NodeIndex>();
+                foreach (var i in tag.Fields.Count.Range)
+                {
+                    var value = tree.CpuExpression(NodeIndex(ids.At(i + 1)), scope);
+                    if (value.Kind != tag.Fields.At(i).TypeName) return invalid;
+                    parts = parts.Add(", ").Add(value.Text);
+                    expanded = expanded.AddRange(value.Expanded);
+                }
+                return CpuOperand(name, parts.Add(")").Freeze().CoreCppJoin, CpuExpensive(), expanded.Freeze());
+            }
+        }
+        return invalid;
+    }
+
+    CpuArmRead(tree: SyntaxTree, arm: NodeIndex, tag: CpuCase, owner: String, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (tree.BootBinderCount(arm.Value) != tag.Fields.Count) return invalid;
+        var value = tree.BootUngroup(NodeIndex(arm.Value - 1));
+        if (value.NodeIn(tree).Kind == "Literal") return tree.CpuExpression(value, scope);
+        if (value.NodeIn(tree).Kind != "Name") return invalid;
+        var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
+        foreach (var i in tag.Fields.Count.Range)
+        {
+            if (TokenIndex(first.Value + i * 2).TokenIn(tree).Text == tree.CpuWord(value))
+            {
+                var field = tag.Fields.At(i);
+                return CpuLeaf(field.TypeName, [owner, ".", tag.CpuPayload(field)].CoreCppJoin);
+            }
+        }
+        return tree.CpuParameter(scope, tree.CpuWord(value));
+    }
+
+    // Match lowering follows declaration order, including its final
+    // default arm. A two-case match remains a conditional expression.
+    CpuMatchBody(tree: SyntaxTree, id: NodeIndex, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (scope.Values.Count > 0 || id.Value != scope.Children.At(scope.Children.Count - 1)) return invalid;
+        var ids = tree.BootChildrenOf(id.Value);
+        var subject = NodeIndex(ids.At(0));
+        if (subject.NodeIn(tree).Kind != "Name") return invalid;
+        var input = tree.CpuParameter(scope, tree.CpuWord(subject));
+        var group = scope.Methods.Receivers.CpuGroup(input.Kind);
+        if (group < 0) return invalid;
+        var record = scope.Methods.Receivers.Groups.At(group);
+        if (record.Cases.Count < 2 || ids.Count != record.Cases.Count + 1) return invalid;
+        var result = "";
+        var values = new List<String>();
+        foreach (var tag in record.Cases)
+        {
+            var arm = tree.BootFindCase(ids, 1, ids.Count, tag.Name);
+            if (arm < 0) return invalid;
+            var value = tree.CpuArmRead(NodeIndex(arm), tag, input.Text, scope);
+            if (value.Kind.CpuScalarType == "" || (result != "" && value.Kind != result)) return invalid;
+            result = value.Kind;
+            values = values.Add(value.Text);
+        }
+        var items = values.Freeze();
+        if (items.Count == 2)
+            return CpuLeaf(result, ["((", input.Text, ".Kind == ", record.CpuTag(record.Cases.At(0)),
+                ") ? ", items.At(0), " : ", items.At(1), ")"].CoreCppJoin);
+        var nl = CpuBlockNewline();
+        var parts = new List<String>().Add(nl).Add("{").Add(nl).Add("    switch (").Add(input.Text).Add(".Kind)").Add(nl).Add("    {").Add(nl);
+        foreach (var i in items.Count.Range)
+        {
+            if (i == items.Count - 1) parts = parts.Add("        default");
+            else parts = parts.Add("        case ").Add(record.CpuTag(record.Cases.At(i)));
+            parts = parts.Add(": return ").Add(items.At(i)).Add(";").Add(nl);
+        }
+        return CpuLeaf(result, parts.Add("    }").Add(nl).Add("}").Freeze().CoreCppJoin);
+    }
+}
