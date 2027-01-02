@@ -16,3 +16,11 @@ library TupleDiagnosticExamples
     TypedLocal(): Integer { TupleEntry a = (1, true); return a.Code; }
     AfterOperator(): Integer { var x = 1 + 2; TupleEntry a = (x, true); return 0; }
 }
+library AssignmentCheck {
+    FromArg(t: Tuple2<Boolean,Integer>): Integer { var a = (1, true); a = t; return 1; }
+    Alias(t: Tuple2<Boolean,Integer>): Integer { Tuple2<Integer,Boolean> a = (1,true); a = t; return 1; }
+    Local(t: Tuple2<Boolean,Integer>): Integer { Tuple2<Integer,Boolean> a = t; return 1; }
+    Branch(a: Tuple2<Boolean,Integer>, b: Tuple2<Integer,Boolean>, c: Boolean): Tuple2<Boolean,Integer> => c ? a : b;
+    WrongSize(): Integer { var a = (1, true); a = (1,true,2); return 1; }
+    WrongTypedSize(): Integer { Tuple2<Integer,Boolean> a = (1,true); a = (1,true,2); return 1; }
+}

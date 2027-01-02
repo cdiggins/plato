@@ -149,7 +149,8 @@ library BootTupleConstraints
         if (value >= 0 && returning && tree.Nodes.At(value).Kind == "Conditional")
             value = tree.BootValueReference(tree.Nodes.At(value - 1).First - 1);
         if (value < 0 || !tree.BootTupleSource(NodeIndex(value))) return issues.Freeze();
-        if (tree.Nodes.At(value).Kind == "TypeRef" && (!returning || tree.BootTupleElements(NodeIndex(target), calls).Count == 0))
+        var reference = tree.Nodes.At(value).Kind == "TypeRef";
+        if (reference && tree.BootTupleElements(NodeIndex(target), calls).Count == 0)
             return issues.Freeze();
         var types = tree.BootTupleElements(NodeIndex(value), calls);
         if (types.Count == 0 && returning && tree.Nodes.At(value).Kind == "Group")
@@ -157,8 +158,17 @@ library BootTupleConstraints
         if (types.Count == 0) return issues.Freeze();
         var inferred = tree.Nodes.At(target).Kind != "TypeRef";
         var other = inferred ? tree.BootTupleElements(NodeIndex(target), calls) : new List<String>().Freeze();
-        if (inferred && other.Count != types.Count) return issues.Freeze();
+        if (inferred && other.Count == 0) return issues.Freeze();
         var args = tree.BootChildrenOf(target);
+        if (!returning && (inferred ? other.Count : args.Count) != types.Count && tree.Nodes.At(expression + 1).Kind == "Assign")
+        {
+            var lhs = inferred ? tree.BootTupleVariables(NodeIndex(method), target, other.Count, calls) : tree.BootGroundName(target);
+            var rhs = reference ? tree.BootGroundName(value) : tree.BootTupleVariables(NodeIndex(method), value, types.Count, calls);
+            if (lhs != "" && rhs != "")
+                issues = issues.Add(BootValueIssue(tree.BootUnification(method, expression, lhs, rhs, false), false));
+            return issues.Freeze();
+        }
+        if (inferred && other.Count != types.Count) return issues.Freeze();
         if (!inferred && args.Count != types.Count)
         {
             var required = tree.BootGroundName(target);
@@ -179,9 +189,10 @@ library BootTupleConstraints
             var actual = types.At(i);
             if (expected.BootOwnerScalar && expected != actual)
             {
-                var left = returning ? actual : expected;
-                var right = returning ? expected : actual;
-                var site = !returning && value != expression ? value + 1 : expression;
+                var sourceFirst = returning || (reference && (inferred || tree.Nodes.At(expression + 1).Kind != "Assign"));
+                var left = sourceFirst ? actual : expected;
+                var right = sourceFirst ? expected : actual;
+                var site = !returning && !reference && value != expression ? value + 1 : expression;
                 var problem = tree.BootUnification(method, site, left, right, false);
                 issues = issues.Add(BootValueIssue(problem, returning));
             }

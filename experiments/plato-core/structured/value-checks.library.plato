@@ -171,6 +171,11 @@ library BootValueChecks
         if (target != "")
         {
             var a = BootValueReference(tree, expr);
+            // Concrete tuple equalities report every failed component.
+            if (!convert && a >= 0 && b >= 0 && tree.Nodes.At(a).Kind == "TypeRef" && tree.Nodes.At(b).Kind == "TypeRef"
+                && tree.BootTupleTarget(a) && tree.BootTupleTarget(b)
+                && tree.BootTupleElements(NodeIndex(a), calls).Count > 0 && tree.BootTupleElements(NodeIndex(b), calls).Count > 0)
+                return SyntaxProblem("", "", 0, 0);
             if (convert && a >= 0 && b >= 0 && tree.BootTupleSource(NodeIndex(a)) && tree.Nodes.At(b).Kind == "TypeRef")
             {
                 if (tree.BootTupleTarget(b))

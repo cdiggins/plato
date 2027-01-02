@@ -40,8 +40,16 @@ library BootTupleLocals
         var types = tree.BootTupleElements(NodeIndex(value), calls);
         var required = tree.BootGroundName(target);
         if (types.Count == 0 || required == "") return none;
+        var actual = tree.BootTupleVariables(method, value, types.Count, calls);
+        if (actual == "") return none;
+        return tree.BootUnification(method.Value, local.Value, required, actual, false);
+    }
+
+    BootTupleVariables(tree: SyntaxTree, method: NodeIndex, value: Integer, count: Integer,
+        calls: Array<Integer>): String
+    {
         var rank = tree.BootVariableRank(method, method);
-        if (rank < 0) return none;
+        if (rank < 0) return "";
         var i = tree.Nodes.At(method.Value - 1).First;
         while (i < value)
         {
@@ -54,7 +62,7 @@ library BootTupleLocals
             i = i + 1;
         }
         var variables = new List<String>();
-        foreach (var j in types.Count.Range) variables = variables.Add(["$G", (rank + j).DecimalText].CoreCppJoin);
-        return tree.BootUnification(method.Value, local.Value, required, variables.Freeze().BootTupleDisplay, false);
+        foreach (var j in count.Range) variables = variables.Add(["$G", (rank + j).DecimalText].CoreCppJoin);
+        return variables.Freeze().BootTupleDisplay;
     }
 }
