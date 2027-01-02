@@ -1,0 +1,30 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(a: Integer, b: Integer): Integer;
+    LessThanOrEquals(a: Integer, b: Integer): Boolean;
+}
+library Controlled {
+    Bump(x: Integer): Integer => x + 1;
+    Test(x: Integer, limit: Integer): Boolean => x <= limit;
+    NoStep(n: Integer): Integer {
+        var a = 0;
+        for (var i = 0; i <= n;) { i = i + 1; a = a + i; }
+        return a;
+    }
+    Cells(rows: Integer, columns: Integer): Integer {
+        var count = 0;
+        for (var i = 1; i <= rows; i = i + 1)
+            for (var j = 1; j <= columns; j = j + 1) count = count + 1;
+        return count;
+    }
+    Calls(n: Integer): Integer {
+        var s = 0;
+        for (var i = Bump(0); Test(i, n); i = Bump(i)) s = s + i;
+        return s;
+    }
+    Empty(n: Integer): Integer {
+        for (Integer i = 0; i <= n; i = i + 1) { }
+        return n;
+    }
+}

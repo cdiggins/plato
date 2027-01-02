@@ -1,0 +1,11 @@
+primitive Integer { }
+primitive Boolean { }
+library Intrinsics {
+    Add(x: Integer, y: Integer): Integer;
+    LessThanOrEquals(x: Integer, y: Integer): Boolean;
+}
+library Counting {
+    Total(n: Integer): Integer { var s = 0; for (var i = 1; i <= n; i = i + 1) { s = s + i; } return s; }
+    Tally(n: Integer): Integer { var a = 1; for (Integer j = 0; j <= n; j = j + 1) a = a + j; return a; }
+    Twice(n: Integer): Integer { var a = 0; for (var i = 1; i <= n; i = i + 1) { var t = i + i; a = a + t; } return a; }
+}

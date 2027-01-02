@@ -34,7 +34,7 @@ library CpuBlocks
     CpuStatements(tree: SyntaxTree, statements: Array<Integer>, initial: CpuScope, indent: String, returning: Boolean): CpuOperand
     {
         var invalid = CpuLeaf("", "");
-        if (statements.Count == 0) return invalid;
+        if (returning && statements.Count == 0) return invalid;
         var result = tree.CpuWord(NodeIndex(initial.Children.At(initial.Children.Count - 2)));
         var nl = CpuBlockNewline();
         var parts = new List<String>();

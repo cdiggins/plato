@@ -1,0 +1,59 @@
+library CpuForLoops
+{
+    // Keep a block's own scope inside the while body. The step runs
+    // outside it and may only refer to bindings visible at the guard.
+    CpuForBody(tree: SyntaxTree, loop: NodeIndex, scope: CpuScope, indent: String): CpuOperand
+    {
+        if (loop.NodeIn(tree).Kind == "Block")
+            return tree.CpuBraced(tree.BootChildrenOf(loop.Value), scope, indent, false);
+        return tree.CpuStatements([loop.Value], scope, indent, false);
+    }
+
+    // A comma-separated step is not yet supported. Never drop an update.
+    CpuForStep(tree: SyntaxTree, step: NodeIndex, scope: CpuScope, indent: String): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (step.NodeIn(tree).Kind != "ForStep") return invalid;
+        var ids = tree.BootChildrenOf(step.Value);
+        if (ids.Count != 1) return invalid;
+        var value = tree.CpuAssignment(NodeIndex(ids.At(0)), scope);
+        if (value.Kind == "") return invalid;
+        var text = [indent, value.Text, ";", CpuBlockNewline()].CoreCppJoin;
+        return CpuOperand(value.Kind, text, 0, value.Expanded);
+    }
+
+    // The counter is visible to the condition, body and update only.
+    CpuFor(tree: SyntaxTree, ids: Array<Integer>, outer: CpuScope, indent: String): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        if (ids.Count != 3 && ids.Count != 4) return invalid;
+        var init = NodeIndex(ids.At(0));
+        var test = NodeIndex(ids.At(1));
+        if (init.NodeIn(tree).Kind != "ForInit" || test.NodeIn(tree).Kind != "ForCondition") return invalid;
+        var fields = tree.BootChildrenOf(init.Value);
+        if (fields.Count != 2) return invalid;
+        var declared = NodeIndex(fields.At(0));
+        var name = tree.CpuLabel(init);
+        if (tree.CpuParameter(outer, name).Kind != "") return invalid;
+        var start = tree.CpuExpression(NodeIndex(fields.At(1)), outer);
+        if (start.Kind.CpuScalarType == "") return invalid;
+        if (tree.CpuWord(declared) != "var" && tree.CpuValueType(declared, outer.Methods.Receivers) != start.Kind)
+            return invalid;
+        var scope = outer.CpuBind(name, start.Kind);
+        var guard = tree.CpuExpression(NodeIndex(test.Value - 1), scope);
+        if (guard.Kind != "Boolean") return invalid;
+        var inner = [indent, "    "].CoreCppJoin;
+        var line = [inner, "    "].CoreCppJoin;
+        var body = tree.CpuForBody(NodeIndex(ids.At(ids.Count - 1)), scope, line);
+        if (body.Kind == "") return invalid;
+        var step = CpuLeaf(start.Kind, "");
+        if (ids.Count == 4) step = tree.CpuForStep(NodeIndex(ids.At(2)), scope, line);
+        if (step.Kind == "") return invalid;
+        var nl = CpuBlockNewline();
+        var emitted = name.CpuIdentifier;
+        var text = [indent, "{", nl, inner, start.CpuLocalType(emitted, scope.Writes), " ", emitted, " = ", start.Text, ";", nl,
+            inner, "while (", guard.Text, ")", nl, inner, "{", nl,
+            body.Text, step.Text, inner, "}", nl, indent, "}", nl].CoreCppJoin;
+        return CpuOperand(body.Kind, text, 0, [start, guard, body, step].CpuExpansions);
+    }
+}

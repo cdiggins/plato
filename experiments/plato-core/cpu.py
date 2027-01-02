@@ -164,6 +164,9 @@ def check_writer(writer, build, cli):
         "do-while": ("Sum(3) == 10 && Sum(0) == 1 && Next(4) == 5 && Next(-1) == 1 && Once(8) == 9"),
         "do-updates": ("AdvanceUntil(3) == 4 && AdvanceUntil(-1) == 1 && !Active(true) && !Active(false)"
                        " && Skip(4, true) == 5 && Skip(4, false) == 0"),
+        "for": "Total(4) == 10 && Total(0) == 0 && Tally(3) == 7 && Twice(3) == 12",
+        "for-steps": ("NoStep(3) == 10 && NoStep(-1) == 0 && Cells(2, 3) == 6 && Cells(0, 3) == 0"
+                      " && Calls(4) == 10 && Empty(3) == 3"),
         "assign": ("Advance(2) == 3 && Reuse(5) == 6 && Iterate(4) == 18 && Flip(false)"
                    " && Double(3.0) == 6.0 && Together(5) == 8 && Keyword(6) == 5"),
         "assign-alias": ('[] { String a(u"a", 1), b(u"bb", 2); return Replace(a, b).size() == 2'
@@ -292,6 +295,16 @@ def check_rejections(writer, build):
                                  "var i = x; do i = true; while (a); return i;",
                                  "do { var t = a; } while (t); return x;",
                                  "var i = x; do i = 1; while (a);"))
+    examples.extend("library Test { Run(x: Integer, a: Boolean): Integer { " + body + " } }"
+                    for body in ("for (var i = 0; i; i = 1) { } return x;",
+                                 "for (Boolean i = 0; a; i = 1) { } return x;",
+                                 "for (var i = 0; a; i = true) { } return x;",
+                                 "for (var i = 0; a; i = t) { var t = 1; } return x;",
+                                 "for (var i = 0; a; i = 1) { } return i;",
+                                 "for (var i = 0; a; i = 1) { }",
+                                 "var i = 0; for (; a; i = 1) { } return i;",
+                                 "for (var i = 0;; i = 1) { } return x;",
+                                 "for (var i = 0; a; i = 1, i = 2) { } return x;"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:
