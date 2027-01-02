@@ -33,7 +33,7 @@ library CpuScalarExpressions
                     var arg = scope.Values.At(i);
                     return CpuOperand(arg.Kind, arg.Text, arg.Cost, new List<NodeIndex>().Freeze());
                 }
-                return CpuLeaf(tree.CpuValueType(NodeIndex(arg.Value - 1), scope.Methods.Receivers), name.CpuIdentifier);
+                return CpuLeaf(tree.CpuFormalKind(NodeIndex(arg.Value - 1), scope.Methods.Receivers), name.CpuIdentifier);
             }
         }
         return CpuLeaf("", "");

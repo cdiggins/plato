@@ -5,7 +5,9 @@ type CpuTypeTerm { Name: String; Arity: Integer; }
 type CpuField { Name: String; TypeName: String; Arguments: Array<CpuTypeTerm>; }
 type CpuFieldApplication { TypeName: String; Arguments: Array<String>; Kind: String; }
 type CpuRecord { Name: String; Fields: Array<CpuField>; Parameters: Array<String>; }
-type CpuGetter { Signature: String; Body: String; IsBlock: Boolean; }
+type CpuGetter { Signature: String; Body: String; IsBlock: Boolean; IsTemplate: Boolean; }
+// The empty result denotes an inapplicable overload.
+type CpuMethodMatch { Result: String; IsTemplate: Boolean; }
 type CpuProjection { Receiver: String; Getter: CpuGetter; }
 type CpuArtifact { Name: Bytes; Content: Bytes; }
 // The sorted application nodes and their one-based layout positions are

@@ -65,12 +65,20 @@ library CpuFunctions
             parts = parts.Add(records.At(i).CpuValueFunctions(i, definitions, lf));
         foreach (var getter in getters)
         {
-            if (definitions && getter.IsBlock)
-                parts = parts.Add(getter.Signature).Add(getter.Body).Add(lf).Add(lf);
-            else parts = parts.Add(getter.Signature.CpuFunctionLine(getter.Body, definitions, lf));
+            if (!definitions || !getter.IsTemplate)
+            {
+                if (definitions && getter.IsBlock)
+                    parts = parts.Add(getter.Signature).Add(getter.Body).Add(lf).Add(lf);
+                else parts = parts.Add(getter.Signature.CpuFunctionLine(getter.Body, definitions, lf));
+            }
         }
         if (!definitions)
+        {
             parts = parts.Add(lf).Add("// ---- Template definitions (a template must be defined where it is instantiated) ----").Add(lf);
+            foreach (var getter in getters)
+                if (getter.IsTemplate)
+                    parts = parts.Add(getter.Signature.CpuFunctionLine(getter.Body, true, lf));
+        }
         return parts.Add("} // namespace plato").Add(lf).Freeze().CoreCppJoin;
     }
 

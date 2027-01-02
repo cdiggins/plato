@@ -255,6 +255,9 @@ def check_writer(writer, build, cli):
         "generic-deep-fields": ("Get(Wrap(9)) == 9 && Value(Holder{{{{8}}, {true}}}) == 8"
                                 " && Read(Packet<Point>{{{{{5}}, false}}}) == 5"
                                 " && Flag(Packet<int32_t>{{{{7}, true}}})"),
+        "generic-functions": ("KeepNumber(9) == 9 && Right(4) && Pick(true) == 3 && Pick(false) == 5"
+                              " && GetPoint(Point{7}).X == 7 && Choose(true, Point{1}, Point{2}).X == 1"
+                              " && Tag(6, false) == 6 && Last(0, false, 8) == 8"),
         "generic-products": ("Extract(Build(3)).Y == 7 && Coordinate(Pack(Point{4, 2})) == 4"
                              " && Paired(Wrap(Point{3, 5}, true)) == 5 && Keep(Flagged<Point>{Point{7, 8}, false}).Y == 8"
                              " && LastX(Box<Span>{Span{Point{0, 1}, Point{9, 4}}}) == 9"),
@@ -399,6 +402,14 @@ def check_rejections(writer, build):
                         "F(x: Hold<Boolean>): Integer => x.Value.Item.Item;",
                         "F(x: Hold<Integer>): Integer => x.Value.Item.Missing;",
                         "F(x: Box<Integer>): Hold<Integer> => new Hold<Integer>(x);"))
+    examples.extend("library Test { Choose(b: Boolean, x: $T, y: $T): $T => b ? x : y; " + method + " }"
+                    for method in ("F(b: Boolean): Integer => Choose(b, 1, true);",
+                                   "F(b: Boolean): Boolean => Choose(b, 1, 2);",
+                                   "F(b: Boolean): Integer => Choose(b, 1);",
+                                   "Unbound(b: Boolean, x: $T): $U => x;",
+                                   "Bad(b: Boolean, x: $T): $T => b;",
+                                   "Open(x: $T): $T => x;",
+                                   "Block(b: Boolean, x: $T): $T { return x; }"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:

@@ -1,0 +1,15 @@
+primitive Integer {}
+primitive Boolean {}
+primitive String {}
+type Point { X: Integer; }
+library General
+{
+    Keep(tag: Integer, x: $T): $T => x;
+    Choose(test: Boolean, x: $T, y: $T): $T => test ? x : y;
+    Last(tag: Integer, a: $T, b: $U): $U => b;
+    Tag(tag: Integer, x: $T): Integer => tag;
+    KeepNumber(n: Integer): Integer => Keep(0, n);
+    Pick(test: Boolean): Integer => Choose(test, 3, 5);
+    GetPoint(p: Point): Point => Keep(1, p);
+    Right(n: Integer): Boolean => Last(n, 1, true);
+}

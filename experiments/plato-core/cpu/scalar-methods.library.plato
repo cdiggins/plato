@@ -32,22 +32,23 @@ library CpuMethods
     CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope): CpuProjection
     {
         var receivers = program.Receivers;
-        var invalid = CpuProjection("", CpuGetter("", "", false));
+        var invalid = CpuProjection("", CpuGetter("", "", false, false));
         if (method.NodeIn(tree).Kind != "Method") return invalid;
         var ids = tree.BootChildrenOf(method.Value);
         var n = ids.Count - 2;
         if (n < 0) return invalid;
-        var result = tree.CpuValueType(NodeIndex(ids.At(n)), receivers);
+        var result = tree.CpuFormalKind(NodeIndex(ids.At(n)), receivers);
         if (result == "") return invalid;
         var receiver = "()";
         var name = tree.CpuWord(method).CpuFunctionName(receivers);
-        var signature = new List<String>().Add(result.CpuStorageType).Add(" ").Add(name).Add("(");
+        var signature = new List<String>();
+        var variables = new List<String>().Freeze();
         foreach (Integer i in n.Range)
         {
             var arg = NodeIndex(ids.At(i));
             var typeId = NodeIndex(arg.Value - 1);
             var element = tree.CpuArrayElement(typeId);
-            var kind = element == "" ? tree.CpuValueType(typeId, receivers) : element.CpuArrayType;
+            var kind = element == "" ? tree.CpuFormalKind(typeId, receivers) : element.CpuArrayType;
             if (kind == "" || arg.NodeIn(tree).Kind != "Parameter") return invalid;
             if (i == 0)
             {
@@ -59,12 +60,33 @@ library CpuMethods
             }
             else signature = signature.Add(", ");
             var parameter = typeId.NodeIn(tree).First == typeId.Value ? kind.CpuParameterType : kind;
+            if (kind.CpuVariableKind)
+            {
+                if (i == 0) return invalid;
+                var slot = variables.CpuVariableIndex(kind);
+                if (slot < 0)
+                {
+                    slot = variables.Count;
+                    variables = new List<String>().AddRange(variables).Add(kind).Freeze();
+                }
+                parameter = slot.CpuTemplateName;
+            }
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
         }
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
         var body = tree.CpuMethodBody(method, ids, program);
         if (body.Kind != result) return invalid;
         var block = NodeIndex(method.Value - 1).NodeIn(tree).Kind == "Block";
-        return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text, block));
+        var generic = variables.Count > 0;
+        if (generic && (block || !body.CpuTemplateBody)) return invalid;
+        var output = result.CpuStorageType;
+        if (result.CpuVariableKind)
+        {
+            var slot = variables.CpuVariableIndex(result);
+            if (slot < 0) return invalid;
+            output = slot.CpuTemplateName;
+        }
+        var text = [variables.CpuFunctionPrefix, output, " ", name, "(", signature.Freeze().CoreCppJoin, ")"].CoreCppJoin;
+        return CpuProjection(receiver, CpuGetter(text, body.Text, block, generic));
     }
 }

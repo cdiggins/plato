@@ -1,0 +1,60 @@
+library CpuFunctionTemplates
+{
+    // Type variables are distinct from any source type or emitted C++ name.
+    CpuFormalKind(tree: SyntaxTree, id: NodeIndex, receivers: CpuReceivers): String
+    {
+        var kind = tree.CpuValueType(id, receivers);
+        if (kind != "" || id.NodeIn(tree).First != id.Value) return kind;
+        var variable = tree.BootVariable(id);
+        return variable == "" ? "" : ["$", variable].CoreCppJoin;
+    }
+
+    CpuVariableKind(kind: String): Boolean => kind != "" && kind.At(0) == "$".At(0);
+
+    // C++ names follow first use in the formal parameter list.
+    CpuTemplateName(slot: Integer): String => ["TV", slot.DecimalText].CoreCppJoin;
+
+    CpuFunctionPrefix(variables: Array<String>): String
+    {
+        if (variables.Count == 0) return "";
+        var names = new List<String>();
+        foreach (var i in variables.Count.Range) names = names.Add(i.CpuTemplateName);
+        return ["template<", names.Freeze().CpuTypeList("class "), "> "].CoreCppJoin;
+    }
+
+    // Generic functions are defined in the header. Its literal pool is
+    // visited before TypeName, so leave quoted strings to the full writer.
+    CpuTemplateBody(body: CpuOperand): Boolean
+    {
+        foreach (var i in body.Text.Count.Range)
+            if (body.Text.At(i).ToInteger == 34) return false;
+        return true;
+    }
+
+    // A repeated variable must have the same kind at each argument site.
+    // Keep the actual result kind for downstream projections and checks.
+    CpuMatchMethod(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>, receivers: CpuReceivers): CpuMethodMatch
+    {
+        var invalid = CpuMethodMatch("", false);
+        if (tree.CpuMethodArity(fields) != args.Count) return invalid;
+        var result = tree.CpuFormalKind(NodeIndex(fields.At(args.Count)), receivers);
+        var bound = result.CpuVariableKind ? "" : result;
+        var generic = false;
+        foreach (var i in args.Count.Range)
+        {
+            var formal = tree.CpuFormalKind(NodeIndex(fields.At(i) - 1), receivers);
+            var kind = args.At(i).Kind;
+            if (formal.CpuVariableKind)
+            {
+                if (i == 0) return invalid;
+                generic = true;
+                if (formal == result) bound = kind;
+                foreach (var j in i.Range)
+                    if (kind != args.At(j).Kind && formal == tree.CpuFormalKind(NodeIndex(fields.At(j) - 1), receivers))
+                        return invalid;
+            }
+            else if (formal != kind) return invalid;
+        }
+        return CpuMethodMatch(bound, generic);
+    }
+}
