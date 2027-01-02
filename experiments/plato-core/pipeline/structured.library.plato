@@ -39,12 +39,12 @@ library BootProgram
         if (kind == "Method" || kind == "Type")
         {
             var issue = BootCheckBuilders(tree, i, owners);
-            if (issue.Expected != "") return Result.Err(issue);
-            if (kind == "Method")
+            if (kind == "Method" && (issue.Expected == "" || issue.Expected == "immutable array for foreach"))
             {
-                var valueIssue = BootCheckValues(tree, i, calls);
+                var valueIssue = tree.BootCheckValues(i, calls);
                 if (valueIssue.Expected != "") return Result.Err(valueIssue);
             }
+            if (issue.Expected != "") return Result.Err(issue);
         }
         if ((kind == "Call" || kind == "New") && BootHasLabels(tree, ids))
             return BootNamedCall(tree, sums, i, ids, parts, names, calls, concepts);

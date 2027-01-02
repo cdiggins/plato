@@ -33,6 +33,12 @@ library BootCallResolution
     {
         var target = tree.BootCallTarget(body);
         var kind = target.NodeIn(tree).Kind;
+        if (kind == "Assign")
+        {
+            var element = tree.BootCaseName(target.NodeIn(tree).First);
+            var text = ["The foreach variable ", element, " cannot be assigned"].CoreCppJoin;
+            return [target.NodeIn(tree).ByteSpan.ProblemAt(text, element)];
+        }
         var indirect = kind == "Group" || kind == "Call";
         var token = tree.BootCallToken(target).TokenIn(tree);
         var name = tree.BootCallName(target);

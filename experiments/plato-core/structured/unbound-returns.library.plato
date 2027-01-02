@@ -47,10 +47,7 @@ library BootReturnResolution
             // The element exists in the body only, never in the collection.
             if (node.Kind == "ForEach" && tree.Nodes.At(i - 1).First <= value.Value)
             {
-                var elementType = NodeIndex(tree.BootChildrenOf(i).At(0)).NodeIn(tree);
-                var token = elementType.Anchor + 1;
-                while (tree.Tokens.At(token).Start < elementType.End) token = token + 1;
-                if (tree.Tokens.At(token).Text == name) return true;
+                if (tree.BootElementName(NodeIndex(i)) == name) return true;
             }
             i = i + 1;
         }
@@ -63,6 +60,7 @@ library BootReturnResolution
         factories: Array<Integer>, closed: Boolean): Array<NodeIndex>
     {
         var missing = new List<NodeIndex>();
+        var loopStart = body.Value;
         var i = body.Value - 1;
         while (i >= body.NodeIn(tree).First)
         {
@@ -71,6 +69,9 @@ library BootReturnResolution
             var control = kind == "Block" || kind == "If" || kind == "While" || kind == "DoWhile"
                 || kind == "For" || kind == "ForEach";
             var binding = kind == "Local" || kind == "TypedLocal" || kind == "ForInit";
+            if (kind == "ForEach" && i < loopStart) loopStart = tree.Nodes.At(i - 1).First;
+            if (i >= loopStart && kind == "Statement" && tree.Nodes.At(i - 1).Kind == "Assign"
+                && tree.BootElementWrite(NodeIndex(i - 1), body)) missing = missing.Add(NodeIndex(i - 1));
             var result = kind == "Return" && node.First < i;
             if (result || (closed && !control && kind != "TypeRef" && kind != "Return"))
             {

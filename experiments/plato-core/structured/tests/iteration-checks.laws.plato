@@ -1,0 +1,46 @@
+library BootIterationLaws
+{
+    BootIterationExample(source: String, body: String): String
+    {
+        var code = ["type Boolean {} type Integer {} type Array<T> {} type List<T> {} ",
+            "library L { At(xs: Array<$T>, i: Integer): $T; At(xs: List<$T>, i: Integer): $T; ",
+            "Count(xs: Array<$T>): Integer; Count(xs: List<$T>): Integer; ",
+            "LessThan(x: Integer,y: Integer): Boolean; Add(x: Integer,y: Integer): Integer; ",
+            "Read(xs: ", source, "): Integer { ", body, " return 0; } }"].CoreCppJoin;
+        var bytes = code.ToBytes;
+        var error = bytes.BootCheckSource.ErrorOr(SyntaxProblem("", "", 0, 0));
+        return error.Expected == "" ? "" : bytes.BootFileDiagnostic("loop.plato".ToBytes, 0, code.Count, error).ToText;
+    }
+
+    Law_CoreIterationReadOnly(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var body = ["foreach (var item in xs) {", nl, " item = item + 1; }"].CoreCppJoin;
+        return BootIterationExample("Array<Integer>", body) ==
+            ["Halted after 1 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+            "RESOLVE loop.plato:2: The foreach variable item cannot be assigned", nl,
+            "Compilation was not completed", nl].CoreCppJoin;
+    }
+
+    Law_CoreIterationElement(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var body = [nl, "foreach (", nl, "Integer item in xs) { }"].CoreCppJoin;
+        return BootIterationExample("Array<Boolean>", body) ==
+            ["loop.plato:2: CHK101 in L.Read: Cannot unify 'Integer' with 'Boolean'", nl].CoreCppJoin
+            && BootIterationExample("Array<Integer>", body) == ""
+            && BootIterationExample("Array<Boolean>", "foreach (var item in xs) { }") == "";
+    }
+
+    Law_CoreIterationCollection(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var body = ["foreach (var item in", nl, "xs) { }"].CoreCppJoin;
+        return BootIterationExample("List<Integer>", body) ==
+            ["loop.plato:2: CHK101 in L.Read: Cannot unify 'List<Integer>' with 'Array<$Element0>'", nl].CoreCppJoin;
+    }
+
+    Law_CoreIterationScope(): Boolean
+        => BootIterationExample("Array<Integer>", "var total = 0; foreach (var x in xs) { total = total + x; }") == ""
+            && BootIterationExample("Array<Integer>", "var x = 0; foreach (var x in xs) { } x = 1;") == "";
+}

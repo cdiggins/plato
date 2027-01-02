@@ -1,0 +1,61 @@
+// A foreach element is a read-only binding for its loop body. A new
+// binding inside the body can hide it, including a lambda parameter.
+library BootIterationChecks
+{
+    BootElementName(tree: SyntaxTree, loop: NodeIndex): String
+    {
+        var element = NodeIndex(tree.BootChildrenOf(loop.Value).At(0)).NodeIn(tree);
+        var token = element.AnchorToken.FollowingToken;
+        while (token.TokenIn(tree).Start < element.End) token = token.FollowingToken;
+        return token.TokenIn(tree).Text;
+    }
+
+    BootElementWrite(tree: SyntaxTree, assignment: NodeIndex, body: NodeIndex): Boolean
+    {
+        var target = NodeIndex(tree.Nodes.At(assignment.Value - 1).First - 1);
+        if (target.NodeIn(tree).Kind != "Name") return false;
+        var name = tree.BootCaseName(target.Value);
+        var i = assignment.Value + 1;
+        while (i < body.Value)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.First <= target.Value)
+            {
+                if (tree.BootScopeBinds(NodeIndex(i), target)) return false;
+                if (node.Kind == "ForEach" && tree.Nodes.At(i - 1).First <= target.Value
+                    && tree.BootElementName(NodeIndex(i)) == name)
+                    return tree.BootValueBinding(target.Value) < tree.Nodes.At(i - 1).First;
+            }
+            i = i + 1;
+        }
+        return false;
+    }
+
+    // The collection must be Array<T>. An explicit element type is an
+    // equality constraint on T, with its diagnostic at the foreach keyword.
+    BootIterationProblem(tree: SyntaxTree, method: NodeIndex, loop: NodeIndex): SyntaxProblem
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        var fields = tree.BootChildrenOf(loop.Value);
+        if (fields.Count != 3) return none;
+        var source = tree.BootUngroup(NodeIndex(fields.At(1)));
+        if (source.NodeIn(tree).Kind != "Name") return none;
+        var binding = tree.BootValueBinding(source.Value);
+        if (binding < 0 || tree.Nodes.At(binding).Kind != "TypeRef") return none;
+        if (tree.BootBuilderKind(binding))
+        {
+            var item = tree.BootFreshIndexType(method, source, "$Element");
+            var actual = tree.BootGroundName(binding);
+            if (item == "" || actual == "") return none;
+            return tree.BootUnification(method.Value, source.Value, actual, ["Array<", item, ">"].CoreCppJoin, false);
+        }
+        if (tree.BootCaseName(binding) != "Array" || tree.BootCaseName(fields.At(0)) == "var") return none;
+        var args = tree.BootChildrenOf(binding);
+        if (args.Count != 1) return none;
+        var expected = tree.BootGroundName(fields.At(0));
+        var element = tree.BootGroundName(args.At(0));
+        if (expected == "" || element == "" || expected == element) return none;
+        var issue = tree.BootUnification(method.Value, loop.Value, expected, element, false);
+        return loop.NodeIn(tree).ByteSpan.ProblemAt(issue.Expected, issue.Found);
+    }
+}
