@@ -55,9 +55,18 @@ library BootParseErrors
         return "";
     }
 
-    BootProductFailure(tree: SyntaxTree, start: Integer, pos: Integer, nextLine: String): String
+    // Generics, constraints, interfaces and seals precede the body. Only
+    // inspect accepted tokens so a malformed header cannot claim a later brace.
+    BootProductOpening(tree: SyntaxTree, keyword: Integer, pos: Integer): Integer
     {
-        var open = start + 2;
+        var i = keyword + 1;
+        while (i < pos && tree.Tokens.At(i).Text != "{" && tree.Tokens.At(i).Text != "=")
+            i = i + 1;
+        return i;
+    }
+
+    BootProductFailure(tree: SyntaxTree, open: Integer, pos: Integer, nextLine: String): String
+    {
         if (open >= pos) return "";
         var body = tree.Tokens.At(open);
         var token = tree.Tokens.At(pos);
@@ -131,11 +140,13 @@ library BootParseErrors
     {
         var decl = tree.Tokens.At(start);
         var token = tree.Tokens.At(pos);
-        var product = decl.Text == "type" || decl.Text == "primitive";
+        var keyword = decl.Text == "unique" ? start + 1 : start;
+        var name = tree.Tokens.At(keyword).Text;
+        var product = name == "type" || name == "primitive";
         var libraryBlock = decl.Text == "library" || decl.Text == "interface" || decl.Text == "concept";
         if (product || libraryBlock)
         {
-            if (pos == start + 1 && token.Text == "{" && tree.Tokens.At(pos + 1).Text == "}")
+            if (pos == keyword + 1 && token.Text == "{" && tree.Tokens.At(pos + 1).Text == "}")
             {
                 var kind = product ? "Type" : (decl.Text == "library" ? "Library" : "Concept");
                 return BootParseRule(tree.Source, decl.Start, token.Start, kind,
@@ -143,13 +154,25 @@ library BootParseErrors
             }
             if (token.Kind != "end")
             {
-                if (product) return BootProductFailure(tree, start, pos, nextLine);
+                if (product) return BootProductFailure(tree, tree.BootProductOpening(keyword, pos), pos, nextLine);
                 if (member > start && token.Text != "}" && tree.Nodes.At(tree.Nodes.Count - 1).Kind != "Error")
                     return BootMethodFailure(tree, start, member, pos, nextLine);
             }
         }
         var end = BootRecoveryToken(tree, start);
         if (token.Kind == "end" && end == pos && (product || libraryBlock)) return "Parsing failed with no info";
+        if (product && token.Kind == "end" && tree.Tokens.At(end).Text == ";")
+        {
+            var open = tree.BootProductOpening(keyword, pos);
+            if (open >= pos || tree.Tokens.At(open).Text != "{") return "";
+            var detail = BootParseRule(tree.Source, decl.Start, tree.Tokens.At(open).Start, "Type",
+                "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))");
+            if (end + 1 == pos) return detail;
+            // The first field terminator recovers the type, the second the file.
+            if (tree.BootRecoveryToken(end + 1) + 1 == pos)
+                return CoreCppJoin([detail, nextLine, BootFileRecovery(tree.Source, tree.Tokens.At(end + 1).Start)]);
+            return "";
+        }
         if (end + 2 != tree.Tokens.Count) return "";
         if (tree.Problems.At(0).Expected == "#unexpected") return BootFileRecovery(tree.Source, decl.Start);
         if (libraryBlock && member > start && token.Text == "}" && tree.Problems.At(0).Expected == "(")
@@ -159,9 +182,6 @@ library BootParseErrors
         }
         if (libraryBlock && member >= start + 3 && (token.Kind == "end" || token.Text == "}" || token.Text == ";"))
             return BootFileRecovery(tree.Source, decl.Start);
-        if (product && token.Kind == "end" && tree.Tokens.At(start + 2).Text == "{" && tree.Tokens.At(end).Text == ";")
-            return BootParseRule(tree.Source, decl.Start, tree.Tokens.At(start + 2).Start, "Type",
-                "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))");
         return "";
     }
 

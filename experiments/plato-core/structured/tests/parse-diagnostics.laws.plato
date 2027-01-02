@@ -58,9 +58,32 @@ library BootParseErrorLaws
             "1, column 16");
     }
 
+    Law_CoreBootParseGenericProduct(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("type Box<T> where T: I implements I sealed by Build { Value: ; }".ToBytes,
+            CoreCppJoin(["Error at (0,52,0,54) while parsing SealedList, expected Rule failed __ ::= '}'",
+                nl, "bad.plato: Error at (0,0,0,63) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+            "1, column 65")
+            && BootParseExample("unique type T<U> = Foo | ;".ToBytes,
+                "Error at (0,17,0,23) while parsing SumTypeBody, expected Rule failed EOS ::= (';'+WS)",
+                "1, column 27");
+    }
+
+    Law_CoreBootParseUnclosedRecord(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        return BootParseExample("type Box<T> { One: T; Two: T;".ToBytes,
+            CoreCppJoin(["Error at (0,0,0,12) while parsing Type, expected Rule failed ",
+                "__ ::= ((SumTypeBody+WS)|('{'+WS+_RECOVER_+((FieldDeclaration+WS))*+WS+'}'+WS))",
+                nl, "bad.plato: Error at (0,0,0,22) while parsing File, expected Rule failed EndOfInput ::= _END_"]),
+            "1, column 30");
+    }
+
     Law_CoreBootParseFallback(): Boolean
         => BootParseDiagnostics("type Good { }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics("library L { F(): Integer => ; G(): Integer => ; }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics("library L { F(): Integer => 1e-; }".ToBytes.ParseSource, "f") == ""
+            && BootParseDiagnostics("type Box<T { Value: ; }".ToBytes.ParseSource, "f") == ""
             && BootParseDiagnostics(FromIntegers([255]).ParseSource, "f") == "";
 }
