@@ -231,6 +231,10 @@ def check_writer(writer, build, cli, fixtures=()):
                       " && Twice(5, inc) == 7 && Start(inc, 9) == 10"
                       " && With(4, inc, true) == 5 && Choose(6, inc) == 7"
                       " && Test(7, [](int n) { return n == 7; }); }()"),
+        "multiple-interfaces": ("TestA(Pair{1, 2}) == 2 && TestB(Mixed{3, 4}) == 3"
+                                " && ReadRight(Pair{1, 2}) == 1 && ReadLeft(Mixed{3, 4}) == 4"
+                                " && Another(Shared{5, 6}) == 6 && SelectShared(Shared{5, 6}) == 6"
+                                " && Left(Shared{5, 6}) == 6 && Right(Shared{5, 6}) == 5"),
         "interfaces": ("Read(Small{2}) == 2 && Probe(Small{4}) == 4 && Size(Small{5}) == 5"
                        " && Read(Wide{3}) == 3 && Other(Wide{6}) == 6"
                        " && Sum(Point{2, 3}) == 5 && Position(Point{3, 4}) == 7"
@@ -499,6 +503,13 @@ def check_rejections(writer, build):
     examples.extend(iteration + "return xs[0]; } " + overload + " }" for overload in (
         "At(xs: Array<Integer>, i: Integer): Integer => 42;",
         "Count(xs: Array<Integer>): Integer => 42;"))
+    examples.extend("interface ILeft { Left(x: Self): Integer; } interface IRight { Right(x: Self): Integer; } "
+                    "type Both implements ILeft, IRight { " + body for body in (
+        "Left: Integer; }",
+        "Left: Integer; Right: Boolean; }",
+        "Left: Integer; Right: Integer; } library BothOps { Read(x: ILeft): Integer => x.Right; }",
+        "Left: Integer; Right: Integer; } library BothOps { Read(x: ILeft): Integer => x.Left; "
+        "Read(x: IRight): Integer => x.Right; }"))
     examples.extend("interface IMeasure { Size(x: Self): Integer; } " + body for body in (
         "type Missing implements IMeasure { Width: Integer; }",
         "type Wrong implements IMeasure { Size: Boolean; }",

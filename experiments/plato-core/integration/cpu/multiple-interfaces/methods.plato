@@ -1,0 +1,18 @@
+primitive Integer {}
+primitive Boolean {}
+interface ILeft { Left(self: Self): Integer; }
+interface IRight { Right(self: Self): Integer; }
+interface IShared { Left(self: Self): Integer; Right(self: Self): Integer; }
+type Pair implements ILeft, IRight { Right: Integer; Left: Integer; }
+type Mixed implements IRight, ILeft { Width: Integer; Left: Integer; }
+type Shared implements ILeft, IShared, IRight { Right: Integer; Left: Integer; }
+library Measures {
+    ReadShared(x: IShared): Integer => Left(x);
+    Right(x: Mixed): Integer => x.Width;
+    ReadRight(x: IRight): Integer => x.Right;
+    ReadLeft(x: ILeft): Integer => x.Left;
+    Another(x: ILeft): Integer => x.Left;
+    SelectShared(x: Shared): Integer => x.ReadShared;
+    TestA(x: Pair): Integer => x.ReadLeft;
+    TestB(x: Mixed): Integer => x.ReadRight;
+}

@@ -193,8 +193,9 @@ to the first command. Fixture names are directories under
 [integration/cpu](integration/cpu/). The differential laws, rejection
 checks and diagnostic comparisons still run.
 
-The CPU writer shares the bootstrap's closed-program name resolution,
-builder ownership checks and method value checks. It refuses to publish files when these checks
+The CPU writer runs closed-program name resolution and the standalone
+declaration checker before specialization. These include builder ownership,
+call selection, match and method body checks. It refuses to publish files when these checks
 fail or when it cannot lower a body. On rejection the command reruns
 the closed compiler with the original input paths for file-relative
 diagnostics. Programs accepted by that compiler can still use unsupported
@@ -202,6 +203,9 @@ CPU features. They receive a generic rejection. The writer supports nested
 products and field projection chains over Integer, Number, Boolean,
 Character and String. Product constructors accept positional arguments,
 named arguments and nested values with or without `new`.
+An ordinary record can implement [multiple interfaces](integration/cpu/multiple-interfaces/methods.plato)
+with unary scalar requirements. The writer specializes calls per concrete
+receiver and emits one getter for a field shared by several interfaces.
 Generic records can store scalar values, ordinary products and
 [nested generic products](integration/cpu/generic-deep-fields/methods.plato).
 Closed uses share one template definition. The checker substitutes the

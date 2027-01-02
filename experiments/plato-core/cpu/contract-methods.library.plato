@@ -1,0 +1,59 @@
+// The position identifies one implementation in record declaration
+// order, then implements order. Library methods arrive in source order.
+type CpuInterfaceMethod { Position: Integer; Method: NodeIndex; }
+type CpuSpecializations { Methods: Array<CpuProjection>; Valid: Boolean; }
+
+library CpuInterfaceMethods
+{
+    // Each implementation has one chain. Prepending in reverse retains
+    // library order without sorting methods or rescanning the program.
+    CpuSpecializeMethods(tree: SyntaxTree, pending: Array<CpuInterfaceMethod>, program: CpuMethodsInScope): CpuSpecializations
+    {
+        var invalid = CpuSpecializations(new List<CpuProjection>().Freeze(), false);
+        var heads = new Buffer<Integer>(program.Contracts.Count);
+        var next = new Buffer<Integer>(pending.Count);
+        var i = pending.Count;
+        while (i > 0)
+        {
+            var position = pending.At(i - 1).Position;
+            next = next.Set(i - 1, heads.At(position));
+            heads = heads.Set(position, i);
+            i = i - 1;
+        }
+        var methods = new List<CpuProjection>();
+        var previous = "";
+        var names = new List<String>();
+        foreach (var j in heads.Count.Range)
+        {
+            var instance = program.Contracts.At(j);
+            var owner = instance.Receiver;
+            if (previous != owner)
+            {
+                previous = owner;
+                names = new List<String>();
+            }
+            var cursor = heads.At(j);
+            while (cursor > 0)
+            {
+                var method = pending.At(cursor - 1).Method;
+                var signature = tree.BootChildrenOf(method.Value);
+                if (signature.Count != 3 || !tree.CpuLicensedBody(method, instance)) return invalid;
+                var result = tree.BootDeclaredSimpleType(signature.At(1));
+                var name = tree.CpuWord(method);
+                if (!tree.CpuHasImplementation(name, owner, result, program.Slots))
+                {
+                    // Two different contracts can project to one concrete
+                    // signature. Leave that ambiguous body to the full writer.
+                    foreach (var k in names.Count.Range)
+                        if (names.At(k) == name) return invalid;
+                    names = names.Add(name);
+                    var specialized = tree.CpuReadMethod(method, program, owner);
+                    if (specialized.Receiver == "") return invalid;
+                    methods = methods.Add(specialized);
+                }
+                cursor = next.At(cursor - 1);
+            }
+        }
+        return CpuSpecializations(methods.Freeze(), true);
+    }
+}

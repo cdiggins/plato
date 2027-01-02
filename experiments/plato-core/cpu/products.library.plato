@@ -71,7 +71,10 @@ library CpuProducts
         var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
         var calls = tree.BootCallIndex;
         if (tree.BootResolveNames(roots, calls, true).Count != 0) return empty;
-        var owners = tree.BootOwnership;
+        // The CPU writer specializes methods after the same declaration,
+        // ownership and body checks used by the standalone checker.
+        var checked = tree.BootProcess(BootPurpose.CheckDeclarations);
+        if (checked.ErrorOr(SyntaxProblem("", "", 0, 0)).Expected != "") return empty;
         var groups = tree.CpuReceiverGroups(roots);
         if (groups.Count == 0) return empty;
         var receivers = groups.CpuIndex;
@@ -88,10 +91,10 @@ library CpuProducts
         if (!contracts.Valid) return empty;
         var program = CpuMethodsInScope(receivers, tree.CpuHostMethods(roots), slots, contracts.Bindings);
         var projections = new List<CpuProjection>();
-        var none = new List<CpuImplementation>().Freeze();
+        var none = new List<Integer>().Freeze();
+        var pending = new List<CpuInterfaceMethod>();
         foreach (Integer index in roots)
         {
-            if (tree.Nodes.At(index).Kind == "Type" && tree.BootCheckBuilders(index, owners).Expected != "") return empty;
             if (tree.Nodes.At(index).Kind == "Library")
             {
                 foreach (Integer child in tree.BootChildrenOf(index))
@@ -99,8 +102,6 @@ library CpuProducts
                     var method = NodeIndex(child);
                     if (!tree.CpuHostMethod(method))
                     {
-                        if (tree.BootCheckBuilders(child, owners).Expected != "") return empty;
-                        if (tree.BootCheckValues(child, calls).Expected != "") return empty;
                         var specializations = program.Contracts.Count == 0 ? none : tree.CpuMethodReceivers(method, program.Contracts);
                         if (specializations.Count == 0)
                         {
@@ -110,24 +111,18 @@ library CpuProducts
                         }
                         else
                         {
-                            var signature = tree.BootChildrenOf(method.Value);
-                            if (signature.Count != 3) return empty;
-                            var result = tree.BootDeclaredSimpleType(signature.At(1));
-                            foreach (var instance in specializations)
-                            {
-                                if (!tree.CpuLicensedBody(method, instance)) return empty;
-                                var owner = instance.Receiver;
-                                if (!tree.CpuHasImplementation(tree.CpuWord(method), owner, result, slots))
-                                {
-                                    var specialized = tree.CpuReadMethod(method, program, owner);
-                                    if (specialized.Receiver == "") return empty;
-                                    projections = projections.Add(specialized);
-                                }
-                            }
+                            foreach (var position in specializations)
+                                pending = pending.Add(CpuInterfaceMethod(position, method));
                         }
                     }
                 }
             }
+        }
+        if (pending.Count > 0)
+        {
+            var instances = tree.CpuSpecializeMethods(pending.Freeze(), program);
+            if (!instances.Valid) return empty;
+            projections = projections.AddRange(instances.Methods);
         }
         var methods = projections.Freeze();
         var getters = receivers.CpuOrderedFunctions(methods);
