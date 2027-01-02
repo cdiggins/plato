@@ -33,12 +33,7 @@ library CpuArrayLiterals
             itemKind = seed.Kind;
             index = index + 1;
         }
-        if (itemKind.CpuScalarType == "" && !itemKind.CpuArrayKind)
-        {
-            var receivers = scope.Methods.Receivers;
-            var indexOfItem = receivers.CpuGroup(itemKind);
-            if (indexOfItem < 0 || receivers.Groups.At(indexOfItem).Arguments.Count != 0) return invalid;
-        }
+        if (itemKind == "" || !scope.Methods.Receivers.CpuArrayStorage(itemKind)) return invalid;
         var element = itemKind.CpuStorageType;
         var kind = itemKind.CpuArrayType;
         var size = ids.Count.DecimalText;

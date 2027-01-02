@@ -11,8 +11,7 @@ library CpuMethods
                 var child = NodeIndex(id.Value - 1);
                 if (child.NodeIn(tree).First != node.First) return "";
                 var element = tree.CpuValueType(child, receivers);
-                if (element == "" || (!element.CpuArrayKind && child.NodeIn(tree).First != child.Value)) return "";
-                return element.CpuArrayType;
+                return element != "" && receivers.CpuArrayStorage(element) ? element.CpuArrayType : "";
             }
             var use = receivers.Applications.CpuApplicationIndex(id);
             if (use < 0) return "";

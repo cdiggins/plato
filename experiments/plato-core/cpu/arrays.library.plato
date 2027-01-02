@@ -2,6 +2,27 @@ library CpuArrays
 {
     CpuArrayType(element: String): String => ["Array<", element.CpuStorageType, ">"].CoreCppJoin;
 
+    // Layouts for array allocation must be closed. Reuse signature
+    // binding to find variables even inside nested record applications.
+    CpuArrayStorage(receivers: CpuReceivers, element: String): Boolean
+    {
+        if (element.CpuScalarType != "" || element.CpuArrayKind) return true;
+        if (receivers.CpuGroup(element) < 0) return false;
+        var bindings = receivers.CpuBindPattern(element, "", CpuInitialBindings());
+        return bindings.Valid && bindings.Variables.Count == 0;
+    }
+
+    // The shipping lowering copies an applied record and borrows
+    // a non-generic record for the duration of a single iteration.
+    CpuElementLocal(receivers: CpuReceivers, element: String): String
+    {
+        if (element.CpuArrayKind) return element;
+        if (element.CpuScalarType != "") return element.CpuParameterType;
+        var group = receivers.CpuGroup(element);
+        if (group < 0) return "";
+        return receivers.Groups.At(group).Arguments.Count > 0 ? element : ["const ", element, "&"].CoreCppJoin;
+    }
+
     CpuArrayElement(tree: SyntaxTree, id: NodeIndex): String
     {
         var node = id.NodeIn(tree);
