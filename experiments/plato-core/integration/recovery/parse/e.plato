@@ -1,0 +1,1 @@
+library BadB { G(a: Integer): Integer => a + ; }

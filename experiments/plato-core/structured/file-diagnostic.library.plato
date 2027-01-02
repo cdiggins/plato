@@ -1,8 +1,16 @@
-// The host supplies the original path bytes and offsets relative to this file.
-// Only formatted semantic text needs UTF-8 encoding. Syntax token text and
-// file names have already been widened byte for byte.
+// Half-open byte ranges into the joined program, in input order. Paths
+// already contain host bytes. The driver inserts one LF between files.
+type BootDiagnosticFile { Path: Bytes; Span: SourceSpan; }
+
 library BootFileErrors
 {
+    BootFileStart(file: BootDiagnosticFile): Integer => file.Span.Start.Value;
+    BootFileLimit(file: BootDiagnosticFile): Integer => file.Span.End.Value;
+
+    // The driver supplies packed byte offsets. Convert them at the boundary.
+    BootDiagnosticInput(path: Bytes, offset: Integer, limit: Integer): BootDiagnosticFile
+        => BootDiagnosticFile(path, SourceSpan(ByteOffset(offset), ByteOffset(limit)));
+
     // Path bytes are already in the host encoding. Encode only the diagnostic
     // text and prepend the original path to every location, including repeats.
     BootLocatedErrors(path: String, detail: String): Bytes
@@ -24,31 +32,51 @@ library BootFileErrors
     }
 
     BootFileDiagnostic(source: Bytes, file: Bytes, offset: Integer, limit: Integer, problem: SyntaxProblem): Bytes
+        => source.BootProgramDiagnostics([file.BootDiagnosticInput(offset, limit)],
+            SyntaxProblem(problem.Expected, problem.Found, offset + problem.Start, offset + problem.End));
+
+    // Only invoked after failure. Type checking needs all declarations,
+    // while syntax recovery must respect each document's own end of input.
+    BootProgramDiagnostics(source: Bytes, files: Array<BootDiagnosticFile>, problem: SyntaxProblem): Bytes
     {
-        var path = file.ToText;
+        if (files.Count == 0) return "".ToBytes;
+        var previous = -1;
+        var index = 0;
+        while (index < files.Count)
+        {
+            var item = files.At(index);
+            if (item.BootFileStart <= previous || item.BootFileStart > item.BootFileLimit
+                || item.BootFileLimit > source.Count) return "".ToBytes;
+            previous = item.BootFileLimit;
+            index = index + 1;
+        }
         var message = problem.Expected;
-        if (message == "CHK311: authorized construction of sealed type")
+        var owner = 0;
+        while (owner + 1 < files.Count && files.At(owner + 1).BootFileStart <= problem.Start) owner = owner + 1;
+        var input = files.At(owner);
+        var path = input.Path.ToText;
+        if (message.BootIsMethodError || message.BootMatchCode != "" || message == "CHK311: authorized construction of sealed type")
         {
-            var sealedErrors = source.ParseSource.BootSealDiagnostics(path, offset, limit);
-            if (sealedErrors != "") return sealedErrors.ToBytes;
-        }
-        else if (BootMatchCode(message) != "")
-        {
-            var detail = BootRangeMatchDiagnostics(ParseSource(source), "", offset, limit - offset, problem);
-            if (detail != "") return BootLocatedErrors(path, detail);
-        }
-        else if (BootIsMethodError(message))
-        {
-            var details = BootMethodDiagnostics(ParseSource(source), path, offset, limit, problem);
-            if (details != "") return details.ToBytes;
-            return BootMethodLine(path, 1 + BootLineBreaks(source, offset, offset + problem.Start), problem).ToBytes;
+            var detail = source.ParseSource.BootSemanticDiagnostics(files, problem);
+            if (detail != "") return detail.ToBytes;
+            if (message.BootIsMethodError)
+                return BootMethodLine(path, 1 + source.BootLineBreaks(input.BootFileStart, problem.Start), problem).ToBytes;
         }
         else
         {
-            var syntax = BootParseDiagnostics(ParseSource(source.Slice(offset, limit)), path);
-            if (syntax != "") return syntax.ToBytes;
+            var errors = new List<String>();
+            var i = 0;
+            while (i < files.Count)
+            {
+                var file = files.At(i);
+                var tree = source.Slice(file.BootFileStart, file.BootFileLimit).ParseSource;
+                var syntax = tree.BootParseDiagnostics(file.Path.ToText);
+                if (syntax != "") errors = errors.Add(syntax);
+                i = i + 1;
+            }
+            if (errors.Count > 0) return CoreCppJoin(errors.Freeze()).ToBytes;
         }
-        return CoreCppJoin([path, " bytes [", problem.Start.DecimalText, ", ", problem.End.DecimalText,
+        return CoreCppJoin([path, " bytes [", (problem.Start - input.BootFileStart).DecimalText, ", ", (problem.End - input.BootFileStart).DecimalText,
             "): expected ", problem.Expected, ", found ", problem.Found, FromCharacters([10.ToCharacter])]).ToBytes;
     }
 }

@@ -1,0 +1,106 @@
+library BootProgramErrorLaws
+{
+    Law_CoreBootProgramDiagnosticsInputs(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var crlf = FromCharacters([13.ToCharacter, 10.ToCharacter]);
+        var a = CoreCppJoin([
+            "library Alpha {", crlf,
+            "    Wrong(x: Boolean): Integer => x;", crlf,
+            "    BadMatch(v: EventTag): Integer => match (v) { StartEvt => 1; };", crlf,
+            "}", crlf]);
+        var b = CoreCppJoin([
+            "type EventTag = StartEvt | FinishEvt;", crlf,
+            "library Bravo {", crlf,
+            "    Work(x: Integer): Integer => x;", crlf,
+            "    Call(): Integer => Work(false);", crlf,
+            "    NextTag(): EventTag => StartEvt;", crlf,
+            "}", crlf]);
+        var c = CoreCppJoin([
+            "type AnotherTag = Broken | Other | Broken;", crlf,
+            "library Charlie {", crlf,
+            "    Final(): Boolean => 1;", crlf,
+            "}", crlf]);
+        var source = CoreCppJoin([a, nl, b, nl, c]).ToBytes;
+        var files = [
+            BootDiagnosticInput("a.plato".ToBytes, 0, a.Count),
+            BootDiagnosticInput("b.plato".ToBytes, a.Count + 1, a.Count + 1 + b.Count),
+            BootDiagnosticInput("c.plato".ToBytes, a.Count + 1 + b.Count + 1, a.Count + 1 + b.Count + 1 + c.Count)];
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var expected = CoreCppJoin([
+            "c.plato:1: CHK305 in AnotherTag: sum type 'AnotherTag' declares case 'Broken' more than once", nl,
+            "a.plato:2: CHK101 in Alpha.Wrong: Cannot unify 'Boolean' with 'Integer'", nl,
+            "a.plato:3: CHK300 in Alpha.BadMatch: non-exhaustive match on sum type 'EventTag': missing case(s) 'FinishEvt' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl,
+            "b.plato:4: CHK201 in Bravo.Call: No overload of 'Work' matches argument types (Boolean)", nl,
+            "b.plato:5: CHK312 in Bravo.NextTag: 'StartEvt' is a case of 'EventTag' and is constructed as EventTag.StartEvt", nl,
+            ":0: CHK101 in Charlie.Final: Cannot unify 'Integer' with 'Boolean'", nl]);
+        return source.BootProgramDiagnostics(files, problem) == expected.BootDiagnosticUtf8;
+    }
+
+    Law_CoreBootProgramDiagnosticsParse(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var crlf = FromCharacters([13.ToCharacter, 10.ToCharacter]);
+        var d = CoreCppJoin([
+            "library BadA { F(): Integer => ; }", crlf]);
+        var e = CoreCppJoin([
+            "library BadB { G(a: Integer): Integer => a + ; }", crlf]);
+        var source = CoreCppJoin([d, nl, e]).ToBytes;
+        var files = [
+            BootDiagnosticInput("d.plato".ToBytes, 0, d.Count),
+            BootDiagnosticInput("e.plato".ToBytes, d.Count + 1, d.Count + 1 + e.Count)];
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var expected = CoreCppJoin([
+            "Parsing failed: d.plato", nl,
+            "d.plato: Error at (0,28,0,31) while parsing ExpressionBody, expected Rule failed Expression ::= (InnerExpression+WS)", nl,
+            "d.plato: Parse error at line 1, column 37 (furthest grammar failure)", nl,
+            "Parsing failed: e.plato", nl,
+            "e.plato: Parsing failed to reach end of input, stopped at: Ln:0 Ch:47 Pos:47/50 Node:(File:0-47:library BadB { G(a:... end:True)", nl,
+            "e.plato: Error at (0,0,0,0) while parsing File, expected Rule failed EndOfInput ::= _END_", nl,
+            "e.plato: Parse error at line 1, column 51 (furthest grammar failure)", nl]);
+        return source.BootProgramDiagnostics(files, problem) == expected.BootDiagnosticUtf8;
+    }
+
+    Law_CoreBootProgramDiagnosticsMixed(): Boolean
+    {
+        var nl = FromCharacters([10.ToCharacter]);
+        var crlf = FromCharacters([13.ToCharacter, 10.ToCharacter]);
+        var alpha = CoreCppJoin([
+            "type Approval sealed by CheckApproval { Value: Integer; }", crlf,
+            "type PhaseTag = FirstTag | LastTag;", crlf,
+            "library Valid {", crlf,
+            "    CheckApproval(x: Integer): Approval => Approval(x);", crlf,
+            "    Wrong(x: Integer): Boolean => 2;", crlf,
+            "}", crlf]);
+        var beta = CoreCppJoin([
+            "library Invalid {", crlf,
+            "    Forge(): Approval => Approval(3);", crlf,
+            "    Recover(x: PhaseTag): Integer => match (x) { BadTag => 1; BadTag => 2; };", crlf,
+            "}", crlf]);
+        var source = CoreCppJoin([alpha, nl, beta]).ToBytes;
+        var files = [
+            BootDiagnosticInput("alpha.plato".ToBytes, 0, alpha.Count),
+            BootDiagnosticInput("beta.plato".ToBytes, alpha.Count + 1, alpha.Count + 1 + beta.Count)];
+        var problem = source.BootCompile.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var expected = CoreCppJoin([
+            ":0: CHK101 in Valid.Wrong: Cannot unify 'Integer' with 'Boolean'", nl,
+            "beta.plato:2: CHK311 in Invalid.Forge: 'Approval' is sealed by CheckApproval; 'Forge' may not construct it (constructor call)", nl,
+            "beta.plato:3: CHK301 in Invalid.Recover: unknown case 'BadTag' in match on sum type 'PhaseTag' (cases: FirstTag, LastTag)", nl,
+            "beta.plato:3: CHK300 in Invalid.Recover: non-exhaustive match on sum type 'PhaseTag': missing case(s) 'FirstTag', 'LastTag' ", FromCharacters([8212.ToCharacter]), " add an arm for each (v1 has no default arm)", nl]);
+        return source.BootProgramDiagnostics(files, problem) == expected.BootDiagnosticUtf8;
+    }
+
+    Law_CoreBootProgramDiagnosticsBoundary(): Boolean
+    {
+        var bytes = "library Good { }".ToBytes;
+        var path = FromIntegers([195, 169]);
+        var input = BootDiagnosticFile(path, SourceSpan(ByteOffset(0), ByteOffset(bytes.Count)));
+        var problem = SyntaxProblem("unsupported", "token", 2, 3);
+        var expected = CoreCppJoin([path.ToText, " bytes [2, 3): expected unsupported, found token", FromCharacters([10.ToCharacter])]);
+        return input.BootFileStart == 0 && input.BootFileLimit == bytes.Count
+            && bytes.BootFileDiagnostic(path, 0, bytes.Count, problem) == expected.ToBytes
+            && bytes.BootProgramDiagnostics([input], problem) == expected.ToBytes
+            && bytes.BootProgramDiagnostics([input, input], problem).Count == 0
+            && bytes.BootProgramDiagnostics([path.BootDiagnosticInput(0, bytes.Count + 1)], problem).Count == 0;
+    }
+}

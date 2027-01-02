@@ -78,17 +78,22 @@ int main(int argc, char** argv)
         const auto start = error.Start, end = error.End;
         const auto expected = plato::StringToUtf8(error.Expected), found = plato::StringToUtf8(error.Found);
 #endif
+#ifdef PLATO_SELF_HOSTED
+        // File spans exclude the joining LF. The program error keeps its
+        // absolute byte range so Plato can locate it in the joined tree.
+        boot::Arena scope;
+        p_List<p_BootDiagnosticFile> files;
+        for (size_t i = 0; i < inputs.size(); ++i) {
+            const auto limit = i + 1 == inputs.size() ? bytes.size() : inputs[i + 1].start - 1;
+            files.items.push_back(p_BootDiagnosticInput(inputs[i].name,
+                static_cast<p_Integer>(inputs[i].start), static_cast<p_Integer>(limit)));
+        }
+        std::cerr << p_BootProgramDiagnostics(bytes, p_Freeze(files),
+            p_SyntaxProblem(error.expected, error.found, start, end));
+#else
         size_t index = 0;
         while (index + 1 < inputs.size() && inputs[index + 1].start <= static_cast<size_t>(start)) ++index;
         const auto& input = inputs[index];
-#ifdef PLATO_SELF_HOSTED
-        // The Plato checker retains access to declarations in sibling files.
-        boot::Arena scope;
-        const auto limit = index + 1 == inputs.size() ? bytes.size() : inputs[index + 1].start - 1;
-        const auto offset = static_cast<p_Integer>(input.start);
-        std::cerr << p_BootFileDiagnostic(bytes, input.name, offset, static_cast<p_Integer>(limit),
-            p_SyntaxProblem(error.expected, error.found, start - offset, end - offset));
-#else
         std::cerr << input.name << " bytes [" << start - input.start << ", " << end - input.start
                   << "): expected " << expected << ", found " << found << '\n';
 #endif

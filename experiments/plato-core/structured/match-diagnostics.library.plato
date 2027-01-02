@@ -173,6 +173,20 @@ library BootMatchErrors
         return -1;
     }
 
+    BootMatchOrder(tree: SyntaxTree, offset: Integer, limit: Integer): Array<Integer>
+    {
+        // Match keyword order visits outer expressions before nested ones.
+        var matches = new Buffer<Integer>(tree.Tokens.Count);
+        var i = 0;
+        while (i < tree.Nodes.Count)
+        {
+            var node = tree.Nodes.At(i);
+            if (node.Kind == "Match" && node.Start >= offset && node.End <= limit) matches = matches.Set(node.Anchor, i + 1);
+            i = i + 1;
+        }
+        return matches.Freeze();
+    }
+
     BootMatchDiagnostics(tree: SyntaxTree, file: String, problem: SyntaxProblem): String
         => BootRangeMatchDiagnostics(tree, file, 0, tree.Source.Count, problem);
 
@@ -204,15 +218,7 @@ library BootMatchErrors
             }
             i = i + 1;
         }
-        // Match keyword order visits outer expressions before nested ones.
-        var matches = new Buffer<Integer>(tree.Tokens.Count);
-        i = 0;
-        while (i < tree.Nodes.Count)
-        {
-            var node = tree.Nodes.At(i);
-            if (node.Kind == "Match" && node.Start >= offset && node.End <= limit) matches = matches.Set(node.Anchor, i + 1);
-            i = i + 1;
-        }
+        var matches = tree.BootMatchOrder(offset, limit);
         cursor = offset;
         line = 1;
         i = 0;

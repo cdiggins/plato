@@ -1,0 +1,6 @@
+type EventTag = StartEvt | FinishEvt;
+library Bravo {
+    Work(x: Integer): Integer => x;
+    Call(): Integer => Work(false);
+    NextTag(): EventTag => StartEvt;
+}

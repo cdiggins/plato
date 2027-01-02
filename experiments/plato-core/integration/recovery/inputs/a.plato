@@ -1,0 +1,4 @@
+library Alpha {
+    Wrong(x: Boolean): Integer => x;
+    BadMatch(v: EventTag): Integer => match (v) { StartEvt => 1; };
+}

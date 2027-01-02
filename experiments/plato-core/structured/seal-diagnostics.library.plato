@@ -28,40 +28,25 @@ library BootSealErrors
             .Add(BootSealReason(tree, invalid, name)).Add(")").Freeze());
     }
 
-    BootSealDiagnostics(tree: SyntaxTree, path: String, offset: Integer, limit: Integer): String
+    BootMethodSeals(tree: SyntaxTree, method: Integer, types: Array<Integer>, decls: Array<Integer>): Array<SyntaxProblem>
     {
-        var decls = tree.BootSealDeclarations;
-        var types = BootSealedTypes(tree);
-        var errors = new List<String>();
-        var cursor = offset;
-        var line = 1;
-        var i = 0;
-        while (i < decls.Count)
+        var errors = new List<SyntaxProblem>();
+        var j = types.Count;
+        while (j > 0)
         {
-            var method = decls.At(i);
-            var node = tree.Nodes.At(method);
-            if (node.Kind == "Method" && node.Start >= offset && node.End <= limit)
+            j = j - 1;
+            var id = types.At(j);
+            var first = tree.BootSealStart(id);
+            var name = tree.BootSumName(id);
+            var invalid = tree.BootSealedUse(decls, method, name, first);
+            if (invalid >= 0)
             {
-                var j = types.Count;
-                while (j > 0)
-                {
-                    j = j - 1;
-                    var id = types.At(j);
-                    var first = BootSealStart(tree, id);
-                    var name = BootSumName(tree, id);
-                    var invalid = BootSealedUse(tree, decls, method, name, first);
-                    if (invalid >= 0)
-                    {
-                        line = line + BootLineBreaks(tree.Source, cursor, node.Start);
-                        cursor = node.Start;
-                        var scope = CoreCppJoin([BootSumName(tree, BootObligationOwner(tree, method)), ".", BootCaseName(tree, method)]);
-                        var message = BootSealMessage(tree, name, first, method, invalid);
-                        errors = errors.Add(BootMethodLine(path, line, SyntaxProblem(message, scope, node.Start, node.End)));
-                    }
-                }
+                var node = tree.Nodes.At(method);
+                var scope = CoreCppJoin([tree.BootSumName(tree.BootObligationOwner(method)), ".", tree.BootCaseName(method)]);
+                var message = tree.BootSealMessage(name, first, method, invalid);
+                errors = errors.Add(SyntaxProblem(message, scope, node.Start, node.End));
             }
-            i = i + 1;
         }
-        return CoreCppJoin(errors.Freeze());
+        return errors.Freeze();
     }
 }

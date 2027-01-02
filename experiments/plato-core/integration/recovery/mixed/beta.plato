@@ -1,0 +1,4 @@
+library Invalid {
+    Forge(): Approval => Approval(3);
+    Recover(x: PhaseTag): Integer => match (x) { BadTag => 1; BadTag => 2; };
+}

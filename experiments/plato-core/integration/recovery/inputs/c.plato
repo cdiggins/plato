@@ -1,0 +1,4 @@
+type AnotherTag = Broken | Other | Broken;
+library Charlie {
+    Final(): Boolean => 1;
+}

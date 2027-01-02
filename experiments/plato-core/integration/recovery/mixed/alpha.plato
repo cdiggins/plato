@@ -1,0 +1,6 @@
+type Approval sealed by CheckApproval { Value: Integer; }
+type PhaseTag = FirstTag | LastTag;
+library Valid {
+    CheckApproval(x: Integer): Approval => Approval(x);
+    Wrong(x: Integer): Boolean => 2;
+}

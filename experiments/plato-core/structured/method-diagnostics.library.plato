@@ -1,5 +1,3 @@
-// Replay only after a value or call failure. The emitter checks calls and
-// operators in postorder, then checks the method's own value constraints.
 library BootMethodErrors
 {
     BootIsMethodError(message: String): Boolean
@@ -16,11 +14,84 @@ library BootMethodErrors
         return BootLocatedErrors(anonymous ? "" : path, detail).ToText;
     }
 
-    // Share the joined program's indexes, but emit only this file's methods.
-    // Retain the original failure if the checker cannot reproduce its span.
-    BootMethodDiagnostics(tree: SyntaxTree, path: String, offset: Integer, limit: Integer, problem: SyntaxProblem): String
+    // The shipping CLI keeps the first occurrence of each rendered error.
+    // A single match may produce several lines, including repeated arms.
+    BootDistinctDiagnostics(text: String): String
+    {
+        var count = 0;
+        var i = 0;
+        while (i < text.Count)
+        {
+            if (text.At(i).ToInteger == 10) count = count + 1;
+            i = i + 1;
+        }
+        if (count < 2) return text;
+        var slots = new Buffer<Integer>(2 * count + 1);
+        var lines = new List<String>();
+        var start = 0;
+        i = 0;
+        while (i < text.Count)
+        {
+            i = i + 1;
+            if (text.At(i - 1).ToInteger == 10)
+            {
+                var line = text.Substring(start, i - start);
+                var pos = line.BootNameHash(slots.Count);
+                while (slots.At(pos) != 0 && lines.At(slots.At(pos) - 1) != line)
+                    pos = (pos + 1) % slots.Count;
+                if (slots.At(pos) == 0)
+                {
+                    lines = lines.Add(line);
+                    slots = slots.Set(pos, lines.Count);
+                }
+                start = i;
+            }
+        }
+        return CoreCppJoin(lines.Freeze());
+    }
+
+    // The CLI checks sum declarations before functions, even when the
+    // declaration follows a function in a different input file.
+    BootDeclarationDiagnostics(tree: SyntaxTree, sums: Array<Integer>, files: Array<BootDiagnosticFile>): String
+    {
+        var result = new List<String>();
+        var index = 0;
+        var cursor = files.At(0).BootFileStart;
+        var line = 1;
+        var i = 0;
+        while (i < sums.Count)
+        {
+            var id = sums.At(i);
+            var node = tree.Nodes.At(id);
+            while (index + 1 < files.Count && files.At(index + 1).BootFileStart <= node.Start)
+            {
+                index = index + 1;
+                cursor = files.At(index).BootFileStart;
+                line = 1;
+            }
+            var file = files.At(index);
+            if (node.Start >= file.BootFileStart && node.End <= file.BootFileLimit)
+            {
+                line = line + tree.Source.BootLineBreaks(cursor, node.Start);
+                cursor = node.Start;
+                var detail = tree.BootSumErrors("", line, id);
+                if (detail != "") result = result.Add(BootLocatedErrors(file.Path.ToText, detail).ToText);
+            }
+            i = i + 1;
+        }
+        return CoreCppJoin(result.Freeze());
+    }
+
+    // One joined syntax tree and one set of indexes for all files. The
+    // original failure remains the fallback when replay cannot locate it.
+    BootSemanticDiagnostics(tree: SyntaxTree, files: Array<BootDiagnosticFile>, problem: SyntaxProblem): String
     {
         if (tree.Problems.Count > 0) return "";
+        var code = problem.Expected.BootMatchCode;
+        var origin = code == "" ? -1 : tree.BootMatchOrigin(code, problem);
+        var types = tree.BootSealedTypes;
+        var matches = tree.BootMatchOrder(files.At(0).BootFileStart, files.At(files.Count - 1).BootFileLimit);
+        var next = 0;
         var calls = BootCallIndex(tree);
         var sums = BootSumIds(tree);
         var factories = BootCaseIndex(tree, sums);
@@ -30,18 +101,29 @@ library BootMethodErrors
         var none = SyntaxProblem("", "", 0, 0);
         var parts = new Buffer<String>(tree.Nodes.Count);
         var errors = new List<String>();
-        var reproduced = false;
-        var cursor = offset;
+        var declarations = tree.BootDeclarationDiagnostics(sums, files);
+        if (declarations != "") errors = errors.Add(declarations);
+        var reproduced = code == "CHK305" && origin >= 0 && declarations != "";
+        var decls = types.Count == 0 ? empty : tree.BootSealDeclarations;
+        var index = 0;
+        var cursor = files.At(0).BootFileStart;
         var line = 1;
         var method = 0;
         while (method < tree.Nodes.Count)
         {
             var node = tree.Nodes.At(method);
-            if (node.Kind == "Method" && node.Start >= offset && node.End <= limit && tree.Nodes.At(method - 1).Kind != "TypeRef")
+            if (node.Kind == "Method" && tree.Nodes.At(method - 1).Kind != "TypeRef"
+                && node.Start >= files.At(0).BootFileStart && node.End <= files.At(files.Count - 1).BootFileLimit)
             {
+                while (index + 1 < files.Count && files.At(index + 1).BootFileStart <= node.Start)
+                {
+                    index = index + 1;
+                    cursor = files.At(index).BootFileStart;
+                    line = 1;
+                }
+                var path = files.At(index).Path.ToText;
                 // The solver checks local equalities and guards before
                 // overloads. Return conversions are checked last.
-                var first = errors.Count;
                 var failures = new List<SyntaxProblem>();
                 var constructed = new List<SyntaxProblem>();
                 var constants = new List<SyntaxProblem>();
@@ -93,27 +175,50 @@ library BootMethodErrors
                     failures = failures.Add(constants.At(j));
                     j = j + 1;
                 }
+                if (types.Count > 0)
+                {
+                    var seals = tree.BootMethodSeals(method, types, decls);
+                    if (seals.Count > 0 && problem.Expected == "CHK311: authorized construction of sealed type"
+                        && node.Start <= problem.Start && problem.End <= node.End) reproduced = true;
+                    failures = failures.AddRange(seals);
+                }
                 var all = failures.Freeze();
                 j = 0;
                 while (j < all.Count)
                 {
                     var issue = all.At(j);
-                    if (issue.Start == offset + problem.Start && issue.End == offset + problem.End
+                    if (issue.Start == problem.Start && issue.End == problem.End
                         && issue.Expected == problem.Expected && issue.Found == problem.Found) reproduced = true;
                     if (issue.Start < cursor) line = line - BootLineBreaks(tree.Source, issue.Start, cursor);
                     else line = line + BootLineBreaks(tree.Source, cursor, issue.Start);
                     cursor = issue.Start;
-                    var text = BootMethodLine(path, line, issue);
-                    // Equal literal failures share the CLI's :0: location.
-                    var k = errors.Count;
-                    while (k > first && errors.At(k - 1) != text) k = k - 1;
-                    if (k == first) errors = errors.Add(text);
+                    errors = errors.Add(BootMethodLine(path, line, issue));
                     j = j + 1;
+                }
+                // Check matches after the containing function's own errors.
+                // A method's entire subtree precedes it in postorder.
+                while (next < matches.Count && matches.At(next) <= method)
+                {
+                    var matchId = matches.At(next) - 1;
+                    if (matchId >= node.First)
+                    {
+                        var start = tree.Nodes.At(matchId).Start;
+                        if (start < cursor) line = line - tree.Source.BootLineBreaks(start, cursor);
+                        else line = line + tree.Source.BootLineBreaks(cursor, start);
+                        cursor = start;
+                        var detail = tree.BootMatchErrorsFor("", line, matchId, sums, matchId == origin ? code : "", problem.Found);
+                        if (detail != "")
+                        {
+                            if (matchId == origin) reproduced = true;
+                            errors = errors.Add(BootLocatedErrors(path, detail).ToText);
+                        }
+                    }
+                    next = next + 1;
                 }
             }
             method = method + 1;
         }
-        return reproduced ? CoreCppJoin(errors.Freeze()) : "";
+        return reproduced ? CoreCppJoin(errors.Freeze()).BootDistinctDiagnostics : "";
     }
 }
 

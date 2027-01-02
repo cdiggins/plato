@@ -301,6 +301,24 @@ def check_parse_diagnostics(cli, bootstrap, folder):
     print("Native parser diagnostics matched the shipping CLI")
 
 
+def check_program_diagnostics(cli, bootstrap):
+    """Compare the ordered diagnostic stream across file boundaries."""
+    for group in ("inputs", "mixed", "parse"):
+        root = HERE / "integration/recovery" / group
+        files = sorted(root.glob("*.plato"))
+        reference = subprocess.run(["dotnet", cli, "run", ROOT / "stdlib/foundation", root,
+                                    "--laws", "--profile=cpu64i32"], capture_output=True, timeout=120)
+        native = subprocess.run([bootstrap, "--structured", *files], capture_output=True, timeout=60)
+        expected = reference.stderr.splitlines()
+        if expected and expected[-1].startswith(b"Type check:"):
+            expected.pop()
+        if (len(files) < 2 or reference.returncode != 1 or native.returncode != 1 or native.stdout
+                or len(expected) < len(files) or b"Exception caught:" in reference.stderr
+                or native.stderr.splitlines() != expected):
+            raise RuntimeError(f"Recovery {group}: expected {expected!r}, got {native.stderr!r}")
+    print("Cross-file parser and checker diagnostics matched the shipping CLI")
+
+
 def check_match_diagnostics(cli, bootstrap, folder):
     """Compare all diagnostics for each file, excluding the CLI timing summary."""
     root = folder / "match-errors"
@@ -560,6 +578,7 @@ def check_native(source, host_cli, save, bundle):
             check_parse_diagnostics(host_cli, bootstrap, folder)
             check_match_diagnostics(host_cli, bootstrap, folder)
             check_call_diagnostics(host_cli, bootstrap, folder)
+            check_program_diagnostics(host_cli, bootstrap)
             check_parser_laws(bootstrap, folder)
             check_reference_tour(bootstrap, folder)
             check_reference_prelude(bootstrap, folder)
