@@ -11,35 +11,74 @@ library BootNestedResolution
         return id;
     }
 
-    // Scan backwards so a nested binding scope can be skipped in one
-    // step. Restore postorder because arguments resolve before callees.
-    BootExpressionNames(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>,
+    // Lambda parameters are header tokens. Only the body is a syntax child.
+    BootLambdaBinds(tree: SyntaxTree, scope: NodeIndex, name: String): Boolean
+    {
+        var i = scope.NodeIn(tree).Anchor;
+        if (tree.Tokens.At(i).Text == "(") i = i + 1;
+        while (tree.Tokens.At(i).Kind == "name")
+        {
+            if (tree.Tokens.At(i).Text == name) return true;
+            if (tree.Tokens.At(i + 1).Text != ",") return false;
+            i = i + 2;
+        }
+        return false;
+    }
+
+    // Only names unresolved inside a nested scope can refer to an outer
+    // binder. Sibling scopes never see one another's parameters.
+    BootScopeBinds(tree: SyntaxTree, scope: NodeIndex, value: NodeIndex): Boolean
+    {
+        var kind = scope.NodeIn(tree).Kind;
+        if (kind != "Lambda" && kind != "Arm") return false;
+        var name = tree.BootCallToken(tree.BootCallTarget(value)).TokenIn(tree).Text;
+        if (kind == "Arm") return tree.BootArmBinds(scope, name);
+        if (tree.BootLambdaBinds(scope, name)) return true;
+        return tree.Nodes.At(scope.Value - 1).Kind == "Block" && tree.BootLoopBinding(value, scope);
+    }
+
+    // Keep reverse postorder across nested scopes. The caller restores
+    // argument-before-callee order once for the complete expression.
+    BootPendingNames(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>,
         calls: Array<Integer>, factories: Array<Integer>): Array<NodeIndex>
     {
         var pending = new List<NodeIndex>();
         var node = body.NodeIn(tree);
-        if (node.Kind == "Block" || node.Kind == "Lambda" || node.Kind == "Match" || node.Kind == "TypeRef")
-            return pending.Freeze();
         var i = body.Value - 1;
         while (i >= node.First)
         {
             var id = NodeIndex(i);
             var item = id.NodeIn(tree);
-            if (item.Kind == "Lambda" || item.Kind == "Match" || item.Kind == "TypeRef")
+            if (item.Kind == "Lambda" || item.Kind == "Arm")
+            {
+                foreach (var use in tree.BootPendingNames(id, roots, calls, factories))
+                    if (!tree.BootScopeBinds(body, use)) pending = pending.Add(use);
                 i = item.First;
+            }
+            else if (item.Kind == "TypeRef") i = item.First;
             else if (item.Kind == "Name")
             {
                 // The enclosing Call resolves its own target after its arguments.
                 if (item.AnchorToken.FollowingToken.TokenIn(tree).Text != "("
-                    && !tree.BootBoundReturn(id, roots, calls, factories))
+                    && !tree.BootScopeBinds(body, id) && !tree.BootBoundReturn(id, roots, calls, factories))
                     pending = pending.Add(id);
             }
-            else if (item.Kind == "Call" && tree.BootUnboundCall(id, roots, calls, factories))
+            else if (item.Kind == "Call" && tree.BootUnboundCall(id, roots, calls, factories)
+                && !tree.BootScopeBinds(body, id))
                 pending = pending.Add(id);
             i = i - 1;
         }
+        return pending.Freeze();
+    }
+
+    BootExpressionNames(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>,
+        calls: Array<Integer>, factories: Array<Integer>): Array<NodeIndex>
+    {
         var missing = new List<NodeIndex>();
-        i = pending.Count;
+        var kind = body.NodeIn(tree).Kind;
+        if (kind == "Block" || kind == "TypeRef") return missing.Freeze();
+        var pending = tree.BootPendingNames(body, roots, calls, factories);
+        var i = pending.Count;
         while (i > 0)
         {
             i = i - 1;

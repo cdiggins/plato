@@ -1,0 +1,10 @@
+type ScopedChoice = ScopedItem(Value: Integer) | ScopedEmpty;
+library ScopeErrors {
+    ApplyScoped(x: Integer, f: Function1<Integer, Integer>): Integer => f(x);
+    NestedScoped(x: Integer): Integer =>
+        ApplyScoped(x, n => ApplyScoped(n, m => n + m + x + MissingInsideLambda));
+    ReadScoped(s: ScopedChoice): Integer => match (s) {
+        ScopedItem(v) => ApplyScoped(v, n => n + v + MissingInsideArm);
+        ScopedEmpty => v;
+    };
+}

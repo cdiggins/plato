@@ -44,7 +44,8 @@ library BootReturnResolution
         while (i < body.Value)
         {
             var node = tree.Nodes.At(i);
-            if (node.Kind == "ForEach" && node.First <= value.Value)
+            // The element exists in the body only, never in the collection.
+            if (node.Kind == "ForEach" && tree.Nodes.At(i - 1).First <= value.Value)
             {
                 var elementType = NodeIndex(tree.BootChildrenOf(i).At(0)).NodeIn(tree);
                 var token = elementType.Anchor + 1;
@@ -56,9 +57,9 @@ library BootReturnResolution
         return false;
     }
 
-    // Walk backwards over statements, skipping whole expression subtrees.
-    // In particular a lambda's returns belong to its own parameter scope.
-    BootBlockReturns(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>, calls: Array<Integer>,
+    // Control nodes expose their children in reverse execution order. Resolve
+    // each expression once, keeping lambda scopes separate from the block.
+    BootBlockNames(tree: SyntaxTree, body: NodeIndex, roots: Array<Integer>, calls: Array<Integer>,
         factories: Array<Integer>, closed: Boolean): Array<NodeIndex>
     {
         var missing = new List<NodeIndex>();
@@ -67,9 +68,13 @@ library BootReturnResolution
         {
             var node = tree.Nodes.At(i);
             var kind = node.Kind;
-            if (kind == "Return" && node.First < i)
+            var control = kind == "Block" || kind == "If" || kind == "While" || kind == "DoWhile"
+                || kind == "For" || kind == "ForEach";
+            var binding = kind == "Local" || kind == "TypedLocal" || kind == "ForInit";
+            var result = kind == "Return" && node.First < i;
+            if (result || (closed && !control && kind != "TypeRef" && kind != "Return"))
             {
-                var value = tree.BootUngroup(NodeIndex(i - 1));
+                var value = tree.BootUngroup(NodeIndex(result || binding ? i - 1 : i));
                 if (tree.BootMissingReturn(value, roots, calls, factories, closed) && !tree.BootLoopBinding(value, body))
                     missing = missing.Add(value);
                 if (closed && value.NodeIn(tree).First < value.Value)
@@ -83,9 +88,7 @@ library BootReturnResolution
                     }
                 }
             }
-            if (kind == "Block" || kind == "If" || kind == "While" || kind == "DoWhile"
-                || kind == "For" || kind == "ForEach") i = i - 1;
-            else i = node.First - 1;
+            i = control ? i - 1 : node.First - 1;
         }
         return missing.Freeze();
     }
@@ -105,7 +108,7 @@ library BootReturnResolution
                         var id = tree.BootUngroup(NodeIndex(method - 1));
                         if (id.NodeIn(tree).Kind == "Block")
                         {
-                            var reverse = tree.BootBlockReturns(id, roots, calls, factories, closed);
+                            var reverse = tree.BootBlockNames(id, roots, calls, factories, closed);
                             var n = reverse.Count;
                             while (n > 0)
                             {

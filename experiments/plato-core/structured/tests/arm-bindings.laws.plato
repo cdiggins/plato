@@ -1,0 +1,23 @@
+library BootArmBindingLaws
+{
+    Law_CoreBootUnboundArmSubject(): Boolean
+        => "match (missing) { Item(a) => a; Empty => x; }".BootNestedNames(true) == "missing ";
+
+    Law_CoreBootUnboundArmCondition(): Boolean
+        => "match (x) { Item(a) => cond ? a : lost; Empty => 0; }".BootNestedNames(true) == "cond lost ";
+
+    Law_CoreBootUnboundArmSiblings(): Boolean
+        => "match (x) { Left(a) => a; Both(b,c) => b + c + a; Empty => c; }".BootNestedNames(true) == "a c ";
+
+    Law_CoreBootUnboundArmNested(): Boolean
+        => "match (x) { Left(a) => match (a) { Right(b) => a + b; Empty => b; }; Empty => a; }".BootNestedNames(true) == "b a ";
+
+    Law_CoreBootUnboundArmUnderscore(): Boolean
+        => "match (x) { Left(_) => _; Empty => _; }".BootNestedNames(true) == "_ ";
+
+    Law_CoreBootUnboundArmFunction(): Boolean
+        => "match (x) { Handler(f) => f(x); Fallback(g) => x.g(); }".BootNestedNames(true) == "";
+
+    Law_CoreBootUnboundArmLambda(): Boolean
+        => "match (x) { Handler(a) => Pair(x, n => n + a + missing); Empty => a; }".BootNestedNames(true) == "missing a ";
+}

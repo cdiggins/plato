@@ -2,8 +2,11 @@ library MemberErrors {
     Invoke(x: Integer): Integer => x.UnknownMethod(1);
     Combine(x: Integer): Integer => x + MissingNested + MissingNested;
     Choose(x: Integer): Integer {
-        if (x > 0) return MissingFirst;
+        var n = x + MissingInitializer;
+        if (MissingGuard) return MissingFirst;
         MissingType local = x;
+        Integer second = MissingLocal;
+        while (MissingCondition) return n;
         return x + MissingLast;
     }
 }

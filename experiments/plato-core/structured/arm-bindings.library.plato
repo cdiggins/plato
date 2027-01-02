@@ -1,0 +1,13 @@
+library BootArmBindings
+{
+    // Bind every name in the pattern, including "_" and positions past
+    // the payload. The sum checker diagnoses unknown cases and arity.
+    BootArmBinds(tree: SyntaxTree, arm: NodeIndex, name: String): Boolean
+    {
+        var count = tree.BootBinderCount(arm.Value);
+        var first = arm.NodeIn(tree).AnchorToken.FollowingToken.FollowingToken;
+        foreach (Integer i in count.Range)
+            if (TokenIndex(first.Value + 2 * i).TokenIn(tree).Text == name) return true;
+        return false;
+    }
+}

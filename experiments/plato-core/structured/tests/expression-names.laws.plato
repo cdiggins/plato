@@ -30,4 +30,33 @@ library BootNestedNameLaws
         => "Pair(x, n => n + x)".BootNestedNames(true) == ""
             && "Pair(x, match (x) { Node(n) => n; })".BootNestedNames(true) == ""
             && "x + external".BootNestedNames(false) == "";
+
+    Law_CoreBootLambdaHeaders(): Boolean
+        => "n => n + x + missing".BootNestedNames(true) == "missing "
+            && "Pair(x, (a, b) => a + b + x + absent)".BootNestedNames(true) == "absent "
+            && "Pair(x, f => f(x))".BootNestedNames(true) == ""
+            && "Pair(x, n => n + external)".BootNestedNames(false) == "";
+
+    Law_CoreBootLambdaCapture(): Boolean
+        => "Pair(x, n => Pair(x, m => n + m + x + lost))".BootNestedNames(true) == "lost "
+            && "Pair(x, x => Pair(x, x => x + 1)) + n".BootNestedNames(true) == "n "
+            && "Pair(n => n, m => n + m)".BootNestedNames(true) == "n "
+            && "Pair(x, f => Pair(x, n => f(n)))".BootNestedNames(true) == "";
+
+    Law_CoreBootLambdaBlock(): Boolean
+        => "Pair(x, n => { var b = other; return b + n; })".BootNestedNames(true) == "other "
+            && "Pair(x, n => { var z = x; return Pair(x, m => z + m + n + lost); })".BootNestedNames(true) == "lost "
+            && "Pair(x, n => { foreach (var i in x.Range) return n + i; return i; })".BootNestedNames(true) == "i ";
+
+    Law_CoreBootLambdaMessages(): Boolean
+    {
+        var source = "library A { F(x: Integer): Function1<Integer, Integer> => n => unknown + n; }".ToBytes;
+        var issue = source.BootCompileClosed.ErrorOr(SyntaxProblem("", "", 0, 0));
+        var nl = FromCharacters([10.ToCharacter]);
+        return issue.Found == "unknown"
+            && source.BootFileDiagnostic("test.plato".ToBytes, 0, source.Count, issue).ToText == CoreCppJoin([
+                "Halted after 1 symbol resolution error(s); see SymbolFactory.Errors for the details", nl,
+                "RESOLVE test.plato:1: Could not find symbol unknown", nl,
+                "Compilation was not completed", nl]);
+    }
 }

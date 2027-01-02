@@ -80,6 +80,18 @@ library BootReturnResolutionLaws
                 "Compilation was not completed", nl]);
     }
 
+    Law_CoreBootBlockInitializers(): Boolean
+    {
+        var text = CoreCppJoin(["library A { F(): Integer { var x = first; Integer y = x + second; ",
+            "if (flag) return y; foreach (var item in item) return item; return x; } }"]);
+        var tree = text.ToBytes.ParseSource;
+        var roots = tree.BootChildrenOf(tree.Nodes.Count - 1);
+        var issues = tree.BootResolutionProblems(roots, true);
+        return tree.Problems.Count == 0 && issues.Count == 4
+            && issues.At(0).Found == "first" && issues.At(1).Found == "second"
+            && issues.At(2).Found == "flag" && issues.At(3).Found == "item";
+    }
+
     Law_CoreBootBlockNestedNames(): Boolean
     {
         var text = "library A { F(xs: Array<Integer>): Integer { foreach (var i in xs) return i + lost; return i; } }";
