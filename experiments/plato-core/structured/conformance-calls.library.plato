@@ -35,8 +35,9 @@ library BootCallConformance
         while (j < actual.Count)
         {
             var id = actual.At(j);
-            if (id < 0 || tree.Nodes.At(id).Kind != "TypeRef" || BootGroundName(tree, id) == "") return -1;
-            var item = BootInferBound(tree, ids.At(j) - 1, id, variable);
+            if (id < 0 || (tree.Nodes.At(id).Kind != "TypeRef" && tree.Nodes.At(id).Kind != "Name") || BootGroundName(tree, id) == "") return -1;
+            var formal = ids.At(j) - 1;
+            var item = j == 0 && tree.BootCaseName(formal) == "Self" ? -1 : BootInferBound(tree, formal, id, variable);
             if (item == -2) return -1;
             if (item >= 0)
             {
@@ -86,8 +87,19 @@ library BootCallConformance
     {
         var ids = BootChildrenOf(tree, target);
         if (BootResultIndex(tree, ids) != actual.Count) return "";
+        var limit = ids.Count - 1;
+        if (tree.Nodes.At(target - 1).Kind == "TypeRef")
+        {
+            // An interface has no body after the bounds. Its receiver
+            // supplies Self only if it implements the declaring interface.
+            if (actual.Count == 0 || tree.BootCaseName(ids.At(0) - 1) != "Self") return "";
+            var concept = tree.BootSumName(tree.BootObligationOwner(target));
+            var receiver = NodeIndex(actual.At(0));
+            if (tree.BootCaseName(receiver.Value) != concept && !tree.BootTakeoverMember(receiver, concept, concepts, names)) return "";
+            limit = ids.Count;
+        }
         var j = actual.Count + 1;
-        while (j + 1 < ids.Count)
+        while (j < limit)
         {
             var id = ids.At(j);
             var pos = tree.Nodes.At(id).Anchor;

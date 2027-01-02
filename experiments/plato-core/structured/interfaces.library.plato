@@ -66,12 +66,11 @@ library BootInterfaces
         return CoreCppJoin(checks.Freeze());
     }
 
-    BootRequirement(tree: SyntaxTree, methodId: Integer, parts: Buffer<String>): String
+    BootRequirement(tree: SyntaxTree, methodId: Integer, ids: Array<Integer>, result: Integer, parts: Buffer<String>): String
     {
-        var ids = BootChildrenOf(tree, methodId);
         var args = new List<String>();
         var j = 0;
-        while (j + 1 < ids.Count)
+        while (j < result)
         {
             if (j > 0) args = args.Add(", ");
             args = args.Add("std::declval<const ").Add(parts.At(ids.At(j) - 1)).Add("&>()");
@@ -83,7 +82,48 @@ library BootInterfaces
             "(", CoreCppJoin(args.Freeze()), "))>, ", parts.At(ids.At(j)), ">); "]);
     }
 
-    BootContract(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>): Result<String, SyntaxProblem>
+    // A different witness per variable prevents a wrongly repeated argument
+    // or result from passing the exact signature check. Give it just the
+    // interfaces guaranteed by the signature.
+    BootWitnesses(tree: SyntaxTree, method: Integer, ids: Array<Integer>, result: Integer,
+        names: Array<String>, parts: Buffer<String>, concepts: Array<Integer>): Result<String, SyntaxProblem>
+    {
+        var k = result + 1;
+        while (k < ids.Count)
+        {
+            var id = ids.At(k);
+            var node = tree.Nodes.At(id);
+            if (tree.BootConceptId(concepts, id) < 0)
+                return Result.Err(SyntaxProblem("declared interface", tree.BootCaseName(id), node.Start, node.End));
+            var name = tree.Tokens.At(node.Anchor - 2).Text;
+            var j = 0;
+            while (j < names.Count && names.At(j) != name) j = j + 1;
+            if (j == names.Count || tree.Tokens.At(node.Anchor - 3).Text != "$"
+                || tree.BootTypeVariables(node.Anchor, node.End).Count > 0)
+                return Result.Err(SyntaxProblem("interface method bound", name, node.Start, node.End));
+            k = k + 1;
+        }
+        var text = new List<String>();
+        var i = 0;
+        while (i < names.Count)
+        {
+            text = text.Add("using t_").Add(names.At(i)).Add(" = Witness_").Add(method.DecimalText)
+                .Add("<struct Tag_").Add(i.DecimalText);
+            k = result + 1;
+            while (k < ids.Count)
+            {
+                var bound = ids.At(k);
+                if (tree.Tokens.At(tree.Nodes.At(bound).Anchor - 2).Text == names.At(i))
+                    text = text.Add(", ").Add(parts.At(bound));
+                k = k + 1;
+            }
+            text = text.Add(">; ");
+            i = i + 1;
+        }
+        return Result.Ok(CoreCppJoin(text.Freeze()));
+    }
+
+    BootContract(tree: SyntaxTree, i: Integer, ids: Array<Integer>, parts: Buffer<String>, concepts: Array<Integer>): Result<String, SyntaxProblem>
     {
         var pos = tree.Nodes.At(i).Anchor + 2;
         var checks = new List<String>().Add(BootTypeChecks(tree, ids, parts, "p_Self"));
@@ -94,10 +134,23 @@ library BootInterfaces
             var id = ids.At(j);
             var method = tree.Nodes.At(id);
             var signature = BootChildrenOf(tree, id);
-            if (tree.Nodes.At(id - 1).Kind != "TypeRef" || (signature.Count > 1 && tree.Nodes.At(signature.At(signature.Count - 2)).Kind != "Parameter"))
+            var result = tree.BootResultIndex(signature);
+            if (result >= signature.Count || tree.Nodes.At(id - 1).Kind != "TypeRef")
                 return Result.Err(SyntaxProblem("interface signature", method.Kind, method.Start, method.End));
-            stubs = stubs.Add(BootMissingMember(tree, i, id, signature, parts));
-            checks = checks.Add(BootRequirement(tree, id, parts));
+            var names = tree.BootTypeVariables(method.Anchor, tree.Nodes.At(signature.At(result)).End);
+            var requirement = tree.BootRequirement(id, signature, result, parts);
+            if (names.Count > 0 || result + 1 < signature.Count)
+            {
+                var witness = tree.BootWitnesses(id, signature, result, names, parts, concepts);
+                var issue = witness.ErrorOr(SyntaxProblem("", "", 0, 0));
+                if (issue.Expected != "") return Result.Err(issue);
+                stubs = stubs.Add("template<class...> struct Witness_").Add(id.DecimalText)
+                    .Add(" {}; template<class Tag, class... I> struct BootInterfaces<Witness_").Add(id.DecimalText)
+                    .Add("<Tag, I...>> : BootParents<I...> {}; ");
+                requirement = CoreCppJoin(["{ ", witness.ValueOr(""), requirement, "} "]);
+            }
+            stubs = stubs.Add(tree.BootMissingMember(i, id, signature, result, names, parts));
+            checks = checks.Add(requirement);
             j = j + 1;
         }
         return Result.Ok(CoreCppJoin([CoreCppJoin(stubs.Freeze()), BootTypeParameters(tree, pos, true), "template<class p_Self> constexpr bool ",
@@ -118,7 +171,7 @@ library BootInterfaces
                 return Result.Err(SyntaxProblem("declared interface", token.Text, token.Start, token.End));
             j = j + 1;
         }
-        if (node.Kind == "Concept") return BootContract(tree, i, ids, parts);
+        if (node.Kind == "Concept") return BootContract(tree, i, ids, parts, concepts);
         var bounds = "";
         if (header > 0)
         {

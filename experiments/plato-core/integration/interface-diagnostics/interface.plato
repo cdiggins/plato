@@ -1,0 +1,19 @@
+interface RequiredItem {}
+interface ReaderContract
+{
+    ReadItem(x: Self, y: $T): $T where $T: RequiredItem;
+    ReadFree(x: Self, y: $T): $T where $T: RequiredItem;
+}
+type ConcreteReader implements ReaderContract { Value: Boolean; }
+type InvalidItem { Flag: Boolean; }
+type ValidItem implements RequiredItem { Flag: Boolean; }
+library ReaderTests
+{
+    ReadItem(x: ConcreteReader, y: $T): $T where $T: RequiredItem => y;
+    ReadFree(x: ConcreteReader, y: $T): $T => y;
+    Abstract(a: ReaderContract, b: InvalidItem): InvalidItem => ReadItem(a, b);
+    Concrete(a: ConcreteReader, b: InvalidItem): InvalidItem => ReadItem(a, b);
+    AbstractFree(a: ReaderContract, b: InvalidItem): InvalidItem => ReadFree(a, b);
+    ConcreteFree(a: ConcreteReader, b: InvalidItem): InvalidItem => ReadFree(a, b);
+    Allowed(a: ReaderContract, b: ValidItem): ValidItem => ReadItem(a, b);
+}

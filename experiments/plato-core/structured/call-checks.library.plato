@@ -7,7 +7,7 @@ library BootCallChecks
         var entry = BootRecordEntry(tree, names, name);
         if (entry == 0) return false;
         var next = tree.Tokens.At(tree.Nodes.At(entry.Abs - 1).Anchor + 2).Text;
-        return next == "{" || next == ":";
+        return next == "{" || next == ":" || next == "implements";
     }
 
     // A known incompatible type rules out a candidate. Contextual literals,
@@ -32,13 +32,20 @@ library BootCallChecks
             if (BootClosedArgument(tree, names, formal))
             {
                 var actual = BootValueType(tree, argument, calls);
-                if (actual != formal && BootClosedArgument(tree, names, actual) && !tree.BootValueConversion(actual, formal, calls))
+                // A value declared as an interface cannot select an overload
+                // requiring one particular implementation of that interface.
+                if (actual != formal && actual != ""
+                    && (BootClosedArgument(tree, names, actual) || tree.BootInterfaceResult(actual, calls))
+                    && !tree.BootValueConversion(actual, formal, calls))
                     return false;
             }
             j = j + 1;
         }
         return BootShapeFits(tree, fields, args, receiver);
     }
+
+    BootHasCallBounds(tree: SyntaxTree, method: Integer, fields: Array<Integer>): Boolean
+        => tree.Nodes.At(method).Kind == "Method" && fields.Count > tree.BootResultIndex(fields) + (tree.Nodes.At(method - 1).Kind == "TypeRef" ? 1 : 2);
 
     BootCallBounds(tree: SyntaxTree, target: Integer, args: Array<Integer>, receiver: Integer,
         call: Integer, concepts: Array<Integer>, names: Array<Integer>): SyntaxProblem
@@ -47,8 +54,21 @@ library BootCallChecks
         var i = receiver < 0 ? 1 : 0;
         while (i < args.Count)
         {
-            var arg = BootOwnerArgumentType(tree, i == 0 ? receiver : args.At(i));
-            if (arg < 0 || tree.Nodes.At(arg).Kind != "TypeRef") return SyntaxProblem("", "", 0, 0);
+            var value = i == 0 ? receiver : args.At(i);
+            var arg = BootOwnerArgumentType(tree, value);
+            // The name of a simple, unshadowed record constructor is
+            // itself a ground type. A competing function leaves it open.
+            if (arg < 0 && tree.Nodes.At(value).Kind == "Call")
+            {
+                var fn = tree.BootChildrenOf(value).At(0);
+                if (tree.Nodes.At(fn).Kind == "Name" && tree.BootValueBinding(fn) < 0)
+                {
+                    var entry = tree.BootRecordEntry(names, tree.BootCaseName(fn));
+                    if (entry > 0 && tree.BootTypeArity(tree.Nodes.At(entry - 1).Anchor + 2) == 0) arg = fn;
+                }
+            }
+            if (arg < 0 || (tree.Nodes.At(arg).Kind != "TypeRef" && tree.Nodes.At(arg).Kind != "Name"))
+                return SyntaxProblem("", "", 0, 0);
             actual = actual.Add(arg);
             i = i + 1;
         }
@@ -98,9 +118,12 @@ library BootCallChecks
                             {
                                 order = candidate;
                                 selected = fn;
-                                bounded = fields.Count > BootResultIndex(tree, fields) + 2;
+                                bounded = tree.BootHasCallBounds(fn, fields);
                             }
-                            else if (named)
+                            else if (matches == 1 && bounded && tree.BootHasCallBounds(fn, fields)
+                                && (tree.Nodes.At(fn - 1).Kind == "TypeRef" || tree.Nodes.At(selected - 1).Kind == "TypeRef"))
+                                second = fn;
+                            if (matches > 0 && named)
                             {
                                 if (matches == 1) second = fn;
                                 var j = 1;
@@ -157,10 +180,14 @@ library BootCallChecks
             var license = BootUnaryLicense(tree, call, selected, BootArgumentAt(ids, receiver, 0), concepts);
             if (license != "") return Result.Err(BootConstraintProblem(tree, call, license));
         }
-        if (matches == 1 && bounded && concepts.Count > 0)
+        // A requirement and its implementation can both be visible.
+        // Report only the same failed bound from both positional candidates.
+        if (bounded && concepts.Count > 0 && (matches == 1 || (matches == 2 && second >= 0 && !named)))
         {
             var problem = BootCallBounds(tree, selected, order, named ? -1 : receiver, call, concepts, names);
-            if (problem.Expected != "") return Result.Err(problem);
+            if (problem.Expected != "" && (matches == 1
+                || tree.BootCallBounds(second, order, receiver, call, concepts, names).Expected == problem.Expected))
+                return Result.Err(problem);
         }
         return Result.Ok(order);
     }

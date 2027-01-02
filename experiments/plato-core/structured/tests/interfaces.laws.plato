@@ -11,4 +11,32 @@ library BootInterfaceLaws
             && BootCompile("interface I inherits Missing { }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared type"
             && BootCompile("type Box<T> where T: Integer { X: T; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface"
             && BootCompile("interface I { } library A { F(x: $T): $T where $T: Integer => x; }".ToBytes).ErrorOr(SyntaxProblem("", "", 0, 0)).Expected == "declared interface";
+
+    Law_CoreInterfaceBoundMethod(): Boolean
+    {
+        var code = "primitive Boolean {} interface I {} interface J { Read(x: Self, y: $T): $T where $T: I; }";
+        var trailing = "primitive Boolean {} interface I {} interface J { Read(x: Self, y: $T): $T where $T: I,; }";
+        var body = " type Receiver implements J { Value: Boolean; } type Item implements I { Flag: Boolean; } library L { Read(x: Receiver, y: $T): $T where $T: I => y; Check(): Boolean => Read(Receiver(true),Item(true)).Flag; }";
+        var expected = CoreCppJoin([code, body]).ToBytes.BootCompileClosed.ValueOr("");
+        return expected != "" && CoreCppJoin([trailing, body]).ToBytes.BootCompileClosed.ValueOr("") == expected;
+    }
+
+    Law_CoreInterfaceBoundFailure(): Boolean
+    {
+        var code = "primitive Boolean {} interface I {} interface J { Read(x: Self, y: $T): $T where $T: I; } type Receiver implements J { Value: Boolean; } type Item { Flag: Boolean; } library L { ";
+        var implementation = "Read(x: Receiver, y: $T): $T where $T: I => y; ";
+        var failure = "CHK206: Call to 'Read' with argument types (Receiver, Item) does not satisfy the bound declared on it: 'Item' does not implement 'I'";
+        var missing = CoreCppJoin([code, "Use(x: Receiver,y: Item): Item => Read(x,y); }"]);
+        var concrete = CoreCppJoin([code, implementation, "Use(): Item => Read(Receiver(true),Item(true)); }"]);
+        var none = SyntaxProblem("", "", 0, 0);
+        return missing.ToBytes.BootCompileClosed.ErrorOr(none).Expected == failure
+            && concrete.ToBytes.BootCompileClosed.ErrorOr(none).Expected == failure;
+    }
+
+    Law_CoreInterfaceBoundDeclaration(): Boolean
+    {
+        var none = SyntaxProblem("", "", 0, 0);
+        return "interface J { F(x: Self, y: $T): $T where $T: Missing; }".ToBytes.BootCompileClosed.ErrorOr(none).Expected == "declared type"
+            && "primitive Boolean {} interface J { F(x: Self, y: $T): $T where $T: Boolean; }".ToBytes.BootCompileClosed.ErrorOr(none).Expected == "declared interface";
+    }
 }
