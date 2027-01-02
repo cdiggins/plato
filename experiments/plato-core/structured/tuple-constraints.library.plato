@@ -95,7 +95,8 @@ library BootTupleConstraints
             if (typeId >= 0)
             {
                 var required = tree.BootDeclaredSimpleType(typeId);
-                if (required.BootOwnerScalar && required != types.At(i)) return types.BootTupleDisplay;
+                if (required.BootOwnerScalar && required != types.At(i)
+                    && !tree.BootDeclaredConversion(types.At(i), required, calls)) return types.BootTupleDisplay;
             }
         }
         return "";
@@ -131,9 +132,14 @@ library BootTupleConstraints
                 issues = issues.AddRange(tree.BootTupleComponents(method, child, expected, true, calls));
             else
             {
-                var issue = tree.BootScalarArrayProblem(method, value, tree.BootScalarItem(NodeIndex(child), calls),
-                    tree.BootArrayFormal(NodeIndex(expected)));
-                if (issue.Expected != "") issues = issues.Add(BootValueIssue(issue, true));
+                var item = tree.BootScalarItem(NodeIndex(child), calls);
+                var formal = tree.BootArrayFormal(NodeIndex(expected));
+                if (item.Depth != 0 || formal.Depth != 0 || item.Scalar == "" || formal.Scalar == ""
+                    || !tree.BootDeclaredConversion(item.Scalar, formal.Scalar, calls))
+                {
+                    var issue = tree.BootScalarArrayProblem(method, value, item, formal);
+                    if (issue.Expected != "") issues = issues.Add(BootValueIssue(issue, true));
+                }
             }
         }
         return issues.Freeze();
@@ -187,7 +193,8 @@ library BootTupleConstraints
             i = i - 1;
             var expected = inferred ? other.At(i) : tree.BootDeclaredSimpleType(args.At(i));
             var actual = types.At(i);
-            if (expected.BootOwnerScalar && expected != actual)
+            if (expected.BootOwnerScalar && expected != actual
+                && !(returning && tree.BootDeclaredConversion(actual, expected, calls)))
             {
                 var sourceFirst = returning || (reference && (inferred || tree.Nodes.At(expression + 1).Kind != "Assign"));
                 var left = sourceFirst ? actual : expected;

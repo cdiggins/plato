@@ -27,7 +27,7 @@ library BootValueChecks
             if (kind == "Method" && tree.BootCaseName(fn.Value) == target)
             {
                 var ids = tree.BootChildrenOf(fn.Value);
-                if (tree.BootIsConversion(fn.Value, ids) && tree.BootCaseName(ids.At(0) - 1) == source
+                if (tree.BootConversionShape(fn, ids) && tree.BootCaseName(ids.At(0) - 1) == source
                     && tree.Nodes.At(tree.BootObligationOwner(fn.Value)).Kind == "Library") return true;
             }
             pos = (pos + 1) % calls.Count;

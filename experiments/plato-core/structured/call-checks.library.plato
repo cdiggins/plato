@@ -124,6 +124,7 @@ library BootCallChecks
         var matches = 0;
         var bounded = false;
         var declared = false;
+        var getter = false;
         var shape = false;
         var closest = "";
         var distance = 0;
@@ -137,6 +138,7 @@ library BootCallChecks
                 {
                     // Stored callbacks have a getter as well as a call form.
                     if (!named) return Result.Ok(ids);
+                    getter = true;
                 }
                 else
                 {
@@ -184,6 +186,13 @@ library BootCallChecks
                 }
             }
             pos = (pos + 1) % slots.Count;
+        }
+        if (!declared && getter && named)
+        {
+            var index = 1;
+            while (index < ids.Count && tree.BootCallLabel(ids.At(index)) == "") index = index + 1;
+            if (index < ids.Count)
+                return Result.Err(tree.BootCallProblem(call, name.BootUnknownLabel(tree.BootCallLabel(ids.At(index)), "")));
         }
         if (!declared) return Result.Ok(named ? BootRuntimeLabels(tree, name, ids, receiver) : ids);
         if (named && matches > 0 && matches <= 2)

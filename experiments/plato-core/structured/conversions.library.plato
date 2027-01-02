@@ -8,10 +8,13 @@ library BootConversions
             count > 0 ? CoreCppJoin([name, "() = default; "]) : "",
             count == 1 ? "explicit " : ""]);
 
+    BootConversionShape(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>): Boolean
+        => (ids.Count == 2 || (ids.Count == 3 && tree.Nodes.At(ids.At(2)).Kind != "TypeRef"))
+            && tree.Nodes.At(ids.At(0)).Kind == "Parameter" && tree.Nodes.At(ids.At(1)).Kind == "TypeRef"
+            && tree.BootCaseName(method.Value) == tree.BootCaseName(ids.At(1));
+
     BootIsConversion(tree: SyntaxTree, i: Integer, ids: Array<Integer>): Boolean
-        => ids.Count == 3 && tree.Nodes.At(ids.At(0)).Kind == "Parameter"
-            && tree.Nodes.At(ids.At(1)).Kind == "TypeRef" && tree.Nodes.At(ids.At(2)).Kind != "TypeRef"
-            && BootCaseName(tree, i) == BootCaseName(tree, ids.At(1));
+        => ids.Count == 3 && tree.BootConversionShape(NodeIndex(i), ids);
 
     // Emit the declaration after all record types and the body alongside
     // ordinary functions. Conversion bodies can thus call later functions.

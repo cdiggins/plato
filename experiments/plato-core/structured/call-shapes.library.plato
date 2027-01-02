@@ -10,7 +10,8 @@ library BootCallShapes
         var actual = source.NodeIn(tree);
         if (actual.Kind != "TypeRef" || actual.First == source.Value) return false;
         var name = tree.BootCaseName(parameter.Value);
-        if (name != tree.BootCaseName(source.Value) || tree.BootProductDeclaration(name, calls) < 0) return false;
+        if (name != tree.BootCaseName(source.Value) || tree.BootTupleTarget(source.Value)
+            || tree.BootProductDeclaration(name, calls) < 0) return false;
         var required = tree.BootGroundName(parameter.Value);
         if (required == "") return false;
         var supplied = tree.BootGroundName(source.Value);

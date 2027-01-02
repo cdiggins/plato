@@ -98,6 +98,10 @@ library BootCallDiagnostics
         return CoreCppJoin(text.Freeze());
     }
 
+    BootUnknownLabel(name: String, label: String, labels: String): String
+        => ["CHK207: '", name, "' has no parameter '", label, "' to name; ",
+            labels == "" ? "its parameters have no names" : "it has ", labels].CoreCppJoin;
+
     BootLabelFailure(tree: SyntaxTree, name: String, fields: Array<Integer>, ids: Array<Integer>, receiver: Integer): String
     {
         var n = BootResultIndex(tree, fields);
@@ -115,8 +119,7 @@ library BootCallDiagnostics
                 if (pos == n)
                 {
                     var labels = BootParameterNames(tree, fields, n);
-                    return CoreCppJoin(["CHK207: '", name, "' has no parameter '", label, "' to name; ",
-                        labels == "" ? "its parameters have no names" : "it has ", labels]);
+                    return name.BootUnknownLabel(label, labels);
                 }
             }
             if (pos >= n) return CoreCppJoin(["CHK201: '", name, "' takes ", n.DecimalText, " arguments"]);
