@@ -1,0 +1,59 @@
+library CpuInlining
+{
+    // TirInliner duplicates only projections costing fewer than four operations.
+    CpuExpensive(): Integer => 4;
+
+    CpuRepeated(tree: SyntaxTree, body: NodeIndex, parameter: String): Boolean
+    {
+        var i = body.NodeIn(tree).First;
+        var seen = false;
+        while (i <= body.Value)
+        {
+            var id = NodeIndex(i);
+            if (id.NodeIn(tree).Kind == "Name" && tree.CpuWord(id) == parameter)
+            {
+                if (seen) return true;
+                seen = true;
+            }
+            i = i + 1;
+        }
+        return false;
+    }
+
+    CpuKeepCall(tree: SyntaxTree, method: NodeIndex, args: Array<CpuOperand>, result: String): CpuOperand
+    {
+        var parts = new List<String>().Add(tree.CpuWord(method).CpuIdentifier).Add("(");
+        foreach (Integer i in args.Count.Range)
+        {
+            if (i > 0) parts = parts.Add(", ");
+            parts = parts.Add(args.At(i).Text);
+        }
+        return CpuOperand(result, parts.Add(")").Freeze().CoreCppJoin, CpuExpensive(), args.CpuExpansions);
+    }
+
+    CpuExpand(tree: SyntaxTree, method: NodeIndex, args: Array<CpuOperand>, scope: CpuScope): CpuOperand
+    {
+        var fields = tree.BootChildrenOf(method.Value);
+        var result = tree.CpuValueType(NodeIndex(fields.At(args.Count)), scope.Methods.Receivers);
+        var body = NodeIndex(method.Value - 1);
+        var pass = scope.Inlining;
+        if (pass.Depth > pass.Round) return tree.CpuKeepCall(method, args, result);
+        foreach (var item in pass.Earlier)
+            if (item.Method.Value == method.Value && item.Round < pass.Depth)
+                return tree.CpuKeepCall(method, args, result);
+        foreach (Integer i in args.Count.Range)
+        {
+            if (args.At(i).Cost >= CpuExpensive() && tree.CpuRepeated(body, tree.CpuWord(NodeIndex(fields.At(i)))))
+                return tree.CpuKeepCall(method, args, result);
+        }
+        // Syntax node count bounds the size of an expression-only body.
+        // Decline cases that need an exact typed-IR node count.
+        if (body.Value - body.NodeIn(tree).First >= 120) return CpuLeaf("", "");
+        var next = CpuPass(pass.Earlier, pass.Round, pass.Depth + 1);
+        var value = tree.CpuExpression(body, CpuScope(fields, scope.Methods, args, next));
+        if (value.Kind != result) return CpuLeaf("", "");
+        var marks = new List<NodeIndex>().AddRange(args.CpuExpansions).AddRange(value.Expanded);
+        if (pass.Depth == pass.Round) marks = marks.Add(method);
+        return CpuOperand(result, value.Text, value.Cost, marks.Freeze());
+    }
+}

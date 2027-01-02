@@ -1,0 +1,20 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+type Pair { X: Integer; Y: Integer; }
+library Intrinsics {
+  Add(a: Integer,b: Integer): Integer;
+  Multiply(a: Integer,b: Integer): Integer;
+  Add(a: Number,b: Number): Number;
+}
+library User {
+ First(p: Pair): Integer => p.X;
+ Total(p: Pair): Integer => p.X+p.Y;
+ Swap(p: Pair): Pair => Pair(p.Y,p.X);
+ With(x: Integer,y: Integer): Pair => Pair(x,y);
+ Single(x: Integer): Integer => First(Pair(x,1));
+ After(x: Integer): Integer => With(x,1).Y;
+ Sum(p: Pair): Integer => p.Swap.Total;
+ Doubles(x: Integer): Integer => With(x,x).Total;
+ Reverse(p: Pair): Integer => p.Swap().First();
+}

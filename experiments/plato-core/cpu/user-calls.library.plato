@@ -1,0 +1,103 @@
+library CpuUserCalls
+{
+    // One-based method indices leave zero as the end of a probe chain.
+    CpuMethodIndex(tree: SyntaxTree, roots: Array<Integer>): Array<Integer>
+    {
+        var methods = new List<NodeIndex>();
+        foreach (Integer root in roots)
+        {
+            if (tree.Nodes.At(root).Kind == "Library")
+            {
+                foreach (Integer child in tree.BootChildrenOf(root))
+                    if (tree.Nodes.At(child).Kind == "Method" && tree.Nodes.At(child - 1).Kind != "TypeRef")
+                        methods = methods.Add(NodeIndex(child));
+            }
+        }
+        var slots = new Buffer<Integer>(2 * methods.Count + 1);
+        foreach (var method in methods.Freeze())
+        {
+            var pos = tree.CpuWord(method).BootNameHash(slots.Count);
+            while (slots.At(pos) != 0) pos = (pos + 1) % slots.Count;
+            slots = slots.Set(pos, method.Value + 1);
+        }
+        return slots.Freeze();
+    }
+
+    // Require named arguments to have a unique order before evaluating
+    // them. The subsequent type check still has to select one overload.
+    CpuCallOrder(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer, slots: Array<Integer>): Array<Integer>
+    {
+        var order = new List<Integer>().Freeze();
+        var pos = name.BootNameHash(slots.Count);
+        while (slots.At(pos) != 0)
+        {
+            var method = NodeIndex(slots.At(pos) - 1);
+            if (tree.CpuWord(method) == name)
+            {
+                var fields = tree.BootChildrenOf(method.Value);
+                var names = new List<String>();
+                foreach (Integer i in (fields.Count - 2).Range)
+                    names = names.Add(tree.CpuWord(NodeIndex(fields.At(i))));
+                var candidate = tree.BootNamedOrder(ids, receiver, names.Freeze());
+                if (candidate.Count > 0)
+                {
+                    foreach (Integer i in order.Count.Range)
+                        if (order.At(i) != candidate.At(i)) return new List<Integer>().Freeze();
+                    order = candidate;
+                }
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        return order;
+    }
+
+    CpuUserCall(tree: SyntaxTree, name: String, ids: Array<Integer>, receiver: Integer, scope: CpuScope): CpuOperand
+    {
+        var args = new List<CpuOperand>();
+        var order = ids;
+        if (tree.BootHasLabels(ids))
+            order = tree.CpuCallOrder(name, ids, receiver, scope.Methods.Slots);
+        else if (receiver >= 0)
+            args = args.Add(tree.CpuExpression(NodeIndex(receiver), scope));
+        if (order.Count == 0) return CpuLeaf("", "");
+        var i = 1;
+        while (i < order.Count)
+        {
+            var id = NodeIndex(order.At(i));
+            if (id.NodeIn(tree).Kind == "NamedArgument") id = NodeIndex(id.Value - 1);
+            args = args.Add(tree.CpuExpression(id, scope));
+            i = i + 1;
+        }
+        return tree.CpuApplyMethod(name, args.Freeze(), scope);
+    }
+
+    CpuMatches(tree: SyntaxTree, fields: Array<Integer>, args: Array<CpuOperand>): Boolean
+    {
+        if (fields.Count != args.Count + 2) return false;
+        foreach (Integer i in args.Count.Range)
+            if (args.At(i).Kind != tree.CpuWord(NodeIndex(fields.At(i) - 1))) return false;
+        return true;
+    }
+
+    CpuApplyMethod(tree: SyntaxTree, name: String, args: Array<CpuOperand>, scope: CpuScope): CpuOperand
+    {
+        var invalid = CpuLeaf("", "");
+        foreach (var arg in args)
+            if (arg.Kind == "") return invalid;
+        var slots = scope.Methods.Slots;
+        var pos = name.BootNameHash(slots.Count);
+        var found = 0;
+        while (slots.At(pos) != 0)
+        {
+            var method = NodeIndex(slots.At(pos) - 1);
+            if (tree.CpuWord(method) == name && tree.CpuMatches(tree.BootChildrenOf(method.Value), args))
+            {
+                if (found != 0) return invalid;
+                found = slots.At(pos);
+            }
+            pos = (pos + 1) % slots.Count;
+        }
+        if (found == 0) return invalid;
+        return tree.CpuExpand(NodeIndex(found - 1), args, scope);
+    }
+}

@@ -1,0 +1,34 @@
+library CpuInlinePasses
+{
+    CpuLeaf(kind: String, text: String): CpuOperand
+        => CpuOperand(kind, text, 0, new List<NodeIndex>().Freeze());
+
+    CpuExpansions(values: Array<CpuOperand>): Array<NodeIndex>
+    {
+        var marks = new List<NodeIndex>();
+        foreach (var value in values) marks = marks.AddRange(value.Expanded);
+        return marks.Freeze();
+    }
+
+    // A call can be expanded at multiple sites in one pass. Later
+    // passes must leave that same overload as a call. Replay only
+    // bodies that expanded a call, keeping the syntax tree immutable.
+    CpuMethodBody(tree: SyntaxTree, method: NodeIndex, ids: Array<Integer>, program: CpuMethodsInScope): CpuOperand
+    {
+        var earlier = [CpuExpansion(method, 0)];
+        var round = 1;
+        var body = NodeIndex(method.Value - 1);
+        var values = new List<CpuOperand>().Freeze();
+        while (true)
+        {
+            var scope = CpuScope(ids, program, values, CpuPass(earlier, round, 1));
+            var value = tree.CpuExpression(body, scope);
+            if (value.Expanded.Count == 0 || round == 8) return value;
+            var next = new List<CpuExpansion>().AddRange(earlier);
+            foreach (var id in value.Expanded) next = next.Add(CpuExpansion(id, round));
+            earlier = next.Freeze();
+            round = round + 1;
+        }
+        return CpuLeaf("", "");
+    }
+}

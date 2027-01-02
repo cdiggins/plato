@@ -19,8 +19,9 @@ library CpuMethods
 
     // A zero-argument function has no receiver type. Reserve "()" for
     // this group since it cannot be spelled as a Plato type name.
-    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, receivers: CpuReceivers, hosts: Array<NodeIndex>): CpuProjection
+    CpuReadMethod(tree: SyntaxTree, method: NodeIndex, program: CpuMethodsInScope): CpuProjection
     {
+        var receivers = program.Receivers;
         var invalid = CpuProjection("", CpuGetter("", ""));
         if (method.NodeIn(tree).Kind != "Method") return invalid;
         var ids = tree.BootChildrenOf(method.Value);
@@ -41,7 +42,7 @@ library CpuMethods
             signature = signature.Add(parameter).Add(" ").Add(tree.CpuWord(arg).CpuIdentifier);
         }
         if (tree.CpuDuplicatesConstructor(method, ids, receivers)) return invalid;
-        var body = tree.CpuExpression(NodeIndex(ids.At(n + 1)), CpuScope(ids, receivers, hosts));
+        var body = tree.CpuMethodBody(method, ids, program);
         if (body.Kind != result) return invalid;
         return CpuProjection(receiver, CpuGetter(signature.Add(")").Freeze().CoreCppJoin, body.Text));
     }

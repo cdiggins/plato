@@ -1,5 +1,16 @@
-// Empty text means this expression cannot be emitted by this writer.
-type CpuOperand { Kind: String; Text: String; }
+// Empty text marks an unsupported expression. Cost measures the work
+// that would be repeated by substituting this value multiple times.
+type CpuOperand { Kind: String; Text: String; Cost: Integer; Expanded: Array<NodeIndex>; }
+type CpuMethodsInScope { Receivers: CpuReceivers; Hosts: Array<NodeIndex>; Slots: Array<Integer>; }
 
-// Method children end in the declared result type and the body.
-type CpuScope { Children: Array<Integer>; Receivers: CpuReceivers; Hosts: Array<NodeIndex>; }
+// A frame binds actual operands to the parameter positions in Children.
+// Earlier passes forbid re-expansion of the same overload.
+type CpuScope {
+    Children: Array<Integer>;
+    Methods: CpuMethodsInScope;
+    Values: Array<CpuOperand>;
+    Inlining: CpuPass;
+}
+
+type CpuExpansion { Method: NodeIndex; Round: Integer; }
+type CpuPass { Earlier: Array<CpuExpansion>; Round: Integer; Depth: Integer; }

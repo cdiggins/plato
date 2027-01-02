@@ -1,0 +1,17 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+type Pair { X: Integer; Y: Integer; }
+library Intrinsics {
+  Add(a: Integer,b: Integer): Integer;
+  Multiply(a: Integer,b: Integer): Integer;
+  Add(a: Number,b: Number): Number;
+}
+library User {
+ Double(x: Integer): Integer => x+x;
+ D2(x: Integer): Integer => Double(Double(x));
+ D3(x: Integer): Integer => D2(Double(x));
+ D4(x: Integer): Integer => D2(D2(x));
+ D5(x: Integer): Integer => D2(D3(x));
+ D6(x: Integer): Integer => D3(D3(x));
+}

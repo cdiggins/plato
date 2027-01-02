@@ -59,7 +59,7 @@ library CpuProducts
         if (receivers.Slots.Count == 0) return empty;
         var records = receivers.CpuRecords;
         if (records.Count == 0) return empty;
-        var hosts = tree.CpuHostMethods(roots);
+        var program = CpuMethodsInScope(receivers, tree.CpuHostMethods(roots), tree.CpuMethodIndex(roots));
         var projections = new List<CpuProjection>();
         foreach (Integer index in roots)
         {
@@ -70,7 +70,7 @@ library CpuProducts
                     var method = NodeIndex(child);
                     if (!tree.CpuHostMethod(method))
                     {
-                        var projection = tree.CpuReadMethod(method, receivers, hosts);
+                        var projection = tree.CpuReadMethod(method, program);
                         if (projection.Receiver == "") return empty;
                         projections = projections.Add(projection);
                     }

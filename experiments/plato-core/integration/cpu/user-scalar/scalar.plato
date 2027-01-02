@@ -1,0 +1,21 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+type Pair { X: Integer; Y: Integer; }
+library Intrinsics {
+  Add(a: Integer,b: Integer): Integer;
+  Multiply(a: Integer,b: Integer): Integer;
+  Add(a: Number,b: Number): Number;
+}
+library User {
+ Call(x: Integer): Integer => Twice(x);
+ Twice(n: Integer): Integer => n + n;
+ Using(x: Integer): Integer => Twice(x + 2);
+ Basic(x: Integer): Integer => x.Twice;
+ Member(x: Integer): Integer => x.Twice();
+ Two(): Integer => 2;
+ Mix(x: Integer): Integer => Two()+x;
+ AddTwice(a: Integer,b: Integer): Integer => a + Twice(b);
+ Compose(n: Integer): Integer => n.AddTwice(n.Twice);
+ Three(x: Integer): Integer => AddTwice(b: x, a: 2);
+}

@@ -1,0 +1,15 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+type Pair { X: Integer; Y: Integer; }
+library Intrinsics {
+  Add(a: Integer,b: Integer): Integer;
+  Multiply(a: Integer,b: Integer): Integer;
+  Add(a: Number,b: Number): Number;
+}
+library User {
+ Twice(x: Integer): Integer => x + x;
+ Twice(x: Number): Number => x + x;
+ Run(x: Number): Number => Twice(x);
+ Go(x: Integer): Integer => Twice(x);
+}

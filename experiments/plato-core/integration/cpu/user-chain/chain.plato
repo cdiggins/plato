@@ -1,0 +1,18 @@
+primitive Integer { }
+primitive Boolean { }
+primitive Number { }
+type Pair { X: Integer; Y: Integer; }
+library Intrinsics {
+  Add(a: Integer,b: Integer): Integer;
+  Multiply(a: Integer,b: Integer): Integer;
+  Add(a: Number,b: Number): Number;
+}
+library User {
+ A(x: Integer): Integer => x+1;
+ B(x: Integer): Integer => A(x)+1;
+ C(x: Integer): Integer => B(x)+1;
+ D(x: Integer): Integer => C(x)+1;
+ E(x: Integer): Integer => D(x)+1;
+ F(x: Integer): Integer => E(x)+1;
+ G(x: Integer): Integer => F(x)+1;
+}

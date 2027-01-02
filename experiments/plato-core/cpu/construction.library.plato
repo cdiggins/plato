@@ -24,10 +24,11 @@ library CpuConstruction
 
     CpuConstruct(tree: SyntaxTree, item: CpuRecord, ids: Array<Integer>, scope: CpuScope): CpuOperand
     {
-        var invalid = CpuOperand("", "");
+        var invalid = CpuLeaf("", "");
         if (ids.Count != item.Fields.Count + 1 || tree.Nodes.At(ids.At(0)).First != ids.At(0)) return invalid;
         var ordered = tree.CpuConstructionOrder(item, ids);
         if (ordered.Count == 0) return invalid;
+        var expanded = new List<NodeIndex>();
         var parts = new List<String>().Add(item.Name).Add("{ ");
         foreach (var i in item.Fields.Count.Range)
         {
@@ -37,7 +38,8 @@ library CpuConstruction
             if (operand.Kind != item.Fields.At(i).TypeName) return invalid;
             if (i > 0) parts = parts.Add(", ");
             parts = parts.Add(operand.Text);
+            expanded = expanded.AddRange(operand.Expanded);
         }
-        return CpuOperand(item.Name, parts.Add(" }").Freeze().CoreCppJoin);
+        return CpuOperand(item.Name, parts.Add(" }").Freeze().CoreCppJoin, CpuExpensive(), expanded.Freeze());
     }
 }

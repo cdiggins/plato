@@ -109,6 +109,15 @@ def time_writer(writer, folder, trials):
 
 def check_writer(writer, build, cli):
     tests = {
+        "user-scalar": ("Call(3) == 6 && Using(3) == 10 && Basic(4) == 8 && Member(5) == 10"
+                        " && Mix(3) == 5 && Compose(2) == 10 && Three(2) == 6"),
+        "user-record": ("Single(3) == 3 && After(4) == 1 && Sum(Pair{3, 4}) == 7"
+                        " && Doubles(2) == 4 && Reverse(Pair{5, 6}) == 6"),
+        "user-overload": "Run(2.5) == 5.0 && Go(3) == 6",
+        "user-chain": "G(2) == 9",
+        "user-deep": "D6(2) == 128",
+        # Verify the recursive function has a callable symbol without invoking an infinite loop.
+        "user-recursive": "&Recur != nullptr",
         "make": ("Make(2, 3).X == 2 && Explicit(2, 3).Y == 3 && Named(2, 3).X == 2"
                  " && ExpNamed(2, 3).Y == 3 && Initial().Y == 2 && Nest(2, 3).Inside.Y == 3"
                  " && Wrap(Pair{2, 3}).Inside.X == 2 && Replace(Pair{2, 3}, 4).Y == 4"
@@ -172,6 +181,11 @@ def check_rejections(writer, build):
                                    "F(): Pair => Pair(1);", "F(): Pair => new Pair(1, 2, 3);",
                                    "F(): Pair => Pair(false, 2);", "F(): Pair => Pair(missing, 2);",
                                    "F(): Boolean => Pair(1, 2);", "F(): Pair => Unknown(1, 2);"))
+    examples.extend("library Test { F(x: Integer): Integer => x; " + method + " }"
+                    for method in ("G(x: Integer): Integer => x.NotHere;", "G(x: Integer): Integer => F(x, x);",
+                                   "G(x: Integer): Integer => F(y: x);", "G(x: Boolean): Integer => F(x);",
+                                   "G(x: Integer): Boolean => F(x);",
+                                   "F(y: Integer): Integer => y; G(x: Integer): Integer => F(x);"))
     for example in examples:
         invalid.write_text("primitive Integer { } primitive Boolean { } " + example, encoding="utf8")
         try:
