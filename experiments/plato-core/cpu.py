@@ -245,6 +245,9 @@ def check_writer(writer, build, cli, fixtures=()):
                       " && Twice(5, inc) == 7 && Start(inc, 9) == 10"
                       " && With(4, inc, true) == 5 && Choose(6, inc) == 7"
                       " && Test(7, [](int n) { return n == 7; }); }()"),
+        "inherited-interfaces": ("Via(Sample{3, 4, true}) == 7 && Good(Sample{3, 4, true})"
+                                 " && Sum(Stored{1, 2}) == 3 && Test(Stored{2, 4}) == 6"
+                                 " && Item(Sample{3, 4, false}) == 4"),
         "multiple-interfaces": ("TestA(Pair{1, 2}) == 2 && TestB(Mixed{3, 4}) == 3"
                                 " && ReadRight(Pair{1, 2}) == 1 && ReadLeft(Mixed{3, 4}) == 4"
                                 " && Another(Shared{5, 6}) == 6 && SelectShared(Shared{5, 6}) == 6"
@@ -517,6 +520,11 @@ def check_rejections(writer, build):
     examples.extend(iteration + "return xs[0]; } " + overload + " }" for overload in (
         "At(xs: Array<Integer>, i: Integer): Integer => 42;",
         "Count(xs: Array<Integer>): Integer => 42;"))
+    examples.extend("interface IView<T> { Item(x: Self): T; } interface ISize inherits IView<Integer> { } "
+                    "type Sample implements ISize { " + body for body in (
+        "Other: Integer; }",
+        "Item: Boolean; }",
+        "Item: Integer; Other: Integer; } library Ops { Expose(x: ISize): Integer => x.Other; }"))
     examples.extend("interface ILeft { Left(x: Self): Integer; } interface IRight { Right(x: Self): Integer; } "
                     "type Both implements ILeft, IRight { " + body for body in (
         "Left: Integer; }",

@@ -1,0 +1,15 @@
+primitive Integer {}
+primitive Boolean {}
+interface IView<T> { Item(x: Self): T; }
+interface ISize inherits IView<Integer> { Width(x: Self): Integer; }
+interface IFlag inherits ISize { Flag(x: Self): Boolean; }
+type Sample implements IFlag { Width: Integer; Item: Integer; Flag: Boolean; }
+type Stored implements ISize { Item: Integer; Size: Integer; }
+library Intrinsics { Add(x: Integer, y: Integer): Integer; }
+library Measures {
+    Width(x: Stored): Integer => x.Size;
+    Sum(x: ISize): Integer => x.Item + x.Width;
+    Good(x: IFlag): Boolean => x.Flag;
+    Via(x: Sample): Integer => x.Sum;
+    Test(x: Stored): Integer => x.Sum;
+}
